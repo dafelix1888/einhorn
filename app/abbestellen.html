@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbf6ec">
+<title>Erinnerungen abbestellen · Schatzweg</title>
+<script src="fehler.js"></script>
+<style>
+  body { margin:0; background:#fbf6ec; color:#3b2f25; font:17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:34rem; margin:0 auto; padding:40px 16px; }
+  h1 { font-size:1.5rem; margin:0 0 12px; }
+  .karte { background:#fffdf8; border:1px solid #e8dfcf; border-radius:16px; padding:18px; }
+  a { color:#b8322a; }
+  .leise { color:#7a6a5a; font-size:.95rem; }
+</style>
+</head>
+<body>
+<!-- Abbestell-Link aus den Bommi-Mails (UNICORN-139): ?t=<Schlüssel>. Ohne Anmeldung, ein Klick genügt. -->
+<main>
+  <div class="karte" id="karte" aria-live="polite">
+    <h1 id="titel">Einen Moment …</h1>
+    <p id="text"></p>
+  </div>
+  <p class="leise">Ihr könnt die Erinnerungen jederzeit wieder einschalten: bei Bommi unter „Vorbereiten“, Häkchen „Bommi darf mich erinnern“. <a href="datenschutz.html#bommi">Datenschutz</a></p>
+</main>
+<script src="konto.js"></script>
+<script>
+(function(){
+  'use strict';
+  function zeig(t, x){ document.getElementById('titel').textContent=t; document.getElementById('text').textContent=x; }
+  var m=/[?&]t=([0-9a-fA-F-]{36})(&|$)/.exec(location.search);
+  if(!m){ zeig('Link unvollständig', 'Bitte öffnet den Link direkt aus der Mail. Oder schreibt uns, dann bestellen wir die Erinnerungen von Hand ab.'); return; }
+  if(!window.Konto || !Konto.erinnerungAbbestellen){ zeig('Das hat nicht geklappt', 'Bitte versucht es gleich noch einmal.'); return; }
+  Konto.erinnerungAbbestellen(m[1]).then(function(ok){
+    if(ok) zeig('Abbestellt', 'Bommi schickt euch keine Mails mehr. Euer Plan bleibt, wie er ist.');
+    else zeig('Link nicht gefunden', 'Diesen Link kennen wir nicht mehr. Vielleicht ist der Plan schon gelöscht. Dann kommen auch keine Mails mehr.');
+  }, function(){ zeig('Das hat nicht geklappt', 'Bitte versucht es gleich noch einmal. Klappt es nicht, schreibt uns kurz.'); });
+})();
+</script>
+</body>
+</html>
