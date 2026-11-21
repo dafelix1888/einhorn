@@ -26,3 +26,11 @@ Ein Ablauf je Geschichte bei ElevenLabs. Muster: Ablauf `Px4LWwY5Q6AWRMajXAtp` (
 | Nur im Muster: Stimmen-Entwurf, Melodie, Vergleichsbild teures Modell | rund 2.180 |
 
 Zeit: Bilder etwa 40 Sekunden, Sprache wenige Sekunden, Clips etwa 90 Sekunden (alle drei gleichzeitig), Zusammensetzen 30 Sekunden.
+
+## Trailer (UNICORN-138)
+
+Drehbuch in `geschichten.json`, Abschnitt `trailer`. Keine neuen Clips: Schnitt aus den fertigen Videos der Geschichten (`stimmen/wichtel-trailer.sh`), dazu **eine** Aufnahme von Bommi mit dem ganzen Trailer-Text (eleven_v4, Regie-Marken wie `[whispering]`, `[excited]`; 355 Punkte, 21 Sekunden) und eine Texttafel mit der Bommi-Vorlage. Ergebnis: `trailer.mp4`, 28,5 Sekunden, 720 × 1280, rund 4,7 MB.
+
+1. Satzpausen in Bommis Aufnahme messen: `ffmpeg -i ton.mp3 -af silencedetect=n=-35dB:d=0.25 -f null -`. Die Szenenlängen im Skript folgen diesen Pausen (Ton setzt nach 0,6 s ein).
+2. Szenen aus der Mitte eines Clips nehmen (Video-Sekunde 4 bis 27), nicht aus den Standbildern am Anfang und Ende. Hat ein Clip einen Papierrand (Geschichte 4, Clip 1), die Szene mit dem fünften Wert einzoomen (`1.32`).
+3. Jede Szene einzeln schneiden, dann aneinanderhängen, Ton getrennt mischen (alles mono 44,1 kHz). In einem einzigen ffmpeg-Aufruf mit allen Quellen bleibt ffmpeg hängen.
