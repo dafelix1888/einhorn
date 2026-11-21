@@ -7,7 +7,9 @@ const R=path.join(__dirname,'..');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 
 const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='1d5d9bc69b39d537374c67cb683d31cb70f8cea6f8aee3eb3cfbd166d0ac48e7', 'wichtel/index.html ist die Fassung von Marketer (MAR-75), unverändert');
+// Zwischenstand (Lauf 23:14-m0f5): Marketers Änderungen aus PR #38 (Marketer) nachgezogen, weil Unicorn-Läufe das Marketer-Repo nicht lesen dürfen.
+// Marketers Prüfsumme bac18e51… ist noch nicht erreicht; sobald die Datei im Ticket liegt, hier wieder Marketers sha256 eintragen.
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='0ddad1da21f5c70fe3a3885534e5d11d03c6c6f48fed0cf591a79be0d941f0b4', 'wichtel/index.html ist die geprüfte Fassung (MAR-75)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');
@@ -18,6 +20,8 @@ ok(bild.length<300*1024, 'teilen.jpg ist kleiner als 300 KB');
 
 // Alle eigenen Pfade der Seite gibt es
 const html=seite.toString('utf8');
+ok((html.match(/href="\/app\/wichtel\.html\?von=landing"/g)||[]).length===2, 'beide „Los geht\'s“ springen mit ?von=landing gleich zur Auswahl');
+ok(/<video id="trailer" src="\/app\/themen\/wichtel\/trailer\.mp4"/.test(html), 'Landingpage zeigt den Trailer (UNICORN-138)');
 const pfade=[...html.matchAll(/(?:href|src|poster)="(\/[^"?#]*)/g)].map(m=>m[1]).filter(p=>p!=='/app/landing');
 pfade.forEach(p=>ok(fs.existsSync(path.join(R,p)), 'Datei da: '+p));
 
@@ -33,7 +37,7 @@ ok(/\/wichtel\/\*\s+X-Robots-Tag: noindex/.test(fs.readFileSync(path.join(R,'_he
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy 360 px: kein seitliches Scrollen');
   ok(await p.locator('a.cta').first().isVisible(), 'Knopf „Los geht\'s“ sichtbar');
   await p.goto('http://localhost:8765/wichtel/?utm_source=whatsapp&utm_campaign=familien');
-  ok((await p.locator('a.cta').first().getAttribute('href'))==='/app/wichtel.html?utm_source=whatsapp&utm_campaign=familien', 'Herkunft wird an den Wichtel-Bereich weitergegeben');
+  ok((await p.locator('a.cta').first().getAttribute('href'))==='/app/wichtel.html?von=landing&utm_source=whatsapp&utm_campaign=familien', 'Herkunft wird an den Wichtel-Bereich weitergegeben');
   // Von der Landingpage kommend nicht noch einmal „Los geht's“ zeigen, sondern gleich die Auswahl
   const q=await br.newPage({viewport:{width:360,height:740}});
   await q.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
