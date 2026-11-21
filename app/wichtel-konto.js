@@ -14,6 +14,7 @@
     var d={ wahl:lies('sj.wichtel'), gespielt:lies('sj.wichtel.gespielt')||[], zeit:+lies('sj.wichtel.zeit')||0 };
     var m=root.WichtelMessung && WichtelMessung.stand();   // Familien-Kennung und Prüf-Markierung (UNICORN-140)
     if(m && m.familie) d.familie=m.familie; if(m && m.pruefung) d.pruefung=m.pruefung;
+    var t=WK.termine(d.wahl); if(t) d.termine=t;   // für die Erinnerung am Vorabend (UNICORN-139)
     return d;
   }
 
@@ -31,6 +32,7 @@
     clearTimeout(uhr); uhr=setTimeout(function(){ hochladen(); }, 1200);
   }
   // Beim Öffnen und direkt nach der Anmeldung. Liefert true, wenn sich auf dem Gerät etwas geändert hat.
+  // Mit dem Abgleich kommen nur Wahl und Gespieltes vom Konto; die Termine rechnet jedes Gerät neu aus der Wahl.
   function abgleichen(){
     if(!angemeldet()) return Promise.resolve(false);
     return Konto.wichtelHolen().then(function(z){
@@ -39,7 +41,8 @@
       schreib('sj.wichtel.gespielt', r.daten.gespielt); schreib('sj.wichtel.zeit', r.daten.zeit||null);
       if(root.WichtelMessung) WichtelMessung.uebernehmen(r.daten);
       if(z) schreib('sj.wichtel.erinnern', !!z.erinnern);
-      var p=r.hochladen ? hochladen() : Promise.resolve();
+      var ohneTermine=!!(z && z.daten && !z.daten.termine && r.daten.wahl);   // Konto von vor UNICORN-139
+      var p=(r.hochladen || ohneTermine) ? hochladen() : Promise.resolve();
       return p.then(function(){ return JSON.stringify(lokal())!==vorher; });
     }, function(){ return false; });
   }

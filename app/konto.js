@@ -112,6 +112,9 @@
     return token().then(function(t){ return anfrage('/rest/v1/wichtel?on_conflict=owner', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal', body:body}); });
   }
 
+  // Erinnerungen abbestellen mit dem Schlüssel aus der Mail (UNICORN-139), ohne Anmeldung.
+  function erinnerungAbbestellen(t){ return anfrage('/rest/v1/rpc/wichtel_abbestellen', {method:'POST', body:{t:t}}); }
+
   // ---------- Party speichern ----------
   function schluessel(p){                              // Server-ID und je Rolle ein Link-Schlüssel, einmal pro Party
     var ich=(sitzung()||{}).id;
@@ -649,5 +652,5 @@
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
     linkRolle:linkRolle, linkStand:linkStand, aufbauMelden:aufbauMelden, aufbauLesen:aufbauLesen, aufbauBeobachten:aufbauBeobachten,
-    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, codePruefen:codePruefen, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
+    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, codePruefen:codePruefen, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
 })(this);

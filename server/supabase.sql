@@ -463,3 +463,143 @@ begin
     perform cron.schedule('alte-wichtel', '47 3 31 1 *', $c$delete from public.wichtel$c$);
   end if;
 end $$;
+
+-- ---------- Wichtel Bommi (UNICORN-139): Erinnerung am Vorabend ----------
+-- Täglich um 18:03 Uhr (Winterzeit) eine Mail an jedes Konto mit Häkchen „Bommi darf mich erinnern“, dessen Plan für morgen
+-- eine Geschichte hat: Titel, Aufbau in Schritten, Link zur Eltern-Ansicht, Abbestell-Link. Jede Mail höchstens einmal je
+-- Konto und Geschichte (wichtel_mails). Die Termine rechnet das Gerät (WichtelKern.termine) und legt sie in daten.termine ab.
+-- Versand über Brevo wie UNICORN-31 (Schlüssel brevo_api_key im Vault). Gezählt wird verschickt hier, geöffnet und
+-- geklickt bei Brevo (Tag „wichtel-erinnerung“, Statistik je Tag) und über utm im Link (Messung UNICORN-140).
+alter table public.wichtel add column if not exists abmelde uuid not null default gen_random_uuid();
+alter table public.wichtel add column if not exists abbestellt timestamptz;
+create unique index if not exists wichtel_abmelde on public.wichtel (abmelde);
+
+create table if not exists public.wichtel_texte (
+  nr     int primary key check (nr between 1 and 8),
+  titel  text not null,
+  aufbau jsonb not null
+);
+alter table public.wichtel_texte enable row level security;
+revoke all on public.wichtel_texte from anon, authenticated;
+
+-- wichtel_texte:anfang (erzeugt mit stimmen/wichtel-mail-texte.cjs)
+insert into public.wichtel_texte (nr, titel, aufbau) values
+  (1, 'Bommi zieht ein', '["Wichteltür unten an eine Wand stellen oder kleben, den kleinen Karton davor.","Etwas Puderzucker oder Mehl auf den Boden streuen, einen Hausschuh umgekippt daneben legen.","Den Brief von Oma Mooswinkel, die Wollschnur und einen roten Bommel vor die Tür legen.","Zum Schluss: einen roten Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
+  (2, 'Der Keks-Krümel-Krimi', '["Die kleine Keksdose offen hinstellen, Kekskrümel als Spur bis zu einem Schrank streuen.","Einen weißen Bommel neben die Dose legen, als hätte Bommi ihn verloren.","Hinter den Schrank einen halben Keks legen, dazu den Brief und einen hellbraunen Bommel.","Zum Schluss: einen hellbraunen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
+  (3, 'Flitz buddelt im Blumentopf', '["Etwas Erde aus einem Blumentopf auf eine Unterlage streuen, die kleine Bank und den Besen danebenstellen.","Fünf Walnüsse in der Schale oder Kastanien in der Wohnung verstecken, zum Beispiel in einem Hausschuh oder einer Tasse. Sie sind zum Suchen, nicht zum Essen.","Den Brief und einen grünen Bommel auf die Bank legen.","Zum Schluss: einen grünen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
+  (4, 'Der große Waschtag', '["Eine Wollfaden-Leine zwischen zwei Gegenstände spannen und die kleinen Socken mit Klammern aufhängen.","Die Waschmittel-Vorlage oder eine kleine Flasche aus dem Kinderzimmer umgekippt hinlegen, etwas Watte als Schaum daneben.","Ein paar Socken durcheinander auf den Boden legen, dazu den Brief und einen hellblauen Bommel.","Zum Schluss: einen hellblauen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
+  (5, 'Die Nachtbaustelle', '["Die Mini-Baustelle mit Absperrband und Schildern aufbauen, ein paar Bauklötze als halbe Höhle.","Einen Helm oder eine Kappe aus Papier dazulegen, etwas Moos oder Watte in die Höhle.","Den Brief und einen gelben Bommel vor die Höhle legen.","Zum Schluss: einen gelben Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
+  (6, 'Die Mehlschnee-Panne', '["Die Mini-Backstube auf ein Tablett stellen und etwas Mehl darüberstreuen.","Eine Papierkugel aus der Druckvorlage in drei Stücke reißen und unter ein Tuch legen. Bitte keine echte Glaskugel.","Den Koffer halb gepackt danebenstellen, dazu den Brief und einen weißen Bommel.","Zum Schluss: einen weißen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
+  (7, 'Fina kann alles besser', '["Die Mini-Malstube aufbauen, daneben zwei winzige Bilder, eins schön und eins krumm gemalt.","Einen Glitzer-Bommel oder ein Stück Alufolie halb in Bommis Koffer oder eine Schachtel stecken.","Den Brief und einen violetten Bommel neben die Bilder legen.","Zum Schluss: einen violetten Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
+  (8, 'Die Bommel-Kette', '["Die Bommel-Kette mit allen gesammelten Bommeln ins Fenster hängen, die Mini-Lichterkette dazu.","Die Mini-Ski an die Wichteltür lehnen, die Tür einen Spalt offen lassen.","Einen großen weißen Bommel, einen goldenen Bommel und den Brief aufs Fensterbrett legen.","Zum Schluss: einen goldenen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb)
+on conflict (nr) do update set titel = excluded.titel, aufbau = excluded.aufbau;
+-- wichtel_texte:ende
+
+-- Welche Mail ging an wen (art: erinnerung, feedback1, feedback2). Fällt mit der Zeile in wichtel weg (31. Januar).
+create table if not exists public.wichtel_mails (
+  owner    uuid not null references public.wichtel(owner) on delete cascade,
+  art      text not null,
+  nr       int not null default 0,
+  gesendet timestamptz not null default now(),
+  primary key (owner, art, nr)
+);
+alter table public.wichtel_mails enable row level security;
+revoke all on public.wichtel_mails from anon, authenticated;
+
+create or replace function public.wichtel_html(t text) returns text language sql immutable set search_path = public as $$
+  select replace(replace(replace(coalesce(t, ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')
+$$;
+
+-- tag = der Tag der Geschichte (Standard: morgen). nur = ein einzelnes Konto (Probe mit Testkonto). Liefert die Zahl der Mails.
+create or replace function public.wichtel_erinnerung(tag date default ((now() at time zone 'Europe/Berlin')::date + 1), nur uuid default null)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  schluessel text;
+  r record;
+  n int := 0;
+  link text;
+  ab text;
+  schritte text;
+  schritte_html text;
+begin
+  select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
+  if coalesce(btrim(schluessel), '') = '' then return 0; end if;
+  for r in
+    select w.owner, w.abmelde, t.nr, t.titel, t.aufbau, u.email
+    from public.wichtel w
+    join auth.users u on u.id = w.owner
+    cross join lateral jsonb_each_text(coalesce(w.daten->'termine', '{}'::jsonb)) as e(k, d)
+    join public.wichtel_texte t on t.nr::text = e.k
+    where w.erinnern and w.abbestellt is null and e.d = tag::text and coalesce(u.email, '') <> ''
+      and (nur is null or w.owner = nur)
+      and not exists (select 1 from public.wichtel_mails m where m.owner = w.owner and m.art = 'erinnerung' and m.nr = t.nr)
+    order by w.owner, t.nr
+    limit 150   -- Brevo erlaubt 300 Mails am Tag, auch für Login-Codes
+  loop
+    begin
+      insert into public.wichtel_mails (owner, art, nr) values (r.owner, 'erinnerung', r.nr) on conflict do nothing;
+      if not found then continue; end if;
+      link := 'https://schatzweg.de/app/wichtel.html?vorbereiten=' || r.nr || '&utm_source=mail&utm_medium=email&utm_campaign=wichtel-erinnerung';
+      ab := 'https://schatzweg.de/app/abbestellen.html?t=' || r.abmelde;
+      select string_agg(i || '. ' || s, E'\n' order by i), string_agg('<li>' || public.wichtel_html(s) || '</li>', '' order by i)
+        into schritte, schritte_html
+        from jsonb_array_elements_text(r.aufbau) with ordinality as a(s, i);
+      perform net.http_post(
+        url := 'https://api.brevo.com/v3/smtp/email',
+        body := jsonb_build_object(
+          'sender', jsonb_build_object('name', 'Bommi von Schatzweg', 'email', 'code@schatzweg.de'),
+          'to', jsonb_build_array(jsonb_build_object('email', r.email)),
+          'subject', 'Morgen kommt Bommi: ' || r.titel,
+          'textContent', 'Hallo,' || E'\n\n'
+            || 'morgen kommt Bommi mit der Geschichte „' || r.titel || '“. Heute Abend, wenn die Kinder schlafen, baut ihr auf:' || E'\n\n'
+            || schritte || E'\n\n'
+            || 'Material und den Brief von Oma Mooswinkel zum Drucken findet ihr hier:' || E'\n' || link || E'\n\n'
+            || 'Morgen früh zeigt ihr den Kindern die Geschichte auf dem Tablet.' || E'\n\n'
+            || 'Viel Freude!' || E'\n' || 'Bommi (und Schatzweg)' || E'\n\n'
+            || 'Keine Erinnerungen mehr? Hier abbestellen: ' || ab,
+          'htmlContent', '<div style="font-family:sans-serif;font-size:16px;line-height:1.5;max-width:520px">'
+            || '<p>Hallo,</p><p>morgen kommt Bommi mit der Geschichte <b>„' || public.wichtel_html(r.titel) || '“</b>. Heute Abend, wenn die Kinder schlafen, baut ihr auf:</p>'
+            || '<ol>' || schritte_html || '</ol>'
+            || '<p><a href="' || link || '" style="display:inline-block;background:#c0392b;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none">Material und Brief ansehen</a></p>'
+            || '<p>Morgen früh zeigt ihr den Kindern die Geschichte auf dem Tablet.</p><p>Viel Freude!<br>Bommi (und Schatzweg)</p>'
+            || '<p style="font-size:13px;color:#777">Keine Erinnerungen mehr? <a href="' || ab || '" style="color:#777">Hier abbestellen</a>.</p></div>',
+          'headers', jsonb_build_object('List-Unsubscribe', '<' || ab || '>'),
+          'tags', jsonb_build_array('wichtel-erinnerung')),
+        headers := jsonb_build_object('api-key', btrim(schluessel), 'Content-Type', 'application/json', 'accept', 'application/json'),
+        timeout_milliseconds := 10000);
+      n := n + 1;
+    exception when others then
+      null;   -- eine fehlerhafte Mail hält die anderen nicht auf
+    end;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.wichtel_erinnerung(date, uuid) from public, anon, authenticated;
+
+-- Abbestellen ohne Anmeldung, nur mit dem Schlüssel aus der Mail. Liefert true, wenn es den Schlüssel gibt.
+create or replace function public.wichtel_abbestellen(t uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.wichtel set erinnern = false, erinnern_seit = null, abbestellt = coalesce(abbestellt, now()) where abmelde = t;
+  return found;
+end $$;
+revoke all on function public.wichtel_abbestellen(uuid) from public;
+grant execute on function public.wichtel_abbestellen(uuid) to anon, authenticated;
+
+-- Wer das Häkchen im Konto selbst wieder setzt, bekommt wieder Erinnerungen.
+create or replace function public.wichtel_wieder_erinnern() returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.erinnern and not coalesce(old.erinnern, false) then new.abbestellt := null; end if;
+  return new;
+end $$;
+drop trigger if exists wichtel_wieder_erinnern on public.wichtel;
+create trigger wichtel_wieder_erinnern before update on public.wichtel for each row execute function public.wichtel_wieder_erinnern();
+
+-- Täglich um 17:03 UTC = 18:03 Uhr in Deutschland (Winterzeit; die Saison liegt ganz in der Winterzeit).
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'wichtel-erinnerung';
+    perform cron.schedule('wichtel-erinnerung', '3 17 * * *', 'select public.wichtel_erinnerung()');
+  end if;
+end $$;

@@ -73,6 +73,7 @@ async function mock(route){
   const z=db.wichtel['U-eltern@test.de'];
   ok(z && z.daten.wahl && z.daten.wahl.nr.join()==='1,2,8', 'Plan liegt im Konto');
   ok(z && z.erinnern===true && !!z.erinnern_seit, 'Häkchen ist im Konto gespeichert (mit Zeitpunkt)');
+  ok(z && JSON.stringify(z.daten.termine)===JSON.stringify(WK.termine(w1)), 'Termine je Geschichte liegen im Konto (für die Erinnerung, UNICORN-139)');
   const mk=await p.evaluate(()=>window.mk);
   ok(mk.some(e=>e[0]==='signup' && e[1] && e[1].herkunft==='wichtel'), 'Messung: signup mit Herkunft Wichtel');
   // Geschichte 2 zu Ende → gespielt ins Konto

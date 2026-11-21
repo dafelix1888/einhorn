@@ -135,6 +135,15 @@
       material:zeile.material.slice(), mitmachen:g.mitmachen||'', brief:g.brief||'', bommel:g.bommel||'' };
   }
 
+  // Termine je Geschichte für das Konto (UNICORN-139): Der Server schickt am Vorabend die Erinnerung und rechnet selbst nicht.
+  // wahl wie in sj.wichtel. Liefert { "2":"2026-12-05", … } oder null, wenn die Wahl unvollständig ist.
+  function termine(wahl){
+    if(!wahl || !wahl.nr || !gueltig(wahl.erster) || !gueltig(wahl.letzter)) return null;
+    var nrs=auswahl(wahl.nr), auto=tage(nrs, { erster:wahl.erster, letzter:wahl.letzter, sonntage: wahl.paket==='advent' }), t={};
+    nrs.forEach(function(nr){ var e=wahl.eigene && wahl.eigene[nr]; t[nr]=gueltig(e) ? e : auto[nr]; });
+    return t;
+  }
+
   // Konto ab Geschichte 2 (UNICORN-144): Geschichte 1 ist geschenkt, ab Nr. 2 braucht es die Anmeldung.
   function braucheKonto(nr){ return +nr>=2; }
   // Abgleich Gerät ↔ Konto. lokal und server.daten: { wahl, gespielt:[Nr.], zeit:ms der letzten Änderung }.
@@ -157,6 +166,6 @@
 
   function euro(x){ return x.toFixed(2).replace('.',',').replace(',00','')+' €'; }
 
-  var WK={ saison:saison, advent:advent, paket:paket, welchesPaket:welchesPaket, auswahl:auswahl, tage:tage, plan:plan, kurz:kurz, plus:plus, euro:euro, gueltig:gueltig, medien:medien, heutige:heutige, einkauf:einkauf, link:link, fortschritt:fortschritt, dran:dran, vorbereitung:vorbereitung, braucheKonto:braucheKonto, abgleich:abgleich };
+  var WK={ saison:saison, advent:advent, paket:paket, welchesPaket:welchesPaket, auswahl:auswahl, tage:tage, plan:plan, kurz:kurz, plus:plus, euro:euro, gueltig:gueltig, medien:medien, heutige:heutige, einkauf:einkauf, link:link, fortschritt:fortschritt, dran:dran, vorbereitung:vorbereitung, braucheKonto:braucheKonto, abgleich:abgleich, termine:termine };
   if(typeof module!=='undefined' && module.exports) module.exports=WK; else wurzel.WichtelKern=WK;
 })(this);
