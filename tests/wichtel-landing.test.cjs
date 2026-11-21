@@ -34,6 +34,17 @@ ok(/\/wichtel\/\*\s+X-Robots-Tag: noindex/.test(fs.readFileSync(path.join(R,'_he
   ok(await p.locator('a.cta').first().isVisible(), 'Knopf „Los geht\'s“ sichtbar');
   await p.goto('http://localhost:8765/wichtel/?utm_source=whatsapp&utm_campaign=familien');
   ok((await p.locator('a.cta').first().getAttribute('href'))==='/app/wichtel.html?utm_source=whatsapp&utm_campaign=familien', 'Herkunft wird an den Wichtel-Bereich weitergegeben');
+  // Von der Landingpage kommend nicht noch einmal „Los geht's“ zeigen, sondern gleich die Auswahl
+  const q=await br.newPage({viewport:{width:360,height:740}});
+  await q.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+  await q.goto('http://localhost:8765/app/wichtel.html?von=landing&utm_source=whatsapp');
+  await q.waitForSelector('#s-auswahl:not([hidden])', {timeout:5000}).catch(()=>{});
+  ok(await q.locator('#s-auswahl').isVisible() && !(await q.locator('#s-start').isVisible()), '?von=landing: gleich „Wie viele Geschichten?“');
+  const r2=await br.newPage({viewport:{width:360,height:740}});
+  await r2.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+  await r2.goto('http://localhost:8765/app/wichtel.html');
+  await r2.waitForSelector('#s-start:not([hidden])', {timeout:5000}).catch(()=>{});
+  ok(await r2.locator('#s-start').isVisible(), 'ohne Parameter: Startbildschirm wie bisher');
   await br.close();
   process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

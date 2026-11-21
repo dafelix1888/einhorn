@@ -409,7 +409,10 @@
       $('vorlagen').addEventListener('click', function(){ messen('wichtel_template_downloaded', {}, 'vorlagen'); });
       window.addEventListener('afterprint', function(){ document.body.classList.remove('brief-druck'); });
       $('drucken').onclick=function(){ messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan'); document.body.classList.remove('brief-druck'); planZeichnen(); window.print(); };
-      zeige(Math.max(0, Math.min(6, +wahl.schritt||0)));
+      // Von der Landingpage (UNICORN-148): Dort stand schon „Los geht's“, deshalb gleich die Auswahl zeigen.
+      var start=Math.max(0, Math.min(6, +wahl.schritt||0));
+      if(!start && /[?&]von=landing(&|$)/.test(location.search)) start=1;
+      zeige(start);
       // Angemeldet: Plan mit dem Konto abgleichen. Kam vom Konto etwas Neueres, neu zeichnen (zweites Gerät).
       if(window.WichtelKonto && WichtelKonto.angemeldet()) WichtelKonto.abgleichen().then(function(neu){
         var a=laden(); if(neu && a && a.nr && WK.gueltig(a.erster) && WK.gueltig(a.letzter)){ var s=wahl.schritt; for(var k in wahl) if(a[k]!==undefined) wahl[k]=a[k]; wahl.nr=WK.auswahl(wahl.nr); zuletzt=kern(wahl); zeige(s||5); }
