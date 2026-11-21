@@ -37,6 +37,14 @@ ok(videos.includes(5), 'Geschichte 5 hat ein Video');
 ok(videos.includes(6), 'Geschichte 6 hat ein Video');
 ok(videos.includes(7), 'Geschichte 7 hat ein Video');
 ok(videos.includes(8), 'Geschichte 8 hat ein Video');
+// Trailer (UNICORN-138): hochkant, 20 bis 30 Sekunden, klein genug fürs Handy, auf der Einstiegsseite eingebunden
+const tr=path.join(APP,'themen','wichtel','trailer.mp4');
+ok(groesse('themen/wichtel/trailer.mp4')>1*MB && groesse('themen/wichtel/trailer.mp4')<8*MB, 'Trailer liegt da und ist kleiner als 8 MB');
+const kopf=fs.existsSync(tr)?fs.readFileSync(tr).subarray(0,64*KB).toString('latin1'):'';
+ok(kopf.indexOf('moov')>=0, 'Trailer startet sofort (Index am Dateianfang)');
+const seite=fs.readFileSync(path.join(APP,'wichtel.html'),'utf8');
+ok(/<video[^>]+id="trailer"[^>]+src="themen\/wichtel\/trailer\.mp4"/.test(seite), 'Einstiegsseite zeigt den Trailer');
+ok(/id="trailer"[^>]+poster="themen\/wichtel\/einstieg\.jpg"[^>]+playsinline[^>]+preload="none"/.test(seite), 'Trailer mit Startbild, im Bild abspielbar, lädt erst beim Antippen');
 console.log('Videos fertig: '+[1].concat(videos).join(', '));
 console.log('Bildergeschichten fertig: '+[1].concat(fertig).join(', '));
 process.exit(fehler?1:0);
