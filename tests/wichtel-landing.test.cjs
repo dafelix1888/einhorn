@@ -9,7 +9,7 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
 // Zwischenstand (Lauf 23:14-m0f5): Marketers Änderungen aus PR #38 (Marketer) nachgezogen, weil Unicorn-Läufe das Marketer-Repo nicht lesen dürfen.
 // Marketers Prüfsumme bac18e51… ist noch nicht erreicht; sobald die Datei im Ticket liegt, hier wieder Marketers sha256 eintragen.
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='0ddad1da21f5c70fe3a3885534e5d11d03c6c6f48fed0cf591a79be0d941f0b4', 'wichtel/index.html ist die geprüfte Fassung (MAR-75)');
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='bac18e512b5fdcc18a0d245fcc1e4e7c49c84f7c3604c17804451176ec47a29f', 'wichtel/index.html ist die geprüfte Fassung (MAR-75)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');
