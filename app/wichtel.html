@@ -363,7 +363,7 @@
     e.hidden=false;
     if(!WKo.angemeldet()){ e.innerHTML='Die erste Geschichte geht ohne Konto. Ab der zweiten meldet ihr euch einmal an, dann ist euer Plan auf Handy und Tablet gleich.'; return; }
     e.innerHTML='Im Konto gespeichert: <b>'+esc((Konto.sitzung()||{}).email||'')+'</b>'+
-      '<label><input type="checkbox" id="konto-erinnern"'+(WKo.erinnertGemerkt()?' checked':'')+'><span>Bommi darf mich erinnern<br><small class="leise">Eine Mail am Vorabend jeder Geschichte und zwei Mails mit der Bitte um eure Meinung.</small></span></label>';
+      '<label><input type="checkbox" id="konto-erinnern"'+(WKo.erinnertGemerkt()?' checked':'')+'><span>Bommi darf mich per Mail erinnern<br><small class="leise">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit.</small></span></label>';
     $('konto-erinnern').onchange=function(ev){ WKo.erinnern(ev.target.checked); };
   }
   function vorbZeichnen(){
