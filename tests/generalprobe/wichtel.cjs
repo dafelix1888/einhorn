@@ -167,7 +167,33 @@ async function codeHolen() {
   });
 
   await schritt('Mails: Erinnerung am Vorabend ausgelöst', async () => ({ offen: 'Server-Teil von UNICORN-139 noch nicht in Supabase eingespielt; Prüfung folgt' }));
-  await schritt('Beitrags-Link', async () => ({ offen: 'gibt es noch nicht (UNICORN-139, Feedback-Mails)' }));
+  await schritt('Feedback und Beitrags-Link: Abschicken zählt, Beitrag führt zu PayPal', async () => {   // UNICORN-139/140
+    // Kein echtes Feedback: meinung_geben wird abgefangen (sonst Eintrag in `meinungen` und Mail an Felix). PayPal wird nicht geladen.
+    const F = await geraet();
+    try {
+      let meinung = 0, paypal = '';
+      const ereignisse = [];   // was die Seiten messen wollen (window.wichtelMessung), auch wenn m.js lokal fehlt
+      await F.c.exposeFunction('gpEreignis', n => ereignisse.push(n));
+      await F.c.addInitScript(() => { const a = []; a.push = function (e) { try { window.gpEreignis(e.name); } catch (x) {} return Array.prototype.push.call(this, e); }; window.wichtelMessung = a; });
+      await F.c.route(SUPA + '/rest/v1/rpc/meinung_geben**', r => { meinung++; r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }); });
+      await F.c.route('https://www.paypal.com/**', r => { paypal = r.request().url(); r.fulfill({ status: 200, contentType: 'text/html', body: '<p>PayPal (Prüflauf)</p>' }); });
+      await F.p.goto(BASIS + '/app/wichtel-feedback.html?m=1&pruefung=praxis'); await F.p.waitForSelector('#sterne [data-stern="5"]', { timeout: 15000 });
+      pruefe(await breit(F.p), 'Feedback-Seite ragt seitlich heraus');
+      await F.p.click('#sterne [data-stern="5"]'); await F.p.click('#senden');
+      await F.p.waitForSelector('#danke:not([hidden])', { timeout: 10000 });
+      pruefe(meinung === 1, 'Abschicken hat meinung_geben ' + meinung + '-mal aufgerufen');
+      await bild(F.p, '9-feedback-danke');
+      await F.p.waitForTimeout(800);
+      await F.p.click('#beitrag');
+      await F.p.waitForURL(/paypal\.com/, { timeout: 10000 });
+      pruefe(/paypal\.com\/qrcodes\//.test(paypal), 'Beitrag führt nicht zum PayPal-Link');
+      await F.p.waitForTimeout(500);
+      const m = F.mess.join('\n') + '\n' + ereignisse.join('\n');
+      pruefe(m.includes('wichtel_feedback_sent'), 'Abschicken wird nicht gezählt');
+      pruefe(m.includes('wichtel_contribution_clicked'), 'Klick auf den Beitrag wird nicht gezählt');
+      return { info: '5 Sterne, Danke-Seite, PayPal erreicht, 2 Ereignisse' };
+    } finally { await F.c.close(); }
+  });
   await schritt('Herunterladen (ohne Internet spielen)', async () => {   // UNICORN-145: Paket Klein laden, dann ohne Netz Geschichte 1
     const G = await geraet({ 'sj.wichtel': JSON.stringify({ schritt: 5, paket: 'klein', nr: [1, 2, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-22', eigene: {} }) });
     try {

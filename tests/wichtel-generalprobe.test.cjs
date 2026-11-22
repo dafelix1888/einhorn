@@ -11,11 +11,12 @@ ok(fn.includes("'/.github/workflows/generalprobe.yml@refs/heads/main'"), 'Edge F
 ok(fn.includes("PUBLIKUM = 'schatzweg-generalprobe'") && sk.includes('audience=schatzweg-generalprobe'), 'Ausweis-Publikum stimmt überein');
 ok(/TESTKONTO = '[^']+'/.test(fn) && !/email:\s*body|req\.json\(\)\)\.email/.test(fn), 'Edge Function: nur das feste Testkonto, keine Adresse von außen');
 ok(sk.includes("/auth/v1/otp**") && sk.includes('r.fulfill'), 'Prüflauf schickt keine echte Mail');
+ok(sk.includes("/rest/v1/rpc/meinung_geben**"), 'Prüflauf schreibt kein echtes Feedback (keine Mail an Felix)');
 const aus=path.join(require('os').tmpdir(),'generalprobe-test');
 try{ execFileSync(process.execPath,[path.join(__dirname,'generalprobe/wichtel.cjs')],{env:{...process.env, BASIS:process.env.BASIS||'http://localhost:8765', AUSGABE:aus, ACTIONS_ID_TOKEN_REQUEST_URL:'', ACTIONS_ID_TOKEN_REQUEST_TOKEN:''}, stdio:'inherit', timeout:200000}); }catch(e){}
 const e=JSON.parse(fs.readFileSync(path.join(aus,'ergebnis.json'),'utf8'));
 const st=n=>(e.find(x=>x.schritt.startsWith(n))||{}).stand;
-for(const n of ['Landingpage','Auswahl und Zeitplan','Material besorgen','Geschichten 2 bis 8: alle Dateien','Geschichte 2 ohne Konto','Herunterladen','Keine Skriptfehler']) ok(st(n)==='gruen', 'lokal grün: '+n);
+for(const n of ['Landingpage','Auswahl und Zeitplan','Material besorgen','Geschichten 2 bis 8: alle Dateien','Geschichte 2 ohne Konto','Herunterladen','Feedback und Beitrags-Link','Keine Skriptfehler']) ok(st(n)==='gruen', 'lokal grün: '+n);
 ok(st('Anmeldung')==='offen', 'ohne Ausweis: Anmeldung offen, nicht rot');
 ok(e.length===13, '13 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
