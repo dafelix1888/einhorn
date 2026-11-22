@@ -479,20 +479,21 @@ create table if not exists public.wichtel_texte (
   titel  text not null,
   aufbau jsonb not null
 );
+alter table public.wichtel_texte add column if not exists material text not null default '';
 alter table public.wichtel_texte enable row level security;
 revoke all on public.wichtel_texte from anon, authenticated;
 
 -- wichtel_texte:anfang (erzeugt mit stimmen/wichtel-mail-texte.cjs)
-insert into public.wichtel_texte (nr, titel, aufbau) values
-  (1, 'Bommi zieht ein', '["Wichteltür unten an eine Wand stellen oder kleben, den kleinen Karton davor.","Etwas Puderzucker oder Mehl auf den Boden streuen, einen Hausschuh umgekippt daneben legen.","Den Brief von Oma Mooswinkel, die Wollschnur und einen roten Bommel vor die Tür legen.","Zum Schluss: einen roten Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
-  (2, 'Der Keks-Krümel-Krimi', '["Die kleine Keksdose offen hinstellen, Kekskrümel als Spur bis zu einem Schrank streuen.","Einen weißen Bommel neben die Dose legen, als hätte Bommi ihn verloren.","Hinter den Schrank einen halben Keks legen, dazu den Brief und einen hellbraunen Bommel.","Zum Schluss: einen hellbraunen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
-  (3, 'Flitz buddelt im Blumentopf', '["Etwas Erde aus einem Blumentopf auf eine Unterlage streuen, die kleine Bank und den Besen danebenstellen.","Fünf Walnüsse in der Schale oder Kastanien in der Wohnung verstecken, zum Beispiel in einem Hausschuh oder einer Tasse. Sie sind zum Suchen, nicht zum Essen.","Den Brief und einen grünen Bommel auf die Bank legen.","Zum Schluss: einen grünen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
-  (4, 'Der große Waschtag', '["Eine Wollfaden-Leine zwischen zwei Gegenstände spannen und die kleinen Socken mit Klammern aufhängen.","Die Waschmittel-Vorlage oder eine kleine Flasche aus dem Kinderzimmer umgekippt hinlegen, etwas Watte als Schaum daneben.","Ein paar Socken durcheinander auf den Boden legen, dazu den Brief und einen hellblauen Bommel.","Zum Schluss: einen hellblauen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
-  (5, 'Die Nachtbaustelle', '["Die Mini-Baustelle mit Absperrband und Schildern aufbauen, ein paar Bauklötze als halbe Höhle.","Einen Helm oder eine Kappe aus Papier dazulegen, etwas Moos oder Watte in die Höhle.","Den Brief und einen gelben Bommel vor die Höhle legen.","Zum Schluss: einen gelben Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
-  (6, 'Die Mehlschnee-Panne', '["Die Mini-Backstube auf ein Tablett stellen und etwas Mehl darüberstreuen.","Eine Papierkugel aus der Druckvorlage in drei Stücke reißen und unter ein Tuch legen. Bitte keine echte Glaskugel.","Den Koffer halb gepackt danebenstellen, dazu den Brief und einen weißen Bommel.","Zum Schluss: einen weißen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
-  (7, 'Fina kann alles besser', '["Die Mini-Malstube aufbauen, daneben zwei winzige Bilder, eins schön und eins krumm gemalt.","Einen Glitzer-Bommel oder ein Stück Alufolie halb in Bommis Koffer oder eine Schachtel stecken.","Den Brief und einen violetten Bommel neben die Bilder legen.","Zum Schluss: einen violetten Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb),
-  (8, 'Die Bommel-Kette', '["Die Bommel-Kette mit allen gesammelten Bommeln ins Fenster hängen, die Mini-Lichterkette dazu.","Die Mini-Ski an die Wichteltür lehnen, die Tür einen Spalt offen lassen.","Einen großen weißen Bommel, einen goldenen Bommel und den Brief aufs Fensterbrett legen.","Zum Schluss: einen goldenen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb)
-on conflict (nr) do update set titel = excluded.titel, aufbau = excluded.aufbau;
+insert into public.wichtel_texte (nr, titel, aufbau, material) values
+  (1, 'Bommi zieht ein', '["Wichteltür unten an eine Wand stellen oder kleben, den kleinen Karton davor.","Etwas Puderzucker oder Mehl auf den Boden streuen, einen Hausschuh umgekippt daneben legen.","Den Brief von Oma Mooswinkel, die Wollschnur und einen roten Bommel vor die Tür legen.","Zum Schluss: einen roten Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Wichteltür-Set mit Baustelle (oder: Tür aus Pappe oder Druckvorlage) und Brief von Oma Mooswinkel (ausgedruckt)'),
+  (2, 'Der Keks-Krümel-Krimi', '["Die kleine Keksdose offen hinstellen, Kekskrümel als Spur bis zu einem Schrank streuen.","Einen weißen Bommel neben die Dose legen, als hätte Bommi ihn verloren.","Hinter den Schrank einen halben Keks legen, dazu den Brief und einen hellbraunen Bommel.","Zum Schluss: einen hellbraunen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Mini-Keksdose mit Keksen (oder: Flaschendeckel als Dose, echte Keksbrösel) und Brief von Oma Mooswinkel (ausgedruckt)'),
+  (3, 'Flitz buddelt im Blumentopf', '["Etwas Erde aus einem Blumentopf auf eine Unterlage streuen, die kleine Bank und den Besen danebenstellen.","Fünf Walnüsse in der Schale oder Kastanien in der Wohnung verstecken, zum Beispiel in einem Hausschuh oder einer Tasse. Sie sind zum Suchen, nicht zum Essen.","Den Brief und einen grünen Bommel auf die Bank legen.","Zum Schluss: einen grünen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Mini-Garten (oder: Bank aus Eisstielen, Besen aus Zahnstocher und Wollfaden) und Brief von Oma Mooswinkel (ausgedruckt)'),
+  (4, 'Der große Waschtag', '["Eine Wollfaden-Leine zwischen zwei Gegenstände spannen und die kleinen Socken mit Klammern aufhängen.","Die Waschmittel-Vorlage oder eine kleine Flasche aus dem Kinderzimmer umgekippt hinlegen, etwas Watte als Schaum daneben.","Ein paar Socken durcheinander auf den Boden legen, dazu den Brief und einen hellblauen Bommel.","Zum Schluss: einen hellblauen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Wichtel-Kleidung mit Wäscheleine (oder: Leine aus Wollfaden, Büroklammern, eine kleine Flasche aus dem Kinderzimmer) und Brief von Oma Mooswinkel (ausgedruckt)'),
+  (5, 'Die Nachtbaustelle', '["Die Mini-Baustelle mit Absperrband und Schildern aufbauen, ein paar Bauklötze als halbe Höhle.","Einen Helm oder eine Kappe aus Papier dazulegen, etwas Moos oder Watte in die Höhle.","Den Brief und einen gelben Bommel vor die Höhle legen.","Zum Schluss: einen gelben Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Baustelle aus dem Tür-Set (oder: Bauklotz, Zahnstocher, rot-weißes Klebeband) und Brief von Oma Mooswinkel (ausgedruckt)'),
+  (6, 'Die Mehlschnee-Panne', '["Die Mini-Backstube auf ein Tablett stellen und etwas Mehl darüberstreuen.","Eine Papierkugel aus der Druckvorlage in drei Stücke reißen und unter ein Tuch legen. Bitte keine echte Glaskugel.","Den Koffer halb gepackt danebenstellen, dazu den Brief und einen weißen Bommel.","Zum Schluss: einen weißen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Mini-Backstube (oder: Nudelholz aus Wattestäbchen, Backblech aus Alufolie) und Brief von Oma Mooswinkel (ausgedruckt)'),
+  (7, 'Fina kann alles besser', '["Die Mini-Malstube aufbauen, daneben zwei winzige Bilder, eins schön und eins krumm gemalt.","Einen Glitzer-Bommel oder ein Stück Alufolie halb in Bommis Koffer oder eine Schachtel stecken.","Den Brief und einen violetten Bommel neben die Bilder legen.","Zum Schluss: einen violetten Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Mini-Malstube (oder: Bild in Briefmarken-Größe malen) und Brief von Oma Mooswinkel (ausgedruckt)'),
+  (8, 'Die Bommel-Kette', '["Die Bommel-Kette mit allen gesammelten Bommeln ins Fenster hängen, die Mini-Lichterkette dazu.","Die Mini-Ski an die Wichteltür lehnen, die Tür einen Spalt offen lassen.","Einen großen weißen Bommel, einen goldenen Bommel und den Brief aufs Fensterbrett legen.","Zum Schluss: einen goldenen Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da."]'::jsonb, 'Mini-Lichterkette, 90 cm (oder: normale Lichterkette oder Taschenlampe), Mini-Ski (oder: Ski aus zwei Eisstielen) und Brief von Oma Mooswinkel (ausgedruckt)')
+on conflict (nr) do update set titel = excluded.titel, aufbau = excluded.aufbau, material = excluded.material;
 -- wichtel_texte:ende
 
 -- Welche Mail ging an wen (art: erinnerung, feedback1, feedback2). Fällt mit der Zeile in wichtel weg (31. Januar).
@@ -525,7 +526,7 @@ begin
   select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
   if coalesce(btrim(schluessel), '') = '' then return 0; end if;
   for r in
-    select w.owner, w.abmelde, t.nr, t.titel, t.aufbau, u.email
+    select w.owner, w.abmelde, t.nr, t.titel, t.aufbau, t.material, u.email
     from public.wichtel w
     join auth.users u on u.id = w.owner
     cross join lateral jsonb_each_text(coalesce(w.daten->'termine', '{}'::jsonb)) as e(k, d)
@@ -543,26 +544,32 @@ begin
       ab := 'https://schatzweg.de/app/abbestellen.html?t=' || r.abmelde;
       select string_agg(i || '. ' || s, E'\n' order by i), string_agg('<li>' || public.wichtel_html(s) || '</li>', '' order by i)
         into schritte, schritte_html
-        from jsonb_array_elements_text(r.aufbau) with ordinality as a(s, i);
+        from jsonb_array_elements_text(r.aufbau) with ordinality as a(s, i)
+        where i <= 3;   -- der vierte Schritt (Bommel) steht in Marketers Text als eigene Zeile
       perform net.http_post(
         url := 'https://api.brevo.com/v3/smtp/email',
         body := jsonb_build_object(
           'sender', jsonb_build_object('name', 'Bommi von Schatzweg', 'email', 'code@schatzweg.de'),
           'to', jsonb_build_array(jsonb_build_object('email', r.email)),
           'subject', 'Morgen kommt Bommi: ' || r.titel,
+          -- Text von Marketer (MAR-74, Abschnitt 4.4; UNICORN-139, Kommentar vom 22.11.)
           'textContent', 'Hallo,' || E'\n\n'
-            || 'morgen kommt Bommi mit der Geschichte „' || r.titel || '“. Heute Abend, wenn die Kinder schlafen, baut ihr auf:' || E'\n\n'
-            || schritte || E'\n\n'
-            || 'Material und den Brief von Oma Mooswinkel zum Drucken findet ihr hier:' || E'\n' || link || E'\n\n'
-            || 'Morgen früh zeigt ihr den Kindern die Geschichte auf dem Tablet.' || E'\n\n'
-            || 'Viel Freude!' || E'\n' || 'Bommi (und Schatzweg)' || E'\n\n'
-            || 'Keine Erinnerungen mehr? Hier abbestellen: ' || ab,
+            || 'morgen früh wartet Geschichte ' || r.nr || ': „' || r.titel || '“.' || E'\n\n'
+            || 'Leg heute Abend bereit: ' || r.material || E'\n\n'
+            || 'So baust du auf:' || E'\n' || schritte || E'\n\n'
+            || 'Und nicht vergessen: einen neuen Bommel dazulegen.' || E'\n\n'
+            || 'Material und Brief ansehen: ' || link || E'\n\n'
+            || 'Viel Freude morgen früh!' || E'\n' || 'Bommi von Schatzweg' || E'\n\n'
+            || 'Du willst keine Erinnerung mehr? Abbestellen: ' || ab,
           'htmlContent', '<div style="font-family:sans-serif;font-size:16px;line-height:1.5;max-width:520px">'
-            || '<p>Hallo,</p><p>morgen kommt Bommi mit der Geschichte <b>„' || public.wichtel_html(r.titel) || '“</b>. Heute Abend, wenn die Kinder schlafen, baut ihr auf:</p>'
-            || '<ol>' || schritte_html || '</ol>'
+            || '<span style="display:none;max-height:0;overflow:hidden">In zwei Minuten aufgebaut. Hier ist, was du brauchst.</span>'
+            || '<p>Hallo,</p><p>morgen früh wartet Geschichte ' || r.nr || ': <b>„' || public.wichtel_html(r.titel) || '“</b>.</p>'
+            || '<p><b>Leg heute Abend bereit:</b> ' || public.wichtel_html(r.material) || '</p>'
+            || '<p><b>So baust du auf:</b></p><ol>' || schritte_html || '</ol>'
+            || '<p>Und nicht vergessen: einen neuen Bommel dazulegen.</p>'
             || '<p><a href="' || link || '" style="display:inline-block;background:#c0392b;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none">Material und Brief ansehen</a></p>'
-            || '<p>Morgen früh zeigt ihr den Kindern die Geschichte auf dem Tablet.</p><p>Viel Freude!<br>Bommi (und Schatzweg)</p>'
-            || '<p style="font-size:13px;color:#777">Keine Erinnerungen mehr? <a href="' || ab || '" style="color:#777">Hier abbestellen</a>.</p></div>',
+            || '<p>Viel Freude morgen früh!<br>Bommi von Schatzweg</p>'
+            || '<p style="font-size:13px;color:#777">Du willst keine Erinnerung mehr? <a href="' || ab || '" style="color:#777">Abbestellen</a></p></div>',
           'headers', jsonb_build_object('List-Unsubscribe', '<' || ab || '>'),
           'tags', jsonb_build_array('wichtel-erinnerung')),
         headers := jsonb_build_object('api-key', btrim(schluessel), 'Content-Type', 'application/json', 'accept', 'application/json'),
