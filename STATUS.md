@@ -4,6 +4,7 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**22. November früh, UNICORN-154 (Post-Bilder Woche 3):** 12 weitere Bilder in `app/themen/wichtel/posts/` (`morgen-`, `standbild-`, `pin-` je für g5 bis g8), erzeugt mit Marketers `motive_woche3.py` (Skript nicht im Repo). Alle 12 byte-gleich mit Marketers Prüfsummen. Test `tests/wichtel-posts.test.cjs` erweitert.
 **22. November früh, UNICORN-138 (Rand im Video):** G3 und G8 randlos geschnitten mit `stimmen/wichtel-randlos.py` (misst den Buchseiten-Rand je Abschnitt und vergrößert den Abschnitt gleichmäßig, Ton bleibt, kein Guthaben). Test `tests/wichtel-randlos.test.cjs`. Offen: G4 Bild 3, G5 und G6 Bild 3 haben einen weichen Rand, der Automat schneidet dort Köpfe ab; Ausschnitt von Hand festlegen. Trailer nicht betroffen (nutzt G3 nur aus Clip 1). Service Worker v132.
 
 **22. November früh, UNICORN-140 (Messung), Trailer:** Der Trailer im Einstieg von `wichtel.html` sendet `wichtel_trailer_started` und `wichtel_trailer_completed` mit `ort:'app'` (einmal je Seitenaufruf), gleiche Namen wie Marketers Landingpage (`ort:'landing'`). Offen bleiben `wichtel_feedback_sent` und `wichtel_contribution_clicked` (mit UNICORN-139) und der Testlauf in Marketers Datenbank (Generalprobe). Test `tests/wichtel-messung.test.cjs`. Service Worker v131.
