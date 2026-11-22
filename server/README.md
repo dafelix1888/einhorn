@@ -33,3 +33,7 @@ Damit Eltern ihre Party geschützt speichern und teilen können. Ohne diese Schr
 ## Testen
 
 `tests/t-konto.cjs` (außerhalb des Repos) spielt alles gegen ein nachgebautes Supabase durch: Anmelden, Links je Rolle, Gast ohne Route, Sperren, zweites Gerät, fremdes Konto, Löschen. `supabase.sql` ist gegen PostgreSQL 16 mit nachgebauten Supabase-Rollen geprüft.
+
+## Edge Function `pruef-anmeldung` (UNICORN-151)
+
+Gibt dem Workflow „Generalprobe“ einen Anmelde-Code für das feste Testkonto `generalprobe@schatzweg.de`, ohne Postfach und ohne Schlüssel: Der Lauf zeigt einen Ausweis von GitHub (OIDC, nur `generalprobe.yml` auf `main`), die Funktion prüft ihn und erzeugt den Code mit dem eingebauten Service-Schlüssel. Es geht keine Mail raus. Einspielen mit JWT-Prüfung aus (`verify_jwt=false`), die Funktion prüft selbst.

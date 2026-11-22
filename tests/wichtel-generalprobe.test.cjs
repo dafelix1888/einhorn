@@ -1,0 +1,21 @@
+// Generalprobe Wichtel (UNICORN-151): Prüflauf und Edge Function passen zusammen, der Lauf geht lokal bis zur Anmeldung durch.
+// Gegen schatzweg.de läuft er im Workflow „Generalprobe“. Hier lokal ohne Ausweis: Anmeldung und was daran hängt sind „offen“.
+const fs=require('fs'), path=require('path'), { execFileSync }=require('child_process');
+const R=path.join(__dirname,'..');
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+const wf=fs.readFileSync(path.join(R,'.github/workflows/generalprobe.yml'),'utf8');
+const fn=fs.readFileSync(path.join(R,'server/functions/pruef-anmeldung/index.ts'),'utf8');
+const sk=fs.readFileSync(path.join(__dirname,'generalprobe/wichtel.cjs'),'utf8');
+ok(/id-token:\s*write/.test(wf), 'Workflow darf einen Ausweis holen (id-token: write)');
+ok(fn.includes("'/.github/workflows/generalprobe.yml@refs/heads/main'"), 'Edge Function nimmt nur diesen Workflow auf main');
+ok(fn.includes("PUBLIKUM = 'schatzweg-generalprobe'") && sk.includes('audience=schatzweg-generalprobe'), 'Ausweis-Publikum stimmt überein');
+ok(/TESTKONTO = '[^']+'/.test(fn) && !/email:\s*body|req\.json\(\)\)\.email/.test(fn), 'Edge Function: nur das feste Testkonto, keine Adresse von außen');
+ok(sk.includes("/auth/v1/otp**") && sk.includes('r.fulfill'), 'Prüflauf schickt keine echte Mail');
+const aus=path.join(require('os').tmpdir(),'generalprobe-test');
+try{ execFileSync(process.execPath,[path.join(__dirname,'generalprobe/wichtel.cjs')],{env:{...process.env, BASIS:process.env.BASIS||'http://localhost:8765', AUSGABE:aus, ACTIONS_ID_TOKEN_REQUEST_URL:'', ACTIONS_ID_TOKEN_REQUEST_TOKEN:''}, stdio:'inherit', timeout:200000}); }catch(e){}
+const e=JSON.parse(fs.readFileSync(path.join(aus,'ergebnis.json'),'utf8'));
+const st=n=>(e.find(x=>x.schritt.startsWith(n))||{}).stand;
+for(const n of ['Landingpage','Auswahl und Zeitplan','Material besorgen','Geschichten 2 bis 8: alle Dateien','Geschichte 2 ohne Konto','Keine Skriptfehler']) ok(st(n)==='gruen', 'lokal grün: '+n);
+ok(st('Anmeldung')==='offen', 'ohne Ausweis: Anmeldung offen, nicht rot');
+ok(e.length===13, '13 Schritte im Ergebnis');
+console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

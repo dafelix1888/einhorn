@@ -1,0 +1,48 @@
+# Generalprobe Wichtel Bommi (UNICORN-151): der ganze Weg der Eltern auf schatzweg.de im Handy-Format (iPhone).
+# Läuft nach jeder Veröffentlichung, einmal am Tag und von Hand (Actions → Generalprobe → Run workflow).
+# Ergebnis je Schritt (grün/rot/offen) steht in der Zusammenfassung des Laufs und im Anhang „generalprobe“.
+# Anmeldung ohne Postfach und ohne Schlüssel: GitHub stellt dem Lauf einen Ausweis aus (id-token), die
+# Edge Function „pruef-anmeldung“ gibt dafür einen Code für das feste Testkonto (server/functions/pruef-anmeldung).
+name: Generalprobe
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Cloudflare]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '37 4 * * *'
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: generalprobe
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright installieren
+        working-directory: tests
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Generalprobe auf schatzweg.de
+        env:
+          TZ: Europe/Berlin
+          BASIS: https://schatzweg.de
+          AUSGABE: ${{ runner.temp }}/generalprobe
+          NODE_PATH: ${{ github.workspace }}/tests/node_modules
+        run: node tests/generalprobe/wichtel.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generalprobe
+          path: ${{ runner.temp }}/generalprobe
+          retention-days: 14
