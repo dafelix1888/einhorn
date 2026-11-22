@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Wichtel: hellen Buchseiten-Rand im fertigen Video wegschneiden (UNICORN-138, Abnahme UNICORN-158).
 
-Aufruf:  python3 stimmen/wichtel-randlos.py <video.mp4> [ziel.mp4]   (ohne Ziel: nur messen)
+Aufruf:  python3 stimmen/wichtel-randlos.py <video.mp4> [ziel.mp4] [hand]   (ohne Ziel: nur messen)
+
+hand (optional): Ausschnitt je Abschnitt von Hand, für Bilder mit weichem, gemaltem Rand, wo der Automat
+Köpfe abschneiden würde. Fünf Einträge mit Komma: "auto", "-" (nicht schneiden) oder "mx:oben:hoehe"
+(Mitte x, Oberkante y, Höhe in Pixeln, Breite folgt aus 9:16). Beispiel: auto,auto,auto,-,360:100:1180
 
 Das Video besteht aus 5 Abschnitten (siehe wichtel-video.sh): Bild 1 (0-3,5 s), Clip 1, Clip 2, Clip 3
 (je 8 s) und das Schlussbild (ab 27,5 s). Je Abschnitt wird der Rand gemessen (cremefarbenes Papier:
@@ -80,6 +84,17 @@ def main():
         k = abschnitt(i)
         maxi[k] = [max(x, y) for x, y in zip(maxi[k], rand(a))]
     boxen = [ausschnitt(*m) for m in maxi]
+    if len(sys.argv) > 3:
+        teile = sys.argv[3].split(",")
+        assert len(teile) == 5, "hand braucht 5 Einträge"
+        for k, t in enumerate(teile):
+            if t == "-":
+                boxen[k] = None
+            elif t != "auto":
+                mx, y, h = (float(v) for v in t.split(":"))
+                w = h * 9 / 16
+                assert mx - w / 2 >= 0 and mx + w / 2 <= W and y >= 0 and y + h <= H, "Ausschnitt ragt aus dem Bild: " + t
+                boxen[k] = (mx - w / 2, y, mx + w / 2, y + h)
     for k, (m, b) in enumerate(zip(maxi, boxen)):
         zoom = f"{H / (b[3] - b[1]):.2f}" if b else "-"
         print(f"Abschnitt {k + 1}: Rand oben/unten/links/rechts {m}, Zoom {zoom}")
