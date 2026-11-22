@@ -34,6 +34,14 @@ ok(teil.includes("'tags', jsonb_build_array('wichtel-erinnerung')"), 'Eigener Br
 ok(/cron\.schedule\('wichtel-erinnerung', '3 17 \* \* \*'/.test(teil), 'Täglich 18:03 Uhr deutscher Zeit');
 ok(/limit 150/.test(teil), 'Höchstens 150 Mails je Lauf (Brevo-Tageslimit)');
 ok(!/spende/i.test(teil), 'Kein „Spende“');
+ok(teil.includes("'morgen früh wartet Geschichte ' || r.nr") && teil.includes("'Leg heute Abend bereit: ' || r.material") && teil.includes('Und nicht vergessen: einen neuen Bommel dazulegen.'), 'Mail-Text von Marketer (MAR-74 4.4): Geschichte, bereitlegen, Bommel');
+ok(teil.includes('In zwei Minuten aufgebaut. Hier ist, was du brauchst.'), 'Vorschau-Zeile von Marketer');
+ok(teil.includes('Bommi von Schatzweg') && teil.includes('Du willst keine Erinnerung mehr?'), 'Unterschrift und Abbestell-Satz von Marketer');
+ok(/where i <= 3;/.test(teil), 'Drei Aufbau-Schritte, der Bommel steht als eigene Zeile');
+{ const mat=require('../stimmen/wichtel-mail-texte.cjs').material;
+  ok([1,2,3,4,5,6,7,8].every(n=>/Brief von Oma Mooswinkel/.test(mat(n)) && !/\(\d+ Teile\)/.test(mat(n))), 'Material je Geschichte: Brief dabei, ohne Amazon-Klammern');
+  ok(!/Umzugskarton/.test(mat(1)) && /oder: /.test(mat(1)), 'Material: Extras fehlen, Selbstmach-Weg steht dabei'); }
+
 ok(/grant execute on function public\.wichtel_abbestellen\(uuid\) to anon/.test(teil) && /revoke all on function public\.wichtel_erinnerung\(date, uuid\) from public, anon, authenticated/.test(teil), 'Abbestellen für alle, Versand nur für den Server');
 
 // ---------- Abbestellen im Browser ----------
