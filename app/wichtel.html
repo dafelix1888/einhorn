@@ -26,6 +26,8 @@
   .knopf[disabled] { opacity:.45; cursor:default; }
   .unten { display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:18px; flex-wrap:wrap; }
   .unten .knopf:last-child { margin-left:auto; }
+  .neben { display:flex; flex-wrap:wrap; gap:4px 18px; margin:14px 0 0; }   /* Nebenwege als Textknopf (UNICORN-164) */
+  .neben .textknopf { background:none; border:0; padding:10px 0; min-height:44px; font:inherit; font-weight:700; color:var(--rot); cursor:pointer; }
   .wahl { display:grid; gap:10px; }
   .wahl button { font:inherit; color:inherit; text-align:left; background:var(--karte); border:2px solid var(--linie); border-radius:14px; padding:12px 14px; cursor:pointer; min-height:56px; }
   .wahl button b { display:block; font-size:1.05rem; }
@@ -158,10 +160,12 @@
     <div class="hinweis" id="knapp" hidden></div>
     <ul class="plan" id="plan"></ul>
     <p class="leise">Jeden Tag könnt ihr einzeln ändern. Gespeichert wird nur auf diesem Gerät.</p>
+    <p class="neben">
+      <button class="textknopf" type="button" id="material">Material besorgen</button>
+      <button class="textknopf" type="button" id="drucken">Plan ausdrucken</button>
+    </p>
     <div class="unten">
       <button class="knopf leer" type="button" data-zurueck>Zurück</button>
-      <button class="knopf leer" type="button" id="drucken">Plan ausdrucken</button>
-      <button class="knopf leer" type="button" id="material">Material besorgen</button>
       <button class="knopf" type="button" id="vorbereiten">Vorbereiten</button>
     </div>
   </section>
