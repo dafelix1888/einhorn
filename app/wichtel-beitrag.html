@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbf6ec">
+<title>Freiwilliger Beitrag · Schatzweg</title>
+<style>
+  body { margin:0; background:#fbf6ec; color:#3b2f25; font:17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:34rem; margin:0 auto; padding:48px 16px; text-align:center; }
+  a { color:#b8322a; font-weight:700; }
+</style>
+</head>
+<body>
+<!-- Weiterleitung zum freiwilligen Beitrag (UNICORN-140): zählt den Klick als wichtel_contribution_clicked (ort = von wo, z. B.
+     feedback1, feedback2 aus der Mail oder seite aus der Feedback-Seite) und geht dann zu PayPal. Ohne Namen, ohne Konto. -->
+<main>
+  <p>Einen Moment, es geht weiter zu PayPal.</p>
+  <p><a id="weiter" href="https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC">Weiter zu PayPal</a></p>
+</main>
+<script src="konto.js"></script>
+<script src="wichtel-messung.js"></script>
+<script>
+(function(){
+  'use strict';
+  var ziel=document.getElementById('weiter').href, von='';
+  try{ von=(new URLSearchParams(location.search).get('von')||'').replace(/[^a-z0-9-]/gi,'').slice(0,20); }catch(e){}
+  if(window.WichtelMessung) WichtelMessung.messen('wichtel_contribution_clicked', {ort:von||'unbekannt'}, 'beitrag');
+  // Kurz warten, damit das Ereignis rausgeht (fetch mit keepalive), dann weiter.
+  setTimeout(function(){ location.replace(ziel); }, 400);
+})();
+</script>
+</body>
+</html>

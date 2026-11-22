@@ -25,10 +25,11 @@
   .hinweis { color:#b8322a; min-height:1.5em; margin:8px 0 0; }
   .leise { color:#7a6a5a; font-size:.95rem; }
   a { color:#b8322a; }
+  a.knopf.zweit { box-sizing:border-box; text-align:center; text-decoration:none; background:#fff; color:#c0392b; border:2px solid #c0392b; }
 </style>
 </head>
 <body>
-<!-- Feedback-Seite der Bommi-Mails (UNICORN-139, Texte von Marketer). ?m=1 nach der dritten Geschichte, ?m=2 nach dem Schluss.
+<!-- Feedback-Seite der Bommi-Mails (UNICORN-139, Texte von Marketer). Messung: wichtel_feedback_sent (UNICORN-140). ?m=1 nach der dritten Geschichte, ?m=2 nach dem Schluss.
      Ohne Anmeldung, ohne Namen: landet wie das Feedback zur App in meinungen (wo = wichtel). -->
 <main>
   <div class="karte" id="karte">
@@ -46,11 +47,13 @@
     </form>
     <div id="danke" hidden>
       <h1>Danke! Bommi hat sich sehr gefreut.</h1>
+      <a class="knopf zweit" id="beitrag" href="wichtel-beitrag.html?von=seite">Freiwilligen Beitrag geben</a>
     </div>
   </div>
   <p class="leise">Ohne Namen, ohne Bezug zu eurem Konto. <a href="datenschutz.html#bommi">Datenschutz</a></p>
 </main>
 <script src="konto.js"></script>
+<script src="wichtel-messung.js"></script>
 <script>
 (function(){
   'use strict';
@@ -77,6 +80,8 @@
     Konto.meinungGeben(wahl, text, 'wichtel', m).then(function(ok){
       if(ok===false){ throw new Error('abgelehnt'); }
       document.getElementById('form').hidden=true; document.getElementById('danke').hidden=false;
+      // Messung (UNICORN-140): nur Sterne und welche Mail, nie der Text
+      if(window.WichtelMessung) WichtelMessung.messen('wichtel_feedback_sent', {sterne:wahl, mail:m==='nach-schluss'?2:1}, 'feedback');
     })['catch'](function(){ senden.disabled=false; hinweis.textContent='Das hat nicht geklappt. Bitte versucht es gleich noch einmal.'; });
   });
 })();

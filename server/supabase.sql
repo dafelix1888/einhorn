@@ -628,7 +628,9 @@ declare
   fb text;
   ab text;
   qr constant text := 'https://schatzweg.de/app/themen/wichtel/beitrag-qr.png';
-  beitrag constant text := 'https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC';
+  -- Der Knopf geht über schatzweg.de (zählt wichtel_contribution_clicked, UNICORN-140) weiter zu PayPal
+  -- (https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC, steht in app/wichtel-beitrag.html). Der QR-Code führt direkt zu PayPal.
+  beitrag text;
   betreff text;
   vorschau text;
   absatz text;
@@ -664,6 +666,7 @@ begin
       if art = 'feedback2' then insert into public.wichtel_mails (owner, art, nr) values (r.owner, 'feedback1', 0) on conflict do nothing; end if;
       fb := 'https://schatzweg.de/app/wichtel-feedback.html?m=' || right(art, 1) || '&utm_source=mail&utm_medium=email&utm_campaign=wichtel-' || art;
       ab := 'https://schatzweg.de/app/abbestellen.html?t=' || r.abmelde;
+      beitrag := 'https://schatzweg.de/app/wichtel-beitrag.html?von=' || art;
       if art = 'feedback1' then
         betreff := 'Drei Bommel an der Kette! Wie gefällt es euch?';
         vorschau := 'Drei kurze Fragen, eine Minute.';
