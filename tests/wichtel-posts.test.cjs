@@ -20,7 +20,11 @@ const SOLL={
   'advent-1.jpg':[1080,1350], 'pin-ideen.jpg':[1000,1500], 'morgen-g1.jpg':[1080,1350], 'pin-material.jpg':[1000,1500], 'reel-g1.jpg':[1080,1920],
   'pin-g1.jpg':[1000,1500], 'morgen-g2.jpg':[1080,1350], 'standbild-g2.jpg':[1080,1350], 'pin-g2.jpg':[1000,1500],
   'morgen-g3.jpg':[1080,1350], 'standbild-g3.jpg':[1080,1350], 'pin-g3.jpg':[1000,1500],
-  'morgen-g4.jpg':[1080,1350], 'standbild-g4.jpg':[1080,1350], 'pin-g4.jpg':[1000,1500]
+  'morgen-g4.jpg':[1080,1350], 'standbild-g4.jpg':[1080,1350], 'pin-g4.jpg':[1000,1500],
+  'morgen-g5.jpg':[1080,1350], 'standbild-g5.jpg':[1080,1350], 'pin-g5.jpg':[1000,1500],
+  'morgen-g6.jpg':[1080,1350], 'standbild-g6.jpg':[1080,1350], 'pin-g6.jpg':[1000,1500],
+  'morgen-g7.jpg':[1080,1350], 'standbild-g7.jpg':[1080,1350], 'pin-g7.jpg':[1000,1500],
+  'morgen-g8.jpg':[1080,1350], 'standbild-g8.jpg':[1080,1350], 'pin-g8.jpg':[1000,1500]
 };
 for(const [d,[w,h]] of Object.entries(SOLL)){
   const p=path.join(ORDNER,d);
