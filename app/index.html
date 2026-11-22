@@ -57,6 +57,16 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .kurz img{width:64px;height:64px}
 .kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px}
 @media (max-width:520px){ .kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px} .inhalt{padding:16px} }
+/* Produkt der Saison vorn (UNICORN-146): kommt aus themen/index.json „saison“, ohne Eintrag keine Kachel */
+.saison{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text);background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:12px;margin:0 0 20px;min-width:0}
+.saison:hover{background:var(--hover)}
+.saison img{width:84px;height:112px;object-fit:cover;object-position:50% 30%;border-radius:10px;flex:0 0 84px;display:block}
+.saison .s-text{min-width:0;flex:1}
+.saison b{display:block;font-size:1.15rem}
+.saison .s-zeile{display:block;color:var(--leise);font-size:.95rem;margin:2px 0 8px}
+.saison .s-unten{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.saison .s-knopf{background:var(--akzent-tief);color:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:.92rem}
+.saison small{color:var(--leise);font-size:.8rem}
 .kachel{position:relative;text-decoration:none;display:block;padding:10px;margin:-10px;border-radius:10px;min-width:0}
 .kachel:hover{background:var(--karte)}
 .kachel .bild{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
@@ -256,6 +266,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 (function(){
   'use strict';
   var THEMEN=[], TOUR={}, filter='alle', bibFilter='alle', suche='';
+  var SAISON=null;   // Produkt der Saison (UNICORN-146), aus themen/index.json
   var MERK='sj.merkliste';
   var FIG_FARBEN=['#9050C8','#E23A3F','#2B6FE0','#F28C1B','#3A9D4B','#27A7A0','#C2410C','#DB2777','#4F46E5'];
   var PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
@@ -369,13 +380,19 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       (frei?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
       '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p></a>';
   }
+  function saisonHtml(){
+    var x=SAISON; if(!x || suche) return '';
+    return '<a class="saison" href="'+esc(x.ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
+      '<span class="s-text"><b>'+esc(x.titel)+'</b><span class="s-zeile">'+esc(x.zeile||'')+'</span>'+
+      '<span class="s-unten"><span class="s-knopf">'+esc(x.knopf||'Ansehen')+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
+  }
   function startZeigen(){
     var h=new Date().getHours(), gruss=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
     var geplant=THEMEN.filter(function(t){ return party(t.id) || plan(t.id); });
     var l=THEMEN.filter(passt), da=l.filter(verfuegbar), bald=l.filter(function(t){ return !verfuegbar(t); });
     var chips=[['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen'],['3-6','3–6 Jahre'],['6-10','6–10 Jahre']];
     $('haupt').innerHTML='<div class="inhalt'+(suche?' sucht':'')+'">'+handyHtml()+'<div class="desk">'+
-      '<p class="gruss">'+gruss+'</p>'+
+      '<p class="gruss">'+gruss+'</p>'+saisonHtml()+
       '<div class="chips" style="margin:0 0 18px">'+chips.map(function(c){ return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+'</button>'; }).join('')+'</div>'+
       (geplant.length && !suche ? '<div class="kurzreihe">'+geplant.map(function(t){ return '<a class="kurz" href="'+(party(t.id)?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt="">'+esc(party(t.id)?partyName(party(t.id))+' · '+countdown(party(t.id)):t.titel)+'</a>'; }).join('')+'</div>' : '')+
       (!suche && filter==='alle'?'<h2 class="abschnitt">Charaktere</h2>'+figurReihe(figuren()):'')+
@@ -407,6 +424,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
         (n && !(tage<0) ? '<a class="dran0" href="party.html?thema='+tp.id+'#'+schrittAnker(n.id)+'"><span><em>Als Nächstes:</em> <b style="display:inline">'+esc(n.titel)+'</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '')+
         '</section>';
     }
+    h+=saisonHtml();   // ganz vorn; wer schon eine Party plant, behält „Deine Party“ oben (UNICORN-146)
     var t=THEMEN.filter(verfuegbar)[0];
     if(t && tp){
       h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Dein Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
@@ -540,6 +558,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js'); }catch(e){}
   j('themen/index.json').then(function(ix){
     THEMEN=ix.themen;
+    SAISON=ix.saison && ix.saison.ziel ? ix.saison : null;
     return Promise.all(THEMEN.filter(verfuegbar).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
   }).then(function(){ zeigen(); gaesteHolen(); })['catch'](function(e){ $('haupt').innerHTML='<p class="leer" style="margin:24px">Katalog lässt sich nicht laden: '+esc(e.message)+'</p>'; });
 })();

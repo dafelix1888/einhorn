@@ -1,6 +1,6 @@
 // Wichtel Bommi, Landingpage (UNICORN-148, MAR-75): Die Seite von Marketer liegt unverändert unter /wichtel/,
 // das Vorschaubild zum Teilen ist da, am Handy scrollt nichts seitlich, alle Links zeigen auf vorhandene Dateien.
-// Bis zum Start (UNICORN-146) bleibt /wichtel/ für Suchmaschinen gesperrt.
+// Seit dem Start (UNICORN-146) ist /wichtel/ für Suchmaschinen offen und steht in der Sitemap.
 const fs=require('fs'), path=require('path'), crypto=require('crypto');
 const { chromium } = require('playwright');
 const R=path.join(__dirname,'..');
@@ -25,9 +25,11 @@ ok(/<video id="trailer" src="\/app\/themen\/wichtel\/trailer\.mp4"/.test(html), 
 const pfade=[...html.matchAll(/(?:href|src|poster)="(\/[^"?#]*)/g)].map(m=>m[1]).filter(p=>p!=='/app/landing');
 pfade.forEach(p=>ok(fs.existsSync(path.join(R,p)), 'Datei da: '+p));
 
-// Bis UNICORN-146 gesperrt
-ok(/Disallow: \/wichtel/.test(fs.readFileSync(path.join(R,'robots.txt'),'utf8')), 'robots.txt sperrt /wichtel bis zum Start');
-ok(/\/wichtel\/\*\s+X-Robots-Tag: noindex/.test(fs.readFileSync(path.join(R,'_headers'),'utf8')), '_headers: noindex für /wichtel/ bis zum Start');
+// Seit UNICORN-146 offen
+ok(!/Disallow: \/wichtel/.test(fs.readFileSync(path.join(R,'robots.txt'),'utf8')), 'robots.txt sperrt /wichtel nicht mehr');
+ok(!/wichtel[^\n]*\n\s+X-Robots-Tag: noindex/.test(fs.readFileSync(path.join(R,'_headers'),'utf8')), '_headers: kein noindex mehr für /wichtel/');
+ok(!/name="robots"/.test(seite.toString()), 'Landingpage selbst ohne noindex');
+ok(fs.readFileSync(path.join(R,'sitemap.xml'),'utf8').includes('<loc>https://schatzweg.de/wichtel/</loc>'), 'Sitemap enthält /wichtel/');
 
 (async()=>{
   const br=await chromium.launch();

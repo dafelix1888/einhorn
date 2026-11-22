@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**22. November vormittags, UNICORN-146 (Start-Schalter), als Entwurf-PR, geht erst am Fr 27.11. live:** Produkt der Saison als Einstellung: `saison` in `app/themen/index.json` (Titel, Zeile, Knopf, klein, Ziel, Bild). `app/index.html` zeigt daraus eine Kachel ganz vorn (Handy: vor dem Abenteuer, aber unter „Deine Party“, falls eine geplant ist; Desktop: unter dem Gruß). Ohne Eintrag keine Kachel, also nach der Saison einfach entfernen. Dazu: `/wichtel` in `robots.txt` und `_headers` frei, `/wichtel/` in der Sitemap; `app/wichtel.html` und die übrigen Wichtel-Seiten behalten noindex im Kopf (Einstieg für Suchmaschinen ist die Landingpage). Tests `tests/wichtel-start.test.cjs`, `wichtel-landing` und `wichtel-plan` umgedreht. Am Start: PR auf „bereit“ stellen, gegen main aktualisieren, SW-Version neu erhöhen. Service Worker v135.
+
 **22. November früh, UNICORN-154 (Post-Bilder Woche 3):** 12 weitere Bilder in `app/themen/wichtel/posts/` (`morgen-`, `standbild-`, `pin-` je für g5 bis g8), erzeugt mit Marketers `motive_woche3.py` (Skript nicht im Repo). Alle 12 byte-gleich mit Marketers Prüfsummen. Test `tests/wichtel-posts.test.cjs` erweitert.
 **22. November morgens, UNICORN-138 (Rand G4 bis G6):** G4 Abschnitte 1 bis 3 automatisch randlos, G4 Bild 3, G5 und G6 Bild 3 mit Ausschnitt von Hand (neuer dritter Wert in `stimmen/wichtel-randlos.py`, Werte in `herstellung.md`). Dort bleibt der gemalte Papier-Hintergrund, Köpfe ganz. Test prüft jetzt G3 bis G6 und G8 (weiche Abschnitte ausgenommen).
 
