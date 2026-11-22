@@ -441,6 +441,8 @@
       var alt=laden(); wahl=neu();
       if(alt && alt.nr && WK.gueltig(alt.erster) && WK.gueltig(alt.letzter)){ for(var k in wahl) if(alt[k]!==undefined) wahl[k]=alt[k]; wahl.nr=WK.auswahl(wahl.nr); }
       $('los').onclick=function(){ zeige(1); };
+      // Trailer im Einstieg (UNICORN-140): gleiche Namen wie auf der Landingpage (MAR-77), hier mit ort 'app', einmal je Seitenaufruf.
+      var tr=$('trailer'); if(tr){ tr.addEventListener('play', function(){ messen('wichtel_trailer_started', {ort:'app'}, 'trailer-start'); }); tr.addEventListener('ended', function(){ messen('wichtel_trailer_completed', {ort:'app'}, 'trailer-ende'); }); }
       [].forEach.call(document.querySelectorAll('[data-weiter]'), function(b){ b.onclick=function(){ zeige(wahl.schritt+1); }; });
       [].forEach.call(document.querySelectorAll('[data-zurueck]'), function(b){ b.onclick=function(){ zeige(wahl.schritt-1); }; });
       $('erster').onchange=tagGeaendert('erster'); $('letzter').onchange=tagGeaendert('letzter');
