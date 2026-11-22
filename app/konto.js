@@ -652,5 +652,5 @@
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
     linkRolle:linkRolle, linkStand:linkStand, aufbauMelden:aufbauMelden, aufbauLesen:aufbauLesen, aufbauBeobachten:aufbauBeobachten,
-    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, codePruefen:codePruefen, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
+    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, meinungGeben:meinungGeben, codePruefen:codePruefen, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
 })(this);

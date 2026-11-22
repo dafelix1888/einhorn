@@ -1,0 +1,62 @@
+// Wichtel Bommi (UNICORN-139): Feedback-Mails 1 und 2 mit freiwilligem Beitrag (server/supabase.sql, wichtel_feedback)
+// und die Feedback-Seite app/wichtel-feedback.html (drei Fragen, landet in meinungen).
+const fs=require('fs'), path=require('path');
+const { chromium } = require('playwright');
+const B=(process.env.BASIS||'http://localhost:8765')+'/app/', S='https://test.supabase.co';
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+
+// ---------- Server ----------
+const sql=fs.readFileSync(path.join(__dirname,'../server/supabase.sql'),'utf8');
+const teil=sql.slice(sql.indexOf('Feedback-Mails mit freiwilligem Beitrag'));
+ok(teil.length>1000 && teil.includes('create or replace function public.wichtel_feedback('), 'Funktion wichtel_feedback ist da');
+ok(/w\.erinnern and w\.abbestellt is null/.test(teil), 'Nur Konten mit Häkchen und ohne Abbestellung');
+ok(/r\.anzahl >= 3/.test(teil) && /'gespielt' @> '\[8\]'/.test(teil), 'Mail 1 ab drei gespielten Geschichten, Mail 2 nach Geschichte 8');
+ok(/insert into public\.wichtel_mails \(owner, art, nr\) values \(r\.owner, art, 0\) on conflict do nothing;\s*if not found then continue;/.test(teil), 'Jede Mail höchstens einmal je Konto');
+ok(/if art = 'feedback2' then insert into public\.wichtel_mails \(owner, art, nr\) values \(r\.owner, 'feedback1', 0\)/.test(teil), 'Nach Mail 2 kommt keine Mail 1 mehr');
+ok(teil.includes("'Drei Bommel an der Kette! Wie gefällt es euch?'") && teil.includes("'Bommi ist auf dem Heimweg. Danke!'"), 'Betreffs von Marketer');
+ok(teil.includes('Drei kurze Fragen, eine Minute.') && teil.includes('Wie war euer Wichtel-Dezember?'), 'Vorschau-Zeilen von Marketer');
+ok(teil.includes('drei Bommel hängen schon an eurer Kette.') && teil.includes('die Bommel-Kette hat Bommi den Weg nach Hause gezeigt.'), 'Mail-Texte von Marketer');
+ok(/zum Beispiel 3 €, 5 € oder 10 €, oder was es dir wert ist/.test(teil) && /oder was es dir wert war/.test(teil), 'Vorschlag 3 €, 5 €, 10 € oder frei');
+ok(teil.includes('https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC') && teil.includes('beitrag-qr.png'), 'Beitrags-Link von Felix und QR-Code');
+ok(fs.existsSync(path.join(__dirname,'../app/themen/wichtel/beitrag-qr.png')), 'QR-Bild liegt unter app/themen/wichtel/');
+ok(!/spende/i.test(teil), 'Kein „Spende“');
+ok(teil.includes("'List-Unsubscribe'") && teil.includes('Keine Mails mehr') && teil.includes('abbestellen.html?t='), 'Abbestellen in jeder Mail');
+ok(teil.includes("'tags', jsonb_build_array('wichtel-' || art)") && teil.includes("utm_campaign=wichtel-' || art"), 'Getrennt gezählt: Brevo-Tag und Kampagne je Mail');
+ok(teil.includes('wichtel-feedback.html?m='), 'Link zur Feedback-Seite');
+ok(/cron\.schedule\('wichtel-feedback', '7 9 \* \* \*'/.test(teil), 'Täglich 10:07 Uhr deutscher Zeit');
+ok(/limit 150/.test(teil) && /revoke all on function public\.wichtel_feedback\(uuid\) from public, anon, authenticated/.test(teil), 'Höchstens 150 je Lauf, nur der Server darf senden');
+
+// ---------- Feedback-Seite ----------
+const aufrufe=[];
+(async()=>{
+  const b=await chromium.launch(), errs=[];
+  async function seite(antwort){
+    const c=await b.newContext({viewport:{width:375,height:740}});
+    await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()) && !u.toString().startsWith(S), r=>r.abort());
+    await c.route(S+'/**', r=>{ const req=r.request(); aufrufe.push([new URL(req.url()).pathname, JSON.parse(req.postData()||'null')]);
+      return antwort==='fehler' ? r.fulfill({status:500, body:'{}'}) : r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(antwort)}); });
+    await c.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co', key:'anon'}; });
+    const p=await c.newPage(); p.on('pageerror', e=>errs.push(e.message)); return p;
+  }
+  let p=await seite(true); await p.goto(B+'wichtel-feedback.html?m=1&utm_source=mail');
+  ok(await p.locator('h1').first().innerText()==='Wie gefällt euch Bommi?', 'Überschrift von Marketer');
+  ok(await p.locator('label[for=schoen]').innerText()==='Was war am schönsten?' && await p.locator('label[for=wert]').innerText()==='Was wäre es dir wert gewesen?', 'Drei Fragen auf einer Seite');
+  ok(await p.locator('#senden').isDisabled(), 'Abschicken erst nach den Sternen');
+  await p.locator('[data-stern="4"]').click();
+  await p.fill('#schoen', 'Der Keks-Krimi'); await p.fill('#wert', '5 €');
+  await p.locator('#senden').click(); await p.waitForSelector('#danke:not([hidden])');
+  ok(await p.locator('#danke h1').innerText()==='Danke! Bommi hat sich sehr gefreut.', 'Danke-Zeile von Marketer');
+  const a=aufrufe[aufrufe.length-1];
+  ok(a && a[0]==='/rest/v1/rpc/meinung_geben' && a[1].p_sterne===4 && a[1].p_wo==='wichtel' && a[1].p_stand==='nach-drei', 'Landet in meinungen: 4 Sterne, wo = wichtel, nach der dritten Geschichte');
+  ok(a && a[1].p_text==='Am schönsten: Der Keks-Krimi\nWert: 5 €', 'Beide Antworten im Text');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Passt aufs Handy');
+  p=await seite(true); await p.goto(B+'wichtel-feedback.html?m=2'); await p.locator('[data-stern="5"]').click(); await p.locator('#senden').click();
+  await p.waitForSelector('#danke:not([hidden])');
+  ok(aufrufe[aufrufe.length-1][1].p_stand==='nach-schluss' && aufrufe[aufrufe.length-1][1].p_text==='', 'Mail 2: nach dem Schluss, Fragen dürfen leer bleiben');
+  p=await seite('fehler'); await p.goto(B+'wichtel-feedback.html?m=1'); await p.locator('[data-stern="2"]').click(); await p.locator('#senden').click();
+  await p.waitForFunction(()=>document.getElementById('hinweis').textContent!=='');
+  ok(await p.locator('#danke').isHidden() && !(await p.locator('#senden').isDisabled()), 'Server klemmt: Hinweis, noch einmal versuchen');
+  ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.join(' | '):''));
+  await b.close();
+  console.log(f? f+' Fehler' : 'Alles gut'); process.exit(f?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });
