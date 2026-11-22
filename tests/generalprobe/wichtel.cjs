@@ -168,7 +168,24 @@ async function codeHolen() {
 
   await schritt('Mails: Erinnerung am Vorabend ausgelöst', async () => ({ offen: 'Server-Teil von UNICORN-139 noch nicht in Supabase eingespielt; Prüfung folgt' }));
   await schritt('Beitrags-Link', async () => ({ offen: 'gibt es noch nicht (UNICORN-139, Feedback-Mails)' }));
-  await schritt('Herunterladen (ohne Internet spielen)', async () => ({ offen: 'gibt es noch nicht (UNICORN-145)' }));
+  await schritt('Herunterladen (ohne Internet spielen)', async () => {   // UNICORN-145: Paket Klein laden, dann ohne Netz Geschichte 1
+    const G = await geraet({ 'sj.wichtel': JSON.stringify({ schritt: 5, paket: 'klein', nr: [1, 2, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-22', eigene: {} }) });
+    try {
+      await G.p.goto(BASIS + '/app/wichtel.html?pruefung=praxis'); await G.p.waitForSelector('#laden-knopf:not([hidden])', { timeout: 20000 });
+      const groesse = await G.p.locator('#laden-knopf').innerText();
+      await G.p.click('#laden-knopf');
+      await G.p.waitForFunction(() => /Alles ist auf diesem Gerät/.test(document.getElementById('laden-text').textContent), null, { timeout: 240000 });
+      await bild(G.p, '8-herunterladen');
+      await G.c.setOffline(true);
+      const k = await G.c.newPage(); k.on('pageerror', e => fehler.push(e.message));
+      await k.goto(BASIS + '/app/wichtel-kind.html?nr=1&pruefung=praxis'); await k.waitForSelector('#s-video:not([hidden])', { timeout: 15000 });
+      const ok = await k.evaluate(() => new Promise(r => { const v = document.getElementById('video'); if (v.readyState >= 1) return r(true); v.addEventListener('loadedmetadata', () => r(true)); setTimeout(() => r(false), 15000); }));
+      pruefe(ok, 'Video 1 lädt ohne Netz nicht');
+      const da = await k.evaluate(async () => (await Promise.all(['themen/wichtel/muster/g1-bild5.jpg', 'themen/wichtel/g8/g8-video.mp4', 'themen/wichtel/druckvorlagen.pdf'].map(u => fetch(u).then(r => r.ok, () => false)))).every(Boolean));
+      pruefe(da, 'Bilder, Video 8 oder Druckvorlagen fehlen ohne Netz');
+      return { info: groesse + ', danach Geschichte 1 ohne Netz' };
+    } finally { await G.c.setOffline(false).catch(() => {}); await G.c.close(); }
+  });
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
 
   await b.close();
