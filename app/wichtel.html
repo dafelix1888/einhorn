@@ -53,6 +53,11 @@
   .konto label { display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-top:6px; }
   .konto input { width:22px; height:22px; margin:1px 0 0; accent-color:var(--rot); flex:0 0 auto; }
   .hinweis { background:var(--gelb); border-radius:12px; padding:10px 12px; font-size:.92rem; margin:10px 0; }
+  .laden { background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; margin:14px 0 4px; }
+  .laden h3 { margin:.1em 0 .3em; }
+  .laden .balken { height:8px; border-radius:4px; background:var(--linie); overflow:hidden; margin:8px 0; }
+  .laden .balken i { display:block; height:100%; width:0; background:var(--gruen); transition:width .2s; }
+  .laden .knopf { margin-top:6px; }
   h3 { font-size:1.08rem; margin:1.1em 0 .3em; }
   .wege { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
   .wege button { font:inherit; font-size:.88rem; color:inherit; background:var(--karte); border:1.5px solid var(--linie); border-radius:999px; padding:6px 12px; min-height:40px; cursor:pointer; }
@@ -180,6 +185,13 @@
     <div class="hinweis" id="dran" hidden></div>
     <p class="leise">Am Vorabend die Geschichte antippen. In zwei Minuten ist alles aufgebaut.</p>
     <ul class="vorb" id="vorb"></ul>
+    <div class="laden" id="laden" hidden>
+      <h3>Ohne Internet</h3>
+      <p id="laden-text"></p>
+      <p class="leise" id="laden-netz" hidden></p>
+      <div class="balken" id="laden-balken" hidden><i></i></div>
+      <button class="knopf leer" type="button" id="laden-knopf" hidden>Alles herunterladen</button>
+    </div>
     <div class="konto" id="konto-zeile"></div>
     <div class="unten"><button class="knopf leer" type="button" id="vorb-plan">Zum Zeitplan</button><button class="knopf leer" type="button" id="vorb-material">Material besorgen</button></div>
   </section>
@@ -211,6 +223,7 @@
 <script src="konto.js"></script>
 <script src="wichtel-konto.js"></script>
 <script src="wichtel-messung.js"></script>
+<script src="wichtel-laden.js"></script>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" defer></script>
 <script>
 (function(){
@@ -354,7 +367,7 @@
     $('konto-erinnern').onchange=function(ev){ WKo.erinnern(ev.target.checked); };
   }
   function vorbZeichnen(){
-    kontoZeichnen();
+    kontoZeichnen(); ladenZeichnen();
     var h=heute(), r=WK.plan(M, G, opt(), h), gesp=gespielt().map(Number), f=WK.fortschritt(r.zeilen, gesp), d=WK.dran(r.zeilen, h);
     var punkte=r.zeilen.map(function(z){ return '<i'+(gesp.indexOf(z.nr)>=0?' class="an"':'')+'></i>'; }).join('');
     $('fortschritt').innerHTML='<span class="punkte" aria-hidden="true">'+punkte+'</span><b>'+esc(f.text)+'</b>';
@@ -371,6 +384,37 @@
       b.onclick=function(){ wahl.vorbNr=z.nr; zeige(6); };
       li.appendChild(b); u.appendChild(li);
     });
+  }
+
+  // Alles herunterladen (UNICORN-145): gewählte Geschichten mit Video, Bildern, Ton, Texten und Druckvorlagen aufs Gerät.
+  var laedt=false;
+  function ladenZeichnen(){
+    var WL=window.WichtelLaden, box=$('laden'); if(!WL) return;
+    box.hidden=false;
+    var text=$('laden-text'), netz=$('laden-netz'), balken=$('laden-balken'), k=$('laden-knopf');
+    if(!WL.geht){ text.textContent='Dieser Browser kann die Geschichten nicht speichern. Safari oder Chrome nutzen.'; k.hidden=true; return; }
+    if(laedt) return;
+    var nrs=wahl.nr.slice();
+    WL.pruefen(nrs, WK).then(function(st){
+      if(laedt || wahl.schritt!==5) return;
+      balken.hidden=true;
+      if(st.fertig){ text.textContent='Alles ist auf diesem Gerät. Die Geschichten laufen auch ohne Internet.'; netz.hidden=true; k.hidden=true; return; }
+      var schon=WL.geladen();
+      text.textContent=schon ? 'Neu dazugekommen: '+WL.mb(st.offen)+'. Einmal nachladen, dann läuft wieder alles ohne Internet.'
+                             : 'Einmal laden, dann laufen die Geschichten auch ohne Internet: Videos, Bilder, Ton, Texte und Druckvorlagen. Zusammen '+WL.mb(st.gesamt)+'.';
+      netz.hidden=false; netz.textContent=WL.mobil() ? 'Du bist gerade im Mobilfunk. Besser im WLAN laden.' : 'Am besten im WLAN laden.';
+      k.hidden=false; k.disabled=false; k.textContent=(schon?'Nachladen':'Alles herunterladen')+' ('+WL.mb(st.offen)+')';
+      k.onclick=function(){
+        laedt=true; k.disabled=true; k.textContent='Lädt …'; balken.hidden=false;
+        WL.laden(nrs, WK, function(p){
+          balken.firstChild.style.width=(p.bytesVon ? Math.round(100*p.bytes/p.bytesVon) : Math.round(100*p.fertig/Math.max(1,p.von)))+'%';
+          text.textContent='Lädt: '+p.fertig+' von '+p.von+' Dateien, '+Math.round(p.bytes/1e6)+' von '+WL.mb(p.bytesVon)+'.';
+        }).then(function(){ laedt=false; ladenZeichnen(); })['catch'](function(){
+          laedt=false; balken.hidden=true; k.disabled=false; k.textContent='Weiter laden';
+          text.textContent='Das Laden ist abgebrochen. Netz prüfen und weiter laden, schon Geladenes bleibt.';
+        });
+      };
+    })['catch'](function(){ text.textContent='Gerade ohne Internet. Laden geht, sobald wieder Netz da ist.'; k.hidden=true; });
   }
   function geschichteZeichnen(){
     var r=WK.plan(M, G, opt(), heute()), z=r.zeilen.filter(function(x){ return x.nr===+wahl.vorbNr; })[0]||r.zeilen[0];

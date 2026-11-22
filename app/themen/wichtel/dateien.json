@@ -1,0 +1,365 @@
+{
+ "hinweis": "Erzeugt mit node stimmen/wichtel-dateien.cjs (UNICORN-145). Nicht von Hand ändern.",
+ "dateien": {
+  "themen/wichtel/einstieg.jpg": [
+   226289,
+   "41fb8db369ed"
+  ],
+  "themen/wichtel/druckvorlagen.pdf": [
+   257502,
+   "472476bb2da3"
+  ],
+  "themen/wichtel/muster/g1-video.mp4": [
+   5256391,
+   "296eebe886cd"
+  ],
+  "themen/wichtel/muster/g1-bild1.jpg": [
+   226289,
+   "41fb8db369ed"
+  ],
+  "themen/wichtel/muster/g1-bild1.mp3": [
+   103697,
+   "dbe7e812e6ce"
+  ],
+  "themen/wichtel/muster/g1-bild2.jpg": [
+   212357,
+   "233152a8e9a1"
+  ],
+  "themen/wichtel/muster/g1-bild2.mp3": [
+   104324,
+   "73b9ae560f38"
+  ],
+  "themen/wichtel/muster/g1-bild3.jpg": [
+   141788,
+   "dbd3112afa62"
+  ],
+  "themen/wichtel/muster/g1-bild3.mp3": [
+   89487,
+   "f01691dd560b"
+  ],
+  "themen/wichtel/muster/g1-bild4.jpg": [
+   195004,
+   "4d3864bb6898"
+  ],
+  "themen/wichtel/muster/g1-bild4.mp3": [
+   125222,
+   "3d9ab1aff01b"
+  ],
+  "themen/wichtel/muster/g1-bild5.jpg": [
+   160557,
+   "78dae6f5d9e0"
+  ],
+  "themen/wichtel/muster/g1-bild5.mp3": [
+   188752,
+   "e71ad56e3742"
+  ],
+  "themen/wichtel/g2/g2-video.mp4": [
+   4974043,
+   "5e577d2d249b"
+  ],
+  "themen/wichtel/g2/g2-bild1.jpg": [
+   214816,
+   "4089d4607506"
+  ],
+  "themen/wichtel/g2/g2-bild1.mp3": [
+   123341,
+   "38ba19f0f757"
+  ],
+  "themen/wichtel/g2/g2-bild2.jpg": [
+   223690,
+   "f09c24f070c8"
+  ],
+  "themen/wichtel/g2/g2-bild2.mp3": [
+   106832,
+   "5de59b8c9eb7"
+  ],
+  "themen/wichtel/g2/g2-bild3.jpg": [
+   216730,
+   "8ef407de32b5"
+  ],
+  "themen/wichtel/g2/g2-bild3.mp3": [
+   134417,
+   "4d2f625e46c8"
+  ],
+  "themen/wichtel/g2/g2-bild4.jpg": [
+   196742,
+   "efd7fec79e71"
+  ],
+  "themen/wichtel/g2/g2-bild4.mp3": [
+   105369,
+   "68b0491e751e"
+  ],
+  "themen/wichtel/g2/g2-bild5.jpg": [
+   219866,
+   "0e961a476ae7"
+  ],
+  "themen/wichtel/g2/g2-bild5.mp3": [
+   159913,
+   "7d514426fb95"
+  ],
+  "themen/wichtel/g3/g3-video.mp4": [
+   6960041,
+   "9105f64ece6a"
+  ],
+  "themen/wichtel/g3/g3-bild1.jpg": [
+   264966,
+   "7264abe8a922"
+  ],
+  "themen/wichtel/g3/g3-bild1.mp3": [
+   120808,
+   "9b2d104fa59b"
+  ],
+  "themen/wichtel/g3/g3-bild2.jpg": [
+   189989,
+   "a2f8186e5018"
+  ],
+  "themen/wichtel/g3/g3-bild2.mp3": [
+   108478,
+   "b4f3ec884e30"
+  ],
+  "themen/wichtel/g3/g3-bild3.jpg": [
+   187590,
+   "9e28fd68d901"
+  ],
+  "themen/wichtel/g3/g3-bild3.mp3": [
+   154662,
+   "f6b5453bcc6b"
+  ],
+  "themen/wichtel/g3/g3-bild4.jpg": [
+   237086,
+   "2fe933e7e285"
+  ],
+  "themen/wichtel/g3/g3-bild4.mp3": [
+   119972,
+   "c38e3dc3510f"
+  ],
+  "themen/wichtel/g3/g3-bild5.jpg": [
+   202868,
+   "a4fc24cfb686"
+  ],
+  "themen/wichtel/g3/g3-bild5.mp3": [
+   173262,
+   "48d950adf0f8"
+  ],
+  "themen/wichtel/g4/g4-video.mp4": [
+   5219666,
+   "4550453ad884"
+  ],
+  "themen/wichtel/g4/g4-bild1.jpg": [
+   159618,
+   "224c89175283"
+  ],
+  "themen/wichtel/g4/g4-bild1.mp3": [
+   117699,
+   "9f2f5fa9636d"
+  ],
+  "themen/wichtel/g4/g4-bild2.jpg": [
+   143691,
+   "803e653fa105"
+  ],
+  "themen/wichtel/g4/g4-bild2.mp3": [
+   101608,
+   "e1b51b368853"
+  ],
+  "themen/wichtel/g4/g4-bild3.jpg": [
+   178467,
+   "6f506b58e71b"
+  ],
+  "themen/wichtel/g4/g4-bild3.mp3": [
+   136089,
+   "32cfcf6a98d5"
+  ],
+  "themen/wichtel/g4/g4-bild4.jpg": [
+   140340,
+   "372f6f25ea99"
+  ],
+  "themen/wichtel/g4/g4-bild4.mp3": [
+   127939,
+   "e95a28da110f"
+  ],
+  "themen/wichtel/g4/g4-bild5.jpg": [
+   221542,
+   "4fd382a31667"
+  ],
+  "themen/wichtel/g4/g4-bild5.mp3": [
+   166391,
+   "2d5e4aff8a80"
+  ],
+  "themen/wichtel/g5/g5-video.mp4": [
+   4602105,
+   "8db57c8e203e"
+  ],
+  "themen/wichtel/g5/g5-bild1.jpg": [
+   212338,
+   "19ab4760f366"
+  ],
+  "themen/wichtel/g5/g5-bild1.mp3": [
+   91995,
+   "cb8be687e3b7"
+  ],
+  "themen/wichtel/g5/g5-bild2.jpg": [
+   181852,
+   "0612a719e15f"
+  ],
+  "themen/wichtel/g5/g5-bild2.mp3": [
+   117699,
+   "ba351cca711f"
+  ],
+  "themen/wichtel/g5/g5-bild3.jpg": [
+   156420,
+   "4737133662ed"
+  ],
+  "themen/wichtel/g5/g5-bild3.mp3": [
+   99936,
+   "1f1aaae373b7"
+  ],
+  "themen/wichtel/g5/g5-bild4.jpg": [
+   223909,
+   "e1c6660eedae"
+  ],
+  "themen/wichtel/g5/g5-bild4.mp3": [
+   146538,
+   "3c57a784ad33"
+  ],
+  "themen/wichtel/g5/g5-bild5.jpg": [
+   155400,
+   "f5697f4c3c44"
+  ],
+  "themen/wichtel/g5/g5-bild5.mp3": [
+   206097,
+   "d7459cd4a5e4"
+  ],
+  "themen/wichtel/g6/g6-video.mp4": [
+   5577040,
+   "8f4d33905dcf"
+  ],
+  "themen/wichtel/g6/g6-bild1.jpg": [
+   188328,
+   "5b80afbdb7d0"
+  ],
+  "themen/wichtel/g6/g6-bild1.mp3": [
+   116445,
+   "3cfabead99e2"
+  ],
+  "themen/wichtel/g6/g6-bild2.jpg": [
+   199163,
+   "a302a62d7da7"
+  ],
+  "themen/wichtel/g6/g6-bild2.mp3": [
+   95338,
+   "ed091868033d"
+  ],
+  "themen/wichtel/g6/g6-bild3.jpg": [
+   162020,
+   "7009a6d157d3"
+  ],
+  "themen/wichtel/g6/g6-bild3.mp3": [
+   121461,
+   "14aaae59c6d2"
+  ],
+  "themen/wichtel/g6/g6-bild4.jpg": [
+   240285,
+   "bc868b2ea1a7"
+  ],
+  "themen/wichtel/g6/g6-bild4.mp3": [
+   132955,
+   "76b9ab4e23af"
+  ],
+  "themen/wichtel/g6/g6-bild5.jpg": [
+   190378,
+   "bb65ef0b8cb9"
+  ],
+  "themen/wichtel/g6/g6-bild5.mp3": [
+   164301,
+   "303fd4de11b4"
+  ],
+  "themen/wichtel/g7/g7-video.mp4": [
+   5617680,
+   "a604905b6498"
+  ],
+  "themen/wichtel/g7/g7-bild1.jpg": [
+   262487,
+   "413ae8f552b1"
+  ],
+  "themen/wichtel/g7/g7-bild1.mp3": [
+   132955,
+   "6b5321f560ae"
+  ],
+  "themen/wichtel/g7/g7-bild2.jpg": [
+   237122,
+   "a39e83ae566d"
+  ],
+  "themen/wichtel/g7/g7-bild2.mp3": [
+   103697,
+   "51e537c3dcbd"
+  ],
+  "themen/wichtel/g7/g7-bild3.jpg": [
+   200829,
+   "2b9594ca6f0d"
+  ],
+  "themen/wichtel/g7/g7-bild3.mp3": [
+   112475,
+   "3cce263c2459"
+  ],
+  "themen/wichtel/g7/g7-bild4.jpg": [
+   179351,
+   "0a39c1ffbaa1"
+  ],
+  "themen/wichtel/g7/g7-bild4.mp3": [
+   92413,
+   "573ca29e4ec9"
+  ],
+  "themen/wichtel/g7/g7-bild5.jpg": [
+   190797,
+   "828878a91d76"
+  ],
+  "themen/wichtel/g7/g7-bild5.mp3": [
+   184781,
+   "55571b63631b"
+  ],
+  "themen/wichtel/g8/g8-video.mp4": [
+   7961805,
+   "9fa3325f0099"
+  ],
+  "themen/wichtel/g8/g8-bild1.jpg": [
+   236769,
+   "bc5956f6613e"
+  ],
+  "themen/wichtel/g8/g8-bild1.mp3": [
+   89487,
+   "59d65d9a1a8b"
+  ],
+  "themen/wichtel/g8/g8-bild2.jpg": [
+   154428,
+   "c2bd8384b4a7"
+  ],
+  "themen/wichtel/g8/g8-bild2.mp3": [
+   94711,
+   "e36d31d57de3"
+  ],
+  "themen/wichtel/g8/g8-bild3.jpg": [
+   202762,
+   "4415344a1f39"
+  ],
+  "themen/wichtel/g8/g8-bild3.mp3": [
+   89487,
+   "09b4979fd7a2"
+  ],
+  "themen/wichtel/g8/g8-bild4.jpg": [
+   224979,
+   "4ec84b34c50d"
+  ],
+  "themen/wichtel/g8/g8-bild4.mp3": [
+   158450,
+   "97a889ceaa3b"
+  ],
+  "themen/wichtel/g8/g8-bild5.jpg": [
+   218645,
+   "2b30af334130"
+  ],
+  "themen/wichtel/g8/g8-bild5.mp3": [
+   177258,
+   "6ffa52dba436"
+  ]
+ }
+}
