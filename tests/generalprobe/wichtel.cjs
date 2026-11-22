@@ -1,0 +1,183 @@
+// Generalprobe Wichtel Bommi (UNICORN-151): der ganze Weg der Eltern auf schatzweg.de im Handy-Format, als wiederholbarer Prüflauf.
+// Läuft in GitHub Actions (Workflow „Generalprobe“), weil die geplanten Läufe schatzweg.de nicht erreichen.
+// Jeder Schritt meldet grün, rot oder offen (offen = gibt es noch nicht oder Voraussetzung fehlt). Rot → Lauf schlägt fehl.
+//
+//   BASIS    Adresse, Standard https://schatzweg.de (lokal: http://localhost:8765)
+//   AUSGABE  Ordner für Ergebnis (ergebnis.json, ergebnis.md) und Bilder
+//   ACTIONS_ID_TOKEN_REQUEST_URL/_TOKEN  stellt GitHub bereit (permissions: id-token: write). Damit holt der Lauf
+//            bei der Edge Function „pruef-anmeldung“ einen Code für das Testkonto, ohne Postfach und ohne Schlüssel.
+//
+// Die Anfrage „Code schicken“ fängt der Lauf ab: Es geht keine Mail raus. Den Code liefert die Edge Function.
+const { chromium, devices } = require('playwright');
+const fs = require('fs'), path = require('path');
+const BASIS = (process.env.BASIS || 'https://schatzweg.de').replace(/\/$/, '');
+const AUS = process.env.AUSGABE || path.join(require('os').tmpdir(), 'generalprobe');
+const SUPA = 'https://fsqnzmwuojngopffcxso.supabase.co';
+const MESSUNG = 'efdjomgubucdnvgtuqmp.supabase.co';
+const HANDY = devices['iPhone 13'];
+fs.mkdirSync(AUS, { recursive: true });
+
+const ergebnis = [];
+function melde(schritt, stand, info) { ergebnis.push({ schritt, stand, info: info || '' }); console.log({ gruen: 'grün ', rot: 'ROT  ', offen: 'offen' }[stand] + ' ' + schritt + (info ? ' · ' + info : '')); }
+async function schritt(name, fn) {
+  try { const r = await fn(); if (r && r.offen) melde(name, 'offen', r.offen); else melde(name, 'gruen', r && r.info); return true; }
+  catch (e) { melde(name, 'rot', String(e && e.message || e).split('\n')[0].slice(0, 200)); return false; }
+}
+function pruefe(c, t) { if (!c) throw new Error(t); }
+
+async function codeHolen() {
+  const u = process.env.ACTIONS_ID_TOKEN_REQUEST_URL, t = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!u || !t) return { offen: 'kein Ausweis von GitHub (nur im Workflow „Generalprobe“ auf main)' };
+  const a = await fetch(u + '&audience=schatzweg-generalprobe', { headers: { Authorization: 'Bearer ' + t } }).then(r => r.json());
+  const r = await fetch(SUPA + '/functions/v1/pruef-anmeldung', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ausweis: a.value }) });
+  if (r.status === 404) return { offen: 'Edge Function „pruef-anmeldung“ ist noch nicht in Supabase (Handgriff in COO-19)' };
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.code) throw new Error('pruef-anmeldung antwortet ' + r.status + ' ' + (j.fehler || ''));
+  return j;
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const fehler = [];
+  async function geraet(lokal) {
+    const c = await b.newContext({ ...HANDY, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+    const otp = [], mess = [];
+    await c.route(SUPA + '/auth/v1/otp**', r => { otp.push(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });   // keine echte Mail
+    c.on('request', q => { const d = q.postData() || ''; if (q.method() === 'POST' && (q.url().includes(MESSUNG) || /wichtel_|signup/.test(d))) mess.push(d); });   // m.js, sonst Konto.mkMelden
+    if (lokal) await c.addInitScript(o => { if (!sessionStorage.getItem('gp')) { sessionStorage.setItem('gp', '1'); for (const k in o) localStorage.setItem(k, o[k]); } }, lokal);
+    const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message));
+    return { c, p, otp, mess };
+  }
+  const bild = (p, n) => p.screenshot({ path: path.join(AUS, n + '.png') }).catch(() => {});
+  const breit = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+  const A = await geraet();
+  const p = A.p;
+  let gewaehlt = 0;
+
+  await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
+    const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+    await p.click('a.cta'); await p.waitForSelector('#pakete button', { timeout: 15000 });
+    await bild(p, '1-auswahl');
+  });
+
+  await schritt('Auswahl und Zeitplan (Paket Ganz, gemischt)', async () => {
+    if (!(await p.locator('#pakete button').count())) { await p.goto(BASIS + '/app/wichtel.html'); await p.click('#los'); }
+    await p.click('[data-paket=ganz]');
+    gewaehlt = await p.locator('#geschichten input:checked').count();
+    pruefe(gewaehlt === 8, 'Ganz wählt ' + gewaehlt + ' statt 8');
+    await p.click('#s-auswahl [data-weiter]'); await p.click('[data-szenario=gemischt]'); await p.click('#s-szenario [data-weiter]');
+    pruefe(await p.locator('#plan li').count() === 8, 'Zeitplan ohne 8 Zeilen');
+    const t = await p.locator('#s-plan').innerText();
+    pruefe(/Bestellen bis/.test(t) && /Basteln bis/.test(t), '„Bestellen bis“ oder „Basteln bis“ fehlt');
+    pruefe(await breit(p), 'Seite ragt seitlich heraus');
+    await bild(p, '2-zeitplan');
+    return { info: '8 Geschichten im Plan' };
+  });
+
+  await schritt('Material besorgen und Druckvorlagen', async () => {
+    await p.click('#material'); await p.waitForSelector('#s-material:not([hidden])');
+    const amazon = await p.locator('#s-material a[href*="amazon.de"]').count();
+    pruefe(amazon > 0, 'keine Amazon-Links');
+    const pdf = await p.request.get(BASIS + '/app/themen/wichtel/druckvorlagen.pdf');
+    pruefe(pdf.ok() && (pdf.headers()['content-type'] || '').includes('pdf'), 'Druckvorlagen-PDF HTTP ' + pdf.status());
+    await bild(p, '3-material');
+    return { info: amazon + ' Amazon-Links, PDF da' };
+  });
+
+  await schritt('Geschichte 1 ohne Konto: Video und Bildergeschichte, Messung mit ?pruefung=praxis', async () => {
+    await p.goto(BASIS + '/app/wichtel-kind.html?nr=1&pruefung=praxis');
+    await p.waitForSelector('#s-video:not([hidden])', { timeout: 15000 });
+    const v = await p.evaluate(() => new Promise(r => { const v = document.getElementById('video'); const t = setTimeout(() => r({ ok: v.readyState >= 1, d: v.duration, w: v.videoWidth, h: v.videoHeight }), 15000);
+      if (v.readyState >= 1) { clearTimeout(t); r({ ok: true, d: v.duration, w: v.videoWidth, h: v.videoHeight }); } else v.addEventListener('loadedmetadata', () => { clearTimeout(t); r({ ok: true, d: v.duration, w: v.videoWidth, h: v.videoHeight }); }); }));
+    pruefe(v.ok && v.d > 20, 'Video lädt nicht');
+    pruefe(v.h > v.w, 'Video nicht hochkant');
+    await p.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
+    for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(300); }
+    await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
+    await bild(p, '4-geschichte1-ende');
+    await p.waitForTimeout(2500);
+    const m = A.mess.join('\n');
+    pruefe(/wichtel_story_started/.test(m) && /wichtel_story_completed/.test(m), 'Messung: Start/Ende nicht gesendet');
+    pruefe(/praxis/.test(m), 'Messung ohne Markierung praxis');
+    return { info: 'Video ' + Math.round(v.d) + ' s, ' + A.mess.length + ' Messpunkte' };
+  });
+
+  await schritt('Geschichten 2 bis 8: alle Dateien erreichbar (Video, 5 Bilder, 5 Töne)', async () => {
+    const fehlt = [];
+    for (let nr = 2; nr <= 8; nr++) {
+      const m = await p.evaluate(n => WichtelKern.medien(n), nr);
+      for (const d of [m.video, ...m.bilder.flatMap(x => [x.bild, x.ton])]) {
+        const r = await p.request.fetch(BASIS + '/app/' + d, { method: 'HEAD' });
+        if (!r.ok()) fehlt.push(d + ' ' + r.status());
+      }
+    }
+    pruefe(!fehlt.length, fehlt.length + ' fehlen: ' + fehlt.slice(0, 3).join(', '));
+    return { info: '77 Dateien' };
+  });
+
+  await schritt('Geschichte 2 ohne Konto: Schranke „Bommi bleibt bei euch“', async () => {
+    await p.goto(BASIS + '/app/wichtel-kind.html?nr=2'); await p.waitForSelector('#s-schranke:not([hidden])', { timeout: 15000 });
+    pruefe(!(await p.locator('#erinnern').isChecked()), 'Häkchen vorausgewählt');
+    pruefe(await breit(p), 'Schranke ragt seitlich heraus');
+    await bild(p, '5-schranke');
+  });
+
+  let angemeldet = false;
+  await schritt('Anmeldung mit Testkonto (Code ohne Postfach)', async () => {
+    const z = await codeHolen(); if (z.offen) return z;
+    await p.click('#anmelden');
+    await p.waitForSelector('#kd-mail'); await p.fill('#kd-mail', z.email); await p.click('#kd-los');
+    await p.waitForSelector('#kd-code'); pruefe(A.otp.length === 1, '„Code schicken“ nicht ausgelöst');
+    await p.fill('#kd-code', z.code); await p.click('#kd-ok');
+    await p.waitForSelector('#s-video:not([hidden]), #s-bilder:not([hidden])', { timeout: 20000 });
+    angemeldet = true; await bild(p, '6-angemeldet');
+    return { info: 'Geschichte 2 startet nach der Anmeldung' };
+  });
+
+  await schritt('Geschichten 2 bis 8 angemeldet: Video lädt, Bildergeschichte bis zum Ende', async () => {
+    if (!angemeldet) return { offen: 'braucht die Anmeldung' };
+    for (let nr = 2; nr <= 8; nr++) {
+      await p.goto(BASIS + '/app/wichtel-kind.html?nr=' + nr + '&pruefung=praxis'); await p.waitForSelector('#s-video:not([hidden])', { timeout: 15000 });
+      const ok = await p.evaluate(() => new Promise(r => { const v = document.getElementById('video'); if (v.readyState >= 1) return r(true); v.addEventListener('loadedmetadata', () => r(true)); setTimeout(() => r(false), 15000); }));
+      pruefe(ok, 'Video ' + nr + ' lädt nicht');
+      await p.goto(BASIS + '/app/wichtel-kind.html?nr=' + nr + '&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
+      pruefe(!(await p.locator('#s-schranke').isVisible()), 'Schranke trotz Anmeldung bei ' + nr);
+      for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(250); }
+      await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
+    }
+    await p.waitForTimeout(2000);
+    return { info: '7 Geschichten' };
+  });
+
+  await schritt('Konto auf zweitem Gerät: Plan und Fortschritt kommen an', async () => {
+    if (!angemeldet) return { offen: 'braucht die Anmeldung' };
+    const s = await p.evaluate(() => localStorage.getItem('sj.konto'));
+    const B2 = await geraet({ 'sj.konto': s });
+    await B2.p.goto(BASIS + '/app/wichtel.html'); await B2.p.waitForSelector('#s-vorb:not([hidden])', { timeout: 15000 });
+    const n = await B2.p.locator('#vorb li').count();
+    pruefe(n === gewaehlt, 'Vorbereiten zeigt ' + n + ' statt ' + gewaehlt + ' Geschichten');
+    const g = await B2.p.evaluate(() => JSON.parse(localStorage.getItem('sj.wichtel.gespielt') || '[]'));
+    pruefe(g.includes(8), 'Fortschritt fehlt auf Gerät 2');
+    const z = await B2.p.evaluate(() => Konto.wichtelHolen());
+    pruefe(z && z.daten && z.daten.termine, 'Termine für die Erinnerung fehlen im Konto');
+    await bild(B2.p, '7-zweites-geraet');
+    await B2.c.close();
+    return { info: n + ' Geschichten, gespielt ' + g.join(',') };
+  });
+
+  await schritt('Mails: Erinnerung am Vorabend ausgelöst', async () => ({ offen: 'Server-Teil von UNICORN-139 noch nicht in Supabase eingespielt; Prüfung folgt' }));
+  await schritt('Beitrags-Link', async () => ({ offen: 'gibt es noch nicht (UNICORN-139, Feedback-Mails)' }));
+  await schritt('Herunterladen (ohne Internet spielen)', async () => ({ offen: 'gibt es noch nicht (UNICORN-145)' }));
+  await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
+
+  await b.close();
+  const zahl = s => ergebnis.filter(e => e.stand === s).length;
+  const md = '## Generalprobe Wichtel (' + BASIS + ')\n\n' + zahl('gruen') + ' grün, ' + zahl('rot') + ' rot, ' + zahl('offen') + ' offen\n\n| Schritt | Stand | Hinweis |\n|---|---|---|\n' +
+    ergebnis.map(e => '| ' + e.schritt + ' | ' + { gruen: '🟢 grün', rot: '🔴 rot', offen: '⚪ offen' }[e.stand] + ' | ' + e.info.replace(/\|/g, '/') + ' |').join('\n') + '\n';
+  fs.writeFileSync(path.join(AUS, 'ergebnis.json'), JSON.stringify(ergebnis, null, 1));
+  fs.writeFileSync(path.join(AUS, 'ergebnis.md'), md);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+  console.log('\n' + md);
+  process.exit(zahl('rot') ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
