@@ -17,7 +17,8 @@ ok(teil.includes("'Drei Bommel an der Kette! Wie gefällt es euch?'") && teil.in
 ok(teil.includes('Drei kurze Fragen, eine Minute.') && teil.includes('Wie war euer Wichtel-Dezember?'), 'Vorschau-Zeilen von Marketer');
 ok(teil.includes('drei Bommel hängen schon an eurer Kette.') && teil.includes('die Bommel-Kette hat Bommi den Weg nach Hause gezeigt.'), 'Mail-Texte von Marketer');
 ok(/zum Beispiel 3 €, 5 € oder 10 €, oder was es dir wert ist/.test(teil) && /oder was es dir wert war/.test(teil), 'Vorschlag 3 €, 5 €, 10 € oder frei');
-ok(teil.includes('https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC') && teil.includes('beitrag-qr.png'), 'Beitrags-Link von Felix und QR-Code');
+ok(teil.includes("beitrag := 'https://schatzweg.de/app/wichtel-beitrag.html?von=' || art;") && teil.includes('beitrag-qr.png'), 'Beitrags-Knopf über die Zähl-Seite, dazu QR-Code');
+ok(fs.readFileSync(path.join(__dirname,'../app/wichtel-beitrag.html'),'utf8').includes('href="https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC"'), 'Zähl-Seite führt zum Beitrags-Link von Felix');
 ok(fs.existsSync(path.join(__dirname,'../app/themen/wichtel/beitrag-qr.png')), 'QR-Bild liegt unter app/themen/wichtel/');
 ok(!/spende/i.test(teil), 'Kein „Spende“');
 ok(teil.includes("'List-Unsubscribe'") && teil.includes('Keine Mails mehr') && teil.includes('abbestellen.html?t='), 'Abbestellen in jeder Mail');
@@ -35,7 +36,8 @@ const aufrufe=[];
     await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()) && !u.toString().startsWith(S), r=>r.abort());
     await c.route(S+'/**', r=>{ const req=r.request(); aufrufe.push([new URL(req.url()).pathname, JSON.parse(req.postData()||'null')]);
       return antwort==='fehler' ? r.fulfill({status:500, body:'{}'}) : r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(antwort)}); });
-    await c.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co', key:'anon'}; });
+    await c.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co', key:'anon'};
+      window.marketer={track:(n,p)=>{ const a=JSON.parse(sessionStorage.getItem('mk')||'[]'); a.push([n,p]); sessionStorage.setItem('mk', JSON.stringify(a)); }}; });
     const p=await c.newPage(); p.on('pageerror', e=>errs.push(e.message)); return p;
   }
   let p=await seite(true); await p.goto(B+'wichtel-feedback.html?m=1&utm_source=mail');
@@ -50,9 +52,28 @@ const aufrufe=[];
   ok(a && a[0]==='/rest/v1/rpc/meinung_geben' && a[1].p_sterne===4 && a[1].p_wo==='wichtel' && a[1].p_stand==='nach-drei', 'Landet in meinungen: 4 Sterne, wo = wichtel, nach der dritten Geschichte');
   ok(a && a[1].p_text==='Am schönsten: Der Keks-Krimi\nWert: 5 €', 'Beide Antworten im Text');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Passt aufs Handy');
+  // Messung (UNICORN-140): Abschicken zählt mit Sternen und Mail, nie mit Text
+  let mk=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('mk')||'[]'));
+  let fs1=mk.filter(e=>e[0]==='wichtel_feedback_sent');
+  ok(fs1.length===1 && fs1[0][1].sterne===4 && fs1[0][1].mail===1 && fs1[0][1].produkt==='wichtel', 'wichtel_feedback_sent mit sterne 4, mail 1, produkt wichtel');
+  ok(!JSON.stringify(mk).includes('Keks'), 'Freitext geht nicht in die Messung');
+  ok(await p.locator('#beitrag').innerText()==='Freiwilligen Beitrag geben' && (await p.locator('#beitrag').getAttribute('href'))==='wichtel-beitrag.html?von=seite', 'Danke-Seite: Knopf zum freiwilligen Beitrag über die Zähl-Seite');
   p=await seite(true); await p.goto(B+'wichtel-feedback.html?m=2'); await p.locator('[data-stern="5"]').click(); await p.locator('#senden').click();
   await p.waitForSelector('#danke:not([hidden])');
   ok(aufrufe[aufrufe.length-1][1].p_stand==='nach-schluss' && aufrufe[aufrufe.length-1][1].p_text==='', 'Mail 2: nach dem Schluss, Fragen dürfen leer bleiben');
+  mk=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('mk')||'[]'));
+  ok(mk.filter(e=>e[0]==='wichtel_feedback_sent').length===1 && mk.find(e=>e[0]==='wichtel_feedback_sent')[1].mail===2, 'Mail 2: wichtel_feedback_sent mit mail 2');
+  // Beitrags-Seite: zählt den Klick und geht weiter zu PayPal
+  for(const von of ['feedback1','seite']){
+    p=await seite(true); let nach='';
+    await p.context().route('https://www.paypal.com/**', r=>{ nach=r.request().url(); r.fulfill({status:200, contentType:'text/html', body:'paypal'}); });
+    await p.goto(B+'wichtel-beitrag.html?von='+von+'&pruefung=test');
+    const mk2=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('mk')||'[]'));
+    const cc=mk2.filter(e=>e[0]==='wichtel_contribution_clicked');
+    ok(cc.length===1 && cc[0][1].ort===von && cc[0][1].produkt==='wichtel' && cc[0][1].pruefung==='test', 'wichtel_contribution_clicked mit ort '+von+' und Prüf-Markierung');
+    await p.waitForURL(/paypal\.com/, {timeout:5000}).catch(()=>{});
+    ok(nach==='https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC', 'Beitrags-Seite ('+von+') leitet zu PayPal weiter');
+  }
   p=await seite('fehler'); await p.goto(B+'wichtel-feedback.html?m=1'); await p.locator('[data-stern="2"]').click(); await p.locator('#senden').click();
   await p.waitForFunction(()=>document.getElementById('hinweis').textContent!=='');
   ok(await p.locator('#danke').isHidden() && !(await p.locator('#senden').isDisabled()), 'Server klemmt: Hinweis, noch einmal versuchen');
