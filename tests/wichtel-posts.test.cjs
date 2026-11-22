@@ -1,5 +1,5 @@
-// Wichtel Bommi (UNICORN-147, MAR-76): Post-Bilder für Instagram und Pinterest liegen öffentlich unter app/themen/wichtel/posts/.
-// Erzeugt per Skript von Marketer (motive.py, motive_woche1.py), Dateien unverändert. Läuft ohne Browser.
+// Wichtel Bommi (UNICORN-147, UNICORN-150, MAR-76): Post-Bilder für Instagram und Pinterest liegen öffentlich unter app/themen/wichtel/posts/.
+// Erzeugt per Skript von Marketer (motive.py, motive_woche1.py, motive_woche2.py), Dateien unverändert. Läuft ohne Browser.
 const fs=require('fs'), path=require('path');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 const ORDNER=path.join(__dirname,'..','app','themen','wichtel','posts');
@@ -18,7 +18,9 @@ const SOLL={
   'reel-titel.jpg':[1080,1920], 'karussell-1.jpg':[1080,1350], 'karussell-2.jpg':[1080,1350], 'karussell-3.jpg':[1080,1350], 'karussell-4.jpg':[1080,1350],
   'pin-start.jpg':[1000,1500], 'pin-einzug.jpg':[1000,1500], 'profil.jpg':[640,640],
   'advent-1.jpg':[1080,1350], 'pin-ideen.jpg':[1000,1500], 'morgen-g1.jpg':[1080,1350], 'pin-material.jpg':[1000,1500], 'reel-g1.jpg':[1080,1920],
-  'pin-g1.jpg':[1000,1500], 'morgen-g2.jpg':[1080,1350], 'standbild-g2.jpg':[1080,1350], 'pin-g2.jpg':[1000,1500]
+  'pin-g1.jpg':[1000,1500], 'morgen-g2.jpg':[1080,1350], 'standbild-g2.jpg':[1080,1350], 'pin-g2.jpg':[1000,1500],
+  'morgen-g3.jpg':[1080,1350], 'standbild-g3.jpg':[1080,1350], 'pin-g3.jpg':[1000,1500],
+  'morgen-g4.jpg':[1080,1350], 'standbild-g4.jpg':[1080,1350], 'pin-g4.jpg':[1000,1500]
 };
 for(const [d,[w,h]] of Object.entries(SOLL)){
   const p=path.join(ORDNER,d);
