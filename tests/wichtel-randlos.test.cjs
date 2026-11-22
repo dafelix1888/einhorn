@@ -4,7 +4,10 @@
 const { execFileSync } = require('child_process'), path=require('path');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 const APP=path.join(__dirname,'..','app');
-const RANDLOS=[3,8];   // nach und nach ergänzen (G4 bis G6 brauchen einen Ausschnitt von Hand)
+const RANDLOS=[3,4,5,6,8];
+// Abschnitte mit gemaltem, weichem Papier-Hintergrund (kein Buchseiten-Rand): dort ist der Ausschnitt von Hand
+// gesetzt (UNICORN-138, Lauf 08:13), Papier oben ist gewollt. Ab dieser Sekunde nicht prüfen.
+const WEICH_AB={4:19.5, 5:11.5, 6:19.5};
 try{ execFileSync('ffmpeg',['-version'],{stdio:'ignore'}); }
 catch(e){ console.log('übersprungen: ffmpeg fehlt'); process.exit(0); }
 
@@ -18,7 +21,7 @@ for(const nr of RANDLOS){
   const n=roh.length/(W*H*3); const mitRand=[];
   for(let k=0;k<n;k++){
     const b=roh.subarray(k*W*H*3,(k+1)*W*H*3);
-    if(zeileRand(b,1)||zeileRand(b,H-2)) mitRand.push((k/2).toFixed(1)+' s');
+    if(k/2<(WEICH_AB[nr]??999) && (zeileRand(b,1)||zeileRand(b,H-2))) mitRand.push((k/2).toFixed(1)+' s');
   }
   ok(n>60, 'Geschichte '+nr+': Video gelesen ('+n+' Bilder)');
   ok(mitRand.length===0, 'Geschichte '+nr+': kein heller Rand oben oder unten'+(mitRand.length?' (bei '+mitRand.join(', ')+')':''));
