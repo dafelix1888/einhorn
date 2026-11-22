@@ -610,3 +610,114 @@ begin
     perform cron.schedule('wichtel-erinnerung', '3 17 * * *', 'select public.wichtel_erinnerung()');
   end if;
 end $$;
+
+-- ---------- Wichtel Bommi (UNICORN-139): Feedback-Mails mit freiwilligem Beitrag ----------
+-- Feedback-Mail 1, sobald drei Geschichten gespielt sind (gespielt = letztes Bild der Bildergeschichte geöffnet, daten.gespielt
+-- vom Gerät). Feedback-Mail 2, sobald Geschichte 8 gespielt ist. Ist 8 schon dabei, bevor Mail 1 rausging, kommt nur Mail 2.
+-- Gleiche Regeln wie die Erinnerung: nur mit Häkchen „Bommi darf mich erinnern“ (Einwilligung, Datenschutz „Bommi“), nicht nach
+-- dem Abbestellen, jede Mail höchstens einmal je Konto (wichtel_mails, art feedback1/feedback2, nr 0). Texte von Marketer
+-- (UNICORN-139, Kommentar vom 22.11.). Gezählt: verschickt hier, geöffnet und geklickt bei Brevo (Tags wichtel-feedback1/2),
+-- Klicks zusätzlich über utm_campaign. Die Antworten kommen über app/wichtel-feedback.html in meinungen (wo = wichtel).
+create or replace function public.wichtel_feedback(nur uuid default null)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  schluessel text;
+  r record;
+  n int := 0;
+  art text;
+  fb text;
+  ab text;
+  qr constant text := 'https://schatzweg.de/app/themen/wichtel/beitrag-qr.png';
+  beitrag constant text := 'https://www.paypal.com/qrcodes/p2pqrc/5NZXSWFW4PQKC';
+  betreff text;
+  vorschau text;
+  absatz text;
+  bitte text;
+  gruss text;
+begin
+  select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
+  if coalesce(btrim(schluessel), '') = '' then return 0; end if;
+  for r in
+    select w.owner, w.abmelde, u.email,
+           (select count(distinct g) from jsonb_array_elements_text(case when jsonb_typeof(w.daten->'gespielt') = 'array' then w.daten->'gespielt' else '[]'::jsonb end) as a(g)
+             where g in ('1','2','3','4','5','6','7','8')) as anzahl,
+           coalesce(w.daten->'gespielt' @> '[8]'::jsonb or w.daten->'gespielt' @> '["8"]'::jsonb, false) as schluss
+    from public.wichtel w
+    join auth.users u on u.id = w.owner
+    where w.erinnern and w.abbestellt is null and coalesce(u.email, '') <> ''
+      and (nur is null or w.owner = nur)
+      and not exists (select 1 from public.wichtel_mails m where m.owner = w.owner and m.art = 'feedback2')
+    order by w.owner
+    limit 150   -- Brevo erlaubt 300 Mails am Tag, auch für Login-Codes und Erinnerungen
+  loop
+    begin
+      if r.schluss then
+        art := 'feedback2';
+      elsif r.anzahl >= 3 and not exists (select 1 from public.wichtel_mails m where m.owner = r.owner and m.art = 'feedback1') then
+        art := 'feedback1';
+      else
+        continue;
+      end if;
+      insert into public.wichtel_mails (owner, art, nr) values (r.owner, art, 0) on conflict do nothing;
+      if not found then continue; end if;
+      -- Mail 2 ersetzt eine noch nicht verschickte Mail 1, damit niemand beide auf einmal bekommt.
+      if art = 'feedback2' then insert into public.wichtel_mails (owner, art, nr) values (r.owner, 'feedback1', 0) on conflict do nothing; end if;
+      fb := 'https://schatzweg.de/app/wichtel-feedback.html?m=' || right(art, 1) || '&utm_source=mail&utm_medium=email&utm_campaign=wichtel-' || art;
+      ab := 'https://schatzweg.de/app/abbestellen.html?t=' || r.abmelde;
+      if art = 'feedback1' then
+        betreff := 'Drei Bommel an der Kette! Wie gefällt es euch?';
+        vorschau := 'Drei kurze Fragen, eine Minute.';
+        absatz := 'drei Bommel hängen schon an eurer Kette. Schön, dass Bommi bei euch wohnen darf.' || E'\n\n'
+          || 'Wir wollen Bommi noch besser machen. Sagst du uns in einer Minute, wie es bei euch läuft?';
+        bitte := 'Bommi ist gratis und bleibt es. Wenn er euch Freude macht, freuen wir uns über einen freiwilligen Beitrag, zum Beispiel 3 €, 5 € oder 10 €, oder was es dir wert ist:';
+        gruss := 'Danke!';
+      else
+        betreff := 'Bommi ist auf dem Heimweg. Danke!';
+        vorschau := 'Wie war euer Wichtel-Dezember?';
+        absatz := 'die Bommel-Kette hat Bommi den Weg nach Hause gezeigt. Seinen Mützen-Bommel hat er euch dagelassen. Danke, dass ihr ihn aufgenommen habt.' || E'\n\n'
+          || 'Wie war euer Wichtel-Dezember? Drei kurze Fragen helfen uns sehr, Bommi fürs nächste Jahr besser zu machen:';
+        bitte := 'Wenn Bommi euch den Advent leichter gemacht hat, freuen wir uns über einen freiwilligen Beitrag, zum Beispiel 3 €, 5 € oder 10 €, oder was es dir wert war:';
+        gruss := 'Frohe Weihnachten!';
+      end if;
+      perform net.http_post(
+        url := 'https://api.brevo.com/v3/smtp/email',
+        body := jsonb_build_object(
+          'sender', jsonb_build_object('name', 'Bommi von Schatzweg', 'email', 'code@schatzweg.de'),
+          'to', jsonb_build_array(jsonb_build_object('email', r.email)),
+          'subject', betreff,
+          'textContent', 'Hallo,' || E'\n\n' || absatz || E'\n\n'
+            || 'Drei Fragen beantworten: ' || fb || E'\n\n'
+            || bitte || E'\n' || 'Freiwilligen Beitrag geben: ' || beitrag || E'\n\n'
+            || gruss || E'\n' || 'Bommi von Schatzweg' || E'\n\n'
+            || 'Keine Mails mehr: ' || ab,
+          'htmlContent', '<div style="font-family:sans-serif;font-size:16px;line-height:1.5;max-width:520px">'
+            || '<span style="display:none;max-height:0;overflow:hidden">' || vorschau || '</span>'
+            || '<p>Hallo,</p><p>' || replace(public.wichtel_html(absatz), E'\n\n', '</p><p>') || '</p>'
+            || '<p><a href="' || fb || '" style="display:inline-block;background:#c0392b;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none">Drei Fragen beantworten</a></p>'
+            || '<p>' || replace(public.wichtel_html(bitte), 'freiwilligen Beitrag', '<b>freiwilligen Beitrag</b>') || '</p>'
+            || '<p><a href="' || beitrag || '" style="display:inline-block;border:2px solid #c0392b;color:#c0392b;padding:10px 16px;border-radius:10px;text-decoration:none">Freiwilligen Beitrag geben</a></p>'
+            || '<p><img src="' || qr || '" width="160" height="160" alt="QR-Code für den freiwilligen Beitrag"></p>'
+            || '<p>' || gruss || '<br>Bommi von Schatzweg</p>'
+            || '<p style="font-size:13px;color:#777"><a href="' || ab || '" style="color:#777">Keine Mails mehr</a></p></div>',
+          'headers', jsonb_build_object('List-Unsubscribe', '<' || ab || '>'),
+          'tags', jsonb_build_array('wichtel-' || art)),
+        headers := jsonb_build_object('api-key', btrim(schluessel), 'Content-Type', 'application/json', 'accept', 'application/json'),
+        timeout_milliseconds := 10000);
+      n := n + 1;
+    exception when others then
+      null;   -- eine fehlerhafte Mail hält die anderen nicht auf
+    end;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.wichtel_feedback(uuid) from public, anon, authenticated;
+
+-- Täglich um 10:07 Uhr deutscher Zeit (9:07 UTC, Winterzeit): wer gestern Abend die dritte oder achte Geschichte gespielt hat,
+-- bekommt die Mail am nächsten Vormittag, nicht nachts.
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'wichtel-feedback';
+    perform cron.schedule('wichtel-feedback', '7 9 * * *', 'select public.wichtel_feedback()');
+  end if;
+end $$;

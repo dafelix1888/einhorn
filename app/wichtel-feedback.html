@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbf6ec">
+<title>Wie gefällt euch Bommi? · Schatzweg</title>
+<script src="fehler.js"></script>
+<style>
+  body { margin:0; background:#fbf6ec; color:#3b2f25; font:17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:34rem; margin:0 auto; padding:32px 16px 40px; }
+  h1 { font-size:1.5rem; margin:0 0 12px; }
+  .karte { background:#fffdf8; border:1px solid #e8dfcf; border-radius:16px; padding:18px; }
+  .bommi { display:block; width:100%; height:160px; object-fit:cover; border-radius:12px; margin:0 0 12px; }
+  label, .frage { display:block; font-weight:700; margin:18px 0 6px; }
+  .sterne { display:flex; gap:4px; }
+  .sterne button { width:52px; height:52px; padding:5px; border:0; background:none; color:#d9cdb8; border-radius:14px; cursor:pointer; }
+  .sterne button.an { color:#e0a100; }
+  .sterne button:focus-visible { outline:3px solid #b8322a; }
+  .sterne svg { display:block; width:100%; height:100%; }
+  textarea { box-sizing:border-box; width:100%; min-height:84px; font:inherit; padding:10px 12px; border:1px solid #d9cdb8; border-radius:12px; background:#fff; color:inherit; }
+  .knopf { display:block; width:100%; margin-top:20px; padding:14px; border:0; border-radius:12px; background:#c0392b; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  .knopf:disabled { opacity:.5; cursor:default; }
+  .hinweis { color:#b8322a; min-height:1.5em; margin:8px 0 0; }
+  .leise { color:#7a6a5a; font-size:.95rem; }
+  a { color:#b8322a; }
+</style>
+</head>
+<body>
+<!-- Feedback-Seite der Bommi-Mails (UNICORN-139, Texte von Marketer). ?m=1 nach der dritten Geschichte, ?m=2 nach dem Schluss.
+     Ohne Anmeldung, ohne Namen: landet wie das Feedback zur App in meinungen (wo = wichtel). -->
+<main>
+  <div class="karte" id="karte">
+    <img class="bommi" src="themen/wichtel/einstieg.jpg" alt="" onerror="this.remove()">
+    <form id="form" novalidate>
+      <h1>Wie gefällt euch Bommi?</h1>
+      <div class="frage" id="f1">Wie viele Sterne gebt ihr Bommi?</div>
+      <div class="sterne" id="sterne" role="radiogroup" aria-labelledby="f1"></div>
+      <label for="schoen">Was war am schönsten?</label>
+      <textarea id="schoen" maxlength="400"></textarea>
+      <label for="wert">Was wäre es dir wert gewesen?</label>
+      <textarea id="wert" maxlength="400"></textarea>
+      <button class="knopf" id="senden" type="submit" disabled>Abschicken</button>
+      <p class="hinweis" id="hinweis" aria-live="polite"></p>
+    </form>
+    <div id="danke" hidden>
+      <h1>Danke! Bommi hat sich sehr gefreut.</h1>
+    </div>
+  </div>
+  <p class="leise">Ohne Namen, ohne Bezug zu eurem Konto. <a href="datenschutz.html#bommi">Datenschutz</a></p>
+</main>
+<script src="konto.js"></script>
+<script>
+(function(){
+  'use strict';
+  var STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+  var m=/[?&]m=2(&|$)/.test(location.search) ? 'nach-schluss' : 'nach-drei';
+  var wahl=0, box=document.getElementById('sterne'), senden=document.getElementById('senden'), hinweis=document.getElementById('hinweis');
+  for(var i=1;i<=5;i++){
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-checked','false');
+    b.setAttribute('aria-label', i+(i===1?' Stern':' Sterne')); b.setAttribute('data-stern', i); b.innerHTML=STERN; box.appendChild(b);
+  }
+  box.addEventListener('click', function(e){
+    var b=e.target.closest('[data-stern]'); if(!b) return;
+    wahl=+b.getAttribute('data-stern');
+    Array.prototype.forEach.call(box.children, function(x, k){ x.classList.toggle('an', k<wahl); x.setAttribute('aria-checked', String(k+1===wahl)); });
+    senden.disabled=false; hinweis.textContent='';
+  });
+  document.getElementById('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!wahl){ hinweis.textContent='Bitte zuerst Sterne antippen.'; return; }
+    var s=document.getElementById('schoen').value.trim(), w=document.getElementById('wert').value.trim();
+    var text=(s?'Am schönsten: '+s:'')+(s&&w?'\n':'')+(w?'Wert: '+w:'');
+    if(!window.Konto || !Konto.meinungGeben){ hinweis.textContent='Das hat nicht geklappt. Bitte versucht es gleich noch einmal.'; return; }
+    senden.disabled=true; hinweis.textContent='';
+    Konto.meinungGeben(wahl, text, 'wichtel', m).then(function(ok){
+      if(ok===false){ throw new Error('abgelehnt'); }
+      document.getElementById('form').hidden=true; document.getElementById('danke').hidden=false;
+    })['catch'](function(){ senden.disabled=false; hinweis.textContent='Das hat nicht geklappt. Bitte versucht es gleich noch einmal.'; });
+  });
+})();
+</script>
+</body>
+</html>
