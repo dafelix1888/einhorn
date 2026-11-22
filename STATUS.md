@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**22. November mittags, UNICORN-163 (Kopfzeile, HPM-1):** `app/wichtel.html` hat oben „Schatzweg“ (Link zu `/wichtel/`, nicht im Druck) und die Schrift der Landingpage (system-ui). Georgia nur noch in `.brief`/`.druck-brief`; Kinder-Ansicht bleibt Buchschrift. „Alle Abenteuer“ rechts kommt mit UNICORN-146. Test `tests/wichtel-kopf.test.cjs`. Service Worker v136.
+
 **22. November vormittags, UNICORN-162 (Recht vor dem Start, LEG-1/LEG-2):** Häkchen heißt jetzt „Bommi darf mich per Mail erinnern“ und nennt Erinnerung, zwei Feedback-Mails mit Bitte um freiwilligen Beitrag, Zählen von Öffnen/Klicken (Brevo) und Abbestellen (`wichtel.html`, `wichtel-kind.html`). Datenschutz: Bommi-Mails, Widerruf, PayPal-Absatz, Messung mit Bommi-Ereignissen und Löschfrist 5 Jahre (Lösch-Job `marketer-aufbewahrung` in Marketers Datenbank, `purge_old_tracking`). Impressum/Datenschutz auf der Startadresse (`/index.html`, auch ohne JS) und auf allen Bommi-Seiten. Feedback-Mails gingen schon nur an Konten mit Häkchen. Test `tests/wichtel-recht.test.cjs`. Service Worker v135.
 
 **22. November früh, UNICORN-154 (Post-Bilder Woche 3):** 12 weitere Bilder in `app/themen/wichtel/posts/` (`morgen-`, `standbild-`, `pin-` je für g5 bis g8), erzeugt mit Marketers `motive_woche3.py` (Skript nicht im Repo). Alle 12 byte-gleich mit Marketers Prüfsummen. Test `tests/wichtel-posts.test.cjs` erweitert.
