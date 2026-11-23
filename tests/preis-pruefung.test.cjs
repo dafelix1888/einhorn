@@ -1,5 +1,5 @@
 // Preis-Prüfung darf nur Preise ändern (UNICORN-159, IS-3).
-// Der monatliche Prüf-Job (UNICORN-93) liest Amazon-Seiten, also Text von außen. Er darf in tour.json und
+// Der monatliche Prüf-Job (UNICORN-93) trägt Preise ein (seit UNICORN-149 aus Felix' Antwort auf die Prüfliste, ohne Amazon-Abruf). Er darf in tour.json und
 // material.json nur „preis“, „verfuegbar“, „geschaetzt“ und „preisStand“ ändern. Alles andere (Texte, Links,
 // Artikelnummern) steht als Fingerabdruck in tests/preis-pruefung.json. Ändert sich davon etwas, ist dieser Test rot.
 //
