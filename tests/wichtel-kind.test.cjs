@@ -1,10 +1,12 @@
 // Wichtel Bommi (UNICORN-143): Kinder-Ansicht. Erst das Video, dann die Bildergeschichte mit „Bommi liest vor“.
 // Am Handy und am Tablet, einmal mit Video und einmal ohne (dann startet sie direkt mit den Bildern).
+// Seit UNICORN-180/186 ist die Bildergeschichte ein Buch: Text wechselt mit dem Bild (also kurz warten), nach Bild 5 kommt die Schluss-Seite.
 const { chromium } = require('playwright');
 const B=(process.env.BASIS||'http://localhost:8765');
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const sichtbar=(p,id)=>p.evaluate(i=>!document.getElementById(i).hidden, id);
 const namen=p=>p.evaluate(()=>window.wichtelMessung.map(e=>e.name+':'+(e.props.format||'')));
+const textIst=(p,re)=>p.waitForFunction(r=>new RegExp(r).test(document.getElementById('text').textContent), re.source, {timeout:5000}).then(()=>true, ()=>false);
 
 (async()=>{
   const b=await chromium.launch();
@@ -27,18 +29,20 @@ const namen=p=>p.evaluate(()=>window.wichtelMessung.map(e=>e.name+':'+(e.props.f
     ok(await p.locator('#start').isHidden(), name+': Start-Knopf verschwindet beim Abspielen');
     await p.evaluate(()=>{ const v=document.getElementById('video'); v.pause(); v.dispatchEvent(new Event('ended')); });   // der Test-Server kann nicht vorspulen
     await p.waitForFunction(()=>!document.getElementById('s-bilder').hidden, null, {timeout:10000});
+    await p.waitForFunction(()=>document.getElementById('s-video').hidden, null, {timeout:3000}).catch(()=>{});   // Video schrumpft auf Seite 1 (UNICORN-185)
     ok(!(await sichtbar(p,'s-video')), name+': nach dem Video kommt die Bildergeschichte');
     ok(/Mitten in der Nacht/.test(await p.locator('#text').innerText()), name+': Bild 1 mit Text aus geschichten.json');
     ok(await p.locator('#zurueck').isDisabled(), name+': am Anfang kein Zurück');
     const fs=parseFloat(await p.evaluate(()=>getComputedStyle(document.getElementById('text')).fontSize));
     ok(fs>=22, name+': große Schrift zum Vorlesen ('+fs+' px)');
     await p.click('#weiter');
-    ok(/Drinnen war alles riesig/.test(await p.locator('#text').innerText()), name+': Pfeil blättert weiter');
-    // Wischen nach rechts = zurück
-    await p.evaluate(()=>{ const r=document.getElementById('rahmen'), t=(x)=>[new Touch({identifier:1, target:r, clientX:x, clientY:300})];
-      r.dispatchEvent(new TouchEvent('touchstart',{touches:t(100), changedTouches:t(100), bubbles:true}));
-      r.dispatchEvent(new TouchEvent('touchend',{touches:[], changedTouches:t(260), bubbles:true})); });
-    ok(/Mitten in der Nacht/.test(await p.locator('#text').innerText()), name+': Wischen blättert zurück');
+    ok(await textIst(p, /Drinnen war alles riesig/), name+': Pfeil blättert weiter');
+    await p.waitForTimeout(700);
+    // Wischen nach rechts = zurück (die Seite folgt dem Finger, UNICORN-180)
+    await p.evaluate(()=>{ const r=document.getElementById('rahmen'), y=innerHeight*.55, e=(t,x)=>r.dispatchEvent(new PointerEvent(t,{pointerId:7, pointerType:'touch', isPrimary:true, clientX:x, clientY:y, bubbles:true, cancelable:true, button:0}));
+      e('pointerdown',100); e('pointermove',130); e('pointermove',200); e('pointermove',300); e('pointerup',300); });
+    ok(await textIst(p, /Mitten in der Nacht/), name+': Wischen blättert zurück');
+    await p.waitForTimeout(700);
     // Bommi liest vor: spielt den Ton und blättert am Ende selbst weiter
     await p.click('#vorlesen');
     ok(await p.locator('#vorlesen').getAttribute('aria-pressed')==='true', name+': Vorlesen ist an');
@@ -49,8 +53,9 @@ const namen=p=>p.evaluate(()=>window.wichtelMessung.map(e=>e.name+':'+(e.props.f
     ok(/Drinnen war alles riesig/.test(await p.locator('#text').innerText()), name+': nach dem Ton blättert Bommi selbst weiter');
     await p.click('#vorlesen');
     ok(await p.locator('#vorlesen').getAttribute('aria-pressed')==='false', name+': Vorlesen lässt sich ausschalten');
-    for(let i=0;i<4;i++) await p.click('#weiter').catch(()=>{});
-    ok(await p.locator('#weiter').isDisabled() && await sichtbar(p,'ende'), name+': letztes Bild mit Bommel und Mitmach-Aufgabe');
+    for(let i=0;i<5;i++) await p.click('#weiter').catch(()=>{});
+    await p.waitForFunction(()=>!document.getElementById('ende').hidden, null, {timeout:5000}).catch(()=>{});
+    ok(await p.locator('#weiter').isDisabled() && await sichtbar(p,'ende'), name+': nach Bild 5 die Schluss-Seite mit Bommel und Mitmach-Aufgabe');
     ok((await p.locator('#mitmachen').innerText()).includes('Willkommensschild'), name+': Mitmach-Aufgabe steht da');
     ok((await p.locator('#satz').innerText())==='Wo ein Bommel liegt, war ich da.', name+': fester Schluss-Satz');
     ok(JSON.stringify(await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.wichtel.gespielt'))))==='[1]', name+': Geschichte 1 gilt als gespielt');

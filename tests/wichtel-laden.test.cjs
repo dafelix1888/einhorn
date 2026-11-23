@@ -60,6 +60,12 @@ ok(/function teil\(/.test(sw) && /caches\.match\(req/.test(sw), 'Service Worker 
   ok(stueck[0]===206 && stueck[1]===100 && /^bytes 100-199\//.test(stueck[2]), 'Ohne Netz: Video kommt auch stückweise (für Safari) '+stueck.join(' '));
   const bild=await k.evaluate(async()=>{ const i=new Image(); i.src='themen/wichtel/muster/g1-bild3.jpg'; await i.decode().catch(()=>{}); const a=new Audio('themen/wichtel/muster/g1-bild3.mp3'); const t=await new Promise(ok=>{ a.oncanplay=()=>ok(true); a.onerror=()=>ok(false); setTimeout(()=>ok(false),8000); a.load(); }); return [i.naturalWidth, t]; });
   ok(bild[0]>0 && bild[1], 'Ohne Netz: Bild und Ton der Bildergeschichte laden');
+  // Das Buch (UNICORN-180) läuft ohne Netz bis zur Schluss-Seite (buch.js und buch.css liegen im Speicher)
+  await k.goto(B+'/app/wichtel-kind.html?nr=1&ab=bilder'); await k.waitForSelector('#s-bilder:not([hidden])', {timeout:15000}).catch(()=>{});
+  const buchDa=await k.evaluate(()=>!!window.Buch && getComputedStyle(document.getElementById('s-bilder')).position==='fixed');
+  for(let i=0;i<5;i++){ await k.click('#weiter').catch(()=>{}); await k.waitForTimeout(150); }
+  await k.waitForSelector('#ende:not([hidden])', {timeout:5000}).catch(()=>{});
+  ok(buchDa && await k.locator('#ende').isVisible() && await k.evaluate(()=>{ const i=new Image(); i.src='themen/wichtel/muster/g1-bild5.jpg'; return i.decode().then(()=>i.naturalWidth>0, ()=>false); }), 'Ohne Netz: Buch mit Stil, Blättern und Schluss-Seite');
   const neu=await c.newPage(); await neu.goto(B+'/app/wichtel.html'); await neu.waitForSelector('#vorb li', {timeout:15000}).catch(()=>{});
   ok(await neu.locator('#vorb li').count()===3, 'Ohne Netz: Eltern-Ansicht öffnet mit den 3 Geschichten');
   await c.setOffline(false);

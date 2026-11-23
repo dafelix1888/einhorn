@@ -16,7 +16,7 @@ const GROESSEN = [['Handy', { width: 390, height: 844 }], ['Handy klein', { widt
     const { c, p } = await neu(vp);
     await p.goto(B + '/app/wichtel-kind.html?nr=1&ab=bilder'); await p.waitForSelector('#s-bilder:not([hidden])');
     ok(await imFenster(p, '#vorlesen'), name + ': „Bommi liest vor“ ohne Scrollen sichtbar');
-    for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(150); }
+    for (let i = 0; i < 5; i++) { await p.click('#weiter'); await p.waitForTimeout(150); }   // Schluss-Seite nach Bild 5 (UNICORN-186)
     await p.waitForSelector('#ende:not([hidden])'); await p.waitForTimeout(900);
     ok(await imFenster(p, '#ende'), name + ': Schluss-Karte ganz im Fenster');
     await c.close();
@@ -24,7 +24,7 @@ const GROESSEN = [['Handy', { width: 390, height: 844 }], ['Handy klein', { widt
   { // weniger Bewegung: kein animiertes Scrollen, Karte trotzdem sichtbar (Handy quer)
     const { c, p } = await neu({ width: 844, height: 390 }, { reducedMotion: 'reduce' });
     await p.goto(B + '/app/wichtel-kind.html?nr=1&ab=bilder'); await p.waitForSelector('#s-bilder:not([hidden])');
-    for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(150); }
+    for (let i = 0; i < 5; i++) { await p.click('#weiter'); await p.waitForTimeout(150); }
     await p.waitForTimeout(200);
     ok(await imFenster(p, '#ende'), 'Handy quer, weniger Bewegung: Schluss-Karte sofort im Fenster');
     await c.close();
@@ -36,9 +36,11 @@ const GROESSEN = [['Handy', { width: 390, height: 844 }], ['Handy klein', { widt
     const anfragen = []; p.on('request', r => { const m = /g1-bild(\d)\.(jpg|mp3)/.exec(r.url()); if (m) anfragen.push(m[1] + m[2]); });
     await p.goto(B + '/app/wichtel-kind.html?nr=1'); await p.waitForSelector('#s-video:not([hidden])'); await p.waitForTimeout(800);
     ok(anfragen.includes('1jpg') && anfragen.includes('2jpg'), 'Video läuft: Bild 1 und 2 schon geholt (' + anfragen.join(',') + ')');
-    await p.goto(B + '/app/wichtel-kind.html?nr=1&ab=bilder'); await p.waitForSelector('#s-bilder:not([hidden])');
-    anfragen.length = 0; await p.click('#weiter'); await p.waitForTimeout(600);
-    ok(anfragen.includes('3jpg'), 'Seite 2: Bild 3 vorgeladen (' + anfragen.join(',') + ')');
+    anfragen.length = 0;
+    await p.goto(B + '/app/wichtel-kind.html?nr=1&ab=bilder'); await p.waitForSelector('#s-bilder:not([hidden])'); await p.waitForTimeout(300);
+    ok(['2jpg', '3jpg', '2mp3', '3mp3'].every(x => anfragen.includes(x)), 'Seite 1: Bild und Ton der nächsten zwei Seiten vorgeladen (UNICORN-180: ' + anfragen.join(',') + ')');
+    await p.click('#weiter'); await p.waitForTimeout(600);
+    ok(anfragen.includes('3jpg') && anfragen.includes('4jpg'), 'Seite 2: Bild 3 und 4 vorgeladen (' + anfragen.join(',') + ')');
     await c.close();
   }
 
