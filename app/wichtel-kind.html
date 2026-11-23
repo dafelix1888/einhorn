@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-thema="wichtel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,32 +8,30 @@
 <title>Bommi · Schatzweg</title>
 <!-- Kinder-Ansicht (UNICORN-143): nur die heutige Geschichte. Erst die Titelkarte mit Bommis Video, dann die Bildergeschichte als Buch
      (UNICORN-180, Doppelseite im Querformat UNICORN-184), Video ↔ Buch (UNICORN-185), zum Schluss eine eigene Schluss-Seite (UNICORN-186). -->
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <link rel="stylesheet" href="buch.css">
 <style>
-  :root { --nacht:#1d1712; --papier:#fbf6ec; --tinte:#3b2f25; --rot:#b8322a; --gruen:#5d7a3a; --leise:#7a6a5a; --linie:#e8dfcf; }
-  * { box-sizing:border-box; }
+  /* Eigene Bühne; Farben und Buchschrift aus dem Thema in basis.css (UNICORN-173) */
   html, body { height:100%; }
-  body { margin:0; background:var(--nacht); color:var(--tinte); font:20px/1.45 Georgia, "Times New Roman", serif; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
-  [hidden] { display:none !important; }
+  body { background:var(--buehne); font:20px/1.45 var(--schrift-geschichte, Georgia, "Times New Roman", serif); -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
   /* Laden und Fehler (UNICORN-170): nie ein leerer schwarzer Bildschirm */
-  #s-laden, #s-fehler { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#f4ead8; font-size:1.05rem; background:var(--nacht); }
-  #s-laden { animation:laden-rein .2s .25s both; }   /* schnelles Laden blitzt nicht */
+  #s-laden, #s-fehler { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#f4ead8; font-size:1.05rem; background:var(--buehne); }
+  #s-laden { animation:laden-rein var(--dauer-mittel) var(--dauer-mittel) both; }   /* schnelles Laden blitzt nicht */
   @keyframes laden-rein { from { opacity:0; } }
   #s-laden img { width:120px; height:120px; border-radius:50%; object-fit:cover; opacity:.9; }
-  #s-fehler button { border:0; border-radius:999px; min-height:52px; padding:10px 22px; background:var(--akzent, var(--rot)); color:#fff; font-weight:700; }
-  button { font:inherit; cursor:pointer; }
+  #s-fehler button { border:0; border-radius:999px; min-height:52px; padding:10px 22px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
 
   /* Erwachsene: unauffällig oben rechts, 2 Sekunden halten führt zurück (wie die bewusste Geste der Tour) */
   #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:10; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
   body.bilder #erw { background:rgba(255,253,248,.92); color:var(--leise); box-shadow:0 1px 4px rgba(59,47,37,.14); }
   .fill { position:absolute; inset:0; transform:scaleX(0); transform-origin:0 50%; background:rgba(255,255,255,.3); }
   body.bilder #erw .fill { background:rgba(184,50,42,.16); }
-  .halten .fill { transform:scaleX(1); transition:transform 2s linear; }
+  .halten .fill { transform:scaleX(1); transition:transform 2s linear !important; }   /* Zeit-Anzeige fürs Halten, bleibt auch bei „weniger Bewegung“ */
   #erw span:not(.fill), #fertig span:not(.fill) { position:relative; }
 
   /* Titelkarte und Video (UNICORN-185): Bild 1, Titel und Startknopf stehen sofort da. Das Video ist hochkant und nie verzerrt. */
   #s-video { position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  #s-video .grund { position:absolute; inset:0; background:var(--nacht); }
+  #s-video .grund { position:absolute; inset:0; background:var(--buehne); }
   .film { position:relative; flex:0 0 auto; width:min(100vw, calc(100vh * 9 / 16)); height:min(100vh, calc(100vw * 16 / 9));
     width:min(100vw, calc(100dvh * 9 / 16)); height:min(100dvh, calc(100vw * 16 / 9)); transform-origin:50% 50%; container-type:inline-size; }
   #titelbild { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; background:#2a221b; view-transition-name:bommi-bild; }
@@ -45,12 +43,12 @@
   .titel small { display:block; font:700 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.14em; text-transform:uppercase; opacity:.82; }
   .titel h1 { margin:.35em 0 0; min-height:1.2em; font-weight:700; font-size:30px; font-size:clamp(22px, 8.6cqw, 38px); line-height:1.15; text-wrap:balance; text-shadow:0 2px 12px rgba(0,0,0,.35); opacity:0; transition:opacity var(--dauer-mittel, 240ms) ease-out; }
   .titel.da h1 { opacity:1; }
-  #start { position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); width:132px; height:132px; width:clamp(92px, 32cqw, 132px); height:clamp(92px, 32cqw, 132px); border-radius:50%; border:0; background:var(--akzent, var(--rot)); color:#fff; box-shadow:0 8px 30px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; }
+  #start { position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); width:132px; height:132px; width:clamp(92px, 32cqw, 132px); height:clamp(92px, 32cqw, 132px); border-radius:50%; border:0; background:var(--akzent); color:var(--auf-akzent); box-shadow:0 8px 30px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; }
   #start:active { transform:translate(-50%,-50%) scale(.96); }
   #start svg { width:44%; height:44%; margin-left:8%; }
   #start-text { position:absolute; left:0; right:0; top:calc(58% + 76px); top:calc(58% + clamp(54px, 18cqw, 76px)); text-align:center; color:#fff8ec; font:700 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; text-shadow:0 1px 8px rgba(0,0,0,.6); pointer-events:none; }
   #ueberspringen { position:absolute; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); border:0; border-radius:999px; min-height:44px; padding:8px 16px; background:rgba(255,255,255,.18); color:#f4ead8; font:600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  #ueberspringen.haupt { background:#fffdf8; color:var(--tinte); box-shadow:0 4px 16px rgba(0,0,0,.35); }
+  #ueberspringen.haupt { background:var(--karte); color:var(--text); box-shadow:0 4px 16px rgba(0,0,0,.35); }
 
   @media (prefers-reduced-motion: reduce) { .titel, .titel h1, #video { transition-duration:var(--dauer-kurz, 120ms); } }
 
@@ -58,14 +56,14 @@
   .video-nochmal { position:absolute; left:10px; top:10px; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:7px 14px 7px 10px; border:0; border-radius:999px;
     background:rgba(29,23,18,.62); color:#fff8ec; font:600 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
   .video-nochmal svg { width:16px; height:16px; }
-  #vorlesen { border:0; border-radius:999px; min-height:52px; padding:10px 20px; background:var(--gruen); color:#fff; font-weight:700; font-size:18px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
-  #vorlesen[aria-pressed=true] { background:var(--akzent, var(--rot)); }
+  #vorlesen { border:0; border-radius:999px; min-height:52px; padding:10px 20px; background:var(--gut); color:var(--auf-gut); font-weight:700; font-size:18px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  #vorlesen[aria-pressed=true] { background:var(--akzent); }
   .leiste-schluss { justify-content:space-between; }
   .leiste-schluss button { min-height:52px; border-radius:999px; padding:10px 20px; font:700 17px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
-  #noch-einmal { border:1.5px solid var(--linie); background:var(--karte, #fffdf8); color:var(--tinte); }
+  #noch-einmal { border:1.5px solid var(--linie); background:var(--karte); color:var(--text); }
   #noch-einmal svg { width:18px; height:18px; }
-  #fertig { position:relative; overflow:hidden; border:0; background:var(--akzent, var(--rot)); color:#fff; padding:10px 26px; }
-  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--tinte); color:#fff; font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
+  #fertig { position:relative; overflow:hidden; border:0; background:var(--akzent); color:var(--auf-akzent); padding:10px 26px; }
+  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:#fff; font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
 
   /* Schluss-Seite (UNICORN-186): Bommel an die Kette, Bommis Satz, Mitmach-Aufgabe; „Fertig“ und „Noch einmal“ in der Leiste */
   .schluss .teil-bild { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; padding:10px 12px 18px; text-align:center;
@@ -90,27 +88,27 @@
   .held { width:clamp(78px, 14vh, 128px); height:clamp(78px, 14vh, 128px); border-radius:50%; flex:0 0 auto;
     box-shadow:inset -10px -12px 0 rgba(0,0,0,.12), 0 0 0 1px rgba(59,47,37,.14), 0 16px 30px -10px rgba(59,47,37,.5), 0 0 70px 18px rgba(255,222,130,.55); }
   .kb.warten, .held.warten { opacity:0; }
-  .schluss-zahl { margin:0; font-size:clamp(19px, 2vh + 8px, 24px); font-weight:700; color:var(--tinte); }
+  .schluss-zahl { margin:0; font-size:clamp(19px, 2vh + 8px, 24px); font-weight:700; color:var(--text); }
   .schluss-satz { margin:0; }
   .schluss-satz p { margin:0; font-style:italic; font-size:clamp(21px, 2.2vh + 6px, 27px); line-height:1.3; text-wrap:balance; }
   .schluss-satz p::before { content:"„"; } .schluss-satz p::after { content:"“"; }
   .schluss-satz footer { margin-top:2px; color:var(--leise); font:600 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .mitmachen { margin-top:12px; padding:9px 12px 10px; border-left:4px solid var(--akzent, var(--rot)); border-radius:4px 12px 12px 4px; background:rgba(184,50,42,.06); }
-  .mitmachen small { display:block; color:var(--akzent, var(--rot)); font:700 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+  .mitmachen { margin-top:12px; padding:9px 12px 10px; border-left:4px solid var(--akzent); border-radius:4px 12px 12px 4px; background:rgba(184,50,42,.06); }
+  .mitmachen small { display:block; color:var(--akzent); font:700 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.1em; text-transform:uppercase; }
   .mitmachen p { margin:3px 0 0; font-size:clamp(17px, 1.4vh + 7px, 21px); line-height:1.35; }
 
   /* Schranke vor Geschichte 2 (UNICORN-144): für die Eltern, freundlich, ohne Druck */
-  #s-schranke { min-height:100%; background:var(--papier); }
+  #s-schranke { min-height:100%; background:var(--bg); }
   #s-schranke .buch { max-width:480px; margin:0 auto; padding:calc(44px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
   #s-schranke img { width:132px; height:132px; object-fit:cover; border-radius:50%; display:block; margin:0 auto 10px; background:var(--linie); }
   #s-schranke h1 { font-size:1.6rem; text-align:center; margin:.2em 0 .4em; }
   #s-schranke p { font-size:1.02rem; margin:.5em 0; }
   #s-schranke .haken { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1.5px solid var(--linie); border-radius:14px; padding:12px 14px; margin:16px 0; cursor:pointer; font-size:1rem; }
-  #s-schranke .haken input { width:24px; height:24px; margin:2px 0 0; accent-color:var(--rot); flex:0 0 auto; }
+  #s-schranke .haken input { width:24px; height:24px; margin:2px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
   #s-schranke .haken small { display:block; color:var(--leise); font-size:.88rem; }
-  #anmelden { width:100%; border:0; border-radius:999px; min-height:54px; background:var(--rot); color:#fff; font-weight:700; }
+  #anmelden { width:100%; border:0; border-radius:999px; min-height:54px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
   #s-schranke .klein { color:var(--leise); font-size:.86rem; text-align:center; }
-  #s-schranke a { color:var(--tinte); }
+  #s-schranke a { color:var(--text); }
 
   /* Eltern → Kinder (UNICORN-185): Bild 1 wächst aus „Den Kindern zeigen“ auf die Titelkarte (View Transition zwischen Seiten) */
   @media (prefers-reduced-motion: no-preference) { @view-transition { navigation:auto; } }
