@@ -13,6 +13,12 @@
   html, body { height:100%; }
   body { margin:0; background:var(--nacht); color:var(--tinte); font:20px/1.45 Georgia, "Times New Roman", serif; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
   [hidden] { display:none !important; }
+  /* Laden und Fehler (UNICORN-170): nie ein leerer schwarzer Bildschirm */
+  #s-laden, #s-fehler { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#f4ead8; font-size:1.05rem; }
+  #s-laden { animation:laden-rein .2s .25s both; }   /* schnelles Laden blitzt nicht */
+  @keyframes laden-rein { from { opacity:0; } }
+  #s-laden img { width:120px; height:120px; border-radius:50%; object-fit:cover; opacity:.9; }
+  #s-fehler button { border:0; border-radius:999px; min-height:52px; padding:10px 22px; background:var(--rot); color:#fff; font-weight:700; }
   button { font:inherit; cursor:pointer; }
 
   /* Erwachsene: unauffällig oben rechts, 2 Sekunden halten führt zurück (wie die bewusste Geste der Tour) */
@@ -39,13 +45,14 @@
   .pfeil[disabled] { opacity:0; pointer-events:none; }
   #zurueck { left:6px; } #weiter { right:6px; }
   #text { font-size:clamp(23px, 1.5vw + 16px, 27px); margin:.8em 0 .4em; min-height:5em; }
-  .leiste { display:flex; align-items:center; gap:10px; }
+  .leiste { display:flex; align-items:center; gap:10px; position:sticky; bottom:0; z-index:2; background:var(--papier); padding:8px 0 calc(8px + env(safe-area-inset-bottom)); margin-bottom:calc(-1 * env(safe-area-inset-bottom)); }   /* UNICORN-168: „Bommi liest vor“ immer sichtbar */
+  @media (max-height:700px), (orientation:landscape) { #bild { max-height:50dvh; } }
   #vorlesen { border:0; border-radius:999px; min-height:52px; padding:10px 20px; background:var(--gruen); color:#fff; font-weight:700; display:inline-flex; align-items:center; gap:8px; }
   #vorlesen[aria-pressed=true] { background:var(--rot); }
   #punkte { margin-left:auto; display:flex; gap:6px; }
   #punkte span { width:10px; height:10px; border-radius:50%; background:var(--linie); }
   #punkte span.an { background:var(--rot); }
-  #ende { margin:16px 0 0; background:#fff; border:2px solid var(--linie); border-radius:16px; padding:14px 16px; display:flex; gap:14px; align-items:center; }
+  #ende { margin:14px 0 0; background:#fff; border:2px solid var(--linie); border-radius:16px; padding:14px 16px; display:flex; gap:14px; align-items:center; }
   #bommel { flex:0 0 auto; width:54px; height:54px; border-radius:50%; box-shadow:inset -6px -6px 0 rgba(0,0,0,.12); }
   #ende b { display:block; }
   #ende p { margin:.2em 0 0; font-size:1rem; }
@@ -66,6 +73,9 @@
 </head>
 <body>
 <button type="button" id="erw" aria-label="Für Erwachsene: 2 Sekunden halten, um zurückzugehen"><span class="fill"></span><span>Erwachsene</span></button>
+
+<section id="s-laden"><img src="themen/wichtel/einstieg.jpg" alt=""><p>Einen Moment …</p></section>
+<section id="s-fehler" hidden><p>Das hat nicht geklappt.<br>Prüft das Internet und versucht es noch einmal.</p><button type="button" id="nochmal">Noch einmal versuchen</button></section>
 
 <section id="s-schranke" hidden>
   <div class="buch">
@@ -92,14 +102,14 @@
       <button type="button" class="pfeil" id="zurueck" aria-label="Bild zurück">‹</button>
       <button type="button" class="pfeil" id="weiter" aria-label="Nächstes Bild">›</button>
     </div>
+    <div id="ende" hidden>
+      <span id="bommel"></span>
+      <div><b id="mitmachen"></b><p id="satz"></p></div>
+    </div>
     <p id="text"></p>
     <div class="leiste">
       <button type="button" id="vorlesen" aria-pressed="false">Bommi liest vor</button>
       <div id="punkte" aria-hidden="true"></div>
-    </div>
-    <div id="ende" hidden>
-      <span id="bommel"></span>
-      <div><b id="mitmachen"></b><p id="satz"></p></div>
     </div>
   </div>
 </section>
@@ -147,6 +157,7 @@
     $('start').onclick=function(){ $('start').hidden=true; var p=video.play(); if(p && p['catch']) p['catch'](function(){ $('start').hidden=false; }); };
     $('ueberspringen').onclick=function(){ video.pause(); bilderZeigen(); };
     video.src=m.video;
+    vorladen(0); vorladen(1);   // Bild 1 und 2 schon während des Videos (UNICORN-171)
     setTimeout(function(){ if(!videoBereit && $('s-bilder').hidden) $('start').hidden=false; }, 6000);   // langsames Netz: trotzdem starten lassen
   }
 
@@ -173,7 +184,17 @@
       messen('wichtel_story_completed', {geschichte:nr, format:'bilder'}, 'b-ende');
     }
     if(vorlesenAn) abspielen();
+    vorladen(seite+1);
     window.scrollTo(0,0);
+    // Schluss-Karte ganz zeigen, auch auf kleinen Bildschirmen (UNICORN-168)
+    if(letzte) setTimeout(function(){ var e=$('ende'), r=e.getBoundingClientRect(); if(r.bottom>innerHeight-70) e.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }, 60);
+  }
+  // Nächstes Bild und nächsten Ton schon holen (UNICORN-171), damit Blättern ohne Warten geht.
+  var vorgeladen={};
+  function vorladen(i){
+    if(!m || i<0 || i>=m.bilder.length || vorgeladen[i]) return; vorgeladen[i]=true;
+    var b=new Image(); b.src=m.bilder[i].bild;
+    try{ fetch(m.bilder[i].ton)['catch'](function(){}); }catch(e){}
   }
   function abspielen(){
     ton.src=m.bilder[seite].ton;
@@ -201,8 +222,12 @@
   document.addEventListener('keydown', function(e){ if($('s-bilder').hidden) return; if(e.key==='ArrowRight') zeige(seite+1); if(e.key==='ArrowLeft') zeige(seite-1); });
 
   // ---------- Laden ----------
-  Promise.all([fetch('themen/wichtel/geschichten.json').then(function(r){ return r.json(); }), fetch('themen/wichtel/material.json').then(function(r){ return r.json(); })])
+  $('nochmal').onclick=function(){ location.reload(); };
+  function holen(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }); }
+  Promise.all([holen('themen/wichtel/geschichten.json'), holen('themen/wichtel/material.json')])
+    ['catch'](function(){ $('s-laden').hidden=true; $('s-fehler').hidden=false; return new Promise(function(){}); })
     .then(function(x){
+      $('s-laden').hidden=true;
       var G=x[0], M=x[1], wahl=lies('sj.wichtel'), zeilen=null;
       if(wahl && wahl.nr && WK.gueltig(wahl.erster) && WK.gueltig(wahl.letzter))
         zeilen=WK.plan(M, G, {nr:wahl.nr, szenario:wahl.szenario, erster:wahl.erster, letzter:wahl.letzter, sonntage:wahl.paket==='advent', eigene:wahl.eigene||{}}, heute()).zeilen;
