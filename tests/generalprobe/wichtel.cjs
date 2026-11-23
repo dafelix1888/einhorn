@@ -49,6 +49,10 @@ async function codeHolen() {
     return { c, p, otp, mess };
   }
   const bild = (p, n) => p.screenshot({ path: path.join(AUS, n + '.png') }).catch(() => {});
+  // Buch bis zur Schluss-Seite blättern (UNICORN-180/186: nach Bild 5 kommt die Schluss-Seite #ende). Geht auch mit der alten Ansicht (#ende am Bild 5).
+  async function bisZumSchluss(q) {
+    for (let i = 0; i < 7 && !(await q.locator('#ende').isVisible()); i++) { if (await q.locator('#weiter').isEnabled()) await q.click('#weiter'); await q.waitForTimeout(350); }
+  }
   const breit = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   // Video bis zum Ende abspielen (stumm, 16-fach schnell; Spulen geht am lokalen Server nicht) und Messung Start/Ende im Format video prüfen (UNICORN-140).
   async function videoBisEnde(G, nr) {
@@ -106,8 +110,9 @@ async function codeHolen() {
     pruefe(v.h > v.w, 'Video nicht hochkant');
     await videoBisEnde(A, 1);
     await p.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
-    for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(300); }
+    await bisZumSchluss(p);
     await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
+    pruefe(await p.locator('#fertig').isVisible() && await p.locator('#noch-einmal').isVisible(), 'Schluss-Seite ohne „Fertig“ oder „Noch einmal“');   // UNICORN-186
     await bild(p, '4-geschichte1-ende');
     await p.waitForTimeout(2500);
     const m = A.mess.join('\n');
@@ -157,7 +162,7 @@ async function codeHolen() {
       await videoBisEnde(A, nr);
       await p.goto(BASIS + '/app/wichtel-kind.html?nr=' + nr + '&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
       pruefe(!(await p.locator('#s-schranke').isVisible()), 'Schranke trotz Anmeldung bei ' + nr);
-      for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(250); }
+      await bisZumSchluss(p);
       await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
     }
     await p.waitForTimeout(2000);

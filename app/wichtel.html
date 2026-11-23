@@ -9,9 +9,10 @@
 <script>
 // Einstieg nicht aufblitzen lassen (UNICORN-172): Ist ein späterer Schritt gemerkt oder kommt man von der Landingpage
 // oder aus der Erinnerungs-Mail, bleibt der Einstieg verborgen, bis der richtige Schritt da ist.
+// Seit UNICORN-177 hat jeder Schritt eine Adresse (#zeitplan, #geschichte-3 …): die zählt genauso.
 (function(){ try{
   var q=location.search, w=JSON.parse(localStorage.getItem('sj.wichtel')||'null');
-  if(/[?&](von=landing|vorbereiten=[1-8])(&|$)/.test(q) || (w && +w.schritt>0)) document.documentElement.className+=' vorgemerkt';
+  if(/[?&](von=landing|vorbereiten=[1-8])(&|$)/.test(q) || /^#(auswahl|material-weg|zeitplan|material|vorbereiten|geschichte-[1-8])$/.test(location.hash) || (w && +w.schritt>0)) document.documentElement.className+=' vorgemerkt';
 }catch(e){} })();
 </script>
 <style>
@@ -19,14 +20,11 @@
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
   body { margin:0; background:var(--papier); color:var(--tinte); font:17px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color:transparent; }
-  main { max-width:560px; margin:0 auto; padding:16px 16px 24px; }
+  main { max-width:560px; margin:0 auto; padding:16px 16px 24px; overflow-x:hidden; overflow-x:clip; }   /* seitliche Bewegung ragt nie heraus (UNICORN-177) */
   h1 { font-size:1.6rem; line-height:1.2; margin:.4em 0 .3em; }
   h2 { font-size:1.25rem; margin:.2em 0 .4em; }
   p { margin:.5em 0; }
   .leise { color:var(--leise); font-size:.92rem; }
-  .schritte { display:flex; gap:6px; margin:4px 0 14px; }
-  .schritte span { flex:1; height:5px; border-radius:3px; background:var(--linie); }
-  .schritte span.an { background:var(--rot); }
   .bild { width:100%; max-width:340px; aspect-ratio:9/16; object-fit:cover; border-radius:16px; display:block; margin:8px auto 4px; background:var(--linie); }
   .knopf { font:inherit; font-weight:700; border:0; border-radius:999px; min-height:50px; padding:12px 22px; background:var(--rot); color:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
   .knopf:active { background:var(--rot-tief); }
@@ -41,7 +39,6 @@
   .wahl button b { display:block; font-size:1.05rem; }
   .wahl button span { color:var(--leise); font-size:.9rem; }
   .wahl button[aria-pressed=true] { border-color:var(--rot); background:#fff6f2; }
-  .wahl .summe { float:right; font-weight:700; color:var(--tinte); }
   ul.geschichten { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:6px; }
   ul.geschichten label { display:flex; gap:12px; align-items:flex-start; background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:10px 12px; cursor:pointer; min-height:48px; }
   ul.geschichten input { width:22px; height:22px; margin:2px 0 0; accent-color:var(--rot); flex:0 0 auto; }
@@ -69,9 +66,6 @@
   .laden .balken i { display:block; height:100%; width:0; background:var(--gruen); transition:width .2s; }
   .laden .knopf { margin-top:6px; }
   h3 { font-size:1.08rem; margin:1.1em 0 .3em; }
-  .wege { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
-  .wege button { font:inherit; font-size:.88rem; color:inherit; background:var(--karte); border:1.5px solid var(--linie); border-radius:999px; padding:6px 12px; min-height:40px; cursor:pointer; }
-  .wege button[aria-pressed=true] { border-color:var(--rot); background:#fff6f2; font-weight:700; }
   ul.kauf, ul.bast { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:8px; }
   ul.kauf li, ul.bast li { background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; }
   ul.kauf .kopf { display:flex; gap:8px; align-items:baseline; }
@@ -79,16 +73,20 @@
   ul.kauf .preis { font-weight:700; white-space:nowrap; }
   ul.kauf .wann { color:var(--leise); font-size:.9rem; }
   ul.kauf .wann.knapp { color:var(--rot); font-weight:700; }
-  ul.kauf .zeile2 { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:6px; }
-  ul.kauf .selbst { font-size:.88rem; color:var(--leise); flex:1 1 180px; }
+  ul.kauf .selbst { font-size:.88rem; color:var(--leise); margin:4px 0 0; }
+  ul.kauf .zeile2 { display:flex; gap:6px 16px; align-items:center; justify-content:flex-end; flex-wrap:wrap; margin-top:4px; }
   ul.kauf a.knopf { min-height:42px; padding:8px 16px; font-size:.92rem; }
+  ul.kauf .textknopf { font-size:.92rem; }
   ul.bast b { display:block; }
   ul.bast span { font-size:.92rem; }
-  .fortschritt { display:flex; align-items:center; gap:10px; background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; margin:8px 0; }
-  .fortschritt .punkte { display:flex; gap:4px; flex-wrap:wrap; }
-  .fortschritt .punkte i { width:16px; height:16px; border-radius:50%; background:var(--linie); display:inline-block; }
-  .fortschritt .punkte i.an { background:var(--rot); }
-  .fortschritt b { margin-left:auto; white-space:nowrap; }
+  ul.bast .vorlagen { display:block; margin-top:2px; }
+  /* Ziel des Sprungs „Selbst machen“ (UNICORN-179) */
+  ul.bast .statt { display:block; margin-top:8px; padding:6px 10px; border-left:3px solid var(--linie); border-radius:0 8px 8px 0; }
+  ul.bast .statt small { display:block; color:var(--leise); font-size:.82rem; }
+  ul.bast .statt:focus { outline:none; }
+  ul.bast .statt.gezeigt { border-left-color:var(--akzent, #b8322a); animation:sw-markiert 1.8s ease-out both; }
+  @keyframes sw-markiert { 0%,35% { background:var(--gelb, #f3e3b5); } 100% { background:transparent; } }
+  a.vorlage { color:var(--akzent, #b8322a); font-weight:700; font-size:.88rem; white-space:nowrap; }
   ul.vorb { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
   ul.vorb button { font:inherit; color:inherit; text-align:left; width:100%; background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; cursor:pointer; min-height:56px; display:flex; gap:10px; align-items:center; }
   ul.vorb button span { flex:1; }
@@ -96,6 +94,12 @@
   ul.vorb button .bommel { width:22px; height:22px; border-radius:50%; flex:0 0 auto; border:1.5px solid var(--linie); }
   ul.vorb button .gespielt { color:var(--gruen); font-size:.85rem; font-weight:700; white-space:nowrap; }
   ul.vorb button.dran { border:2px solid var(--rot); }
+  ul.vorb button .naechste { color:var(--rot); font-size:.85rem; font-weight:700; white-space:nowrap; }   /* nach „Fertig“ in der Kinder-Ansicht (UNICORN-186) */
+  /* „Den Kindern zeigen“ mit Bild 1: Es wächst auf die Titelkarte der Kinder-Ansicht (UNICORN-185, View Transition zwischen Seiten) */
+  #vg-kinder { gap:10px; padding-left:8px; }
+  #vg-kinder .vg-bild { width:36px; height:36px; border-radius:50%; object-fit:cover; flex:0 0 auto; background:rgba(255,255,255,.25); view-transition-name:bommi-bild; }
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation:auto; } }
+  ::view-transition-group(bommi-bild) { animation-duration:var(--dauer-lang, 380ms); animation-timing-function:var(--kurve-rein, cubic-bezier(.2,1,.3,1)); }
   ol.aufbau { padding-left:1.4em; margin:.4em 0; }
   ol.aufbau li { margin:.35em 0; }
   ul.mat { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
@@ -113,11 +117,74 @@
   .fehler-box { text-align:center; padding:40px 8px; }
   .fehler-box p { margin:.4em 0 1em; }
   #recht-fuss { color:var(--leise); }
+  body.sw-wechsel #recht-fuss { visibility:hidden; }   /* nur für den Wechsel, siehe fussVerbergen() (UNICORN-177) */
+
+  /* Fortschritt oben, steht beim Schrittwechsel still (UNICORN-177): beim Einrichten „Schritt x von 3“, danach die Bommeln.
+     Wandert nach basis.css, UNICORN-175. */
+  .fortschritt { display:flex; align-items:center; gap:12px; min-height:28px; margin:2px 0 8px; }
+  .fortschritt-schritte { display:flex; flex:1; gap:5px; align-items:center; min-width:0; }
+  .fortschritt-schritte i { display:block; background:var(--linie, #e8dfcf); }
+  .fortschritt.einrichten .fortschritt-schritte i { flex:1; height:5px; border-radius:3px; }
+  .fortschritt.bommeln .fortschritt-schritte i { flex:0 0 auto; width:14px; height:14px; border-radius:50%; }
+  .fortschritt-schritte i.an { background:var(--akzent, #b8322a); }
+  .fortschritt-stand { font-size:.85rem; font-weight:700; color:var(--leise, #7a6a5a); white-space:nowrap; }
+  h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline:none; }
+
+  /* Textknopf für Nebenwege (UNICORN-164), jetzt überall. Wandert nach basis.css, UNICORN-175. */
+  .textknopf { background:none; border:0; padding:10px 0; min-height:44px; font:inherit; font-weight:700; color:var(--akzent, #b8322a); cursor:pointer; text-align:left; }
+
+  /* Wahl-Karte für den Material-Weg (UNICORN-179): dasselbe Bauteil in Schritt 2, „Material besorgen“ und „Vorbereiten“.
+     Titel, ein Satz, drei Werte auf einen Blick. Wandert nach basis.css, UNICORN-175. */
+  .wahlkarten { display:grid; gap:10px; margin:6px 0; }
+  .wahlkarte { position:relative; display:flex; flex-direction:column; gap:4px; width:100%; min-height:56px; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
+    background:var(--karte, #fffdf8); border:2px solid var(--linie, #e8dfcf); border-radius:14px; padding:12px 14px; }
+  .wahlkarte::after { content:""; position:absolute; top:13px; right:13px; width:18px; height:18px; border-radius:50%; border:2px solid var(--linie, #e8dfcf); box-sizing:border-box; }
+  .wahlkarte[aria-pressed=true] { border-color:var(--akzent, #b8322a); background:#fff6f2; background:color-mix(in srgb, var(--akzent, #b8322a) 6%, var(--karte, #fffdf8)); }
+  .wahlkarte[aria-pressed=true]::after { border-color:var(--akzent, #b8322a); background:var(--akzent, #b8322a); box-shadow:inset 0 0 0 3px var(--karte, #fffdf8); }
+  .wahlkarte > b { font-size:1.05rem; line-height:1.25; padding-right:28px; }
+  .wahlkarte .marke { display:inline-block; font-style:normal; font-size:.72rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--gut, #5d7a3a); vertical-align:2px; }
+  .wahlkarte .satz { color:var(--leise, #7a6a5a); font-size:.88rem; line-height:1.35; }
+  .wahlkarte .werte { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:auto; padding-top:8px; border-top:1px solid var(--linie, #e8dfcf); }
+  .wahlkarte .werte > span { display:flex; flex-direction:column; min-width:0; }
+  .wahlkarte .werte small { color:var(--leise, #7a6a5a); font-size:.74rem; line-height:1.2; }
+  .wahlkarte .werte b { font-size:.95rem; line-height:1.3; }
+  .wahlkarte .werte b.knapp { color:var(--akzent, #b8322a); }
+  @media (min-width:640px) {
+    .wahlkarten { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .wahlkarte .werte { grid-template-columns:1fr; gap:6px; }
+  }
+  /* Hinweis beim Wechsel des Material-Wegs (Vorbild: .sa-wechsel in spielart.js) */
+  .weg-wechsel { background:#fbf1d6; background:color-mix(in srgb, var(--gelb, #f3e3b5) 45%, var(--karte, #fffdf8)); border:1.5px solid var(--gelb, #f3e3b5); border-radius:14px; padding:10px 12px; margin:10px 0; font-size:.9rem; line-height:1.4;
+    animation:sw-blende var(--dauer-mittel, 240ms) var(--kurve-rein, cubic-bezier(.2,1,.3,1)) both; }
+  .weg-wechsel b { display:block; margin-bottom:2px; }
+  .weg-wechsel ul { margin:4px 0 0; padding-left:18px; }
+  .weg-wechsel p { margin:6px 0 0; color:var(--leise, #7a6a5a); }
+  .weg-zeile { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--karte, #fffdf8); border:1px solid var(--linie, #e8dfcf); border-radius:14px; padding:4px 14px; margin:14px 0 4px; font-size:.95rem; }
+  .weg-zeile .textknopf { flex:0 0 auto; }
+
+  /* Bewegung beim Schrittwechsel (UNICORN-177). Ersatz, solange bewegung.js (UNICORN-174) fehlt; feste Werte mit Rückfall.
+     Nur Transform und Deckkraft: keine Layout-Verschiebung. Während der Bewegung keine Tipps, damit kein Doppeltipp durchrutscht. */
+  @keyframes sw-vor { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:none; } }
+  @keyframes sw-zurueck { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:none; } }
+  @keyframes sw-hinein { from { opacity:0; transform:scale(.97); } to { opacity:1; transform:none; } }
+  @keyframes sw-heraus { from { opacity:0; transform:scale(1.02); } to { opacity:1; transform:none; } }
+  @keyframes sw-blende { from { opacity:0; } to { opacity:1; } }
+  section.sw-vor, section.sw-zurueck, section.sw-hinein, section.sw-heraus { animation-duration:var(--dauer-mittel, 240ms); animation-timing-function:var(--kurve-rein, cubic-bezier(.2,1,.3,1)); animation-fill-mode:both; transform-origin:50% 0; pointer-events:none; }
+  section.sw-vor { animation-name:sw-vor; }
+  section.sw-zurueck { animation-name:sw-zurueck; }
+  section.sw-hinein { animation-name:sw-hinein; }
+  section.sw-heraus { animation-name:sw-heraus; }
+  @media (prefers-reduced-motion: reduce) {
+    section.sw-vor, section.sw-zurueck, section.sw-hinein, section.sw-heraus { animation-name:sw-blende; animation-duration:var(--dauer-kurz, 120ms); animation-timing-function:linear; }
+    .weg-wechsel { animation:none; }
+    ul.bast .statt.gezeigt { animation:none; background:var(--gelb, #f3e3b5); }
+  }
+
   @media print {
     @page { size:A4; margin:12mm; }
     body { background:#fff; font-size:10.5pt; }
     main { max-width:none; padding:0; }
-    section, #recht-fuss, .oben-sw { display:none !important; }
+    section, #recht-fuss, .oben-sw, .fortschritt { display:none !important; }
     .druck-kopf, .druck-tabelle { display:block; }
     .druck-kopf h1 { font-size:16pt; margin:0 0 2mm; }
     .druck-tabelle table { width:100%; border-collapse:collapse; }
@@ -132,10 +199,12 @@
 <body>
 <main>
   <div class="oben-sw"><a href="/wichtel/" class="marke-sw">Schatzweg</a></div>
+  <!-- Fortschritt in jeder Ansicht außer dem Einstieg; steht beim Schrittwechsel still (UNICORN-177) -->
+  <div class="fortschritt" id="fortschritt" hidden></div>
   <!-- Schritt 0: Einstieg mit Trailer (UNICORN-138). Startbild bleibt einstieg.jpg, das Video lädt erst beim Antippen. -->
   <section id="s-start" data-schritt="0">
     <video class="bild" id="trailer" src="themen/wichtel/trailer.mp4" poster="themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor (Trailer, 28 Sekunden)"></video>
-    <h1>Wichtel Bommi zieht bei euch ein</h1>
+    <h1 tabindex="-1">Wichtel Bommi zieht bei euch ein</h1>
     <p>8 Wichtelgeschichten statt 24 Tage Stress. Bommi erzählt jede Geschichte selbst im Video, danach blättert ihr die Bildergeschichte durch.</p>
     <p class="leise">In zwei Minuten stellt ihr euren Dezember zusammen und wisst, was ihr bis wann braucht.</p>
     <div class="unten"><span></span><button class="knopf" id="los" type="button">Los geht's</button></div>
@@ -151,27 +220,25 @@
 
   <!-- Schritt 1: Auswahl -->
   <section id="s-auswahl" data-schritt="1" hidden>
-    <div class="schritte" aria-hidden="true"><span class="an"></span><span></span><span></span></div>
-    <h2>Wie viele Geschichten?</h2>
+    <h2 tabindex="-1">Wie viele Geschichten?</h2>
     <div class="wahl" id="pakete"></div>
     <ul class="geschichten" id="geschichten"></ul>
     <p class="leise">Der Anfang und der Schluss sind immer dabei.</p>
     <div class="unten"><button class="knopf leer" type="button" data-zurueck>Zurück</button><button class="knopf" type="button" data-weiter>Weiter</button></div>
   </section>
 
-  <!-- Schritt 2: Material-Weg -->
+  <!-- Schritt 2: Material-Weg (Wahl-Karten, UNICORN-179) -->
   <section id="s-szenario" data-schritt="2" hidden>
-    <div class="schritte" aria-hidden="true"><span class="an"></span><span class="an"></span><span></span></div>
-    <h2>Wie kommt ihr ans Material?</h2>
-    <div class="wahl" id="szenarien"></div>
-    <p class="leise">Preise ungefähr, auf Amazon noch nicht geprüft. Für alles gibt es einen Ersatz zum Selbermachen.</p>
+    <h2 tabindex="-1">Wie kommt ihr ans Material?</h2>
+    <div class="wahlkarten" id="szenarien" role="group" aria-label="Material-Weg"></div>
+    <div class="weg-wechsel" id="wechsel-szenario" role="status" hidden></div>
+    <p class="leise">Preise ungefähr, auf Amazon noch nicht geprüft. Für alles gibt es einen Ersatz zum Selbermachen. Ändern geht später jederzeit.</p>
     <div class="unten"><button class="knopf leer" type="button" data-zurueck>Zurück</button><button class="knopf" type="button" data-weiter>Weiter</button></div>
   </section>
 
   <!-- Schritt 3: Zeitplan -->
   <section id="s-plan" data-schritt="3" hidden>
-    <div class="schritte" aria-hidden="true"><span class="an"></span><span class="an"></span><span class="an"></span></div>
-    <h2>Euer Zeitplan</h2>
+    <h2 tabindex="-1">Euer Zeitplan</h2>
     <p class="leise" id="plan-zeile"></p>
     <div class="felder">
       <label>Erster Tag<input type="date" id="erster"></label>
@@ -192,8 +259,9 @@
 
   <!-- Schritt 4: Material besorgen (UNICORN-137) -->
   <section id="s-material" data-schritt="4" hidden>
-    <h2>Material besorgen</h2>
-    <div class="wege" id="wege" role="group" aria-label="Material-Weg"></div>
+    <h2 tabindex="-1">Material besorgen</h2>
+    <div class="wahlkarten" id="wege" role="group" aria-label="Material-Weg"></div>
+    <div class="weg-wechsel" id="wechsel-weg" role="status" hidden></div>
     <p class="leise" id="mat-zeile"></p>
     <h3>Bestellen</h3>
     <ul class="kauf" id="kauf"></ul>
@@ -203,16 +271,19 @@
     <ul class="bast" id="bast"></ul>
     <div class="hinweis" id="kleinteile"></div>
     <p class="leise">Preise ungefähr, auf Amazon noch nicht geprüft. Die Geschichten nennen keine Marke, ein ähnliches Set passt genauso.</p>
-    <div class="unten"><button class="knopf leer" type="button" data-zurueck>Zum Zeitplan</button><button class="knopf" type="button" data-vorbereiten>Vorbereiten</button></div>
+    <div class="unten"><button class="knopf leer" type="button" data-zurueck>Zurück</button><button class="knopf" type="button" data-vorbereiten>Vorbereiten</button></div>
   </section>
 
-  <!-- Schritt 5: Eltern-Ansicht, Übersicht (UNICORN-142) -->
+  <!-- Schritt 5: Eltern-Ansicht, Übersicht (UNICORN-142). Fortschritt steht oben in #fortschritt (UNICORN-177). -->
   <section id="s-vorb" data-schritt="5" hidden>
-    <h2>Vorbereiten</h2>
-    <div class="fortschritt" id="fortschritt"></div>
+    <h2 tabindex="-1">Vorbereiten</h2>
     <div class="hinweis" id="dran" hidden></div>
     <p class="leise">Am Vorabend die Geschichte antippen. In zwei Minuten ist alles aufgebaut.</p>
     <ul class="vorb" id="vorb"></ul>
+    <!-- Material-Weg ändern (UNICORN-179): Zeile, darunter dieselben Wahl-Karten -->
+    <div class="weg-zeile"><span id="vorb-weg-text"></span><button class="textknopf" type="button" id="vorb-weg-aendern" aria-expanded="false" aria-controls="vorb-wege">Ändern</button></div>
+    <div class="wahlkarten" id="vorb-wege" role="group" aria-label="Material-Weg" hidden></div>
+    <div class="weg-wechsel" id="wechsel-vorb" role="status" hidden></div>
     <div class="laden" id="laden" hidden>
       <h3>Ohne Internet</h3>
       <p id="laden-text"></p>
@@ -221,13 +292,17 @@
       <button class="knopf leer" type="button" id="laden-knopf" hidden>Alles herunterladen</button>
     </div>
     <div class="konto" id="konto-zeile"></div>
-    <div class="unten"><button class="knopf leer" type="button" id="vorb-plan">Zum Zeitplan</button><button class="knopf leer" type="button" id="vorb-material">Material besorgen</button></div>
+    <p class="neben">
+      <button class="textknopf" type="button" id="vorb-plan">Zeitplan</button>
+      <button class="textknopf" type="button" id="vorb-material">Material besorgen</button>
+    </p>
+    <div class="unten"><button class="knopf leer" type="button" data-zurueck>Zurück</button><button class="knopf" type="button" id="vorb-naechste">Nächste Geschichte</button></div>
   </section>
 
   <!-- Schritt 6: Vorbereitung einer Geschichte (UNICORN-142) -->
   <section id="s-geschichte" data-schritt="6" hidden>
     <p class="leise" id="vg-wann"></p>
-    <h2 id="vg-titel"></h2>
+    <h2 id="vg-titel" tabindex="-1"></h2>
     <h3>Aufbau</h3>
     <ol class="aufbau" id="vg-aufbau"></ol>
     <h3>Material</h3>
@@ -237,7 +312,7 @@
     <h3>Brief von Oma Mooswinkel</h3>
     <div class="brief" id="vg-brief"></div>
     <p><button class="knopf leer" type="button" id="vg-drucken">Brief drucken</button></p>
-    <div class="unten"><button class="knopf leer" type="button" id="vg-zurueck">Alle Geschichten</button><a class="knopf" id="vg-kinder" href="wichtel-kind.html">Den Kindern zeigen</a></div>
+    <div class="unten"><button class="knopf leer" type="button" id="vg-zurueck" data-zurueck>Zurück</button><a class="knopf" id="vg-kinder" href="wichtel-kind.html"><img class="vg-bild" id="vg-kinder-bild" alt="">Den Kindern zeigen</a></div>
   </section>
 
   <!-- nur beim Drucken: eine Seite -->
@@ -272,20 +347,144 @@
     return { schritt:0, paket:'ganz', nr:WK.paket(M,'ganz'), szenario:'gemischt', erster:j+'-'+M.standard.erster, letzter:j+'-'+M.standard.letzter, eigene:{}, vorbNr:null };
   }
   function opt(){ return { nr:wahl.nr, szenario:wahl.szenario, erster:wahl.erster, letzter:wahl.letzter, sonntage: wahl.paket==='advent', eigene:wahl.eigene }; }
+  function optWeg(k){ var o=opt(); o.szenario=k; return o; }
+  function weniger(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
 
   // Messpunkte (MAR-77, UNICORN-140)
   function messen(name, props, einmal){ if(window.WichtelMessung) WichtelMessung.messen(name, props, einmal); }
-  function zeige(n){
-    var vorher=wahl.schritt;
-    if(n===3 && vorher===2) messen('wichtel_package_chosen', {anzahl:wahl.nr.length, material:wahl.szenario}, 'paket');
-    if(vorher===3 && n>3) messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan');
-    if(n===4) messen('wichtel_shopping_list_opened', {}, 'liste');
-    wahl.schritt=n; merken();
-    document.documentElement.className=document.documentElement.className.replace(' vorgemerkt','');
-    [].forEach.call(document.querySelectorAll('section[data-schritt]'), function(s){ s.hidden = +s.getAttribute('data-schritt')!==n; });
-    if(n===1) auswahlZeichnen(); if(n===2) szenarienZeichnen(); if(n===3) planZeichnen(); if(n===4) materialZeichnen(); if(n===5) vorbZeichnen(); if(n===6) geschichteZeichnen();
-    window.scrollTo(0,0);
+
+  // ---- Schritte mit eigener Adresse und Zurück-Taste (UNICORN-177) ----
+  // Jeder Schritt hat eine Adresse (#zeitplan, #geschichte-3 …). Vorwärts per Knopf legt einen Eintrag im Verlauf an,
+  // „Zurück“ (Knopf und Zurück-Taste) geht genau eine Ansicht zurück. Jeder Eintrag kennt den Weg darunter (weg) und
+  // die Stelle, an der die Seite stand (y), damit die Liste „Vorbereiten“ nach einer Geschichte an derselben Stelle steht.
+  // Frisch geöffnet (Lesezeichen, Mail, neuer Tab) beginnt der Verlauf beim Schritt; nur eine Geschichte bekommt
+  // „Vorbereiten“ darunter. So führt die Zurück-Taste dort aus der App, wie man es von anderen Seiten kennt.
+  var ANKER={1:'auswahl', 2:'material-weg', 3:'zeitplan', 4:'material', 5:'vorbereiten'};
+  var DARUEBER={1:0, 2:1, 3:2, 4:3, 5:3, 6:5};   // wenn der Verlauf nichts weiß
+  var jetzt=null;                                   // gezeigte Ansicht: {s, nr, weg:[{s, nr, y}]}
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  function adresse(s, nr){ return s===6 ? '#geschichte-'+nr : ANKER[s] ? '#'+ANKER[s] : location.pathname+location.search; }
+  function ausAdresse(h){
+    var m=/^#geschichte-([1-8])$/.exec(h||''); if(m) return {s:6, nr:+m[1]};
+    for(var k in ANKER) if(h==='#'+ANKER[k]) return {s:+k, nr:null};
+    return null;
   }
+  function gleich(a, b){ return !!a && !!b && +a.s===+b.s && (+a.s!==6 || +a.nr===+b.nr); }
+  function eintrag(z){ return {wichtel:1, s:z.s, nr:z.s===6 ? +z.nr : null, weg:z.weg||[], y:Math.round(z.y||0)}; }
+  function ersetzen(z){ try{ history.replaceState(eintrag(z), '', adresse(z.s, z.nr)); }catch(e){} }
+  function richtung(von, nach, rueck){ if(nach===6 && von!==6) return 'hinein'; if(von===6 && nach!==6) return 'heraus'; return rueck ? 'zurueck' : 'vor'; }
+  // Geschichte, die es im Plan gibt (sonst die erste), damit Adresse und Ansicht zusammenpassen.
+  function geschichteNr(nr){ var z=WK.plan(M, G, opt(), null).zeilen; return z.some(function(x){ return x.nr===+nr; }) ? +nr : (z[0]||{nr:1}).nr; }
+
+  // Vorwärts per Knopf. Ist das Ziel die Ansicht direkt darunter, ist es ein Zurück (kein Hin und Her im Verlauf).
+  function gehe(s, nr){
+    var ziel={s:s, nr:s===6 ? geschichteNr(nr) : null};
+    if(!jetzt || gleich(ziel, jetzt)) return;
+    var weg=jetzt.weg, unten=weg[weg.length-1];
+    if(gleich(ziel, unten)) return zurueck();
+    var y=window.scrollY||0, neuerWeg=weg.concat([{s:jetzt.s, nr:jetzt.nr, y:Math.round(y)}]), gepusht=false;
+    try{ history.replaceState(eintrag({s:jetzt.s, nr:jetzt.nr, weg:weg, y:y}), '', adresse(jetzt.s, jetzt.nr)); }catch(e){}
+    try{ history.pushState(eintrag({s:s, nr:ziel.nr, weg:neuerWeg}), '', adresse(s, ziel.nr)); gepusht=true; }catch(e){}
+    zeigen({s:s, nr:ziel.nr, weg:gepusht ? neuerWeg : weg, y:0}, richtung(jetzt.s, s, false));
+  }
+  // „Zurück“-Knopf: gleich zeichnen, dann den Verlauf nachziehen. Weiß der Verlauf nichts, der Schritt darüber.
+  function zurueck(){
+    if(!jetzt) return;
+    var weg=jetzt.weg;
+    if(weg.length){
+      var z=weg[weg.length-1];
+      zeigen({s:z.s, nr:z.nr, weg:weg.slice(0, -1), y:z.y||0}, richtung(jetzt.s, z.s, true));
+      try{ history.back(); }catch(e){}
+      return;
+    }
+    var d=DARUEBER[jetzt.s]; if(d==null) return;
+    var o={s:d, nr:null, weg:[], y:0}; ersetzen(o); zeigen(o, richtung(jetzt.s, d, true));
+  }
+  // Zurück- und Vorwärts-Taste des Browsers (und eine von Hand geänderte Adresse)
+  window.addEventListener('popstate', function(e){
+    if(!wahl || !jetzt) return;
+    var st=e.state, ziel;
+    if(st && st.wichtel) ziel={s:+st.s, nr:st.nr, weg:st.weg||[], y:+st.y||0};
+    else { var a=ausAdresse(location.hash)||{s:0, nr:null}; ziel={s:a.s, nr:a.nr, weg:jetzt.weg.concat([{s:jetzt.s, nr:jetzt.nr, y:Math.round(window.scrollY||0)}]), y:0}; }
+    if(ziel.s===6){ var g=geschichteNr(ziel.nr); if(g!==+ziel.nr || !(st && st.wichtel)){ ziel.nr=g; ersetzen(ziel); } }
+    else if(!(st && st.wichtel)) ersetzen(ziel);
+    if(gleich(ziel, jetzt)){ jetzt.weg=ziel.weg; return; }   // schon gezeigt (eigener Zurück-Knopf)
+    zeigen(ziel, richtung(jetzt.s, ziel.s, ziel.weg.length<jetzt.weg.length));
+  });
+  // Neu laden: Stelle im Eintrag merken
+  window.addEventListener('pagehide', function(){ if(jetzt) try{ history.replaceState(eintrag({s:jetzt.s, nr:jetzt.nr, weg:jetzt.weg, y:window.scrollY||0}), '', adresse(jetzt.s, jetzt.nr)); }catch(e){} });
+
+  // Ansicht wechseln. wie: vor | zurueck | hinein | heraus, leer = ohne Bewegung (Start, neu zeichnen).
+  var folge=0, wechsel=null, wegOffen=false;
+  function zeigen(ziel, wie, still){
+    var n=+ziel.s, vorher=still ? n : wahl.schritt;
+    if(!still){
+      if(n===3 && vorher===2) messen('wichtel_package_chosen', {anzahl:wahl.nr.length, material:wahl.szenario}, 'paket');
+      if(vorher===3 && n>3) messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan');
+    }
+    if(n===4) messen('wichtel_shopping_list_opened', {}, 'liste');
+    if(n===6 && ziel.nr) wahl.vorbNr=+ziel.nr;
+    if(n!==wahl.schritt || !still){ wechsel=null; wegOffen=false; }   // Hinweis zum Material-Weg gilt, solange der Schritt offen ist
+    wahl.schritt=n; merken();
+    jetzt={s:n, nr:n===6 ? +wahl.vorbNr : null, weg:ziel.weg||[]};
+    var nr=++folge;
+    function aendern(){
+      if(nr!==folge) return null;   // inzwischen schon weiter
+      document.documentElement.className=document.documentElement.className.replace(' vorgemerkt','');
+      fussVerbergen();
+      var sec=null;
+      [].forEach.call(document.querySelectorAll('section[data-schritt]'), function(s){
+        var an=+s.getAttribute('data-schritt')===n; s.hidden=!an; if(an) sec=s;
+        s.classList.remove('sw-vor', 'sw-zurueck', 'sw-hinein', 'sw-heraus');
+      });
+      if(n===1) auswahlZeichnen(); if(n===2) szenarienZeichnen(); if(n===3) planZeichnen(); if(n===4) materialZeichnen(); if(n===5) vorbZeichnen(); if(n===6) geschichteZeichnen();
+      fortschrittZeichnen(n);
+      window.scrollTo(0, ziel.y||0);
+      if(wie){ var h=sec && sec.querySelector('h1[tabindex], h2[tabindex]'); if(h) try{ h.focus({preventScroll:true}); }catch(e){} }
+      return sec;
+    }
+    if(!wie) return aendern();
+    bewegen(aendern, wie);
+  }
+  // Die Fußzeile springt mit dem Inhalt an eine neue Stelle. Für die zwei Bilder des Wechsels unsichtbar, dann taucht sie
+  // dort auf, wo sie hingehört: keine Layout-Verschiebung, auch nicht bei der Zurück-Taste.
+  function fussVerbergen(){
+    var b=document.body; b.classList.add('sw-wechsel');
+    var weiter=window.requestAnimationFrame || function(f){ return setTimeout(f, 16); };
+    weiter(function(){ weiter(function(){ b.classList.remove('sw-wechsel'); }); });
+  }
+  // Bewegung: bewegung.js (UNICORN-174), sobald es da ist; sonst eine kleine eigene mit CSS-Klasse (nur Transform und Deckkraft).
+  var bewegUhr=null;
+  function bewegen(aendern, wie){
+    var B=window.Bewegung;
+    if(B && typeof B.wechsel==='function'){
+      var getan=false, einmal=function(){ if(getan) return; getan=true; aendern(); };
+      try{ B.wechsel(einmal, wie); }catch(e){ einmal(); }
+      setTimeout(einmal, 700);   // falls die Bewegung hängt: Inhalt trotzdem zeigen
+      return;
+    }
+    var sec=aendern(); if(!sec) return;
+    clearTimeout(bewegUhr);
+    void sec.offsetWidth;   // Bewegung auch dann neu starten, wenn derselbe Schritt gleich wieder kommt
+    sec.classList.add('sw-'+wie);
+    bewegUhr=setTimeout(function(){ sec.classList.remove('sw-'+wie); }, (weniger() ? 120 : 240)+80);
+  }
+  // Fortschritt oben: beim Einrichten „Schritt x von 3“, danach „x von 8 Bommeln“
+  function fortschrittZeichnen(n){
+    var f=$('fortschritt'); if(!f) return;
+    if(!n){ f.hidden=true; return; }
+    f.hidden=false;
+    if(n<=3){
+      f.className='fortschritt einrichten';
+      f.innerHTML='<span class="fortschritt-schritte" aria-hidden="true">'+[1,2,3].map(function(i){ return '<i'+(i<=n?' class="an"':'')+'></i>'; }).join('')+'</span><span class="fortschritt-stand">Schritt '+n+' von 3</span>';
+      return;
+    }
+    var r=WK.plan(M, G, opt(), heute()), gesp=gespielt().map(Number), st=WK.fortschritt(r.zeilen, gesp);
+    f.className='fortschritt bommeln';
+    f.innerHTML='<span class="fortschritt-schritte punkte" aria-hidden="true">'+r.zeilen.map(function(z){ return '<i'+(gesp.indexOf(z.nr)>=0?' class="an"':'')+'></i>'; }).join('')+'</span><span class="fortschritt-stand">'+esc(st.text)+'</span>';
+  }
+  // Gleiche Ansicht neu zeichnen (nach dem Abgleich mit dem Konto), ohne Verlauf und ohne Bewegung
+  function neuZeichnen(){ zeigen({s:jetzt.s, nr:jetzt.nr, weg:jetzt.weg, y:window.scrollY||0}, null, true); }
 
   function auswahlZeichnen(){
     var p=$('pakete'); p.innerHTML='';
@@ -311,17 +510,42 @@
     });
   }
 
-  function szenarienZeichnen(){
-    var p=$('szenarien'); p.innerHTML='';
+  // ---- Material-Weg wählen wie die Spielart der Schatzsuche (UNICORN-179) ----
+  // Eine Wahl-Karte je Weg mit Kosten, Aufwand und „Bestellen bis“, an drei Stellen: Schritt 2 (data-szenario),
+  // „Material besorgen“ (data-weg) und „Vorbereiten“ (data-vorb-weg). Nach einem Wechsel steht darunter, was sich ändert.
+  function wegName(k){ return (M.szenarien[k]||M.szenarien.gemischt).name.replace(/ \(.*\)$/, ''); }
+  function wegMarke(k){ var m=/\(([^)]+)\)$/.exec((M.szenarien[k]||{}).name||''); return m ? m[1] : ''; }
+  function teile(n){ return n+(n===1?' Teil':' Teile'); }
+  function wegKarten(feld, attr, ort, nachher){
+    var el=$(feld), h=heute(); el.innerHTML='';
     Object.keys(M.szenarien).forEach(function(k){
-      var s=M.szenarien[k], r=WK.plan(M, G, { nr:wahl.nr, szenario:k, erster:wahl.erster, letzter:wahl.letzter }, null);
-      var b=document.createElement('button'); b.type='button'; b.setAttribute('data-szenario', k);
+      var w=WK.wegWerte(M, G, optWeg(k), h), marke=wegMarke(k);
+      var b=document.createElement('button'); b.type='button'; b.className='wahlkarte'; b.setAttribute(attr, k);
       b.setAttribute('aria-pressed', String(wahl.szenario===k));
-      b.innerHTML='<span class="summe">'+(r.summe>0?'ca. '+WK.euro(r.summe):'0 €')+'</span><b>'+esc(s.name)+'</b><span>'+esc(s.zeile)+'</span>';
-      b.onclick=function(){ wahl.szenario=k; merken(); szenarienZeichnen(); };
-      p.appendChild(b);
+      b.innerHTML='<b>'+esc(wegName(k))+(marke?' <em class="marke">'+esc(marke)+'</em>':'')+'</b>'+
+        '<span class="satz">'+esc(M.szenarien[k].zeile)+'</span>'+
+        '<span class="werte">'+
+          '<span><small>Kosten</small><b>'+(w.summe>0 ? 'ca. '+WK.euro(w.summe) : '0 €')+'</b></span>'+
+          '<span><small>Basteln</small><b>'+(w.basteln ? teile(w.basteln) : 'nichts')+'</b></span>'+
+          '<span><small>Bestellen bis</small><b'+(w.knapp?' class="knapp"':'')+'>'+(w.bis ? WK.kurz(w.bis) : 'nichts')+'</b></span>'+
+        '</span>';
+      b.onclick=function(){ wegWaehlen(k, ort, attr, feld, nachher); };
+      el.appendChild(b);
     });
+    var hw=$('wechsel-'+ort);
+    if(hw){ var da=!!(wechsel && wechsel.ort===ort); hw.hidden=!da; hw.innerHTML=da ? wechsel.html : ''; }
   }
+  function wegWaehlen(k, ort, attr, feld, nachher){
+    if(k===wahl.szenario || !M.szenarien[k]) return;
+    var h=heute(), alt=WK.wegWerte(M, G, opt(), h), neuW=WK.wegWerte(M, G, optWeg(k), h);
+    var l=WK.wegWechsel(alt, neuW);
+    wahl.szenario=k; merken();
+    wechsel={ ort:ort, html:'<b>Das ändert sich mit „'+esc(wegName(k))+'“</b>'+(l.length?'<ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')+'<p>Zeitplan und Material sind schon angepasst.</p>' };
+    var hw=$('wechsel-'+ort); if(hw){ hw.hidden=true; void hw.offsetWidth; }   // Hinweis blendet neu ein
+    nachher();
+    var b=document.querySelector('#'+feld+' ['+attr+'="'+k+'"]'); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
+  }
+  function szenarienZeichnen(){ wegKarten('szenarien', 'data-szenario', 'szenario', szenarienZeichnen); }
 
   function planZeichnen(){
     var h=heute(), r=WK.plan(M, G, opt(), h);
@@ -349,14 +573,7 @@
 
   function materialZeichnen(){
     var h=heute(), r=WK.plan(M, G, opt(), h), e=WK.einkauf(r);
-    var w=$('wege'); w.innerHTML='';
-    Object.keys(M.szenarien).forEach(function(k){
-      var s=WK.plan(M, G, { nr:wahl.nr, szenario:k, erster:wahl.erster, letzter:wahl.letzter }, null);
-      var b=document.createElement('button'); b.type='button'; b.setAttribute('data-weg', k); b.setAttribute('aria-pressed', String(r.szenario===k));
-      b.textContent=M.szenarien[k].name.replace(/ \(.*\)$/, '')+' · '+(s.summe>0?'ca. '+WK.euro(s.summe):'0 €');
-      b.onclick=function(){ wahl.szenario=k; merken(); materialZeichnen(); };
-      w.appendChild(b);
-    });
+    wegKarten('wege', 'data-weg', 'weg', materialZeichnen);
     $('mat-zeile').textContent = e.kaufen.length
       ? e.kaufen.length+(e.kaufen.length===1?' Teil':' Teile')+' bestellen, zusammen ca. '+WK.euro(e.summe)+(e.ohnePreis?' (dazu '+e.ohnePreis+' ohne Preis)':'')+'.'
       : 'Ihr kauft nichts. Alles bastelt ihr selbst oder nehmt es von zu Hause.';
@@ -367,17 +584,31 @@
       var knapp=a.bis<h;
       li.innerHTML='<div class="kopf"><b>'+esc(a.name)+'</b><span class="preis">'+(a.preis==null?'Preis offen':(a.geschaetzt?'ca. ':'')+WK.euro(a.preis))+'</span></div>'+
         '<div class="wann'+(knapp?' knapp':'')+'">'+(knapp?'Bestelltag vorbei, schnell bestellen oder selbst machen':'Bestellen bis '+WK.kurz(a.bis))+' · für Geschichte '+a.nr.join(', ')+(a.extra?' · Extra':'')+'</div>'+
-        '<div class="zeile2"><span class="selbst">Oder selbst: '+esc(a.selbst)+'</span><a class="knopf" href="'+esc(a.link)+'" target="_blank" rel="noopener">Bei Amazon ansehen</a></div>';
+        '<p class="selbst">Oder selbst: '+esc(a.selbst)+'</p>'+
+        '<div class="zeile2"><button class="textknopf" type="button" data-selbst-zu="'+esc(a.id)+'">Selbst machen</button><a class="knopf" href="'+esc(a.link)+'" target="_blank" rel="noopener">Bei Amazon ansehen</a></div>';
       li.querySelector('a.knopf').addEventListener('click', function(){ messen('wichtel_amazon_clicked', {artikel:a.id, geschichte:a.nr[0]}, 'amazon-'+a.id); });
+      li.querySelector('[data-selbst-zu]').onclick=function(){ selbstZeigen(a.id); };
       k.appendChild(li);
     });
+    // Basteln und drucken je Geschichte. Unter „statt“ der Ersatz für die gekauften Teile: Ziel von „Selbst machen“.
+    function vorlage(seite){ return '<a class="vorlage" href="themen/wichtel/druckvorlagen.pdf#page='+seite+'" target="_blank" rel="noopener">Vorlage, Seite '+seite+'</a>'; }
     var b=$('bast'); b.innerHTML='';
     e.basteln.forEach(function(z){
       var li=document.createElement('li'); li.setAttribute('data-nr', z.nr);
-      li.innerHTML='<b>'+z.nr+'. '+esc(z.titel)+'</b><span>Bis '+WK.kurz(z.bis)+': '+esc(z.was.join(', '))+'</span>';
+      li.innerHTML='<b>'+z.nr+'. '+esc(z.titel)+'</b><span>Bis '+WK.kurz(z.bis)+': '+esc(z.was.join(', '))+'</span>'+
+        (z.vorlagen.length ? '<span class="vorlagen">'+z.vorlagen.map(function(v){ return vorlage(v.seite); }).join(' · ')+'</span>' : '')+
+        z.statt.map(function(s){ return '<span class="statt" data-selbst="'+esc(s.id)+'" tabindex="-1"><small>Statt „'+esc(s.name)+'“ zu kaufen:</small>'+esc(s.selbst)+(s.vorlage ? ' · '+vorlage(s.vorlage) : '')+'</span>'; }).join('');
       b.appendChild(li);
     });
+    [].forEach.call(b.querySelectorAll('a.vorlage'), function(a){ a.addEventListener('click', function(){ messen('wichtel_template_downloaded', {}, 'vorlagen'); }); });
     $('kleinteile').textContent=M.kleinteile;
+  }
+  // Sprung „Selbst machen“: zur Zeile in „Basteln und drucken“, dort kurz hervorgehoben (bei weniger Bewegung ohne Gleiten).
+  function selbstZeigen(id){
+    var z=document.querySelector('#bast [data-selbst="'+id+'"]'); if(!z) return;
+    try{ z.scrollIntoView({block:'center', behavior:weniger() ? 'auto' : 'smooth'}); }catch(e){ z.scrollIntoView(); }
+    z.classList.remove('gezeigt'); void z.offsetWidth; z.classList.add('gezeigt');
+    try{ z.focus({preventScroll:true}); }catch(e){}
   }
 
   // Eltern-Ansicht (UNICORN-142)
@@ -396,42 +627,78 @@
   }
   function vorbZeichnen(){
     kontoZeichnen(); ladenZeichnen();
-    var h=heute(), r=WK.plan(M, G, opt(), h), gesp=gespielt().map(Number), f=WK.fortschritt(r.zeilen, gesp), d=WK.dran(r.zeilen, h);
-    var punkte=r.zeilen.map(function(z){ return '<i'+(gesp.indexOf(z.nr)>=0?' class="an"':'')+'></i>'; }).join('');
-    $('fortschritt').innerHTML='<span class="punkte" aria-hidden="true">'+punkte+'</span><b>'+esc(f.text)+'</b>';
+    var h=heute(), r=WK.plan(M, G, opt(), h), gesp=gespielt().map(Number), d=WK.dran(r.zeilen, h);
     var t=[];
     if(d.heute && gesp.indexOf(d.heute.nr)<0) t.push('Heute ist „'+d.heute.titel+'“ dran.');
     if(d.morgen) t.push('Morgen ist „'+d.morgen.titel+'“ dran. Heute Abend aufbauen.');
+    // Zurück über „Fertig“ (UNICORN-186): die nächste noch nicht gespielte Geschichte nach der eben gespielten ist markiert.
+    var naechste=null;
+    if(fertigNr){ var ab=-1; r.zeilen.forEach(function(z, i){ if(z.nr===fertigNr) ab=i; }); r.zeilen.forEach(function(z, i){ if(!naechste && i>ab && gesp.indexOf(z.nr)<0) naechste=z; }); }
+    if(naechste && naechste!==d.morgen && naechste!==d.heute) t.push('Als Nächstes: „'+naechste.titel+'“ am '+WK.kurz(naechste.datum));   // kurz() endet schon mit Punkt
     $('dran').hidden=!t.length; $('dran').textContent=t.join(' ');
     var u=$('vorb'); u.innerHTML='';
     r.zeilen.forEach(function(z){
       var g=geschichte(z.nr), li=document.createElement('li'), b=document.createElement('button');
       b.type='button'; b.setAttribute('data-nr', z.nr);
-      if((d.heute && d.heute.nr===z.nr) || (d.morgen && d.morgen.nr===z.nr)) b.className='dran';
-      b.innerHTML='<i class="bommel" style="background:'+(FARBE[g.bommel]||'#ddd')+'"></i><span><b>'+z.nr+'. '+esc(z.titel)+'</b><small>'+WK.kurz(z.datum)+' · aufbauen am Vorabend</small></span>'+(gesp.indexOf(z.nr)>=0?'<span class="gespielt">gespielt</span>':'');
-      b.onclick=function(){ wahl.vorbNr=z.nr; zeige(6); };
+      if((d.heute && d.heute.nr===z.nr) || (d.morgen && d.morgen.nr===z.nr) || (naechste && naechste.nr===z.nr)) b.className='dran';
+      if(naechste && naechste.nr===z.nr) b.classList.add('naechste');
+      b.innerHTML='<i class="bommel" style="background:'+(FARBE[g.bommel]||'#ddd')+'"></i><span><b>'+z.nr+'. '+esc(z.titel)+'</b><small>'+WK.kurz(z.datum)+' · aufbauen am Vorabend</small></span>'+(gesp.indexOf(z.nr)>=0?'<span class="gespielt">gespielt</span>':(naechste && naechste.nr===z.nr ? '<span class="naechste">als Nächstes</span>' : ''));
+      b.onclick=function(){ gehe(6, z.nr); };
       li.appendChild(b); u.appendChild(li);
     });
+    // Hauptknopf: die nächste Geschichte zum Aufbauen (UNICORN-177, eine Knopfleiste nach HPM-2 C5)
+    var n=WK.naechste(r.zeilen, h, gesp), k=$('vorb-naechste');
+    k.hidden=!n; k.onclick=n ? function(){ gehe(6, n.nr); } : null;
+    vorbWegZeichnen();
+  }
+  // Zeile „Material-Weg: … Ändern“ mit denselben Wahl-Karten (UNICORN-179)
+  function vorbWegZeichnen(){
+    var w=WK.wegWerte(M, G, opt(), heute()), t=$('vorb-weg-aendern'), box=$('vorb-wege');
+    $('vorb-weg-text').innerHTML='Material-Weg: <b>'+esc(wegName(w.szenario))+'</b> · '+(w.summe>0 ? 'ca. '+WK.euro(w.summe) : '0 €');
+    t.textContent=wegOffen ? 'Fertig' : 'Ändern'; t.setAttribute('aria-expanded', String(wegOffen));
+    box.hidden=!wegOffen;
+    if(wegOffen) wegKarten('vorb-wege', 'data-vorb-weg', 'vorb', vorbWegZeichnen);
+    else { box.innerHTML=''; $('wechsel-vorb').hidden=true; }
   }
 
   // Alles herunterladen (UNICORN-145): gewählte Geschichten mit Video, Bildern, Ton, Texten und Druckvorlagen aufs Gerät.
-  var laedt=false;
+  // Ohne Layout-Verschiebung (UNICORN-177): Bis die Prüfung da ist, steht der zuletzt geprüfte Stand dieser Auswahl
+  // (sonst einer in derselben Form) im Kasten, der Knopf hält seinen Platz.
+  var laedt=false, LADEN_STAND='sj.wichtel.ladenStand';
+  function ladenSetzen(z){
+    var netz=$('laden-netz'), k=$('laden-knopf');
+    $('laden-text').textContent=z.text; netz.hidden=!z.netz; netz.textContent=z.netz||''; k.hidden=!z.knopf; k.textContent=z.knopf||'';
+  }
   function ladenZeichnen(){
     var WL=window.WichtelLaden, box=$('laden'); if(!WL) return;
     box.hidden=false;
     var text=$('laden-text'), netz=$('laden-netz'), balken=$('laden-balken'), k=$('laden-knopf');
     if(!WL.geht){ text.textContent='Dieser Browser kann die Geschichten nicht speichern. Safari oder Chrome nutzen.'; k.hidden=true; return; }
     if(laedt) return;
-    var nrs=wahl.nr.slice();
+    var nrs=wahl.nr.slice(), schl=nrs.join(',');
+    if(box.getAttribute('data-auswahl')!==schl){
+      var alt=null; try{ alt=JSON.parse(localStorage.getItem(LADEN_STAND)||'null'); }catch(e){}
+      balken.hidden=true;
+      ladenSetzen(alt && alt.schl===schl && alt.text ? alt : { text:'Einmal laden, dann laufen die Geschichten auch ohne Internet: Videos, Bilder, Ton, Texte und Druckvorlagen. Zusammen … MB.',
+        netz:WL.mobil() ? 'Ihr seid gerade im Mobilfunk. Besser im WLAN laden.' : 'Am besten im WLAN laden.', knopf:'Alles herunterladen (… MB)' });
+      box.setAttribute('data-auswahl', schl);
+    }
+    if(!k.hidden) k.style.visibility='hidden';
     WL.pruefen(nrs, WK).then(function(st){
       if(laedt || wahl.schritt!==5) return;
-      balken.hidden=true;
-      if(st.fertig){ text.textContent='Alles ist auf diesem Gerät. Die Geschichten laufen auch ohne Internet.'; netz.hidden=true; k.hidden=true; return; }
-      var schon=WL.geladen();
-      text.textContent=schon ? 'Neu dazugekommen: '+WL.mb(st.offen)+'. Einmal nachladen, dann läuft wieder alles ohne Internet.'
-                             : 'Einmal laden, dann laufen die Geschichten auch ohne Internet: Videos, Bilder, Ton, Texte und Druckvorlagen. Zusammen '+WL.mb(st.gesamt)+'.';
-      netz.hidden=false; netz.textContent=WL.mobil() ? 'Du bist gerade im Mobilfunk. Besser im WLAN laden.' : 'Am besten im WLAN laden.';
-      k.hidden=false; k.disabled=false; k.textContent=(schon?'Nachladen':'Alles herunterladen')+' ('+WL.mb(st.offen)+')';
+      balken.hidden=true; k.style.visibility=''; k.disabled=false;
+      var z;
+      if(st.fertig) z={ text:'Alles ist auf diesem Gerät. Die Geschichten laufen auch ohne Internet.' };
+      else {
+        var schon=WL.geladen();
+        z={ text: schon ? 'Neu dazugekommen: '+WL.mb(st.offen)+'. Einmal nachladen, dann läuft wieder alles ohne Internet.'
+                        : 'Einmal laden, dann laufen die Geschichten auch ohne Internet: Videos, Bilder, Ton, Texte und Druckvorlagen. Zusammen '+WL.mb(st.gesamt)+'.',
+            netz: WL.mobil() ? 'Ihr seid gerade im Mobilfunk. Besser im WLAN laden.' : 'Am besten im WLAN laden.',
+            knopf:(schon?'Nachladen':'Alles herunterladen')+' ('+WL.mb(st.offen)+')' };
+      }
+      z.schl=schl; try{ localStorage.setItem(LADEN_STAND, JSON.stringify(z)); }catch(e){}
+      ladenSetzen(z);
+      if(st.fertig) return;
       k.onclick=function(){
         laedt=true; k.disabled=true; k.textContent='Lädt …'; balken.hidden=false;
         WL.laden(nrs, WK, function(p){
@@ -442,7 +709,7 @@
           text.textContent='Das Laden ist abgebrochen. Netz prüfen und weiter laden, schon Geladenes bleibt.';
         });
       };
-    })['catch'](function(){ text.textContent='Gerade ohne Internet. Laden geht, sobald wieder Netz da ist.'; k.hidden=true; });
+    })['catch'](function(){ k.style.visibility=''; ladenSetzen({ text:'Gerade ohne Internet. Laden geht, sobald wieder Netz da ist.' }); });
   }
   function geschichteZeichnen(){
     var r=WK.plan(M, G, opt(), heute()), z=r.zeilen.filter(function(x){ return x.nr===+wahl.vorbNr; })[0]||r.zeilen[0];
@@ -456,7 +723,7 @@
     }).join('') : '<li>Nichts Besonderes, nur der Brief und der Bommel.</li>';
     $('vg-mitmachen').textContent=v.mitmachen;
     $('vg-brief').textContent=v.brief; $('druck-brief').textContent=v.brief;
-    $('vg-kinder').href='wichtel-kind.html?nr='+v.nr;
+    $('vg-kinder').href='wichtel-kind.html?nr='+v.nr; $('vg-kinder-bild').src=WK.medien(v.nr).bilder[0].bild;
   }
 
   function tagGeaendert(feld){
@@ -464,8 +731,8 @@
   }
 
   // Bis die Texte da sind: „Los geht's“ reagiert trotzdem, gemerkte Schritte zeigen eine ruhige Ladezeile (UNICORN-170, UNICORN-172).
-  var bereit=false, losWartet=false;
-  $('los').onclick=function(){ if(bereit) return zeige(1); losWartet=true; $('s-start').hidden=true; $('laden-zeile').hidden=false; };
+  var bereit=false, losWartet=false, fertigNr=null;
+  $('los').onclick=function(){ if(bereit) return gehe(1); losWartet=true; $('s-start').hidden=true; $('laden-zeile').hidden=false; };
   $('nochmal').onclick=function(){ location.reload(); };
   var ladeUhr=setTimeout(function(){ if(!bereit && document.documentElement.className.indexOf('vorgemerkt')>=0) $('laden-zeile').hidden=false; }, 300);
   function holen(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }); }
@@ -480,31 +747,58 @@
       M=x[0]; G=x[1];
       var alt=laden(); wahl=neu();
       if(alt && alt.nr && WK.gueltig(alt.erster) && WK.gueltig(alt.letzter)){ for(var k in wahl) if(alt[k]!==undefined) wahl[k]=alt[k]; wahl.nr=WK.auswahl(wahl.nr); }
+      if(!M.szenarien[wahl.szenario]) wahl.szenario='gemischt';
       // Trailer im Einstieg (UNICORN-140): gleiche Namen wie auf der Landingpage (MAR-77), hier mit ort 'app', einmal je Seitenaufruf.
       var tr=$('trailer'); if(tr){ tr.addEventListener('play', function(){ messen('wichtel_trailer_started', {ort:'app'}, 'trailer-start'); }); tr.addEventListener('ended', function(){ messen('wichtel_trailer_completed', {ort:'app'}, 'trailer-ende'); }); }
-      [].forEach.call(document.querySelectorAll('[data-weiter]'), function(b){ b.onclick=function(){ zeige(wahl.schritt+1); }; });
-      [].forEach.call(document.querySelectorAll('[data-zurueck]'), function(b){ b.onclick=function(){ zeige(wahl.schritt-1); }; });
+      // Knöpfe: „Weiter“ gehört zu seinem Schritt (ein Doppeltipp überspringt keinen), „Zurück“ geht eine Ansicht zurück.
+      [].forEach.call(document.querySelectorAll('[data-weiter]'), function(b){ var s=+b.closest('section').getAttribute('data-schritt'); b.onclick=function(){ gehe(s+1); }; });
+      [].forEach.call(document.querySelectorAll('[data-zurueck]'), function(b){ b.onclick=zurueck; });
       $('erster').onchange=tagGeaendert('erster'); $('letzter').onchange=tagGeaendert('letzter');
-      $('material').onclick=function(){ zeige(4); };
-      $('vorbereiten').onclick=function(){ zeige(5); };
-      [].forEach.call(document.querySelectorAll('[data-vorbereiten]'), function(b){ b.onclick=function(){ zeige(5); }; });
-      $('vorb-plan').onclick=function(){ zeige(3); }; $('vorb-material').onclick=function(){ zeige(4); };
-      $('vg-zurueck').onclick=function(){ zeige(5); };
+      $('material').onclick=function(){ gehe(4); };
+      $('vorbereiten').onclick=function(){ gehe(5); };
+      [].forEach.call(document.querySelectorAll('[data-vorbereiten]'), function(b){ b.onclick=function(){ gehe(5); }; });
+      $('vorb-plan').onclick=function(){ gehe(3); }; $('vorb-material').onclick=function(){ gehe(4); };
+      $('vorb-weg-aendern').onclick=function(){ wegOffen=!wegOffen; if(!wegOffen && wechsel && wechsel.ort==='vorb') wechsel=null; vorbWegZeichnen(); };
       $('vg-drucken').onclick=function(){ messen('wichtel_template_downloaded', {geschichte:+wahl.vorbNr||undefined}, 'brief-'+wahl.vorbNr); document.body.classList.add('brief-druck'); window.print(); };
       $('vorlagen').addEventListener('click', function(){ messen('wichtel_template_downloaded', {}, 'vorlagen'); });
       window.addEventListener('afterprint', function(){ document.body.classList.remove('brief-druck'); });
       $('drucken').onclick=function(){ messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan'); document.body.classList.remove('brief-druck'); planZeichnen(); window.print(); };
-      // Von der Landingpage (UNICORN-148): Dort stand schon „Los geht's“, deshalb gleich die Auswahl zeigen.
-      var start=Math.max(0, Math.min(6, +wahl.schritt||0));
-      if(!start && /[?&]von=landing(&|$)/.test(location.search)) start=1;
-      if(!start && losWartet) start=1;
-      // Aus der Erinnerungs-Mail (UNICORN-139): ?vorbereiten=<Nr.> öffnet gleich den Aufbau dieser Geschichte.
-      var vb=/[?&]vorbereiten=([1-8])(&|$)/.exec(location.search);
-      if(vb){ wahl.vorbNr=+vb[1]; start=6; }
-      zeige(start);
+      // Aus der Kinder-Ansicht über „Fertig“ (UNICORN-186): die nächste Geschichte in „Vorbereiten“ markieren.
+      var fe=/[?&]fertig=([1-8])(&|$)/.exec(location.search);
+      if(fe && alt && alt.nr && WK.gueltig(alt.erster) && WK.gueltig(alt.letzter)) fertigNr=+fe[1];
+      // Welcher Schritt zuerst (UNICORN-177): Neu laden und Zurück von einer anderen Seite bringen ihren Eintrag im Verlauf mit;
+      // sonst gilt die Adresse (#zeitplan …), dann ?vorbereiten= aus der Mail, ?von=landing, „Los geht's“ während des Ladens,
+      // zuletzt der gemerkte Schritt.
+      var st=history.state, an=ausAdresse(location.hash), start, unter=null, y=0;
+      if(st && st.wichtel && gleich(an||{s:0, nr:null}, {s:+st.s, nr:st.nr})){ start={s:+st.s, nr:st.nr, weg:st.weg||[]}; y=+st.y||0; }
+      else if(an) start={s:an.s, nr:an.nr, weg:[]};
+      else {
+        // Von der Landingpage (UNICORN-148): Dort stand schon „Los geht's“, deshalb gleich die Auswahl zeigen.
+        var s0=Math.max(0, Math.min(6, +wahl.schritt||0));
+        if(!s0 && /[?&]von=landing(&|$)/.test(location.search)) s0=1;
+        if(!s0 && losWartet){ s0=1; unter={s:0}; }
+        // Aus der Erinnerungs-Mail (UNICORN-139): ?vorbereiten=<Nr.> öffnet gleich den Aufbau dieser Geschichte.
+        var vb=/[?&]vorbereiten=([1-8])(&|$)/.exec(location.search);
+        start={s:vb ? 6 : s0, nr:vb ? +vb[1] : (s0===6 ? wahl.vorbNr : null), weg:[]};
+        // Aus der Kinder-Ansicht über „Fertig“ (UNICORN-186): gleich „Vorbereiten“, falls es einen Plan gibt.
+        if(fertigNr && !vb) start={s:5, nr:null, weg:[]};
+      }
+      if(start.s===6){ start.nr=geschichteNr(start.nr); if(!start.weg.length) unter={s:5}; }   // aus einer Geschichte führt Zurück zu „Vorbereiten“
+      if(unter && !start.weg.length){
+        ersetzen({s:unter.s, nr:null, weg:[], y:0});
+        try{ history.pushState(eintrag({s:start.s, nr:start.nr, weg:[{s:unter.s, nr:null, y:0}]}), '', adresse(start.s, start.nr)); start.weg=[{s:unter.s, nr:null, y:0}]; }catch(e){ ersetzen(start); }
+      } else ersetzen({s:start.s, nr:start.nr, weg:start.weg, y:y});
+      zeigen({s:start.s, nr:start.nr, weg:start.weg, y:y}, null, true);
+      if(y) setTimeout(function(){ if(jetzt && jetzt.s===start.s) window.scrollTo(0, y); }, 60);   // nach dem Neuladen an dieselbe Stelle
       // Angemeldet: Plan mit dem Konto abgleichen. Kam vom Konto etwas Neueres, neu zeichnen (zweites Gerät).
       if(window.WichtelKonto && WichtelKonto.angemeldet()) WichtelKonto.abgleichen().then(function(neu){
-        var a=laden(); if(neu && a && a.nr && WK.gueltig(a.erster) && WK.gueltig(a.letzter)){ var s=wahl.schritt; for(var k in wahl) if(a[k]!==undefined) wahl[k]=a[k]; wahl.nr=WK.auswahl(wahl.nr); if(vb) wahl.vorbNr=+vb[1]; zuletzt=kern(wahl); zeige(s||5); }
+        var a=laden(); if(neu && a && a.nr && WK.gueltig(a.erster) && WK.gueltig(a.letzter)){
+          var s=jetzt.s, vn=wahl.vorbNr;
+          for(var k in wahl) if(a[k]!==undefined) wahl[k]=a[k];
+          wahl.nr=WK.auswahl(wahl.nr); wahl.schritt=s; wahl.vorbNr=vn; if(!M.szenarien[wahl.szenario]) wahl.szenario='gemischt';
+          zuletzt=kern(wahl);
+          if(!s){ var o={s:5, nr:null, weg:[], y:0}; ersetzen(o); zeigen(o, null, true); } else neuZeichnen();
+        }
         else kontoZeichnen();
       });
     });

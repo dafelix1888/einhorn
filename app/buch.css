@@ -1,0 +1,93 @@
+/* Buch (UNICORN-180, UNICORN-184): Bildergeschichte als Buch, Bauteil zu buch.js.
+   Maße setzt buch.js als Variablen auf der Szene (--seite-x/-y/-b/-h, --bild-h, --text-gr, --leiste-*, --pfeil-y).
+   Farben und Bewegung aus basis.css (--bg, --text, --akzent, --leise, --linie, --karte, --ecke-bild, --dauer-*, --kurve-*),
+   bis dahin mit den Werten der Wichtel-Seite als Ersatz. Bewegt werden nur transform und opacity. */
+.buch-szene { position:fixed; inset:0; z-index:1; background:var(--bg, #fbf6ec); color:var(--text, #3b2f25); overflow:hidden; }
+.buehne { position:absolute; top:env(safe-area-inset-top); right:env(safe-area-inset-right); bottom:env(safe-area-inset-bottom); left:env(safe-area-inset-left);
+  perspective:2200px; touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.buch-szene:not(.bereit) .buehne { visibility:hidden; }   /* erst zeigen, wenn die Maße stehen */
+
+/* ---------- Seite (Grundseite und ihre Kopien) ---------- */
+.blatt { position:absolute; left:var(--seite-x); top:var(--seite-y); width:var(--seite-b); height:var(--seite-h); margin:0;
+  display:flex; flex-direction:column; gap:10px; padding:10px;
+  background:var(--karte, #fffdf8); border-radius:6px 16px 16px 6px;
+  box-shadow:0 1px 2px rgba(59,47,37,.10), 0 10px 28px -6px rgba(59,47,37,.22); }
+.blatt::before { content:""; position:absolute; left:0; top:0; bottom:0; width:16px; border-radius:6px 0 0 6px; pointer-events:none;
+  background:linear-gradient(to right, rgba(59,47,37,.14), rgba(59,47,37,0)); z-index:1; }   /* Bund links */
+.teil { position:relative; min-height:0; }
+.teil-bild { flex:0 0 var(--bild-h); border-radius:var(--ecke-bild, 18px); overflow:hidden; background:var(--linie, #e8dfcf); }
+.teil-bild > img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 50%; -webkit-user-drag:none; user-select:none;
+  transition:opacity var(--dauer-kurz, 120ms) ease-out; }
+.teil-bild > img.laedt { opacity:0; transition:none; }   /* nie das alte Bild unter neuem Text */
+.teil-text { flex:1 1 auto; padding:0 6px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y;
+  /* Ragt ein langer Text auf kleinen Handys über den Rand, zeigt ein Schatten unten (und oben beim Scrollen), dass es weitergeht */
+  background:linear-gradient(var(--karte, #fffdf8) 30%, rgba(255,253,248,0)) center top / 100% 26px no-repeat local,
+    linear-gradient(rgba(255,253,248,0), var(--karte, #fffdf8) 70%) center bottom / 100% 26px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(59,47,37,.28), rgba(59,47,37,0)) center top / 100% 14px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(59,47,37,.28), rgba(59,47,37,0)) center bottom / 100% 14px no-repeat scroll; }
+.teil-text > p, .buch-mass { margin:0; font-family:var(--schrift-geschichte, Georgia, "Times New Roman", serif); font-size:var(--text-gr, 23px); line-height:1.4; text-wrap:pretty; hyphens:manual; }
+.buch-mass { position:absolute; left:-9999px; top:0; visibility:hidden; pointer-events:none; }
+
+/* Querformat ab 4:3 (UNICORN-184): Doppelseite, links Bild in voller Höhe, rechts Text, in der Mitte der Bund */
+.quer .blatt { width:calc(var(--seite-b) * 2); display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0; background:none; box-shadow:none; border-radius:0; }
+.quer .blatt::before { display:none; }
+.quer .teil-bild { border-radius:var(--ecke-bild, 18px) 0 0 var(--ecke-bild, 18px); box-shadow:0 10px 28px -6px rgba(59,47,37,.25); }
+.quer .teil-text { padding:46px 34px 78px 28px; background-color:var(--karte, #fffdf8); border-radius:0 var(--ecke-bild, 18px) var(--ecke-bild, 18px) 0;
+  box-shadow:0 1px 2px rgba(59,47,37,.10), 0 10px 28px -6px rgba(59,47,37,.22); }
+.quer .teil-bild::after, .quer .teil-text::before { content:""; position:absolute; top:0; bottom:0; width:34px; pointer-events:none; z-index:1; }
+.quer .teil-bild::after { right:0; background:linear-gradient(to left, rgba(40,28,18,.30), rgba(40,28,18,0)); }
+.quer .teil-text::before { left:0; background:linear-gradient(to right, rgba(59,47,37,.16), rgba(59,47,37,0)); }
+
+/* Kopien fürs Umblättern: liegen über der Grundseite, sind nicht bedienbar */
+.blatt.kopie { pointer-events:none; z-index:2; }
+.blatt.kopie-teil { display:block; padding:0; background:none; box-shadow:none; border-radius:0; }
+.blatt.kopie-teil::before, .blatt.kopie-teil::after { display:none; }
+.blatt.kopie-teil > .teil { width:100%; height:100%; }
+.buch-dreh { position:absolute; z-index:3; pointer-events:none; transform-origin:0 50%; transform-style:preserve-3d; will-change:transform; }
+.buch-flaeche { position:absolute; inset:0; -webkit-backface-visibility:hidden; backface-visibility:hidden; transform:rotateY(0deg); }
+.buch-flaeche.hinten { transform:rotateY(180deg); }
+.buch-flaeche > .blatt.kopie { z-index:auto; }
+.dreh-schatten { position:absolute; inset:0; pointer-events:none; opacity:0; border-radius:inherit;
+  background:linear-gradient(to right, rgba(40,28,18,.04), rgba(40,28,18,.30)); }
+.buch-flaeche.hinten .dreh-schatten { background:linear-gradient(to left, rgba(40,28,18,.04), rgba(40,28,18,.30)); }
+.buch-schatten { position:absolute; z-index:2; pointer-events:none; opacity:0;
+  background:linear-gradient(to right, rgba(40,28,18,.30), rgba(40,28,18,.08) 55%, rgba(40,28,18,0)); }
+.buch-schatten.links { background:linear-gradient(to left, rgba(40,28,18,.30), rgba(40,28,18,.08) 55%, rgba(40,28,18,0)); }
+
+/* ---------- Pfeile, Leiste, Seitenzahl ---------- */
+.buch-szene .pfeil { position:absolute; z-index:5; top:calc(var(--pfeil-y) - 30px); width:60px; height:60px; border-radius:50%; border:0; padding:0;
+  background:rgba(255,253,248,.92); color:var(--text, #3b2f25); font-size:2rem; line-height:1; box-shadow:0 3px 12px rgba(59,47,37,.22);
+  display:flex; align-items:center; justify-content:center; transition:opacity var(--dauer-mittel, 240ms) ease-out; }
+.buch-szene .pfeil svg { width:26px; height:26px; }
+.buch-szene .pfeil[disabled] { opacity:0; pointer-events:none; }
+.buch-szene .pfeil.zurueck { left:calc(var(--seite-x) + 2px); }
+.buch-szene .pfeil.weiter { left:calc(var(--seite-x) + var(--seite-b) - 62px); }
+.quer.buch-szene .pfeil.zurueck { left:calc(var(--seite-x) - 30px); }
+.quer.buch-szene .pfeil.weiter { left:calc(var(--seite-x) + var(--seite-b) * 2 - 30px); }
+
+.buch-leiste { position:absolute; z-index:6; left:var(--leiste-x); top:var(--leiste-y); width:var(--leiste-b); height:64px; display:grid; align-items:center; }
+.buch-leiste > * { grid-area:1 / 1; display:flex; align-items:center; gap:10px; min-width:0; transition:opacity var(--dauer-mittel, 240ms) ease-out; }
+.buch-leiste > [hidden] { display:flex !important; opacity:0; visibility:hidden; }
+.buch-stand { margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:5px; color:var(--leise, #7a6a5a); font:600 14px/1.1 system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.buch-punkte { display:flex; gap:6px; }
+.buch-punkte span { width:9px; height:9px; border-radius:50%; background:var(--linie, #e8dfcf); transition:transform var(--dauer-mittel, 240ms) var(--kurve-feder, cubic-bezier(.2,1.3,.4,1)); }
+.buch-punkte span.war { background:#d9b9a8; }
+.buch-punkte span.an { background:var(--akzent, #b8322a); transform:scale(1.25); }
+
+/* Lesezeichen: „Weiterlesen auf Seite 3“ / „Von vorn“ */
+.lesezeichen { position:absolute; z-index:7; left:calc(var(--seite-x) + 14px); width:calc(var(--seite-b) - 28px); bottom:calc(100% - var(--seite-y) - var(--seite-h) + 14px);
+  background:var(--karte, #fffdf8); border-radius:16px; padding:14px 16px 12px; box-shadow:0 10px 30px -8px rgba(59,47,37,.45), 0 0 0 1px rgba(59,47,37,.06);
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; animation:lz-rein var(--dauer-lang, 380ms) var(--kurve-rein, cubic-bezier(.2,1,.3,1)) both; }
+.quer .lesezeichen { left:calc(var(--seite-x) + var(--seite-b) + 18px); width:calc(var(--seite-b) - 36px); bottom:calc(100% - var(--seite-y) - var(--seite-h) + 86px); }
+.lesezeichen p { flex:1 0 100%; margin:0; color:var(--leise, #7a6a5a); font:600 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lesezeichen button { font:700 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; border-radius:999px; min-height:48px; padding:10px 18px; cursor:pointer; }
+.lesezeichen .haupt { border:0; background:var(--akzent, #b8322a); color:#fff; }
+.lesezeichen .neben { border:1.5px solid var(--linie, #e8dfcf); background:none; color:var(--text, #3b2f25); }
+@keyframes lz-rein { from { opacity:0; transform:translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lesezeichen { animation-duration:var(--dauer-kurz, 120ms); animation-name:lz-blende; }
+  @keyframes lz-blende { from { opacity:0; } }
+  .buch-punkte span { transition:none; }
+  .buch-szene .pfeil, .buch-leiste > *, .teil-bild > img { transition-duration:var(--dauer-kurz, 120ms); }
+}
