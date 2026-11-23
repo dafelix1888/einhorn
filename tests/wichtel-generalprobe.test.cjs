@@ -17,6 +17,8 @@ try{ execFileSync(process.execPath,[path.join(__dirname,'generalprobe/wichtel.cj
 const e=JSON.parse(fs.readFileSync(path.join(aus,'ergebnis.json'),'utf8'));
 const st=n=>(e.find(x=>x.schritt.startsWith(n))||{}).stand;
 for(const n of ['Landingpage','Auswahl und Zeitplan','Material besorgen','Geschichten 2 bis 8: alle Dateien','Geschichte 2 ohne Konto','Herunterladen','Feedback und Beitrags-Link','Keine Skriptfehler']) ok(st(n)==='gruen', 'lokal grün: '+n);
+const g1=e.find(x=>x.schritt.startsWith('Geschichte 1 ohne Konto'))||{};   // lokal fehlt m.js-Versand, das Video samt Messung muss aber laufen (UNICORN-140)
+ok(g1.stand==='gruen' || !/Video/.test(g1.hinweis||g1.info||''), 'lokal: Video 1 spielt bis zum Ende, Start/Ende im Format video gemessen');
 ok(st('Anmeldung')==='offen', 'ohne Ausweis: Anmeldung offen, nicht rot');
 ok(e.length===13, '13 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

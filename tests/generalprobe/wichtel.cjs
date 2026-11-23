@@ -50,6 +50,18 @@ async function codeHolen() {
   }
   const bild = (p, n) => p.screenshot({ path: path.join(AUS, n + '.png') }).catch(() => {});
   const breit = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  // Video bis zum Ende abspielen (stumm, 16-fach schnell; Spulen geht am lokalen Server nicht) und Messung Start/Ende im Format video prüfen (UNICORN-140).
+  async function videoBisEnde(G, nr) {
+    const ok = await G.p.evaluate(() => new Promise(r => { const v = document.getElementById('video'); const t = setTimeout(() => r(false), 20000);
+      v.addEventListener('ended', () => { clearTimeout(t); r(true); }, { once: true });
+      v.muted = true; v.playbackRate = 16; const q = v.play(); if (q && q.catch) q.catch(() => { clearTimeout(t); r(false); }); }));
+    pruefe(ok, 'Video ' + nr + ' spielt nicht bis zum Ende');
+    await G.p.waitForSelector('#s-bilder:not([hidden])', { timeout: 5000 });
+    await G.p.waitForTimeout(800);
+    const neu = await G.p.evaluate(n => (window.wichtelMessung || []).filter(e => e.props && e.props.format === 'video' && e.props.geschichte === n).map(e => e.name), nr);   // wie im Schritt Feedback, geht auch lokal
+    pruefe(neu.includes('wichtel_story_started'), 'Messung: Video ' + nr + ' gestartet fehlt');
+    pruefe(neu.includes('wichtel_story_completed'), 'Messung: Video ' + nr + ' zu Ende fehlt');
+  }
 
   const A = await geraet();
   const p = A.p;
@@ -92,6 +104,7 @@ async function codeHolen() {
       if (v.readyState >= 1) { clearTimeout(t); r({ ok: true, d: v.duration, w: v.videoWidth, h: v.videoHeight }); } else v.addEventListener('loadedmetadata', () => { clearTimeout(t); r({ ok: true, d: v.duration, w: v.videoWidth, h: v.videoHeight }); }); }));
     pruefe(v.ok && v.d > 20, 'Video lädt nicht');
     pruefe(v.h > v.w, 'Video nicht hochkant');
+    await videoBisEnde(A, 1);
     await p.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
     for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(300); }
     await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
@@ -135,19 +148,20 @@ async function codeHolen() {
     return { info: 'Geschichte 2 startet nach der Anmeldung' };
   });
 
-  await schritt('Geschichten 2 bis 8 angemeldet: Video lädt, Bildergeschichte bis zum Ende', async () => {
+  await schritt('Geschichten 2 bis 8 angemeldet: Video und Bildergeschichte bis zum Ende, Messung je Format', async () => {
     if (!angemeldet) return { offen: 'braucht die Anmeldung' };
     for (let nr = 2; nr <= 8; nr++) {
       await p.goto(BASIS + '/app/wichtel-kind.html?nr=' + nr + '&pruefung=praxis'); await p.waitForSelector('#s-video:not([hidden])', { timeout: 15000 });
       const ok = await p.evaluate(() => new Promise(r => { const v = document.getElementById('video'); if (v.readyState >= 1) return r(true); v.addEventListener('loadedmetadata', () => r(true)); setTimeout(() => r(false), 15000); }));
       pruefe(ok, 'Video ' + nr + ' lädt nicht');
+      await videoBisEnde(A, nr);
       await p.goto(BASIS + '/app/wichtel-kind.html?nr=' + nr + '&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
       pruefe(!(await p.locator('#s-schranke').isVisible()), 'Schranke trotz Anmeldung bei ' + nr);
       for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(250); }
       await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
     }
     await p.waitForTimeout(2000);
-    return { info: '7 Geschichten' };
+    return { info: '7 Geschichten, Video und Bilder je mit Messung' };
   });
 
   await schritt('Konto auf zweitem Gerät: Plan und Fortschritt kommen an', async () => {
