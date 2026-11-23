@@ -192,9 +192,16 @@ async function codeHolen() {
       const r = await fetch('https://fsqnzmwuojngopffcxso.supabase.co/rest/v1/wichtel?select=erinnern,abbestellt,abmelde,daten', { headers: { apikey: 'sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku', Authorization: 'Bearer ' + s.access_token } });
       return (await r.json())[0] || null; });
     await M.p.goto(BASIS + '/app/wichtel.html'); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
-    if (await M.p.locator('#konto-erinnern').isChecked()) await M.p.uncheck('#konto-erinnern');
-    await M.p.check('#konto-erinnern');
     let z = null;
+    // Nach der Mail-Probe des letzten Laufs steht das Häkchen schon: erst aus, und warten, bis das im Konto ist (sonst überholt das Aus das An).
+    if (await M.p.locator('#konto-erinnern').isChecked()) {
+      await M.p.uncheck('#konto-erinnern');
+      z = await zeile();
+      for (let i = 0; i < 20 && z && z.erinnern; i++) { await p.waitForTimeout(500); z = await zeile(); }
+      pruefe(z && !z.erinnern, 'Häkchen lässt sich im Konto nicht ausschalten');
+      z = null;
+    }
+    await M.p.check('#konto-erinnern');
     for (let i = 0; i < 20 && !(z && z.erinnern); i++) { await p.waitForTimeout(500); z = await zeile(); }
     pruefe(z && z.erinnern && !z.abbestellt, 'Häkchen kommt nicht im Konto an');
     const termine = Object.keys((z.daten && z.daten.termine) || {}).length;
