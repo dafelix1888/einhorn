@@ -96,6 +96,12 @@
   ul.vorb button .bommel { width:22px; height:22px; border-radius:50%; flex:0 0 auto; border:1.5px solid var(--linie); }
   ul.vorb button .gespielt { color:var(--gruen); font-size:.85rem; font-weight:700; white-space:nowrap; }
   ul.vorb button.dran { border:2px solid var(--rot); }
+  ul.vorb button .naechste { color:var(--rot); font-size:.85rem; font-weight:700; white-space:nowrap; }   /* nach „Fertig“ in der Kinder-Ansicht (UNICORN-186) */
+  /* „Den Kindern zeigen“ mit Bild 1: Es wächst auf die Titelkarte der Kinder-Ansicht (UNICORN-185, View Transition zwischen Seiten) */
+  #vg-kinder { gap:10px; padding-left:8px; }
+  #vg-kinder .vg-bild { width:36px; height:36px; border-radius:50%; object-fit:cover; flex:0 0 auto; background:rgba(255,255,255,.25); view-transition-name:bommi-bild; }
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation:auto; } }
+  ::view-transition-group(bommi-bild) { animation-duration:var(--dauer-lang, 380ms); animation-timing-function:var(--kurve-rein, cubic-bezier(.2,1,.3,1)); }
   ol.aufbau { padding-left:1.4em; margin:.4em 0; }
   ol.aufbau li { margin:.35em 0; }
   ul.mat { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
@@ -237,7 +243,7 @@
     <h3>Brief von Oma Mooswinkel</h3>
     <div class="brief" id="vg-brief"></div>
     <p><button class="knopf leer" type="button" id="vg-drucken">Brief drucken</button></p>
-    <div class="unten"><button class="knopf leer" type="button" id="vg-zurueck">Alle Geschichten</button><a class="knopf" id="vg-kinder" href="wichtel-kind.html">Den Kindern zeigen</a></div>
+    <div class="unten"><button class="knopf leer" type="button" id="vg-zurueck">Alle Geschichten</button><a class="knopf" id="vg-kinder" href="wichtel-kind.html"><img class="vg-bild" id="vg-kinder-bild" alt="">Den Kindern zeigen</a></div>
   </section>
 
   <!-- nur beim Drucken: eine Seite -->
@@ -402,13 +408,18 @@
     var t=[];
     if(d.heute && gesp.indexOf(d.heute.nr)<0) t.push('Heute ist „'+d.heute.titel+'“ dran.');
     if(d.morgen) t.push('Morgen ist „'+d.morgen.titel+'“ dran. Heute Abend aufbauen.');
+    // Zurück über „Fertig“ (UNICORN-186): die nächste noch nicht gespielte Geschichte nach der eben gespielten ist markiert.
+    var naechste=null;
+    if(fertigNr){ var ab=-1; r.zeilen.forEach(function(z, i){ if(z.nr===fertigNr) ab=i; }); r.zeilen.forEach(function(z, i){ if(!naechste && i>ab && gesp.indexOf(z.nr)<0) naechste=z; }); }
+    if(naechste && naechste!==d.morgen && naechste!==d.heute) t.push('Als Nächstes: „'+naechste.titel+'“ am '+WK.kurz(naechste.datum));   // kurz() endet schon mit Punkt
     $('dran').hidden=!t.length; $('dran').textContent=t.join(' ');
     var u=$('vorb'); u.innerHTML='';
     r.zeilen.forEach(function(z){
       var g=geschichte(z.nr), li=document.createElement('li'), b=document.createElement('button');
       b.type='button'; b.setAttribute('data-nr', z.nr);
-      if((d.heute && d.heute.nr===z.nr) || (d.morgen && d.morgen.nr===z.nr)) b.className='dran';
-      b.innerHTML='<i class="bommel" style="background:'+(FARBE[g.bommel]||'#ddd')+'"></i><span><b>'+z.nr+'. '+esc(z.titel)+'</b><small>'+WK.kurz(z.datum)+' · aufbauen am Vorabend</small></span>'+(gesp.indexOf(z.nr)>=0?'<span class="gespielt">gespielt</span>':'');
+      if((d.heute && d.heute.nr===z.nr) || (d.morgen && d.morgen.nr===z.nr) || (naechste && naechste.nr===z.nr)) b.className='dran';
+      if(naechste && naechste.nr===z.nr) b.classList.add('naechste');
+      b.innerHTML='<i class="bommel" style="background:'+(FARBE[g.bommel]||'#ddd')+'"></i><span><b>'+z.nr+'. '+esc(z.titel)+'</b><small>'+WK.kurz(z.datum)+' · aufbauen am Vorabend</small></span>'+(gesp.indexOf(z.nr)>=0?'<span class="gespielt">gespielt</span>':(naechste && naechste.nr===z.nr ? '<span class="naechste">als Nächstes</span>' : ''));
       b.onclick=function(){ wahl.vorbNr=z.nr; zeige(6); };
       li.appendChild(b); u.appendChild(li);
     });
@@ -456,7 +467,7 @@
     }).join('') : '<li>Nichts Besonderes, nur der Brief und der Bommel.</li>';
     $('vg-mitmachen').textContent=v.mitmachen;
     $('vg-brief').textContent=v.brief; $('druck-brief').textContent=v.brief;
-    $('vg-kinder').href='wichtel-kind.html?nr='+v.nr;
+    $('vg-kinder').href='wichtel-kind.html?nr='+v.nr; $('vg-kinder-bild').src=WK.medien(v.nr).bilder[0].bild;
   }
 
   function tagGeaendert(feld){
@@ -464,7 +475,7 @@
   }
 
   // Bis die Texte da sind: „Los geht's“ reagiert trotzdem, gemerkte Schritte zeigen eine ruhige Ladezeile (UNICORN-170, UNICORN-172).
-  var bereit=false, losWartet=false;
+  var bereit=false, losWartet=false, fertigNr=null;
   $('los').onclick=function(){ if(bereit) return zeige(1); losWartet=true; $('s-start').hidden=true; $('laden-zeile').hidden=false; };
   $('nochmal').onclick=function(){ location.reload(); };
   var ladeUhr=setTimeout(function(){ if(!bereit && document.documentElement.className.indexOf('vorgemerkt')>=0) $('laden-zeile').hidden=false; }, 300);
@@ -501,6 +512,9 @@
       // Aus der Erinnerungs-Mail (UNICORN-139): ?vorbereiten=<Nr.> öffnet gleich den Aufbau dieser Geschichte.
       var vb=/[?&]vorbereiten=([1-8])(&|$)/.exec(location.search);
       if(vb){ wahl.vorbNr=+vb[1]; start=6; }
+      // Aus der Kinder-Ansicht über „Fertig“ (UNICORN-186): gleich „Vorbereiten“, falls es einen Plan gibt.
+      var fe=/[?&]fertig=([1-8])(&|$)/.exec(location.search);
+      if(fe && alt && alt.nr && WK.gueltig(alt.erster) && WK.gueltig(alt.letzter)){ fertigNr=+fe[1]; start=5; }
       zeige(start);
       // Angemeldet: Plan mit dem Konto abgleichen. Kam vom Konto etwas Neueres, neu zeichnen (zweites Gerät).
       if(window.WichtelKonto && WichtelKonto.angemeldet()) WichtelKonto.abgleichen().then(function(neu){
