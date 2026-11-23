@@ -185,18 +185,21 @@ async function codeHolen() {
   // Den Versand selbst macht Supabase jeden Abend um 17:03 (Job „wichtel-erinnerung“); der Prüflauf schickt keine Mail.
   await schritt('Mails: Häkchen „Bommi darf mich erinnern“ und Abbestellen-Link', async () => {
     if (!angemeldet) return { offen: 'braucht die Anmeldung' };
-    const zeile = () => p.evaluate(async () => { const s = JSON.parse(localStorage.getItem('sj.konto'));
+    // Eigenes Gerät mit derselben Anmeldung (wie Gerät 2): Dort zeigt der Wichtel-Bereich „Vorbereiten“ mit dem Konto.
+    const M = await geraet({ 'sj.konto': await p.evaluate(() => localStorage.getItem('sj.konto')) });
+    try {
+    const zeile = () => M.p.evaluate(async () => { const s = JSON.parse(localStorage.getItem('sj.konto'));
       const r = await fetch('https://fsqnzmwuojngopffcxso.supabase.co/rest/v1/wichtel?select=erinnern,abbestellt,abmelde,daten', { headers: { apikey: 'sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku', Authorization: 'Bearer ' + s.access_token } });
       return (await r.json())[0] || null; });
-    await p.goto(BASIS + '/app/wichtel.html'); await p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
-    if (await p.locator('#konto-erinnern').isChecked()) await p.uncheck('#konto-erinnern');
-    await p.check('#konto-erinnern');
+    await M.p.goto(BASIS + '/app/wichtel.html'); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
+    if (await M.p.locator('#konto-erinnern').isChecked()) await M.p.uncheck('#konto-erinnern');
+    await M.p.check('#konto-erinnern');
     let z = null;
     for (let i = 0; i < 20 && !(z && z.erinnern); i++) { await p.waitForTimeout(500); z = await zeile(); }
     pruefe(z && z.erinnern && !z.abbestellt, 'Häkchen kommt nicht im Konto an');
     const termine = Object.keys((z.daten && z.daten.termine) || {}).length;
     pruefe(termine === gewaehlt, termine + ' Termine im Konto statt ' + gewaehlt);
-    await bild(p, '8a-mails-haken');
+    await bild(M.p, '8a-mails-haken');
     const F = await geraet();
     try {
       await F.p.goto(BASIS + '/app/abbestellen.html?t=00000000-0000-4000-8000-000000000000');
@@ -209,6 +212,7 @@ async function codeHolen() {
     z = await zeile();
     pruefe(z && !z.erinnern && z.abbestellt, 'Abbestellen hat das Häkchen nicht ausgeschaltet');
     return { info: 'Konto mit ' + termine + ' Terminen auf der Liste, Abbestellen schaltet aus, keine echte Mail' };
+    } finally { await M.c.close(); }
   });
   await schritt('Feedback und Beitrags-Link: Abschicken zählt, Beitrag führt zu PayPal', async () => {   // UNICORN-139/140
     // Kein echtes Feedback: meinung_geben wird abgefangen (sonst Eintrag in `meinungen` und Mail an Felix). PayPal wird nicht geladen.
