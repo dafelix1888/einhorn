@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbf6ec">
+<style>@view-transition{navigation:auto}@media screen{html{background:#fbf6ec}}</style><script src="kopf.js"></script>
 <title>Wichtel Bommi · Schatzweg</title>
 <script>
 // Einstieg nicht aufblitzen lassen (UNICORN-172): Ist ein späterer Schritt gemerkt oder kommt man von der Landingpage
@@ -131,7 +132,7 @@
 </head>
 <body>
 <main>
-  <div class="oben-sw"><a href="/wichtel/" class="marke-sw">Schatzweg</a></div>
+  <header class="sw-kopf" id="sw-kopf" data-abenteuer="wichtel" data-thema="wichtel"></header><script>window.Kopf&&Kopf.zeichnen()</script>
   <!-- Schritt 0: Einstieg mit Trailer (UNICORN-138). Startbild bleibt einstieg.jpg, das Video lädt erst beim Antippen. -->
   <section id="s-start" data-schritt="0">
     <video class="bild" id="trailer" src="themen/wichtel/trailer.mp4" poster="themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor (Trailer, 28 Sekunden)"></video>

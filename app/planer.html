@@ -1,10 +1,12 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
+<style>@view-transition{navigation:auto}@media screen{html{background:#0F0B17}}</style><script src="kopf.js"></script>
 <title>Route planen · Schatzweg</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="stil.css">
 </head><body>
+<header class="sw-kopf" id="sw-kopf"></header><script>window.Kopf&&Kopf.zeichnen()</script>
 
 <!-- Schritt 1: Eingabe -->
 <main class="eingabe" id="eingabe">
@@ -100,7 +102,7 @@
           <div><span>Dauer</span><b id="k-dauer">–</b><small id="k-dauer-teile"></small></div>
           <div><span id="k-heim-titel">Heimweg</span><b id="k-heim">–</b><small id="k-heim-min"></small></div>
         </div>
-        <svg class="profil" id="profil" viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="Höhenprofil"></svg>
+        <svg class="profil" id="hoehenprofil" viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="Höhenprofil"></svg>
         <ol class="liste" id="liste"></ol>
         <div class="zwei-knoepfe">
           <button type="button" class="knopf leer klein" id="teilen">Link fürs Tablet</button>

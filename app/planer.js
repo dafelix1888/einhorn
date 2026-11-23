@@ -152,7 +152,27 @@
     $('draussen').hidden=innen || offen; $('drinnen').hidden=!innen || offen; $('sek-kinder').hidden=true; $('planen').hidden=offen;
     $('planen').textContent=innen ? 'Speichern und spielen' : 'Route planen';
   }
+  // Zurück-Taste (UNICORN-178): Der Wechsel Eingabe → Karte bekommt einen Eintrag im Verlauf (#karte).
+  // Die Zurück-Taste führt dann von der Karte zur Eingabe, erst danach aus dem Planer. Höchstens ein eigener Eintrag.
+  var kartenEintrag=/^#karte$/.test(location.hash), losGegangen=false, ausVerlauf=false;
+  function verlaufKarte(){
+    if(!losGegangen || kartenEintrag || ausVerlauf) return;
+    try{ history.pushState({planer:'karte'}, '', location.pathname+location.search+'#karte'); kartenEintrag=true; }catch(e){}
+  }
+  window.addEventListener('popstate', function(){
+    var karte=/^#karte$/.test(location.hash), mitPlan=!!(plan && plan.stationen && plan.stationen.length);
+    ausVerlauf=true;
+    try{
+      if(!karte && kartenAnsicht()){ kartenEintrag=false; eingabeZeigen(); }
+      else if(karte && !kartenAnsicht() && mitPlan){ kartenEintrag=true; ergebnisZeigen(); }
+    } finally { ausVerlauf=false; }
+  });
+  // Eingabe aus der Karte („Start ändern“): mit eigenem Eintrag einen Schritt zurück, sonst direkt
   function zeigeEingabe(){
+    if(kartenEintrag && kartenAnsicht() && !ausVerlauf){ kartenEintrag=false; eingabeZeigen(); try{ history.back(); }catch(e){} return; }
+    eingabeZeigen();
+  }
+  function eingabeZeigen(){
     $('ergebnis').hidden=true; $('eingabe').hidden=false; document.body.classList.remove('mit-karte');
     $('zur-route').hidden=!(plan && plan.stationen && plan.stationen.length);
     status(''); window.scrollTo(0,0);
@@ -435,7 +455,7 @@
     if(neuEinpassen) setTimeout(einpassen, 50);
   }
   function profilZeichnen(){
-    var svg=$('profil'), p=plan.hoehenProfil;
+    var svg=$('hoehenprofil'), p=plan.hoehenProfil;
     if(!p || p.length<2){ svg.innerHTML=''; svg.style.display='none'; return; }
     svg.style.display='';
     var maxM=p[p.length-1].m||1, hs=p.map(function(x){ return x.h; }), lo=Math.min.apply(null,hs), hi=Math.max.apply(null,hs), sp=Math.max(6, hi-lo);
@@ -451,7 +471,9 @@
   }
   function heimNachrechnen(){ var r=neuRechnen(); if(r && !r.luft){ plan.heimweg=r.heim; plan.heimRoute=r.heimRoute; plan.heimGleich=r.heimGleich; } }
   function ergebnisZeigen(){
+    var vonEingabe=!kartenAnsicht();
     $('eingabe').hidden=true; $('ergebnis').hidden=false; document.body.classList.add('mit-karte');
+    if(vonEingabe) verlaufKarte();
     if(plan.heimweg==null && netz) heimNachrechnen();
     var erstesErsatz=-1; plan.stationen.forEach(function(s,i){ if(erstesErsatz<0 && ersatz(i,s)) erstesErsatz=i; });
     if(gewaehlt>=plan.stationen.length) gewaehlt=0;
@@ -546,7 +568,11 @@
     $('planen').addEventListener('click', planenKlick);
     $('zur-route').addEventListener('click', ergebnisZeigen);
     $('zurueck-eingabe').addEventListener('click', function(e){ e.preventDefault(); if(plan && plan.stationen && plan.stationen.length){ ergebnisZeigen(); return; } Weg.zurueck(zurueckZiel()); });
-    $('zurueck-karte').addEventListener('click', function(e){ e.preventDefault(); Weg.zurueck(zurueckZiel()); });
+    $('zurueck-karte').addEventListener('click', function(e){ e.preventDefault();
+      // eigener Eintrag #karte: zwei Schritte zurück, damit „Zurück“ den Planer verlässt wie bisher (UNICORN-25)
+      if(kartenEintrag && history.length>2 && Weg.vonSeite(/\/(app\/|ideen\/)/)){ history.go(-2); return; }
+      if(kartenEintrag){ location.href=zurueckZiel(); return; }
+      Weg.zurueck(zurueckZiel()); });
     $('start-pille').addEventListener('click', zeigeEingabe);
     $('aendern').addEventListener('click', zeigeEingabe);
     $('liste').addEventListener('click', function(e){ var b=e.target.closest('button[data-i]'); if(b) waehle(+b.getAttribute('data-i'), true); });
@@ -586,5 +612,7 @@
     if(!party && window.Weg && Weg.pfad) $('wegweiser').innerHTML=Weg.pfad('route');   // Wegweiser nur auf dem ersten Weg (UNICORN-54)
     segZeichnen(); verbinden();
     if(plan && plan.stationen && plan.stationen.length){ ergebnisZeigen(); netzNachladen(); }
+    else if(kartenEintrag){ kartenEintrag=false; try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){} }
+    losGegangen=true;
   })['catch'](function(e){ status('Thema „'+thema+'“ lässt sich nicht laden: '+e.message, true); });
 })();

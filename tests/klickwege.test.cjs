@@ -47,7 +47,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.plan.einhorn':PLAN, 'sj.party.einhorn':PARTY});
   await p.goto(W); await p.waitForURL(/party\.html/);
   ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Party → Party-Übersicht');
-  await p.waitForSelector('#seite .marke-sw', {timeout:10000}).catch(()=>{});
+  await p.waitForSelector('#seite .held', {timeout:10000}).catch(()=>{});   // Überblick steht (seit UNICORN-176 ohne eigene Markenzeile)
   ok(!/← Alle Abenteuer/.test(await p.locator('#seite').innerText()) && await p.locator('a[href="./"]', {hasText:'Alle Abenteuer'}).count()>0, 'Übersicht: Katalog nur als eigener Link');
   await p.goto(B+'planer.html?thema=einhorn'); await klick(p,'#zurueck-karte');
   ok(pfad(p.url()).startsWith('party.html'), 'Planer Zurück mit Party → Party');
@@ -75,7 +75,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(pfad(p.url()).startsWith('party.html') && await p.locator('#holen').count()===1, 'Landing „Meine Party“ ohne Party → Anmelden und Party holen');
   ok(await p.locator('a[href^="planer.html"]', {hasText:'Neue Party planen'}).count()===1, 'Auswahl bietet „Neue Party planen“ → Planer');
   p=await neu({'sj.party.einhorn':PARTY}); await p.goto(B+'landing.html'); await klick(p,'.marke a.mein');
-  await p.waitForSelector('#seite .marke-sw', {timeout:10000}).catch(()=>{});
+  await p.waitForSelector('#seite .held', {timeout:10000}).catch(()=>{});   // Überblick steht (seit UNICORN-176 ohne eigene Markenzeile)
   ok(/Mias Einhorn/.test(await p.locator('#seite').innerText()), 'Landing „Meine Party“ mit Party → Party-Übersicht');
 
   // 8) Impressum: Zurück → vorige Seite bzw. Landingpage

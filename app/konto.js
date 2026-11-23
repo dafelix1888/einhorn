@@ -620,6 +620,10 @@
     if(!aktiv()){ weiter(); return; }
     var p=root.Party&&Party.lesen(thema);
     if(p && p.fremd){ fremdHinweis(thema); return; }                  // fremde Party: nicht speichern, nicht teilen
+    // Nur anmelden, ohne Party (Kopfzeile, „Mein Bereich“, Wichtel): kein „Erst deine Party speichern“ (UNICORN-176)
+    if(!p && !teilen && !angemeldet()){ fenster(thema, {titel:'Anmelden', vorteile:false,
+      text:'Mit eurer E-Mail-Adresse. Wir schicken einen Code, kein Passwort. Dann sind eure Pläne auf jedem Gerät da.',
+      wer:'<b>Deine</b> E-Mail-Adresse. Dorthin kommt der Code.', fertig:'Ihr seid angemeldet.'}); return; }
     if(angemeldet() && p && p.server && p.server.k){ sync(thema)['catch'](function(){}); weiter(); return; }
     if(angemeldet()){ angemeldetWeiter(thema).then(function(){ var q=root.Party&&Party.lesen(thema); if(q && q.server && teilen) jetztTeilen(thema, weiter); }); return; }
     fenster(thema, {weiter:weiter, teilen:teilen});

@@ -1,5 +1,7 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F0B17">
+<style>@view-transition{navigation:auto}@media screen{html{background:#0F0B17}}</style><script src="kopf.js"></script>
 <title>Druckvorlagen · Schatzweg</title>
 <link rel="stylesheet" href="dunkel.css">
 <style>
@@ -45,8 +47,9 @@
 @page quer{size:A4 landscape;margin:0}
 .steuer textarea{font:inherit;color:var(--text);background:var(--panel);border:2px solid var(--linie);border-radius:12px;padding:10px 12px;width:100%;resize:vertical}
 </style></head><body>
+<header class="sw-kopf" id="sw-kopf"></header><script>window.Kopf&&Kopf.zeichnen()</script>
 <div class="steuer">
-  <div class="oben"><a href="#" id="zurueck">← Zur Party</a><span style="display:flex;gap:10px;align-items:center"><button class="knopf" id="drucken">Drucken oder als PDF sichern</button><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></span></div>
+  <div class="oben"><a href="#" id="zurueck" style="white-space:nowrap">← Zur Party</a><span style="display:flex;gap:10px;align-items:center"><button class="knopf" id="drucken">Drucken oder als PDF sichern</button><a class="heim-link" data-heim href="party.html" aria-label="Zur Party"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></span></div>
   <h1>Druckvorlagen</h1>
   <p class="leise">Mit Namen, Datum und Kinderzahl aus deiner Party. Beim Drucken „Hintergrundgrafiken“ einschalten, damit der Regenbogenrand mitkommt.</p>
   <div class="zwei">
@@ -81,7 +84,7 @@
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3000); }
   $('zurueck').href='party.html?thema='+thema;
-  if(!party){ document.body.innerHTML='<main class="seite"><h1>Erst die Party anlegen</h1><p class="leise">Die Druckvorlagen brauchen Name, Datum und Kinderzahl.</p><a class="knopf" href="party.html?thema='+thema+'">Party anlegen</a></main>'; return; }
+  if(!party){ document.body.innerHTML='<header class="sw-kopf" id="sw-kopf"></header><main class="seite"><h1>Erst die Party anlegen</h1><p class="leise">Die Druckvorlagen brauchen Name, Datum und Kinderzahl.</p><a class="knopf" href="party.html?thema='+thema+'">Party anlegen</a></main>'; if(window.Kopf) Kopf.zeichnen(); return; }
   var v=Party.variante(party), name=party.kind.name, alter=party.kind.alter, d=Party.datum(party);
   var datumLang=d.toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'});
   var antwortBis=Party.antwortBis(party);   // null, wenn die Frist schon vorbei ist (UNICORN-96)

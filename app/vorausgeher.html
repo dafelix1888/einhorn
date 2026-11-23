@@ -2,6 +2,7 @@
 <meta name="robots" content="noindex"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
+<style>@view-transition{navigation:auto}@media screen{html{background:#0F0B17}}</style><script src="kopf.js"></script>
 <title>Vorausgeher · Schatzweg</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="dunkel.css">
@@ -59,6 +60,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
 .station .wo{color:var(--leise);font-size:.92rem}
 .station .knopf{min-height:44px}
 </style></head><body>
+<header class="sw-kopf" id="sw-kopf" data-modus="vorausgeher"></header><script>window.Kopf&&Kopf.zeichnen()</script>
 <main class="seite" id="seite"><p class="leise">Lädt …</p></main>
 <div class="toast" id="toast" hidden></div>
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -128,8 +130,10 @@ details.alle[open] summary svg{transform:rotate(180deg)}
   }
 
   // Grundgerüst einmal bauen; danach nur die Teile neu, die sich ändern (die Karte bleibt stehen)
+  // Rückweg (UNICORN-178): Eltern (eigene Party, „selbst aufbauen“) kommen von der Party-Seite. Helfer mit Link haben keinen.
+  var eltern=selbst || (!party.fremd && !(window.Konto && Konto.linkRolle(thema)==='vorausgeher'));
   function geruest(){
-    $('seite').innerHTML=
+    $('seite').innerHTML=(eltern ? '<div class="oben"><a class="textknopf" href="party.html?thema='+thema+'" id="zur-party">← Zur Party</a></div>' : '')+
       '<div class="kopf"><b>'+(selbst?'Stationen aufbauen':'Vorausgeher')+'</b><span class="pille" id="start"></span></div>'+
       '<div class="balken" id="balken" role="img"></div>'+
       '<p class="unter">'+esc(party.kind&&party.kind.name?Party.genitiv(party.kind.name)+' Party · ':'')+(selbst?'Aufbauen ab '+Party.tourUhr(party,-75)+' Uhr. Mit der Tasche Station für Station aufbauen.':'Losgehen um '+Party.tourUhr(party,-20)+' Uhr. '+(drinnen?'Station 6 und 7 bei geschlossener Tür aufbauen.':'Mit der Tasche vorgehen und Station für Station aufbauen.'))+'</p>'+

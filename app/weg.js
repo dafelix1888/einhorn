@@ -1,6 +1,7 @@
 // Klickwege (UNICORN-25): wohin „Zuhause“ und „Zurück“ führen.
 // Zuhause: Eltern mit Party → ihre Party-Übersicht, alle anderen → Landingpage. Der Katalog („Alle Abenteuer“)
 // ist nie Ziel von Zuhause oder Zurück, nur von eigenen Links.
+// Eigene Links zur Übersicht (UNICORN-176): „Schatzweg“ und „Alle Abenteuer“ in der Kopfzeile (kopf.js) → Weg.uebersicht.
 // Zurück: einen Schritt zurück, wenn die vorige Seite aus der App kommt, sonst zum festen Ersatzziel.
 (function(root){
   function lies(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
@@ -23,7 +24,8 @@
   // Links mit data-heim bekommen das Zuhause-Ziel, Links mit data-zurueck="<Ersatz>" gehen einen Schritt zurück.
   function verdrahten(thema){
     var t=thema || new URLSearchParams(location.search).get('thema') || null;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-heim]'), function(a){ a.href=heim(t); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-heim]'), function(a){ var h=heim(t); a.href=h;
+      if(a.hasAttribute('aria-label')) a.setAttribute('aria-label', /^party\.html/.test(h) ? 'Zur Party' : 'Zur Startseite'); });   // Name = echtes Ziel (UNICORN-176)
     Array.prototype.forEach.call(document.querySelectorAll('[data-zurueck]'), function(a){
       if(a.__weg) return; a.__weg=true;
       a.addEventListener('click', function(ev){ ev.preventDefault(); zurueck(a.getAttribute('data-zurueck')||heim(t)); });
@@ -47,6 +49,6 @@
       return '<li class="'+(i<nr?'war':i===nr?'hier':'')+'"'+(i===nr?' aria-current="step"':'')+'><i aria-hidden="true">'+(i<nr?'✓':i+1)+'</i><span>'+a[1]+'</span></li>';
     }).join('')+'</ol>';
   }
-  root.Weg={heim:heim, party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
+  root.Weg={heim:heim, uebersicht:'./', party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ verdrahten(); }); else verdrahten();
 })(window);

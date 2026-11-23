@@ -8,7 +8,7 @@
   'use strict';
   var SPEICHER='wichtel-dateien', DATEIEN='themen/wichtel/dateien.json', MERKER='sj.wichtel.geladen';
   // Seiten und Daten, ohne die nichts läuft. Klein, werden bei jedem Laden frisch geholt.
-  var SEITEN=['wichtel.html','wichtel-kind.html','wichtel-kern.js','wichtel-konto.js','wichtel-messung.js','wichtel-laden.js','konto.js','recht.js',
+  var SEITEN=['wichtel.html','wichtel-kind.html','wichtel-kern.js','wichtel-konto.js','wichtel-messung.js','wichtel-laden.js','konto.js','recht.js','kopf.js',
     'themen/wichtel/geschichten.json','themen/wichtel/material.json'];
   // Feste Dateien für alle: Ersatzbild und Druckvorlagen (alle Geschichten in einem PDF).
   var FEST=['themen/wichtel/einstieg.jpg','themen/wichtel/druckvorlagen.pdf'];

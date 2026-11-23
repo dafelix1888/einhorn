@@ -1,37 +1,29 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
+<style>@view-transition{navigation:auto}@media screen{html{background:#0F0B17}}</style><script src="kopf.js"></script>
+<link rel="expect" href="#uebersicht-gezeichnet" blocking="render">
 <title>Schatzweg · Schatzsuchen zum Kindergeburtstag</title>
 <style>
 :root{--bg:#0F0B17;--panel:#17121F;--karte:#1F1929;--hover:#2A2236;--linie:#2F2740;--text:#F5F2FA;--leise:#B3A9C4;--akzent:#A78BFA;--akzent-tief:#7C5BD6;--gruen:#4ADE80;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:#000;color:var(--text);font-family:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4;overflow:hidden}
 [hidden]{display:none!important}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
-/* Kopf */
-.kopf{height:64px;display:flex;align-items:center;gap:12px;padding:8px 16px}
-.marke{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;text-decoration:none;flex:0 0 auto}
-.marke .logo{width:34px;height:34px;border-radius:50%;background:conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F);display:grid;place-items:center}
-.marke .logo i{width:22px;height:22px;border-radius:50%;background:#0F0B17;display:block}
-.mitte{flex:1;display:flex;justify-content:center;gap:8px;min-width:0}
-.rund{width:48px;height:48px;border-radius:50%;border:0;background:var(--karte);display:grid;place-items:center;flex:0 0 auto}
-.rund:hover{background:var(--hover)}
-.profil{width:46px;height:46px;border-radius:50%;border:0;padding:3px;flex:0 0 auto;cursor:pointer;background:conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
-.profil span{width:100%;height:100%;border-radius:50%;background:#0F0B17;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:var(--text)}
-.profil svg{width:20px;height:20px}
-.profil:hover span{background:var(--karte)}
-.suche{display:flex;align-items:center;gap:10px;background:var(--karte);border-radius:999px;padding:0 18px;height:48px;width:min(480px,100%);min-width:0;border:2px solid transparent}
+/* Kopfzeile kommt aus kopf.js (UNICORN-176); hier nur die Suche in ihrer Mitte, auf schmalen Bildschirmen ohne Suche */
+.suche{display:flex;align-items:center;gap:10px;background:var(--karte);border-radius:999px;padding:0 16px;height:44px;width:min(440px,100%);min-width:0;border:2px solid transparent}
 .suche:focus-within{border-color:var(--leise)}
 .suche input{flex:1;background:none;border:0;color:var(--text);font:inherit;font-size:1rem;outline:none;min-width:0}
-.suche svg,.rund svg{width:22px;height:22px;flex:0 0 auto}
+.suche svg{width:20px;height:20px;flex:0 0 auto}
+@media (max-width:759px){ .sw-mitte{visibility:hidden} }
 /* Raster */
-.raster{display:grid;grid-template-columns:300px 1fr 320px;gap:8px;padding:0 8px 8px;height:calc(100% - 64px)}
+.raster{display:grid;grid-template-columns:300px 1fr 320px;gap:8px;padding:8px;height:calc(100% - 56px - env(safe-area-inset-top,0px))}
 .flaeche{background:var(--panel);border-radius:10px;overflow:auto;min-height:0}
 @media (max-width:1180px){ .raster{grid-template-columns:260px 1fr} .jetzt{display:none} }
-@media (max-width:820px){ .raster{grid-template-columns:1fr} .bib{display:none} body{overflow:auto} .raster{height:auto} .marke{display:none} .profil{order:-1} }
+@media (max-width:820px){ .raster{grid-template-columns:1fr} .bib{display:none} body{overflow:auto} .raster{height:auto} #haupt:empty{min-height:calc(100vh - 72px)} }
 /* Bibliothek */
 .bib{padding:16px 8px}
 .bib h2{font-size:1.05rem;margin:0 8px 12px;display:flex;justify-content:space-between;align-items:center}
@@ -231,15 +223,40 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .reihe-bald span{color:var(--leise);font-size:.8rem}
 .ding-hinweis{display:block;margin-top:6px;font-size:.85rem;color:var(--text);opacity:.85}
 .ding-hinweis.warn{padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.14);opacity:1}
+/* Stand auf jeder Kachel (UNICORN-183): zwei Zeilen fest, damit nichts springt */
+.kachel .stand{min-height:2.6em}
+.kachel .stand.begonnen{color:var(--text)}
+.kachel .stand.begonnen b{color:var(--akzent);font-weight:700}
+.marke-oben.neu{background:var(--akzent);color:#160C2B}
+/* Weitere Abenteuer auf dem Handy, z. B. Wichtel Bommi: Bild, Titel, Stand, ein Tipp hinein (.ab-liste schlägt .reihe-bald) */
+.ab-liste{display:flex;flex-direction:column;gap:10px}
+.reihe-bald .ab-liste{margin-top:10px}
+.ab-liste .ab-karte{display:flex;flex:none;align-items:center;gap:12px;background:var(--karte);border-radius:16px;padding:10px 12px 10px 10px;text-decoration:none;color:inherit;min-height:96px}
+.ab-liste .ab-karte:hover{background:var(--hover)}
+.ab-liste .ab-karte img{width:76px;height:76px;border-radius:12px;object-fit:cover;object-position:50% 40%;flex:0 0 auto;display:block;filter:none}
+.ab-liste .ab-text{display:block;flex:1;min-width:0}
+.ab-liste .ab-karte b{display:block;font-size:1.05rem;line-height:1.2;margin:0;white-space:normal;color:var(--text)}
+.ab-liste .ab-unter{display:block;color:var(--leise);font-size:.86rem;line-height:1.3;margin-top:2px}
+.ab-liste .ab-stand{display:block;font-size:.86rem;line-height:1.3;margin-top:4px;color:var(--text)}
+.ab-liste .ab-stand b{display:inline;font-size:inherit;color:var(--akzent)}
+.ab-liste .neu{display:inline-block;background:var(--akzent);color:#160C2B;border-radius:999px;padding:1px 8px;font-size:.74rem;font-weight:800;margin-left:6px;vertical-align:2px}
+.ab-liste .ab-karte svg{width:20px;height:20px;color:var(--leise);flex:0 0 auto}
+.kachel img{object-fit:cover}
+/* Wechsel Übersicht ↔ Abenteuer-Seite ohne View Transitions (UNICORN-178): kurz einblenden */
+.wechsel-rein{animation:wechsel-rein var(--dauer-mittel,240ms) var(--kurve-rein,cubic-bezier(.2,1,.3,1))}
+.wechsel-raus{animation:wechsel-raus var(--dauer-mittel,240ms) var(--kurve-rein,cubic-bezier(.2,1,.3,1))}
+@keyframes wechsel-rein{from{opacity:0;transform:translateY(14px)}}
+@keyframes wechsel-raus{from{opacity:0;transform:translateY(-10px)}}
+/* Weniger Bewegung: nur Überblenden, höchstens 120 ms (UNICORN-178) */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:var(--dauer-kurz,120ms)!important;animation-duration:var(--dauer-kurz,120ms)!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  .wechsel-rein,.wechsel-raus{animation-name:wechsel-blende}
+  .spielknopf,.figur .kreis{transform:none!important}
+}
+@keyframes wechsel-blende{from{opacity:0}}
 </style></head><body>
-<header class="kopf">
-  <a class="marke" href="#/"><span class="logo"><i></i></span><span>Schatzweg</span></a>
-  <div class="mitte">
-    <a class="rund" href="#/" aria-label="Start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a>
-    <label class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" type="search" placeholder="Welches Abenteuer suchst du?" aria-label="Abenteuer suchen"></label>
-  </div>
-  <button type="button" class="profil" id="profil" aria-label="Mein Bereich"><span></span></button>
-</header>
+<header class="sw-kopf" id="sw-kopf" data-seite="uebersicht"><div class="sw-mitte"><label class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" type="search" placeholder="Welches Abenteuer suchst du?" aria-label="Abenteuer suchen"></label></div></header>
+<script>window.Kopf&&Kopf.zeichnen()</script>
 <div class="raster">
   <aside class="flaeche bib" aria-label="Meine Abenteuer">
     <h2>Meine Abenteuer</h2>
@@ -251,6 +268,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 </div>
 <audio id="ton" preload="none"></audio>
 <script src="party.js"></script>
+<script src="wichtel-kern.js"></script>
 <script src="konto.js"></script>
 <script>
 (function(){
@@ -269,11 +287,53 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   function km(m){ return m>=1000 ? (m/1000).toFixed(1).replace('.',',')+' km' : Math.round(m)+' m'; }
   function thema(id){ return THEMEN.filter(function(t){ return t.id===id; })[0]; }
   function verfuegbar(t){ return t.status==='verfuegbar'; }
+  // Versteckte Abenteuer (Wichtel bis zum Start, UNICORN-146) erscheinen nur mit ?vorschau=<id>, dann wie verfügbar
+  var VORSCHAU=(location.search.match(/[?&]vorschau=([a-z0-9-]+)/)||[])[1]||'';
+  function sichtbare(l){ return (l||[]).filter(function(t){ return t.status!=='versteckt' || t.id===VORSCHAU; }).map(function(t){
+    if(t.status!=='versteckt') return t; var x={}; for(var k in t) x[k]=t[k]; x.status='verfuegbar'; return x; }); }
+  function eigeneSeite(t){ return !!t.ziel; }        // Abenteuer mit eigener Seite (Wichtel), ohne Tour und Planer
   function dauerMin(t, p){ var d=(TOUR[t.id]||{}).dauer||{}; if(!p || !p.strecke) return t.minuten; return (d.stationenMinuten||35)+Math.round(p.strecke/(d.meterProMinute||35)); }
-  function zielLink(t){ return 'party.html?thema='+t.id; }
+  function zielLink(t){ return t.ziel || 'party.html?thema='+t.id; }
   function party(id){ return Party.lesen(id); }
   // Eine Reihenfolge wie auf der Landingpage (UNICORN-25): erst Route, dann Party. Mit Route oder Party direkt zur Party.
-  function ziel(id){ return party(id)||plan(id) ? 'party.html?thema='+id : 'planer.html?thema='+id; }
+  function ziel(id){ var t=thema(id); if(t && t.ziel) return t.ziel; return party(id)||plan(id) ? 'party.html?thema='+id : 'planer.html?thema='+id; }
+
+  // ---------- Stand je Abenteuer (UNICORN-183) ----------
+  // Schatzsuche: erledigte Schritte der Party (wie die Bögen auf der Party-Seite). Wichtel: gespielte Geschichten aus sj.wichtel.gespielt.
+  // Liefert null ohne Stand, sonst {text, html}. Ein Tipp auf die Kachel führt dann direkt zum gemerkten Schritt.
+  function wichtelStand(){
+    var w=lies('sj.wichtel'), g=(lies('sj.wichtel.gespielt')||[]).map(Number), WK=window.WichtelKern;
+    if(!w || !w.nr || !(+w.schritt>0 || g.length)) return null;
+    var nrs=WK ? WK.auswahl(w.nr) : w.nr.map(Number), tage=WK ? WK.termine(w) : null;
+    var reihe=nrs.slice().sort(function(a,b){ var x=tage&&tage[a]||'', y=tage&&tage[b]||''; return x<y?-1:x>y?1:a-b; });
+    var n=reihe.filter(function(x){ return g.indexOf(x)>=0; }).length, von=reihe.length, als=reihe.filter(function(x){ return g.indexOf(x)<0; })[0];
+    var zahl=n+' von '+von+(von===1?' Bommel':' Bommeln');
+    if(!als) return {text:zahl+' · alle Geschichten erlebt', html:'<b>'+zahl+'</b> · alle Geschichten erlebt'};
+    var wann=tage && tage[als] && WK ? ' am '+WK.kurz(tage[als]) : '';
+    var weiter=(n?'weiter mit Geschichte ':'los geht’s mit Geschichte ')+als+wann;
+    return {text:zahl+' · '+weiter, html:'<b>'+esc(zahl)+'</b> · '+esc(weiter)};
+  }
+  function standVon(t){
+    if(t.art==='geschichten') return t.id==='wichtel' ? wichtelStand() : null;
+    var pa=party(t.id), tour=TOUR[t.id];
+    if(pa && pa.fremd) return null;                    // Party aus einem fremden Link ist nicht euer Stand
+    if(pa && tour){
+      var l=Party.aufgaben(pa, tour, plan(t.id)), fertig=l.filter(function(a){ return a.fertig; }).length, n=Party.naechste(l), tage=Party.tageBis(pa), d=Party.datum(pa);
+      var zahl=fertig+' von '+l.length+' Bögen';
+      if((d && Date.now()>d.getTime()+120*60000) || pa.tourEnde || (tage!=null && tage<0)) return {text:'Gefeiert · '+zahl, html:'<b>Gefeiert</b> · '+esc(zahl)};
+      if(!n) return {text:zahl+' · alles vorbereitet', html:'<b>'+esc(zahl)+'</b> · alles vorbereitet'};
+      return {text:zahl+' · als Nächstes: '+n.titel, html:'<b>'+esc(zahl)+'</b> · als Nächstes: '+esc(n.titel)};
+    }
+    if(plan(t.id)) return {text:'Route steht · als Nächstes: Party anlegen', html:'<b>Route steht</b> · als Nächstes: Party anlegen'};
+    return null;
+  }
+  // Ein Tipp hinein: wer begonnen hat, landet beim gemerkten Schritt; wer neu ist, beim Einstieg des Abenteuers
+  function kachelZiel(t){
+    if(!verfuegbar(t)) return '#/abenteuer/'+t.id;
+    if(t.ziel) return t.ziel;
+    return party(t.id)||plan(t.id) ? 'party.html?thema='+t.id : '#/abenteuer/'+t.id;
+  }
+  function bildStil(t){ return t.coverPos ? ' style="object-fit:cover;object-position:'+esc(t.coverPos)+'"' : ''; }
   function genitiv(n){ return Party.genitiv(n); }
   function partyName(pa){ var n=pa.kind && pa.kind.name ? pa.kind.name.charAt(0).toUpperCase()+pa.kind.name.slice(1) : ''; return n ? genitiv(n)+' Party' : 'Eure Party'; }
   function countdown(pa){ var t=Party.tageBis(pa); return t==null?'':t>1?'in '+t+' Tagen':t===1?'morgen':t===0?'heute':'vorbei'; }
@@ -301,7 +361,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 
   // ---------- Bibliothek links ----------
   function bibZeichnen(){
-    var meine=THEMEN.filter(function(t){ return party(t.id) || plan(t.id) || merkliste().indexOf(t.id)>=0; });
+    var meine=THEMEN.filter(function(t){ return party(t.id) || plan(t.id) || merkliste().indexOf(t.id)>=0 || (eigeneSeite(t) && standVon(t)); });
     $('bib-chips').innerHTML=[['alle','Alle'],['geplant','Partys'],['gemerkt','Gemerkt'],['figuren','Charaktere']].map(function(c){ return '<button class="chip" data-bf="'+c[0]+'" aria-pressed="'+(bibFilter===c[0])+'">'+c[1]+'</button>'; }).join('');
     if(bibFilter==='figuren'){
       var aktiv=(location.hash.match(/^#\/figur\/([a-z0-9-]+)/)||[])[1];
@@ -310,12 +370,12 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       }).join('');
       return;
     }
-    var l=meine.filter(function(t){ return bibFilter==='alle' || (bibFilter==='geplant' ? !!(party(t.id)||plan(t.id)) : merkliste().indexOf(t.id)>=0); });
+    var l=meine.filter(function(t){ return bibFilter==='alle' || (bibFilter==='geplant' ? !!(party(t.id)||plan(t.id)||(eigeneSeite(t) && standVon(t))) : merkliste().indexOf(t.id)>=0); });
     $('bib-liste').innerHTML=l.length ? l.map(function(t){
       var p=plan(t.id);
-      var pa=party(t.id);
-      var sub=pa ? partyName(pa)+' · '+countdown(pa) : p ? (p.strecke ? 'Geplant · '+km(p.strecke)+(p.rundkurs?' · Rundkurs':'') : 'Geplant · drinnen') : (verfuegbar(t)?'Gemerkt · noch nicht geplant':'Gemerkt · bald verfügbar');
-      return '<a class="zeile" href="'+(pa?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt=""><div class="txt"><b>'+esc(t.titel)+'</b><span>'+esc(sub)+'</span></div></a>';
+      var pa=party(t.id), st=eigeneSeite(t) ? standVon(t) : null;
+      var sub=st ? st.text : pa ? partyName(pa)+' · '+countdown(pa) : p ? (p.strecke ? 'Geplant · '+km(p.strecke)+(p.rundkurs?' · Rundkurs':'') : 'Geplant · drinnen') : (verfuegbar(t)?'Gemerkt · noch nicht geplant':'Gemerkt · bald verfügbar');
+      return '<a class="zeile" href="'+(st?t.ziel:pa?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt=""'+bildStil(t)+'><div class="txt"><b>'+esc(t.titel)+'</b><span>'+esc(sub)+'</span></div></a>';
     }).join('') : '<p class="leer"><b>Noch nichts hier</b>Plane eine Tour oder merke dir ein Abenteuer mit ＋, dann taucht es hier auf.</p>';
   }
 
@@ -338,7 +398,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     }
     var t=THEMEN.filter(function(x){ return plan(x.id); })[0];
     if(!t){
-      var e=THEMEN.filter(verfuegbar)[0];
+      var e=THEMEN.filter(function(x){ return verfuegbar(x) && !eigeneSeite(x); })[0]||THEMEN[0];
       return '<h2>Deine nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
         '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Name, Datum und Kinderzahl eingeben, dann die Route ab eurer Haustür. In rund 15 Minuten steht der Plan.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Party planen</a></div></div>';
     }
@@ -362,22 +422,23 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     if(suche){ var s=(t.titel+' '+t.untertitel+' '+t.kurz+' '+t.held+' '+(TOUR[t.id]?TOUR[t.id].figuren.map(function(f){ return f.name; }).join(' '):'')).toLowerCase(); if(s.indexOf(suche)<0) return false; }
     return true;
   }
+  // Kachel mit Stand (UNICORN-183): ohne Stand Alter und Ort, mit Stand „4 von 6 Bögen · als Nächstes: …“
   function kachel(t){
-    var frei=verfuegbar(t);
-    return '<a class="kachel'+(frei?'':' bald')+'" href="#/abenteuer/'+t.id+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
-      '<span class="marke-oben'+(frei&&t.preis==='Kostenlos'?' frei':'')+'">'+(frei?esc(t.preis||'Verfügbar'):'Bald')+'</span>'+
-      (frei?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
-      '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p></a>';
+    var frei=verfuegbar(t), st=frei ? standVon(t) : null, marke=frei ? (st ? '' : (t.marke||t.preis||'Verfügbar')) : 'Bald';
+    return '<a class="kachel'+(frei?'':' bald')+'" href="'+kachelZiel(t)+'" data-thema="'+t.id+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy" data-bild="'+t.id+'"'+bildStil(t)+'>'+
+      (marke ? '<span class="marke-oben'+(frei&&marke==='Kostenlos'?' frei':frei&&t.marke&&marke===t.marke?' neu':'')+'">'+esc(marke)+'</span>' : '')+
+      (frei && !eigeneSeite(t) ?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
+      '</div><h3>'+esc(t.titel)+'</h3><p class="stand'+(st?' begonnen':'')+'">'+(st ? st.html : esc(t.info || t.alter+' · '+ortText(t)))+'</p></a>';
   }
   function startZeigen(){
     var h=new Date().getHours(), gruss=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
-    var geplant=THEMEN.filter(function(t){ return party(t.id) || plan(t.id); });
+    var geplant=THEMEN.filter(function(t){ return party(t.id) || plan(t.id) || (eigeneSeite(t) && verfuegbar(t) && standVon(t)); });
     var l=THEMEN.filter(passt), da=l.filter(verfuegbar), bald=l.filter(function(t){ return !verfuegbar(t); });
     var chips=[['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen'],['3-6','3–6 Jahre'],['6-10','6–10 Jahre']];
     $('haupt').innerHTML='<div class="inhalt'+(suche?' sucht':'')+'">'+handyHtml()+'<div class="desk">'+
       '<p class="gruss">'+gruss+'</p>'+
       '<div class="chips" style="margin:0 0 18px">'+chips.map(function(c){ return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+'</button>'; }).join('')+'</div>'+
-      (geplant.length && !suche ? '<div class="kurzreihe">'+geplant.map(function(t){ return '<a class="kurz" href="'+(party(t.id)?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt="">'+esc(party(t.id)?partyName(party(t.id))+' · '+countdown(party(t.id)):t.titel)+'</a>'; }).join('')+'</div>' : '')+
+      (geplant.length && !suche ? '<div class="kurzreihe">'+geplant.map(function(t){ var st=eigeneSeite(t) ? standVon(t) : null; return '<a class="kurz" href="'+(st?t.ziel:party(t.id)?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt=""'+bildStil(t)+'>'+esc(st?t.titel+' · '+st.text.split(' · ')[0]:party(t.id)?partyName(party(t.id))+' · '+countdown(party(t.id)):t.titel)+'</a>'; }).join('')+'</div>' : '')+
       (!suche && filter==='alle'?'<h2 class="abschnitt">Charaktere</h2>'+figurReihe(figuren()):'')+
       (l.length?'<h2 class="abschnitt">Alle Abenteuer</h2><div class="kacheln">'+da.concat(bald).map(kachel).join('')+'</div>':'')+
       (!l.length?'<p class="leer" style="margin-top:20px"><b>Nichts gefunden</b>Andere Suche oder anderen Filter versuchen.</p>':'')+
@@ -407,27 +468,38 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
         (n && !(tage<0) ? '<a class="dran0" href="party.html?thema='+tp.id+'#'+schrittAnker(n.id)+'"><span><em>Als Nächstes:</em> <b style="display:inline">'+esc(n.titel)+'</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '')+
         '</section>';
     }
-    var t=THEMEN.filter(verfuegbar)[0];
+    var t=THEMEN.filter(function(x){ return verfuegbar(x) && !eigeneSeite(x); })[0];
+    var weitere=THEMEN.filter(function(x){ return verfuegbar(x) && eigeneSeite(x); });   // z. B. Wichtel Bommi (UNICORN-183)
+    var weitereHtml=weitere.map(abKarte).join('');
     if(t && tp){
-      h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Dein Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
-        (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button>':'')+'</div></section>';
+      h+='<section class="reihe-bald"><h2>'+(weitere.length?'Alle Abenteuer':tp.id===t.id?'Dein Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt="" data-bild="'+t.id+'"><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
+        (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button>':'')+'</div>'+(weitereHtml?'<div class="ab-liste">'+weitereHtml+'</div>':'')+'</section>';
     } else if(t){
       var pa2=party(t.id), tour=TOUR[t.id]||{};
       // kompakt (UNICORN-128): nimmt nicht mehr den ganzen Bildschirm ein; „Jetzt spielbar · 1 Abenteuer“ und „Bald“ direkt darunter zeigen, dass es das eine ist
       var anzahl=THEMEN.filter(verfuegbar).length;
       h+='<h2 class="start-k">Jetzt spielbar <span>'+(anzahl===1?'unser erstes Abenteuer':anzahl+' Abenteuer')+'</span></h2>'+
-        '<section class="buehne" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
+        '<section class="buehne" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt="" data-bild="'+t.id+'"></a><div class="b-text">'+
         (t.preis?'<span class="frei">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
         '<div class="unten"><div class="knoepfe"><a class="voll" href="'+ziel(t.id)+'">'+(pa2?'Zur Party':'Party planen')+'</a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, 21 Sek.</span>':'')+'</div></div></section>'+
-        '<div class="zahlen"><div><b>15 Min.</b><span>zum Planen</span></div><div><b>6</b><span>Schritte bis zur Party</span></div><div><b>'+(tour.dauer&&tour.dauer.minuten||t.minuten)+' Min.</b><span>Abenteuer</span></div></div>';
-    }
+        '<div class="zahlen"><div><b>15 Min.</b><span>zum Planen</span></div><div><b>6</b><span>Schritte bis zur Party</span></div><div><b>'+(tour.dauer&&tour.dauer.minuten||t.minuten)+' Min.</b><span>Abenteuer</span></div></div>'+
+        (weitereHtml?'<div class="ab-liste">'+weitereHtml+'</div>':'');
+    } else if(weitereHtml) h+='<h2 class="start-k">Jetzt spielbar</h2><div class="ab-liste">'+weitereHtml+'</div>';
     var bald=THEMEN.filter(function(x){ return !verfuegbar(x); });
     var baldHtml=bald.length ? '<section class="reihe-bald"><h2>Bald auf Schatzweg</h2><p class="bald-unter">'+bald.length+' weitere Abenteuer sind in Arbeit. Tipp drauf und schau, was kommt.</p><div class="band">'+bald.map(function(x){
       return '<a href="#/abenteuer/'+x.id+'"><img src="'+x.cover+'" alt="" loading="lazy"><b>'+esc(x.titel)+'</b><span>'+esc(x.alter)+'</span></a>';
     }).join('')+'</div></section>' : '';
     var figurHtml='<section class="reihe-bald"><h2>Charaktere</h2>'+figurReihe(figuren())+'</section>';
     return '<div class="handy">'+h+baldHtml+figurHtml+meinungKarte()+'</div>';   // „Bald“ immer direkt unter dem spielbaren Abenteuer (UNICORN-128)
+  }
+  // Abenteuer mit eigener Seite auf dem Handy (UNICORN-183): Bild, Titel, Stand; ein Tipp führt hinein
+  var PFEIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  function abKarte(t){
+    var st=standVon(t);
+    return '<a class="ab-karte" href="'+kachelZiel(t)+'" data-thema="'+t.id+'"><img src="'+t.cover+'" alt="" data-bild="'+t.id+'"'+bildStil(t)+'>'+
+      '<span class="ab-text"><b>'+esc(t.titel)+(!st && t.marke?'<span class="neu">'+esc(t.marke)+'</span>':'')+'</b><span class="ab-unter">'+esc(t.untertitel)+'</span>'+
+      '<span class="ab-stand">'+(st ? st.html : esc(t.info||t.alter))+'</span></span>'+PFEIL+'</a>';
   }
   // Feedback zur App (UNICORN-30): Tipp auf einen Stern öffnet das Fenster mit dieser Wahl
   var STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
@@ -452,6 +524,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   // ---------- Detailseite ----------
   function detailZeigen(id){
     var t=thema(id); if(!t){ location.hash='#/'; return; }
+    if(t.ziel && verfuegbar(t)){ location.replace(t.ziel); return; }   // Abenteuer mit eigener Seite (Wichtel): dort ist der Einstieg
     var tour=TOUR[id], p=plan(id), gemerkt=merkliste().indexOf(id)>=0;
     var h='<div style="--farbe:'+t.farbe+'">'+
       '<div class="held"><img src="'+t.cover+'" alt=""><div><div class="art">Schatzsuche'+(verfuegbar(t)?'':' · bald verfügbar')+'</div><h1>'+esc(t.titel)+'</h1>'+
@@ -499,11 +572,69 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   }
 
   // ---------- Steuerung ----------
+  function ansicht(){ return /^#\/abenteuer\//.test(location.hash) ? 'abenteuer' : /^#\/figur\//.test(location.hash) ? 'figur' : 'start'; }
   function zeigen(){
     var m=location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/), fm=location.hash.match(/^#\/figur\/([a-z0-9-]+)/);
     if(m) detailZeigen(m[1]); else if(fm){ figurZeigen(fm[1]); } else startZeigen();
     bibZeichnen(); $('jetzt').innerHTML=jetztHtml();
   }
+  function reduziert(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+
+  // Stelle in der Übersicht (UNICORN-178, UNICORN-187): beim Weggehen merken, beim Zurückkommen wieder hin.
+  // Handy und Tablet hoch scrollen die ganze Seite, breite Bildschirme nur die Mitte (#haupt).
+  var STELLE='sj.uebersicht.stelle', startStelle=null;
+  function stelleLesen(){ return {y:window.scrollY||0, h:$('haupt').scrollTop||0}; }
+  function stelleSetzen(s){ if(!s) return; window.scrollTo(0, s.y||0); $('haupt').scrollTop=s.h||0; }
+  function stelleMerken(){ if(ansicht()!=='start' || !THEMEN.length) return; var s=stelleLesen(); s.zeit=Date.now(); s.filter=filter; try{ sessionStorage.setItem(STELLE, JSON.stringify(s)); }catch(e){} }
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  // Wie kam man her? Zurück-Taste oder „Alle Abenteuer“/„Schatzweg“ aus einem Abenteuer (kopf.js merkt sich, aus welchem)
+  var navArt=''; try{ navArt=(performance.getEntriesByType('navigation')[0]||{}).type||''; }catch(e){}
+  var heim=null; try{ heim=JSON.parse(sessionStorage.getItem('sj.heim.von')||'null'); sessionStorage.removeItem('sj.heim.von'); }catch(e){}
+  if(heim && !(Date.now()-heim.zeit<60000)) heim=null;
+  var weg=null; try{ weg=JSON.parse(sessionStorage.getItem('sj.uebersicht.weg')||'null'); }catch(e){}
+  var gemerkt=null;
+  if(navArt==='back_forward' || heim){ try{ gemerkt=JSON.parse(sessionStorage.getItem(STELLE)||'null'); }catch(e){} if(gemerkt && !(Date.now()-gemerkt.zeit<30*60000)) gemerkt=null; }
+  var bildVon=heim ? heim.thema : navArt==='back_forward' && weg ? weg.thema : null;   // dieses Bild wächst zurück in seine Kachel
+
+  // Bild einer Kachel, das gerade zu sehen ist (Handy und Breitbild zeichnen verschiedene Kacheln)
+  function sichtbaresBild(id){ return [].filter.call(document.querySelectorAll('#haupt [data-bild="'+id+'"]'), function(e){ return e.getClientRects().length>0; })[0]||null; }
+  var benannt=[];
+  function benennen(e){ if(e && !reduziert()){ e.style.viewTransitionName='abenteuer-bild'; benannt.push(e); } }
+  function namenWeg(){ benannt.forEach(function(e){ e.style.viewTransitionName=''; }); benannt=[]; }
+  // Wechsel innerhalb der Übersicht: hinein (Abenteuer, Figur) und heraus (zurück zur Liste). Das Kachel-Bild wächst zum Kopfbild.
+  // Mit Bewegung.wechsel aus bewegung.js (UNICORN-174), sonst View Transitions, sonst kurzes Einblenden.
+  function wechsel(aendern, art, alt, neu){
+    namenWeg(); clearTimeout(wechsel.uhr);
+    var k=$('sw-kopf'); if(k && k.getBoundingClientRect().bottom<=0) k.style.viewTransitionName='none';   // gescrollt: Kopfzeile nicht einfliegen lassen
+    var fertig=function(){ if(k) k.style.viewTransitionName=''; wechsel.uhr=setTimeout(namenWeg, 1200); };
+    var cb=function(){ namenWeg(); aendern(); benennen(neu && neu()); };
+    if(window.Bewegung && typeof Bewegung.wechsel==='function'){ benennen(alt); try{ Bewegung.wechsel(cb, art); }catch(e){ cb(); } fertig(); return; }
+    if(document.startViewTransition){
+      benennen(alt); var vt=null;
+      try{ vt=document.startViewTransition({update:cb, types:[art]}); }catch(e){ try{ vt=document.startViewTransition(cb); }catch(x){ cb(); } }
+      if(vt && vt.ready) vt.ready.then(null, function(){});            // übersprungen (z. B. schneller Doppeltipp): kein Fehler
+      if(vt && vt.updateCallbackDone) vt.updateCallbackDone.then(null, function(){});
+      if(vt && vt.finished) vt.finished.then(fertig, fertig); else fertig();
+      return;
+    }
+    aendern(); fertig();
+    var c=$('haupt').firstElementChild; if(c && art!=='wechsel'){ c.classList.add(art==='heraus'?'wechsel-raus':'wechsel-rein'); }
+  }
+  var letzteAnsicht=ansicht(), geklickt=null;
+  var weg0=(location.hash.match(/^#\/(?:abenteuer|figur)\/([a-z0-9-]+)/)||[])[1]||null;   // zuletzt geöffnetes Abenteuer (für den Weg zurück)
+  document.addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h=a.getAttribute('href')||'', ort=a.closest('[data-thema]');
+    if(/^#\/(abenteuer|figur)\//.test(h)){ geklickt=a.querySelector('[data-bild]') || (ort && ort.querySelector('[data-bild]')); return; }
+    // Weg aus der Übersicht in ein Abenteuer: Stelle und Kachel merken, Bild für den Übergang benennen (UNICORN-187)
+    if(h.charAt(0)!=='#' && ort && !e.defaultPrevented){
+      stelleMerken();
+      try{ sessionStorage.setItem('sj.uebersicht.weg', JSON.stringify({thema:ort.getAttribute('data-thema'), zeit:Date.now()})); }catch(x){}
+      namenWeg(); benennen(ort.querySelector('[data-bild]'));
+    }
+  }, true);
+  window.addEventListener('pagehide', stelleMerken);
+  window.addEventListener('pageshow', function(e){ if(e.persisted) namenWeg(); });
   document.addEventListener('click', function(e){
     var b=e.target.closest('[data-f]'); if(b){ filter=b.getAttribute('data-f'); startZeigen(); return; }
     b=e.target.closest('[data-bf]'); if(b){ bibFilter=b.getAttribute('data-bf'); bibZeichnen(); return; }
@@ -521,29 +652,62 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   $('ton').addEventListener('pause', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('ton').addEventListener('ended', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('suche').addEventListener('input', function(){ suche=this.value.trim().toLowerCase(); if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/'; else startZeigen(); });
-  window.addEventListener('hashchange', function(){ $('ton').pause(); zeigen(); });
-  // Kreis oben: „Mein Bereich“ (UNICORN-28). Zeigt den Anfangsbuchstaben der E-Mail, ohne Anmeldung eine Person.
-  function profilZeichnen(){
-    var s=window.Konto && Konto.sitzung ? Konto.sitzung() : null, e=$('profil'); if(!e) return;
-    e.firstChild.innerHTML=s && s.email ? esc(s.email.charAt(0).toUpperCase()) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.200 1.900 7 5.500"/></svg>';
-  }
+  window.addEventListener('hashchange', function(){
+    $('ton').pause();
+    if(!THEMEN.length) return;
+    var vor=letzteAnsicht, nach=ansicht(), id=(location.hash.match(/^#\/(?:abenteuer|figur)\/([a-z0-9-]+)/)||[])[1]||null;
+    letzteAnsicht=nach;
+    if(vor==='start' && nach!=='start') startStelle=stelleLesen();
+    var art=nach==='start' ? 'heraus' : vor==='start' ? 'hinein' : 'wechsel';
+    var kopfbild='#haupt .held img, #haupt .figur-kopf .fig-bild';
+    var alt=art==='hinein' ? geklickt : art==='heraus' ? document.querySelector(kopfbild) : null, vonId=weg0;
+    if(nach!=='start') weg0=id; geklickt=null;
+    wechsel(function(){
+      zeigen();
+      if(nach==='start') stelleSetzen(startStelle); else { window.scrollTo(0,0); $('haupt').scrollTop=0; }
+    }, art, alt, function(){ return nach==='start' ? (vonId ? sichtbaresBild(vonId) : null) : document.querySelector(kopfbild); });
+  });
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
-  $('profil').addEventListener('click', function(){ if(window.Konto && Konto.bereich) Konto.bereich(meinThema()); });
-  window.addEventListener('konto', function(){ profilZeichnen(); if(!/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });
-  profilZeichnen();
+  // Konto-Knopf und Anmelden kommen aus kopf.js (UNICORN-176); nach An- und Abmelden die Übersicht neu zeichnen
+  window.addEventListener('konto', function(){ if(THEMEN.length && !/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });
   // Gäste-Stand der eigenen Party auffrischen (UNICORN-29)
   function gaesteHolen(){
     if(!window.Konto || !Konto.gaeste || !Konto.angemeldet()) return;
     var id=meinThema(); Konto.gaeste(id).then(function(g){ var e=$('m-gaeste'), t=g?Konto.gaesteKurz(g):''; if(e && t){ e.textContent=t; e.hidden=false; } }, function(){});
   }
 
+  // Katalog: Abenteuer und ihre Touren. Im Tab gemerkt, damit die Übersicht beim Zurückkommen sofort steht
+  // (Stelle und Bild für den Übergang sind dann schon da). Danach immer frisch vom Server.
+  var KATALOG='sj.katalog.v1';
+  function annehmen(k){ THEMEN=sichtbare(k.ix.themen); TOUR=k.tour||{}; }
+  function ankommen(){
+    if(gemerkt && gemerkt.filter) filter=gemerkt.filter;
+    zeigen();
+    if(ansicht()==='start' && gemerkt) stelleSetzen(gemerkt);
+    letzteAnsicht=ansicht();
+    if(bildVon && ansicht()==='start'){ benennen(sichtbaresBild(bildVon)); wechsel.uhr=setTimeout(namenWeg, 1500); }
+    bildVon=null; gemerkt=null;
+  }
+  function katalogLaden(){
+    return j('themen/index.json').then(function(ix){
+      var tour={}, mit=sichtbare(ix.themen).filter(function(t){ return verfuegbar(t) && t.tour; });
+      return Promise.all(mit.map(function(t){ return j(t.tour).then(function(x){ tour[t.id]=x; }); })).then(function(){ return {ix:ix, tour:tour}; });
+    });
+  }
   try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js'); }catch(e){}
-  j('themen/index.json').then(function(ix){
-    THEMEN=ix.themen;
-    return Promise.all(THEMEN.filter(verfuegbar).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
-  }).then(function(){ zeigen(); gaesteHolen(); })['catch'](function(e){ $('haupt').innerHTML='<p class="leer" style="margin:24px">Katalog lässt sich nicht laden: '+esc(e.message)+'</p>'; });
+  var vorrat=null, gezeigt=false;
+  try{ vorrat=JSON.parse(sessionStorage.getItem(KATALOG)||'null'); }catch(e){}
+  if(vorrat && vorrat.ix && vorrat.ix.themen && vorrat.tour){ try{ annehmen(vorrat); ankommen(); gezeigt=true; }catch(e){ THEMEN=[]; TOUR={}; } }
+  katalogLaden().then(function(k){
+    var neu=JSON.stringify(k);
+    try{ sessionStorage.setItem(KATALOG, neu); }catch(e){}
+    if(!gezeigt){ annehmen(k); ankommen(); gezeigt=true; }
+    else if(neu!==JSON.stringify({ix:vorrat.ix, tour:vorrat.tour})){ var s=stelleLesen(); annehmen(k); zeigen(); stelleSetzen(s); }
+    gaesteHolen();
+  })['catch'](function(e){ if(!gezeigt) $('haupt').innerHTML='<p class="leer" style="margin:24px">Katalog lässt sich nicht laden: '+esc(e.message)+'</p>'; });
 })();
 </script>
+<i id="uebersicht-gezeichnet" hidden></i><!-- erst ab hier malen: Übersicht aus dem Tab-Speicher steht schon, Bild für den Übergang zurück auch (UNICORN-187) -->
 <script src="recht.js"></script>
 <!-- Marketer-Tracking (UNICORN-21): ohne Cookies, Zeile nicht ändern -->
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" defer></script>

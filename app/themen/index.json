@@ -26,6 +26,32 @@
    "heldBild": "themen/einhorn/figuren/funkel.svg"
   },
   {
+   "id": "wichtel",
+   "status": "versteckt",
+   "art": "geschichten",
+   "titel": "Wichtel Bommi",
+   "untertitel": "8 Wichtelgeschichten für den Advent",
+   "held": "Wichtel Bommi",
+   "kurz": "Bommi zieht bei euch ein. Jede Geschichte erzählt er selbst im Video, danach blättert ihr die Bildergeschichte durch. In zwei Minuten steht euer Dezember.",
+   "alter": "3 bis 8 Jahre",
+   "altersgruppen": [
+    "3-6",
+    "6-10"
+   ],
+   "orte": [
+    "drinnen"
+   ],
+   "info": "3 bis 8 Jahre · 8 Geschichten",
+   "geschichten": 8,
+   "cover": "themen/wichtel/einstieg.jpg",
+   "coverPos": "50% 58%",
+   "farbe": "#b8322a",
+   "preis": "Kostenlos",
+   "marke": "Neu",
+   "ziel": "wichtel.html",
+   "heldBild": "themen/wichtel/einstieg.jpg"
+  },
+  {
    "id": "piraten",
    "status": "bald",
    "titel": "Käpt’n Kringels Schatz",

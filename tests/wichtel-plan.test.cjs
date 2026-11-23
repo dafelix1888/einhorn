@@ -69,8 +69,12 @@ const seite=fs.readFileSync(path.join(R,'app','wichtel.html'),'utf8');
 ok(/name="robots" content="noindex/.test(seite), 'Seite hat noindex');
 ok(/Disallow: \/wichtel/.test(fs.readFileSync(path.join(R,'robots.txt'),'utf8')), 'robots.txt sperrt /wichtel');
 ok(/app\/wichtel\.html/.test(fs.readFileSync(path.join(R,'wichtel','index.html'),'utf8')), '/wichtel leitet zur Seite');
-const verlinkt=fs.readdirSync(path.join(R,'app')).filter(f=>f.endsWith('.html') && !/^wichtel(-[a-z]+)?\.html$/.test(f)).filter(f=>/wichtel/i.test(fs.readFileSync(path.join(R,'app',f),'utf8')));
+// Die Übersicht (index.html) kennt Wichtel seit UNICORN-183 als Abenteuer, zeigt es aber erst, wenn es in themen/index.json
+// nicht mehr „versteckt“ ist (Start-Schalter UNICORN-146). Gezeigt wird das in tests/klammer.test.cjs.
+const verlinkt=fs.readdirSync(path.join(R,'app')).filter(f=>f.endsWith('.html') && !/^wichtel(-[a-z]+)?\.html$/.test(f) && f!=='index.html').filter(f=>/wichtel/i.test(fs.readFileSync(path.join(R,'app',f),'utf8')));
 ok(!verlinkt.length, 'Keine andere Seite verlinkt Wichtel '+verlinkt.join(', '));
+const wEintrag=JSON.parse(fs.readFileSync(path.join(R,'app','themen','index.json'),'utf8')).themen.find(t=>t.id==='wichtel')||{};
+ok(!/Disallow: \/wichtel/.test(fs.readFileSync(path.join(R,'robots.txt'),'utf8')) || wEintrag.status==='versteckt', 'Vor dem Start: Wichtel in der Übersicht versteckt');
 ok(!/wichtel/.test(fs.readFileSync(path.join(R,'sitemap.xml'),'utf8')), 'Nicht in der Sitemap');
 
 if(fehler){ console.log(fehler+' Fehler'); process.exit(1); } else console.log('Alles gut.');
