@@ -259,6 +259,40 @@ async function codeHolen() {
       return { info: groesse + ', danach Geschichte 1 ohne Netz' };
     } finally { await G.c.setOffline(false).catch(() => {}); await G.c.close(); }
   });
+  // Messung Eltern-Ansicht (UNICORN-140, MAR-77): Trailer, Amazon-Klick, Druckvorlage und „Bommi liest vor“.
+  // Eigenes Gerät, von Anfang an als praxis markiert. Amazon wird nie abgerufen (PBIM-33): Der Klick wird abgefangen.
+  await schritt('Messung: Trailer, Amazon-Klick, Druckvorlage, Vorlesen', async () => {
+    const M = await geraet({ 'sj.wichtel.pruefung': JSON.stringify('praxis') });
+    const amazon = [];
+    await M.c.route(/amazon\.de/, r => { amazon.push(r.request().url()); r.fulfill({ status: 204, body: '' }); });
+    M.c.on('page', q => { if (q !== M.p) q.close().catch(() => {}); });   // Amazon und PDF öffnen in neuem Fenster
+    const namen = q => q.evaluate(() => (window.wichtelMessung || []).filter(e => e.props && e.props.pruefung === 'praxis').map(e => e.name));
+    try {
+      const q = M.p;
+      await q.goto(BASIS + '/app/wichtel.html?pruefung=praxis'); await q.waitForSelector('#s-start:not([hidden]) #trailer', { timeout: 15000 });
+      const ende = await q.evaluate(() => new Promise(r => { const v = document.getElementById('trailer'); const t = setTimeout(() => r(false), 25000);
+        v.addEventListener('ended', () => { clearTimeout(t); r(true); }, { once: true });
+        v.muted = true; v.preload = 'auto'; v.playbackRate = 16; const x = v.play(); if (x && x.catch) x.catch(() => { clearTimeout(t); r(false); }); }));
+      pruefe(ende, 'Trailer spielt nicht bis zum Ende');
+      await q.waitForTimeout(500);
+      await q.click('#los'); await q.waitForSelector('#pakete button', { timeout: 10000 });
+      await q.click('[data-paket=klein]'); await q.click('#s-auswahl [data-weiter]'); await q.click('[data-szenario=gemischt]'); await q.click('#s-szenario [data-weiter]');
+      await q.click('#material'); await q.waitForSelector('#s-material:not([hidden])');
+      await q.locator('#s-material a.knopf[href*="amazon.de"]').first().click();
+      await q.click('#vorlagen');
+      await q.waitForTimeout(800);
+      const e1 = await namen(q);
+      for (const n of ['wichtel_trailer_started', 'wichtel_trailer_completed', 'wichtel_shopping_list_opened', 'wichtel_amazon_clicked', 'wichtel_template_downloaded']) pruefe(e1.includes(n), n + ' fehlt');
+      await bild(q, '9-messung-material');
+      await q.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await q.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
+      await q.click('#vorlesen'); await q.waitForTimeout(500);
+      const e2 = await namen(q);
+      pruefe(e2.includes('wichtel_read_aloud'), 'wichtel_read_aloud fehlt');
+      await q.click('#vorlesen');   // wieder aus
+      await q.waitForTimeout(2500);   // m.js sendet
+      return { info: 'Trailer bis zum Ende, Amazon (abgefangen, ' + amazon.length + '), Druckvorlage, Vorlesen, alle mit praxis' };
+    } finally { await M.c.close(); }
+  });
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
 
   await b.close();
