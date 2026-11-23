@@ -1,0 +1,28 @@
+name: Wichtel-Stimme
+# Neue Figuren-Stimme für Wichtel Bommi (UNICORN-188). Läuft nur auf Branches „UNICORN-188-…“, nie auf main.
+# Ohne stimmen/wichtel-tiri-wahl.txt: 3 Proben. Mit der Datei (eine generated_voice_id): Stimme speichern und Tiris Sätze erzeugen.
+on:
+  push:
+    branches: ['UNICORN-188-**']
+    paths: ['stimmen/wichtel-tiri.mjs', 'stimmen/wichtel-tiri-wahl.txt', '.github/workflows/wichtel-stimme.yml']
+permissions:
+  contents: read
+jobs:
+  stimme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Proben oder Sätze bei ElevenLabs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          if [ -s stimmen/wichtel-tiri-wahl.txt ]; then node stimmen/wichtel-tiri.mjs saetze "$(tr -d ' \n' < stimmen/wichtel-tiri-wahl.txt)"; else node stimmen/wichtel-tiri.mjs proben; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiri
+          path: aus/
+          retention-days: 7
