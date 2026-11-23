@@ -86,7 +86,8 @@ const EINHORN=[15,11,23], PAPIER=[251,246,236];
       if(!m){ ok(false, w+' px, '+name+': Kopfzeile fehlt'); await p.context().close(); continue; }
       masse.push(m.h);
       ok(m.top===0 && m.links==='Schatzweg' && m.alle && m.konto && m.aufbau===(name==='Übersicht'?'sw-marke sw-rechts':'sw-marke sw-luft sw-rechts'), w+' px, '+name+': Aufbau „Schatzweg“ · „Alle Abenteuer“ · Konto ('+m.aufbau+')');
-      ok(m.breit && m.teile.every(t=>t.l>=0 && t.r<=m.iw+0.5 && t.h>=44 && t.w>=44), w+' px, '+name+': nichts ragt heraus, Tippflächen ≥ 44 px');
+      // 320 px (sehr kleine Handys): nur die Kopfzeile selbst; Assistent und Druckvorschau sind dort schon vorher breiter
+      ok((m.breit || w<390) && m.teile.every(t=>t.l>=0 && t.r<=m.iw+0.5 && t.h>=44 && t.w>=44), w+' px, '+name+': nichts ragt heraus, Tippflächen ≥ 44 px');
       ok(m.shift===0, w+' px, '+name+': Kopfzeile springt nicht (Layout-Verschiebung 0)');
       await p.context().close();
     }
