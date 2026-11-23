@@ -1,0 +1,24 @@
+{
+ "beschreibung": "Small cheerful female robin bird character, the postwoman of the elves, in a German children's audiobook. Bright, clear and quick voice with a lively, slightly chirpy bird-like quality, very expressive animated cartoon character performance, direct and honest but warm and kind, a little cheeky. Theatrical and playful, never flat, never neutral, not like a voice assistant or a news reader. Native German.",
+ "text": "Geradeheraus gesagt: Du siehst ängstlich aus. Hier ist ein Brief für dich. Geradeheraus gesagt: Weglaufen macht es nicht heil. Geradeheraus gesagt: Das war die beste Idee des Jahres!",
+ "proben": [
+  {
+   "name": "Probe 1",
+   "datei": "tiri-probe-1.mp3",
+   "generated_voice_id": "ncByxALhn4IYLAY7OJU5",
+   "sekunden": 13.167541666666667
+  },
+  {
+   "name": "Probe 2",
+   "datei": "tiri-probe-2.mp3",
+   "generated_voice_id": "9jdhXFHmywFvP5EdHKXy",
+   "sekunden": 14.212416666666666
+  },
+  {
+   "name": "Probe 3",
+   "datei": "tiri-probe-3.mp3",
+   "generated_voice_id": "CH0XOkShEyyjMmid4n5P",
+   "sekunden": 15.727541666666667
+  }
+ ]
+}
