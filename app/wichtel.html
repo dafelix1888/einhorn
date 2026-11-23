@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbf6ec">
 <title>Wichtel Bommi · Schatzweg</title>
+<script>
+// Einstieg nicht aufblitzen lassen (UNICORN-172): Ist ein späterer Schritt gemerkt oder kommt man von der Landingpage
+// oder aus der Erinnerungs-Mail, bleibt der Einstieg verborgen, bis der richtige Schritt da ist.
+(function(){ try{
+  var q=location.search, w=JSON.parse(localStorage.getItem('sj.wichtel')||'null');
+  if(/[?&](von=landing|vorbereiten=[1-8])(&|$)/.test(q) || (w && +w.schritt>0)) document.documentElement.className+=' vorgemerkt';
+}catch(e){} })();
+</script>
 <style>
   :root { --papier:#fbf6ec; --karte:#fffdf8; --linie:#e8dfcf; --tinte:#3b2f25; --rot:#b8322a; --rot-tief:#8f2620; --gruen:#5d7a3a; --leise:#7a6a5a; --gelb:#f3e3b5; }
   * { box-sizing:border-box; }
@@ -90,7 +98,6 @@
   ul.vorb button.dran { border:2px solid var(--rot); }
   ol.aufbau { padding-left:1.4em; margin:.4em 0; }
   ol.aufbau li { margin:.35em 0; }
-  .platz { border:1.5px dashed var(--linie); border-radius:14px; padding:18px 12px; text-align:center; color:var(--leise); font-size:.9rem; margin:8px 0; }
   ul.mat { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
   ul.mat li { background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:8px 12px; font-size:.95rem; }
   ul.mat small { display:block; color:var(--leise); font-size:.85rem; }
@@ -100,6 +107,11 @@
   .marke-sw { font-weight:800; letter-spacing:.03em; color:var(--tinte); text-decoration:none; }
   .druck-kopf, .druck-tabelle, .druck-brief { display:none; }
   [hidden] { display:none !important; }
+  html.vorgemerkt #s-start { display:none; }
+  /* Laden und Fehler (UNICORN-170) */
+  .lade-zeile { min-height:50vh; display:flex; align-items:center; justify-content:center; color:var(--leise); }
+  .fehler-box { text-align:center; padding:40px 8px; }
+  .fehler-box p { margin:.4em 0 1em; }
   #recht-fuss { color:var(--leise); }
   @media print {
     @page { size:A4; margin:12mm; }
@@ -127,6 +139,14 @@
     <p>8 Wichtelgeschichten statt 24 Tage Stress. Bommi erzählt jede Geschichte selbst im Video, danach blättert ihr die Bildergeschichte durch.</p>
     <p class="leise">In zwei Minuten stellt ihr euren Dezember zusammen und wisst, was ihr bis wann braucht.</p>
     <div class="unten"><span></span><button class="knopf" id="los" type="button">Los geht's</button></div>
+  </section>
+
+  <!-- Laden und Fehler (UNICORN-170) -->
+  <p class="lade-zeile" id="laden-zeile" hidden>Einen Moment …</p>
+  <section class="fehler-box" id="s-fehler" hidden>
+    <h2>Das hat nicht geklappt</h2>
+    <p>Prüft das Internet und versucht es noch einmal.</p>
+    <button class="knopf" type="button" id="nochmal">Noch einmal versuchen</button>
   </section>
 
   <!-- Schritt 1: Auswahl -->
@@ -209,7 +229,6 @@
     <p class="leise" id="vg-wann"></p>
     <h2 id="vg-titel"></h2>
     <h3>Aufbau</h3>
-    <div class="platz" id="vg-bild">Beispielbild folgt</div>
     <ol class="aufbau" id="vg-aufbau"></ol>
     <h3>Material</h3>
     <ul class="mat" id="vg-material"></ul>
@@ -262,6 +281,7 @@
     if(vorher===3 && n>3) messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan');
     if(n===4) messen('wichtel_shopping_list_opened', {}, 'liste');
     wahl.schritt=n; merken();
+    document.documentElement.className=document.documentElement.className.replace(' vorgemerkt','');
     [].forEach.call(document.querySelectorAll('section[data-schritt]'), function(s){ s.hidden = +s.getAttribute('data-schritt')!==n; });
     if(n===1) auswahlZeichnen(); if(n===2) szenarienZeichnen(); if(n===3) planZeichnen(); if(n===4) materialZeichnen(); if(n===5) vorbZeichnen(); if(n===6) geschichteZeichnen();
     window.scrollTo(0,0);
@@ -443,12 +463,23 @@
     return function(e){ if(!WK.gueltig(e.target.value)) return; wahl[feld]=e.target.value; wahl.eigene={}; merken(); planZeichnen(); };
   }
 
-  Promise.all([fetch('themen/wichtel/material.json').then(function(r){ return r.json(); }), fetch('themen/wichtel/geschichten.json').then(function(r){ return r.json(); })])
+  // Bis die Texte da sind: „Los geht's“ reagiert trotzdem, gemerkte Schritte zeigen eine ruhige Ladezeile (UNICORN-170, UNICORN-172).
+  var bereit=false, losWartet=false;
+  $('los').onclick=function(){ if(bereit) return zeige(1); losWartet=true; $('s-start').hidden=true; $('laden-zeile').hidden=false; };
+  $('nochmal').onclick=function(){ location.reload(); };
+  var ladeUhr=setTimeout(function(){ if(!bereit && document.documentElement.className.indexOf('vorgemerkt')>=0) $('laden-zeile').hidden=false; }, 300);
+  function holen(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }); }
+  Promise.all([holen('themen/wichtel/material.json'), holen('themen/wichtel/geschichten.json')])
+    ['catch'](function(e){
+      clearTimeout(ladeUhr); $('laden-zeile').hidden=true; document.documentElement.className=document.documentElement.className.replace(' vorgemerkt','');
+      [].forEach.call(document.querySelectorAll('section[data-schritt]'), function(s){ s.hidden=true; });
+      $('s-fehler').hidden=false; return new Promise(function(){});   // nichts weiter tun, kein Skriptfehler
+    })
     .then(function(x){
+      bereit=true; clearTimeout(ladeUhr); $('laden-zeile').hidden=true;
       M=x[0]; G=x[1];
       var alt=laden(); wahl=neu();
       if(alt && alt.nr && WK.gueltig(alt.erster) && WK.gueltig(alt.letzter)){ for(var k in wahl) if(alt[k]!==undefined) wahl[k]=alt[k]; wahl.nr=WK.auswahl(wahl.nr); }
-      $('los').onclick=function(){ zeige(1); };
       // Trailer im Einstieg (UNICORN-140): gleiche Namen wie auf der Landingpage (MAR-77), hier mit ort 'app', einmal je Seitenaufruf.
       var tr=$('trailer'); if(tr){ tr.addEventListener('play', function(){ messen('wichtel_trailer_started', {ort:'app'}, 'trailer-start'); }); tr.addEventListener('ended', function(){ messen('wichtel_trailer_completed', {ort:'app'}, 'trailer-ende'); }); }
       [].forEach.call(document.querySelectorAll('[data-weiter]'), function(b){ b.onclick=function(){ zeige(wahl.schritt+1); }; });
@@ -466,6 +497,7 @@
       // Von der Landingpage (UNICORN-148): Dort stand schon „Los geht's“, deshalb gleich die Auswahl zeigen.
       var start=Math.max(0, Math.min(6, +wahl.schritt||0));
       if(!start && /[?&]von=landing(&|$)/.test(location.search)) start=1;
+      if(!start && losWartet) start=1;
       // Aus der Erinnerungs-Mail (UNICORN-139): ?vorbereiten=<Nr.> öffnet gleich den Aufbau dieser Geschichte.
       var vb=/[?&]vorbereiten=([1-8])(&|$)/.exec(location.search);
       if(vb){ wahl.vorbNr=+vb[1]; start=6; }
