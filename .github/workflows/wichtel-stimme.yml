@@ -6,7 +6,7 @@ on:
     branches: ['UNICORN-188-**']
     paths: ['stimmen/wichtel-tiri.mjs', 'stimmen/wichtel-tiri-wahl.txt', '.github/workflows/wichtel-stimme.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   stimme:
     runs-on: ubuntu-latest
@@ -20,9 +20,9 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           if [ -s stimmen/wichtel-tiri-wahl.txt ]; then node stimmen/wichtel-tiri.mjs saetze "$(tr -d ' \n' < stimmen/wichtel-tiri-wahl.txt)"; else node stimmen/wichtel-tiri.mjs proben; fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: tiri
-          path: aus/
-          retention-days: 7
+      - name: Ergebnis auf diesen Branch legen (Sitzungen können Artefakte nicht laden)
+        run: |
+          mkdir -p stimmen/tiri-aus && cp aus/* stimmen/tiri-aus/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add stimmen/tiri-aus && git commit -m "UNICORN-188: Ergebnis Tiri-Stimme" && git push || echo "nichts neu"
