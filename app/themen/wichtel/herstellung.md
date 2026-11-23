@@ -31,7 +31,9 @@ Zeit: Bilder etwa 40 Sekunden, Sprache wenige Sekunden, Clips etwa 90 Sekunden (
 
 ## Trailer (UNICORN-138)
 
-Drehbuch in `geschichten.json`, Abschnitt `trailer`. Keine neuen Clips: Schnitt aus den fertigen Videos der Geschichten (`stimmen/wichtel-trailer.sh`), dazu **eine** Aufnahme von Bommi mit dem ganzen Trailer-Text (eleven_v4, Regie-Marken wie `[whispering]`, `[excited]`; 355 Punkte, 21 Sekunden) und eine Texttafel mit der Bommi-Vorlage. Ergebnis: `trailer.mp4`, 28,5 Sekunden, 720 × 1280, rund 4,7 MB.
+Drehbuch in `geschichten.json`, Abschnitt `trailer`. Keine neuen Clips: Schnitt aus den fertigen Videos der Geschichten (`stimmen/wichtel-trailer.sh`), dazu **eine** Aufnahme von Bommi mit dem ganzen Trailer-Text (eleven_v4, Regie-Marken wie `[whispering]`, `[excited]`; 355 Punkte, 21 Sekunden) und eine Texttafel mit der Bommi-Vorlage. Ergebnis: `trailer.mp4`, 28,5 Sekunden, 720 × 1280, rund 3,8 MB.
+
+**Nachgebessert am 23. November (UNICORN-167, Wunsch Strategist):** Szene 7 („Abends zwei Minuten aufbauen …“) zeigt statt Mehlschnee aus G6 das Aufbau-Bild vor der Wichteltür (Bild 5 aus G1: Tür, Schild, Wollschnur mit Bommel), langsam eingezoomt. Ein Bild mit einer Hand gibt es nicht, neu erzeugt wurde nichts. Schluss-Tafel: „schatzweg.de“ in eigener Zeile und groß (72 statt 38), Bommi größer und näher am Text. Kein Verbrauch.
 
 1. Satzpausen in Bommis Aufnahme messen: `ffmpeg -i ton.mp3 -af silencedetect=n=-35dB:d=0.25 -f null -`. Die Szenenlängen im Skript folgen diesen Pausen (Ton setzt nach 0,6 s ein).
 2. Szenen aus der Mitte eines Clips nehmen (Video-Sekunde 4 bis 27), nicht aus den Standbildern am Anfang und Ende. Hat ein Clip einen Papierrand (Geschichte 4, Clip 1), die Szene mit dem fünften Wert einzoomen (`1.32`).

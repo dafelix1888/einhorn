@@ -24,15 +24,18 @@ szene 3 $W/g3/g3-video.mp4     4.0  2.5   # Erde fliegt (G3): "Und nachts? Da is
 szene 4 $W/g2/g2-video.mp4     4.0  1.6   # Kekse (G2): "Kekskrümel überall."
 szene 5 $W/g4/g4-video.mp4     8.0  1.7 1.32   # Schaum (G4): "Schaum bis unter die Mütze."
 szene 6 $W/g5/g5-video.mp4     4.0  2.4   # Baustelle (G5): "Eine Baustelle mitten im Zimmer!"
-szene 7 $W/g6/g6-video.mp4     3.8  4.3   # Mehlschnee (G6): "Abends zwei Minuten aufbauen …"
+# Szene 7: Aufbau vor der Wichteltür (Bild 5 aus G1, Tür, Schild, Wollschnur mit Bommel), langsam eingezoomt (UNICORN-167).
+# Ein Bild mit einer Hand gibt es nicht; neu erzeugt wird nichts.
+$FF -loop 1 -framerate 30 -t 4.3 -i $W/muster/g1-bild5.jpg -an -vf "scale=1440:2560,zoompan=z='1.08+0.12*on/129':x='iw/2-(iw/zoom/2)':y='ih*0.62-(ih/zoom*0.62)':d=1:s=720x1280:fps=30,setsar=1" -t 4.3 -c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p "$TMP/s7.mp4"
 szene 8 $W/g4/g4-video.mp4     20.0 3.4   # Wäscheleine mit Freunden (G4): "Für jede gute Tat wächst unsere Bommel-Kette!"
 
-# Szene 9: Texttafel mit Bommi (6,2 s)
+# Szene 9: Texttafel mit Bommi (6,2 s). „schatzweg.de“ groß und eigene Zeile, Bommi näher am Text (UNICORN-167).
 $FF -f lavfi -i "color=c=0xFCFAEF:s=720x1280:r=30:d=6.2" -i $W/muster/bommi-vorlage.jpg -filter_complex "\
-[1:v]scale=540:968,setsar=1[bo];[0:v][bo]overlay=x=90:y=330,\
-drawtext=fontfile=$FONT:text='8 Wichtelgeschichten':fontsize=54:fontcolor=0x9E2B25:x=(w-text_w)/2:y=95,\
-drawtext=fontfile=$FONT:text='statt 24 Tage Stress':fontsize=46:fontcolor=0x4E6B2E:x=(w-text_w)/2:y=170,\
-drawtext=fontfile=$FONT:text='Gratis auf schatzweg.de':fontsize=38:fontcolor=0x5A3E2B:x=(w-text_w)/2:y=245,\
+[1:v]scale=560:1003,setsar=1[bo];[0:v][bo]overlay=x=80:y=258,\
+drawtext=fontfile=$FONT:text='8 Wichtelgeschichten':fontsize=54:fontcolor=0x9E2B25:x=(w-text_w)/2:y=80,\
+drawtext=fontfile=$FONT:text='statt 24 Tage Stress':fontsize=46:fontcolor=0x4E6B2E:x=(w-text_w)/2:y=152,\
+drawtext=fontfile=$FONT:text='Gratis auf':fontsize=40:fontcolor=0x5A3E2B:x=(w-text_w)/2:y=232,\
+drawtext=fontfile=$FONT:text='schatzweg.de':fontsize=72:fontcolor=0x9E2B25:x=(w-text_w)/2:y=284,\
 setsar=1,format=yuv420p" -t 6.2 -c:v libx264 -preset veryfast -crf 16 "$TMP/s9.mp4"
 
 # Bild: Szenen aneinander, Einblende am Anfang, Ausblende am Ende
