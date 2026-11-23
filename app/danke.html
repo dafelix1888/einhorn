@@ -3,6 +3,7 @@
 <meta name="theme-color" content="#0F0B17">
 <meta name="robots" content="noindex">
 <title>Danke fürs Mitfeiern · Schatzweg</title>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no-repeat,var(--bg)}
@@ -11,7 +12,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
 .held img{width:min(180px,48vw);aspect-ratio:1;border-radius:50%;padding:8px;background:linear-gradient(135deg,#F7DE9A,#C8922A 45%,#F2D27A 70%,#B8862B);box-shadow:0 12px 40px rgba(0,0,0,.55);object-fit:cover}
 .held h1{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.1;margin:14px 0 8px}
 .held p{margin:0;color:#D9D2E8}
-.karte{background:var(--karte);border:1px solid var(--linie);border-radius:18px;padding:18px}
+.seite>.karte{margin:0}   /* Karte aus basis.css; Abstand macht die Spalte */
 .karte h2{margin:0 0 6px;font-size:1.2rem}
 .karte p{margin:0 0 12px;color:var(--leise)}
 .feld{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1.1rem;padding:12px 14px;border-radius:12px;border:1.5px solid var(--linie);background:var(--panel);color:inherit;margin:0 0 12px}

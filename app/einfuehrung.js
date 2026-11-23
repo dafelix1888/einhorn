@@ -37,7 +37,7 @@
       bild:'<div class="einf-bild b5" aria-hidden="true"><span class="einf-raum">Küche · Flur · Treppe</span><span class="einf-voll einf-ring">Station öffnen</span></div>' },
     { id:'funkel', titel:'Funkel spricht, du gibst den Takt', frage:'Funkel spricht nicht oder soll still sein',
       text:'Unterwegs wartet Funkel, bis du „Funkel sprechen lassen“ tippst. So sind erst alle Kinder da. Ein Tipp auf den Spiegel macht ihn still. Die Aufgaben liest euer Erzähler vor.',
-      bild:'<div class="einf-bild b3" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-voll einf-ring unten">Funkel sprechen lassen</span></div>' }
+      bild:'<div class="einf-bild b3" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-voll einf-ring einf-unten">Funkel sprechen lassen</span></div>' }
   ];
   // Nur in der Hilfe: was man tut, wenn etwas dauerhaft hakt
   var MEHR=[
@@ -76,7 +76,7 @@
   '.einf button:focus-visible,.einf summary:focus-visible{outline:3px solid var(--e-tx);outline-offset:2px}'+
   '.einf-bild{position:relative;height:132px;border-radius:16px;background:var(--e-tint);overflow:hidden;border:1px solid var(--e-li)}'+
   '.einf-ring{box-shadow:0 0 0 3px var(--e-fl),0 0 0 6px var(--e-ak)}'+
-  '@media (prefers-reduced-motion:no-preference){.einf-ring{animation:einf-puls 1.6s ease-in-out infinite}.einf-blatt{animation:einf-rein .22s ease-out}.einf-angebot.schwebt{animation:einf-runter .3s .5s ease-out both}}'+
+  '@media (prefers-reduced-motion:no-preference){.einf-ring{animation:einf-puls 1.6s ease-in-out infinite}.einf-blatt{animation:einf-rein var(--dauer-mittel,.22s) ease-out}.einf-angebot.schwebt{animation:einf-runter var(--dauer-mittel,.3s) var(--dauer-seite,.5s) ease-out both}}'+
   '@keyframes einf-puls{50%{box-shadow:0 0 0 3px var(--e-fl),0 0 0 11px color-mix(in srgb,var(--e-ak) 35%,transparent)}}'+
   '@keyframes einf-rein{from{opacity:0;transform:translateY(14px)}}@keyframes einf-runter{from{opacity:0;transform:translateY(-10px)}}'+
   '.einf-leiste{position:absolute;left:14px;top:18px;display:flex;gap:5px}.einf-leiste i{width:26px;height:12px;border-radius:12px 12px 0 0;background:var(--e-li)}'+
@@ -93,7 +93,7 @@
   '.einf-spiegel{position:absolute;left:50%;top:12px;width:66px;height:66px;margin-left:-33px;border-radius:50%;border:5px solid var(--e-ak);background:var(--e-fl);display:grid;place-items:center}'+
   '.einf-spiegel i{width:22px;height:22px;border-radius:50%;background:var(--e-ak);opacity:.55}'+
   '.einf-voll{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--e-ak);color:var(--e-aktx);font-size:.9rem;font-weight:800;white-space:nowrap}'+
-  '.einf-voll.unten{position:absolute;left:50%;bottom:13px;transform:translateX(-50%)}'+
+  '.einf-voll.einf-unten{position:absolute;left:50%;bottom:13px;transform:translateX(-50%)}'+
   '.einf-knopf{display:inline-block;padding:6px 14px;border-radius:999px;border:2px dashed var(--e-leise);color:var(--e-tx);font-size:.86rem;font-weight:700;white-space:nowrap}'+
   '.einf-bild.b4 .einf-spiegel{left:26%}'+
   '.einf-plakette{position:absolute;right:8%;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:10px;padding:10px 16px 14px;border-radius:14px;background:var(--e-fl);color:var(--e-tx)}'+

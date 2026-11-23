@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-thema="wichtel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbf6ec">
 <title>Wichtel Bommi · Schatzweg</title>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <script>
 // Einstieg nicht aufblitzen lassen (UNICORN-172): Ist ein späterer Schritt gemerkt oder kommt man von der Landingpage
 // oder aus der Erinnerungs-Mail, bleibt der Einstieg verborgen, bis der richtige Schritt da ist.
@@ -16,37 +17,28 @@
 }catch(e){} })();
 </script>
 <style>
-  :root { --papier:#fbf6ec; --karte:#fffdf8; --linie:#e8dfcf; --tinte:#3b2f25; --rot:#b8322a; --rot-tief:#8f2620; --gruen:#5d7a3a; --leise:#7a6a5a; --gelb:#f3e3b5; }
-  * { box-sizing:border-box; }
-  html { -webkit-text-size-adjust:100%; }
-  body { margin:0; background:var(--papier); color:var(--tinte); font:17px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color:transparent; }
-  main { max-width:560px; margin:0 auto; padding:16px 16px 24px; overflow-x:hidden; overflow-x:clip; }   /* seitliche Bewegung ragt nie heraus (UNICORN-177) */
+  /* Farben, Schrift, Knopf, Knopfleiste, Textknopf, Wahl-Karte, Fortschritt und Hinweis: basis.css (UNICORN-173, UNICORN-175) */
+  body { -webkit-tap-highlight-color:transparent; }
+  main { max-width:var(--breite); margin:0 auto; padding:16px 16px 24px; overflow-x:hidden; overflow-x:clip; }   /* seitliche Bewegung ragt nie heraus (UNICORN-177) */
   h1 { font-size:1.6rem; line-height:1.2; margin:.4em 0 .3em; }
   h2 { font-size:1.25rem; margin:.2em 0 .4em; }
   p { margin:.5em 0; }
   .leise { color:var(--leise); font-size:.92rem; }
   .bild { width:100%; max-width:340px; aspect-ratio:9/16; object-fit:cover; border-radius:16px; display:block; margin:8px auto 4px; background:var(--linie); }
-  .knopf { font:inherit; font-weight:700; border:0; border-radius:999px; min-height:50px; padding:12px 22px; background:var(--rot); color:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
-  .knopf:active { background:var(--rot-tief); }
-  .knopf.leer { background:none; color:var(--tinte); border:1.5px solid var(--linie); }
-  .knopf[disabled] { opacity:.45; cursor:default; }
-  .unten { display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:18px; flex-wrap:wrap; }
-  .unten .knopf:last-child { margin-left:auto; }
   .neben { display:flex; flex-wrap:wrap; gap:4px 18px; margin:14px 0 0; }   /* Nebenwege als Textknopf (UNICORN-164) */
-  .neben .textknopf { background:none; border:0; padding:10px 0; min-height:44px; font:inherit; font-weight:700; color:var(--rot); cursor:pointer; }
   .wahl { display:grid; gap:10px; }
   .wahl button { font:inherit; color:inherit; text-align:left; background:var(--karte); border:2px solid var(--linie); border-radius:14px; padding:12px 14px; cursor:pointer; min-height:56px; }
   .wahl button b { display:block; font-size:1.05rem; }
   .wahl button span { color:var(--leise); font-size:.9rem; }
-  .wahl button[aria-pressed=true] { border-color:var(--rot); background:#fff6f2; }
+  .wahl button[aria-pressed=true] { border-color:var(--akzent); background:var(--gewaehlt-bg); }
   ul.geschichten { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:6px; }
   ul.geschichten label { display:flex; gap:12px; align-items:flex-start; background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:10px 12px; cursor:pointer; min-height:48px; }
-  ul.geschichten input { width:22px; height:22px; margin:2px 0 0; accent-color:var(--rot); flex:0 0 auto; }
+  ul.geschichten input { width:22px; height:22px; margin:2px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
   ul.geschichten small { display:block; color:var(--leise); font-size:.85rem; }
   ul.geschichten .fest { color:var(--leise); font-size:.8rem; }
   .felder { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; }
   .felder label { flex:1 1 140px; font-size:.9rem; color:var(--leise); }
-  input[type=date] { font:inherit; color:var(--tinte); background:var(--karte); border:1.5px solid var(--linie); border-radius:10px; padding:8px 10px; min-height:44px; width:100%; display:block; }
+  input[type=date] { font:inherit; color:var(--text); background:var(--karte); border:1.5px solid var(--linie); border-radius:10px; padding:8px 10px; min-height:44px; width:100%; display:block; }
   .plan { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:10px; }
   .plan li { background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:12px 14px; }
   .plan .kopf { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
@@ -55,15 +47,15 @@
   .plan .zeit { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin-top:8px; font-size:.95rem; }
   .plan .zeit dt { color:var(--leise); }
   .plan .zeit dd { margin:0; }
-  .plan .knapp { color:var(--rot); font-weight:700; }
+  .plan .knapp { color:var(--akzent); font-weight:700; }
   .konto { background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; margin:14px 0 4px; font-size:.92rem; }
   .konto label { display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-top:6px; }
-  .konto input { width:22px; height:22px; margin:1px 0 0; accent-color:var(--rot); flex:0 0 auto; }
-  .hinweis { background:var(--gelb); border-radius:12px; padding:10px 12px; font-size:.92rem; margin:10px 0; }
+  .konto input { width:22px; height:22px; margin:1px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
+  section .hinweis { margin:10px 0; }
   .laden { background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; margin:14px 0 4px; }
   .laden h3 { margin:.1em 0 .3em; }
   .laden .balken { height:8px; border-radius:4px; background:var(--linie); overflow:hidden; margin:8px 0; }
-  .laden .balken i { display:block; height:100%; width:0; background:var(--gruen); transition:width .2s; }
+  .laden .balken i { display:block; height:100%; width:0; background:var(--gut); transition:width var(--dauer-mittel); }
   .laden .knopf { margin-top:6px; }
   h3 { font-size:1.08rem; margin:1.1em 0 .3em; }
   ul.kauf, ul.bast { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:8px; }
@@ -72,10 +64,9 @@
   ul.kauf .kopf b { flex:1; }
   ul.kauf .preis { font-weight:700; white-space:nowrap; }
   ul.kauf .wann { color:var(--leise); font-size:.9rem; }
-  ul.kauf .wann.knapp { color:var(--rot); font-weight:700; }
+  ul.kauf .wann.knapp { color:var(--akzent); font-weight:700; }
   ul.kauf .selbst { font-size:.88rem; color:var(--leise); margin:4px 0 0; }
   ul.kauf .zeile2 { display:flex; gap:6px 16px; align-items:center; justify-content:flex-end; flex-wrap:wrap; margin-top:4px; }
-  ul.kauf a.knopf { min-height:42px; padding:8px 16px; font-size:.92rem; }
   ul.kauf .textknopf { font-size:.92rem; }
   ul.bast b { display:block; }
   ul.bast span { font-size:.92rem; }
@@ -84,21 +75,20 @@
   ul.bast .statt { display:block; margin-top:8px; padding:6px 10px; border-left:3px solid var(--linie); border-radius:0 8px 8px 0; }
   ul.bast .statt small { display:block; color:var(--leise); font-size:.82rem; }
   ul.bast .statt:focus { outline:none; }
-  ul.bast .statt.gezeigt { border-left-color:var(--akzent, #b8322a); animation:sw-markiert 1.8s ease-out both; }
-  @keyframes sw-markiert { 0%,35% { background:var(--gelb, #f3e3b5); } 100% { background:transparent; } }
-  a.vorlage { color:var(--akzent, #b8322a); font-weight:700; font-size:.88rem; white-space:nowrap; }
+  ul.bast .statt.gezeigt { border-left-color:var(--akzent); animation:sw-markiert 1.8s ease-out both; }
+  @keyframes sw-markiert { 0%,35% { background:var(--hinweis-bg); } 100% { background:transparent; } }
+  a.vorlage { color:var(--akzent); font-weight:700; font-size:.88rem; white-space:nowrap; }
   ul.vorb { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
   ul.vorb button { font:inherit; color:inherit; text-align:left; width:100%; background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; cursor:pointer; min-height:56px; display:flex; gap:10px; align-items:center; }
   ul.vorb button span { flex:1; }
   ul.vorb button small { display:block; color:var(--leise); font-size:.88rem; }
   ul.vorb button .bommel { width:22px; height:22px; border-radius:50%; flex:0 0 auto; border:1.5px solid var(--linie); }
-  ul.vorb button .gespielt { color:var(--gruen); font-size:.85rem; font-weight:700; white-space:nowrap; }
-  ul.vorb button.dran { border:2px solid var(--rot); }
-  ul.vorb button .naechste { color:var(--rot); font-size:.85rem; font-weight:700; white-space:nowrap; }   /* nach „Fertig“ in der Kinder-Ansicht (UNICORN-186) */
+  ul.vorb button .gespielt { color:var(--gut); font-size:.85rem; font-weight:700; white-space:nowrap; }
+  ul.vorb button.dran { border:2px solid var(--akzent); }
+  ul.vorb button .naechste { color:var(--akzent); font-size:.85rem; font-weight:700; white-space:nowrap; }   /* nach „Fertig“ in der Kinder-Ansicht (UNICORN-186) */
   /* „Den Kindern zeigen“ mit Bild 1: Es wächst auf die Titelkarte der Kinder-Ansicht (UNICORN-185, View Transition zwischen Seiten) */
   #vg-kinder { gap:10px; padding-left:8px; }
   #vg-kinder .vg-bild { width:36px; height:36px; border-radius:50%; object-fit:cover; flex:0 0 auto; background:rgba(255,255,255,.25); view-transition-name:bommi-bild; }
-  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation:auto; } }
   ::view-transition-group(bommi-bild) { animation-duration:var(--dauer-lang, 380ms); animation-timing-function:var(--kurve-rein, cubic-bezier(.2,1,.3,1)); }
   ol.aufbau { padding-left:1.4em; margin:.4em 0; }
   ol.aufbau li { margin:.35em 0; }
@@ -106,11 +96,10 @@
   ul.mat li { background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:8px 12px; font-size:.95rem; }
   ul.mat small { display:block; color:var(--leise); font-size:.85rem; }
   .brief { background:#fffaf0; border:1px solid var(--linie); border-radius:14px; padding:14px 16px; font-style:italic; }
-  .brief, .druck-brief { font-family:Georgia, "Times New Roman", serif; } /* Briefe von Oma Mooswinkel bleiben Buchschrift (UNICORN-163) */
+  .brief, .druck-brief { font-family:var(--schrift-geschichte, Georgia, "Times New Roman", serif); } /* Briefe von Oma Mooswinkel bleiben Buchschrift (UNICORN-163) */
   .oben-sw { display:flex; justify-content:space-between; align-items:center; min-height:44px; }
-  .marke-sw { font-weight:800; letter-spacing:.03em; color:var(--tinte); text-decoration:none; }
+  .marke-sw { font-weight:800; letter-spacing:.03em; color:var(--text); text-decoration:none; }
   .druck-kopf, .druck-tabelle, .druck-brief { display:none; }
-  [hidden] { display:none !important; }
   html.vorgemerkt #s-start { display:none; }
   /* Laden und Fehler (UNICORN-170) */
   .lade-zeile { min-height:50vh; display:flex; align-items:center; justify-content:center; color:var(--leise); }
@@ -119,42 +108,21 @@
   #recht-fuss { color:var(--leise); }
   body.sw-wechsel #recht-fuss { visibility:hidden; }   /* nur für den Wechsel, siehe fussVerbergen() (UNICORN-177) */
 
-  /* Fortschritt oben, steht beim Schrittwechsel still (UNICORN-177): beim Einrichten „Schritt x von 3“, danach die Bommeln.
-     Wandert nach basis.css, UNICORN-175. */
-  .fortschritt { display:flex; align-items:center; gap:12px; min-height:28px; margin:2px 0 8px; }
-  .fortschritt-schritte { display:flex; flex:1; gap:5px; align-items:center; min-width:0; }
-  .fortschritt-schritte i { display:block; background:var(--linie, #e8dfcf); }
-  .fortschritt.einrichten .fortschritt-schritte i { flex:1; height:5px; border-radius:3px; }
-  .fortschritt.bommeln .fortschritt-schritte i { flex:0 0 auto; width:14px; height:14px; border-radius:50%; }
-  .fortschritt-schritte i.an { background:var(--akzent, #b8322a); }
-  .fortschritt-stand { font-size:.85rem; font-weight:700; color:var(--leise, #7a6a5a); white-space:nowrap; }
+  /* Fortschritt oben, steht beim Schrittwechsel still (UNICORN-177): beim Einrichten „Schritt x von 3“ (.fortschritt-schritte),
+     danach die Bommeln (.fortschritt-stand), beide aus basis.css. Bewegt wird nur der Schritt darunter (Bewegung.wechsel). */
+  #fortschritt { min-height:28px; margin:2px 0 8px; }
   h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline:none; }
 
-  /* Textknopf für Nebenwege (UNICORN-164), jetzt überall. Wandert nach basis.css, UNICORN-175. */
-  .textknopf { background:none; border:0; padding:10px 0; min-height:44px; font:inherit; font-weight:700; color:var(--akzent, #b8322a); cursor:pointer; text-align:left; }
-
-  /* Wahl-Karte für den Material-Weg (UNICORN-179): dasselbe Bauteil in Schritt 2, „Material besorgen“ und „Vorbereiten“.
-     Titel, ein Satz, drei Werte auf einen Blick. Wandert nach basis.css, UNICORN-175. */
+  /* Wahl-Karte für den Material-Weg (UNICORN-179) in Schritt 2, „Material besorgen“ und „Vorbereiten“: Bauteil .wahlkarte aus basis.css */
   .wahlkarten { display:grid; gap:10px; margin:6px 0; }
-  .wahlkarte { position:relative; display:flex; flex-direction:column; gap:4px; width:100%; min-height:56px; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
-    background:var(--karte, #fffdf8); border:2px solid var(--linie, #e8dfcf); border-radius:14px; padding:12px 14px; }
-  .wahlkarte::after { content:""; position:absolute; top:13px; right:13px; width:18px; height:18px; border-radius:50%; border:2px solid var(--linie, #e8dfcf); box-sizing:border-box; }
-  .wahlkarte[aria-pressed=true] { border-color:var(--akzent, #b8322a); background:#fff6f2; background:color-mix(in srgb, var(--akzent, #b8322a) 6%, var(--karte, #fffdf8)); }
-  .wahlkarte[aria-pressed=true]::after { border-color:var(--akzent, #b8322a); background:var(--akzent, #b8322a); box-shadow:inset 0 0 0 3px var(--karte, #fffdf8); }
-  .wahlkarte > b { font-size:1.05rem; line-height:1.25; padding-right:28px; }
-  .wahlkarte .marke { display:inline-block; font-style:normal; font-size:.72rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--gut, #5d7a3a); vertical-align:2px; }
-  .wahlkarte .satz { color:var(--leise, #7a6a5a); font-size:.88rem; line-height:1.35; }
-  .wahlkarte .werte { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:auto; padding-top:8px; border-top:1px solid var(--linie, #e8dfcf); }
-  .wahlkarte .werte > span { display:flex; flex-direction:column; min-width:0; }
-  .wahlkarte .werte small { color:var(--leise, #7a6a5a); font-size:.74rem; line-height:1.2; }
-  .wahlkarte .werte b { font-size:.95rem; line-height:1.3; }
-  .wahlkarte .werte b.knapp { color:var(--akzent, #b8322a); }
+  .wahlkarte .marke { display:inline-block; font-style:normal; font-size:.72rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--gut); vertical-align:2px; }
+  .wahlkarte .werte b.knapp { color:var(--akzent); }
   @media (min-width:640px) {
     .wahlkarten { grid-template-columns:repeat(3, minmax(0, 1fr)); }
     .wahlkarte .werte { grid-template-columns:1fr; gap:6px; }
   }
   /* Hinweis beim Wechsel des Material-Wegs (Vorbild: .sa-wechsel in spielart.js) */
-  .weg-wechsel { background:#fbf1d6; background:color-mix(in srgb, var(--gelb, #f3e3b5) 45%, var(--karte, #fffdf8)); border:1.5px solid var(--gelb, #f3e3b5); border-radius:14px; padding:10px 12px; margin:10px 0; font-size:.9rem; line-height:1.4;
+  .weg-wechsel { background:#fbf1d6; background:color-mix(in srgb, var(--hinweis-bg) 45%, var(--karte)); border:1.5px solid var(--hinweis-bg); border-radius:14px; padding:10px 12px; margin:10px 0; font-size:.9rem; line-height:1.4;
     animation:sw-blende var(--dauer-mittel, 240ms) var(--kurve-rein, cubic-bezier(.2,1,.3,1)) both; }
   .weg-wechsel b { display:block; margin-bottom:2px; }
   .weg-wechsel ul { margin:4px 0 0; padding-left:18px; }
@@ -177,14 +145,14 @@
   @media (prefers-reduced-motion: reduce) {
     section.sw-vor, section.sw-zurueck, section.sw-hinein, section.sw-heraus { animation-name:sw-blende; animation-duration:var(--dauer-kurz, 120ms); animation-timing-function:linear; }
     .weg-wechsel { animation:none; }
-    ul.bast .statt.gezeigt { animation:none; background:var(--gelb, #f3e3b5); }
+    ul.bast .statt.gezeigt { animation:none; background:var(--hinweis-bg); }
   }
 
   @media print {
     @page { size:A4; margin:12mm; }
     body { background:#fff; font-size:10.5pt; }
     main { max-width:none; padding:0; }
-    section, #recht-fuss, .oben-sw, .fortschritt { display:none !important; }
+    section, #recht-fuss, .oben-sw, #fortschritt { display:none !important; }
     .druck-kopf, .druck-tabelle { display:block; }
     .druck-kopf h1 { font-size:16pt; margin:0 0 2mm; }
     .druck-tabelle table { width:100%; border-collapse:collapse; }
@@ -200,7 +168,7 @@
 <main>
   <div class="oben-sw"><a href="/wichtel/" class="marke-sw">Schatzweg</a></div>
   <!-- Fortschritt in jeder Ansicht außer dem Einstieg; steht beim Schrittwechsel still (UNICORN-177) -->
-  <div class="fortschritt" id="fortschritt" hidden></div>
+  <div class="fortschritt-schritte" id="fortschritt" hidden></div>
   <!-- Schritt 0: Einstieg mit Trailer (UNICORN-138). Startbild bleibt einstieg.jpg, das Video lädt erst beim Antippen. -->
   <section id="s-start" data-schritt="0">
     <video class="bild" id="trailer" src="themen/wichtel/trailer.mp4" poster="themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor (Trailer, 28 Sekunden)"></video>
@@ -458,7 +426,7 @@
   function bewegen(aendern, wie){
     var B=window.Bewegung;
     if(B && typeof B.wechsel==='function'){
-      var getan=false, einmal=function(){ if(getan) return; getan=true; aendern(); };
+      var getan=false, einmal=function(){ if(getan) return null; getan=true; return aendern(); };   // gibt den neuen Schritt zurück: ohne View Transitions bewegt sich nur er
       try{ B.wechsel(einmal, wie); }catch(e){ einmal(); }
       setTimeout(einmal, 700);   // falls die Bewegung hängt: Inhalt trotzdem zeigen
       return;
@@ -475,13 +443,13 @@
     if(!n){ f.hidden=true; return; }
     f.hidden=false;
     if(n<=3){
-      f.className='fortschritt einrichten';
-      f.innerHTML='<span class="fortschritt-schritte" aria-hidden="true">'+[1,2,3].map(function(i){ return '<i'+(i<=n?' class="an"':'')+'></i>'; }).join('')+'</span><span class="fortschritt-stand">Schritt '+n+' von 3</span>';
+      f.className='fortschritt-schritte';
+      f.innerHTML=[1,2,3].map(function(i){ return '<i'+(i<=n?' class="an"':'')+' aria-hidden="true"></i>'; }).join('')+'<span>Schritt '+n+' von 3</span>';
       return;
     }
     var r=WK.plan(M, G, opt(), heute()), gesp=gespielt().map(Number), st=WK.fortschritt(r.zeilen, gesp);
-    f.className='fortschritt bommeln';
-    f.innerHTML='<span class="fortschritt-schritte punkte" aria-hidden="true">'+r.zeilen.map(function(z){ return '<i'+(gesp.indexOf(z.nr)>=0?' class="an"':'')+'></i>'; }).join('')+'</span><span class="fortschritt-stand">'+esc(st.text)+'</span>';
+    f.className='fortschritt-stand';
+    f.innerHTML='<span class="punkte" aria-hidden="true">'+r.zeilen.map(function(z){ return '<i'+(gesp.indexOf(z.nr)>=0?' class="an"':'')+'></i>'; }).join('')+'</span><b>'+esc(st.text)+'</b>';
   }
   // Gleiche Ansicht neu zeichnen (nach dem Abgleich mit dem Konto), ohne Verlauf und ohne Bewegung
   function neuZeichnen(){ zeigen({s:jetzt.s, nr:jetzt.nr, weg:jetzt.weg, y:window.scrollY||0}, null, true); }
@@ -585,7 +553,7 @@
       li.innerHTML='<div class="kopf"><b>'+esc(a.name)+'</b><span class="preis">'+(a.preis==null?'Preis offen':(a.geschaetzt?'ca. ':'')+WK.euro(a.preis))+'</span></div>'+
         '<div class="wann'+(knapp?' knapp':'')+'">'+(knapp?'Bestelltag vorbei, schnell bestellen oder selbst machen':'Bestellen bis '+WK.kurz(a.bis))+' · für Geschichte '+a.nr.join(', ')+(a.extra?' · Extra':'')+'</div>'+
         '<p class="selbst">Oder selbst: '+esc(a.selbst)+'</p>'+
-        '<div class="zeile2"><button class="textknopf" type="button" data-selbst-zu="'+esc(a.id)+'">Selbst machen</button><a class="knopf" href="'+esc(a.link)+'" target="_blank" rel="noopener">Bei Amazon ansehen</a></div>';
+        '<div class="zeile2"><button class="textknopf" type="button" data-selbst-zu="'+esc(a.id)+'">Selbst machen</button><a class="knopf klein" href="'+esc(a.link)+'" target="_blank" rel="noopener">Bei Amazon ansehen</a></div>';
       li.querySelector('a.knopf').addEventListener('click', function(){ messen('wichtel_amazon_clicked', {artikel:a.id, geschichte:a.nr[0]}, 'amazon-'+a.id); });
       li.querySelector('[data-selbst-zu]').onclick=function(){ selbstZeigen(a.id); };
       k.appendChild(li);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-thema="wichtel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,25 +7,21 @@
 <meta name="theme-color" content="#fbf6ec">
 <title>Wie gefällt euch Bommi? · Schatzweg</title>
 <script src="fehler.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <style>
-  body { margin:0; background:#fbf6ec; color:#3b2f25; font:17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  /* Farben, Schrift, Karte, Knopf: basis.css (UNICORN-173, UNICORN-175) */
   main { max-width:34rem; margin:0 auto; padding:32px 16px 40px; }
   h1 { font-size:1.5rem; margin:0 0 12px; }
-  .karte { background:#fffdf8; border:1px solid #e8dfcf; border-radius:16px; padding:18px; }
   .bommi { display:block; width:100%; height:160px; object-fit:cover; border-radius:12px; margin:0 0 12px; }
   label, .frage { display:block; font-weight:700; margin:18px 0 6px; }
   .sterne { display:flex; gap:4px; }
   .sterne button { width:52px; height:52px; padding:5px; border:0; background:none; color:#d9cdb8; border-radius:14px; cursor:pointer; }
   .sterne button.an { color:#e0a100; }
-  .sterne button:focus-visible { outline:3px solid #b8322a; }
   .sterne svg { display:block; width:100%; height:100%; }
   textarea { box-sizing:border-box; width:100%; min-height:84px; font:inherit; padding:10px 12px; border:1px solid #d9cdb8; border-radius:12px; background:#fff; color:inherit; }
-  .knopf { display:block; width:100%; margin-top:20px; padding:14px; border:0; border-radius:12px; background:#c0392b; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
-  .knopf:disabled { opacity:.5; cursor:default; }
-  .hinweis { color:#b8322a; min-height:1.5em; margin:8px 0 0; }
-  .leise { color:#7a6a5a; font-size:.95rem; }
-  a { color:#b8322a; }
-  a.knopf.zweit { box-sizing:border-box; text-align:center; text-decoration:none; background:#fff; color:#c0392b; border:2px solid #c0392b; }
+  .karte .knopf { margin-top:20px; }
+  .meldung { color:var(--fehler); min-height:1.5em; margin:8px 0 0; }
+  .leise { color:var(--leise); font-size:.95rem; }
 </style>
 </head>
 <body>
@@ -42,12 +38,12 @@
       <textarea id="schoen" maxlength="400"></textarea>
       <label for="wert">Was wäre es dir wert gewesen?</label>
       <textarea id="wert" maxlength="400"></textarea>
-      <button class="knopf" id="senden" type="submit" disabled>Abschicken</button>
-      <p class="hinweis" id="hinweis" aria-live="polite"></p>
+      <button class="knopf breit" id="senden" type="submit" disabled>Abschicken</button>
+      <p class="meldung" id="hinweis" aria-live="polite"></p>
     </form>
     <div id="danke" hidden>
       <h1>Danke! Bommi hat sich sehr gefreut.</h1>
-      <a class="knopf zweit" id="beitrag" href="wichtel-beitrag.html?von=seite">Freiwilligen Beitrag geben</a>
+      <a class="knopf leer breit" id="beitrag" href="wichtel-beitrag.html?von=seite">Freiwilligen Beitrag geben</a>
     </div>
   </div>
   <p class="leise">Ohne Namen, ohne Bezug zu eurem Konto. <a href="impressum.html">Impressum</a> · <a href="datenschutz.html#bommi">Datenschutz</a></p>

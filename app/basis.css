@@ -1,0 +1,169 @@
+/* Grundstil für alle Eltern-Seiten (UNICORN-173, UNICORN-174, UNICORN-175)
+   Eine Quelle für Farben, Schrift, Abstände, Ecken, Schatten, Bewegung und die Bauteile beider Abenteuer.
+   Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">. Farbwerte stehen nur hier (tests/basis.test.cjs).
+   Einbinden: <link rel="stylesheet" href="basis.css"> im <head>, vor den eigenen Stilen (nie per Skript nachladen).
+   Bauteile: .knopf (.leer .klein .mittel .breit .still), .textknopf, .karte, .wahlkarte, .fortschritt-schritte,
+   .fortschritt-stand, .hinweis, .unten, .toast. Bewegung: app/bewegung.js (Bewegung.wechsel). */
+
+/* ---------- Farben und feste Werte: Einhorn (Grundwerte) ---------- */
+:root{
+  --bg:#0F0B17; --panel:#17121F; --karte:#1F1929; --hover:#2A2236; --linie:#2F2740;
+  --text:#F5F2FA; --leise:#B3A9C4; --akzent:#A78BFA; --akzent-tief:#7C5BD6; --auf-akzent:#160C2B;
+  --gut:#4ADE80; --auf-gut:#062B12; --achtung:#FACC15; --auf-achtung:#3A2A00; --fehler:#F87171;
+  --hinweis-bg:color-mix(in srgb,#A78BFA 14%,#1F1929);
+  --gewaehlt-bg:color-mix(in srgb,#A78BFA 14%,#1F1929);
+  --rand:#B3A9C4;                         /* Rand leerer Knöpfe */
+  --buehne:#0F0B17;                       /* Grund der Bühne (Spiel, Kinder-Ansicht) */
+  --schatten-knopf:0 2px 10px rgba(0,0,0,.4);
+  --schatten-dialog:0 14px 34px rgba(0,0,0,.5);
+  --schrift:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;   /* Einhorn bleibt bei Avenir Next, sonst sähe man den Wechsel */
+  --schrift-geschichte:"Baloo 2","Trebuchet MS","Avenir Next",sans-serif;
+  color-scheme:dark;
+
+  /* Schrift-Stufen, Abstände, Spalte, Ecken: gleich in allen Abenteuern */
+  --groesse-1:.85rem; --groesse-2:.92rem; --groesse-3:1rem; --groesse-4:1.08rem; --groesse-5:1.25rem; --groesse-6:1.6rem;
+  --raum-1:4px; --raum-2:8px; --raum-3:12px; --raum-4:16px; --raum-5:24px; --raum-6:32px;
+  --breite:35rem;
+  --ecke-karte:14px; --ecke-feld:12px; --ecke-bild:18px; --ecke-pille:999px;
+
+  /* Bewegung (UNICORN-174): nur diese Dauern und Kurven */
+  --dauer-kurz:120ms;     /* Antippen, Farbe */
+  --dauer-mittel:240ms;   /* Schritt-Wechsel, Übersicht → Detail */
+  --dauer-lang:380ms;     /* Dialog, Blatt von unten */
+  --dauer-seite:500ms;    /* Buchseite, eintauchen */
+  --kurve-rein:cubic-bezier(.2,1,.3,1);
+  --kurve-feder:cubic-bezier(.2,1.3,.4,1);   /* nur Dialoge und „plopp“ */
+}
+
+/* ---------- Farben: Wichtel (je ein Creme und ein Rot, UNICORN-165 Punkt 1) ---------- */
+[data-thema="wichtel"]{
+  --bg:#fbf6ec; --panel:#fffdf8; --karte:#fffdf8; --hover:#f4ecdd; --linie:#e8dfcf;
+  --text:#3b2f25; --leise:#7a6a5a; --akzent:#b8322a; --akzent-tief:#8f2620; --auf-akzent:#fff;
+  --gut:#5d7a3a; --auf-gut:#fff; --achtung:#9a5a08; --auf-achtung:#fff; --fehler:#b8322a;
+  --hinweis-bg:#f3e3b5;
+  --gewaehlt-bg:#fff6f2;
+  --rand:#e8dfcf;
+  --buehne:#1d1712;
+  --schatten-knopf:0 3px 12px rgba(59,47,37,.18);
+  --schatten-dialog:0 14px 34px rgba(59,47,37,.22);
+  --schrift:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --schrift-geschichte:Georgia,"Times New Roman",serif;
+  color-scheme:light;
+}
+
+/* ---------- Weniger Bewegung: ein Block für alle Seiten ---------- */
+@media (prefers-reduced-motion:reduce){
+  :root{ --dauer-mittel:var(--dauer-kurz); --dauer-lang:var(--dauer-kurz); --dauer-seite:var(--dauer-kurz); }
+  /* Sicherheitsnetz: keine Bewegung länger als 120 ms, Schleifen nur einmal, kein weiches Scrollen.
+     Wer eine Zeit-Anzeige braucht (Halten-Knopf), überschreibt das gezielt (Liste in tests/bewegung.test.cjs). */
+  *,*::before,*::after{ animation-duration:var(--dauer-kurz)!important; animation-iteration-count:1!important; transition-duration:0s!important; scroll-behavior:auto!important; }
+}
+
+/* ---------- Grundlage ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--schrift);font-size:17px;line-height:1.45}
+[hidden]{display:none!important}
+a{color:var(--akzent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+
+/* ---------- Knopf (UNICORN-175): Pille, Hauptknopf 48 px, sonst mindestens 44 px ---------- */
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:var(--raum-2);min-height:48px;padding:12px 22px;border:0;border-radius:var(--ecke-pille);background:var(--akzent);color:var(--auf-akzent);font:inherit;font-weight:800;text-decoration:none;text-align:center;cursor:pointer}
+.knopf:active:not(:disabled){filter:brightness(.88)}
+.knopf:disabled,.knopf[aria-disabled=true]{opacity:.5;cursor:default}
+.knopf.leer{background:none;border:1.5px solid var(--rand);color:var(--text)}
+.knopf.klein{min-height:44px;padding:9px 14px;font-size:var(--groesse-2)}
+.knopf.mittel{min-height:44px;padding:10px 18px}
+.knopf.breit{display:flex;width:100%;min-height:56px;font-size:1.1rem}
+.knopf.still{background:var(--hover);color:var(--leise)}
+.textknopf{display:inline-flex;align-items:center;min-height:44px;padding:10px 0;border:0;background:none;color:var(--akzent);font:inherit;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}
+
+/* ---------- Knopfleiste: höchstens ein gefüllter Knopf, dazu „Zurück“; Nebenwege als .textknopf darüber ---------- */
+.unten{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.unten .knopf:last-child{margin-left:auto}
+
+/* ---------- Karte: 14 px Ecken, dünner Rahmen ---------- */
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:var(--raum-4);margin:0 0 var(--raum-3)}
+
+/* ---------- Wahl-Karte: Titel, ein Satz, bis zu drei Werte, wahlweise mit Bild; gewählt über aria-pressed ----------
+   <button type="button" class="wahlkarte" aria-pressed="false"><img src="…" alt=""><b>Titel</b><span class="satz">Ein Satz.</span>
+     <span class="werte"><span><small>Kosten</small><b>ca. 12 €</b></span><span><small>Zeit</small><b>1 Std.</b></span></span></button>
+   img und .werte dürfen fehlen. Rechts oben ein runder Haken, gefüllt, wenn gewählt. */
+.wahlkarte{position:relative;display:flex;flex-direction:column;gap:4px;width:100%;min-height:56px;margin:0;padding:12px 14px;text-align:left;background:var(--karte);color:inherit;font:inherit;border:2px solid var(--linie);border-radius:var(--ecke-karte);cursor:pointer}
+.wahlkarte::after{content:"";box-sizing:border-box;position:absolute;top:13px;right:13px;width:18px;height:18px;border-radius:50%;border:2px solid var(--linie)}
+.wahlkarte[aria-pressed=true]{border-color:var(--akzent);background:var(--gewaehlt-bg)}
+.wahlkarte[aria-pressed=true]::after{border-color:var(--akzent);background:var(--akzent);box-shadow:inset 0 0 0 3px var(--karte)}
+.wahlkarte:disabled,.wahlkarte[aria-disabled=true]{opacity:.5;cursor:default}
+.wahlkarte>img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--ecke-feld);margin-bottom:4px}
+.wahlkarte>b{font-size:1.05rem;line-height:1.25;padding-right:28px}
+.wahlkarte>.satz,.wahlkarte>span:not(.werte){color:var(--leise);font-size:.88rem;line-height:1.35}
+.wahlkarte .werte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--linie)}
+.wahlkarte .werte>span{display:flex;flex-direction:column;min-width:0}
+.wahlkarte .werte small{color:var(--leise);font-size:.74rem;line-height:1.2}
+.wahlkarte .werte b{font-size:.95rem;line-height:1.3}
+
+/* ---------- Fortschritt in zwei Formen (ohne Außenabstand, den setzt die Seite) ----------
+   Schritte: <div class="fortschritt-schritte"><i class="an"></i><i></i><i></i><span>Schritt 1 von 3</span></div> (Text darf fehlen)
+   Stand:    <div class="fortschritt-stand"><span class="punkte"><i class="an"></i><i></i></span><b>1 von 8</b></div> (mit Rahmen: dazu .karte)
+   Schmuck der Figur (Regenbogen, Bommel-Kette) darf darüber stehen. */
+.fortschritt-schritte{display:flex;align-items:center;gap:5px;min-width:0}
+.fortschritt-schritte>i{flex:1 1 0;height:5px;border-radius:3px;background:var(--linie)}
+.fortschritt-schritte>i.an{background:var(--akzent)}
+.fortschritt-schritte>span{flex:0 0 auto;margin-left:7px;color:var(--leise);font-size:var(--groesse-1);font-weight:700;white-space:nowrap}
+.fortschritt-stand{display:flex;align-items:center;gap:10px}
+.fortschritt-stand .punkte{display:flex;flex-wrap:wrap;gap:5px}
+.fortschritt-stand .punkte i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--linie)}
+.fortschritt-stand .punkte i.an{background:var(--akzent)}
+.fortschritt-stand b{margin-left:auto;color:var(--leise);font-size:var(--groesse-1);font-weight:700;white-space:nowrap}
+
+/* ---------- Hinweis ---------- */
+.hinweis{background:var(--hinweis-bg);color:var(--text);border-radius:var(--ecke-feld);padding:12px 14px;font-size:.95rem}
+
+/* ---------- Kurze Meldung unten ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:var(--ecke-feld);background:var(--text);color:var(--bg);font-size:var(--groesse-2)}
+
+/* ---------- Übergänge (UNICORN-174): Vokabular, jede Bewegung hat eine Bedeutung ----------
+   vor: von rechts, zurueck: von links, hinein: einblenden mit 10 px anheben, heraus: ausblenden nach unten, blenden: nur einblenden.
+   bewegung.js gibt dem neuen Bereich kurz die Klasse .bewegung-<art>; mit {ganz:true} setzt es <html data-bewegung="…"> (View Transition). */
+@keyframes bewegung-ein{from{opacity:0}}
+@keyframes bewegung-aus{to{opacity:0}}
+@keyframes bewegung-von-rechts{from{opacity:0;transform:translateX(32px)}}
+@keyframes bewegung-von-links{from{opacity:0;transform:translateX(-32px)}}
+@keyframes bewegung-nach-links{to{opacity:0;transform:translateX(-32px)}}
+@keyframes bewegung-nach-rechts{to{opacity:0;transform:translateX(32px)}}
+@keyframes bewegung-hoch{from{opacity:0;transform:translateY(10px)}}
+@keyframes bewegung-runter{to{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){
+  @keyframes bewegung-von-rechts{from{opacity:0}}
+  @keyframes bewegung-von-links{from{opacity:0}}
+  @keyframes bewegung-nach-links{to{opacity:0}}
+  @keyframes bewegung-nach-rechts{to{opacity:0}}
+  @keyframes bewegung-hoch{from{opacity:0}}
+  @keyframes bewegung-runter{to{opacity:0}}
+}
+.bewegung-vor,.bewegung-zurueck,.bewegung-hinein,.bewegung-heraus,.bewegung-blenden{pointer-events:none}   /* kein Doppeltipp während der Bewegung */
+.bewegung-vor{animation:bewegung-von-rechts var(--dauer-mittel) var(--kurve-rein)}
+.bewegung-zurueck{animation:bewegung-von-links var(--dauer-mittel) var(--kurve-rein)}
+.bewegung-hinein{animation:bewegung-hoch var(--dauer-mittel) var(--kurve-rein)}
+.bewegung-heraus{animation:bewegung-ein var(--dauer-mittel) var(--kurve-rein)}
+.bewegung-blenden{animation:bewegung-ein var(--dauer-kurz) ease-out}
+
+/* Seitenwechsel gleicher Herkunft blenden über (beide Seiten laden basis.css); bei „weniger Bewegung“ ohne Übergang */
+@media (prefers-reduced-motion:no-preference){ @view-transition{navigation:auto} }
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--dauer-mittel);animation-timing-function:var(--kurve-rein)}
+:root[data-bewegung="vor"]::view-transition-old(root){animation-name:bewegung-nach-links}
+:root[data-bewegung="vor"]::view-transition-new(root){animation-name:bewegung-von-rechts}
+:root[data-bewegung="zurueck"]::view-transition-old(root){animation-name:bewegung-nach-rechts}
+:root[data-bewegung="zurueck"]::view-transition-new(root){animation-name:bewegung-von-links}
+:root[data-bewegung="hinein"]::view-transition-old(root){animation-name:bewegung-aus}
+:root[data-bewegung="hinein"]::view-transition-new(root){animation-name:bewegung-hoch}
+:root[data-bewegung="heraus"]::view-transition-old(root){animation-name:bewegung-runter}
+:root[data-bewegung="heraus"]::view-transition-new(root){animation-name:bewegung-ein}
+:root[data-bewegung="blenden"]::view-transition-old(root),:root[data-bewegung="blenden"]::view-transition-new(root){animation-duration:var(--dauer-kurz)}
+/* Bei {ganz:true} bleiben Kopf und Fortschritt stehen, wenn die Seite ihnen view-transition-name gibt (z. B. kopf, fortschritt). */
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*){animation-duration:0s!important}   /* nichts wandert, es wird nur überblendet */
+  ::view-transition-old(*),::view-transition-new(*){animation-duration:var(--dauer-kurz)!important}
+}
