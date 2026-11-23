@@ -1,0 +1,34 @@
+{
+ "voice_id": "ncByxALhn4IYLAY7OJU5",
+ "generated_voice_id": "ncByxALhn4IYLAY7OJU5",
+ "einstellungen": {
+  "stability": 0.45,
+  "similarity_boost": 0.8,
+  "style": 0.4,
+  "use_speaker_boost": true,
+  "speed": 1.05
+ },
+ "saetze": [
+  {
+   "nr": 1,
+   "bild": 4,
+   "satz": "Geradeheraus gesagt: Du siehst ängstlich aus. Hier ist ein Brief für dich.",
+   "datei": "tiri-g1-bild4.mp3",
+   "modell": "eleven_v4"
+  },
+  {
+   "nr": 6,
+   "bild": 4,
+   "satz": "Geradeheraus gesagt: Weglaufen macht es nicht heil.",
+   "datei": "tiri-g6-bild4.mp3",
+   "modell": "eleven_v4"
+  },
+  {
+   "nr": 8,
+   "bild": 4,
+   "satz": "Geradeheraus gesagt: Das war die beste Idee des Jahres!",
+   "datei": "tiri-g8-bild4.mp3",
+   "modell": "eleven_v4"
+  }
+ ]
+}
