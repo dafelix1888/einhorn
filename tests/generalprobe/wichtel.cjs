@@ -181,7 +181,7 @@ async function codeHolen() {
   });
 
   // Mails (UNICORN-139): Häkchen im Konto setzen → das Konto steht mit Terminen auf der Liste für die Erinnerung am Vorabend.
-  // Dann der Link „Abbestellen“ aus der Mail (ohne Anmeldung) → Häkchen ist aus. So bekommt das Testkonto nie eine echte Mail.
+  // Dann der Link „Abbestellen“ aus der Mail (ohne Anmeldung) → Häkchen ist aus. Echte Mails bekommt das Testkonto erst über die Mail-Probe am Ende.
   // Den Versand selbst macht Supabase jeden Abend um 17:03 (Job „wichtel-erinnerung“); der Prüflauf schickt keine Mail.
   await schritt('Mails: Häkchen „Bommi darf mich erinnern“ und Abbestellen-Link', async () => {
     if (!angemeldet) return { offen: 'braucht die Anmeldung' };
@@ -293,6 +293,39 @@ async function codeHolen() {
       return { info: 'Trailer bis zum Ende, Amazon (abgefangen, ' + amazon.length + '), Druckvorlage, Vorlesen, alle mit praxis' };
     } finally { await M.c.close(); }
   });
+  // Mail-Probe (UNICORN-139, Start-Kriterium 3 in STRAT-46): Das Testkonto bleibt am Ende mit Häkchen stehen, damit Supabase
+  // ihm echte Mails schickt. Termin nur für Geschichte 1, und zwar auf den Tag, für den der nächste Abend-Versand (17:03 UTC)
+  // erinnert. Gespielt bis einschließlich FEEDBACK1_BIS nur 1 bis 3 (→ Feedback-Mail 1 um 9:07 UTC), danach alle 8
+  // (→ Feedback-Mail 2). Jede Mail-Art geht je Konto nur einmal raus (wichtel_mails), also höchstens drei Mails insgesamt.
+  // Muss der letzte Schritt mit Konto sein: Spätere Geräte würden Termine und Gespieltes wieder überschreiben.
+  const FEEDBACK1_BIS = '2026-11-24';
+  await schritt('Mail-Probe: Testkonto bekommt echte Mails (Erinnerung, Feedback 1 und 2)', async () => {
+    if (!angemeldet) return { offen: 'braucht die Anmeldung' };
+    if (!/^https:\/\/schatzweg\.de$/.test(BASIS)) return { offen: 'nur gegen schatzweg.de' };
+    const berlin = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+    const jetzt = new Date(), utc = jetzt.getUTCHours() * 60 + jetzt.getUTCMinutes();
+    const termin = berlin(new Date(jetzt.getTime() + (utc < 17 * 60 + 3 ? 1 : 2) * 86400000));   // Tag, für den der nächste Versand erinnert
+    const gespielt = berlin(jetzt) <= FEEDBACK1_BIS ? [1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8];
+    const M = await geraet({ 'sj.konto': await p.evaluate(() => localStorage.getItem('sj.konto')) });
+    try {
+      await M.p.goto(BASIS + '/app/wichtel.html'); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
+      await M.p.waitForTimeout(1500);   // Abgleich beim Öffnen abwarten, sonst überschreibt er die Probe
+      await M.p.evaluate(async ([termin, gespielt]) => {
+        const alt = (await Konto.wichtelHolen()) || {};
+        await Konto.wichtelSpeichern(Object.assign({}, alt.daten, { termine: { 1: termin }, gespielt }), true);
+      }, [termin, gespielt]);
+      await M.p.waitForTimeout(1500);
+      const z = await M.p.evaluate(async () => {
+        const r = await fetch('https://fsqnzmwuojngopffcxso.supabase.co/rest/v1/wichtel?select=erinnern,abbestellt,daten', { headers: { apikey: 'sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku', Authorization: 'Bearer ' + JSON.parse(localStorage.getItem('sj.konto')).access_token } });
+        return (await r.json())[0] || null;
+      });
+      pruefe(z && z.erinnern && !z.abbestellt, 'Häkchen fürs Testkonto kommt nicht an');
+      pruefe(z && z.daten && z.daten.termine && z.daten.termine['1'] === termin && Object.keys(z.daten.termine).length === 1, 'Termin für die Mail-Probe fehlt');
+      pruefe(z && JSON.stringify(z.daten.gespielt) === JSON.stringify(gespielt), 'Gespieltes für die Feedback-Mail stimmt nicht');
+      return { info: 'Häkchen an, Erinnerung für Geschichte 1 am ' + termin + ', gespielt ' + gespielt.length + ' (Feedback-Mail ' + (gespielt.length === 8 ? 2 : 1) + ')' };
+    } finally { await M.c.close(); }
+  });
+
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
 
   await b.close();

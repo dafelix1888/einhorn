@@ -12,7 +12,9 @@ ok(fn.includes("PUBLIKUM = 'schatzweg-generalprobe'") && sk.includes('audience=s
 ok(/TESTKONTO = '[^']+'/.test(fn) && !/email:\s*body|req\.json\(\)\)\.email/.test(fn), 'Edge Function: nur das feste Testkonto, keine Adresse von außen');
 ok(sk.includes("/auth/v1/otp**") && sk.includes('r.fulfill'), 'Prüflauf schickt keine echte Mail');
 ok(sk.includes("/rest/v1/rpc/meinung_geben**"), 'Prüflauf schreibt kein echtes Feedback (keine Mail an Felix)');
-ok(/abbestellen\.html\?t=' \+ z\.abmelde/.test(sk) && /!z\.erinnern && z\.abbestellt/.test(sk), 'Mail-Schritt: Testkonto endet abbestellt (bekommt nie eine echte Erinnerung)');
+ok(/abbestellen\.html\?t=' \+ z\.abmelde/.test(sk) && /!z\.erinnern && z\.abbestellt/.test(sk), 'Mail-Schritt: Abbestellen-Link schaltet das Häkchen aus');
+ok(/FEEDBACK1_BIS = '\d{4}-\d\d-\d\d'/.test(sk) && sk.includes('termine: { 1: termin }') && sk.includes("/^https:\\/\\/schatzweg\\.de$/.test(BASIS)"), 'Mail-Probe (UNICORN-139): nur auf schatzweg.de, ein Termin, höchstens drei Mails');
+ok(sk.indexOf("schritt('Mail-Probe")>sk.indexOf("schritt('Messung: Trailer"), 'Mail-Probe ist der letzte Schritt mit Konto');
 ok(!/Server-Teil von UNICORN-139 noch nicht/.test(sk), 'Mail-Schritt ist kein Platzhalter mehr');
 ok(sk.includes('route(/amazon\\.de/') && /amazon\.push\(r\.request\(\)\.url\(\)\); r\.fulfill/.test(sk), 'Amazon-Klick wird abgefangen, Amazon nie abgerufen (PBIM-33)');
 const aus=path.join(require('os').tmpdir(),'generalprobe-test');
@@ -24,5 +26,6 @@ const g1=e.find(x=>x.schritt.startsWith('Geschichte 1 ohne Konto'))||{};   // lo
 ok(g1.stand==='gruen' || !/Video/.test(g1.hinweis||g1.info||''), 'lokal: Video 1 spielt bis zum Ende, Start/Ende im Format video gemessen');
 ok(st('Anmeldung')==='offen', 'ohne Ausweis: Anmeldung offen, nicht rot');
 ok(st('Mails')==='offen', 'ohne Ausweis: Mails offen, nicht rot');
-ok(e.length===14, '14 Schritte im Ergebnis');
+ok(st('Mail-Probe')==='offen', 'lokal: Mail-Probe offen, nicht rot');
+ok(e.length===15, '15 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
