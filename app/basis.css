@@ -131,7 +131,8 @@ button{font:inherit;color:inherit;cursor:pointer}
      <nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a>
      <button type="button" class="kopf-konto">Anmelden</button></nav></header>
    Nicht auf Kinder-Ansichten (Spiel, Bildergeschichte), nicht im Druck. Bleibt bei Seitenwechseln stehen (view-transition-name). */
-.kopfzeile{display:flex;align-items:center;gap:var(--raum-2);height:56px;overflow:hidden;padding:0 var(--raum-4);border-bottom:1px solid var(--linie);background:var(--bg);color:var(--text);font-family:var(--schrift);font-size:14px;line-height:1.2;view-transition-name:kopfzeile}
+.kopfzeile{display:flex;align-items:center;gap:var(--raum-2);height:56px;overflow:hidden;padding:0 var(--raum-4);border-bottom:1px solid var(--linie);background:var(--bg);color:var(--text);font-family:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.2;view-transition-name:kopfzeile}
+/* Kopfzeile gehört der Plattform: eine Schrift für alle Abenteuer (sonst ist sie bei Bommi je nach Gerät breiter und läuft über) */
 .kopfzeile a{color:var(--text);text-decoration:none}
 .kopf-marke{display:inline-flex;align-items:center;gap:var(--raum-2);min-height:44px;margin-right:auto;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
 .kopf-logo{width:26px;height:26px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle,var(--bg) 0 7px,transparent 7.5px),conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
