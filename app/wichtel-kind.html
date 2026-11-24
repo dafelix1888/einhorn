@@ -21,6 +21,9 @@
   #s-laden img { width:120px; height:120px; border-radius:50%; object-fit:cover; opacity:.9; }
   #s-fehler button { border:0; border-radius:999px; min-height:52px; padding:10px 22px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
 
+  /* Kino (UNICORN-196): „Vollbild“ nur, wenn jemand das Vollbild anders verlassen hat. Oben links, gegenüber von „Erwachsene“ */
+  .kino-vollbild { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); z-index:10; border:0; border-radius:999px; min-height:32px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font:600 .8rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .kino-vollbild[hidden] { display:none; }
   /* Erwachsene: unauffällig oben rechts, 2 Sekunden halten führt zurück (wie die bewusste Geste der Tour) */
   #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:10; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
   body.bilder #erw { background:rgba(255,253,248,.92); color:var(--leise); box-shadow:0 1px 4px rgba(59,47,37,.14); }
@@ -212,6 +215,7 @@
 <script src="wichtel-konto.js"></script>
 <script src="wichtel-messung.js"></script>
 <script src="buch.js"></script>
+<script src="kino.js"></script>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" defer></script>
 <script>
 (function(){
@@ -506,6 +510,10 @@
   }
   if(wunsch) beginnen(wunsch);
 })();
+</script>
+<script>
+  // Kino (UNICORN-196): Startknopf öffnet das Vollbild, Bildschirm bleibt an, solange Video oder Vorlesen läuft.
+  if(window.Kino) Kino.einrichten({ start:[document.getElementById('start')], medien:[window.wichtelTon, document.getElementById('video')] });
 </script>
 </body>
 </html>
