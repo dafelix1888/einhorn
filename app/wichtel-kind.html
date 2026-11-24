@@ -359,7 +359,7 @@
       beiInhalt:function(i){ $('video-nochmal').hidden=!(i===0 && videoOk); }, beiSeite:seiteGewechselt, beiLandung:seiteGelandet });
   }
   function seiteGewechselt(i, info){
-    ton.pause(); lesezeichenWeg(); $('halte-hinweis').hidden=true;
+    blaetternAbbrechen(); ton.pause(); lesezeichenWeg(); $('halte-hinweis').hidden=true;   // nie Ton einer anderen Seite (UNICORN-195)
     $('leiste-lesen').hidden=info.schluss; $('leiste-schluss').hidden=!info.schluss;
     if(info.letzte){   // „gespielt“ beim Anzeigen des letzten Bildes (wie bisher)
       var gesp=lies('sj.wichtel.gespielt')||[]; if(gesp.indexOf(nr)<0){ gesp.push(nr); schreib('sj.wichtel.gespielt', gesp); neuGespielt=true; if(window.WichtelKonto) WichtelKonto.geaendert(); }
@@ -368,15 +368,51 @@
     if(info.schluss) ketteZeichnen();
   }
   function seiteGelandet(i, info){
-    if(info.schluss) ketteZeigen();
+    if(info.schluss){ wachAus(); ketteZeigen(); }
     else if(vorlesenAn) abspielen();
   }
-  function abspielen(){
+  // ---------- „Bommi liest vor“ (UNICORN-195): Spricht Bommi, läuft das Buch mit ----------
+  // Der Ton gehört immer zur sichtbaren Seite (tonSeite). Ist er zu Ende, schlägt das Buch nach einer kurzen Pause selbst um;
+  // der Ton der neuen Seite beginnt erst, wenn sie gelandet ist (seiteGelandet). Manche Geräte melden das Ende nicht
+  // zuverlässig („ended“ fehlt, nur „pause“ am Ende) oder halten Bewegungen an, solange der Bildschirm aus ist:
+  // deshalb Ende auch über die Zeit erkennen, ohne Bildschirm ohne Umschlag blättern und den Bildschirm wach halten.
+  var PAUSE_VOR_BLAETTERN=600, tonSeite=-1, tonFertig=true, blaetterUhr=null, wach=null, wachHolt=false;
+  window.wichtelVorlesen={ pause:PAUSE_VOR_BLAETTERN, seite:function(){ return tonSeite; }, wach:function(){ return !!wach; } };
+  function blaetternAbbrechen(){ clearTimeout(blaetterUhr); blaetterUhr=null; }
+  function abspielen(weiter){
     var s=buch ? buch.seite() : -1; if(s<0 || !m.bilder[s]) return;
-    ton.src=m.bilder[s].ton;
+    blaetternAbbrechen(); wachAn();
+    if(!(weiter && tonSeite===s && !tonFertig && ton.currentTime>0)){   // „Weiter“ setzt an derselben Stelle fort
+      tonSeite=s; tonFertig=false; ton.src=m.bilder[s].ton;
+    }
     var p=ton.play(); if(p && p['catch']) p['catch'](function(){});
   }
-  ton.addEventListener('ended', function(){ if(vorlesenAn && buch && buch.seite()<buch.anzahl()-1) buch.vor(); });
+  function tonEnde(){
+    if(tonFertig) return; tonFertig=true;
+    if(!vorlesenAn || !buch) return;
+    var s=buch.seite(); if(s!==tonSeite || s>=buch.anzahl()-1) return;   // Ton gehört nicht (mehr) zur sichtbaren Seite
+    blaetternAbbrechen();
+    blaetterUhr=setTimeout(function(){
+      blaetterUhr=null;
+      if(vorlesenAn && buch.seite()===s) buch.gehe(s+1, document.hidden ? 'sofort' : undefined);
+    }, PAUSE_VOR_BLAETTERN);
+  }
+  function amEnde(){ var d=ton.duration; return d && isFinite(d) && ton.currentTime>=d-.25; }
+  ton.addEventListener('ended', tonEnde);
+  ton.addEventListener('pause', function(){ if(amEnde()) tonEnde(); });   // manche Geräte melden nur „pause“ am Ende
+  ton.addEventListener('timeupdate', function(){ if(ton.duration && isFinite(ton.duration) && ton.currentTime>=ton.duration-.05) tonEnde(); });
+  // Bildschirm bleibt an, solange vorgelesen wird (sonst sperrt das Gerät mitten in der Geschichte)
+  function wachAn(){
+    if(wach || wachHolt || !navigator.wakeLock || document.hidden) return;
+    wachHolt=true;
+    navigator.wakeLock.request('screen').then(function(l){ wachHolt=false; wach=l; l.addEventListener('release', function(){ if(wach===l) wach=null; });
+      if(!vorlesenAn) wachAus(); }, function(){ wachHolt=false; });
+  }
+  function wachAus(){ var l=wach; wach=null; if(l) try{ l.release()['catch'](function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) return;
+    if(vorlesenAn && buch && !$('s-bilder').hidden && !buch.istSchluss(buch.seite())) wachAn();
+  });
   function vorlesenSetzen(an){
     vorlesenAn=an; schreib('sj.wichtel.vorlesen', an);
     $('vorlesen').setAttribute('aria-pressed', String(an));
@@ -384,7 +420,8 @@
   }
   $('vorlesen').onclick=function(){
     vorlesenSetzen(!vorlesenAn);
-    if(vorlesenAn){ messen('wichtel_read_aloud', {geschichte:nr}, 'vorlesen'); abspielen(); } else ton.pause();
+    if(vorlesenAn){ messen('wichtel_read_aloud', {geschichte:nr}, 'vorlesen'); abspielen(true); }
+    else { blaetternAbbrechen(); ton.pause(); wachAus(); }
   };
   $('noch-einmal').onclick=function(){ if(buch) buch.gehe(0); };
 

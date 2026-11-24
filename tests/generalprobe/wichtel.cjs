@@ -305,6 +305,29 @@ async function codeHolen() {
       return { info: 'Trailer bis zum Ende, Amazon (abgefangen, ' + amazon.length + '), Druckvorlage, Vorlesen, alle mit praxis' };
     } finally { await M.c.close(); }
   });
+  // „Bommi liest vor“ blättert mit (UNICORN-195): echte Töne, 16-fach schnell und stumm. Das Buch muss nach jedem Ton
+  // selbst umblättern, bis zur Schluss-Seite, und nie länger als 1 Sekunde den Ton einer anderen Seite spielen.
+  await schritt('Vorlesen: Buch blättert mit der Stimme bis zur Schluss-Seite', async () => {
+    const V = await geraet();
+    try {
+      const q = V.p;
+      await q.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await q.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
+      await q.waitForTimeout(700);
+      await q.evaluate(() => { const t = window.wichtelTon; t.muted = true; t.defaultPlaybackRate = 16; t.playbackRate = 16;
+        t.addEventListener('play', () => { t.playbackRate = 16; });
+        window.__falsch = 0; window.__lang = 0; setInterval(() => { const m = /bild(\d)\./.exec(t.src || ''), sb = document.getElementById('s-bilder');
+          const fremd = !t.paused && m && (+m[1] !== +sb.getAttribute('data-seite') || !document.getElementById('ende').hidden);
+          window.__falsch = fremd ? window.__falsch + 100 : 0; window.__lang = Math.max(window.__lang, window.__falsch); }, 100); });
+      await q.click('#vorlesen');
+      const da = await q.waitForFunction(() => !document.getElementById('ende').hidden, null, { timeout: 45000 }).then(() => true, () => false);
+      const seite = await q.evaluate(() => document.getElementById('s-bilder').getAttribute('data-seite'));
+      pruefe(da, 'Buch bleibt beim Vorlesen auf Seite ' + seite + ' stehen');
+      const lang = await q.evaluate(() => window.__lang);
+      pruefe(lang <= 1000, 'Ton einer anderen Seite lief ' + lang + ' ms');
+      await bild(q, '10-vorlesen-schluss');
+      return { info: 'alle 5 Seiten vorgelesen und umgeblättert, Schluss-Seite erreicht' };
+    } finally { await V.c.close(); }
+  });
   // Mail-Probe (UNICORN-139, Start-Kriterium 3 in STRAT-46): Das Testkonto bleibt am Ende mit Häkchen stehen, damit Supabase
   // ihm echte Mails schickt. Termin nur für Geschichte 1, und zwar auf den Tag, für den der nächste Abend-Versand (17:03 UTC)
   // erinnert. Gespielt bis einschließlich FEEDBACK1_BIS nur 1 bis 3 (→ Feedback-Mail 1 um 9:07 UTC), danach alle 8

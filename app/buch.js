@@ -191,6 +191,8 @@
     var lauf={ fertig:null }, fertig=false, z=null, teile=[];
     function ende(){ if(fertig) return; fertig=true; if(z) z.weg(); teile.forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); }); if(b.lauf===lauf) b.lauf=null; b.gelandet(nach); }
     lauf.fertig=ende; b.lauf=lauf;
+    // Sicherung (UNICORN-195): Hält das Gerät die Bewegung an (Bildschirm aus, Stromsparen), landet die Seite trotzdem.
+    setTimeout(ende, dauer('--dauer-seite', 500)+600);
     if(weniger()){
       // Ohne Umschlag: die alte Seite liegt kurz oben und blendet aus (Einblenden in --dauer-kurz).
       var alt=b.seiteEl(von), k=kopie(b.buehne, alt);
