@@ -13,8 +13,6 @@
 .check .text{color:var(--leise);font-size:.88rem;display:block}
 .check .mehr{grid-column:2 / 4}
 .check .knopf{font-size:.9rem;padding:8px 14px;white-space:nowrap}
-.balken{height:8px;border-radius:4px;background:var(--hover);overflow:hidden;margin:2px 0 4px}
-.balken i{display:block;height:100%;background:var(--akzent);width:0;transition:width var(--dauer-mittel)}
 .heute{display:flex;flex-direction:column;gap:10px}
 .termin{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;background:var(--karte);border-radius:14px;padding:12px 14px}
 .termin > b{color:var(--akzent)}
@@ -47,11 +45,12 @@
 <script src="erzaehler.js"></script>
 <script src="konto.js"></script>
 <script src="kopf.js"></script>
+<script src="ohne-netz.js"></script>
 <script>
 (function(){
   'use strict';
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
-  var tour=null, zustand={stimmen:null, offline:null, gps:null, akku:null, ton:null, sperre:null, stoeren:null}, details={};
+  var tour=null, zustand={offline:null, gps:null, akku:null, ton:null, sperre:null, stoeren:null}, details={};
   var HAKEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var ACHTUNG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8"/><path d="M12 18.5v.5"/></svg>';
   function $(id){ return document.getElementById(id); }
@@ -80,20 +79,20 @@
     }, function(){ zustand.stand=false; details.standText='Kein Netz: Stand nicht geprüft. Im WLAN noch einmal öffnen.'; zeichnen(); });
   }
   function aktiv(k){ return k!=='gps' || draussen; }
-  function zeile(id, titel, text, knopf, mehr){
+  function zeile(id, titel, text, knopf, mehr, art){
     var s=zustand[id], cls=s===true?'ok':s===false?'warn':'ring';
-    return '<div class="check"><span class="punkt '+cls+'" role="img" aria-label="'+(s===true?'erledigt':s===false?'offen':'wird geprüft')+'">'+(s===true?HAKEN:s===false?ACHTUNG:'')+'</span>'+
+    return '<div class="check"'+(art?' data-zustand="'+art+'"':'')+'><span class="punkt '+cls+'" role="img" aria-label="'+(s===true?'erledigt':s===false?'offen':'wird geprüft')+'">'+(s===true?HAKEN:s===false?ACHTUNG:'')+'</span>'+
       '<div style="min-width:0"><b>'+titel+'</b><span class="text">'+text+'</span></div>'+(knopf||'<span></span>')+(mehr?'<div class="mehr">'+mehr+'</div>':'')+'</div>';
   }
   function zeichnen(){
     var h='';
     // prüft das Tablet selbst
-    var stimmenKnopf=zustand.stimmen===false && !details.keinNetz;
-    h+=zeile('stimmen','Stimmen geladen', details.stimmenText||'Wird geprüft …',
-      stimmenKnopf ? '<button type="button" class="knopf klein mittel" id="laden"'+(details.laedt?' disabled':'')+'>'+(details.laedt?'Lädt …':'Laden')+'</button>' : '',
-      stimmenKnopf ? '<div class="balken"><i id="stimm-balken" style="width:'+(details.anteil||0)+'%"></i></div>' : '');
+    // Ohne Internet (UNICORN-181): Stimmen und Spiel-Dateien in einer Zeile, Wörter und vier Zustände aus ohne-netz.js (gleich in allen Abenteuern)
+    var on=details.on||{zustand:'offen', text:'Wird geprüft …'}, onKnopf=on.knopf && !details.keinNetz;
+    h+=zeile('offline','Ohne Internet', esc(on.text)+(on.netz?' '+esc(on.netz):''),
+      onKnopf ? '<button type="button" class="knopf klein mittel on-knopf" id="laden"'+(on.zustand==='laedt'?' disabled':'')+'>'+esc(on.knopf)+'</button>' : '',
+      on.zustand==='fertig' ? '' : '<div class="ladebalken" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(on.anteil||0)+'"><i style="transform:scaleX('+((on.anteil||0)/100)+')"></i></div>', on.zustand);
     if(mitStand) h+=zeile('stand','Stand der Party', details.standText||'Wird geprüft …', zustand.stand===false && standHolen ? '<button type="button" class="knopf klein mittel" id="stand-holen">Jetzt holen</button>' : '');
-    h+=zeile('offline','Ohne Netz spielbar', details.offlineText||'Wird geprüft …');
     if(draussen) h+=zeile('gps','GPS', details.gpsText||'Misst die Genauigkeit … Mit dem Gerät prüfen, das den Spiegel spielt.',
       zustand.gps!==true && !details.gpsLaeuft ? '<button type="button" class="knopf klein leer mittel" id="gps">Nochmal</button>' : '');
     h+=zeile('akku','Akku', details.akkuText||'Mindestens halb voll für eine Stunde Spiel.',
@@ -165,44 +164,70 @@
   }
   function db(cb){ var rq=indexedDB.open(tour.speicher,1); rq.onupgradeneeded=function(){ rq.result.createObjectStore('clips'); }; rq.onsuccess=function(){ cb(rq.result); }; rq.onerror=function(){ cb(null); }; }
   function vorhanden(cb){ db(function(d){ if(!d) return cb({}); var r=d.transaction('clips').objectStore('clips').getAllKeys(); r.onsuccess=function(){ var o={}; r.result.forEach(function(k){ o[k]=1; }); cb(o); }; r.onerror=function(){ cb({}); }; }); }
-  function stimmenPruefen(){
+  // ---------- Ohne Internet (UNICORN-181): Stimmen-Pakete (IndexedDB) und Spiel-Dateien (Service Worker) in einer Zeile ----------
+  // Zustände und Wörter aus ohne-netz.js (gleich in allen Abenteuern): offen (mit Größe), lädt (x von y MB), fertig, abgebrochen („Weiter laden“).
+  var ON=window.OhneNetz, WAS={ was:'die Schatzsuche', fertigSatz:'Stimmen und Spiel laufen auch ohne Empfang.' }, groessen={}, onLaedt=false;
+  function paketUrl(p){ return p==='basis' ? tour.stimmen.pakete.basis : tour.stimmen.pakete.erzaehler.replace('{figur}', p); }
+  function groesse(p){
+    if(groessen[p]!=null) return Promise.resolve(groessen[p]);
+    return fetch(paketUrl(p), {method:'HEAD'}).then(function(r){ return (groessen[p]=+(r.headers.get('content-length')||0)); }, function(){ return 0; });
+  }
+  function spielDa(){ return window.caches ? caches.match('spiel.html', {ignoreSearch:true}).then(Boolean, function(){ return false; }) : Promise.resolve(false); }
+  function summe(l){ return Promise.all(l.map(groesse)).then(function(g){ return g.reduce(function(s,x){ return s+x; }, 0); }); }
+  function ohneNetzPruefen(){
+    if(onLaedt) return;
+    if(!('serviceWorker' in navigator) || !window.caches){
+      zustand.offline=false; details.keinNetz=true; details.on={ zustand:'offen', text:'Dieser Browser kann die Schatzsuche nicht speichern. Safari oder Chrome nutzen.' }; zeichnen(); return;
+    }
+    if(location.protocol==='https:') try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
     fetch(tour.stimmen.pakete.index).then(function(r){ return r.json(); }).then(function(ix){
-      vorhanden(function(da){
-        var pakete=benoetigt(), noetig=[]; pakete.forEach(function(p){ noetig=noetig.concat(Object.keys(ix[p]||{})); });
-        var fehlt=noetig.filter(function(k){ return !da[k]; });
+      return new Promise(function(ok){ vorhanden(ok); }).then(function(da){
+        var pakete=benoetigt();
         details.fehlendePakete=pakete.filter(function(p){ return Object.keys(ix[p]||{}).some(function(k){ return !da[k]; }); });
-        zustand.stimmen=fehlt.length===0; details.keinNetz=false;
-        details.anteil=Math.round((noetig.length-fehlt.length)/Math.max(1,noetig.length)*100);
-        details.stimmenText=fehlt.length ? (noetig.length-fehlt.length)+' von '+noetig.length+' Sätzen sind da. Im WLAN laden, das sind einige Megabyte.' : 'Alle '+noetig.length+' Sätze sind auf dem Tablet, auch ohne Netz.';
-        zeichnen();
+        return Promise.all([spielDa(), summe(pakete), summe(details.fehlendePakete)]);
       });
-    })['catch'](function(){ details.stimmenText='Prüfung braucht einmal Netz.'; details.keinNetz=true; zustand.stimmen=false; zeichnen(); });
+    }).then(function(r){
+      if(onLaedt) return;
+      details.keinNetz=false;
+      var fertig=r[0] && !details.fehlendePakete.length;
+      zustand.offline=fertig;
+      details.on=fertig ? ON.texte('fertig', WAS) : ON.texte('offen', { was:WAS.was, gesamt:r[1], offen:r[2] });
+      zeichnen();
+    })['catch'](function(){
+      details.keinNetz=true; zustand.offline=false; details.on={ zustand:'offen', text:'Die Prüfung braucht einmal Internet. Im WLAN noch einmal öffnen.' }; zeichnen();
+    });
   }
   function b64zu(s){ var r=atob(s), a=new Uint8Array(r.length); for(var i=0;i<r.length;i++) a[i]=r.charCodeAt(i); return a.buffer; }
-  function stimmenLaden(){
-    details.laedt=true; zeichnen();
-    var pakete=details.fehlendePakete||benoetigt(), fertig=0;
-    db(function(d){
-      Promise.all(pakete.map(function(p){
-        var u=p==='basis' ? tour.stimmen.pakete.basis : tour.stimmen.pakete.erzaehler.replace('{figur}', p);
-        return fetch(u).then(function(r){ return r.json(); }).then(function(o){
-          var tx=d.transaction('clips','readwrite'), st=tx.objectStore('clips');
-          Object.keys(o.clips).forEach(function(k){ var c=o.clips[k], n={type:c.type||'audio/mpeg', buf:b64zu(c.b64)}; if(typeof c.rate==='number') n.rate=c.rate; if(c.h) n.h=c.h; if(c.rolle) n.rolle=c.rolle; st.put(n,k); });
-          return new Promise(function(ok){ tx.oncomplete=ok; tx.onerror=ok; });
-        }).then(function(){ fertig++; var b=$('stimm-balken'); if(b) b.style.width=Math.round(fertig/pakete.length*100)+'%'; });
-      })).then(function(){ details.laedt=false; stimmenPruefen(); }, function(){ details.laedt=false; details.stimmenText='Laden hat nicht geklappt. Netz prüfen und nochmal tippen.'; zeichnen(); });
+  function swBereit(){   // Service Worker anmelden und höchstens 8 s warten, bis er die Spiel-Dateien hält
+    if(!('serviceWorker' in navigator) || !window.isSecureContext) return Promise.resolve(false);
+    try{ navigator.serviceWorker.register('sw.js'); }catch(e){ return Promise.resolve(false); }
+    return Promise.race([navigator.serviceWorker.ready.then(function(){ return true; }), new Promise(function(ok){ setTimeout(function(){ ok(false); }, 8000); })]);
+  }
+  function ohneNetzLaden(){
+    if(onLaedt) return;
+    var pakete=(details.fehlendePakete||benoetigt()).slice();
+    onLaedt=true;
+    summe(pakete).then(function(von){
+      var bytes=0;
+      details.on=ON.texte('laedt', { bytes:0, bytesVon:von }); zeichnen();
+      return new Promise(function(ok){ db(ok); }).then(function(d){
+        if(!d) throw new Error('kein Speicher');
+        return pakete.reduce(function(kette, p){   // eins nach dem anderen: schon Geladenes bleibt, wenn es abbricht
+          return kette.then(function(){ return fetch(paketUrl(p)); }).then(function(r){ if(!r.ok) throw new Error(p+': '+r.status); return r.json(); }).then(function(o){
+            var tx=d.transaction('clips','readwrite'), st=tx.objectStore('clips');
+            Object.keys(o.clips).forEach(function(k){ var c=o.clips[k], n={type:c.type||'audio/mpeg', buf:b64zu(c.b64)}; if(typeof c.rate==='number') n.rate=c.rate; if(c.h) n.h=c.h; if(c.rolle) n.rolle=c.rolle; st.put(n,k); });
+            return new Promise(function(ok, nein){ tx.oncomplete=ok; tx.onerror=function(){ nein(tx.error); }; });
+          }).then(function(){
+            bytes+=groessen[p]||0; details.fehlendePakete=(details.fehlendePakete||[]).filter(function(x){ return x!==p; });
+            var z=ON.texte('laedt', { bytes:bytes, bytesVon:von }); details.on=z; zeichnen();
+          });
+        }, Promise.resolve());
+      });
+    }).then(swBereit).then(function(){ onLaedt=false; ohneNetzPruefen(); }, function(){
+      onLaedt=false; zustand.offline=false; details.on=ON.texte('abgebrochen'); zeichnen();
     });
   }
 
-  function offlinePruefen(){
-    if(!('serviceWorker' in navigator) || !window.caches){ zustand.offline=false; details.offlineText='Dieser Browser kann die App nicht für unterwegs speichern. Safari oder Chrome nutzen.'; zeichnen(); return; }
-    if(location.protocol==='https:') try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
-    caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.open(k).then(function(c){ return c.match('spiel.html',{ignoreSearch:true}); }); })); }).then(function(l){
-      zustand.offline=l.some(Boolean);
-      details.offlineText=zustand.offline ? 'Das Spiel ist auf dem Tablet gespeichert und läuft auch ohne Empfang.' : 'Einmal das Spiel öffnen, solange Netz da ist, dann hier neu laden.';
-      zeichnen();
-    })['catch'](function(){ zustand.offline=false; zeichnen(); });
-  }
   function akkuPruefen(){
     if(!navigator.getBattery) return;
     navigator.getBattery().then(function(b){ details.akkuAuto=true; zustand.akku=b.level>=0.5||b.charging; details.akkuText=Math.round(b.level*100)+' %'+(b.charging?', lädt':'')+(zustand.akku?', reicht für die Tour.':'. Bitte vorher laden.'); zeichnen(); })['catch'](function(){});
@@ -235,7 +260,7 @@
     var t=e.target;
     if(t.closest('#klang')) klang();
     else if(t.closest('#gehoert')){ zustand.ton=true; zeichnen(); }
-    else if(t.closest('#laden')) stimmenLaden();
+    else if(t.closest('#laden')) ohneNetzLaden();
     else if(t.closest('#gps')) gps();
     else if(t.closest('#akku')){ zustand.akku=true; zeichnen(); }
     else if(t.closest('#sperre')){ zustand.sperre=true; zeichnen(); }
@@ -248,7 +273,7 @@
   ablauf();
   if(window.Einfuehrung) Einfuehrung.anbieten({ziel:document.querySelector('.start'), wo:'bereit', ort:draussen?'draussen':'drinnen'});   // UNICORN-39: einmal anbieten, leicht zu überspringen; das Spiel bietet sie danach noch einmal an
   fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){
-    tour=t; soSpielt(); zeichnen(); standPruefen(); stimmenPruefen(); offlinePruefen(); akkuPruefen(); if(draussen) gps();
+    tour=t; soSpielt(); zeichnen(); standPruefen(); ohneNetzPruefen(); akkuPruefen(); if(draussen) gps();
   })['catch'](function(){ $('liste').innerHTML='<p style="padding:12px 0">Thema lässt sich nicht laden. Einmal mit Netz öffnen.</p>'; });
 })();
 </script>
