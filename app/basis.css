@@ -51,6 +51,34 @@
   color-scheme:light;
 }
 
+/* ---------- Look „Winternacht“ (UNICORN-198, HPM-4): warme Nacht mit Kerzenlicht für Wichtel ----------
+   Schalter: <html data-thema="wichtel" data-look="winternacht">. Ohne data-look bleibt Wichtel helles Papier (Landingpage, bis MAR-87).
+   Ausschalten: data-look an den Seiten entfernen, sonst nichts. Farbwerte nur hier, Kontrast in tests/basis.test.cjs.
+   Das Buch bleibt Papier (--blatt…) und liegt hell im dunklen Zimmer. */
+[data-thema="wichtel"][data-look="winternacht"]{
+  --bg:#1d1712; --panel:#261e17; --karte:#2f251c; --hover:#3b2f23; --linie:#4d3d2d;
+  --text:#f8f0e3; --leise:#cdbda6; --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05;
+  --gut:#9cc474; --auf-gut:#10210a; --achtung:#ffb45c; --auf-achtung:#3a2000; --fehler:#ff8f85;
+  --hinweis-bg:#3b2f23;
+  --gewaehlt-bg:#3b2f23;
+  --rand:#cdbda6;
+  --buehne:#1d1712;
+  --schatten-knopf:0 3px 12px rgba(0,0,0,.45);
+  --schatten-dialog:0 14px 34px rgba(0,0,0,.55);
+  --blatt:#fbf6ec; --blatt-text:#3b2f25; --blatt-leise:#7a6a5a; --blatt-linie:#e8dfcf; --blatt-akzent:#b8322a;
+  --schein:rgba(242,198,109,.16);   /* warmer Kerzenschein um das Buch */
+  color-scheme:dark;
+}
+/* Buchseiten und Lesezeichen sind Papier: dort gelten die hellen Werte (im Querformat liegt auch die Leiste auf dem Papier) */
+[data-look="winternacht"] .blatt,[data-look="winternacht"] .lesezeichen,[data-look="winternacht"] .quer .buch-leiste{
+  --karte:var(--blatt); --text:var(--blatt-text); --leise:var(--blatt-leise); --linie:var(--blatt-linie); --akzent:var(--blatt-akzent); --auf-akzent:#fff;
+  color:var(--text);
+}
+[data-look="winternacht"] .buch-szene{background:radial-gradient(120% 80% at 50% 42%,#2b2017 0%,var(--bg) 72%)}
+[data-look="winternacht"] .blatt:not(.kopie-teil){box-shadow:0 1px 2px rgba(0,0,0,.3),0 14px 40px -8px rgba(0,0,0,.65),0 0 90px -6px var(--schein)}
+[data-look="winternacht"] .quer .blatt{box-shadow:0 0 110px -4px var(--schein)}
+[data-look="winternacht"] .buch-szene .pfeil{color:var(--blatt-text)}
+
 /* ---------- Weniger Bewegung: ein Block für alle Seiten ---------- */
 @media (prefers-reduced-motion:reduce){
   :root{ --dauer-mittel:var(--dauer-kurz); --dauer-lang:var(--dauer-kurz); --dauer-seite:var(--dauer-kurz); }
