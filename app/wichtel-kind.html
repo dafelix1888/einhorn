@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-thema="wichtel">
+<html lang="de" data-thema="wichtel" data-look="winternacht">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -29,6 +29,8 @@
   body.bilder #erw { background:rgba(255,253,248,.92); color:var(--leise); box-shadow:0 1px 4px rgba(59,47,37,.14); }
   .fill { position:absolute; inset:0; transform:scaleX(0); transform-origin:0 50%; background:rgba(255,255,255,.3); }
   body.bilder #erw .fill { background:rgba(184,50,42,.16); }
+  [data-look="winternacht"] body.bilder #erw { background:rgba(255,255,255,.14); color:#f4ead8; box-shadow:none; }   /* Winternacht: Buch liegt im Dunkeln (UNICORN-198) */
+  [data-look="winternacht"] body.bilder #erw .fill { background:rgba(255,255,255,.3); }
   .halten .fill { transform:scaleX(1); transition:transform 2s linear !important; }   /* Zeit-Anzeige fürs Halten, bleibt auch bei „weniger Bewegung“ */
   #erw span:not(.fill), #fertig span:not(.fill) { position:relative; }
 
@@ -66,7 +68,7 @@
   #noch-einmal { border:1.5px solid var(--linie); background:var(--karte); color:var(--text); }
   #noch-einmal svg { width:18px; height:18px; }
   #fertig { position:relative; overflow:hidden; border:0; background:var(--akzent); color:var(--auf-akzent); padding:10px 26px; }
-  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:#fff; font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
+  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:var(--bg); font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
 
   /* Schluss-Seite (UNICORN-186): Bommel an die Kette, Bommis Satz, Mitmach-Aufgabe; „Fertig“ und „Noch einmal“ in der Leiste */
   .schluss .teil-bild { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; padding:10px 12px 18px; text-align:center;
@@ -106,7 +108,7 @@
   #s-schranke img { width:132px; height:132px; object-fit:cover; border-radius:50%; display:block; margin:0 auto 10px; background:var(--linie); }
   #s-schranke h1 { font-size:1.6rem; text-align:center; margin:.2em 0 .4em; }
   #s-schranke p { font-size:1.02rem; margin:.5em 0; }
-  #s-schranke .haken { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1.5px solid var(--linie); border-radius:14px; padding:12px 14px; margin:16px 0; cursor:pointer; font-size:1rem; }
+  #s-schranke .haken { display:flex; gap:12px; align-items:flex-start; background:var(--karte); border:1.5px solid var(--linie); border-radius:14px; padding:12px 14px; margin:16px 0; cursor:pointer; font-size:1rem; }
   #s-schranke .haken input { width:24px; height:24px; margin:2px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
   #s-schranke .haken small { display:block; color:var(--leise); font-size:.88rem; }
   #anmelden { width:100%; border:0; border-radius:999px; min-height:54px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }

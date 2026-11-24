@@ -27,7 +27,12 @@ for(const s of SEITEN){
   ok(!/basis\.css/.test(h.split('</head>')[1]||''), s+': basis.css nicht per Skript nachgeladen');
   ok(kopf.includes('<script src="bewegung.js"></script>'), s+': bewegung.js im Kopf (Seitenwechsel nur zu Seiten mit basis.css)');
 }
-for(const s of WICHTEL) ok(/<html lang="de" data-thema="wichtel">/.test(lies(s)), s+': <html data-thema="wichtel">');
+for(const s of WICHTEL) ok(/<html lang="de" data-thema="wichtel"( data-look="winternacht")?>/.test(lies(s)), s+': <html data-thema="wichtel">');
+// Look „Winternacht“ (UNICORN-198): ein Schalter an <html>; Kinder-Ansicht an, Landingpage aus (bis MAR-87)
+const WINTERNACHT=['wichtel-kind.html'];
+for(const s of WICHTEL) ok(/ data-look="winternacht"/.test(lies(s).split('<head>')[0])===WINTERNACHT.includes(s), s+': Winternacht '+(WINTERNACHT.includes(s)?'an':'aus'));
+ok(!/data-look/.test(fs.readFileSync(path.join(APP,'..','wichtel','index.html'),'utf8')), 'Landingpage /wichtel/: ohne Winternacht (bis MAR-87)');
+for(const s of EINHORN) ok(!/data-look/.test(lies(s)), s+': Einhorn ohne data-look');
 for(const s of EINHORN) ok(!/data-thema=/.test(lies(s).split('<head>')[0]), s+': Einhorn ohne data-thema (Grundwerte auf :root)');
 
 // ---------- Keine :root-Farben außerhalb von basis.css ----------
@@ -66,8 +71,16 @@ ok(W['--fehler'][0]===W['--akzent'][0] && W['--bg'][0]==='#fbf6ec', 'Wichtel: ei
 function lum(hex){ let h=hex.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); if(h==='fff') h='ffffff';
   return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0); }
 const kontrast=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
-for(const [name,T] of [['Einhorn',E],['Wichtel',W]]){
-  for(const [vorn,hinten] of [['--text','--bg'],['--text','--karte'],['--leise','--bg'],['--auf-akzent','--akzent'],['--akzent','--bg']]){
+const N=werte(block('[data-thema="wichtel"][data-look="winternacht"]'));
+for(const n of FARBEN) ok((N[n]||[]).length===1, 'Winternacht '+n+': '+(N[n]||['fehlt']).join(' | '));
+ok(N['--bg'][0]==='#1d1712' && N['--buehne'][0]===N['--bg'][0], 'Winternacht: Grund = Bühne ('+N['--bg']+'), kein heller Blitz');
+for(const [vorn,hinten] of [['--blatt-text','--blatt'],['--blatt-leise','--blatt'],['--blatt-akzent','--blatt']]){
+  const k=kontrast(N[vorn][0],N[hinten][0]); ok(k>=4.5, 'Winternacht Buch: '+vorn+' auf '+hinten+' '+k.toFixed(2)+' : 1');
+}
+for(const [name,T] of [['Einhorn',E],['Wichtel',W],['Winternacht',N]]){
+  for(const [vorn,hinten] of [['--text','--bg'],['--text','--karte'],['--leise','--bg'],['--leise','--karte'],['--auf-akzent','--akzent'],['--akzent','--bg'],['--auf-gut','--gut'],['--auf-achtung','--achtung'],['--fehler','--karte']]){
+    if(name!=='Winternacht' && /--(leise|fehler)/.test(vorn) && hinten==='--karte') continue;
+    if(name!=='Winternacht' && /auf-(gut|achtung)/.test(vorn)) continue;
     const k=kontrast(T[vorn][0],T[hinten][0]);
     ok(k>=4.5, name+': '+vorn+' auf '+hinten+' '+k.toFixed(2)+' : 1');
   }
@@ -148,6 +161,13 @@ const WEGE=[
   ok(w[0]==='rgb(251, 246, 236)' && w[1]==='rgb(184, 50, 42)' && w[2]==='rgb(255, 255, 255)', 'Wichtel: Creme-Grund, roter Hauptknopf mit weißer Schrift ('+w.join(' / ')+')');
   ok(e[0]==='rgb(15, 11, 23)' && e[1]==='rgb(167, 139, 250)' && e[2]==='rgb(22, 12, 43)', 'Einhorn: dunkler Grund, violetter Hauptknopf ('+e.join(' / ')+')');
   ok(await p.goto(B+'/app/index.html').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor))==='rgb(15, 11, 23)', 'Übersicht: Grund --bg statt Schwarz');
+  // Winternacht (UNICORN-198): Kinder-Ansicht dunkel, Buch bleibt Papier, Landingpage bleibt hell
+  await p.goto(B+'/app/wichtel-kind.html?nr=1'); await p.waitForSelector('#blatt',{state:'attached'});
+  const wn=await p.evaluate(()=>{ const g=(s,k)=>getComputedStyle(document.querySelector(s))[k]; return [g('body','backgroundColor'), g('#blatt','backgroundColor'), g('#blatt','color'), g('#weiter','color'), g('#noch-einmal','color'), g('#fertig','backgroundColor')]; });
+  ok(wn[0]==='rgb(29, 23, 18)' && wn[1]==='rgb(251, 246, 236)' && wn[2]==='rgb(59, 47, 37)' && wn[3]==='rgb(59, 47, 37)', 'Winternacht: dunkler Grund, Buchseite Papier mit Tinte, Pfeil dunkel ('+wn.slice(0,4).join(' / ')+')');
+  ok(wn[4]==='rgb(248, 240, 227)' && wn[5]==='rgb(242, 198, 109)', 'Winternacht: Leiste hell auf dunkel, „Fertig“ in Kerzengold ('+wn.slice(4).join(' / ')+')');
+  const lp=await p.goto(B+'/wichtel/').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor));
+  ok(lp==='rgb(251, 246, 236)', 'Landingpage /wichtel/: bleibt Creme ('+lp+')');
   ok(!fehler.length, 'keine Seitenfehler'+(fehler.length?': '+fehler.join(' | '):''));
   await b.close();
   if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');
