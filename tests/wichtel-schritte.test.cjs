@@ -134,6 +134,18 @@ const breit=p=>p.evaluate(()=>document.documentElement.scrollWidth<=window.inner
     await n2.p.goto(B+'/app/wichtel.html?von=landing'); await warte(n2.p, 's-auswahl');
     ok((await offen(n2.p))==='s-auswahl' && (await hash(n2.p))==='#auswahl', '?von=landing: gleich die Auswahl');
     await n2.c.close();
+    // „Fertig“ aus der Kinder-Ansicht (UNICORN-201): ohne Plan gleich die Auswahl, Zurück zum Wichtel-Start; mit Plan „Vorbereiten“
+    const n3=await neu({width:390,height:844});
+    await n3.p.goto(B+'/app/wichtel.html?fertig=1'); await warte(n3.p, 's-auswahl');
+    ok((await offen(n3.p))==='s-auswahl', '?fertig=1 ohne Plan: gleich „Wie viele Geschichten?“');
+    await n3.p.goBack(); await warte(n3.p, 's-start');
+    ok((await offen(n3.p))==='s-start' && /wichtel\.html/.test(n3.p.url()), '?fertig=1 ohne Plan: Zurück-Taste → Wichtel-Start');
+    await n3.c.close();
+    const n4=await neu({width:390,height:844});
+    await n4.c.addInitScript(()=>{ if(!localStorage.getItem('sj.wichtel')) localStorage.setItem('sj.wichtel', JSON.stringify({schritt:0, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2026-12-01', letzter:'2026-12-22', eigene:{}})); });
+    await n4.p.goto(B+'/app/wichtel.html?fertig=1'); await warte(n4.p, 's-vorb');
+    ok((await offen(n4.p))==='s-vorb', '?fertig=1 mit Plan: wie bisher „Vorbereiten“');
+    await n4.c.close();
   }
 
   // Bewegung: 240 ms, bei „weniger Bewegung“ nur Einblenden in 120 ms

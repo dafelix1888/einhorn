@@ -28,6 +28,13 @@ unten.forEach((u,i)=>{
   }
   await p.click('#material'); await p.waitForSelector('#s-material:not([hidden])');
   ok(true, '„Material besorgen“ führt weiter');
+  // Kinder-Ansicht (UNICORN-201): alle Knöpfe in einer Schrift (Oberfläche), Buchtext und Brief in der Buchschrift
+  const k=await c.newPage();
+  await k.goto(B+'/app/wichtel-kind.html?nr=1&ab=bilder'); await k.waitForSelector('#s-bilder:not([hidden])');
+  const schrift=await k.evaluate(()=>{ const f=e=>getComputedStyle(e).fontFamily;
+    return { knoepfe:[...document.querySelectorAll('button')].map(f), text:f(document.getElementById('text')), satz:f(document.getElementById('satz')) }; });
+  ok(new Set(schrift.knoepfe).size===1, 'Kinder-Ansicht: alle '+schrift.knoepfe.length+' Knöpfe in einer Schrift ('+[...new Set(schrift.knoepfe)].join(' | ')+')');
+  ok(schrift.knoepfe[0]!==schrift.text && schrift.text===schrift.satz && !/Georgia/.test(schrift.knoepfe[0]), 'Knöpfe ohne Buchschrift, Buchtext und Satz mit Buchschrift');
   await b.close();
   if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');
 })().catch(e=>{ console.log('FEHLER '+e.message); process.exit(1); });
