@@ -164,8 +164,13 @@
     g=g||{};
     var farbe=g.bommel ? g.bommel+'en ' : '';
     var aufbau=(g.aufbau||[]).slice(0,3);
+    // Häkchen-Liste „Startklar für morgen?“ (UNICORN-197): kurze Zeile je Schritt, der ganze Satz hinter „Genauer“.
+    // Den Bommel-Schritt gibt es nur, wenn kein Schritt den Bommel schon nennt.
+    var liste=aufbau.map(function(a, i){ return { kurz:(g.kurz||[])[i]||a, lang:a }; });
+    var bommelDa=aufbau.some(function(a){ return /bommel/i.test(a); });
     aufbau.push('Zum Schluss: einen '+farbe+'Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da.');
-    return { nr:zeile.nr, titel:zeile.titel, datum:zeile.datum, bastelnBis:zeile.bastelnBis, aufbau:aufbau,
+    if(!bommelDa) liste.push({ kurz:'Bommel dazulegen', lang:aufbau[aufbau.length-1] });
+    return { nr:zeile.nr, titel:zeile.titel, datum:zeile.datum, bastelnBis:zeile.bastelnBis, aufbau:aufbau, liste:liste,
       material:zeile.material.slice(), mitmachen:g.mitmachen||'', brief:g.brief||'', bommel:g.bommel||'' };
   }
 
