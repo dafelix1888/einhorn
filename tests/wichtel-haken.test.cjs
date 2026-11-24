@@ -31,6 +31,12 @@ for(const g of G.geschichten){
   ok(JSON.stringify(v1.liste.map(s=>s.kurz))===JSON.stringify(['Tür an die Wand, Karton davor','Mehl streuen, Hausschuh umkippen','Brief, Schnur und roten Bommel dazu']), 'Nr. 1: Muster-Zeilen aus dem Ticket');
 }
 
+// Nachbesserungen Strategist (19:17): keine echte Waschmittel-Zeile, Bommel immer als „den … Bommel“
+const alleKurz=G.geschichten.flatMap(g=>g.kurz||[]);
+ok(!alleKurz.some(k=>/Waschmittel/.test(k)), 'Kein „Waschmittel“ in den kurzen Zeilen (Sicherheit)');
+ok(!alleKurz.some(k=>/\b\S+er Bommel\b/.test(k)), 'Bommel immer „den … Bommel“ (kein „weißer Bommel“)');
+ok(G.geschichten.find(g=>g.nr===8).kurz.includes('Brief, weißen und goldenen Bommel dazu'), 'Nr. 8: zwei Bommel klar benannt');
+
 // ---------- Seite ----------
 (async()=>{
   const b=await chromium.launch();
