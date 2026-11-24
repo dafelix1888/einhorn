@@ -54,8 +54,15 @@
     }
     return tp;
   }
-  function fehler(t){
-    document.body.innerHTML='<main style="font:19px/1.45 system-ui,sans-serif;padding:32px;max-width:32rem;margin:auto"><h1>Das Spiel lässt sich nicht laden</h1><p>'+t+'</p><p><a href="'+(window.Weg?Weg.heim():'landing.html')+'">Weiter</a></p></main>';
+  function fehler(e){                          // ein Satz ohne Fachwort und „Noch einmal versuchen“, rohe Meldung nur an fehler.js (UNICORN-182)
+    var m=String(e && (e.message||e) || ''), weg=navigator.onLine===false || /Failed to fetch|NetworkError|Load failed/i.test(m);
+    if(!weg){ try{ if(window.FehlerMelden) FehlerMelden('Spiel laden: '+m.slice(0,280), 'tour-laden.js'); }catch(x){} }
+    var satz=weg ? 'Ohne Internet lässt sich die Tour hier noch nicht öffnen.' : 'Die Tour lässt sich gerade nicht öffnen.';
+    var text=weg ? 'Öffnet sie einmal mit Internet, danach geht sie auch ohne.' : 'Versucht es bitte noch einmal.';
+    document.body.innerHTML='<main class="zustand-fehler" role="alert" style="font:19px/1.45 system-ui,sans-serif;padding:32px;max-width:32rem;margin:auto"><h1>'+satz+'</h1><p>'+text+'</p>'+
+      '<p><button type="button" id="nochmal" style="font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer">Noch einmal versuchen</button></p>'+
+      '<p><a href="'+(window.Weg?Weg.heim():'landing.html')+'">Zurück</a></p></main>';
+    var b=document.getElementById('nochmal'); if(b) b.onclick=function(){ location.reload(); };
   }
   function json(u){ return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+': HTTP '+r.status); return r.json(); }); }
 
@@ -68,5 +75,5 @@
     var tp=anwenden(tour, plan, r[1]||{});
     window.__TOUR=tour; window.__TPLAN=tp;
     window.__START(tour, tp);
-  })['catch'](function(e){ fehler('Thema „'+thema+'“ nicht gefunden oder ohne Netz noch nie geöffnet. ('+String(e.message||e)+')'); });
+  })['catch'](fehler);
 })();

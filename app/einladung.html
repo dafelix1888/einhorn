@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0F0B17">
 <meta name="robots" content="noindex">
 <title>Einladung · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no-repeat,var(--bg)}
@@ -64,7 +64,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   if(k){                                              // geschützter Link: Daten vom Server, zuletzt gesehene als Ersatz ohne Netz
     var gemerkt=null; try{ gemerkt=JSON.parse(localStorage.getItem('sj.einladung.'+k)||'null'); }catch(x){}
     if(!window.Konto || !Konto.aktiv()){ if(gemerkt) zeigen(gemerkt); else nichtDa('Dieser Link geht hier nicht.'); return; }
-    $('seite').innerHTML='<p class="leise">Einladung wird geladen …</p>';
+    Zustand.laedt($('seite'), 'seite');
     Konto.linkLesen(k).then(function(r){
       if(!r || r.rolle!=='gast' || !r.daten){ try{ localStorage.removeItem('sj.einladung.'+k); }catch(x){} nichtDa('Der Link wurde ersetzt oder die Party ist vorbei. Bitte die Gastgeber um den neuen Link.'); return; }
       try{ localStorage.setItem('sj.einladung.'+k, JSON.stringify(r.daten)); }catch(x){}

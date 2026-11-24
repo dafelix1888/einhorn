@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
 <title>Party planen · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 .stapel{display:flex;flex-direction:column;gap:14px}
@@ -227,7 +227,7 @@
 </style></head><body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
 <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
-<main class="seite" id="seite"><p class="leise">Lädt …</p></main>
+<main class="seite" id="seite"><div class="zustand-laedt" role="status" aria-label="Lädt …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i><i class="z-karte"></i></div></main>
 <div class="toast" id="toast" hidden></div>
 <script src="planer-kern.js"></script>
 <script src="party.js"></script>
@@ -1040,7 +1040,7 @@
   function waehlen(nichtsGefunden){
     entwurf=null;
     if(!nichtsGefunden && Konto.angemeldet()){
-      $('seite').innerHTML='<p class="leise">Party wird geholt …</p>';
+      Zustand.laedt($('seite'), 'seite');
       Konto.holen().then(function(){ party=Party.lesen(thema); if(party) uebersicht(); else waehlen(true); }, function(){ waehlen(true); });
       return;
     }
@@ -1067,7 +1067,7 @@
     else if(!party && !q.has('neu') && !Weg.plan(thema) && window.Konto && Konto.aktiv()) waehlen(false);
     else { neu(); var gm=entwurfLesen(); if(gm && !party){ entwurf=gm.e; schritt=Math.min(gm.s, SCHRITTE-1); assistent(); } }
     if(window.Konto){ if(!Konto.nachMailLink(thema) && party && !party.fremd) Konto.merken(thema); }
-  })['catch'](function(e){ $('seite').innerHTML='<p>Die Party lässt sich nicht laden: '+esc(e.message)+'</p>'; });
+  })['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Party lässt sich gerade nicht öffnen.', roh:e, wo:'party.html', weiter:{text:'Alle Abenteuer', href:'./'}}); });
 })();
 </script>
 <script src="recht.js"></script>
