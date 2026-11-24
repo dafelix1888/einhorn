@@ -85,8 +85,23 @@
   #vg-kinder { gap:10px; padding-left:8px; }
   #vg-kinder .vg-bild { width:36px; height:36px; border-radius:50%; object-fit:cover; flex:0 0 auto; background:rgba(255,255,255,.25); view-transition-name:bommi-bild; }
   ::view-transition-group(bommi-bild) { animation-duration:var(--dauer-lang, 380ms); animation-timing-function:var(--kurve-rein, cubic-bezier(.2,1,.3,1)); }
-  ol.aufbau { padding-left:1.4em; margin:.4em 0; }
-  ol.aufbau li { margin:.35em 0; }
+  /* „Startklar für morgen?“: kurze Zeilen zum Abhaken, der ganze Satz hinter „Genauer“ (UNICORN-197) */
+  ul.aufbau { list-style:none; padding:0; margin:.4em 0; display:grid; gap:6px; }
+  ul.aufbau li { display:flex; align-items:flex-start; gap:10px; background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:6px 10px 6px 6px; min-width:0; }
+  ul.aufbau .haken { flex:0 0 auto; width:44px; height:44px; border-radius:12px; border:2px solid var(--linie); background:transparent; color:var(--auf-gut); font-size:24px; font-weight:700; line-height:1; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
+  ul.aufbau .haken[aria-checked=true] { background:var(--gut); border-color:var(--gut); }
+  ul.aufbau .zeile { flex:1 1 auto; min-width:0; padding-top:10px; overflow-wrap:anywhere; }
+  ul.aufbau .zeile b { font-weight:700; }
+  ul.aufbau li.erledigt .zeile b { color:var(--leise); text-decoration:line-through; text-decoration-thickness:1px; }
+  ul.aufbau details { margin-top:2px; font-size:.88rem; color:var(--leise); }
+  ul.aufbau summary { cursor:pointer; min-height:28px; display:inline-flex; align-items:center; }
+  .startklar { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--gut); margin:8px 0 2px; }
+  .startklar .bommel { display:inline-block; width:28px; height:28px; border-radius:50%; border:1.5px solid var(--linie); flex:0 0 auto; }
+  .startklar.plopp .bommel { animation:bommel-plopp var(--dauer-lang, 380ms) var(--kurve-feder, cubic-bezier(.2,1.3,.4,1)) both; }
+  @keyframes bommel-plopp { from { transform:scale(0); } }
+  @media (prefers-reduced-motion: reduce) { .startklar.plopp .bommel { animation:none; } }
+  #kleinteile details { margin-top:4px; }
+  #kleinteile summary { cursor:pointer; min-height:28px; display:inline-flex; align-items:center; font-size:.9rem; }
   ul.mat { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
   ul.mat li { background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:8px 12px; font-size:.95rem; }
   ul.mat small { display:block; color:var(--leise); font-size:.85rem; }
@@ -266,8 +281,9 @@
   <section id="s-geschichte" data-schritt="6" hidden>
     <p class="leise" id="vg-wann"></p>
     <h2 id="vg-titel" tabindex="-1"></h2>
-    <h3>Aufbau</h3>
-    <ol class="aufbau" id="vg-aufbau"></ol>
+    <h3>Startklar für morgen?</h3>
+    <ul class="aufbau" id="vg-aufbau"></ul>
+    <p class="startklar" id="vg-startklar" role="status" hidden><i class="bommel" id="vg-bommel"></i>Fertig. Bommi kann kommen.</p>
     <h3>Material</h3>
     <ul class="mat" id="vg-material"></ul>
     <h3>Mitmachen</h3>
@@ -566,7 +582,7 @@
       b.appendChild(li);
     });
     [].forEach.call(b.querySelectorAll('a.vorlage'), function(a){ a.addEventListener('click', function(){ messen('wichtel_template_downloaded', {}, 'vorlagen'); }); });
-    $('kleinteile').textContent=M.kleinteile;
+    $('kleinteile').innerHTML='<b>Kleinteile: nichts für Kinder unter 3.</b><details><summary>Mehr</summary><p>'+esc(M.kleinteile)+'</p></details>';
   }
   // Sprung „Selbst machen“: zur Zeile in „Basteln und drucken“, dort kurz hervorgehoben (bei weniger Bewegung ohne Gleiten).
   function selbstZeigen(id){
@@ -672,7 +688,7 @@
     var g=geschichte(z.nr), v=WK.vorbereitung(z, g);
     $('vg-wann').textContent=WK.kurz(v.datum)+' · aufbauen bis zum Vorabend ('+WK.kurz(v.bastelnBis)+')';
     $('vg-titel').textContent=v.nr+'. '+v.titel;
-    $('vg-aufbau').innerHTML=v.aufbau.map(function(a){ return '<li>'+esc(a)+'</li>'; }).join('');
+    hakenZeichnen(v);
     $('vg-material').innerHTML=v.material.length ? v.material.map(function(m){
       return m.gekauft ? '<li data-id="'+m.id+'"><b>'+esc(m.name)+'</b><small>Bestellt. Sonst: '+esc(m.selbst)+'</small></li>'
                        : '<li data-id="'+m.id+'"><b>'+esc(m.selbst)+'</b><small>Selbst gemacht'+(m.extra?', Extra':'')+'. Statt: '+esc(m.name)+'</small></li>';
@@ -680,6 +696,33 @@
     $('vg-mitmachen').textContent=v.mitmachen;
     $('vg-brief').textContent=v.brief; $('druck-brief').textContent=v.brief;
     $('vg-kinder').href='wichtel-kind.html?nr='+v.nr; $('vg-kinder-bild').src=WK.medien(v.nr).bilder[0].bild;
+  }
+
+  // Häkchen je Geschichte bleiben gemerkt (UNICORN-197): sj.wichtel.haken = { "<nr>": [0, 2, …] }
+  var HAKEN='sj.wichtel.haken';
+  function hakenLesen(){ try{ return JSON.parse(localStorage.getItem(HAKEN)||'{}')||{}; }catch(e){ return {}; } }
+  function hakenZeichnen(v){
+    var alle=hakenLesen(), an=(alle[v.nr]||[]).map(Number);
+    $('vg-aufbau').innerHTML=v.liste.map(function(s, i){
+      var h=an.indexOf(i)>=0;
+      return '<li data-i="'+i+'"'+(h?' class="erledigt"':'')+'><button type="button" class="haken" role="checkbox" aria-checked="'+h+'" aria-label="Erledigt: '+esc(s.kurz)+'">'+(h?'✓':'')+'</button>'+
+        '<div class="zeile"><b>'+esc(s.kurz)+'</b>'+(s.lang!==s.kurz ? '<details><summary>Genauer</summary>'+esc(s.lang)+'</details>' : '')+'</div></li>';
+    }).join('');
+    $('vg-bommel').style.background=FARBE[v.bommel]||'#ddd';
+    startklarZeigen(v, false);
+    [].forEach.call($('vg-aufbau').querySelectorAll('.haken'), function(k){
+      k.onclick=function(){
+        var i=+k.parentNode.getAttribute('data-i'), alle=hakenLesen(), l=(alle[v.nr]||[]).map(Number), p=l.indexOf(i), h=p<0;
+        if(h) l.push(i); else l.splice(p, 1);
+        alle[v.nr]=l; try{ localStorage.setItem(HAKEN, JSON.stringify(alle)); }catch(e){}
+        k.setAttribute('aria-checked', String(h)); k.textContent=h?'✓':''; k.parentNode.classList.toggle('erledigt', h);
+        startklarZeigen(v, true);
+      };
+    });
+  }
+  function startklarZeigen(v, plopp){
+    var n=(hakenLesen()[v.nr]||[]).length, fertig=n>=v.liste.length, e=$('vg-startklar'), war=!e.hidden;
+    e.hidden=!fertig; e.classList.toggle('plopp', fertig && plopp && !war);
   }
 
   function tagGeaendert(feld){
