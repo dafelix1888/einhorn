@@ -30,6 +30,10 @@
   function setzen(box, z){
     if(!box || !z) return;
     var t=box.querySelector('.on-text'), n=box.querySelector('.on-netz'), b=box.querySelector('.ladebalken'), k=box.querySelector('.on-knopf');
+    var vorher=box.getAttribute('data-zustand');
+    // Beim Start des Ladens hält die Box ihre Höhe, bis es fertig oder abgebrochen ist (kürzere Sätze lassen sie sonst schrumpfen)
+    if(z.zustand==='laedt' && vorher!=='laedt' && box.getBoundingClientRect) box.style.minHeight=box.getBoundingClientRect().height+'px';
+    else if(z.zustand!=='laedt') box.style.minHeight='';
     box.setAttribute('data-zustand', z.zustand||'offen');
     if(t) t.textContent=z.text||'';
     if(n){ n.hidden=!z.netz; n.textContent=z.netz||''; }

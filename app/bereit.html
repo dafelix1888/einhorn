@@ -87,7 +87,7 @@
   function zeichnen(){
     var h='';
     // prüft das Tablet selbst
-    // Ohne Internet (UNICORN-181): Stimmen und Spiel-Dateien in einer Zeile, Wörter und vier Zustände wie bei Wichtel (ohne-netz.js)
+    // Ohne Internet (UNICORN-181): Stimmen und Spiel-Dateien in einer Zeile, Wörter und vier Zustände aus ohne-netz.js (gleich in allen Abenteuern)
     var on=details.on||{zustand:'offen', text:'Wird geprüft …'}, onKnopf=on.knopf && !details.keinNetz;
     h+=zeile('offline','Ohne Internet', esc(on.text)+(on.netz?' '+esc(on.netz):''),
       onKnopf ? '<button type="button" class="knopf klein mittel on-knopf" id="laden"'+(on.zustand==='laedt'?' disabled':'')+'>'+esc(on.knopf)+'</button>' : '',
@@ -165,7 +165,7 @@
   function db(cb){ var rq=indexedDB.open(tour.speicher,1); rq.onupgradeneeded=function(){ rq.result.createObjectStore('clips'); }; rq.onsuccess=function(){ cb(rq.result); }; rq.onerror=function(){ cb(null); }; }
   function vorhanden(cb){ db(function(d){ if(!d) return cb({}); var r=d.transaction('clips').objectStore('clips').getAllKeys(); r.onsuccess=function(){ var o={}; r.result.forEach(function(k){ o[k]=1; }); cb(o); }; r.onerror=function(){ cb({}); }; }); }
   // ---------- Ohne Internet (UNICORN-181): Stimmen-Pakete (IndexedDB) und Spiel-Dateien (Service Worker) in einer Zeile ----------
-  // Zustände und Wörter wie bei Wichtel aus ohne-netz.js: offen (mit Größe), lädt (x von y MB), fertig, abgebrochen („Weiter laden“).
+  // Zustände und Wörter aus ohne-netz.js (gleich in allen Abenteuern): offen (mit Größe), lädt (x von y MB), fertig, abgebrochen („Weiter laden“).
   var ON=window.OhneNetz, WAS={ was:'die Schatzsuche', fertigSatz:'Stimmen und Spiel laufen auch ohne Empfang.' }, groessen={}, onLaedt=false;
   function paketUrl(p){ return p==='basis' ? tour.stimmen.pakete.basis : tour.stimmen.pakete.erzaehler.replace('{figur}', p); }
   function groesse(p){
