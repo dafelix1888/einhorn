@@ -8,27 +8,20 @@
 html,body{height:100%}
 body{font-size:16px;line-height:1.4;overflow:hidden}
 a{color:inherit}
-/* Kopf */
+/* Kopfzeile (Schatzweg, Alle Abenteuer, Konto): basis.css und kopf.js (UNICORN-176). Darunter die Zeile der Übersicht mit Start und Suche. */
 .kopf{height:64px;display:flex;align-items:center;gap:12px;padding:8px 16px}
-.marke{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;text-decoration:none;flex:0 0 auto}
-.marke .logo{width:34px;height:34px;border-radius:50%;background:conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F);display:grid;place-items:center}
-.marke .logo i{width:22px;height:22px;border-radius:50%;background:var(--bg);display:block}
 .mitte{flex:1;display:flex;justify-content:center;gap:8px;min-width:0}
 .rund{width:48px;height:48px;border-radius:50%;border:0;background:var(--karte);display:grid;place-items:center;flex:0 0 auto}
 .rund:hover{background:var(--hover)}
-.profil{width:46px;height:46px;border-radius:50%;border:0;padding:3px;flex:0 0 auto;cursor:pointer;background:conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
-.profil span{width:100%;height:100%;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:var(--text)}
-.profil svg{width:20px;height:20px}
-.profil:hover span{background:var(--karte)}
 .suche{display:flex;align-items:center;gap:10px;background:var(--karte);border-radius:999px;padding:0 18px;height:48px;width:min(480px,100%);min-width:0;border:2px solid transparent}
 .suche:focus-within{border-color:var(--leise)}
 .suche input{flex:1;background:none;border:0;color:var(--text);font:inherit;font-size:1rem;outline:none;min-width:0}
 .suche svg,.rund svg{width:22px;height:22px;flex:0 0 auto}
 /* Raster */
-.raster{display:grid;grid-template-columns:300px 1fr 320px;gap:8px;padding:0 8px 8px;height:calc(100% - 64px)}
+.raster{display:grid;grid-template-columns:300px 1fr 320px;gap:8px;padding:0 8px 8px;height:calc(100% - 120px)}
 .flaeche{background:var(--panel);border-radius:10px;overflow:auto;min-height:0}
 @media (max-width:1180px){ .raster{grid-template-columns:260px 1fr} .jetzt{display:none} }
-@media (max-width:820px){ .raster{grid-template-columns:1fr} .bib{display:none} body{overflow:auto} .raster{height:auto} .marke{display:none} .profil{order:-1} }
+@media (max-width:820px){ .raster{grid-template-columns:1fr} .bib{display:none} body{overflow:auto} .raster{height:auto} }
 /* Bibliothek */
 .bib{padding:16px 8px}
 .bib h2{font-size:1.05rem;margin:0 8px 12px;display:flex;justify-content:space-between;align-items:center}
@@ -231,14 +224,14 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 /* Weniger Bewegung (UNICORN-174): nur Überblenden, nichts rückt */
 @media (prefers-reduced-motion:reduce){ .spielknopf,.kachel:hover .spielknopf,.kachel:focus-visible .spielknopf{transform:none} .figur:hover .kreis{transform:none} .mk-sterne button:active{transform:none} }
 </style></head><body>
-<header class="kopf">
-  <a class="marke" href="#/"><span class="logo"><i></i></span><span>Schatzweg</span></a>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js. Hier zeigt alles auf die Übersicht selbst. -->
+<header class="kopfzeile"><a class="kopf-marke" href="#/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="#/">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<div class="kopf">
   <div class="mitte">
     <a class="rund" href="#/" aria-label="Start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a>
     <label class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" type="search" placeholder="Welches Abenteuer suchst du?" aria-label="Abenteuer suchen"></label>
   </div>
-  <button type="button" class="profil" id="profil" aria-label="Mein Bereich"><span></span></button>
-</header>
+</div>
 <div class="raster">
   <aside class="flaeche bib" aria-label="Meine Abenteuer">
     <h2>Meine Abenteuer</h2>
@@ -251,6 +244,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 <audio id="ton" preload="none"></audio>
 <script src="party.js"></script>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
 <script>
 (function(){
   'use strict';
@@ -521,15 +515,10 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   $('ton').addEventListener('ended', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('suche').addEventListener('input', function(){ suche=this.value.trim().toLowerCase(); if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/'; else startZeigen(); });
   window.addEventListener('hashchange', function(){ $('ton').pause(); zeigen(); });
-  // Kreis oben: „Mein Bereich“ (UNICORN-28). Zeigt den Anfangsbuchstaben der E-Mail, ohne Anmeldung eine Person.
-  function profilZeichnen(){
-    var s=window.Konto && Konto.sitzung ? Konto.sitzung() : null, e=$('profil'); if(!e) return;
-    e.firstChild.innerHTML=s && s.email ? esc(s.email.charAt(0).toUpperCase()) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.200 1.900 7 5.500"/></svg>';
-  }
+  // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). „Mein Bereich“ (UNICORN-28) öffnet hier mit dem Thema der eigenen Party.
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
-  $('profil').addEventListener('click', function(){ if(window.Konto && Konto.bereich) Konto.bereich(meinThema()); });
-  window.addEventListener('konto', function(){ profilZeichnen(); if(!/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });
-  profilZeichnen();
+  if(window.Kopf) Kopf.thema=meinThema;
+  window.addEventListener('konto', function(){ if(!/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });
   // Gäste-Stand der eigenen Party auffrischen (UNICORN-29)
   function gaesteHolen(){
     if(!window.Konto || !Konto.gaeste || !Konto.angemeldet()) return;

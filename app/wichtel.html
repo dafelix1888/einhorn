@@ -97,8 +97,6 @@
   ul.mat small { display:block; color:var(--leise); font-size:.85rem; }
   .brief { background:#fffaf0; border:1px solid var(--linie); border-radius:14px; padding:14px 16px; font-style:italic; }
   .brief, .druck-brief { font-family:var(--schrift-geschichte, Georgia, "Times New Roman", serif); } /* Briefe von Oma Mooswinkel bleiben Buchschrift (UNICORN-163) */
-  .oben-sw { display:flex; justify-content:space-between; align-items:center; min-height:44px; }
-  .marke-sw { font-weight:800; letter-spacing:.03em; color:var(--text); text-decoration:none; }
   .druck-kopf, .druck-tabelle, .druck-brief { display:none; }
   html.vorgemerkt #s-start { display:none; }
   /* Laden und Fehler (UNICORN-170) */
@@ -152,7 +150,7 @@
     @page { size:A4; margin:12mm; }
     body { background:#fff; font-size:10.5pt; }
     main { max-width:none; padding:0; }
-    section, #recht-fuss, .oben-sw, #fortschritt { display:none !important; }
+    section, #recht-fuss, .kopfzeile, #fortschritt { display:none !important; }
     .druck-kopf, .druck-tabelle { display:block; }
     .druck-kopf h1 { font-size:16pt; margin:0 0 2mm; }
     .druck-tabelle table { width:100%; border-collapse:collapse; }
@@ -165,8 +163,9 @@
 </style>
 </head>
 <body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main>
-  <div class="oben-sw"><a href="/wichtel/" class="marke-sw">Schatzweg</a></div>
   <!-- Fortschritt in jeder Ansicht außer dem Einstieg; steht beim Schrittwechsel still (UNICORN-177) -->
   <div class="fortschritt-schritte" id="fortschritt" hidden></div>
   <!-- Schritt 0: Einstieg mit Trailer (UNICORN-138). Startbild bleibt einstieg.jpg, das Video lädt erst beim Antippen. -->
@@ -291,6 +290,7 @@
 <script src="wichtel-kern.js"></script>
 <script src="recht.js"></script>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
 <script src="wichtel-konto.js"></script>
 <script src="wichtel-messung.js"></script>
 <script src="wichtel-laden.js"></script>
@@ -593,6 +593,8 @@
       '<label><input type="checkbox" id="konto-erinnern"'+(WKo.erinnertGemerkt()?' checked':'')+'><span>Bommi darf mich per Mail erinnern<br><small class="leise">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit.</small></span></label>';
     $('konto-erinnern').onchange=function(ev){ WKo.erinnern(ev.target.checked); };
   }
+  // Kopfzeile (UNICORN-176): „Anmelden“ oben öffnet Bommis Anmelde-Fenster; danach neu laden, dann gleicht die Seite den Plan ab wie beim Öffnen.
+  if(window.Kopf && window.WichtelKonto) Kopf.anmelden=function(){ WichtelKonto.anmelden(false, function(){ location.reload(); }); };
   function vorbZeichnen(){
     kontoZeichnen(); ladenZeichnen();
     var h=heute(), r=WK.plan(M, G, opt(), h), gesp=gespielt().map(Number), d=WK.dran(r.zeilen, h);

@@ -50,7 +50,7 @@ const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
   pruefe(/Danke für dein Feedback/.test(await a.locator('.handy .meinung-karte').innerText()) && await a.locator('.handy .mk-sterne button.an').count()===4, 'Karte bedankt sich und zeigt die Sterne');
 
   // Über „Mein Bereich“: ohne Sterne geht nichts raus, nur Sterne ohne Text gehen
-  await a.click('#profil'); await a.waitForSelector('.mb'); await a.click('[data-mb="meinung"]'); await a.waitForSelector('.mg');
+  await a.click('.kopfzeile .kopf-konto'); await a.waitForSelector('.mb'); await a.click('[data-mb="meinung"]');   // Konto-Knopf in der Kopfzeile (UNICORN-176) await a.waitForSelector('.mg');
   pruefe(await an(a)===0, '„Mein Bereich“ öffnet das Feedback ohne Vorauswahl');
   await a.click('[data-mg="senden"]');
   pruefe(/Sterne wählen/.test(await a.locator('.mg .fehler').innerText()) && meinungen.length===1, 'Ohne Sterne wird nichts geschickt');
@@ -78,8 +78,8 @@ const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
   // Ohne Server: keine Einstiege
   const o=await geraet(false); await o.goto(B+'index.html'); await o.waitForSelector('.handy');
   pruefe(await o.locator('.meinung-karte').count()===0, 'Ohne Server: keine Feedback-Karte');
-  await o.click('#profil'); await o.waitForSelector('.mb');
-  pruefe(await o.locator('[data-mb="meinung"]').count()===0, 'Ohne Server: kein Feedback in „Mein Bereich“');
+  // Ohne Server ist der Konto-Knopf der Kopfzeile ausgeblendet (UNICORN-176), damit gibt es auch dort keinen Weg zum Feedback
+  pruefe(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && await o.locator('[data-mb="meinung"]').count()===0, 'Ohne Server: kein Konto-Knopf, kein Feedback-Einstieg');
 
   pruefe(errs.length===0, 'keine Seitenfehler '+errs.join(' | '));
   console.log(fehler?fehler+' FEHLER':'ALLES OK'); await b.close(); process.exit(fehler?1:0);

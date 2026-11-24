@@ -1,0 +1,149 @@
+// Eine Kopfzeile für alle Eltern-Seiten (UNICORN-176): „Schatzweg“ (nach Hause), „Alle Abenteuer“ und der Konto-Knopf,
+// gleicher Aufbau und gleiche Höhe auf allen 8 Seiten beider Abenteuer, statisch im HTML, nicht im Druck,
+// nicht auf den Kinder-Ansichten. Ohne Server ist der Konto-Knopf weg, ohne Fehler.
+const fs=require('fs'), path=require('path');
+const { chromium } = require('playwright');
+const B=(process.env.BASIS||'http://localhost:8765');
+const APP=path.join(__dirname,'..','app');
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+const lies=n=>fs.readFileSync(path.join(APP,n),'utf8');
+
+const party={format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:'2030-06-01',start:'15:00',kinder:6,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}};
+const plan={format:1,thema:'einhorn',variante:'a',kinder:6,strecke:1200,stationen:[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*.001,lng:10+i*.001,name:'Ort '+i}))};
+// Seite, Adresse, worauf gewartet wird (wie in den vorhandenen Tests)
+const SEITEN=[
+  ['index.html', '/app/index.html', '#haupt'],
+  ['party.html', '/app/party.html?thema=einhorn', '.held'],
+  ['planer.html', '/app/planer.html?thema=einhorn', '#variante'],
+  ['bereit.html', '/app/bereit.html?thema=einhorn', '#liste'],
+  ['druck.html', '/app/druck.html?thema=einhorn', '#drucken'],
+  ['vorausgeher.html', '/app/vorausgeher.html?thema=einhorn', '.fokus'],
+  ['wichtel.html', '/app/wichtel.html', '#los'],
+  ['wichtel-feedback.html', '/app/wichtel-feedback.html?m=1', '#senden'],
+];
+const KINDER=[['spiel.html','/app/spiel.html?thema=einhorn'],['wichtel-kind.html','/app/wichtel-kind.html']];
+
+// ---------- Im HTML: statisch, einmal, Skript nach konto.js; Kinder-Ansichten ohne ----------
+for(const [s] of SEITEN){
+  const h=lies(s), n=(h.match(/<header class="kopfzeile">/g)||[]).length;
+  ok(n===1, s+': Kopfzeile steht einmal statisch im HTML');
+  const k=h.indexOf('<script src="konto.js"></script>'), kp=h.indexOf('<script src="kopf.js"></script>');
+  ok(k>0 && kp>k, s+': kopf.js nach konto.js');
+}
+for(const [s] of KINDER) ok(!/kopfzeile|kopf\.js/.test(lies(s)), s+': Kinder-Ansicht ohne Kopfzeile');
+ok(!/wichtel/i.test(lies('kopf.js')), 'kopf.js nennt kein Abenteuer beim Namen');
+ok(/\.kopfzeile\{[^}]*view-transition-name:kopfzeile/.test(lies('basis.css')), 'basis.css: eigener view-transition-name für die Kopfzeile');
+ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
+
+(async()=>{
+  const b=await chromium.launch(), fehler=[];
+  const c=await b.newContext({viewport:{width:390,height:844}});
+  await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+  const p=await c.newPage(); p.on('pageerror', e=>fehler.push(p.url().split('/').pop()+': '+e.message));
+  await p.goto(B+'/app/impressum.html');
+  await p.evaluate(([a,b])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn',JSON.stringify(a)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(b)); }, [party, plan]);
+
+  const hoehen={};
+  for(const [s, url, warte] of SEITEN){
+    await p.goto(B+url); await p.waitForSelector(warte, {state:'attached', timeout:20000}).catch(()=>{}); await p.waitForTimeout(300);
+    const r=await p.evaluate(()=>{
+      const k=document.querySelectorAll('.kopfzeile'), z=k[0]; if(!z) return {anzahl:0};
+      const m=z.querySelector('.kopf-marke'), l=z.querySelector('.kopf-link'), b=z.querySelector('.kopf-konto');
+      const g=e=>{ const r=e.getBoundingClientRect(); return {w:r.width, h:r.height}; };
+      const ziel=a=>a ? new URL(a.href).pathname.replace(/index\.html$/,'') : '';
+      return { anzahl:k.length, hoehe:z.getBoundingClientRect().height, oben:z.getBoundingClientRect().top,
+        marke:m && m.textContent.trim(), markeZiel:ziel(m), link:l && l.textContent.trim(), linkZiel:ziel(l),
+        konto:b && b.tagName, kontoText:b && b.textContent.trim(), kontoSichtbar:!!b && !b.hidden && b.getBoundingClientRect().width>0,
+        flaechen:[m,l,b].filter(Boolean).map(g), name:getComputedStyle(z).viewTransitionName,
+        seitwaerts:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+        erste:document.body.firstElementChild===z || (document.body.firstElementChild && document.body.firstElementChild.nextElementSibling===z && document.body.firstElementChild.tagName==='SCRIPT') };
+    });
+    ok(r.anzahl===1, s+': genau eine Kopfzeile');
+    if(!r.anzahl) continue;
+    hoehen[s]=r.hoehe;
+    ok(r.oben===0 && r.erste, s+': Kopfzeile ganz oben');
+    ok(r.marke==='Schatzweg' && r.markeZiel==='/app/', s+': „Schatzweg“ führt zur Übersicht ('+r.markeZiel+')');
+    ok(r.link==='Alle Abenteuer' && r.linkZiel==='/app/', s+': „Alle Abenteuer“ führt zur Übersicht ('+r.linkZiel+')');
+    ok(r.konto==='BUTTON' && r.kontoSichtbar && r.kontoText==='Anmelden', s+': Konto-Knopf „Anmelden“ ('+r.kontoText+')');
+    ok(r.flaechen.length===3 && r.flaechen.every(x=>x.h>=44 && x.w>=44), s+': Tippflächen ≥ 44 px ('+r.flaechen.map(x=>Math.round(x.w)+'×'+Math.round(x.h)).join(', ')+')');
+    ok(r.seitwaerts<=0, s+': kein Seitwärts-Scrollen bei 390 px ('+r.seitwaerts+')');
+    ok(r.name==='kopfzeile', s+': view-transition-name kopfzeile');
+  }
+  // Andere Handys: alles passt in die Zeile, nichts wird abgeschnitten; ab 390 px kein Seitwärts-Scrollen
+  for(const w of [320,360,375,390,430]){
+    await p.setViewportSize({width:w, height:740});
+    for(const [s, url, warte] of SEITEN){
+      await p.goto(B+url); await p.waitForSelector(warte, {state:'attached', timeout:20000}).catch(()=>{});
+      const r=await p.evaluate(()=>{ const z=document.querySelector('.kopfzeile'), zr=z.getBoundingClientRect(), st=getComputedStyle(z), kinder=[...z.querySelectorAll('.kopf-marke,.kopf-link,.kopf-konto')].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
+        return { innen:Math.round(Math.max(...kinder.map(k=>k.right))-(zr.right-parseFloat(st.paddingRight))), seite:document.documentElement.scrollWidth-document.documentElement.clientWidth, h:zr.height }; });
+      ok(r.innen<=0 && (w<390 || r.seite<=0) && Math.abs(r.h-hoehen[s])<=1, s+' bei '+w+' px: Kopfzeile passt ('+r.innen+'/'+r.seite+')');   // unter 390 px nur die Kopfzeile: druck.html ist dort schon vorher breiter (Vorschau)
+    }
+  }
+  await p.setViewportSize({width:390, height:844});
+  const h=Object.values(hoehen), min=Math.min(...h), max=Math.max(...h);
+  ok(h.length===SEITEN.length && max-min<=1, 'gleiche Höhe auf allen Seiten ('+Object.entries(hoehen).map(([s,x])=>s+' '+x).join(', ')+')');
+
+  // Übersicht: „Schatzweg“ bleibt auf der Übersicht (zeigt auf sich), andere Seiten führen dorthin
+  await p.goto(B+'/app/index.html#/abenteuer/einhorn'); await p.waitForTimeout(300);
+  await p.click('.kopfzeile .kopf-marke'); await p.waitForTimeout(200);
+  ok(new URL(p.url()).pathname==='/app/index.html' && /^#\/?$/.test(new URL(p.url()).hash), 'Übersicht: „Schatzweg“ bleibt auf der Übersicht ('+new URL(p.url()).hash+')');
+  await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los');
+  await Promise.all([p.waitForURL(u=>new URL(u).pathname==='/app/'), p.click('.kopfzeile .kopf-link')]);
+  ok(true, 'Bommi: „Alle Abenteuer“ führt zur Übersicht');
+
+  // Nicht angemeldet: derselbe Bereich wie in der Übersicht; auf Bommis Seite Bommis Anmelde-Fenster
+  await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held');
+  await p.click('.kopfzeile .kopf-konto'); await p.waitForSelector('dialog.konto-dlg[open] .mb');
+  ok(await p.locator('dialog.konto-dlg[open] [data-konto="anmelden"]').count()===1, 'Party: „Anmelden“ öffnet „Mein Bereich“ mit Anmelden');
+  await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los');
+  await p.click('.kopfzeile .kopf-konto'); await p.waitForSelector('dialog.konto-dlg[open] #kd-mail');
+  ok(/Bommi/.test(await p.locator('dialog.konto-dlg[open] h2').innerText()), 'Bommi: „Anmelden“ öffnet Bommis Anmelde-Fenster');
+
+  // Angemeldet: Kreis mit Anfangsbuchstaben, öffnet „Mein Bereich“
+  await p.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'})));
+  for(const [s, url, warte] of [SEITEN[0], SEITEN[3], SEITEN[6]]){
+    await p.goto(B+url); await p.waitForSelector(warte, {state:'attached'}).catch(()=>{});
+    const t=await p.locator('.kopfzeile .kopf-konto').evaluate(e=>({t:e.textContent.trim(), an:e.classList.contains('an'), l:e.getAttribute('aria-label'), h:e.getBoundingClientRect().height}));
+    ok(t.t==='E' && t.an && t.l==='Mein Bereich' && t.h>=44, s+': angemeldet Kreis „E“ („Mein Bereich“)');
+    await p.click('.kopfzeile .kopf-konto'); await p.waitForSelector('dialog.konto-dlg[open] .mb');
+    ok(/eva@example\.org/.test(await p.locator('dialog.konto-dlg[open] .mb').innerText()), s+': öffnet „Mein Bereich“');
+  }
+  // Abmelden im Bereich: Knopf zeigt wieder „Anmelden“
+  p.once('dialog', d=>d.accept());
+  await p.click('dialog.konto-dlg[open] [data-konto="abmelden"]'); await p.waitForTimeout(300);
+  ok(await p.locator('.kopfzeile .kopf-konto').innerText()==='Anmelden', 'nach dem Abmelden wieder „Anmelden“');
+
+  // Druck: keine Kopfzeile
+  await p.goto(B+'/app/druck.html?thema=einhorn'); await p.waitForSelector('#drucken');
+  await p.emulateMedia({media:'print'});
+  ok(!(await p.locator('.kopfzeile').isVisible()), 'Druck: keine Kopfzeile');
+  await p.emulateMedia({media:'screen'});
+
+  // Kinder-Ansichten ohne Kopfzeile
+  for(const [s, url] of KINDER){
+    await p.goto(B+url, {waitUntil:'domcontentloaded'}); await p.waitForTimeout(500);
+    ok(await p.locator('.kopfzeile').count()===0, s+': keine Kopfzeile');
+  }
+
+  // Ohne Server (kein Konto): Knopf weg, Links bleiben, keine Fehler
+  const c2=await b.newContext({viewport:{width:390,height:844}});
+  await c2.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
+  await c2.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+  const q=await c2.newPage(); q.on('pageerror', e=>fehler.push('ohne Server '+q.url().split('/').pop()+': '+e.message));
+  for(const [s, url, warte] of [SEITEN[0], SEITEN[1], SEITEN[6], SEITEN[7]]){
+    await q.goto(B+url); await q.waitForSelector(warte, {state:'attached'}).catch(()=>{}); await q.waitForTimeout(200);
+    const r=await q.evaluate(()=>({k:document.querySelector('.kopfzeile .kopf-konto').hidden, l:!!document.querySelector('.kopfzeile .kopf-link'), h:document.querySelector('.kopfzeile').getBoundingClientRect().height}));
+    ok(r.k && r.l && Math.abs(r.h-hoehen[s])<=1, s+': ohne Server kein Konto-Knopf, gleiche Höhe');
+  }
+  // Ohne konto.js: wirft nichts
+  const c3=await b.newContext({viewport:{width:390,height:844}});
+  await c3.route(/\/app\/konto\.js/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+  await c3.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+  const o=await c3.newPage(), ohne=[]; o.on('pageerror', e=>ohne.push(e.message));
+  await o.goto(B+'/app/wichtel-feedback.html?m=1'); await o.waitForSelector('#senden');
+  ok(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && !ohne.filter(m=>/kopf|Kopf/.test(m)).length, 'ohne konto.js: Knopf weg, kein Fehler aus der Kopfzeile');
+
+  ok(!fehler.length, 'keine Seitenfehler'+(fehler.length?': '+fehler.join(' | '):''));
+  await b.close();
+  if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');
+})().catch(e=>{ console.log('FEHLER '+e.message); process.exit(1); });

@@ -60,12 +60,15 @@ details.alle[open] summary svg{transform:rotate(180deg)}
 .station .wo{color:var(--leise);font-size:.92rem}
 .station .knopf{min-height:44px}
 </style></head><body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main class="seite" id="seite"><p class="leise">Lädt …</p></main>
 <div class="toast" id="toast" hidden></div>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="planer-kern.js"></script>
 <script src="party.js"></script>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
 <script>
 (function(){
   'use strict';

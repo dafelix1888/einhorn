@@ -3,7 +3,7 @@
    Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">. Farbwerte stehen nur hier (tests/basis.test.cjs).
    Einbinden: <link rel="stylesheet" href="basis.css"> im <head>, vor den eigenen Stilen (nie per Skript nachladen).
    Bauteile: .knopf (.leer .klein .mittel .breit .still), .textknopf, .karte, .wahlkarte, .fortschritt-schritte,
-   .fortschritt-stand, .hinweis, .unten, .toast. Bewegung: app/bewegung.js (Bewegung.wechsel). */
+   .fortschritt-stand, .hinweis, .unten, .toast, .kopfzeile (app/kopf.js). Bewegung: app/bewegung.js (Bewegung.wechsel). */
 
 /* ---------- Farben und feste Werte: Einhorn (Grundwerte) ---------- */
 :root{
@@ -123,6 +123,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- Kurze Meldung unten ---------- */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:var(--ecke-feld);background:var(--text);color:var(--bg);font-size:var(--groesse-2)}
+
+/* ---------- Kopfzeile (UNICORN-176): eine Zeile oben auf allen Eltern-Seiten beider Abenteuer ----------
+   Links „Schatzweg“ (nach Hause, zur Übersicht), rechts „Alle Abenteuer“ und der Konto-Knopf. Steht statisch im HTML,
+   app/kopf.js verdrahtet nur Konto-Zustand und Klick. Die Zeile des Abenteuers (Zurück, Fortschritt) bleibt darunter.
+   <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
+     <nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a>
+     <button type="button" class="kopf-konto">Anmelden</button></nav></header>
+   Nicht auf Kinder-Ansichten (Spiel, Bildergeschichte), nicht im Druck. Bleibt bei Seitenwechseln stehen (view-transition-name). */
+.kopfzeile{display:flex;align-items:center;gap:var(--raum-2);height:56px;overflow:hidden;padding:0 var(--raum-4);border-bottom:1px solid var(--linie);background:var(--bg);color:var(--text);font-family:var(--schrift);font-size:14px;line-height:1.2;view-transition-name:kopfzeile}
+.kopfzeile a{color:var(--text);text-decoration:none}
+.kopf-marke{display:inline-flex;align-items:center;gap:var(--raum-2);min-height:44px;margin-right:auto;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.kopf-logo{width:26px;height:26px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle,var(--bg) 0 7px,transparent 7.5px),conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
+.kopf-rechts{display:flex;align-items:center;gap:var(--raum-1);flex:0 0 auto}
+.kopfzeile .kopf-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--leise);font-weight:700;white-space:nowrap}
+.kopfzeile .kopf-link:hover{color:var(--text)}
+.kopf-konto{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin:0;padding:0 12px;border:1.5px solid var(--rand);border-radius:var(--ecke-pille);background:none;color:var(--text);font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+.kopf-konto.an{width:44px;padding:3px;border:0;background:conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
+.kopf-konto.an>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--bg);font-weight:800;font-size:15px}
+.kopf-konto:hover:not(.an){background:var(--hover)}
+@media (max-width:379px){ .kopfzeile{padding:0 var(--raum-3)} .kopf-logo{display:none} }
+@media (max-width:339px){ .kopfzeile{gap:var(--raum-1)} .kopf-marke{font-size:14px} .kopfzeile .kopf-link{padding:0 4px;font-size:13px} .kopf-konto{padding:0 10px} }
+@media print{ .kopfzeile{display:none!important} }
 
 /* ---------- Übergänge (UNICORN-174): Vokabular, jede Bewegung hat eine Bedeutung ----------
    vor: von rechts, zurueck: von links, hinein: einblenden mit 10 px anheben, heraus: ausblenden nach unten, blenden: nur einblenden.
