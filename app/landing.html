@@ -106,10 +106,15 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 .fuss{max-width:720px;margin:0 auto;padding:24px 16px 40px;text-align:center;color:var(--leise);font-size:14px}
 .fuss a{color:var(--leise)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html.js .zeig,html.js .figur{opacity:1;transform:none}}
+.neu{max-width:720px;margin:12px auto 0;padding:0 16px}
+.neu a{display:flex;align-items:center;gap:10px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:10px 14px;min-height:48px;color:var(--text);text-decoration:none;font-size:15px;line-height:1.35}
+.neu a:hover,.neu a:focus-visible{border-color:var(--akzent)}
+.neu b{color:var(--akzent)}.neu .los{margin-left:auto;white-space:nowrap;font-weight:600}
 </style>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" defer></script>
 </head>
 <body><div class="marke"><b>Schatzweg</b><a class="mein" href="party.html?thema=einhorn" data-track="cta_clicked" data-ziel="meine_party">Meine Party</a></div>
+<div class="neu"><a href="/wichtel/?utm_source=einhorn-landing&amp;utm_medium=hinweis&amp;utm_campaign=wichtel-start" data-track="cta_clicked" data-ziel="wichtel"><span><b>Neu zur Adventszeit:</b> Wichtel Bommi – 8 Wichtelgeschichten statt 24 Tage Stress</span><span class="los">Ansehen →</span></a></div>
 <main data-variant="a">
   <header class="held">
     <h1>Eine Schatzsuche, die in eurer Straße spielt</h1>
@@ -186,6 +191,8 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
   });
   var kopf=document.querySelector('.marke [data-track]');
   if(kopf) kopf.addEventListener('click',function(){ track(kopf.dataset.track,{label:kopf.textContent.trim(),ziel:kopf.dataset.ziel||''}); });
+  var neu=document.querySelector('.neu [data-track]');
+  if(neu) neu.addEventListener('click',function(){ track(neu.dataset.track,{label:'Wichtel Bommi',ziel:neu.dataset.ziel}); });
   main.querySelectorAll('form.wl').forEach(function(f){
     f.addEventListener('submit',function(e){
       e.preventDefault(); var msg=f.querySelector('.wl-meldung'), btn=f.querySelector('button');
