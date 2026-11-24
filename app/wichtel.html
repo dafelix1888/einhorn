@@ -13,7 +13,7 @@
 // Seit UNICORN-177 hat jeder Schritt eine Adresse (#zeitplan, #geschichte-3 …): die zählt genauso.
 (function(){ try{
   var q=location.search, w=JSON.parse(localStorage.getItem('sj.wichtel')||'null');
-  if(/[?&](von=landing|vorbereiten=[1-8])(&|$)/.test(q) || /^#(auswahl|material-weg|zeitplan|material|vorbereiten|geschichte-[1-8])$/.test(location.hash) || (w && +w.schritt>0)) document.documentElement.className+=' vorgemerkt';
+  if(/[?&](von=landing|vorbereiten=[1-8]|fertig=[1-8])(&|$)/.test(q) || /^#(auswahl|material-weg|zeitplan|material|vorbereiten|geschichte-[1-8])$/.test(location.hash) || (w && +w.schritt>0)) document.documentElement.className+=' vorgemerkt';
 }catch(e){} })();
 </script>
 <style>
@@ -776,6 +776,8 @@
         var s0=Math.max(0, Math.min(6, +wahl.schritt||0));
         if(!s0 && /[?&]von=landing(&|$)/.test(location.search)) s0=1;
         if(!s0 && losWartet){ s0=1; unter={s:0}; }
+        // Aus der Kinder-Ansicht über „Fertig“ ohne Plan (UNICORN-201): gleich „Wie viele Geschichten?“, Zurück führt zum Wichtel-Start.
+        if(!s0 && !fertigNr && /[?&]fertig=[1-8](&|$)/.test(location.search)){ s0=1; unter={s:0}; }
         // Aus der Erinnerungs-Mail (UNICORN-139): ?vorbereiten=<Nr.> öffnet gleich den Aufbau dieser Geschichte.
         var vb=/[?&]vorbereiten=([1-8])(&|$)/.exec(location.search);
         start={s:vb ? 6 : s0, nr:vb ? +vb[1] : (s0===6 ? wahl.vorbNr : null), weg:[]};

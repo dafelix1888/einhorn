@@ -14,6 +14,8 @@
   /* Eigene Bühne; Farben und Buchschrift aus dem Thema in basis.css (UNICORN-173) */
   html, body { height:100%; }
   body { background:var(--buehne); font:20px/1.45 var(--schrift-geschichte, Georgia, "Times New Roman", serif); -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
+  /* Knöpfe in der Oberflächen-Schrift, Buchschrift nur für Buchtext und Briefe (UNICORN-201) */
+  button { font-family:var(--schrift, system-ui, -apple-system, "Segoe UI", sans-serif); }
   /* Laden und Fehler (UNICORN-170): nie ein leerer schwarzer Bildschirm */
   #s-laden, #s-fehler { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#f4ead8; font-size:1.05rem; background:var(--buehne); }
   #s-laden { animation:laden-rein var(--dauer-mittel) var(--dauer-mittel) both; }   /* schnelles Laden blitzt nicht */
