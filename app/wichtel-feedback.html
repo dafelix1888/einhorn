@@ -27,6 +27,8 @@
 <body>
 <!-- Feedback-Seite der Bommi-Mails (UNICORN-139, Texte von Marketer). Messung: wichtel_feedback_sent (UNICORN-140). ?m=1 nach der dritten Geschichte, ?m=2 nach dem Schluss.
      Ohne Anmeldung, ohne Namen: landet wie das Feedback zur App in meinungen (wo = wichtel). -->
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main>
   <div class="karte" id="karte">
     <img class="bommi" src="themen/wichtel/einstieg.jpg" alt="" onerror="this.remove()">
@@ -49,6 +51,13 @@
   <p class="leise">Ohne Namen, ohne Bezug zu eurem Konto. <a href="impressum.html">Impressum</a> · <a href="datenschutz.html#bommi">Datenschutz</a></p>
 </main>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script>
+// Kopfzeile (UNICORN-176): „Anmelden“ mit Bommis Worten statt „Erst deine Party speichern“
+if(window.Kopf && window.Konto) Kopf.anmelden=function(){ Konto.fenster(document.documentElement.getAttribute('data-thema')||'einhorn', { titel:'Anmelden', vorteile:false,
+  text:'Mit deiner E-Mail-Adresse. Wir schicken dir einen Code, kein Passwort. Hast du schon ein Konto von der Einhorn-Tour? Dann nimm dieselbe Adresse.',
+  wer:'<b>Deine</b> E-Mail-Adresse. Dorthin kommt der Code.', fertig:'Du bist angemeldet.' }); };
+</script>
 <script src="wichtel-messung.js"></script>
 <script>
 (function(){

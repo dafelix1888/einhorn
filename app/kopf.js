@@ -1,0 +1,50 @@
+// Kopfzeile für alle Eltern-Seiten (UNICORN-176): links „Schatzweg“, rechts „Alle Abenteuer“ und der Konto-Knopf.
+// Die Zeile steht statisch im HTML (Stil: .kopfzeile in basis.css), dieses Skript verdrahtet nur den Konto-Knopf:
+//   angemeldet       Kreis mit dem Anfangsbuchstaben der E-Mail, öffnet „Mein Bereich“ (Konto.bereich)
+//   nicht angemeldet „Anmelden“, öffnet denselben Bereich wie in der Übersicht (oder Kopf.anmelden, wenn die Seite das setzt)
+//   ohne Server      Knopf ausgeblendet
+// Läuft ohne Konto, ohne Server und ohne window.Bewegung und wirft nie eine Ausnahme. Einbinden nach konto.js.
+// Seiten dürfen setzen: Kopf.thema (Text oder Funktion, sonst data-thema am <html>, ?thema=… oder einhorn)
+// und Kopf.anmelden (Funktion für „Anmelden“, wenn die Seite ein eigenes Anmelde-Fenster hat).
+(function(root){
+  'use strict';
+  var K=root.Kopf=root.Kopf||{};
+  function knopf(){ try{ return document.querySelector('.kopfzeile .kopf-konto'); }catch(e){ return null; } }
+  function konto(){ try{ return root.Konto && root.Konto.aktiv && root.Konto.aktiv() ? root.Konto : null; }catch(e){ return null; } }
+  function thema(){
+    try{ var t=typeof K.thema==='function' ? K.thema() : K.thema; if(t) return String(t); }catch(e){}
+    var h=document.documentElement.getAttribute('data-thema'); if(h) return h;
+    var q=''; try{ q=(new URLSearchParams(location.search).get('thema')||'').replace(/[^a-z0-9-]/gi,''); }catch(e){}
+    return q||'einhorn';
+  }
+  function zeichnen(){
+    var b=knopf(); if(!b) return;
+    try{
+      var k=konto(); if(!k){ b.hidden=true; return; }
+      var s=k.angemeldet() ? k.sitzung() : null;
+      b.hidden=false;
+      if(s){
+        var span=document.createElement('span'); span.textContent=String(s.email||'?').charAt(0).toUpperCase();
+        b.classList.add('an'); b.setAttribute('aria-label','Mein Bereich'); b.textContent=''; b.appendChild(span);
+      } else {
+        b.classList.remove('an'); b.removeAttribute('aria-label'); b.textContent='Anmelden';
+      }
+    }catch(e){ b.hidden=true; }
+  }
+  function oeffnen(){
+    var k=konto(); if(!k) return;
+    try{
+      if(!k.angemeldet() && typeof K.anmelden==='function'){ K.anmelden(); return; }
+      k.bereich(thema());
+    }catch(e){ try{ if(root.FehlerMelden) root.FehlerMelden('Kopfzeile: '+(e && e.message), 'kopf.js'); }catch(x){} }
+  }
+  try{
+    document.addEventListener('click', function(ev){ var b=ev.target && ev.target.closest && ev.target.closest('.kopfzeile .kopf-konto'); if(b){ ev.preventDefault(); oeffnen(); } });
+    root.addEventListener('konto', zeichnen);
+    root.addEventListener('pageshow', zeichnen);
+    root.addEventListener('storage', function(ev){ if(!ev.key || /^sj\.konto/.test(ev.key)) zeichnen(); });
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', zeichnen);
+  }catch(e){}
+  zeichnen();
+  K.zeichnen=zeichnen; K.oeffnen=oeffnen;
+})(this);

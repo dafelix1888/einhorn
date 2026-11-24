@@ -16,6 +16,8 @@
 .held{position:relative}
 .held>h1{font-size:1.45rem;line-height:1.15;margin:0}
 .held>.leise{font-size:.92rem;margin-top:3px}
+.held-zeile{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.held-zeile .textknopf{margin:-12px 0;flex:0 0 auto;font-size:.92rem}   /* Tippfläche 44 px, Zeile bleibt flach */
 .held .countdown{position:absolute;top:-12px;right:14px;transform:rotate(3deg);background:var(--akzent);color:var(--auf-akzent);font-weight:800;border-radius:999px;padding:4px 11px;font-size:.82rem;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .bogen{position:relative;width:min(196px,58%);margin:6px auto 0}
 .bogen svg{display:block;width:100%;height:auto;overflow:visible}
@@ -223,6 +225,8 @@
 @media (max-width:420px){ .route-karte svg{width:110px;height:76px} }
 .ersatz-hinweis{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.12);font-size:.92rem}
 </style></head><body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main class="seite" id="seite"><p class="leise">Lädt …</p></main>
 <div class="toast" id="toast" hidden></div>
 <script src="planer-kern.js"></script>
@@ -232,6 +236,7 @@
 <script src="einfuehrung.js"></script>
 <script src="weg.js"></script>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
 <script src="namen-kern.js"></script>
 <script src="namen.js"></script>
 <script>
@@ -545,7 +550,7 @@
     var fertig=l.filter(function(a){ return a.fertig; }).length, rest=l.length-fertig;
     var cd=tage==null?'':tage>1?'noch '+tage+' Tage':tage===1?'morgen':tage===0?'heute':'';
     var held=(tour.figuren && tour.figuren[0])||{}, wessen=esc(genitiv(held.name||'Funkel')), bild=held.bild||info.heldBild||info.cover;
-    var h='<div class="oben"><span class="marke-sw">Schatzweg</span><span style="display:flex;gap:14px;font-size:.86rem;white-space:nowrap"><a class="textknopf" href="#" id="aendern">Ändern</a><a class="textknopf" href="./">Alle Abenteuer</a></span></div>';
+    var h='';   // „Schatzweg“ und „Alle Abenteuer“ stehen in der Kopfzeile (UNICORN-176), „Ändern“ in der Datumszeile der Party
     var dat=Party.datum(p);
     // Zustand „Gefeiert“ (UNICORN-75): sobald die Tour auf diesem Gerät zu Ende gespielt ist, sonst zwei Stunden nach Beginn
     var vorbei=(dat && Date.now()>dat.getTime()+120*60000) || !!p.tourEnde;
@@ -559,7 +564,7 @@
       : rest ? '<b>'+fertig+' von '+l.length+' Bögen leuchten.</b> Noch '+rest+', dann ist '+wessen+' Regenbogen wieder da.'
       : '<b>Alle Bögen leuchten!</b> Am Partytag öffnest du nur noch „Startklar“.';
     h+='<section class="held" aria-label="'+fertig+' von '+l.length+' Schritten erledigt">'+
-      (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise">'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</div>'+
+      (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise held-zeile"><span>'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</span><a class="textknopf" href="#" id="aendern">Ändern</a></div>'+
       '<div class="bogen'+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
         (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||'Funkel')+' anhören"><img src="'+esc(bild)+'" alt=""></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt=""></span>')+
         (gefeiert>=0?FUNKEN:'')+'</div>'+
@@ -1020,7 +1025,7 @@
   function fremdAnsicht(){
     entwurf=null;
     var n=party.kind&&party.kind.name ? genitiv(party.kind.name)+' Party' : 'Diese Party';
-    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="landing.html" data-zurueck="landing.html">← Zurück</a><span class="marke-sw">Schatzweg</span></div>'+
+    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="landing.html" data-zurueck="landing.html">← Zurück</a></div>'+
       '<div class="stapel"><h1>'+esc(n)+'</h1>'+
       '<p class="leise">Diese Party ist über einen Link auf diesem Gerät und gehört jemand anderem. Ansehen und spielen geht, bearbeiten und Links teilen kann nur, wer sie angelegt hat.</p>'+
       '<a class="knopf breit" href="spiel.html?thema='+thema+'">Zur Tour</a>'+
@@ -1039,7 +1044,7 @@
       Konto.holen().then(function(){ party=Party.lesen(thema); if(party) uebersicht(); else waehlen(true); }, function(){ waehlen(true); });
       return;
     }
-    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="landing.html" data-zurueck="landing.html">← Zurück</a><span class="marke-sw">Schatzweg</span></div>'+
+    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="landing.html" data-zurueck="landing.html">← Zurück</a></div>'+
       '<div class="stapel"><h1>Deine Party</h1>'+
       '<p class="leise">Schon eine Party geplant, zum Beispiel auf einem anderen Handy? Melde dich an, dann holen wir sie auf dieses Gerät.</p>'+
       (nichtsGefunden ? '<p class="leise" style="color:var(--achtung)">Unter dieser E-Mail-Adresse ist noch keine Party gespeichert.</p>' : '')+
