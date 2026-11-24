@@ -70,11 +70,11 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(mitRoute.length>0 && mitRoute.every(h=>/^party\.html/.test(h)), 'Katalog mit Route: alle Wege → Party, kein „Spiel öffnen“ ('+mitRoute.join(', ')+')');
 
   // 7b) Landingpage „Meine Party“ (MAR-58): ohne Party → Auswahl Anmelden/Neue Party; mit Party → Übersicht
-  p=await neu(); await p.goto(B+'landing.html'); await klick(p,'.marke a.mein');
+  p=await neu(); await p.goto(B+'landing.html'); await klick(p,'.kopfzeile a[data-ziel="meine_party"]');
   await p.waitForSelector('#holen', {timeout:8000}).catch(()=>{});
   ok(pfad(p.url()).startsWith('party.html') && await p.locator('#holen').count()===1, 'Landing „Meine Party“ ohne Party → Anmelden und Party holen');
   ok(await p.locator('a[href^="planer.html"]', {hasText:'Neue Party planen'}).count()===1, 'Auswahl bietet „Neue Party planen“ → Planer');
-  p=await neu({'sj.party.einhorn':PARTY}); await p.goto(B+'landing.html'); await klick(p,'.marke a.mein');
+  p=await neu({'sj.party.einhorn':PARTY}); await p.goto(B+'landing.html'); await klick(p,'.kopfzeile a[data-ziel="meine_party"]');
   await p.waitForSelector('#seite .held, #seite .oben', {timeout:10000}).catch(()=>{});   // „Schatzweg“ steht jetzt in der Kopfzeile (UNICORN-176)
   ok(/Mias Einhorn/.test(await p.locator('#seite').innerText()), 'Landing „Meine Party“ mit Party → Party-Übersicht');
 
