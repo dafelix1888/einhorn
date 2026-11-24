@@ -17,11 +17,11 @@ const SEITEN=[
   ['planer.html', '/app/planer.html?thema=einhorn', '#variante'],
   ['bereit.html', '/app/bereit.html?thema=einhorn', '#liste'],
   ['druck.html', '/app/druck.html?thema=einhorn', '#drucken'],
-  ['vorausgeher.html', '/app/vorausgeher.html?thema=einhorn', '.fokus'],
   ['wichtel.html', '/app/wichtel.html', '#los'],
   ['wichtel-feedback.html', '/app/wichtel-feedback.html?m=1', '#senden'],
 ];
-const KINDER=[['spiel.html','/app/spiel.html?thema=einhorn'],['wichtel-kind.html','/app/wichtel-kind.html']];
+// Ohne Kopfzeile: Kinder-Ansichten und die Seite für den Vorausgeher (Helfer sehen nie den Katalog, UNICORN-25)
+const KINDER=[['spiel.html','/app/spiel.html?thema=einhorn'],['wichtel-kind.html','/app/wichtel-kind.html'],['vorausgeher.html','/app/vorausgeher.html?thema=einhorn']];
 
 // ---------- Im HTML: statisch, einmal, Skript nach konto.js; Kinder-Ansichten ohne ----------
 for(const [s] of SEITEN){
@@ -101,7 +101,7 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
 
   // Angemeldet: Kreis mit Anfangsbuchstaben, öffnet „Mein Bereich“
   await p.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'})));
-  for(const [s, url, warte] of [SEITEN[0], SEITEN[3], SEITEN[6]]){
+  for(const [s, url, warte] of [SEITEN[0], SEITEN[3], SEITEN[5]]){
     await p.goto(B+url); await p.waitForSelector(warte, {state:'attached'}).catch(()=>{});
     const t=await p.locator('.kopfzeile .kopf-konto').evaluate(e=>({t:e.textContent.trim(), an:e.classList.contains('an'), l:e.getAttribute('aria-label'), h:e.getBoundingClientRect().height}));
     ok(t.t==='E' && t.an && t.l==='Mein Bereich' && t.h>=44, s+': angemeldet Kreis „E“ („Mein Bereich“)');
@@ -130,7 +130,7 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   await c2.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
   await c2.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
   const q=await c2.newPage(); q.on('pageerror', e=>fehler.push('ohne Server '+q.url().split('/').pop()+': '+e.message));
-  for(const [s, url, warte] of [SEITEN[0], SEITEN[1], SEITEN[6], SEITEN[7]]){
+  for(const [s, url, warte] of [SEITEN[0], SEITEN[1], SEITEN[5], SEITEN[6]]){
     await q.goto(B+url); await q.waitForSelector(warte, {state:'attached'}).catch(()=>{}); await q.waitForTimeout(200);
     const r=await q.evaluate(()=>({k:document.querySelector('.kopfzeile .kopf-konto').hidden, l:!!document.querySelector('.kopfzeile .kopf-link'), h:document.querySelector('.kopfzeile').getBoundingClientRect().height}));
     ok(r.k && r.l && Math.abs(r.h-hoehen[s])<=1, s+': ohne Server kein Konto-Knopf, gleiche Höhe');

@@ -86,13 +86,12 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.party.einhorn':PARTY, 'sj.plan.einhorn':PLAN}); await p.goto(B+'bereit.html?thema=einhorn');
   ok(/party\.html\?thema=einhorn/.test(await p.getAttribute('a.heim-link','href',{timeout:90000})), 'Bereit: Haus-Symbol → Party');
 
-  // 10) Gäste und Helfer: nie Katalog. Ausnahme seit UNICORN-176: die gemeinsame Kopfzeile der Eltern-Seiten, die auch auf
-  //     vorausgeher.html steht (laut Ticket). Außerhalb der Kopfzeile bleibt es dabei; Einladung und Spiel haben gar keine.
+  // 10) Gäste und Helfer: nie Katalog, auch keine Kopfzeile (UNICORN-25, UNICORN-176).
   for(const s of ['einladung.html','vorausgeher.html','spiel.html?thema=einhorn']){
     const q=await neu(); await q.goto(B+s, {waitUntil:'domcontentloaded'}); await q.waitForTimeout(800);
-    const kat=await q.$$eval('a', as=>as.filter(a=>a.offsetParent!==null && !a.closest('.kopfzeile') && /^(\.\/|index\.html|\/app\/(index\.html)?)(#|$)/.test(a.getAttribute('href')||'')).length);
-    ok(kat===0, s+': kein sichtbarer Link in den Katalog (außer in der Kopfzeile)');
-    if(!/vorausgeher/.test(s)) ok(await q.locator('.kopfzeile').count()===0, s+': keine Kopfzeile');
+    const kat=await q.$$eval('a', as=>as.filter(a=>a.offsetParent!==null && /^(\.\/|index\.html|\/app\/(index\.html)?)(#|$)/.test(a.getAttribute('href')||'')).length);
+    ok(kat===0, s+': kein sichtbarer Link in den Katalog');
+    ok(await q.locator('.kopfzeile').count()===0, s+': keine Kopfzeile');
   }
   // 11) Spiel ohne Party: unten „Party planen“ (UNICORN-71); mit Party zeigt es auf die Party
   p=await neu(); await p.goto(B+'spiel.html?thema=einhorn', {waitUntil:'domcontentloaded'}); await p.waitForTimeout(800);
