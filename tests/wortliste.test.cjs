@@ -17,6 +17,7 @@ const VERBOTEN=[
   [/Elternbereich/, '„Erwachsene“ → „Einrichten“'],
   [/Einkaufsliste/, 'Material'],
   [/Bastelliste/, 'Packliste oder Basteln'],
+  [/Download/, '„Alles herunterladen“ und „Ohne Internet“ (UNICORN-181)'],
 ];
 for(const [re, statt] of VERBOTEN){
   const funde=[];

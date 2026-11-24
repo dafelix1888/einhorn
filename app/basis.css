@@ -3,7 +3,7 @@
    Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">. Farbwerte stehen nur hier (tests/basis.test.cjs).
    Einbinden: <link rel="stylesheet" href="basis.css"> im <head>, vor den eigenen Stilen (nie per Skript nachladen).
    Bauteile: .knopf (.leer .klein .mittel .breit .still), .textknopf, .karte, .wahlkarte, .fortschritt-schritte,
-   .fortschritt-stand, .hinweis, .unten, .toast, .kopfzeile (app/kopf.js), .zustand-laedt und .zustand (app/zustand.js). Bewegung: app/bewegung.js (Bewegung.wechsel). */
+   .fortschritt-stand, .hinweis, .unten, .toast, .ohne-netz und .ladebalken (app/ohne-netz.js), .kopfzeile (app/kopf.js), .zustand-laedt und .zustand (app/zustand.js). Bewegung: app/bewegung.js (Bewegung.wechsel). */
 
 /* ---------- Farben und feste Werte: Einhorn (Grundwerte) ---------- */
 :root{
@@ -141,6 +141,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .zustand b{font-size:var(--groesse-5);line-height:1.25}
 .zustand p{margin:0;color:var(--leise)}
 .zustand .knopf{text-decoration:none}
+
+/* ---------- Ohne Internet (UNICORN-181): ein Baustein für alle Abenteuer, Logik und Wörter in app/ohne-netz.js ----------
+   <div class="ohne-netz" data-zustand="offen"><h3>Ohne Internet</h3><p class="on-text"></p><p class="on-netz" hidden></p>
+     <div class="ladebalken" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+     <button class="knopf leer on-knopf" type="button">Alles herunterladen</button></div>
+   Vier Zustände über data-zustand: offen, laedt, fertig, abgebrochen. Der Balken hält immer seinen Platz (nichts springt)
+   und wächst über transform; bei „weniger Bewegung“ ohne Übergang (Block oben). Als Zeile in einer Liste: nur .ladebalken nutzen. */
+.ohne-netz{background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:10px 14px 12px;margin:14px 0 4px}
+.ohne-netz h3{margin:.1em 0 .3em;font-size:var(--groesse-4)}
+.ohne-netz p{margin:0 0 6px}
+.ohne-netz .on-text{min-height:calc(2em * 1.45)}   /* zwei Zeilen Platz: „Lädt: x von y MB.“ ist kürzer als der Satz davor */
+.ohne-netz .on-netz{color:var(--leise);font-size:var(--groesse-2)}
+.ohne-netz .on-knopf{margin-top:6px}
+.ladebalken{height:8px;border-radius:4px;background:var(--linie);overflow:hidden;margin:8px 0}
+.ladebalken>i{display:block;height:100%;width:100%;background:var(--gut);transform:scaleX(0);transform-origin:left center;transition:transform var(--dauer-mittel) linear}
+[data-zustand]:not([data-zustand="laedt"])>.ladebalken,[data-zustand]:not([data-zustand="laedt"]) .mehr>.ladebalken{visibility:hidden}
+[data-zustand="fertig"]>.ladebalken{display:none}
 
 /* ---------- Kopfzeile (UNICORN-176): eine Zeile oben auf allen Eltern-Seiten beider Abenteuer ----------
    Links „Schatzweg“ (nach Hause, zur Übersicht), rechts „Alle Abenteuer“ und der Konto-Knopf. Steht statisch im HTML,
