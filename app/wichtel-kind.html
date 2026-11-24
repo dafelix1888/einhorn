@@ -363,7 +363,13 @@
       ersatz:m.ersatz, weiter:$('weiter'), zurueck:$('zurueck'), punkte:$('punkte'), seitenzahl:$('seitenzahl'),
       merken:{ schluessel:'sj.wichtel.seite', id:String(nr) },
       beiInhalt:function(i){ $('video-nochmal').hidden=!(i===0 && videoOk); }, beiSeite:seiteGewechselt, beiLandung:seiteGelandet });
+    leiseSetzen();
   }
+  // Beim Vorlesen tritt der Text zurück (UNICORN-197 B): Bild groß, Text klein und blass. Ein Tipp auf den Text holt ihn groß
+  // zurück, bis „Vorlesen aus“. Ohne Vorlesen bleibt alles wie bisher.
+  var textGross=false;
+  function leiseSetzen(){ if(buch) buch.leise(vorlesenAn && !textGross); }
+  $('blatt').querySelector('.teil-text').addEventListener('click', function(){ if(buch && buch.istLeise){ textGross=true; leiseSetzen(); } });
   function seiteGewechselt(i, info){
     blaetternAbbrechen(); ton.pause(); lesezeichenWeg(); $('halte-hinweis').hidden=true;   // nie Ton einer anderen Seite (UNICORN-195)
     $('leiste-lesen').hidden=info.schluss; $('leiste-schluss').hidden=!info.schluss;
@@ -423,6 +429,8 @@
     vorlesenAn=an; schreib('sj.wichtel.vorlesen', an);
     $('vorlesen').setAttribute('aria-pressed', String(an));
     $('vorlesen').textContent=an ? 'Vorlesen aus' : 'Bommi liest vor';
+    if(!an) textGross=false;
+    leiseSetzen();
   }
   $('vorlesen').onclick=function(){
     vorlesenSetzen(!vorlesenAn);
