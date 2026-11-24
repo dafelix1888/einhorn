@@ -32,7 +32,7 @@ for(const paket of Object.keys(M.pakete)) for(const szen of Object.keys(M.szenar
 const ganzKauf=WK.einkauf(plan('ganz','kaufen'));
 ok(ganzKauf.kaufen.find(a=>a.id==='tuer').link==='https://www.amazon.de/dp/B0DB8DTL6W', 'Tür-Set verlinkt auf B0DB8DTL6W');
 ok(ganzKauf.kaufen.find(a=>a.id==='papier').link==='https://www.amazon.de/s?k=druckerpapier+160g+a4', 'Papier verlinkt auf die Suche');
-ok(ganzKauf.ohnePreis===2, 'Alles kaufen: Papier und Waschtag ohne Preis');
+ok(ganzKauf.ohnePreis===1, 'Alles kaufen: nur Papier ohne Preis (Waschtag 9,99 €, UNICORN-189)');
 ok(/drei Jahren/.test(M.kleinteile), 'Kleinteile-Hinweis: nicht unter drei Jahren');
 
 // 2. Druckvorlagen als ein PDF
