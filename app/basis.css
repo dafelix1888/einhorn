@@ -3,7 +3,7 @@
    Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">. Farbwerte stehen nur hier (tests/basis.test.cjs).
    Einbinden: <link rel="stylesheet" href="basis.css"> im <head>, vor den eigenen Stilen (nie per Skript nachladen).
    Bauteile: .knopf (.leer .klein .mittel .breit .still), .textknopf, .karte, .wahlkarte, .fortschritt-schritte,
-   .fortschritt-stand, .hinweis, .unten, .toast, .kopfzeile (app/kopf.js). Bewegung: app/bewegung.js (Bewegung.wechsel). */
+   .fortschritt-stand, .hinweis, .unten, .toast, .kopfzeile (app/kopf.js), .zustand-laedt und .zustand (app/zustand.js). Bewegung: app/bewegung.js (Bewegung.wechsel). */
 
 /* ---------- Farben und feste Werte: Einhorn (Grundwerte) ---------- */
 :root{
@@ -123,6 +123,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- Kurze Meldung unten ---------- */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:var(--ecke-feld);background:var(--text);color:var(--bg);font-size:var(--groesse-2)}
+
+/* ---------- Zustände (UNICORN-182): Lädt, Leer, Fehler nach einem Muster, gebaut von app/zustand.js ----------
+   Lädt: Platzhalter in der Form des Inhalts, erscheint erst nach 300 ms (schnelles Laden blitzt nicht), Platz ist sofort reserviert.
+   Leer und Fehler: ein Satz, ein leiser Satz darunter, ein Knopf. Rohe Meldungen nie auf den Bildschirm. */
+@keyframes zustand-zeigen{from{visibility:hidden}}
+@keyframes zustand-puls{50%{opacity:.5}}
+.zustand-laedt{display:grid;gap:var(--raum-3);padding:var(--raum-4) 0;animation:zustand-zeigen 0s 300ms both}
+.zustand-laedt i{display:block;height:1rem;border-radius:var(--ecke-feld);background:var(--linie);animation:zustand-puls 1.4s ease-in-out infinite}
+.zustand-laedt:has(.z-titel){min-height:100vh}   /* ganze Seite lädt: Fuß steht schon unten, nichts springt, wenn der Inhalt kommt */
+.zustand-laedt .z-titel{height:1.8rem;width:60%}
+.zustand-laedt .z-zeile{width:85%}
+.zustand-laedt .z-zeile.kurz{width:55%}
+.zustand-laedt .z-karte{height:88px;border-radius:var(--ecke-karte)}
+@media (prefers-reduced-motion:reduce){ .zustand-laedt i{animation:none} }
+.zustand{display:grid;gap:var(--raum-3);justify-items:start;padding:var(--raum-5) 0}
+.zustand b{font-size:var(--groesse-5);line-height:1.25}
+.zustand p{margin:0;color:var(--leise)}
+.zustand .knopf{text-decoration:none}
 
 /* ---------- Kopfzeile (UNICORN-176): eine Zeile oben auf allen Eltern-Seiten beider Abenteuer ----------
    Links „Schatzweg“ (nach Hause, zur Übersicht), rechts „Alle Abenteuer“ und der Konto-Knopf. Steht statisch im HTML,
