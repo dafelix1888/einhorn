@@ -67,7 +67,7 @@ for(const t of ['Wichteltür','Willkommensschild','Waschmittel-Etiketten','Baust
   ok(/Oder selbst/.test(await p.locator('#kauf').innerText()), 'Ersatz steht daneben');
   ok(await p.locator('#bast li').count()===3, 'Basteln je Geschichte');
   ok(await p.locator('#vorlagen').getAttribute('href')==='themen/wichtel/druckvorlagen.pdf', 'Link zu den Druckvorlagen');
-  ok(/drei Jahren/.test(await p.locator('#kleinteile').innerText()), 'Kleinteile-Hinweis sichtbar');
+  ok(/nichts für Kinder unter 3\./.test(await p.locator('#kleinteile').innerText()) && /drei Jahren/.test(await p.locator('#kleinteile').textContent()), 'Kleinteile-Hinweis: eine Zeile, der Rest hinter „Mehr“ (UNICORN-197)');
   await p.click('[data-weg=selbst]');
   ok(await p.locator('#kauf li[data-id]').count()===0 && /kauft nichts/.test(await p.locator('#mat-zeile').innerText()), 'Selbst: nichts zu bestellen');
   await p.click('[data-weg=kaufen]');
