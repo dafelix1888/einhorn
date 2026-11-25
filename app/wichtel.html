@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d1712">
+<!-- App-Datei für den Home-Bildschirm (UNICORN-196 Teil 2): ohne Browserleiste, auch auf dem iPhone -->
+<link rel="manifest" href="wichtel.webmanifest">
+<link rel="apple-touch-icon" href="symbol/wichtel-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bommi">
 <title>Wichtel Bommi · Schatzweg</title>
 <link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <script>
@@ -52,6 +58,7 @@
   .konto label { display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-top:6px; }
   .konto input { width:22px; height:22px; margin:1px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
   section .hinweis { margin:10px 0; }
+  .home-hinweis p { margin:6px 0 0; } .home-hinweis b { display:block; } .teilen-zeichen { vertical-align:-3px; }
     h3 { font-size:1.08rem; margin:1.1em 0 .3em; }
   ul.kauf, ul.bast { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:8px; }
   ul.kauf li, ul.bast li { background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:10px 14px; }
@@ -261,6 +268,13 @@
     <div class="weg-zeile"><span id="vorb-weg-text"></span><button class="textknopf" type="button" id="vorb-weg-aendern" aria-expanded="false" aria-controls="vorb-wege">Ändern</button></div>
     <div class="wahlkarten" id="vorb-wege" role="group" aria-label="Material-Weg" hidden></div>
     <div class="weg-wechsel" id="wechsel-vorb" role="status" hidden></div>
+    <!-- Ohne Leiste auf iPhone und iPad (UNICORN-196 Teil 2): Safari kennt dort kein Vollbild für Seiten, nur über den Home-Bildschirm.
+         Vor „Alles herunterladen“, weil die App vom Home-Bildschirm eigenen Speicher hat. Nur auf Apple-Geräten im Browser sichtbar. -->
+    <div class="hinweis home-hinweis" id="home-hinweis" hidden>
+      <b>Ohne Leiste am iPhone und Tablet</b>
+      <p>Unten auf Teilen tippen <svg class="teilen-zeichen" viewBox="0 0 20 24" width="16" height="19" aria-label="Teilen" role="img"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5M6 10H3v12h14V10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>, dann „Zum Home-Bildschirm“. Bommi startet dann dort ohne Leiste.</p>
+      <p>Danach in der neuen App einmal anmelden und „Alles herunterladen“.</p>
+    </div>
     <!-- Baustein „Ohne Internet“ (UNICORN-181): Stil im Grundstil, Wörter und Zustände aus ohne-netz.js -->
     <div class="ohne-netz" id="laden" data-zustand="offen" hidden>
       <h3>Ohne Internet</h3>
@@ -803,6 +817,15 @@
         else kontoZeichnen();
       });
     });
+})();
+</script>
+<script>
+// Hinweis „Ohne Leiste“ (UNICORN-196 Teil 2): nur auf iPhone und iPad im Browser, nicht in der App vom Home-Bildschirm
+(function(){
+  var n=navigator, ua=n.userAgent||'';
+  var apple=/iPhone|iPad|iPod/.test(ua) || (n.platform==='MacIntel' && n.maxTouchPoints>1);
+  var app=n.standalone===true || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+  var h=document.getElementById('home-hinweis'); if(h) h.hidden=!(apple && !app);
 })();
 </script>
 </body>

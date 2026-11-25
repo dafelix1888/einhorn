@@ -3,8 +3,10 @@
 //   Kino.einrichten({ start:[knopf, …], medien:[audio, video, …] })
 //   start:  Tipp darauf öffnet das Vollbild (im selben Tipp, sonst lässt der Browser es nicht zu)
 //   medien: solange eins davon läuft, bleibt der Bildschirm an; nach Pause oder Ende kurz danach wieder frei
+//   Kino.wach('vorlesen', true|false): eigener Grund, den Bildschirm anzulassen (z. B. zwischen zwei Seiten beim Vorlesen).
+//   Alle Gründe teilen sich eine Sperre (Teil 2: vorher hatte das Vorlesen eine eigene, UNICORN-195).
 (function(root){
-  var doc=root.document, sperre=null, will=false, uhr=null, knopf=null, gewollt=false, medien=[];
+  var doc=root.document, gruende={}, sperre=null, will=false, uhr=null, knopf=null, gewollt=false, medien=[];
   var NACH_PAUSE=1500, NACH_ENDE=4000;   // zwischen zwei Seiten beim Vorlesen nicht kurz freigeben
 
   // ---------- Vollbild ----------
@@ -51,8 +53,14 @@
     var l=sperre; sperre=null;
     if(l && l!=='kommt') try{ l.release(); }catch(x){}
   }
-  function laeuftEtwas(){ return medien.some(function(m){ return m && !m.paused && !m.ended; }); }
-  function pruefen(nach){ clearTimeout(uhr); if(laeuftEtwas()) halten(); else uhr=setTimeout(function(){ if(!laeuftEtwas()) loslassen(); }, nach); }
+  function grundDa(){ for(var k in gruende) if(gruende[k]) return true; return false; }
+  function laeuftEtwas(){ return grundDa() || medien.some(function(m){ return m && !m.paused && !m.ended; }); }
+  // Grund an: sofort halten. Grund aus: frei, sobald auch kein Video oder Ton mehr läuft (ohne Wartezeit, wenn nichts läuft)
+  function wachGrund(name, an){
+    gruende[name]=!!an;
+    if(an) halten(); else pruefen(0);
+  }
+  function pruefen(nach){ clearTimeout(uhr); if(laeuftEtwas()) halten(); else if(!nach) loslassen(); else uhr=setTimeout(function(){ if(!laeuftEtwas()) loslassen(); }, nach); }
   // Nach dem Zurückkehren (Tab, Sperre) gibt der Browser die Sperre selbst frei: neu anfragen, wenn noch etwas läuft
   doc.addEventListener('visibilitychange', function(){ if(doc.visibilityState==='visible' && will) halten(); });
 
@@ -71,5 +79,5 @@
   }
 
   root.Kino={ einrichten:einrichten, vollbild:vollbild, verlassen:verlassen, istVoll:istVoll, kann:kann,
-    wach:function(){ return will; }, _sperre:function(){ return sperre; } };
+    wach:function(name, an){ if(arguments.length>1) return wachGrund(name, an); return name ? !!gruende[name] : will; }, _sperre:function(){ return sperre; } };
 })(typeof window!=='undefined' ? window : this);
