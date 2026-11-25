@@ -1,6 +1,6 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
+<!doctype html><html lang="de" data-thema="plattform"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F0B17">
+<meta name="theme-color" content="#141416">
 <title>Schatzweg · Schatzsuchen zum Kindergeburtstag</title>
 <link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <style>
@@ -97,7 +97,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .folgen .zeit{color:var(--leise);font-size:.88rem;white-space:nowrap}
 .figuren{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px}
 .figur{flex:0 0 150px;text-align:center}
-.figur .kreis{width:130px;height:130px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:3rem;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.4);background:radial-gradient(circle at 50% 35%,#3A2F4F,#231C30);overflow:hidden;transition:transform var(--dauer-mittel)}
+.figur .kreis{width:130px;height:130px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:3rem;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.4);background:radial-gradient(circle at 50% 35%,var(--hover),var(--karte));overflow:hidden;transition:transform var(--dauer-mittel)}
 .figur .kreis img{width:100%;height:100%;object-fit:cover;display:block}
 .figur:hover .kreis{transform:scale(1.04)}
 .figur b{display:block;font-size:.98rem}
@@ -112,7 +112,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .fig-link{flex:0 0 100px;text-align:center;text-decoration:none;border-radius:12px;padding:6px 2px}
 .fig-link:hover{background:var(--karte)}
 .fig-bild{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:2rem;font-weight:800;color:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.fig-bild{background:radial-gradient(circle at 50% 35%,#3A2F4F,#231C30)!important}
+.fig-bild{background:radial-gradient(circle at 50% 35%,var(--hover),var(--karte))!important}
 .fig-bild img{width:100%;height:100%;object-fit:cover;display:block}
 .fig-bild img.cover{transform:scale(1.4);transform-origin:50% 72%}   /* nur Cover ohne eigenes Bild: auf die Figur zoomen */
 .fig-link b{display:block;font-size:.9rem;font-weight:600;line-height:1.2}
@@ -188,7 +188,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .meinung-karte b{display:block;font-size:1.1rem}
 .meinung-karte span{display:block;color:var(--leise);font-size:.9rem}
 .mk-sterne{display:flex;justify-content:center;gap:2px;margin:8px 0 6px}
-.mk-sterne button{width:52px;height:52px;padding:5px;border:0;background:none;color:#4A4060;border-radius:14px;cursor:pointer;transition:transform var(--dauer-kurz),color var(--dauer-kurz)}
+.mk-sterne button{width:52px;height:52px;padding:5px;border:0;background:none;color:color-mix(in srgb,var(--leise) 35%,var(--karte));border-radius:14px;cursor:pointer;transition:transform var(--dauer-kurz),color var(--dauer-kurz)}
 .mk-sterne button.an{color:#FFD166}
 .mk-sterne button:hover,.mk-sterne button:focus-visible{color:#FFE3A1}
 .mk-sterne button:active{transform:scale(1.15)}
@@ -357,7 +357,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   }
   function kachel(t){
     var frei=verfuegbar(t);
-    return '<a class="kachel'+(frei?'':' bald')+'" href="#/abenteuer/'+t.id+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
+    return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" href="#/abenteuer/'+t.id+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
       '<span class="marke-oben'+(frei&&t.preis==='Kostenlos'?' frei':'')+'">'+(frei?esc(t.preis||'Verfügbar'):'Bald')+'</span>'+
       (frei?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
       '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p></a>';
@@ -392,7 +392,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     if(tp){
       var pa=party(tp.id), l=Party.aufgaben(pa, TOUR[tp.id], plan(tp.id)), n=Party.naechste(l), fertig=l.filter(function(a){ return a.fertig; }).length, tage=Party.tageBis(pa);
       var status=tage!=null && tage<0 ? 'Gefeiert' : tage===0 ? 'Heute ist es so weit' : !n ? 'Alles bereit' : 'In Planung', gt=gaesteStand(tp.id);
-      h+='<section class="meine" aria-label="Deine Party"><div class="m-oben"><h2>Deine Party</h2><span class="m-status'+(n&&tage!==0?'':' gut')+'">'+status+'</span></div>'+
+      h+='<section class="meine" data-welt="'+tp.id+'" aria-label="Deine Party"><div class="m-oben"><h2>Deine Party</h2><span class="m-status'+(n&&tage!==0?'':' gut')+'">'+status+'</span></div>'+
         '<a class="m-kopf" href="party.html?thema='+tp.id+'">'+miniBogen(l)+'<span style="min-width:0"><b>'+esc(partyName(pa))+'</b>'+
         '<span class="unter0">'+esc(Party.datumText(Party.datum(pa)))+' · '+esc(pa.start)+' Uhr</span></span></a>'+
         '<div class="m-chips"><span>'+esc(countdown(pa))+'</span><span>'+fertig+' von '+l.length+' Schritten</span><span id="m-gaeste"'+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
@@ -402,14 +402,14 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     }
     var t=THEMEN.filter(verfuegbar)[0];
     if(t && tp){
-      h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Dein Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
+      h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Dein Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button>':'')+'</div></section>';
     } else if(t){
       var pa2=party(t.id), tour=TOUR[t.id]||{};
       // kompakt (UNICORN-128): nimmt nicht mehr den ganzen Bildschirm ein; „Jetzt spielbar · 1 Abenteuer“ und „Bald“ direkt darunter zeigen, dass es das eine ist
       var anzahl=THEMEN.filter(verfuegbar).length;
-      h+='<h2 class="start-k">Jetzt spielbar <span>'+(anzahl===1?'unser erstes Abenteuer':anzahl+' Abenteuer')+'</span></h2>'+
-        '<section class="buehne" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
+      h+='<h2 class="start-k">Jetzt spielbar'+(anzahl>1?' <span>'+anzahl+' Abenteuer</span>':'')+'</h2>'+
+        '<section class="buehne" data-welt="'+t.id+'" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
         (t.preis?'<span class="frei">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
         '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+ziel(t.id)+'">'+(pa2?'Zur Party':'Party planen')+'</a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, 21 Sek.</span>':'')+'</div></div></section>'+
@@ -446,7 +446,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   function detailZeigen(id){
     var t=thema(id); if(!t){ location.hash='#/'; return; }
     var tour=TOUR[id], p=plan(id), gemerkt=merkliste().indexOf(id)>=0;
-    var h='<div style="--farbe:'+t.farbe+'">'+
+    var h='<div data-welt="'+t.id+'" style="--farbe:'+t.farbe+'">'+
       '<div class="held"><img src="'+t.cover+'" alt=""><div><div class="art">Schatzsuche'+(verfuegbar(t)?'':' · bald verfügbar')+'</div><h1>'+esc(t.titel)+'</h1>'+
       '<div class="wer">'+esc(t.held)+' <span>· '+esc(t.alter)+' · '+t.stationen+' Stationen · ca. '+t.minuten+' min</span></div></div></div>'+
       '<div class="aktion">'+
