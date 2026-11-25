@@ -25,7 +25,10 @@
     if(!ziel) for(var j=0;j<localStorage.length;j++){ var k2=localStorage.key(j); if(/^sj\.plan\./.test(k2)){ var p=JSON.parse(localStorage.getItem(k2)); if(p && p.stationen && p.stationen.length>1){ ziel=k2.slice(8); break; } } }
   }catch(e){}
   if(ziel && !/^[a-z0-9-]+$/.test(ziel)) ziel=null;
-  location.replace(/^#(tour|einrichten)$/.test(h) ? 'app/spiel.html?thema=einhorn'+h : ziel ? 'app/party.html?thema='+ziel : 'app/landing.html'+location.search);
+  // Wichtel begonnen (nach „Los geht's“), keine Party → ihre Wichtel-Seite (UNICORN-204)
+  var wichtel=false;
+  if(!ziel) try{ var w=JSON.parse(localStorage.getItem('sj.wichtel')); wichtel=!!(w && +w.schritt>0); }catch(e){}
+  location.replace(/^#(tour|einrichten)$/.test(h) ? 'app/spiel.html?thema=einhorn'+h : ziel ? 'app/party.html?thema='+ziel : wichtel ? 'app/wichtel.html' : 'app/landing.html'+location.search);
 })();
 </script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0F0B17;color:#F5F2FA;font:18px/1.5 "Avenir Next","Trebuchet MS",Arial,sans-serif}a{color:#A78BFA}</style>

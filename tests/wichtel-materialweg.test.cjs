@@ -1,5 +1,5 @@
 // Wichtel Bommi, Eltern-Seite (UNICORN-179): Material-Weg wählen wie die Spielart der Schatzsuche.
-// Dieselbe Wahl-Karte an drei Stellen (Schritt 2, „Material besorgen“, „Vorbereiten“) mit Kosten, Aufwand und „Bestellen bis“;
+// Dieselbe Wahl-Karte an drei Stellen (Schritt 2, „Material besorgen“, „Vorbereiten“) mit Kosten und Aufwand (ohne „Bestellen bis“, Felix 25.11.);
 // ein Wechsel an jeder Stelle ändert Summe, Material und Zeitplan ohne Neuladen; der Hinweis nennt die Unterschiede in Zahlen;
 // jeder Kaufartikel springt mit „Selbst machen“ an die richtige Stelle; Handy 390 px ohne Überstand, Tablet: Karten nebeneinander;
 // Wechsel ohne Layout-Verschiebung, Bewegung nur mit festen Werten, bei „weniger Bewegung“ ohne. Messung unverändert.
@@ -63,7 +63,7 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     // Stelle 1: Schritt 2
     ok(await p.locator('#szenarien .wahlkarte').count()===3, 'Schritt 2: drei Wahl-Karten');
     const bau1=await bau(p,'#szenarien'), werte1=await werteText(p,'#szenarien');
-    ok(werte1.every(t=>/Kosten/.test(t) && /Basteln/.test(t) && /Bestellen bis/.test(t)), 'Schritt 2: drei Werte je Karte ('+werte1[1]+')');
+    ok(werte1.every(t=>/Kosten/.test(t) && /Basteln/.test(t) && !/Bestellen bis/.test(t)), 'Schritt 2: zwei Werte je Karte, ohne „Bestellen bis“ ('+werte1[1]+')');
     ok(await p.locator('[data-szenario=gemischt]').getAttribute('aria-pressed')==='true' && /Gemischt/.test(await p.locator('[data-szenario=gemischt] > b').innerText()), 'Schritt 2: „Gemischt“ vorgewählt, das Wort bleibt');
     ok(await breit(p), 'Schritt 2, Handy: nichts ragt heraus');
     await ruhig(p); let vorher=await boxen(p,'#szenarien');
@@ -75,6 +75,8 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     ok(/Alles kaufen/.test(await p.locator('#plan-zeile').innerText()) && /Mini-Garten/.test(await p.locator('#plan').innerText()), 'Wechsel in Schritt 2: Zeitplan folgt (Alles kaufen, Mini-Garten bestellen)');
     // Stelle 2: Material besorgen
     await p.click('#material');
+    ok(await p.locator('#wege').isHidden() && /Alles kaufen/.test(await p.locator('#mat-weg-text').innerText()), '„Material besorgen“: Zeile nennt den Weg, Karten erst nach „Ändern“ (UNICORN-208)');
+    await p.click('#mat-weg-aendern');
     ok(JSON.stringify(await bau(p,'#wege'))===JSON.stringify(bau1), '„Material besorgen“: dasselbe Bauteil wie in Schritt 2');
     ok(JSON.stringify(await werteText(p,'#wege'))===JSON.stringify(werte1), '„Material besorgen“: dieselben Werte');
     ok(await p.locator('#kauf li[data-id]').count()===11 && await p.locator('[data-weg=kaufen]').getAttribute('aria-pressed')==='true', '„Material besorgen“: Alles kaufen, 11 Teile');
@@ -102,7 +104,7 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     ok(await breit(p), '„Vorbereiten“, Handy: nichts ragt heraus');
     await p.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'wichtel-materialweg-vorbereiten.png'), fullPage:true}).catch(()=>{});
     await p.click('#vorb-material');
-    ok(await p.locator('#kauf li[data-id]').count()===4 && await p.locator('[data-weg=gemischt]').getAttribute('aria-pressed')==='true', 'Wechsel in „Vorbereiten“: Material-Liste folgt (4 Teile)');
+    ok(await p.locator('#kauf li[data-id]').count()===4 && /Gemischt/.test(await p.locator('#mat-weg-text').innerText()), 'Wechsel in „Vorbereiten“: Material-Liste folgt (4 Teile)');
     await p.click('#s-material [data-zurueck]'); await p.click('#vorb-plan');
     ok(/Gemischt/.test(await p.locator('#plan-zeile').innerText()) && /Bestellen bis/.test(await p.locator('#plan').innerText()), 'Wechsel in „Vorbereiten“: Zeitplan folgt');
     ok(await p.evaluate(()=>window.__ohneNeuladen===1), 'Alles ohne Neuladen');
@@ -137,6 +139,7 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     let gut=0;
     for(const id of ids){
       const a=M.artikel.find(x=>x.id===id), nr=a.nr==='alle' ? 1 : a.nr;
+      await p.click('#kauf li[data-id="'+id+'"] details.selbst > summary');   // „Oder selbst machen“ aufklappen (UNICORN-208)
       await p.click('#kauf li[data-id="'+id+'"] [data-selbst-zu]');
       const da=await p.waitForFunction(i=>{ const z=document.querySelector('#bast [data-selbst="'+i+'"]'); if(!z) return false; const r=z.getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight && z.classList.contains('gezeigt') && document.activeElement===z; }, id, {timeout:4000}).then(()=>true, ()=>false);
       const z=await p.$eval('#bast [data-selbst="'+id+'"]', (e)=>({ nr:+e.closest('li').getAttribute('data-nr'), text:e.textContent, link:(e.querySelector('a.vorlage')||{}).href||'' })).catch(()=>null);

@@ -86,6 +86,35 @@ async function codeHolen() {
     return { info: codes.join(' · ') };
   });
 
+  await schritt('Landingpage: „Kurz reinhören“ lädt Ton erst beim Tippen und misst hoerprobe_played (MAR-88)', async () => {   // UNICORN-206
+    const ton = [];
+    const hoer = q => { if (/\.mp3(\?|$)/.test(q.url())) ton.push(q.url()); };
+    p.on('request', hoer);
+    try {
+      const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+      pruefe(await p.locator('.kacheln .hoer').count() === 8, 'nicht 8 Knöpfe „Kurz reinhören“');
+      pruefe(await p.locator('.kacheln img[loading="lazy"]').count() === 8, 'nicht 8 Kachelbilder mit loading=lazy');
+      await p.waitForTimeout(800);
+      pruefe(ton.length === 0, 'Ton lädt schon vor dem Tippen: ' + ton[0]);
+      const vorher = A.mess.length;
+      const k = p.locator('.kacheln .hoer').first();
+      await k.scrollIntoViewIfNeeded();
+      await k.click();
+      await p.waitForTimeout(1500);
+      pruefe(ton.length > 0, 'Ton lädt nach dem Tippen nicht');
+      const src = await k.getAttribute('data-src');
+      const a = await p.request.fetch(BASIS + src, { method: 'HEAD' });
+      pruefe(a.ok() && (a.headers()['content-type'] || '').startsWith('audio/'), src + ' ' + a.status());
+      const neu = A.mess.slice(vorher).join(' ');
+      const gemessen = /hoerprobe_played/.test(neu) && /wichtel/.test(neu);
+      await k.click();   // wieder aus
+      pruefe(await k.getAttribute('aria-pressed') === 'false', 'zweites Tippen hält den Ton nicht an');
+      if (!gemessen && !/^https:\/\/schatzweg\.de$/.test(BASIS) && !(await p.evaluate(() => !!window.marketer))) return { offen: 'Messung lokal nicht geladen (m.js), Ton ok: ' + src };
+      pruefe(gemessen, 'hoerprobe_played mit produkt wichtel nicht gesendet');
+      return { info: src + ' ' + a.status() + ', hoerprobe_played gesendet' };
+    } finally { p.off('request', hoer); }
+  });
+
   await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
     const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
     await p.click('a.cta'); await p.waitForSelector('#pakete button', { timeout: 15000 });
@@ -374,6 +403,31 @@ async function codeHolen() {
       pruefe(z && JSON.stringify(z.daten.gespielt) === JSON.stringify(gespielt), 'Gespieltes für die Feedback-Mail stimmt nicht');
       return { info: 'Häkchen an, Erinnerung für Geschichte 1 am ' + termin + ', gespielt ' + gespielt.length + ' (Feedback-Mail ' + (gespielt.length === 8 ? 2 : 1) + ')' };
     } finally { await M.c.close(); }
+  });
+
+  // Zurückfinden (UNICORN-204, Regel A0): schatzweg.de und Saison-Kachel in drei Zuständen. Wichtel begonnen = Schritt > 0.
+  // Die Kachel gibt es erst ab dem Start (UNICORN-146); bis dahin ist ihr Teil offen.
+  await schritt('Zurückfinden: schatzweg.de und Saison-Kachel', async () => {
+    const W = JSON.stringify({ schritt: 5, paket: 'ganz', nr: [1, 2, 3, 4, 5, 6, 7, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-24', eigene: {}, vorbNr: null });
+    const P = JSON.stringify({ format: 1, thema: 'einhorn', kind: { name: 'Mia', alter: 5 }, datum: '2030-06-01', start: '15:00', kinder: 6, erledigt: {}, einkauf: {} });
+    const faelle = [['abgemeldet', {}, /\/app\/landing(\.html)?(\?|#|$)/, '/wichtel/'], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, '/wichtel/'], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, 'wichtel.html']];   // Cloudflare kürzt .html weg (UNICORN-206)
+    let kachel = 0, ohne = false;
+    for (const [name, daten, start, ziel] of faelle) {
+      const G = await geraet(daten);
+      try {
+        await G.p.goto(BASIS + '/'); await G.p.waitForURL(start, { timeout: 15000 }).catch(() => {});
+        pruefe(start.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
+        await G.p.goto(BASIS + '/app/#/'); await G.p.waitForSelector('#haupt .inhalt', { timeout: 15000 });
+        const k = G.p.locator('.handy a.saison');
+        if (!(await k.count())) { ohne = true; continue; }
+        pruefe((await k.getAttribute('href')) === ziel, name + ': Kachel führt auf ' + (await k.getAttribute('href')));
+        pruefe(/Kostenlos/.test(await k.innerText()), name + ': Kachel ohne „Kostenlos“');
+        kachel++;
+      } finally { await G.c.close(); }
+    }
+    if (ohne && !kachel) return { offen: 'schatzweg.de in allen drei Zuständen richtig; Saison-Kachel kommt erst mit dem Start (UNICORN-146)' };
+    pruefe(!ohne, 'Saison-Kachel fehlt in einem Zustand');
+    return { info: 'schatzweg.de und Kachel in allen drei Zuständen richtig' };
   });
 
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
