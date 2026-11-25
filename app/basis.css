@@ -1,6 +1,6 @@
 /* Grundstil für alle Eltern-Seiten (UNICORN-173, UNICORN-174, UNICORN-175)
    Eine Quelle für Farben, Schrift, Abstände, Ecken, Schatten, Bewegung und die Bauteile beider Abenteuer.
-   Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">. Farbwerte stehen nur hier (tests/basis.test.cjs).
+   Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">, der neutrale Plattform-Rahmen über <html data-thema="plattform">. Farbwerte stehen nur hier (tests/basis.test.cjs).
    Einbinden: <link rel="stylesheet" href="basis.css"> im <head>, vor den eigenen Stilen (nie per Skript nachladen).
    Bauteile: .knopf (.leer .klein .mittel .breit .still), .textknopf, .karte, .wahlkarte, .fortschritt-schritte,
    .fortschritt-stand, .hinweis, .unten, .toast, .ohne-netz und .ladebalken (app/ohne-netz.js), .kopfzeile (app/kopf.js), .zustand-laedt und .zustand (app/zustand.js). Bewegung: app/bewegung.js (Bewegung.wechsel). */
@@ -50,6 +50,17 @@
   --schrift-geschichte:Georgia,"Times New Roman",serif;
   color-scheme:light;
 }
+
+/* ---------- Plattform-Rahmen (UNICORN-203, HPM-2 C0): Übersicht, Konto, Rechtliches in neutralem Graphit ----------
+   Schalter: <html data-thema="plattform">. Farbe kommt nur vom Schatzweg-Ring und von den Kacheln der Abenteuer:
+   Was zu einem Abenteuer gehört (Kachel, Bühne, „Deine Party“, Seite des Abenteuers), trägt data-welt="<id>" und bekommt dessen Akzent. */
+[data-thema="plattform"]{
+  --bg:#141416; --panel:#1A1A1D; --karte:#1E1E21; --hover:#26262A; --linie:#2C2C30;
+  --text:#F4F4F5; --leise:#A1A1A6; --akzent:#F4F4F5; --akzent-tief:#D4D4D8; --auf-akzent:#141416;
+  --hinweis-bg:#232326; --gewaehlt-bg:#232326; --rand:#A1A1A6; --buehne:#141416;
+}
+[data-thema="plattform"] [data-welt="einhorn"]{ --akzent:#A78BFA; --akzent-tief:#7C5BD6; --auf-akzent:#160C2B; }
+[data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05; }
 
 /* ---------- Look „Winternacht“ (UNICORN-198, HPM-4): warme Nacht mit Kerzenlicht für Wichtel ----------
    Schalter: <html data-thema="wichtel" data-look="winternacht">. Ohne data-look bleibt Wichtel helles Papier (Landingpage, bis MAR-87).
