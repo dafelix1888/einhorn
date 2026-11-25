@@ -64,13 +64,15 @@ const block=sel=>{ const i=basis.indexOf(sel+'{'); return i<0 ? '' : basis.slice
 const werte=b=>{ const o={}; for(const m of b.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) (o[m[1]]=o[m[1]]||[]).push(m[2].trim()); return o; };
 const E=werte(block(':root')), W=werte(block('[data-thema="wichtel"]'));
 const FARBEN=['--bg','--panel','--karte','--hover','--linie','--text','--leise','--akzent','--akzent-tief','--auf-akzent','--gut','--auf-gut','--achtung','--auf-achtung','--fehler','--hinweis-bg','--gewaehlt-bg','--rand','--buehne'];
-const JE_THEMA=[...FARBEN,'--schrift','--schrift-geschichte','--schatten-knopf','--schatten-dialog'];
+const JE_THEMA=[...FARBEN,'--schrift-geschichte','--schatten-knopf','--schatten-dialog'];
 for(const n of JE_THEMA) ok((E[n]||[]).length===1 && (W[n]||[]).length===1, n+': Einhorn '+(E[n]||['fehlt']).join(' | ')+' · Wichtel '+(W[n]||['fehlt']).join(' | '));
 const FEST={'--raum-1':'4px','--raum-2':'8px','--raum-3':'12px','--raum-4':'16px','--raum-5':'24px','--raum-6':'32px','--breite':'35rem',
   '--ecke-karte':'14px','--ecke-feld':'12px','--ecke-bild':'18px','--dauer-kurz':'120ms','--dauer-mittel':'240ms','--dauer-lang':'380ms','--dauer-seite':'500ms',
   '--kurve-rein':'cubic-bezier(.2,1,.3,1)','--kurve-feder':'cubic-bezier(.2,1.3,.4,1)'};
 for(const [n,v] of Object.entries(FEST)) ok((E[n]||[]).join()===v && !W[n], n+' = '+v+' (für alle Abenteuer gleich)');
-ok(/system-ui/.test(W['--schrift']) && /Georgia/.test(W['--schrift-geschichte']), 'Wichtel: Eltern-Schrift system-ui, Geschichte Georgia');
+// Eine Schrift für alle Knöpfe (UNICORN-216, HPM-5): die Plattform-Schrift steht nur in :root, Abenteuer unterscheiden sich in der Geschichten-Schrift
+ok((E['--schrift']||[]).length===1 && /Avenir Next/.test(E['--schrift'][0]) && !W['--schrift'] && !/--schrift\s*:/.test(basis.slice(basis.indexOf('}', basis.indexOf(':root{'))).replace(/\/\*[\s\S]*?\*\//g,'')), 'Plattform-Schrift Avenir Next nur in :root, kein Abenteuer überschreibt sie');
+ok(/Georgia/.test(W['--schrift-geschichte']), 'Wichtel: Geschichte Georgia');
 // Ein Creme, ein Rot bei Wichtel (UNICORN-165): alle Rot-Werte gleich dem Akzent oder dessen dunkler Fassung
 ok(W['--fehler'][0]===W['--akzent'][0] && W['--bg'][0]==='#fbf6ec', 'Wichtel: ein Rot ('+W['--akzent']+') und ein Creme ('+W['--bg']+')');
 

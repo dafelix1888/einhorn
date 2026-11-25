@@ -46,7 +46,6 @@
   --buehne:#1d1712;
   --schatten-knopf:0 3px 12px rgba(59,47,37,.18);
   --schatten-dialog:0 14px 34px rgba(59,47,37,.22);
-  --schrift:system-ui,-apple-system,"Segoe UI",sans-serif;
   --schrift-geschichte:Georgia,"Times New Roman",serif;
   color-scheme:light;
 }
