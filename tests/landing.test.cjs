@@ -23,6 +23,17 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   const st=p.locator('main:not([hidden]) [data-figur]').first();
   const figur=await st.getAttribute('data-figur'); await st.scrollIntoViewIfNeeded(); await st.click(); await p.waitForTimeout(200);
   ok((await p.evaluate(()=>__ev)).some(e=>e[0]==='hoerprobe_played' && e[1].figur), 'Erzähler-Stimme meldet hoerprobe_played mit Figur ('+figur+')');
+  // UNICORN-190 (MAR-84): Hinweis auf Wichtel Bommi, Test von Marketer
+  for(const v of ['a','b']){
+    await p.goto(B+'landing.html?v='+v); await p.waitForTimeout(300);
+    const h=p.locator('.neu a');
+    ok(await h.count()===1 && (await h.getAttribute('href')).startsWith('/wichtel/'), 'Variante '+v+': Hinweis auf Wichtel Bommi führt auf /wichtel/');
+    const bb=await h.boundingBox(); ok(bb && bb.y+bb.height<=852, 'Variante '+v+': Hinweis im ersten Bildschirm');
+    ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=393, 'Variante '+v+': kein Seitwärts-Scrollen');
+  }
+  await p.evaluate(()=>{ document.querySelector('.neu a').addEventListener('click',e=>e.preventDefault()); });
+  await p.click('.neu a');
+  ok((await p.evaluate(()=>__ev)).some(e=>e[0]==='cta_clicked' && e[1].ziel==='wichtel'), 'Hinweis meldet cta_clicked mit ziel wichtel');
   ok(errs.length===0, 'keine Seitenfehler '+errs.join(' | '));
   console.log(fehler?fehler+' FEHLER':'ALLES OK'); await b.close(); process.exit(fehler?1:0);
 })();
