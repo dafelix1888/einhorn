@@ -63,14 +63,12 @@ ok(s('selbst').summe===0 && s('selbst').zeilen.every(z=>z.bestellenBis===null), 
 ok(M.artikel.every(a=>a.selbst), 'Jeder Artikel hat einen Ersatz zum Selbermachen');
 ok(M.artikel.every(a=>a.nr==='alle' || G.geschichten.some(g=>g.nr===a.nr)), 'Jeder Artikel gehört zu einer Geschichte');
 
-// Seite: nur über den direkten Link, nicht für Suchmaschinen
+// Seite: seit dem Start (UNICORN-146) über Landingpage und Startseiten-Kachel erreichbar.
+// Die Auswahl selbst bleibt noindex, Einstieg für Suchmaschinen ist /wichtel/.
 const R=path.join(__dirname,'..');
 const seite=fs.readFileSync(path.join(R,'app','wichtel.html'),'utf8');
-ok(/name="robots" content="noindex/.test(seite), 'Seite hat noindex');
-ok(/Disallow: \/wichtel/.test(fs.readFileSync(path.join(R,'robots.txt'),'utf8')), 'robots.txt sperrt /wichtel');
+ok(/name="robots" content="noindex/.test(seite), 'Auswahl-Seite hat noindex (Einstieg ist /wichtel/)');
 ok(/app\/wichtel\.html/.test(fs.readFileSync(path.join(R,'wichtel','index.html'),'utf8')), '/wichtel leitet zur Seite');
-const verlinkt=fs.readdirSync(path.join(R,'app')).filter(f=>f.endsWith('.html') && !/^wichtel(-[a-z]+)?\.html$/.test(f)).filter(f=>/wichtel/i.test(fs.readFileSync(path.join(R,'app',f),'utf8').replace(/ data-thema="wichtel"/g,'')));   // Farben des Themas sind kein Verweis (UNICORN-173)
-ok(!verlinkt.length, 'Keine andere Seite verlinkt Wichtel '+verlinkt.join(', '));
-ok(!/wichtel/.test(fs.readFileSync(path.join(R,'sitemap.xml'),'utf8')), 'Nicht in der Sitemap');
+ok(/<loc>https:\/\/schatzweg\.de\/wichtel\/<\/loc>/.test(fs.readFileSync(path.join(R,'sitemap.xml'),'utf8')), 'In der Sitemap: /wichtel/');
 
 if(fehler){ console.log(fehler+' Fehler'); process.exit(1); } else console.log('Alles gut.');
