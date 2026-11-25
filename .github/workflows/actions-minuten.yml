@@ -1,0 +1,52 @@
+# Zählt jeden Tag die GitHub-Actions-Minuten des Vortags je Ablauf und Runner (UNICORN-213, Grundlage für ADR-30).
+# Läuft unverändert in jedem Repo (Repo-Name aus dem Kontext). Ablage:
+#  - Supabase-Tabelle betrieb.actions_minuten, wenn die Secrets BETRIEB_SUPABASE_URL und BETRIEB_SUPABASE_KEY gesetzt sind;
+#  - sonst (und zusätzlich) die Datei actions-minuten.csv im Branch „messung“ (nie main, löst also keine Veröffentlichung aus).
+# Von Hand startbar, mit „tage“ auch rückwirkend (Tag für Tag abgefragt).
+name: Actions-Minuten
+on:
+  schedule:
+    - cron: '7 2 * * *'
+  workflow_dispatch:
+    inputs:
+      tage:
+        description: 'Wie viele volle Tage zurück'
+        default: '1'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: actions-minuten
+jobs:
+  zaehlen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/actions-minuten.cjs
+          sparse-checkout-cone-mode: false
+      - name: Minuten zählen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SUPABASE_URL: ${{ secrets.BETRIEB_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.BETRIEB_SUPABASE_KEY }}
+        run: node tools/actions-minuten.cjs --tage "${{ inputs.tage || '1' }}" > /tmp/neu.csv
+      - name: In Branch „messung“ ablegen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir /tmp/m && cd /tmp/m
+          if git clone -q --depth 1 --branch messung "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" . 2>/dev/null; then :; else
+            git init -q -b messung && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+            echo 'repo,tag,ablauf,runner,jobs,minuten' > actions-minuten.csv
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # gleiche Tage ersetzen, dann sortiert anhängen
+          tage=$(tail -n +2 /tmp/neu.csv | cut -d, -f2 | sort -u | tr '\n' '|' | sed 's/|$//')
+          { head -1 actions-minuten.csv; { tail -n +2 actions-minuten.csv | grep -Ev ",(${tage:-x}),"; tail -n +2 /tmp/neu.csv; } | sort -t, -k2,2 -s; } > neu && mv neu actions-minuten.csv
+          git add actions-minuten.csv
+          git diff --cached --quiet && { echo "Nichts Neues."; exit 0; }
+          git commit -q -m "Actions-Minuten $(date -u -d yesterday +%F)"
+          git push -q origin messung

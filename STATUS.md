@@ -266,6 +266,8 @@ Punkte mit dem Handy gesetzt, gespielt mit dem iPad: Stationen öffneten mal zu 
 
 ## Arbeitsweise im Repo
 
+**Actions-Minuten (25. November, Lauf 21:14-zkw1):** UNICORN-213 (ADR-30): Ablauf `.github/workflows/actions-minuten.yml` (täglich 2:07 UTC, von Hand mit `tage`) zählt mit `tools/actions-minuten.cjs` die Actions-Minuten des Vortags je Ablauf und Runner (Jobs auf volle Minuten aufgerundet, Tag für Tag abgefragt) und legt sie als `actions-minuten.csv` im Branch `messung` ab (nie main). Mit Secrets `BETRIEB_SUPABASE_URL`/`_KEY` zusätzlich in `betrieb.actions_minuten` (Tabelle noch nicht angelegt, SQL im Kopf des Skripts). Lokal: `GH_CLI=1 GITHUB_REPOSITORY=dafelix1888/einhorn node tools/actions-minuten.cjs --tage 30`. Rückwirkend 26.10. bis 24.11.: 4.579 Minuten, davon Tests 3.176. Test `tests/actions-minuten.test.cjs`.
+
 - Texte in der App auf Deutsch, kurz und ohne Fachwörter. Kein echter Ort oder Name aus Felix' Umfeld im öffentlichen Repo.
 - Änderungen per Branch und Pull Request, Felix möchte, dass PRs direkt in `main` gemergt werden.
 - Seit 11. November mergt GitHub eigene Pull Requests von selbst per Squash, sobald die Tests grün sind, und startet danach die Veröffentlichung (Job „Von selbst mergen“ in `.github/workflows/tests.yml`, AM-2). Entwürfe (Draft) bleiben liegen, Pull Requests aus Forks werden nie gemergt.
