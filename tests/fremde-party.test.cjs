@@ -62,7 +62,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await f.goto(B); await f.evaluate(([pa,pl])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn',JSON.stringify(pa)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(pl)); }, [mk('Emma'), plan]);
   await f.goto(B+'party.html?thema=einhorn'); await f.waitForTimeout(400);
   await f.evaluate(()=>Konto.bereit('einhorn', function(){}));
-  pruefe(/Deine/.test(await f.locator('.kd-wer').innerText()), 'Anmeldefenster sagt klar: deine eigene E-Mail (UNICORN-36)');
+  pruefe(/Eure/.test(await f.locator('.kd-wer').innerText()), 'Anmeldefenster sagt klar: eure eigene E-Mail (UNICORN-36, UNICORN-215)');
   await f.fill('#kd-mail','felix@test.de'); await f.click('#kd-los'); await f.waitForSelector('#kd-code'); await f.fill('#kd-code','123456');
   await f.waitForTimeout(2600);
   const fServer=await f.evaluate(()=>Party.lesen('einhorn').server);
