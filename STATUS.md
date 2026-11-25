@@ -4,7 +4,7 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
-**25. November, Lauf 20:14-si46:** UNICORN-209 (Felix am iPhone): Kinder-Ansicht. Kurzer Tipp auf „Erwachsene“ zeigt 2,5 Sekunden lang `#erw-hinweis` „Für Erwachsene: 2 Sekunden gedrückt halten“ unter dem Knopf (Halten bleibt). Blätter-Pfeile in `app/buch.css` 44 px, `rgba(0,0,0,.28)`, Pfeil weiß, Mitte auf der Kante der Seite, am Handy mit `max()`/`min()` nie über den Bildschirmrand; die Winternacht-Regel für die Pfeilfarbe in `basis.css` ist weg. Test `tests/wichtel-kind.test.cjs`, `tests/basis.test.cjs`.
+**25. November, Lauf 20:14-si46:** UNICORN-209 (Felix am iPhone): Kinder-Ansicht. Kurzer Tipp auf „Erwachsene“ zeigt 2,5 Sekunden lang `#erw-hinweis` „Für Erwachsene: 2 Sekunden gedrückt halten“ unter dem Knopf (Halten bleibt). Blätter-Pfeile in `app/buch.css` 44 px, `rgba(0,0,0,.28)`, Pfeil weiß, Mitte auf der Kante der Seite, am Handy mit `max()`/`min()` nie über den Bildschirmrand; die Winternacht-Regel für die Pfeilfarbe in `basis.css` ist weg. Test `tests/wichtel-kind.test.cjs`, `tests/basis.test.cjs`. Service Worker v178.
 
 **25. November, Lauf 18:14-6cwg:** UNICORN-151: Generalprobe (Lauf 22) war rot in „Messung: Trailer …“ (`wichtel_trailer_started` fehlt). Ursache: In `app/wichtel.html` hing die Trailer-Messung erst nach dem Laden von `material.json`/`geschichten.json`, der Trailer ist aber vorher spielbar. Jetzt sofort verdrahtet; Test in `tests/wichtel-messung.test.cjs` mit zurückgehaltenen Texten. Service Worker v175.
 
