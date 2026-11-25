@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**25. November, Lauf 21:14-zkw1:** UNICORN-212 (MAR-92): `/index.html` schickt neue Besucher ohne Parameter, ohne Hash und nicht von der eigenen Seite (Referrer-Host) bis einschließlich 6.1.2027 auf `/wichtel/?utm_medium=startseite`. Das Ende steht als Datum im Code: ab 7.1. von selbst wieder Landingpage. Party, begonnener Wichtel, `#tour`, Kampagnen mit `?utm_…` wie bisher; Canonical unverändert. Test `tests/startseite-saison.test.cjs` (gefälschte Uhr), `klickwege` (Schritt 0) kommt jetzt von `/ideen/`, Generalprobe „Zurückfinden“ erwartet abgemeldet `/wichtel/` bis 6.1. Aufräumen der toten Zeilen nach dem 7.1. als eigenes Ticket. Service Worker v181.
+
 **25. November, Lauf 19:44-39ae: Wichtel Bommi ist öffentlich (UNICORN-146, UNICORN-190).** Felix hat den Start auf heute Abend vorgezogen (STRAT-46). #258 gemergt 20:22 (Saison-Kachel vorn auf `/app/`, `/wichtel` in `robots.txt` frei, `/wichtel/` in der Sitemap), danach #278 gemergt 20:45 (Hinweis auf Bommi in `app/landing.html`, beide Varianten). Cloudflare je erfolgreich. Generalprobe gegen live (Lauf 45688561193): 19 grün, 0 rot, 0 offen, auch „Zurückfinden“. Service Worker v177 (dieser Eintrag v180). Saison-Eintrag in `app/themen/index.json` (`saison`) steuert die Kachel; nach dem Advent entfernen oder auf das nächste Produkt umstellen.
 
 **25. November, Lauf 20:14-si46:** UNICORN-210 (Felix): Eltern erfahren früh, dass sie nach Geschichte 1 einmal anmelden. Zeitplan: Satz „Nach Geschichte 1 meldet ihr euch einmal mit eurer E-Mail an …“ statt „Gespeichert wird nur auf diesem Gerät“. Vorbereiten: oben `#anmelden-zeile` mit „Jetzt anmelden“ (`Kopf.anmelden`, sonst `WichtelKonto.anmelden`), nur mit Konto-Server und ohne Anmeldung; der alte Hinweis in `#konto-zeile` ist dafür weg. Test `tests/wichtel-konto.test.cjs`, `tests/wichtel-plan.test.cjs`. Service Worker v179.
@@ -268,6 +270,8 @@ Punkte mit dem Handy gesetzt, gespielt mit dem iPad: Stationen öffneten mal zu 
 - Preise der Abenteuer (Vorschlag: Einhorn kostenlos, weitere Einzelkauf) → Vorschlag in STRAT-8.
 
 ## Arbeitsweise im Repo
+
+**Actions-Minuten (25. November, Lauf 21:14-zkw1):** UNICORN-213 (ADR-30): Ablauf `.github/workflows/actions-minuten.yml` (täglich 2:07 UTC, von Hand mit `tage`) zählt mit `tools/actions-minuten.cjs` die Actions-Minuten des Vortags je Ablauf und Runner (Jobs auf volle Minuten aufgerundet, Tag für Tag abgefragt) und legt sie als `actions-minuten.csv` im Branch `messung` ab (nie main). Mit Secrets `BETRIEB_SUPABASE_URL`/`_KEY` zusätzlich in `betrieb.actions_minuten` (Tabelle noch nicht angelegt, SQL im Kopf des Skripts). Lokal: `GH_CLI=1 GITHUB_REPOSITORY=dafelix1888/einhorn node tools/actions-minuten.cjs --tage 30`. Rückwirkend 26.10. bis 24.11.: 4.579 Minuten, davon Tests 3.176. Test `tests/actions-minuten.test.cjs`.
 
 - Texte in der App auf Deutsch, kurz und ohne Fachwörter. Kein echter Ort oder Name aus Felix' Umfeld im öffentlichen Repo.
 - Änderungen per Branch und Pull Request, Felix möchte, dass PRs direkt in `main` gemergt werden.
