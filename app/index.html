@@ -375,7 +375,9 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   }
   function saisonHtml(){
     var x=SAISON; if(!x || suche) return '';
-    return '<a class="saison"'+(x.welt?' data-welt="'+esc(x.welt)+'"':'')+' href="'+esc(x.ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
+    // Schon begonnen (Stand mit Schritt > 0)? Dann direkt auf die eigene Seite statt in die Werbung (UNICORN-204)
+    var ziel=x.ziel; if(x.zielMitStand && x.stand){ try{ var st=JSON.parse(localStorage.getItem(x.stand)); if(st && +st.schritt>0) ziel=x.zielMitStand; }catch(e){} }
+    return '<a class="saison"'+(x.welt?' data-welt="'+esc(x.welt)+'"':'')+' href="'+esc(ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
       '<span class="s-text"><b>'+esc(x.titel)+'</b><span class="s-zeile">'+esc(x.zeile||'')+'</span>'+
       '<span class="s-unten"><span class="s-knopf">'+esc(x.knopf||'Ansehen')+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
   }
