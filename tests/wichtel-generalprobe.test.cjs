@@ -28,5 +28,6 @@ ok(st('Anmeldung')==='offen', 'ohne Ausweis: Anmeldung offen, nicht rot');
 ok(st('Mails')==='offen', 'ohne Ausweis: Mails offen, nicht rot');
 ok(st('Mail-Probe')==='offen', 'lokal: Mail-Probe offen, nicht rot');
 ok(st('Landingpage: Trailer oben')==='gruen', 'lokal grün: Trailer oben und Vorschaubild (MAR-75, UNICORN-202)');
-ok(e.length===17, '17 Schritte im Ergebnis');
+ok(['offen','gruen'].includes(st('Zurückfinden')), 'lokal: Zurückfinden nicht rot (UNICORN-204; offen, solange die Saison-Kachel fehlt)');
+ok(e.length===18, '18 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

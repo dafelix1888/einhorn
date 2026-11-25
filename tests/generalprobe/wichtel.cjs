@@ -376,6 +376,31 @@ async function codeHolen() {
     } finally { await M.c.close(); }
   });
 
+  // Zurückfinden (UNICORN-204, Regel A0): schatzweg.de und Saison-Kachel in drei Zuständen. Wichtel begonnen = Schritt > 0.
+  // Die Kachel gibt es erst ab dem Start (UNICORN-146); bis dahin ist ihr Teil offen.
+  await schritt('Zurückfinden: schatzweg.de und Saison-Kachel', async () => {
+    const W = JSON.stringify({ schritt: 5, paket: 'ganz', nr: [1, 2, 3, 4, 5, 6, 7, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-24', eigene: {}, vorbNr: null });
+    const P = JSON.stringify({ format: 1, thema: 'einhorn', kind: { name: 'Mia', alter: 5 }, datum: '2030-06-01', start: '15:00', kinder: 6, erledigt: {}, einkauf: {} });
+    const faelle = [['abgemeldet', {}, /\/app\/landing\.html/, '/wichtel/'], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party\.html\?thema=einhorn/, '/wichtel/'], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel\.html/, 'wichtel.html']];
+    let kachel = 0, ohne = false;
+    for (const [name, daten, start, ziel] of faelle) {
+      const G = await geraet(daten);
+      try {
+        await G.p.goto(BASIS + '/'); await G.p.waitForURL(start, { timeout: 15000 }).catch(() => {});
+        pruefe(start.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
+        await G.p.goto(BASIS + '/app/#/'); await G.p.waitForSelector('#haupt .inhalt', { timeout: 15000 });
+        const k = G.p.locator('.handy a.saison');
+        if (!(await k.count())) { ohne = true; continue; }
+        pruefe((await k.getAttribute('href')) === ziel, name + ': Kachel führt auf ' + (await k.getAttribute('href')));
+        pruefe(/Kostenlos/.test(await k.innerText()), name + ': Kachel ohne „Kostenlos“');
+        kachel++;
+      } finally { await G.c.close(); }
+    }
+    if (ohne && !kachel) return { offen: 'schatzweg.de in allen drei Zuständen richtig; Saison-Kachel kommt erst mit dem Start (UNICORN-146)' };
+    pruefe(!ohne, 'Saison-Kachel fehlt in einem Zustand');
+    return { info: 'schatzweg.de und Kachel in allen drei Zuständen richtig' };
+  });
+
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
 
   await b.close();
