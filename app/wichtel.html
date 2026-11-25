@@ -239,7 +239,7 @@
     </div>
     <div class="hinweis" id="knapp" hidden></div>
     <ul class="plan" id="plan"></ul>
-    <p class="leise">Jeden Tag könnt ihr einzeln ändern. Gespeichert wird nur auf diesem Gerät.</p>
+    <p class="leise">Jeden Tag könnt ihr einzeln ändern. Nach Geschichte 1 meldet ihr euch einmal mit eurer E-Mail an. Dann ist euer Plan gesichert, auch auf dem Tablet.</p>
     <p class="neben">
       <button class="textknopf" type="button" id="material">Material besorgen</button>
       <button class="textknopf" type="button" id="drucken">Plan ausdrucken</button>
@@ -272,6 +272,8 @@
   <!-- Schritt 5: Eltern-Ansicht, Übersicht (UNICORN-142). Fortschritt steht oben in #fortschritt (UNICORN-177). -->
   <section id="s-vorb" data-schritt="5" hidden>
     <h2 tabindex="-1">Vorbereiten</h2>
+    <!-- Früh sagen, dass sich Anmelden lohnt (UNICORN-210): nur ohne Anmeldung, wenn es ein Konto gibt -->
+    <p class="leise anmelden-zeile" id="anmelden-zeile" hidden>Nach Geschichte 1: einmal anmelden, dann ist alles gesichert. <button class="textknopf" type="button" id="jetzt-anmelden">Jetzt anmelden</button></p>
     <div class="hinweis" id="dran" hidden></div>
     <p class="leise">Am Vorabend die Geschichte antippen. In zwei Minuten ist alles aufgebaut.</p>
     <ul class="vorb" id="vorb"></ul>
@@ -628,16 +630,21 @@
   function geschichte(nr){ return G.geschichten.filter(function(g){ return g.nr===nr; })[0]||{}; }
   // Konto (UNICORN-144): angemeldet → Adresse und Häkchen „Bommi darf mich erinnern“, sonst kurzer Hinweis.
   function kontoZeichnen(){
-    var e=$('konto-zeile'), WKo=window.WichtelKonto; if(!e) return;
+    var e=$('konto-zeile'), a=$('anmelden-zeile'), WKo=window.WichtelKonto; if(!e) return;
+    if(a) a.hidden=true;
     if(!WKo || !window.Konto || !Konto.aktiv()){ e.hidden=true; return; }
+    if(!WKo.angemeldet()){ e.hidden=true; if(a) a.hidden=false; return; }   // Hinweis steht oben (UNICORN-210)
     e.hidden=false;
-    if(!WKo.angemeldet()){ e.innerHTML='Die erste Geschichte geht ohne Konto. Ab der zweiten meldet ihr euch einmal an, dann ist euer Plan auf Handy und Tablet gleich.'; return; }
     e.innerHTML='Im Konto gespeichert: <b>'+esc((Konto.sitzung()||{}).email||'')+'</b>'+
       '<label><input type="checkbox" id="konto-erinnern"'+(WKo.erinnertGemerkt()?' checked':'')+'><span>Bommi darf mich per Mail erinnern<br><small class="leise">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit.</small></span></label>';
     $('konto-erinnern').onchange=function(ev){ WKo.erinnern(ev.target.checked); };
   }
   // Kopfzeile (UNICORN-176): „Anmelden“ oben öffnet Bommis Anmelde-Fenster; danach neu laden, dann gleicht die Seite den Plan ab wie beim Öffnen.
   if(window.Kopf && window.WichtelKonto) Kopf.anmelden=function(){ WichtelKonto.anmelden(false, function(){ location.reload(); }); };
+  if($('jetzt-anmelden')) $('jetzt-anmelden').onclick=function(){   // dasselbe Fenster wie „Anmelden“ oben (UNICORN-210)
+    if(window.Kopf && typeof Kopf.anmelden==='function') Kopf.anmelden();
+    else if(window.WichtelKonto) WichtelKonto.anmelden(false, function(){ location.reload(); });
+  };
   function vorbZeichnen(){
     kontoZeichnen(); ladenZeichnen();
     var h=heute(), r=WK.plan(M, G, opt(), h), gesp=gespielt().map(Number), d=WK.dran(r.zeilen, h);

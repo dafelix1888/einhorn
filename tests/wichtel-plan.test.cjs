@@ -71,4 +71,8 @@ ok(/name="robots" content="noindex/.test(seite), 'Auswahl-Seite hat noindex (Ein
 ok(/app\/wichtel\.html/.test(fs.readFileSync(path.join(R,'wichtel','index.html'),'utf8')), '/wichtel leitet zur Seite');
 ok(/<loc>https:\/\/schatzweg\.de\/wichtel\/<\/loc>/.test(fs.readFileSync(path.join(R,'sitemap.xml'),'utf8')), 'In der Sitemap: /wichtel/');
 
+// Früh sagen, dass sich Anmelden lohnt (UNICORN-210); sichtbar/unsichtbar mit Konto prüft tests/wichtel-konto.test.cjs
+const EH=fs.readFileSync(path.join(__dirname,'..','app','wichtel.html'),'utf8');
+ok(EH.includes('Nach Geschichte 1 meldet ihr euch einmal mit eurer E-Mail an. Dann ist euer Plan gesichert, auch auf dem Tablet.') && !EH.includes('Gespeichert wird nur auf diesem Gerät'), 'Zeitplan sagt: nach Geschichte 1 anmelden');
+ok(/id="anmelden-zeile"[^>]*hidden>Nach Geschichte 1: einmal anmelden, dann ist alles gesichert\. <button[^>]*id="jetzt-anmelden">Jetzt anmelden</.test(EH), 'Vorbereiten: Zeile mit „Jetzt anmelden“');
 if(fehler){ console.log(fehler+' Fehler'); process.exit(1); } else console.log('Alles gut.');
