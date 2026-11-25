@@ -106,7 +106,17 @@ async function mock(route){
   // Wichtel-Seite ohne Anmeldung: Hinweis statt Häkchen
   const n=await geraet({lokal:{'sj.wichtel':{...w1, schritt:5}}});
   await n.goto(B+'wichtel.html'); await n.waitForSelector('#s-vorb:not([hidden])');
-  ok((await n.locator('#konto-zeile').innerText()).includes('Ab der zweiten'), 'Ohne Konto: Hinweis „Ab der zweiten … anmelden“');
+  // Früh sagen, dass sich Anmelden lohnt (UNICORN-210): oben in „Vorbereiten“, „Jetzt anmelden“ öffnet dasselbe Fenster
+  ok(await n.locator('#anmelden-zeile').isVisible() && (await n.locator('#anmelden-zeile').innerText()).includes('Nach Geschichte 1: einmal anmelden, dann ist alles gesichert.'), 'Ohne Anmeldung: Zeile „Nach Geschichte 1: einmal anmelden …“ steht in Vorbereiten');
+  ok(await n.locator('#konto-zeile').isHidden(), 'Ohne Anmeldung: kein zweiter Hinweis unten');
+  await n.click('#jetzt-anmelden');
+  ok(await n.waitForSelector('#kd-mail', {timeout:3000}).then(()=>true, ()=>false), '„Jetzt anmelden“ öffnet das Anmelde-Fenster');
+  await n.goto(B+'wichtel.html#zeitplan').catch(()=>{});
+  ok(/Nach Geschichte 1 meldet ihr euch einmal mit eurer E-Mail an\./.test(await n.evaluate(()=>document.getElementById('s-plan') ? document.getElementById('s-plan').textContent : document.body.textContent)), 'Zeitplan: Satz „Nach Geschichte 1 meldet ihr euch einmal … an“');
+  // Angemeldet (Gerät q von oben): Zeile weg
+  await q.goto(B+'wichtel.html'); await q.waitForSelector('#s-vorb:not([hidden])');
+  await q.waitForFunction(()=>/eltern@test\.de/.test(document.getElementById('konto-zeile').textContent), null, {timeout:5000}).catch(()=>{});
+  ok(await q.locator('#anmelden-zeile').isHidden(), 'Angemeldet: Zeile „einmal anmelden“ ist weg');
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
