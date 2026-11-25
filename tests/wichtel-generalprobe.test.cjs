@@ -27,5 +27,6 @@ ok(g1.stand==='gruen' || !/Video/.test(g1.hinweis||g1.info||''), 'lokal: Video 1
 ok(st('Anmeldung')==='offen', 'ohne Ausweis: Anmeldung offen, nicht rot');
 ok(st('Mails')==='offen', 'ohne Ausweis: Mails offen, nicht rot');
 ok(st('Mail-Probe')==='offen', 'lokal: Mail-Probe offen, nicht rot');
-ok(e.length===16, '16 Schritte im Ergebnis');
+ok(st('Landingpage: Trailer oben')==='gruen', 'lokal grün: Trailer oben und Vorschaubild (MAR-75, UNICORN-202)');
+ok(e.length===17, '17 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
