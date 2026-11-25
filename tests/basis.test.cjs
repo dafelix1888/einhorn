@@ -176,7 +176,7 @@ const WEGE=[
   // Winternacht (UNICORN-198): Kinder-Ansicht dunkel, Buch bleibt Papier, Landingpage bleibt hell
   await p.goto(B+'/app/wichtel-kind.html?nr=1'); await p.waitForSelector('#blatt',{state:'attached'});
   const wn=await p.evaluate(()=>{ const g=(s,k)=>getComputedStyle(document.querySelector(s))[k]; return [g('body','backgroundColor'), g('#blatt','backgroundColor'), g('#blatt','color'), g('#weiter','color'), g('#noch-einmal','color'), g('#fertig','backgroundColor')]; });
-  ok(wn[0]==='rgb(29, 23, 18)' && wn[1]==='rgb(251, 246, 236)' && wn[2]==='rgb(59, 47, 37)' && wn[3]==='rgb(59, 47, 37)', 'Winternacht: dunkler Grund, Buchseite Papier mit Tinte, Pfeil dunkel ('+wn.slice(0,4).join(' / ')+')');
+  ok(wn[0]==='rgb(29, 23, 18)' && wn[1]==='rgb(251, 246, 236)' && wn[2]==='rgb(59, 47, 37)' && wn[3]==='rgb(255, 255, 255)', 'Winternacht: dunkler Grund, Buchseite Papier mit Tinte, Pfeil weiß auf dunklem Kreis, UNICORN-209 ('+wn.slice(0,4).join(' / ')+')');
   ok(wn[4]==='rgb(248, 240, 227)' && wn[5]==='rgb(242, 198, 109)', 'Winternacht: Leiste hell auf dunkel, „Fertig“ in Kerzengold ('+wn.slice(4).join(' / ')+')');
   // Winternacht Teil 2: Eltern-Seite dunkel, Brief bleibt Papier, Ausdruck immer hell mit dunkler Schrift
   await p.goto(B+'/app/wichtel.html#geschichte-1'); await p.waitForSelector('.brief',{state:'attached'});

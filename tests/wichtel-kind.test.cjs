@@ -35,6 +35,12 @@ const textIst=(p,re)=>p.waitForFunction(r=>new RegExp(r).test(document.getElemen
     ok(await p.locator('#zurueck').isDisabled(), name+': am Anfang kein Zurück');
     const fs=parseFloat(await p.evaluate(()=>getComputedStyle(document.getElementById('text')).fontSize));
     ok(fs>=22, name+': große Schrift zum Vorlesen ('+fs+' px)');
+    // Pfeile (UNICORN-209): 44 px, halbdurchsichtig, Mitte auf der Kante der Seite, nie über den Bildschirmrand
+    const pw=await p.locator('#weiter').boundingBox(), pz=await p.locator('#zurueck').boundingBox(), rb=await p.locator('#bild').boundingBox();
+    ok(pw.width<=44.5 && pw.height<=44.5 && pz.width<=44.5, name+': Pfeile höchstens 44 px ('+Math.round(pw.width)+' px)');
+    ok(pz.x>=0 && pw.x+pw.width<=vp.width, name+': Pfeile ragen nicht über den Bildschirm');
+    ok(pw.x+pw.width/2>=rb.x+rb.width-4 && pz.x+pz.width/2<=rb.x+4, name+': Pfeile sitzen auf der Kante, höchstens halb im Bild');
+    ok(/rgba\(0, 0, 0, 0\.28\)/.test(await p.evaluate(()=>getComputedStyle(document.getElementById('weiter')).backgroundColor)), name+': Pfeil halbdurchsichtig dunkel');
     await p.click('#weiter');
     ok(await textIst(p, /Drinnen war alles riesig/), name+': Pfeil blättert weiter');
     await p.waitForTimeout(700);
@@ -63,9 +69,15 @@ const textIst=(p,re)=>p.waitForFunction(r=>new RegExp(r).test(document.getElemen
     ok(['wichtel_story_started:video','wichtel_story_completed:video','wichtel_story_started:bilder','wichtel_story_completed:bilder','wichtel_read_aloud:'].every(x=>n.filter(y=>y===x).length===1), name+': Messpunkte je einmal, Video und Bilder getrennt ('+n.join(', ')+')');
     ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), name+': nichts ragt seitlich heraus');
     await p.screenshot({path:require('path').join(process.env.BILDER||require('os').tmpdir(),'wichtel-kind-'+name.toLowerCase()+'.png')}).catch(()=>{});
-    // Erwachsene: kurz tippen tut nichts, 2 Sekunden halten führt zurück
+    // Erwachsene: kurz tippen bleibt in der Geschichte und sagt, wie es geht (UNICORN-209); 2 Sekunden halten führt zurück
+    ok(await p.locator('#erw-hinweis').isHidden(), name+': Hinweis an „Erwachsene“ erst nach dem Tippen');
     await p.click('#erw'); await p.waitForTimeout(300);
     ok(/wichtel-kind\.html/.test(p.url()), name+': kurzes Tippen auf „Erwachsene“ bleibt in der Geschichte');
+    ok(await p.locator('#erw-hinweis').isVisible() && (await p.locator('#erw-hinweis').innerText())==='Für Erwachsene: 2 Sekunden gedrückt halten', name+': kurzer Tipp zeigt „Für Erwachsene: 2 Sekunden gedrückt halten“');
+    const hb=await p.locator('#erw-hinweis').boundingBox(), eb0=await p.locator('#erw').boundingBox();
+    ok(hb.y>=eb0.y+eb0.height && hb.x>=0 && hb.x+hb.width<=vp.width, name+': Hinweis steht unter dem Knopf und passt auf den Bildschirm');
+    await p.waitForTimeout(2600);
+    ok(await p.locator('#erw-hinweis').isHidden(), name+': Hinweis verschwindet nach 2,5 Sekunden');
     const eb=await p.locator('#erw').boundingBox();
     await p.mouse.move(eb.x+eb.width/2, eb.y+eb.height/2); await p.mouse.down();
     await p.waitForURL(/app\/wichtel\.html/, {timeout:5000}).catch(()=>{}); await p.mouse.up();
