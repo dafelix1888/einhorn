@@ -69,8 +69,8 @@
   --schein:rgba(242,198,109,.16);   /* warmer Kerzenschein um das Buch */
   color-scheme:dark;
 }
-/* Buchseiten und Lesezeichen sind Papier: dort gelten die hellen Werte (im Querformat liegt auch die Leiste auf dem Papier) */
-[data-look="winternacht"] .blatt,[data-look="winternacht"] .lesezeichen,[data-look="winternacht"] .quer .buch-leiste{
+/* Buchseiten, Lesezeichen und Briefe von Oma Mooswinkel (.brief, Eltern-Seite) sind Papier: dort gelten die hellen Werte (im Querformat liegt auch die Leiste auf dem Papier) */
+[data-look="winternacht"] .blatt,[data-look="winternacht"] .lesezeichen,[data-look="winternacht"] .quer .buch-leiste,[data-look="winternacht"] .brief{
   --karte:var(--blatt); --text:var(--blatt-text); --leise:var(--blatt-leise); --linie:var(--blatt-linie); --akzent:var(--blatt-akzent); --auf-akzent:#fff;
   color:var(--text);
 }
@@ -78,6 +78,10 @@
 [data-look="winternacht"] .blatt:not(.kopie-teil){box-shadow:0 1px 2px rgba(0,0,0,.3),0 14px 40px -8px rgba(0,0,0,.65),0 0 90px -6px var(--schein)}
 [data-look="winternacht"] .quer .blatt{box-shadow:0 0 110px -4px var(--schein)}
 [data-look="winternacht"] .buch-szene .pfeil{color:var(--blatt-text)}
+/* Ausdrucken (Zeitplan, Brief): immer helles Papier mit dunkler Schrift */
+@media print{
+  html[data-thema="wichtel"][data-look="winternacht"]{ --bg:#fff; --panel:#fff; --karte:#fff; --text:var(--blatt-text); --leise:var(--blatt-leise); --linie:var(--blatt-linie); --akzent:var(--blatt-akzent); color-scheme:light; }
+}
 
 /* ---------- Weniger Bewegung: ein Block für alle Seiten ---------- */
 @media (prefers-reduced-motion:reduce){

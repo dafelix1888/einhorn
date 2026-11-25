@@ -28,8 +28,9 @@ for(const s of SEITEN){
   ok(kopf.includes('<script src="bewegung.js"></script>'), s+': bewegung.js im Kopf (Seitenwechsel nur zu Seiten mit basis.css)');
 }
 for(const s of WICHTEL) ok(/<html lang="de" data-thema="wichtel"( data-look="winternacht")?>/.test(lies(s)), s+': <html data-thema="wichtel">');
-// Look „Winternacht“ (UNICORN-198): ein Schalter an <html>; Kinder-Ansicht an, Landingpage aus (bis MAR-87)
-const WINTERNACHT=['wichtel-kind.html'];
+// Look „Winternacht“ (UNICORN-198): ein Schalter an <html>; alle Wichtel-Seiten der App an (Teil 2: Eltern-Seite, Feedback, Beitrag, Abbestellen), Landingpage aus (bis UNICORN-200)
+const WINTERNACHT=['wichtel-kind.html','wichtel.html','wichtel-feedback.html','wichtel-beitrag.html','abbestellen.html'];
+for(const s of WINTERNACHT) ok(/<meta name="theme-color" content="#1d1712">/.test(lies(s)), s+': theme-color #1d1712 (kein heller Blitz beim Seitenwechsel, E5)');
 for(const s of WICHTEL) ok(/ data-look="winternacht"/.test(lies(s).split('<head>')[0])===WINTERNACHT.includes(s), s+': Winternacht '+(WINTERNACHT.includes(s)?'an':'aus'));
 ok(!/data-look/.test(fs.readFileSync(path.join(APP,'..','wichtel','index.html'),'utf8')), 'Landingpage /wichtel/: ohne Winternacht (bis MAR-87)');
 for(const s of EINHORN) ok(!/data-look/.test(lies(s)), s+': Einhorn ohne data-look');
@@ -158,7 +159,7 @@ const WEGE=[
   // Farben je Thema im Browser: Einhorn dunkel, Wichtel Creme; Hauptknopf nimmt den Akzent
   const farbe=(url,sel)=>p.goto(B+url).then(()=>p.waitForSelector(sel,{state:'attached'})).then(()=>p.evaluate(s=>{ const k=getComputedStyle(document.querySelector(s)), d=getComputedStyle(document.body); return [d.backgroundColor, k.backgroundColor, k.color]; }, sel));
   const w=await farbe('/app/wichtel.html','#los'), e=await farbe('/app/druck.html?thema=einhorn','.knopf:not(.leer)');
-  ok(w[0]==='rgb(251, 246, 236)' && w[1]==='rgb(184, 50, 42)' && w[2]==='rgb(255, 255, 255)', 'Wichtel: Creme-Grund, roter Hauptknopf mit weißer Schrift ('+w.join(' / ')+')');
+  ok(w[0]==='rgb(29, 23, 18)' && w[1]==='rgb(242, 198, 109)' && w[2]==='rgb(42, 28, 5)', 'Wichtel (Winternacht): dunkler Grund, Hauptknopf Kerzengold mit dunkler Schrift ('+w.join(' / ')+')');
   ok(e[0]==='rgb(15, 11, 23)' && e[1]==='rgb(167, 139, 250)' && e[2]==='rgb(22, 12, 43)', 'Einhorn: dunkler Grund, violetter Hauptknopf ('+e.join(' / ')+')');
   ok(await p.goto(B+'/app/index.html').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor))==='rgb(15, 11, 23)', 'Übersicht: Grund --bg statt Schwarz');
   // Winternacht (UNICORN-198): Kinder-Ansicht dunkel, Buch bleibt Papier, Landingpage bleibt hell
@@ -166,6 +167,14 @@ const WEGE=[
   const wn=await p.evaluate(()=>{ const g=(s,k)=>getComputedStyle(document.querySelector(s))[k]; return [g('body','backgroundColor'), g('#blatt','backgroundColor'), g('#blatt','color'), g('#weiter','color'), g('#noch-einmal','color'), g('#fertig','backgroundColor')]; });
   ok(wn[0]==='rgb(29, 23, 18)' && wn[1]==='rgb(251, 246, 236)' && wn[2]==='rgb(59, 47, 37)' && wn[3]==='rgb(59, 47, 37)', 'Winternacht: dunkler Grund, Buchseite Papier mit Tinte, Pfeil dunkel ('+wn.slice(0,4).join(' / ')+')');
   ok(wn[4]==='rgb(248, 240, 227)' && wn[5]==='rgb(242, 198, 109)', 'Winternacht: Leiste hell auf dunkel, „Fertig“ in Kerzengold ('+wn.slice(4).join(' / ')+')');
+  // Winternacht Teil 2: Eltern-Seite dunkel, Brief bleibt Papier, Ausdruck immer hell mit dunkler Schrift
+  await p.goto(B+'/app/wichtel.html#geschichte-1'); await p.waitForSelector('.brief',{state:'attached'});
+  const br=await p.evaluate(()=>{ const g=getComputedStyle(document.querySelector('.brief')); return [getComputedStyle(document.body).backgroundColor, g.backgroundColor, g.color]; });
+  ok(br[0]==='rgb(29, 23, 18)' && br[1]==='rgb(251, 246, 236)' && br[2]==='rgb(59, 47, 37)', 'Winternacht Eltern-Seite: dunkler Grund, Brief Papier mit Tinte ('+br.join(' / ')+')');
+  await p.emulateMedia({media:'print'});
+  const dr=await p.evaluate(()=>{ const d=getComputedStyle(document.body); return [d.backgroundColor, d.color]; });
+  await p.emulateMedia({media:'screen'});
+  ok(dr[0]==='rgb(255, 255, 255)' && dr[1]==='rgb(59, 47, 37)', 'Winternacht Ausdruck: weißes Papier, dunkle Schrift ('+dr.join(' / ')+')');
   const lp=await p.goto(B+'/wichtel/').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor));
   ok(lp==='rgb(251, 246, 236)', 'Landingpage /wichtel/: bleibt Creme ('+lp+')');
   ok(!fehler.length, 'keine Seitenfehler'+(fehler.length?': '+fehler.join(' | '):''));
