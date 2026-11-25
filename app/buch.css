@@ -59,15 +59,16 @@
 .buch-schatten.links { background:linear-gradient(to left, rgba(40,28,18,.30), rgba(40,28,18,.08) 55%, rgba(40,28,18,0)); }
 
 /* ---------- Pfeile, Leiste, Seitenzahl ---------- */
-.buch-szene .pfeil { position:absolute; z-index:5; top:calc(var(--pfeil-y) - 30px); width:60px; height:60px; border-radius:50%; border:0; padding:0;
-  background:rgba(255,253,248,.92); color:var(--text, #3b2f25); font-size:2rem; line-height:1; box-shadow:0 3px 12px rgba(59,47,37,.22);
+/* Pfeile (UNICORN-209): 44 px, halbdurchsichtig dunkel, Mitte auf der Kante der Seite; am Handy nie über den Bildschirmrand hinaus */
+.buch-szene .pfeil { position:absolute; z-index:5; top:calc(var(--pfeil-y) - 22px); width:44px; height:44px; border-radius:50%; border:0; padding:0;
+  background:rgba(0,0,0,.28); color:#fff; font-size:1.4rem; line-height:1; box-shadow:none;
   display:flex; align-items:center; justify-content:center; transition:opacity var(--dauer-mittel, 240ms) ease-out; }
-.buch-szene .pfeil svg { width:26px; height:26px; }
+.buch-szene .pfeil svg { width:20px; height:20px; }
 .buch-szene .pfeil[disabled] { opacity:0; pointer-events:none; }
-.buch-szene .pfeil.zurueck { left:calc(var(--seite-x) + 2px); }
-.buch-szene .pfeil.weiter { left:calc(var(--seite-x) + var(--seite-b) - 62px); }
-.quer.buch-szene .pfeil.zurueck { left:calc(var(--seite-x) - 30px); }
-.quer.buch-szene .pfeil.weiter { left:calc(var(--seite-x) + var(--seite-b) * 2 - 30px); }
+.buch-szene .pfeil.zurueck { left:max(2px, calc(var(--seite-x) - 22px)); }
+.buch-szene .pfeil.weiter { left:min(calc(100% - 46px), calc(var(--seite-x) + var(--seite-b) - 22px)); }
+.quer.buch-szene .pfeil.zurueck { left:max(2px, calc(var(--seite-x) - 22px)); }
+.quer.buch-szene .pfeil.weiter { left:min(calc(100% - 46px), calc(var(--seite-x) + var(--seite-b) * 2 - 22px)); }
 
 .buch-leiste { position:absolute; z-index:6; left:var(--leiste-x); top:var(--leiste-y); width:var(--leiste-b); height:64px; display:grid; align-items:center; }
 .buch-leiste > * { grid-area:1 / 1; display:flex; align-items:center; gap:10px; min-width:0; transition:opacity var(--dauer-mittel, 240ms) ease-out; }

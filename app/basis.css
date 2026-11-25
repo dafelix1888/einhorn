@@ -88,7 +88,6 @@
 [data-look="winternacht"] .buch-szene{background:radial-gradient(120% 80% at 50% 42%,#2b2017 0%,var(--bg) 72%)}
 [data-look="winternacht"] .blatt:not(.kopie-teil){box-shadow:0 1px 2px rgba(0,0,0,.3),0 14px 40px -8px rgba(0,0,0,.65),0 0 90px -6px var(--schein)}
 [data-look="winternacht"] .quer .blatt{box-shadow:0 0 110px -4px var(--schein)}
-[data-look="winternacht"] .buch-szene .pfeil{color:var(--blatt-text)}
 /* Ausdrucken (Zeitplan, Brief): immer helles Papier mit dunkler Schrift */
 @media print{
   html[data-thema="wichtel"][data-look="winternacht"]{ --bg:#fff; --panel:#fff; --karte:#fff; --text:var(--blatt-text); --leise:var(--blatt-leise); --linie:var(--blatt-linie); --akzent:var(--blatt-akzent); color-scheme:light; }

@@ -41,6 +41,7 @@
   [data-look="winternacht"] body.bilder #erw .fill { background:rgba(255,255,255,.3); }
   .halten .fill { transform:scaleX(1); transition:transform 2s linear !important; }   /* Zeit-Anzeige fürs Halten, bleibt auch bei „weniger Bewegung“ */
   #erw span:not(.fill), #fertig span:not(.fill) { position:relative; }
+  #erw-hinweis { position:fixed; z-index:10; top:calc(46px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); bottom:auto; margin:0; }   /* kurzer Tipp auf „Erwachsene“ (UNICORN-209) */
 
   /* Titelkarte und Video (UNICORN-185): Bild 1, Titel und Startknopf stehen sofort da. Das Video ist hochkant und nie verzerrt. */
   #s-video { position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -131,6 +132,7 @@
 </head>
 <body>
 <button type="button" id="erw" aria-label="Für Erwachsene: 2 Sekunden halten, um zurückzugehen"><span class="fill"></span><span>Erwachsene</span></button>
+<p id="erw-hinweis" class="halte-hinweis" role="status" hidden>Für Erwachsene: 2 Sekunden gedrückt halten</p>
 
 <section id="s-laden"><img src="themen/wichtel/einstieg.jpg" alt=""><p>Einen Moment …</p></section>
 <section id="s-fehler" hidden><p>Das hat nicht geklappt.<br>Prüft das Internet und versucht es noch einmal.</p><button type="button" id="nochmal">Noch einmal versuchen</button></section>
@@ -260,7 +262,10 @@
     el.addEventListener('keydown', function(e){ if((e.key==='Enter' || e.key===' ') && !e.repeat){ e.preventDefault(); runter(null); } });
     el.addEventListener('keyup', function(e){ if(e.key==='Enter' || e.key===' ') hoch(); });
   }
-  halteKnopf($('erw'), function(){ return 'wichtel.html'; });
+  var erwUhr=null;
+  halteKnopf($('erw'), function(){ return 'wichtel.html'; }, function(){   // kurzer Tipp: sagen, wie es geht (UNICORN-209)
+    var h=$('erw-hinweis'); h.hidden=false; clearTimeout(erwUhr); erwUhr=setTimeout(function(){ h.hidden=true; }, 2500);
+  });
   var hinweisUhr=null;
   halteKnopf($('fertig'), function(){ return 'wichtel.html?fertig='+nr; }, function(){
     var h=$('halte-hinweis'); h.hidden=false; clearTimeout(hinweisUhr); hinweisUhr=setTimeout(function(){ h.hidden=true; }, 2200);

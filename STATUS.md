@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**25. November, Lauf 20:14-si46:** UNICORN-209 (Felix am iPhone): Kinder-Ansicht. Kurzer Tipp auf „Erwachsene“ zeigt 2,5 Sekunden lang `#erw-hinweis` „Für Erwachsene: 2 Sekunden gedrückt halten“ unter dem Knopf (Halten bleibt). Blätter-Pfeile in `app/buch.css` 44 px, `rgba(0,0,0,.28)`, Pfeil weiß, Mitte auf der Kante der Seite, am Handy mit `max()`/`min()` nie über den Bildschirmrand; die Winternacht-Regel für die Pfeilfarbe in `basis.css` ist weg. Test `tests/wichtel-kind.test.cjs`, `tests/basis.test.cjs`.
+
 **25. November, Lauf 18:14-6cwg:** UNICORN-151: Generalprobe (Lauf 22) war rot in „Messung: Trailer …“ (`wichtel_trailer_started` fehlt). Ursache: In `app/wichtel.html` hing die Trailer-Messung erst nach dem Laden von `material.json`/`geschichten.json`, der Trailer ist aber vorher spielbar. Jetzt sofort verdrahtet; Test in `tests/wichtel-messung.test.cjs` mit zurückgehaltenen Texten. Service Worker v175.
 
 **25. November, Lauf 15:15-s8rw:** UNICORN-206 (MAR-88): Generalprobe hat einen neuen Schritt direkt nach dem Trailer: „Kurz reinhören“ auf `/wichtel/` (8 Knöpfe, 8 Kachelbilder mit `loading=lazy`, kein Ton vor dem Tippen, Ton lädt beim Tippen, zweites Tippen hält an) und prüft `hoerprobe_played` mit `produkt: wichtel`. Lokal ohne `m.js` ist die Messung „offen“, auf schatzweg.de Pflicht. 19 Schritte. Service Worker v171. Danach: Schritt „Zurückfinden“ war auf schatzweg.de rot, weil Cloudflare `.html` aus der Adresse kürzt (`/app/landing` statt `/app/landing.html`); die Prüfung nimmt jetzt beide Formen. Service Worker v172.
