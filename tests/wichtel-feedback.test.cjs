@@ -42,7 +42,7 @@ const aufrufe=[];
   }
   let p=await seite(true); await p.goto(B+'wichtel-feedback.html?m=1&utm_source=mail');
   ok(await p.locator('h1').first().innerText()==='Wie gefällt euch Bommi?', 'Überschrift von Marketer');
-  ok(await p.locator('label[for=schoen]').innerText()==='Was war am schönsten?' && await p.locator('label[for=wert]').innerText()==='Was wäre es dir wert gewesen?', 'Drei Fragen auf einer Seite');
+  ok(await p.locator('label[for=schoen]').innerText()==='Was war am schönsten?' && await p.locator('label[for=wert]').innerText()==='Was wäre es euch wert gewesen?', 'Drei Fragen auf einer Seite');
   ok(await p.locator('#senden').isDisabled(), 'Abschicken erst nach den Sternen');
   await p.locator('[data-stern="4"]').click();
   await p.fill('#schoen', 'Der Keks-Krimi'); await p.fill('#wert', '5 €');
