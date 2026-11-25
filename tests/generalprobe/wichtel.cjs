@@ -71,6 +71,21 @@ async function codeHolen() {
   const p = A.p;
   let gewaehlt = 0;
 
+  await schritt('Landingpage: Trailer oben und Vorschaubild für WhatsApp (MAR-75)', async () => {
+    const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+    pruefe(await p.locator('section.held video#trailer').count() === 1, 'Trailer fehlt oben auf /wichtel/');
+    const codes = [];
+    for (const [pfad, typ] of [['/app/themen/wichtel/trailer.mp4', 'video/mp4'], ['/wichtel/teilen.jpg', 'image/jpeg'], ['/app/themen/wichtel/einstieg.jpg', 'image/jpeg']]) {
+      const a = await p.request.fetch(BASIS + pfad, { method: 'HEAD' });
+      const ct = a.headers()['content-type'] || '';
+      pruefe(a.ok() && ct.startsWith(typ), pfad + ' ' + a.status() + ' ' + ct);
+      codes.push(pfad + ' ' + a.status() + ' ' + ct);
+    }
+    const og = await p.locator('meta[property="og:image"]').getAttribute('content');
+    pruefe(og === 'https://schatzweg.de/wichtel/teilen.jpg', 'og:image ist ' + og);
+    return { info: codes.join(' · ') };
+  });
+
   await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
     const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
     await p.click('a.cta'); await p.waitForSelector('#pakete button', { timeout: 15000 });
