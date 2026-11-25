@@ -1,0 +1,194 @@
+// Grundstil für alle Abenteuer (UNICORN-173) und Bauteile aus einer Quelle (UNICORN-175):
+// app/basis.css steht im Kopf jeder Eltern-Seite, Farben nur dort (je Thema ein Wert), Kontrast ≥ 4,5 : 1,
+// je Bauteil eine Definition, Knöpfe ≥ 44 px (Hauptknopf 48 px), höchstens ein gefüllter Knopf je Knopfleiste, Fokus sichtbar.
+const fs=require('fs'), path=require('path');
+const { chromium } = require('playwright');
+const B=(process.env.BASIS||'http://localhost:8765');
+const APP=path.join(__dirname,'..','app');
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+const lies=n=>fs.readFileSync(path.join(APP,n),'utf8');
+
+// Eltern-Seiten mit basis.css; Wichtel-Seiten tragen data-thema="wichtel"
+const EINHORN=['index.html','party.html','planer.html','bereit.html','druck.html','vorausgeher.html','einladung.html','danke.html','impressum.html','datenschutz.html'];
+const WICHTEL=['wichtel.html','wichtel-feedback.html','wichtel-beitrag.html','abbestellen.html','wichtel-kind.html'];
+const SEITEN=[...EINHORN, ...WICHTEL];
+// Ausnahmen: Seiten mit eigener Bühne oder fremdem Besitz behalten eigene Farben (nicht aus dieser Liste streichen, ohne das Ticket zu nennen)
+const AUSNAHMEN={
+  'spiel.html':'UNICORN-173: eigene Bühne (Spiel), lädt basis.css nicht',
+  'landing.html':'UNICORN-173: gehört Marketer, Farbwerte nur per MAR-Ticket angleichen',
+  '../wichtel/index.html':'UNICORN-148: Landingpage von Marketer, per sha256 geprüft',
+};
+
+// ---------- basis.css im Kopf, vor den eigenen Stilen ----------
+for(const s of SEITEN){
+  const h=lies(s), kopf=h.split('</head>')[0], i=kopf.indexOf('<link rel="stylesheet" href="basis.css">');
+  const style=kopf.indexOf('<style'), andere=kopf.search(/<link rel="stylesheet" href="(?!basis\.css)/);
+  ok(i>0 && (style<0 || i<style) && (andere<0 || i<andere), s+': basis.css im Kopf, vor den eigenen Stilen');
+  ok(!/basis\.css/.test(h.split('</head>')[1]||''), s+': basis.css nicht per Skript nachgeladen');
+  ok(kopf.includes('<script src="bewegung.js"></script>'), s+': bewegung.js im Kopf (Seitenwechsel nur zu Seiten mit basis.css)');
+}
+for(const s of WICHTEL) ok(/<html lang="de" data-thema="wichtel"( data-look="winternacht")?>/.test(lies(s)), s+': <html data-thema="wichtel">');
+// Look „Winternacht“ (UNICORN-198): ein Schalter an <html>; alle Wichtel-Seiten der App an (Teil 2: Eltern-Seite, Feedback, Beitrag, Abbestellen), Landingpage seit UNICORN-200 ebenfalls an
+const WINTERNACHT=['wichtel-kind.html','wichtel.html','wichtel-feedback.html','wichtel-beitrag.html','abbestellen.html'];
+for(const s of WINTERNACHT) ok(/<meta name="theme-color" content="#1d1712">/.test(lies(s)), s+': theme-color #1d1712 (kein heller Blitz beim Seitenwechsel, E5)');
+for(const s of WICHTEL) ok(/ data-look="winternacht"/.test(lies(s).split('<head>')[0])===WINTERNACHT.includes(s), s+': Winternacht '+(WINTERNACHT.includes(s)?'an':'aus'));
+// Landingpage /wichtel/ im Look „Winternacht“ (UNICORN-200, MAR-88): gleicher Schalter, gleiche theme-color wie die App
+{ const L=fs.readFileSync(path.join(APP,'..','wichtel','index.html'),'utf8'); ok(/<html lang="de" data-thema="wichtel" data-look="winternacht">/.test(L) && /<meta name="theme-color" content="#1d1712">/.test(L), 'Landingpage /wichtel/: Winternacht an, theme-color #1d1712'); }
+for(const s of EINHORN) ok(!/data-look/.test(lies(s)), s+': Einhorn ohne data-look');
+// Plattform-Rahmen (UNICORN-203): Übersicht und Rechtliches neutral, Einhorn-Seiten auf :root
+const PLATTFORM=['index.html','impressum.html','datenschutz.html'];
+for(const s of EINHORN.filter(s=>!PLATTFORM.includes(s))) ok(!/data-thema=/.test(lies(s).split('<head>')[0]), s+': Einhorn ohne data-thema (Grundwerte auf :root)');
+for(const s of PLATTFORM) ok(/<html lang="de" data-thema="plattform">/.test(lies(s)) && /<meta name="theme-color" content="#141416">/.test(lies(s)), s+': <html data-thema="plattform">, theme-color Graphit');
+ok(/\[data-thema="plattform"\]\{[^}]*--bg:#141416[^}]*--akzent:#F4F4F5/.test(lies('basis.css')), 'basis.css: Plattform-Block (Graphit, Akzent weiß)');
+ok(/\[data-thema="plattform"\] \[data-welt="einhorn"\]\{[^}]*--akzent:#A78BFA/.test(lies('basis.css')) && /\[data-thema="plattform"\] \[data-welt="wichtel"\]\{[^}]*--akzent:#f2c66d/.test(lies('basis.css')), 'basis.css: Kacheln behalten den Akzent ihres Abenteuers');
+
+// ---------- Keine :root-Farben außerhalb von basis.css ----------
+const css=n=>{ const t=lies(n); return n.endsWith('.css') ? t : [...t.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n'); };
+const FARBE=/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|color-mix\(/i;
+const geprueft=fs.readdirSync(APP).filter(n=>/\.(html|css)$/.test(n) && n!=='basis.css' && !AUSNAHMEN[n]);
+ok(SEITEN.every(s=>geprueft.includes(s)) && geprueft.includes('dunkel.css') && geprueft.includes('stil.css'), 'Prüfung umfasst alle Eltern-Seiten, dunkel.css und stil.css ('+geprueft.length+' Dateien)');
+for(const n of geprueft){
+  const roots=[...css(n).matchAll(/(^|[},\s]):root\s*\{([^}]*)\}/g)].map(m=>m[2]);
+  const farbig=roots.filter(r=>FARBE.test(r));
+  ok(!farbig.length, n+': keine Farben auf :root'+(farbig.length?' ('+farbig[0].trim().slice(0,60)+' …)':''));
+  ok(!/--(papier|tinte|rot|rot-tief|gruen|gelb|nacht|lila)\s*:/.test(css(n)), n+': keine alten Farb-Namen definiert');
+}
+for(const s of [...SEITEN,'dunkel.css','stil.css']){
+  const alt=(css(s).match(/var\(--(papier|tinte|rot|rot-tief|gruen|gelb|nacht|lila)\b/g)||[]);
+  ok(!alt.length, s+': nutzt nur die neuen Farb-Namen'+(alt.length?' ('+alt.join(', ')+')':''));
+}
+
+// ---------- Je Thema ein Wert ----------
+const basis=lies('basis.css');
+const block=sel=>{ const i=basis.indexOf(sel+'{'); return i<0 ? '' : basis.slice(i+sel.length+1, basis.indexOf('}', i)); };
+const werte=b=>{ const o={}; for(const m of b.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) (o[m[1]]=o[m[1]]||[]).push(m[2].trim()); return o; };
+const E=werte(block(':root')), W=werte(block('[data-thema="wichtel"]'));
+const FARBEN=['--bg','--panel','--karte','--hover','--linie','--text','--leise','--akzent','--akzent-tief','--auf-akzent','--gut','--auf-gut','--achtung','--auf-achtung','--fehler','--hinweis-bg','--gewaehlt-bg','--rand','--buehne'];
+const JE_THEMA=[...FARBEN,'--schrift','--schrift-geschichte','--schatten-knopf','--schatten-dialog'];
+for(const n of JE_THEMA) ok((E[n]||[]).length===1 && (W[n]||[]).length===1, n+': Einhorn '+(E[n]||['fehlt']).join(' | ')+' · Wichtel '+(W[n]||['fehlt']).join(' | '));
+const FEST={'--raum-1':'4px','--raum-2':'8px','--raum-3':'12px','--raum-4':'16px','--raum-5':'24px','--raum-6':'32px','--breite':'35rem',
+  '--ecke-karte':'14px','--ecke-feld':'12px','--ecke-bild':'18px','--dauer-kurz':'120ms','--dauer-mittel':'240ms','--dauer-lang':'380ms','--dauer-seite':'500ms',
+  '--kurve-rein':'cubic-bezier(.2,1,.3,1)','--kurve-feder':'cubic-bezier(.2,1.3,.4,1)'};
+for(const [n,v] of Object.entries(FEST)) ok((E[n]||[]).join()===v && !W[n], n+' = '+v+' (für alle Abenteuer gleich)');
+ok(/system-ui/.test(W['--schrift']) && /Georgia/.test(W['--schrift-geschichte']), 'Wichtel: Eltern-Schrift system-ui, Geschichte Georgia');
+// Ein Creme, ein Rot bei Wichtel (UNICORN-165): alle Rot-Werte gleich dem Akzent oder dessen dunkler Fassung
+ok(W['--fehler'][0]===W['--akzent'][0] && W['--bg'][0]==='#fbf6ec', 'Wichtel: ein Rot ('+W['--akzent']+') und ein Creme ('+W['--bg']+')');
+
+// ---------- Kontrast (HPM-2, C2) ----------
+function lum(hex){ let h=hex.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); if(h==='fff') h='ffffff';
+  return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0); }
+const kontrast=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+const N=werte(block('[data-thema="wichtel"][data-look="winternacht"]'));
+for(const n of FARBEN) ok((N[n]||[]).length===1, 'Winternacht '+n+': '+(N[n]||['fehlt']).join(' | '));
+ok(N['--bg'][0]==='#1d1712' && N['--buehne'][0]===N['--bg'][0], 'Winternacht: Grund = Bühne ('+N['--bg']+'), kein heller Blitz');
+for(const [vorn,hinten] of [['--blatt-text','--blatt'],['--blatt-leise','--blatt'],['--blatt-akzent','--blatt']]){
+  const k=kontrast(N[vorn][0],N[hinten][0]); ok(k>=4.5, 'Winternacht Buch: '+vorn+' auf '+hinten+' '+k.toFixed(2)+' : 1');
+}
+for(const [name,T] of [['Einhorn',E],['Wichtel',W],['Winternacht',N]]){
+  for(const [vorn,hinten] of [['--text','--bg'],['--text','--karte'],['--leise','--bg'],['--leise','--karte'],['--auf-akzent','--akzent'],['--akzent','--bg'],['--auf-gut','--gut'],['--auf-achtung','--achtung'],['--fehler','--karte']]){
+    if(name!=='Winternacht' && /--(leise|fehler)/.test(vorn) && hinten==='--karte') continue;
+    if(name!=='Winternacht' && /auf-(gut|achtung)/.test(vorn)) continue;
+    const k=kontrast(T[vorn][0],T[hinten][0]);
+    ok(k>=4.5, name+': '+vorn+' auf '+hinten+' '+k.toFixed(2)+' : 1');
+  }
+}
+
+// ---------- Je Bauteil eine Definition ----------
+// Definition = Regel, deren Selektor allein aus dem Bauteil besteht (auch mit Zusatz wie .knopf.leer oder .knopf:active).
+// Regeln im Zusammenhang (.unten .knopf, ul.kauf a.knopf) sind Anordnung und erlaubt.
+const BAUTEILE=['knopf','textknopf','karte','wahlkarte','fortschritt-schritte','fortschritt-stand','hinweis','unten','toast','ohne-netz','ladebalken'];
+function regeln(t){ return [...t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/@media[^{]*\{/g,'').matchAll(/([^{}]+)\{[^{}]*\}/g)].map(m=>m[1].trim()); }
+function definiert(t, k){ return regeln(t).filter(sel=>sel.split(',').some(x=>new RegExp('^\\.'+k+'(?![-\\w])[^\\s>+~]*$').test(x.trim()))).length; }
+const dateien=[...geprueft, ...fs.readdirSync(APP).filter(n=>n.endsWith('.js'))];
+for(const k of BAUTEILE){
+  const in_basis=definiert(basis, k), sonst=dateien.filter(n=>!AUSNAHMEN[n] && definiert(n.endsWith('.js')?lies(n).replace(/'\s*\+\s*'/g,''):css(n), k));
+  ok(in_basis>=1 && !sonst.length, '.'+k+': nur in basis.css definiert'+(sonst.length?' (auch in '+sonst.join(', ')+')':''));
+}
+ok(!dateien.filter(n=>!AUSNAHMEN[n]).some(n=>definiert(n.endsWith('.js')?lies(n):css(n),'fortschritt')), '.fortschritt: keine eigene Fassung mehr (jetzt .fortschritt-schritte und .fortschritt-stand)');
+ok(definiert(basis,'karte')===1 && /\.karte\{[^}]*border-radius:var\(--ecke-karte\)/.test(basis), 'Karte: 14 px Ecken (--ecke-karte)');
+
+// ---------- Offline: Service Worker und Wichtel-Lade-Liste ----------
+const sw=lies('sw.js');
+ok(sw.includes("'./basis.css'") && sw.includes("'./bewegung.js'"), 'Service Worker: basis.css und bewegung.js im Vorrat');
+const WK=require(path.join(APP,'wichtel-kern.js')), WL=require(path.join(APP,'wichtel-laden.js'));
+const urls=WL.liste([1], WK, null).map(x=>x.u);
+for(const s of ['wichtel.html','wichtel-kind.html']){
+  const links=[...lies(s).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1]);
+  ok(links.length && links.every(u=>urls.includes(u)), s+': Stile in der Wichtel-Lade-Liste ('+links.join(', ')+')');
+}
+
+// ---------- Im Browser: Knöpfe, Knopfleiste, Fokus, Farben je Thema ----------
+const party={format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:'2030-06-01',start:'15:00',kinder:6,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}};
+const plan={format:1,thema:'einhorn',variante:'a',kinder:6,strecke:1200,stationen:[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*.001,lng:10+i*.001,name:'Ort '+i}))};
+const WEGE=[
+  ['Party Überblick', async p=>{ await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held'); }],
+  ['Party Material besorgen', async p=>{ await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held'); await p.click('[data-oeffne="bestellen"]'); await p.waitForSelector('.ding'); }],
+  ['Party Partytag', async p=>{ await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held'); await p.click('[data-oeffne="partytag"]'); await p.waitForTimeout(300); }],
+  ['Startklar', async p=>{ await p.goto(B+'/app/bereit.html?thema=einhorn'); await p.waitForTimeout(500); }],
+  ['Druck', async p=>{ await p.goto(B+'/app/druck.html?thema=einhorn'); await p.waitForTimeout(500); }],
+  ['Vorausgeher', async p=>{ await p.goto(B+'/app/vorausgeher.html?thema=einhorn'); await p.waitForSelector('.fokus'); }],
+  ['Planer', async p=>{ await p.evaluate(()=>localStorage.clear()); await p.goto(B+'/app/planer.html?thema=einhorn'); await p.click('#variante button'); await p.waitForSelector('#planen:not([hidden])'); }],
+  ['Planer Ende', async p=>{ await p.goto(B+'/app/impressum.html'); await p.evaluate(([a,b])=>{ localStorage.setItem('sj.party.einhorn',JSON.stringify(a)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(b)); }, [party, plan]); }],
+  ['Danke', async p=>{ await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held'); await p.goto(await p.evaluate(()=>Party.dankeLink(Party.lesen('einhorn'), null))); await p.waitForTimeout(500); }],
+  ['Wichtel Einstieg', async p=>{ await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los'); }],
+  ['Wichtel Zeitplan', async p=>{ await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los'); await p.click('#los'); await p.click('#s-auswahl [data-weiter]'); await p.click('#s-szenario [data-weiter]'); await p.waitForSelector('#s-plan:not([hidden])'); }],
+  ['Wichtel Material', async p=>{ await p.click('#material'); await p.waitForSelector('#s-material:not([hidden])'); }],
+  ['Wichtel Feedback', async p=>{ await p.goto(B+'/app/wichtel-feedback.html?m=1'); await p.waitForSelector('#senden'); }],
+];
+(async()=>{
+  const b=await chromium.launch(), fehler=[];
+  const c=await b.newContext({viewport:{width:390,height:844}});
+  await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
+  await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+  const p=await c.newPage(); p.on('pageerror', e=>fehler.push(e.message));
+  await p.goto(B+'/app/impressum.html');
+  await p.evaluate(([a,b])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn',JSON.stringify(a)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(b)); }, [party, plan]);
+  for(const [name, weg] of WEGE){
+    await weg(p);
+    const r=await p.evaluate(()=>{
+      const sichtbar=e=>{ const r=e.getBoundingClientRect(), s=getComputedStyle(e); return r.width>0 && r.height>0 && s.visibility!=='hidden' && s.display!=='inline'; };
+      const zuKlein=[...document.querySelectorAll('.knopf,.textknopf')].filter(sichtbar).map(e=>({t:(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,30), h:e.getBoundingClientRect().height, haupt:e.classList.contains('knopf') && !/\b(klein|mittel)\b/.test(e.className)}))
+        .filter(x=>x.h<43.5 || (x.haupt && x.h<47.5));
+      const leisten=[...document.querySelectorAll('.unten')].filter(sichtbar).map(u=>[...u.querySelectorAll('.knopf')].filter(k=>!k.classList.contains('leer')).length);
+      return { zuKlein, leisten, anzahl:document.querySelectorAll('.knopf').length };
+    });
+    ok(!r.zuKlein.length, name+': Knöpfe ≥ 44 px, Hauptknopf ≥ 48 px'+(r.zuKlein.length?' ('+r.zuKlein.map(x=>x.t+' '+Math.round(x.h)+' px').join('; ')+')':''));
+    ok(r.leisten.every(n=>n<=1), name+': höchstens ein gefüllter Knopf je Knopfleiste');
+  }
+  // Fokus sichtbar (Tastatur) auf Knopf, Textknopf und Wahl
+  await p.evaluate(()=>localStorage.removeItem('sj.wichtel')); await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los'); await p.click('#los'); await p.click('#s-auswahl [data-weiter]'); await p.click('#s-szenario [data-weiter]'); await p.waitForSelector('#s-plan:not([hidden])');
+  for(const sel of ['#s-plan .unten .knopf:not(.leer)','#s-plan .unten .knopf.leer','#material']){
+    await p.locator(sel).focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
+    const o=await p.evaluate(()=>{ const e=document.activeElement, s=getComputedStyle(e); return { w:parseFloat(s.outlineWidth), st:s.outlineStyle, fv:e.matches(':focus-visible') }; });
+    ok(o.fv && o.st!=='none' && o.w>=2, 'Wichtel: Fokus sichtbar auf '+sel+' ('+o.st+' '+o.w+' px)');
+  }
+  // Farben je Thema im Browser: Einhorn dunkel, Wichtel Creme; Hauptknopf nimmt den Akzent
+  const farbe=(url,sel)=>p.goto(B+url).then(()=>p.waitForSelector(sel,{state:'attached'})).then(()=>p.evaluate(s=>{ const k=getComputedStyle(document.querySelector(s)), d=getComputedStyle(document.body); return [d.backgroundColor, k.backgroundColor, k.color]; }, sel));
+  const w=await farbe('/app/wichtel.html','#los'), e=await farbe('/app/druck.html?thema=einhorn','.knopf:not(.leer)');
+  ok(w[0]==='rgb(29, 23, 18)' && w[1]==='rgb(242, 198, 109)' && w[2]==='rgb(42, 28, 5)', 'Wichtel (Winternacht): dunkler Grund, Hauptknopf Kerzengold mit dunkler Schrift ('+w.join(' / ')+')');
+  ok(e[0]==='rgb(15, 11, 23)' && e[1]==='rgb(167, 139, 250)' && e[2]==='rgb(22, 12, 43)', 'Einhorn: dunkler Grund, violetter Hauptknopf ('+e.join(' / ')+')');
+  ok(await p.goto(B+'/app/index.html').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor))==='rgb(20, 20, 22)', 'Übersicht: Grund Graphit (Plattform, UNICORN-203)');
+  // UNICORN-203: Rahmen neutral, Funkel-Kachel violett
+  await p.waitForSelector('.buehne .voll, .kompakt',{state:'attached',timeout:10000}).catch(()=>{});
+  const pf=await p.evaluate(()=>{ const k=document.querySelector('[data-welt="einhorn"] .voll'); return [getComputedStyle(document.documentElement).getPropertyValue('--akzent').trim(), k?getComputedStyle(k).backgroundColor:'fehlt']; });
+  ok(pf[0]==='#F4F4F5' && pf[1]==='rgb(167, 139, 250)', 'Übersicht: Akzent der Plattform weiß, „Party planen“ in der Funkel-Kachel violett ('+pf.join(' / ')+')');
+  ok(await p.goto(B+'/app/impressum.html').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor))==='rgb(20, 20, 22)', 'Impressum: Grund Graphit');
+  // Winternacht (UNICORN-198): Kinder-Ansicht dunkel, Buch bleibt Papier, Landingpage bleibt hell
+  await p.goto(B+'/app/wichtel-kind.html?nr=1'); await p.waitForSelector('#blatt',{state:'attached'});
+  const wn=await p.evaluate(()=>{ const g=(s,k)=>getComputedStyle(document.querySelector(s))[k]; return [g('body','backgroundColor'), g('#blatt','backgroundColor'), g('#blatt','color'), g('#weiter','color'), g('#noch-einmal','color'), g('#fertig','backgroundColor')]; });
+  ok(wn[0]==='rgb(29, 23, 18)' && wn[1]==='rgb(251, 246, 236)' && wn[2]==='rgb(59, 47, 37)' && wn[3]==='rgb(59, 47, 37)', 'Winternacht: dunkler Grund, Buchseite Papier mit Tinte, Pfeil dunkel ('+wn.slice(0,4).join(' / ')+')');
+  ok(wn[4]==='rgb(248, 240, 227)' && wn[5]==='rgb(242, 198, 109)', 'Winternacht: Leiste hell auf dunkel, „Fertig“ in Kerzengold ('+wn.slice(4).join(' / ')+')');
+  // Winternacht Teil 2: Eltern-Seite dunkel, Brief bleibt Papier, Ausdruck immer hell mit dunkler Schrift
+  await p.goto(B+'/app/wichtel.html#geschichte-1'); await p.waitForSelector('.brief',{state:'attached'});
+  const br=await p.evaluate(()=>{ const g=getComputedStyle(document.querySelector('.brief')); return [getComputedStyle(document.body).backgroundColor, g.backgroundColor, g.color]; });
+  ok(br[0]==='rgb(29, 23, 18)' && br[1]==='rgb(251, 246, 236)' && br[2]==='rgb(59, 47, 37)', 'Winternacht Eltern-Seite: dunkler Grund, Brief Papier mit Tinte ('+br.join(' / ')+')');
+  await p.emulateMedia({media:'print'});
+  const dr=await p.evaluate(()=>{ const d=getComputedStyle(document.body); return [d.backgroundColor, d.color]; });
+  await p.emulateMedia({media:'screen'});
+  ok(dr[0]==='rgb(255, 255, 255)' && dr[1]==='rgb(59, 47, 37)', 'Winternacht Ausdruck: weißes Papier, dunkle Schrift ('+dr.join(' / ')+')');
+  const lp=await p.goto(B+'/wichtel/').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor));
+  ok(lp==='rgb(29, 23, 18)', 'Landingpage /wichtel/: Winternacht-Grund wie die App ('+lp+')');
+  ok(!fehler.length, 'keine Seitenfehler'+(fehler.length?': '+fehler.join(' | '):''));
+  await b.close();
+  if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');
+})().catch(e=>{ console.log('FEHLER '+e.message); process.exit(1); });

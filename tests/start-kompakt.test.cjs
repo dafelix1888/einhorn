@@ -6,7 +6,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
   const p=await c.newPage(); const pf=[]; p.on('pageerror',e=>pf.push(e.message));
   await p.goto('http://localhost:8765/app/'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('.buehne');
-  ok(/Jetzt spielbar/.test(await p.textContent('.start-k')) && /erstes Abenteuer/.test(await p.textContent('.start-k')), 'Überschrift „Jetzt spielbar · unser erstes Abenteuer“');
+  ok(/Jetzt spielbar/.test(await p.textContent('.start-k')) && !/erstes Abenteuer/.test(await p.textContent('.start-k')), 'Überschrift „Jetzt spielbar“ ohne „unser erstes Abenteuer“ (UNICORN-203)');
   const k=await p.locator('.buehne').boundingBox();
   ok(k.height<300, 'Karte kompakt ('+Math.round(k.height)+' px hoch)');
   const bald=await p.locator('.reihe-bald h2', {hasText:'Bald auf Schatzweg'}).boundingBox();

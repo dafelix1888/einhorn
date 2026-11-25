@@ -41,8 +41,8 @@
     '.erz-buehne .welle{position:absolute;right:14px;top:12px;display:flex;gap:3px;align-items:flex-end;height:18px}'+
     '.erz-buehne .welle i{width:4px;border-radius:2px;background:var(--akzent,#A78BFA);height:20%}'+
     '@media (prefers-reduced-motion:no-preference){'+
-      '.erz-buehne{animation:erz-auf .38s cubic-bezier(.2,.9,.3,1) both}.erz-buehne.zu{animation:erz-zu .3s ease-in both}'+
-      '.erz-buehne .kk{animation:erz-plopp .55s .12s cubic-bezier(.3,1.6,.45,1) both}'+
+      '.erz-buehne{animation:erz-auf var(--dauer-lang) var(--kurve-rein) both}.erz-buehne.zu{animation:erz-zu var(--dauer-mittel) ease-in both}'+
+      '.erz-buehne .kk{animation:erz-plopp var(--dauer-seite) var(--dauer-kurz) var(--kurve-feder) both}'+
     '}'+
     '.erz-buehne.still,.erz-buehne.still .kk{animation:none!important}'+
     '@keyframes erz-auf{from{height:0}to{height:180px}}@keyframes erz-zu{from{height:180px}to{height:0}}'+

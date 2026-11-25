@@ -1,0 +1,38 @@
+// Prüfliste für die Preis-Prüfung ohne Amazon-Abruf (UNICORN-149, PBIM-33).
+const fs=require('fs'), path=require('path');
+const { daten, markdown, GRENZE }=require('./preis-pruefliste.cjs');
+let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
+
+const quelle=fs.readFileSync(path.join(__dirname,'preis-pruefliste.cjs'),'utf8');
+ok(!/require\(['"](https?|node:https?|undici)['"]\)|\bfetch\(|XMLHttpRequest/.test(quelle), 'Skript ruft nichts aus dem Netz ab (kein Amazon-Abruf)');
+
+const d=daten(), md=markdown(d);
+const tour=JSON.parse(fs.readFileSync(path.join(__dirname,'../app/themen/einhorn/tour.json'),'utf8'));
+const mat=JSON.parse(fs.readFileSync(path.join(__dirname,'../app/themen/wichtel/material.json'),'utf8'));
+
+// Jeder Artikel mit ASIN steht mit Link in der Liste
+const asins=[...tour.utensilien, ...mat.artikel].filter(a=>a.asin).map(a=>a.asin);
+const fehlen=asins.filter(a=>!md.includes('https://www.amazon.de/dp/'+a));
+ok(asins.length>=15 && fehlen.length===0, 'alle '+asins.length+' Artikel mit ASIN stehen mit Link drin'+(fehlen.length?': fehlt '+fehlen.join(', '):''));
+ok(mat.artikel.filter(a=>!a.asin && !a.aus).every(a=>md.includes(a.name)), 'Wichtel-Artikel ohne ASIN stehen als Suche drin');
+const links=[...md.matchAll(/\]\((https?:[^)]+)\)/g)].map(m=>m[1]);
+ok(links.length && links.every(l=>/^https:\/\/www\.amazon\.de\/(dp\/[A-Z0-9]{10}|s\?k=)/.test(l)), 'Links nur zu www.amazon.de ('+links.length+')');
+
+// Nummern laufen durch, damit Felix mit „Nr. 4: 12,49 €“ antworten kann
+const nr=[...md.matchAll(/^\| (\d+) \|/gm)].map(m=>+m[1]);
+ok(nr.length===links.length && nr.every((n,i)=>n===i+1), 'Nummern 1 bis '+nr.length+' ohne Lücke');
+ok(/„Nr\. \d+: [\d,]+ €“/.test(md) && /Preise passen/.test(md), 'Anleitung für die Antwort steht oben');
+
+// Hinweise
+ok(/Bommel bunt.*Preis geschätzt/.test(md), 'geschätzter Preis ist markiert');
+ok(/\| – \| noch kein Preis/.test(md), 'fehlender Preis ist markiert');
+
+// Summen: gleiche Rechnung wie in der App, Abgleich mit der Wichtel-Landingpage
+const e=d.summen.einhorn;
+ok(e.noetig>0 && e.alles>e.noetig, 'Einhorn: Alles > Nur das Nötige > 0 ('+e.noetig+' / '+e.alles+')');
+ok(d.summen.wichtel.length===3 && d.summen.wichtel.every(w=>w.landing!=null), 'Wichtel: alle drei Material-Wege auf der Landingpage gefunden');
+d.summen.wichtel.forEach(w=>ok(w.passt, 'Wichtel „'+w.name+'“: '+w.summe+' € passt zur Landingpage ('+w.landing+' €, Grenze '+GRENZE+' €)'));
+const probe=markdown({...d, summen:{...d.summen, wichtel:[{...d.summen.wichtel[0], summe:99, passt:false}]}});
+ok(/MAR-Ticket nötig/.test(probe), 'Selbsttest: große Abweichung verlangt ein MAR-Ticket');
+
+process.exit(fehler?1:0);

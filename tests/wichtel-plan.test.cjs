@@ -57,7 +57,7 @@ ok(eigen.zeilen.map(z=>z.nr).indexOf(3)===6, 'Geänderter Tag sortiert sich ein'
 
 // Szenarien und Summen (STRAT-41: kaufen ca. 66 bis 74 €, gemischt ca. 23 bis 32 €, selbst 0 €)
 const s=k=>WK.plan(M,G,wahl('ganz',{szenario:k}),null);
-ok(s('kaufen').summe>=60 && s('kaufen').summe<=74, 'Alles kaufen: '+s('kaufen').summe+' €');
+ok(s('kaufen').summe>=60 && s('kaufen').summe<=80, 'Alles kaufen: '+s('kaufen').summe+' €'); // UNICORN-189: Preise von Felix geprüft, seitdem 78,71 €
 ok(s('gemischt').summe>=20 && s('gemischt').summe<=32, 'Gemischt: '+s('gemischt').summe+' €');
 ok(s('selbst').summe===0 && s('selbst').zeilen.every(z=>z.bestellenBis===null), 'Alles selbst: 0 €, nichts zu bestellen');
 ok(M.artikel.every(a=>a.selbst), 'Jeder Artikel hat einen Ersatz zum Selbermachen');

@@ -7,9 +7,8 @@ const R=path.join(__dirname,'..');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 
 const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
-// Zwischenstand (Lauf 23:14-m0f5): Marketers Änderungen aus PR #38 (Marketer) nachgezogen, weil Unicorn-Läufe das Marketer-Repo nicht lesen dürfen.
-// Marketers Prüfsumme bac18e51… ist noch nicht erreicht; sobald die Datei im Ticket liegt, hier wieder Marketers sha256 eintragen.
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='bac18e512b5fdcc18a0d245fcc1e4e7c49c84f7c3604c17804451176ec47a29f', 'wichtel/index.html ist die geprüfte Fassung (MAR-75)');
+// Marketers Fassung aus UNICORN-191 (MAR-75, „etwa 80 €“ nach Preis-Prüfung UNICORN-189).
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='81c02d9b7872ca90f14ebeee297459203ad5d83492fe8643553871e228351111', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');

@@ -49,11 +49,42 @@ async function codeHolen() {
     return { c, p, otp, mess };
   }
   const bild = (p, n) => p.screenshot({ path: path.join(AUS, n + '.png') }).catch(() => {});
+  // Buch bis zur Schluss-Seite blättern (UNICORN-180/186: nach Bild 5 kommt die Schluss-Seite #ende). Geht auch mit der alten Ansicht (#ende am Bild 5).
+  async function bisZumSchluss(q) {
+    for (let i = 0; i < 7 && !(await q.locator('#ende').isVisible()); i++) { if (await q.locator('#weiter').isEnabled()) await q.click('#weiter'); await q.waitForTimeout(350); }
+  }
   const breit = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  // Video bis zum Ende abspielen (stumm, 16-fach schnell; Spulen geht am lokalen Server nicht) und Messung Start/Ende im Format video prüfen (UNICORN-140).
+  async function videoBisEnde(G, nr) {
+    const ok = await G.p.evaluate(() => new Promise(r => { const v = document.getElementById('video'); const t = setTimeout(() => r(false), 20000);
+      v.addEventListener('ended', () => { clearTimeout(t); r(true); }, { once: true });
+      v.muted = true; v.playbackRate = 16; const q = v.play(); if (q && q.catch) q.catch(() => { clearTimeout(t); r(false); }); }));
+    pruefe(ok, 'Video ' + nr + ' spielt nicht bis zum Ende');
+    await G.p.waitForSelector('#s-bilder:not([hidden])', { timeout: 5000 });
+    await G.p.waitForTimeout(800);
+    const neu = await G.p.evaluate(n => (window.wichtelMessung || []).filter(e => e.props && e.props.format === 'video' && e.props.geschichte === n).map(e => e.name), nr);   // wie im Schritt Feedback, geht auch lokal
+    pruefe(neu.includes('wichtel_story_started'), 'Messung: Video ' + nr + ' gestartet fehlt');
+    pruefe(neu.includes('wichtel_story_completed'), 'Messung: Video ' + nr + ' zu Ende fehlt');
+  }
 
   const A = await geraet();
   const p = A.p;
   let gewaehlt = 0;
+
+  await schritt('Landingpage: Trailer oben und Vorschaubild für WhatsApp (MAR-75)', async () => {
+    const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+    pruefe(await p.locator('section.held video#trailer').count() === 1, 'Trailer fehlt oben auf /wichtel/');
+    const codes = [];
+    for (const [pfad, typ] of [['/app/themen/wichtel/trailer.mp4', 'video/mp4'], ['/wichtel/teilen.jpg', 'image/jpeg'], ['/app/themen/wichtel/einstieg.jpg', 'image/jpeg']]) {
+      const a = await p.request.fetch(BASIS + pfad, { method: 'HEAD' });
+      const ct = a.headers()['content-type'] || '';
+      pruefe(a.ok() && ct.startsWith(typ), pfad + ' ' + a.status() + ' ' + ct);
+      codes.push(pfad + ' ' + a.status() + ' ' + ct);
+    }
+    const og = await p.locator('meta[property="og:image"]').getAttribute('content');
+    pruefe(og === 'https://schatzweg.de/wichtel/teilen.jpg', 'og:image ist ' + og);
+    return { info: codes.join(' · ') };
+  });
 
   await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
     const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
@@ -92,9 +123,11 @@ async function codeHolen() {
       if (v.readyState >= 1) { clearTimeout(t); r({ ok: true, d: v.duration, w: v.videoWidth, h: v.videoHeight }); } else v.addEventListener('loadedmetadata', () => { clearTimeout(t); r({ ok: true, d: v.duration, w: v.videoWidth, h: v.videoHeight }); }); }));
     pruefe(v.ok && v.d > 20, 'Video lädt nicht');
     pruefe(v.h > v.w, 'Video nicht hochkant');
+    await videoBisEnde(A, 1);
     await p.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
-    for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(300); }
+    await bisZumSchluss(p);
     await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
+    pruefe(await p.locator('#fertig').isVisible() && await p.locator('#noch-einmal').isVisible(), 'Schluss-Seite ohne „Fertig“ oder „Noch einmal“');   // UNICORN-186
     await bild(p, '4-geschichte1-ende');
     await p.waitForTimeout(2500);
     const m = A.mess.join('\n');
@@ -135,19 +168,20 @@ async function codeHolen() {
     return { info: 'Geschichte 2 startet nach der Anmeldung' };
   });
 
-  await schritt('Geschichten 2 bis 8 angemeldet: Video lädt, Bildergeschichte bis zum Ende', async () => {
+  await schritt('Geschichten 2 bis 8 angemeldet: Video und Bildergeschichte bis zum Ende, Messung je Format', async () => {
     if (!angemeldet) return { offen: 'braucht die Anmeldung' };
     for (let nr = 2; nr <= 8; nr++) {
       await p.goto(BASIS + '/app/wichtel-kind.html?nr=' + nr + '&pruefung=praxis'); await p.waitForSelector('#s-video:not([hidden])', { timeout: 15000 });
       const ok = await p.evaluate(() => new Promise(r => { const v = document.getElementById('video'); if (v.readyState >= 1) return r(true); v.addEventListener('loadedmetadata', () => r(true)); setTimeout(() => r(false), 15000); }));
       pruefe(ok, 'Video ' + nr + ' lädt nicht');
+      await videoBisEnde(A, nr);
       await p.goto(BASIS + '/app/wichtel-kind.html?nr=' + nr + '&ab=bilder&pruefung=praxis'); await p.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
       pruefe(!(await p.locator('#s-schranke').isVisible()), 'Schranke trotz Anmeldung bei ' + nr);
-      for (let i = 0; i < 4; i++) { await p.click('#weiter'); await p.waitForTimeout(250); }
+      await bisZumSchluss(p);
       await p.waitForSelector('#ende:not([hidden])', { timeout: 5000 });
     }
     await p.waitForTimeout(2000);
-    return { info: '7 Geschichten' };
+    return { info: '7 Geschichten, Video und Bilder je mit Messung' };
   });
 
   await schritt('Konto auf zweitem Gerät: Plan und Fortschritt kommen an', async () => {
@@ -166,8 +200,74 @@ async function codeHolen() {
     return { info: n + ' Geschichten, gespielt ' + g.join(',') };
   });
 
-  await schritt('Mails: Erinnerung am Vorabend ausgelöst', async () => ({ offen: 'Server-Teil von UNICORN-139 noch nicht in Supabase eingespielt; Prüfung folgt' }));
-  await schritt('Beitrags-Link', async () => ({ offen: 'gibt es noch nicht (UNICORN-139, Feedback-Mails)' }));
+  // Mails (UNICORN-139): Häkchen im Konto setzen → das Konto steht mit Terminen auf der Liste für die Erinnerung am Vorabend.
+  // Dann der Link „Abbestellen“ aus der Mail (ohne Anmeldung) → Häkchen ist aus. Echte Mails bekommt das Testkonto erst über die Mail-Probe am Ende.
+  // Den Versand selbst macht Supabase jeden Abend um 17:03 (Job „wichtel-erinnerung“); der Prüflauf schickt keine Mail.
+  await schritt('Mails: Häkchen „Bommi darf mich erinnern“ und Abbestellen-Link', async () => {
+    if (!angemeldet) return { offen: 'braucht die Anmeldung' };
+    // Eigenes Gerät mit derselben Anmeldung (wie Gerät 2): Dort zeigt der Wichtel-Bereich „Vorbereiten“ mit dem Konto.
+    const M = await geraet({ 'sj.konto': await p.evaluate(() => localStorage.getItem('sj.konto')) });
+    try {
+    const zeile = () => M.p.evaluate(async () => { const s = JSON.parse(localStorage.getItem('sj.konto'));
+      const r = await fetch('https://fsqnzmwuojngopffcxso.supabase.co/rest/v1/wichtel?select=erinnern,abbestellt,abmelde,daten', { headers: { apikey: 'sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku', Authorization: 'Bearer ' + s.access_token } });
+      return (await r.json())[0] || null; });
+    await M.p.goto(BASIS + '/app/wichtel.html'); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
+    let z = null;
+    // Nach der Mail-Probe des letzten Laufs steht das Häkchen schon: erst aus, und warten, bis das im Konto ist (sonst überholt das Aus das An).
+    if (await M.p.locator('#konto-erinnern').isChecked()) {
+      await M.p.uncheck('#konto-erinnern');
+      z = await zeile();
+      for (let i = 0; i < 20 && z && z.erinnern; i++) { await p.waitForTimeout(500); z = await zeile(); }
+      pruefe(z && !z.erinnern, 'Häkchen lässt sich im Konto nicht ausschalten');
+      z = null;
+    }
+    await M.p.check('#konto-erinnern');
+    for (let i = 0; i < 20 && !(z && z.erinnern); i++) { await p.waitForTimeout(500); z = await zeile(); }
+    pruefe(z && z.erinnern && !z.abbestellt, 'Häkchen kommt nicht im Konto an');
+    const termine = Object.keys((z.daten && z.daten.termine) || {}).length;
+    pruefe(termine === gewaehlt, termine + ' Termine im Konto statt ' + gewaehlt);
+    await bild(M.p, '8a-mails-haken');
+    const F = await geraet();
+    try {
+      await F.p.goto(BASIS + '/app/abbestellen.html?t=00000000-0000-4000-8000-000000000000');
+      await F.p.waitForFunction(() => /nicht gefunden/.test(document.getElementById('titel').textContent), null, { timeout: 15000 });
+      await F.p.goto(BASIS + '/app/abbestellen.html?t=' + z.abmelde);
+      await F.p.waitForFunction(() => document.getElementById('titel').textContent === 'Abbestellt', null, { timeout: 15000 });
+      pruefe(await breit(F.p), 'Abbestellen-Seite ragt seitlich heraus');
+      await bild(F.p, '8b-abbestellt');
+    } finally { await F.c.close(); }
+    z = await zeile();
+    pruefe(z && !z.erinnern && z.abbestellt, 'Abbestellen hat das Häkchen nicht ausgeschaltet');
+    return { info: 'Konto mit ' + termine + ' Terminen auf der Liste, Abbestellen schaltet aus, keine echte Mail' };
+    } finally { await M.c.close(); }
+  });
+  await schritt('Feedback und Beitrags-Link: Abschicken zählt, Beitrag führt zu PayPal', async () => {   // UNICORN-139/140
+    // Kein echtes Feedback: meinung_geben wird abgefangen (sonst Eintrag in `meinungen` und Mail an Felix). PayPal wird nicht geladen.
+    const F = await geraet();
+    try {
+      let meinung = 0, paypal = '';
+      const ereignisse = [];   // was die Seiten messen wollen (window.wichtelMessung), auch wenn m.js lokal fehlt
+      await F.c.exposeFunction('gpEreignis', n => ereignisse.push(n));
+      await F.c.addInitScript(() => { const a = []; a.push = function (e) { try { window.gpEreignis(e.name); } catch (x) {} return Array.prototype.push.call(this, e); }; window.wichtelMessung = a; });
+      await F.c.route(SUPA + '/rest/v1/rpc/meinung_geben**', r => { meinung++; r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }); });
+      await F.c.route('https://www.paypal.com/**', r => { paypal = r.request().url(); r.fulfill({ status: 200, contentType: 'text/html', body: '<p>PayPal (Prüflauf)</p>' }); });
+      await F.p.goto(BASIS + '/app/wichtel-feedback.html?m=1&pruefung=praxis'); await F.p.waitForSelector('#sterne [data-stern="5"]', { timeout: 15000 });
+      pruefe(await breit(F.p), 'Feedback-Seite ragt seitlich heraus');
+      await F.p.click('#sterne [data-stern="5"]'); await F.p.click('#senden');
+      await F.p.waitForSelector('#danke:not([hidden])', { timeout: 10000 });
+      pruefe(meinung === 1, 'Abschicken hat meinung_geben ' + meinung + '-mal aufgerufen');
+      await bild(F.p, '9-feedback-danke');
+      await F.p.waitForTimeout(800);
+      await F.p.click('#beitrag');
+      await F.p.waitForURL(/paypal\.com/, { timeout: 10000 });
+      pruefe(/paypal\.com\/qrcodes\//.test(paypal), 'Beitrag führt nicht zum PayPal-Link');
+      await F.p.waitForTimeout(500);
+      const m = F.mess.join('\n') + '\n' + ereignisse.join('\n');
+      pruefe(m.includes('wichtel_feedback_sent'), 'Abschicken wird nicht gezählt');
+      pruefe(m.includes('wichtel_contribution_clicked'), 'Klick auf den Beitrag wird nicht gezählt');
+      return { info: '5 Sterne, Danke-Seite, PayPal erreicht, 2 Ereignisse' };
+    } finally { await F.c.close(); }
+  });
   await schritt('Herunterladen (ohne Internet spielen)', async () => {   // UNICORN-145: Paket Klein laden, dann ohne Netz Geschichte 1
     const G = await geraet({ 'sj.wichtel': JSON.stringify({ schritt: 5, paket: 'klein', nr: [1, 2, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-22', eigene: {} }) });
     try {
@@ -186,6 +286,96 @@ async function codeHolen() {
       return { info: groesse + ', danach Geschichte 1 ohne Netz' };
     } finally { await G.c.setOffline(false).catch(() => {}); await G.c.close(); }
   });
+  // Messung Eltern-Ansicht (UNICORN-140, MAR-77): Trailer, Amazon-Klick, Druckvorlage und „Bommi liest vor“.
+  // Eigenes Gerät, von Anfang an als praxis markiert. Amazon wird nie abgerufen (PBIM-33): Der Klick wird abgefangen.
+  await schritt('Messung: Trailer, Amazon-Klick, Druckvorlage, Vorlesen', async () => {
+    const M = await geraet({ 'sj.wichtel.pruefung': JSON.stringify('praxis') });
+    const amazon = [];
+    await M.c.route(/amazon\.de/, r => { amazon.push(r.request().url()); r.fulfill({ status: 204, body: '' }); });
+    M.c.on('page', q => { if (q !== M.p) q.close().catch(() => {}); });   // Amazon und PDF öffnen in neuem Fenster
+    const namen = q => q.evaluate(() => (window.wichtelMessung || []).filter(e => e.props && e.props.pruefung === 'praxis').map(e => e.name));
+    try {
+      const q = M.p;
+      await q.goto(BASIS + '/app/wichtel.html?pruefung=praxis'); await q.waitForSelector('#s-start:not([hidden]) #trailer', { timeout: 15000 });
+      const ende = await q.evaluate(() => new Promise(r => { const v = document.getElementById('trailer'); const t = setTimeout(() => r(false), 25000);
+        v.addEventListener('ended', () => { clearTimeout(t); r(true); }, { once: true });
+        v.muted = true; v.preload = 'auto'; v.playbackRate = 16; const x = v.play(); if (x && x.catch) x.catch(() => { clearTimeout(t); r(false); }); }));
+      pruefe(ende, 'Trailer spielt nicht bis zum Ende');
+      await q.waitForTimeout(500);
+      await q.click('#los'); await q.waitForSelector('#pakete button', { timeout: 10000 });
+      await q.click('[data-paket=klein]'); await q.click('#s-auswahl [data-weiter]'); await q.click('[data-szenario=gemischt]'); await q.click('#s-szenario [data-weiter]');
+      await q.click('#material'); await q.waitForSelector('#s-material:not([hidden])');
+      await q.locator('#s-material a.knopf[href*="amazon.de"]').first().click();
+      await q.click('#vorlagen');
+      await q.waitForTimeout(800);
+      const e1 = await namen(q);
+      for (const n of ['wichtel_trailer_started', 'wichtel_trailer_completed', 'wichtel_shopping_list_opened', 'wichtel_amazon_clicked', 'wichtel_template_downloaded']) pruefe(e1.includes(n), n + ' fehlt');
+      await bild(q, '9-messung-material');
+      await q.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await q.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
+      await q.click('#vorlesen'); await q.waitForTimeout(500);
+      const e2 = await namen(q);
+      pruefe(e2.includes('wichtel_read_aloud'), 'wichtel_read_aloud fehlt');
+      await q.click('#vorlesen');   // wieder aus
+      await q.waitForTimeout(2500);   // m.js sendet
+      return { info: 'Trailer bis zum Ende, Amazon (abgefangen, ' + amazon.length + '), Druckvorlage, Vorlesen, alle mit praxis' };
+    } finally { await M.c.close(); }
+  });
+  // „Bommi liest vor“ blättert mit (UNICORN-195): echte Töne, 16-fach schnell und stumm. Das Buch muss nach jedem Ton
+  // selbst umblättern, bis zur Schluss-Seite, und nie länger als 1 Sekunde den Ton einer anderen Seite spielen.
+  await schritt('Vorlesen: Buch blättert mit der Stimme bis zur Schluss-Seite', async () => {
+    const V = await geraet();
+    try {
+      const q = V.p;
+      await q.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await q.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
+      await q.waitForTimeout(700);
+      await q.evaluate(() => { const t = window.wichtelTon; t.muted = true; t.defaultPlaybackRate = 16; t.playbackRate = 16;
+        t.addEventListener('play', () => { t.playbackRate = 16; });
+        window.__falsch = 0; window.__lang = 0; setInterval(() => { const m = /bild(\d)\./.exec(t.src || ''), sb = document.getElementById('s-bilder');
+          const fremd = !t.paused && m && (+m[1] !== +sb.getAttribute('data-seite') || !document.getElementById('ende').hidden);
+          window.__falsch = fremd ? window.__falsch + 100 : 0; window.__lang = Math.max(window.__lang, window.__falsch); }, 100); });
+      await q.click('#vorlesen');
+      const da = await q.waitForFunction(() => !document.getElementById('ende').hidden, null, { timeout: 45000 }).then(() => true, () => false);
+      const seite = await q.evaluate(() => document.getElementById('s-bilder').getAttribute('data-seite'));
+      pruefe(da, 'Buch bleibt beim Vorlesen auf Seite ' + seite + ' stehen');
+      const lang = await q.evaluate(() => window.__lang);
+      pruefe(lang <= 1000, 'Ton einer anderen Seite lief ' + lang + ' ms');
+      await bild(q, '10-vorlesen-schluss');
+      return { info: 'alle 5 Seiten vorgelesen und umgeblättert, Schluss-Seite erreicht' };
+    } finally { await V.c.close(); }
+  });
+  // Mail-Probe (UNICORN-139, Start-Kriterium 3 in STRAT-46): Das Testkonto bleibt am Ende mit Häkchen stehen, damit Supabase
+  // ihm echte Mails schickt. Termin nur für Geschichte 1, und zwar auf den Tag, für den der nächste Abend-Versand (17:03 UTC)
+  // erinnert. Gespielt bis einschließlich FEEDBACK1_BIS nur 1 bis 3 (→ Feedback-Mail 1 um 9:07 UTC), danach alle 8
+  // (→ Feedback-Mail 2). Jede Mail-Art geht je Konto nur einmal raus (wichtel_mails), also höchstens drei Mails insgesamt.
+  // Muss der letzte Schritt mit Konto sein: Spätere Geräte würden Termine und Gespieltes wieder überschreiben.
+  const FEEDBACK1_BIS = '2026-11-24';
+  await schritt('Mail-Probe: Testkonto bekommt echte Mails (Erinnerung, Feedback 1 und 2)', async () => {
+    if (!angemeldet) return { offen: 'braucht die Anmeldung' };
+    if (!/^https:\/\/schatzweg\.de$/.test(BASIS)) return { offen: 'nur gegen schatzweg.de' };
+    const berlin = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+    const jetzt = new Date(), utc = jetzt.getUTCHours() * 60 + jetzt.getUTCMinutes();
+    const termin = berlin(new Date(jetzt.getTime() + (utc < 17 * 60 + 3 ? 1 : 2) * 86400000));   // Tag, für den der nächste Versand erinnert
+    const gespielt = berlin(jetzt) <= FEEDBACK1_BIS ? [1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8];
+    const M = await geraet({ 'sj.konto': await p.evaluate(() => localStorage.getItem('sj.konto')) });
+    try {
+      await M.p.goto(BASIS + '/app/wichtel.html'); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
+      await M.p.waitForTimeout(1500);   // Abgleich beim Öffnen abwarten, sonst überschreibt er die Probe
+      await M.p.evaluate(async ([termin, gespielt]) => {
+        const alt = (await Konto.wichtelHolen()) || {};
+        await Konto.wichtelSpeichern(Object.assign({}, alt.daten, { termine: { 1: termin }, gespielt }), true);
+      }, [termin, gespielt]);
+      await M.p.waitForTimeout(1500);
+      const z = await M.p.evaluate(async () => {
+        const r = await fetch('https://fsqnzmwuojngopffcxso.supabase.co/rest/v1/wichtel?select=erinnern,abbestellt,daten', { headers: { apikey: 'sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku', Authorization: 'Bearer ' + JSON.parse(localStorage.getItem('sj.konto')).access_token } });
+        return (await r.json())[0] || null;
+      });
+      pruefe(z && z.erinnern && !z.abbestellt, 'Häkchen fürs Testkonto kommt nicht an');
+      pruefe(z && z.daten && z.daten.termine && z.daten.termine['1'] === termin && Object.keys(z.daten.termine).length === 1, 'Termin für die Mail-Probe fehlt');
+      pruefe(z && JSON.stringify(z.daten.gespielt) === JSON.stringify(gespielt), 'Gespieltes für die Feedback-Mail stimmt nicht');
+      return { info: 'Häkchen an, Erinnerung für Geschichte 1 am ' + termin + ', gespielt ' + gespielt.length + ' (Feedback-Mail ' + (gespielt.length === 8 ? 2 : 1) + ')' };
+    } finally { await M.c.close(); }
+  });
+
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
 
   await b.close();

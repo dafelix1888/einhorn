@@ -65,10 +65,10 @@
     zeilen.forEach(function(z, i){
       material.artikel.forEach(function(a){
         if(!(a.nr===z.nr || (a.nr==='alle' && i===0))) return;
-        if(a.aus){ var ausGekauft=kauf.indexOf(a.aus)>=0; z.basteln.push(ausGekauft ? a.name+' bereitlegen' : a.selbst); z.material.push({ id:a.id, name:a.name, gekauft:ausGekauft, selbst:a.selbst }); return; }
+        if(a.aus){ var ausGekauft=kauf.indexOf(a.aus)>=0; z.basteln.push(ausGekauft ? a.name+' bereitlegen' : a.selbst); z.material.push({ id:a.id, name:a.name, gekauft:ausGekauft, selbst:a.selbst, vorlage:a.vorlage||null }); return; }
         if(kauf.indexOf(a.id)>=0){ z.kaufen.push(a); if(a.preis==null) offen++; else summe+=a.preis; }
         else z.basteln.push(a.selbst);
-        z.material.push({ id:a.id, name:a.name, gekauft:kauf.indexOf(a.id)>=0, selbst:a.selbst, extra:!!a.extra });
+        z.material.push({ id:a.id, name:a.name, gekauft:kauf.indexOf(a.id)>=0, selbst:a.selbst, extra:!!a.extra, vorlage:a.vorlage||null });
       });
       z.basteln.push('Brief von Oma Mooswinkel ausdrucken');
       z.bestellenBis = z.kaufen.length ? plus(z.datum, -vorher) : null;
@@ -100,18 +100,52 @@
     if(a.asin) return 'https://www.amazon.de/dp/'+a.asin;
     return 'https://www.amazon.de/s?k='+encodeURIComponent(a.suche||a.name).replace(/%20/g,'+');
   }
+  // Basteln je Geschichte (UNICORN-179): `was` wie bisher als Text, dazu `statt` = gekaufte Teile dieser Geschichte mit Ersatz
+  // zum Selbermachen (Ziel des Sprungs „Selbst machen“) und `vorlagen` = Seiten der Druckvorlagen für selbst gemachte Teile.
   function einkauf(p){
     var nach={}, kaufen=[], basteln=[];
     p.zeilen.forEach(function(z){
       z.kaufen.forEach(function(a){
         var e=nach[a.id];
-        if(!e){ e=nach[a.id]={ id:a.id, name:a.name, preis:a.preis, geschaetzt:!!a.geschaetzt, link:link(a), selbst:a.selbst, extra:!!a.extra, nr:[], bis:z.bestellenBis }; kaufen.push(e); }
+        if(!e){ e=nach[a.id]={ id:a.id, name:a.name, preis:a.preis, geschaetzt:!!a.geschaetzt, link:link(a), selbst:a.selbst, extra:!!a.extra, vorlage:a.vorlage||null, nr:[], bis:z.bestellenBis }; kaufen.push(e); }
         e.nr.push(z.nr); if(z.bestellenBis<e.bis) e.bis=z.bestellenBis;
       });
-      basteln.push({ nr:z.nr, titel:z.titel, bis:z.bastelnBis, was:z.basteln.slice() });
+      var statt=z.kaufen.map(function(a){ return { id:a.id, name:a.name, selbst:a.selbst, vorlage:a.vorlage||null }; });
+      var vorlagen=(z.material||[]).filter(function(m){ return !m.gekauft && m.vorlage; }).map(function(m){ return { id:m.id, seite:m.vorlage }; });
+      basteln.push({ nr:z.nr, titel:z.titel, bis:z.bastelnBis, was:z.basteln.slice(), statt:statt, vorlagen:vorlagen });
     });
     kaufen.sort(function(a,b){ return a.bis<b.bis?-1:a.bis>b.bis?1:0; });
     return { kaufen:kaufen, basteln:basteln, summe:p.summe, ohnePreis:p.ohnePreis };
+  }
+
+  // Material-Weg auf einen Blick (UNICORN-179): Kosten, Aufwand (Teile zum Basteln, ohne die Briefe) und frühester Bestelltag.
+  // wahl wie bei plan(), mit dem Weg, der verglichen werden soll.
+  function wegWerte(material, geschichten, wahl, heute){
+    var p=plan(material, geschichten, wahl, heute), e=einkauf(p), basteln=0;
+    p.zeilen.forEach(function(z){ z.material.forEach(function(m){ if(!m.gekauft) basteln++; }); });
+    var bis=e.kaufen.length ? e.kaufen[0].bis : null;
+    return { szenario:p.szenario, summe:p.summe, ohnePreis:p.ohnePreis, kaufen:e.kaufen.length, basteln:basteln, bis:bis, knapp:!!(bis && heute && bis<heute) };
+  }
+  // Was sich beim Wechsel ändert, in Zahlen (Vorbild: Spielart.wechsel). Liefert Sätze, leer wenn alt und neu gleich sind.
+  function wegWechsel(alt, neu){
+    if(!alt || !neu || alt.szenario===neu.szenario) return [];
+    var l=[], dk=neu.kaufen-alt.kaufen, db=neu.basteln-alt.basteln, ds=Math.round((neu.summe-alt.summe)*100)/100;
+    function teile(n){ return n+(n===1?' Teil':' Teile'); }
+    if(dk<0) l.push(teile(-dk)+' weniger bestellen'+(neu.kaufen?'':', also gar nichts mehr')+(ds<0?', ca. '+euro(-ds)+' weniger':''));
+    if(dk>0) l.push(teile(dk)+' mehr bestellen'+(ds>0?', ca. '+euro(ds)+' mehr':''));
+    if(db>0) l.push(teile(db)+' mehr basteln');
+    if(db<0) l.push(teile(-db)+' weniger basteln'+(neu.basteln?'':', nur noch die Briefe drucken'));
+    if(neu.bis && neu.bis!==alt.bis) l.push('Bestellen bis '+kurz(neu.bis)+(alt.bis?' statt '+kurz(alt.bis):''));
+    else if(neu.bis && neu.bis===alt.bis) l.push('Bestellen bis bleibt '+kurz(neu.bis));
+    return l;
+  }
+  // Welche Geschichte als Nächstes aufgebaut wird (Hauptknopf in „Vorbereiten“): morgen, sonst heute, sonst die nächste
+  // noch nicht gespielte ab heute, sonst die erste nicht gespielte. Alles gespielt: null.
+  function naechste(zeilen, heute, gespielt){
+    var g=(gespielt||[]).map(Number), offen=zeilen.filter(function(z){ return g.indexOf(z.nr)<0; });
+    if(!offen.length) return null;
+    var d=dran(offen, heute);
+    return d.morgen || d.heute || offen.filter(function(z){ return z.datum>=heute; })[0] || offen[0];
   }
 
   // Eltern-Ansicht (UNICORN-142). Gespielt = letztes Bild der Bildergeschichte geöffnet (sj.wichtel.gespielt, UNICORN-143).
@@ -130,8 +164,13 @@
     g=g||{};
     var farbe=g.bommel ? g.bommel+'en ' : '';
     var aufbau=(g.aufbau||[]).slice(0,3);
+    // Häkchen-Liste „Startklar für morgen?“ (UNICORN-197): kurze Zeile je Schritt, der ganze Satz hinter „Genauer“.
+    // Den Bommel-Schritt gibt es nur, wenn kein Schritt den Bommel schon nennt.
+    var liste=aufbau.map(function(a, i){ return { kurz:(g.kurz||[])[i]||a, lang:a }; });
+    var bommelDa=aufbau.some(function(a){ return /bommel/i.test(a); });
     aufbau.push('Zum Schluss: einen '+farbe+'Bommel dazulegen, falls er noch fehlt. Wo ein Bommel liegt, war Bommi da.');
-    return { nr:zeile.nr, titel:zeile.titel, datum:zeile.datum, bastelnBis:zeile.bastelnBis, aufbau:aufbau,
+    if(!bommelDa) liste.push({ kurz:'Bommel dazulegen', lang:aufbau[aufbau.length-1] });
+    return { nr:zeile.nr, titel:zeile.titel, datum:zeile.datum, bastelnBis:zeile.bastelnBis, aufbau:aufbau, liste:liste,
       material:zeile.material.slice(), mitmachen:g.mitmachen||'', brief:g.brief||'', bommel:g.bommel||'' };
   }
 
@@ -166,6 +205,7 @@
 
   function euro(x){ return x.toFixed(2).replace('.',',').replace(',00','')+' €'; }
 
-  var WK={ saison:saison, advent:advent, paket:paket, welchesPaket:welchesPaket, auswahl:auswahl, tage:tage, plan:plan, kurz:kurz, plus:plus, euro:euro, gueltig:gueltig, medien:medien, heutige:heutige, einkauf:einkauf, link:link, fortschritt:fortschritt, dran:dran, vorbereitung:vorbereitung, braucheKonto:braucheKonto, abgleich:abgleich, termine:termine };
+  var WK={ saison:saison, advent:advent, paket:paket, welchesPaket:welchesPaket, auswahl:auswahl, tage:tage, plan:plan, kurz:kurz, plus:plus, euro:euro, gueltig:gueltig, medien:medien, heutige:heutige, einkauf:einkauf, link:link, fortschritt:fortschritt, dran:dran, vorbereitung:vorbereitung, braucheKonto:braucheKonto, abgleich:abgleich, termine:termine,
+    wegWerte:wegWerte, wegWechsel:wegWechsel, naechste:naechste };
   if(typeof module!=='undefined' && module.exports) module.exports=WK; else wurzel.WichtelKern=WK;
 })(this);

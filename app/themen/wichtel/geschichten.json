@@ -50,6 +50,11 @@
         "Etwas Puderzucker oder Mehl auf den Boden streuen, einen Hausschuh umgekippt daneben legen.",
         "Den Brief von Oma Mooswinkel, die Wollschnur und einen roten Bommel vor die Tür legen."
       ],
+      "kurz": [
+        "Tür an die Wand, Karton davor",
+        "Mehl streuen, Hausschuh umkippen",
+        "Brief, Schnur und roten Bommel dazu"
+      ],
       "brief": "Lieber Bommi, ein Bommel wächst nicht von allein. Er wächst, wenn du etwas Gutes tust. Ein Zuhause fängt mit einem Hallo an. Deine Oma Mooswinkel"
     },
     {
@@ -91,6 +96,11 @@
         "Die kleine Keksdose offen hinstellen, Kekskrümel als Spur bis zu einem Schrank streuen.",
         "Einen weißen Bommel neben die Dose legen, als hätte Bommi ihn verloren.",
         "Hinter den Schrank einen halben Keks legen, dazu den Brief und einen hellbraunen Bommel."
+      ],
+      "kurz": [
+        "Keksdose auf, Krümelspur zum Schrank",
+        "Weißen Bommel neben die Dose",
+        "Hinter Schrank: Keks, Brief, hellbraunen Bommel"
       ],
       "brief": "Lieber Bommi, wer Hunger hat, traut sich manchmal nicht zu fragen. Halbiert schmeckt ein Keks doppelt. Deine Oma Mooswinkel"
     },
@@ -136,6 +146,11 @@
         "Fünf Walnüsse in der Schale oder Kastanien in der Wohnung verstecken, zum Beispiel in einem Hausschuh oder einer Tasse. Sie sind zum Suchen, nicht zum Essen.",
         "Den Brief und einen grünen Bommel auf die Bank legen."
       ],
+      "kurz": [
+        "Erde streuen, Bank und Besen dazu",
+        "Fünf Nüsse verstecken, nicht essen",
+        "Brief und grünen Bommel auf Bank"
+      ],
       "brief": "Lieber Bommi, manchmal will man alles allein schaffen. Dabei geht es zusammen viel leichter. Vier Pfoten finden mehr als zwei. Deine Oma Mooswinkel"
     },
     {
@@ -177,6 +192,11 @@
         "Eine Wollfaden-Leine zwischen zwei Gegenstände spannen und die kleinen Socken mit Klammern aufhängen.",
         "Die Waschmittel-Vorlage oder eine kleine Flasche aus dem Kinderzimmer umgekippt hinlegen, etwas Watte als Schaum daneben.",
         "Ein paar Socken durcheinander auf den Boden legen, dazu den Brief und einen hellblauen Bommel."
+      ],
+      "kurz": [
+        "Leine spannen, Socken aufhängen",
+        "Vorlage-Flasche umkippen, Watte als Schaum",
+        "Socken verstreuen, Brief, hellblauen Bommel"
       ],
       "brief": "Lieber Bommi, schau beim Spielen ab und zu nach unten. Da steht vielleicht jemand, der auch mitmachen will. Ein Spiel ist erst gut, wenn alle mitspielen. Deine Oma Mooswinkel"
     },
@@ -220,6 +240,11 @@
         "Einen Helm oder eine Kappe aus Papier dazulegen, etwas Moos oder Watte in die Höhle.",
         "Den Brief und einen gelben Bommel vor die Höhle legen."
       ],
+      "kurz": [
+        "Baustelle und Bauklotz-Höhle aufbauen",
+        "Papierhelm dazu, Moos in Höhle",
+        "Brief und gelben Bommel davor"
+      ],
       "brief": "Lieber Bommi, eine Überraschung ist schön. Noch schöner ist sie, wenn niemand davon aufwacht. Leise sein ist auch ein Geschenk. Deine Oma Mooswinkel"
     },
     {
@@ -261,6 +286,11 @@
         "Die Mini-Backstube auf ein Tablett stellen und etwas Mehl darüberstreuen.",
         "Eine Papierkugel aus der Druckvorlage in drei Stücke reißen und unter ein Tuch legen. Bitte keine echte Glaskugel.",
         "Den Koffer halb gepackt danebenstellen, dazu den Brief und einen weißen Bommel."
+      ],
+      "kurz": [
+        "Backstube aufs Tablett, Mehl drüber",
+        "Papierkugel zerreißen, unter Tuch legen",
+        "Koffer halb gepackt, Brief, weißen Bommel"
       ],
       "brief": "Lieber Bommi, jedem geht mal etwas kaputt. Verstecken macht es nur größer. Ein Fehler wird klein, wenn man ihn sagt. Deine Oma Mooswinkel"
     },
@@ -304,6 +334,11 @@
         "Einen Glitzer-Bommel oder ein Stück Alufolie halb in Bommis Koffer oder eine Schachtel stecken.",
         "Den Brief und einen violetten Bommel neben die Bilder legen."
       ],
+      "kurz": [
+        "Malstube mit schönem und krummem Bild",
+        "Glitzer-Bommel halb in den Koffer",
+        "Brief und violetten Bommel dazu"
+      ],
       "brief": "Lieber Bommi, jeder kann etwas, das ein anderer nicht kann. Schau nicht auf den Bommel der anderen. Du hast deinen eigenen. Deine Oma Mooswinkel"
     },
     {
@@ -345,6 +380,11 @@
         "Die Bommel-Kette mit allen gesammelten Bommeln ins Fenster hängen, die Mini-Lichterkette dazu.",
         "Die Mini-Ski an die Wichteltür lehnen, die Tür einen Spalt offen lassen.",
         "Einen großen weißen Bommel, einen goldenen Bommel und den Brief aufs Fensterbrett legen."
+      ],
+      "kurz": [
+        "Bommel-Kette und Lichter ins Fenster",
+        "Ski an die Tür, Spalt offen",
+        "Brief, weißen und goldenen Bommel dazu"
       ],
       "brief": "Lieber Bommi, ich freue mich, dass du heimkommst. Ich weiß, dass du deine Freunde vermissen wirst. Wer Freunde hat, findet immer nach Hause. Deine Oma Mooswinkel"
     }

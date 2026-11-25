@@ -36,7 +36,7 @@
     '.wegweiser li{display:flex;align-items:center;gap:5px;min-width:0}'+
     '.wegweiser li+li::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--linie,#2F2740);margin-right:1px;flex:none}'+
     '.wegweiser i{flex:none;font-style:normal;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;border:1.5px solid var(--linie,#2F2740)}'+
-    '.wegweiser .war i{background:var(--gruen,#4ADE80);border-color:var(--gruen,#4ADE80);color:#062B12}'+
+    '.wegweiser .war i{background:var(--gut,var(--gruen,#4ADE80));border-color:var(--gut,var(--gruen,#4ADE80));color:var(--auf-gut,#062B12)}'+
     '.wegweiser .hier{color:var(--text,#F5F2FA)}.wegweiser .hier i{background:var(--akzent,#A78BFA);border-color:var(--akzent,#A78BFA);color:#160C2B}'+
     '@media (max-width:350px){.wegweiser li:not(.hier) span{display:none}}';
   var wwCss=false;

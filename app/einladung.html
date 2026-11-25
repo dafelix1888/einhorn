@@ -3,6 +3,7 @@
 <meta name="theme-color" content="#0F0B17">
 <meta name="robots" content="noindex">
 <title>Einladung · Schatzweg</title>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no-repeat,var(--bg)}
@@ -11,7 +12,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
 .ring{width:100%;height:100%;border-radius:50%;padding:10px;background:linear-gradient(135deg,#F7DE9A,#C8922A 45%,#F2D27A 70%,#B8862B);box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .ring div{width:100%;height:100%;border-radius:50%;overflow:hidden}
 .ring img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.6);transform-origin:50% 66%}
-#probe{position:absolute;right:0;bottom:8px;width:56px;height:56px;border-radius:50%;border:3px solid var(--bg);background:var(--akzent);color:#160C2B;display:grid;place-items:center;padding:0}
+#probe{position:absolute;right:0;bottom:8px;width:56px;height:56px;border-radius:50%;border:3px solid var(--bg);background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;padding:0}
 #probe svg{width:22px;height:22px}
 .titel{text-align:center}
 .titel .von{color:var(--leise);font-size:.9rem;font-weight:600}
@@ -24,14 +25,14 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
 .mit{margin:0;text-align:center;color:var(--leise);font-size:.92rem}
 .antwort{display:flex;flex-direction:column;gap:10px}
 .antwort .ja,.antwort .nein{font:inherit;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;text-align:center}
-.antwort .ja{font-weight:800;font-size:1.1rem;min-height:56px;border:0;background:var(--gruen);color:#062B12}
+.antwort .ja{font-weight:800;font-size:1.1rem;min-height:56px;border:0;background:var(--gut);color:var(--auf-gut)}
 .antwort .nein{font-weight:700;min-height:48px;border:1.5px solid var(--leise);background:none;color:var(--text)}
 .frist{margin:0;text-align:center;color:var(--leise);font-size:.85rem}
 #antwort{display:flex;flex-direction:column;gap:10px}
 .wer label{display:block;font-weight:700;text-align:center;margin:0 0 8px}
 .wer input{font:inherit;font-size:1.1rem;text-align:center;color:var(--text);background:var(--panel);border:2px solid var(--linie);border-radius:14px;padding:12px 14px;width:100%}
 .wer input:focus{outline:none;border-color:var(--akzent)}
-.wer .fehler{margin:6px 0 0;text-align:center;color:var(--gelb);font-size:.88rem}
+.wer .fehler{margin:6px 0 0;text-align:center;color:var(--achtung);font-size:.88rem}
 .wer .fehler:empty{display:none}
 .antwort button:disabled{opacity:.6}
 .danke .auch{display:block;margin:12px 0 0;color:inherit;opacity:.85;font-size:.92rem}
@@ -41,7 +42,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
 .danke.schade{background:var(--karte)}
 .danke b{font-size:1.15rem}
 .danke p{margin:4px 0 12px}
-.danke .kal{font:inherit;font-weight:800;border:0;background:var(--gruen);color:#062B12;border-radius:999px;padding:0 20px;min-height:44px}
+.danke .kal{font:inherit;font-weight:800;border:0;background:var(--gut);color:var(--auf-gut);border-radius:999px;padding:0 20px;min-height:44px}
 .danke .zurueck{font:inherit;background:none;border:0;color:var(--leise);text-decoration:underline;min-height:44px;padding:0 10px;display:block;margin:6px auto 0}
 .fuss{margin-top:12px;border-top:1px solid var(--linie);padding-top:18px;text-align:center;font-size:.92rem}
 .fuss a{display:inline-flex;align-items:center;min-height:44px}
@@ -63,7 +64,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   if(k){                                              // geschützter Link: Daten vom Server, zuletzt gesehene als Ersatz ohne Netz
     var gemerkt=null; try{ gemerkt=JSON.parse(localStorage.getItem('sj.einladung.'+k)||'null'); }catch(x){}
     if(!window.Konto || !Konto.aktiv()){ if(gemerkt) zeigen(gemerkt); else nichtDa('Dieser Link geht hier nicht.'); return; }
-    $('seite').innerHTML='<p class="leise">Einladung wird geladen …</p>';
+    Zustand.laedt($('seite'), 'seite');
     Konto.linkLesen(k).then(function(r){
       if(!r || r.rolle!=='gast' || !r.daten){ try{ localStorage.removeItem('sj.einladung.'+k); }catch(x){} nichtDa('Der Link wurde ersetzt oder die Party ist vorbei. Bitte die Gastgeber um den neuen Link.'); return; }
       try{ localStorage.setItem('sj.einladung.'+k, JSON.stringify(r.daten)); }catch(x){}

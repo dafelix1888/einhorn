@@ -49,7 +49,7 @@ ok(v1s.material.every(m=>m.selbst), 'Jeder Artikel hat einen Ersatz zum Selberma
   ok(await p.locator('#fortschritt .punkte i.an').count()===1, 'Übersicht: ein Bommel leuchtet');
   await p.click('#vorb button[data-nr="2"]');
   ok((await p.locator('#vg-titel').innerText()).startsWith('2. '), 'Vorbereitung: Geschichte 2 offen');
-  ok(await p.locator('#vg-aufbau li').count()===4, 'Vorbereitung: 4 Schritte Aufbau');
+  ok(await p.locator('#vg-aufbau li').count()===3, 'Vorbereitung: 3 Häkchen (Bommel steckt schon in Schritt 3, UNICORN-197)');
   ok((await p.locator('#vg-brief').innerText()).includes('Oma Mooswinkel'), 'Vorbereitung: Brief von Oma Mooswinkel');
   ok((await p.locator('#vg-kinder').getAttribute('href'))==='wichtel-kind.html?nr=2', 'Knopf „Den Kindern zeigen“ öffnet Geschichte 2');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy: nichts ragt seitlich heraus');

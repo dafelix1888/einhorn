@@ -68,15 +68,19 @@
     },
     "tiri": {
       "beschreibung": "Tiri, das Rotkehlchen: klar, schnell, freundlich direkt",
-      "voice_id": "Jpm0FNvrnzdW3k4rnWVH",
-      "herkunft": "Bibliothek: Rika Sturm (jung, klar, warm)",
+      "voice_id": "ncByxALhn4IYLAY7OJU5",
+      "herkunft": "neu, Entwurf mit eleven_ttv_v3 (UNICORN-188), gespeichert als „Tiri (Wichtel)“. Vorher Rika Sturm (Jpm0FNvrnzdW3k4rnWVH), klang wie eine Sprachassistentin (Felix, 23.11.)",
+      "gewaehlt": "Probe 1 von 3, gewählt von Felix: hellste (mittlere Tonhöhe etwa 444 Hz), große Spannweite, vogelig",
+      "proben_beschreibung": "Small cheerful female robin bird character, the postwoman of the elves, in a German children's audiobook. Bright, clear and quick voice with a lively, slightly chirpy bird-like quality, very expressive animated cartoon character performance, direct and honest but warm and kind, a little cheeky. Theatrical and playful, never flat, never neutral, not like a voice assistant or a news reader. Native German.",
+      "modell": "eleven_v4",
       "einstellungen": {
-        "stability": 0.5,
+        "stability": 0.45,
         "similarity_boost": 0.8,
-        "style": 0.35,
+        "style": 0.4,
         "use_speaker_boost": true,
         "speed": 1.05
-      }
+      },
+      "eingebaut": "Tiris Satz in muster/g1-bild4.mp3, g6/g6-bild4.mp3, g8/g8-bild4.mp3 ersetzt, Bommis Teile unverändert (Skript stimmen/wichtel-tiri.mjs und Workflow „Wichtel-Stimme“ liegen auf dem Branch UNICORN-188-tiri-proben)"
     },
     "fina": {
       "beschreibung": "Fina, Bommis Cousine: helles Mädchen, erst stolz, dann leise und traurig",

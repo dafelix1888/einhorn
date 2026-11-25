@@ -11,11 +11,22 @@ ok(fn.includes("'/.github/workflows/generalprobe.yml@refs/heads/main'"), 'Edge F
 ok(fn.includes("PUBLIKUM = 'schatzweg-generalprobe'") && sk.includes('audience=schatzweg-generalprobe'), 'Ausweis-Publikum stimmt überein');
 ok(/TESTKONTO = '[^']+'/.test(fn) && !/email:\s*body|req\.json\(\)\)\.email/.test(fn), 'Edge Function: nur das feste Testkonto, keine Adresse von außen');
 ok(sk.includes("/auth/v1/otp**") && sk.includes('r.fulfill'), 'Prüflauf schickt keine echte Mail');
+ok(sk.includes("/rest/v1/rpc/meinung_geben**"), 'Prüflauf schreibt kein echtes Feedback (keine Mail an Felix)');
+ok(/abbestellen\.html\?t=' \+ z\.abmelde/.test(sk) && /!z\.erinnern && z\.abbestellt/.test(sk), 'Mail-Schritt: Abbestellen-Link schaltet das Häkchen aus');
+ok(/FEEDBACK1_BIS = '\d{4}-\d\d-\d\d'/.test(sk) && sk.includes('termine: { 1: termin }') && sk.includes("/^https:\\/\\/schatzweg\\.de$/.test(BASIS)"), 'Mail-Probe (UNICORN-139): nur auf schatzweg.de, ein Termin, höchstens drei Mails');
+ok(sk.indexOf("schritt('Mail-Probe")>sk.indexOf("schritt('Messung: Trailer"), 'Mail-Probe ist der letzte Schritt mit Konto');
+ok(!/Server-Teil von UNICORN-139 noch nicht/.test(sk), 'Mail-Schritt ist kein Platzhalter mehr');
+ok(sk.includes('route(/amazon\\.de/') && /amazon\.push\(r\.request\(\)\.url\(\)\); r\.fulfill/.test(sk), 'Amazon-Klick wird abgefangen, Amazon nie abgerufen (PBIM-33)');
 const aus=path.join(require('os').tmpdir(),'generalprobe-test');
 try{ execFileSync(process.execPath,[path.join(__dirname,'generalprobe/wichtel.cjs')],{env:{...process.env, BASIS:process.env.BASIS||'http://localhost:8765', AUSGABE:aus, ACTIONS_ID_TOKEN_REQUEST_URL:'', ACTIONS_ID_TOKEN_REQUEST_TOKEN:''}, stdio:'inherit', timeout:200000}); }catch(e){}
 const e=JSON.parse(fs.readFileSync(path.join(aus,'ergebnis.json'),'utf8'));
 const st=n=>(e.find(x=>x.schritt.startsWith(n))||{}).stand;
-for(const n of ['Landingpage','Auswahl und Zeitplan','Material besorgen','Geschichten 2 bis 8: alle Dateien','Geschichte 2 ohne Konto','Herunterladen','Keine Skriptfehler']) ok(st(n)==='gruen', 'lokal grün: '+n);
+for(const n of ['Landingpage','Auswahl und Zeitplan','Material besorgen','Geschichten 2 bis 8: alle Dateien','Geschichte 2 ohne Konto','Herunterladen','Feedback und Beitrags-Link','Messung: Trailer','Vorlesen:','Keine Skriptfehler']) ok(st(n)==='gruen', 'lokal grün: '+n);
+const g1=e.find(x=>x.schritt.startsWith('Geschichte 1 ohne Konto'))||{};   // lokal fehlt m.js-Versand, das Video samt Messung muss aber laufen (UNICORN-140)
+ok(g1.stand==='gruen' || !/Video/.test(g1.hinweis||g1.info||''), 'lokal: Video 1 spielt bis zum Ende, Start/Ende im Format video gemessen');
 ok(st('Anmeldung')==='offen', 'ohne Ausweis: Anmeldung offen, nicht rot');
-ok(e.length===13, '13 Schritte im Ergebnis');
+ok(st('Mails')==='offen', 'ohne Ausweis: Mails offen, nicht rot');
+ok(st('Mail-Probe')==='offen', 'lokal: Mail-Probe offen, nicht rot');
+ok(st('Landingpage: Trailer oben')==='gruen', 'lokal grün: Trailer oben und Vorschaubild (MAR-75, UNICORN-202)');
+ok(e.length===17, '17 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

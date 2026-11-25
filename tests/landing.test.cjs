@@ -12,6 +12,7 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   const pfade=[...new Set(html.match(/landing\/[a-z0-9\/_.-]+/g)||[])];
   ok(pfade.filter(x=>x.endsWith('.webp')).length===3 && pfade.filter(x=>x.endsWith('.mp3')).length===6, 'Seite verweist auf 3 Screenshots und 6 Stimmen');
   for(const x of pfade){ const r=await p.request.get(B+x); ok(r.status()===200 && (await r.body()).length>1000, x+' wird geliefert'); }
+  { const r=await p.request.get(B+'landing/2-party.webp'); ok(require('crypto').createHash('sha256').update(await r.body()).digest('hex')==='6b3393391e57c65b2976cc5d045effe23183df8a84f614ed73a7eda8b80b004c', 'Party-Bild ist die Fassung von Marketer (UNICORN-55)'); }
   for(const v of ['a','b']){
     await p.goto(B+'landing.html?v='+v); await p.waitForTimeout(500);
     ok(await p.locator('main:not([hidden])').count()===1, 'Variante '+v+' sichtbar');

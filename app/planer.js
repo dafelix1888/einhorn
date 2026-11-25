@@ -35,6 +35,13 @@
     s.textContent=t||''; s.className=(kartenAnsicht()?'sheet-status':'status')+(fehler?' fehler':'');
     if(kartenAnsicht()) s.hidden=!t;
   }
+  // Sätze für Eltern zeigen wir, rohe Meldungen (HTTP …, Programmfehler) gehen nur an fehler.js (UNICORN-182)
+  function fehlerText(e){
+    var m=String(e && e.message || e || '');
+    if(window.Zustand && Zustand.ohneNetz(e)) return 'Ohne Internet geht das gerade nicht. Prüft die Verbindung und tippt dann noch einmal auf „Route planen“.';
+    if(!m || /HTTP|Error|undefined|null|is not|JSON|Unexpected|\(/.test(m)){ if(window.Zustand) Zustand.melden(e, 'planer.js'); return 'Das hat gerade nicht geklappt. Tippt bitte noch einmal auf „Route planen“.'; }
+    return m;
+  }
   function draussen(){ return !!(tour.varianten[wahl.variante]||{}).draussen; }
   function km(m){ m=Math.round(m||0); return m>=1000 ? (m/1000).toFixed(1).replace('.',',')+' km' : m+' m'; }
   function zurueckZiel(){ return party ? 'party.html?thema='+encodeURIComponent(thema) : 'landing.html'; }   // nie in den Katalog (UNICORN-25)
@@ -497,7 +504,7 @@
       var geduld=setTimeout(function(){ status('Die Kartendienste sind gerade gut besucht. Noch einen Moment, das kann bis zu einer Minute dauern …'); geduld=setTimeout(function(){ status('Fast geschafft, die Karte sucht noch Wege in eurer Gegend …'); }, 30000); }, 12000);
       var radius=umkreis(wahl.distanz, wahl.rundkurs);
       return overpass(PlanerKern.overpassAbfrage(start.lat, start.lng, radius)).then(function(osm){ clearTimeout(geduld); osmCache={osm:osm, start:start, distanz:wahl.distanz, radius:radius}; netz=null; return rechnen(); }, function(e){ clearTimeout(geduld); throw e; });
-    })['catch'](function(e){ status(String(e.message||e), true); })
+    })['catch'](function(e){ status(fehlerText(e), true); })
     .then(function(){ $('planen').disabled=false; });
   }
   function rechnen(){
@@ -512,7 +519,7 @@
         speichern(); status('');
         ergebnisZeigen.schon=false; gewaehlt=vorher; ergebnisZeigen();
         toast((r.varianten>1?'Route '+(r.versuch+1)+' von '+r.varianten+'. ':'')+'Auf diesem Gerät gespeichert.');
-      })['catch'](function(e){ status(String(e.message||e), true); });
+      })['catch'](function(e){ status(fehlerText(e), true); });
   }
 
   function verbinden(){
@@ -586,5 +593,5 @@
     if(!party && window.Weg && Weg.pfad) $('wegweiser').innerHTML=Weg.pfad('route');   // Wegweiser nur auf dem ersten Weg (UNICORN-54)
     segZeichnen(); verbinden();
     if(plan && plan.stationen && plan.stationen.length){ ergebnisZeigen(); netzNachladen(); }
-  })['catch'](function(e){ status('Thema „'+thema+'“ lässt sich nicht laden: '+e.message, true); });
+  })['catch'](function(e){ Zustand.melden(e, 'planer.js'); status(Zustand.ohneNetz(e) ? 'Ohne Internet geht das gerade nicht. Prüft die Verbindung und ladet die Seite neu.' : 'Die Tour lässt sich gerade nicht öffnen. Ladet die Seite bitte neu.', true); });
 })();

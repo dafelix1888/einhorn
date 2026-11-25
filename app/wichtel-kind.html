@@ -1,71 +1,139 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-thema="wichtel" data-look="winternacht">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d1712">
+<!-- App-Datei für den Home-Bildschirm (UNICORN-196 Teil 2): ohne Browserleiste, auch auf dem iPhone -->
+<link rel="manifest" href="wichtel.webmanifest">
+<link rel="apple-touch-icon" href="symbol/wichtel-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bommi">
 <title>Bommi · Schatzweg</title>
-<!-- Kinder-Ansicht (UNICORN-143): nur die heutige Geschichte. Erst Bommis Video, dann die Bildergeschichte zum Blättern. -->
+<!-- Kinder-Ansicht (UNICORN-143): nur die heutige Geschichte. Erst die Titelkarte mit Bommis Video, dann die Bildergeschichte als Buch
+     (UNICORN-180, Doppelseite im Querformat UNICORN-184), Video ↔ Buch (UNICORN-185), zum Schluss eine eigene Schluss-Seite (UNICORN-186). -->
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="buch.css">
 <style>
-  :root { --nacht:#1d1712; --papier:#fbf6ec; --tinte:#3b2f25; --rot:#b8322a; --gruen:#5d7a3a; --leise:#7a6a5a; --linie:#e8dfcf; }
-  * { box-sizing:border-box; }
+  /* Eigene Bühne; Farben und Buchschrift aus dem Thema in basis.css (UNICORN-173) */
   html, body { height:100%; }
-  body { margin:0; background:var(--nacht); color:var(--tinte); font:20px/1.45 Georgia, "Times New Roman", serif; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
-  [hidden] { display:none !important; }
-  button { font:inherit; cursor:pointer; }
+  body { background:var(--buehne); font:20px/1.45 var(--schrift-geschichte, Georgia, "Times New Roman", serif); -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
+  /* Knöpfe in der Oberflächen-Schrift, Buchschrift nur für Buchtext und Briefe (UNICORN-201) */
+  button { font-family:var(--schrift, system-ui, -apple-system, "Segoe UI", sans-serif); }
+  /* Laden und Fehler (UNICORN-170): nie ein leerer schwarzer Bildschirm */
+  #s-laden, #s-fehler { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#f4ead8; font-size:1.05rem; background:var(--buehne); }
+  #s-laden { animation:laden-rein var(--dauer-mittel) var(--dauer-mittel) both; }   /* schnelles Laden blitzt nicht */
+  @keyframes laden-rein { from { opacity:0; } }
+  #s-laden img { width:120px; height:120px; border-radius:50%; object-fit:cover; opacity:.9; }
+  #s-fehler button { border:0; border-radius:999px; min-height:52px; padding:10px 22px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
 
+  /* Kino (UNICORN-196): „Vollbild“ nur, wenn jemand das Vollbild anders verlassen hat. Oben links, gegenüber von „Erwachsene“ */
+  .kino-vollbild { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); z-index:10; border:0; border-radius:999px; min-height:32px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font:600 .8rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .kino-vollbild[hidden] { display:none; }
   /* Erwachsene: unauffällig oben rechts, 2 Sekunden halten führt zurück (wie die bewusste Geste der Tour) */
-  #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:10px; z-index:5; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
-  body.bilder #erw { background:rgba(59,47,37,.08); color:var(--leise); }
-  #erw .fill { position:absolute; inset:0; width:0; background:rgba(255,255,255,.3); }
-  #erw.halten .fill { width:100%; transition:width 2s linear; }
-  #erw span { position:relative; }
+  #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:10; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
+  body.bilder #erw { background:rgba(255,253,248,.92); color:var(--leise); box-shadow:0 1px 4px rgba(59,47,37,.14); }
+  .fill { position:absolute; inset:0; transform:scaleX(0); transform-origin:0 50%; background:rgba(255,255,255,.3); }
+  body.bilder #erw .fill { background:rgba(184,50,42,.16); }
+  [data-look="winternacht"] body.bilder #erw { background:rgba(255,255,255,.14); color:#f4ead8; box-shadow:none; }   /* Winternacht: Buch liegt im Dunkeln (UNICORN-198) */
+  [data-look="winternacht"] body.bilder #erw .fill { background:rgba(255,255,255,.3); }
+  .halten .fill { transform:scaleX(1); transition:transform 2s linear !important; }   /* Zeit-Anzeige fürs Halten, bleibt auch bei „weniger Bewegung“ */
+  #erw span:not(.fill), #fertig span:not(.fill) { position:relative; }
 
-  /* Video: hochkant, so groß wie möglich, nie verzerrt */
-  #s-video { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#000; }
-  #video { width:100%; height:100%; max-width:calc(100dvh * 9 / 16); object-fit:contain; background:#000; display:block; }
-  #start { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:132px; height:132px; border-radius:50%; border:0; background:var(--rot); color:#fff; box-shadow:0 8px 30px rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; }
-  #start svg { width:58px; height:58px; margin-left:8px; }
-  #ueberspringen { position:absolute; bottom:calc(16px + env(safe-area-inset-bottom)); right:16px; border:0; border-radius:999px; padding:8px 14px; background:rgba(255,255,255,.16); color:#f4ead8; font-size:.85rem; }
+  /* Titelkarte und Video (UNICORN-185): Bild 1, Titel und Startknopf stehen sofort da. Das Video ist hochkant und nie verzerrt. */
+  #s-video { position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #s-video .grund { position:absolute; inset:0; background:var(--buehne); }
+  .film { position:relative; flex:0 0 auto; width:min(100vw, calc(100vh * 9 / 16)); height:min(100vh, calc(100vw * 16 / 9));
+    width:min(100vw, calc(100dvh * 9 / 16)); height:min(100dvh, calc(100vw * 16 / 9)); transform-origin:50% 50%; container-type:inline-size; }
+  #titelbild { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; background:#2a221b; view-transition-name:bommi-bild; }
+  #video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; background:transparent; opacity:0; transition:opacity var(--dauer-kurz, 120ms) ease-out; }
+  #video.laeuft { opacity:1; }
+  .titel { position:absolute; left:0; right:0; bottom:0; padding:110px 22px 84px; pointer-events:none; color:#fff8ec;
+    background:linear-gradient(to top, rgba(18,12,8,.86) 0%, rgba(18,12,8,.55) 42%, rgba(18,12,8,0) 100%); transition:opacity var(--dauer-mittel, 240ms) ease-out; }
+  .titel.weg { opacity:0; }
+  .titel small { display:block; font:700 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.14em; text-transform:uppercase; opacity:.82; }
+  .titel h1 { margin:.35em 0 0; min-height:1.2em; font-weight:700; font-size:30px; font-size:clamp(22px, 8.6cqw, 38px); line-height:1.15; text-wrap:balance; text-shadow:0 2px 12px rgba(0,0,0,.35); opacity:0; transition:opacity var(--dauer-mittel, 240ms) ease-out; }
+  .titel.da h1 { opacity:1; }
+  #start { position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); width:132px; height:132px; width:clamp(92px, 32cqw, 132px); height:clamp(92px, 32cqw, 132px); border-radius:50%; border:0; background:var(--akzent); color:var(--auf-akzent); box-shadow:0 8px 30px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; }
+  #start:active { transform:translate(-50%,-50%) scale(.96); }
+  #start svg { width:44%; height:44%; margin-left:8%; }
+  #start-text { position:absolute; left:0; right:0; top:calc(58% + 76px); top:calc(58% + clamp(54px, 18cqw, 76px)); text-align:center; color:#fff8ec; font:700 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; text-shadow:0 1px 8px rgba(0,0,0,.6); pointer-events:none; }
+  #ueberspringen { position:absolute; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); border:0; border-radius:999px; min-height:44px; padding:8px 16px; background:rgba(255,255,255,.18); color:#f4ead8; font:600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #ueberspringen.haupt { background:var(--karte); color:var(--text); box-shadow:0 4px 16px rgba(0,0,0,.35); }
 
-  /* Bildergeschichte */
-  #s-bilder { min-height:100%; background:var(--papier); }
-  .buch { max-width:560px; margin:0 auto; padding:calc(44px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
-  .rahmen { position:relative; touch-action:pan-y; }
-  #bild { width:100%; max-height:62dvh; aspect-ratio:9/16; object-fit:cover; border-radius:18px; display:block; margin:0 auto; background:var(--linie); user-select:none; -webkit-user-drag:none; }
-  @media (min-aspect-ratio: 3/4) { #bild { width:auto; height:62dvh; } }
-  .pfeil { position:absolute; top:50%; transform:translateY(-50%); width:60px; height:60px; border-radius:50%; border:0; background:rgba(255,255,255,.88); color:var(--tinte); font-size:2rem; line-height:1; box-shadow:0 3px 12px rgba(0,0,0,.18); }
-  .pfeil[disabled] { opacity:0; pointer-events:none; }
-  #zurueck { left:6px; } #weiter { right:6px; }
-  #text { font-size:clamp(23px, 1.5vw + 16px, 27px); margin:.8em 0 .4em; min-height:5em; }
-  .leiste { display:flex; align-items:center; gap:10px; }
-  #vorlesen { border:0; border-radius:999px; min-height:52px; padding:10px 20px; background:var(--gruen); color:#fff; font-weight:700; display:inline-flex; align-items:center; gap:8px; }
-  #vorlesen[aria-pressed=true] { background:var(--rot); }
-  #punkte { margin-left:auto; display:flex; gap:6px; }
-  #punkte span { width:10px; height:10px; border-radius:50%; background:var(--linie); }
-  #punkte span.an { background:var(--rot); }
-  #ende { margin:16px 0 0; background:#fff; border:2px solid var(--linie); border-radius:16px; padding:14px 16px; display:flex; gap:14px; align-items:center; }
-  #bommel { flex:0 0 auto; width:54px; height:54px; border-radius:50%; box-shadow:inset -6px -6px 0 rgba(0,0,0,.12); }
-  #ende b { display:block; }
-  #ende p { margin:.2em 0 0; font-size:1rem; }
+  @media (prefers-reduced-motion: reduce) { .titel, .titel h1, #video { transition-duration:var(--dauer-kurz, 120ms); } }
+
+  /* Buch (buch.css): Wichtel-Teile */
+  .video-nochmal { position:absolute; left:10px; top:10px; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:7px 14px 7px 10px; border:0; border-radius:999px;
+    background:rgba(29,23,18,.62); color:#fff8ec; font:600 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .video-nochmal svg { width:16px; height:16px; }
+  #vorlesen { border:0; border-radius:999px; min-height:52px; padding:10px 20px; background:var(--gut); color:var(--auf-gut); font-weight:700; font-size:18px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  #vorlesen[aria-pressed=true] { background:var(--akzent); }
+  .leiste-schluss { justify-content:space-between; }
+  .leiste-schluss button { min-height:52px; border-radius:999px; padding:10px 20px; font:700 17px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  #noch-einmal { border:1.5px solid var(--linie); background:var(--karte); color:var(--text); }
+  #noch-einmal svg { width:18px; height:18px; }
+  #fertig { position:relative; overflow:hidden; border:0; background:var(--akzent); color:var(--auf-akzent); padding:10px 26px; }
+  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:var(--bg); font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
+
+  /* Schluss-Seite (UNICORN-186): Bommel an die Kette, Bommis Satz, Mitmach-Aufgabe; „Fertig“ und „Noch einmal“ in der Leiste */
+  .schluss .teil-bild { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; padding:10px 12px 18px; text-align:center;
+    background:radial-gradient(110% 75% at 50% 52%, #fff7e6 0%, #f7ecd6 55%, #efdfc2 100%); }
+  .schluss-mitte { flex:1 1 auto; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2.2vh, 22px); }
+  .buch-szene:not(.quer) .schluss-oben { max-width:calc(100% - 104px); }   /* nicht unter den Pfeilen */
+  .schluss .teil-text { flex:0 0 auto; padding:4px 8px 2px; overflow:visible; }
+  .quer .schluss .teil-bild { padding:18px 20px 26px; }
+  .schluss .teil-text { background:none; }
+  .quer .schluss .teil-text { display:flex; flex-direction:column; justify-content:center; background-color:var(--karte, #fffdf8); }
+  .quer .schluss-satz p { font-size:clamp(20px, 3.4vh + 4px, 34px); }
+  .quer .mitmachen p { font-size:clamp(16px, 2.2vh + 4px, 24px); }
+  .schluss-oben { margin:0; font-size:clamp(21px, 2.4vh + 8px, 28px); font-weight:700; line-height:1.2; }
+  .kette { position:relative; flex:0 0 auto; width:100%; max-width:460px; height:clamp(64px, 12vh, 124px); --n:8; }
+  .kette svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .kette path { fill:none; stroke:#9a7a58; stroke-width:2.5; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+  .kette circle { fill:#9a7a58; }
+  .kb { position:absolute; width:min(48px, calc(78% / var(--n))); aspect-ratio:1; border-radius:50%; transform:translate(-50%, -20%);
+    box-shadow:inset -4px -5px 0 rgba(0,0,0,.13), 0 0 0 1px rgba(59,47,37,.14), 0 3px 6px rgba(59,47,37,.22); }
+  .kb.leer { background:rgba(255,255,255,.45); box-shadow:none; border:2px dashed #ceb894; }
+  .kb.jetzt:not(.leer) { box-shadow:inset -4px -5px 0 rgba(0,0,0,.13), 0 0 0 1px rgba(59,47,37,.14), 0 0 0 4px rgba(255,255,255,.85), 0 3px 8px rgba(59,47,37,.3); }
+  .held { width:clamp(78px, 14vh, 128px); height:clamp(78px, 14vh, 128px); border-radius:50%; flex:0 0 auto;
+    box-shadow:inset -10px -12px 0 rgba(0,0,0,.12), 0 0 0 1px rgba(59,47,37,.14), 0 16px 30px -10px rgba(59,47,37,.5), 0 0 70px 18px rgba(255,222,130,.55); }
+  .kb.warten, .held.warten { opacity:0; }
+  .schluss-zahl { margin:0; font-size:clamp(19px, 2vh + 8px, 24px); font-weight:700; color:var(--text); }
+  .schluss-satz { margin:0; }
+  .schluss-satz p { margin:0; font-style:italic; font-size:clamp(21px, 2.2vh + 6px, 27px); line-height:1.3; text-wrap:balance; }
+  .schluss-satz p::before { content:"„"; } .schluss-satz p::after { content:"“"; }
+  .schluss-satz footer { margin-top:2px; color:var(--leise); font:600 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .mitmachen { margin-top:12px; padding:9px 12px 10px; border-left:4px solid var(--akzent); border-radius:4px 12px 12px 4px; background:rgba(184,50,42,.06); }
+  .mitmachen small { display:block; color:var(--akzent); font:700 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+  .mitmachen p { margin:3px 0 0; font-size:clamp(17px, 1.4vh + 7px, 21px); line-height:1.35; }
 
   /* Schranke vor Geschichte 2 (UNICORN-144): für die Eltern, freundlich, ohne Druck */
-  #s-schranke { min-height:100%; background:var(--papier); }
-  #s-schranke .buch { max-width:480px; }
+  #s-schranke { min-height:100%; background:var(--bg); }
+  #s-schranke .buch { max-width:480px; margin:0 auto; padding:calc(44px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
   #s-schranke img { width:132px; height:132px; object-fit:cover; border-radius:50%; display:block; margin:0 auto 10px; background:var(--linie); }
   #s-schranke h1 { font-size:1.6rem; text-align:center; margin:.2em 0 .4em; }
   #s-schranke p { font-size:1.02rem; margin:.5em 0; }
-  #s-schranke .haken { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1.5px solid var(--linie); border-radius:14px; padding:12px 14px; margin:16px 0; cursor:pointer; font-size:1rem; }
-  #s-schranke .haken input { width:24px; height:24px; margin:2px 0 0; accent-color:var(--rot); flex:0 0 auto; }
+  #s-schranke .haken { display:flex; gap:12px; align-items:flex-start; background:var(--karte); border:1.5px solid var(--linie); border-radius:14px; padding:12px 14px; margin:16px 0; cursor:pointer; font-size:1rem; }
+  #s-schranke .haken input { width:24px; height:24px; margin:2px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
   #s-schranke .haken small { display:block; color:var(--leise); font-size:.88rem; }
-  #anmelden { width:100%; border:0; border-radius:999px; min-height:54px; background:var(--rot); color:#fff; font-weight:700; }
+  #anmelden { width:100%; border:0; border-radius:999px; min-height:54px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
   #s-schranke .klein { color:var(--leise); font-size:.86rem; text-align:center; }
-  #s-schranke a { color:var(--tinte); }
+  #s-schranke a { color:var(--text); }
+
+  /* Eltern → Kinder (UNICORN-185): Bild 1 wächst aus „Den Kindern zeigen“ auf die Titelkarte (View Transition zwischen Seiten) */
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation:auto; } }
+  ::view-transition-group(bommi-bild) { animation-duration:var(--dauer-lang, 380ms); animation-timing-function:var(--kurve-rein, cubic-bezier(.2,1,.3,1)); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:var(--dauer-mittel, 240ms); }
 </style>
 </head>
 <body>
 <button type="button" id="erw" aria-label="Für Erwachsene: 2 Sekunden halten, um zurückzugehen"><span class="fill"></span><span>Erwachsene</span></button>
+
+<section id="s-laden"><img src="themen/wichtel/einstieg.jpg" alt=""><p>Einen Moment …</p></section>
+<section id="s-fehler" hidden><p>Das hat nicht geklappt.<br>Prüft das Internet und versucht es noch einmal.</p><button type="button" id="nochmal">Noch einmal versuchen</button></section>
 
 <section id="s-schranke" hidden>
   <div class="buch">
@@ -73,50 +141,100 @@
     <h1>Bommi bleibt bei euch</h1>
     <p>Die erste Geschichte war geschenkt. Ab jetzt meldet ihr euch einmal an. Dann liegt euer Plan im Konto und ist auf Handy und Tablet gleich.</p>
     <p>Kein Passwort: Ihr bekommt einen Code per E-Mail. Es ist dasselbe Konto wie für die Einhorn-Tour.</p>
-    <label class="haken"><input type="checkbox" id="erinnern"><span>Bommi darf mich erinnern<small>Eine Mail am Vorabend jeder Geschichte und zwei Mails mit der Bitte um eure Meinung. Jederzeit abbestellbar.</small></span></label>
+    <label class="haken"><input type="checkbox" id="erinnern"><span>Bommi darf mich per Mail erinnern<small>Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit.</small></span></label>
     <button type="button" id="anmelden">Anmelden und weiter</button>
-    <p class="klein"><a href="datenschutz.html#bommi">Datenschutz</a></p>
+    <p class="klein"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html#bommi">Datenschutz</a></p>
+  </div>
+</section>
+
+<!-- Das Buch (buch.js, buch.css) -->
+<section id="s-bilder" class="buch-szene" hidden>
+  <div class="buehne" id="rahmen">
+    <article class="blatt" id="blatt">
+      <div class="teil teil-bild">
+        <img id="bild" alt="" draggable="false">
+        <button type="button" class="video-nochmal" id="video-nochmal" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>Video noch einmal</button>
+      </div>
+      <div class="teil teil-text"><p id="text" aria-live="polite"></p></div>
+    </article>
+    <article class="blatt schluss" id="ende" hidden>
+      <div class="teil teil-bild">
+        <div class="schluss-mitte">
+          <div class="kette" id="kette" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M1,6 Q50,46 99,6"/></svg></div>
+          <p class="schluss-oben">Ein Bommel für die Kette!</p>
+          <span class="held" id="held" aria-hidden="true"></span>
+          <p class="schluss-zahl" id="kette-zahl"></p>
+        </div>
+      </div>
+      <div class="teil teil-text">
+        <blockquote class="schluss-satz"><p id="satz"></p><footer>Bommi</footer></blockquote>
+        <div class="mitmachen"><small>Heute mitmachen</small><p id="mitmachen"></p></div>
+      </div>
+    </article>
+    <button type="button" class="pfeil zurueck" id="zurueck" aria-label="Seite zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="pfeil weiter" id="weiter" aria-label="Nächste Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="buch-leiste" id="leiste">
+      <div class="leiste-lesen" id="leiste-lesen">
+        <button type="button" id="vorlesen" aria-pressed="false">Bommi liest vor</button>
+        <div class="buch-stand"><div class="buch-punkte" id="punkte" aria-hidden="true"></div><span id="seitenzahl"></span></div>
+      </div>
+      <div class="leiste-schluss" id="leiste-schluss" hidden>
+        <button type="button" id="noch-einmal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Noch einmal</button>
+        <button type="button" id="fertig" aria-label="Fertig: 2 Sekunden halten, dann geht es zurück zu den Erwachsenen"><span class="fill"></span><span>Fertig</span></button>
+        <span class="halte-hinweis" id="halte-hinweis" hidden>„Fertig“ gedrückt halten</span>
+      </div>
+    </div>
+    <div class="lesezeichen" id="lesezeichen" hidden>
+      <p id="lz-text"></p>
+      <button type="button" class="haupt" id="weiterlesen"></button>
+      <button type="button" class="neben" id="von-vorn">Von vorn</button>
+    </div>
   </div>
 </section>
 
 <section id="s-video" hidden>
-  <video id="video" playsinline preload="metadata"></video>
-  <button type="button" id="start" aria-label="Video starten" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
-  <button type="button" id="ueberspringen" hidden>Zur Bildergeschichte</button>
-</section>
-
-<section id="s-bilder" hidden>
-  <div class="buch">
-    <div class="rahmen" id="rahmen">
-      <img id="bild" alt="">
-      <button type="button" class="pfeil" id="zurueck" aria-label="Bild zurück">‹</button>
-      <button type="button" class="pfeil" id="weiter" aria-label="Nächstes Bild">›</button>
-    </div>
-    <p id="text"></p>
-    <div class="leiste">
-      <button type="button" id="vorlesen" aria-pressed="false">Bommi liest vor</button>
-      <div id="punkte" aria-hidden="true"></div>
-    </div>
-    <div id="ende" hidden>
-      <span id="bommel"></span>
-      <div><b id="mitmachen"></b><p id="satz"></p></div>
-    </div>
+  <div class="grund" id="grund"></div>
+  <div class="film" id="film">
+    <img id="titelbild" alt="">
+    <video id="video" playsinline preload="metadata"></video>
+    <div class="titel" id="titel"><small id="titel-nr"></small><h1 id="titel-text"></h1></div>
+    <button type="button" id="start" aria-label="Video starten"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
+    <span id="start-text" hidden>Von vorn</span>
+    <button type="button" id="ueberspringen" hidden>Zur Bildergeschichte</button>
   </div>
 </section>
+<script>
+// Titelkarte sofort (UNICORN-185): Mit ?nr= steht Bild 1 schon im ersten Bild der Seite, nicht erst nach den Skripten.
+// Gleicher Pfad wie WichtelKern.medien(nr).bilder[0].bild (Test wichtel-buch). Kann noch die Schranke kommen (ab Nr. 2 ohne
+// Anmeldung), wartet die Titelkarte auf die Skripte.
+(function(){ try{
+  var q=location.search, n=+((/[?&]nr=([1-8])(&|$)/.exec(q)||[])[1]);
+  if(!n || /[?&]ab=bilder(&|$)/.test(q)) return;
+  var s=JSON.parse(localStorage.getItem('sj.konto')||'null');
+  if(n>1 && !(s && s.refresh_token)) return;
+  document.getElementById('titelbild').src='themen/wichtel/'+(n===1?'muster':'g'+n)+'/g'+n+'-bild1.jpg';
+  document.getElementById('titel-nr').textContent='Geschichte '+n;
+  document.getElementById('s-laden').hidden=true; document.getElementById('s-video').hidden=false;
+}catch(e){} })();
+</script>
 
 <script src="wichtel-kern.js"></script>
 <script src="konto.js"></script>
 <script src="wichtel-konto.js"></script>
 <script src="wichtel-messung.js"></script>
+<script src="buch.js"></script>
+<script src="kino.js"></script>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" defer></script>
 <script>
 (function(){
   'use strict';
   var WK=window.WichtelKern, $=function(id){ return document.getElementById(id); };
   var FARBE={rot:'#c8352c', hellbraun:'#c39a6b', 'grün':'#4f8a3a', hellblau:'#8cc0e6', gelb:'#e8b923', 'weiß':'#f4f1ea', violett:'#7b4fa6', golden:'radial-gradient(circle at 35% 30%,#fff3b0,#d4a72c 60%,#9c7418)'};
+  function farbe(name){ return FARBE[String(name||'').toLowerCase()]||FARBE.rot; }
   function heute(){ var t=new Date(); return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); }
   function lies(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
   function schreib(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function weniger(){ return Buch.weniger(); }
 
   // Messpunkte (Namen aus MAR-77, UNICORN-140): wichtel-messung.js. Höchstens einmal je Seitenaufruf.
   function messen(name, props, einmal){
@@ -124,110 +242,290 @@
     if(name==='wichtel_story_completed' && props.geschichte===1 && window.WichtelMessung) WichtelMessung.g1();
   }
 
-  var nr, g, m, seite=0, ton=window.wichtelTon=new Audio(), vorlesenAn=!!lies('sj.wichtel.vorlesen');
+  var q=new URLSearchParams(location.search), wunsch=+q.get('nr'), abBilder=q.get('ab')==='bilder';
+  if(!(wunsch>=1 && wunsch<=8)) wunsch=0;
+  var nr=0, g=null, G=null, M=null, m=null, zeilen=null, buch=null, videoOk=true, uebergang=false, neuGespielt=false, ketteGezeigt=false;
+  var ton=window.wichtelTon=new Audio(), vorlesenAn=!!lies('sj.wichtel.vorlesen');
+  var sv=$('s-video'), video=$('video');
 
-  // ---------- Erwachsene: 2 Sekunden halten ----------
-  var halteZeit=null, erw=$('erw');
-  function halten(e){ e.preventDefault(); erw.classList.add('halten'); halteZeit=setTimeout(function(){ ton.pause(); location.href='wichtel.html'; }, 2000); }
-  function loslassen(){ erw.classList.remove('halten'); clearTimeout(halteZeit); }
-  erw.addEventListener('pointerdown', halten); ['pointerup','pointerleave','pointercancel'].forEach(function(t){ erw.addEventListener(t, loslassen); });
-  erw.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  // ---------- Halten: „Erwachsene“ und „Fertig“ (2 Sekunden, damit Kinder nicht aus Versehen hinausgehen) ----------
+  function halteKnopf(el, wohin, kurz){
+    var uhr=null, t0=0;
+    function runter(e){ if(e && e.button>0) return; if(e && e.preventDefault) e.preventDefault(); if(uhr) return; t0=Date.now(); el.classList.add('halten');
+      uhr=setTimeout(function(){ uhr=null; try{ ton.pause(); video.pause(); }catch(x){} location.href=wohin(); }, 2000); }
+    function hoch(){ if(!uhr) return; clearTimeout(uhr); uhr=null; el.classList.remove('halten'); if(kurz && Date.now()-t0<700) kurz(); }
+    el.addEventListener('pointerdown', runter);
+    ['pointerup','pointerleave','pointercancel'].forEach(function(t){ el.addEventListener(t, hoch); });
+    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    el.addEventListener('keydown', function(e){ if((e.key==='Enter' || e.key===' ') && !e.repeat){ e.preventDefault(); runter(null); } });
+    el.addEventListener('keyup', function(e){ if(e.key==='Enter' || e.key===' ') hoch(); });
+  }
+  halteKnopf($('erw'), function(){ return 'wichtel.html'; });
+  var hinweisUhr=null;
+  halteKnopf($('fertig'), function(){ return 'wichtel.html?fertig='+nr; }, function(){
+    var h=$('halte-hinweis'); h.hidden=false; clearTimeout(hinweisUhr); hinweisUhr=setTimeout(function(){ h.hidden=true; }, 2200);
+  });
 
-  // ---------- Video ----------
-  var video=$('video'), videoBereit=false;
-  function videoZeigen(){
-    $('s-video').hidden=false;
-    video.poster=m.bilder[0].bild;
-    video.addEventListener('loadedmetadata', function(){ videoBereit=true; if(video.paused) $('start').hidden=false; });
-    video.addEventListener('error', function(){ bilderZeigen(); }, {once:true});   // kein Video: gleich zur Bildergeschichte
-    video.addEventListener('play', function(){ $('start').hidden=true; setTimeout(function(){ $('ueberspringen').hidden=false; }, 4000); messen('wichtel_story_started', {geschichte:nr, format:'video'}, 'v-start'); });
-    video.addEventListener('pause', function(){ if(!video.ended && !$('s-video').hidden) $('start').hidden=false; });
-    video.addEventListener('ended', function(){ messen('wichtel_story_completed', {geschichte:nr, format:'video'}, 'v-ende'); bilderZeigen(); });
-    video.addEventListener('click', function(){ if(!video.paused) video.pause(); });
-    $('start').onclick=function(){ $('start').hidden=true; var p=video.play(); if(p && p['catch']) p['catch'](function(){ $('start').hidden=false; }); };
-    $('ueberspringen').onclick=function(){ video.pause(); bilderZeigen(); };
-    video.src=m.video;
-    setTimeout(function(){ if(!videoBereit && $('s-bilder').hidden) $('start').hidden=false; }, 6000);   // langsames Netz: trotzdem starten lassen
+  // ---------- Lesezeichen ----------
+  function lesezeichen(){ var s=+((lies('sj.wichtel.seite')||{})[nr])||0; return s>1 && s<=5 ? s : 0; }
+  function lesezeichenWeg(){ $('lesezeichen').hidden=true; }
+  function lesezeichenAnbieten(s){
+    $('lz-text').textContent='Beim letzten Mal wart ihr auf Seite '+s+'.';
+    $('weiterlesen').textContent='Weiterlesen auf Seite '+s;
+    $('weiterlesen').onclick=function(){ lesezeichenWeg(); buch.gehe(s-1); };
+    $('von-vorn').onclick=function(){ lesezeichenWeg(); var a=lies('sj.wichtel.seite')||{}; delete a[nr]; schreib('sj.wichtel.seite', a); };
+    $('lesezeichen').hidden=false;
   }
 
-  // ---------- Bildergeschichte ----------
-  function bilderZeigen(){
-    if(!$('s-bilder').hidden) return;
-    try{ video.pause(); }catch(e){}
-    $('s-video').hidden=true; $('s-bilder').hidden=false; document.body.classList.add('bilder');
-    messen('wichtel_story_started', {geschichte:nr, format:'bilder'}, 'b-start');
-    zeige(0);
+  // ---------- Titelkarte und Video ----------
+  var skipUhr=null;
+  function titelkarte(){
+    $('s-laden').hidden=true; $('s-schranke').hidden=true; document.body.classList.remove('bilder');
+    sv.hidden=false;
+    $('titelbild').src=m.bilder[0].bild; $('titel-nr').textContent='Geschichte '+nr;
+    titelText();
+    var lz=lesezeichen();
+    $('ueberspringen').textContent=lz ? 'Weiterlesen auf Seite '+lz : 'Zur Bildergeschichte';
+    $('ueberspringen').classList.toggle('haupt', !!lz);
+    $('start-text').hidden=!lz; $('start').hidden=false; $('ueberspringen').hidden=false;
+    if(!video.getAttribute('src')) video.src=m.video;
+    vorladen(0); vorladen(1);   // Bild 1 und 2 schon während des Videos (UNICORN-171)
   }
-  function zeige(n){
-    var anzahl=g.bilder.length;
-    seite=Math.max(0, Math.min(anzahl-1, n));
-    ton.pause();
-    var b=$('bild'); b.onerror=function(){ b.onerror=null; b.src=m.ersatz; }; b.src=m.bilder[seite].bild;
-    $('text').textContent=g.bilder[seite].text;
-    $('zurueck').disabled=seite===0; $('weiter').disabled=seite===anzahl-1;
-    [].forEach.call($('punkte').children, function(p,i){ p.className=i===seite?'an':''; });
-    var letzte=seite===anzahl-1;
-    $('ende').hidden=!letzte;
-    if(letzte){
-      var gesp=lies('sj.wichtel.gespielt')||[]; if(gesp.indexOf(nr)<0){ gesp.push(nr); schreib('sj.wichtel.gespielt', gesp); if(window.WichtelKonto) WichtelKonto.geaendert(); }
+  function titelText(){ if(g){ $('titel-text').textContent=g.titel; $('titel').classList.add('da'); } }
+  var frueh={};
+  function vorladen(i){ if(frueh[i] || !m) return; frueh[i]=true; var b=new Image(); b.src=m.bilder[i].bild; try{ fetch(m.bilder[i].ton)['catch'](function(){}); }catch(e){} }
+
+  video.addEventListener('error', function(){ videoOk=false; $('video-nochmal').hidden=true; if(!sv.hidden){ animStopp(); bilderZeigen('sofort'); } });   // kein Video: gleich das Buch
+  video.addEventListener('play', function(){
+    $('start').hidden=true; $('start-text').hidden=true; $('ueberspringen').hidden=true; $('titel').classList.add('weg');
+    clearTimeout(skipUhr); skipUhr=setTimeout(function(){ if(!video.paused && !uebergang){ $('ueberspringen').textContent='Zur Bildergeschichte'; $('ueberspringen').classList.remove('haupt'); $('ueberspringen').hidden=false; } }, 4000);
+    messen('wichtel_story_started', {geschichte:nr, format:'video'}, 'v-start');
+  });
+  video.addEventListener('playing', function(){ video.classList.add('laeuft'); });
+  video.addEventListener('pause', function(){ if(!video.ended && !sv.hidden && !uebergang){ $('start').hidden=false; $('ueberspringen').hidden=false; } });
+  video.addEventListener('ended', function(){ messen('wichtel_story_completed', {geschichte:nr, format:'video'}, 'v-ende'); bilderZeigen('film'); });
+  video.addEventListener('click', function(){ if(!video.paused) video.pause(); });
+  $('start').onclick=function(){
+    if(!videoOk) return bilderZeigen('sofort');
+    $('start').hidden=true; var p=video.play(); if(p && p['catch']) p['catch'](function(){ if(!video.ended) $('start').hidden=false; });
+  };
+  $('ueberspringen').onclick=function(){ var lz=video.paused && video.currentTime<.5 ? lesezeichen() : 0; video.pause(); bilderZeigen('film', lz ? lz-1 : 0); };
+
+  // ---------- Video → Buch: der Rahmen schrumpft auf Seite 1, der Grund blendet von Schwarz auf Papier (UNICORN-185) ----------
+  function bilderZeigen(art, start){
+    daten.then(function(){
+      if(!$('s-bilder').hidden && sv.hidden) return;
+      try{ video.pause(); }catch(e){}
+      var sb=$('s-bilder'); sb.hidden=false; $('s-laden').hidden=true; $('s-schranke').hidden=true; document.body.classList.add('bilder');
+      if(!buch) buchBauen();
+      messen('wichtel_story_started', {geschichte:nr, format:'bilder'}, 'b-start');
+      buch.oeffnen(start||0);
+      if(art==='film' && !sv.hidden && typeof sv.animate==='function') schrumpfen(); else { sv.hidden=true; filmZurueck(); }
+      var lz=lesezeichen(); if(art==='sofort' && !start && lz) lesezeichenAnbieten(lz);
+    });
+  }
+  // Jeder Übergang hat eine Nummer: Wird er abgebrochen, darf sein Ende nichts mehr umschalten.
+  var ueNr=0;
+  function animStopp(){ ueNr++; [sv, $('film'), $('grund'), video].forEach(function(e){ if(e.getAnimations) e.getAnimations().forEach(function(a){ a.cancel(); }); }); uebergang=false; }
+  function filmZurueck(){ animStopp(); video.classList.remove('laeuft'); $('titel').classList.remove('weg'); }
+  function zielMasse(){
+    var z=$('bild').getBoundingClientRect(), r=$('film').getBoundingClientRect();
+    return { s:z.width/r.width, dx:(z.left+z.width/2)-(r.left+r.width/2), dy:(z.top+z.height/2)-(r.top+r.height/2) };
+  }
+  function schrumpfen(){
+    uebergang=true; clearTimeout(skipUhr);
+    $('start').hidden=true; $('start-text').hidden=true; $('ueberspringen').hidden=true; $('titel').classList.add('weg');
+    var nrU=++ueNr;
+    function fertig(){ if(nrU!==ueNr) return; sv.hidden=true; filmZurueck(); }
+    if(weniger()){ sv.animate([{opacity:1},{opacity:0}], {duration:Buch.dauer('--dauer-kurz',120), easing:'ease-out', fill:'forwards'}).finished.then(fertig, fertig); return; }
+    var z=zielMasse(), ms=Buch.dauer('--dauer-lang',380), t={duration:ms, easing:Buch.kurve('--kurve-rein','cubic-bezier(.2,1,.3,1)'), fill:'forwards'};
+    var a=$('film').animate([{transform:'none'}, {transform:'translate('+z.dx+'px,'+z.dy+'px) scale('+z.s+')'}], t);
+    $('film').animate([{opacity:1},{opacity:1, offset:.55},{opacity:0}], {duration:ms, easing:'linear', fill:'forwards'});
+    video.animate([{opacity:1},{opacity:0}], {duration:ms*.45, easing:'linear', fill:'forwards'});
+    $('grund').animate([{opacity:1},{opacity:0}], {duration:ms, easing:'ease-out', fill:'forwards'});
+    a.finished.then(fertig, fertig);
+  }
+  // ---------- Buch → Video: „Video noch einmal“ auf Seite 1, dieselbe Bewegung rückwärts ----------
+  function videoNochmal(){
+    if(!videoOk) return;
+    ton.pause(); lesezeichenWeg(); filmZurueck(); uebergang=true;
+    sv.hidden=false; $('titel').classList.add('weg'); $('start').hidden=true; $('start-text').hidden=true; $('ueberspringen').hidden=true;
+    if(!video.getAttribute('src')) video.src=m.video;
+    try{ video.currentTime=0; }catch(e){}
+    var p=video.play(); if(p && p['catch']) p['catch'](function(){ if(!video.ended) $('start').hidden=false; });   // im Tipp starten (iOS)
+    var nrU=++ueNr;
+    function fertig(){ if(nrU!==ueNr) return; animStopp(); $('s-bilder').hidden=true; document.body.classList.remove('bilder'); }
+    if(weniger() || typeof sv.animate!=='function'){ if(sv.animate) sv.animate([{opacity:0},{opacity:1}], {duration:Buch.dauer('--dauer-kurz',120), easing:'ease-out'}).finished.then(fertig, fertig); else fertig(); return; }
+    var z=zielMasse(), ms=Buch.dauer('--dauer-lang',380), t={duration:ms, easing:Buch.kurve('--kurve-rein','cubic-bezier(.2,1,.3,1)')};
+    var a=$('film').animate([{transform:'translate('+z.dx+'px,'+z.dy+'px) scale('+z.s+')'}, {transform:'none'}], t);
+    $('film').animate([{opacity:0},{opacity:1, offset:.35},{opacity:1}], {duration:ms, easing:'linear'});
+    $('grund').animate([{opacity:0},{opacity:1}], {duration:ms, easing:'ease-out'});
+    a.finished.then(fertig, fertig);
+  }
+  $('video-nochmal').onclick=videoNochmal;
+
+  // ---------- Buch ----------
+  function buchBauen(){
+    buch=Buch.neu({ szene:$('s-bilder'), buehne:$('rahmen'), blatt:$('blatt'), bild:$('bild'), text:$('text'), schluss:$('ende'),
+      seiten:g.bilder.map(function(s, i){ return { bild:m.bilder[i].bild, ton:m.bilder[i].ton, text:s.text }; }),
+      ersatz:m.ersatz, weiter:$('weiter'), zurueck:$('zurueck'), punkte:$('punkte'), seitenzahl:$('seitenzahl'),
+      merken:{ schluessel:'sj.wichtel.seite', id:String(nr) },
+      beiInhalt:function(i){ $('video-nochmal').hidden=!(i===0 && videoOk); }, beiSeite:seiteGewechselt, beiLandung:seiteGelandet });
+    leiseSetzen();
+  }
+  // Beim Vorlesen tritt der Text zurück (UNICORN-197 B): Bild groß, Text klein und blass. Ein Tipp auf den Text holt ihn groß
+  // zurück, bis „Vorlesen aus“. Ohne Vorlesen bleibt alles wie bisher.
+  var textGross=false;
+  function leiseSetzen(){ if(buch) buch.leise(vorlesenAn && !textGross); }
+  $('blatt').querySelector('.teil-text').addEventListener('click', function(){ if(buch && buch.istLeise){ textGross=true; leiseSetzen(); } });
+  function seiteGewechselt(i, info){
+    blaetternAbbrechen(); ton.pause(); lesezeichenWeg(); $('halte-hinweis').hidden=true;   // nie Ton einer anderen Seite (UNICORN-195)
+    $('leiste-lesen').hidden=info.schluss; $('leiste-schluss').hidden=!info.schluss;
+    if(info.letzte){   // „gespielt“ beim Anzeigen des letzten Bildes (wie bisher)
+      var gesp=lies('sj.wichtel.gespielt')||[]; if(gesp.indexOf(nr)<0){ gesp.push(nr); schreib('sj.wichtel.gespielt', gesp); neuGespielt=true; if(window.WichtelKonto) WichtelKonto.geaendert(); }
       messen('wichtel_story_completed', {geschichte:nr, format:'bilder'}, 'b-ende');
     }
-    if(vorlesenAn) abspielen();
-    window.scrollTo(0,0);
+    if(info.schluss) ketteZeichnen();
   }
-  function abspielen(){
-    ton.src=m.bilder[seite].ton;
+  function seiteGelandet(i, info){
+    if(info.schluss){ wachAus(); ketteZeigen(); }
+    else if(vorlesenAn) abspielen();
+  }
+  // ---------- „Bommi liest vor“ (UNICORN-195): Spricht Bommi, läuft das Buch mit ----------
+  // Der Ton gehört immer zur sichtbaren Seite (tonSeite). Ist er zu Ende, schlägt das Buch nach einer kurzen Pause selbst um;
+  // der Ton der neuen Seite beginnt erst, wenn sie gelandet ist (seiteGelandet). Manche Geräte melden das Ende nicht
+  // zuverlässig („ended“ fehlt, nur „pause“ am Ende) oder halten Bewegungen an, solange der Bildschirm aus ist:
+  // deshalb Ende auch über die Zeit erkennen, ohne Bildschirm ohne Umschlag blättern und den Bildschirm wach halten.
+  var PAUSE_VOR_BLAETTERN=600, tonSeite=-1, tonFertig=true, blaetterUhr=null;
+  window.wichtelVorlesen={ pause:PAUSE_VOR_BLAETTERN, seite:function(){ return tonSeite; }, wach:function(){ return !!(window.Kino && Kino.wach('vorlesen')); } };
+  function blaetternAbbrechen(){ clearTimeout(blaetterUhr); blaetterUhr=null; }
+  function abspielen(weiter){
+    var s=buch ? buch.seite() : -1; if(s<0 || !m.bilder[s]) return;
+    blaetternAbbrechen(); wachAn();
+    if(!(weiter && tonSeite===s && !tonFertig && ton.currentTime>0)){   // „Weiter“ setzt an derselben Stelle fort
+      tonSeite=s; tonFertig=false; ton.src=m.bilder[s].ton;
+    }
     var p=ton.play(); if(p && p['catch']) p['catch'](function(){});
   }
-  ton.addEventListener('ended', function(){ if(vorlesenAn && seite<g.bilder.length-1) zeige(seite+1); });
+  function tonEnde(){
+    if(tonFertig) return; tonFertig=true;
+    if(!vorlesenAn || !buch) return;
+    var s=buch.seite(); if(s!==tonSeite || s>=buch.anzahl()-1) return;   // Ton gehört nicht (mehr) zur sichtbaren Seite
+    blaetternAbbrechen();
+    blaetterUhr=setTimeout(function(){
+      blaetterUhr=null;
+      if(vorlesenAn && buch.seite()===s) buch.gehe(s+1, document.hidden ? 'sofort' : undefined);
+    }, PAUSE_VOR_BLAETTERN);
+  }
+  function amEnde(){ var d=ton.duration; return d && isFinite(d) && ton.currentTime>=d-.25; }
+  ton.addEventListener('ended', tonEnde);
+  ton.addEventListener('pause', function(){ if(amEnde()) tonEnde(); });   // manche Geräte melden nur „pause“ am Ende
+  ton.addEventListener('timeupdate', function(){ if(ton.duration && isFinite(ton.duration) && ton.currentTime>=ton.duration-.05) tonEnde(); });
+  // Bildschirm bleibt an, solange vorgelesen wird, auch zwischen zwei Seiten (sonst sperrt das Gerät mitten in der Geschichte).
+  // Eine gemeinsame Sperre mit Video und Ton über kino.js (UNICORN-196 Teil 2, vorher eigene Sperre aus UNICORN-195).
+  function wachAn(){ if(window.Kino) Kino.wach('vorlesen', true); }
+  function wachAus(){ if(window.Kino) Kino.wach('vorlesen', false); }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) return;
+    if(vorlesenAn && buch && !$('s-bilder').hidden && !buch.istSchluss(buch.seite())) wachAn();
+  });
   function vorlesenSetzen(an){
     vorlesenAn=an; schreib('sj.wichtel.vorlesen', an);
     $('vorlesen').setAttribute('aria-pressed', String(an));
     $('vorlesen').textContent=an ? 'Vorlesen aus' : 'Bommi liest vor';
+    if(!an) textGross=false;
+    leiseSetzen();
   }
   $('vorlesen').onclick=function(){
     vorlesenSetzen(!vorlesenAn);
-    if(vorlesenAn){ messen('wichtel_read_aloud', {geschichte:nr}, 'vorlesen'); abspielen(); } else ton.pause();
+    if(vorlesenAn){ messen('wichtel_read_aloud', {geschichte:nr}, 'vorlesen'); abspielen(true); }
+    else { blaetternAbbrechen(); ton.pause(); wachAus(); }
   };
-  $('zurueck').onclick=function(){ zeige(seite-1); };
-  $('weiter').onclick=function(){ zeige(seite+1); };
-  // Wischen
-  var x0=null, y0=0;
-  $('rahmen').addEventListener('touchstart', function(e){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
-  $('rahmen').addEventListener('touchend', function(e){
-    if(x0===null) return; var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
-    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) zeige(seite+(dx<0?1:-1));
-  });
-  document.addEventListener('keydown', function(e){ if($('s-bilder').hidden) return; if(e.key==='ArrowRight') zeige(seite+1); if(e.key==='ArrowLeft') zeige(seite-1); });
+  $('noch-einmal').onclick=function(){ if(buch) buch.gehe(0); };
+
+  // ---------- Schluss-Seite: der Bommel der Geschichte kommt an die Kette (UNICORN-186) ----------
+  function geschichte(n){ return (G && G.geschichten.filter(function(s){ return s.nr===n; })[0]) || {}; }
+  function ketteZeichnen(){
+    var gesp=(lies('sj.wichtel.gespielt')||[]).map(Number);
+    var reihe=(zeilen && zeilen.some(function(z){ return z.nr===nr; })) ? zeilen.map(function(z){ return z.nr; }) : [1,2,3,4,5,6,7,8];
+    var f=WK.fortschritt(reihe.map(function(n){ return {nr:n}; }), gesp);
+    var k=$('kette'); [].slice.call(k.querySelectorAll('.kb')).forEach(function(e){ k.removeChild(e); });
+    k.style.setProperty('--n', reihe.length);
+    var animieren=neuGespielt && !ketteGezeigt && !weniger();
+    reihe.forEach(function(n, i){
+      var t=(i+.5)/reihe.length, y=(6+80*t*(1-t))/40*100, e=document.createElement('span'), da=gesp.indexOf(n)>=0;
+      e.className='kb'+(da?'':' leer')+(n===nr?' jetzt':'')+(n===nr && animieren?' warten':'');
+      if(n===nr) e.id='bommel';
+      e.style.left=(1+98*t)+'%'; e.style.top=y+'%';
+      if(da) e.style.background='radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), rgba(255,255,255,0) 46%), '+farbe(geschichte(n).bommel);
+      k.appendChild(e);
+    });
+    var held=$('held'); held.style.background='radial-gradient(circle at 32% 28%, rgba(255,255,255,.6), rgba(255,255,255,0) 44%), '+farbe(g && g.bommel); held.classList.toggle('warten', animieren);
+    var vorher=WK.fortschritt(reihe.map(function(n){ return {nr:n}; }), gesp.filter(function(n){ return n!==nr; }));
+    $('kette-zahl').textContent=animieren ? vorher.text : f.text;
+    $('kette-zahl').setAttribute('data-ende', f.text);
+  }
+  // „Plopp“ (--kurve-feder): Erst der große Bommel der Geschichte, dann hängt er an seinem Platz an der Kette, danach zählt die Zeile weiter.
+  function ketteZeigen(){
+    var b=$('bommel'), h=$('held'), z=$('kette-zahl');
+    if(!b || !b.classList.contains('warten')){ ketteGezeigt=true; return; }
+    ketteGezeigt=true; b.classList.remove('warten'); h.classList.remove('warten');
+    if(typeof h.animate!=='function'){ z.textContent=z.getAttribute('data-ende'); return; }   // alter Browser: gleich der Endstand
+    var basis='translate(-50%, -20%) ', lang=Buch.dauer('--dauer-lang',380), seite=Buch.dauer('--dauer-seite',500), feder=Buch.kurve('--kurve-feder','cubic-bezier(.2,1.3,.4,1)');
+    h.animate([{transform:'scale(0)', opacity:0}, {transform:'scale(.4)', opacity:1, offset:.2}, {transform:'scale(1)', opacity:1}], {duration:seite, delay:80, easing:feder, fill:'backwards'});
+    var dran=b.animate([{transform:basis+'translateY(28px) scale(0)', opacity:0}, {transform:basis+'translateY(14px) scale(.5)', opacity:1, offset:.2}, {transform:basis+'translateY(0) scale(1)', opacity:1}],
+      {duration:seite, delay:80+lang, easing:feder, fill:'backwards'});
+    dran.finished.then(function(){
+      z.textContent=z.getAttribute('data-ende');
+      z.animate([{transform:'scale(.82)', opacity:.4}, {transform:'scale(1)', opacity:1}], {duration:lang, easing:feder});
+    }, function(){ z.textContent=z.getAttribute('data-ende'); });
+  }
 
   // ---------- Laden ----------
-  Promise.all([fetch('themen/wichtel/geschichten.json').then(function(r){ return r.json(); }), fetch('themen/wichtel/material.json').then(function(r){ return r.json(); })])
-    .then(function(x){
-      var G=x[0], M=x[1], wahl=lies('sj.wichtel'), zeilen=null;
-      if(wahl && wahl.nr && WK.gueltig(wahl.erster) && WK.gueltig(wahl.letzter))
-        zeilen=WK.plan(M, G, {nr:wahl.nr, szenario:wahl.szenario, erster:wahl.erster, letzter:wahl.letzter, sonntage:wahl.paket==='advent', eigene:wahl.eigene||{}}, heute()).zeilen;
-      nr=WK.heutige(zeilen, heute(), new URLSearchParams(location.search).get('nr'));
-      g=G.geschichten.filter(function(s){ return s.nr===nr; })[0] || G.geschichten[0]; nr=g.nr;
-      m=WK.medien(nr);
-      document.title=g.titel+' · Bommi';
-      $('punkte').innerHTML=g.bilder.map(function(){ return '<span></span>'; }).join('');
-      $('bommel').style.background=FARBE[String(g.bommel||'').toLowerCase()]||FARBE.rot;
-      $('mitmachen').textContent=g.mitmachen||'';
-      var satz=(G.regeln && G.regeln.geschichte_ende)||'Wo ein Bommel liegt, war ich da.';
-      $('satz').textContent=satz;
-      vorlesenSetzen(vorlesenAn);
-      function los(){ $('s-schranke').hidden=true; if(new URLSearchParams(location.search).get('ab')==='bilder') bilderZeigen(); else videoZeigen(); }
-      // Ab Geschichte 2: erst anmelden (UNICORN-144). Angemeldet: Plan im Hintergrund abgleichen.
-      if(window.WichtelKonto && WichtelKonto.schranke(nr)){
-        $('schranke-bild').src=WK.medien(1).bilder[0].bild;
-        $('s-schranke').hidden=false; document.body.classList.add('bilder');
-        $('anmelden').onclick=function(){ WichtelKonto.anmelden($('erinnern').checked, los); };
-        return;
-      }
-      if(window.WichtelKonto) WichtelKonto.abgleichen();
-      los();
-    });
+  $('nochmal').onclick=function(){ location.reload(); };
+  function holen(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }); }
+  var daten=Promise.all([holen('themen/wichtel/geschichten.json'), holen('themen/wichtel/material.json')]).then(function(x){
+    G=x[0]; M=x[1];
+    var wahl=lies('sj.wichtel');
+    if(wahl && wahl.nr && WK.gueltig(wahl.erster) && WK.gueltig(wahl.letzter))
+      zeilen=WK.plan(M, G, {nr:wahl.nr, szenario:wahl.szenario, erster:wahl.erster, letzter:wahl.letzter, sonntage:wahl.paket==='advent', eigene:wahl.eigene||{}}, heute()).zeilen;
+    var n=WK.heutige(zeilen, heute(), wunsch||null);
+    g=G.geschichten.filter(function(s){ return s.nr===(nr||n); })[0] || G.geschichten[0];
+    document.title=g.titel+' · Bommi';
+    $('mitmachen').textContent=g.mitmachen||'';
+    $('satz').textContent=(G.regeln && G.regeln.geschichte_ende)||'Wo ein Bommel liegt, war ich da.';
+    vorlesenSetzen(vorlesenAn);
+    titelText();
+    if(!nr) beginnen(g.nr);
+  }, function(){
+    $('s-laden').hidden=true; sv.hidden=true; $('s-bilder').hidden=true; $('s-fehler').hidden=false;
+    return new Promise(function(){});   // nichts weiter tun, kein Skriptfehler
+  });
+
+  // Start: mit ?nr= sofort (Titelkarte ohne Warten auf die Texte), sonst die heutige Geschichte aus dem Zeitplan.
+  function beginnen(n){
+    nr=n; m=WK.medien(nr);
+    // Ab Geschichte 2: erst anmelden (UNICORN-144). Angemeldet: Plan im Hintergrund abgleichen.
+    if(window.WichtelKonto && WichtelKonto.schranke(nr)){
+      sv.hidden=true; $('s-laden').hidden=true;
+      $('schranke-bild').src=WK.medien(1).bilder[0].bild;
+      $('s-schranke').hidden=false; document.body.classList.add('bilder');
+      $('anmelden').onclick=function(){ WichtelKonto.anmelden($('erinnern').checked, los); };
+      return;
+    }
+    if(window.WichtelKonto) WichtelKonto.abgleichen();
+    los();
+  }
+  function los(){
+    $('s-schranke').hidden=true;
+    if(abBilder) bilderZeigen('sofort'); else titelkarte();
+  }
+  if(wunsch) beginnen(wunsch);
 })();
+</script>
+<script>
+  // Kino (UNICORN-196): Startknopf öffnet das Vollbild, Bildschirm bleibt an, solange Video oder Vorlesen läuft.
+  if(window.Kino) Kino.einrichten({ start:[document.getElementById('start')], medien:[window.wichtelTon, document.getElementById('video')] });
 </script>
 </body>
 </html>
