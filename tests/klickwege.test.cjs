@@ -65,7 +65,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.wichtel':WICHTEL}); await p.goto(W); await p.waitForURL(/wichtel\.html/);
   ok(pfad(p.url())==='wichtel.html', 'Startadresse mit Wichtel-Stand → Wichtel-Seite');
   ok(await p.evaluate(()=>{ const s=document.createElement('script'); s.src='weg.js'; document.head.appendChild(s); return new Promise(r=>{ s.onload=()=>r(Weg.heim()); }); })==='wichtel.html', 'Zuhause mit Wichtel-Stand, ohne Party → Wichtel-Seite');
-  p=await neu({'sj.wichtel':Object.assign({}, WICHTEL, {schritt:0})}); await p.goto(W); await p.waitForURL(/landing\.html/);
+  p=await neu({'sj.wichtel':Object.assign({}, WICHTEL, {schritt:0})}); await p.goto(W, {referer:W+'ideen/'}); await p.waitForURL(/landing\.html/);   // von der eigenen Seite: auch in der Wichtel-Saison Landingpage (UNICORN-212)
   ok(true, 'Startadresse mit Wichtel nur angesehen (Schritt 0) → Landingpage');
   p=await neu({'sj.wichtel':WICHTEL, 'sj.party.einhorn':PARTY}); await p.goto(W); await p.waitForURL(/party\.html/);
   ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Wichtel und Einhorn-Party → Party (wie bisher)');
