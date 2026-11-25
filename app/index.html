@@ -55,7 +55,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .saison b{display:block;font-size:1.15rem}
 .saison .s-zeile{display:block;color:var(--leise);font-size:.95rem;margin:2px 0 8px}
 .saison .s-unten{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.saison .s-knopf{background:var(--akzent-tief);color:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:.92rem}
+.saison .s-knopf{background:var(--akzent);color:var(--auf-akzent);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.92rem}
 .saison small{color:var(--leise);font-size:.8rem}
 .kachel{position:relative;text-decoration:none;display:block;padding:10px;margin:-10px;border-radius:10px;min-width:0}
 .kachel:hover{background:var(--karte)}
@@ -375,7 +375,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   }
   function saisonHtml(){
     var x=SAISON; if(!x || suche) return '';
-    return '<a class="saison" href="'+esc(x.ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
+    return '<a class="saison"'+(x.welt?' data-welt="'+esc(x.welt)+'"':'')+' href="'+esc(x.ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
       '<span class="s-text"><b>'+esc(x.titel)+'</b><span class="s-zeile">'+esc(x.zeile||'')+'</span>'+
       '<span class="s-unten"><span class="s-knopf">'+esc(x.knopf||'Ansehen')+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
   }

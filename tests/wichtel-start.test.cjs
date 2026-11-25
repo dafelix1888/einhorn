@@ -10,6 +10,7 @@ const ix=JSON.parse(fs.readFileSync(path.join(R,'app','themen','index.json'),'ut
 const s=ix.saison||{};
 ok(s.titel==='Wichtel Bommi' && s.zeile==='8 Wichtelgeschichten statt 24 Tage Stress' && s.knopf==='Ansehen' && s.klein==='Gratis · für 3 bis 8 Jahre', 'Texte der Kachel wie in MAR-74');
 ok(s.ziel==='/wichtel/' && fs.existsSync(path.join(R,'wichtel','index.html')), 'Ziel /wichtel/ gibt es');
+ok(s.welt==='wichtel', 'Kachel trägt die Farben von Wichtel (data-welt, UNICORN-203)');
 ok(s.bild && fs.existsSync(path.join(R,'app',s.bild)), 'Bild der Kachel gibt es');
 ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour bleibt im Katalog');
 
@@ -46,6 +47,17 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   ok(await d.locator('.desk a.saison').isVisible(), 'Desktop: Kachel sichtbar');
   ok(await d.evaluate(()=>{ const g=document.querySelector('.desk .gruss'); return g && g.nextElementSibling && g.nextElementSibling.classList.contains('saison'); }), 'Desktop: Kachel direkt unter dem Gruß');
   ok(await d.locator('.desk .kacheln .kachel').first().isVisible(), 'Desktop: Abenteuer-Kacheln weiter da');
+  ok(await d.locator('.desk a.saison').getAttribute('data-welt')==='wichtel', 'Desktop: Kachel mit data-welt="wichtel"');
+  // Angemeldet (Regel A0, HPM-2): Kachel genauso da, ein Tipp bis /wichtel/
+  const a=await br.newPage({viewport:{width:390,height:844}});
+  await a.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+  await a.goto(B+'/app/#/');
+  await a.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'})));
+  await a.reload(); await a.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
+  const ka=a.locator('.handy a.saison');
+  ok(await ka.isVisible(), 'Angemeldet: Kachel sichtbar');
+  await ka.click(); await a.waitForURL(/\/wichtel\/$/, {timeout:5000}).catch(()=>{});
+  ok(/\/wichtel\/$/.test(a.url()), 'Angemeldet: ein Tipp öffnet /wichtel/');
   // Ohne Saison-Eintrag: keine Kachel, Start wie bisher
   const o=await neu({width:390,height:844}, true);
   ok(await o.locator('a.saison').count()===0, 'Ohne „saison“ keine Kachel');
