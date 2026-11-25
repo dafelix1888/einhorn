@@ -131,7 +131,7 @@
   /* Wahl-Karte für den Material-Weg (UNICORN-179) in Schritt 2, „Material besorgen“ und „Vorbereiten“: Bauteil .wahlkarte aus basis.css */
   .wahlkarten { display:grid; gap:10px; margin:6px 0; }
   .wahlkarte .marke { display:inline-block; font-style:normal; font-size:.72rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--gut); vertical-align:2px; }
-  .wahlkarte .werte b.knapp { color:var(--akzent); }
+  .wahlkarte .werte { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   @media (min-width:640px) {
     .wahlkarten { grid-template-columns:repeat(3, minmax(0, 1fr)); }
     .wahlkarte .werte { grid-template-columns:1fr; gap:6px; }
@@ -506,7 +506,7 @@
   }
 
   // ---- Material-Weg wählen wie die Spielart der Schatzsuche (UNICORN-179) ----
-  // Eine Wahl-Karte je Weg mit Kosten, Aufwand und „Bestellen bis“, an drei Stellen: Schritt 2 (data-szenario),
+  // Eine Wahl-Karte je Weg mit Kosten und Aufwand (ohne „Bestellen bis“, das steht im Zeitplan), an drei Stellen: Schritt 2 (data-szenario),
   // „Material besorgen“ (data-weg) und „Vorbereiten“ (data-vorb-weg). Nach einem Wechsel steht darunter, was sich ändert.
   function wegName(k){ return (M.szenarien[k]||M.szenarien.gemischt).name.replace(/ \(.*\)$/, ''); }
   function wegMarke(k){ var m=/\(([^)]+)\)$/.exec((M.szenarien[k]||{}).name||''); return m ? m[1] : ''; }
@@ -522,7 +522,6 @@
         '<span class="werte">'+
           '<span><small>Kosten</small><b>'+(w.summe>0 ? 'ca. '+WK.euro(w.summe) : '0 €')+'</b></span>'+
           '<span><small>Basteln</small><b>'+(w.basteln ? teile(w.basteln) : 'nichts')+'</b></span>'+
-          '<span><small>Bestellen bis</small><b'+(w.knapp?' class="knapp"':'')+'>'+(w.bis ? WK.kurz(w.bis) : 'nichts')+'</b></span>'+
         '</span>';
       b.onclick=function(){ wegWaehlen(k, ort, attr, feld, nachher); };
       el.appendChild(b);
