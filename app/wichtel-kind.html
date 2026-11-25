@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d1712">
+<!-- App-Datei für den Home-Bildschirm (UNICORN-196 Teil 2): ohne Browserleiste, auch auf dem iPhone -->
+<link rel="manifest" href="wichtel.webmanifest">
+<link rel="apple-touch-icon" href="symbol/wichtel-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bommi">
 <title>Bommi · Schatzweg</title>
 <!-- Kinder-Ansicht (UNICORN-143): nur die heutige Geschichte. Erst die Titelkarte mit Bommis Video, dann die Bildergeschichte als Buch
      (UNICORN-180, Doppelseite im Querformat UNICORN-184), Video ↔ Buch (UNICORN-185), zum Schluss eine eigene Schluss-Seite (UNICORN-186). -->
@@ -390,8 +396,8 @@
   // der Ton der neuen Seite beginnt erst, wenn sie gelandet ist (seiteGelandet). Manche Geräte melden das Ende nicht
   // zuverlässig („ended“ fehlt, nur „pause“ am Ende) oder halten Bewegungen an, solange der Bildschirm aus ist:
   // deshalb Ende auch über die Zeit erkennen, ohne Bildschirm ohne Umschlag blättern und den Bildschirm wach halten.
-  var PAUSE_VOR_BLAETTERN=600, tonSeite=-1, tonFertig=true, blaetterUhr=null, wach=null, wachHolt=false;
-  window.wichtelVorlesen={ pause:PAUSE_VOR_BLAETTERN, seite:function(){ return tonSeite; }, wach:function(){ return !!wach; } };
+  var PAUSE_VOR_BLAETTERN=600, tonSeite=-1, tonFertig=true, blaetterUhr=null;
+  window.wichtelVorlesen={ pause:PAUSE_VOR_BLAETTERN, seite:function(){ return tonSeite; }, wach:function(){ return !!(window.Kino && Kino.wach('vorlesen')); } };
   function blaetternAbbrechen(){ clearTimeout(blaetterUhr); blaetterUhr=null; }
   function abspielen(weiter){
     var s=buch ? buch.seite() : -1; if(s<0 || !m.bilder[s]) return;
@@ -415,14 +421,10 @@
   ton.addEventListener('ended', tonEnde);
   ton.addEventListener('pause', function(){ if(amEnde()) tonEnde(); });   // manche Geräte melden nur „pause“ am Ende
   ton.addEventListener('timeupdate', function(){ if(ton.duration && isFinite(ton.duration) && ton.currentTime>=ton.duration-.05) tonEnde(); });
-  // Bildschirm bleibt an, solange vorgelesen wird (sonst sperrt das Gerät mitten in der Geschichte)
-  function wachAn(){
-    if(wach || wachHolt || !navigator.wakeLock || document.hidden) return;
-    wachHolt=true;
-    navigator.wakeLock.request('screen').then(function(l){ wachHolt=false; wach=l; l.addEventListener('release', function(){ if(wach===l) wach=null; });
-      if(!vorlesenAn) wachAus(); }, function(){ wachHolt=false; });
-  }
-  function wachAus(){ var l=wach; wach=null; if(l) try{ l.release()['catch'](function(){}); }catch(e){} }
+  // Bildschirm bleibt an, solange vorgelesen wird, auch zwischen zwei Seiten (sonst sperrt das Gerät mitten in der Geschichte).
+  // Eine gemeinsame Sperre mit Video und Ton über kino.js (UNICORN-196 Teil 2, vorher eigene Sperre aus UNICORN-195).
+  function wachAn(){ if(window.Kino) Kino.wach('vorlesen', true); }
+  function wachAus(){ if(window.Kino) Kino.wach('vorlesen', false); }
   document.addEventListener('visibilitychange', function(){
     if(document.hidden) return;
     if(vorlesenAn && buch && !$('s-bilder').hidden && !buch.istSchluss(buch.seite())) wachAn();
