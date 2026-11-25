@@ -86,6 +86,35 @@ async function codeHolen() {
     return { info: codes.join(' · ') };
   });
 
+  await schritt('Landingpage: „Kurz reinhören“ lädt Ton erst beim Tippen und misst hoerprobe_played (MAR-88)', async () => {   // UNICORN-206
+    const ton = [];
+    const hoer = q => { if (/\.mp3(\?|$)/.test(q.url())) ton.push(q.url()); };
+    p.on('request', hoer);
+    try {
+      const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+      pruefe(await p.locator('.kacheln .hoer').count() === 8, 'nicht 8 Knöpfe „Kurz reinhören“');
+      pruefe(await p.locator('.kacheln img[loading="lazy"]').count() === 8, 'nicht 8 Kachelbilder mit loading=lazy');
+      await p.waitForTimeout(800);
+      pruefe(ton.length === 0, 'Ton lädt schon vor dem Tippen: ' + ton[0]);
+      const vorher = A.mess.length;
+      const k = p.locator('.kacheln .hoer').first();
+      await k.scrollIntoViewIfNeeded();
+      await k.click();
+      await p.waitForTimeout(1500);
+      pruefe(ton.length > 0, 'Ton lädt nach dem Tippen nicht');
+      const src = await k.getAttribute('data-src');
+      const a = await p.request.fetch(BASIS + src, { method: 'HEAD' });
+      pruefe(a.ok() && (a.headers()['content-type'] || '').startsWith('audio/'), src + ' ' + a.status());
+      const neu = A.mess.slice(vorher).join(' ');
+      const gemessen = /hoerprobe_played/.test(neu) && /wichtel/.test(neu);
+      await k.click();   // wieder aus
+      pruefe(await k.getAttribute('aria-pressed') === 'false', 'zweites Tippen hält den Ton nicht an');
+      if (!gemessen && !/^https:\/\/schatzweg\.de$/.test(BASIS) && !(await p.evaluate(() => !!window.marketer))) return { offen: 'Messung lokal nicht geladen (m.js), Ton ok: ' + src };
+      pruefe(gemessen, 'hoerprobe_played mit produkt wichtel nicht gesendet');
+      return { info: src + ' ' + a.status() + ', hoerprobe_played gesendet' };
+    } finally { p.off('request', hoer); }
+  });
+
   await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
     const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
     await p.click('a.cta'); await p.waitForSelector('#pakete button', { timeout: 15000 });
