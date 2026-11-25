@@ -21,7 +21,7 @@
   html, body { height:100%; }
   body { background:var(--buehne); font:20px/1.45 var(--schrift-geschichte, Georgia, "Times New Roman", serif); -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
   /* Knöpfe in der Oberflächen-Schrift, Buchschrift nur für Buchtext und Briefe (UNICORN-201) */
-  button { font-family:var(--schrift, system-ui, -apple-system, "Segoe UI", sans-serif); }
+  button { font-family:var(--schrift); }
   /* Laden und Fehler (UNICORN-170): nie ein leerer schwarzer Bildschirm */
   #s-laden, #s-fehler { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#f4ead8; font-size:1.05rem; background:var(--buehne); }
   #s-laden { animation:laden-rein var(--dauer-mittel) var(--dauer-mittel) both; }   /* schnelles Laden blitzt nicht */
@@ -30,7 +30,7 @@
   #s-fehler button { border:0; border-radius:999px; min-height:52px; padding:10px 22px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
 
   /* Kino (UNICORN-196): „Vollbild“ nur, wenn jemand das Vollbild anders verlassen hat. Oben links, gegenüber von „Erwachsene“ */
-  .kino-vollbild { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); z-index:10; border:0; border-radius:999px; min-height:32px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font:600 .8rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .kino-vollbild { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); z-index:10; border:0; border-radius:999px; min-height:32px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font:600 .8rem/1.2 var(--schrift); }
   .kino-vollbild[hidden] { display:none; }
   /* Erwachsene: unauffällig oben rechts, 2 Sekunden halten führt zurück (wie die bewusste Geste der Tour) */
   #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:10; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
@@ -54,30 +54,30 @@
   .titel { position:absolute; left:0; right:0; bottom:0; padding:110px 22px 84px; pointer-events:none; color:#fff8ec;
     background:linear-gradient(to top, rgba(18,12,8,.86) 0%, rgba(18,12,8,.55) 42%, rgba(18,12,8,0) 100%); transition:opacity var(--dauer-mittel, 240ms) ease-out; }
   .titel.weg { opacity:0; }
-  .titel small { display:block; font:700 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.14em; text-transform:uppercase; opacity:.82; }
+  .titel small { display:block; font:700 12px/1.2 var(--schrift); letter-spacing:.14em; text-transform:uppercase; opacity:.82; }
   .titel h1 { margin:.35em 0 0; min-height:1.2em; font-weight:700; font-size:30px; font-size:clamp(22px, 8.6cqw, 38px); line-height:1.15; text-wrap:balance; text-shadow:0 2px 12px rgba(0,0,0,.35); opacity:0; transition:opacity var(--dauer-mittel, 240ms) ease-out; }
   .titel.da h1 { opacity:1; }
   #start { position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); width:132px; height:132px; width:clamp(92px, 32cqw, 132px); height:clamp(92px, 32cqw, 132px); border-radius:50%; border:0; background:var(--akzent); color:var(--auf-akzent); box-shadow:0 8px 30px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; }
   #start:active { transform:translate(-50%,-50%) scale(.96); }
   #start svg { width:44%; height:44%; margin-left:8%; }
-  #start-text { position:absolute; left:0; right:0; top:calc(58% + 76px); top:calc(58% + clamp(54px, 18cqw, 76px)); text-align:center; color:#fff8ec; font:700 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; text-shadow:0 1px 8px rgba(0,0,0,.6); pointer-events:none; }
-  #ueberspringen { position:absolute; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); border:0; border-radius:999px; min-height:44px; padding:8px 16px; background:rgba(255,255,255,.18); color:#f4ead8; font:600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #start-text { position:absolute; left:0; right:0; top:calc(58% + 76px); top:calc(58% + clamp(54px, 18cqw, 76px)); text-align:center; color:#fff8ec; font:700 16px/1.2 var(--schrift); text-shadow:0 1px 8px rgba(0,0,0,.6); pointer-events:none; }
+  #ueberspringen { position:absolute; right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); border:0; border-radius:999px; min-height:44px; padding:8px 16px; background:rgba(255,255,255,.18); color:#f4ead8; font:600 15px/1.2 var(--schrift); }
   #ueberspringen.haupt { background:var(--karte); color:var(--text); box-shadow:0 4px 16px rgba(0,0,0,.35); }
 
   @media (prefers-reduced-motion: reduce) { .titel, .titel h1, #video { transition-duration:var(--dauer-kurz, 120ms); } }
 
   /* Buch (buch.css): Wichtel-Teile */
   .video-nochmal { position:absolute; left:10px; top:10px; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:7px 14px 7px 10px; border:0; border-radius:999px;
-    background:rgba(29,23,18,.62); color:#fff8ec; font:600 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    background:rgba(29,23,18,.62); color:#fff8ec; font:600 14px/1.2 var(--schrift); }
   .video-nochmal svg { width:16px; height:16px; }
   #vorlesen { border:0; border-radius:999px; min-height:52px; padding:10px 20px; background:var(--gut); color:var(--auf-gut); font-weight:700; font-size:18px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
   #vorlesen[aria-pressed=true] { background:var(--akzent); }
   .leiste-schluss { justify-content:space-between; }
-  .leiste-schluss button { min-height:52px; border-radius:999px; padding:10px 20px; font:700 17px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  .leiste-schluss button { min-height:52px; border-radius:999px; padding:10px 20px; font:700 17px/1.2 var(--schrift); display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
   #noch-einmal { border:1.5px solid var(--linie); background:var(--karte); color:var(--text); }
   #noch-einmal svg { width:18px; height:18px; }
   #fertig { position:relative; overflow:hidden; border:0; background:var(--akzent); color:var(--auf-akzent); padding:10px 26px; }
-  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:var(--bg); font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
+  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:var(--bg); font:600 13px/1.2 var(--schrift); padding:7px 11px; border-radius:9px; white-space:nowrap; }
 
   /* Schluss-Seite (UNICORN-186): Bommel an die Kette, Bommis Satz, Mitmach-Aufgabe; „Fertig“ und „Noch einmal“ in der Leiste */
   .schluss .teil-bild { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; padding:10px 12px 18px; text-align:center;
@@ -106,9 +106,9 @@
   .schluss-satz { margin:0; }
   .schluss-satz p { margin:0; font-style:italic; font-size:clamp(21px, 2.2vh + 6px, 27px); line-height:1.3; text-wrap:balance; }
   .schluss-satz p::before { content:"„"; } .schluss-satz p::after { content:"“"; }
-  .schluss-satz footer { margin-top:2px; color:var(--leise); font:600 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .schluss-satz footer { margin-top:2px; color:var(--leise); font:600 14px/1.3 var(--schrift); }
   .mitmachen { margin-top:12px; padding:9px 12px 10px; border-left:4px solid var(--akzent); border-radius:4px 12px 12px 4px; background:rgba(184,50,42,.06); }
-  .mitmachen small { display:block; color:var(--akzent); font:700 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+  .mitmachen small { display:block; color:var(--akzent); font:700 12px/1.2 var(--schrift); letter-spacing:.1em; text-transform:uppercase; }
   .mitmachen p { margin:3px 0 0; font-size:clamp(17px, 1.4vh + 7px, 21px); line-height:1.35; }
 
   /* Schranke vor Geschichte 2 (UNICORN-144): für die Eltern, freundlich, ohne Druck */
