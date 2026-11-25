@@ -54,8 +54,8 @@
   function anmelden(haken, weiter){
     var k=konto(); if(!k){ if(weiter) weiter(); return; }
     k.fenster('wichtel', { titel:'Bommi bleibt bei euch', vorteile:false,
-      text:'Mit deiner E-Mail-Adresse. Wir schicken dir einen Code, kein Passwort. Hast du schon ein Konto von der Einhorn-Tour? Dann nimm dieselbe Adresse.',
-      wer:'<b>Deine</b> E-Mail-Adresse. Dorthin kommt der Code.',
+      text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, kein Passwort. Habt ihr schon ein Konto von der Einhorn-Tour? Dann nehmt dieselbe Adresse.',
+      wer:'<b>Eure</b> E-Mail-Adresse. Dorthin kommt der Code.',
       fertig:'Euer Plan ist jetzt im Konto.',
       danach:function(){ abgleichen().then(function(){ return haken ? erinnern(true) : null; }).then(function(){ if(weiter) weiter(); }); } });
   }

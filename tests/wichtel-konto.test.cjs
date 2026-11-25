@@ -21,6 +21,16 @@ r=WK.abgleich({wahl:w2, gespielt:[1], zeit:50}, {daten:{wahl:w2, gespielt:[1], z
 ok(!r.hochladen, 'Gleicher Stand: nichts hochladen');
 ok(WK.abgleich({gespielt:[9,'2',2]}, null).daten.gespielt.join()==='2', 'Gespielt: nur 1 bis 8, ohne Doppelte');
 
+// UNICORN-215: Knöpfe und Symbole im Anmelde-Fenster nur über Farb-Namen, keine festen Farben, kein Verlauf
+{ const K=require('fs').readFileSync(require('path').join(__dirname,'..','app','konto.js'),'utf8');
+  const regel=sel=>{ const i=K.indexOf(sel+'{'); return i<0?'':K.slice(i, K.indexOf('}', i)); };
+  for(const sel of ['.konto-dlg .los', '.kd-vorteile .ic', '.kd-fertig .haken']){
+    const r=regel(sel).replace(/var\(--[a-z-]+,[^()]*(\([^()]*\))?[^()]*\)/g,'');   // Ersatzwerte in var(…) zählen nicht
+    ok(r && !/#[0-9a-f]{3,8}\b|rgba?\(|gradient/i.test(r), 'konto.js '+sel+': nur Farb-Namen');
+  }
+  ok(!/#B79CFF|#7C5BD6\)|rgba\(124,91,214/.test(K), 'konto.js: kein festes Einhorn-Violett mehr');
+}
+
 // ---------- Nachgebautes Supabase ----------
 const db={wichtel:{}}; const mails=[];
 function nutzer(req){ const a=req.headers()['authorization']||''; return a.startsWith('Bearer AT-') ? 'U-'+a.slice(10) : null; }
@@ -111,6 +121,12 @@ async function mock(route){
   ok(await n.locator('#konto-zeile').isHidden(), 'Ohne Anmeldung: kein zweiter Hinweis unten');
   await n.click('#jetzt-anmelden');
   ok(await n.waitForSelector('#kd-mail', {timeout:3000}).then(()=>true, ()=>false), '„Jetzt anmelden“ öffnet das Anmelde-Fenster');
+  // UNICORN-215: Knopf in Wichtel-Farbe (Kerzengold wie „Los geht's“), Texte mit „ihr“
+  const dlgF=await n.evaluate(()=>{ const g=e=>getComputedStyle(e); const los=document.getElementById('kd-los'), knopf=document.getElementById('los');
+    return {bg:g(los).backgroundColor, img:g(los).backgroundImage, farbe:g(los).color, gold:knopf?g(knopf).backgroundColor:'',
+      text:document.querySelector('dialog.konto-dlg').innerText, ph:document.getElementById('kd-mail').placeholder}; });
+  ok(dlgF.bg===dlgF.gold && dlgF.img==='none', 'Anmelde-Fenster Wichtel: „Code schicken“ in derselben Farbe wie „Los geht\'s“ ('+dlgF.bg+'), kein violetter Verlauf');
+  ok(!/\b(du|dir|dich|dein\w*|Deine\w*|Hast)\b/.test(dlgF.text) && /Mit eurer E-Mail-Adresse/.test(dlgF.text) && dlgF.ph==='name@beispiel.de', 'Anmelde-Fenster Wichtel: Anrede „ihr“, kein „du“');
   await n.goto(B+'wichtel.html#zeitplan').catch(()=>{});
   ok(/Nach Geschichte 1 meldet ihr euch einmal mit eurer E-Mail an\./.test(await n.evaluate(()=>document.getElementById('s-plan') ? document.getElementById('s-plan').textContent : document.body.textContent)), 'Zeitplan: Satz „Nach Geschichte 1 meldet ihr euch einmal … an“');
   // Angemeldet (Gerät q von oben): Zeile weg
