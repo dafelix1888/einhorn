@@ -61,6 +61,9 @@ for(const t of ['Wichteltür','Willkommensschild','Waschmittel-Etiketten','Baust
   ok(await p.locator('#material').isEnabled(), 'Knopf „Material besorgen“ ist an');
   await p.click('#material');
   ok(await p.locator('#s-material').isVisible(), 'Material-Seite offen');
+  ok(await p.locator('#wege').isHidden() && /Gemischt/.test(await p.locator('#mat-weg-text').innerText()), 'Weg als Zeile, Karten erst nach „Ändern“ (UNICORN-208)');
+  ok(await p.locator('#bast details[open]').count()===1, 'Basteln: nur die erste Geschichte aufgeklappt (UNICORN-208)');
+  await p.click('#mat-weg-aendern');
   ok(await p.locator('#wege button').count()===3 && await p.locator('[data-weg=gemischt]').getAttribute('aria-pressed')==='true', 'Drei Wege, Gemischt gewählt');
   ok(await p.locator('#kauf li[data-id]').count()===4, 'Klein, gemischt: 4 Teile bestellen');
   ok(await p.locator('#kauf a[href^="https://www.amazon.de/"]').count()===4, 'Je Teil ein Amazon-Link');
@@ -74,7 +77,7 @@ for(const t of ['Wichteltür','Willkommensschild','Waschmittel-Etiketten','Baust
   ok(await p.locator('#kauf li[data-id]').count()===7, 'Klein, alles kaufen: 7 Teile');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy: nichts ragt seitlich heraus');
   await p.reload(); await p.waitForSelector('#s-material:not([hidden])');
-  ok(await p.locator('[data-weg=kaufen]').getAttribute('aria-pressed')==='true', 'Nach Neuladen: Material-Seite und Weg bleiben');
+  ok(/Alles kaufen/.test(await p.locator('#mat-weg-text').innerText()), 'Nach Neuladen: Material-Seite und Weg bleiben');
   const r=await p.request.get(B+'/app/themen/wichtel/druckvorlagen.pdf');
   ok(r.ok() && /pdf/.test(r.headers()['content-type']||''), 'PDF wird ausgeliefert');
   await p.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'wichtel-material.png'), fullPage:true}).catch(()=>{});
