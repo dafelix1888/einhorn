@@ -9,8 +9,6 @@ Disallow: /app/vorausgeher.html
 Disallow: /app/bereit.html
 Disallow: /app/druck.html
 Disallow: /original.html
-# Wichtel Bommi bis zum Start nur über den direkten Link (UNICORN-141, frei mit UNICORN-146)
-Disallow: /wichtel
-Disallow: /app/wichtel.html
+# Wichtel Bommi: seit dem Start offen (UNICORN-146). Kinder-Ansicht, Muster, Feedback und Beitrag haben noindex im Kopf.
 
 Sitemap: https://schatzweg.de/sitemap.xml

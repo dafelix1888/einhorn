@@ -1,0 +1,80 @@
+// Start-Schalter Wichtel Bommi (UNICORN-146): Das Produkt der Saison steht als Kachel ganz vorn auf der Startseite.
+// Es ist eine Einstellung („saison“ in app/themen/index.json), nicht fest verdrahtet: ohne Eintrag keine Kachel.
+// Die Einhorn-Tour bleibt sichtbar. Wer schon eine Party plant, behält „Deine Party“ oben (gaeste.test). Texte aus MAR-74, 4.1.
+const fs=require('fs'), path=require('path');
+const { chromium } = require('playwright');
+const R=path.join(__dirname,'..'), B='http://localhost:8765';
+let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
+
+const ix=JSON.parse(fs.readFileSync(path.join(R,'app','themen','index.json'),'utf8'));
+const s=ix.saison||{};
+ok(s.titel==='Wichtel Bommi' && s.zeile==='8 Wichtelgeschichten statt 24 Tage Stress' && s.knopf==='Ansehen' && s.klein==='Kostenlos · für 3 bis 8 Jahre', 'Texte der Kachel wie in MAR-74 („Kostenlos“ wie überall, UNICORN-204)');
+ok(s.ziel==='/wichtel/' && fs.existsSync(path.join(R,'wichtel','index.html')), 'Ziel /wichtel/ gibt es');
+ok(s.welt==='wichtel', 'Kachel trägt die Farben von Wichtel (data-welt, UNICORN-203)');
+ok(s.bild && fs.existsSync(path.join(R,'app',s.bild)), 'Bild der Kachel gibt es');
+ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour bleibt im Katalog');
+
+(async()=>{
+  const br=await chromium.launch();
+  const neu=async(vp, ohneSaison)=>{
+    const p=await br.newPage({viewport:vp});
+    await p.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+    if(ohneSaison) await p.route(/themen\/index\.json/, async r=>{ const x=JSON.parse(fs.readFileSync(path.join(R,'app','themen','index.json'),'utf8')); delete x.saison; r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(x)}); });
+    await p.goto(B+'/app/#/');
+    await p.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
+    return p;
+  };
+  // Handy (iPhone 13)
+  const h=await neu({width:390,height:844});
+  const erstes=await h.evaluate(()=>{ const d=document.querySelector('.handy'); return d && d.firstElementChild ? d.firstElementChild.className : ''; });
+  ok(erstes==='saison', 'Handy: Kachel steht ganz vorn ('+erstes+')');
+  const k=h.locator('.handy a.saison');
+  ok(await k.isVisible(), 'Handy: Kachel sichtbar');
+  ok(await k.getAttribute('href')==='/wichtel/', 'Kachel führt zu /wichtel/');
+  const txt=await k.innerText();
+  ok(/Wichtel Bommi/.test(txt) && /8 Wichtelgeschichten statt 24 Tage Stress/.test(txt) && /Ansehen/.test(txt) && /Kostenlos · für 3 bis 8 Jahre/.test(txt), 'Handy: alle Texte da');
+  ok(await h.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy: kein seitliches Scrollen');
+  ok(await h.locator('.handy .buehne, .handy .kompakt').first().isVisible(), 'Handy: Einhorn-Tour weiter sichtbar');
+  await h.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'wichtel-start-handy.png')}).catch(()=>{});
+  await k.click();
+  await h.waitForURL(/\/wichtel\/$/, {timeout:5000}).catch(()=>{});
+  ok(/\/wichtel\/$/.test(h.url()), 'Tipp auf die Kachel öffnet die Wichtel-Landingpage');
+  // Schmales Handy
+  const s2=await neu({width:320,height:640});
+  ok(await s2.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), '320 px: kein seitliches Scrollen');
+  // Desktop
+  const d=await neu({width:1280,height:900});
+  ok(await d.locator('.desk a.saison').isVisible(), 'Desktop: Kachel sichtbar');
+  ok(await d.evaluate(()=>{ const g=document.querySelector('.desk .gruss'); return g && g.nextElementSibling && g.nextElementSibling.classList.contains('saison'); }), 'Desktop: Kachel direkt unter dem Gruß');
+  ok(await d.locator('.desk .kacheln .kachel').first().isVisible(), 'Desktop: Abenteuer-Kacheln weiter da');
+  ok(await d.locator('.desk a.saison').getAttribute('data-welt')==='wichtel', 'Desktop: Kachel mit data-welt="wichtel"');
+  // Angemeldet (Regel A0, HPM-2): Kachel genauso da, ein Tipp bis /wichtel/
+  const a=await br.newPage({viewport:{width:390,height:844}});
+  await a.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+  await a.goto(B+'/app/#/');
+  await a.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'})));
+  await a.reload(); await a.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
+  const ka=a.locator('.handy a.saison');
+  ok(await ka.isVisible(), 'Angemeldet: Kachel sichtbar');
+  await ka.click(); await a.waitForURL(/\/wichtel\/$/, {timeout:5000}).catch(()=>{});
+  ok(/\/wichtel\/$/.test(a.url()), 'Angemeldet: ein Tipp öffnet /wichtel/');
+  // Wichtel begonnen (UNICORN-204): ein Tipp bis zur eigenen Wichtel-Seite statt in die Werbung
+  const w=await br.newPage({viewport:{width:390,height:844}});
+  await w.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+  await w.goto(B+'/app/#/');
+  await w.evaluate(()=>localStorage.setItem('sj.wichtel', JSON.stringify({schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2026-12-01', letzter:'2026-12-24', eigene:{}, vorbNr:null})));
+  await w.reload(); await w.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
+  const kw=w.locator('.handy a.saison');
+  ok(await kw.getAttribute('href')==='wichtel.html', 'Wichtel begonnen: Kachel führt zur eigenen Wichtel-Seite');
+  await kw.click(); await w.waitForURL(/\/app\/wichtel\.html/, {timeout:5000}).catch(()=>{});
+  ok(/\/app\/wichtel\.html/.test(w.url()), 'Wichtel begonnen: ein Tipp öffnet die Wichtel-Seite');
+  await w.evaluate(()=>localStorage.setItem('sj.wichtel', JSON.stringify({schritt:0})));
+  await w.goto(B+'/app/#/'); await w.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
+  ok(await w.locator('.handy a.saison').getAttribute('href')==='/wichtel/', 'Nur angesehen (Schritt 0): Kachel wie bisher auf /wichtel/');
+  // Ohne Saison-Eintrag: keine Kachel, Start wie bisher
+  const o=await neu({width:390,height:844}, true);
+  ok(await o.locator('a.saison').count()===0, 'Ohne „saison“ keine Kachel');
+  ok(await o.locator('.handy .buehne, .handy .kompakt').first().isVisible(), 'Ohne „saison“: Start wie bisher');
+  await br.close();
+  process.exit(fehler?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });

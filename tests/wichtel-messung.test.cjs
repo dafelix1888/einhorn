@@ -71,6 +71,13 @@ async function mock(route){
   l=await mk(p);
   ok(eins(l,'wichtel_trailer_started').length===1 && eins(l,'wichtel_trailer_started')[0][1].ort==='app', 'wichtel_trailer_started einmal mit ort app');
   ok(eins(l,'wichtel_trailer_completed').length===1 && eins(l,'wichtel_trailer_completed')[0][1].ort==='app', 'wichtel_trailer_completed einmal mit ort app');
+  // UNICORN-151: Trailer startet, bevor die Texte geladen sind (langsames Netz, Generalprobe) – trotzdem gemessen.
+  let freigeben; const warten=new Promise(r=>freigeben=r);
+  await p.route('**/themen/wichtel/geschichten.json', async rt=>{ await warten; rt.continue().catch(()=>{}); });
+  await p.reload(); await p.waitForSelector('#trailer');
+  await p.evaluate(()=>{ const v=document.getElementById('trailer'); v.dispatchEvent(new Event('play')); v.dispatchEvent(new Event('ended')); });
+  const frueh=await mk(p); freigeben(); await p.unroute('**/themen/wichtel/geschichten.json');
+  ok(eins(frueh,'wichtel_trailer_started').length===eins(l,'wichtel_trailer_started').length+1 && eins(frueh,'wichtel_trailer_completed').length===eins(l,'wichtel_trailer_completed').length+1, 'Trailer vor dem Laden der Texte: Start und Ende gemessen');
   ok(l.every(e=>e[1].produkt==='wichtel'), 'Alle Ereignisse mit produkt wichtel');
   ok(l.every(e=>e[1].pruefung==='praxis'), 'Alle Ereignisse mit pruefung praxis (Testlauf)');
   ok(l.every(e=>!('familie' in e[1])), 'Vor der Anmeldung keine familie');

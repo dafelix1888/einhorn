@@ -1,4 +1,15 @@
 {
+ "saison": {
+  "titel": "Wichtel Bommi",
+  "zeile": "8 Wichtelgeschichten statt 24 Tage Stress",
+  "knopf": "Ansehen",
+  "klein": "Kostenlos · für 3 bis 8 Jahre",
+  "ziel": "/wichtel/",
+  "zielMitStand": "wichtel.html",
+  "stand": "sj.wichtel",
+  "welt": "wichtel",
+  "bild": "themen/wichtel/einstieg.jpg"
+ },
  "themen": [
   {
    "id": "einhorn",
