@@ -4,7 +4,7 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
-**25. November, Lauf 15:15-s8rw:** UNICORN-206 (MAR-88): Generalprobe hat einen neuen Schritt direkt nach dem Trailer: „Kurz reinhören“ auf `/wichtel/` (8 Knöpfe, 8 Kachelbilder mit `loading=lazy`, kein Ton vor dem Tippen, Ton lädt beim Tippen, zweites Tippen hält an) und prüft `hoerprobe_played` mit `produkt: wichtel`. Lokal ohne `m.js` ist die Messung „offen“, auf schatzweg.de Pflicht. 19 Schritte. Service Worker v171.
+**25. November, Lauf 15:15-s8rw:** UNICORN-206 (MAR-88): Generalprobe hat einen neuen Schritt direkt nach dem Trailer: „Kurz reinhören“ auf `/wichtel/` (8 Knöpfe, 8 Kachelbilder mit `loading=lazy`, kein Ton vor dem Tippen, Ton lädt beim Tippen, zweites Tippen hält an) und prüft `hoerprobe_played` mit `produkt: wichtel`. Lokal ohne `m.js` ist die Messung „offen“, auf schatzweg.de Pflicht. 19 Schritte. Service Worker v171. Danach: Schritt „Zurückfinden“ war auf schatzweg.de rot, weil Cloudflare `.html` aus der Adresse kürzt (`/app/landing` statt `/app/landing.html`); die Prüfung nimmt jetzt beide Formen. Service Worker v172.
 
 **25. November, Lauf 11:14-vl6q:** UNICORN-204: Wichtel-Familien finden zurück. Startadresse (`index.html`) und Zuhause (`Weg.heim()` in `app/weg.js`) führen mit begonnenem Wichtel (`sj.wichtel.schritt > 0`) und ohne Einhorn-Party auf `app/wichtel.html`. Party geht vor. Test in `tests/klickwege.test.cjs` (6b). Saison-Kachel (Ziel mit Stand, „Kostenlos“) liegt im Entwurf PR #258. Service Worker v169.
 
