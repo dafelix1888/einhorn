@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="de" data-thema="wichtel">
+<html lang="de" data-thema="wichtel" data-look="winternacht">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d1712">
+<!-- App-Datei für den Home-Bildschirm (UNICORN-196 Teil 2): ohne Browserleiste, auch auf dem iPhone -->
+<link rel="manifest" href="wichtel.webmanifest">
+<link rel="apple-touch-icon" href="symbol/wichtel-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bommi">
 <title>Bommi · Schatzweg</title>
 <!-- Kinder-Ansicht (UNICORN-143): nur die heutige Geschichte. Erst die Titelkarte mit Bommis Video, dann die Bildergeschichte als Buch
      (UNICORN-180, Doppelseite im Querformat UNICORN-184), Video ↔ Buch (UNICORN-185), zum Schluss eine eigene Schluss-Seite (UNICORN-186). -->
@@ -14,6 +20,8 @@
   /* Eigene Bühne; Farben und Buchschrift aus dem Thema in basis.css (UNICORN-173) */
   html, body { height:100%; }
   body { background:var(--buehne); font:20px/1.45 var(--schrift-geschichte, Georgia, "Times New Roman", serif); -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
+  /* Knöpfe in der Oberflächen-Schrift, Buchschrift nur für Buchtext und Briefe (UNICORN-201) */
+  button { font-family:var(--schrift, system-ui, -apple-system, "Segoe UI", sans-serif); }
   /* Laden und Fehler (UNICORN-170): nie ein leerer schwarzer Bildschirm */
   #s-laden, #s-fehler { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#f4ead8; font-size:1.05rem; background:var(--buehne); }
   #s-laden { animation:laden-rein var(--dauer-mittel) var(--dauer-mittel) both; }   /* schnelles Laden blitzt nicht */
@@ -21,11 +29,16 @@
   #s-laden img { width:120px; height:120px; border-radius:50%; object-fit:cover; opacity:.9; }
   #s-fehler button { border:0; border-radius:999px; min-height:52px; padding:10px 22px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
 
+  /* Kino (UNICORN-196): „Vollbild“ nur, wenn jemand das Vollbild anders verlassen hat. Oben links, gegenüber von „Erwachsene“ */
+  .kino-vollbild { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); z-index:10; border:0; border-radius:999px; min-height:32px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font:600 .8rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .kino-vollbild[hidden] { display:none; }
   /* Erwachsene: unauffällig oben rechts, 2 Sekunden halten führt zurück (wie die bewusste Geste der Tour) */
   #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:10; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
   body.bilder #erw { background:rgba(255,253,248,.92); color:var(--leise); box-shadow:0 1px 4px rgba(59,47,37,.14); }
   .fill { position:absolute; inset:0; transform:scaleX(0); transform-origin:0 50%; background:rgba(255,255,255,.3); }
   body.bilder #erw .fill { background:rgba(184,50,42,.16); }
+  [data-look="winternacht"] body.bilder #erw { background:rgba(255,255,255,.14); color:#f4ead8; box-shadow:none; }   /* Winternacht: Buch liegt im Dunkeln (UNICORN-198) */
+  [data-look="winternacht"] body.bilder #erw .fill { background:rgba(255,255,255,.3); }
   .halten .fill { transform:scaleX(1); transition:transform 2s linear !important; }   /* Zeit-Anzeige fürs Halten, bleibt auch bei „weniger Bewegung“ */
   #erw span:not(.fill), #fertig span:not(.fill) { position:relative; }
 
@@ -63,7 +76,7 @@
   #noch-einmal { border:1.5px solid var(--linie); background:var(--karte); color:var(--text); }
   #noch-einmal svg { width:18px; height:18px; }
   #fertig { position:relative; overflow:hidden; border:0; background:var(--akzent); color:var(--auf-akzent); padding:10px 26px; }
-  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:#fff; font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
+  .halte-hinweis { position:absolute; right:0; bottom:calc(100% + 6px); background:var(--text); color:var(--bg); font:600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding:7px 11px; border-radius:9px; white-space:nowrap; }
 
   /* Schluss-Seite (UNICORN-186): Bommel an die Kette, Bommis Satz, Mitmach-Aufgabe; „Fertig“ und „Noch einmal“ in der Leiste */
   .schluss .teil-bild { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; padding:10px 12px 18px; text-align:center;
@@ -103,7 +116,7 @@
   #s-schranke img { width:132px; height:132px; object-fit:cover; border-radius:50%; display:block; margin:0 auto 10px; background:var(--linie); }
   #s-schranke h1 { font-size:1.6rem; text-align:center; margin:.2em 0 .4em; }
   #s-schranke p { font-size:1.02rem; margin:.5em 0; }
-  #s-schranke .haken { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1.5px solid var(--linie); border-radius:14px; padding:12px 14px; margin:16px 0; cursor:pointer; font-size:1rem; }
+  #s-schranke .haken { display:flex; gap:12px; align-items:flex-start; background:var(--karte); border:1.5px solid var(--linie); border-radius:14px; padding:12px 14px; margin:16px 0; cursor:pointer; font-size:1rem; }
   #s-schranke .haken input { width:24px; height:24px; margin:2px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
   #s-schranke .haken small { display:block; color:var(--leise); font-size:.88rem; }
   #anmelden { width:100%; border:0; border-radius:999px; min-height:54px; background:var(--akzent); color:var(--auf-akzent); font-weight:700; }
@@ -210,6 +223,7 @@
 <script src="wichtel-konto.js"></script>
 <script src="wichtel-messung.js"></script>
 <script src="buch.js"></script>
+<script src="kino.js"></script>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" defer></script>
 <script>
 (function(){
@@ -357,9 +371,15 @@
       ersatz:m.ersatz, weiter:$('weiter'), zurueck:$('zurueck'), punkte:$('punkte'), seitenzahl:$('seitenzahl'),
       merken:{ schluessel:'sj.wichtel.seite', id:String(nr) },
       beiInhalt:function(i){ $('video-nochmal').hidden=!(i===0 && videoOk); }, beiSeite:seiteGewechselt, beiLandung:seiteGelandet });
+    leiseSetzen();
   }
+  // Beim Vorlesen tritt der Text zurück (UNICORN-197 B): Bild groß, Text klein und blass. Ein Tipp auf den Text holt ihn groß
+  // zurück, bis „Vorlesen aus“. Ohne Vorlesen bleibt alles wie bisher.
+  var textGross=false;
+  function leiseSetzen(){ if(buch) buch.leise(vorlesenAn && !textGross); }
+  $('blatt').querySelector('.teil-text').addEventListener('click', function(){ if(buch && buch.istLeise){ textGross=true; leiseSetzen(); } });
   function seiteGewechselt(i, info){
-    ton.pause(); lesezeichenWeg(); $('halte-hinweis').hidden=true;
+    blaetternAbbrechen(); ton.pause(); lesezeichenWeg(); $('halte-hinweis').hidden=true;   // nie Ton einer anderen Seite (UNICORN-195)
     $('leiste-lesen').hidden=info.schluss; $('leiste-schluss').hidden=!info.schluss;
     if(info.letzte){   // „gespielt“ beim Anzeigen des letzten Bildes (wie bisher)
       var gesp=lies('sj.wichtel.gespielt')||[]; if(gesp.indexOf(nr)<0){ gesp.push(nr); schreib('sj.wichtel.gespielt', gesp); neuGespielt=true; if(window.WichtelKonto) WichtelKonto.geaendert(); }
@@ -368,23 +388,58 @@
     if(info.schluss) ketteZeichnen();
   }
   function seiteGelandet(i, info){
-    if(info.schluss) ketteZeigen();
+    if(info.schluss){ wachAus(); ketteZeigen(); }
     else if(vorlesenAn) abspielen();
   }
-  function abspielen(){
+  // ---------- „Bommi liest vor“ (UNICORN-195): Spricht Bommi, läuft das Buch mit ----------
+  // Der Ton gehört immer zur sichtbaren Seite (tonSeite). Ist er zu Ende, schlägt das Buch nach einer kurzen Pause selbst um;
+  // der Ton der neuen Seite beginnt erst, wenn sie gelandet ist (seiteGelandet). Manche Geräte melden das Ende nicht
+  // zuverlässig („ended“ fehlt, nur „pause“ am Ende) oder halten Bewegungen an, solange der Bildschirm aus ist:
+  // deshalb Ende auch über die Zeit erkennen, ohne Bildschirm ohne Umschlag blättern und den Bildschirm wach halten.
+  var PAUSE_VOR_BLAETTERN=600, tonSeite=-1, tonFertig=true, blaetterUhr=null;
+  window.wichtelVorlesen={ pause:PAUSE_VOR_BLAETTERN, seite:function(){ return tonSeite; }, wach:function(){ return !!(window.Kino && Kino.wach('vorlesen')); } };
+  function blaetternAbbrechen(){ clearTimeout(blaetterUhr); blaetterUhr=null; }
+  function abspielen(weiter){
     var s=buch ? buch.seite() : -1; if(s<0 || !m.bilder[s]) return;
-    ton.src=m.bilder[s].ton;
+    blaetternAbbrechen(); wachAn();
+    if(!(weiter && tonSeite===s && !tonFertig && ton.currentTime>0)){   // „Weiter“ setzt an derselben Stelle fort
+      tonSeite=s; tonFertig=false; ton.src=m.bilder[s].ton;
+    }
     var p=ton.play(); if(p && p['catch']) p['catch'](function(){});
   }
-  ton.addEventListener('ended', function(){ if(vorlesenAn && buch && buch.seite()<buch.anzahl()-1) buch.vor(); });
+  function tonEnde(){
+    if(tonFertig) return; tonFertig=true;
+    if(!vorlesenAn || !buch) return;
+    var s=buch.seite(); if(s!==tonSeite || s>=buch.anzahl()-1) return;   // Ton gehört nicht (mehr) zur sichtbaren Seite
+    blaetternAbbrechen();
+    blaetterUhr=setTimeout(function(){
+      blaetterUhr=null;
+      if(vorlesenAn && buch.seite()===s) buch.gehe(s+1, document.hidden ? 'sofort' : undefined);
+    }, PAUSE_VOR_BLAETTERN);
+  }
+  function amEnde(){ var d=ton.duration; return d && isFinite(d) && ton.currentTime>=d-.25; }
+  ton.addEventListener('ended', tonEnde);
+  ton.addEventListener('pause', function(){ if(amEnde()) tonEnde(); });   // manche Geräte melden nur „pause“ am Ende
+  ton.addEventListener('timeupdate', function(){ if(ton.duration && isFinite(ton.duration) && ton.currentTime>=ton.duration-.05) tonEnde(); });
+  // Bildschirm bleibt an, solange vorgelesen wird, auch zwischen zwei Seiten (sonst sperrt das Gerät mitten in der Geschichte).
+  // Eine gemeinsame Sperre mit Video und Ton über kino.js (UNICORN-196 Teil 2, vorher eigene Sperre aus UNICORN-195).
+  function wachAn(){ if(window.Kino) Kino.wach('vorlesen', true); }
+  function wachAus(){ if(window.Kino) Kino.wach('vorlesen', false); }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) return;
+    if(vorlesenAn && buch && !$('s-bilder').hidden && !buch.istSchluss(buch.seite())) wachAn();
+  });
   function vorlesenSetzen(an){
     vorlesenAn=an; schreib('sj.wichtel.vorlesen', an);
     $('vorlesen').setAttribute('aria-pressed', String(an));
     $('vorlesen').textContent=an ? 'Vorlesen aus' : 'Bommi liest vor';
+    if(!an) textGross=false;
+    leiseSetzen();
   }
   $('vorlesen').onclick=function(){
     vorlesenSetzen(!vorlesenAn);
-    if(vorlesenAn){ messen('wichtel_read_aloud', {geschichte:nr}, 'vorlesen'); abspielen(); } else ton.pause();
+    if(vorlesenAn){ messen('wichtel_read_aloud', {geschichte:nr}, 'vorlesen'); abspielen(true); }
+    else { blaetternAbbrechen(); ton.pause(); wachAus(); }
   };
   $('noch-einmal').onclick=function(){ if(buch) buch.gehe(0); };
 
@@ -467,6 +522,10 @@
   }
   if(wunsch) beginnen(wunsch);
 })();
+</script>
+<script>
+  // Kino (UNICORN-196): Startknopf öffnet das Vollbild, Bildschirm bleibt an, solange Video oder Vorlesen läuft.
+  if(window.Kino) Kino.einrichten({ start:[document.getElementById('start')], medien:[window.wichtelTon, document.getElementById('video')] });
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Klickwege (UNICORN-25): wohin „Zuhause“ und „Zurück“ führen.
-// Zuhause: Eltern mit Party → ihre Party-Übersicht, alle anderen → Landingpage. Der Katalog („Alle Abenteuer“)
+// Zuhause: Eltern mit Party → ihre Party-Übersicht, mit begonnenem Wichtel → Wichtel-Seite, alle anderen → Landingpage. Der Katalog („Alle Abenteuer“)
 // ist nie Ziel von Zuhause oder Zurück, nur von eigenen Links.
 // Zurück: einen Schritt zurück, wenn die vorige Seite aus der App kommt, sonst zum festen Ersatzziel.
 (function(root){
@@ -12,8 +12,10 @@
   }
   function heim(thema){
     var t=thema && party(thema) ? thema : erstesThemaMitParty();
-    return t ? 'party.html?thema='+encodeURIComponent(t) : 'landing.html';
+    return t ? 'party.html?thema='+encodeURIComponent(t) : wichtel() ? 'wichtel.html' : 'landing.html';
   }
+  // Wichtel begonnen (nach „Los geht's“)? Dann ist die Wichtel-Seite das Zuhause, solange es keine Party gibt (UNICORN-204).
+  function wichtel(){ var w=lies('sj.wichtel'); return !!(w && +w.schritt>0); }
   // Kam man von einer Seite der App (gleiche Herkunft)? Dann ist „Zurück“ im Browser richtig.
   function vonSeite(muster){ try{ return document.referrer && new URL(document.referrer).origin===location.origin && muster.test(new URL(document.referrer).pathname); }catch(e){ return false; } }
   function zurueck(ersatz){
@@ -47,6 +49,6 @@
       return '<li class="'+(i<nr?'war':i===nr?'hier':'')+'"'+(i===nr?' aria-current="step"':'')+'><i aria-hidden="true">'+(i<nr?'✓':i+1)+'</i><span>'+a[1]+'</span></li>';
     }).join('')+'</ol>';
   }
-  root.Weg={heim:heim, party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
+  root.Weg={heim:heim, wichtel:wichtel, party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ verdrahten(); }); else verdrahten();
 })(window);

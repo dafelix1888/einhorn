@@ -13,7 +13,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30   # die ganze Reihe dauert inzwischen gut 20 Minuten (UNICORN-183, 181, 193 liefen in die Grenze)
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4

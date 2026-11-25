@@ -21,7 +21,7 @@
   function lies(k){ try{ return JSON.parse(root.localStorage.getItem(k)||'null'); }catch(e){ return null; } }
   function schreib(k,v){ try{ root.localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function warte(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); }
-  function knopfZiel(t){ return !!(t && t.closest && t.closest('button, a, input, label, textarea, select, .lesezeichen')); }
+  function knopfZiel(t){ return !!(t && t.closest && t.closest('button, a, input, label, textarea, select, .lesezeichen, [data-tipp]')); }
   function zwischen(a, x, b){ return Math.max(a, Math.min(b, x)); }
 
   // Sichtbare Kopie einer Seite oder einer Hälfte (Bild/Text), fürs Umblättern. Ohne IDs, nicht bedienbar.
@@ -67,6 +67,15 @@
   }
   var P=Buch.prototype;
 
+  // Leise (UNICORN-197 B): Beim Vorlesen tritt der Text zurück: Bild größer, Text kleiner und blasser.
+  // Der Text bekommt data-tipp: Ein Tipp darauf blättert nicht, die Seite holt ihn damit groß zurück.
+  P.leise=function(an){
+    var b=this, tt=b.text.closest('.teil-text'); an=!!an;
+    if(!!b.istLeise===an) return;
+    b.istLeise=an; b.szene.classList.toggle('leise', an);
+    if(tt){ if(an) tt.setAttribute('data-tipp', ''); else tt.removeAttribute('data-tipp'); }
+    b.layout();
+  };
   P.istSchluss=function(i){ return !!this.schlussEl && i===this.n-1; };
   P.seiteEl=function(i){ return this.istSchluss(i) ? this.schlussEl : this.blatt; };
   P.seite=function(){ return this.aktuell; };
@@ -191,6 +200,8 @@
     var lauf={ fertig:null }, fertig=false, z=null, teile=[];
     function ende(){ if(fertig) return; fertig=true; if(z) z.weg(); teile.forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); }); if(b.lauf===lauf) b.lauf=null; b.gelandet(nach); }
     lauf.fertig=ende; b.lauf=lauf;
+    // Sicherung (UNICORN-195): Hält das Gerät die Bewegung an (Bildschirm aus, Stromsparen), landet die Seite trotzdem.
+    setTimeout(ende, dauer('--dauer-seite', 500)+600);
     if(weniger()){
       // Ohne Umschlag: die alte Seite liegt kurz oben und blendet aus (Einblenden in --dauer-kurz).
       var alt=b.seiteEl(von), k=kopie(b.buehne, alt);
@@ -281,8 +292,8 @@
     if(!quer){
       var oben=48, leiste=64, unten=leiste+10, rand=12, pad=10, luecke=10;
       var hoch=Math.max(260, H-oben-unten), innenMax=Math.min(W-2*rand, 600)-2*pad;
-      var bildH=Math.round(hoch*.62), bildB=Math.min(innenMax, Math.round(bildH*.8));
-      var textH=hoch-bildH-2*pad-luecke, textB=bildB-12, max=W>=700 ? 28 : 25, min=22;
+      var leise=!!b.istLeise, bildH=Math.round(hoch*(leise ? .74 : .62)), bildB=Math.min(innenMax, Math.round(bildH*.8));
+      var textH=hoch-bildH-2*pad-luecke, textB=bildB-12, max=leise ? (W>=700 ? 21 : 18) : (W>=700 ? 28 : 25), min=leise ? 15 : 22;
       for(gr=max; gr>min; gr--) if(b.textHoehe(textB, gr, texte)<=textH) break;
       var seiteB=bildB+2*pad, x=Math.round((W-seiteB)/2);
       v={ '--seite-x':x, '--seite-y':oben, '--seite-b':seiteB, '--seite-h':hoch, '--bild-h':bildH, '--text-gr':gr,
@@ -290,8 +301,8 @@
     } else {
       var r2=10, hoch2=H-2*r2, sb=Math.ceil(Math.max(.4*vw, Math.min(hoch2*9/16, .48*W)));
       sb=Math.min(sb, Math.floor((W-48)/2));
-      var x2=Math.round((W-2*sb)/2), tb=sb-28-34, th=hoch2-46-(64+14), min2=H>=600 ? 20 : 14;
-      for(gr=28; gr>min2; gr--) if(b.textHoehe(tb, gr, texte)<=th) break;
+      var x2=Math.round((W-2*sb)/2), tb=sb-28-34, th=hoch2-46-(64+14), min2=b.istLeise ? 14 : (H>=600 ? 20 : 14);
+      for(gr=b.istLeise ? 20 : 28; gr>min2; gr--) if(b.textHoehe(tb, gr, texte)<=th) break;
       v={ '--seite-x':x2, '--seite-y':r2, '--seite-b':sb, '--seite-h':hoch2, '--bild-h':hoch2, '--text-gr':gr,
           '--leiste-x':x2+sb+24, '--leiste-y':r2+hoch2-64-10, '--leiste-b':sb-48, '--pfeil-y':r2+hoch2/2 };
     }

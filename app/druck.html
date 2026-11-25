@@ -46,6 +46,8 @@
 @page quer{size:A4 landscape;margin:0}
 .steuer textarea{font:inherit;color:var(--text);background:var(--panel);border:2px solid var(--linie);border-radius:12px;padding:10px 12px;width:100%;resize:vertical}
 </style></head><body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <div class="steuer">
   <div class="oben"><a href="#" id="zurueck">← Zur Party</a><span style="display:flex;gap:10px;align-items:center"><button class="knopf" id="drucken">Drucken oder als PDF sichern</button><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></span></div>
   <h1>Druckvorlagen</h1>
@@ -73,6 +75,7 @@
 <script src="party.js"></script>
 <script src="qr.js"></script>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
 <script>
 (function(){
   'use strict';

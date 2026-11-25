@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
 <title>Vorausgeher · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="dunkel.css">
 <style>
@@ -60,7 +60,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
 .station .wo{color:var(--leise);font-size:.92rem}
 .station .knopf{min-height:44px}
 </style></head><body>
-<main class="seite" id="seite"><p class="leise">Lädt …</p></main>
+<main class="seite" id="seite"><div class="zustand-laedt" role="status" aria-label="Lädt …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i><i class="z-karte"></i></div></main>
 <div class="toast" id="toast" hidden></div>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="planer-kern.js"></script>
@@ -232,7 +232,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
   }, function(){}, {enableHighAccuracy:true, maximumAge:5000});
   setInterval(function(){ if(tour) $('start').innerHTML=startText(); }, 30000);
   fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; geruest(); zeichnen(); })
-    ['catch'](function(){ $('seite').innerHTML='<p>Thema lässt sich nicht laden. Einmal mit Netz öffnen.</p>'; });
+    ['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Stationen lassen sich gerade nicht öffnen.', text:'Öffnet die Seite einmal mit Internet, danach geht sie auch ohne.', roh:e, wo:'vorausgeher.html'}); });
 })();
 </script>
 <script src="recht.js"></script>

@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0F0B17">
 <meta name="robots" content="noindex">
 <title>Danke fürs Mitfeiern · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no-repeat,var(--bg)}
@@ -26,7 +26,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
 .fuss{border-top:1px solid var(--linie);padding-top:18px;text-align:center;font-size:.92rem}
 .fuss a{display:inline-flex;align-items:center;min-height:44px}
 </style></head><body>
-<main class="seite" id="seite"><p class="leise">Lädt …</p></main>
+<main class="seite" id="seite"><div class="zustand-laedt" role="status" aria-label="Lädt …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i><i class="z-karte"></i></div></main>
 <div class="toast" id="toast" hidden></div>
 <script src="party.js"></script>
 <script src="konto.js"></script>

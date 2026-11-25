@@ -2,10 +2,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
 <title>Route planen · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="stil.css">
 </head><body>
+
+
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 
 <!-- Schritt 1: Eingabe -->
 <main class="eingabe" id="eingabe">
@@ -119,6 +123,7 @@
 <script src="spielart.js"></script>
 <script src="party.js"></script>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
 <script src="weg.js"></script>
 <script src="planer.js"></script>
 <!-- Marketer-Tracking (UNICORN-21): ohne Cookies, Zeile nicht ändern -->

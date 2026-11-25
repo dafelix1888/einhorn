@@ -47,7 +47,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.plan.einhorn':PLAN, 'sj.party.einhorn':PARTY});
   await p.goto(W); await p.waitForURL(/party\.html/);
   ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Party → Party-Übersicht');
-  await p.waitForSelector('#seite .marke-sw', {timeout:10000}).catch(()=>{});
+  await p.waitForSelector('#seite .held, #seite .oben', {timeout:10000}).catch(()=>{});   // „Schatzweg“ steht jetzt in der Kopfzeile (UNICORN-176)
   ok(!/← Alle Abenteuer/.test(await p.locator('#seite').innerText()) && await p.locator('a[href="./"]', {hasText:'Alle Abenteuer'}).count()>0, 'Übersicht: Katalog nur als eigener Link');
   await p.goto(B+'planer.html?thema=einhorn'); await klick(p,'#zurueck-karte');
   ok(pfad(p.url()).startsWith('party.html'), 'Planer Zurück mit Party → Party');
@@ -60,6 +60,17 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu(); await p.goto(W+'#tour', {waitUntil:'commit'}); await p.waitForURL(/spiel\.html/, {waitUntil:'commit'});
   ok(true, 'alter #tour-Link → Spiel');
 
+  // 6b) Wichtel begonnen (UNICORN-204): Startadresse → Wichtel-Seite; nur angesehen (Schritt 0) → Landingpage; Party geht vor
+  const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2026-12-01', letzter:'2026-12-24', eigene:{}, vorbNr:null};
+  p=await neu({'sj.wichtel':WICHTEL}); await p.goto(W); await p.waitForURL(/wichtel\.html/);
+  ok(pfad(p.url())==='wichtel.html', 'Startadresse mit Wichtel-Stand → Wichtel-Seite');
+  ok(await p.evaluate(()=>{ const s=document.createElement('script'); s.src='weg.js'; document.head.appendChild(s); return new Promise(r=>{ s.onload=()=>r(Weg.heim()); }); })==='wichtel.html', 'Zuhause mit Wichtel-Stand, ohne Party → Wichtel-Seite');
+  p=await neu({'sj.wichtel':Object.assign({}, WICHTEL, {schritt:0})}); await p.goto(W); await p.waitForURL(/landing\.html/);
+  ok(true, 'Startadresse mit Wichtel nur angesehen (Schritt 0) → Landingpage');
+  p=await neu({'sj.wichtel':WICHTEL, 'sj.party.einhorn':PARTY}); await p.goto(W); await p.waitForURL(/party\.html/);
+  ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Wichtel und Einhorn-Party → Party (wie bisher)');
+  ok(await p.evaluate(()=>Weg.heim())==='party.html?thema=einhorn', 'Zuhause mit Party bleibt Party');
+
   // 7) Katalog: „Party planen“ ohne Party startet mit dem Planer, mit Route „Weiter zur Party“ statt „Spiel öffnen“
   p=await neu(); await p.goto(B);
   await p.waitForFunction(()=>[...document.querySelectorAll('a')].some(a=>/Party planen/.test(a.textContent+a.getAttribute('aria-label'))), null, {timeout:8000}).catch(()=>{});   // Katalog baut sich nach dem Laden auf, feste 400 ms reichten auf GitHub nicht immer
@@ -70,12 +81,12 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(mitRoute.length>0 && mitRoute.every(h=>/^party\.html/.test(h)), 'Katalog mit Route: alle Wege → Party, kein „Spiel öffnen“ ('+mitRoute.join(', ')+')');
 
   // 7b) Landingpage „Meine Party“ (MAR-58): ohne Party → Auswahl Anmelden/Neue Party; mit Party → Übersicht
-  p=await neu(); await p.goto(B+'landing.html'); await klick(p,'.marke a.mein');
+  p=await neu(); await p.goto(B+'landing.html'); await klick(p,'.kopfzeile a[data-ziel="meine_party"]');
   await p.waitForSelector('#holen', {timeout:8000}).catch(()=>{});
   ok(pfad(p.url()).startsWith('party.html') && await p.locator('#holen').count()===1, 'Landing „Meine Party“ ohne Party → Anmelden und Party holen');
   ok(await p.locator('a[href^="planer.html"]', {hasText:'Neue Party planen'}).count()===1, 'Auswahl bietet „Neue Party planen“ → Planer');
-  p=await neu({'sj.party.einhorn':PARTY}); await p.goto(B+'landing.html'); await klick(p,'.marke a.mein');
-  await p.waitForSelector('#seite .marke-sw', {timeout:10000}).catch(()=>{});
+  p=await neu({'sj.party.einhorn':PARTY}); await p.goto(B+'landing.html'); await klick(p,'.kopfzeile a[data-ziel="meine_party"]');
+  await p.waitForSelector('#seite .held, #seite .oben', {timeout:10000}).catch(()=>{});   // „Schatzweg“ steht jetzt in der Kopfzeile (UNICORN-176)
   ok(/Mias Einhorn/.test(await p.locator('#seite').innerText()), 'Landing „Meine Party“ mit Party → Party-Übersicht');
 
   // 8) Impressum: Zurück → vorige Seite bzw. Landingpage
@@ -86,11 +97,12 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.party.einhorn':PARTY, 'sj.plan.einhorn':PLAN}); await p.goto(B+'bereit.html?thema=einhorn');
   ok(/party\.html\?thema=einhorn/.test(await p.getAttribute('a.heim-link','href',{timeout:90000})), 'Bereit: Haus-Symbol → Party');
 
-  // 10) Gäste und Helfer: nie Katalog
+  // 10) Gäste und Helfer: nie Katalog, auch keine Kopfzeile (UNICORN-25, UNICORN-176).
   for(const s of ['einladung.html','vorausgeher.html','spiel.html?thema=einhorn']){
     const q=await neu(); await q.goto(B+s, {waitUntil:'domcontentloaded'}); await q.waitForTimeout(800);
-    const kat=await q.$$eval('a', as=>as.filter(a=>a.offsetParent!==null && /^(\.\/|index\.html)(#|$)/.test(a.getAttribute('href')||'')).length);
+    const kat=await q.$$eval('a', as=>as.filter(a=>a.offsetParent!==null && /^(\.\/|index\.html|\/app\/(index\.html)?)(#|$)/.test(a.getAttribute('href')||'')).length);
     ok(kat===0, s+': kein sichtbarer Link in den Katalog');
+    ok(await q.locator('.kopfzeile').count()===0, s+': keine Kopfzeile');
   }
   // 11) Spiel ohne Party: unten „Party planen“ (UNICORN-71); mit Party zeigt es auf die Party
   p=await neu(); await p.goto(B+'spiel.html?thema=einhorn', {waitUntil:'domcontentloaded'}); await p.waitForTimeout(800);

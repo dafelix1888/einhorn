@@ -21,9 +21,10 @@ const SCHMUCK={
   'kd-schweb':'UNICORN-174: Funkel schwebt im Anmeldefenster (Schmuck, konto.js)',
   'einf-puls':'UNICORN-174: Ring pulsiert in der Einführung (Schmuck, einfuehrung.js)',
   'zt-wackel':'UNICORN-174: Hand wackelt im Planer-Tipp (Schmuck, stil.css)',
+  'zustand-puls':'UNICORN-182: Platzhalter pulsiert leise, solange etwas lädt (aus bei weniger Bewegung, basis.css)',
   'sw-markiert':'UNICORN-179: Zeile „Statt … zu kaufen“ leuchtet nach dem Sprung kurz auf (Hervorhebung, wichtel.html)',
 };
-const ZEIT={ '.halten .fill':'UNICORN-143/186: „Erwachsene“ und „Fertig“ 2 Sekunden halten, die Füllung zeigt die Zeit (Kinder-Ansicht)' };
+const ZEIT={ '.zustand-laedt':'UNICORN-182: Platzhalter erscheint erst nach 300 ms, damit schnelles Laden nicht blitzt (basis.css)', '.halten .fill':'UNICORN-143/186: „Erwachsene“ und „Fertig“ 2 Sekunden halten, die Füllung zeigt die Zeit (Kinder-Ansicht)' };
 const ERLAUBT=/^(0m?s|0)$/;
 
 function text(n){

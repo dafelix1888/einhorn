@@ -28,6 +28,10 @@
 .teil-text > p, .buch-mass { margin:0; font-family:var(--schrift-geschichte, Georgia, "Times New Roman", serif); font-size:var(--text-gr, 23px); line-height:1.4; text-wrap:pretty; hyphens:manual; }
 .buch-mass { position:absolute; left:-9999px; top:0; visibility:hidden; pointer-events:none; }
 
+/* Leise (UNICORN-197 B): Beim Vorlesen tritt der Text zurück. Größe und Bildhöhe setzt buch.js, hier nur Farbe und Hinweis. */
+.leise .blatt:not(.schluss) .teil-text { cursor:pointer; }
+.leise .blatt:not(.schluss) .teil-text > p { color:var(--leise, #7a6a5a); transition:color var(--dauer-mittel, 240ms) ease-out; }
+
 /* Querformat ab 4:3 (UNICORN-184): Doppelseite, links Bild in voller Höhe, rechts Text, in der Mitte der Bund */
 .quer .blatt { width:calc(var(--seite-b) * 2); display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0; background:none; box-shadow:none; border-radius:0; }
 .quer .blatt::before { display:none; }

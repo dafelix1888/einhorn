@@ -1,9 +1,9 @@
 /* Grundstil für alle Eltern-Seiten (UNICORN-173, UNICORN-174, UNICORN-175)
    Eine Quelle für Farben, Schrift, Abstände, Ecken, Schatten, Bewegung und die Bauteile beider Abenteuer.
-   Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">. Farbwerte stehen nur hier (tests/basis.test.cjs).
+   Einhorn steht auf :root, Wichtel über <html data-thema="wichtel">, der neutrale Plattform-Rahmen über <html data-thema="plattform">. Farbwerte stehen nur hier (tests/basis.test.cjs).
    Einbinden: <link rel="stylesheet" href="basis.css"> im <head>, vor den eigenen Stilen (nie per Skript nachladen).
    Bauteile: .knopf (.leer .klein .mittel .breit .still), .textknopf, .karte, .wahlkarte, .fortschritt-schritte,
-   .fortschritt-stand, .hinweis, .unten, .toast. Bewegung: app/bewegung.js (Bewegung.wechsel). */
+   .fortschritt-stand, .hinweis, .unten, .toast, .ohne-netz und .ladebalken (app/ohne-netz.js), .kopfzeile (app/kopf.js), .zustand-laedt und .zustand (app/zustand.js). Bewegung: app/bewegung.js (Bewegung.wechsel). */
 
 /* ---------- Farben und feste Werte: Einhorn (Grundwerte) ---------- */
 :root{
@@ -49,6 +49,49 @@
   --schrift:system-ui,-apple-system,"Segoe UI",sans-serif;
   --schrift-geschichte:Georgia,"Times New Roman",serif;
   color-scheme:light;
+}
+
+/* ---------- Plattform-Rahmen (UNICORN-203, HPM-2 C0): Übersicht, Konto, Rechtliches in neutralem Graphit ----------
+   Schalter: <html data-thema="plattform">. Farbe kommt nur vom Schatzweg-Ring und von den Kacheln der Abenteuer:
+   Was zu einem Abenteuer gehört (Kachel, Bühne, „Deine Party“, Seite des Abenteuers), trägt data-welt="<id>" und bekommt dessen Akzent. */
+[data-thema="plattform"]{
+  --bg:#141416; --panel:#1A1A1D; --karte:#1E1E21; --hover:#26262A; --linie:#2C2C30;
+  --text:#F4F4F5; --leise:#A1A1A6; --akzent:#F4F4F5; --akzent-tief:#D4D4D8; --auf-akzent:#141416;
+  --hinweis-bg:#232326; --gewaehlt-bg:#232326; --rand:#A1A1A6; --buehne:#141416;
+}
+[data-thema="plattform"] [data-welt="einhorn"]{ --akzent:#A78BFA; --akzent-tief:#7C5BD6; --auf-akzent:#160C2B; }
+[data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05; }
+
+/* ---------- Look „Winternacht“ (UNICORN-198, HPM-4): warme Nacht mit Kerzenlicht für Wichtel ----------
+   Schalter: <html data-thema="wichtel" data-look="winternacht">. Ohne data-look bleibt Wichtel helles Papier (Landingpage, bis MAR-87).
+   Ausschalten: data-look an den Seiten entfernen, sonst nichts. Farbwerte nur hier, Kontrast in tests/basis.test.cjs.
+   Das Buch bleibt Papier (--blatt…) und liegt hell im dunklen Zimmer. */
+[data-thema="wichtel"][data-look="winternacht"]{
+  --bg:#1d1712; --panel:#261e17; --karte:#2f251c; --hover:#3b2f23; --linie:#4d3d2d;
+  --text:#f8f0e3; --leise:#cdbda6; --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05;
+  --gut:#9cc474; --auf-gut:#10210a; --achtung:#ffb45c; --auf-achtung:#3a2000; --fehler:#ff8f85;
+  --hinweis-bg:#3b2f23;
+  --gewaehlt-bg:#3b2f23;
+  --rand:#cdbda6;
+  --buehne:#1d1712;
+  --schatten-knopf:0 3px 12px rgba(0,0,0,.45);
+  --schatten-dialog:0 14px 34px rgba(0,0,0,.55);
+  --blatt:#fbf6ec; --blatt-text:#3b2f25; --blatt-leise:#7a6a5a; --blatt-linie:#e8dfcf; --blatt-akzent:#b8322a;
+  --schein:rgba(242,198,109,.16);   /* warmer Kerzenschein um das Buch */
+  color-scheme:dark;
+}
+/* Buchseiten, Lesezeichen und Briefe von Oma Mooswinkel (.brief, Eltern-Seite) sind Papier: dort gelten die hellen Werte (im Querformat liegt auch die Leiste auf dem Papier) */
+[data-look="winternacht"] .blatt,[data-look="winternacht"] .lesezeichen,[data-look="winternacht"] .quer .buch-leiste,[data-look="winternacht"] .brief{
+  --karte:var(--blatt); --text:var(--blatt-text); --leise:var(--blatt-leise); --linie:var(--blatt-linie); --akzent:var(--blatt-akzent); --auf-akzent:#fff;
+  color:var(--text);
+}
+[data-look="winternacht"] .buch-szene{background:radial-gradient(120% 80% at 50% 42%,#2b2017 0%,var(--bg) 72%)}
+[data-look="winternacht"] .blatt:not(.kopie-teil){box-shadow:0 1px 2px rgba(0,0,0,.3),0 14px 40px -8px rgba(0,0,0,.65),0 0 90px -6px var(--schein)}
+[data-look="winternacht"] .quer .blatt{box-shadow:0 0 110px -4px var(--schein)}
+[data-look="winternacht"] .buch-szene .pfeil{color:var(--blatt-text)}
+/* Ausdrucken (Zeitplan, Brief): immer helles Papier mit dunkler Schrift */
+@media print{
+  html[data-thema="wichtel"][data-look="winternacht"]{ --bg:#fff; --panel:#fff; --karte:#fff; --text:var(--blatt-text); --leise:var(--blatt-leise); --linie:var(--blatt-linie); --akzent:var(--blatt-akzent); color-scheme:light; }
 }
 
 /* ---------- Weniger Bewegung: ein Block für alle Seiten ---------- */
@@ -123,6 +166,64 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- Kurze Meldung unten ---------- */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:var(--ecke-feld);background:var(--text);color:var(--bg);font-size:var(--groesse-2)}
+
+/* ---------- Zustände (UNICORN-182): Lädt, Leer, Fehler nach einem Muster, gebaut von app/zustand.js ----------
+   Lädt: Platzhalter in der Form des Inhalts, erscheint erst nach 300 ms (schnelles Laden blitzt nicht), Platz ist sofort reserviert.
+   Leer und Fehler: ein Satz, ein leiser Satz darunter, ein Knopf. Rohe Meldungen nie auf den Bildschirm. */
+@keyframes zustand-zeigen{from{visibility:hidden}}
+@keyframes zustand-puls{50%{opacity:.5}}
+.zustand-laedt{display:grid;gap:var(--raum-3);padding:var(--raum-4) 0;animation:zustand-zeigen 0s 300ms both}
+.zustand-laedt i{display:block;height:1rem;border-radius:var(--ecke-feld);background:var(--linie);animation:zustand-puls 1.4s ease-in-out infinite}
+.zustand-laedt:has(.z-titel){min-height:100vh}   /* ganze Seite lädt: Fuß steht schon unten, nichts springt, wenn der Inhalt kommt */
+.zustand-laedt .z-titel{height:1.8rem;width:60%}
+.zustand-laedt .z-zeile{width:85%}
+.zustand-laedt .z-zeile.kurz{width:55%}
+.zustand-laedt .z-karte{height:88px;border-radius:var(--ecke-karte)}
+@media (prefers-reduced-motion:reduce){ .zustand-laedt i{animation:none} }
+.zustand{display:grid;gap:var(--raum-3);justify-items:start;padding:var(--raum-5) 0}
+.zustand b{font-size:var(--groesse-5);line-height:1.25}
+.zustand p{margin:0;color:var(--leise)}
+.zustand .knopf{text-decoration:none}
+
+/* ---------- Ohne Internet (UNICORN-181): ein Baustein für alle Abenteuer, Logik und Wörter in app/ohne-netz.js ----------
+   <div class="ohne-netz" data-zustand="offen"><h3>Ohne Internet</h3><p class="on-text"></p><p class="on-netz" hidden></p>
+     <div class="ladebalken" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+     <button class="knopf leer on-knopf" type="button">Alles herunterladen</button></div>
+   Vier Zustände über data-zustand: offen, laedt, fertig, abgebrochen. Der Balken hält immer seinen Platz (nichts springt)
+   und wächst über transform; bei „weniger Bewegung“ ohne Übergang (Block oben). Als Zeile in einer Liste: nur .ladebalken nutzen. */
+.ohne-netz{background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:10px 14px 12px;margin:14px 0 4px}
+.ohne-netz h3{margin:.1em 0 .3em;font-size:var(--groesse-4)}
+.ohne-netz p{margin:0 0 6px}
+.ohne-netz .on-text{min-height:calc(2em * 1.45)}   /* zwei Zeilen Platz: „Lädt: x von y MB.“ ist kürzer als der Satz davor */
+.ohne-netz .on-netz{color:var(--leise);font-size:var(--groesse-2)}
+.ohne-netz .on-knopf{margin-top:6px}
+.ladebalken{height:8px;border-radius:4px;background:var(--linie);overflow:hidden;margin:8px 0}
+.ladebalken>i{display:block;height:100%;width:100%;background:var(--gut);transform:scaleX(0);transform-origin:left center;transition:transform var(--dauer-mittel) linear}
+[data-zustand]:not([data-zustand="laedt"])>.ladebalken,[data-zustand]:not([data-zustand="laedt"]) .mehr>.ladebalken{visibility:hidden}
+[data-zustand="fertig"]>.ladebalken{display:none}
+
+/* ---------- Kopfzeile (UNICORN-176): eine Zeile oben auf allen Eltern-Seiten beider Abenteuer ----------
+   Links „Schatzweg“ (nach Hause, zur Übersicht), rechts „Alle Abenteuer“ und der Konto-Knopf. Steht statisch im HTML,
+   app/kopf.js verdrahtet nur Konto-Zustand und Klick. Die Zeile des Abenteuers (Zurück, Fortschritt) bleibt darunter.
+   <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
+     <nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a>
+     <button type="button" class="kopf-konto">Anmelden</button></nav></header>
+   Nicht auf Kinder-Ansichten (Spiel, Bildergeschichte), nicht im Druck. Bleibt bei Seitenwechseln stehen (view-transition-name). */
+.kopfzeile{display:flex;align-items:center;gap:var(--raum-2);height:56px;overflow:hidden;padding:0 var(--raum-4);border-bottom:1px solid var(--linie);background:var(--bg);color:var(--text);font-family:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.2;view-transition-name:kopfzeile}
+/* Kopfzeile gehört der Plattform: eine Schrift für alle Abenteuer (sonst ist sie bei Bommi je nach Gerät breiter und läuft über) */
+.kopfzeile a{color:var(--text);text-decoration:none}
+.kopf-marke{display:inline-flex;align-items:center;gap:var(--raum-2);min-height:44px;margin-right:auto;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.kopf-logo{width:26px;height:26px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle,var(--bg) 0 7px,transparent 7.5px),conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
+.kopf-rechts{display:flex;align-items:center;gap:var(--raum-1);flex:0 0 auto}
+.kopfzeile .kopf-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--leise);font-weight:700;white-space:nowrap}
+.kopfzeile .kopf-link:hover{color:var(--text)}
+.kopf-konto{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin:0;padding:0 12px;border:1.5px solid var(--rand);border-radius:var(--ecke-pille);background:none;color:var(--text);font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+.kopf-konto.an{width:44px;padding:3px;border:0;background:conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
+.kopf-konto.an>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--bg);font-weight:800;font-size:15px}
+.kopf-konto:hover:not(.an){background:var(--hover)}
+@media (max-width:379px){ .kopfzeile{padding:0 var(--raum-3)} .kopf-logo{display:none} }
+@media (max-width:339px){ .kopfzeile{gap:var(--raum-1)} .kopf-marke{font-size:14px} .kopfzeile .kopf-link{padding:0 4px;font-size:13px} .kopf-konto{padding:0 10px} }
+@media print{ .kopfzeile{display:none!important} }
 
 /* ---------- Übergänge (UNICORN-174): Vokabular, jede Bewegung hat eine Bedeutung ----------
    vor: von rechts, zurueck: von links, hinein: einblenden mit 10 px anheben, heraus: ausblenden nach unten, blenden: nur einblenden.

@@ -71,6 +71,21 @@ async function codeHolen() {
   const p = A.p;
   let gewaehlt = 0;
 
+  await schritt('Landingpage: Trailer oben und Vorschaubild für WhatsApp (MAR-75)', async () => {
+    const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+    pruefe(await p.locator('section.held video#trailer').count() === 1, 'Trailer fehlt oben auf /wichtel/');
+    const codes = [];
+    for (const [pfad, typ] of [['/app/themen/wichtel/trailer.mp4', 'video/mp4'], ['/wichtel/teilen.jpg', 'image/jpeg'], ['/app/themen/wichtel/einstieg.jpg', 'image/jpeg']]) {
+      const a = await p.request.fetch(BASIS + pfad, { method: 'HEAD' });
+      const ct = a.headers()['content-type'] || '';
+      pruefe(a.ok() && ct.startsWith(typ), pfad + ' ' + a.status() + ' ' + ct);
+      codes.push(pfad + ' ' + a.status() + ' ' + ct);
+    }
+    const og = await p.locator('meta[property="og:image"]').getAttribute('content');
+    pruefe(og === 'https://schatzweg.de/wichtel/teilen.jpg', 'og:image ist ' + og);
+    return { info: codes.join(' · ') };
+  });
+
   await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
     const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
     await p.click('a.cta'); await p.waitForSelector('#pakete button', { timeout: 15000 });
@@ -305,6 +320,29 @@ async function codeHolen() {
       return { info: 'Trailer bis zum Ende, Amazon (abgefangen, ' + amazon.length + '), Druckvorlage, Vorlesen, alle mit praxis' };
     } finally { await M.c.close(); }
   });
+  // „Bommi liest vor“ blättert mit (UNICORN-195): echte Töne, 16-fach schnell und stumm. Das Buch muss nach jedem Ton
+  // selbst umblättern, bis zur Schluss-Seite, und nie länger als 1 Sekunde den Ton einer anderen Seite spielen.
+  await schritt('Vorlesen: Buch blättert mit der Stimme bis zur Schluss-Seite', async () => {
+    const V = await geraet();
+    try {
+      const q = V.p;
+      await q.goto(BASIS + '/app/wichtel-kind.html?nr=1&ab=bilder&pruefung=praxis'); await q.waitForSelector('#s-bilder:not([hidden])', { timeout: 15000 });
+      await q.waitForTimeout(700);
+      await q.evaluate(() => { const t = window.wichtelTon; t.muted = true; t.defaultPlaybackRate = 16; t.playbackRate = 16;
+        t.addEventListener('play', () => { t.playbackRate = 16; });
+        window.__falsch = 0; window.__lang = 0; setInterval(() => { const m = /bild(\d)\./.exec(t.src || ''), sb = document.getElementById('s-bilder');
+          const fremd = !t.paused && m && (+m[1] !== +sb.getAttribute('data-seite') || !document.getElementById('ende').hidden);
+          window.__falsch = fremd ? window.__falsch + 100 : 0; window.__lang = Math.max(window.__lang, window.__falsch); }, 100); });
+      await q.click('#vorlesen');
+      const da = await q.waitForFunction(() => !document.getElementById('ende').hidden, null, { timeout: 45000 }).then(() => true, () => false);
+      const seite = await q.evaluate(() => document.getElementById('s-bilder').getAttribute('data-seite'));
+      pruefe(da, 'Buch bleibt beim Vorlesen auf Seite ' + seite + ' stehen');
+      const lang = await q.evaluate(() => window.__lang);
+      pruefe(lang <= 1000, 'Ton einer anderen Seite lief ' + lang + ' ms');
+      await bild(q, '10-vorlesen-schluss');
+      return { info: 'alle 5 Seiten vorgelesen und umgeblättert, Schluss-Seite erreicht' };
+    } finally { await V.c.close(); }
+  });
   // Mail-Probe (UNICORN-139, Start-Kriterium 3 in STRAT-46): Das Testkonto bleibt am Ende mit Häkchen stehen, damit Supabase
   // ihm echte Mails schickt. Termin nur für Geschichte 1, und zwar auf den Tag, für den der nächste Abend-Versand (17:03 UTC)
   // erinnert. Gespielt bis einschließlich FEEDBACK1_BIS nur 1 bis 3 (→ Feedback-Mail 1 um 9:07 UTC), danach alle 8
@@ -336,6 +374,31 @@ async function codeHolen() {
       pruefe(z && JSON.stringify(z.daten.gespielt) === JSON.stringify(gespielt), 'Gespieltes für die Feedback-Mail stimmt nicht');
       return { info: 'Häkchen an, Erinnerung für Geschichte 1 am ' + termin + ', gespielt ' + gespielt.length + ' (Feedback-Mail ' + (gespielt.length === 8 ? 2 : 1) + ')' };
     } finally { await M.c.close(); }
+  });
+
+  // Zurückfinden (UNICORN-204, Regel A0): schatzweg.de und Saison-Kachel in drei Zuständen. Wichtel begonnen = Schritt > 0.
+  // Die Kachel gibt es erst ab dem Start (UNICORN-146); bis dahin ist ihr Teil offen.
+  await schritt('Zurückfinden: schatzweg.de und Saison-Kachel', async () => {
+    const W = JSON.stringify({ schritt: 5, paket: 'ganz', nr: [1, 2, 3, 4, 5, 6, 7, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-24', eigene: {}, vorbNr: null });
+    const P = JSON.stringify({ format: 1, thema: 'einhorn', kind: { name: 'Mia', alter: 5 }, datum: '2030-06-01', start: '15:00', kinder: 6, erledigt: {}, einkauf: {} });
+    const faelle = [['abgemeldet', {}, /\/app\/landing\.html/, '/wichtel/'], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party\.html\?thema=einhorn/, '/wichtel/'], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel\.html/, 'wichtel.html']];
+    let kachel = 0, ohne = false;
+    for (const [name, daten, start, ziel] of faelle) {
+      const G = await geraet(daten);
+      try {
+        await G.p.goto(BASIS + '/'); await G.p.waitForURL(start, { timeout: 15000 }).catch(() => {});
+        pruefe(start.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
+        await G.p.goto(BASIS + '/app/#/'); await G.p.waitForSelector('#haupt .inhalt', { timeout: 15000 });
+        const k = G.p.locator('.handy a.saison');
+        if (!(await k.count())) { ohne = true; continue; }
+        pruefe((await k.getAttribute('href')) === ziel, name + ': Kachel führt auf ' + (await k.getAttribute('href')));
+        pruefe(/Kostenlos/.test(await k.innerText()), name + ': Kachel ohne „Kostenlos“');
+        kachel++;
+      } finally { await G.c.close(); }
+    }
+    if (ohne && !kachel) return { offen: 'schatzweg.de in allen drei Zuständen richtig; Saison-Kachel kommt erst mit dem Start (UNICORN-146)' };
+    pruefe(!ohne, 'Saison-Kachel fehlt in einem Zustand');
+    return { info: 'schatzweg.de und Kachel in allen drei Zuständen richtig' };
   });
 
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
