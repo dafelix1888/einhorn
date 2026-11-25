@@ -1,0 +1,98 @@
+repo,tag,ablauf,runner,jobs,minuten
+dafelix1888/einhorn,2026-10-26,pages build and deployment,linux-2,3,4
+dafelix1888/einhorn,2026-10-28,pages build and deployment,linux-2,43,43
+dafelix1888/einhorn,2026-10-28,Stimmen erzeugen,linux-2,9,19
+dafelix1888/einhorn,2026-10-29,pages build and deployment,linux-2,70,72
+dafelix1888/einhorn,2026-10-29,Stimmen erzeugen,linux-2,18,19
+dafelix1888/einhorn,2026-10-30,pages build and deployment,linux-2,13,14
+dafelix1888/einhorn,2026-10-30,Stimmen erzeugen,linux-2,3,4
+dafelix1888/einhorn,2026-11-02,pages build and deployment,linux-2,41,43
+dafelix1888/einhorn,2026-11-02,Stimmen erzeugen,linux-2,1,1
+dafelix1888/einhorn,2026-11-03,pages build and deployment,linux-2,15,15
+dafelix1888/einhorn,2026-11-03,Stimmen erzeugen,linux-2,1,1
+dafelix1888/einhorn,2026-11-04,pages build and deployment,linux-2,12,12
+dafelix1888/einhorn,2026-11-05,pages build and deployment,linux-2,6,6
+dafelix1888/einhorn,2026-11-07,pages build and deployment,linux-2,81,81
+dafelix1888/einhorn,2026-11-07,Tests,linux-2,23,46
+dafelix1888/einhorn,2026-11-07,Cloudflare,linux-2,21,21
+dafelix1888/einhorn,2026-11-07,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-08,Tests,linux-2,50,130
+dafelix1888/einhorn,2026-11-08,pages build and deployment,linux-2,75,75
+dafelix1888/einhorn,2026-11-08,Cloudflare,linux-2,26,26
+dafelix1888/einhorn,2026-11-08,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-09,Praxistest,linux-2,7,100
+dafelix1888/einhorn,2026-11-09,Tests,linux-2,24,90
+dafelix1888/einhorn,2026-11-09,pages build and deployment,linux-2,36,36
+dafelix1888/einhorn,2026-11-09,Cloudflare,linux-2,12,12
+dafelix1888/einhorn,2026-11-09,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-10,Tests,linux-2,20,90
+dafelix1888/einhorn,2026-11-10,pages build and deployment,linux-2,30,30
+dafelix1888/einhorn,2026-11-10,Cloudflare,linux-2,10,10
+dafelix1888/einhorn,2026-11-10,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-11,Tests,linux-2,15,87
+dafelix1888/einhorn,2026-11-11,pages build and deployment,linux-2,25,25
+dafelix1888/einhorn,2026-11-11,Cloudflare,linux-2,8,8
+dafelix1888/einhorn,2026-11-11,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-12,Tests,linux-2,18,59
+dafelix1888/einhorn,2026-11-12,pages build and deployment,linux-2,24,24
+dafelix1888/einhorn,2026-11-12,Cloudflare,linux-2,8,8
+dafelix1888/einhorn,2026-11-12,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-13,Tests,linux-2,3,11
+dafelix1888/einhorn,2026-11-13,pages build and deployment,linux-2,3,3
+dafelix1888/einhorn,2026-11-13,Cloudflare,linux-2,1,1
+dafelix1888/einhorn,2026-11-13,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-14,Tests,linux-2,21,96
+dafelix1888/einhorn,2026-11-14,pages build and deployment,linux-2,28,28
+dafelix1888/einhorn,2026-11-14,Cloudflare,linux-2,9,9
+dafelix1888/einhorn,2026-11-14,Stimmen erzeugen,linux-2,2,2
+dafelix1888/einhorn,2026-11-14,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-15,Tests,linux-2,53,271
+dafelix1888/einhorn,2026-11-15,pages build and deployment,linux-2,75,75
+dafelix1888/einhorn,2026-11-15,Cloudflare,linux-2,24,24
+dafelix1888/einhorn,2026-11-15,Stimmen erzeugen,linux-2,9,12
+dafelix1888/einhorn,2026-11-15,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-16,Tests,linux-2,75,462
+dafelix1888/einhorn,2026-11-16,pages build and deployment,linux-2,67,67
+dafelix1888/einhorn,2026-11-16,Cloudflare,linux-2,22,24
+dafelix1888/einhorn,2026-11-16,Stimmen erzeugen,linux-2,12,15
+dafelix1888/einhorn,2026-11-16,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-17,Tests,linux-2,13,82
+dafelix1888/einhorn,2026-11-17,pages build and deployment,linux-2,30,30
+dafelix1888/einhorn,2026-11-17,Cloudflare,linux-2,9,9
+dafelix1888/einhorn,2026-11-17,Stimmen erzeugen,linux-2,5,9
+dafelix1888/einhorn,2026-11-17,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-18,Tests,linux-2,4,31
+dafelix1888/einhorn,2026-11-18,pages build and deployment,linux-2,10,10
+dafelix1888/einhorn,2026-11-18,Cloudflare,linux-2,3,3
+dafelix1888/einhorn,2026-11-18,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-18,Stimmen erzeugen,linux-2,1,1
+dafelix1888/einhorn,2026-11-19,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-20,Tests,linux-2,5,45
+dafelix1888/einhorn,2026-11-20,Stimmen erzeugen,linux-2,1,6
+dafelix1888/einhorn,2026-11-20,pages build and deployment,linux-2,6,6
+dafelix1888/einhorn,2026-11-20,Cloudflare,linux-2,2,2
+dafelix1888/einhorn,2026-11-20,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-21,Tests,linux-2,61,531
+dafelix1888/einhorn,2026-11-21,pages build and deployment,linux-2,84,84
+dafelix1888/einhorn,2026-11-21,Cloudflare,linux-2,28,28
+dafelix1888/einhorn,2026-11-21,Stimmen erzeugen,linux-2,5,5
+dafelix1888/einhorn,2026-11-21,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-22,Tests,linux-2,35,309
+dafelix1888/einhorn,2026-11-22,pages build and deployment,linux-2,48,48
+dafelix1888/einhorn,2026-11-22,Cloudflare,linux-2,16,16
+dafelix1888/einhorn,2026-11-22,Generalprobe,linux-2,5,7
+dafelix1888/einhorn,2026-11-22,Stimmen erzeugen,linux-2,5,5
+dafelix1888/einhorn,2026-11-22,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-23,Tests,linux-2,29,272
+dafelix1888/einhorn,2026-11-23,pages build and deployment,linux-2,39,39
+dafelix1888/einhorn,2026-11-23,Generalprobe,linux-2,9,22
+dafelix1888/einhorn,2026-11-23,Cloudflare,linux-2,13,13
+dafelix1888/einhorn,2026-11-23,Wichtel-Stimme,linux-2,3,3
+dafelix1888/einhorn,2026-11-23,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-23,Stimmen erzeugen,linux-2,1,1
+dafelix1888/einhorn,2026-11-24,Tests,linux-2,44,564
+dafelix1888/einhorn,2026-11-24,pages build and deployment,linux-2,45,46
+dafelix1888/einhorn,2026-11-24,Cloudflare,linux-2,15,16
+dafelix1888/einhorn,2026-11-24,Generalprobe,linux-2,2,6
+dafelix1888/einhorn,2026-11-24,Stimmen erzeugen,linux-2,1,1
+dafelix1888/einhorn,2026-11-24,Supabase wach halten,linux-2,1,1
