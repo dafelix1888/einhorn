@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**25. November, Lauf 11:14-vl6q:** UNICORN-204: Wichtel-Familien finden zurück. Startadresse (`index.html`) und Zuhause (`Weg.heim()` in `app/weg.js`) führen mit begonnenem Wichtel (`sj.wichtel.schritt > 0`) und ohne Einhorn-Party auf `app/wichtel.html`. Party geht vor. Test in `tests/klickwege.test.cjs` (6b). Saison-Kachel (Ziel mit Stand, „Kostenlos“) liegt im Entwurf PR #258. Service Worker v169.
+
 **25. November, Lauf 09:13-8xkq:** UNICORN-200: Landingpage `/wichtel/` jetzt auch im Look „Winternacht“ (Datei von Marketer, sha256 `81c02d9b…1111`). Damit sind alle Wichtel-Seiten dunkel. Ausschalten: `data-look` am `<html>` entfernen, `theme-color` zurück auf `#fbf6ec`, Test in `tests/basis.test.cjs` und Fingerabdruck in `tests/wichtel-landing.test.cjs` mitziehen. Service Worker v168.
 
 **25. November, Lauf 07:28-axj8:** UNICORN-203 (Felix): Übersicht, Impressum und Datenschutz neutral in Graphit über `<html data-thema="plattform">` (Block in `basis.css`). Was zu einem Abenteuer gehört (Kachel, Bühne, „Deine Party“, Seite des Abenteuers), trägt `data-welt="<id>"` und bekommt dessen Akzent zurück (`einhorn` violett, `wichtel` Kerzengold). Neue Abenteuer-Kacheln immer mit `data-welt`. Wichtel-Kachel in der Übersicht kommt mit PR #281 (UNICORN-183, muss main einmischen). UNICORN-199: Landingpage `/wichtel/` mit „ihr“, Kachelbildern (`wichtel/kacheln/`) und „Kurz reinhören“. UNICORN-202: Generalprobe prüft Trailer, Vorschaubild und og:image (17 Schritte). Die Generalprobe startet nach dem Cloudflare-Lauf nicht von selbst; nach einem Merge von Hand anstoßen (Actions → Generalprobe). Service Worker v166.

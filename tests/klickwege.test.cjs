@@ -60,6 +60,17 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu(); await p.goto(W+'#tour', {waitUntil:'commit'}); await p.waitForURL(/spiel\.html/, {waitUntil:'commit'});
   ok(true, 'alter #tour-Link → Spiel');
 
+  // 6b) Wichtel begonnen (UNICORN-204): Startadresse → Wichtel-Seite; nur angesehen (Schritt 0) → Landingpage; Party geht vor
+  const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2026-12-01', letzter:'2026-12-24', eigene:{}, vorbNr:null};
+  p=await neu({'sj.wichtel':WICHTEL}); await p.goto(W); await p.waitForURL(/wichtel\.html/);
+  ok(pfad(p.url())==='wichtel.html', 'Startadresse mit Wichtel-Stand → Wichtel-Seite');
+  ok(await p.evaluate(()=>{ const s=document.createElement('script'); s.src='weg.js'; document.head.appendChild(s); return new Promise(r=>{ s.onload=()=>r(Weg.heim()); }); })==='wichtel.html', 'Zuhause mit Wichtel-Stand, ohne Party → Wichtel-Seite');
+  p=await neu({'sj.wichtel':Object.assign({}, WICHTEL, {schritt:0})}); await p.goto(W); await p.waitForURL(/landing\.html/);
+  ok(true, 'Startadresse mit Wichtel nur angesehen (Schritt 0) → Landingpage');
+  p=await neu({'sj.wichtel':WICHTEL, 'sj.party.einhorn':PARTY}); await p.goto(W); await p.waitForURL(/party\.html/);
+  ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Wichtel und Einhorn-Party → Party (wie bisher)');
+  ok(await p.evaluate(()=>Weg.heim())==='party.html?thema=einhorn', 'Zuhause mit Party bleibt Party');
+
   // 7) Katalog: „Party planen“ ohne Party startet mit dem Planer, mit Route „Weiter zur Party“ statt „Spiel öffnen“
   p=await neu(); await p.goto(B);
   await p.waitForFunction(()=>[...document.querySelectorAll('a')].some(a=>/Party planen/.test(a.textContent+a.getAttribute('aria-label'))), null, {timeout:8000}).catch(()=>{});   // Katalog baut sich nach dem Laden auf, feste 400 ms reichten auf GitHub nicht immer
