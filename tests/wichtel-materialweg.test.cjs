@@ -75,6 +75,8 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     ok(/Alles kaufen/.test(await p.locator('#plan-zeile').innerText()) && /Mini-Garten/.test(await p.locator('#plan').innerText()), 'Wechsel in Schritt 2: Zeitplan folgt (Alles kaufen, Mini-Garten bestellen)');
     // Stelle 2: Material besorgen
     await p.click('#material');
+    ok(await p.locator('#wege').isHidden() && /Alles kaufen/.test(await p.locator('#mat-weg-text').innerText()), '„Material besorgen“: Zeile nennt den Weg, Karten erst nach „Ändern“ (UNICORN-208)');
+    await p.click('#mat-weg-aendern');
     ok(JSON.stringify(await bau(p,'#wege'))===JSON.stringify(bau1), '„Material besorgen“: dasselbe Bauteil wie in Schritt 2');
     ok(JSON.stringify(await werteText(p,'#wege'))===JSON.stringify(werte1), '„Material besorgen“: dieselben Werte');
     ok(await p.locator('#kauf li[data-id]').count()===11 && await p.locator('[data-weg=kaufen]').getAttribute('aria-pressed')==='true', '„Material besorgen“: Alles kaufen, 11 Teile');
@@ -102,7 +104,7 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     ok(await breit(p), '„Vorbereiten“, Handy: nichts ragt heraus');
     await p.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'wichtel-materialweg-vorbereiten.png'), fullPage:true}).catch(()=>{});
     await p.click('#vorb-material');
-    ok(await p.locator('#kauf li[data-id]').count()===4 && await p.locator('[data-weg=gemischt]').getAttribute('aria-pressed')==='true', 'Wechsel in „Vorbereiten“: Material-Liste folgt (4 Teile)');
+    ok(await p.locator('#kauf li[data-id]').count()===4 && /Gemischt/.test(await p.locator('#mat-weg-text').innerText()), 'Wechsel in „Vorbereiten“: Material-Liste folgt (4 Teile)');
     await p.click('#s-material [data-zurueck]'); await p.click('#vorb-plan');
     ok(/Gemischt/.test(await p.locator('#plan-zeile').innerText()) && /Bestellen bis/.test(await p.locator('#plan').innerText()), 'Wechsel in „Vorbereiten“: Zeitplan folgt');
     ok(await p.evaluate(()=>window.__ohneNeuladen===1), 'Alles ohne Neuladen');
@@ -137,6 +139,7 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     let gut=0;
     for(const id of ids){
       const a=M.artikel.find(x=>x.id===id), nr=a.nr==='alle' ? 1 : a.nr;
+      await p.click('#kauf li[data-id="'+id+'"] details.selbst > summary');   // „Oder selbst machen“ aufklappen (UNICORN-208)
       await p.click('#kauf li[data-id="'+id+'"] [data-selbst-zu]');
       const da=await p.waitForFunction(i=>{ const z=document.querySelector('#bast [data-selbst="'+i+'"]'); if(!z) return false; const r=z.getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight && z.classList.contains('gezeigt') && document.activeElement===z; }, id, {timeout:4000}).then(()=>true, ()=>false);
       const z=await p.$eval('#bast [data-selbst="'+id+'"]', (e)=>({ nr:+e.closest('li').getAttribute('data-nr'), text:e.textContent, link:(e.querySelector('a.vorlage')||{}).href||'' })).catch(()=>null);
