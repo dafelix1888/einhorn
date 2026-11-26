@@ -37,6 +37,30 @@
    "heldBild": "themen/einhorn/figuren/funkel.svg"
   },
   {
+   "id": "wichtel",
+   "status": "verfuegbar",
+   "art": "geschichten",
+   "ab": "2026-11-25",
+   "titel": "Wichtel Bommi",
+   "untertitel": "8 Wichtelgeschichten im Advent",
+   "held": "Bommi, der Wichtel",
+   "kurz": "Ein Wichtel zieht bei euch ein. An den Tagen, die ihr aussucht, hat Bommi etwas angestellt: Die Kinder sehen die Geschichte als kurzes Video oder Bilderbuch und finden am Morgen, was er hinterlassen hat.",
+   "alter": "3 bis 8 Jahre",
+   "altersgruppen": [
+    "3-6",
+    "6-10"
+   ],
+   "orte": [
+    "drinnen"
+   ],
+   "dauer": "8 Geschichten, je etwa 5 Minuten",
+   "minuten": 5,
+   "cover": "themen/wichtel/einstieg.jpg",
+   "farbe": "#B91C1C",
+   "preis": "Kostenlos",
+   "ziel": "wichtel.html"
+  },
+  {
    "id": "piraten",
    "status": "bald",
    "titel": "Käpt’n Kringels Schatz",

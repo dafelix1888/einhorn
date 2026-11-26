@@ -204,9 +204,26 @@
     return { daten:daten, hochladen:!gleich, vomKonto:vomKonto };
   }
 
+  // Stand für die Kachel in der Übersicht „Alle Abenteuer“ (UNICORN-183). Braucht nur sj.wichtel und sj.wichtel.gespielt,
+  // keine Dateien, damit die Übersicht ihn sofort zeigt (ohne Springen). Noch nichts begonnen: null.
+  function stand(wahl, gespielt, heute){
+    var g=(gespielt||[]).map(Number).filter(function(n){ return n>=1 && n<=8; });
+    var hatWahl=!!(wahl && wahl.nr && gueltig(wahl.erster) && gueltig(wahl.letzter));
+    if(!hatWahl){
+      if(g.length) return { gespielt:g.length, von:8, text:g.length+' von 8 Bommeln' };
+      return wahl && +wahl.schritt>0 ? { gespielt:0, von:8, text:'Begonnen · weiter mit der Auswahl' } : null;
+    }
+    var nrs=auswahl(wahl.nr), auto=tage(nrs, { erster:wahl.erster, letzter:wahl.letzter, sonntage: wahl.paket==='advent' });
+    var zeilen=nrs.map(function(nr){ var e=wahl.eigene && wahl.eigene[nr]; return { nr:nr, datum: gueltig(e)?e:auto[nr] }; });
+    var f=fortschritt(zeilen, g), n=naechste(zeilen, heute, g);
+    var text=!f.gespielt && n ? 'Geplant · Geschichte '+n.nr+' am '+kurz(n.datum)
+      : f.text+(n ? ' · weiter mit Geschichte '+n.nr+' am '+kurz(n.datum) : ' · alle gespielt');
+    return { gespielt:f.gespielt, von:f.von, text:text, naechste: n ? n.nr : null };
+  }
+
   function euro(x){ return x.toFixed(2).replace('.',',').replace(',00','')+' €'; }
 
   var WK={ saison:saison, advent:advent, paket:paket, welchesPaket:welchesPaket, auswahl:auswahl, tage:tage, plan:plan, kurz:kurz, plus:plus, euro:euro, gueltig:gueltig, medien:medien, heutige:heutige, einkauf:einkauf, link:link, fortschritt:fortschritt, dran:dran, vorbereitung:vorbereitung, braucheKonto:braucheKonto, abgleich:abgleich, termine:termine,
-    wegWerte:wegWerte, wegWechsel:wegWechsel, naechste:naechste };
+    wegWerte:wegWerte, wegWechsel:wegWechsel, naechste:naechste, stand:stand };
   if(typeof module!=='undefined' && module.exports) module.exports=WK; else wurzel.WichtelKern=WK;
 })(this);

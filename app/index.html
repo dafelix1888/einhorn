@@ -54,6 +54,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .saison .s-text{min-width:0;flex:1}
 .saison b{display:block;font-size:1.15rem}
 .saison .s-zeile{display:block;color:var(--leise);font-size:.95rem;margin:2px 0 8px}
+.saison .s-stand{display:block;color:var(--text);font-weight:600;font-size:.95rem;margin:-4px 0 10px}
 .saison .s-unten{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .saison .s-knopf{background:var(--akzent);color:var(--auf-akzent);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.92rem}
 .saison small{color:var(--leise);font-size:.8rem}
@@ -64,6 +65,9 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .kachel.bald img{filter:saturate(.55) brightness(.7)}
 .kachel h3{font-size:1.05rem;margin:12px 0 4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kachel p{margin:0;color:var(--leise);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Stand je Abenteuer (UNICORN-183): kommt sofort aus dem Gerät, deshalb springt nichts */
+.kachel p.stand{color:var(--text);font-weight:600;margin-top:4px}
+.kompakt .stand{color:var(--text)!important;font-weight:600}
 .marke-oben{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700}
 .marke-oben.frei{background:var(--gut);color:var(--auf-gut)}
 .spielknopf{position:absolute;right:10px;bottom:10px;width:52px;height:52px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);border:0;display:grid;place-items:center;box-shadow:0 8px 16px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:all var(--dauer-mittel)}
@@ -190,7 +194,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .kompakt{display:flex;align-items:center;gap:10px;background:var(--karte);border-radius:16px;padding:10px 12px 10px 10px}
 .reihe-bald .kompakt a{flex:1;display:flex;align-items:center;gap:12px;min-width:0;text-decoration:none;color:inherit}
 .reihe-bald .kompakt img{width:72px;height:72px;border-radius:12px;filter:none;flex:0 0 auto}
-.reihe-bald .kompakt b{display:block;font-size:1.02rem;margin:0;white-space:normal}
+.reihe-bald .kompakt b{display:block;font-size:1.02rem;margin:0;white-space:normal;color:var(--text)}
 .reihe-bald .kompakt span span{display:block;color:var(--leise);font-size:.84rem;line-height:1.3}
 .kompakt .probeknopf{border-color:var(--leise);color:var(--text)}
 .bald-unter{margin:-6px 0 12px;color:var(--leise);font-size:.9rem}
@@ -255,6 +259,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 <script src="party.js"></script>
 <script src="konto.js"></script>
 <script src="kopf.js"></script>
+<script src="wichtel-kern.js"></script>
 <script>
 (function(){
   'use strict';
@@ -274,7 +279,21 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   function thema(id){ return THEMEN.filter(function(t){ return t.id===id; })[0]; }
   function verfuegbar(t){ return t.status==='verfuegbar'; }
   function dauerMin(t, p){ var d=(TOUR[t.id]||{}).dauer||{}; if(!p || !p.strecke) return t.minuten; return (d.stationenMinuten||35)+Math.round(p.strecke/(d.meterProMinute||35)); }
-  function zielLink(t){ return 'party.html?thema='+t.id; }
+  function zielLink(t){ return t.ziel || 'party.html?thema='+t.id; }
+  // Abenteuer ohne Tour (Wichtel, Art „geschichten“) haben ein eigenes Ziel und keine tour.json (UNICORN-183).
+  function hatTour(t){ return !!t.tour; }
+  function heuteIso(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  // „ab“ im Katalog: vorher unsichtbar, außer mit ?vorschau=1 (Abnahme vor dem Start).
+  function sichtbar(t){ return !t.ab || heuteIso()>=t.ab || /[?&]vorschau=1(&|$)/.test(location.search); }
+  // Stand auf der Kachel (UNICORN-183): Wichtel aus sj.wichtel, Schatzsuche aus Party und Route. Ohne Stand leer.
+  function stand(t){
+    if(t.id==='wichtel'){ var W=window.WichtelKern; if(!W || !W.stand) return ''; try{ var s=W.stand(lies('sj.wichtel'), lies('sj.wichtel.gespielt'), heuteIso()); return s ? s.text : ''; }catch(e){ return ''; } }
+    if(!hatTour(t)) return '';
+    var pa=party(t.id);
+    if(pa && TOUR[t.id]){ var l=Party.aufgaben(pa, TOUR[t.id], plan(t.id)), n=Party.naechste(l), f=l.filter(function(a){ return a.fertig; }).length;
+      return f+' von '+l.length+' Schritten'+(n ? ' · als Nächstes: '+n.titel : ' · alles bereit'); }
+    return plan(t.id) ? 'Route geplant · als Nächstes: Party' : '';
+  }
   function party(id){ return Party.lesen(id); }
   // Eine Reihenfolge wie auf der Landingpage (UNICORN-25): erst Route, dann Party. Mit Route oder Party direkt zur Party.
   function ziel(id){ return party(id)||plan(id) ? 'party.html?thema='+id : 'planer.html?thema='+id; }
@@ -342,7 +361,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     }
     var t=THEMEN.filter(function(x){ return plan(x.id); })[0];
     if(!t){
-      var e=THEMEN.filter(verfuegbar)[0];
+      var e=THEMEN.filter(verfuegbar).filter(hatTour)[0];
       return '<h2>Deine nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
         '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Name, Datum und Kinderzahl eingeben, dann die Route ab eurer Haustür. In rund 15 Minuten steht der Plan.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Party planen</a></div></div>';
     }
@@ -368,23 +387,30 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   }
   function kachel(t){
     var frei=verfuegbar(t);
-    return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" href="#/abenteuer/'+t.id+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
+    var st=frei ? stand(t) : '';
+    return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
       '<span class="marke-oben'+(frei&&t.preis==='Kostenlos'?' frei':'')+'">'+(frei?esc(t.preis||'Verfügbar'):'Bald')+'</span>'+
       (frei?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
-      '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p></a>';
+      '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+'</a>';
   }
+  // Das Abenteuer der Saison-Kachel steht nicht noch einmal im Katalog, solange die Saison läuft (UNICORN-183, COO 25.11.).
+  // Beim Suchen ist die Saison-Kachel weg, dann steht es wieder in der Liste.
+  function inSaison(t){ return !!(SAISON && !suche && SAISON.welt===t.id); }
   function saisonHtml(){
     var x=SAISON; if(!x || suche) return '';
+    var tw=x.welt && thema(x.welt), st=tw && verfuegbar(tw) ? stand(tw) : '';   // Stand aus der Katalog-Kachel wandert hierher
     // Schon begonnen (Stand mit Schritt > 0)? Dann direkt auf die eigene Seite statt in die Werbung (UNICORN-204)
-    var ziel=x.ziel; if(x.zielMitStand && x.stand){ try{ var st=JSON.parse(localStorage.getItem(x.stand)); if(st && +st.schritt>0) ziel=x.zielMitStand; }catch(e){} }
+    var ziel=x.ziel; if(x.zielMitStand && x.stand){ try{ var w=JSON.parse(localStorage.getItem(x.stand)); if(w && +w.schritt>0) ziel=x.zielMitStand; }catch(e){} }
+    var drin=ziel!==x.ziel;   // schon begonnen: Knopf „Weiter“ statt „Ansehen“
     return '<a class="saison"'+(x.welt?' data-welt="'+esc(x.welt)+'"':'')+' href="'+esc(ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
       '<span class="s-text"><b>'+esc(x.titel)+'</b><span class="s-zeile">'+esc(x.zeile||'')+'</span>'+
-      '<span class="s-unten"><span class="s-knopf">'+esc(x.knopf||'Ansehen')+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
+      (st?'<span class="s-stand">'+esc(st)+'</span>':'')+
+      '<span class="s-unten"><span class="s-knopf">'+esc(drin?'Weiter':(x.knopf||'Ansehen'))+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
   }
   function startZeigen(){
     var h=new Date().getHours(), gruss=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
     var geplant=THEMEN.filter(function(t){ return party(t.id) || plan(t.id); });
-    var l=THEMEN.filter(passt), da=l.filter(verfuegbar), bald=l.filter(function(t){ return !verfuegbar(t); });
+    var l=THEMEN.filter(passt).filter(function(t){ return !inSaison(t); }), da=l.filter(verfuegbar), bald=l.filter(function(t){ return !verfuegbar(t); });
     var chips=[['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen'],['3-6','3–6 Jahre'],['6-10','6–10 Jahre']];
     $('haupt').innerHTML='<div class="inhalt'+(suche?' sucht':'')+'">'+handyHtml()+'<div class="desk">'+
       '<p class="gruss">'+gruss+'</p>'+saisonHtml()+
@@ -420,7 +446,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
         '</section>';
     }
     h+=saisonHtml();   // ganz vorn; wer schon eine Party plant, behält „Deine Party“ oben (UNICORN-146)
-    var t=THEMEN.filter(verfuegbar)[0];
+    var t=THEMEN.filter(verfuegbar).filter(hatTour)[0];
     if(t && tp){
       h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Dein Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button>':'')+'</div></section>';
@@ -435,6 +461,10 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, 21 Sek.</span>':'')+'</div></div></section>'+
         '<div class="zahlen"><div><b>15 Min.</b><span>zum Planen</span></div><div><b>6</b><span>Schritte bis zur Party</span></div><div><b>'+(tour.dauer&&tour.dauer.minuten||t.minuten)+' Min.</b><span>Abenteuer</span></div></div>';
     }
+    // Weitere spielbare Abenteuer (Wichtel, UNICORN-183) kompakt darunter, mit Stand; ein Tipp führt hinein.
+    var weitere=THEMEN.filter(function(x){ return verfuegbar(x) && x!==t && !(tp && x===tp) && !inSaison(x); });
+    if(weitere.length) h+='<section class="reihe-bald" aria-label="Weitere Abenteuer"><h2>Auch spielbar</h2>'+weitere.map(function(x){ var st=stand(x);
+      return '<div class="kompakt" style="margin-bottom:10px"><a href="'+esc(x.ziel||'#/abenteuer/'+x.id)+'"><img src="'+x.cover+'" alt=""><span style="min-width:0"><b>'+esc(x.titel)+'</b><span>'+esc(x.untertitel)+'</span><span class="'+(st?'stand':'')+'">'+esc(st||(x.alter+' · '+(x.preis||'')))+'</span></span></a></div>'; }).join('')+'</section>';
     var bald=THEMEN.filter(function(x){ return !verfuegbar(x); });
     var baldHtml=bald.length ? '<section class="reihe-bald"><h2>Bald auf Schatzweg</h2><p class="bald-unter">'+bald.length+' weitere Abenteuer sind in Arbeit. Tipp drauf und schau, was kommt.</p><div class="band">'+bald.map(function(x){
       return '<a href="#/abenteuer/'+x.id+'"><img src="'+x.cover+'" alt="" loading="lazy"><b>'+esc(x.titel)+'</b><span>'+esc(x.alter)+'</span></a>';
@@ -465,6 +495,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   // ---------- Detailseite ----------
   function detailZeigen(id){
     var t=thema(id); if(!t){ location.hash='#/'; return; }
+    if(t.ziel && verfuegbar(t)){ location.replace(t.ziel); return; }   // eigenes Ziel (Wichtel): direkt hinein, ohne Zwischenseite
     var tour=TOUR[id], p=plan(id), gemerkt=merkliste().indexOf(id)>=0;
     var h='<div data-welt="'+t.id+'" style="--farbe:'+t.farbe+'">'+
       '<div class="held"><img src="'+t.cover+'" alt=""><div><div class="art">Schatzsuche'+(verfuegbar(t)?'':' · bald verfügbar')+'</div><h1>'+esc(t.titel)+'</h1>'+
@@ -547,9 +578,9 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 
   try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js'); }catch(e){}
   j('themen/index.json').then(function(ix){
-    THEMEN=ix.themen;
+    THEMEN=ix.themen.filter(sichtbar);
     SAISON=ix.saison && ix.saison.ziel ? ix.saison : null;
-    return Promise.all(THEMEN.filter(verfuegbar).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
+    return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
   }).then(function(){ zeigen(); gaesteHolen(); })['catch'](function(e){ $('haupt').innerHTML='<p class="leer" style="margin:24px">Katalog lässt sich nicht laden: '+esc(e.message)+'</p>'; });
 })();
 </script>
