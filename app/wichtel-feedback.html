@@ -85,6 +85,7 @@ if(window.Kopf && window.Konto) Kopf.anmelden=function(){ Konto.fenster(document
     Konto.meinungGeben(wahl, text, 'wichtel', m).then(function(ok){
       if(ok===false){ throw new Error('abgelehnt'); }
       document.getElementById('form').hidden=true; document.getElementById('danke').hidden=false;
+      try{ localStorage.setItem('sj.wichtel.feedback', '1'); }catch(e){}   // Abschluss-Karte fragt dann nicht mehr (UNICORN-220)
       // Messung (UNICORN-140): nur Sterne und welche Mail, nie der Text
       if(window.WichtelMessung) WichtelMessung.messen('wichtel_feedback_sent', {sterne:wahl, mail:m==='nach-schluss'?2:1}, 'feedback');
     })['catch'](function(){ senden.disabled=false; hinweis.textContent='Das hat nicht geklappt. Bitte versucht es gleich noch einmal.'; });
