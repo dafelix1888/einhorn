@@ -11,6 +11,12 @@ const teil=sql.slice(sql.indexOf('Feedback-Mails mit freiwilligem Beitrag'));
 ok(teil.length>1000 && teil.includes('create or replace function public.wichtel_feedback('), 'Funktion wichtel_feedback ist da');
 ok(/w\.erinnern and w\.abbestellt is null/.test(teil), 'Nur Konten mit Häkchen und ohne Abbestellung');
 ok(/r\.anzahl >= 3/.test(teil) && /'gespielt' @> '\[8\]'/.test(teil), 'Mail 1 ab drei gespielten Geschichten, Mail 2 nach Geschichte 8');
+// Passend zum Zeitplan (UNICORN-222): Mail 1 ab dem dritten Termin, Mail 2 ab dem letzten, ohne Termine wie bisher
+ok(/heute date := \(now\(\) at time zone 'Europe\/Berlin'\)::date;/.test(teil), 'Heute in deutscher Zeit');
+ok(/order by d offset 2 limit 1\) as dritter/.test(teil) && /select max\(d\)::date from jsonb_each_text/.test(teil) && teil.includes("jsonb_typeof(w.daten->'termine') = 'object'"), 'Dritter und letzter Termin aus daten.termine');
+ok(/if r\.schluss and \(r\.letzter is null or r\.letzter <= heute\) then\s*art := 'feedback2';/.test(teil), 'Mail 2 erst ab dem letzten Termin, ohne Termine sofort');
+ok(/elsif r\.anzahl >= 3 and not r\.mail1_raus and \(r\.dritter is null or r\.dritter <= heute\) then/.test(teil), 'Mail 1 erst ab dem dritten Termin, ohne Termine sofort');
+ok(/where \(x\.schluss and \(x\.letzter is null or x\.letzter <= heute\)\)\s*or \(x\.anzahl >= 3 and not x\.mail1_raus and \(x\.dritter is null or x\.dritter <= heute\)\)\s*order by x\.owner\s*limit 150/.test(teil), 'Wer noch wartet, belegt keinen der 150 Plätze');
 ok(/insert into public\.wichtel_mails \(owner, art, nr\) values \(r\.owner, art, 0\) on conflict do nothing;\s*if not found then continue;/.test(teil), 'Jede Mail höchstens einmal je Konto');
 ok(/if art = 'feedback2' then insert into public\.wichtel_mails \(owner, art, nr\) values \(r\.owner, 'feedback1', 0\)/.test(teil), 'Nach Mail 2 kommt keine Mail 1 mehr');
 ok(teil.includes("'Drei Bommel an der Kette! Wie gefällt es euch?'") && teil.includes("'Bommi ist auf dem Heimweg. Danke!'"), 'Betreffs von Marketer');
