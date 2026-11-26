@@ -243,7 +243,7 @@ ok(/@view-transition\s*\{\s*navigation:\s*auto/.test(kind) && /prefers-reduced-m
     ok(await imFenster(p, '#ende') && await imFenster(p, '#fertig') && await imFenster(p, '#noch-einmal'), name + ': Schluss-Seite mit „Fertig“ und „Noch einmal“ ganz im Fenster');
     ok(await p.evaluate(() => [...document.querySelectorAll('#ende .teil')].every(t => t.scrollHeight <= t.clientHeight + 1)), name + ': Schluss-Seite ohne Scrollen');
     ok((await p.locator('#kette-zahl').innerText()) === '1 von 3 Bommeln' && await p.locator('#kette .kb').count() === 3 && await p.locator('#kette .kb.leer').count() === 2, name + ': Bommel an der Kette, „1 von 3 Bommeln“ (Paket Klein)');
-    ok((await p.locator('#satz').innerText()) === 'Wo ein Bommel liegt, war ich da.' && (await p.locator('#mitmachen').innerText()).includes('Willkommensschild'), name + ': Satz der Figur und Mitmach-Aufgabe');
+    ok((await p.locator('#satz').innerText()) === 'Wo ein Bommel liegt, war ich da.' && (await p.locator('#mitmachen').innerText()).includes('Schild für meine Tür'), name + ': Satz der Figur und Mitmach-Aufgabe');
     ok(await verschiebung(p, start) === 0, name + ': Layout-Verschiebung 0 bis zur Schluss-Seite');
     const done = await p.evaluate(() => window.wichtelMessung.filter(e => e.name === 'wichtel_story_completed' && e.props.format === 'bilder').length);
     ok(done === 1, name + ': wichtel_story_completed (bilder) genau einmal');

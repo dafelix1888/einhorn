@@ -62,7 +62,7 @@ const textIst=(p,re)=>p.waitForFunction(r=>new RegExp(r).test(document.getElemen
     for(let i=0;i<5;i++) await p.click('#weiter').catch(()=>{});
     await p.waitForFunction(()=>!document.getElementById('ende').hidden, null, {timeout:5000}).catch(()=>{});
     ok(await p.locator('#weiter').isDisabled() && await sichtbar(p,'ende'), name+': nach Bild 5 die Schluss-Seite mit Bommel und Mitmach-Aufgabe');
-    ok((await p.locator('#mitmachen').innerText()).includes('Willkommensschild'), name+': Mitmach-Aufgabe steht da');
+    ok((await p.locator('#mitmachen').innerText()).includes('Schild für meine Tür'), name+': Mitmach-Aufgabe steht da');
     ok((await p.locator('#satz').innerText())==='Wo ein Bommel liegt, war ich da.', name+': fester Schluss-Satz');
     ok(JSON.stringify(await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.wichtel.gespielt'))))==='[1]', name+': Geschichte 1 gilt als gespielt');
     const n=await namen(p);
