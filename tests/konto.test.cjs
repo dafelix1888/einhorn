@@ -1,7 +1,7 @@
 // Konto und geschützte Links gegen ein nachgebautes Supabase (im Speicher, mit Eigentümer-Prüfung wie RLS)
 const { chromium } = require('playwright');
 const S='https://test.supabase.co', B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
-const db={parties:{}, links:{}, aufbau:{}, namen:{}}, mails=[];
+const db={parties:{}, links:{}, aufbau:{}, namen:{}, wichtel:{}}, mails=[];
 require('../app/namen-kern.js'); const NK=globalThis.NamenKern, NV=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'..','app/themen/einhorn/tour.json'),'utf8')).namenSaetze;
 let stimmeAus=true;   // erst ohne Schlüssel (UNICORN-8)
 function nutzer(req){ const a=req.headers()['authorization']||''; return a.startsWith('Bearer AT-') ? 'U-'+a.slice(10) : null; }
@@ -36,6 +36,11 @@ async function mock(route){
     if(m==='POST'){ const alt=db.parties[body.id]; if(alt && alt.owner!==me) return j(403,{message:'rls'}); db.parties[body.id]={...body, owner:me, aktualisiert:Date.now()}; return j(201); }
     if(m==='GET') return j(200, Object.values(db.parties).filter(p=>p.owner===me));
     if(m==='DELETE'){ const id=u.searchParams.get('id').slice(3); if(db.parties[id]&&db.parties[id].owner===me){ delete db.parties[id]; for(const k in db.links) if(db.links[k].party_id===id) delete db.links[k]; } return j(204); }
+  }
+  if(u.pathname==='/rest/v1/wichtel'){   // UNICORN-211: Schalter „Bommi darf mich per Mail erinnern“ aus „Mein Bereich“
+    if(m==='PATCH'){ const o=(u.searchParams.get('owner')||'').slice(3); if(o!==me) return j(403,{message:'rls'}); if(db.wichtel[me]) Object.assign(db.wichtel[me], body); return j(204); }
+    if(m==='POST'){ db.wichtel[me]={...(db.wichtel[me]||{}), ...body, owner:me}; return j(201); }
+    if(m==='GET') return j(200, db.wichtel[me]?[db.wichtel[me]]:[]);
   }
   if(u.pathname==='/rest/v1/links'){
     if(m==='POST'){ for(const l of body){ const p=db.parties[l.party_id]; if(!p||p.owner!==me) return j(403,{message:'rls'}); const alt=db.links[l.token]; if(alt&&alt.owner!==me) return j(403,{}); db.links[l.token]={...l, owner:me}; } return j(201); }
@@ -214,6 +219,43 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await a.click('#zum-ueberblick');
   await a.evaluate(()=>{ window.confirm=()=>true; }); await a.locator('#loeschen').click(); await a.waitForTimeout(800);
   pruefe(Object.keys(db.parties).length===0 && Object.keys(db.links).length===0, 'Party löschen löscht auch auf dem Server');
+
+  // „Mein Bereich“ je Abenteuer (UNICORN-211): Party und Wichtel getrennt, Party löschen mit Rückfrage
+  {
+    const wahl={schritt:5, paket:'klein', nr:[1,2,3], szenario:'gemischt', erster:'2030-12-01', letzter:'2030-12-22', eigene:{}};
+    const m=await geraet(); await m.goto(B);
+    await m.evaluate(([p,pl,w])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn',JSON.stringify(p)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(pl)); localStorage.setItem('sj.wichtel',JSON.stringify(w)); localStorage.setItem('sj.wichtel.gespielt','[1]'); }, [party, plan, wahl]);
+    await m.goto(B+'party.html?thema=einhorn'); await m.waitForTimeout(500);
+    await m.evaluate(()=>Konto.codePruefen('bereich@test.de','123456')); await m.evaluate(()=>Konto.sync('einhorn', true));
+    db.wichtel['U-bereich@test.de']={owner:'U-bereich@test.de', daten:{}, erinnern:false};
+    await m.goto(B); await m.waitForTimeout(500);
+    await m.click('.kopfzeile .kopf-konto'); await m.waitForSelector('dialog.konto-dlg .mb', {timeout:5000});
+    const h3=await m.locator('.mb h3').allInnerTexts();
+    pruefe(h3.some(t=>/Eure Party/i.test(t)) && h3.some(t=>/Euer Wichtel/i.test(t)) && h3.some(t=>/Eure Daten/i.test(t)), 'Mein Bereich: Abschnitte „Eure Party“, „Euer Wichtel“, „Eure Daten“');
+    pruefe(/^Bommi\s+1 von \d Bommeln/.test(await m.locator('[data-mb-wichtel]').innerText()) && /wichtel\.html#vorbereiten$/.test(await m.locator('[data-mb-wichtel]').getAttribute('href')), 'Wichtel-Zeile mit Stand führt zu „Vorbereiten“');
+    await m.locator('#mb-erinnern').check(); await m.waitForTimeout(600);
+    pruefe(db.wichtel['U-bereich@test.de'].erinnern===true && await m.evaluate(()=>JSON.parse(localStorage.getItem('sj.wichtel.erinnern'))===true), 'Schalter „Bommi darf mich per Mail erinnern“ speichert im Konto und auf dem Gerät');
+    await m.screenshot({path:'konto-bereich.png'});
+    // Party löschen: fragt nach, „Behalten“ ändert nichts
+    await m.click('[data-mb="loeschen"]');
+    pruefe(/Emmas Party wirklich löschen\? Gäste-Links gehen dann nicht mehr\./.test(await m.locator('.mb-frage').innerText()), 'Party löschen fragt mit Namen nach');
+    await m.click('[data-mb="behalten"]');
+    pruefe(await m.locator('.mb-frage').count()===0 && await m.evaluate(()=>!!Party.lesen('einhorn')) && Object.keys(db.parties).length===1, '„Behalten“ ändert nichts');
+    await m.click('[data-mb="loeschen"]'); await m.click('[data-mb="weg"]'); await m.waitForTimeout(800);
+    pruefe(await m.evaluate(()=>!Party.lesen('einhorn')) && Object.keys(db.parties).length===0, '„Löschen“ löscht die Party auf dem Gerät und im Konto');
+    pruefe(/Party gelöscht/.test(await m.locator('.mb').innerText()) && !(await m.locator('.mb h3').allInnerTexts()).some(t=>/Eure Party/i.test(t)) && await m.locator('[data-mb-wichtel]').count()===1, 'Danach: Hinweis „Party gelöscht“, Wichtel bleibt');
+    // Nur Wichtel: kein leerer Party-Abschnitt; Klickweg Übersicht → Konto → Wichtel (2 Tipps)
+    await m.click('[data-mb="zu"]'); await m.waitForTimeout(800);
+    await m.click('.kopfzeile .kopf-konto'); await m.waitForSelector('dialog.konto-dlg .mb', {timeout:5000});
+    pruefe(!(await m.locator('.mb h3').allInnerTexts()).some(t=>/Eure Party/i.test(t)) && await m.locator('[data-mb="loeschen"]').count()===0, 'Nur Wichtel: kein Party-Abschnitt');
+    await m.click('[data-mb-wichtel]'); await m.waitForURL(/wichtel\.html#vorbereiten$/, {timeout:5000}).catch(()=>{});
+    pruefe(/wichtel\.html#vorbereiten$/.test(m.url()), 'Tipp auf „Euer Wichtel“ öffnet „Vorbereiten“');
+    // Ohne Wichtel: kein Wichtel-Abschnitt
+    const n=await geraet(); await n.goto(B); await n.evaluate(([p,pl])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn',JSON.stringify(p)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(pl)); }, [party, plan]);
+    await n.goto(B+'party.html?thema=einhorn'); await n.waitForTimeout(500);
+    await n.evaluate(()=>Konto.bereich('einhorn')); await n.waitForSelector('dialog.konto-dlg .mb');
+    pruefe(await n.locator('[data-mb-wichtel]').count()===0 && await n.locator('#mb-erinnern').count()===0 && (await n.locator('.mb h3').allInnerTexts()).some(t=>/Eure Party/i.test(t)), 'Nur Party: kein Wichtel-Abschnitt');
+  }
 
   // Ohne Server wie bisher
   const o=await geraet(false); await o.goto(B); await o.evaluate(([p,pl])=>{ localStorage.setItem('sj.party.einhorn',JSON.stringify(p)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(pl)); }, [party, plan]);
