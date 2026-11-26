@@ -1,5 +1,5 @@
 // Eine Kopfzeile für alle Eltern-Seiten (UNICORN-176): „Schatzweg“ (nach Hause), „Alle Abenteuer“ und der Konto-Knopf,
-// gleicher Aufbau und gleiche Höhe auf allen 8 Seiten beider Abenteuer, statisch im HTML, nicht im Druck,
+// gleicher Aufbau und gleiche Höhe auf allen Eltern-Seiten beider Abenteuer und der Plattform (Impressum, Datenschutz, Abbestellen: UNICORN-205), statisch im HTML, nicht im Druck,
 // nicht auf den Kinder-Ansichten. Ohne Server ist der Konto-Knopf weg, ohne Fehler.
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
@@ -19,6 +19,10 @@ const SEITEN=[
   ['druck.html', '/app/druck.html?thema=einhorn', '#drucken'],
   ['wichtel.html', '/app/wichtel.html', '#los'],
   ['wichtel-feedback.html', '/app/wichtel-feedback.html?m=1', '#senden'],
+  // Rechtliches und der Abbestell-Link aus der Mail (UNICORN-205): auch direkt geöffnet 1 Tipp zur Übersicht (Regel A0)
+  ['impressum.html', '/app/impressum.html', 'h1'],
+  ['datenschutz.html', '/app/datenschutz.html', 'h1'],
+  ['abbestellen.html', '/app/abbestellen.html', '#titel'],
 ];
 // Ohne Kopfzeile: Kinder-Ansichten und die Seite für den Vorausgeher (Helfer sehen nie den Katalog, UNICORN-25)
 const KINDER=[['spiel.html','/app/spiel.html?thema=einhorn'],['wichtel-kind.html','/app/wichtel-kind.html'],['vorausgeher.html','/app/vorausgeher.html?thema=einhorn']];
