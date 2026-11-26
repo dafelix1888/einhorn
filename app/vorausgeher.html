@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
 <title>Vorausgeher · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
+<link rel="stylesheet" href="basis.css"><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="dunkel.css">
 <style>
@@ -66,6 +66,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
 <script src="planer-kern.js"></script>
 <script src="party.js"></script>
 <script src="konto.js"></script>
+<script src="weg.js"></script>
 <script>
 (function(){
   'use strict';
@@ -130,7 +131,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
 
   // Grundgerüst einmal bauen; danach nur die Teile neu, die sich ändern (die Karte bleibt stehen)
   function geruest(){
-    $('seite').innerHTML=
+    $('seite').innerHTML=(selbst ? '<div class="oben"><a class="textknopf" href="party.html?thema='+thema+'" data-zurueck="party.html?thema='+thema+'">← Zurück</a></div>' : '')+   // Rückweg oben (UNICORN-178); fremde Vorausgeher haben keine Party hier
       '<div class="kopf"><b>'+(selbst?'Stationen aufbauen':'Vorausgeher')+'</b><span class="pille" id="start"></span></div>'+
       '<div class="balken" id="balken" role="img"></div>'+
       '<p class="unter">'+esc(party.kind&&party.kind.name?Party.genitiv(party.kind.name)+' Party · ':'')+(selbst?'Aufbauen ab '+Party.tourUhr(party,-75)+' Uhr. Mit der Tasche Station für Station aufbauen.':'Losgehen um '+Party.tourUhr(party,-20)+' Uhr. '+(drinnen?'Station 6 und 7 bei geschlossener Tür aufbauen.':'Mit der Tasche vorgehen und Station für Station aufbauen.'))+'</p>'+
@@ -231,7 +232,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
     if(Date.now()-letzte>8000){ letzte=Date.now(); zeichnen(); }               // alle paar Sekunden: Abstand und eigener Punkt
   }, function(){}, {enableHighAccuracy:true, maximumAge:5000});
   setInterval(function(){ if(tour) $('start').innerHTML=startText(); }, 30000);
-  fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; geruest(); zeichnen(); })
+  fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; geruest(); if(window.Weg) Weg.verdrahten(thema); zeichnen(); })
     ['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Stationen lassen sich gerade nicht öffnen.', text:'Öffnet die Seite einmal mit Internet, danach geht sie auch ohne.', roh:e, wo:'vorausgeher.html'}); });
 })();
 </script>
