@@ -38,7 +38,29 @@
       k.bereich(thema());
     }catch(e){ try{ if(root.FehlerMelden) root.FehlerMelden('Kopfzeile: '+(e && e.message), 'kopf.js'); }catch(x){} }
   }
+  // Heimkehren (UNICORN-187): „Schatzweg“ und „Alle Abenteuer“ springen zurück zur Übersicht, aus der man gekommen ist
+  // (gleiche Stelle, Bild der Kachel wandert zurück), statt sie neu zu laden. Nur mit Navigation API und nur, wenn die
+  // Übersicht (ohne #/abenteuer/…) vorher in diesem Tab offen war; sonst normaler Link.
+  function istUebersicht(u){ try{ var x=new URL(u, location.href); return x.origin===location.origin && /\/app\/(index\.html)?$/.test(x.pathname) && /^(#\/?)?$/.test(x.hash); }catch(e){ return false; } }
+  function frueher(){
+    try{
+      var n=root.navigation; if(!n || !n.entries || !n.currentEntry || typeof n.traverseTo!=='function') return null;
+      var l=n.entries(), i=n.currentEntry.index;
+      for(var j=i-1;j>=0;j--) if(l[j] && istUebersicht(l[j].url)) return l[j];
+    }catch(e){}
+    return null;
+  }
+  function heim(ev){
+    if(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a=ev.target && ev.target.closest && ev.target.closest('.kopfzeile a.kopf-marke, .kopfzeile a.kopf-link');
+    if(!a || /\/app\/(index\.html)?$/.test(location.pathname) || !istUebersicht(a.href)) return;   // in der Übersicht selbst: normaler Link
+    var e=frueher(); if(!e) return;
+    ev.preventDefault();
+    try{ root.navigation.traverseTo(e.key).finished['catch'](function(){ location.href=a.href; }); }catch(x){ location.href=a.href; }
+  }
+  K.heim=heim;
   try{
+    document.addEventListener('click', heim);
     document.addEventListener('click', function(ev){ var b=ev.target && ev.target.closest && ev.target.closest('.kopfzeile .kopf-konto'); if(b){ ev.preventDefault(); oeffnen(); } });
     root.addEventListener('konto', zeichnen);
     root.addEventListener('pageshow', zeichnen);

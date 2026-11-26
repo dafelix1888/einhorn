@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141416">
 <title>Schatzweg · Schatzsuchen zum Kindergeburtstag</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
+<link rel="stylesheet" href="basis.css"><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-187) */@media screen{html{background:#141416}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
 <style>
 /* Farben, Schrift, Fokus: basis.css (UNICORN-173). Übersicht bleibt bei 16 px. */
 html,body{height:100%}
@@ -601,10 +601,23 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       THEMEN=ix.themen.filter(sichtbar);
       SAISON=ix.saison && ix.saison.ziel ? ix.saison : null;
       return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
-    }).then(function(){ zeigen(); gaesteHolen(); })['catch'](function(e){
+    }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
       else $('haupt').innerHTML='<p class="leer" style="margin:24px">Die Abenteuer lassen sich gerade nicht laden. Bitte neu laden.</p>';
     });
+  }
+  // Heimkehren (UNICORN-187): Kommt man im Verlauf zurück und die Seite lädt neu, kommen die Kacheln erst nach dem Laden.
+  // Dann die gemerkte Stelle selbst wieder einnehmen (einmal, nur bei derselben Adresse).
+  var STELLE='sj.uebersicht.stelle', stelleDa=false;
+  addEventListener('pagehide', function(){ try{ sessionStorage.setItem(STELLE, JSON.stringify({h:location.hash, y:Math.round(scrollY)})); }catch(e){} });
+  function stelleZurueck(){
+    if(stelleDa) return; stelleDa=true;
+    try{
+      var zurueck=(window.navigation && navigation.activation && navigation.activation.navigationType==='traverse') ||
+        ((performance.getEntriesByType('navigation')[0]||{}).type==='back_forward');
+      var x=JSON.parse(sessionStorage.getItem(STELLE)||'null');
+      if(zurueck && x && x.h===location.hash && x.y>0 && Math.abs(scrollY-x.y)>10) scrollTo(0, x.y);
+    }catch(e){}
   }
   katalogLaden();
 })();

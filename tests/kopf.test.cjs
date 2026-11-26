@@ -92,7 +92,8 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   await p.click('.kopfzeile .kopf-marke'); await p.waitForTimeout(200);
   ok(new URL(p.url()).pathname==='/app/index.html' && /^#\/?$/.test(new URL(p.url()).hash), 'Übersicht: „Schatzweg“ bleibt auf der Übersicht ('+new URL(p.url()).hash+')');
   await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los');
-  await Promise.all([p.waitForURL(u=>new URL(u).pathname==='/app/'), p.click('.kopfzeile .kopf-link')]);
+  // War die Übersicht vorher offen, springt „Alle Abenteuer“ dorthin zurück (UNICORN-187), sonst öffnet es ./
+  await Promise.all([p.waitForURL(u=>/^\/app\/(index\.html)?$/.test(new URL(u).pathname)), p.click('.kopfzeile .kopf-link')]);
   ok(true, 'Bommi: „Alle Abenteuer“ führt zur Übersicht');
 
   // Nicht angemeldet: derselbe Bereich wie in der Übersicht; auf Bommis Seite Bommis Anmelde-Fenster
