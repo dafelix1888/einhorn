@@ -38,3 +38,17 @@ Drehbuch in `geschichten.json`, Abschnitt `trailer`. Keine neuen Clips: Schnitt 
 1. Satzpausen in Bommis Aufnahme messen: `ffmpeg -i ton.mp3 -af silencedetect=n=-35dB:d=0.25 -f null -`. Die Szenenlängen im Skript folgen diesen Pausen (Ton setzt nach 0,6 s ein).
 2. Szenen aus der Mitte eines Clips nehmen (Video-Sekunde 4 bis 27), nicht aus den Standbildern am Anfang und Ende. Hat ein Clip einen Papierrand (Geschichte 4, Clip 1), die Szene mit dem fünften Wert einzoomen (`1.32`).
 3. Jede Szene einzeln schneiden, dann aneinanderhängen, Ton getrennt mischen (alles mono 44,1 kHz). In einem einzigen ffmpeg-Aufruf mit allen Quellen bleibt ffmpeg hängen.
+
+## Aufbau-Bilder (UNICORN-219)
+
+Je Geschichte ein Beispiel-Bild für die Eltern: der fertige Aufbau, wie die Kinder ihn morgens finden. **Ohne Bommi und ohne andere Figuren.**
+
+- Modell: das billigste Bildmodell (`gemini-3.1-flash-image`), 9:16, 1K, eine Fassung. Als Stil-Vorlage Bild 1 derselben Geschichte anhängen (nur Stil, nicht die Figuren).
+- Beschreibung: derselbe Stil-Absatz wie bei den Bildern (Baustein „G1 Bild 1“), danach die Szene auf Englisch. Immer dazu: „Morning light in a real family home, seen from a child's eye level. No elf, no mouse, no characters, no people, no hands. Only the small objects listed.“ Nur Dinge aus `aufbau` und `material.json` dieser Geschichte.
+- Ablegen als `gN/gN-aufbau.jpg` (G1: `muster/g1-aufbau.jpg`), JPG 768 × 1376. In `geschichten.json` bei der Geschichte `"aufbauBild": true` setzen, dann `node stimmen/wichtel-dateien.cjs`. Test: `tests/wichtel-aufbau-bild.test.cjs`.
+- G1 Bild 5 taugt nicht: Bommi steht groß vor der Tür.
+
+Szenen:
+
+- **G1:** A tiny red elf door standing at the bottom of a wall on a wooden floor, a small cardboard box in front of it. A light dusting of powdered sugar on the floor, a child's slipper tipped over next to it. In front of the door a folded letter, a red wool string and one small red pompom.
+- **G2:** A small cookie tin standing open on the floor, a trail of cookie crumbs leading to a cupboard. One small white pompom lying next to the tin. Behind the cupboard edge half a cookie, a folded letter and a small light-brown pompom.

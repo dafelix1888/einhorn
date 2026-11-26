@@ -20,6 +20,7 @@
     FEST.forEach(function(u){ dazu(u); });
     (nrs||[]).map(Number).sort(function(a,b){ return a-b; }).forEach(function(nr){
       var m=WK.medien(nr); dazu(m.video); m.bilder.forEach(function(b){ dazu(b.bild); dazu(b.ton); });
+      if(m.aufbau && (!dateien || d[m.aufbau])) dazu(m.aufbau);   // Aufbau-Bild (UNICORN-219) nur, wenn es schon da ist (sonst bricht das Laden ab)
     });
     return l;
   }
