@@ -190,7 +190,7 @@
       if(onLaedt) return;
       details.keinNetz=false;
       var fertig=r[0] && !details.fehlendePakete.length;
-      zustand.offline=fertig;
+      zustand.offline=fertig; ON.merken(thema, fertig);   // für die Kachel der Übersicht
       details.on=fertig ? ON.texte('fertig', WAS) : ON.texte('offen', { was:WAS.was, gesamt:r[1], offen:r[2] });
       zeichnen();
     })['catch'](function(){

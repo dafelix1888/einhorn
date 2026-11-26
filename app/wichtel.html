@@ -277,7 +277,8 @@
     <h3>Basteln und drucken</h3>
     <p class="leise">Am besten auf festeres Papier drucken. Antippen zeigt, was zu tun ist.</p>
     <ul class="bast" id="bast"></ul>
-    <p><a class="knopf leer" id="vorlagen" href="themen/wichtel/druckvorlagen.pdf" target="_blank" rel="noopener">Alle Druckvorlagen (PDF)</a></p>
+    <!-- Baustein „Zum Ausdrucken“ (UNICORN-181): Zeilen und Wörter aus zum-drucken.js, gefüllt beim Start -->
+    <div id="zd-material"></div>
     <div class="hinweis" id="kleinteile"></div>
     <p class="leise">Preise ungefähr, auf Amazon noch nicht geprüft. Die Geschichten nennen keine Marke, ein ähnliches Set passt genauso.</p>
     <div class="unten"><button class="knopf leer" type="button" data-zurueck>Zurück</button><button class="knopf" type="button" data-vorbereiten>Vorbereiten</button></div>
@@ -343,7 +344,7 @@
     <p id="vg-mitmachen"></p>
     <h3>Brief von Oma Mooswinkel</h3>
     <div class="brief" id="vg-brief"></div>
-    <p><button class="knopf leer" type="button" id="vg-drucken">Brief drucken</button></p>
+    <div id="zd-brief"></div>
     <div class="unten"><button class="knopf leer" type="button" id="vg-zurueck" data-zurueck>Zurück</button><a class="knopf" id="vg-kinder" href="wichtel-kind.html"><img class="vg-bild" id="vg-kinder-bild" alt="">Den Kindern zeigen</a></div>
   </section>
 
@@ -359,6 +360,7 @@
 <script src="wichtel-konto.js"></script>
 <script src="wichtel-messung.js"></script>
 <script src="ohne-netz.js"></script>
+<script src="zum-drucken.js"></script>
 <script src="wichtel-laden.js"></script>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" defer></script>
 <script>
@@ -370,6 +372,15 @@
   function heute(){ var t=new Date(); return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function laden(){ try{ return JSON.parse(localStorage.getItem(SCHLUESSEL)||'null'); }catch(e){ return null; } }
+  // Zum Ausdrucken (UNICORN-181): gleiche Zeilen wie in der Schatzsuche. VORLAGEN_SEITEN = Seiten in druckvorlagen.pdf (Test prüft das).
+  var VORLAGEN_SEITEN=8;
+  if(window.ZumDrucken){
+    $('zd-material').innerHTML=ZumDrucken.html([
+      { id:'vorlagen', name:'Druckvorlagen für alle Geschichten', seiten:VORLAGEN_SEITEN, href:'themen/wichtel/druckvorlagen.pdf', aktion:'oeffnen' },
+      { id:'drucken-plan', name:'Euer Zeitplan', seiten:1, aktion:'drucken' }
+    ]);
+    $('zd-brief').innerHTML=ZumDrucken.html([{ id:'vg-drucken', name:'Brief von Oma Mooswinkel', seiten:1, aktion:'drucken' }]);
+  }
   // Nur echte Änderungen am Plan (nicht das Blättern zwischen den Schritten) gehen ins Konto (UNICORN-144).
   function kern(w){ var k={}; for(var x in w) if(x!=='schritt' && x!=='vorbNr') k[x]=w[x]; return JSON.stringify(k); }
   var zuletzt=null;
@@ -741,6 +752,7 @@
       var z=st.fertig ? ON.texte('fertig', WAS)
         : ON.texte('offen', { was:WAS.was, gesamt:st.gesamt, offen:st.offen, nach:WL.geladen() });
       z.schl=schl; try{ localStorage.setItem(LADEN_STAND, JSON.stringify(z)); }catch(e){}
+      ON.merken('wichtel', !!st.fertig);   // für die Kachel der Übersicht
       ladenSetzen(z);
       if(st.fertig) return;
       k.onclick=function(){
@@ -843,6 +855,7 @@
       $('mat-weg-aendern').onclick=function(){ wegOffen=!wegOffen; if(!wegOffen && wechsel && wechsel.ort==='weg') wechsel=null; materialZeichnen(); };
       $('vorb-weg-aendern').onclick=function(){ wegOffen=!wegOffen; if(!wegOffen && wechsel && wechsel.ort==='vorb') wechsel=null; vorbWegZeichnen(); };
       $('vg-drucken').onclick=function(){ messen('wichtel_template_downloaded', {geschichte:+wahl.vorbNr||undefined}, 'brief-'+wahl.vorbNr); document.body.classList.add('brief-druck'); window.print(); };
+      $('drucken-plan').onclick=function(){ $('drucken').onclick(); };
       $('vorlagen').addEventListener('click', function(){ messen('wichtel_template_downloaded', {}, 'vorlagen'); });
       window.addEventListener('afterprint', function(){ document.body.classList.remove('brief-druck'); });
       $('drucken').onclick=function(){ messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan'); document.body.classList.remove('brief-druck'); planZeichnen(); window.print(); };
