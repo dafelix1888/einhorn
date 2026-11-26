@@ -434,6 +434,22 @@ async function codeHolen() {
     return { info: 'schatzweg.de und Kachel in allen drei Zuständen richtig' };
   });
 
+  // Ort der Seiten (UNICORN-165, HPM-1): /einhorn und /einhorn/ leiten per _redirects (Cloudflare) auf die Einhorn-Landingpage.
+  // Lokal (ohne Cloudflare) gibt es die Weiterleitung nicht, dann offen.
+  await schritt('Zurückfinden: /einhorn/ führt zur Einhorn-Landingpage', async () => {
+    const G = await geraet();
+    try {
+      for (const q of ['/einhorn/', '/einhorn']) {
+        const r = await G.p.goto(BASIS + q);
+        if (r && r.status() === 404 && !/^https:\/\/schatzweg\.de$/.test(BASIS)) return { offen: 'lokal ohne Cloudflare-Weiterleitung (_redirects)' };
+        pruefe(r && r.ok(), q + ' HTTP ' + (r && r.status()));
+        pruefe(/\/app\/landing(\.html)?(\?|#|$)/.test(G.p.url()), q + ' führt auf ' + G.p.url().replace(BASIS, ''));
+        pruefe(await G.p.locator('link[rel="canonical"][href="https://schatzweg.de/app/landing"]').count() === 1, q + ': Seite ist nicht die Einhorn-Landingpage');
+      }
+      return { info: '/einhorn und /einhorn/ landen auf /app/landing' };
+    } finally { await G.c.close(); }
+  });
+
   await schritt('Keine Skriptfehler auf den Seiten', async () => { pruefe(!fehler.length, fehler.slice(0, 2).join(' | ')); });
 
   await b.close();
