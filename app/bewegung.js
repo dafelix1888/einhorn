@@ -87,5 +87,62 @@
     }).then(function(){ aufraeumen(); return ergebnis; }, function(e){ aufraeumen(); throw e; });
   }
 
-  window.Bewegung={ wechsel:wechsel, arten:Object.keys(ARTEN), weniger:weniger, mitBasis:mitBasis };
+  // Eintauchen und Heimkehren (UNICORN-187): Wechsel zwischen Übersicht und Abenteuer dauern 500 ms (--dauer-seite) und
+  // blenden die Farbwelten ineinander (<html data-bewegung="eintauchen"> auf der neuen Seite). Das Bild wandert mit, wenn es
+  // auf beiden Seiten zu sehen ist: alte Seite = Bild im angetippten Link der Übersicht bzw. erstes sichtbares
+  // [data-eintauchen] im Abenteuer; neue Seite = erstes sichtbares [data-eintauchen] bzw. in der Übersicht das Bild der
+  // Kachel [data-welt] des Abenteuers, aus dem man kommt. Fehlt eins, bleibt es beim Überblenden. Nie zwei Namen zugleich.
+  var NAME='abenteuer-bild', benannt=null, angetippt=null;
+  try{ document.addEventListener('click', function(e){ angetippt=(e.target && e.target.closest && e.target.closest('a[href]'))||null; }, true); }catch(e){}
+  function uebersicht(u){ try{ var x=new URL(u, location.href); return x.origin===location.origin && /\/app\/(index\.html)?$/.test(x.pathname); }catch(e){ return false; } }
+  function welt(u){
+    try{ var x=new URL(u, location.href); if(/\/wichtel[a-z-]*\.html$/.test(x.pathname)) return 'wichtel'; return (x.searchParams.get('thema')||'').replace(/[^a-z0-9-]/gi,'')||''; }
+    catch(e){ return ''; }
+  }
+  function sichtbar(el){
+    try{
+      if(!el || !el.isConnected || el.closest('[hidden]')) return false;
+      var r=el.getBoundingClientRect();
+      return r.width>0 && r.height>0 && r.bottom>0 && r.right>0 && r.top<innerHeight && r.left<innerWidth;
+    }catch(e){ return false; }
+  }
+  function erstes(l){ for(var i=0;i<l.length;i++) if(sichtbar(l[i])) return l[i]; return null; }
+  function benennen(el){
+    if(benannt && benannt!==el) benannt.style.viewTransitionName='';
+    benannt=el||null;
+    if(el) el.style.viewTransitionName=NAME;
+  }
+  function abenteuerSeite(u){ return mitBasis(u) && !uebersicht(u); }
+  // Alte Seite: Bild für den Wechsel benennen
+  window.addEventListener('pageswap', function(e){
+    var vt=e.viewTransition, ziel=e.activation && e.activation.entry && e.activation.entry.url;
+    if(!vt || !ziel || !mitBasis(ziel)) return;
+    var el=null;
+    if(uebersicht(location.href) && abenteuerSeite(ziel)){
+      var a=angetippt && angetippt.isConnected ? angetippt : null;
+      if(a) el=erstes(a.querySelectorAll('img,video')) || (a.closest('[data-welt]') ? erstes(a.closest('[data-welt]').querySelectorAll('img,video')) : null);
+    } else if(abenteuerSeite(location.href) && uebersicht(ziel)){
+      el=erstes(document.querySelectorAll('[data-eintauchen]'));
+    }
+    benennen(el);
+  });
+  // Neue Seite (auch aus dem Zurück-Speicher): Gegenstück benennen und 500 ms Überblenden anmelden
+  window.addEventListener('pagereveal', function(e){
+    var html=document.documentElement;
+    benennen(null);
+    if(html.getAttribute('data-bewegung')==='eintauchen') html.removeAttribute('data-bewegung');
+    var vt=e.viewTransition, von='';
+    try{ von=window.navigation && navigation.activation && navigation.activation.from ? navigation.activation.from.url : ''; }catch(x){}
+    if(!vt || !von) return;
+    var el=null, hin=uebersicht(von) && abenteuerSeite(location.href), heim=abenteuerSeite(von) && uebersicht(location.href);
+    if(!hin && !heim) return;
+    if(hin) el=erstes(document.querySelectorAll('[data-eintauchen]'));
+    else { var w=welt(von); if(w) el=erstes(document.querySelectorAll('[data-welt="'+w+'"] img, img[data-welt="'+w+'"]')); }
+    benennen(el);
+    html.setAttribute('data-bewegung','eintauchen');
+    var fertig=function(){ benennen(null); if(html.getAttribute('data-bewegung')==='eintauchen') html.removeAttribute('data-bewegung'); };
+    if(vt.finished && vt.finished.then) vt.finished.then(fertig, fertig); else fertig();
+  });
+
+  window.Bewegung={ wechsel:wechsel, arten:Object.keys(ARTEN), weniger:weniger, mitBasis:mitBasis, uebersicht:uebersicht };
 })();

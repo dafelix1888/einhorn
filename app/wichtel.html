@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bommi">
 <title>Wichtel Bommi · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
+<link rel="stylesheet" href="basis.css"><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-187) */@media screen{html{background:#1d1712}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
 <script>
 // Einstieg nicht aufblitzen lassen (UNICORN-172): Ist ein späterer Schritt gemerkt oder kommt man von der Landingpage
 // oder aus der Erinnerungs-Mail, bleibt der Einstieg verborgen, bis der richtige Schritt da ist.
@@ -212,7 +212,7 @@
   <div class="fortschritt-schritte" id="fortschritt" hidden></div>
   <!-- Schritt 0: Einstieg mit Trailer (UNICORN-138). Startbild bleibt einstieg.jpg, das Video lädt erst beim Antippen. -->
   <section id="s-start" data-schritt="0">
-    <video class="bild" id="trailer" src="themen/wichtel/trailer.mp4" poster="themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor (Trailer, 28 Sekunden)"></video>
+    <video class="bild" id="trailer" data-eintauchen src="themen/wichtel/trailer.mp4" poster="themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor (Trailer, 28 Sekunden)"></video>
     <h1 tabindex="-1">Wichtel Bommi zieht bei euch ein</h1>
     <p>8 Wichtelgeschichten statt 24 Tage Stress. Bommi erzählt jede Geschichte selbst im Video, danach blättert ihr die Bildergeschichte durch.</p>
     <p class="leise">In zwei Minuten stellt ihr euren Dezember zusammen und wisst, was ihr bis wann braucht.</p>

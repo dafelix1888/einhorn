@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
 <title>Party planen · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
+<link rel="stylesheet" href="basis.css"><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-187) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 .stapel{display:flex;flex-direction:column;gap:14px}
@@ -567,7 +567,7 @@
     h+='<section class="held" aria-label="'+fertig+' von '+l.length+' Schritten erledigt">'+
       (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise held-zeile"><span>'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</span><a class="textknopf" href="#" id="aendern">Ändern</a></div>'+
       '<div class="bogen'+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
-        (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||'Funkel')+' anhören"><img src="'+esc(bild)+'" alt=""></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt=""></span>')+
+        (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||'Funkel')+' anhören"><img src="'+esc(bild)+'" alt="" data-eintauchen></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt="" data-eintauchen></span>')+
         (gefeiert>=0?FUNKEN:'')+'</div>'+
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
       (n || vorbei ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';

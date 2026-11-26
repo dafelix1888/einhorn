@@ -277,6 +277,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 :root[data-bewegung="heraus"]::view-transition-old(root){animation-name:bewegung-runter}
 :root[data-bewegung="heraus"]::view-transition-new(root){animation-name:bewegung-ein}
 :root[data-bewegung="blenden"]::view-transition-old(root),:root[data-bewegung="blenden"]::view-transition-new(root){animation-duration:var(--dauer-kurz)}
+/* Eintauchen und Heimkehren (UNICORN-187, bewegung.js): Übersicht ↔ Abenteuer, Farben blenden 500 ms, das Bild wandert mit */
+:root[data-bewegung="eintauchen"]::view-transition-group(root),:root[data-bewegung="eintauchen"]::view-transition-old(root),:root[data-bewegung="eintauchen"]::view-transition-new(root){animation-duration:var(--dauer-seite)}
+::view-transition-group(abenteuer-bild){animation-duration:var(--dauer-seite);animation-timing-function:var(--kurve-rein)}
+::view-transition-old(abenteuer-bild),::view-transition-new(abenteuer-bild){animation-duration:var(--dauer-seite);height:100%;object-fit:cover}
 /* Bei {ganz:true} bleiben Kopf und Fortschritt stehen, wenn die Seite ihnen view-transition-name gibt (z. B. kopf, fortschritt). */
 @media (prefers-reduced-motion:reduce){
   ::view-transition-group(*){animation-duration:0s!important}   /* nichts wandert, es wird nur überblendet */

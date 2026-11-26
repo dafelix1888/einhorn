@@ -38,7 +38,7 @@ const server=http.createServer((q,a)=>{
     const z=p.locator('a[href="./"], a[href^="./#"]').first();
     ok(await z.count()>0, s+': Link „Alle Abenteuer“ vorhanden');
     if(await z.count()){
-      let f=null; try{ await Promise.all([p.waitForURL(/\/app\/(#.*)?$/, {timeout:10000}), z.evaluate(a=>a.click())]); await p.waitForSelector('body'); }catch(e){ f=e.message.split('\n')[0]; }
+      let f=null; try{ await Promise.all([p.waitForURL(/\/app\/(index\.html)?(#.*)?$/, {timeout:10000}), z.evaluate(a=>a.click())]); await p.waitForSelector('body'); }catch(e){ f=e.message.split('\n')[0]; }
       ok(!f, s+' → Übersicht ohne Fehler '+(f||''));
     }
   }
