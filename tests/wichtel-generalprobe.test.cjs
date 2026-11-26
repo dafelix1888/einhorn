@@ -17,6 +17,7 @@ ok(/FEEDBACK1_BIS = '\d{4}-\d\d-\d\d'/.test(sk) && sk.includes('termine: { 1: te
 ok(sk.indexOf("schritt('Mail-Probe")>sk.indexOf("schritt('Messung: Trailer"), 'Mail-Probe ist der letzte Schritt mit Konto');
 ok(!/Server-Teil von UNICORN-139 noch nicht/.test(sk), 'Mail-Schritt ist kein Platzhalter mehr');
 ok(sk.includes('route(/amazon\\.de/') && /amazon\.push\(r\.request\(\)\.url\(\)\); r\.fulfill/.test(sk), 'Amazon-Klick wird abgefangen, Amazon nie abgerufen (PBIM-33)');
+ok(sk.includes("&f=' + FAMILIE_PROBE") && sk.includes("'wichtel_feedback_sent familie=' + FAMILIE_PROBE"), 'Feedback-Schritt öffnet den Link wie aus der Mail (mit f) und prüft familie (UNICORN-223)');
 const aus=path.join(require('os').tmpdir(),'generalprobe-test');
 try{ execFileSync(process.execPath,[path.join(__dirname,'generalprobe/wichtel.cjs')],{env:{...process.env, BASIS:process.env.BASIS||'http://localhost:8765', AUSGABE:aus, ACTIONS_ID_TOKEN_REQUEST_URL:'', ACTIONS_ID_TOKEN_REQUEST_TOKEN:''}, stdio:'inherit', timeout:200000}); }catch(e){}
 const e=JSON.parse(fs.readFileSync(path.join(aus,'ergebnis.json'),'utf8'));
