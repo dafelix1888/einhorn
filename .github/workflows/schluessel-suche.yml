@@ -1,0 +1,31 @@
+# Schlüssel-Suche (UNICORN-160, ADR-30): durchsucht den ganzen Verlauf des Repos nach Schlüsseln und Passwörtern.
+# Gibt nur Fundstelle und Art aus, nie den Wert (--redact). Das Repo ist öffentlich, die Ausgabe auch.
+# Findet sie etwas, wird der Lauf rot. Was je öffentlich stand, muss getauscht werden, auch wenn es gelöscht ist.
+name: Schlüssel-Suche
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  suchen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          # gleicher Benutzer wie im Runner, sonst lehnt git das Verzeichnis ab („dubious ownership“)
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 \
+            git /repo --redact --no-banner --verbose --report-format json --report-path /repo/funde.json
+      - name: Funde zählen
+        if: always()
+        run: |
+          if [ -f funde.json ]; then
+            N=$(jq length funde.json)
+            echo "### Schlüssel-Suche: $N Fundstellen" >> "$GITHUB_STEP_SUMMARY"
+            jq -r '.[] | "- \(.RuleID): \(.File) (Commit \(.Commit[0:7]))"' funde.json >> "$GITHUB_STEP_SUMMARY"
+          fi
