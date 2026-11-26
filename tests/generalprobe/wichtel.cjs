@@ -11,6 +11,7 @@
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
 const BASIS = (process.env.BASIS || 'https://schatzweg.de').replace(/\/$/, '');
+const FAMILIE_PROBE = 'f-generalprobe';   // feste Kennung der Generalprobe im Feedback-Link (UNICORN-223), Muster f-[a-z0-9]{6,20}
 const AUS = process.env.AUSGABE || path.join(require('os').tmpdir(), 'generalprobe');
 const SUPA = 'https://fsqnzmwuojngopffcxso.supabase.co';
 const MESSUNG = 'efdjomgubucdnvgtuqmp.supabase.co';
@@ -277,10 +278,10 @@ async function codeHolen() {
       let meinung = 0, paypal = '';
       const ereignisse = [];   // was die Seiten messen wollen (window.wichtelMessung), auch wenn m.js lokal fehlt
       await F.c.exposeFunction('gpEreignis', n => ereignisse.push(n));
-      await F.c.addInitScript(() => { const a = []; a.push = function (e) { try { window.gpEreignis(e.name); } catch (x) {} return Array.prototype.push.call(this, e); }; window.wichtelMessung = a; });
+      await F.c.addInitScript(() => { const a = []; a.push = function (e) { try { window.gpEreignis(e.name + (e.props && e.props.familie ? ' familie=' + e.props.familie : '')); } catch (x) {} return Array.prototype.push.call(this, e); }; window.wichtelMessung = a; });
       await F.c.route(SUPA + '/rest/v1/rpc/meinung_geben**', r => { meinung++; r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }); });
       await F.c.route('https://www.paypal.com/**', r => { paypal = r.request().url(); r.fulfill({ status: 200, contentType: 'text/html', body: '<p>PayPal (Prüflauf)</p>' }); });
-      await F.p.goto(BASIS + '/app/wichtel-feedback.html?m=1&pruefung=praxis'); await F.p.waitForSelector('#sterne [data-stern="5"]', { timeout: 15000 });
+      await F.p.goto(BASIS + '/app/wichtel-feedback.html?m=1&pruefung=praxis&f=' + FAMILIE_PROBE); await F.p.waitForSelector('#sterne [data-stern="5"]', { timeout: 15000 });   // f wie im Link der Feedback-Mail (UNICORN-223)
       pruefe(await breit(F.p), 'Feedback-Seite ragt seitlich heraus');
       await F.p.click('#sterne [data-stern="5"]'); await F.p.click('#senden');
       await F.p.waitForSelector('#danke:not([hidden])', { timeout: 10000 });
@@ -293,8 +294,9 @@ async function codeHolen() {
       await F.p.waitForTimeout(500);
       const m = F.mess.join('\n') + '\n' + ereignisse.join('\n');
       pruefe(m.includes('wichtel_feedback_sent'), 'Abschicken wird nicht gezählt');
+      pruefe(m.includes('wichtel_feedback_sent familie=' + FAMILIE_PROBE), 'Feedback trägt die Familie aus dem Mail-Link nicht');   // UNICORN-223
       pruefe(m.includes('wichtel_contribution_clicked'), 'Klick auf den Beitrag wird nicht gezählt');
-      return { info: '5 Sterne, Danke-Seite, PayPal erreicht, 2 Ereignisse' };
+      return { info: '5 Sterne, Danke-Seite, PayPal erreicht, 2 Ereignisse, Feedback mit familie' };
     } finally { await F.c.close(); }
   });
   await schritt('Herunterladen (ohne Internet spielen)', async () => {   // UNICORN-145: Paket Klein laden, dann ohne Netz Geschichte 1
