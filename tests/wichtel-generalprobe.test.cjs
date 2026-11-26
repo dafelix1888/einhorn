@@ -33,5 +33,7 @@ ok(['offen','gruen'].includes(st('Zurückfinden')), 'lokal: Zurückfinden nicht 
 ok(['offen','gruen'].includes(st('Landingpage: „Kurz reinhören“')), 'lokal: „Kurz reinhören“ lädt Ton erst beim Tippen, nicht rot (UNICORN-206; Messung offen ohne m.js)');
 ok(/pruefe\(gemessen, 'hoerprobe_played/.test(sk) && sk.includes('.test(BASIS) && !(await p.evaluate(() => !!window.marketer))'), 'Generalprobe: hoerprobe_played auf schatzweg.de Pflicht, nur lokal ohne m.js offen (UNICORN-206)');
 ok(sk.indexOf("schritt('Landingpage: „Kurz reinhören“")>sk.indexOf("schritt('Landingpage: Trailer oben") && sk.indexOf("schritt('Landingpage: „Kurz reinhören“")<sk.indexOf("schritt('Landingpage: „Los geht"), '„Kurz reinhören“ steht direkt nach dem Trailer-Schritt');
-ok(e.length===19, '19 Schritte im Ergebnis');
+ok(['offen','gruen'].includes(st('Zurückfinden: /einhorn/')), 'lokal: /einhorn/ nicht rot (UNICORN-165; offen ohne Cloudflare-Weiterleitung)');
+ok(/'\/einhorn\/', '\/einhorn'/.test(sk) && sk.includes('link[rel="canonical"][href="https://schatzweg.de/app/landing"]'), 'Generalprobe prüft /einhorn und /einhorn/ gegen die Einhorn-Landingpage (UNICORN-165)');
+ok(e.length===20, '20 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
