@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141416">
 <title>Schatzweg · Schatzsuchen zum Kindergeburtstag</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <style>
 /* Farben, Schrift, Fokus: basis.css (UNICORN-173). Übersicht bleibt bei 16 px. */
 html,body{height:100%}
@@ -37,6 +37,7 @@ a{color:inherit}
 .zeile .txt{min-width:0}
 .leer{color:var(--leise);font-size:.92rem;margin:4px 8px 0;background:var(--karte);border-radius:10px;padding:14px}
 .leer b{color:var(--text);display:block;margin-bottom:4px}
+.bib .zustand{padding:var(--raum-3) 8px} .bib .zustand b{font-size:1rem} #haupt>.zustand,#haupt>.zustand-laedt{padding-inline:16px}   /* leerer Zustand in der schmalen Spalte (UNICORN-182) */
 /* Start */
 .inhalt{padding:20px 24px 40px}
 .gruss{font-size:1.9rem;font-weight:800;margin:4px 0 14px}
@@ -343,9 +344,14 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       var pa=party(t.id);
       var sub=pa ? partyName(pa)+' · '+countdown(pa) : p ? (p.strecke ? 'Geplant · '+km(p.strecke)+(p.rundkurs?' · Rundkurs':'') : 'Geplant · drinnen') : (verfuegbar(t)?'Gemerkt · noch nicht geplant':'Gemerkt · bald verfügbar');
       return '<a class="zeile" href="'+(pa?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt=""><div class="txt"><b>'+esc(t.titel)+'</b><span>'+esc(sub)+'</span></div></a>';
-    }).join('') : '<p class="leer"><b>Noch nichts hier</b>Plant eine Tour oder merkt euch ein Abenteuer mit ＋, dann taucht es hier auf.</p>';
+    }).join('') : leerHtml(bibFilter==='alle' ? 'start' : 'bib-alle', 'Noch nichts hier', 'Plant eine Tour oder merkt euch ein Abenteuer mit ＋, dann taucht es hier auf.', bibFilter==='alle' ? 'Abenteuer aussuchen' : 'Alle zeigen');
   }
 
+  // Leere Zustände (UNICORN-182): ein Satz und ein Knopf, der sagt, was man jetzt tun kann. Klick in der Klick-Weiche unten (data-leer).
+  function leerHtml(wohin, satz, text, knopf){
+    var o={satz:satz, text:text, knopf:{text:knopf}};
+    return '<div class="leer-box" data-leer="'+wohin+'">'+(window.Zustand ? Zustand.leerHtml(o) : '<p class="leer"><b>'+esc(satz)+'</b>'+esc(text)+'</p>')+'</div>';
+  }
   // ---------- rechte Spalte: nächste Tour ----------
   function vorbereitung(t, p){
     var tour=TOUR[t.id]; if(!tour) return null;
@@ -422,7 +428,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       (geplant.length && !suche ? '<div class="kurzreihe">'+geplant.map(function(t){ return '<a class="kurz" href="'+(party(t.id)?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt="">'+esc(party(t.id)?partyName(party(t.id))+' · '+countdown(party(t.id)):t.titel)+'</a>'; }).join('')+'</div>' : '')+
       (!suche && filter==='alle'?'<h2 class="abschnitt">Charaktere</h2>'+figurReihe(figuren()):'')+
       (l.length?'<h2 class="abschnitt">Alle Abenteuer</h2><div class="kacheln">'+da.concat(bald).map(kachel).join('')+'</div>':'')+
-      (!l.length?'<p class="leer" style="margin-top:20px"><b>Nichts gefunden</b>Andere Suche oder anderen Filter versuchen.</p>':'')+
+      (!l.length?leerHtml('suche-weg', 'Nichts gefunden', suche ? 'Zu „'+$('suche').value.trim()+'“ gibt es noch kein Abenteuer.' : 'Zu diesem Filter gibt es noch kein Abenteuer.', 'Alle Abenteuer zeigen'):'')+
       '<div class="mobil-jetzt" style="margin-top:30px">'+jetztHtml()+'</div>'+
       (!suche?meinungKarte():'')+
     '</div></div>';
@@ -555,6 +561,12 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   document.addEventListener('click', function(e){
     var b=e.target.closest('[data-f]'); if(b){ filter=b.getAttribute('data-f'); startZeigen(); return; }
     b=e.target.closest('[data-bf]'); if(b){ bibFilter=b.getAttribute('data-bf'); bibZeichnen(); return; }
+    b=e.target.closest('[data-leer] [data-zustand="los"]'); if(b){ var w=b.closest('[data-leer]').getAttribute('data-leer');
+      if(w==='bib-alle'){ bibFilter='alle'; bibZeichnen(); return; }
+      if(w==='suche-weg'){ suche=''; filter='alle'; $('suche').value=''; startZeigen(); }
+      if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/';
+      var k=document.querySelector('#haupt .kachel, #haupt .saison a, #haupt a'); try{ (k||$('haupt')).focus({preventScroll:false}); }catch(x){}
+      return; }
     b=e.target.closest('[data-meinung]'); if(b){ if(window.Konto && Konto.meinung) Konto.meinung({wo:'start', sterne:+b.getAttribute('data-meinung'), thema:meinThema()}); return; }
     b=e.target.closest('[data-los]'); if(b){ e.preventDefault(); location.href=zielLink(thema(b.getAttribute('data-los'))); return; }
     b=e.target.closest('[data-merken]'); if(b){ var id=b.getAttribute('data-merken'), l=merkliste(), i=l.indexOf(id); if(i>=0) l.splice(i,1); else l.push(id); try{ localStorage.setItem(MERK, JSON.stringify(l)); }catch(x){} zeigen(); return; }
@@ -581,11 +593,20 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   }
 
   try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js'); }catch(e){}
-  j('themen/index.json').then(function(ix){
-    THEMEN=ix.themen.filter(sichtbar);
-    SAISON=ix.saison && ix.saison.ziel ? ix.saison : null;
-    return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
-  }).then(function(){ zeigen(); gaesteHolen(); })['catch'](function(e){ $('haupt').innerHTML='<p class="leer" style="margin:24px">Katalog lässt sich nicht laden: '+esc(e.message)+'</p>'; });
+  // Katalog laden (UNICORN-182): Platzhalter in Kartenform (erst nach 300 ms sichtbar), Fehler als Satz mit „Noch einmal versuchen“,
+  // die rohe Meldung geht nur an fehler.js.
+  function katalogLaden(){
+    if(window.Zustand) Zustand.laedt($('haupt'), 'seite');
+    j('themen/index.json').then(function(ix){
+      THEMEN=ix.themen.filter(sichtbar);
+      SAISON=ix.saison && ix.saison.ziel ? ix.saison : null;
+      return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
+    }).then(function(){ zeigen(); gaesteHolen(); })['catch'](function(e){
+      if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
+      else $('haupt').innerHTML='<p class="leer" style="margin:24px">Die Abenteuer lassen sich gerade nicht laden. Bitte neu laden.</p>';
+    });
+  }
+  katalogLaden();
 })();
 </script>
 <script src="recht.js"></script>
