@@ -109,6 +109,7 @@
     {
       "nr": 3,
       "id": "blumentopf",
+      "aufbauBild": true,
       "titel": "Flitz buddelt im Blumentopf",
       "pflicht": false,
       "stand": "fertig",
@@ -158,6 +159,7 @@
     {
       "nr": 4,
       "id": "waschtag",
+      "aufbauBild": true,
       "titel": "Der große Waschtag",
       "pflicht": false,
       "stand": "fertig",
@@ -205,6 +207,7 @@
     {
       "nr": 5,
       "id": "nachtbaustelle",
+      "aufbauBild": true,
       "titel": "Die Nachtbaustelle",
       "pflicht": false,
       "stand": "fertig",
@@ -252,6 +255,7 @@
     {
       "nr": 6,
       "id": "mehlschnee",
+      "aufbauBild": true,
       "titel": "Die Mehlschnee-Panne",
       "pflicht": false,
       "stand": "fertig",
@@ -299,6 +303,7 @@
     {
       "nr": 7,
       "id": "fina",
+      "aufbauBild": true,
       "titel": "Fina kann alles besser",
       "pflicht": false,
       "stand": "fertig",
@@ -346,6 +351,7 @@
     {
       "nr": 8,
       "id": "bommel-kette",
+      "aufbauBild": true,
       "titel": "Die Bommel-Kette",
       "pflicht": true,
       "stand": "fertig",
