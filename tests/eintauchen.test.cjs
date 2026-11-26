@@ -75,6 +75,8 @@ const BEOBACHTEN=()=>{
   }
 
   // 3. Heimkehren: „Alle Abenteuer“ springt an dieselbe Stelle zurück, das Bild wandert zurück in die Kachel
+  // Katalog kommt langsam (wie auf dem Handy und im CI): die Stelle muss trotzdem stimmen
+  await ctx.route('**/themen/index.json', async r=>{ await new Promise(z=>setTimeout(z,600)); r.continue(); });
   await p.goto(B+'/app/index.html#/'); await p.waitForFunction(()=>document.querySelectorAll('.kachel').length>0);
   const scroller=await p.evaluate(()=>{ const s=document.scrollingElement; return s.scrollHeight>s.clientHeight ? 'seite' : 'innen'; });
   await p.evaluate(()=>{ const s=document.scrollingElement; s.scrollTop=Math.min(400, s.scrollHeight-s.clientHeight); document.querySelectorAll('.flaeche').forEach(x=>{ if(x.scrollHeight>x.clientHeight) x.scrollTop=400; }); });
