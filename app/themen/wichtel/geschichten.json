@@ -13,6 +13,7 @@
     {
       "nr": 1,
       "id": "einzug",
+      "aufbauBild": true,
       "titel": "Bommi zieht ein",
       "pflicht": true,
       "stand": "fertig",
@@ -60,6 +61,7 @@
     {
       "nr": 2,
       "id": "keks-krimi",
+      "aufbauBild": true,
       "titel": "Der Keks-Krümel-Krimi",
       "pflicht": false,
       "stand": "fertig",

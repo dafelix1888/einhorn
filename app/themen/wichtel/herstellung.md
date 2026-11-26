@@ -47,6 +47,7 @@ Je Geschichte ein Beispiel-Bild für die Eltern: der fertige Aufbau, wie die Kin
 - Beschreibung: derselbe Stil-Absatz wie bei den Bildern (Baustein „G1 Bild 1“), danach die Szene auf Englisch. Immer dazu: „Morning light in a real family home, seen from a child's eye level. No elf, no mouse, no characters, no people, no hands. Only the small objects listed.“ Nur Dinge aus `aufbau` und `material.json` dieser Geschichte.
 - Ablegen als `gN/gN-aufbau.jpg` (G1: `muster/g1-aufbau.jpg`), JPG 768 × 1376. In `geschichten.json` bei der Geschichte `"aufbauBild": true` setzen, dann `node stimmen/wichtel-dateien.cjs`. Test: `tests/wichtel-aufbau-bild.test.cjs`.
 - G1 Bild 5 taugt nicht: Bommi steht groß vor der Tür.
+- So hat es bei G1 und G2 geklappt (26.11., je 609 Punkte, keine Figur im Bild): Baustein im Muster-Ablauf, Vorlage „G1 Bild 1 Haustür“ angehängt, Beschreibung beginnt mit „Use the reference image ONLY for its painting style. Do not copy its scene, do not draw the elf or any character from it.“, dann der Stil-Absatz ohne die Elfen-Beschreibung, der Morgen-Satz oben und die Szene, am Ende „Nothing else on the floor.“ Für G3 bis G8 genauso (Bausteine „G1 Aufbau (UNICORN-219)“ kopieren).
 
 Szenen:
 

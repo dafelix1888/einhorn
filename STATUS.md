@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**26. November, Lauf 18:14-dd7o:** UNICORN-219 Teil 2: Aufbau-Bilder G1 (`muster/g1-aufbau.jpg`) und G2 (`g2/g2-aufbau.jpg`) erzeugt (`gemini-3.1-flash-image`, 9:16, 1K, Stil-Vorlage G1 Bild 1 im Muster-Ablauf `Px4LWwY5Q6AWRMajXAtp`, Bausteine „G1/G2 Aufbau (UNICORN-219)“, je 609 Punkte), ohne Figuren. `aufbauBild: true` bei 1 und 2, `dateien.json` neu. G3 bis G8 folgen spätestens 3 Tage vor ihrem frühesten Termin. Service Worker v199.
+
 **26. November, Lauf 18:14-dd7o:** UNICORN-222 und UNICORN-223: Felix hat `wichtel_feedback()` in Supabase eingespielt (Zeitplan-Bedingung und `&f=` drin, nachgesehen). Generalprobe-Schritt „Feedback und Beitrags-Link“ öffnet die Feedback-Seite jetzt wie aus der Mail mit `&f=f-generalprobe` (`FAMILIE_PROBE`) und prüft, dass `wichtel_feedback_sent` `familie` trägt. Service Worker v198.
 
 **26. November, Lauf 17:13-aa8m:** UNICORN-178 Schritt-Übergänge. Planer: Eingabe und Karte sind je ein Eintrag im Verlauf (`history.state={planer, vorher, tiefe}` in `planer.js`, `gehe()`/`verlassen()`): Zurück-Taste von der Karte → Eingabe, dann erst aus dem Planer; „Zurück“ oben verlässt den Planer über alle eigenen Einträge (`history.go(-(tiefe+1))`), ohne Vorgeschichte zum festen Ziel. Karte blendet ein (120 ms), Eingabe kommt von links. Aufbau-Liste (`vorausgeher.html?modus=selbst`) hat oben „← Zurück“ zur Party (`data-zurueck`, `weg.js`), der fremde Vorausgeher-Link nicht. Grundfarbe ab dem ersten Bild auch in planer, bereit, druck, vorausgeher (druck bekommt `theme-color`). Test `tests/uebergaenge.test.cjs`, `tests/planer.test.cjs` ergänzt. Service Worker v197.
