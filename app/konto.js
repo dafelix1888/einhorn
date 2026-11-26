@@ -358,6 +358,12 @@
     '.mb-zeile .pf{width:9px;height:9px;flex:0 0 auto;border-right:2px solid var(--leise,#B3A9C4);border-top:2px solid var(--leise,#B3A9C4);transform:rotate(45deg);margin-right:4px}'+
     '.konto-dlg .mb-klein{padding:7px 13px;min-height:38px;font-size:.88rem;flex:0 0 auto}'+
     '.mb .mb-fuss{margin:18px 0 0;text-align:center;font-size:.85rem}.mb-fuss a{color:var(--leise,#B3A9C4)}'+
+    '.konto-dlg .textknopf.mb-loeschen{display:block;min-height:44px;margin:0 0 4px;padding:10px 4px;background:none;border:0;color:var(--fehler,#F87171);font:inherit;font-weight:600;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}'+
+    '.mb-frage{padding:12px 14px;border-radius:14px;border:1px solid var(--fehler,#F87171);background:rgba(255,255,255,.04)}.mb-frage p{color:var(--text,#F5F2FA)}'+
+    '.mb-frage-knoepfe{display:flex;gap:10px}.konto-dlg .mb-frage-knoepfe button{flex:1;min-height:44px;font-weight:700}'+
+    '.konto-dlg .mb-weg{background:var(--fehler,#F87171);color:#1a0808;border:0}'+
+    '.mb .mb-ok{color:var(--gut,#4ADE80);font-weight:600}'+
+    '.mb #mb-erinnern-f:empty{display:none}.mb-schalter{cursor:pointer}.konto-dlg input#mb-erinnern{flex:0 0 auto;width:24px;height:24px;margin:0;padding:0;accent-color:var(--akzent,#A78BFA)}'+
     '.konto-dlg button.mb-zeile{width:100%;text-align:left;font-weight:400;border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.04);border:1px solid var(--linie,#2F2740);color:inherit}'+
     '.mg h2{margin:0 40px 14px}'+
     '.mg-sterne{display:flex;justify-content:center;gap:2px}'+
@@ -485,11 +491,23 @@
     if(!dlg){ dlg=document.createElement('dialog'); dlg.className='konto-dlg'; document.body.appendChild(dlg); }
     if(!dlg.__mb){ dlg.__mb=true;
       dlg.addEventListener('close', function(){ bereichOffen=false; meinungOffen=false; });
+      dlg.addEventListener('change', function(ev){                // Schalter „Bommi darf mich per Mail erinnern“ (UNICORN-211)
+        var cb=ev.target; if(!bereichOffen || cb.id!=='mb-erinnern') return;
+        var f=dlg.querySelector('#mb-erinnern-f'); if(f) f.textContent='';
+        Promise.resolve(wichtelErinnern(cb.checked)).then(function(ok){
+          if(ok!==false) return;
+          cb.checked=!cb.checked; try{ localStorage.setItem('sj.wichtel.erinnern', JSON.stringify(cb.checked)); }catch(e){}
+          if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
+        });
+      });
       dlg.addEventListener('click', function(ev){
         if(!bereichOffen && !meinungOffen) return;
         var r=dlg.getBoundingClientRect(), draussen=ev.target===dlg && (ev.clientX<r.left || ev.clientX>r.right || ev.clientY<r.top || ev.clientY>r.bottom);
         if(draussen || ev.target.closest('[data-mb="zu"]') || (bereichOffen && ev.target.closest('a'))){ dlg.close(); return; }
         if(ev.target.closest('[data-mb="meinung"]')){ meinung({wo:'bereich', thema:aktuellesThema}); return; }
+        if(bereichOffen && ev.target.closest('[data-mb="loeschen"]')){ loeschFrage(true); return; }
+        if(bereichOffen && ev.target.closest('[data-mb="behalten"]')){ loeschFrage(false); return; }
+        if(bereichOffen && ev.target.closest('[data-mb="weg"]')){ partyWeg(aktuellesThema); return; }
         meinungKlick(ev);
       });
       dlg.addEventListener('keydown', function(ev){             // Sterne mit den Pfeiltasten
@@ -499,8 +517,43 @@
     }
     return dlg;
   }
+  // Wichtel im Bereich (UNICORN-211): nur, wenn auf diesem Gerät begonnen. Stand wie auf der Kachel der Übersicht.
+  function wichtelZeile(){
+    var wahl=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[], st=null;
+    if(!(wahl && (+wahl.schritt>0 || wahl.nr)) && !g.length) return null;
+    var W=root.WichtelKern;
+    if(W && W.stand){ try{ st=W.stand(wahl, g, new Date().toISOString().slice(0,10)); }catch(e){ st=null; } }
+    var n=g.filter(function(x){ return +x>=1 && +x<=8; }).length;
+    var text=st ? st.text : n ? n+' von 8 Bommeln' : 'Begonnen';
+    return { text:text, ziel: (wahl && wahl.nr) || n ? 'wichtel.html#vorbereiten' : 'wichtel.html' };
+  }
+  function wichtelErinnern(an){
+    try{ localStorage.setItem('sj.wichtel.erinnern', JSON.stringify(!!an)); }catch(e){}
+    if(root.WichtelKonto && WichtelKonto.erinnern) return WichtelKonto.erinnern(!!an);   // auf der Wichtel-Seite: mit dem ganzen Plan
+    var s=sitzung(); if(!s || !s.id) return Promise.resolve(false);
+    var body={erinnern:!!an, erinnern_seit: an ? new Date().toISOString() : null};
+    return token().then(function(t){ return anfrage('/rest/v1/wichtel?owner=eq.'+encodeURIComponent(s.id), {method:'PATCH', token:t, prefer:'return=minimal', body:body}); }).then(function(){ return true; }, function(){ return false; });
+  }
+  var partyName='';
+  function loeschFrage(an){
+    var e=dlg && dlg.querySelector('#mb-loeschen'); if(!e) return;
+    e.innerHTML=an ? '<div class="mb-frage" role="alertdialog" aria-labelledby="mb-frage-t"><p id="mb-frage-t"><b>'+esc(partyName||'Eure Party')+' wirklich löschen?</b> Gäste-Links gehen dann nicht mehr.</p>'+
+        '<div class="mb-frage-knoepfe"><button type="button" class="leer" data-mb="behalten">Behalten</button><button type="button" class="mb-weg" data-mb="weg">Löschen</button></div></div>'
+      : '<button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Party löschen</button>';
+    var f=e.querySelector(an ? '[data-mb="behalten"]' : '[data-mb="loeschen"]'); if(f) f.focus();
+  }
+  function partyWeg(thema){
+    var p=root.Party && Party.lesen(thema); if(!p || p.fremd) return;
+    if(p.server && p.server.id && sitzung()) serverLoeschen(thema, p);
+    Party.loeschen(thema);
+    try{ root.dispatchEvent(new CustomEvent('konto', {detail:{art:'party-geloescht', thema:thema}})); }catch(e){}
+    if(/\/(party|planer|bereit|druck)(\.html)?$/.test(location.pathname)){ location.replace('./'); return; }
+    bereich(thema);
+    var k=dlg.querySelector('.mb h2'); if(k) k.insertAdjacentHTML('afterend', '<p class="mb-ok" role="status">Party gelöscht.</p>');
+    if(/\/app\/(index\.html)?$/.test(location.pathname)) dlg.addEventListener('close', function(){ location.reload(); }, {once:true});
+  }
   function bereich(thema){
-    blatt(); aktuellesThema=thema; meinungOffen=false;
+    blatt(); aktuellesThema=thema; meinungOffen=false; partyName='';
     var s=sitzung(), p=root.Party&&Party.lesen(thema), fp=null;
     if(p && p.fremd){ fp=p; p=null; }                                  // fremde Party: nicht als „eure“ zeigen (PBIM-24)
     var gesichert=!!(s && p && p.server && p.server.id), g=gesichert ? gaesteGemerkt(thema) : null;
@@ -519,6 +572,7 @@
     if(p){
       var d=Party.datum(p), n=p.kind&&p.kind.name ? Party.genitiv(p.kind.name)+' Party' : 'Eure Party';
       h+='<h3>Eure Party</h3><a class="mb-zeile" href="party.html?thema='+thema+'"><span><b>'+esc(n)+'</b><small>'+esc(Party.datumText(d))+', '+esc(p.start)+' Uhr</small></span><span class="pf"></span></a>';
+      partyName=n;
       if(gesichert){
         h+='<a class="mb-zeile" href="party.html?thema='+thema+'#einladung"><span><b>Gäste</b><small id="mb-gaeste">'+esc(gaesteZeile(g))+'</small></span><span class="pf"></span></a>'+
           '<h3>Links</h3><p>Jeder Link zeigt nur, was er braucht. Ein neuer Link sperrt den alten.</p>'+
@@ -526,9 +580,20 @@
             return '<div class="mb-zeile"><span><b>'+z[1]+'</b><small>'+z[2]+'</small></span><button type="button" class="leer mb-klein" data-konto-neu="'+z[0]+'">Neuer Link</button></div>'; }).join('');
       }
       var weg=new Date(d.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'});
-      h+='<h3>Eure Daten</h3><p>'+(gesichert ? 'Ein Konto auf Zeit: Am '+esc(weg)+', 30 Tage nach der Party, löschen wir alles von selbst. Früher geht es in der Party mit „Party löschen“.'
+      // Party löschen (UNICORN-211): kein X auf der Karte, sondern hier mit Rückfrage, die die Party beim Namen nennt.
+      h+='<div id="mb-loeschen"><button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Party löschen</button></div>';
+    }
+    var w=wichtelZeile();
+    if(w){
+      h+='<h3>Euer Wichtel</h3><a class="mb-zeile" href="'+w.ziel+'" data-mb-wichtel><span><b>Bommi</b><small>'+esc(w.text)+'</small></span><span class="pf"></span></a>';
+      if(s) h+='<label class="mb-zeile mb-schalter"><span><b>Bommi darf mich per Mail erinnern</b><small>Eine Mail am Vorabend jeder Geschichte. Abbestellen geht jederzeit.</small></span>'+
+        '<input type="checkbox" role="switch" id="mb-erinnern"'+(lies('sj.wichtel.erinnern')?' checked':'')+'></label><p class="fehler" id="mb-erinnern-f" role="status"></p>';
+    }
+    if(p){
+      h+='<h3>Eure Daten</h3><p>'+(gesichert ? 'Ein Konto auf Zeit: Am '+esc(weg)+', 30 Tage nach der Party, löschen wir alles von selbst. Früher geht es oben mit „Party löschen“.'
                                            : 'Ohne Anmeldung bleibt eure Party nur auf diesem Gerät.')+'</p>';
     }
+    if(w) h+=(p?'':'<h3>Eure Daten</h3>')+'<p>'+(s ? 'Euer Wichtel-Plan liegt im Konto. Am 31. Januar löschen wir ihn von selbst.' : 'Euer Wichtel-Plan liegt nur auf diesem Gerät.')+'</p>';
     if(aktiv()) h+='<h3>Feedback</h3><button type="button" class="mb-zeile" data-mb="meinung"><span><b>Feedback geben</b><small>Sterne und ein paar Worte, ohne Namen</small></span><span class="pf"></span></button>';
     h+=(s?'<button type="button" class="leer" data-konto="abmelden">Abmelden</button>':'')+
       '<p class="mb-fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p></div>';
