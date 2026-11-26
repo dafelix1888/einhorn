@@ -2,6 +2,7 @@
 <html lang="de" data-thema="wichtel" data-look="winternacht">
 <head>
 <meta charset="utf-8">
+<script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d1712">
@@ -12,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bommi">
 <title>Wichtel Bommi · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <script>
 // Einstieg nicht aufblitzen lassen (UNICORN-172): Ist ein späterer Schritt gemerkt oder kommt man von der Landingpage
 // oder aus der Erinnerungs-Mail, bleibt der Einstieg verborgen, bis der richtige Schritt da ist.
@@ -140,9 +141,10 @@
   .druck-kopf, .druck-tabelle, .druck-brief { display:none; }
   html.vorgemerkt #s-start { display:none; }
   /* Laden und Fehler (UNICORN-170) */
-  .lade-zeile { min-height:50vh; display:flex; align-items:center; justify-content:center; color:var(--leise); }
+  .lade-zeile { min-height:50vh; }   /* Platzhalter aus basis.css (.zustand-laedt, UNICORN-182) */
   .fehler-box { text-align:center; padding:40px 8px; }
   .fehler-box p { margin:.4em 0 1em; }
+  .fehler-box .zustand { justify-items:center; }   /* Fehler-Baustein (UNICORN-182) mittig wie der Rest der Seite */
   #recht-fuss { color:var(--leise); }
   body.sw-wechsel #recht-fuss { visibility:hidden; }   /* nur für den Wechsel, siehe fussVerbergen() (UNICORN-177) */
 
@@ -218,7 +220,7 @@
   </section>
 
   <!-- Laden und Fehler (UNICORN-170) -->
-  <p class="lade-zeile" id="laden-zeile" hidden>Einen Moment …</p>
+  <div class="lade-zeile" id="laden-zeile" hidden><div class="zustand-laedt" role="status" aria-label="Einen Moment …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i></div></div>
   <section class="fehler-box" id="s-fehler" hidden>
     <h2>Das hat nicht geklappt</h2>
     <p>Prüft das Internet und versucht es noch einmal.</p>
@@ -836,6 +838,8 @@
     ['catch'](function(e){
       clearTimeout(ladeUhr); $('laden-zeile').hidden=true; document.documentElement.className=document.documentElement.className.replace(' vorgemerkt','');
       [].forEach.call(document.querySelectorAll('section[data-schritt]'), function(s){ s.hidden=true; });
+      // Fehler nach dem Muster (UNICORN-182): ein Satz, „Noch einmal versuchen“, ohne Internet ein eigener Satz; rohe Meldung nur an fehler.js
+      if(window.Zustand){ Zustand.fehler($('s-fehler'), {satz:'Bommis Geschichten lassen sich gerade nicht laden.', roh:e, wo:'wichtel'}); var nb=$('s-fehler').querySelector('[data-zustand="nochmal"]'); if(nb) nb.id='nochmal'; }
       $('s-fehler').hidden=false; return new Promise(function(){});   // nichts weiter tun, kein Skriptfehler
     })
     .then(function(x){

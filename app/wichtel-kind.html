@@ -2,6 +2,7 @@
 <html lang="de" data-thema="wichtel" data-look="winternacht">
 <head>
 <meta charset="utf-8">
+<script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d1712">
@@ -14,7 +15,7 @@
 <title>Bommi · Schatzweg</title>
 <!-- Kinder-Ansicht (UNICORN-143): nur die heutige Geschichte. Erst die Titelkarte mit Bommis Video, dann die Bildergeschichte als Buch
      (UNICORN-180, Doppelseite im Querformat UNICORN-184), Video ↔ Buch (UNICORN-185), zum Schluss eine eigene Schluss-Seite (UNICORN-186). -->
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="buch.css">
 <style>
   /* Eigene Bühne; Farben und Buchschrift aus dem Thema in basis.css (UNICORN-173) */
@@ -502,7 +503,9 @@
     vorlesenSetzen(vorlesenAn);
     titelText();
     if(!nr) beginnen(g.nr);
-  }, function(){
+  }, function(e){
+    // Fehler (UNICORN-182): rohe Meldung nur an fehler.js, ohne Internet ein eigener Satz. Die Bühne der Kinder bleibt.
+    if(window.Zustand){ Zustand.melden(e, 'wichtel-kind'); if(Zustand.ohneNetz(e)) $('s-fehler').querySelector('p').innerHTML='Ohne Internet geht das gerade nicht.<br>Prüft die Verbindung und versucht es noch einmal.'; }
     $('s-laden').hidden=true; sv.hidden=true; $('s-bilder').hidden=true; $('s-fehler').hidden=false;
     return new Promise(function(){});   // nichts weiter tun, kein Skriptfehler
   });
