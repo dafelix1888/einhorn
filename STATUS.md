@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**26. November, Lauf 06:14-ngmo:** UNICORN-218 (Felix): Schluss-Seite der Kinder-Ansicht: Kasten heißt „Bommi fragt“ (normal geschrieben, voller Rahmen statt Seitenbalken), die acht `mitmachen`-Texte in `geschichten.json` sind Fragen von Bommi ohne Pflicht-Arbeit. In der Eltern-Ansicht heißt die Zeile ebenfalls „Bommi fragt“. Nüsse (G3), Socken (G4) und Mehl (G6) stehen im Aufbau des Vorabends. Test `tests/wichtel-bommi-fragt.test.cjs`.
+
 **25. November, Lauf 23:13-wpys:** UNICORN-216 (HPM-5): Eine Schrift für alle Knöpfe. Wichtel überschreibt `--schrift` nicht mehr (Zeile in `basis.css` gestrichen), es gilt Avenir Next aus `:root` wie in Kopfzeile, Übersicht und Einhorn. Georgia bleibt `--schrift-geschichte` (Buch, Briefe). Kinder-Ansicht und `buch.css` nehmen für Knöpfe und kleine Texte `var(--schrift)` statt fest `system-ui`. Test `basis.test.cjs`: Plattform-Schrift nur in `:root`. Service Worker v183.
 
 **25. November, Lauf 21:14-zkw1:** UNICORN-212 (MAR-92): `/index.html` schickt neue Besucher ohne Parameter, ohne Hash und nicht von der eigenen Seite (Referrer-Host) bis einschließlich 6.1.2027 auf `/wichtel/?utm_medium=startseite`. Das Ende steht als Datum im Code: ab 7.1. von selbst wieder Landingpage. Party, begonnener Wichtel, `#tour`, Kampagnen mit `?utm_…` wie bisher; Canonical unverändert. Test `tests/startseite-saison.test.cjs` (gefälschte Uhr), `klickwege` (Schritt 0) kommt jetzt von `/ideen/`, Generalprobe „Zurückfinden“ erwartet abgemeldet `/wichtel/` bis 6.1. Aufräumen der toten Zeilen nach dem 7.1. als eigenes Ticket. Service Worker v181.
