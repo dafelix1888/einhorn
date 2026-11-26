@@ -7,8 +7,9 @@ const R=path.join(__dirname,'..');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 
 const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
-// Marketers Fassung aus UNICORN-221 (MAR-91: „Kostenlos“ statt „Gratis“, Konto oben rechts, Fußzeile als Links).
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='18ecf59824faaa4991746b1f47c12384399d5edb97c9394c0ac4fc18348c4a95', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
+// Marketers Fassung aus UNICORN-226 (MAR-96: weicher Übergang), dazu UNICORN-229 (Felix: Beträge sind Material, App kostenlos;
+// gleiche Änderung als MAR-Ticket an Marketer).
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='35cc7c1b61562a17feb0533c9591eba4dffe41d80b6457fc666682b30e9ec766', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');
@@ -21,6 +22,9 @@ ok(bild.length<300*1024, 'teilen.jpg ist kleiner als 300 KB');
 const html=seite.toString('utf8');
 ok((html.match(/href="\/app\/wichtel\.html\?von=landing"/g)||[]).length===2, 'beide „Los geht\'s“ springen mit ?von=landing gleich zur Auswahl');
 ok(/<video id="trailer" src="\/app\/themen\/wichtel\/trailer\.mp4"/.test(html), 'Landingpage zeigt den Trailer (UNICORN-138)');
+// UNICORN-229: Die Beträge bei „Material: drei Wege“ sind Material, nicht der Preis der App
+ok(/Die App ist kostenlos\.<\/b> Die Beträge unten sind nur das Material[^<]*freiwillig etwas beitragen/.test(html) && (html.match(/<strong><small>Material<\/small>/g)||[]).length===3, 'Material-Wege: App kostenlos, jeder Betrag als „Material“ beschriftet (UNICORN-229)');
+ok(/<small>Material<\/small><b>'\+\(w\.summe/.test(fs.readFileSync(path.join(R,'app','wichtel.html'),'utf8')), 'Wichtel-Bereich: Weg-Karten zeigen „Material“ statt „Kosten“ (UNICORN-229)');
 const pfade=[...html.matchAll(/(?:href|src|poster)="(\/[^"?#]*)/g)].map(m=>m[1]).filter(p=>p!=='/app/landing');
 pfade.forEach(p=>ok(fs.existsSync(path.join(R,p)), 'Datei da: '+p));
 

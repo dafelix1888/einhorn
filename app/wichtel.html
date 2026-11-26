@@ -572,7 +572,7 @@
       b.innerHTML='<b>'+esc(wegName(k))+(marke?' <em class="marke">'+esc(marke)+'</em>':'')+'</b>'+
         '<span class="satz">'+esc(M.szenarien[k].zeile)+'</span>'+
         '<span class="werte">'+
-          '<span><small>Kosten</small><b>'+(w.summe>0 ? 'ca. '+WK.euro(w.summe) : '0 €')+'</b></span>'+
+          '<span><small>Material</small><b>'+(w.summe>0 ? 'ca. '+WK.euro(w.summe) : '0 €')+'</b></span>'+
           '<span><small>Basteln</small><b>'+(w.basteln ? teile(w.basteln) : 'nichts')+'</b></span>'+
         '</span>';
       b.onclick=function(){ wegWaehlen(k, ort, attr, feld, nachher); };

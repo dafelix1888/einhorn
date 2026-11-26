@@ -146,10 +146,11 @@ const messen=()=>{
     const geh=async (von, nach)=>{ await s2.goto(B+'/app/'+von); await s2.waitForTimeout(200); await s2.evaluate(u=>{ sessionStorage.removeItem('vt'); location.href=u; }, B+nach); await s2.waitForLoadState('load'); await s2.waitForTimeout(600); return s2.evaluate(()=>sessionStorage.getItem('vt')); };
     ok(await geh('impressum.html','/app/datenschutz.html')==='ja', 'Seitenwechsel Impressum → Datenschutz: mit Überblenden');
     ok(await geh('wichtel.html','/app/wichtel-kind.html?nr=1')==='ja', 'Seitenwechsel Wichtel → Kinder-Ansicht: mit Überblenden');
-    for(const ziel of ['/app/spiel.html?thema=einhorn','/app/landing.html','/wichtel/']) await geh('party.html?thema=einhorn', ziel);
+    for(const ziel of ['/app/spiel.html?thema=einhorn','/app/landing.html']) await geh('party.html?thema=einhorn', ziel);
+    ok(await geh('party.html?thema=einhorn','/wichtel/')==='ja', 'Seitenwechsel zur Wichtel-Landingpage: mit Überblenden (UNICORN-226)');
     ok(!fe.length, 'Seitenwechsel ins Spiel und zu den Landingpages ohne Fehler'+(fe.length?' ('+fe.join(' | ')+')':''));
     await s2.goto(B+'/app/impressum.html');
-    ok(await s2.evaluate(()=>[Bewegung.mitBasis(location.origin+'/app/party.html'), Bewegung.mitBasis(location.origin+'/app/'), Bewegung.mitBasis(location.origin+'/app/spiel.html'), Bewegung.mitBasis(location.origin+'/wichtel/'), Bewegung.mitBasis('https://www.paypal.com/')].join())==='true,true,false,false,false', 'Bewegung.mitBasis kennt die Seiten mit basis.css');
+    ok(await s2.evaluate(()=>[Bewegung.mitBasis(location.origin+'/app/party.html'), Bewegung.mitBasis(location.origin+'/app/'), Bewegung.mitBasis(location.origin+'/app/spiel.html'), Bewegung.mitBasis(location.origin+'/wichtel/'), Bewegung.mitBasis(location.origin+'/wichtel/kacheln/g1.jpg'), Bewegung.mitBasis('https://www.paypal.com/')].join())==='true,true,false,true,false,false', 'Bewegung.mitBasis kennt die Seiten mit basis.css');
     await s.context().close();
   }
 

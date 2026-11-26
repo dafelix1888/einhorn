@@ -63,7 +63,7 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     // Stelle 1: Schritt 2
     ok(await p.locator('#szenarien .wahlkarte').count()===3, 'Schritt 2: drei Wahl-Karten');
     const bau1=await bau(p,'#szenarien'), werte1=await werteText(p,'#szenarien');
-    ok(werte1.every(t=>/Kosten/.test(t) && /Basteln/.test(t) && !/Bestellen bis/.test(t)), 'Schritt 2: zwei Werte je Karte, ohne „Bestellen bis“ ('+werte1[1]+')');
+    ok(werte1.every(t=>/Material/.test(t) && /Basteln/.test(t) && !/Bestellen bis/.test(t)), 'Schritt 2: zwei Werte je Karte, ohne „Bestellen bis“ ('+werte1[1]+')');
     ok(await p.locator('[data-szenario=gemischt]').getAttribute('aria-pressed')==='true' && /Gemischt/.test(await p.locator('[data-szenario=gemischt] > b').innerText()), 'Schritt 2: „Gemischt“ vorgewählt, das Wort bleibt');
     ok(await breit(p), 'Schritt 2, Handy: nichts ragt heraus');
     await ruhig(p); let vorher=await boxen(p,'#szenarien');

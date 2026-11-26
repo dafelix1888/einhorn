@@ -25,7 +25,7 @@ function daten(){
   // Summen: Einhorn für 10 Kinder draußen, Wichtel für alle 8 Geschichten je Material-Weg.
   const a=Party.aufwand({kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}, thema:'einhorn'}, tour, null);
   const html=lies('wichtel/index.html');
-  const landing=[...html.matchAll(/<div class="(?:[^"]*\s)?weg(?:\s[^"]*)?"><div><b>([^<]+)<\/b>.*?<strong>(?:etwa )?(\d+) €<\/strong>/g)].map(m=>({name:m[1], euro:+m[2], text:m[0].match(/<strong>([^<]+)</)[1]}));
+  const landing=[...html.matchAll(/<div class="(?:[^"]*\s)?weg(?:\s[^"]*)?"><div><b>([^<]+)<\/b>.*?<strong>(?:<small>[^<]*<\/small>)?(?:etwa )?(\d+) €<\/strong>/g)].map(m=>({name:m[1], euro:+m[2], text:m[0].match(/(?:etwa )?\d+ €/)[0]}));   // <small>Material</small> seit UNICORN-229
   const wege=Object.keys(mat.szenarien).map(s=>{
     const p=WK.plan(mat, gesch, {nr:[1,2,3,4,5,6,7,8], szenario:s, erster:'2026-12-01', letzter:'2026-12-22'}, '2026-11-01');
     const l=landing.find(x=>x.name===mat.szenarien[s].name);
