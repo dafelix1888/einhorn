@@ -97,6 +97,14 @@
   ul.vorb button .gespielt { color:var(--gut); font-size:.85rem; font-weight:700; white-space:nowrap; }
   ul.vorb button.dran { border:2px solid var(--akzent); }
   ul.vorb button .naechste { color:var(--akzent); font-size:.85rem; font-weight:700; white-space:nowrap; }   /* nach „Fertig“ in der Kinder-Ansicht (UNICORN-186) */
+  /* Abschluss (UNICORN-220, HPM-2 A2): alle gewählten Geschichten gespielt → Schluss-Karte oben, Vorbereitung tritt zurück */
+  .abschluss { background:var(--karte); border:2px solid var(--akzent); border-radius:var(--ecke-karte, 18px); padding:var(--raum-4, 18px); margin:6px 0 18px; text-align:center; }
+  .abschluss h3 { margin:6px 0 6px; font-size:1.3rem; text-wrap:balance; }
+  .abschluss p { margin:0 auto 16px; max-width:34ch; }
+  .abschluss .kette { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin:4px 0 12px; padding:0; list-style:none; }
+  .abschluss .kette i { display:block; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--linie); box-shadow:0 2px 4px rgba(0,0,0,.25); }
+  .abschluss .textknopf { margin-top:10px; min-height:44px; }
+  #s-vorb.alles-fertig .vorb-nur-offen, #s-vorb.alles-fertig #home-hinweis, #s-vorb.alles-fertig #laden { display:none !important; }
   /* „Den Kindern zeigen“ mit Bild 1: Es wächst auf die Titelkarte der Kinder-Ansicht (UNICORN-185, View Transition zwischen Seiten) */
   #vg-kinder { gap:10px; padding-left:8px; }
   #vg-kinder .vg-bild { width:36px; height:36px; border-radius:50%; object-fit:cover; flex:0 0 auto; background:rgba(255,255,255,.25); view-transition-name:bommi-bild; }
@@ -273,14 +281,22 @@
   <section id="s-vorb" data-schritt="5" hidden>
     <h2 tabindex="-1">Vorbereiten</h2>
     <!-- Früh sagen, dass sich Anmelden lohnt (UNICORN-210): nur ohne Anmeldung, wenn es ein Konto gibt -->
-    <p class="leise anmelden-zeile" id="anmelden-zeile" hidden>Nach Geschichte 1: einmal anmelden, dann ist alles gesichert. <button class="textknopf" type="button" id="jetzt-anmelden">Jetzt anmelden</button></p>
-    <div class="hinweis" id="dran" hidden></div>
-    <p class="leise">Am Vorabend die Geschichte antippen. In zwei Minuten ist alles aufgebaut.</p>
+    <p class="leise anmelden-zeile vorb-nur-offen" id="anmelden-zeile" hidden>Nach Geschichte 1: einmal anmelden, dann ist alles gesichert. <button class="textknopf" type="button" id="jetzt-anmelden">Jetzt anmelden</button></p>
+    <!-- Abschluss (UNICORN-220): nur wenn alle gewählten Geschichten gespielt sind. Alles mit .vorb-nur-offen tritt dann zurück. -->
+    <div class="abschluss" id="abschluss" hidden>
+      <ul class="kette" id="abschluss-kette" aria-hidden="true"></ul>
+      <h3>Alle Bommel an der Kette!</h3>
+      <p>Bommi ist zurück in der Wichtelwerkstatt. Danke, dass ihr mitgemacht habt.</p>
+      <a class="knopf breit" id="abschluss-weiter" href="./">Weitere Abenteuer entdecken</a>
+      <a class="textknopf" id="abschluss-feedback" href="wichtel-feedback.html?m=2" hidden>Wie hat euch Bommi gefallen?</a>
+    </div>
+    <div class="hinweis vorb-nur-offen" id="dran" hidden></div>
+    <p class="leise vorb-nur-offen">Am Vorabend die Geschichte antippen. In zwei Minuten ist alles aufgebaut.</p>
     <ul class="vorb" id="vorb"></ul>
     <!-- Material-Weg ändern (UNICORN-179): Zeile, darunter dieselben Wahl-Karten -->
-    <div class="weg-zeile"><span id="vorb-weg-text"></span><button class="textknopf" type="button" id="vorb-weg-aendern" aria-expanded="false" aria-controls="vorb-wege">Ändern</button></div>
-    <div class="wahlkarten" id="vorb-wege" role="group" aria-label="Material-Weg" hidden></div>
-    <div class="weg-wechsel" id="wechsel-vorb" role="status" hidden></div>
+    <div class="weg-zeile vorb-nur-offen"><span id="vorb-weg-text"></span><button class="textknopf" type="button" id="vorb-weg-aendern" aria-expanded="false" aria-controls="vorb-wege">Ändern</button></div>
+    <div class="wahlkarten vorb-nur-offen" id="vorb-wege" role="group" aria-label="Material-Weg" hidden></div>
+    <div class="weg-wechsel vorb-nur-offen" id="wechsel-vorb" role="status" hidden></div>
     <!-- Ohne Leiste auf iPhone und iPad (UNICORN-196 Teil 2): Safari kennt dort kein Vollbild für Seiten, nur über den Home-Bildschirm.
          Vor „Alles herunterladen“, weil die App vom Home-Bildschirm eigenen Speicher hat. Nur auf Apple-Geräten im Browser sichtbar. -->
     <div class="hinweis home-hinweis" id="home-hinweis" hidden>
@@ -297,7 +313,7 @@
       <button class="knopf leer on-knopf" type="button" id="laden-knopf" hidden>Alles herunterladen</button>
     </div>
     <div class="konto" id="konto-zeile"></div>
-    <p class="neben">
+    <p class="neben vorb-nur-offen">
       <button class="textknopf" type="button" id="vorb-plan">Zeitplan</button>
       <button class="textknopf" type="button" id="vorb-material">Material besorgen</button>
     </p>
@@ -670,6 +686,15 @@
     var n=WK.naechste(r.zeilen, h, gesp), k=$('vorb-naechste');
     k.hidden=!n; k.onclick=n ? function(){ gehe(6, n.nr); } : null;
     vorbWegZeichnen();
+    // Abschluss (UNICORN-220): alles gespielt → Schluss-Karte oben; Material, „Ohne Leiste“ und „Alles herunterladen“ treten zurück.
+    var fertig=WK.fortschritt(r.zeilen, gesp).fertig;
+    $('s-vorb').classList.toggle('alles-fertig', fertig);
+    $('abschluss').hidden=!fertig;
+    if(fertig){
+      $('abschluss-kette').innerHTML=r.zeilen.map(function(z){ return '<li><i style="background:'+(FARBE[geschichte(z.nr).bommel]||'#ddd')+'"></i></li>'; }).join('');
+      var fb=false; try{ fb=!!localStorage.getItem('sj.wichtel.feedback'); }catch(e){}
+      $('abschluss-feedback').hidden=fb;
+    }
   }
   // Zeile „Material-Weg: … Ändern“ mit denselben Wahl-Karten (UNICORN-179)
   function vorbWegZeichnen(){

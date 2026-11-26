@@ -71,6 +71,28 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Wichtel und Einhorn-Party → Party (wie bisher)');
   ok(await p.evaluate(()=>Weg.heim())==='party.html?thema=einhorn', 'Zuhause mit Party bleibt Party');
 
+  // 6c) Wichtel abgeschlossen (UNICORN-220): alles gespielt → Schluss-Karte oben in „Vorbereiten“ → 1 Tipp zu „Alle Abenteuer“
+  const ALLE=[1,2,3,4,5,6,7,8];
+  p=await neu({'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':ALLE}); await p.goto(B+'wichtel.html?fertig=8');
+  await p.waitForSelector('#abschluss:not([hidden])', {timeout:10000}).catch(()=>{});
+  ok(await p.locator('#abschluss').isVisible() && /Alle Bommel an der Kette!/.test(await p.locator('#abschluss').innerText()), 'Alles gespielt, „Fertig“ → Schluss-Karte sichtbar');
+  ok(await p.locator('#abschluss-kette i').count()===8, 'Schluss-Karte: 8 Bommel an der Kette');
+  const oben=await p.evaluate(()=>{ const a=document.getElementById('abschluss').getBoundingClientRect(), l=document.getElementById('vorb').getBoundingClientRect(); return a.top<l.top && a.top<window.innerHeight; });
+  ok(oben, 'Schluss-Karte steht über der Liste und im ersten Bild');
+  ok(!(await p.locator('#laden').isVisible()) && !(await p.locator('#vorb-material').isVisible()) && !(await p.locator('#vorb-weg-aendern').isVisible()) && !(await p.locator('#vorb-naechste').isVisible()), 'Fertig: Material, „Alles herunterladen“ und „Nächste Geschichte“ weg');
+  ok(await p.locator('#vorb li').count()===8, 'Fertig: Liste der Geschichten bleibt zum Wiederansehen');
+  ok(await p.locator('#abschluss-feedback').isVisible(), 'Fertig ohne Feedback: „Wie hat euch Bommi gefallen?“ da');
+  const hoehe=await p.locator('#abschluss-weiter').evaluate(e=>e.getBoundingClientRect().height);
+  ok(hoehe>=48, 'Hauptknopf mindestens 48 px hoch ('+hoehe+')');
+  await klick(p, '#abschluss-weiter');
+  ok(new URL(p.url()).pathname==='/app/', '„Weitere Abenteuer entdecken“ → Alle Abenteuer ('+pfad(p.url())+')');
+  p=await neu({'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':ALLE, 'sj.wichtel.feedback':1}); await p.goto(B+'wichtel.html#vorbereiten');
+  await p.waitForSelector('#abschluss:not([hidden])', {timeout:10000}).catch(()=>{});
+  ok(await p.locator('#abschluss').isVisible() && !(await p.locator('#abschluss-feedback').isVisible()), 'Feedback schon gegeben: Schluss-Karte ohne Feedback-Frage');
+  p=await neu({'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1,2,3,4,5,6,7]}); await p.goto(B+'wichtel.html#vorbereiten');
+  await p.waitForSelector('#vorb li', {timeout:10000}).catch(()=>{});
+  ok(!(await p.locator('#abschluss').isVisible()) && await p.locator('#vorb-naechste').isVisible() && await p.locator('#vorb-material').isVisible(), 'Eine Geschichte offen: keine Schluss-Karte, Seite wie bisher');
+
   // 7) Katalog: „Party planen“ ohne Party startet mit dem Planer, mit Route „Weiter zur Party“ statt „Spiel öffnen“
   p=await neu(); await p.goto(B);
   await p.waitForFunction(()=>[...document.querySelectorAll('a')].some(a=>/Party planen/.test(a.textContent+a.getAttribute('aria-label'))), null, {timeout:8000}).catch(()=>{});   // Katalog baut sich nach dem Laden auf, feste 400 ms reichten auf GitHub nicht immer
