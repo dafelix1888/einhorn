@@ -243,7 +243,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 <div class="kopf">
   <div class="mitte">
     <a class="rund" href="#/" aria-label="Start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a>
-    <label class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" type="search" placeholder="Welches Abenteuer suchst du?" aria-label="Abenteuer suchen"></label>
+    <label class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" type="search" placeholder="Welches Abenteuer sucht ihr?" aria-label="Abenteuer suchen"></label>
   </div>
 </div>
 <div class="raster">
@@ -253,7 +253,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     <div id="bib-liste"></div>
   </aside>
   <main class="flaeche" id="haupt" tabindex="-1"></main>
-  <aside class="flaeche jetzt" id="jetzt" aria-label="Deine nächste Tour"></aside>
+  <aside class="flaeche jetzt" id="jetzt" aria-label="Eure nächste Tour"></aside>
 </div>
 <audio id="ton" preload="none"></audio>
 <script src="party.js"></script>
@@ -339,7 +339,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       var pa=party(t.id);
       var sub=pa ? partyName(pa)+' · '+countdown(pa) : p ? (p.strecke ? 'Geplant · '+km(p.strecke)+(p.rundkurs?' · Rundkurs':'') : 'Geplant · drinnen') : (verfuegbar(t)?'Gemerkt · noch nicht geplant':'Gemerkt · bald verfügbar');
       return '<a class="zeile" href="'+(pa?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt=""><div class="txt"><b>'+esc(t.titel)+'</b><span>'+esc(sub)+'</span></div></a>';
-    }).join('') : '<p class="leer"><b>Noch nichts hier</b>Plane eine Tour oder merke dir ein Abenteuer mit ＋, dann taucht es hier auf.</p>';
+    }).join('') : '<p class="leer"><b>Noch nichts hier</b>Plant eine Tour oder merkt euch ein Abenteuer mit ＋, dann taucht es hier auf.</p>';
   }
 
   // ---------- rechte Spalte: nächste Tour ----------
@@ -354,7 +354,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     var tp=THEMEN.filter(function(x){ return party(x.id); })[0];
     if(tp){
       var pa=party(tp.id), l=Party.aufgaben(pa, TOUR[tp.id], plan(tp.id)), n=Party.naechste(l), fertig=l.filter(function(a){ return a.fertig; }).length;
-      return '<h2>Deine nächste Party</h2><a href="party.html?thema='+tp.id+'"><img class="cover" src="'+tp.cover+'" alt=""></a><h3>'+esc(partyName(pa))+'</h3><p class="unter">'+esc(Party.datumText(Party.datum(pa)))+', '+esc(pa.start)+' Uhr · '+esc(countdown(pa))+'</p>'+
+      return '<h2>Eure nächste Party</h2><a href="party.html?thema='+tp.id+'"><img class="cover" src="'+tp.cover+'" alt=""></a><h3>'+esc(partyName(pa))+'</h3><p class="unter">'+esc(Party.datumText(Party.datum(pa)))+', '+esc(pa.start)+' Uhr · '+esc(countdown(pa))+'</p>'+
         '<div class="box dran"><h4>'+(n?'Jetzt dran':'Alles vorbereitet')+'</h4>'+(n?'<b>'+esc(n.titel)+'</b><p class="unter" style="margin:4px 0 0">'+esc(n.kurz||n.text||'')+'</p>':'<p class="unter" style="margin:0">Am Partytag nur noch „Startklar“ öffnen.</p>')+
           '<div class="balken"><i style="width:'+Math.round(fertig/l.length*100)+'%"></i></div><p class="unter" style="margin:0">'+fertig+' von '+l.length+' erledigt</p></div>'+
         '<div class="knopfreihe"><a class="voll" href="party.html?thema='+tp.id+'">Zur Party</a><a class="pille" href="bereit.html?thema='+tp.id+'">Startklar</a></div>';
@@ -362,12 +362,12 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     var t=THEMEN.filter(function(x){ return plan(x.id); })[0];
     if(!t){
       var e=THEMEN.filter(verfuegbar).filter(hatTour)[0];
-      return '<h2>Deine nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
+      return '<h2>Eure nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
         '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Name, Datum und Kinderzahl eingeben, dann die Route ab eurer Haustür. In rund 15 Minuten steht der Plan.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Party planen</a></div></div>';
     }
     var p=plan(t.id), vb=vorbereitung(t,p), tour=TOUR[t.id]||{};
     var variante=(tour.varianten && tour.varianten[p.variante||'a'] || {}).name||'';
-    return '<h2>Deine nächste Tour</h2><a href="#/abenteuer/'+t.id+'"><img class="cover" src="'+t.cover+'" alt=""></a><h3>'+esc(t.titel)+'</h3><p class="unter">'+esc(variante)+(p.adresse?' · ab '+esc(p.adresse):'')+'</p>'+
+    return '<h2>Eure nächste Tour</h2><a href="#/abenteuer/'+t.id+'"><img class="cover" src="'+t.cover+'" alt=""></a><h3>'+esc(t.titel)+'</h3><p class="unter">'+esc(variante)+(p.adresse?' · ab '+esc(p.adresse):'')+'</p>'+
       '<div class="box"><h4>Tour</h4><div class="werte">'+
         (p.strecke?'<div><span>Bis zum Ziel</span><b>'+km(p.strecke)+'</b></div>':'<div><span>Ort</span><b>Drinnen</b></div>')+
         '<div><span>Dauer</span><b>ca. '+dauerMin(t,p)+' min</b></div>'+
@@ -423,7 +423,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       (!suche?meinungKarte():'')+
     '</div></div>';
   }
-  // Handy-Start (UNICORN-28). Mit Party: „Deine Party“ als Hauptblock (Status, Regenbogen, Gäste, weiter planen),
+  // Handy-Start (UNICORN-28). Mit Party: „Eure Party“ als Hauptblock (Status, Regenbogen, Gäste, weiter planen),
   // das Abenteuer kompakt darunter, dann „Bald auf Schatzweg“. Ohne Party ist das spielbare Abenteuer groß der Einstieg.
   var BOGENFARBEN=['#EF5A6F','#F59E0B','#F2C94C','#3FB950','#3B82F6','#8B5CF6'];   // wie auf der Party-Seite
   function miniBogen(l){
@@ -437,7 +437,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     if(tp){
       var pa=party(tp.id), l=Party.aufgaben(pa, TOUR[tp.id], plan(tp.id)), n=Party.naechste(l), fertig=l.filter(function(a){ return a.fertig; }).length, tage=Party.tageBis(pa);
       var status=tage!=null && tage<0 ? 'Gefeiert' : tage===0 ? 'Heute ist es so weit' : !n ? 'Alles bereit' : 'In Planung', gt=gaesteStand(tp.id);
-      h+='<section class="meine" data-welt="'+tp.id+'" aria-label="Deine Party"><div class="m-oben"><h2>Deine Party</h2><span class="m-status'+(n&&tage!==0?'':' gut')+'">'+status+'</span></div>'+
+      h+='<section class="meine" data-welt="'+tp.id+'" aria-label="Eure Party"><div class="m-oben"><h2>Eure Party</h2><span class="m-status'+(n&&tage!==0?'':' gut')+'">'+status+'</span></div>'+
         '<a class="m-kopf" href="party.html?thema='+tp.id+'">'+miniBogen(l)+'<span style="min-width:0"><b>'+esc(partyName(pa))+'</b>'+
         '<span class="unter0">'+esc(Party.datumText(Party.datum(pa)))+' · '+esc(pa.start)+' Uhr</span></span></a>'+
         '<div class="m-chips"><span>'+esc(countdown(pa))+'</span><span>'+fertig+' von '+l.length+' Schritten</span><span id="m-gaeste"'+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
@@ -445,15 +445,15 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
         (n && !(tage<0) ? '<a class="dran0" href="party.html?thema='+tp.id+'#'+schrittAnker(n.id)+'"><span><em>Als Nächstes:</em> <b style="display:inline">'+esc(n.titel)+'</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '')+
         '</section>';
     }
-    h+=saisonHtml();   // ganz vorn; wer schon eine Party plant, behält „Deine Party“ oben (UNICORN-146)
+    h+=saisonHtml();   // ganz vorn; wer schon eine Party plant, behält „Eure Party“ oben (UNICORN-146)
     var t=THEMEN.filter(verfuegbar).filter(hatTour)[0];
     if(t && tp){
-      h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Dein Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
+      h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Euer Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button>':'')+'</div></section>';
     } else if(t){
       var pa2=party(t.id), tour=TOUR[t.id]||{};
       // kompakt (UNICORN-128): nimmt nicht mehr den ganzen Bildschirm ein; „Jetzt spielbar · 1 Abenteuer“ und „Bald“ direkt darunter zeigen, dass es das eine ist
-      var anzahl=THEMEN.filter(verfuegbar).length;
+      var anzahl=THEMEN.filter(verfuegbar).filter(function(x){ return !inSaison(x); }).length;   // Saison-Abenteuer steht oben in der Saison-Kachel, zählt hier nicht (UNICORN-214)
       h+='<h2 class="start-k">Jetzt spielbar'+(anzahl>1?' <span>'+anzahl+' Abenteuer</span>':'')+'</h2>'+
         '<section class="buehne" data-welt="'+t.id+'" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
         (t.preis?'<span class="frei">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
@@ -466,7 +466,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     if(weitere.length) h+='<section class="reihe-bald" aria-label="Weitere Abenteuer"><h2>Auch spielbar</h2>'+weitere.map(function(x){ var st=stand(x);
       return '<div class="kompakt" style="margin-bottom:10px"><a href="'+esc(x.ziel||'#/abenteuer/'+x.id)+'"><img src="'+x.cover+'" alt=""><span style="min-width:0"><b>'+esc(x.titel)+'</b><span>'+esc(x.untertitel)+'</span><span class="'+(st?'stand':'')+'">'+esc(st||(x.alter+' · '+(x.preis||'')))+'</span></span></a></div>'; }).join('')+'</section>';
     var bald=THEMEN.filter(function(x){ return !verfuegbar(x); });
-    var baldHtml=bald.length ? '<section class="reihe-bald"><h2>Bald auf Schatzweg</h2><p class="bald-unter">'+bald.length+' weitere Abenteuer sind in Arbeit. Tipp drauf und schau, was kommt.</p><div class="band">'+bald.map(function(x){
+    var baldHtml=bald.length ? '<section class="reihe-bald"><h2>Bald auf Schatzweg</h2><p class="bald-unter">'+bald.length+' weitere Abenteuer sind in Arbeit. Tippt drauf und schaut, was kommt.</p><div class="band">'+bald.map(function(x){
       return '<a href="#/abenteuer/'+x.id+'"><img src="'+x.cover+'" alt="" loading="lazy"><b>'+esc(x.titel)+'</b><span>'+esc(x.alter)+'</span></a>';
     }).join('')+'</div></section>' : '';
     var figurHtml='<section class="reihe-bald"><h2>Charaktere</h2>'+figurReihe(figuren())+'</section>';
@@ -478,8 +478,8 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     if(!window.Konto || !Konto.meinung || !Konto.aktiv()) return '';
     var alt=lies('sj.meinung'), n=alt && alt.sterne || 0, h='';
     for(var i=1;i<=5;i++) h+='<button type="button" data-meinung="'+i+'" class="'+(i<=n?'an':'')+'" aria-label="'+i+(i===1?' Stern':' Sterne')+' geben">'+STERN+'</button>';
-    return '<section class="meinung-karte" aria-label="Feedback"><b>'+(alt?'Danke für dein Feedback!':'Wie gefällt dir Schatzweg?')+'</b><div class="mk-sterne">'+h+'</div>'+
-      '<span>'+(alt?'Noch ein Wunsch? Tipp auf einen Stern.':'Tipp auf einen Stern und sag uns, was du dir wünschst.')+'</span></section>';
+    return '<section class="meinung-karte" aria-label="Feedback"><b>'+(alt?'Danke für euer Feedback!':'Wie gefällt euch Schatzweg?')+'</b><div class="mk-sterne">'+h+'</div>'+
+      '<span>'+(alt?'Noch ein Wunsch? Tippt auf einen Stern.':'Tippt auf einen Stern und sagt uns, was ihr euch wünscht.')+'</span></section>';
   }
 
   // ---------- Figurenseite: alle Geschichten mit dieser Figur ----------
@@ -536,7 +536,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       h+='<section class="abschnitt-d"><h2>So könnt ihr spielen</h2><div class="ausruestung">'+['a','c'].filter(function(k){ return tour.varianten[k]; }).map(function(k){ var v=tour.varianten[k]; return '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(v.bild||k)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>'+esc(v.name)+'</b><span>'+esc(v.kurz)+'</span></div></div>'; }).join('')+
         (tour.extra ? '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(tour.extra.bild)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>Extra: '+esc(tour.extra.titel)+'</b><span>'+esc(tour.extra.text)+'</span></div></div>' : '')+'</div></section>';
     } else {
-      h+='<section class="abschnitt-d"><h2>Was dich erwartet</h2><p class="info">Wie bei Funkel: eine Geschichte mit eigenen Figuren und Stimmen, Rätsel im Zauberspiegel und eine Route, die sich an jeden Ort anpasst. Merke dir das Abenteuer, dann siehst du es in deiner Liste, sobald es da ist.</p></section>';
+      h+='<section class="abschnitt-d"><h2>Was euch erwartet</h2><p class="info">Wie bei Funkel: eine Geschichte mit eigenen Figuren und Stimmen, Rätsel im Zauberspiegel und eine Route, die sich an jeden Ort anpasst. Merkt euch das Abenteuer, dann seht ihr es in eurer Liste, sobald es da ist.</p></section>';
     }
     h+='<div class="mobil-jetzt abschnitt-d" style="padding-bottom:30px">'+jetztHtml()+'</div></div>';
     $('haupt').innerHTML=h; $('haupt').scrollTop=0;
