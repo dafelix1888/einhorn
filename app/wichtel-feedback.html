@@ -87,7 +87,11 @@ if(window.Kopf && window.Konto) Kopf.anmelden=function(){ Konto.fenster(document
       document.getElementById('form').hidden=true; document.getElementById('danke').hidden=false;
       try{ localStorage.setItem('sj.wichtel.feedback', '1'); }catch(e){}   // Abschluss-Karte fragt dann nicht mehr (UNICORN-220)
       // Messung (UNICORN-140): nur Sterne und welche Mail, nie der Text
-      if(window.WichtelMessung) WichtelMessung.messen('wichtel_feedback_sent', {sterne:wahl, mail:m==='nach-schluss'?2:1}, 'feedback');
+      // Familie aus dem Mail-Link (UNICORN-223), damit Feedback auch ohne Anmeldung der Familie zugeordnet wird
+      var mp={sterne:wahl, mail:m==='nach-schluss'?2:1}, fam=null;
+      try{ fam=new URLSearchParams(location.search).get('f'); }catch(e){}
+      if(fam && /^f-[a-z0-9]{6,20}$/.test(fam)) mp.familie=fam;
+      if(window.WichtelMessung) WichtelMessung.messen('wichtel_feedback_sent', mp, 'feedback');
     })['catch'](function(){ senden.disabled=false; hinweis.textContent='Das hat nicht geklappt. Bitte versucht es gleich noch einmal.'; });
   });
 })();

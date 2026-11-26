@@ -653,7 +653,9 @@ begin
                where d ~ '^\d{4}-\d{2}-\d{2}$' order by d offset 2 limit 1) as dritter,
              (select max(d)::date from jsonb_each_text(case when jsonb_typeof(w.daten->'termine') = 'object' then w.daten->'termine' else '{}'::jsonb end) as t(k, d)
                where d ~ '^\d{4}-\d{2}-\d{2}$') as letzter,
-             exists (select 1 from public.wichtel_mails m where m.owner = w.owner and m.art = 'feedback1') as mail1_raus
+             exists (select 1 from public.wichtel_mails m where m.owner = w.owner and m.art = 'feedback1') as mail1_raus,
+             -- Familien-Kennung für die Messung (UNICORN-223): zufällig je Konto, nie E-Mail oder Konto-ID
+             case when coalesce(w.daten->>'familie', '') ~ '^f-[a-z0-9]{6,20}$' then w.daten->>'familie' end as familie
       from public.wichtel w
       join auth.users u on u.id = w.owner
       where w.erinnern and w.abbestellt is null and coalesce(u.email, '') <> ''
@@ -678,7 +680,8 @@ begin
       if not found then continue; end if;
       -- Mail 2 ersetzt eine noch nicht verschickte Mail 1, damit niemand beide auf einmal bekommt.
       if art = 'feedback2' then insert into public.wichtel_mails (owner, art, nr) values (r.owner, 'feedback1', 0) on conflict do nothing; end if;
-      fb := 'https://schatzweg.de/app/wichtel-feedback.html?m=' || right(art, 1) || '&utm_source=mail&utm_medium=email&utm_campaign=wichtel-' || art;
+      fb := 'https://schatzweg.de/app/wichtel-feedback.html?m=' || right(art, 1) || '&utm_source=mail&utm_medium=email&utm_campaign=wichtel-' || art
+        || coalesce('&f=' || r.familie, '');
       ab := 'https://schatzweg.de/app/abbestellen.html?t=' || r.abmelde;
       beitrag := 'https://schatzweg.de/app/wichtel-beitrag.html?von=' || art;
       if art = 'feedback1' then

@@ -17,6 +17,8 @@ ok(/order by d offset 2 limit 1\) as dritter/.test(teil) && /select max\(d\)::da
 ok(/if r\.schluss and \(r\.letzter is null or r\.letzter <= heute\) then\s*art := 'feedback2';/.test(teil), 'Mail 2 erst ab dem letzten Termin, ohne Termine sofort');
 ok(/elsif r\.anzahl >= 3 and not r\.mail1_raus and \(r\.dritter is null or r\.dritter <= heute\) then/.test(teil), 'Mail 1 erst ab dem dritten Termin, ohne Termine sofort');
 ok(/where \(x\.schluss and \(x\.letzter is null or x\.letzter <= heute\)\)\s*or \(x\.anzahl >= 3 and not x\.mail1_raus and \(x\.dritter is null or x\.dritter <= heute\)\)\s*order by x\.owner\s*limit 150/.test(teil), 'Wer noch wartet, belegt keinen der 150 Plätze');
+// Familie im Mail-Link (UNICORN-223)
+ok(teil.includes("case when coalesce(w.daten->>'familie', '') ~ '^f-[a-z0-9]{6,20}$' then w.daten->>'familie' end as familie") && teil.includes("|| coalesce('&f=' || r.familie, '');"), 'Mail-Link trägt die Familien-Kennung, nur wenn sie gültig ist');
 ok(/insert into public\.wichtel_mails \(owner, art, nr\) values \(r\.owner, art, 0\) on conflict do nothing;\s*if not found then continue;/.test(teil), 'Jede Mail höchstens einmal je Konto');
 ok(/if art = 'feedback2' then insert into public\.wichtel_mails \(owner, art, nr\) values \(r\.owner, 'feedback1', 0\)/.test(teil), 'Nach Mail 2 kommt keine Mail 1 mehr');
 ok(teil.includes("'Drei Bommel an der Kette! Wie gefällt es euch?'") && teil.includes("'Bommi ist auf dem Heimweg. Danke!'"), 'Betreffs von Marketer');
@@ -69,6 +71,14 @@ const aufrufe=[];
   ok(aufrufe[aufrufe.length-1][1].p_stand==='nach-schluss' && aufrufe[aufrufe.length-1][1].p_text==='', 'Mail 2: nach dem Schluss, Fragen dürfen leer bleiben');
   mk=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('mk')||'[]'));
   ok(mk.filter(e=>e[0]==='wichtel_feedback_sent').length===1 && mk.find(e=>e[0]==='wichtel_feedback_sent')[1].mail===2, 'Mail 2: wichtel_feedback_sent mit mail 2');
+  // Familie aus dem Mail-Link (UNICORN-223): auch ohne Anmeldung, nur gültige Kennungen
+  for(const [f, soll] of [['f-abc234xyz9', 'f-abc234xyz9'], ['jemand%40mail.de', undefined]]){
+    p=await seite(true); await p.goto(B+'wichtel-feedback.html?m=1&f='+f); await p.locator('[data-stern="3"]').click(); await p.locator('#senden').click();
+    await p.waitForSelector('#danke:not([hidden])');
+    mk=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('mk')||'[]'));
+    const e=mk.find(x=>x[0]==='wichtel_feedback_sent');
+    ok(e && e[1].familie===soll && e[1].sterne===3 && e[1].mail===1 && e[1].produkt==='wichtel', soll ? 'wichtel_feedback_sent mit familie aus dem Link' : 'Ungültige Kennung im Link wird nicht übernommen');
+  }
   // Beitrags-Seite: zählt den Klick und geht weiter zu PayPal
   for(const von of ['feedback1','seite']){
     p=await seite(true); let nach='';
