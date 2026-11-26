@@ -81,7 +81,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     await p.close();
   }
 
-  // Saison: Wichtel nur einmal (Saison-Kachel), Stand wandert hinein, mit Stand führt sie direkt in die Auswahl
+  // Saison: Wichtel nur einmal (Saison-Kachel), Stand wandert hinein. Wohin sie führt, entscheidet weiter der gemerkte Schritt (UNICORN-204).
   for(const [sp, erw] of faelle.map(f=>[f[0], f[1]])){
     p=await neu({width:1024,height:768}, {heute:'2026-11-28', speicher:sp});
     const sa=await saison(p), k=await kachelText(p);

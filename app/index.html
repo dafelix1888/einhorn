@@ -401,11 +401,11 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     var tw=x.welt && thema(x.welt), st=tw && verfuegbar(tw) ? stand(tw) : '';   // Stand aus der Katalog-Kachel wandert hierher
     // Schon begonnen (Stand mit Schritt > 0)? Dann direkt auf die eigene Seite statt in die Werbung (UNICORN-204)
     var ziel=x.ziel; if(x.zielMitStand && x.stand){ try{ var w=JSON.parse(localStorage.getItem(x.stand)); if(w && +w.schritt>0) ziel=x.zielMitStand; }catch(e){} }
-    if(st && x.zielMitStand) ziel=x.zielMitStand;   // mit Stand (gespielt oder geplant) direkt hinein
+    var drin=ziel!==x.ziel;   // schon begonnen: Knopf „Weiter“ statt „Ansehen“
     return '<a class="saison"'+(x.welt?' data-welt="'+esc(x.welt)+'"':'')+' href="'+esc(ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
       '<span class="s-text"><b>'+esc(x.titel)+'</b><span class="s-zeile">'+esc(x.zeile||'')+'</span>'+
       (st?'<span class="s-stand">'+esc(st)+'</span>':'')+
-      '<span class="s-unten"><span class="s-knopf">'+esc(st?'Weiter':(x.knopf||'Ansehen'))+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
+      '<span class="s-unten"><span class="s-knopf">'+esc(drin?'Weiter':(x.knopf||'Ansehen'))+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
   }
   function startZeigen(){
     var h=new Date().getHours(), gruss=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
