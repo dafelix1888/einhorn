@@ -1,0 +1,118 @@
+# Von selbst mergen (ADR-27, abgesichert mit UNICORN-160 / IS-4).
+#
+# Läuft, wenn der Workflow „Tests“ an einem Pull Request fertig ist. Wichtig: Ein „workflow_run“-Ablauf läuft
+# immer in der Fassung von main, nie in der Fassung des Pull Requests. Ein Pull Request kann diese Regeln also
+# nicht für sich selbst abschalten.
+#
+# Gemergt wird nur, wenn alles stimmt: Tests grün, Pull Request aus diesem Repo, vom Besitzer geöffnet, kein Entwurf,
+# genau der getestete Stand. Fasst der Pull Request geschützte Dateien an (Abläufe, Test-Starter, Datenbank,
+# Anmeldung, Datenschutz, Impressum), mergt er NICHT, sondern bekommt das Label „felix“ und einen Hinweis.
+# Felix sieht ihn sich an und mergt selbst.
+name: Mergen
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+permissions: {}
+jobs:
+  mergen:
+    name: Von selbst mergen
+    if: >-
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      BESITZER: ${{ github.repository_owner }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      PR_AUS_LAUF: ${{ github.event.workflow_run.pull_requests[0].number }}
+    steps:
+      - name: Pull Request prüfen
+        id: pruefen
+        run: |
+          set -euo pipefail
+          PR="${PR_AUS_LAUF:-}"
+          if [ -z "$PR" ]; then
+            PR=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.state=="open")][0].number // empty')
+          fi
+          if [ -z "$PR" ]; then echo "Kein offener Pull Request zu $SHA. Nichts zu tun."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+
+          STAND=$(gh api "repos/$REPO/pulls/$PR" --jq '"\(.state) \(.merged) \(.draft) \(.user.login) \(.head.repo.full_name) \(.head.sha)"')
+          read -r ZUSTAND GEMERGT ENTWURF AUTOR QUELLE KOPF <<< "$STAND"
+          if [ "$ZUSTAND $GEMERGT" != "open false" ]; then echo "Schon gemergt oder geschlossen. Nichts zu tun."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$ENTWURF" != "false" ]; then echo "Entwurf (Draft): bleibt liegen."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$AUTOR" != "$BESITZER" ] || [ "$QUELLE" != "$REPO" ]; then echo "Nicht vom Besitzer oder aus einem Fork: wird nie von selbst gemergt."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$KOPF" != "$SHA" ]; then echo "Inzwischen neuer Stand ($KOPF). Der nächste Testlauf entscheidet."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+
+          # Geschützte Dateien: nur Felix mergt (UNICORN-160). Umbenennungen zählen mit dem alten und dem neuen Namen.
+          GESCHUETZT='^(\.github/|server/|tests/alle\.cjs$|tests/package(-lock)?\.json$|tests/playwright\.config|app/konto\.js$|app/wichtel-konto\.js$|app/datenschutz\.html$|app/impressum\.html$)'
+          DATEIEN=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+          TREFFER=$(echo "$DATEIEN" | grep -E "$GESCHUETZT" || true)
+          if [ -n "$TREFFER" ]; then
+            echo "Geschützte Dateien geändert, kein Selbst-Merge:"; echo "$TREFFER"
+            {
+              echo "geschuetzt<<ENDE"; echo "$TREFFER"; echo "ENDE"
+            } >> "$GITHUB_OUTPUT"
+            echo "weiter=felix" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$DATEIEN" > "$RUNNER_TEMP/dateien.txt"
+          echo "weiter=ja" >> "$GITHUB_OUTPUT"
+
+      - name: An Felix übergeben
+        if: steps.pruefen.outputs.weiter == 'felix'
+        env:
+          PR: ${{ steps.pruefen.outputs.pr }}
+          TREFFER: ${{ steps.pruefen.outputs.geschuetzt }}
+        run: |
+          set -euo pipefail
+          gh api -X POST "repos/$REPO/labels" -f name=felix -f color=d93f0b -f description="Wartet auf Felix" >/dev/null 2>&1 || true
+          gh api -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=felix" >/dev/null
+          MARKE='<!-- mergen:geschuetzt -->'
+          SCHON=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[].body' | grep -cF "$MARKE" || true)
+          if [ "${SCHON:-0}" = "0" ]; then
+            {
+              echo "$MARKE"
+              echo "**Nicht von selbst gemergt.** Dieser Pull Request ändert geschützte Dateien (UNICORN-160):"
+              echo
+              echo "$TREFFER" | sed 's/^/- `/; s/$/`/'
+              echo
+              echo "Die Tests sind grün. Felix sieht sich die Änderung an und mergt selbst (Squash)."
+            } > "$RUNNER_TEMP/hinweis.md"
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/hinweis.md" >/dev/null
+          fi
+          echo "### Wartet auf Felix: geschützte Dateien in #$PR" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mergen (Squash)
+        id: merge
+        if: steps.pruefen.outputs.weiter == 'ja'
+        env:
+          PR: ${{ steps.pruefen.outputs.pr }}
+        run: |
+          set -euo pipefail
+          # sha: nur genau den getesteten Stand mergen. Commit-Titel = PR-Titel, damit der Ticket-Schlüssel auf main steht.
+          TITEL=$(gh api "repos/$REPO/pulls/$PR" --jq .title)
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" \
+            -f commit_title="$TITEL (#$PR)" --jq .message
+          echo "getan=ja" >> "$GITHUB_OUTPUT"
+
+      - name: Veröffentlichung anstoßen
+        if: steps.merge.outputs.getan == 'ja'
+        run: |
+          set -euo pipefail
+          # Ein Merge durch diesen Workflow löst keine Push-Workflows aus. Darum hier ausdrücklich starten,
+          # was ein Push auf main gestartet hätte. Neue Push-Workflows hier nachtragen.
+          # Stimmen: gleiche Pfade wie „on.push.paths“ in stimmen.yml (seit UNICORN-48 stehen die Sätze in tour.json).
+          gh workflow run cloudflare.yml --repo "$REPO" --ref main
+          if grep -qE '^(original\.html$|stimmen/|\.github/workflows/stimmen\.yml$|app/themen/einhorn/tour\.json$|app/spiel\.html$)' "$RUNNER_TEMP/dateien.txt"; then
+            gh workflow run stimmen.yml --repo "$REPO" --ref main
+          fi
+          # GitHub Pages baut nach dem Merge von selbst neu, das braucht keinen Anstoß.

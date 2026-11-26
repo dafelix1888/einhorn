@@ -1,0 +1,13 @@
+# Geschützte Dateien (UNICORN-160): Änderungen hier mergt nur Felix.
+# Gleiche Liste wie GESCHUETZT in .github/workflows/mergen.yml. Wirkt auf GitHub-Seite erst, wenn die Regel
+# für main „Review von Code Owners nötig“ eingeschaltet ist (Handgriff in COO-19).
+/.github/                 @dafelix1888
+/server/                  @dafelix1888
+/tests/alle.cjs           @dafelix1888
+/tests/package.json       @dafelix1888
+/tests/package-lock.json  @dafelix1888
+/tests/playwright.config.* @dafelix1888
+/app/konto.js             @dafelix1888
+/app/wichtel-konto.js     @dafelix1888
+/app/datenschutz.html     @dafelix1888
+/app/impressum.html       @dafelix1888
