@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wichtel Bommi: 8 Wichtelgeschichten statt 24 Tage Stress · Schatzweg</title>
-<meta name="description" content="Wichtel Bommi zieht bei euch ein: 8 Wichtelgeschichten, die der Wichtel selbst im Video erzählt. Abends zwei Minuten aufbauen, morgens staunen. Für Kinder von 3 bis 8, gratis.">
+<meta name="description" content="Wichtel Bommi zieht bei euch ein: 8 Wichtelgeschichten, die der Wichtel selbst im Video erzählt. Abends zwei Minuten aufbauen, morgens staunen. Für Kinder von 3 bis 8, kostenlos.">
 <link rel="canonical" href="https://schatzweg.de/wichtel/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Schatzweg">
 <meta property="og:locale" content="de_DE">
 <meta property="og:url" content="https://schatzweg.de/wichtel/">
 <meta property="og:title" content="Wichtel Bommi: 8 Wichtelgeschichten statt 24 Tage Stress">
-<meta property="og:description" content="Bommi erzählt selbst. Ihr baut nur auf. Für Kinder von 3 bis 8, gratis.">
+<meta property="og:description" content="Bommi erzählt selbst. Ihr baut nur auf. Für Kinder von 3 bis 8, kostenlos.">
 <meta property="og:image" content="https://schatzweg.de/wichtel/teilen.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -49,6 +49,7 @@ h2{font-size:24px;margin:48px 0 var(--raum-4);text-wrap:balance}
 .kacheln .k-text{padding:var(--raum-3) 14px 14px;display:flex;flex-direction:column;flex:1}
 .kacheln .hoer{margin-top:auto;align-self:flex-start;min-height:44px;padding:8px 0;background:none;border:0;color:var(--akzent);font:inherit;font-weight:600;cursor:pointer}
 .kacheln .hoer[aria-pressed="true"]{color:var(--akzent-tief)}
+.kacheln .hoer .ic{width:.75em;height:.75em;margin-right:.4em;vertical-align:-.05em}
 .kacheln small{color:var(--akzent);font-weight:700}
 .kacheln b{display:block;line-height:1.3;margin:2px 0 var(--raum-1)}
 .kacheln span{color:var(--leise);font-size:15px}
@@ -64,8 +65,11 @@ summary{cursor:pointer;font-weight:600;min-height:28px}details p{color:var(--lei
 .schluss{text-align:center;padding-top:40px}
 .fuss{max-width:720px;margin:0 auto;padding:var(--raum-5) var(--raum-4) 40px;text-align:center;color:var(--leise);font-size:14px}
 .fuss a{color:var(--leise)}
+html,body{overflow-x:clip}
+.fuss nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--raum-2) var(--raum-4)}
+.fuss nav a{display:inline-flex;align-items:center;min-height:44px}
 @media (min-width:860px){
-  .held{grid-template-columns:1fr 340px;gap:56px;padding-top:48px}
+  .held{grid-template-columns:minmax(0,1fr) 340px;gap:56px;padding-top:48px}
   .held .text{text-align:left}
   main>section.held{max-width:960px}
   .kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -78,8 +82,9 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" defer></script>
 </head>
 <body>
-<!-- Kopfzeile wie in der App (UNICORN-176), ohne Konto-Knopf: die Landingpage lädt kein Konto -->
-<header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a></nav></header>
+<!-- Kopfzeile wie in der App (UNICORN-176). Konto (MAR-91, HPM-2 A5): ohne konto.js, nur ein Blick in den Speicher.
+     Angemeldet: Kreis mit Anfangsbuchstabe, sonst mit Wichtel-Stand „Meine Wichtel“, sonst versteckt. Führt in den Wichtel-Bereich. -->
+<header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/wichtel.html" hidden>Meine Wichtel</a></nav></header>
 <main>
   <section class="held">
     <div class="text">
@@ -88,7 +93,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
       <p class="nach">Bommi erzählt selbst. Ihr baut nur auf.</p>
       <a class="knopf cta" href="/app/wichtel.html?von=landing" data-track="cta_clicked" data-ziel="wichtel">Los geht's</a><br>
       <a class="textknopf zweit" href="/app/wichtel-kind.html?nr=1" data-track="cta_clicked" data-ziel="geschichte_1">Geschichte 1 ansehen</a>
-      <p class="preis">Gratis · für Kinder von 3 bis 8 · ohne Konto ausprobieren</p>
+      <p class="preis">Kostenlos für Kinder von 3 bis 8. Geschichte 1 ohne Konto.</p>
     </div>
     <!-- Trailer aus UNICORN-138 (28 s, hochkant). -->
     <div class="trailer"><video id="trailer" src="/app/themen/wichtel/trailer.mp4" poster="/app/themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor"></video></div>
@@ -107,14 +112,14 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     <h2>Die 8 Geschichten</h2>
     <p class="leise">Ihr wählt 3, 4 oder alle 8 und die Tage. Der Anfang und der Schluss sind immer dabei.</p>
     <ol class="kacheln">
-      <li class="karte"><img src="/wichtel/kacheln/g1.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>1</small><b>Bommi zieht ein</b><span>Willkommen heißen, Mut zum Hallo</span><button type="button" class="hoer" data-src="/app/themen/wichtel/muster/g1-bild1.mp3" data-geschichte="1" aria-pressed="false">▶ Kurz reinhören</button></div></li>
-      <li class="karte"><img src="/wichtel/kacheln/g2.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>2</small><b>Der Keks-Krümel-Krimi</b><span>Teilen, nicht vorschnell beschuldigen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g2/g2-bild1.mp3" data-geschichte="2" aria-pressed="false">▶ Kurz reinhören</button></div></li>
-      <li class="karte"><img src="/wichtel/kacheln/g3.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>3</small><b>Flitz buddelt im Blumentopf</b><span>Helfen und sich helfen lassen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g3/g3-bild1.mp3" data-geschichte="3" aria-pressed="false">▶ Kurz reinhören</button></div></li>
-      <li class="karte"><img src="/wichtel/kacheln/g4.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>4</small><b>Der große Waschtag</b><span>Niemanden ausschließen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g4/g4-bild1.mp3" data-geschichte="4" aria-pressed="false">▶ Kurz reinhören</button></div></li>
-      <li class="karte"><img src="/wichtel/kacheln/g5.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>5</small><b>Die Nachtbaustelle</b><span>Rücksicht, sich entschuldigen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g5/g5-bild1.mp3" data-geschichte="5" aria-pressed="false">▶ Kurz reinhören</button></div></li>
-      <li class="karte"><img src="/wichtel/kacheln/g6.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>6</small><b>Die Mehlschnee-Panne</b><span>Fehler zugeben</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g6/g6-bild1.mp3" data-geschichte="6" aria-pressed="false">▶ Kurz reinhören</button></div></li>
-      <li class="karte"><img src="/wichtel/kacheln/g7.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>7</small><b>Fina kann alles besser</b><span>Neid, eigene Stärken</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g7/g7-bild1.mp3" data-geschichte="7" aria-pressed="false">▶ Kurz reinhören</button></div></li>
-      <li class="karte"><img src="/wichtel/kacheln/g8.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>8</small><b>Die Bommel-Kette</b><span>Dankbarkeit, Freundschaft</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g8/g8-bild1.mp3" data-geschichte="8" aria-pressed="false">▶ Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g1.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>1</small><b>Bommi zieht ein</b><span>Willkommen heißen, Mut zum Hallo</span><button type="button" class="hoer" data-src="/app/themen/wichtel/muster/g1-bild1.mp3" data-geschichte="1" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g2.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>2</small><b>Der Keks-Krümel-Krimi</b><span>Teilen, nicht vorschnell beschuldigen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g2/g2-bild1.mp3" data-geschichte="2" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g3.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>3</small><b>Flitz buddelt im Blumentopf</b><span>Helfen und sich helfen lassen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g3/g3-bild1.mp3" data-geschichte="3" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g4.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>4</small><b>Der große Waschtag</b><span>Niemanden ausschließen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g4/g4-bild1.mp3" data-geschichte="4" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g5.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>5</small><b>Die Nachtbaustelle</b><span>Rücksicht, sich entschuldigen</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g5/g5-bild1.mp3" data-geschichte="5" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g6.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>6</small><b>Die Mehlschnee-Panne</b><span>Fehler zugeben</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g6/g6-bild1.mp3" data-geschichte="6" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g7.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>7</small><b>Fina kann alles besser</b><span>Neid, eigene Stärken</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g7/g7-bild1.mp3" data-geschichte="7" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
+      <li class="karte"><img src="/wichtel/kacheln/g8.jpg" width="360" height="480" loading="lazy" decoding="async" alt=""><div class="k-text"><small>8</small><b>Die Bommel-Kette</b><span>Dankbarkeit, Freundschaft</span><button type="button" class="hoer" data-src="/app/themen/wichtel/g8/g8-bild1.mp3" data-geschichte="8" aria-pressed="false"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören</button></div></li>
     </ol>
   </section>
 
@@ -130,7 +135,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
   </section>
 
   <section class="zeig karte gratis">
-    <h2>Gratis. Wirklich.</h2>
+    <h2>Kostenlos. Wirklich.</h2>
     <p>Alle 8 Geschichten, der Plan und die Druckvorlagen kosten nichts. Ab Geschichte 2 meldet ihr euch an, dann merkt sich Bommi, wo ihr seid.</p>
     <p class="leise">Wenn euch Bommi gefällt, könnt ihr am Ende freiwillig etwas beitragen: 3 €, 5 € oder 10 €. Kein Muss.</p>
   </section>
@@ -146,11 +151,11 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
 
   <section class="schluss">
     <a class="knopf cta" href="/app/wichtel.html?von=landing" data-track="cta_clicked" data-ziel="wichtel">Los geht's</a>
-    <p class="preis">Gratis · für Kinder von 3 bis 8</p>
+    <p class="preis">Kostenlos für Kinder von 3 bis 8.</p>
   </section>
 </main>
 <footer class="fuss">
-  <p>Schatzweg · <a href="/app/impressum.html">Impressum</a> · <a href="/app/datenschutz.html">Datenschutz</a></p>
+  <nav aria-label="Rechtliches"><a href="/app/">Schatzweg</a><a href="/app/impressum.html">Impressum</a><a href="/app/datenschutz.html">Datenschutz</a></nav>
 </footer>
 <script>
 (function(){
@@ -166,16 +171,23 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     if(a) track(a.dataset.track,{label:a.textContent.trim(),ziel:a.dataset.ziel});
   });
   // Kurz reinhören (MAR-88): Ton erst beim Tippen laden, immer nur einer, Messung wie Schatzsuche (hoerprobe_played)
-  var laeuft=null;
-  function aus(k){ if(!k) return; k._a.pause(); k._a.currentTime=0; k.setAttribute('aria-pressed','false'); k.textContent='▶ Kurz reinhören'; }
+  var laeuft=null, HOER='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Kurz reinhören', HALT='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1" fill="currentColor"/></svg>Anhalten';
+  function aus(k){ if(!k) return; k._a.pause(); k._a.currentTime=0; k.setAttribute('aria-pressed','false'); k.innerHTML=HOER; }
   document.querySelectorAll('.kacheln .hoer').forEach(function(k){
     k.addEventListener('click',function(){
       if(!k._a){ k._a=new Audio(k.dataset.src); k._a.addEventListener('ended',function(){ aus(k); if(laeuft===k) laeuft=null; }); }
       if(laeuft===k){ aus(k); laeuft=null; return; }
-      aus(laeuft); laeuft=k; k._a.play(); k.setAttribute('aria-pressed','true'); k.textContent='■ Anhalten';
+      aus(laeuft); laeuft=k; k._a.play(); k.setAttribute('aria-pressed','true'); k.innerHTML=HALT;
       track('hoerprobe_played',{geschichte:+k.dataset.geschichte,ort:'landing'});
     });
   });
+  // Konto in der Kopfzeile (MAR-91): angemeldet oder mit Wichtel-Stand zeigt der Knopf den Weg zurück
+  try{
+    var kk=document.getElementById('kopf-konto'), lies=function(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+    var sz=lies('sj.konto'), w=lies('sj.wichtel');
+    if(sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Wichtel'); kk.hidden=false; }
+    else if(w && +w.schritt>0) kk.hidden=false;
+  }catch(e){}
   var v=document.getElementById('trailer'), gestartet=false, fertig=false;
   v.addEventListener('play',function(){ if(!gestartet){ gestartet=true; track('wichtel_trailer_started',{ort:'landing'}); } });
   v.addEventListener('ended',function(){ if(!fertig){ fertig=true; track('wichtel_trailer_completed',{ort:'landing'}); } });

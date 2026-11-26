@@ -7,8 +7,8 @@ const R=path.join(__dirname,'..');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 
 const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
-// Marketers Fassung aus UNICORN-191 (MAR-75, „etwa 80 €“ nach Preis-Prüfung UNICORN-189).
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='81c02d9b7872ca90f14ebeee297459203ad5d83492fe8643553871e228351111', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
+// Marketers Fassung aus UNICORN-221 (MAR-91: „Kostenlos“ statt „Gratis“, Konto oben rechts, Fußzeile als Links).
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='18ecf59824faaa4991746b1f47c12384399d5edb97c9394c0ac4fc18348c4a95', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');
