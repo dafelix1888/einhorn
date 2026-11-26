@@ -1,4 +1,4 @@
-// Kosten und Zeit von Anfang an sichtbar (UNICORN-72): „Das kommt auf dich zu“ im Assistenten, Schritt „Material besorgen“, gleiche Beträge überall.
+// Kosten und Zeit von Anfang an sichtbar (UNICORN-72): „Das kommt auf euch zu“ im Assistenten, Schritt „Material besorgen“, gleiche Beträge überall.
 const { chromium } = require('playwright');
 const S='http://localhost:8765', B=S+'/app/';
 let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehler++; };
@@ -24,10 +24,10 @@ const zahl=t=>{ const m=String(t).match(/(\d+),(\d\d)\s*€/); return m ? +(m[1]
   ok(a.mitgebsel>60 && a.mitgebsel<a.alles, 'Mitgebsel (je Kind) als Teil von allem ('+a.mitgebsel.toFixed(2)+' €)');
 
   let t=await zumEnde(entwurf(inTagen(20), true));
-  ok(/Das kommt auf dich zu/.test(t) && /drei Wege/.test(t) && /Mit Dingen von zu Hause\s*0 €/.test(t), 'Assistent: „Das kommt auf dich zu“ mit 0 € von zu Hause');
+  ok(/Das kommt auf euch zu/.test(t) && /drei Wege/.test(t) && /Mit Dingen von zu Hause\s*0 €/.test(t), 'Assistent: „Das kommt auf euch zu“ mit 0 € von zu Hause');
   ok(/Davon ca\. [\d,]+ € Mitgebsel, die die Kinder behalten/.test(t), 'Assistent: Mitgebsel als Info (Entscheidung B)');
   ok(/Generalprobe ca\. 75 Min/.test(t) && /Tour dauert ca\. 75 Min\. plus 10 Min\. Heimweg/.test(t) && /Eine Stunde vorher/.test(t), 'Assistent: Generalprobe, Dauer und Heimweg aus dem Plan');
-  ok(/Dein Plan: 6 Schritte in 3 Wochen/.test(await p.locator('#seite').innerText()), 'Plan-Zeitraum aus dem Datum (20 Tage → 3 Wochen)');
+  ok(/Euer Plan: 6 Schritte in 3 Wochen/.test(await p.locator('#seite').innerText()), 'Plan-Zeitraum aus dem Datum (20 Tage → 3 Wochen)');
 
   t=await zumEnde(entwurf(inTagen(2), false));
   ok(/Eineinhalb Stunden vorher/.test(t), 'Ohne Vorausgeher: eineinhalb Stunden vorher');

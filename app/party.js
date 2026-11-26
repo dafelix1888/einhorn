@@ -78,23 +78,23 @@
     var name=p.kind && p.kind.name ? String(p.kind.name) : '', mitNamen=!!(name && root.Konto && root.Konto.aktiv && root.Konto.aktiv());
     var ek=tour && tour.utensilien ? einkauf(p, tour) : [], allesGekauft=ek.length>0 && ek.every(function(x){ return x.fertig; });
     var km=pl && pl.strecke ? (pl.strecke>=1000 ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : Math.round(pl.strecke)+' m') : '';
-    var wetter=!draussen ? '' : p.planB ? ' Regen gemeldet? Dann schaltest du mit einem Tipp auf drinnen um.' : ' Ohne Plan B: bei Regen Termin oder Ort überlegen.';
+    var wetter=!draussen ? '' : p.planB ? ' Regen gemeldet? Dann schaltet ihr mit einem Tipp auf drinnen um.' : ' Ohne Plan B: bei Regen Termin oder Ort überlegen.';
     var l=[
       // Reihenfolge (UNICORN-27): zuerst, was Lieferzeit braucht; die Einladung geht, wann man mag. Nichts ist gesperrt.
       {id:'bestellen', tag:-14, titel:'Material besorgen', kurz:'Bestellen oder von zu Hause nehmen',   // UNICORN-72: drängt nicht zum Kauf
         text:'Drei Wege: Alles bestellen ist am bequemsten, die Mengen passen schon zu '+p.kinder+' Kindern. Nur das Nötige kostet weniger. Oder nichts kaufen und alles mit Dingen von zu Hause lösen.', knopf:'Zum Material', link:'#einkauf',
         teile:[{id:'bestellen', titel:'Alles da oder bestellt', erkannt:allesGekauft}]},
-      {id:'einladen', tag:-14, titel:'Gäste einladen', kurz:'Ein Link für alle Eltern, du siehst, wer kommt',
-        text:'Ein Link für alle Gast-Eltern. Sie sehen Termin, Treffpunkt und Abholzeit und sagen dort zu oder ab. Wer kommt, siehst du hier.', knopf:'Link teilen', aktion:'gast-link',
+      {id:'einladen', tag:-14, titel:'Gäste einladen', kurz:'Ein Link für alle Eltern, ihr seht, wer kommt',
+        text:'Ein Link für alle Gast-Eltern. Sie sehen Termin, Treffpunkt und Abholzeit und sagen dort zu oder ab. Wer kommt, seht ihr hier.', knopf:'Link teilen', aktion:'gast-link',
         link:einladungsLink(p, pl)||('party.html?thema='+t+'#einladung'), teile:[{id:'einladen', titel:'Einladung geschickt'}]},
       draussen ?
         // Eine Generalprobe statt zwei Läufen (UNICORN-76): Schritt 3 ist die Probe, am Vortag bleibt draußen nichts mehr
         {id:'route', tag:-7, titel:route?'Generalprobe':'Route planen', kurz:route?'Einmal mit dem Tablet ablaufen'+(km?', '+km:''):'Der Planer findet die Orte für die Stationen',
-          text:route?(probe.geaendert?'Die Route hat sich seit der Generalprobe geändert. Lauf sie bitte noch einmal ab. ':'')+'Lauf die Tour einmal so ab wie am Partytag, mit dem Gerät, das der Spiegel sein wird. Ein Tablet ohne Mobilfunk hat oft kein GPS, dann besser ein Handy. Der Spiegel zeigt den Abstand zur Station. Öffnet eine zu früh oder gar nicht, setzt du den Punkt mit einem Tipp neu.':'Adresse eingeben, Richtung wählen: Der Planer sucht passende Orte für die Stationen. Danach machst du einmal die Generalprobe.',
+          text:route?(probe.geaendert?'Die Route hat sich seit der Generalprobe geändert. Lauft sie bitte noch einmal ab. ':'')+'Lauft die Tour einmal so ab wie am Partytag, mit dem Gerät, das der Spiegel sein wird. Ein Tablet ohne Mobilfunk hat oft kein GPS, dann besser ein Handy. Der Spiegel zeigt den Abstand zur Station. Öffnet eine zu früh oder gar nicht, setzt ihr den Punkt mit einem Tipp neu.':'Adresse eingeben, Richtung wählen: Der Planer sucht passende Orte für die Stationen. Danach macht ihr einmal die Generalprobe.',
           knopf:route?'Generalprobe starten':'Route planen', link:route?'spiel.html?thema='+t+'&probe=1':'planer.html?thema='+t,
           teile:[{id:'route', titel:'Route geplant', nurAuto:true, erkannt:route}, {id:'probelauf', titel:'Einmal abgelaufen', ungueltig:probe.geaendert, text:probe.geaendert?'Route geändert, bitte noch einmal ablaufen':''}]} :
         {id:'route', tag:-7, titel:'Räume festlegen', kurz:'Küche, Flur, Treppe, Toberaum und Sofa',
-          text:'Leg fest, welche Station in welchem Raum steht. Die Liste im Spiel hilft dabei.', knopf:'Liste öffnen', link:'spiel.html?thema='+t+'#einrichten',
+          text:'Legt fest, welche Station in welchem Raum steht. Die Liste im Spiel hilft dabei.', knopf:'Liste öffnen', link:'spiel.html?thema='+t+'#einrichten',
           teile:[{id:'probelauf', titel:'Räume festgelegt'}]},
       {id:'basteln', tag:-7, titel:'Basteln und drucken', kurz:bastelKurz(p, tour),
         text:bastelText(p, tour),
@@ -105,7 +105,7 @@
         // „Funkel kennt …“ (UNICORN-33) steht sichtbar im Ablauf, zählt aber nicht für den Haken des Schritts (Extra, später bezahlt)
         teile:(mitNamen?[{id:'namen', titel:'Funkel kennt '+name, text:'Einmal einsprechen und anhören', extra:true}]:[]).concat([{id:'geraet', titel:'Tablet ist startklar'}])},
       {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', draussen&&v!=='c'?'Kreidespur':'', p.vorausgeher?'Vorausgeher':'', 'Spiegel starten'].filter(Boolean).join(', '),
-        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Du spielst die Tour einmal durch und legst in jedem Raum alles bereit.', 'Am Partytag:', draussen&&v!=='c'?(selbstAufbau?'Eineinhalb Stunden vor dem Tourstart die Kreidespur malen, danach die Stationen aufbauen.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):'', p.vorausgeher?'20 Minuten vor dem Tourstart geht der Vorausgeher los.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und den Zauberspiegel aufwecken.':'alle zusammenholen und den Zauberspiegel aufwecken.')].filter(Boolean).join(' '),
+        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch und legt in jedem Raum alles bereit.', 'Am Partytag:', draussen&&v!=='c'?(selbstAufbau?'Eineinhalb Stunden vor dem Tourstart die Kreidespur malen, danach die Stationen aufbauen.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):'', p.vorausgeher?'20 Minuten vor dem Tourstart geht der Vorausgeher los.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und den Zauberspiegel aufwecken.':'alle zusammenholen und den Zauberspiegel aufwecken.')].filter(Boolean).join(' '),
         knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         teile:[
           draussen ? null : {id:'generalprobe', titel:'Generalprobe', text:'Einmal durchspielen, Räume prüfen', vortag:true, extra:true},
@@ -113,8 +113,8 @@
           {id:'gaeste', minuten:0, titel:'Gäste kommen', text:'Ankommen, Geschenke, kurz spielen.', extra:true, info:true},
           draussen && v!=='c' ? {id:'kreide', minuten:vs+(selbstAufbau?-90:-60), titel:'Kreidespur malen', text:kreideText(pl)} : null,
           p.vorausgeher ? {id:'vorausgeher', minuten:vs-20, titel:'Vorausgeher startet', text:'Mit der Tasche vorgehen und die Stationen 2 bis 7 aufbauen.'} : null,
-          // Ohne Vorausgeher baust du selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
-          selbstAufbau ? {id:'aufbau', minuten:vs-75, titel:'Stationen aufbauen', text:'Mit der Tasche die Stationen 2 bis 7 aufbauen. Die Schatzkiste bleibt bei dir.', link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
+          // Ohne Vorausgeher baut ihr selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
+          selbstAufbau ? {id:'aufbau', minuten:vs-75, titel:'Stationen aufbauen', text:'Mit der Tasche die Stationen 2 bis 7 aufbauen. Die Schatzkiste bleibt bei euch.', link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
           {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:'Schatz und Urkunden', text:'Zu Hause: Schatz verteilen, jedes Kind bekommt seine Urkunde.', extra:true, info:true},
           {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:'Tattoos verteilen, dann den Zauberspiegel aufwecken.'}
         ].filter(Boolean).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); })}
@@ -140,7 +140,7 @@
   function bastelKurz(p, tour){ var l=tour?basteln(p, tour):[]; if(!l.length) return 'Schatzkiste, Fuchsbau, Urkunden'; return 'Etwa '+bastelMin(l)+' Minuten, nötig davon nur '+bastelMin(l, true); }
   function bastelText(p, tour){
     var l=tour?basteln(p, tour):[]; if(!l.length) return 'Schatzkiste bekleben, Fuchsbau grau anmalen, Sticker schneiden, Urkunden drucken.';
-    return 'Alles zusammen etwa '+bastelMin(l)+' Minuten. Nötig sind davon nur '+bastelMin(l, true)+' Minuten, der Rest ist Extra: Ohne Basteln und Drucken funktioniert die Tour genauso. Unten steht je Aufgabe, was sie bringt und was du sonst machst.';
+    return 'Alles zusammen etwa '+bastelMin(l)+' Minuten. Nötig sind davon nur '+bastelMin(l, true)+' Minuten, der Rest ist Extra: Ohne Basteln und Drucken funktioniert die Tour genauso. Unten steht je Aufgabe, was sie bringt und was ihr sonst macht.';
   }
   function naechste(l){ return l.filter(function(a){ return !a.fertig; })[0]||null; }
   // Haken für einen ganzen Schritt setzen oder lösen (alle Teile, die man von Hand abhaken kann)
@@ -168,7 +168,7 @@
     function passt(x){ return !x.nur || x.nur.indexOf(v)>=0; }
     (vb.noetig||[]).forEach(function(x){ if((x.u||[]).indexOf(id)<0) return; r.genannt=true; if(passt(x)){ r.noetig=true; r.notfalls=x.notfalls||''; } });
     (vb.extras||[]).forEach(function(x){ if((x.u||[]).indexOf(id)<0) return; r.genannt=true; if(!r.noetig && x.notfalls) r.notfalls=x.notfalls; });
-    if(r.genannt && !r.noetig && !r.notfalls && (vb.noetig||[]).some(function(x){ return (x.u||[]).indexOf(id)>=0 && !passt(x); })) r.notfalls='Brauchst du bei dieser Spielart nicht.';
+    if(r.genannt && !r.noetig && !r.notfalls && (vb.noetig||[]).some(function(x){ return (x.u||[]).indexOf(id)>=0 && !passt(x); })) r.notfalls='Braucht ihr bei dieser Spielart nicht.';
     return r;
   }
   function einkauf(p, tour){

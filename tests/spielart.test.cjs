@@ -13,7 +13,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   // --- 1. Planer: die Spielart ist die erste Frage ---
   await p.goto(B+'planer.html?thema=einhorn'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('[data-spielart]');
   ok(await p.locator('[data-spielart]').count()===2, 'Planer: zwei Karten, Draußen und Drinnen');
-  ok(await p.locator('[data-spielart] img').count()===2 && /Dazu brauchst du/.test(await p.locator('.spielarten').innerText()), 'Jede Karte mit Bild und „Dazu brauchst du“');
+  ok(await p.locator('[data-spielart] img').count()===2 && /Dazu braucht ihr/.test(await p.locator('.spielarten').innerText()), 'Jede Karte mit Bild und „Dazu braucht ihr“');
   ok(await p.locator('#adresse').isHidden() && await p.locator('#planen').isHidden(), 'Ohne Wahl geht es nicht weiter (keine Adresse, kein Knopf)');
   await p.click('[data-spielart="drinnen"]');
   ok(await p.locator('#drinnen').isVisible() && /Speichern und spielen/.test(await p.locator('#planen').innerText()), 'Drinnen: keine Route, „Speichern und spielen“');

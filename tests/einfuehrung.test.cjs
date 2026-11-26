@@ -109,7 +109,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   p=await neu(); await p.goto(B+'impressum.html');
   await p.evaluate(()=>{ localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'c',kinder:6,stand:'2026-11-01T10:00:00Z',stationen:[],strecke:0})); });
   await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#einf-angebot');
-  ok(/drinnen die Stationen öffnest/.test(await p.textContent('#einf-angebot')), 'Drinnen: Angebot spricht vom Öffnen der Stationen');
+  ok(/drinnen die Stationen öffnet/.test(await p.textContent('#einf-angebot')), 'Drinnen: Angebot spricht vom Öffnen der Stationen');
   await p.click('#einf-ja'); await p.waitForSelector('.einf-blatt');
   ok(/1 von 4/.test(await p.textContent('#einf-zaehler')), 'Drinnen: 4 Karten');
   await p.click('#einf-weiter'); await p.click('#einf-weiter');

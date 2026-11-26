@@ -1,0 +1,4 @@
+# Cloudflare (Workers, statische Seiten): Weiterleitungen. Jede Landingpage liegt unter /<abenteuer>/ (UNICORN-165, HPM-1).
+# Wichtel hat dort eine eigene Seite (/wichtel/). Einhorn leitet weiter, bis Marketer dort eine eigene Seite ablegt (MAR).
+/einhorn  /app/landing.html  302
+/einhorn/ /app/landing.html  302

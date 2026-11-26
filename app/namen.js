@@ -97,7 +97,7 @@
   function untertitelHtml(){
     var t=saetze();
     if(untertitelText!=null) return '<p class="nm-sprech">„'+untertitelText+'“</p>';
-    if(!t) return '<p class="nm-sprech leer">Trag den Vornamen ein, dann zeigt Funkel, was er sagt.</p>';
+    if(!t) return '<p class="nm-sprech leer">Tragt den Vornamen ein, dann zeigt Funkel, was er sagt.</p>';
     return '<p class="nm-sprech">„'+mitName(t.gruss||'')+'“</p>';
   }
   // Hörprobe mit Beispielnamen (UNICORN-54): fest erzeugt (stimmen/beispiel.mjs), kostet beim Anhören nichts
@@ -109,13 +109,13 @@
   function hauptKnopf(){
     var max=(stand&&stand.max)||3;
     if(!angemeldet()) return '<button type="button" class="knopf breit" data-konto="anmelden">Party sichern und einsprechen</button>'+
-      '<p class="leise nm-info">Zum Einsprechen sicherst du die Party mit deiner E-Mail. Kein Passwort. Das erste Einsprechen ist frei.</p>';
+      '<p class="leise nm-info">Zum Einsprechen sichert ihr die Party mit eurer E-Mail. Kein Passwort. Das erste Einsprechen ist frei.</p>';
     if(!stand) return '<p class="leise nm-info">Lädt …</p>';
     var aus=laeuft?' disabled':'';
     // Vorher sagen, was passiert (UNICORN-54, Rückmeldung Felix): Funkel spricht jetzt mit dem echten Namen, nach etwa 10 Sekunden zu hören
     var nm=esc(K.sauber(($('namen-name')||{}).value||'')||(stand&&stand.name)||(party()&&party().kind&&party().kind.name)||'dem Namen');
     if(!gespeichert()) return '<button type="button" class="knopf breit" data-namen-los="neu"'+aus+'>'+(laeuft?'Funkel spricht „'+nm+'“ ein … etwa 10 Sekunden':'▶ Jetzt mit „'+nm+'“ anhören')+'</button>'+
-      '<p class="leise nm-info">Funkel spricht die drei Sätze jetzt mit diesem Namen ein. Nach etwa 10 Sekunden hörst du sie hier, und sie kommen von selbst aufs Tablet. Kostenlos, danach kannst du '+max+'-mal neu erzeugen.</p>';
+      '<p class="leise nm-info">Funkel spricht die drei Sätze jetzt mit diesem Namen ein. Nach etwa 10 Sekunden hört ihr sie hier, und sie kommen von selbst aufs Tablet. Kostenlos, danach könnt ihr '+max+'-mal neu erzeugen.</p>';
     if(geaendert()) return stand.uebrig>0 ? '<button type="button" class="knopf breit" data-namen-los="neu"'+aus+'>'+(laeuft?'Funkel spricht ein … etwa 10 Sekunden':'▶ Neu einsprechen und anhören')+'</button>'+
       '<p class="leise nm-info">Zählt als 1 von '+stand.uebrig+' übrigen Mal.</p>' : '<p class="leise nm-info">Alle '+max+' Mal neu erzeugt.</p>';
     return '<button type="button" class="knopf breit" data-namen-alle'+(laeuft?' disabled':'')+'>'+(spielt()?'■ Stopp':'▶ Alle drei Stellen anhören')+'</button>';
@@ -164,7 +164,7 @@
     return '<div class="nm-vorschau"><img src="themen/einhorn/figuren/funkel.svg" alt=""><div><b>Funkel kennt '+n+'</b>'+
       '<p class="nm-wer">Funkel ist das Einhorn im Zauberspiegel. Sein Regenbogen ist verschwunden, und die Kinder helfen ihm, ihn wiederzufinden. Er erzählt die Geschichte und führt von Station zu Station.</p>'+
       '<p>Er nennt '+n+' dreimal beim Namen, zum Beispiel an der Haustür:</p><p class="nm-zitat">„'+esc(b.gruss.zeigen).split(n).join('<mark>'+n+'</mark>')+'“</p>'+
-      '<p class="leise klein">Gleich nach dem Erstellen kannst du es anhören.</p></div></div>';
+      '<p class="leise klein">Gleich nach dem Erstellen könnt ihr es anhören.</p></div></div>';
   }
   // Sätze sind da: die Party-Seite hakt „Funkel kennt …“ ab (UNICORN-33)
   function melden(){ try{ root.dispatchEvent(new CustomEvent('namen', {detail:{thema:thema}})); }catch(e){} }

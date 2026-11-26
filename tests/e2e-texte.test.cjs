@@ -66,7 +66,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // 83, 88: Texte
   const ph=fs.readFileSync(path.join(__dirname,'..','app/party.html'),'utf8');
-  ok(!/Der Name bleibt auf diesem Gerät/.test(ph) && /Bis du die Party sicherst/.test(ph), 'Assistent: „Bis du die Party sicherst, bleibt alles auf diesem Gerät“');
+  ok(!/Der Name bleibt auf diesem Gerät/.test(ph) && /Bis ihr die Party sichert/.test(ph), 'Assistent: „Bis ihr die Party sichert, bleibt alles auf diesem Gerät“');
   ok(/st\.length\+' Stationen'/.test(ph), 'Übergabekarte zählt alle 7 Stationen');
   // 111: Horn
   const t=JSON.parse(fs.readFileSync(path.join(__dirname,'..','app/themen/einhorn/tour.json'),'utf8'));
