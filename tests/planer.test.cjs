@@ -35,7 +35,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
 
 (async()=>{
   const b=await chromium.launch(), errs=[];
-  async function lauf(workerGeht, vorschlagNehmen, workerHaengt, allesAus){
+  async function lauf(workerGeht, vorschlagNehmen, workerHaengt, allesAus, zurueckTest){
     const c=await b.newContext({viewport:{width:393,height:852}}), log=[];
     await c.route('https://efdjomgubucdnvgtuqmp.supabase.co/**', r=>r.abort());
     if(workerHaengt) await c.addInitScript(()=>{ window.KARTE_GEDULD=1500; });
@@ -69,19 +69,29 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
       info=await p.evaluate(()=>({titel:document.getElementById('st-titel').textContent, was:(document.querySelector('#station .st-was')||{}).textContent||'', ort:(document.querySelector('#station .st-ort')||{}).textContent||'',
         tippZu:!document.querySelector('.tipp-info').open, liste:document.querySelectorAll('#liste .li-info').length}));
     }
+    let zurueck=null;
+    if(sichtbar && zurueckTest){   // UNICORN-178: Zurück-Taste von der Karte führt zur Eingabe, „Zur Route“ wieder zur Karte
+      const sicht=()=>p.evaluate(()=>({eingabe:!document.getElementById('eingabe').hidden, karte:!document.getElementById('ergebnis').hidden, url:location.pathname}));
+      await p.evaluate(()=>history.back()); await p.waitForFunction(()=>!document.getElementById('eingabe').hidden, null, {timeout:3000}).catch(()=>{});
+      const z1=await sicht();
+      await p.click('#zur-route'); await p.waitForFunction(()=>!document.getElementById('ergebnis').hidden, null, {timeout:3000}).catch(()=>{});
+      zurueck={z1, z2:await sicht()};
+    }
     if(sichtbar){ await p.click('#speichern'); await p.waitForURL(/party\.html/, {timeout:5000}).catch(()=>{});
       stationen=await p.evaluate(()=>{ const pl=JSON.parse(localStorage.getItem('sj.plan.einhorn')||'null'); return pl&&pl.stationen?pl.stationen.length:0; }); }
     const ev=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('ev')||'[]')).catch(()=>[]);
     await c.close();
-    return {log, vorschlag, status, sichtbar, stationen, url:p.url(), ev, info};
+    return {log, vorschlag, status, sichtbar, stationen, url:p.url(), ev, info, zurueck};
   }
 
-  const a=await lauf(true);
+  const a=await lauf(true, false, false, false, true);
   ok(a.vorschlag>0, 'Vorschläge beim Tippen');
   ok(a.sichtbar, 'Route geplant'+(a.sichtbar?'':' (Status: '+a.status+')'));
   ok(a.stationen===7, 'Route hat 7 Stationen ('+a.stationen+')');
   ok(/party\.html/.test(a.url), '„Route übernehmen“ führt in den Party-Assistenten');
   ok(a.ev.includes('route_planned'), 'route_planned an Marketer');
+  ok(a.zurueck && a.zurueck.z1.eingabe && !a.zurueck.z1.karte && /planer\.html/.test(a.zurueck.z1.url), 'Zurück-Taste auf der Karte → Eingabe, Planer bleibt offen (UNICORN-178)');
+  ok(a.zurueck && a.zurueck.z2.karte, '„Zur Route“ → wieder die Karte');
   ok(a.log.includes('karte/overpass') && !a.log.includes('overpass') && !a.log.includes('nominatim'), 'Karten-Worker wird zuerst gefragt ('+[...new Set(a.log)].join(', ')+')');
 
   // Vorschlag gewählt: Kartendaten laden schon vor „Route planen“ und werden nur einmal geholt (UNICORN-7)

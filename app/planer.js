@@ -160,10 +160,32 @@
     $('planen').textContent=innen ? 'Speichern und spielen' : 'Route planen';
   }
   function zeigeEingabe(){
+    var warKarte=kartenAnsicht();
     $('ergebnis').hidden=true; $('eingabe').hidden=false; document.body.classList.remove('mit-karte');
+    if(warKarte && window.Bewegung) Bewegung.wechsel(function(){ return $('eingabe'); }, 'zurueck');   // ein Schritt zurück (UNICORN-178)
     $('zur-route').hidden=!(plan && plan.stationen && plan.stationen.length);
     status(''); window.scrollTo(0,0);
   }
+
+  // ---------- Zurück-Taste (UNICORN-178): Eingabe und Karte sind je ein Schritt im Verlauf ----------
+  // history.state={planer:'eingabe'|'karte', vorher:<Ansicht davor oder null>, tiefe:<eigene Einträge>}.
+  // Wechsel durch Tippen: gehe(). Steht die Ziel-Ansicht direkt davor im Verlauf, geht es dorthin zurück, sonst neuer Eintrag.
+  // Die Zurück-Taste (popstate) zeigt die Ansicht aus dem Eintrag. „Zurück“ oben verlässt den Planer über alle eigenen Einträge.
+  function ansicht(){ return kartenAnsicht() ? 'karte' : 'eingabe'; }
+  function zustand(){ var s=history.state; return s && (s.planer==='eingabe' || s.planer==='karte') ? s : null; }
+  function zeigen(v){ if(v==='karte' && plan && plan.stationen && plan.stationen.length){ if(!kartenAnsicht()) ergebnisZeigen(); } else if(kartenAnsicht()) zeigeEingabe(); }
+  function gehe(v){
+    var s=zustand(), jetzt=ansicht();
+    if(s && s.vorher===v && s.planer===jetzt){ history.back(); return; }   // popstate zeigt die Ansicht
+    try{ history.pushState({planer:v, vorher:jetzt, tiefe:((s&&s.tiefe)||0)+1}, '', location.href); }catch(e){}
+    zeigen(v);
+  }
+  function verlassen(){
+    var s=zustand(), n=((s&&s.tiefe)||0)+1;
+    if(history.length>n && window.Weg && Weg.vonSeite(/\/(app\/|ideen\/)/)){ history.go(-n); return; }
+    location.href=zurueckZiel();
+  }
+  window.addEventListener('popstate', function(){ var s=zustand(); if(s && tour) zeigen(s.planer); });
 
   // ---------- Speichern und Link ----------
   function planCode(p){                          // kompakt für den Link: ohne Route und Höhenprofil
@@ -458,7 +480,9 @@
   }
   function heimNachrechnen(){ var r=neuRechnen(); if(r && !r.luft){ plan.heimweg=r.heim; plan.heimRoute=r.heimRoute; plan.heimGleich=r.heimGleich; } }
   function ergebnisZeigen(){
+    var warEingabe=!kartenAnsicht();
     $('eingabe').hidden=true; $('ergebnis').hidden=false; document.body.classList.add('mit-karte');
+    if(warEingabe && ergebnisZeigen.schon!=null && window.Bewegung) Bewegung.wechsel(function(){ return $('ergebnis'); }, 'blenden');   // Karte blendet ein, nichts wandert (UNICORN-178)
     if(plan.heimweg==null && netz) heimNachrechnen();
     var erstesErsatz=-1; plan.stationen.forEach(function(s,i){ if(erstesErsatz<0 && ersatz(i,s)) erstesErsatz=i; });
     if(gewaehlt>=plan.stationen.length) gewaehlt=0;
@@ -517,7 +541,7 @@
               strecke:r.strecke, stationen:r.stationen, route:r.route, hoehenProfil:r.hoehenProfil, varianten:r.varianten,
               heimweg:r.heimweg, heimRoute:r.heimRoute, heimGleich:r.heimGleich};
         speichern(); status('');
-        ergebnisZeigen.schon=false; gewaehlt=vorher; ergebnisZeigen();
+        ergebnisZeigen.schon=false; gewaehlt=vorher; if(kartenAnsicht()) ergebnisZeigen(); else gehe('karte');   // von der Eingabe: neuer Schritt im Verlauf
         toast((r.varianten>1?'Route '+(r.versuch+1)+' von '+r.varianten+'. ':'')+'Auf diesem Gerät gespeichert.');
       })['catch'](function(e){ status(fehlerText(e), true); });
   }
@@ -551,14 +575,14 @@
     sheetZiehenEinrichten();
     $('zieh-tipp-ok').addEventListener('click', ziehTippWeg);
     $('planen').addEventListener('click', planenKlick);
-    $('zur-route').addEventListener('click', ergebnisZeigen);
-    $('zurueck-eingabe').addEventListener('click', function(e){ e.preventDefault(); if(plan && plan.stationen && plan.stationen.length){ ergebnisZeigen(); return; } Weg.zurueck(zurueckZiel()); });
-    $('zurueck-karte').addEventListener('click', function(e){ e.preventDefault(); Weg.zurueck(zurueckZiel()); });
-    $('start-pille').addEventListener('click', zeigeEingabe);
-    $('aendern').addEventListener('click', zeigeEingabe);
+    $('zur-route').addEventListener('click', function(){ gehe('karte'); });
+    $('zurueck-eingabe').addEventListener('click', function(e){ e.preventDefault(); if(plan && plan.stationen && plan.stationen.length){ gehe('karte'); return; } verlassen(); });
+    $('zurueck-karte').addEventListener('click', function(e){ e.preventDefault(); verlassen(); });
+    $('start-pille').addEventListener('click', function(){ gehe('eingabe'); });
+    $('aendern').addEventListener('click', function(){ gehe('eingabe'); });
     $('liste').addEventListener('click', function(e){ var b=e.target.closest('button[data-i]'); if(b) waehle(+b.getAttribute('data-i'), true); });
     $('anders').addEventListener('click', function(){
-      if(!osmCache){ if(netzLaedt) toast('Die Wege laden noch. Gleich nochmal tippen.'); else zeigeEingabe(); return; }
+      if(!osmCache){ if(netzLaedt) toast('Die Wege laden noch. Gleich nochmal tippen.'); else gehe('eingabe'); return; }
       var b=this; b.disabled=true; b.textContent='Moment …'; versuch++;
       rechnen().then(function(){ b.disabled=false; b.textContent='Andere Route'; });
     });
@@ -592,6 +616,8 @@
     $('zurueck-eingabe').href=zurueckZiel(); $('zurueck-karte').href=zurueckZiel();
     if(!party && window.Weg && Weg.pfad) $('wegweiser').innerHTML=Weg.pfad('route');   // Wegweiser nur auf dem ersten Weg (UNICORN-54)
     segZeichnen(); verbinden();
-    if(plan && plan.stationen && plan.stationen.length){ ergebnisZeigen(); netzNachladen(); }
+    var s=zustand();                             // neu geladen oder aus dem Zurück-Speicher: Ansicht aus dem Verlauf
+    if(!s) try{ history.replaceState({planer:plan && plan.stationen && plan.stationen.length ? 'karte' : 'eingabe', vorher:null, tiefe:0}, '', location.href); }catch(e){}
+    if(plan && plan.stationen && plan.stationen.length && (!s || s.planer==='karte')){ ergebnisZeigen(); netzNachladen(); }
   })['catch'](function(e){ Zustand.melden(e, 'planer.js'); status(Zustand.ohneNetz(e) ? 'Ohne Internet geht das gerade nicht. Prüft die Verbindung und ladet die Seite neu.' : 'Die Tour lässt sich gerade nicht öffnen. Ladet die Seite bitte neu.', true); });
 })();
