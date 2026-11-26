@@ -18,7 +18,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await setzen(party(false));
   let pt=await partytag();
   const auf=pt.teile.find(x=>x.id==='aufbau'), kr=pt.teile.find(x=>x.id==='kreide');
-  ok(auf && auf.uhr==='14:05' && /Schatzkiste bleibt bei dir/.test(auf.text), 'Ohne Vorausgeher: „Stationen aufbauen“ um 14:05 (75 Min. vor dem Tourstart 15:20)');
+  ok(auf && auf.uhr==='14:05' && /Schatzkiste bleibt bei euch/.test(auf.text), 'Ohne Vorausgeher: „Stationen aufbauen“ um 14:05 (75 Min. vor dem Tourstart 15:20)');
   ok(kr && kr.uhr==='13:50', 'Ohne Vorausgeher: Kreidespur 90 Min. vor dem Tourstart');
   ok(!pt.teile.some(x=>x.id==='vorausgeher'), 'Kein „Vorausgeher startet“');
   const ics=await p.evaluate(async()=>{ const t=await (await fetch('themen/einhorn/tour.json')).json(); return Party.ics(Party.lesen('einhorn'), t, Party.plan('einhorn')); });

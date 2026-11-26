@@ -31,7 +31,7 @@
 <main class="seite">
   <div class="oben"><a class="textknopf" href="#" id="zurueck">← Zur Party</a><span class="leise" style="font-size:.9rem;margin-left:auto">auf dem Tablet öffnen</span><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></div>
   <h1>Startklar</h1>
-  <p class="leise" id="intro">Das Tablet prüft sich selbst, du bestätigst nur ein paar Dinge.</p>
+  <p class="leise" id="intro">Das Tablet prüft sich selbst, ihr bestätigt nur ein paar Dinge.</p>
   <a class="so-spielt" id="so-spielt" href="#" hidden></a>
   <div class="checks" id="liste" style="margin-top:16px"></div>
   <section id="ablauf" hidden><h2 id="ablauf-titel">Heute</h2><div class="heute" id="heute"></div></section>
@@ -121,7 +121,7 @@
   function ablauf(){
     if(!party || !party.datum) return;
     var t=Party.tageBis(party), v=Party.variante(party);
-    $('intro').textContent=(t===0?'Heute':t===1?'Morgen':'Am '+Party.datumText(Party.datum(party)))+' kommen die Gäste um '+party.start+' Uhr, die Tour startet um '+Party.tourUhr(party,0)+' Uhr. Das Tablet prüft sich selbst, du bestätigst nur ein paar Dinge.';
+    $('intro').textContent=(t===0?'Heute':t===1?'Morgen':'Am '+Party.datumText(Party.datum(party)))+' kommen die Gäste um '+party.start+' Uhr, die Tour startet um '+Party.tourUhr(party,0)+' Uhr. Das Tablet prüft sich selbst, ihr bestätigt nur ein paar Dinge.';
     $('ablauf-titel').textContent=t===0?'Heute':'Am Partytag';
     // Uhrzeiten aus denselben Teilschritten wie in der Party (UNICORN-73), damit beide nie auseinanderlaufen
     var pt=Party.aufgaben(party, tour||{}, Party.plan(thema)).filter(function(a){ return a.id==='partytag'; })[0], l=[];
@@ -129,7 +129,7 @@
       var extra='';
       if(x.id==='vorausgeher') extra='<span id="vg-live" hidden></span><div style="margin-top:8px"><button type="button" class="knopf klein leer mittel" id="vg-link">Link schicken</button></div>';
       if(x.id==='aufbau') extra='<div style="margin-top:8px"><a class="knopf klein leer mittel" href="'+x.link+'">Aufbau-Liste öffnen</a></div>';
-      l.push([x.minuten, x.titel, x.id==='vorausgeher' ? 'Mit der Tasche vorgehen und die Stationen aufbauen. Den Link mit Karte und Packliste schickst du hier.' : x.text, extra]);
+      l.push([x.minuten, x.titel, x.id==='vorausgeher' ? 'Mit der Tasche vorgehen und die Stationen aufbauen. Den Link mit Karte und Packliste schickt ihr hier.' : x.text, extra]);
     });
     $('heute').innerHTML=l.map(function(x){ return '<div class="termin"><b>'+Party.uhr(party,x[0])+'</b><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span>'+x[3]+'</div></div>'; }).join('')+
       (draussen && party.planB ? '<p class="leise" style="font-size:.88rem;margin:4px 0 0">Regen? Auf der Party-Seite mit einem Tipp auf drinnen umschalten.</p>' : '');

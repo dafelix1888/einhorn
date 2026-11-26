@@ -310,7 +310,7 @@
         // Gäste kommen und Tour startet getrennt (UNICORN-108); Dauer aus dem Plan (UNICORN-84)
         '<div class="zwei"><label class="feld"><span>Gäste kommen</span><input id="start" type="time" step="300" value="'+esc(e.start||'15:00')+'"></label>'+
         '<label class="feld"><span>Tour startet</span><input id="tourstart" type="time" step="300" value="'+esc(Party.tourUhr(Object.assign({}, e, {datum:e.datum||heute()}),0))+'"></label></div>'+
-        '<p class="leise" style="font-size:.92rem">'+dauerSatz(e, pl0)+' Name und Alter stehen auf Einladung und Urkunden. Name und Alter stehen auf Einladung und Urkunden. Bis du die Party sicherst, bleibt alles auf diesem Gerät.</p>'+
+        '<p class="leise" style="font-size:.92rem">'+dauerSatz(e, pl0)+' Name und Alter stehen auf Einladung und Urkunden. Bis ihr die Party sichert, bleibt alles auf diesem Gerät.</p>'+
         '<p class="hinweis-loeschen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>Schatzweg löscht eure Party <b id="loesch-datum">'+loeschText(e.datum)+'</b> automatisch, mit Links, Gästeliste und Funkels Namens-Sätzen.</span></p>';
     } else if(sid()==='wo'){
       var d=e.ort==='draussen', ex=tour.extra;
@@ -323,15 +323,15 @@
         spielartWahl(e)+
         '<details class="vorein" id="vorein"'+(voreinOffen?' open':'')+'><summary><b>Schon voreingestellt <em>'+(voreinOffen?'Fertig':'Ändern')+'</em></b><span>'+esc(voreinText(e))+'.</span></summary>'+
           (d?'<div class="schalter"><label for="planb"><b>Plan B bei Regen</b><span>Drinnen-Variante mit vorbereiten, am Partytag mit einem Tipp umschalten.</span></label><input type="checkbox" id="planb"'+(e.planB?' checked':'')+'></div>'+
-             (ex?'<div class="schalter"><label for="extra-assistent"><b>Extra: '+esc(ex.titel)+'</b><span>'+esc(ex.text)+(ex.braucht?' Dazu brauchst du: '+esc(ex.braucht)+'.':'')+'</span></label><input type="checkbox" id="extra-assistent"'+(e.ausdrucke===false?' checked':'')+'></div>':''):'')+
+             (ex?'<div class="schalter"><label for="extra-assistent"><b>Extra: '+esc(ex.titel)+'</b><span>'+esc(ex.text)+(ex.braucht?' Dazu braucht ihr: '+esc(ex.braucht)+'.':'')+'</span></label><input type="checkbox" id="extra-assistent"'+(e.ausdrucke===false?' checked':'')+'></div>':''):'')+
           '<div class="schalter"><label for="vorausgeher"><b>Ein Erwachsener geht voraus</b><span>'+(e.helfer<2?'Geht ab zwei Erwachsenen. Mit nur einem wird alles vorher aufgebaut.':'Baut die Stationen kurz vorher auf. Ohne liegt alles schon vorher bereit.')+'</span></label><input type="checkbox" id="vorausgeher"'+(e.vorausgeher?' checked':'')+(e.helfer<2?' disabled':'')+'></div>'+
         '</details>'+
         // „Später änderbar“ nur einmal je Bildschirm, am Fuß (UNICORN-90)
-        '<p class="spielart-jederzeit">Alles ist später änderbar, auch noch am Partytag: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Regnet es, schaltest du mit einem Tipp auf Drinnen um.</p>';
+        '<p class="spielart-jederzeit">Alles ist später änderbar, auch noch am Partytag: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Regnet es, schaltet ihr mit einem Tipp auf Drinnen um.</p>';
     } else if(sid()==='erz'){
       h+='<h1>Wer liest die Aufgaben vor?</h1>'+
-        '<p class="leise">Funkel erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hör rein und such eine aus.</p>'+
-        '<p class="spielart-jederzeit">Jederzeit änderbar: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Dort kannst du auch einzelne Aufgaben einer anderen Figur geben.</p>'+
+        '<p class="leise">Funkel erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hört rein und sucht eine aus.</p>'+
+        '<p class="spielart-jederzeit">Jederzeit änderbar: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Dort könnt ihr auch einzelne Aufgaben einer anderen Figur geben.</p>'+
         Erzaehler.zeilen(tour, Erzaehler.wahl(tour, e));
     } else {
       var vName=tour.varianten[Party.variante(e)].name;
@@ -346,19 +346,19 @@
         aufwandKarte(e)+
         planKarte(e);
     }
-    h+='</div><div style="margin-top:22px"><button type="button" class="knopf breit" id="weiter">'+(schritt<SCHRITTE-1?'Weiter':party?'Speichern':'Plan erstellen')+'</button></div><p class="fehler" id="fehler" role="alert" style="color:var(--rot);margin-top:10px"></p>';
+    h+='</div><div style="margin-top:22px"><button type="button" class="knopf breit" id="weiter">'+(schritt<SCHRITTE-1?'Weiter':party?'Speichern':'Plan erstellen')+'</button></div><p class="fehler" id="fehler" role="alert" style="color:var(--fehler);margin-top:10px"></p>';
     $('seite').innerHTML=h;
     var f=$('seite').querySelector('input'); if(f && sid()==='wer' && !party) try{ f.focus(); }catch(x){}
     if($('datum')) $('datum').addEventListener('input', function(){ var l=$('loesch-datum'); if(l) l.textContent=loeschText(this.value); });
   }
-  // „Das kommt auf dich zu“ (UNICORN-72): Kosten und Zeit, bevor es losgeht. Gerechnet aus tour.json und dem Plan.
+  // „Das kommt auf euch zu“ (UNICORN-72): Kosten und Zeit, bevor es losgeht. Gerechnet aus tour.json und dem Plan.
   function aufwandKarte(e){
     if(!Party.aufwand) return '';
     var a=Party.aufwand(e, tour, Party.plan(thema)), draussen=e.ort!=='drinnen';
     function m5(m){ return Math.max(5, Math.round(m/5)*5); }   // runde Minuten (Felix, 16. November)
     var tour5=m5(a.tourMin), heim5=a.heimMin?m5(a.heimMin):0;
-    return '<div class="karte summe aufwand" style="margin:0"><b style="display:block;margin-bottom:6px">Das kommt auf dich zu</b>'+
-      '<p class="aufwand-weg">Material: drei Wege, du wählst später im Schritt „Material besorgen“.</p>'+
+    return '<div class="karte summe aufwand" style="margin:0"><b style="display:block;margin-bottom:6px">Das kommt auf euch zu</b>'+
+      '<p class="aufwand-weg">Material: drei Wege, ihr wählt später im Schritt „Material besorgen“.</p>'+
       '<div class="weg"><span>Mit Dingen von zu Hause</span><b>0 €</b></div>'+
       '<div class="weg"><span>Nur das Nötige bestellen</span><b>ca. '+Party.euro(a.noetig)+'</b></div>'+
       '<div class="weg"><span>Alles bestellen</span><b>ca. '+Party.euro(a.alles)+'</b></div>'+
@@ -383,8 +383,8 @@
   function planKarte(e){
     var t=Party.tageBis(e), knapp=t!=null && t<4;
     var wann=t==null ? '' : t<=0 ? 'bis heute' : t===1 ? 'bis morgen' : t<14 ? 'in '+t+' Tagen' : 'in '+Math.round(t/7)+' Wochen';
-    return '<div class="karte" style="margin:0"><b style="display:block;margin-bottom:6px">Dein Plan: 6 Schritte'+(wann?' '+wann:'')+'</b><span class="leise" style="font-size:.92rem">'+
-      (knapp?'Bestellen wird knapp. Nimm für alles die Notlösungen von zu Hause, die Liste zeigt sie. ':'')+'Jeden Schritt siehst du genau dann, wenn er dran ist. Was die App selbst erkennt, hakt sie selbst ab.</span></div>';
+    return '<div class="karte" style="margin:0"><b style="display:block;margin-bottom:6px">Euer Plan: 6 Schritte'+(wann?' '+wann:'')+'</b><span class="leise" style="font-size:.92rem">'+
+      (knapp?'Bestellen wird knapp. Nehmt für alles die Notlösungen von zu Hause, die Liste zeigt sie. ':'')+'Jeden Schritt seht ihr genau dann, wenn er dran ist. Was die App selbst erkennt, hakt sie selbst ab.</span></div>';
   }
   function uebernehmen(){                         // Felder des aktuellen Schritts in den Entwurf
     var e=entwurf;
@@ -471,7 +471,7 @@
     function k(id, an, titel, betrag){ return '<button type="button" class="weg-k'+(an?' an':'')+'" data-wege="'+id+'" aria-pressed="'+an+'"><b>'+titel+'</b><span class="betrag">'+betrag+'</span></button>'; }
     return '<div class="wege" role="group" aria-label="Wie viel kaufen?">'+
       k('alles', alles, 'Alles', 'ca. '+Party.euro(s.alles))+k('noetig', nurNoetig, 'Nur Nötiges', 'ca. '+Party.euro(s.noetig))+k('nichts', nichts, 'Nichts kaufen', '0 €')+
-      '<p class="leise klein wege-fuss">'+(nichts ? 'Für jedes nötige Teil steht grün, womit es auch geht.' : nurNoetig ? 'Grau: Extras, die du weglässt. Die Geschichte geht auch ohne.' : alles ? 'Am wenigsten Aufwand. Kommt meist in 1 bis 3 Tagen.' : 'Eigene Auswahl. Grau kaufst du nicht.')+'</p></div>';
+      '<p class="leise klein wege-fuss">'+(nichts ? 'Für jedes nötige Teil steht grün, womit es auch geht.' : nurNoetig ? 'Grau: Extras, die ihr weglasst. Die Geschichte geht auch ohne.' : alles ? 'Am wenigsten Aufwand. Kommt meist in 1 bis 3 Tagen.' : 'Eigene Auswahl. Grau kauft ihr nicht.')+'</p></div>';
   }
   function einkaufListe(ek){
     var offen=ek.filter(function(x){ return !x.fertig; }); if(!offen.length) return '';
@@ -527,7 +527,7 @@
   function zeit(a, tage){
     if(tage!=null && tage<0) return '';
     if(a.id==='partytag') return tage===0?'heute':tage===1?'morgen':'am '+kurzDatum(a.datum);
-    if(a.id==='einladen') return 'wann du magst';
+    if(a.id==='einladen') return 'wann ihr mögt';
     if(a.id==='bestellen') return tage!=null && tage<=3 ? 'wird knapp' : 'am besten gleich';
     if(a.id==='geraet') return tage===0?'jetzt':tage===1?'heute':'am Tag davor';
     return tage!=null && tage<=1 ? 'jetzt' : tage!=null && tage<=7 ? 'diese Woche' : 'in der Woche davor';
@@ -561,9 +561,9 @@
       '<p>Schickt den Gast-Eltern ein Danke mit Funkels Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
       '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>';
     var satz = vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+(rest===1?' Bogen':' Bögen')+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')
-      : !fertig ? '<b>'+wessen+' Regenbogen ist weg!</b> Mit jedem Schritt holst du einen Bogen zurück.'
+      : !fertig ? '<b>'+wessen+' Regenbogen ist weg!</b> Mit jedem Schritt holt ihr einen Bogen zurück.'
       : rest ? '<b>'+fertig+' von '+l.length+' Bögen leuchten.</b> Noch '+rest+', dann ist '+wessen+' Regenbogen wieder da.'
-      : '<b>Alle Bögen leuchten!</b> Am Partytag öffnest du nur noch „Startklar“.';
+      : '<b>Alle Bögen leuchten!</b> Am Partytag öffnet ihr nur noch „Startklar“.';
     h+='<section class="held" aria-label="'+fertig+' von '+l.length+' Schritten erledigt">'+
       (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise held-zeile"><span>'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</span><a class="textknopf" href="#" id="aendern">Ändern</a></div>'+
       '<div class="bogen'+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
@@ -572,7 +572,7 @@
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
       (n || vorbei ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
-    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung · '+fertig+' von '+l.length+' Schritten erledigt</summary>':'')+spielZeile(p)+'<h2 class="weg-titel">Deine '+l.length+' Schritte</h2><ol class="weg">'+l.map(function(a, i){
+    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung · '+fertig+' von '+l.length+' Schritten erledigt</summary>':'')+spielZeile(p)+'<h2 class="weg-titel">Eure '+l.length+' Schritte</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
       if(a.id==='einladen' && gt) z=gt;
       return '<li class="station'+(a.fertig?' fertig':'')+(a===n?' dran':'')+'" style="--f:'+FARBEN[i%FARBEN.length]+'"><button type="button" data-oeffne="'+a.id+'">'+
@@ -601,24 +601,24 @@
     var v=Party.variante(p), draussen=p.ort!=='drinnen';
     var lauf=draussen ? [
         ['Das Tablet wird zum Zauberspiegel', 'Funkel spricht daraus zu den Kindern, erzählt die Geschichte und zeigt per GPS, wie nah die nächste Station ist. Am Ziel öffnet sie sich von selbst.'],
-        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht Funkel erst, wenn du tippst. So verpasst kein Kind etwas.'],
-        ['Du kannst jederzeit eingreifen', 'Über „Erwachsene“ springst du zu jedem Schritt. Hakt das GPS, öffnest du die Station von Hand.']
+        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht Funkel erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
+        ['Ihr könnt jederzeit eingreifen', 'Über „Erwachsene“ springt ihr zu jedem Schritt. Hakt das GPS, öffnet ihr die Station von Hand.']
       ] : [
         ['Das Tablet wird zum Zauberspiegel', 'Funkel spricht daraus zu den Kindern und erzählt die Geschichte. Jeder Raum ist eine Station: dort „Station öffnen“ tippen.'],
-        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht Funkel erst, wenn du tippst. So verpasst kein Kind etwas.'],
-        ['Du kannst jederzeit eingreifen', 'Über „Erwachsene“ springst du zu jedem Schritt, vor und zurück.']
+        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht Funkel erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
+        ['Ihr könnt jederzeit eingreifen', 'Über „Erwachsene“ springt ihr zu jedem Schritt, vor und zurück.']
       ];
     return '<nav class="leiste-oben" aria-label="So spielt ihr"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button></nav>'+
       '<section class="schritt-ansicht spiel-ansicht" id="so-spielt-ihr" style="--f:#A78BFA">'+
       '<header class="schritt-kopf"><span class="kreis gross">'+symbol('start')+'</span><div><div class="marke">Eure Tour</div><h1 tabindex="-1">So spielt ihr</h1></div></header>'+
-      '<p class="wozu">Das Wichtige zur Tour an einer Stelle. Alles lässt sich bis zum Start ändern. Feinheiten wie einzelne Aufgaben, GPS-Abstand oder die Kamera stellst du im Spiel ein: oben rechts „Erwachsene“ → „Einrichten“.</p>'+
+      '<p class="wozu">Das Wichtige zur Tour an einer Stelle. Alles lässt sich bis zum Start ändern. Feinheiten wie einzelne Aufgaben, GPS-Abstand oder die Kamera stellt ihr im Spiel ein: oben rechts „Erwachsene“ → „Einrichten“.</p>'+
       '<h2>Wo spielt ihr?</h2>'+Spielart.karten(tour, v)+
       (draussen && tour.extra ? '<div style="margin-top:10px">'+Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise')+'</div>' : '')+
       '<div id="spiel-wechsel">'+spielWechsel+'</div>'+
       (Erzaehler.gibt(tour) ? '<h2 id="erzaehler">Wer liest die Aufgaben vor?</h2><p class="leise klein" style="margin:-4px 0 10px">Funkel erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, p)) : '')+
       namenBlock(l, p)+
       '<h2>So läuft die Tour</h2><ol class="lauf">'+lauf.map(function(x, i){ return '<li><span class="punkt">'+(i+1)+'</span><span><b>'+x[0]+'</b><span class="x">'+x[1]+'</span></span></li>'; }).join('')+'</ol>'+
-      kachel({id:'einf-zeigen', symbol:'auge', titel:'Kurz erklärt in einer Minute', text:draussen?'Dein Menü im Spiel und was hilft, wenn eine Station zu früh oder gar nicht öffnet.':'Dein Menü im Spiel und wie du drinnen die Stationen öffnest.'})+
+      kachel({id:'einf-zeigen', symbol:'auge', titel:'Kurz erklärt in einer Minute', text:draussen?'Euer Menü im Spiel und was hilft, wenn eine Station zu früh oder gar nicht öffnet.':'Euer Menü im Spiel und wie ihr drinnen die Stationen öffnet.'})+
       '<div class="schritt-fuss"><button type="button" class="knopf breit" data-oeffne="">Fertig</button></div></section>';
   }
   // Hörprobe eines Erzählers; ohne Netz ein kurzer Hinweis statt Stille
@@ -639,7 +639,7 @@
     if(!x || !window.Namen) return '';
     var n=esc(p.kind.name||'das Kind'), wessen=p.kind.name?genitiv(n):'den';
     return '<h2 id="namen-block">Funkel sagt '+wessen+' Namen</h2>'+
-      '<p class="leise klein" style="margin:-4px 0 10px">Funkel spricht '+n+' in der Tour dreimal mit Namen an: an der Haustür, beim Schatz (mit Alter) und zum Abschied zu Hause. '+(x.fertig?'Die Sätze sind eingesprochen.':'Hör rein, wie das klingt, dann sprichst du die Sätze mit '+(p.kind.name?genitiv(n):'dem')+' Namen ein.')+'</p>'+
+      '<p class="leise klein" style="margin:-4px 0 10px">Funkel spricht '+n+' in der Tour dreimal mit Namen an: an der Haustür, beim Schatz (mit Alter) und zum Abschied zu Hause. '+(x.fertig?'Die Sätze sind eingesprochen.':'Hört rein, wie das klingt, dann sprecht ihr die Sätze mit '+(p.kind.name?genitiv(n):'dem')+' Namen ein.')+'</p>'+
       '<div class="namen-zeile"><button type="button" class="knopf mittel leer" data-namen-beispiel>▶ Hörprobe mit „'+esc(Namen.BEISPIEL)+'“</button>'+
       '<button type="button" class="knopf mittel'+(x.fertig?' leer':'')+'" data-oeffne="namen">'+(x.fertig?'Eigene Sätze anhören':'Mit „'+n+'“ einsprechen')+'</button></div>';
   }
@@ -734,21 +734,21 @@
       '<p class="leise klein">Schon anders eingeladen? Dann hak den Schritt unten einfach ab.</p>';
     if(a.id==='route') return draussen ? routeKarte(p, pl)+
       // Eine Generalprobe statt zwei Läufen (UNICORN-76): hier ist sie, nicht mehr am Vortag
-      ((pl && pl.stationen && pl.stationen.length) ? kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!Party.probeStand(p, pl).gelaufen, symbol:'start', titel:'Generalprobe starten', text:'Lauf die Tour einmal ab wie am Partytag. Unterwegs zeigt der Spiegel den Abstand zur Station, und mit einem Tipp setzt du jeden Punkt dort, wo er hingehört. Am Ende siehst du, wo es gut lief.'})+
-        '<p class="leise klein probe-tablet">Nimm das Gerät, das bei der Party der Spiegel ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffne dort euren Tablet-Link und tippe oben rechts „Erwachsene“ → „Generalprobe“.</p>' : '')+
-      kachel({id:'einf-gps', symbol:'auge', titel:'So öffnen sich die Stationen', text:'Am Ziel von selbst. Die kurze Einführung zeigt, was du tust, wenn eine Station zu früh oder gar nicht öffnet.'}) :
+      ((pl && pl.stationen && pl.stationen.length) ? kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!Party.probeStand(p, pl).gelaufen, symbol:'start', titel:'Generalprobe starten', text:'Lauft die Tour einmal ab wie am Partytag. Unterwegs zeigt der Spiegel den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.'})+
+        '<p class="leise klein probe-tablet">Nehmt das Gerät, das bei der Party der Spiegel ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffnet dort euren Tablet-Link und tippt oben rechts „Erwachsene“ → „Generalprobe“.</p>' : '')+
+      kachel({id:'einf-gps', symbol:'auge', titel:'So öffnen sich die Stationen', text:'Am Ziel von selbst. Die kurze Einführung zeigt, was ihr tut, wenn eine Station zu früh oder gar nicht öffnet.'}) :
       kachel({href:'spiel.html?thema='+thema+'#einrichten', haupt:true, symbol:'liste', titel:'Liste öffnen', text:'Zeigt, welche Station in welchen Raum kommt und was dort hingehört.'});
     if(a.id==='basteln') return bastelListe(p)+(draussen ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+
-      kachel({href:'spiel.html?thema='+thema+'#einrichten', symbol:'liste', titel:'Packliste öffnen', text:'Was in welche Station gehört. Dort hakst du ab, was fertig ist.'});
-    if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:'Funkel kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':'Funkel sagt den Namen an drei Stellen. Hör dir an, wann und wie.'}) : '')+
+      kachel({href:'spiel.html?thema='+thema+'#einrichten', symbol:'liste', titel:'Packliste öffnen', text:'Was in welche Station gehört. Dort hakt ihr ab, was fertig ist.'});
+    if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:'Funkel kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':'Funkel sagt den Namen an drei Stellen. Hört euch an, wann und wie.'}) : '')+
       kachel({oeffne:'spiel', symbol:'liste', titel:'So spielt ihr: '+spielKurz(p), text:'Vor dem Laden prüfen. „Startklar“ lädt die Stimme eures Erzählers mit aufs Tablet.'})+
       kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Gerät öffnen, mit dem die Kinder spielen. Lädt die Stimmen und prüft Ton'+(draussen?', GPS':'')+' und Akku.'})+
-      kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffne den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'});
+      kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffnet den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'});
     if(a.id==='partytag'){
       // Generalprobe am Vortag nur noch drinnen (UNICORN-76); draußen ist sie Schritt „Generalprobe“
-      if(!draussen) h+=kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!(p.erledigt||{}).generalprobe, symbol:'start', titel:'Generalprobe am Vortag', text:draussen?'Lauf die Tour einmal mit dem Tablet ab, genau wie am Partytag. Unterwegs zeigt der Spiegel den Abstand zur Station, und mit einem Tipp setzt du jeden Punkt dort, wo er hingehört. Am Ende siehst du, wo es gut lief.':'Spiel die Tour einmal durch, Raum für Raum. Du siehst, wie die Kinder geführt werden, und prüfst, ob überall alles liegt.'});
-      if(!draussen) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffne dort euren Tablet-Link und tippe oben rechts „Erwachsene“ → „Generalprobe“. Fein einstellen kannst du danach alles unter „Erwachsene“ → „Einrichten“: GPS-Abstand, Erzähler, Spielart.</p>';
-      if(draussen && !p.vorausgeher) h+=kachel({href:'vorausgeher.html?thema='+thema+'&modus=selbst', haupt:true, symbol:'liste', titel:'Aufbau-Liste öffnen', text:'Ohne Vorausgeher baust du selbst auf, ab '+Party.tourUhr(p,-75)+' Uhr. Die Liste zeigt Station für Station, was wo hinkommt.'});   // UNICORN-73
+      if(!draussen) h+=kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!(p.erledigt||{}).generalprobe, symbol:'start', titel:'Generalprobe am Vortag', text:draussen?'Lauft die Tour einmal mit dem Tablet ab, genau wie am Partytag. Unterwegs zeigt der Spiegel den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.':'Spielt die Tour einmal durch, Raum für Raum. Ihr seht, wie die Kinder geführt werden, und prüft, ob überall alles liegt.'});
+      if(!draussen) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffnet dort euren Tablet-Link und tippt oben rechts „Erwachsene“ → „Generalprobe“. Fein einstellen könnt ihr danach alles unter „Erwachsene“ → „Einrichten“: GPS-Abstand, Erzähler, Spielart.</p>';
+      if(draussen && !p.vorausgeher) h+=kachel({href:'vorausgeher.html?thema='+thema+'&modus=selbst', haupt:true, symbol:'liste', titel:'Aufbau-Liste öffnen', text:'Ohne Vorausgeher baut ihr selbst auf, ab '+Party.tourUhr(p,-75)+' Uhr. Die Liste zeigt Station für Station, was wo hinkommt.'});   // UNICORN-73
       if(p.vorausgeher) h+=kachel({id:'vg-link', symbol:'teilen', titel:'Link für den Vorausgeher', text:'Für den Erwachsenen, der um '+Party.tourUhr(p,-20)+' Uhr vorgeht und die Stationen aufbaut. Vorher aufs Handy schicken: Der Link zeigt ihm Station für Station, wo was hinkommt.'+(live?' Das Tablet sieht seine Haken live.':'')})+'<p class="leise" id="vg-stand" role="status" hidden style="margin:6px 0 0;font-weight:700"></p>';
       h+=packListe(p);
       h+=kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Tablet: letzter Check, dann weckt ihr den Zauberspiegel.'});
@@ -793,8 +793,8 @@
   // Gästeliste (UNICORN-29): Zu- und Absagen aus dem Einladungs-Link. Gemerkter Stand sofort, frischer Stand kommt nach.
   var gaesteZeit=0;
   function gaesteHtml(){
-    if(!window.Konto || !Konto.gaeste || !Konto.aktiv()) return '<p class="leise klein">Die Antworten kommen per WhatsApp oder als Text bei dir an.</p>';
-    if(!Konto.angemeldet() || !(party.server && party.server.id)) return '<p class="leise klein">Sobald du den Link geteilt hast, siehst du hier, wer zu- oder abgesagt hat.</p>';
+    if(!window.Konto || !Konto.gaeste || !Konto.aktiv()) return '<p class="leise klein">Die Antworten kommen per WhatsApp oder als Text bei euch an.</p>';
+    if(!Konto.angemeldet() || !(party.server && party.server.id)) return '<p class="leise klein">Sobald ihr den Link geteilt habt, seht ihr hier, wer zu- oder abgesagt hat.</p>';
     var g=Konto.gaesteGemerkt(thema);
     if(!g) return '<p class="leise klein">Lädt …</p>';
     var h='<div class="g-stand"><span class="g-ja"><b>'+g.ja+'</b> '+(g.ja===1?'kommt':'kommen')+'</span><span><b>'+g.nein+'</b> '+(g.nein===1?'kann nicht':'können nicht')+'</span><span><b>'+g.geoeffnet+'</b>-mal geöffnet</span></div>';
@@ -861,7 +861,7 @@
 
   document.addEventListener('click', function(ev){
     var zb=ev.target.closest && ev.target.closest('[data-zurueck]'); if(zb){ ev.preventDefault(); if(entwurf){ uebernehmen(); merkeEntwurf(); } Weg.zurueck(zb.getAttribute('data-zurueck')); return; }
-    if(ev.target.closest && ev.target.closest('#holen')){ Konto.fenster(thema, {titel:'Anmelden und Party holen', text:'Wir schicken dir einen Code. Danach ist deine Party auch auf diesem Gerät.', fertig:'Angemeldet.'}); return; }
+    if(ev.target.closest && ev.target.closest('#holen')){ Konto.fenster(thema, {titel:'Anmelden und Party holen', text:'Wir schicken euch einen Code. Danach ist eure Party auch auf diesem Gerät.', fertig:'Angemeldet.'}); return; }
     var t=ev.target, b;
     if(entwurf){
       if((b=t.closest('[data-z]'))){
@@ -882,7 +882,7 @@
         var neuAngelegt=!party;
         party=Party.speichern(entwurf); entwurf=null; vergissEntwurf();
         if(gepusht>0){ var n=gepusht; gepusht=0; nachRueck=true; history.go(-n); }   // Schritt-Einträge aus dem Verlauf nehmen
-        uebersicht(); window.scrollTo(0,0); toast(neuAngelegt?'Dein Plan steht.':'Gespeichert.'); return;
+        uebersicht(); window.scrollTo(0,0); toast(neuAngelegt?'Euer Plan steht.':'Gespeichert.'); return;
       }
       return;
     }
@@ -1013,7 +1013,7 @@
     party=Party.lesen(thema); if(!party){ waehlen(d.art==='angemeldet'||d.art==='eigene'); return; }
     if(party.fremd){ fremdAnsicht(); return; }
     var y=window.scrollY; uebersicht(); window.scrollTo(0,y);
-    toast(d.art==='eigene'?'Deine eigene Party ist wieder da.':d.art==='angemeldet'?'Gespeichert. Jetzt könnt ihr die Links teilen.':d.art==='neuer-link'?'Neuer Link erstellt. Der alte geht nicht mehr.':'Abgemeldet.');
+    toast(d.art==='eigene'?'Eure eigene Party ist wieder da.':d.art==='angemeldet'?'Gespeichert. Jetzt könnt ihr die Links teilen.':d.art==='neuer-link'?'Neuer Link erstellt. Der alte geht nicht mehr.':'Abgemeldet.');
   });
   // ---------- Klickwege (UNICORN-25): Assistent im Browser-Verlauf, Entwurf überlebt Zurück und Neuladen ----------
   var gepusht=0, nachRueck=false, EKEY='sj.entwurf.'+thema;
@@ -1054,8 +1054,8 @@
       return;
     }
     $('seite').innerHTML='<div class="oben"><a class="textknopf" href="landing.html" data-zurueck="landing.html">← Zurück</a></div>'+
-      '<div class="stapel"><h1>Deine Party</h1>'+
-      '<p class="leise">Schon eine Party geplant, zum Beispiel auf einem anderen Handy? Melde dich an, dann holen wir sie auf dieses Gerät.</p>'+
+      '<div class="stapel"><h1>Eure Party</h1>'+
+      '<p class="leise">Schon eine Party geplant, zum Beispiel auf einem anderen Handy? Meldet euch an, dann holen wir sie auf dieses Gerät.</p>'+
       (nichtsGefunden ? '<p class="leise" style="color:var(--achtung)">Unter dieser E-Mail-Adresse ist noch keine Party gespeichert.</p>' : '')+
       '<button type="button" class="knopf breit" id="holen">Anmelden und Party holen</button>'+
       '<a class="knopf leer breit" href="planer.html?thema='+thema+'">Neue Party planen</a></div>';

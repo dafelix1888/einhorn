@@ -32,7 +32,7 @@
     function karte(k, key){
       var x=tour.varianten[k]||{};
       return '<button type="button" data-spielart="'+key+'" aria-pressed="'+(o===key)+'"><img src="'+esc(bild(tour, x.bild||key))+'" alt="" width="160" height="100">'+
-        '<b>'+esc(x.name)+'</b><span>'+esc(x.kurz)+'</span>'+(x.braucht?'<small><em>Dazu brauchst du:</em> '+esc(x.braucht)+'</small>':'')+'</button>';
+        '<b>'+esc(x.name)+'</b><span>'+esc(x.kurz)+'</span>'+(x.braucht?'<small><em>Dazu braucht ihr:</em> '+esc(x.braucht)+'</small>':'')+'</button>';
     }
     return '<div class="spielarten" role="group" aria-label="Wo spielt ihr?">'+karte('a','draussen')+karte('c','drinnen')+'</div>';
   }
@@ -41,7 +41,7 @@
     css();
     var e=tour.extra||{};
     return '<div class="sa-extra'+(an?' an':'')+'"><img src="'+esc(bild(tour, e.bild||'hinweise'))+'" alt="" width="96" height="60"><div><b>Extra: '+esc(e.titel)+'</b><span>'+esc(e.text)+'</span>'+
-      (e.braucht?'<small>Dazu brauchst du: '+esc(e.braucht)+'</small>':'')+
+      (e.braucht?'<small>Dazu braucht ihr: '+esc(e.braucht)+'</small>':'')+
       '<label><input type="checkbox" id="'+esc(id||'extra-hinweise')+'"'+(an?' checked':'')+'> '+(an?'Ist eingeschaltet':'Einschalten')+'</label></div></div>';
   }
   // Was sich beim Wechsel ändert (Vorbereitung, Route, Tablet). Leer, wenn sich nichts ändert.
