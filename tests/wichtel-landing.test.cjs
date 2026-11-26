@@ -8,8 +8,8 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 
 const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
 // Marketers Fassung aus UNICORN-226 (MAR-96: weicher Übergang), dazu UNICORN-229 (Felix: Beträge sind Material, App kostenlos;
-// gleiche Änderung als MAR-Ticket an Marketer).
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='35cc7c1b61562a17feb0533c9591eba4dffe41d80b6457fc666682b30e9ec766', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
+// gleiche Änderung als MAR-Ticket an Marketer). Dazu UNICORN-230 (MAR-99): data-lesen="an" am m.js-Tag und data-abschnitt an den 7 Abschnitten.
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='8d1d55ec1c6351d6b2e3907e469844445d3102649c8e8643f79c06bdfb25b220', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');
