@@ -24,6 +24,8 @@
 /* Farben, Schrift, Knopf, Karte, Kopfzeile und Bewegung aus dem Grundstil der App: /app/basis.css (MAR-85, UNICORN-173 bis 176).
    Hier keine eigenen Farbwerte, nur Aufbau der Landingpage.
    Look „Winternacht“ wie die App (MAR-88, UNICORN-198): Schalter data-look am html-Element. Ausschalten: Schalter entfernen, theme-color zurück auf die helle Papierfarbe. */
+/* Weicher Übergang von der Übersicht (MAR-96, UNICORN-187): Grundfarbe ab dem ersten Bild, das Kachelbild wandert ins Trailer-Bild (data-eintauchen, bewegung.js). */
+html{background:var(--bg)}
 body{line-height:1.55}
 main{max-width:1040px;margin:0 auto;padding:0 var(--raum-4) 48px}
 main>section{max-width:720px;margin-left:auto;margin-right:auto}
@@ -56,7 +58,9 @@ h2{font-size:24px;margin:48px 0 var(--raum-4);text-wrap:balance}
 .wege{display:grid;gap:10px}
 .weg{margin:0;padding:14px var(--raum-4);display:flex;justify-content:space-between;gap:var(--raum-3);align-items:baseline}
 .weg b{display:block}.weg span{color:var(--leise);font-size:15px}
-.weg strong{font-size:20px;white-space:nowrap}
+.weg strong{font-size:20px;white-space:nowrap;text-align:right}
+.weg strong small{display:block;font-size:13px;font-weight:400;color:var(--leise)}
+.hinweis-gratis{margin:0 0 8px}
 .weg.empf{border-color:var(--gut);box-shadow:0 0 0 1px var(--gut) inset}
 .gratis{padding:20px}
 .gratis h2{margin-top:0}
@@ -96,7 +100,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
       <p class="preis">Kostenlos für Kinder von 3 bis 8. Geschichte 1 ohne Konto.</p>
     </div>
     <!-- Trailer aus UNICORN-138 (28 s, hochkant). -->
-    <div class="trailer"><video id="trailer" src="/app/themen/wichtel/trailer.mp4" poster="/app/themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor"></video></div>
+    <div class="trailer"><video id="trailer" src="/app/themen/wichtel/trailer.mp4" poster="/app/themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor" data-eintauchen></video></div>
   </section>
 
   <section class="zeig">
@@ -125,13 +129,14 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
 
   <section class="zeig">
     <h2>Material: drei Wege</h2>
+    <p class="hinweis-gratis"><b>Die App ist kostenlos.</b> Die Beträge unten sind nur das Material, das ihr selbst kauft. Am Ende könnt ihr freiwillig etwas beitragen.</p>
     <p class="leise">Ihr bekommt einen Plan, was ihr bis wann besorgt oder bastelt. Für jedes Teil gibt es einen Ersatz zum Selbermachen.</p>
     <div class="wege">
-      <div class="karte weg"><div><b>Alles kaufen</b><span>Alle Mini-Sets kommen fertig ins Haus.</span></div><strong>etwa 80 €</strong></div>
-      <div class="karte weg empf"><div><b>Gemischt (empfohlen)</b><span>Tür, Bommel und Lichterkette kaufen, den Rest bastelt ihr.</span></div><strong>etwa 25 €</strong></div>
-      <div class="karte weg"><div><b>Alles selbst machen</b><span>Nichts kaufen. Druckvorlagen und was ihr zu Hause habt.</span></div><strong>0 €</strong></div>
+      <div class="karte weg"><div><b>Alles kaufen</b><span>Alle Mini-Sets kommen fertig ins Haus.</span></div><strong><small>Material</small>etwa 80 €</strong></div>
+      <div class="karte weg empf"><div><b>Gemischt (empfohlen)</b><span>Tür, Bommel und Lichterkette kaufen, den Rest bastelt ihr.</span></div><strong><small>Material</small>etwa 25 €</strong></div>
+      <div class="karte weg"><div><b>Alles selbst machen</b><span>Nichts kaufen. Druckvorlagen und was ihr zu Hause habt.</span></div><strong><small>Material</small>0 €</strong></div>
     </div>
-    <p class="leise" style="font-size:14px">Summen für alle 8 Geschichten, Preise ungefähr. Enthält Kleinteile. Nicht für Kinder unter 3 Jahren.</p>
+    <p class="leise" style="font-size:14px">Materialkosten für alle 8 Geschichten, Preise ungefähr. Enthält Kleinteile. Nicht für Kinder unter 3 Jahren.</p>
   </section>
 
   <section class="zeig karte gratis">
