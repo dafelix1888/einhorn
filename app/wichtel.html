@@ -109,6 +109,12 @@
   #vg-kinder { gap:10px; padding-left:8px; }
   #vg-kinder .vg-bild { width:36px; height:36px; border-radius:50%; object-fit:cover; flex:0 0 auto; background:rgba(255,255,255,.25); view-transition-name:bommi-bild; }
   ::view-transition-group(bommi-bild) { animation-duration:var(--dauer-lang, 380ms); animation-timing-function:var(--kurve-rein, cubic-bezier(.2,1,.3,1)); }
+  /* Aufbau-Bild über „Startklar für morgen?“ (UNICORN-219): Hochformat, nie breiter als die Spalte, am Handy höchstens gut halb so hoch wie der Bildschirm */
+  .aufbau-bild { margin:var(--raum-3, 12px) auto var(--raum-4, 18px); width:min(100%, calc(min(58vh, 520px) * .5581)); }
+  .aufbau-bild img { display:block; width:100%; height:auto; border-radius:var(--ecke-karte, 18px); border:1px solid var(--linie); background:var(--karte); box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .aufbau-bild figcaption { margin-top:8px; font-size:.88rem; color:var(--leise); text-align:center; text-wrap:balance; }
+  .aufbau-bild[hidden] { display:none; }
+  @media print { .aufbau-bild { display:none; } }
   /* „Startklar für morgen?“: kurze Zeilen zum Abhaken, der ganze Satz hinter „Genauer“ (UNICORN-197) */
   ul.aufbau { list-style:none; padding:0; margin:.4em 0; display:grid; gap:6px; }
   ul.aufbau li { display:flex; align-items:flex-start; gap:10px; background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:6px 10px 6px 6px; min-width:0; }
@@ -324,6 +330,10 @@
   <section id="s-geschichte" data-schritt="6" hidden>
     <p class="leise" id="vg-wann"></p>
     <h2 id="vg-titel" tabindex="-1"></h2>
+    <figure class="aufbau-bild" id="vg-aufbau-bild" hidden>
+      <img id="vg-aufbau-img" width="768" height="1376" loading="lazy" decoding="async" alt="">
+      <figcaption>So könnte es aussehen. Macht es gern ganz anders.</figcaption>
+    </figure>
     <h3>Startklar für morgen?</h3>
     <ul class="aufbau" id="vg-aufbau"></ul>
     <p class="startklar" id="vg-startklar" role="status" hidden><i class="bommel" id="vg-bommel"></i>Fertig. Bommi kann kommen.</p>
@@ -751,6 +761,7 @@
     $('vg-wann').textContent=WK.kurz(v.datum)+' · aufbauen bis zum Vorabend ('+WK.kurz(v.bastelnBis)+')';
     $('vg-titel').textContent=v.nr+'. '+v.titel;
     hakenZeichnen(v);
+    aufbauBildZeichnen(v, g);
     $('vg-material').innerHTML=v.material.length ? v.material.map(function(m){
       return m.gekauft ? '<li data-id="'+m.id+'"><b>'+esc(m.name)+'</b><small>Bestellt. Sonst: '+esc(m.selbst)+'</small></li>'
                        : '<li data-id="'+m.id+'"><b>'+esc(m.selbst)+'</b><small>Selbst gemacht'+(m.extra?', Extra':'')+'. Statt: '+esc(m.name)+'</small></li>';
@@ -758,6 +769,15 @@
     $('vg-mitmachen').textContent=v.mitmachen;
     $('vg-brief').textContent=v.brief; $('druck-brief').textContent=v.brief;
     $('vg-kinder').href='wichtel-kind.html?nr='+v.nr; $('vg-kinder-bild').src=WK.medien(v.nr).bilder[0].bild;
+  }
+
+  // Aufbau-Bild (UNICORN-219): nur wenn es für diese Geschichte eins gibt (`aufbauBild` in geschichten.json). Sonst bleibt
+  // der Platz leer, nie ein Bild aus der Geschichte (würde den Kindern die Überraschung verraten).
+  function aufbauBildZeichnen(v, g){
+    var f=$('vg-aufbau-bild'), i=$('vg-aufbau-img');
+    if(!g.aufbauBild){ f.hidden=true; i.removeAttribute('src'); i.alt=''; return; }
+    i.alt='Beispiel für den Aufbau. '+v.liste.map(function(s){ return s.kurz; }).join('. ')+'.';
+    i.src=WK.medien(v.nr).aufbau; f.hidden=false;
   }
 
   // Häkchen je Geschichte bleiben gemerkt (UNICORN-197): sj.wichtel.haken = { "<nr>": [0, 2, …] }

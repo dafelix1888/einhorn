@@ -84,7 +84,8 @@
   function medien(nr){
     nr=+nr; var o=ORDNER[nr]||('themen/wichtel/g'+nr+'/'), b=[];
     for(var i=1;i<=5;i++) b.push({ bild:o+'g'+nr+'-bild'+i+'.jpg', ton:o+'g'+nr+'-bild'+i+'.mp3' });
-    return { video:o+'g'+nr+'-video.mp4', bilder:b, ersatz:'themen/wichtel/einstieg.jpg' };
+    // aufbau: Beispiel-Bild „So könnte es aussehen“ für die Eltern (UNICORN-219), nur wenn geschichten.json `aufbauBild` hat.
+    return { video:o+'g'+nr+'-video.mp4', bilder:b, aufbau:o+'g'+nr+'-aufbau.jpg', ersatz:'themen/wichtel/einstieg.jpg' };
   }
 
   // Welche Geschichte ist heute dran: ?nr= gewinnt, sonst die letzte im Zeitplan, deren Tag erreicht ist, sonst die erste.
