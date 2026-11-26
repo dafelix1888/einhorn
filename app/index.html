@@ -52,6 +52,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .saison:hover{background:var(--hover)}
 .saison img{width:84px;height:112px;object-fit:cover;object-position:50% 30%;border-radius:10px;flex:0 0 84px;display:block}
 .saison .s-text{min-width:0;flex:1}
+.saison .on-stand{margin:-6px 0 10px}
 .saison b{display:block;font-size:1.15rem}
 .saison .s-zeile{display:block;color:var(--leise);font-size:.95rem;margin:2px 0 8px}
 .saison .s-stand{display:block;color:var(--text);font-weight:600;font-size:.95rem;margin:-4px 0 10px}
@@ -260,6 +261,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 <script src="konto.js"></script>
 <script src="kopf.js"></script>
 <script src="wichtel-kern.js"></script>
+<script src="ohne-netz.js"></script>
 <script>
 (function(){
   'use strict';
@@ -294,6 +296,8 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       return f+' von '+l.length+' Schritten'+(n ? ' · als Nächstes: '+n.titel : ' · alles bereit'); }
     return plan(t.id) ? 'Route geplant · als Nächstes: Party' : '';
   }
+  // Stand „Ohne Internet“ klein unter dem Stand (UNICORN-181): nur wenn die letzte Prüfung auf diesem Gerät fertig war.
+  function onStand(t){ var O=window.OhneNetz; return O && O.bereit && O.bereit(t.id) ? '<span class="on-stand">'+esc(O.KACHEL)+'</span>' : ''; }
   function party(id){ return Party.lesen(id); }
   // Eine Reihenfolge wie auf der Landingpage (UNICORN-25): erst Route, dann Party. Mit Route oder Party direkt zur Party.
   function ziel(id){ return party(id)||plan(id) ? 'party.html?thema='+id : 'planer.html?thema='+id; }
@@ -391,7 +395,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
       '<span class="marke-oben'+(frei&&t.preis==='Kostenlos'?' frei':'')+'">'+(frei?esc(t.preis||'Verfügbar'):'Bald')+'</span>'+
       (frei?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
-      '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+'</a>';
+      '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+(frei?onStand(t):'')+'</a>';
   }
   // Das Abenteuer der Saison-Kachel steht nicht noch einmal im Katalog, solange die Saison läuft (UNICORN-183, COO 25.11.).
   // Beim Suchen ist die Saison-Kachel weg, dann steht es wieder in der Liste.
@@ -404,7 +408,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     var drin=ziel!==x.ziel;   // schon begonnen: Knopf „Weiter“ statt „Ansehen“
     return '<a class="saison"'+(x.welt?' data-welt="'+esc(x.welt)+'"':'')+' href="'+esc(ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
       '<span class="s-text"><b>'+esc(x.titel)+'</b><span class="s-zeile">'+esc(x.zeile||'')+'</span>'+
-      (st?'<span class="s-stand">'+esc(st)+'</span>':'')+
+      (st?'<span class="s-stand">'+esc(st)+'</span>':'')+(tw && verfuegbar(tw) ? onStand(tw) : '')+
       '<span class="s-unten"><span class="s-knopf">'+esc(drin?'Weiter':(x.knopf||'Ansehen'))+'</span>'+(x.klein?'<small>'+esc(x.klein)+'</small>':'')+'</span></span></a>';
   }
   function startZeigen(){
@@ -448,7 +452,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     h+=saisonHtml();   // ganz vorn; wer schon eine Party plant, behält „Eure Party“ oben (UNICORN-146)
     var t=THEMEN.filter(verfuegbar).filter(hatTour)[0];
     if(t && tp){
-      h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Euer Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span></span></a>'+
+      h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Euer Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span>'+onStand(t)+'</span></a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button>':'')+'</div></section>';
     } else if(t){
       var pa2=party(t.id), tour=TOUR[t.id]||{};
@@ -464,7 +468,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
     // Weitere spielbare Abenteuer (Wichtel, UNICORN-183) kompakt darunter, mit Stand; ein Tipp führt hinein.
     var weitere=THEMEN.filter(function(x){ return verfuegbar(x) && x!==t && !(tp && x===tp) && !inSaison(x); });
     if(weitere.length) h+='<section class="reihe-bald" aria-label="Weitere Abenteuer"><h2>Auch spielbar</h2>'+weitere.map(function(x){ var st=stand(x);
-      return '<div class="kompakt" style="margin-bottom:10px"><a href="'+esc(x.ziel||'#/abenteuer/'+x.id)+'"><img src="'+x.cover+'" alt=""><span style="min-width:0"><b>'+esc(x.titel)+'</b><span>'+esc(x.untertitel)+'</span><span class="'+(st?'stand':'')+'">'+esc(st||(x.alter+' · '+(x.preis||'')))+'</span></span></a></div>'; }).join('')+'</section>';
+      return '<div class="kompakt" style="margin-bottom:10px"><a href="'+esc(x.ziel||'#/abenteuer/'+x.id)+'"><img src="'+x.cover+'" alt=""><span style="min-width:0"><b>'+esc(x.titel)+'</b><span>'+esc(x.untertitel)+'</span><span class="'+(st?'stand':'')+'">'+esc(st||(x.alter+' · '+(x.preis||'')))+'</span>'+onStand(x)+'</span></a></div>'; }).join('')+'</section>';
     var bald=THEMEN.filter(function(x){ return !verfuegbar(x); });
     var baldHtml=bald.length ? '<section class="reihe-bald"><h2>Bald auf Schatzweg</h2><p class="bald-unter">'+bald.length+' weitere Abenteuer sind in Arbeit. Tippt drauf und schaut, was kommt.</p><div class="band">'+bald.map(function(x){
       return '<a href="#/abenteuer/'+x.id+'"><img src="'+x.cover+'" alt="" loading="lazy"><b>'+esc(x.titel)+'</b><span>'+esc(x.alter)+'</span></a>';

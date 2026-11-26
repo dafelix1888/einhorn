@@ -98,7 +98,7 @@ for(const [name,T] of [['Einhorn',E],['Wichtel',W],['Winternacht',N]]){
 // ---------- Je Bauteil eine Definition ----------
 // Definition = Regel, deren Selektor allein aus dem Bauteil besteht (auch mit Zusatz wie .knopf.leer oder .knopf:active).
 // Regeln im Zusammenhang (.unten .knopf, ul.kauf a.knopf) sind Anordnung und erlaubt.
-const BAUTEILE=['knopf','textknopf','karte','wahlkarte','fortschritt-schritte','fortschritt-stand','hinweis','unten','toast','ohne-netz','ladebalken'];
+const BAUTEILE=['knopf','textknopf','karte','wahlkarte','fortschritt-schritte','fortschritt-stand','hinweis','unten','toast','ohne-netz','ladebalken','zum-drucken','on-stand'];
 function regeln(t){ return [...t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/@media[^{]*\{/g,'').matchAll(/([^{}]+)\{[^{}]*\}/g)].map(m=>m[1].trim()); }
 function definiert(t, k){ return regeln(t).filter(sel=>sel.split(',').some(x=>new RegExp('^\\.'+k+'(?![-\\w])[^\\s>+~]*$').test(x.trim()))).length; }
 const dateien=[...geprueft, ...fs.readdirSync(APP).filter(n=>n.endsWith('.js'))];

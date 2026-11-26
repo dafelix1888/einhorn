@@ -199,6 +199,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ladebalken>i{display:block;height:100%;width:100%;background:var(--gut);transform:scaleX(0);transform-origin:left center;transition:transform var(--dauer-mittel) linear}
 [data-zustand]:not([data-zustand="laedt"])>.ladebalken,[data-zustand]:not([data-zustand="laedt"]) .mehr>.ladebalken{visibility:hidden}
 [data-zustand="fertig"]>.ladebalken{display:none}
+/* Stand „Ohne Internet“ klein auf der Kachel der Übersicht (OhneNetz.bereit) */
+.on-stand{display:block;color:var(--leise);font-size:var(--groesse-2);font-weight:600;margin-top:2px}
+.on-stand::before{content:"✓";color:var(--gut);font-weight:700;margin-right:6px}
+
+/* ---------- Zum Ausdrucken (UNICORN-181): eine Liste je Abenteuer, Zeilen und Wörter aus app/zum-drucken.js ----------
+   <ul class="zum-drucken"><li class="zd-zeile"><span class="zd-text"><b>Name</b><small>1 Seite</small></span>
+     <a class="knopf leer klein zd-knopf">Öffnen</a> oder <button class="knopf leer klein zd-knopf">Drucken</button></li></ul>
+   Eine Fläche mit Trennlinien (keine Karte je Zeile), Knopf rechts 44 px hoch, mindestens 8 px Abstand zum Text. */
+.zum-drucken{list-style:none;margin:10px 0 14px;padding:0;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte)}
+.zum-drucken .zd-zeile{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 10px 8px 14px;margin:0}
+.zum-drucken .zd-zeile+.zd-zeile{border-top:1px solid var(--linie)}
+.zum-drucken .zd-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.zum-drucken .zd-text b{display:block;font-weight:700}
+.zum-drucken .zd-text small{display:block;color:var(--leise);font-size:var(--groesse-2);font-variant-numeric:tabular-nums}
+.zum-drucken .zd-knopf{flex:0 0 auto;margin:0;min-width:96px}
+@media print{.zum-drucken{display:none!important}}
 
 /* ---------- Kopfzeile (UNICORN-176): eine Zeile oben auf allen Eltern-Seiten beider Abenteuer ----------
    Links „Schatzweg“ (nach Hause, zur Übersicht), rechts „Alle Abenteuer“ und der Konto-Knopf. Steht statisch im HTML,

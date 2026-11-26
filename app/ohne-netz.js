@@ -6,6 +6,8 @@
 // Stil: .ohne-netz und .ladebalken in basis.css. Die Seite liefert nur die Zahlen, die Wörter kommen von hier.
 //   OhneNetz.texte(zustand, {was, gesamt, offen, bytes, bytesVon, nach, fertigSatz, netz}) → {zustand, text, knopf, netz, anteil}
 //   OhneNetz.setzen(box, z): schreibt z in eine Box mit .on-text, .on-netz, .ladebalken > i und .on-knopf (Platz bleibt gleich).
+//   OhneNetz.merken(id, fertig) nach jeder Prüfung; OhneNetz.bereit(id) liest das für die Kachel der Übersicht (Teil 2):
+//   dort steht klein OhneNetz.KACHEL („Ohne Internet bereit“), nur wenn die letzte Prüfung auf diesem Gerät „fertig“ war.
 (function(wurzel){
   'use strict';
   function mb(b){ return Math.max(1, Math.round((b||0)/1e6))+' MB'; }
@@ -45,6 +47,18 @@
     if(k){ k.hidden=!z.knopf; k.textContent=z.knopf||''; k.disabled=z.zustand==='laedt'; }
   }
 
-  var ON={ texte:texte, setzen:setzen, mb:mb, mobil:mobil, ZUSTAENDE:['offen','laedt','fertig','abgebrochen'] };
+  // Letzter geprüfter Stand je Abenteuer auf diesem Gerät (sj.ohneNetz.<id>). Ohne Speicher: nichts merken, nichts zeigen.
+  var MERK='sj.ohneNetz.';
+  function speicher(){ try{ return typeof localStorage!=='undefined' ? localStorage : null; }catch(e){ return null; } }
+  function merken(id, fertig){
+    var s=speicher(); if(!s || !id) return;
+    try{ if(fertig) s.setItem(MERK+id, JSON.stringify({ fertig:true, am:Date.now() })); else s.removeItem(MERK+id); }catch(e){}
+  }
+  function bereit(id){
+    var s=speicher(); if(!s || !id) return false;
+    try{ var x=JSON.parse(s.getItem(MERK+id)||'null'); return !!(x && x.fertig); }catch(e){ return false; }
+  }
+
+  var ON={ texte:texte, setzen:setzen, mb:mb, mobil:mobil, merken:merken, bereit:bereit, KACHEL:'Ohne Internet bereit', ZUSTAENDE:['offen','laedt','fertig','abgebrochen'] };
   if(typeof module!=='undefined' && module.exports) module.exports=ON; else wurzel.OhneNetz=ON;
 })(this);

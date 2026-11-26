@@ -237,6 +237,7 @@
 <script src="weg.js"></script>
 <script src="konto.js"></script>
 <script src="kopf.js"></script>
+<script src="zum-drucken.js"></script>
 <script src="namen-kern.js"></script>
 <script src="namen.js"></script>
 <script>
@@ -694,6 +695,14 @@
     var innen='<span class="k-symbol">'+symbol(o.symbol)+'</span><span class="k-text"><b>'+esc(o.titel)+'</b><span>'+esc(o.text)+'</span></span><span class="pfeil" aria-hidden="true"></span>', kl='kachel'+(o.haupt?' haupt':'');
     return o.href ? '<a class="'+kl+'" href="'+esc(o.href)+'">'+innen+'</a>' : '<button type="button" class="'+kl+'"'+(o.id?' id="'+o.id+'"':'')+(o.oeffne?' data-oeffne="'+o.oeffne+'"':'')+'>'+innen+'</button>';
   }
+  // Zum Ausdrucken (UNICORN-181): gleiche Zeilen wie bei Wichtel, Wörter aus zum-drucken.js. Öffnet die Druckseite im selben Tab.
+  function zumDrucken(){
+    var l=[
+      { name:'Urkunden', seitenText:'1 Seite je Kind, mit oder ohne Namen', href:'druck.html?thema='+thema+'#urkunden', aktion:'oeffnen', neu:false },
+      { name:'Einladung', seitenText:'1 Seite, zwei Karten', href:'druck.html?thema='+thema+'#einladung', aktion:'oeffnen', neu:false }
+    ];
+    return window.ZumDrucken ? '<h2>Zum Ausdrucken</h2>'+ZumDrucken.html(l) : '';
+  }
   // Basteln und drucken (UNICORN-60): je Aufgabe Minuten, nötig oder Extra, und was du sonst machst
   function bastelListe(p){
     var l=Party.basteln ? Party.basteln(p, tour) : []; if(!l.length) return '';
@@ -729,7 +738,7 @@
         '<p class="leise klein probe-tablet">Nimm das Gerät, das bei der Party der Spiegel ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffne dort euren Tablet-Link und tippe oben rechts „Erwachsene“ → „Generalprobe“.</p>' : '')+
       kachel({id:'einf-gps', symbol:'auge', titel:'So öffnen sich die Stationen', text:'Am Ziel von selbst. Die kurze Einführung zeigt, was du tust, wenn eine Station zu früh oder gar nicht öffnet.'}) :
       kachel({href:'spiel.html?thema='+thema+'#einrichten', haupt:true, symbol:'liste', titel:'Liste öffnen', text:'Zeigt, welche Station in welchen Raum kommt und was dort hingehört.'});
-    if(a.id==='basteln') return bastelListe(p)+(draussen ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+kachel({href:'druck.html?thema='+thema+'#urkunden', haupt:true, symbol:'druck', titel:'Urkunden drucken', text:'Eine Urkunde je Kind, mit oder ohne Namen. Einladungen druckst du im Schritt „Gäste einladen“.'})+
+    if(a.id==='basteln') return bastelListe(p)+(draussen ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+
       kachel({href:'spiel.html?thema='+thema+'#einrichten', symbol:'liste', titel:'Packliste öffnen', text:'Was in welche Station gehört. Dort hakst du ab, was fertig ist.'});
     if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:'Funkel kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':'Funkel sagt den Namen an drei Stellen. Hör dir an, wann und wie.'}) : '')+
       kachel({oeffne:'spiel', symbol:'liste', titel:'So spielt ihr: '+spielKurz(p), text:'Vor dem Laden prüfen. „Startklar“ lädt die Stimme eures Erzählers mit aufs Tablet.'})+
