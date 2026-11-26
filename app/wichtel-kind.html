@@ -34,7 +34,7 @@
   .kino-vollbild { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); z-index:10; border:0; border-radius:999px; min-height:32px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font:600 .8rem/1.2 var(--schrift); }
   .kino-vollbild[hidden] { display:none; }
   /* Erwachsene: unauffällig oben rechts, 2 Sekunden halten führt zurück (wie die bewusste Geste der Tour) */
-  #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:10; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
+  #erw { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:10; border:0; border-radius:999px; min-height:44px; padding:6px 14px; background:rgba(255,255,255,.14); color:#f4ead8; font-size:.8rem; overflow:hidden; }
   body.bilder #erw { background:rgba(255,253,248,.92); color:var(--leise); box-shadow:0 1px 4px rgba(59,47,37,.14); }
   .fill { position:absolute; inset:0; transform:scaleX(0); transform-origin:0 50%; background:rgba(255,255,255,.3); }
   body.bilder #erw .fill { background:rgba(184,50,42,.16); }
@@ -42,7 +42,7 @@
   [data-look="winternacht"] body.bilder #erw .fill { background:rgba(255,255,255,.3); }
   .halten .fill { transform:scaleX(1); transition:transform 2s linear !important; }   /* Zeit-Anzeige fürs Halten, bleibt auch bei „weniger Bewegung“ */
   #erw span:not(.fill), #fertig span:not(.fill) { position:relative; }
-  #erw-hinweis { position:fixed; z-index:10; top:calc(46px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); bottom:auto; margin:0; }   /* kurzer Tipp auf „Erwachsene“ (UNICORN-209) */
+  #erw-hinweis { position:fixed; z-index:10; top:calc(58px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); bottom:auto; margin:0; }   /* kurzer Tipp auf „Erwachsene“ (UNICORN-209) */
 
   /* Titelkarte und Video (UNICORN-185): Bild 1, Titel und Startknopf stehen sofort da. Das Video ist hochkant und nie verzerrt. */
   #s-video { position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -68,7 +68,7 @@
   @media (prefers-reduced-motion: reduce) { .titel, .titel h1, #video { transition-duration:var(--dauer-kurz, 120ms); } }
 
   /* Buch (buch.css): Wichtel-Teile */
-  .video-nochmal { position:absolute; left:10px; top:10px; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:7px 14px 7px 10px; border:0; border-radius:999px;
+  .video-nochmal { position:absolute; left:10px; top:10px; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:7px 14px 7px 10px; border:0; border-radius:999px;
     background:rgba(29,23,18,.62); color:#fff8ec; font:600 14px/1.2 var(--schrift); }
   .video-nochmal svg { width:16px; height:16px; }
   #vorlesen { border:0; border-radius:999px; min-height:52px; padding:10px 20px; background:var(--gut); color:var(--auf-gut); font-weight:700; font-size:18px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
@@ -113,7 +113,7 @@
   .mitmachen p { margin:3px 0 0; font-size:clamp(17px, 1.4vh + 7px, 21px); line-height:1.35; }
 
   /* Schranke vor Geschichte 2 (UNICORN-144): für die Eltern, freundlich, ohne Druck */
-  #s-schranke { min-height:100%; background:var(--bg); }
+  #s-schranke { min-height:100%; background:var(--bg); font-family:var(--schrift); }   /* Eltern-Entscheidung ohne Buchschrift (UNICORN-217, HPM-2 C3) */
   #s-schranke .buch { max-width:480px; margin:0 auto; padding:calc(44px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
   #s-schranke img { width:132px; height:132px; object-fit:cover; border-radius:50%; display:block; margin:0 auto 10px; background:var(--linie); }
   #s-schranke h1 { font-size:1.6rem; text-align:center; margin:.2em 0 .4em; }

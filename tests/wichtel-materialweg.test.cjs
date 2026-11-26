@@ -100,7 +100,7 @@ ok(M.artikel.filter(a=>!a.aus).every(a=>zeilen.some(z=>z.statt.some(s=>s.id===a.
     ok(JSON.stringify(await boxen(p,'#vorb-wege'))===JSON.stringify(vorher), '„Vorbereiten“: Karten bleiben beim Wechsel, wo sie sind');
     h=await p.locator('#wechsel-vorb').innerText();
     ok(/4 Teile mehr bestellen/.test(h) && /22,58 €/.test(h) && /5 Teile weniger basteln/.test(h), '„Vorbereiten“: Hinweis nennt Zahlen ('+h.replace(/\s+/g,' ')+')');
-    ok(/Gemischt/.test(await p.locator('#vorb-weg-text').innerText()) && /22,58/.test(await p.locator('#vorb-weg-text').innerText()), 'Wechsel in „Vorbereiten“: Summe in der Zeile folgt');
+    ok(/Gemischt/.test(await p.locator('#vorb-weg-text').innerText()) && /etwa 23 €/.test(await p.locator('#vorb-weg-text').innerText()), 'Wechsel in „Vorbereiten“: Summe in der Zeile folgt');
     ok(await breit(p), '„Vorbereiten“, Handy: nichts ragt heraus');
     await p.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'wichtel-materialweg-vorbereiten.png'), fullPage:true}).catch(()=>{});
     await p.click('#vorb-material');
