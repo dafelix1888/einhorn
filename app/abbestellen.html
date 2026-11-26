@@ -16,6 +16,8 @@
 </style>
 </head>
 <body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176, UNICORN-205): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <!-- Abbestell-Link aus den Bommi-Mails (UNICORN-139): ?t=<Schlüssel>. Ohne Anmeldung, ein Klick genügt. -->
 <main>
   <div class="karte" id="karte" aria-live="polite">
@@ -25,6 +27,13 @@
   <p class="leise">Ihr könnt die Erinnerungen jederzeit wieder einschalten: bei Bommi unter „Vorbereiten“, Häkchen „Bommi darf mich erinnern“. <a href="datenschutz.html#bommi">Datenschutz</a></p>
 </main>
 <script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script>
+// Kopfzeile (UNICORN-205): „Anmelden“ mit Bommis Worten, wie auf der Feedback-Seite
+if(window.Kopf && window.Konto) Kopf.anmelden=function(){ Konto.fenster('wichtel', { titel:'Anmelden', vorteile:false,
+  text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, kein Passwort. Habt ihr schon ein Konto von der Einhorn-Tour? Dann nehmt dieselbe Adresse.',
+  wer:'<b>Eure</b> E-Mail-Adresse. Dorthin kommt der Code.', fertig:'Ihr seid angemeldet.' }); };
+</script>
 <script>
 (function(){
   'use strict';
