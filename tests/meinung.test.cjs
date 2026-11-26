@@ -28,7 +28,7 @@ const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
 
   // Hauptbereich ohne Party und ohne Anmeldung: Karte mit fünf Sternen
   const a=await geraet(); await a.goto(B+'index.html'); await a.waitForSelector('.handy .meinung-karte');
-  pruefe(await a.locator('.handy .mk-sterne button').count()===5 && /Wie gefällt dir Schatzweg/.test(await a.locator('.handy .meinung-karte').innerText()), 'Hauptbereich: Karte mit fünf Sternen');
+  pruefe(await a.locator('.handy .mk-sterne button').count()===5 && /Wie gefällt euch Schatzweg/.test(await a.locator('.handy .meinung-karte').innerText()), 'Hauptbereich: Karte mit fünf Sternen');
   await a.locator('.handy [data-meinung="4"]').click(); await a.waitForSelector('dialog.konto-dlg[open] .mg');
   pruefe(await an(a)===4 && /Gut/.test(await a.locator('.mg-wort').innerText()), 'Tipp auf den vierten Stern öffnet das Fenster mit 4 Sternen');
   pruefe(await a.getAttribute('#mg-text','placeholder')===HINWEIS, 'Hinweis im Textfeld wie gewünscht');
@@ -47,7 +47,7 @@ const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
   pruefe(/Danke/.test(await a.locator('.kd-fertig').innerText()), 'Danke-Meldung');
   await a.waitForFunction(()=>!document.querySelector('dialog.konto-dlg[open]'), null, {timeout:5000}).catch(()=>{});
   pruefe(await a.locator('dialog.konto-dlg[open]').count()===0, 'Fenster schließt von selbst');
-  pruefe(/Danke für dein Feedback/.test(await a.locator('.handy .meinung-karte').innerText()) && await a.locator('.handy .mk-sterne button.an').count()===4, 'Karte bedankt sich und zeigt die Sterne');
+  pruefe(/Danke für euer Feedback/.test(await a.locator('.handy .meinung-karte').innerText()) && await a.locator('.handy .mk-sterne button.an').count()===4, 'Karte bedankt sich und zeigt die Sterne');
 
   // Über „Mein Bereich“: ohne Sterne geht nichts raus, nur Sterne ohne Text gehen
   await a.click('.kopfzeile .kopf-konto'); await a.waitForSelector('.mb'); await a.click('[data-mb="meinung"]');   // Konto-Knopf in der Kopfzeile (UNICORN-176) await a.waitForSelector('.mg');

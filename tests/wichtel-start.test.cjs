@@ -1,6 +1,6 @@
 // Start-Schalter Wichtel Bommi (UNICORN-146): Das Produkt der Saison steht als Kachel ganz vorn auf der Startseite.
 // Es ist eine Einstellung („saison“ in app/themen/index.json), nicht fest verdrahtet: ohne Eintrag keine Kachel.
-// Die Einhorn-Tour bleibt sichtbar. Wer schon eine Party plant, behält „Deine Party“ oben (gaeste.test). Texte aus MAR-74, 4.1.
+// Die Einhorn-Tour bleibt sichtbar. Wer schon eine Party plant, behält „Eure Party“ oben (gaeste.test). Texte aus MAR-74, 4.1.
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
 const R=path.join(__dirname,'..'), B='http://localhost:8765';
