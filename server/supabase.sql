@@ -614,6 +614,8 @@ end $$;
 -- ---------- Wichtel Bommi (UNICORN-139): Feedback-Mails mit freiwilligem Beitrag ----------
 -- Feedback-Mail 1, sobald drei Geschichten gespielt sind (gespielt = letztes Bild der Bildergeschichte geöffnet, daten.gespielt
 -- vom Gerät). Feedback-Mail 2, sobald Geschichte 8 gespielt ist. Ist 8 schon dabei, bevor Mail 1 rausging, kommt nur Mail 2.
+-- Passend zum Zeitplan (UNICORN-222): Mail 1 erst ab dem Tag des dritten Termins, Mail 2 erst ab dem Tag des letzten Termins
+-- (daten.termine, deutsche Zeit). Wer vorab alles durchklickt, bekommt den Dank also nicht schon im November. Ohne Termine wie bisher.
 -- Gleiche Regeln wie die Erinnerung: nur mit Häkchen „Bommi darf mich erinnern“ (Einwilligung, Datenschutz „Bommi“), nicht nach
 -- dem Abbestellen, jede Mail höchstens einmal je Konto (wichtel_mails, art feedback1/feedback2, nr 0). Texte von Marketer
 -- (UNICORN-139, Kommentar vom 22.11.). Gezählt: verschickt hier, geöffnet und geklickt bei Brevo (Tags wichtel-feedback1/2),
@@ -636,26 +638,38 @@ declare
   absatz text;
   bitte text;
   gruss text;
+  heute date := (now() at time zone 'Europe/Berlin')::date;
 begin
   select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
   if coalesce(btrim(schluessel), '') = '' then return 0; end if;
   for r in
-    select w.owner, w.abmelde, u.email,
-           (select count(distinct g) from jsonb_array_elements_text(case when jsonb_typeof(w.daten->'gespielt') = 'array' then w.daten->'gespielt' else '[]'::jsonb end) as a(g)
-             where g in ('1','2','3','4','5','6','7','8')) as anzahl,
-           coalesce(w.daten->'gespielt' @> '[8]'::jsonb or w.daten->'gespielt' @> '["8"]'::jsonb, false) as schluss
-    from public.wichtel w
-    join auth.users u on u.id = w.owner
-    where w.erinnern and w.abbestellt is null and coalesce(u.email, '') <> ''
-      and (nur is null or w.owner = nur)
-      and not exists (select 1 from public.wichtel_mails m where m.owner = w.owner and m.art = 'feedback2')
-    order by w.owner
+    select x.* from (
+      select w.owner, w.abmelde, u.email,
+             (select count(distinct g) from jsonb_array_elements_text(case when jsonb_typeof(w.daten->'gespielt') = 'array' then w.daten->'gespielt' else '[]'::jsonb end) as a(g)
+               where g in ('1','2','3','4','5','6','7','8')) as anzahl,
+             coalesce(w.daten->'gespielt' @> '[8]'::jsonb or w.daten->'gespielt' @> '["8"]'::jsonb, false) as schluss,
+             -- Termine aus daten.termine ({"1":"2026-12-01", …}), nur gültige Tage, aufsteigend: der dritte und der letzte
+             (select d::date from jsonb_each_text(case when jsonb_typeof(w.daten->'termine') = 'object' then w.daten->'termine' else '{}'::jsonb end) as t(k, d)
+               where d ~ '^\d{4}-\d{2}-\d{2}$' order by d offset 2 limit 1) as dritter,
+             (select max(d)::date from jsonb_each_text(case when jsonb_typeof(w.daten->'termine') = 'object' then w.daten->'termine' else '{}'::jsonb end) as t(k, d)
+               where d ~ '^\d{4}-\d{2}-\d{2}$') as letzter,
+             exists (select 1 from public.wichtel_mails m where m.owner = w.owner and m.art = 'feedback1') as mail1_raus
+      from public.wichtel w
+      join auth.users u on u.id = w.owner
+      where w.erinnern and w.abbestellt is null and coalesce(u.email, '') <> ''
+        and (nur is null or w.owner = nur)
+        and not exists (select 1 from public.wichtel_mails m where m.owner = w.owner and m.art = 'feedback2')
+    ) x
+    -- Nur wer heute wirklich dran ist, damit Wartende die 150 Plätze nicht belegen
+    where (x.schluss and (x.letzter is null or x.letzter <= heute))
+       or (x.anzahl >= 3 and not x.mail1_raus and (x.dritter is null or x.dritter <= heute))
+    order by x.owner
     limit 150   -- Brevo erlaubt 300 Mails am Tag, auch für Login-Codes und Erinnerungen
   loop
     begin
-      if r.schluss then
+      if r.schluss and (r.letzter is null or r.letzter <= heute) then
         art := 'feedback2';
-      elsif r.anzahl >= 3 and not exists (select 1 from public.wichtel_mails m where m.owner = r.owner and m.art = 'feedback1') then
+      elsif r.anzahl >= 3 and not r.mail1_raus and (r.dritter is null or r.dritter <= heute) then
         art := 'feedback1';
       else
         continue;
