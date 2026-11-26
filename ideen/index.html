@@ -116,6 +116,17 @@ body[data-page] .marke{max-width:720px}
 .krumen{max-width:720px;margin:0 auto;padding:12px 16px 0;font-size:14px;color:var(--leise)}
 .krumen a{color:var(--leise)}
 .marke a{color:inherit;text-decoration:none}
+/* Gemeinsame Kopfzeile der Plattform (MAR-95, UNICORN-205): Abbild von .kopfzeile in app/basis.css, ohne Konto-Knopf */
+.kopfzeile{display:flex;align-items:center;gap:8px;height:56px;overflow:hidden;padding:0 16px;border-bottom:1px solid var(--linie);background:var(--bg);color:var(--text);font-family:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.2}
+.kopfzeile a{color:var(--text);text-decoration:none}
+.kopf-marke{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.kopf-logo{width:26px;height:26px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle,var(--bg) 0 7px,transparent 7.5px),conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
+.kopf-rechts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.kopfzeile .kopf-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--leise);font-weight:700;white-space:nowrap}
+.kopfzeile .kopf-link:hover,.kopfzeile .kopf-link:focus-visible{color:var(--text)}
+@media (max-width:379px){.kopfzeile{padding:0 12px}.kopf-logo{display:none}}
+@media (max-width:339px){.kopfzeile{gap:4px}.kopf-marke{font-size:14px}.kopfzeile .kopf-link{padding:0 4px;font-size:13px}}
+@media print{.kopfzeile{display:none!important}}
 .fakten{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0;padding:0}
 .fakten div{background:var(--panel);border:1px solid var(--linie);border-radius:14px;padding:12px 14px}
 .fakten dt{color:var(--leise);font-size:14px}.fakten dd{margin:2px 0 0;font-weight:600}
@@ -137,7 +148,7 @@ body[data-page] .marke{max-width:720px}
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" defer></script>
 </head>
 <body data-page="index">
-<div class="marke"><a href="https://schatzweg.de/"><b>Schatzweg</b></a></div>
+<header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a></nav></header>
 <nav class="krumen" aria-label="Brotkrumen"><a href="https://schatzweg.de/">Schatzweg</a></nav>
 <main class="artikel">
   <header class="held">
