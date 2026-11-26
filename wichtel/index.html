@@ -83,14 +83,14 @@ html.js .zeig{opacity:0;transform:translateY(10px);transition:opacity var(--daue
 html.js .zeig.sichtbar{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html.js .zeig{opacity:1;transform:none;transition:none}}
 </style>
-<script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" defer></script>
+<script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
 </head>
 <body>
 <!-- Kopfzeile wie in der App (UNICORN-176). Konto (MAR-91, HPM-2 A5): ohne konto.js, nur ein Blick in den Speicher.
      Angemeldet: Kreis mit Anfangsbuchstabe, sonst mit Wichtel-Stand „Meine Wichtel“, sonst versteckt. Führt in den Wichtel-Bereich. -->
 <header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/wichtel.html" hidden>Meine Wichtel</a></nav></header>
 <main>
-  <section class="held">
+  <section data-abschnitt="oben" class="held">
     <div class="text">
       <h1>Wichtel Bommi zieht bei euch ein</h1>
       <p class="sub"><b>8 Wichtelgeschichten statt 24 Tage Stress.</b></p>
@@ -103,7 +103,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     <div class="trailer"><video id="trailer" src="/app/themen/wichtel/trailer.mp4" poster="/app/themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor" data-eintauchen></video></div>
   </section>
 
-  <section class="zeig">
+  <section data-abschnitt="so-gehts" class="zeig">
     <h2>So geht's</h2>
     <ol class="schritte">
       <li class="karte"><b>Abends aufbauen</b><span>In zwei Minuten stellt ihr eine kleine Szene hin: was Bommi nachts angestellt hat.</span></li>
@@ -112,7 +112,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     </ol>
   </section>
 
-  <section class="zeig">
+  <section data-abschnitt="geschichten" class="zeig">
     <h2>Die 8 Geschichten</h2>
     <p class="leise">Ihr wählt 3, 4 oder alle 8 und die Tage. Der Anfang und der Schluss sind immer dabei.</p>
     <ol class="kacheln">
@@ -127,7 +127,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     </ol>
   </section>
 
-  <section class="zeig">
+  <section data-abschnitt="material" class="zeig">
     <h2>Material: drei Wege</h2>
     <p class="hinweis-gratis"><b>Die App ist kostenlos.</b> Die Beträge unten sind nur das Material, das ihr selbst kauft. Am Ende könnt ihr freiwillig etwas beitragen.</p>
     <p class="leise">Ihr bekommt einen Plan, was ihr bis wann besorgt oder bastelt. Für jedes Teil gibt es einen Ersatz zum Selbermachen.</p>
@@ -139,13 +139,13 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     <p class="leise" style="font-size:14px">Materialkosten für alle 8 Geschichten, Preise ungefähr. Enthält Kleinteile. Nicht für Kinder unter 3 Jahren.</p>
   </section>
 
-  <section class="zeig karte gratis">
+  <section data-abschnitt="kostenlos" class="zeig karte gratis">
     <h2>Kostenlos. Wirklich.</h2>
     <p>Alle 8 Geschichten, der Plan und die Druckvorlagen kosten nichts. Ab Geschichte 2 meldet ihr euch an, dann merkt sich Bommi, wo ihr seid.</p>
     <p class="leise">Wenn euch Bommi gefällt, könnt ihr am Ende freiwillig etwas beitragen: 3 €, 5 € oder 10 €. Kein Muss.</p>
   </section>
 
-  <section class="zeig">
+  <section data-abschnitt="fragen" class="zeig">
     <h2>Fragen von Eltern</h2>
     <details class="karte"><summary>Für welches Alter?</summary><p>Für Kinder von 3 bis 8 Jahren. Die Geschichten sind kurz, Bommi spricht langsam und freundlich.</p></details>
     <details class="karte"><summary>Wie viel Zeit kostet das am Abend?</summary><p>Etwa zwei Minuten je Geschichte. Was ihr hinstellt, steht im Plan.</p></details>
@@ -154,7 +154,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     <details class="karte"><summary>Wann geht es los?</summary><p>Bommi zieht am 1. Dezember ein. Wer jetzt plant, hat noch Zeit zum Bestellen oder Basteln.</p></details>
   </section>
 
-  <section class="schluss">
+  <section data-abschnitt="schluss" class="schluss">
     <a class="knopf cta" href="/app/wichtel.html?von=landing" data-track="cta_clicked" data-ziel="wichtel">Los geht's</a>
     <p class="preis">Kostenlos für Kinder von 3 bis 8.</p>
   </section>
