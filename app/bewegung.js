@@ -9,6 +9,7 @@
 // Achtung: aendern() läuft dann erst einen Augenblick später (nach dem Bild vom alten Stand); auf das Promise warten.
 // „Weniger Bewegung“ (prefers-reduced-motion): immer nur Überblenden, höchstens 120 ms.
 // Seitenwechsel: basis.css blendet zwischen Seiten über (@view-transition). Diese Datei steht deshalb auf jeder Seite mit
+// basis.css (auch /wichtel/, UNICORN-226)
 // basis.css und lässt den Übergang aus, wenn das Ziel basis.css nicht lädt (Spiel, Landingpages, Dateien), sonst bricht
 // die neue Seite ihn mit einem Fehler ab.
 (function(){
@@ -17,8 +18,9 @@
   var ARTEN={vor:1, zurueck:1, hinein:1, heraus:1, blenden:1}, lauf=0;
 
   var OHNE_BASIS=/\/(spiel|landing)\.html$/;
+  var WICHTEL_SEITE=/^\/wichtel\/(index\.html)?$/;   // Wichtel-Landingpage lädt basis.css (MAR-96, UNICORN-226)
   function mitBasis(u){
-    try{ var x=new URL(u, location.href); return x.origin===location.origin && /\/app\/([a-z0-9-]+\.html)?$/.test(x.pathname) && !OHNE_BASIS.test(x.pathname); }
+    try{ var x=new URL(u, location.href); return x.origin===location.origin && (/\/app\/([a-z0-9-]+\.html)?$/.test(x.pathname) || WICHTEL_SEITE.test(x.pathname)) && !OHNE_BASIS.test(x.pathname); }
     catch(e){ return false; }
   }
   window.addEventListener('pageswap', function(e){
@@ -96,7 +98,7 @@
   try{ document.addEventListener('click', function(e){ angetippt=(e.target && e.target.closest && e.target.closest('a[href]'))||null; }, true); }catch(e){}
   function uebersicht(u){ try{ var x=new URL(u, location.href); return x.origin===location.origin && /\/app\/(index\.html)?$/.test(x.pathname); }catch(e){ return false; } }
   function welt(u){
-    try{ var x=new URL(u, location.href); if(/\/wichtel[a-z-]*\.html$/.test(x.pathname)) return 'wichtel'; return (x.searchParams.get('thema')||'').replace(/[^a-z0-9-]/gi,'')||''; }
+    try{ var x=new URL(u, location.href); if(/\/wichtel[a-z-]*\.html$/.test(x.pathname) || WICHTEL_SEITE.test(x.pathname)) return 'wichtel'; return (x.searchParams.get('thema')||'').replace(/[^a-z0-9-]/gi,'')||''; }
     catch(e){ return ''; }
   }
   function sichtbar(el){
