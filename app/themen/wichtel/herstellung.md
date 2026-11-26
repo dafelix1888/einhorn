@@ -53,3 +53,11 @@ Szenen:
 
 - **G1:** A tiny red elf door standing at the bottom of a wall on a wooden floor, a small cardboard box in front of it. A light dusting of powdered sugar on the floor, a child's slipper tipped over next to it. In front of the door a folded letter, a red wool string and one small red pompom.
 - **G2:** A small cookie tin standing open on the floor, a trail of cookie crumbs leading to a cupboard. One small white pompom lying next to the tin. Behind the cupboard edge half a cookie, a folded letter and a small light-brown pompom.
+- **G3:** In a living room, a potted houseplant on the floor, a little dark soil spilled onto a small mat. A tiny wooden bench and a tiny broom. Five walnuts hidden around (slipper, teacup, near the pot). On the bench a folded letter and a small green pompom.
+- **G4:** In a child's room, a wool thread as tiny washing line between a chair leg and a toy box, doll-sized socks on paper clips. A small bottle tipped over, cotton wool as soap foam. Socks jumbled on the floor, a folded letter and a small light-blue pompom.
+- **G5:** On a wooden floor, a tiny construction site: red and white barrier tape, two tiny blank paper signs, toy blocks as half a cave, a folded paper builder's hat, moss inside. In front a folded letter and a small yellow pompom.
+- **G6:** In a kitchen, a tray with a tiny toy bakery (oven, rolling pin, bowls), dusted with flour. A tea towel with three torn pieces of a red paper bauble under it. A tiny half-packed suitcase, a folded letter and a small white pompom.
+- **G7:** On a low shelf, a tiny painting corner (easel, paint pots, brush), two tiny pictures, one neat, one crooked. A small box with a silver glitter pompom halfway out. A folded letter and a small violet pompom.
+- **G8:** A windowsill, pompom garland and tiny fairy lights across the window. A tiny red elf door slightly open, mini skis leaning against it. In front a big white pompom, a gold pompom and a folded letter.
+
+G3 bis G8 am 26.11. abends (Lauf 21:14-idti) in einem Rutsch erzeugt, je 609 Punkte, eine Fassung, keine Figur im Bild. Kleine Schrift auf Brief und Flasche (G4 „Suds“) blieb, ist am Handy kaum zu lesen.
