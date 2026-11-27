@@ -22,7 +22,6 @@ const ABENTEUER={
 };
 // Bekannte Abweichungen: Seite, Regel, Ticket. Ist das Ticket erledigt, Zeile löschen.
 const AUSNAHMEN=[
-  {seite:'app/landing.html', regel:'C4', ticket:'UNICORN-217'},   // Bild-Punkte unter dem Bilderband 38 px
 ];
 const ausnahme=(seite,regel)=>AUSNAHMEN.find(a=>a.seite===seite && a.regel===regel);
 const pruef=(seite,regel,c,t)=>{
