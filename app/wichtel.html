@@ -50,7 +50,7 @@
   .plan li { background:var(--karte); border:1px solid var(--linie); border-radius:14px; padding:12px 14px; }
   .plan .kopf { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .plan .kopf b { font-size:1.05rem; flex:1 1 180px; }
-  .plan .kopf input { width:auto; min-height:40px; padding:4px 8px; font-size:.95rem; }
+  .plan .kopf input { width:auto; min-height:44px; padding:6px 8px; font-size:.95rem; }   /* Tippfläche 44 px (UNICORN-217) */
   .plan .zeit { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin-top:8px; font-size:.95rem; }
   .plan .zeit dt { color:var(--leise); }
   .plan .zeit dd { margin:0; }
@@ -69,8 +69,8 @@
   ul.kauf .wann { color:var(--leise); font-size:.9rem; }
   ul.kauf .wann.knapp { color:var(--akzent); font-weight:700; }
   ul.kauf .zeile2 { display:flex; gap:6px 12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:4px; }
-  ul.kauf details.selbst { margin-top:6px; font-size:.88rem; color:var(--leise); }
-  ul.kauf details.selbst summary { cursor:pointer; color:var(--leise); }
+  ul.kauf details.selbst { margin-top:0; font-size:.88rem; color:var(--leise); }
+  ul.kauf details.selbst summary { cursor:pointer; color:var(--leise); min-height:44px; display:flex; align-items:center; }
   ul.kauf details.selbst p { margin:4px 0; }
   ul.kauf .textknopf { font-size:.88rem; }
   ul.bast li { padding:0; }
@@ -83,6 +83,7 @@
   ul.bast .inhalt { padding:0 14px 12px; }
   ul.bast span { font-size:.92rem; }
   ul.bast .vorlagen { display:block; margin-top:2px; }
+  ul.bast .vorlagen a.vorlage { display:inline-flex; align-items:center; min-height:44px; }   /* eigene Zeile mit Links: Tippfläche 44 px (UNICORN-217) */
   /* Ziel des Sprungs „Selbst machen“ (UNICORN-179) */
   ul.bast .statt { display:block; margin-top:8px; padding:6px 10px; border-left:3px solid var(--linie); border-radius:0 8px 8px 0; }
   ul.bast .statt small { display:block; color:var(--leise); font-size:.82rem; }
@@ -125,14 +126,14 @@
   ul.aufbau .zeile b { font-weight:700; }
   ul.aufbau li.erledigt .zeile b { color:var(--leise); text-decoration:line-through; text-decoration-thickness:1px; }
   ul.aufbau details { margin-top:2px; font-size:.88rem; color:var(--leise); }
-  ul.aufbau summary { cursor:pointer; min-height:28px; display:inline-flex; align-items:center; }
+  ul.aufbau summary { cursor:pointer; min-height:44px; display:inline-flex; align-items:center; padding-right:12px; }
   .startklar { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--gut); margin:8px 0 2px; }
   .startklar .bommel { display:inline-block; width:28px; height:28px; border-radius:50%; border:1.5px solid var(--linie); flex:0 0 auto; }
   .startklar.plopp .bommel { animation:bommel-plopp var(--dauer-lang, 380ms) var(--kurve-feder, cubic-bezier(.2,1.3,.4,1)) both; }
   @keyframes bommel-plopp { from { transform:scale(0); } }
   @media (prefers-reduced-motion: reduce) { .startklar.plopp .bommel { animation:none; } }
   #kleinteile details { margin-top:4px; }
-  #kleinteile summary { cursor:pointer; min-height:28px; display:inline-flex; align-items:center; font-size:.9rem; }
+  #kleinteile summary { cursor:pointer; min-height:44px; display:inline-flex; align-items:center; padding-right:12px; font-size:.9rem; }
   ul.mat { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
   ul.mat li { background:var(--karte); border:1px solid var(--linie); border-radius:12px; padding:8px 12px; font-size:.95rem; }
   ul.mat small { display:block; color:var(--leise); font-size:.85rem; }
@@ -597,8 +598,9 @@
     var h=heute(), r=WK.plan(M, G, opt(), h);
     $('erster').value=wahl.erster; $('letzter').value=wahl.letzter;
     var name=wahl.paket ? M.pakete[wahl.paket].name : 'Eigene Auswahl';
-    var zeile=name+' · '+r.zeilen.length+' Geschichten · '+M.szenarien[r.szenario].name+(r.summe>0?' · Material ca. '+WK.euro(r.summe):'');
-    $('plan-zeile').textContent=zeile; $('druck-zeile').textContent=zeile;
+    // Zwei Zeilen statt Punkte-Kette, glatter Betrag (UNICORN-217)
+    var zeile=esc(name)+': '+r.zeilen.length+' Geschichten<br>Material: '+esc(M.szenarien[r.szenario].name)+', '+(r.summe>0 ? WK.etwa(r.summe) : '0 €');
+    $('plan-zeile').innerHTML=zeile; $('druck-zeile').innerHTML=zeile;
     var knapp=r.zeilen.filter(function(z){ return z.knapp; });
     $('knapp').hidden=!knapp.length;
     if(knapp.length) $('knapp').textContent='Bestellen wird knapp: Für '+knapp.map(function(z){ return z.titel; }).join(', ')+' ist der Bestelltag schon vorbei. Bestellt schnell oder bastelt den Ersatz.';
@@ -620,13 +622,13 @@
   function materialZeichnen(){
     var h=heute(), r=WK.plan(M, G, opt(), h), e=WK.einkauf(r);
     var w=WK.wegWerte(M, G, opt(), h), t=$('mat-weg-aendern'), box=$('wege');
-    $('mat-weg-text').innerHTML='Material-Weg: <b>'+esc(wegName(w.szenario))+'</b> · '+(w.summe>0 ? 'ca. '+WK.euro(w.summe) : '0 €');
+    $('mat-weg-text').innerHTML='Material-Weg: <b>'+esc(wegName(w.szenario))+'</b><br>'+(w.summe>0 ? WK.etwa(w.summe) : '0 €');
     t.textContent=wegOffen ? 'Fertig' : 'Ändern'; t.setAttribute('aria-expanded', String(wegOffen));
     box.hidden=!wegOffen;
     if(wegOffen) wegKarten('wege', 'data-weg', 'weg', materialZeichnen);
     else { box.innerHTML=''; $('wechsel-weg').hidden=true; }
     $('mat-zeile').textContent = e.kaufen.length
-      ? e.kaufen.length+(e.kaufen.length===1?' Teil':' Teile')+' bestellen, zusammen ca. '+WK.euro(e.summe)+(e.ohnePreis?' (dazu '+e.ohnePreis+' ohne Preis)':'')+'.'
+      ? e.kaufen.length+(e.kaufen.length===1?' Teil':' Teile')+' bestellen, zusammen '+WK.etwa(e.summe)+(e.ohnePreis?' (dazu '+e.ohnePreis+' ohne Preis)':'')+'.'
       : 'Ihr kauft nichts. Alles bastelt ihr selbst oder nehmt es von zu Hause.';
     var k=$('kauf'); k.innerHTML='';
     if(!e.kaufen.length) k.innerHTML='<li class="leise">Nichts zu bestellen.</li>';
@@ -722,7 +724,7 @@
   // Zeile „Material-Weg: … Ändern“ mit denselben Wahl-Karten (UNICORN-179)
   function vorbWegZeichnen(){
     var w=WK.wegWerte(M, G, opt(), heute()), t=$('vorb-weg-aendern'), box=$('vorb-wege');
-    $('vorb-weg-text').innerHTML='Material-Weg: <b>'+esc(wegName(w.szenario))+'</b> · '+(w.summe>0 ? 'ca. '+WK.euro(w.summe) : '0 €');
+    $('vorb-weg-text').innerHTML='Material-Weg: <b>'+esc(wegName(w.szenario))+'</b><br>'+(w.summe>0 ? WK.etwa(w.summe) : '0 €');
     t.textContent=wegOffen ? 'Fertig' : 'Ändern'; t.setAttribute('aria-expanded', String(wegOffen));
     box.hidden=!wegOffen;
     if(wegOffen) wegKarten('vorb-wege', 'data-vorb-weg', 'vorb', vorbWegZeichnen);
@@ -828,7 +830,7 @@
   // Bis die Texte da sind: „Los geht's“ reagiert trotzdem, gemerkte Schritte zeigen eine ruhige Ladezeile (UNICORN-170, UNICORN-172).
   // Trailer im Einstieg (UNICORN-140): gleiche Namen wie auf der Landingpage (MAR-77), hier mit ort 'app', einmal je Seitenaufruf.
   // Sofort verdrahten, nicht erst nach den Texten (UNICORN-151): Der Trailer ist vorher schon sichtbar und spielbar.
-  var tr=$('trailer'); if(tr){ tr.addEventListener('play', function(){ messen('wichtel_trailer_started', {ort:'app'}, 'trailer-start'); }); tr.addEventListener('ended', function(){ messen('wichtel_trailer_completed', {ort:'app'}, 'trailer-ende'); }); }
+  var tr=$('trailer'); if(tr){ tr.addEventListener('play', function(){ messen('wichtel_trailer_started', {ort:'app'}, 'trailer-start'); }); tr.addEventListener('ended', function(){ messen('wichtel_trailer_completed', {ort:'app'}, 'trailer-ende'); }); if(window.WichtelMessung && WichtelMessung.fortschritt) WichtelMessung.fortschritt(tr, {ort:'app'}); }
   var bereit=false, losWartet=false, fertigNr=null;
   $('los').onclick=function(){ if(bereit) return gehe(1); losWartet=true; $('s-start').hidden=true; $('laden-zeile').hidden=false; };
   $('nochmal').onclick=function(){ location.reload(); };

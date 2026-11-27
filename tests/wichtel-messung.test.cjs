@@ -71,6 +71,18 @@ async function mock(route){
   l=await mk(p);
   ok(eins(l,'wichtel_trailer_started').length===1 && eins(l,'wichtel_trailer_started')[0][1].ort==='app', 'wichtel_trailer_started einmal mit ort app');
   ok(eins(l,'wichtel_trailer_completed').length===1 && eins(l,'wichtel_trailer_completed')[0][1].ort==='app', 'wichtel_trailer_completed einmal mit ort app');
+  // UNICORN-231 (MAR-99): Video-Fortschritt am Trailer, je Abspielen 25/50/75 % einmal, nach dem Ende wieder von vorn
+  const spule=(id, schritte)=>p.evaluate(([id, schritte])=>{ const v=document.getElementById(id); let t=0;
+    Object.defineProperty(v,'duration',{configurable:true, get:()=>40}); Object.defineProperty(v,'currentTime',{configurable:true, get:()=>t, set:x=>{t=x;}});
+    for(const s of schritte){ if(typeof s==='number'){ t=s; v.dispatchEvent(new Event('timeupdate')); } else v.dispatchEvent(new Event(s)); } }, [id, schritte]);
+  const vorher=eins(await mk(p),'wichtel_video_progress').length;
+  await spule('trailer', [5, 'play', 6, 11, 21, 21, 31, 39]);
+  let vp=eins(await mk(p),'wichtel_video_progress').slice(vorher);
+  ok(vp.map(e=>e[1].prozent).join()==='25,50,75', 'Trailer: wichtel_video_progress 25, 50, 75 je einmal');
+  ok(vp.every(e=>e[1].ort==='app' && e[1].produkt==='wichtel' && !('geschichte' in e[1])), 'Trailer: mit ort app, ohne geschichte');
+  await spule('trailer', [40, 'ended', 40, 'play', 0, 12]);
+  vp=eins(await mk(p),'wichtel_video_progress').slice(vorher);
+  ok(vp.map(e=>e[1].prozent).join()==='25,50,75,25', 'Trailer: nach dem Ende neues Abspielen zählt wieder ab 25');
   // UNICORN-151: Trailer startet, bevor die Texte geladen sind (langsames Netz, Generalprobe) – trotzdem gemessen.
   let freigeben; const warten=new Promise(r=>freigeben=r);
   await p.route('**/themen/wichtel/geschichten.json', async rt=>{ await warten; rt.continue().catch(()=>{}); });
@@ -91,6 +103,19 @@ async function mock(route){
   ok(eins(l,'wichtel_story_started').filter(e=>e[1].geschichte===1 && e[1].format==='bilder').length===1, 'wichtel_story_started Bildergeschichte 1 (einmal)');
   ok(eins(l,'wichtel_story_completed').filter(e=>e[1].geschichte===1 && e[1].format==='bilder').length===1, 'wichtel_story_completed Bildergeschichte 1 (einmal)');
   ok(eins(l,'wichtel_read_aloud').filter(e=>e[1].geschichte===1).length===1, 'wichtel_read_aloud Geschichte 1');
+
+  ok(!eins(l,'wichtel_video_progress').some(e=>e[1].geschichte), 'Bildergeschichte sendet keinen Video-Fortschritt');
+  // Video von Geschichte 1 (UNICORN-231): halb gesehen → 25 und 50; weiter → 75; Pause und weiter → nichts Neues; von vorn → wieder 25
+  await p.goto(B+'wichtel-kind.html?nr=1'); await p.waitForSelector('#s-video:not([hidden])', {timeout:10000});
+  await spule('video', ['play', 3, 11, 21]);
+  vp=eins(await mk(p),'wichtel_video_progress').filter(e=>e[1].geschichte===1);
+  ok(vp.map(e=>e[1].prozent).join()==='25,50', 'Video Geschichte 1 halb: 25 und 50 mit geschichte 1');
+  await spule('video', [22, 'pause', 'play', 31, 35]);
+  vp=eins(await mk(p),'wichtel_video_progress').filter(e=>e[1].geschichte===1);
+  ok(vp.map(e=>e[1].prozent).join()==='25,50,75', 'Video Geschichte 1: höchstens 3 je Abspielen');
+  await spule('video', [0, 'play', 0.2, 12]);
+  vp=eins(await mk(p),'wichtel_video_progress').filter(e=>e[1].geschichte===1);
+  ok(vp.length===4 && vp[3][1].prozent===25 && vp.every(e=>!('ort' in e[1])), 'Video Geschichte 1 von vorn: zählt wieder, ohne ort');
 
   // Geschichte 2: Schranke, Anmeldung → signup mit familie, kanal, g1_gesehen
   await p.goto(B+'wichtel-kind.html?nr=2&ab=bilder'); await p.waitForSelector('#s-schranke:not([hidden])', {timeout:10000});
