@@ -114,6 +114,14 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   // 8) Impressum: Zurück → vorige Seite bzw. Landingpage
   p=await neu(); await p.goto(B+'landing.html'); await p.goto(B+'impressum.html'); await klick(p,'a[data-zurueck]');
   ok(pfad(p.url()).startsWith('landing.html'), 'Impressum Zurück → Landingpage');
+  // 8b) Von der Wichtel-Landingpage: Impressum/Datenschutz → Zurück → wieder /wichtel/ (UNICORN-236, HPM-2 A5)
+  for(const s of ['impressum','datenschutz']){
+    p=await neu(); await p.goto(W+'wichtel/', {waitUntil:'domcontentloaded'});
+    await klick(p,'nav[aria-label="Rechtliches"] a[href$="'+s+'.html"]');
+    ok(pfad(p.url()).startsWith(s+'.html'), '/wichtel/ → '+s);
+    await klick(p,'a[data-zurueck]');
+    ok(new URL(p.url()).pathname==='/wichtel/', s+' Zurück → /wichtel/ ('+new URL(p.url()).pathname+')');
+  }
 
   // 9) Bereit, Druck: Haus → Party
   p=await neu({'sj.party.einhorn':PARTY, 'sj.plan.einhorn':PLAN}); await p.goto(B+'bereit.html?thema=einhorn');
