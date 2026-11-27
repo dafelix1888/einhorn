@@ -106,6 +106,7 @@
   .abschluss .kette { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin:4px 0 12px; padding:0; list-style:none; }
   .abschluss .kette i { display:block; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--linie); box-shadow:0 2px 4px rgba(0,0,0,.25); }
   .abschluss .textknopf { margin-top:10px; min-height:44px; }
+  .abschluss .weitersagen { display:flex; width:fit-content; max-width:100%; margin:12px auto 0; padding-inline:16px; font-size:var(--groesse-2); }
   #s-vorb.alles-fertig .vorb-nur-offen, #s-vorb.alles-fertig #home-hinweis, #s-vorb.alles-fertig #laden { display:none !important; }
   /* „Den Kindern zeigen“ mit Bild 1: Es wächst auf die Titelkarte der Kinder-Ansicht (UNICORN-185, View Transition zwischen Seiten) */
   #vg-kinder { gap:10px; padding-left:8px; }
@@ -298,6 +299,8 @@
       <h3>Alle Bommel an der Kette!</h3>
       <p>Bommi ist zurück in der Wichtelwerkstatt. Danke, dass ihr mitgemacht habt.</p>
       <a class="knopf breit" id="abschluss-weiter" href="./">Weitere Abenteuer entdecken</a>
+      <!-- Weitersagen (UNICORN-233, HPM-6): nur hier in der Eltern-Ansicht, nicht in wichtel-kind.html -->
+      <button class="knopf leer mittel weitersagen" type="button" id="abschluss-weitersagen" data-ort="geschichte8">Anderen Familien von Bommi erzählen</button>
       <a class="textknopf" id="abschluss-feedback" href="wichtel-feedback.html?m=2" hidden>Wie hat euch Bommi gefallen?</a>
     </div>
     <div class="hinweis vorb-nur-offen" id="dran" hidden></div>
@@ -682,6 +685,8 @@
   }
   // Kopfzeile (UNICORN-176): „Anmelden“ oben öffnet Bommis Anmelde-Fenster; danach neu laden, dann gleicht die Seite den Plan ab wie beim Öffnen.
   if(window.Kopf && window.WichtelKonto) Kopf.anmelden=function(){ WichtelKonto.anmelden(false, function(){ location.reload(); }); };
+  // Weitersagen auf der Schluss-Karte (UNICORN-233): teilt die Landingpage, zählt wichtel_shared mit ort geschichte8
+  if($('abschluss-weitersagen')){ $('abschluss-weitersagen').hidden=!window.WichtelMessung; $('abschluss-weitersagen').onclick=function(){ if(window.WichtelMessung) WichtelMessung.weitersagen('geschichte8'); }; }
   if($('jetzt-anmelden')) $('jetzt-anmelden').onclick=function(){   // dasselbe Fenster wie „Anmelden“ oben (UNICORN-210)
     if(window.Kopf && typeof Kopf.anmelden==='function') Kopf.anmelden();
     else if(window.WichtelKonto) WichtelKonto.anmelden(false, function(){ location.reload(); });

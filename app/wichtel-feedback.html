@@ -22,6 +22,7 @@
   .karte .knopf { margin-top:20px; }
   .meldung { color:var(--fehler); min-height:1.5em; margin:8px 0 0; }
   .leise { color:var(--leise); font-size:.95rem; }
+  .weitersagen { display:flex; width:fit-content; max-width:100%; margin:12px auto 0; padding-inline:16px; font-size:var(--groesse-2); }
 </style>
 </head>
 <body>
@@ -46,6 +47,8 @@
     <div id="danke" hidden>
       <h1>Danke! Bommi hat sich sehr gefreut.</h1>
       <a class="knopf leer breit" id="beitrag" href="wichtel-beitrag.html?von=seite">Freiwilligen Beitrag geben</a>
+      <!-- Weitersagen (UNICORN-233, HPM-6): zweitrangig, der Beitrag bleibt oben -->
+      <button class="knopf leer mittel weitersagen" type="button" id="weitersagen" data-ort="feedback">Anderen Familien von Bommi erzählen</button>
     </div>
   </div>
   <p class="leise">Ohne Namen, ohne Bezug zu eurem Konto. <a href="impressum.html">Impressum</a> · <a href="datenschutz.html#bommi">Datenschutz</a></p>
@@ -75,6 +78,7 @@ if(window.Kopf && window.Konto) Kopf.anmelden=function(){ Konto.fenster(document
     Array.prototype.forEach.call(box.children, function(x, k){ x.classList.toggle('an', k<wahl); x.setAttribute('aria-checked', String(k+1===wahl)); });
     senden.disabled=false; hinweis.textContent='';
   });
+  document.getElementById('weitersagen').addEventListener('click', function(){ if(window.WichtelMessung) WichtelMessung.weitersagen('feedback'); });
   document.getElementById('form').addEventListener('submit', function(e){
     e.preventDefault();
     if(!wahl){ hinweis.textContent='Bitte zuerst Sterne antippen.'; return; }
@@ -85,6 +89,7 @@ if(window.Kopf && window.Konto) Kopf.anmelden=function(){ Konto.fenster(document
     Konto.meinungGeben(wahl, text, 'wichtel', m).then(function(ok){
       if(ok===false){ throw new Error('abgelehnt'); }
       document.getElementById('form').hidden=true; document.getElementById('danke').hidden=false;
+      document.getElementById('weitersagen').hidden=!window.WichtelMessung;
       try{ localStorage.setItem('sj.wichtel.feedback', '1'); }catch(e){}   // Abschluss-Karte fragt dann nicht mehr (UNICORN-220)
       // Messung (UNICORN-140): nur Sterne und welche Mail, nie der Text
       // Familie aus dem Mail-Link (UNICORN-223), damit Feedback auch ohne Anmeldung der Familie zugeordnet wird
