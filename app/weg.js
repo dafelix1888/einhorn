@@ -18,8 +18,11 @@
   function wichtel(){ var w=lies('sj.wichtel'); return !!(w && +w.schritt>0); }
   // Kam man von einer Seite der App (gleiche Herkunft)? Dann ist „Zurück“ im Browser richtig.
   function vonSeite(muster){ try{ return document.referrer && new URL(document.referrer).origin===location.origin && muster.test(new URL(document.referrer).pathname); }catch(e){ return false; } }
+  // Zählt jede eigene Seite in einem Ordner: /app/, /ideen/ und die Landingpages unter /<abenteuer>/, z. B. /wichtel/ (UNICORN-236, HPM-2 A5).
+  // Nicht die Startadresse „/“: Die leitet nur weiter, ein Schritt zurück würde gleich wieder vorwärts springen.
+  var EIGENE_SEITE=/^\/[^\/]+\//;
   function zurueck(ersatz){
-    if(history.length>1 && vonSeite(/\/(app\/|ideen\/)/)){ history.back(); return; }
+    if(history.length>1 && vonSeite(EIGENE_SEITE)){ history.back(); return; }
     location.href=ersatz;
   }
   // Links mit data-heim bekommen das Zuhause-Ziel, Links mit data-zurueck="<Ersatz>" gehen einen Schritt zurück.
