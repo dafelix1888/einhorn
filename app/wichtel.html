@@ -830,7 +830,7 @@
   // Bis die Texte da sind: „Los geht's“ reagiert trotzdem, gemerkte Schritte zeigen eine ruhige Ladezeile (UNICORN-170, UNICORN-172).
   // Trailer im Einstieg (UNICORN-140): gleiche Namen wie auf der Landingpage (MAR-77), hier mit ort 'app', einmal je Seitenaufruf.
   // Sofort verdrahten, nicht erst nach den Texten (UNICORN-151): Der Trailer ist vorher schon sichtbar und spielbar.
-  var tr=$('trailer'); if(tr){ tr.addEventListener('play', function(){ messen('wichtel_trailer_started', {ort:'app'}, 'trailer-start'); }); tr.addEventListener('ended', function(){ messen('wichtel_trailer_completed', {ort:'app'}, 'trailer-ende'); }); }
+  var tr=$('trailer'); if(tr){ tr.addEventListener('play', function(){ messen('wichtel_trailer_started', {ort:'app'}, 'trailer-start'); }); tr.addEventListener('ended', function(){ messen('wichtel_trailer_completed', {ort:'app'}, 'trailer-ende'); }); if(window.WichtelMessung && WichtelMessung.fortschritt) WichtelMessung.fortschritt(tr, {ort:'app'}); }
   var bereit=false, losWartet=false, fertigNr=null;
   $('los').onclick=function(){ if(bereit) return gehe(1); losWartet=true; $('s-start').hidden=true; $('laden-zeile').hidden=false; };
   $('nochmal').onclick=function(){ location.reload(); };

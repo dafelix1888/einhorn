@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**27. November, Lauf 01:14-baj7:** UNICORN-231 (MAR-99): Neues Ereignis `wichtel_video_progress` mit `prozent` 25, 50, 75, je Abspielen und Stufe einmal (`WichtelMessung.fortschritt(video, props)` in `app/wichtel-messung.js`). Trailer in `wichtel.html` mit `ort:'app'`, Videos in `wichtel-kind.html` mit `geschichte`. Von vorn (nach dem Ende oder ab Sekunde 0) zählt neu; Bildergeschichte sendet nichts. Landingpage baut Marketer selbst. Test in `tests/wichtel-messung.test.cjs`. Service Worker v207.
+
 **27. November, Lauf 00:14-2ff9:** UNICORN-217 (HPM-5, nach dem Start): Tippflächen im Wichtel-Bereich auf 44 px (Datumsfelder im Zeitplan, „Oder selbst machen“, „Mehr“, „Genauer“, Vorlagen-Links, „Erwachsene“, „Video noch einmal“), Eltern-Text vor Geschichte 2 ohne Buchschrift, Summen als „etwa 23 €“ in zwei Zeilen (`WK.etwa`). Test `tests/wichtel-tippflaechen.test.cjs`. Offen: „Später“ im Anmelde-Fenster (`konto.js`, geschützt, eigener PR mit Label `felix`); Fragen-Aufklapper und Bild-Punkte auf den Landingpages sind Marketer-Dateien (MAR-Ticket).
 
 **26. November, Lauf 22:14-mwx1:** UNICORN-228 (HPM-2 Regel A6): Planer hat Impressum und Datenschutz unter der Eingabe und im Blatt der Karte (unter „Alle Stationen, Höhen, Link“, Klasse `.recht-zeile` in `stil.css`), „Abbestellen“ bindet `recht.js` ein. Links in `recht.js` jetzt mit 44 px hoher Tippfläche (alle Seiten). Ausnahmen in `tests/abenteuer-regeln.test.cjs` gestrichen. Service Worker v205.

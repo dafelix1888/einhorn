@@ -44,6 +44,25 @@
     if(einmal){ if(gemessen[einmal]) return false; gemessen[einmal]=true; }
     senden(name, eigenschaften(props)); return true;
   }
+  // UNICORN-231 (MAR-99): wie weit ein Video gesehen wurde. Je Abspielen und Stufe (25, 50, 75 %) einmal
+  // `wichtel_video_progress` mit `prozent`; props (Objekt oder Funktion) bringt `geschichte` bzw. beim Trailer `ort`.
+  // Neues Abspielen von vorn (nach dem Ende oder ab Sekunde 0) zählt wieder.
+  function fortschritt(video, props){
+    if(!video || video.__wichtelFortschritt) return; video.__wichtelFortschritt=true;
+    var gemeldet={}, neu=false;
+    video.addEventListener('ended', function(){ neu=true; });
+    video.addEventListener('play', function(){ if(neu || video.currentTime<0.5){ gemeldet={}; neu=false; } });
+    video.addEventListener('timeupdate', function(){
+      var d=video.duration; if(!d || !isFinite(d) || neu) return;
+      var pz=video.currentTime/d*100;
+      [25,50,75].forEach(function(s){
+        if(pz<s || gemeldet[s]) return; gemeldet[s]=true;
+        var extra=typeof props==='function' ? props() : props, p={prozent:s}, x;
+        for(x in extra||{}) p[x]=extra[x];
+        senden('wichtel_video_progress', eigenschaften(p));
+      });
+    });
+  }
   // Geschichte 1 zu Ende gesehen (für g1_gesehen beim signup)
   function g1(){ schreib('sj.wichtel.g1', true); }
   // Für konto.js: Eigenschaften des vorhandenen `signup` im Wichtel-Bereich
@@ -60,5 +79,5 @@
     if(d.pruefung==='test' || d.pruefung==='praxis') schreib('sj.wichtel.pruefung', d.pruefung);
   }
 
-  root.WichtelMessung={ messen:messen, g1:g1, signup:signup, familie:familie, stand:stand, uebernehmen:uebernehmen };
+  root.WichtelMessung={ messen:messen, fortschritt:fortschritt, g1:g1, signup:signup, familie:familie, stand:stand, uebernehmen:uebernehmen };
 })(this);
