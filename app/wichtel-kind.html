@@ -308,6 +308,7 @@
     messen('wichtel_story_started', {geschichte:nr, format:'video'}, 'v-start');
   });
   video.addEventListener('playing', function(){ video.classList.add('laeuft'); });
+  if(window.WichtelMessung && WichtelMessung.fortschritt) WichtelMessung.fortschritt(video, function(){ return {geschichte:nr}; });   // 25/50/75 % (UNICORN-231)
   video.addEventListener('pause', function(){ if(!video.ended && !sv.hidden && !uebergang){ $('start').hidden=false; $('ueberspringen').hidden=false; } });
   video.addEventListener('ended', function(){ messen('wichtel_story_completed', {geschichte:nr, format:'video'}, 'v-ende'); bilderZeigen('film'); });
   video.addEventListener('click', function(){ if(!video.paused) video.pause(); });
