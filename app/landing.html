@@ -41,7 +41,7 @@ h2{font-size:22px;margin:40px 0 var(--raum-4)}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px var(--raum-2);border-bottom:1px solid var(--linie);vertical-align:top}
 thead th{color:var(--leise);font-weight:600}tbody th{font-weight:600}
 details.karte{padding:var(--raum-3) var(--raum-4);margin:var(--raum-2) 0;border-radius:var(--ecke-feld)}
-summary{cursor:pointer;font-weight:600;min-height:28px}details p{color:var(--leise);margin:var(--raum-2) 0 0}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0;box-sizing:border-box}details p{color:var(--leise);margin:var(--raum-2) 0 0}
 .schluss{text-align:center;padding-top:var(--raum-6)}
 main>header,main>section:not(.show){max-width:720px;margin-left:auto;margin-right:auto}
 main{max-width:1040px}
@@ -57,7 +57,7 @@ main{max-width:1040px}
 .cap.on{opacity:1;transform:none}
 .cap b{display:block;font-size:22px;margin-bottom:6px}.cap span{color:var(--leise)}
 .dots{display:flex;justify-content:center;margin-top:2px}
-.dots button{-webkit-appearance:none;appearance:none;border:0;background:none;margin:0;padding:14px 7px;line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dots button{-webkit-appearance:none;appearance:none;border:0;background:none;margin:0;padding:0;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dots button::before{content:"";display:block;width:10px;height:10px;border-radius:5px;background:var(--linie);transition:width var(--dauer-mittel) var(--kurve-rein),background var(--dauer-mittel) var(--kurve-rein)}
 .dots button.on::before{width:24px;background:var(--akzent)}
 .dots button:focus-visible{outline:2px solid var(--akzent);outline-offset:-8px;border-radius:12px}
@@ -77,7 +77,7 @@ html:not(.js) .dots,html:not(.js) .steps{display:none}
   .show-buehne{flex-direction:row;justify-content:center;gap:72px}
   .phone{height:min(80svh,700px)}
   .caps{text-align:left}.cap b{font-size:28px}
-  .dots{justify-content:flex-start;margin-left:-7px}
+  .dots{justify-content:flex-start;margin-left:-17px}
 }
 /* Erzähler mit Hörprobe */
 .reihe{list-style:none;margin:0 calc(-1 * var(--raum-4));padding:var(--raum-1) var(--raum-4) var(--raum-3);display:flex;gap:var(--raum-3);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
