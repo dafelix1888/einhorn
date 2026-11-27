@@ -65,8 +65,11 @@ async function mock(route){
   ok(ac && typeof ac[1].artikel==='string' && ac[1].artikel.length>0 && ac[1].geschichte>=1, 'wichtel_amazon_clicked mit artikel und geschichte');
   ok(eins(l,'wichtel_template_downloaded').length===1, 'wichtel_template_downloaded');
   // Trailer im Einstieg (UNICORN-140): Start und Ende je einmal, mit ort app
-  await p.goto(B+'wichtel.html?von=nichts'); await p.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('sj.wichtel')); s.schritt=0; localStorage.setItem('sj.wichtel', JSON.stringify(s)); });
-  await p.reload(); await p.waitForSelector('#trailer');
+  // Erst fertig laden lassen (die Seite merkt sich Schritt und Verlauf), dann Schritt 0 setzen und neu öffnen:
+  // ein neuer Aufruf statt reload, sonst bringt der Verlaufseintrag den alten Schritt zurück (CI-Wettlauf, PR 345).
+  await p.goto(B+'wichtel.html?von=nichts'); await p.waitForLoadState('networkidle');
+  await p.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('sj.wichtel')); s.schritt=0; localStorage.setItem('sj.wichtel', JSON.stringify(s)); });
+  await p.goto(B+'wichtel.html?von=einstieg'); await p.waitForSelector('#trailer', {state:'visible', timeout:15000});
   await p.evaluate(()=>{ const v=document.getElementById('trailer'); ['play','play','ended','ended'].forEach(n=>v.dispatchEvent(new Event(n))); });
   l=await mk(p);
   ok(eins(l,'wichtel_trailer_started').length===1 && eins(l,'wichtel_trailer_started')[0][1].ort==='app', 'wichtel_trailer_started einmal mit ort app');
