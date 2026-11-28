@@ -35,5 +35,7 @@ ok(/pruefe\(gemessen, 'hoerprobe_played/.test(sk) && sk.includes('.test(BASIS) &
 ok(sk.indexOf("schritt('Landingpage: „Kurz reinhören“")>sk.indexOf("schritt('Landingpage: Trailer oben") && sk.indexOf("schritt('Landingpage: „Kurz reinhören“")<sk.indexOf("schritt('Landingpage: „Los geht"), '„Kurz reinhören“ steht direkt nach dem Trailer-Schritt');
 ok(['offen','gruen'].includes(st('Zurückfinden: /einhorn/')), 'lokal: /einhorn/ nicht rot (UNICORN-165; offen ohne Cloudflare-Weiterleitung)');
 ok(/'\/einhorn\/', '\/einhorn'/.test(sk) && sk.includes('link[rel="canonical"][href="https://schatzweg.de/app/landing"]'), 'Generalprobe prüft /einhorn und /einhorn/ gegen die Einhorn-Landingpage (UNICORN-165)');
-ok(e.length===20, '20 Schritte im Ergebnis');
+ok(sk.includes("/app/wichtel-feedback.html?m=1&pruefung=test'") && sk.includes("geteilt.replace('https://schatzweg.de', BASIS) + '&pruefung=test'") && sk.includes("W.mess.some(d => d.includes('wichtel_shared'))"), 'Weitersagen-Schritt: mit pruefung=test, wichtel_shared gesendet, geteilten Link aufgerufen (UNICORN-233)');
+ok(['offen','gruen'].includes(st('Weitersagen')), 'lokal: Weitersagen nicht rot (Knopf, Link, Ereignis; Besuch offen ohne m.js)');
+ok(e.length===21, '21 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
