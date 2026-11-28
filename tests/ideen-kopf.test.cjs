@@ -1,5 +1,6 @@
 // Ideen-Seiten mit der Kopfzeile der App (UNICORN-225, MAR-95, HPM-2 Regel A0/A5): oben „Schatzweg“ und „Alle Abenteuer“,
 // beides zur Übersicht /app/, Höhe 56 px, bei 320 px kein seitliches Scrollen. Dateien kommen unverändert von Marketer.
+// Seit UNICORN-237 (MAR-104): eine Schrift, Fußzeile wie auf /wichtel/.
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
 const B=(process.env.BASIS||'http://localhost:8765');
@@ -19,7 +20,11 @@ ok(seiten.length===9, seiten.length+' Ideen-Seiten');
       return { hoch:Math.round(k.getBoundingClientRect().height), oben:Math.round(k.getBoundingClientRect().top),
         marke:a.some(x=>/Schatzweg/.test(x.textContent) && x.getAttribute('href')==='/app/'),
         alle:a.some(x=>/Alle Abenteuer/.test(x.textContent) && x.getAttribute('href')==='/app/'),
-        klein:a.filter(x=>x.getBoundingClientRect().height<44).length, breit:document.documentElement.scrollWidth };
+        klein:a.filter(x=>x.getBoundingClientRect().height<44).length, breit:document.documentElement.scrollWidth,
+        // MAR-104 (UNICORN-237): eine Schrift, kein zweites „Schatzweg“ unter der Kopfzeile, Fußzeile „Schatzweg · Impressum · Datenschutz“ je 44 px
+        schrift:[document.body, k.querySelector('a'), document.querySelector('button, .knopf, main a')].filter(Boolean).map(e=>getComputedStyle(e).fontFamily),
+        zweite:[...document.querySelectorAll('.krumen a')].some(x=>/Schatzweg/.test(x.textContent)),
+        fuss:[...document.querySelectorAll('footer.fuss a')].map(x=>({t:x.textContent.trim(), h:x.getBoundingClientRect().height})) };
     });
     ok(!!r, s+': Kopfzeile da');
     if(!r){ await p.close(); continue; }
@@ -27,6 +32,10 @@ ok(seiten.length===9, seiten.length+' Ideen-Seiten');
     ok(r.marke && r.alle, s+': „Schatzweg“ und „Alle Abenteuer“ führen zu /app/');
     ok(r.klein===0, s+': Links in der Kopfzeile mindestens 44 px hoch');
     ok(r.breit<=320, s+': 320 px ohne seitliches Scrollen ('+r.breit+')');
+    ok(new Set(r.schrift).size===1 && /Avenir Next/.test(r.schrift[0]), s+': eine Schrift für Kopfzeile, Text und Knöpfe');
+    ok(!r.zweite, s+': kein zweites „Schatzweg“ unter der Kopfzeile');
+    ok(r.fuss.map(x=>x.t).join('|')==='Schatzweg|Impressum|Datenschutz', s+': Fußzeile Schatzweg, Impressum, Datenschutz');
+    ok(r.fuss.every(x=>x.h>=44), s+': Links in der Fußzeile mindestens 44 px hoch');
     await p.close();
   }
   await b.close();
