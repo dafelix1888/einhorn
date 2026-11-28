@@ -196,6 +196,16 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
   var v=document.getElementById('trailer'), gestartet=false, fertig=false;
   v.addEventListener('play',function(){ if(!gestartet){ gestartet=true; track('wichtel_trailer_started',{ort:'landing'}); } });
   v.addEventListener('ended',function(){ if(!fertig){ fertig=true; track('wichtel_trailer_completed',{ort:'landing'}); } });
+  // Wie weit der Trailer gesehen wurde (MAR-99, wie die App in UNICORN-231): je Abspielen und Stufe einmal,
+  // neues Abspielen von vorn (nach dem Ende oder ab Sekunde 0) zählt wieder.
+  var stufen={}, vonVorn=false;
+  v.addEventListener('ended',function(){ vonVorn=true; });
+  v.addEventListener('play',function(){ if(vonVorn || v.currentTime<0.5){ stufen={}; vonVorn=false; } });
+  v.addEventListener('timeupdate',function(){
+    var d=v.duration; if(!d || !isFinite(d) || vonVorn) return;
+    var pz=v.currentTime/d*100;
+    [25,50,75].forEach(function(s){ if(pz>=s && !stufen[s]){ stufen[s]=true; track('wichtel_video_progress',{prozent:s,ort:'landing'}); } });
+  });
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('sichtbar'); io.unobserve(x.target); } }); },{threshold:.12});
     document.querySelectorAll('.zeig').forEach(function(el){ io.observe(el); });
