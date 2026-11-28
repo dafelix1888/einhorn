@@ -65,8 +65,11 @@ async function mock(route){
   ok(ac && typeof ac[1].artikel==='string' && ac[1].artikel.length>0 && ac[1].geschichte>=1, 'wichtel_amazon_clicked mit artikel und geschichte');
   ok(eins(l,'wichtel_template_downloaded').length===1, 'wichtel_template_downloaded');
   // Trailer im Einstieg (UNICORN-140): Start und Ende je einmal, mit ort app
-  await p.goto(B+'wichtel.html?von=nichts'); await p.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('sj.wichtel')); s.schritt=0; localStorage.setItem('sj.wichtel', JSON.stringify(s)); });
-  await p.reload(); await p.waitForSelector('#trailer');
+  // UNICORN-235: Stand setzen, bevor die Wichtel-Seite lädt. Vorher geschah das nach goto und reload; war die Seite
+  // schon fertig, schrieb sie beim Neuladen ihre Stelle (#material) in Adresse und Verlauf, und der Einstieg kam nicht.
+  await p.goto(B+'themen/wichtel/material.json');
+  await p.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('sj.wichtel')); s.schritt=0; localStorage.setItem('sj.wichtel', JSON.stringify(s)); });
+  await p.goto(B+'wichtel.html?von=nichts'); await p.waitForSelector('#trailer', {timeout:10000});
   await p.evaluate(()=>{ const v=document.getElementById('trailer'); ['play','play','ended','ended'].forEach(n=>v.dispatchEvent(new Event(n))); });
   l=await mk(p);
   ok(eins(l,'wichtel_trailer_started').length===1 && eins(l,'wichtel_trailer_started')[0][1].ort==='app', 'wichtel_trailer_started einmal mit ort app');

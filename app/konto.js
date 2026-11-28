@@ -345,7 +345,7 @@
     '.konto-dlg input.code{letter-spacing:.45em;text-align:center;font-size:2rem;font-weight:800;padding:14px 8px 14px 20px;font-variant-numeric:tabular-nums}'+
     '.konto-dlg .fehler{color:var(--fehler,var(--rot,#F87171));min-height:1.2em;margin:0 0 8px;font-size:.92rem;text-align:center}'+
     '.konto-dlg .los{width:100%;padding:15px 18px;font-size:1.05rem;box-shadow:var(--schatten-knopf,0 2px 10px rgba(0,0,0,.4))}'+
-    '.konto-dlg .neben{display:block;margin:12px auto 0;background:none;color:var(--leise,#B3A9C4);font-weight:600;min-height:40px;padding:8px 14px}'+
+    '.konto-dlg .neben{display:block;margin:12px auto 0;background:none;color:var(--leise,#B3A9C4);font-weight:600;min-height:44px;padding:8px 14px}'+
     '.konto-dlg .mail{display:inline-block;background:color-mix(in srgb,var(--akzent,#A78BFA) 14%,transparent);color:var(--text,#F5F2FA);border-radius:999px;padding:3px 10px;font-weight:700}'+
     '.kd-wer{display:block;margin:14px 0 6px;font-size:.92rem;color:var(--leise,#B3A9C4);text-align:left}.kd-wer b{color:var(--text,#F5F2FA)}'+
     '.kd-fertig{text-align:center;padding:10px 0 6px}.kd-fertig .haken{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--gut,#4ADE80);color:var(--auf-gut,#062B12);animation:kd-plopp var(--dauer-seite,.5s) var(--kurve-feder,cubic-bezier(.2,1.6,.4,1))}'+

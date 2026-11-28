@@ -99,6 +99,20 @@ const textIst=(p,re)=>p.waitForFunction(r=>new RegExp(r).test(document.getElemen
     await c.close();
   }
 
+  // Hilfsdatei fehlt (PBIM-42): statt ewig „Laden“ die Fehler-Seite mit „Noch einmal versuchen“, kein unbehandelter Fehler.
+  for(const q of ['', '?nr=1']){
+    const c=await b.newContext({viewport:{width:393,height:852}});
+    await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+    await c.route(/wichtel-kern\.js/, r=>r.fulfill({status:404, body:''}));
+    const p=await c.newPage(), errs=[]; p.on('pageerror', e=>errs.push(e.message));
+    await p.goto(B+'/app/wichtel-kind.html'+q);
+    const da=await p.waitForFunction(()=>!document.getElementById('s-fehler').hidden, null, {timeout:8000}).then(()=>true, ()=>false);
+    ok(da && await p.locator('#s-laden').isHidden(), 'Ohne wichtel-kern.js'+(q?' mit '+q:'')+': Fehler-Seite statt „Laden“');
+    ok(await p.locator('#nochmal').isVisible(), 'Ohne wichtel-kern.js'+(q?' mit '+q:'')+': Knopf „Noch einmal versuchen“');
+    ok(errs.length===0, 'Ohne wichtel-kern.js'+(q?' mit '+q:'')+': kein unbehandelter Fehler '+errs.slice(0,2).join(' | '));
+    await c.close();
+  }
+
   // Heute dran: ohne ?nr= nimmt die Ansicht die letzte Geschichte im Zeitplan, deren Tag erreicht ist.
   const WK=require('../app/wichtel-kern.js');
   const z=[{nr:1,datum:'2026-12-01'},{nr:2,datum:'2026-12-04'},{nr:8,datum:'2026-12-24'}];

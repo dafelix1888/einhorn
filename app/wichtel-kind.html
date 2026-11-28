@@ -504,8 +504,9 @@
     vorlesenSetzen(vorlesenAn);
     titelText();
     if(!nr) beginnen(g.nr);
-  }, function(e){
+  }).catch(function(e){
     // Fehler (UNICORN-182): rohe Meldung nur an fehler.js, ohne Internet ein eigener Satz. Die Bühne der Kinder bleibt.
+    // Auch Fehler beim Aufbau (z. B. wichtel-kern.js nicht geladen, PBIM-42) zeigen die Fehler-Seite statt ewig „Laden“.
     if(window.Zustand){ Zustand.melden(e, 'wichtel-kind'); if(Zustand.ohneNetz(e)) $('s-fehler').querySelector('p').innerHTML='Ohne Internet geht das gerade nicht.<br>Prüft die Verbindung und versucht es noch einmal.'; }
     $('s-laden').hidden=true; sv.hidden=true; $('s-bilder').hidden=true; $('s-fehler').hidden=false;
     return new Promise(function(){});   // nichts weiter tun, kein Skriptfehler
@@ -529,7 +530,7 @@
     $('s-schranke').hidden=true;
     if(abBilder) bilderZeigen('sofort'); else titelkarte();
   }
-  if(wunsch) beginnen(wunsch);
+  if(wunsch && WK) beginnen(wunsch);   // ohne wichtel-kern.js zeigt „daten“ die Fehler-Seite (PBIM-42)
 })();
 </script>
 <script>

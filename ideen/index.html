@@ -40,7 +40,7 @@ h2{font-size:22px;margin:40px 0 16px}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--linie);vertical-align:top}
 thead th{color:var(--leise);font-weight:600}tbody th{font-weight:600}
 details{background:var(--panel);border:1px solid var(--linie);border-radius:12px;padding:12px 16px;margin:8px 0}
-summary{cursor:pointer;font-weight:600}details p{color:var(--leise);margin:8px 0 0}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0;box-sizing:border-box}details p{color:var(--leise);margin:8px 0 0}
 .schluss{text-align:center;padding-top:32px}
 main>header,main>section:not(.show){max-width:720px;margin-left:auto;margin-right:auto}
 main{max-width:1040px}
@@ -108,6 +108,13 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html.js .zeig,html.js .figur{opacity:1;transform:none}}
 
 /* Themenseiten (MAR-48) */
+/* Eine Schrift wie die Plattform (MAR-104, HPM-2 C3): --schrift aus app/basis.css, auch für Knöpfe */
+:root{--schrift:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif}
+body{font-family:var(--schrift)}
+button,input,select,textarea{font-family:inherit}
+/* Fußzeile wie auf /wichtel/ (MAR-104, HPM-2 B1, C4): „Schatzweg · Impressum · Datenschutz“, je Link 44 px hoch */
+.fuss nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
+.fuss nav a{display:inline-flex;align-items:center;min-height:44px}
 .artikel{max-width:720px;margin:0 auto;padding:0 16px 48px}
 .artikel .held{padding:40px 0 24px;text-align:left}
 .artikel .held .cta{margin-top:4px}
@@ -149,7 +156,6 @@ body[data-page] .marke{max-width:720px}
 </head>
 <body data-page="index">
 <header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a></nav></header>
-<nav class="krumen" aria-label="Brotkrumen"><a href="https://schatzweg.de/">Schatzweg</a></nav>
 <main class="artikel">
   <header class="held">
     <h1>Ideen für Schatzsuche und Schnitzeljagd zum Kindergeburtstag</h1>
@@ -158,7 +164,7 @@ body[data-page] .marke{max-width:720px}
     <a class="cta" href="/app/planer.html?thema=einhorn" data-track="cta_clicked">Route für eure Straße planen</a><p class="preis">Ohne Konto ausprobieren</p>
   </header><section><h2>Alle Ideen</h2><ul class="mehr"><li><a href="schatzsuche-kindergeburtstag.html">Schatzsuche zum Kindergeburtstag in eurer Straße<span>Ablauf, Material und Tipps für eine Schatzsuche ohne Basteln</span></a></li><li><a href="schnitzeljagd-kindergeburtstag.html">Schnitzeljagd zum Kindergeburtstag: Ein Einhorn führt<span>Spur, Stationen und Schatz, ohne Zettel zu verstecken</span></a></li><li><a href="schatzsuche-kindergeburtstag-5-jahre.html">Schatzsuche zum Kindergeburtstag mit 5 Jahren<span>Rätsel, die Fünfjährige schaffen, und eine Geschichte zum Mitfiebern</span></a></li><li><a href="schatzsuche-kindergeburtstag-4-jahre.html">Schatzsuche zum Kindergeburtstag mit 4 Jahren<span>Kurze Wege und einfache Aufgaben für die Kleinen</span></a></li><li><a href="kindergeburtstag-3-jahre-schatzsuche.html">Kindergeburtstag mit 3 Jahren: eine kleine Schatzsuche<span>Eine kurze Einhorn-Geschichte drinnen oder vor der Haustür</span></a></li><li><a href="schnitzeljagd-kindergeburtstag-6-jahre.html">Schnitzeljagd zum Kindergeburtstag mit 6 Jahren<span>Spuren lesen, Rätsel lösen, den Dieb finden</span></a></li><li><a href="einhorn-schatzsuche.html">Einhorn-Schatzsuche für die Einhorn-Party<span>Funkel sucht seinen Regenbogen, eure Gäste helfen</span></a></li><li><a href="schatzsuche-drinnen-bei-regen.html">Schatzsuche drinnen, wenn es am Geburtstag regnet<span>Küche, Flur und Treppe werden zu Stationen</span></a></li></ul></section>
 </main>
-<footer class="fuss"><a href="/app/landing.html">Startseite</a> · <a href="/app/impressum.html">Impressum</a> · <a href="/app/datenschutz.html">Datenschutz</a></footer>
+<footer class="fuss"><nav aria-label="Rechtliches"><a href="/app/">Schatzweg</a><a href="/app/impressum.html">Impressum</a><a href="/app/datenschutz.html">Datenschutz</a></nav></footer>
 <script>
 (function(){
   var page=document.body.dataset.page;
