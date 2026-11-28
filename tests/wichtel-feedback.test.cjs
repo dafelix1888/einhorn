@@ -66,6 +66,23 @@ const aufrufe=[];
   ok(fs1.length===1 && fs1[0][1].sterne===4 && fs1[0][1].mail===1 && fs1[0][1].produkt==='wichtel', 'wichtel_feedback_sent mit sterne 4, mail 1, produkt wichtel');
   ok(!JSON.stringify(mk).includes('Keks'), 'Freitext geht nicht in die Messung');
   ok(await p.locator('#beitrag').innerText()==='Freiwilligen Beitrag geben' && (await p.locator('#beitrag').getAttribute('href'))==='wichtel-beitrag.html?von=seite', 'Danke-Seite: Knopf zum freiwilligen Beitrag über die Zähl-Seite');
+  // Weitersagen (UNICORN-233, HPM-6): zweitrangig unter dem Beitrag, 44 px, passt auf 390 px; ohne Teilen-Menü wird kopiert
+  const ws=await p.evaluate(()=>{ const w=document.getElementById('weitersagen'), b=document.getElementById('beitrag'), r=w.getBoundingClientRect(), q=b.getBoundingClientRect();
+    return { text:w.textContent.trim(), h:r.height, unter:r.top>=q.bottom+8, drin:r.left>=0 && r.right<=window.innerWidth, leer:w.classList.contains('leer'), sichtbar:!w.hidden && r.height>0 }; });
+  ok(ws.sichtbar && ws.text==='Anderen Familien von Bommi erzählen' && ws.leer, 'Danke-Seite: Knopf „Anderen Familien von Bommi erzählen“, zweitrangig');
+  ok(ws.h>=44 && ws.unter && ws.drin, 'Weitersagen: mindestens 44 px, unter dem Beitrag mit Abstand, ragt nicht heraus ('+ws.h+')');
+  await p.evaluate(()=>{ try{ delete Navigator.prototype.share; }catch(e){} navigator.share=undefined; Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{ writeText:t=>{ window.__kopiert=t; return Promise.resolve(); } }}); });
+  await p.locator('#weitersagen').click(); await p.waitForSelector('#weitersagen-toast:not([hidden])');
+  ok(await p.evaluate(()=>window.__kopiert)==='https://schatzweg.de/wichtel/?utm_source=empfehlung&utm_campaign=weitersagen&utm_content=feedback', 'Ohne Teilen-Menü: Link zur Landingpage mit Herkunft empfehlung kopiert');
+  ok(/Link kopiert/.test(await p.locator('#weitersagen-toast').innerText()), 'Hinweis „Link kopiert“');
+  mk=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('mk')||'[]'));
+  const sh=mk.filter(e=>e[0]==='wichtel_shared');
+  ok(sh.length===1 && sh[0][1].ort==='feedback' && sh[0][1].produkt==='wichtel', 'wichtel_shared mit ort feedback, produkt wichtel');
+  // Mit Teilen-Menü (Handy): teilt Titel, Text und Link
+  await p.evaluate(()=>{ navigator.share=d=>{ window.__geteilt=d; return Promise.resolve(); }; });
+  await p.locator('#weitersagen').click();
+  const gt=await p.evaluate(()=>window.__geteilt);
+  ok(gt && gt.url.endsWith('utm_content=feedback') && gt.title==='Wichtel Bommi', 'Mit Teilen-Menü: Link wird geteilt');
   p=await seite(true); await p.goto(B+'wichtel-feedback.html?m=2'); await p.locator('[data-stern="5"]').click(); await p.locator('#senden').click();
   await p.waitForSelector('#danke:not([hidden])');
   ok(aufrufe[aufrufe.length-1][1].p_stand==='nach-schluss' && aufrufe[aufrufe.length-1][1].p_text==='', 'Mail 2: nach dem Schluss, Fragen dürfen leer bleiben');

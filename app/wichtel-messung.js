@@ -79,5 +79,27 @@
     if(d.pruefung==='test' || d.pruefung==='praxis') schreib('sj.wichtel.pruefung', d.pruefung);
   }
 
-  root.WichtelMessung={ messen:messen, fortschritt:fortschritt, g1:g1, signup:signup, familie:familie, stand:stand, uebernehmen:uebernehmen };
+  // UNICORN-233 (HPM-6): „Anderen Familien von Bommi erzählen“. Teilt die Landingpage mit Herkunft `empfehlung`
+  // und zählt `wichtel_shared` mit `ort` (feedback | geschichte8). Ereignisname: Vorschlag aus HPM-6, Bestätigung in MAR-102.
+  // Ohne Teilen-Menü (Desktop): Link kopieren und kurz „Link kopiert“ zeigen.
+  var WEITERSAGEN={ feedback:1, geschichte8:1 };
+  function weitersagenLink(ort){
+    return 'https://schatzweg.de/wichtel/?utm_source=empfehlung&utm_campaign=weitersagen&utm_content='+(WEITERSAGEN[ort] ? ort : 'feedback');
+  }
+  function hinweis(t){
+    var d=root.document, e=d.getElementById('weitersagen-toast');
+    if(!e){ e=d.createElement('div'); e.id='weitersagen-toast'; e.className='toast'; e.setAttribute('role','status'); d.body.appendChild(e); }
+    e.textContent=t; e.hidden=false; clearTimeout(hinweis.t); hinweis.t=setTimeout(function(){ e.hidden=true; }, 3200);
+  }
+  function weitersagen(ort){
+    var link=weitersagenLink(ort), n=root.navigator;
+    messen('wichtel_shared', { ort:WEITERSAGEN[ort] ? ort : 'feedback' });
+    if(n.share){ n.share({ title:'Wichtel Bommi', text:'Unser Wichtel Bommi: 8 Geschichten für den Advent', url:link })['catch'](function(){}); return 'teilen'; }
+    function zeigen(){ try{ root.prompt('Link kopieren:', link); }catch(x){} }
+    try{ n.clipboard.writeText(link).then(function(){ hinweis('Link kopiert. Schickt ihn an andere Familien.'); }, zeigen); }catch(x){ zeigen(); }
+    return 'kopieren';
+  }
+
+  root.WichtelMessung={ messen:messen, fortschritt:fortschritt, g1:g1, signup:signup, familie:familie, stand:stand, uebernehmen:uebernehmen,
+    weitersagen:weitersagen, weitersagenLink:weitersagenLink };
 })(this);
