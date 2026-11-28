@@ -1,6 +1,6 @@
 # Geschützte Dateien (UNICORN-160): Änderungen hier mergt nur Felix.
-# Gleiche Liste wie GESCHUETZT in .github/workflows/mergen.yml. Wirkt auf GitHub-Seite erst, wenn die Regel
-# für main „Review von Code Owners nötig“ eingeschaltet ist (Handgriff in COO-19).
+# Gleiche Liste wie GESCHUETZT in .github/workflows/mergen.yml. Auf GitHub-Seite greift die Regel „main schützen“
+# (Review von Code Owners nötig), eingeschaltet von Felix am 26. November 2026.
 /.github/                 @dafelix1888
 /server/                  @dafelix1888
 /tests/alle.cjs           @dafelix1888

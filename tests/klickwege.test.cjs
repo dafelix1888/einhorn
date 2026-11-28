@@ -84,6 +84,15 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(await p.locator('#abschluss-feedback').isVisible(), 'Fertig ohne Feedback: „Wie hat euch Bommi gefallen?“ da');
   const hoehe=await p.locator('#abschluss-weiter').evaluate(e=>e.getBoundingClientRect().height);
   ok(hoehe>=48, 'Hauptknopf mindestens 48 px hoch ('+hoehe+')');
+  // Weitersagen (UNICORN-233): unter dem Hauptknopf, zweitrangig, 44 px, ragt auf dem Handy nicht heraus; zählt wichtel_shared mit ort geschichte8
+  const wz=await p.evaluate(()=>{ const w=document.getElementById('abschluss-weitersagen'), r=w.getBoundingClientRect(), h=document.getElementById('abschluss-weiter').getBoundingClientRect();
+    return { h:r.height, unter:r.top>=h.bottom+8, drin:r.left>=0 && r.right<=window.innerWidth, leer:w.classList.contains('leer'), sichtbar:!w.hidden && r.height>0 }; });
+  ok(wz.sichtbar && wz.leer && wz.h>=44 && wz.unter && wz.drin, 'Schluss-Karte: „Anderen Familien von Bommi erzählen“ unter dem Hauptknopf, 44 px, passt ('+wz.h+')');
+  await p.evaluate(()=>{ window.__mk=[]; window.marketer={track:(n,q)=>window.__mk.push([n,q])}; navigator.share=d=>{ window.__geteilt=d; return Promise.resolve(); }; });
+  await p.locator('#abschluss-weitersagen').click();
+  const wg=await p.evaluate(()=>({ d:window.__geteilt, mk:window.__mk }));
+  ok(wg.d && wg.d.url==='https://schatzweg.de/wichtel/?utm_source=empfehlung&utm_campaign=weitersagen&utm_content=geschichte8', 'Schluss-Karte teilt die Landingpage mit Herkunft empfehlung');
+  ok(wg.mk.some(e=>e[0]==='wichtel_shared' && e[1].ort==='geschichte8' && e[1].produkt==='wichtel'), 'wichtel_shared mit ort geschichte8');
   await klick(p, '#abschluss-weiter');
   ok(new URL(p.url()).pathname==='/app/', '„Weitere Abenteuer entdecken“ → Alle Abenteuer ('+pfad(p.url())+')');
   p=await neu({'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':ALLE, 'sj.wichtel.feedback':1}); await p.goto(B+'wichtel.html#vorbereiten');
@@ -114,6 +123,14 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   // 8) Impressum: Zurück → vorige Seite bzw. Landingpage
   p=await neu(); await p.goto(B+'landing.html'); await p.goto(B+'impressum.html'); await klick(p,'a[data-zurueck]');
   ok(pfad(p.url()).startsWith('landing.html'), 'Impressum Zurück → Landingpage');
+  // 8b) Von der Wichtel-Landingpage: Impressum/Datenschutz → Zurück → wieder /wichtel/ (UNICORN-236, HPM-2 A5)
+  for(const s of ['impressum','datenschutz']){
+    p=await neu(); await p.goto(W+'wichtel/', {waitUntil:'domcontentloaded'});
+    await klick(p,'nav[aria-label="Rechtliches"] a[href$="'+s+'.html"]');
+    ok(pfad(p.url()).startsWith(s+'.html'), '/wichtel/ → '+s);
+    await klick(p,'a[data-zurueck]');
+    ok(new URL(p.url()).pathname==='/wichtel/', s+' Zurück → /wichtel/ ('+new URL(p.url()).pathname+')');
+  }
 
   // 9) Bereit, Druck: Haus → Party
   p=await neu({'sj.party.einhorn':PARTY, 'sj.plan.einhorn':PLAN}); await p.goto(B+'bereit.html?thema=einhorn');
