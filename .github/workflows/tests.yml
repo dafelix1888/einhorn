@@ -3,15 +3,24 @@
 # und stößt die Veröffentlichung an (AM-2, ADR-27). Seit UNICORN-160 steht das Mergen NICHT mehr hier, weil ein
 # Pull Request diese Datei in seiner eigenen Fassung ausführt und die Regeln sonst für sich abschalten könnte.
 # mergen.yml läuft immer in der Fassung von main. Diese Datei bekommt keine Schreibrechte.
+#
+# Actions-Minuten sparen (UNICORN-224, ADR-30):
+# - Kein eigener Lauf mehr bei Push auf main. Der Stand wurde schon am Pull Request geprüft; nach dem Merge prüft die
+#   Generalprobe (generalprobe.yml, nach jeder Veröffentlichung) die Seite live. Spart gut die Hälfte der Test-Minuten.
+#   Von Hand bleibt der Lauf möglich (Actions → Tests → Run workflow).
+# - Ein neuer Push auf denselben Pull Request bricht den alten Lauf ab. mergen.yml mergt nur nach „success“,
+#   ein abgebrochener Lauf mergt also nie.
+# - Der Chromium-Download wird zwischengespeichert.
 name: Tests
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -21,11 +30,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Chromium aus dem Zwischenspeicher
+        id: chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tests/package.json') }}
       - name: Playwright installieren
         working-directory: tests
+        env:
+          AUS_SPEICHER: ${{ steps.chromium.outputs.cache-hit }}
         run: |
           npm install --no-audit --no-fund
-          npx playwright install chromium
+          [ "$AUS_SPEICHER" = "true" ] || npx playwright install chromium
           # Systembibliotheken: Das Runner-Image hat sie meist schon. Ist der Ubuntu-Spiegel nicht erreichbar
           # (PBIM, 11. November: DNS-Fehler bei apt), laufen die Tests trotzdem weiter.
           timeout 300 npx playwright install-deps chromium || echo "::warning::Playwright-Abhängigkeiten nicht nachinstalliert (apt nicht erreichbar)"
