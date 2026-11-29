@@ -26,6 +26,13 @@ for(const [a,b] of [['gemischt','selbst'],['gemischt','kaufen'],['selbst','kaufe
   ok(l.length>=2 && l.every(x=>/\d/.test(x)), 'Hinweis '+a+' → '+b+' nennt Zahlen: '+l.join(' | '));
 }
 ok(WK.wegWechsel(werte('gemischt'), werte('gemischt')).length===0, 'Kein Wechsel, kein Hinweis');
+{ // Bestelltag vorbei (Felix 29.11.): kein Datum aus der Vergangenheit im Hinweis
+  const spaet=k=>WK.wegWerte(M,G,wahl(k),'2026-11-29');
+  const l=WK.wegWechsel(spaet('selbst'), spaet('gemischt'));
+  ok(l.some(x=>/am besten heute bestellen/.test(x)) && !l.some(x=>/27\.11\./.test(x)), 'Bestelltag vorbei: Hinweis sagt „heute“ statt Fr 27.11. ('+l.join(' | ')+')');
+  const l2=WK.wegWechsel(werte('selbst'), werte('gemischt'));
+  ok(l2.some(x=>/Bestellen bis Fr 27\.11\./.test(x)), 'Bestelltag noch offen: Datum bleibt ('+l2.join(' | ')+')');
+}
 const ganz=WK.plan(M,G,wahl('gemischt'),'2026-11-23');
 ok(WK.naechste(ganz.zeilen,'2026-11-23',[]).nr===1 && WK.naechste(ganz.zeilen,'2026-12-03',[1]).nr===2 && WK.naechste(ganz.zeilen,'2026-12-05',[1,2]).nr===3, 'Nächste Geschichte: erst 1, am 3.12. die von morgen, danach die nächste offene');
 ok(WK.naechste(ganz.zeilen,'2026-12-24',[1,2,3,4,5,6,7,8])===null, 'Alles gespielt: kein Hauptknopf');

@@ -136,7 +136,9 @@
     if(dk>0) l.push(teile(dk)+' mehr bestellen'+(ds>0?', ca. '+euro(ds)+' mehr':''));
     if(db>0) l.push(teile(db)+' mehr basteln');
     if(db<0) l.push(teile(-db)+' weniger basteln'+(neu.basteln?'':', nur noch die Briefe drucken'));
-    if(neu.bis && neu.bis!==alt.bis) l.push('Bestellen bis '+kurz(neu.bis)+(alt.bis?' statt '+kurz(alt.bis):''));
+    // Bestelltag schon vorbei (knapp): kein Datum aus der Vergangenheit, sondern „heute“ (Felix 29.11.).
+    if(neu.bis && neu.knapp) l.push('Bestelltag schon vorbei: am besten heute bestellen');
+    else if(neu.bis && neu.bis!==alt.bis) l.push('Bestellen bis '+kurz(neu.bis)+(alt.bis && !alt.knapp?' statt '+kurz(alt.bis):''));
     else if(neu.bis && neu.bis===alt.bis) l.push('Bestellen bis bleibt '+kurz(neu.bis));
     return l;
   }
