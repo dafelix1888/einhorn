@@ -16,6 +16,8 @@ const AUS = process.env.AUSGABE || path.join(require('os').tmpdir(), 'generalpro
 const SUPA = 'https://fsqnzmwuojngopffcxso.supabase.co';
 const MESSUNG = 'efdjomgubucdnvgtuqmp.supabase.co';
 const HANDY = devices['iPhone 13'];
+// Jeder Aufruf einer Landingpage trägt ?pruefung=praxis, damit Marketer die Probe sicher aus dem Dashboard lässt (UNICORN-239, MAR-99).
+const PRAXIS = '?pruefung=praxis';
 fs.mkdirSync(AUS, { recursive: true });
 
 const ergebnis = [];
@@ -73,7 +75,8 @@ async function codeHolen() {
   let gewaehlt = 0;
 
   await schritt('Landingpage: Trailer oben und Vorschaubild für WhatsApp (MAR-75)', async () => {
-    const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+    const vorher = A.mess.length;
+    const r = await p.goto(BASIS + '/wichtel/' + PRAXIS); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
     pruefe(await p.locator('section.held video#trailer').count() === 1, 'Trailer fehlt oben auf /wichtel/');
     const codes = [];
     for (const [pfad, typ] of [['/app/themen/wichtel/trailer.mp4', 'video/mp4'], ['/wichtel/teilen.jpg', 'image/jpeg'], ['/app/themen/wichtel/einstieg.jpg', 'image/jpeg']]) {
@@ -84,7 +87,9 @@ async function codeHolen() {
     }
     const og = await p.locator('meta[property="og:image"]').getAttribute('content');
     pruefe(og === 'https://schatzweg.de/wichtel/teilen.jpg', 'og:image ist ' + og);
-    return { info: codes.join(' · ') };
+    await p.waitForTimeout(1000);
+    const visits = A.mess.slice(vorher).filter(d => /visit/.test(d));
+    return { info: codes.join(' · ') + ' · visit mit praxis: ' + visits.filter(d => /praxis/.test(d)).length + '/' + visits.length };
   });
 
   await schritt('Landingpage: „Kurz reinhören“ lädt Ton erst beim Tippen und misst hoerprobe_played (MAR-88)', async () => {   // UNICORN-206
@@ -92,7 +97,7 @@ async function codeHolen() {
     const hoer = q => { if (/\.mp3(\?|$)/.test(q.url())) ton.push(q.url()); };
     p.on('request', hoer);
     try {
-      const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+      const r = await p.goto(BASIS + '/wichtel/' + PRAXIS); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
       pruefe(await p.locator('.kacheln .hoer').count() === 8, 'nicht 8 Knöpfe „Kurz reinhören“');
       pruefe(await p.locator('.kacheln img[loading="lazy"]').count() === 8, 'nicht 8 Kachelbilder mit loading=lazy');
       await p.waitForTimeout(800);
@@ -117,7 +122,7 @@ async function codeHolen() {
   });
 
   await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
-    const r = await p.goto(BASIS + '/wichtel/'); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+    const r = await p.goto(BASIS + '/wichtel/' + PRAXIS); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
     await p.click('a.cta'); await p.waitForSelector('#pakete button', { timeout: 15000 });
     await bild(p, '1-auswahl');
   });
@@ -418,6 +423,7 @@ async function codeHolen() {
     let kachel = 0, ohne = false;
     for (const [name, daten, start, ziel] of faelle) {
       const G = await geraet(daten);
+      await G.c.route('https://' + MESSUNG + '/functions/v1/track**', r => r.abort());   // schatzweg.de muss ohne Parameter starten, also hier gar nicht messen (UNICORN-239)
       try {
         await G.p.goto(BASIS + '/'); await G.p.waitForURL(start, { timeout: 15000 }).catch(() => {});
         pruefe(start.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
@@ -439,14 +445,16 @@ async function codeHolen() {
   await schritt('Zurückfinden: /einhorn/ führt zur Einhorn-Landingpage', async () => {
     const G = await geraet();
     try {
+      let mit = 0;
       for (const q of ['/einhorn/', '/einhorn']) {
-        const r = await G.p.goto(BASIS + q);
+        const r = await G.p.goto(BASIS + q + PRAXIS);
         if (r && r.status() === 404 && !/^https:\/\/schatzweg\.de$/.test(BASIS)) return { offen: 'lokal ohne Cloudflare-Weiterleitung (_redirects)' };
         pruefe(r && r.ok(), q + ' HTTP ' + (r && r.status()));
         pruefe(/\/app\/landing(\.html)?(\?|#|$)/.test(G.p.url()), q + ' führt auf ' + G.p.url().replace(BASIS, ''));
         pruefe(await G.p.locator('link[rel="canonical"][href="https://schatzweg.de/app/landing"]').count() === 1, q + ': Seite ist nicht die Einhorn-Landingpage');
+        if (/pruefung=praxis/.test(G.p.url())) mit++;
       }
-      return { info: '/einhorn und /einhorn/ landen auf /app/landing' };
+      return { info: '/einhorn und /einhorn/ landen auf /app/landing, ?pruefung=praxis kommt ' + mit + '/2 mit an' };
     } finally { await G.c.close(); }
   });
 
