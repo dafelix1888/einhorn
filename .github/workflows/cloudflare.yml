@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: write
 concurrency:
   group: cloudflare
   cancel-in-progress: false
@@ -104,3 +105,11 @@ jobs:
             echo "- /wichtel: $w, Überschrift gefunden: $wt"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           [ $ok = 1 ] || { echo "::error::Version $V ist auf schatzweg.de nicht angekommen"; exit 1; }
+      - name: Generalprobe anstoßen
+        # UNICORN-239: Startet der Ablauf „Mergen“ diese Veröffentlichung (GITHUB_TOKEN), löst ihr Ende
+        # „workflow_run“ nicht aus. Dann startet die Generalprobe hier. Bei Push oder Start von Hand
+        # startet sie wie bisher über workflow_run, darum nur beim Start durch den Bot.
+        if: github.event_name == 'workflow_dispatch' && github.triggering_actor == 'github-actions[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run generalprobe.yml --repo "$GITHUB_REPOSITORY" --ref main
