@@ -9,7 +9,8 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
 // Marketers Fassung aus UNICORN-226 (MAR-96: weicher Übergang), dazu UNICORN-229 (Felix: Beträge sind Material, App kostenlos;
 // gleiche Änderung als MAR-Ticket an Marketer), dazu UNICORN-232 (MAR-101: Aufklapper 44 px) und UNICORN-231 (MAR-99: Trailer-Fortschritt) und UNICORN-230 (MAR-99): data-lesen="an" am m.js-Tag und data-abschnitt an den 7 Abschnitten.
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='b8f9fc3713d0016eefee9620cfc449937d273c92d8fdfe904435d328af8ee260', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
+// UNICORN-240 (MAR-105): Geschichte 1 als erster Schritt, „Alle 8 Geschichten planen“ als zweiter, Knopf nach dem Trailer.
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='b3d3e417371e914cd1fc2da1eff50459d5d130b578f8d5170092b9176e6b0418', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');
@@ -20,7 +21,7 @@ ok(bild.length<300*1024, 'teilen.jpg ist kleiner als 300 KB');
 
 // Alle eigenen Pfade der Seite gibt es
 const html=seite.toString('utf8');
-ok((html.match(/href="\/app\/wichtel\.html\?von=landing"/g)||[]).length===2, 'beide „Los geht\'s“ springen mit ?von=landing gleich zur Auswahl');
+ok((html.match(/href="\/app\/wichtel\.html\?von=landing"/g)||[]).length===2, 'beide „Alle 8 Geschichten planen“ springen mit ?von=landing gleich zur Auswahl');
 ok(/<video id="trailer" src="\/app\/themen\/wichtel\/trailer\.mp4"/.test(html), 'Landingpage zeigt den Trailer (UNICORN-138)');
 // UNICORN-229: Die Beträge bei „Material: drei Wege“ sind Material, nicht der Preis der App
 ok(/Die App ist kostenlos\.<\/b> Die Beträge unten sind nur das Material[^<]*freiwillig etwas beitragen/.test(html) && (html.match(/<strong><small>Material<\/small>/g)||[]).length===3, 'Material-Wege: App kostenlos, jeder Betrag als „Material“ beschriftet (UNICORN-229)');
@@ -40,9 +41,23 @@ ok(fs.readFileSync(path.join(R,'sitemap.xml'),'utf8').includes('<loc>https://sch
   await p.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
   await p.goto('http://localhost:8765/wichtel/');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy 360 px: kein seitliches Scrollen');
-  ok(await p.locator('a.cta').first().isVisible(), 'Knopf „Los geht\'s“ sichtbar');
+  ok(await p.locator('a.cta').first().isVisible() && (await p.locator('a.cta').first().textContent()).trim()==='Geschichte 1 ansehen', 'Knopf „Geschichte 1 ansehen“ oben sichtbar (UNICORN-240)');
+  ok(await p.locator('#nach-trailer').isHidden(), 'Knopf im Trailer erst nach dem Ende');
+  await p.evaluate(()=>document.getElementById('trailer').dispatchEvent(new Event('ended')));
+  ok(await p.locator('#nach-trailer').isVisible(), 'nach dem Trailer: „Jetzt Geschichte 1 ansehen“ im Bild');
   await p.goto('http://localhost:8765/wichtel/?utm_source=whatsapp&utm_campaign=familien');
-  ok((await p.locator('a.cta').first().getAttribute('href'))==='/app/wichtel.html?von=landing&utm_source=whatsapp&utm_campaign=familien', 'Herkunft wird an den Wichtel-Bereich weitergegeben');
+  ok((await p.locator('a.cta').first().getAttribute('href'))==='/app/wichtel-kind.html?nr=1&utm_source=whatsapp&utm_campaign=familien', 'Herkunft wird an Geschichte 1 weitergegeben (UNICORN-240)');
+  ok((await p.locator('a.zweit').first().getAttribute('href'))==='/app/wichtel.html?von=landing&utm_source=whatsapp&utm_campaign=familien', 'Herkunft wird an den Wichtel-Bereich weitergegeben');
+  // Klick wird erst gesendet, dann geht es weiter (MAR-105); mit Messung und ohne
+  for(const mitMessung of [true,false]){
+    const k=await br.newPage({viewport:{width:360,height:740}});
+    await k.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+    if(mitMessung) await k.addInitScript(()=>{ window.__ev=[]; window.marketer={track:(n,pr)=>{ window.__ev.push([n,pr]); return Promise.resolve(); }}; });
+    await k.goto('http://localhost:8765/wichtel/');
+    await Promise.all([k.waitForURL(/wichtel-kind\.html\?nr=1/,{timeout:3000}).catch(()=>{}), k.locator('a.cta').first().click()]);
+    ok(/\/app\/wichtel-kind\.html\?nr=1/.test(k.url()), 'Tippen auf „Geschichte 1 ansehen“ öffnet Geschichte 1 '+(mitMessung?'(mit Messung)':'(ohne Messung)'));
+    await k.close();
+  }
   // Von der Landingpage kommend nicht noch einmal „Los geht's“ zeigen, sondern gleich die Auswahl
   const q=await br.newPage({viewport:{width:360,height:740}});
   await q.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));

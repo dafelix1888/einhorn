@@ -9,7 +9,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
     await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
     const p=await c.newPage(), errs=[]; p.on('pageerror', e=>errs.push(e.message));
     { const c0=await b.newContext({viewport:vp}); await c0.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
-      const p0=await c0.newPage(); await p0.goto(B+'/wichtel/'); await p0.click('a.cta'); await p0.waitForURL(/app\/wichtel\.html\?von=landing/); await p0.waitForSelector('#pakete button');   // Landingpage → „Los geht's“ springt gleich zur Auswahl (UNICORN-148)
+      const p0=await c0.newPage(); await p0.goto(B+'/wichtel/'); await p0.click('a.zweit'); await p0.waitForURL(/app\/wichtel\.html\?von=landing/); await p0.waitForSelector('#pakete button');   // Landingpage → „Alle 8 Geschichten planen“ springt gleich zur Auswahl (UNICORN-148, seit UNICORN-240 zweiter Knopf)
       ok(!(await p0.locator('#s-start').isVisible()), name+': von der Landingpage kein zweiter Einstieg'); await c0.close(); }
     await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los');
     ok(await p.locator('#s-start h1').innerText()==='Wichtel Bommi zieht bei euch ein', name+': Einstieg mit Überschrift');
