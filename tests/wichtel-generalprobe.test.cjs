@@ -35,5 +35,7 @@ ok(/pruefe\(gemessen, 'hoerprobe_played/.test(sk) && sk.includes('.test(BASIS) &
 ok(sk.indexOf("schritt('Landingpage: „Kurz reinhören“")>sk.indexOf("schritt('Landingpage: Trailer oben") && sk.indexOf("schritt('Landingpage: „Kurz reinhören“")<sk.indexOf("schritt('Landingpage: „Los geht"), '„Kurz reinhören“ steht direkt nach dem Trailer-Schritt');
 ok(['offen','gruen'].includes(st('Zurückfinden: /einhorn/')), 'lokal: /einhorn/ nicht rot (UNICORN-165; offen ohne Cloudflare-Weiterleitung)');
 ok(/'\/einhorn\/', '\/einhorn'/.test(sk) && sk.includes('link[rel="canonical"][href="https://schatzweg.de/app/landing"]'), 'Generalprobe prüft /einhorn und /einhorn/ gegen die Einhorn-Landingpage (UNICORN-165)');
+ok(!/goto\(BASIS \+ '\/wichtel\/'\)/.test(sk) && (sk.match(/'\/wichtel\/' \+ PRAXIS/g)||[]).length===3 && sk.includes("q + PRAXIS") && sk.includes("const PRAXIS = '?pruefung=praxis'"), 'Generalprobe ruft Landingpages nur mit ?pruefung=praxis auf (UNICORN-239, MAR-99)');
+ok(/route\('https:\/\/' \+ MESSUNG \+ '\/functions\/v1\/track\*\*', r => r\.abort\(\)\)/.test(sk), 'Zurückfinden über schatzweg.de misst nicht (Start ohne Parameter, UNICORN-239)');
 ok(e.length===20, '20 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
