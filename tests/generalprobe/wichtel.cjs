@@ -121,9 +121,9 @@ async function codeHolen() {
     } finally { p.off('request', hoer); }
   });
 
-  await schritt('Landingpage: „Los geht\'s“ führt zur Auswahl', async () => {
+  await schritt('Landingpage: „Alle 8 Geschichten planen“ führt zur Auswahl', async () => {
     const r = await p.goto(BASIS + '/wichtel/' + PRAXIS); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
-    await p.click('a.cta'); await p.waitForSelector('#pakete button', { timeout: 15000 });
+    await p.click('a.zweit'); await p.waitForSelector('#pakete button', { timeout: 15000 });
     await bild(p, '1-auswahl');
   });
 
