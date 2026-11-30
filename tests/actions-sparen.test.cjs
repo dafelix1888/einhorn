@@ -20,6 +20,10 @@ const probe=fs.readFileSync(path.join(R,'.github/workflows/generalprobe.yml'),'u
 ok(/workflow_run:\s*\n\s*workflows:\s*\[Cloudflare\]/.test(probe), 'Generalprobe läuft nach jeder Veröffentlichung');
 const cf=fs.readFileSync(path.join(R,'.github/workflows/cloudflare.yml'),'utf8');
 ok(/push:\s*\n\s*branches:\s*\[main\]/.test(cf), 'Veröffentlichung startet weiter bei Push auf main');
+// UNICORN-239: Nach dem Auto-Merge startet der Bot Cloudflare, das löst workflow_run nicht aus.
+ok(/actions:\s*write/.test(cf), 'Cloudflare darf die Generalprobe starten');
+ok(/triggering_actor == 'github-actions\[bot\]'[\s\S]*gh workflow run generalprobe\.yml/.test(cf), 'Cloudflare startet die Generalprobe nach dem Auto-Merge');
+ok(cf.lastIndexOf('gh workflow run generalprobe.yml') > cf.lastIndexOf('Live-Prüfung'), 'Generalprobe erst nach der Live-Prüfung');
 
 // Gemergt wird weiter nur nach grünen Tests: ein abgebrochener Lauf mergt nie.
 const mergen=fs.readFileSync(path.join(R,'.github/workflows/mergen.yml'),'utf8');
