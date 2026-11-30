@@ -39,5 +39,6 @@ ok(sk.includes("/app/wichtel-feedback.html?m=1&pruefung=test'") && sk.includes("
 ok(['offen','gruen'].includes(st('Weitersagen')), 'lokal: Weitersagen nicht rot (Knopf, Link, Ereignis; Besuch offen ohne m.js)');
 ok(!/goto\(BASIS \+ '\/wichtel\/'\)/.test(sk) && (sk.match(/'\/wichtel\/' \+ PRAXIS/g)||[]).length===3 && sk.includes("q + PRAXIS") && sk.includes("const PRAXIS = '?pruefung=praxis'"), 'Generalprobe ruft Landingpages nur mit ?pruefung=praxis auf (UNICORN-239, MAR-99)');
 ok(/route\('https:\/\/' \+ MESSUNG \+ '\/functions\/v1\/track\*\*', r => r\.abort\(\)\)/.test(sk), 'Zurückfinden über schatzweg.de misst nicht (Start ohne Parameter, UNICORN-239)');
+ok(!/goto\(BASIS \+ '\/app\/wichtel(-kind)?\.html(\?nr=\d+)?'\)/.test(sk) && sk.includes("u.searchParams.set('pruefung', 'praxis'); a.href = u.href;") && (sk.match(/'\/app\/wichtel\.html' \+ PRAXIS/g)||[]).length===4, 'Generalprobe öffnet Wichtel-App-Seiten nur mit pruefung, auch nach dem Knopf auf der Landingpage (UNICORN-239, MAR-99)');
 ok(e.length===21, '21 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

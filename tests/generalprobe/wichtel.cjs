@@ -16,7 +16,7 @@ const AUS = process.env.AUSGABE || path.join(require('os').tmpdir(), 'generalpro
 const SUPA = 'https://fsqnzmwuojngopffcxso.supabase.co';
 const MESSUNG = 'efdjomgubucdnvgtuqmp.supabase.co';
 const HANDY = devices['iPhone 13'];
-// Jeder Aufruf einer Landingpage trägt ?pruefung=praxis, damit Marketer die Probe sicher aus dem Dashboard lässt (UNICORN-239, MAR-99).
+// Jeder Aufruf einer Seite mit Messung (Landingpage, Wichtel-App) trägt ?pruefung=praxis, damit Marketer die Probe sicher aus dem Dashboard lässt (UNICORN-239, MAR-99).
 const PRAXIS = '?pruefung=praxis';
 fs.mkdirSync(AUS, { recursive: true });
 
@@ -123,12 +123,13 @@ async function codeHolen() {
 
   await schritt('Landingpage: „Alle 8 Geschichten planen“ führt zur Auswahl', async () => {
     const r = await p.goto(BASIS + '/wichtel/' + PRAXIS); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+    await p.$eval('a.zweit', a => { const u = new URL(a.href); u.searchParams.set('pruefung', 'praxis'); a.href = u.href; });   // Knopf trägt praxis weiter in die App (UNICORN-239)
     await p.click('a.zweit'); await p.waitForSelector('#pakete button', { timeout: 15000 });
     await bild(p, '1-auswahl');
   });
 
   await schritt('Auswahl und Zeitplan (Paket Ganz, gemischt)', async () => {
-    if (!(await p.locator('#pakete button').count())) { await p.goto(BASIS + '/app/wichtel.html'); await p.click('#los'); }
+    if (!(await p.locator('#pakete button').count())) { await p.goto(BASIS + '/app/wichtel.html' + PRAXIS); await p.click('#los'); }
     await p.click('[data-paket=ganz]');
     gewaehlt = await p.locator('#geschichten input:checked').count();
     pruefe(gewaehlt === 8, 'Ganz wählt ' + gewaehlt + ' statt 8');
@@ -185,7 +186,7 @@ async function codeHolen() {
   });
 
   await schritt('Geschichte 2 ohne Konto: Schranke „Bommi bleibt bei euch“', async () => {
-    await p.goto(BASIS + '/app/wichtel-kind.html?nr=2'); await p.waitForSelector('#s-schranke:not([hidden])', { timeout: 15000 });
+    await p.goto(BASIS + '/app/wichtel-kind.html?nr=2&pruefung=praxis'); await p.waitForSelector('#s-schranke:not([hidden])', { timeout: 15000 });
     pruefe(!(await p.locator('#erinnern').isChecked()), 'Häkchen vorausgewählt');
     pruefe(await breit(p), 'Schranke ragt seitlich heraus');
     await bild(p, '5-schranke');
@@ -223,7 +224,7 @@ async function codeHolen() {
     if (!angemeldet) return { offen: 'braucht die Anmeldung' };
     const s = await p.evaluate(() => localStorage.getItem('sj.konto'));
     const B2 = await geraet({ 'sj.konto': s });
-    await B2.p.goto(BASIS + '/app/wichtel.html'); await B2.p.waitForSelector('#s-vorb:not([hidden])', { timeout: 15000 });
+    await B2.p.goto(BASIS + '/app/wichtel.html' + PRAXIS); await B2.p.waitForSelector('#s-vorb:not([hidden])', { timeout: 15000 });
     const n = await B2.p.locator('#vorb li').count();
     pruefe(n === gewaehlt, 'Vorbereiten zeigt ' + n + ' statt ' + gewaehlt + ' Geschichten');
     const g = await B2.p.evaluate(() => JSON.parse(localStorage.getItem('sj.wichtel.gespielt') || '[]'));
@@ -246,7 +247,7 @@ async function codeHolen() {
     const zeile = () => M.p.evaluate(async () => { const s = JSON.parse(localStorage.getItem('sj.konto'));
       const r = await fetch('https://fsqnzmwuojngopffcxso.supabase.co/rest/v1/wichtel?select=erinnern,abbestellt,abmelde,daten', { headers: { apikey: 'sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku', Authorization: 'Bearer ' + s.access_token } });
       return (await r.json())[0] || null; });
-    await M.p.goto(BASIS + '/app/wichtel.html'); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
+    await M.p.goto(BASIS + '/app/wichtel.html' + PRAXIS); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
     let z = null;
     // Nach der Mail-Probe des letzten Laufs steht das Häkchen schon: erst aus, und warten, bis das im Konto ist (sonst überholt das Aus das An).
     if (await M.p.locator('#konto-erinnern').isChecked()) {
@@ -427,7 +428,7 @@ async function codeHolen() {
     const gespielt = berlin(jetzt) <= FEEDBACK1_BIS ? [1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8];
     const M = await geraet({ 'sj.konto': await p.evaluate(() => localStorage.getItem('sj.konto')) });
     try {
-      await M.p.goto(BASIS + '/app/wichtel.html'); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
+      await M.p.goto(BASIS + '/app/wichtel.html' + PRAXIS); await M.p.waitForSelector('#s-vorb:not([hidden]) #konto-erinnern', { timeout: 15000 });
       await M.p.waitForTimeout(1500);   // Abgleich beim Öffnen abwarten, sonst überschreibt er die Probe
       await M.p.evaluate(async ([termin, gespielt]) => {
         const alt = (await Konto.wichtelHolen()) || {};
