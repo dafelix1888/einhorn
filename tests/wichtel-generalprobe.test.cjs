@@ -32,10 +32,12 @@ ok(st('Landingpage: Trailer oben')==='gruen', 'lokal grün: Trailer oben und Vor
 ok(['offen','gruen'].includes(st('Zurückfinden')), 'lokal: Zurückfinden nicht rot (UNICORN-204; offen, solange die Saison-Kachel fehlt)');
 ok(['offen','gruen'].includes(st('Landingpage: „Kurz reinhören“')), 'lokal: „Kurz reinhören“ lädt Ton erst beim Tippen, nicht rot (UNICORN-206; Messung offen ohne m.js)');
 ok(/pruefe\(gemessen, 'hoerprobe_played/.test(sk) && sk.includes('.test(BASIS) && !(await p.evaluate(() => !!window.marketer))'), 'Generalprobe: hoerprobe_played auf schatzweg.de Pflicht, nur lokal ohne m.js offen (UNICORN-206)');
-ok(sk.indexOf("schritt('Landingpage: „Kurz reinhören“")>sk.indexOf("schritt('Landingpage: Trailer oben") && sk.indexOf("schritt('Landingpage: „Kurz reinhören“")<sk.indexOf("schritt('Landingpage: „Los geht"), '„Kurz reinhören“ steht direkt nach dem Trailer-Schritt');
+ok(sk.indexOf("schritt('Landingpage: „Kurz reinhören“")>sk.indexOf("schritt('Landingpage: Trailer oben") && sk.indexOf("schritt('Landingpage: „Kurz reinhören“")<sk.indexOf("schritt('Landingpage: „Alle 8 Geschichten planen"), '„Kurz reinhören“ steht direkt nach dem Trailer-Schritt');
 ok(['offen','gruen'].includes(st('Zurückfinden: /einhorn/')), 'lokal: /einhorn/ nicht rot (UNICORN-165; offen ohne Cloudflare-Weiterleitung)');
 ok(/'\/einhorn\/', '\/einhorn'/.test(sk) && sk.includes('link[rel="canonical"][href="https://schatzweg.de/app/landing"]'), 'Generalprobe prüft /einhorn und /einhorn/ gegen die Einhorn-Landingpage (UNICORN-165)');
 ok(sk.includes("/app/wichtel-feedback.html?m=1&pruefung=test'") && sk.includes("geteilt.replace('https://schatzweg.de', BASIS) + '&pruefung=test'") && sk.includes("W.mess.some(d => d.includes('wichtel_shared'))"), 'Weitersagen-Schritt: mit pruefung=test, wichtel_shared gesendet, geteilten Link aufgerufen (UNICORN-233)');
 ok(['offen','gruen'].includes(st('Weitersagen')), 'lokal: Weitersagen nicht rot (Knopf, Link, Ereignis; Besuch offen ohne m.js)');
+ok(!/goto\(BASIS \+ '\/wichtel\/'\)/.test(sk) && (sk.match(/'\/wichtel\/' \+ PRAXIS/g)||[]).length===3 && sk.includes("q + PRAXIS") && sk.includes("const PRAXIS = '?pruefung=praxis'"), 'Generalprobe ruft Landingpages nur mit ?pruefung=praxis auf (UNICORN-239, MAR-99)');
+ok(/route\('https:\/\/' \+ MESSUNG \+ '\/functions\/v1\/track\*\*', r => r\.abort\(\)\)/.test(sk), 'Zurückfinden über schatzweg.de misst nicht (Start ohne Parameter, UNICORN-239)');
 ok(e.length===21, '21 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
