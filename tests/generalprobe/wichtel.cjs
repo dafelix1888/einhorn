@@ -304,6 +304,39 @@ async function codeHolen() {
       return { info: '5 Sterne, Danke-Seite, PayPal erreicht, 2 Ereignisse, Feedback mit familie' };
     } finally { await F.c.close(); }
   });
+  await schritt('Weitersagen: Knopf zählt, geteilter Link kommt mit Herkunft empfehlung an', async () => {   // UNICORN-233 (MAR-102)
+    // Mit pruefung=test, damit Marketer den Eintrag als Prüflauf erkennt. Teilen wird abgefangen (kein echtes Teilen), meinung_geben auch.
+    const W = await geraet();
+    try {
+      const ereignisse = [];
+      await W.c.exposeFunction('gpEreignis', n => ereignisse.push(n));
+      await W.c.addInitScript(() => {
+        const a = []; a.push = function (e) { try { window.gpEreignis(e.name); } catch (x) {} return Array.prototype.push.call(this, e); }; window.wichtelMessung = a;
+        Object.defineProperty(navigator, 'share', { configurable: true, value: d => { window.gpGeteilt = d && d.url; return Promise.resolve(); } });
+      });
+      await W.c.route(SUPA + '/rest/v1/rpc/meinung_geben**', r => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
+      await W.p.goto(BASIS + '/app/wichtel-feedback.html?m=1&pruefung=test'); await W.p.waitForSelector('#sterne [data-stern="5"]', { timeout: 15000 });
+      await W.p.click('#sterne [data-stern="5"]'); await W.p.click('#senden');
+      await W.p.waitForSelector('#weitersagen:visible', { timeout: 10000 });
+      const k = await W.p.locator('#weitersagen').boundingBox();
+      pruefe(k && k.height >= 44, 'Knopf „Weitersagen“ ist niedriger als 44 px');
+      pruefe(await breit(W.p), 'Danke-Seite mit Weitersagen ragt seitlich heraus');
+      await W.p.click('#weitersagen'); await W.p.waitForTimeout(1500);
+      await bild(W.p, '9b-weitersagen');
+      const geteilt = await W.p.evaluate(() => window.gpGeteilt || '');
+      pruefe(/^https:\/\/schatzweg\.de\/wichtel\/\?utm_source=empfehlung&utm_campaign=weitersagen&utm_content=feedback$/.test(geteilt), 'Geteilter Link stimmt nicht: ' + geteilt);
+      pruefe(ereignisse.includes('wichtel_shared'), 'Klick auf Weitersagen wird nicht gezählt');
+      const live = /^https:\/\/schatzweg\.de$/.test(BASIS);
+      if (live) pruefe(W.mess.some(d => d.includes('wichtel_shared')), 'wichtel_shared geht nicht an die Messung');
+      const vorher = W.mess.length;
+      await W.p.goto(geteilt.replace('https://schatzweg.de', BASIS) + '&pruefung=test', { waitUntil: 'load' });
+      await W.p.waitForTimeout(2500);
+      const besuch = W.mess.slice(vorher).some(d => d.includes('empfehlung'));
+      if (!besuch && !live) return { offen: 'Messung lokal nicht geladen (m.js), Knopf und Link ok' };
+      pruefe(besuch, 'Aufruf des geteilten Links kommt ohne Herkunft empfehlung bei der Messung an');
+      return { info: 'Knopf ' + Math.round(k.height) + ' px, wichtel_shared gesendet, Besuch mit utm_source=empfehlung (pruefung=test)' };
+    } finally { await W.c.close(); }
+  });
   await schritt('Herunterladen (ohne Internet spielen)', async () => {   // UNICORN-145: Paket Klein laden, dann ohne Netz Geschichte 1
     const G = await geraet({ 'sj.wichtel': JSON.stringify({ schritt: 5, paket: 'klein', nr: [1, 2, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-22', eigene: {} }) });
     try {
