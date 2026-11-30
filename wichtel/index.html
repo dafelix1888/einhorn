@@ -41,8 +41,8 @@ h2{font-size:24px;margin:48px 0 var(--raum-4);text-wrap:balance}
 .knopf.cta{padding:12px 30px;line-height:1.45}   /* gleich hoch wie in der App (48 px) */
 .ohne{color:var(--leise);font-size:15px;margin:6px 0 var(--raum-3)}
 .knopf.zweit{margin-top:0}
-/* Nach dem Trailer (MAR-105): Knopf mitten im Bild, erst nach dem Ende */
-.nach-trailer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:var(--schatten-dialog)}
+/* Nach dem Trailer (MAR-105): Knopf im unteren Drittel, über der Leiste des Videos, damit die Wiederholen-Taste in der Mitte frei bleibt; erst nach dem Ende */
+.nach-trailer{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);white-space:nowrap;box-shadow:var(--schatten-dialog)}
 .nach-trailer[hidden]{display:none}
 .preis{color:var(--leise);font-size:15px;margin:10px 0 0}
 .schritte{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:var(--raum-3)}
