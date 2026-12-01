@@ -65,11 +65,19 @@
     var b=document.getElementById('nochmal'); if(b) b.onclick=function(){ location.reload(); };
   }
   function json(u){ return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+': HTTP '+r.status); return r.json(); }); }
+  function bilder(){                           // Bilder der Stationen gehören zum Thema (UNICORN-247): themen/<thema>/bilder.js füllt PIC und SPUR
+    return new Promise(function(fertig){
+      var s=document.createElement('script'); s.src='themen/'+thema+'/bilder.js';
+      s.onload=fertig; s.onerror=fertig;       // ein Thema ohne eigene Bilder startet trotzdem
+      document.head.appendChild(s);
+    });
+  }
 
   try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js'); }catch(e){}
   Promise.all([
     json('themen/'+thema+'/tour.json'),
-    json('config.json')['catch'](function(){ return {}; })
+    json('config.json')['catch'](function(){ return {}; }),
+    bilder()
   ]).then(function(r){
     var tour=r[0], plan=planLesen();
     var tp=anwenden(tour, plan, r[1]||{});
