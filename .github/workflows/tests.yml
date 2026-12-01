@@ -11,20 +11,68 @@
 # - Ein neuer Push auf denselben Pull Request bricht den alten Lauf ab. mergen.yml mergt nur nach „success“,
 #   ein abgebrochener Lauf mergt also nie.
 # - Der Chromium-Download wird zwischengespeichert.
+# - Sparhebel 6 und 7 (UNICORN-224, 30.11.): Der Job „auswahl“ sucht mit tests/auswahl.cjs die Tests, die der Pull
+#   Request braucht (Grundcheck plus betroffene Seiten; bei Testrahmen, Workflows, mehreren Seiten oder geteilten
+#   Skripten die volle Reihe), und verteilt sie nach Dauer (tests/dauer.json) auf 1 bis 4 parallele Teile.
+#   Der Job „browser“ fasst die Teile zusammen; sein Name bleibt, weil die Regel „main schützen“ ihn verlangt.
+# - Die volle Reihe läuft nachts einmal auf main, aber nur, wenn es seit gestern neue Commits gibt.
 name: Tests
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
+  schedule:
+    - cron: '23 1 * * *'   # nachts die volle Reihe auf main (1:23 UTC, in Berlin 2:23 Uhr im Winter)
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  browser:
+  auswahl:
     runs-on: ubuntu-latest
-    timeout-minutes: 30   # die ganze Reihe dauert inzwischen gut 20 Minuten (UNICORN-183, 181, 193 liefen in die Grenze)
+    timeout-minutes: 5
+    outputs:
+      tests: ${{ steps.wahl.outputs.tests }}
+      teile: ${{ steps.wahl.outputs.teile }}
+      los: ${{ steps.wahl.outputs.los }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Betroffene Tests wählen
+        id: wahl
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EREIGNIS: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          los=true
+          if [ "$EREIGNIS" = "pull_request" ]; then
+            gh api "repos/${{ github.repository }}/pulls/$PR/files?per_page=100" > /tmp/dateien.json || echo null > /tmp/dateien.json
+            # Mehr als 100 Dateien: lieber die volle Reihe.
+            [ "$(node -e "try{console.log(require('/tmp/dateien.json').length)}catch(e){console.log(0)}")" -ge 100 ] && echo null > /tmp/dateien.json
+            wahl=$(node tests/auswahl.cjs /tmp/dateien.json)
+          else
+            wahl=$(node tests/auswahl.cjs --alle)
+            if [ "$EREIGNIS" = "schedule" ] && [ -z "$(git log --since='26 hours ago' --format=%h | head -1)" ]; then
+              los=false; echo "Keine neuen Commits seit gestern, die Nachtreihe fällt aus."
+            fi
+          fi
+          echo "$wahl" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const a=JSON.parse(s);console.log((a.alle?'Volle Reihe':'Auswahl')+': '+a.tests.length+' Tests in '+a.teile.length+' Teilen ('+a.grund+')')})"
+          echo "tests=$(echo "$wahl" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const a=JSON.parse(s);console.log(a.alle?'':a.tests.join(','))})")" >> "$GITHUB_OUTPUT"
+          echo "teile=$(echo "$wahl" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>console.log(JSON.stringify(JSON.parse(s).teile)))")" >> "$GITHUB_OUTPUT"
+          echo "los=$los" >> "$GITHUB_OUTPUT"
+  teil:
+    needs: auswahl
+    if: needs.auswahl.outputs.los == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ${{ fromJSON(needs.auswahl.outputs.teile) }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -53,4 +101,20 @@ jobs:
       - name: Tests
         env:
           TZ: Europe/Berlin
+          TESTS: ${{ needs.auswahl.outputs.tests }}
+          TEIL: ${{ matrix.teil }}/${{ strategy.job-total }}
         run: node tests/alle.cjs
+  browser:
+    # Fasst die Teile zusammen. Die Regel „main schützen“ verlangt eine grüne Prüfung mit genau diesem Namen.
+    needs: [auswahl, teil]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ergebnis der Teile
+        env:
+          AUSWAHL: ${{ needs.auswahl.result }}
+          TEILE: ${{ needs.teil.result }}
+        run: |
+          echo "Auswahl: $AUSWAHL, Teile: $TEILE"
+          [ "$AUSWAHL" = "success" ] && { [ "$TEILE" = "success" ] || [ "$TEILE" = "skipped" ]; }

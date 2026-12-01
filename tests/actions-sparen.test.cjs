@@ -13,7 +13,15 @@ ok(/concurrency:\s*\n\s*group:\s*tests-\$\{\{ github\.event\.pull_request\.numbe
 ok(/cancel-in-progress:\s*\$\{\{ github\.event_name == 'pull_request' \}\}/.test(tests), 'Neuer Push bricht den alten Lauf ab');
 ok(/actions\/cache@v4[\s\S]*ms-playwright/.test(tests), 'Chromium wird zwischengespeichert');
 ok(/cache-hit/.test(tests) && /npx playwright install chromium/.test(tests), 'Chromium wird nur ohne Zwischenspeicher geladen');
-ok(/run: node tests\/alle\.cjs/.test(tests), 'Die ganze Reihe läuft weiter');
+ok(/run: node tests\/alle\.cjs/.test(tests), 'Die Tests laufen weiter über tests/alle.cjs');
+// Sparhebel 6 und 7 (UNICORN-224, 30.11.): betroffene Tests wählen, auf Teile verteilen, nachts die volle Reihe.
+ok(/node tests\/auswahl\.cjs \/tmp\/dateien\.json/.test(tests) && /pulls\/\$PR\/files/.test(tests), 'Pull Request: Tests nach geänderten Dateien wählen');
+ok(/matrix:\s*\n\s*teil: \$\{\{ fromJSON\(needs\.auswahl\.outputs\.teile\) \}\}/.test(tests), 'Tests laufen in parallelen Teilen');
+ok(/TEIL: \$\{\{ matrix\.teil \}\}\/\$\{\{ strategy\.job-total \}\}/.test(tests), 'Jeder Teil kennt seine Nummer');
+ok(/^\s{2}browser:\s*\n[\s\S]*needs: \[auswahl, teil\][\s\S]*if: always\(\)/m.test(tests), 'Prüfung „browser“ bleibt als Zusammenfassung (Regel „main schützen“)');
+ok(/fail-fast: false/.test(tests), 'Ein roter Teil bricht die anderen nicht ab');
+ok(/schedule:\s*\n\s*- cron:/.test(tests) && /--since='26 hours ago'/.test(tests), 'Nachts volle Reihe, nur bei neuen Commits');
+ok(/contents: read/.test(tests) && /pull-requests: read/.test(tests), 'tests.yml liest nur');
 
 // Die Prüfung nach dem Merge übernimmt die Generalprobe nach jeder Veröffentlichung.
 const probe=fs.readFileSync(path.join(R,'.github/workflows/generalprobe.yml'),'utf8');
