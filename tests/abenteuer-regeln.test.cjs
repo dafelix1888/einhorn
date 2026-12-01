@@ -83,7 +83,7 @@ for(const s of SEITEN){
       return {
         schatzweg: !!kz && [...kz.querySelectorAll('a')].some(x=>/Schatzweg/.test(x.textContent)),
         alle: !!kz && [...kz.querySelectorAll('a')].some(x=>/Alle Abenteuer/.test(x.textContent)),
-        konto: !!(kz && kz.querySelector('.kopf-konto')),
+        konto: !!(kz && [...kz.querySelectorAll('.kopf-konto')].some(e=>{ const r=e.getBoundingClientRect(); return !e.hidden && r.width>0 && r.height>0; })),
         imp: a.some(x=>/impressum\.html/.test(x.getAttribute('href')||'')), ds: a.some(x=>/datenschutz\.html/.test(x.getAttribute('href')||'')),
         schrift: getComputedStyle(document.body).fontFamily,
         breit: document.documentElement.scrollWidth,

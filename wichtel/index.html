@@ -92,7 +92,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
 <body>
 <!-- Kopfzeile wie in der App (UNICORN-176). Konto (MAR-91, HPM-2 A5): ohne konto.js, nur ein Blick in den Speicher.
      Angemeldet: Kreis mit Anfangsbuchstabe, sonst mit Wichtel-Stand „Meine Wichtel“, sonst versteckt. Führt in den Wichtel-Bereich. -->
-<header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/wichtel.html" hidden>Meine Wichtel</a></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/wichtel.html">Meine Wichtel</a></nav></header>
 <main>
   <section class="held" data-abschnitt="oben">
     <div class="text">
@@ -203,12 +203,11 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
       track('hoerprobe_played',{geschichte:+k.dataset.geschichte,ort:'landing'});
     });
   });
-  // Konto in der Kopfzeile (MAR-91): angemeldet oder mit Wichtel-Stand zeigt der Knopf den Weg zurück
+  // Konto in der Kopfzeile (MAR-91, MAR-106): „Meine Wichtel“ immer sichtbar, angemeldet der Buchstabe
   try{
     var kk=document.getElementById('kopf-konto'), lies=function(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
-    var sz=lies('sj.konto'), w=lies('sj.wichtel');
-    if(sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Wichtel'); kk.hidden=false; }
-    else if(w && +w.schritt>0) kk.hidden=false;
+    var sz=lies('sj.konto');
+    if(sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Wichtel'); }
   }catch(e){}
   var v=document.getElementById('trailer'), gestartet=false, fertig=false, nachTrailer=document.getElementById('nach-trailer');
   // Nach dem Trailer gleich zu Geschichte 1 (MAR-105); beim nächsten Abspielen wieder weg
