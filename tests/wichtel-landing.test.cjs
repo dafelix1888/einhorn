@@ -10,7 +10,8 @@ const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
 // Marketers Fassung aus UNICORN-226 (MAR-96: weicher Übergang), dazu UNICORN-229 (Felix: Beträge sind Material, App kostenlos;
 // gleiche Änderung als MAR-Ticket an Marketer), dazu UNICORN-232 (MAR-101: Aufklapper 44 px) und UNICORN-231 (MAR-99: Trailer-Fortschritt) und UNICORN-230 (MAR-99): data-lesen="an" am m.js-Tag und data-abschnitt an den 7 Abschnitten.
 // UNICORN-240 (MAR-105): Geschichte 1 als erster Schritt, „Alle 8 Geschichten planen“ als zweiter, Knopf nach dem Trailer.
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='947bb102eedf98b78bf3b1c8d24a972650c0c2feabda29cce4e52b5e44e49e73', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105)');
+// UNICORN-245 (MAR-106): „Meine Wichtel“ oben rechts immer sichtbar.
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='b7fca8060011823cc767087a6d966bf65d4834467ada791d9583241af1273cb0', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');

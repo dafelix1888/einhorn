@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**1. Dezember, Lauf 09:14-2kxq:** UNICORN-245 (MAR-106): „Meine Wichtel“ oben rechts auf /wichtel/ immer sichtbar (nicht mehr nur mit Anmeldung oder Stand), angemeldet der Buchstabe. A5 in `tests/abenteuer-regeln.test.cjs` prüft jetzt Sichtbarkeit. Service Worker v225.
+
 **27. November, Lauf 01:14-baj7:** UNICORN-231 (MAR-99): Neues Ereignis `wichtel_video_progress` mit `prozent` 25, 50, 75, je Abspielen und Stufe einmal (`WichtelMessung.fortschritt(video, props)` in `app/wichtel-messung.js`). Trailer in `wichtel.html` mit `ort:'app'`, Videos in `wichtel-kind.html` mit `geschichte`. Von vorn (nach dem Ende oder ab Sekunde 0) zählt neu; Bildergeschichte sendet nichts. Landingpage baut Marketer selbst. Test in `tests/wichtel-messung.test.cjs`. Service Worker v207.
 
 **27. November, Lauf 00:14-2ff9:** UNICORN-217 (HPM-5, nach dem Start): Tippflächen im Wichtel-Bereich auf 44 px (Datumsfelder im Zeitplan, „Oder selbst machen“, „Mehr“, „Genauer“, Vorlagen-Links, „Erwachsene“, „Video noch einmal“), Eltern-Text vor Geschichte 2 ohne Buchschrift, Summen als „etwa 23 €“ in zwei Zeilen (`WK.etwa`). Test `tests/wichtel-tippflaechen.test.cjs`. Offen: „Später“ im Anmelde-Fenster (`konto.js`, geschützt, eigener PR mit Label `felix`); Fragen-Aufklapper und Bild-Punkte auf den Landingpages sind Marketer-Dateien (MAR-Ticket).
