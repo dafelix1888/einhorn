@@ -1,0 +1,22 @@
+// Erinnerung am Morgen nach der Party (UNICORN-80): eine Mail je Party, Text in Datenschutz und Anmeldefenster.
+const fs=require('fs'), path=require('path');
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+const lies=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const sql=lies('server/supabase.sql');
+const teil=sql.slice(sql.indexOf('Erinnerung am Morgen nach der Party (UNICORN-80)'));
+ok(teil.length>200, 'SQL-Block für die Erinnerung ist da');
+ok(/add column if not exists erinnert_am timestamptz/.test(teil), 'Spalte erinnert_am');
+ok(/p\.datum = gestern and p\.erinnert_am is null/.test(teil), 'Nur Partys von gestern, die noch keine Mail hatten');
+ok(/\(now\(\) at time zone 'Europe\/Berlin'\)::date - 1/.test(teil), '„Gestern“ nach deutscher Zeit');
+ok(/update public\.parties set erinnert_am = now\(\) where id = r\.id and erinnert_am is null;\s*if not found then continue; end if;\s*link :=/.test(teil), 'Erst merken, dann schicken: höchstens eine Mail je Party');
+ok(teil.indexOf('update public.parties set erinnert_am')<teil.indexOf('net.http_post'), 'Merken steht vor dem Versand');
+ok(/if coalesce\(btrim\(schluessel\), ''\) = '' then return 0;/.test(teil), 'Ohne Brevo-Schlüssel passiert nichts');
+ok(/'subject', 'Wie war eure Schatzsuche\?'/.test(teil), 'Betreff „Wie war eure Schatzsuche?“');
+ok(/#nach-der-party/.test(teil) && lies('app/party.html').includes('id="nach-der-party"'), 'Link führt zur Karte „Nach der Party“');
+ok(/revoke all on function public\.erinnerung_nach_party\(uuid\) from public, anon, authenticated/.test(teil), 'Funktion nicht von außen aufrufbar');
+ok(/cron\.schedule\('erinnerung-nach-party', '7 8 \* \* \*'/.test(teil), 'Täglich um 9:07 Uhr (Winterzeit)');
+ok(/limit 100/.test(teil), 'Höchstens 100 Mails am Tag');
+ok(lies('app/datenschutz.html').includes('Am Morgen nach der Party schicken wir euch einmal eine Erinnerung'), 'Datenschutz Abschnitt 2 nennt die Erinnerung');
+ok(lies('app/datenschutz.html').includes('die einmalige Erinnerung nach der Party'), 'Datenschutz Abschnitt 3 (Brevo) nennt die Erinnerung');
+ok(lies('app/konto.js').includes('Nach der Party kommt einmal eine Erinnerung'), 'Anmeldefenster nennt die Erinnerung');
+if(f){ console.log(f+' Fehler'); process.exit(1); } console.log('alles ok');
