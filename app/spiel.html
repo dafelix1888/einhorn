@@ -1089,9 +1089,9 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
 window.__START=function(TOUR, TPLAN){
 'use strict';
 var KEY=TOUR.speicher+'.v1';
-var ARCS=['rot','gelb','gruen','blau','lila'];           // die fünf Funde, außen nach innen
-var FARBE={rot:'--rot',gelb:'--gelb',gruen:'--gruen',blau:'--blau',lila:'--indigo'};
-var PAARE={rot:['--rot','--rotorange'], gelb:['--orange','--gelb'], gruen:['--hellgruen','--gruen'], blau:['--tuerkis','--blau'], lila:['--indigo','--kern']};   // jeder Fund sind zwei benachbarte Holzbögen
+/* Fortschritt (was gesammelt wird, Farben, Bild, Texte) liefert das Thema: themen/<thema>/bilder.js (UNICORN-248) */
+var FORTSCHRITT=(window.THEMA_BILDER||{}).FORTSCHRITT||{funde:[], farbe:{}, svg:function(){ return ''; }, wort:/^$/, text:{kopf:function(){ return ''; }, schweben:function(){ return ''; }, ganz:'', zahl:function(){ return ''; }}};
+var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;
 
 var STATIONS=TOUR.stationen;
 var N=STATIONS.length;
@@ -1367,17 +1367,7 @@ function gesetzt(){ return state.points.filter(Boolean).length; }
 
 /* ---------- Bilder ---------- */
 function css(v){ return 'var('+v+')'; }
-function bogenSVG(found, such, cls){     // der Holz-Regenbogen mit zehn Bögen, der innerste ist der volle Kern
-  var out='<svg class="'+(cls||'bogen')+'" viewBox="0 0 300 165" role="img" aria-label="Funkels Regenbogen"><title>Funkels Regenbogen</title>', n=0;
-  ARCS.forEach(function(a){
-    PAARE[a].forEach(function(farbe){
-      var kern=n===9, r=kern ? 14 : 137-n*13, c='arc '+a+(kern?' kern':'')+(found[a]?' da':'')+(such===a&&!found[a]?' such':'');
-      out+='<path class="'+c+'" style="--c:'+css(farbe)+'" d="M'+(150-r)+' 152 A'+r+' '+r+' 0 0 1 '+(150+r)+' 152"/>';
-      n++;
-    });
-  });
-  return out+'</svg>';
-}
+function bogenSVG(found, such, cls){ return FORTSCHRITT.svg(found, such, cls); }   // zeichnet das Thema
 /* Bilder der Stationen (PIC, SPUR) liefert das Thema: themen/<thema>/bilder.js, geladen von tour-laden.js (UNICORN-247) */
 var PIC=(window.THEMA_BILDER||{}).PIC||{}, SPUR=(window.THEMA_BILDER||{}).SPUR||{};
 window.__BILDER={PIC:PIC, SPUR:SPUR};   // für Tests
@@ -2390,7 +2380,7 @@ function zaehler(){
 function kopfZeigen(found){             // Kopfzeile: kleiner Regenbogen und „Station X von N“
   var z=zaehler().split(' · '), ph=state.phase, n=ARCS.filter(function(a){ return found[a]; }).length;
   $('fortschritt').innerHTML=bogenSVG(found, null, 'bogen');
-  $('fortschritt').setAttribute('aria-label', 'Regenbogen: '+n+' von '+ARCS.length+' Bögen gefunden');
+  $('fortschritt').setAttribute('aria-label', FORTSCHRITT.text.kopf(n, ARCS.length));
   $('station-nr').textContent = ph==='start' ? 'Bereit' : z[0];
   $('count').textContent = ph==='start' ? z[0] : (z[1]||'');
   aufbauZeigen();
@@ -2411,7 +2401,7 @@ if(window.Konto) Konto.aufbauBeobachten((new URLSearchParams(location.search).ge
 var letzterKey=null, gehoert={}, letzteFound={};
 var schwebTimer=null, schwebTimer2=null, neueBoegen={}, geschwebtBei=null;
 // Der Regenbogen schwebt einmal je Schritt ein, und zwar genau dann, wenn „Regenbogen“ oder „Bögen“ gesagt wird.
-var BOGEN_WORT=/Regenbogen|Bögen|Bogen/, ZEICHEN_PRO_S=14;
+var BOGEN_WORT=FORTSCHRITT.wort, ZEICHEN_PRO_S=14;
 function bogenBeimWort(text, g, key){
   if(document.body.classList.contains('bogen-inline') || state.phase==='start') return;
   var k=akt().key; if(geschwebtBei===k) return;
@@ -2433,7 +2423,7 @@ function bogenSchweben(){                // Regenbogen schwebt kurz oben ein, oh
   // Satz unter dem Bogen wie in der Party-Übersicht („1 von 6 Bögen leuchten“)
   var f=arcsFound(), n=ARCS.filter(function(a){ return f[a]; }).length, t=w.querySelector('.schweb-text');
   if(!t){ t=document.createElement('p'); t.className='schweb-text'; w.appendChild(t); }
-  t.innerHTML = n>=ARCS.length ? '<b>Alle '+ARCS.length+' Farben sind zurück!</b>' : '<b>'+n+' von '+ARCS.length+' Farben</b> sind zurück. Noch '+(ARCS.length-n)+'.';
+  t.innerHTML = FORTSCHRITT.text.schweben(n, ARCS.length);
   clearTimeout(schwebTimer); clearTimeout(schwebTimer2);
   w.classList.remove('raus'); w.classList.add('schwebt');
   schwebTimer=setTimeout(function(){ w.classList.add('raus'); schwebTimer2=setTimeout(function(){ w.classList.remove('schwebt','raus'); }, 500); }, 4200);
@@ -2442,7 +2432,7 @@ function render(keepPic){
   var st=STATIONS[state.idx], ph=state.phase, found=arcsFound();
   var fin = ph==='scene' && st.kind==='finale';
   var galerie0 = ph==='scene' && st.pic==='galerie' && state.step===0;
-  $('bogen-wrap').innerHTML=bogenSVG(found, fin && state.step<=1 ? 'blau' : galerie0 ? st.arc : null);
+  $('bogen-wrap').innerHTML=bogenSVG(found, (fin && state.step<=1) || galerie0 ? st.arc : null);
   var dazu=false;
   ARCS.forEach(function(a){ if(found[a] && !letzteFound[a]){ dazu=true; if(letzterKey!==null) neueBoegen[a]=true; var neu=document.querySelectorAll('#bogen-wrap .arc.'+a); for(var q=0;q<neu.length;q++) neu[q].classList.add('neu'); } });
   ARCS.forEach(function(a){ if(!found[a]) delete neueBoegen[a]; });
@@ -2460,7 +2450,7 @@ function render(keepPic){
   else if(st.kind==='plain'){ title=st.title; pic=PIC[st.pic](); }
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic=PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
   else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : st.pic==='pfote' ? PIC.pfote() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne(css('--gelb')); }
-  else { var sp=st.steps[state.step]; title=sp.title; pic = sp.pic==='bogen' ? bogenSVG(found,'blau','bogen-gross') : PIC[sp.pic](); }
+  else { var sp=st.steps[state.step]; title=sp.title; pic = sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
   $('scene-title').textContent=title;
   $('scene-say').textContent = (ph==='scene' && st.kind==='wahl' && state.step===0 && trackMsg) ? trackMsg : aktText();
   $('btn-speak').hidden=!(kannSprechen || Object.keys(clips).length);
@@ -2985,9 +2975,9 @@ function abschlussZeigen(an){
   if(!el.hidden && el.innerHTML) return;          // steht schon da: nicht bei jedem render neu ploppen lassen
   var eigen=hatParty(), t=(new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,''), alle={};
   ARCS.forEach(function(a){ alle[a]=true; });
-  el.innerHTML='<div class="ab-mitte"><p class="ab-oben">Der Regenbogen ist ganz!</p>'+
+  el.innerHTML='<div class="ab-mitte"><p class="ab-oben">'+esc(FORTSCHRITT.text.ganz)+'</p>'+
       '<div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(alle, null, 'bogen')+'</div>'+
-      '<p class="ab-zahl">'+ARCS.length+' von '+ARCS.length+' Bögen</p></div>'+
+      '<p class="ab-zahl">'+esc(FORTSCHRITT.text.zahl(ARCS.length))+'</p></div>'+
     '<blockquote class="ab-satz"><p>'+esc(T_HEIM2)+'</p><footer>Funkel</footer></blockquote>'+
     '<div class="ab-mitmachen"><small>Jetzt mitmachen</small><ol>'+
       '<li><button type="button" class="link" data-abschluss-foto>Gruppenfoto machen</button>, am besten mit dem Handy</li>'+
