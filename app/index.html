@@ -84,11 +84,12 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .held .wer{font-weight:700;font-size:1.05rem}
 .held .wer span{font-weight:400;opacity:.85}
 @media (max-width:700px){ .held{flex-direction:column;align-items:flex-start;padding-top:24px} .held img{width:180px;height:180px} }
-.aktion{display:flex;align-items:center;gap:18px;padding:20px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) 22%,var(--panel)),var(--panel) 160px)}
-.gross{width:58px;height:58px;border-radius:50%;background:var(--akzent);border:0;display:grid;place-items:center;color:var(--auf-akzent)}
+.aktion{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) 22%,var(--panel)),var(--panel) 160px)}
+.gross{flex:none;width:58px;height:58px;border-radius:50%;background:var(--akzent);border:0;display:grid;place-items:center;color:var(--auf-akzent)}
 .gross:hover{transform:scale(1.05);background:#BBA4FF}
 .gross svg{width:26px;height:26px}
 .pille{border:1.5px solid var(--leise);background:none;border-radius:999px;padding:8px 18px;font-weight:700;text-decoration:none;font-size:.95rem}
+.aktion .pille{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}  /* UNICORN-252: Handy 390 px */
 .pille:hover{border-color:var(--text)}
 .pille.an{border-color:var(--akzent);color:var(--akzent)}
 .abschnitt-d{padding:6px 24px 10px}
@@ -512,7 +513,8 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       '<div class="wer">'+esc(t.held)+' <span>· '+esc(t.alter)+' · '+t.stationen+' Stationen · ca. '+t.minuten+' min</span></div></div></div>'+
       '<div class="aktion">'+
         (verfuegbar(t)?'<a class="gross" href="'+ziel(id)+'" aria-label="'+(party(id)?'Zur Party':'Party planen')+'">'+PLAY+'</a><a class="pille" href="'+ziel(id)+'">'+(party(id)?'Zur Party':'Party planen')+'</a>'+(party(id)?'<a class="pille" href="spiel.html?thema='+id+'">Spiel öffnen</a>':''):'<button class="pille" disabled>Kommt bald</button>')+
-        '<button class="pille'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>'+
+        (party(id)?'':'<button class="pille'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>')+   // UNICORN-252: wer eine Party plant, braucht kein Merken
+
       '</div>';
     h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. Das Tablet wird zum sprechenden Zauberspiegel: Er erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
