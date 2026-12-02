@@ -68,6 +68,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
   transform:translate(3%,4%) scale(.46);transition:transform .7s cubic-bezier(.3,1.35,.45,1);will-change:transform;
   -webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 90%);mask-image:linear-gradient(to bottom,#000 62%,transparent 90%)}
 .funkel3d canvas{width:100%;height:100%;display:block}
+.funkel3d .figur-bild{position:absolute;right:6%;bottom:6%;width:58%;height:58%;object-fit:contain;object-position:100% 100%}   /* Thema ohne 3D-Figur (UNICORN-250) */
 .spiegel-ecke.funkel-gross .funkel3d{transform:translate(4%,6%) scale(1.02);transition-duration:.55s}   /* spricht: groß über dem Spiegel */
 .mirror-pic,.kompass{transition:opacity .45s ease}
 .spiegel-ecke.funkel-gross .mirror-pic,.spiegel-ecke.funkel-gross .kompass{opacity:.12}
@@ -1094,6 +1095,16 @@ var FORTSCHRITT=(window.THEMA_BILDER||{}).FORTSCHRITT||{funde:[], farbe:{}, svg:
 var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;
 /* Feste Texte des Themas im Spiel-Bildschirm (UNICORN-249): Name der Hauptfigur aus tour.json „figuren“, der Rest aus „spiel“ */
 var SPIEL=TOUR.spiel||{}, HAUPT=(TOUR.figuren||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]||{};
+/* Figur im Spiegel kommt aus dem Thema (UNICORN-250): Hauptfigur mit „modell“ (3D) oder nur mit „bild“ */
+var HAUPT_ROLLE=HAUPT.id||((TOUR.stimmen||{}).live||{}).rolle||'', figurBild=false;
+(function figurLaden(){
+  var el=document.getElementById('funkel3d'); if(!el) return;
+  if(HAUPT.modell){
+    if(!document.querySelector('script[data-funkel3d]')){ var s=document.createElement('script'); s.type='module'; s.src=HAUPT.modell; s.setAttribute('data-funkel3d',''); document.head.appendChild(s); }
+    return;
+  }
+  if(HAUPT.bild){ var img=document.createElement('img'); img.className='figur-bild'; img.alt=''; img.src=HAUPT.bild; el.appendChild(img); figurBild=true; }
+})();
 var FIG=HAUPT.name||'Der Spiegel', FIG_VON=SPIEL.figurVon||(HAUPT.name ? HAUPT.name+'s' : 'Spiegels');
 var STIMME_DATEI=String((TOUR.stimmen&&TOUR.stimmen.datei)||'stimme.json').split('/').pop();
 var TX={app:TOUR.appName, figur:FIG, stimme:FIG_VON+' Stimme', foto:SPIEL.foto, stimmeHoch:SPIEL.stimmeHoch, stimmeDatei:STIMME_DATEI};
@@ -1578,11 +1589,11 @@ function f3dPegel(key, c, zeit){
 }
 var sprecherHinweis=null;
 function f3dSprich(key, c, zeit){        // zeit(): Sekunden im Satz
-  var F=f3d(); if(!F) return;
-  var rolle=(c && c.rolle) || sprecherHinweis || 'funkel';
+  var F=f3d(), rolle=(c && c.rolle) || sprecherHinweis || HAUPT_ROLLE;
+  if(!F){ if(figurBild) f3dGross(rolle===HAUPT_ROLLE); return; }   // nur Bild: rückt beim Sprechen trotzdem groß
   if(ERZ[rolle]){ F.hoeren(); kakaMund(f3dPegel(key, c, zeit)); return; }
   if(rolle==='geraeusch'){ F.hoeren(); return; }
-  if(rolle!=='funkel'){ F.hoeren(); f3dGross(false); return; }
+  if(rolle!==HAUPT_ROLLE){ F.hoeren(); f3dGross(false); return; }
   f3dGross(true);
   if(c) huelleHolen(key, c);
   F.sprich(f3dPegel(key, c, zeit));
@@ -3106,5 +3117,4 @@ window.__zs={probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:fun
 <script src="spielart.js"></script>
 <script src="konto.js"></script>
 <script src="tour-laden.js"></script>
-<script type="module" src="../funkel3d.js"></script>
 </body></html>
