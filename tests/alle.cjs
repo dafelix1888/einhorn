@@ -1,7 +1,13 @@
 // Startet alle *.test.cjs nacheinander und meldet, welche fehlschlagen.
 // Lokal: im Repo `python3 -m http.server 8765` starten, dann `node tests/alle.cjs`.
+// In der Pipeline (UNICORN-224): TESTS="a.test.cjs,b.test.cjs" wählt Tests aus (leer = alle),
+// TEIL="2/4" nimmt davon nur den zweiten von vier Teilen (Verteilung nach Dauer, siehe auswahl.cjs).
 const { execFileSync } = require('child_process'), fs=require('fs'), path=require('path');
-const tests=fs.readdirSync(__dirname).filter(n=>n.endsWith('.test.cjs')).sort();
+const { verteilen } = require('./auswahl.cjs');
+let tests=fs.readdirSync(__dirname).filter(n=>n.endsWith('.test.cjs')).sort();
+if(process.env.TESTS){ const nur=process.env.TESTS.split(',').map(s=>s.trim()).filter(Boolean); tests=tests.filter(t=>nur.includes(t)); }
+const teil=/^(\d+)\/(\d+)$/.exec(process.env.TEIL||'');
+if(teil){ const [i,n]=[+teil[1],+teil[2]]; tests=verteilen(tests,n)[i-1].tests; console.log('Teil '+i+' von '+n+': '+tests.length+' Tests'); }
 let rot=[];
 for(const t of tests){
   console.log('\n=== '+t);
