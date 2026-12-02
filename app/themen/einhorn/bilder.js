@@ -71,5 +71,33 @@ Object.assign(SPUR, {
   ente:'<g><path d="M100 172 L48 66 Q76 84 100 48 Q124 84 152 66Z"/></g>',
   hase:'<g><ellipse cx="76" cy="76" rx="15" ry="44" transform="rotate(-8 76 76)"/><ellipse cx="124" cy="76" rx="15" ry="44" transform="rotate(8 124 76)"/><circle cx="86" cy="150" r="13"/><circle cx="116" cy="172" r="13"/></g>'
 });
-window.THEMA_BILDER={PIC:PIC, SPUR:SPUR};
+// Fortschritt (UNICORN-248, Teil 2 von UNICORN-16): was gesammelt wird und wie es aussieht.
+// Die Engine kennt nur funde (Reihenfolge), farbe (CSS-Variable je Fund), svg(found, such, cls) und die Texte.
+// Beim Einhorn: fünf Farben, jede Farbe sind zwei benachbarte Holzbögen, der innerste ist der volle Kern.
+var FUNDE=['rot','gelb','gruen','blau','lila'];           // außen nach innen
+var PAARE={rot:['--rot','--rotorange'], gelb:['--orange','--gelb'], gruen:['--hellgruen','--gruen'], blau:['--tuerkis','--blau'], lila:['--indigo','--kern']};
+var FORTSCHRITT={
+  funde:FUNDE,
+  farbe:{rot:'--rot',gelb:'--gelb',gruen:'--gruen',blau:'--blau',lila:'--indigo'},
+  svg:function(found, such, cls){
+    found=found||{};
+    var out='<svg class="'+(cls||'bogen')+'" viewBox="0 0 300 165" role="img" aria-label="Funkels Regenbogen"><title>Funkels Regenbogen</title>', n=0;
+    FUNDE.forEach(function(a){
+      PAARE[a].forEach(function(farbe){
+        var kern=n===9, r=kern ? 14 : 137-n*13, c='arc '+a+(kern?' kern':'')+(found[a]?' da':'')+(such===a&&!found[a]?' such':'');
+        out+='<path class="'+c+'" style="--c:'+css(farbe)+'" d="M'+(150-r)+' 152 A'+r+' '+r+' 0 0 1 '+(150+r)+' 152"/>';
+        n++;
+      });
+    });
+    return out+'</svg>';
+  },
+  wort:/Regenbogen|Bögen|Bogen/,                        // bei diesem Wort in der Erzählung schwebt der Fortschritt ein
+  text:{
+    kopf:function(n, m){ return 'Regenbogen: '+n+' von '+m+' Bögen gefunden'; },
+    schweben:function(n, m){ return n>=m ? '<b>Alle '+m+' Farben sind zurück!</b>' : '<b>'+n+' von '+m+' Farben</b> sind zurück. Noch '+(m-n)+'.'; },
+    ganz:'Der Regenbogen ist ganz!',
+    zahl:function(m){ return m+' von '+m+' Bögen'; }
+  }
+};
+window.THEMA_BILDER={PIC:PIC, SPUR:SPUR, FORTSCHRITT:FORTSCHRITT};
 })();

@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**2. Dezember, Lauf 09:13-qko1:** UNICORN-248 (UNICORN-16 Teil 2): Fortschritt kommt aus dem Thema. `themen/einhorn/bilder.js` liefert `THEMA_BILDER.FORTSCHRITT` (funde, farbe, svg, wort, Texte); `spiel.html` kennt keine Regenbogen-Farben mehr. Einhorn sieht gleich aus (Test vergleicht die SVG mit der alten Fassung). Service Worker v227.
+
 **1. Dezember, Lauf 09:14-2kxq:** UNICORN-245 (MAR-106): „Meine Wichtel“ oben rechts auf /wichtel/ immer sichtbar (nicht mehr nur mit Anmeldung oder Stand), angemeldet der Buchstabe. A5 in `tests/abenteuer-regeln.test.cjs` prüft jetzt Sichtbarkeit. Service Worker v225.
 
 **1. Dezember, Lauf 09:14-2kxq:** UNICORN-224 Sparhebel 6 und 7: `tests/auswahl.cjs` wählt je PR die betroffenen Tests (Grundcheck `seiten` und `wichtel-laden` plus Tests, die eine geänderte Datei nennen; volle Reihe bei Testrahmen, `.github/`, mehr als einer Seite oder Skripten in mehr als 3 Seiten). Verteilung nach `tests/dauer.json` auf 1 bis 4 Teile (`TESTS`, `TEIL` in `tests/alle.cjs`). Job `browser` bleibt als Zusammenfassung (Pflicht-Prüfung). Nachts volle Reihe auf main, nur bei neuen Commits. Geschützte Dateien, Felix mergt.
