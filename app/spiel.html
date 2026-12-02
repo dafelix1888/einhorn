@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="robots" content="noindex"><script>(function(){ try{ var q=new URLSearchParams(location.search).get('entwickler'); if(q==='1') localStorage.setItem('sj.entwickler','1'); if(q==='0') localStorage.removeItem('sj.entwickler'); if(localStorage.getItem('sj.entwickler')==='1') document.documentElement.classList.add('entwickler'); }catch(e){} })();</script>
-<script src="fehler.js"></script><script src="weg.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Schatzweg"><title>Funkels Zauberspiegel</title><style>@font-face{font-family:"Baloo 2";src:url(schrift/baloo2.woff) format("woff");font-weight:400 800;font-display:swap}@font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-regular.woff) format("woff");font-weight:400;font-display:swap}@font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-bold.woff) format("woff");font-weight:700;font-display:swap}/* Entwickler-Teile (UNICORN-118): nur mit ?entwickler=1 */
+<script src="fehler.js"></script><script src="weg.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Schatzweg"><title>Zauberspiegel</title><style>@font-face{font-family:"Baloo 2";src:url(schrift/baloo2.woff) format("woff");font-weight:400 800;font-display:swap}@font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-regular.woff) format("woff");font-weight:400;font-display:swap}@font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-bold.woff) format("woff");font-weight:700;font-display:swap}/* Entwickler-Teile (UNICORN-118): nur mit ?entwickler=1 */
 html:not(.entwickler) .nur-entwickler{display:none!important}
 .probe-orte{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.probe-orte label{display:flex;gap:8px;align-items:center;min-height:36px}.probe-orte input{width:22px;height:22px}
 .probe-geraet{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0 10px}.probe-geraet p{margin:4px 0}.probe-gps.gut{color:#7EE2A8}.probe-gps.mies{color:#FFB4A8}
@@ -638,9 +638,9 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
 <div class="app">
   <header class="top">
     <div class="top-left">
-      <div class="fortschritt" id="fortschritt" role="img" aria-label="Regenbogen"></div>
+      <div class="fortschritt" id="fortschritt" role="img" aria-label="Fortschritt"></div>
       <p class="station-txt"><b id="station-nr"></b><span id="count"></span><span class="aufbau-live" id="aufbau-live" hidden></span></p>
-      <h1>Funkels Zauberspiegel</h1>
+      <h1 data-t="app">Zauberspiegel</h1>
     </div>
     <div class="erw-wrap">
       <button type="button" class="zur-tour" id="tab-tour" aria-pressed="true">Zurück zur Tour</button>
@@ -863,7 +863,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
 
       </div>
       </div>
-      <div class="skala" id="skala" role="meter" aria-label="Einhornskala: wie nah das Ziel ist" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+      <div class="skala" id="skala" role="meter" aria-label="Wie nah das Ziel ist" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
         <svg viewBox="0 0 60 262" aria-hidden="true">
           <defs>
             <clipPath id="hornform"><path d="M30 8 L53 240 Q30 256 7 240Z"/></clipPath>
@@ -887,7 +887,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
       <p class="say" id="scene-say"></p>
       <div class="choices" id="choices" hidden></div>
       <div class="jetzt" id="jetzt"><div class="jetzt-zeile"><p class="was-zeile" id="jetzt-zeile"><b class="lab">Für Erwachsene:</b> <span class="was" id="jetzt-was"></span></p><span class="lab-knoepfe"><button type="button" class="aufg-hoer" id="btn-aufgabe" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span id="btn-aufgabe-txt">Aufgabe vorlesen</span></button><button type="button" class="info-knopf" id="btn-info" aria-expanded="false" aria-controls="jetzt-info" aria-label="Was ist zu tun?" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5.2" r="1.7" fill="currentColor"/><rect x="8.4" y="8.3" width="3.2" height="9" rx="1.6" fill="currentColor"/></svg></button></span></div><ul class="jetzt-info" id="jetzt-info" hidden></ul><span class="dann" id="jetzt-dann"></span></div>
-      <div class="foto-jetzt" id="foto-jetzt" hidden><p><b>Jetzt ein Gruppenfoto!</b> Alle mit Horn, der Regenbogen ist komplett, Fridolin ist dabei. Am besten mit dem Handy, das hat die bessere Kamera.</p><button type="button" class="btn ghost small" id="btn-foto-jetzt">Gruppenfoto mit Rahmen</button></div>
+      <div class="foto-jetzt" id="foto-jetzt" hidden><p><b>Jetzt ein Gruppenfoto!</b> <span data-t="foto"></span> Am besten mit dem Handy, das hat die bessere Kamera.</p><button type="button" class="btn ghost small" id="btn-foto-jetzt">Gruppenfoto mit Rahmen</button></div>
       <div class="actions">
         <button type="button" class="btn primary haupt" id="btn-main"></button>
         <button type="button" class="btn quiet" id="btn-ohneheim" hidden>Ohne Heimweg beenden</button>
@@ -909,7 +909,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     <details class="karte" id="k-variante">
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h12M3 17h8"/></svg></span><span class="tt"><b>Spielart</b><span id="sum-variante"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <p class="lead">Geschichte, Mitbringsel und Funkels Sätze bleiben gleich. Drinnen läuft ohne GPS, die Stationen öffnet ihr von Hand.</p>
+        <p class="lead">Geschichte, Mitbringsel und alle Sätze bleiben gleich. Drinnen läuft ohne GPS, die Stationen öffnet ihr von Hand.</p>
         <div id="variante"></div>
         <div id="variante-extra" style="margin-top:12px"></div>
         <div id="variante-note"></div>
@@ -919,7 +919,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     <details class="karte" id="k-erz">
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/><path d="M19 4l2-2M21 8h2"/></svg></span><span class="tt"><b>Erzähler für die Aufgaben</b><span id="sum-erz"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <p class="lead">Funkel erzählt die Geschichte, die Aufgaben liest eine zweite Figur vor. Die Wahl gilt für alle Aufgaben; einzelne könnt ihr darunter anders besetzen. „Anhören“ spielt die Begrüßung der Figur.</p>
+        <p class="lead"><span data-t="figur">Die Hauptfigur</span> erzählt die Geschichte, die Aufgaben liest eine zweite Figur vor. Die Wahl gilt für alle Aufgaben; einzelne könnt ihr darunter anders besetzen. „Anhören“ spielt die Begrüßung der Figur.</p>
         <div class="erz-wahl" id="erz-wahl"></div>
         <details class="box" id="erz-je-box">
           <summary>Einzelne Aufgaben anders besetzen</summary>
@@ -931,7 +931,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     <details class="karte" id="k-tour">
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span class="tt"><b>Tour</b><span id="sum-tour"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <label class="schalter" for="auto-sag"><span class="st"><b>Funkel spricht von selbst</b><span>Aufgaben und Lösungen werden vorgelesen, sobald sie erscheinen. Die Sätze für unterwegs nie, die startet ihr immer selbst.</span></span><input type="checkbox" id="auto-sag"><span class="knopf"></span></label>
+        <label class="schalter" for="auto-sag"><span class="st"><b><span data-t="figur">Der Spiegel</span> spricht von selbst</b><span>Aufgaben und Lösungen werden vorgelesen, sobald sie erscheinen. Die Sätze für unterwegs nie, die startet ihr immer selbst.</span></span><input type="checkbox" id="auto-sag"><span class="knopf"></span></label>
         <label class="schalter" for="show-test"><span class="st"><b>„Station von Hand öffnen“ immer zeigen</b><span>Auch wenn das GPS läuft. So helft ihr nach, wenn eine Station nicht von selbst öffnet. Ohne GPS erscheint der Knopf sowieso.</span></span><input type="checkbox" id="show-test"><span class="knopf"></span></label>
         <label class="schalter" for="tipps-an"><span class="st"><b>Tipps für Erwachsene</b><span>Kurze Hinweise beim ersten Mal, zum Beispiel wenn eine Station nicht von selbst öffnet. Jeder Tipp kommt nur einmal.</span></span><input type="checkbox" id="tipps-an"><span class="knopf"></span></label>
         <p class="lead">Zu einem bestimmten Schritt springt ihr über „Erwachsene“ oben rechts, dann „Ablauf“.</p>
@@ -1001,15 +1001,15 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     <details class="karte" id="k-kamera">
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tt"><b>Kamera</b><span id="sum-kamera"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <label class="schalter" for="kamera-an"><span class="st"><b>Kamera-Zauber</b><span>Aus: der Spiegel zeigt nur Funkel und die Bilder, und das Gerät fragt nie nach der Kamera.</span></span><input type="checkbox" id="kamera-an"><span class="knopf"></span></label>
-        <p class="lead">An: Unterwegs zeigt der Spiegel das Kamerabild, Funkel steht darin dort, wo das Ziel liegt. Nach jedem gelösten Farbrätsel wird der Spiegel zur Zauberlinse, im Zauberkreis bekommt, was die falsche Farbe hat, seine echte Farbe zurück. Kostet Akku und ist noch wenig erprobt.</p>
+        <label class="schalter" for="kamera-an"><span class="st"><b>Kamera-Zauber</b><span>Aus: der Spiegel zeigt nur <span data-t="figur">die Hauptfigur</span> und die Bilder, und das Gerät fragt nie nach der Kamera.</span></span><input type="checkbox" id="kamera-an"><span class="knopf"></span></label>
+        <p class="lead">An: Unterwegs zeigt der Spiegel das Kamerabild, <span data-t="figur">die Hauptfigur</span> steht darin dort, wo das Ziel liegt. Nach jedem gelösten Farbrätsel wird der Spiegel zur Zauberlinse, im Zauberkreis bekommt, was die falsche Farbe hat, seine echte Farbe zurück. Kostet Akku und ist noch wenig erprobt.</p>
       </div>
     </details>
 
     <details class="karte nur-entwickler" id="k-stimme">
-      <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></span><span class="tt"><b>Funkels Stimme</b><span id="sum-stimme"></span></span><span class="pf"></span></summary>
+      <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></span><span class="tt"><b data-t="stimme">Stimme</b><span id="sum-stimme"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <p class="lead">Am natürlichsten klingt eine echte Stimme. Nehmt Funkels Sätze hier auf, dann spielt der Spiegel sie statt der Computerstimme ab.</p>
+        <p class="lead">Am natürlichsten klingt eine echte Stimme. Nehmt die Sätze hier auf, dann spielt der Spiegel sie statt der Computerstimme ab.</p>
         <p class="chip" id="rec-note"></p>
         <details class="box" id="clips-box">
           <summary>Sätze aufnehmen und anhören</summary>
@@ -1020,11 +1020,11 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
           <div class="seg" id="rec-rate" role="group" aria-labelledby="lab-rate">
             <button type="button" data-v="1">normal</button>
             <button type="button" data-v="1.15">etwas höher</button>
-            <button type="button" data-v="1.3">Einhorn-hoch</button>
+            <button type="button" data-v="1.3" data-t="stimmeHoch">Hoch</button>
           </div>
         </div>
         <h3>Aufnahmen auf andere Geräte bringen</h3>
-        <p class="lead">Aufnahmen liegen nur auf diesem Gerät. „Als Datei sichern“ erzeugt <code>funkel-stimme.json</code>. Liegt sie neben der Seite auf GitHub, lädt jedes Gerät die Sätze beim Öffnen von selbst.</p>
+        <p class="lead">Aufnahmen liegen nur auf diesem Gerät. „Als Datei sichern“ erzeugt <code data-t="stimmeDatei">stimme.json</code>. Liegt sie neben der Seite auf GitHub, lädt jedes Gerät die Sätze beim Öffnen von selbst.</p>
         <div class="row">
           <button type="button" class="btn ghost small" id="btn-clips-export">Aufnahmen als Datei sichern</button>
           <label class="btn ghost small" for="clips-file">Datei einlesen<input type="file" id="clips-file" accept=".json,application/json" hidden></label>
@@ -1092,6 +1092,14 @@ var KEY=TOUR.speicher+'.v1';
 /* Fortschritt (was gesammelt wird, Farben, Bild, Texte) liefert das Thema: themen/<thema>/bilder.js (UNICORN-248) */
 var FORTSCHRITT=(window.THEMA_BILDER||{}).FORTSCHRITT||{funde:[], farbe:{}, svg:function(){ return ''; }, wort:/^$/, text:{kopf:function(){ return ''; }, schweben:function(){ return ''; }, ganz:'', zahl:function(){ return ''; }}};
 var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;
+/* Feste Texte des Themas im Spiel-Bildschirm (UNICORN-249): Name der Hauptfigur aus tour.json „figuren“, der Rest aus „spiel“ */
+var SPIEL=TOUR.spiel||{}, HAUPT=(TOUR.figuren||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]||{};
+var FIG=HAUPT.name||'Der Spiegel', FIG_VON=SPIEL.figurVon||(HAUPT.name ? HAUPT.name+'s' : 'Spiegels');
+var STIMME_DATEI=String((TOUR.stimmen&&TOUR.stimmen.datei)||'stimme.json').split('/').pop();
+var TX={app:TOUR.appName, figur:FIG, stimme:FIG_VON+' Stimme', foto:SPIEL.foto, stimmeHoch:SPIEL.stimmeHoch, stimmeDatei:STIMME_DATEI};
+if(TOUR.appName) document.title=TOUR.appName;
+Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el){ var v=TX[el.getAttribute('data-t')]; if(v) el.textContent=v; });
+if(SPIEL.skala) document.getElementById('skala').setAttribute('aria-label', SPIEL.skala+': wie nah das Ziel ist');
 
 var STATIONS=TOUR.stationen;
 var N=STATIONS.length;
@@ -1436,7 +1444,7 @@ function sprechKnopf(){                  // ein Knopf, der immer zu dem passt, w
   sprechEndeFokus();
   var stopp=sprichtGerade();
   if(n) n.textContent = stopp ? 'Stopp' : 'Noch einmal hören';
-  var offen=!stopp && !gehoert[akt().key], txt = stopp ? 'Stopp' : offen ? 'Funkel sprechen lassen' : 'Noch einmal hören';
+  var offen=!stopp && !gehoert[akt().key], txt = stopp ? 'Stopp' : offen ? FIG+' sprechen lassen' : 'Noch einmal hören';
   var art = stopp ? 'stopp' : (offen && (state.phase==='seek' || !state.autoSag)) ? 'gross' : offen ? 'los' : 'nochmal';
   if(b.getAttribute('data-art')===art) return;
   b.setAttribute('data-art', art);
@@ -1452,7 +1460,7 @@ var SPRECH_BILD={
 };
 function still(){ erzFolgt=false; kakaGen++; kakaTimers.forEach(clearTimeout); kakaTimers=[]; sprecherHinweis=null; try{ kakaWeg(); }catch(e){} tonGen++; if(tonTimer){ clearTimeout(tonTimer); tonTimer=null; } try{ if(kannSprechen) speechSynthesis.cancel(); }catch(e){} stopClip(); tonEnde(); }
 function spielen(key, text, cb){          // eigene Aufnahme oder Computerstimme, ruft cb am Ende
-  if(window.__hoer && window.__hoer('Funkel', key, text)){ setTimeout(function(){ if(cb) cb(); }, 20); return; }   // Tests: mitschreiben, was gesagt wird (UNICORN-125)
+  if(window.__hoer && window.__hoer(FIG, key, text)){ setTimeout(function(){ if(cb) cb(); }, 20); return; }   // Tests: mitschreiben, was gesagt wird (UNICORN-125)
   var g=++tonGen; tonLaeuft=true; try{ $('mirror').classList.add('spricht'); }catch(e){} sprechBeginn(); sprechKnopf(); bogenBeimWort(text, g, key);
   function fertig(){ if(g!==tonGen) return; tonEnde(); if(cb) cb(); }
   if(!spielClip(key, fertig)) sprich(text, fertig);
@@ -1486,9 +1494,9 @@ function clipsExport(){
   Object.keys(clips).forEach(function(k){ o.clips[k]={type:clips[k].type, b64:b64von(clips[k].buf)}; if(typeof clips[k].rate==='number') o.clips[k].rate=clips[k].rate; if(clips[k].h) o.clips[k].h=clips[k].h; n++; });
   if(!n){ toast('Noch keine Aufnahmen vorhanden.'); return; }
   var blob=new Blob([JSON.stringify(o)],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
-  a.href=url; a.download='funkel-stimme.json'; document.body.appendChild(a); a.click(); a.remove();
+  a.href=url; a.download=STIMME_DATEI; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  toast(n+' Aufnahmen in funkel-stimme.json gesichert.');
+  toast(n+' Aufnahmen in '+STIMME_DATEI+' gesichert.');
 }
 function clipsImport(o, nurFehlende){        // Aufnahmen aus einer Datei übernehmen; nurFehlende: eigene Aufnahmen auf dem Gerät behalten
   if(!o || !o.clips) return 0;
@@ -2047,10 +2055,10 @@ function fotoKnips(){
 }
 function fotoTeilen(){
   if(!fotoBlob) return;
-  var name='Einhorn-Helfer-'+new Date().toISOString().slice(0,10)+'.jpg';
+  var name=(SPIEL.fotoName||'Gruppenfoto')+'-'+new Date().toISOString().slice(0,10)+'.jpg';
   try{
     var f=new File([fotoBlob], name, {type:'image/jpeg'});
-    if(navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:'Funkels Einhorn-Helfer'})['catch'](function(){}); return; }
+    if(navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:FIG_VON+' '+(SPIEL.fotoName||'Gruppenfoto')})['catch'](function(){}); return; }
   }catch(e){}
   var a=document.createElement('a'); a.href=URL.createObjectURL(fotoBlob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
   toast('Foto gesichert.');
@@ -2141,7 +2149,7 @@ function startPruefen(weiter){
   if(!K || !K.aktiv() || K.linkRolle(th) || K.angemeldet()){ los(); return; }
   var f=function(e){ if(e.detail && e.detail.art==='angemeldet'){ window.removeEventListener('konto', f); toast('Angemeldet. Jetzt „Spiegel aufwecken“ tippen.'); } };
   window.addEventListener('konto', f);
-  K.fenster(th, {titel:'Bevor Funkel loslegt', text:'Einmal kurz anmelden, dann geht eure Tour los. Schon angemeldet, aber in einem anderen Browser? Dann hier einfach noch einmal mit Code.', fertig:'Jetzt „Spiegel aufwecken“ tippen. Funkel wartet schon.', weiter:los});
+  K.fenster(th, {titel:'Bevor '+FIG+' loslegt', text:'Einmal kurz anmelden, dann geht eure Tour los. Schon angemeldet, aber in einem anderen Browser? Dann hier einfach noch einmal mit Code.', fertig:'Jetzt „Spiegel aufwecken“ tippen. '+FIG+' wartet schon.', weiter:los});
 }
 function haupt(){
   tonAn();
@@ -2338,25 +2346,25 @@ function hauptText(){                   // Beschriftung des einen Hauptknopfs, l
   if(ph==='heim') return state.step>=1 ? '' : (manuell() ? 'Zu Hause angekommen' : '');   // am Ende kein Knopf, der die Tour zurücksetzt (UNICORN-75)
   if(ph==='seek') return (manuell() && !ankunft && !wartet) ? 'Station öffnen' : '';
   if(st.kind==='plain') return st.go;
-  if(st.kind==='recolor') return state.step===0 ? 'Bild verzaubern' : 'Bögen gefunden, weiter';
+  if(st.kind==='recolor') return state.step===0 ? 'Bild verzaubern' : (SPIEL.farbeGo||'Weiter');
   if(st.kind==='wahl'){ if(spurMerken()) return !state.spur ? (st.merken.zeigenGo||'Spur zeigen') : state.spur==='nebel' ? (st.merken.malenGo||'Fertig gemalt') : ''; if(galerieAktiv()) return galN<st.optionen.length-1 ? 'Nächstes Bild' : 'Alle vier gesehen'; return state.step>=1 ? st.go : ''; }
   return st.steps[state.step].go;
 }
 function jetzt(){                       // was der Erzähler in diesem Moment tun soll
   var ph=state.phase, st=stv(state.idx);
   if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „Spiegel aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „Spiegel aufwecken“ tippen.' : 'Zum Ausprobieren „Spiegel aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
-  if(ph==='end') return 'Alle bekleben Fridolins grauen Bau mit Stickern. Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause. Nach Schatz und Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.';   // eine Regel für die Schatzkiste (UNICORN-74)
+  if(ph==='end') return (SPIEL.ende ? SPIEL.ende+' ' : '')+'Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause. Nach Schatz und Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.';   // eine Regel für die Schatzkiste (UNICORN-74)
   if(ph==='heim') return state.step>=1 ? 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.' : (state.heim ? 'Alle hüpfen nach Hause, der Spiegel zählt die Sprünge bis zur Haustür. Dort öffnet er sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : 'Alle hüpfen nach Hause. Der Spiegel kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
   if(ph==='seek'){
     if(ankunft) return 'Angekommen!';
-    if(wartet) return 'Alle Kinder einsammeln. Wenn alle schauen, „Weiter“ tippen, dann liest Funkel die Aufgabe vor.';
-    var vor = (gehoert[akt().key] ? '' : 'Erst alle Kinder sammeln, dann „Funkel sprechen lassen“ tippen. ') + (st.vorOrt ? vorOrtFuer(st)+' ' : '');
+    if(wartet) return 'Alle Kinder einsammeln. Wenn alle schauen, „Weiter“ tippen, dann liest '+FIG+' die Aufgabe vor.';
+    var vor = (gehoert[akt().key] ? '' : 'Erst alle Kinder sammeln, dann „'+FIG+' sprechen lassen“ tippen. ') + (st.vorOrt ? vorOrtFuer(st)+' ' : '');
     if(indoor()) return vor+'Nächster Ort: '+st.wo+'. Dort „Station öffnen“ tippen.';
     if(!state.points[state.idx]) return vor+'Für diese Station ist kein Punkt gesetzt. Am Ziel „Station öffnen“ tippen.';
     if(gps!=='an') return vor+'Ohne GPS: zur Station laufen und dort „Station öffnen“ tippen.';
-    if(kurs===null) return vor+'Dann lauft los. Funkel wird größer, je näher ihr kommt, und die Station öffnet sich von selbst.';
-    if(kamImBild()) return vor+'Schwenkt den Spiegel, bis Funkel im Bild steht, und lauft dorthin. Funkel wird größer, je näher ihr kommt.';
-    return vor+'Dreht euch, bis Funkels Horn nach oben zeigt, und lauft los. Funkel wird größer, je näher ihr kommt.';
+    if(kurs===null) return vor+'Dann lauft los. '+FIG+' wird größer, je näher ihr kommt, und die Station öffnet sich von selbst.';
+    if(kamImBild()) return vor+'Schwenkt den Spiegel, bis '+FIG+' im Bild steht, und lauft dorthin. '+FIG+' wird größer, je näher ihr kommt.';
+    return vor+(SPIEL.kompass||'Dreht euch, bis die Spitze nach oben zeigt, und lauft los.')+' '+FIG+' wird größer, je näher ihr kommt.';
   }
   if(st.kind==='plain') return st.task;
   var lin = linseAn() ? 'Haltet den Spiegel auf das, was die falsche Farbe hat. Im Zauberkreis bekommt es seine echte Farbe zurück. ' : '';
@@ -2567,7 +2575,7 @@ function live(){
   if(kb){                                // Szene: der Erzähler liest die Aufgabe; sonst liest Funkel den Satz des Schritts noch einmal
     var sprechbar=!!ka || (state.phase!=='start' && (kannSprechen || Object.keys(clips).length>0));
     kb.hidden=!sprechbar;
-    $('btn-aufgabe-txt').textContent = ka ? ERZ[ka.fig].kurz+' liest vor' : 'Funkel liest vor';
+    $('btn-aufgabe-txt').textContent = ka ? ERZ[ka.fig].kurz+' liest vor' : FIG+' liest vor';
   }
   infoZeigen();
   var nx=TEXTE[pos()+1]; while(nx && ausgeblendet(nx)) nx=TEXTE[KEYPOS[nx.key]+1];
@@ -2666,7 +2674,7 @@ function renderSetup(){
     $('variante-extra').innerHTML=indoor() ? '' : Spielart.extraKarte(TOUR, state.variante==='b', 'extra-hinweise');
   }
   $('sum-variante').textContent=VARIANTEN[state.variante].name+': '+VARIANTEN[state.variante].kurz;
-  $('sum-tour').textContent=(state.autoSag?'Funkel spricht von selbst':'Funkel spricht auf Tipp')+', Tipps '+(!window.Einfuehrung || Einfuehrung.tippsAn()?'an':'aus');
+  $('sum-tour').textContent=FIG+(state.autoSag?' spricht von selbst':' spricht auf Tipp')+', Tipps '+(!window.Einfuehrung || Einfuehrung.tippsAn()?'an':'aus');
   $('sum-kamera').textContent = state.kamera ? 'An: Kamerabild und Zauberlinse' : 'Aus';
   $('sum-punkte').textContent = gesetzt()+' von '+(N-1)+' Punkten gesetzt, öffnet bei '+state.radius+' m';
   seg('rec-rate', state.recRate); seg('pitch', state.pitch);
@@ -2748,7 +2756,7 @@ window.addEventListener('resize', funkelStart);
 $('tab-tour').addEventListener('click', function(){ zeige('tour'); render(); });
 $('tab-setup').addEventListener('click', function(){ zeige('setup'); });
 $('btn-main').addEventListener('click', haupt);
-$('mirror').addEventListener('click', function(){ if(tonLaeuft){ still(); toast('Funkel ist still.'); return; } verzaubern(); });
+$('mirror').addEventListener('click', function(){ if(tonLaeuft){ still(); toast(FIG+' ist still.'); return; } verzaubern(); });
 $('btn-pop').addEventListener('click', function(e){ e.stopPropagation(); });
 $('btn-hand').addEventListener('click', function(){ tonAn(); if(state.phase==='seek') ankommen(hinweis||'hand'); else if(handHeim()) ohneHeimweg(); });
 $('btn-mehr').addEventListener('click', function(){ mehrAn=!mehrAn; modusZeigen(); if(!mehrAn) fokusSpiegel(); });
@@ -2964,7 +2972,7 @@ $('clips').addEventListener('click', function(e){
 $('rec-rate').addEventListener('click', function(e){ var b=e.target.closest ? e.target.closest('button[data-v]') : null; if(!b) return; state.recRate=+b.getAttribute('data-v'); save(); render(); });
 $('pitch').addEventListener('click', function(e){ var b=e.target.closest ? e.target.closest('button[data-v]') : null; if(!b) return; state.pitch=+b.getAttribute('data-v'); save(); render(); });
 $('voice').addEventListener('change', function(){ state.voice=this.value||null; save(); });
-$('btn-probe').addEventListener('click', function(){ tonAn(); still(); sprich('Hallo, ich bin Funkel, das Einhorn! Folgt den Hufspuren.'); });
+$('btn-probe').addEventListener('click', function(){ tonAn(); still(); sprich(SPIEL.probe||('Hallo, ich bin '+FIG+'!')); });
 $('btn-restart').addEventListener('click', vonVorn);
 // „Zur Party“ nur auf Geräten mit eigener Party (UNICORN-25); Tablet per Link sieht keinen Weg in die Plattform
 // Abschlusskarte (UNICORN-75): was jetzt und was morgen dran ist. Auf dem Tablet per Link ohne eigene Party nur der Hinweis aufs Handy.
@@ -2978,12 +2986,12 @@ function abschlussZeigen(an){
   el.innerHTML='<div class="ab-mitte"><p class="ab-oben">'+esc(FORTSCHRITT.text.ganz)+'</p>'+
       '<div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(alle, null, 'bogen')+'</div>'+
       '<p class="ab-zahl">'+esc(FORTSCHRITT.text.zahl(ARCS.length))+'</p></div>'+
-    '<blockquote class="ab-satz"><p>'+esc(T_HEIM2)+'</p><footer>Funkel</footer></blockquote>'+
+    '<blockquote class="ab-satz"><p>'+esc(T_HEIM2)+'</p><footer>'+esc(FIG)+'</footer></blockquote>'+
     '<div class="ab-mitmachen"><small>Jetzt mitmachen</small><ol>'+
       '<li><button type="button" class="link" data-abschluss-foto>Gruppenfoto machen</button>, am besten mit dem Handy</li>'+
       '<li>Urkunden verteilen</li><li>Schatz nach dem Essen verteilen</li><li>Morgen: Danke an die Gäste schicken</li></ol></div>'+
     '<div class="ab-leiste">'+
-      '<button type="button" id="abschluss-nochmal" aria-label="Noch einmal: Funkel sagt Tschüss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Noch einmal</button>'+
+      '<button type="button" id="abschluss-nochmal" aria-label="Noch einmal: '+esc(FIG)+' sagt Tschüss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Noch einmal</button>'+
       (eigen ? '<button type="button" id="abschluss-party" data-href="'+esc(window.Weg ? Weg.heim(t) : 'party.html?thema='+t)+'" aria-label="Fertig: 2 Sekunden halten, dann geht es zur Party"><span class="fill"></span><span>Fertig</span></button>'+
                '<span class="ab-halte" id="abschluss-halte" hidden>„Fertig“ gedrückt halten</span>'
              : '<p class="leise">Auf dem Handy der Gastgeber geht es weiter.</p>')+

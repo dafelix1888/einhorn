@@ -24,6 +24,17 @@
  },
  "stationenAnzahl": 7,
  "appName": "Funkels Zauberspiegel",
+ "spiel": {
+  "hinweis": "Feste Texte im Spiel-Bildschirm (UNICORN-249). Der Name der Hauptfigur kommt aus „figuren“.",
+  "skala": "Einhornskala",
+  "kompass": "Dreht euch, bis Funkels Horn nach oben zeigt, und lauft los.",
+  "foto": "Alle mit Horn, der Regenbogen ist komplett, Fridolin ist dabei.",
+  "fotoName": "Einhorn-Helfer",
+  "farbeGo": "Bögen gefunden, weiter",
+  "ende": "Alle bekleben Fridolins grauen Bau mit Stickern.",
+  "probe": "Hallo, ich bin Funkel, das Einhorn! Folgt den Hufspuren.",
+  "stimmeHoch": "Einhorn-hoch"
+ },
  "speicher": "sj.einhorn",
  "stimmen": {
   "datei": "../funkel-stimme.json",
