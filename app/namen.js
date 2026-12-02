@@ -3,7 +3,7 @@
 // und je Stelle der ganze gesprochene Text (davor, Namens-Satz, danach). Die Sätze stehen sofort beim Tippen da
 // (Vorlagen aus tour.json, namen-kern.js), der Ton kommt vom Server (Edge Function „namen“, Stimmen-Speicher ADR-28).
 // Erstes Einsprechen frei, danach 3-mal neu: andere Betonung, andere Worte oder Name/Aussprache ändern.
-// Braucht konto.js und namen-kern.js; Funkel in 3D kommt aus ../funkel3d.js (sonst bleibt das Bild stehen).
+// Braucht konto.js und namen-kern.js; die Figur kommt aus dem Thema (tour.json „figuren“, Hauptfigur: „bild“, 3D aus „modell“; ohne Modell bleibt das Bild stehen).
 (function(root){
   'use strict';
   var K=root.NamenKern;
@@ -131,7 +131,8 @@
     var p=party();
     if(!root.Konto || !Konto.aktiv() || !p) return '';
     var e=eingabe(), n=anzeigeName();
-    return '<div class="nm-buehne"><div class="nm-funkel"><img src="themen/einhorn/figuren/funkel.svg" alt=""></div>'+
+    var bild=haupt().bild;
+    return '<div class="nm-buehne"><div class="nm-funkel">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'</div>'+
         '<div class="nm-blase-gross" id="nm-untertitel" aria-live="polite">'+untertitelHtml()+'</div></div>'+
       '<p class="nm-intro" id="nm-intro">'+introText(n)+'</p>'+
       '<label class="namen-feld">Vorname<input id="namen-name" maxlength="'+K.NAME_LAENGE+'" autocomplete="off" value="'+esc(e.name)+'"></label>'+
@@ -161,7 +162,8 @@
   function vorschau(t, e){
     if(!root.Konto || !Konto.aktiv() || !K || !t || !K.vorlagenOk(t.namenSaetze) || !e || !e.kind || !e.kind.name) return '';
     var b=K.bilden(t.namenSaetze, {name:e.kind.name, alter:e.kind.alter}), n=esc(K.sauber(e.kind.name));
-    return '<div class="nm-vorschau"><img src="themen/einhorn/figuren/funkel.svg" alt=""><div><b>Funkel kennt '+n+'</b>'+
+    var bild=haupt(t).bild;
+    return '<div class="nm-vorschau">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'<div><b>Funkel kennt '+n+'</b>'+
       '<p class="nm-wer">Funkel ist das Einhorn im Zauberspiegel. Sein Regenbogen ist verschwunden, und die Kinder helfen ihm, ihn wiederzufinden. Er erzählt die Geschichte und führt von Station zu Station.</p>'+
       '<p>Er nennt '+n+' dreimal beim Namen, zum Beispiel an der Haustür:</p><p class="nm-zitat">„'+esc(b.gruss.zeigen).split(n).join('<mark>'+n+'</mark>')+'“</p>'+
       '<p class="leise klein">Gleich nach dem Erstellen könnt ihr es anhören.</p></div></div>';
@@ -217,13 +219,14 @@
   // ---------- Funkel in 3D: ein Element für die ganze Seite, wird in jede neue Bühne gehängt ----------
   var f3dEl=null, f3dBereit=false;
   function F(){ return root.Funkel3D || null; }
+  function haupt(t){ t=t||tour; return ((t && t.figuren)||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]||{}; }   // Figur kommt aus dem Thema (UNICORN-250)
   function f3dEinsetzen(){
-    var ziel=document.querySelector('#namen-karte .nm-funkel'); if(!ziel) return;
+    var ziel=document.querySelector('#namen-karte .nm-funkel'), modell=haupt().modell; if(!ziel || !modell) return;   // ohne Modell bleibt das Bild
     if(!f3dEl){ f3dEl=document.createElement('div'); f3dEl.className='f3d'; f3dEl.setAttribute('aria-hidden','true'); }
     if(f3dEl.parentNode!==ziel) ziel.appendChild(f3dEl);
     if(f3dBereit) ziel.classList.add('bereit');
     if(!document.querySelector('script[data-funkel3d]')){
-      var s=document.createElement('script'); s.type='module'; s.src='../funkel3d.js'; s.setAttribute('data-funkel3d',''); document.head.appendChild(s);
+      var s=document.createElement('script'); s.type='module'; s.src=modell; s.setAttribute('data-funkel3d',''); document.head.appendChild(s);
     }
     if(F()) f3dStart();
   }

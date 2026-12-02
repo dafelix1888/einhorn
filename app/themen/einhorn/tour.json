@@ -54,7 +54,8 @@
    "name": "Funkel",
    "rolle": "Hauptfigur",
    "text": "Das Einhorn, dessen Regenbogen verschwunden ist. Spricht aus dem Zauberspiegel.",
-   "bild": "themen/einhorn/figuren/funkel.svg"
+   "bild": "themen/einhorn/figuren/funkel.svg",
+   "modell": "../funkel3d.js"
   },
   {
    "id": "fridolin",
