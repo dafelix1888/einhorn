@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**2. Dezember, Lauf 13:14-j7y9:** UNICORN-130 (Gate 1, STRAT-12): Neuer Test `tests/tour-gps.test.cjs` spielt die ganze Tour mit gespieltem GPS: Party und Route auf dem Gerät, Aufwecken an der Haustür, zu jeder der Stationen 2 bis 7 in Kinder-Tempo laufen (Messung alle 2 s), der Spiegel öffnet per GPS (Protokoll `modus:'gps'`), jede Aufgabe wird gelöst (Wahl, Spur, Finale), Heimweg per GPS bis „Zu Hause“, Abschlusskarte, genau ein `activated` und ein `completed`, `tourEnde` in der Party. Uhr künstlich (`page.clock.fastForward`), Laufzeit rund 30 s. Kein Eingriff in die App.
+
 **2. Dezember, Lauf 09:13-qko1:** UNICORN-248 (UNICORN-16 Teil 2): Fortschritt kommt aus dem Thema. `themen/einhorn/bilder.js` liefert `THEMA_BILDER.FORTSCHRITT` (funde, farbe, svg, wort, Texte); `spiel.html` kennt keine Regenbogen-Farben mehr. Einhorn sieht gleich aus (Test vergleicht die SVG mit der alten Fassung). Service Worker v227.
 
 **1. Dezember, Lauf 09:14-2kxq:** UNICORN-245 (MAR-106): „Meine Wichtel“ oben rechts auf /wichtel/ immer sichtbar (nicht mehr nur mit Anmeldung oder Stand), angemeldet der Buchstabe. A5 in `tests/abenteuer-regeln.test.cjs` prüft jetzt Sichtbarkeit. Service Worker v225.
