@@ -2017,10 +2017,9 @@ function renderProtokoll(){
 
 /* ---------- Gruppenfoto mit Rahmen ---------- */
 var fotoStrom=null, fotoSeite='environment', fotoBlob=null;
-function fotoRahmenSVG(w,h,ohneText){        // Regenbogen oben, Funkel unten links, Banner unten – alles an der kürzeren Seite bemessen
-  var m=Math.min(w,h), r0=m*0.26, cx=w/2, cy=m*0.30, out='', farben=['--rot','--rotorange','--orange','--gelb','--hellgruen','--gruen','--tuerkis','--blau','--indigo'];
-  var sw=r0*0.075;
-  farben.forEach(function(f,i){ var r=r0-i*sw*1.15; out+='<path d="M'+(cx-r)+' '+cy+' A'+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="'+farbe(f)+'" stroke-width="'+sw+'" stroke-linecap="round"/>'; });
+function fotoRahmenSVG(w,h,ohneText){        // Schmuck oben aus dem Thema (Einhorn: Regenbogen), Hauptfigur unten links, Banner unten – alles an der kürzeren Seite bemessen
+  var m=Math.min(w,h), out='', oben=(window.THEMA_BILDER||{}).FOTO_OBEN;   // UNICORN-256: ohne FOTO_OBEN bleibt oben frei
+  if(typeof oben==='function') try{ out+=oben(w,h,farbe)||''; }catch(e){}
   var ein=PIC.figur().replace(/var\((--[a-z-]+)\)/g, function(m2,v){ return farbe(v); }).replace('<svg ', '<svg x="'+(m*0.03)+'" y="'+(h-m*0.30)+'" width="'+(m*0.27)+'" height="'+(m*0.27)+'" ').replace(/class="inkfill"/g,'fill="'+farbe('--ink')+'"');
   var b=fotoBanner(w,h);
   out+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="'+(b.h/2)+'" fill="rgba(255,255,255,.88)"/>';
@@ -2472,7 +2471,7 @@ function render(keepPic){
   else if(ph==='seek'){ title='Folgt der Spur!'; }
   else if(st.kind==='plain'){ title=st.title; pic=PIC[st.pic](); }
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic=PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
-  else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : st.pic==='pfote' ? PIC.pfote() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne(css('--gelb')); }
+  else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : st.pic && PIC[st.pic] ? PIC[st.pic]() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne ? PIC.sonne(css('--gelb')) : PIC.figur(); }   // Bild der Station aus dem Thema (UNICORN-256)
   else { var sp=st.steps[state.step]; title=sp.title; pic = sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
   $('scene-title').textContent=title;
   $('scene-say').textContent = (ph==='scene' && st.kind==='wahl' && state.step===0 && trackMsg) ? trackMsg : aktText();
