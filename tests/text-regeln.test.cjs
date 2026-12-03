@@ -30,7 +30,7 @@ const SPERRLISTE=[   // Wörter, die nie auf dem Bildschirm stehen (HPM-2 B1/B2)
 // Wo der Gerätename nötig ist (Hinweis je Gerät, Geräte-Erkennung im Code), darf „iPad“ stehen.
 const SPERR_AUSNAHMEN=[ [/\biPad\b/, /iPhone (und|oder) iPad|iPad (und|oder) iPhone|iPhone\/iPad|iPhone\|iPad/] ];
 // Bekannte Funde mit eigenem Ticket: [Wort, Datei, Erkennung, Ticket]. Ist das Ticket erledigt, Zeile löschen.
-const BEKANNT=[ ['Gratis', 'themen/wichtel/geschichten.json', /"tafel": "8 Wichtelgeschichten statt 24 Tage Stress\. Gratis auf schatzweg\.de"/, 'UNICORN-257'] ];
+const BEKANNT=[];
 // Bildschirmtexte: alles in app/ außer Marketer-Seiten und fremdem Code
 const AUSGENOMMEN=/^(landing|ideen|vendor|schrift)\b/;
 // ----------------------------------------
