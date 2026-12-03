@@ -18,7 +18,7 @@
 
 ## Wortliste (UNICORN-119)
 
-Ein Wort je Sache, in allen Bildschirmtexten der App (nicht in gesprochenen Sätzen, die bleiben). Gilt auch für Marketer (MAR-Ticket). `tests/wortliste.test.cjs` findet die alten Wörter.
+Ein Wort je Sache, in allen Bildschirmtexten der App (nicht in gesprochenen Sätzen, die bleiben). Gilt auch für Marketer (MAR-Ticket). `tests/text-regeln.test.cjs` findet die alten Wörter, Wörter der Sperrliste (z. B. „iPad“, „Gratis“) und Preise, die nicht überall gleich sind (UNICORN-131).
 
 | Sache | Wort | Nicht |
 |---|---|---|
