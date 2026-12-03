@@ -151,6 +151,20 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.party.einhorn':PARTY}); await p.goto(B+'spiel.html?thema=einhorn', {waitUntil:'domcontentloaded'}); await p.waitForTimeout(800);
   ok(/party\.html\?thema=einhorn/.test(await p.getAttribute('#erw-portal','href',{timeout:90000})), 'Spiel mit Party: „Zur Party“ → Party');
 
+  // 12) Abenteuer-Seite auf dem Handy (UNICORN-252): Knopfzeile mit und ohne Party sauber, Play-Knopf rund, kein Umbruch
+  for(const [name,daten] of [['ohne Party',{}],['mit Party',{'sj.party.einhorn':PARTY}]]){
+    const c=await b.newContext({viewport:{width:390,height:844}}); await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    await c.addInitScript(d=>{ if(sessionStorage.getItem('__init')) return; sessionStorage.setItem('__init','1'); localStorage.clear(); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); }, daten);
+    const q=await c.newPage(); await q.goto(B+'index.html#/abenteuer/einhorn'); await q.waitForSelector('.aktion .gross',{timeout:15000});
+    const m=await q.evaluate(()=>{ const g=document.querySelector('.aktion .gross').getBoundingClientRect(), z=document.querySelector('.aktion').getBoundingClientRect();
+      const pl=[...document.querySelectorAll('.aktion .pille')].map(e=>{ const r=e.getBoundingClientRect(), lh=parseFloat(getComputedStyle(e).lineHeight)||parseFloat(getComputedStyle(e).fontSize)*1.4; return {h:r.height, zeilen:e.scrollHeight>e.clientHeight+1 || (r.height-2-parseFloat(getComputedStyle(e).paddingTop)-parseFloat(getComputedStyle(e).paddingBottom))>lh*1.5, rechts:r.right}; });
+      return {gb:g.width, gh:g.height, pl, rand:z.right, merken:!!document.querySelector('.aktion [data-merken]')}; });
+    ok(Math.abs(m.gb-m.gh)<1 && m.gb>=44, 'Abenteuer-Seite '+name+': Play-Knopf rund ('+Math.round(m.gb)+'×'+Math.round(m.gh)+')');
+    ok(m.pl.every(x=>x.h>=44 && !x.zeilen && x.rechts<=m.rand), 'Abenteuer-Seite '+name+': Knöpfe einzeilig, mind. 44 px hoch, nichts ragt heraus ('+m.pl.map(x=>Math.round(x.h)).join('/')+')');
+    ok(name==='mit Party' ? !m.merken : m.merken, 'Abenteuer-Seite '+name+': „Merken“ '+(name==='mit Party'?'ausgeblendet':'da'));
+    await c.close();
+  }
+
   ok(errs.length===0, 'keine Seitenfehler '+errs.slice(0,3).join(' | '));
   console.log(fehler?fehler+' FEHLER':'ALLES OK'); await b.close(); process.exit(fehler?1:0);
 })();
