@@ -99,5 +99,11 @@ var FORTSCHRITT={
     zahl:function(m){ return m+' von '+m+' Bögen'; }
   }
 };
-window.THEMA_BILDER={PIC:PIC, SPUR:SPUR, FORTSCHRITT:FORTSCHRITT};
+// Schmuck oben im Foto-Rahmen (UNICORN-256): neun Bögen, an der kürzeren Seite bemessen. farbe(v) liest eine CSS-Variable.
+function FOTO_OBEN(w, h, farbe){
+  var m=Math.min(w,h), r0=m*0.26, cx=w/2, cy=m*0.30, sw=r0*0.075, out='';
+  ['--rot','--rotorange','--orange','--gelb','--hellgruen','--gruen','--tuerkis','--blau','--indigo'].forEach(function(f,i){ var r=r0-i*sw*1.15; out+='<path d="M'+(cx-r)+' '+cy+' A'+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="'+farbe(f)+'" stroke-width="'+sw+'" stroke-linecap="round"/>'; });
+  return out;
+}
+window.THEMA_BILDER={PIC:PIC, SPUR:SPUR, FORTSCHRITT:FORTSCHRITT, FOTO_OBEN:FOTO_OBEN};
 })();
