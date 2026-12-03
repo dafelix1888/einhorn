@@ -16,7 +16,17 @@ ok(/#nach-der-party/.test(teil) && lies('app/party.html').includes('id="nach-der
 ok(/revoke all on function public\.erinnerung_nach_party\(uuid\) from public, anon, authenticated/.test(teil), 'Funktion nicht von außen aufrufbar');
 ok(/cron\.schedule\('erinnerung-nach-party', '7 8 \* \* \*'/.test(teil), 'Täglich um 9:07 Uhr (Winterzeit)');
 ok(/limit 100/.test(teil), 'Höchstens 100 Mails am Tag');
-ok(lies('app/datenschutz.html').includes('Am Morgen nach der Party schicken wir euch einmal eine Erinnerung'), 'Datenschutz Abschnitt 2 nennt die Erinnerung');
-ok(lies('app/datenschutz.html').includes('die einmalige Erinnerung nach der Party'), 'Datenschutz Abschnitt 3 (Brevo) nennt die Erinnerung');
-ok(lies('app/konto.js').includes('Nach der Party kommt einmal eine Erinnerung'), 'Anmeldefenster nennt die Erinnerung');
+ok(/<h3 id="nach-der-party">Mail am Morgen nach der Party<\/h3>/.test(lies('app/datenschutz.html')), 'Datenschutz Abschnitt 2 hat einen eigenen Teil zur Mail');
+ok(/Ohne Häkchen kommt diese Mail nicht[\s\S]*nie vorausgewählt[\s\S]*Art\. 6 Abs\. 1 lit\. a DSGVO/.test(lies('app/datenschutz.html').split('id="nach-der-party"')[1].split('id="bommi"')[0]), 'Datenschutz: Einwilligung, nie vorausgewählt (LEG-3)');
+ok(lies('app/datenschutz.html').includes('die Mail am Morgen nach der Party (siehe 2.)'), 'Datenschutz Abschnitt 3 (Brevo) nennt die Mail');
+// Eigenes Häkchen (UNICORN-254, LEG-3)
+const konto=lies('app/konto.js');
+ok(/p\.nachher_mail_seit is not null and p\.nachher_abbestellt is null/.test(teil), 'Mail nur an Partys mit Häkchen, nicht nach dem Abbestellen');
+ok(/abbestellen\.html\?p=' \|\| r\.abmelde/.test(teil) && /Keine Mails mehr/.test(teil), 'Link „Keine Mails mehr“ in der Mail');
+ok(/grant execute on function public\.party_abbestellen\(uuid\) to anon, authenticated/.test(sql), 'Abbestellen geht ohne Anmeldung');
+ok(/id="mb-nachher"'\+\(p\.nachherMail\?' checked':''\)/.test(konto), 'Häkchen in „Mein Bereich“, nur gesetzt, wenn Eltern es gesetzt haben');
+ok(/nachher_mail_seit:p\.nachherMail\|\|null/.test(konto), 'Ob und seit wann gesetzt, geht mit der Party auf den Server');
+ok(/p\.nachherMail=cb\.checked \? new Date\(\)\.toISOString\(\) : null/.test(konto), 'Seit wann: Zeitpunkt beim Setzen');
+ok(!/Nach der Party kommt einmal eine Erinnerung/.test(konto), 'Anmeldefenster verspricht keine Mail ohne Häkchen');
+ok(/partyMailAbbestellen\(pm\[1\]\)/.test(lies('app/abbestellen.html')), 'Abbestell-Seite kennt den Link aus der Party-Mail');
 if(f){ console.log(f+' Fehler'); process.exit(1); } console.log('alles ok');
