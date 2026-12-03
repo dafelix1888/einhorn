@@ -31,18 +31,17 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
 <script src="party.js"></script>
 <script src="konto.js"></script>
 <script>
-// Danke-Seite für Gast-Eltern nach der Party: Funkels Urkunde fürs eigene Kind, Rückmeldung mit einem Tipp,
+// Danke-Seite für Gast-Eltern nach der Party: Urkunde der Hauptfigur fürs eigene Kind, Rückmeldung mit einem Tipp,
 // Weg zur eigenen Party. Gleicher Schlüssel wie die Einladung (?k=…) oder Daten im Link (?e=…).
 (function(){
   'use strict';
-  var URKUNDE={einhorn:'gehört ab heute zu Funkels Einhorn-Helfern und hat den Regenbogen gerettet.'};
   var SELBST='landing.html?utm_source=danke&utm_medium=gaeste&utm_campaign=nach-der-party';
   function $(id){ return document.getElementById(id); }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3000); }
   function nichtDa(t){ $('seite').innerHTML='<h1>Seite nicht gefunden</h1><p class="leise">'+esc(t)+'</p><div class="fuss"><a href="'+SELBST+'">Selbst eine Schatzsuche planen</a></div>'; }
 
-  var q=new URLSearchParams(location.search), k=q.get('k'), info=null, bild=null, e=null;
+  var q=new URLSearchParams(location.search), k=q.get('k'), info=null, tour=null, bild=null, e=null;   // tour: Figur und Urkunden-Satz aus dem Thema (UNICORN-256)
   function laden(){
     if(k){
       if(!window.Konto || !Konto.aktiv()){ nichtDa('Dieser Link geht hier nicht.'); return Promise.resolve(null); }
@@ -55,20 +54,21 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
   }
   laden().then(function(d){
     if(!d) return; e=d;
-    return fetch('themen/index.json').then(function(r){ return r.json(); }).then(function(ix){
-      var l=Array.isArray(ix)?ix:(ix.themen||[]); info=l.filter(function(t){ return t.id===e.t; })[0]||{};
+    var th=String(e.t).replace(/[^a-z0-9-]/gi,'');
+    return Promise.all([fetch('themen/index.json').then(function(r){ return r.json(); }), fetch('themen/'+th+'/tour.json').then(function(r){ return r.json(); })['catch'](function(){ return null; })]).then(function(r){
+      var ix=r[0], l=Array.isArray(ix)?ix:(ix.themen||[]); info=l.filter(function(t){ return t.id===e.t; })[0]||{}; tour=r[1];
       zeigen();
     });
-  })['catch'](function(){ if(e) zeigen(); });
+  })['catch'](function(){ if(e){ info=info||{}; zeigen(); } });
 
   function zeigen(){
-    var name=e.n||'', titel=info.titel||'Schatzsuche', heldBild=info.heldBild||info.cover||'';
+    var name=e.n||'', titel=info.titel||'Schatzsuche', heldBild=info.heldBild||info.cover||'', figur=Party.figur(tour);
     // Name aus der Zusage auf diesem Gerät (gleicher Schlüssel wie die Einladung, UNICORN-116), änderbar.
     var zusage=null; if(k){ try{ zusage=JSON.parse(localStorage.getItem('sj.antwort.'+k)||'null'); }catch(x){} }
     var vorname=(zusage && zusage.kommt && typeof zusage.name==='string') ? zusage.name.trim().slice(0,24) : '';
     var h='<section class="held">'+(heldBild?'<img src="'+esc(heldBild)+'" alt="">':'')+
-      '<h1>Danke fürs Mitfeiern!</h1><p>'+(name?esc(name)+' und Funkel sagen Danke':'Funkel sagt Danke')+'. Hier ist die Urkunde für euer Kind.</p></section>';
-    h+='<section class="karte"><h2>Funkels Urkunde</h2><p>'+(vorname?'Der Name ist aus eurer Zusage, ihr könnt ihn ändern. Dann als Bild speichern oder teilen.':'Namen eintragen, dann als Bild speichern oder teilen.')+'</p>'+
+      '<h1>Danke fürs Mitfeiern!</h1><p>'+(tour ? (name?esc(name)+' und '+esc(figur)+' sagen Danke':esc(figur)+' sagt Danke') : (name?esc(name)+' sagt Danke':'Danke'))+'. Hier ist die Urkunde für euer Kind.</p></section>';
+    h+='<section class="karte"><h2>'+(tour?esc(Party.genitiv(figur))+' Urkunde':'Eure Urkunde')+'</h2><p>'+(vorname?'Der Name ist aus eurer Zusage, ihr könnt ihn ändern. Dann als Bild speichern oder teilen.':'Namen eintragen, dann als Bild speichern oder teilen.')+'</p>'+
       '<input class="feld" id="kind" maxlength="24" autocomplete="off" placeholder="Name eures Kindes" value="'+esc(vorname)+'">'+
       '<canvas id="urkunde" width="1200" height="1600" aria-label="Urkunde"></canvas>'+
       '<button type="button" class="knopf mittel" id="speichern">Urkunde speichern</button></section>';
@@ -82,7 +82,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
     $('kind').addEventListener('input', malen);
   }
 
-  // Urkunde als Bild: Regenbogenrand, Funkel, Name, Satz, Datum
+  // Urkunde als Bild: Regenbogenrand, Bild der Figur, Name, Satz, Datum, Unterschrift der Figur
   function umbrechen(c, text, x, y, breite, zeile){
     var w=text.split(' '), z='';
     w.forEach(function(wort){ var t=z?z+' '+wort:wort; if(c.measureText(t).width>breite && z){ c.fillText(z, x, y); y+=zeile; z=wort; } else z=t; });
@@ -99,10 +99,10 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
     c.fillStyle='#241A3D'; c.font='italic 700 '+(n.length>14?84:104)+'px system-ui,-apple-system,sans-serif'; c.fillText(n||' ', W/2, 940);
     c.strokeStyle='#241A3D'; c.lineWidth=3; c.beginPath(); c.moveTo(220, 975); c.lineTo(W-220, 975); c.stroke();
     c.font='44px system-ui,-apple-system,sans-serif'; c.fillStyle='#241A3D';
-    umbrechen(c, URKUNDE[e.t]||'hat bei der Schatzsuche toll mitgemacht.', W/2, 1070, W-300, 60);
+    umbrechen(c, Party.themaText(tour,'urkunde'), W/2, 1070, W-300, 60);
     var d=e.d ? new Date(e.d+'T12:00:00') : new Date();
     c.font='36px system-ui,-apple-system,sans-serif'; c.fillStyle='#5A5073'; c.fillText(d.toLocaleDateString('de-DE',{day:'numeric', month:'long', year:'numeric'}), W/2, 1340);
-    c.font='italic 700 72px system-ui,-apple-system,sans-serif'; c.fillStyle='#241A3D'; c.fillText('Funkel', W/2, 1460);
+    c.font='italic 700 72px system-ui,-apple-system,sans-serif'; c.fillStyle='#241A3D'; if(tour) c.fillText(Party.figur(tour), W/2, 1460);
   }
   function speichern(){
     var cv=$('urkunde'), n=(($('kind')||{}).value||'').trim();

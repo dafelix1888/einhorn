@@ -82,17 +82,24 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   var e0=null; try{ e0=Party.decode(q.get('e')||''); }catch(x){}
   zeigen(e0);
 
+  // Thema laden (Figur, Party-Wort, Texte, UNICORN-256); ohne Netz neutral weiter
+  var tour=null;
   function zeigen(e){
+    var th=String((e && e.t)||'einhorn').replace(/[^a-z0-9-]/gi,'');
+    fetch('themen/'+th+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; }, function(){}).then(function(){ zeigenJetzt(e); });
+  }
+  function zeigenJetzt(e){
   if(!e || !e.d){ nichtDa('Der Link ist unvollständig. Bitte die Gastgeber, ihn noch einmal zu schicken.'); return; }
   var name=String(e.n||'').slice(0,30), alter=e.a, start=new Date(e.d+'T'+(e.s||'15:00')+':00'), thema=String(e.t||'einhorn').replace(/[^a-z0-9-]/gi,'');
   var datumLang=start.toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'});
   var datumKurz=start.toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'});
   var bis=e.r && new Date(e.r+'T23:59:59')>=new Date() ? new Date(e.r+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'}) : '';   // Frist schon vorbei (kurzfristige Party): weglassen
   var draussen=e.o!=='drinnen';
+  var figur=Party.figur(tour), zusatz=Party.themaText(tour,'figurZusatz'), emoji=Party.themaText(tour,'emoji'), gruss=tour ? Party.genitiv(figur)+' Gruß anhören' : 'Gruß anhören';
   var hinweis=typeof e.h==='string' ? e.h : (draussen?'Feste Schuhe und Kleidung für draußen.':'');   // ältere Links ohne Hinweisfeld
   document.title=name+' wird '+alter+'! · Einladung';
 
-  function antwortText(ja){ return ja ? 'Hallo! Wir kommen gern zu '+Party.genitiv(name)+' Einhorn-Party am '+datumLang+'. 🦄' : 'Hallo! Leider können wir am '+datumLang+' nicht zu '+Party.genitiv(name)+' Party kommen. Ganz liebe Grüße!'; }
+  function antwortText(ja){ return ja ? 'Hallo! Wir kommen gern zu '+Party.genitiv(name)+' '+Party.partyWort(tour)+' am '+datumLang+'.'+(emoji?' '+emoji:'') : 'Hallo! Leider können wir am '+datumLang+' nicht zu '+Party.genitiv(name)+' Party kommen. Ganz liebe Grüße!'; }
   function antwortLink(ja){
     var t=encodeURIComponent(antwortText(ja)), tel=String(e.tel||'').replace(/[^0-9+]/g,'');
     if(tel){ var wa=/^\+/.test(tel) ? tel.slice(1) : /^00/.test(tel) ? tel.slice(2) : tel.replace(/^0/,'49'); return 'https://wa.me/'+wa+'?text='+t; }
@@ -102,7 +109,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
     function z(n){ return ('0'+n).slice(-2); } function f(d){ return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'T'+z(d.getHours())+z(d.getMinutes())+'00'; }
     var ende=e.b ? new Date(e.d+'T'+e.b+':00') : new Date(start.getTime()+150*60000);
     return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Schatzweg//Einladung//DE','BEGIN:VEVENT','UID:einladung-'+e.d+'-'+encodeURIComponent(name)+'@zauberspiegel','DTSTAMP:'+f(new Date()),
-      'DTSTART:'+f(start),'DTEND:'+f(ende),'SUMMARY:'+Party.genitiv(name)+' Einhorn-Party','LOCATION:'+String(e.w||'').replace(/[,;]/g,'\\$&'),'DESCRIPTION:Abholen um '+(e.b||'')+' Uhr'+(hinweis?'. Bitte beachten: '+hinweis.replace(/[,;]/g,'\\$&'):''),'END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+      'DTSTART:'+f(start),'DTEND:'+f(ende),'SUMMARY:'+Party.genitiv(name)+' '+Party.partyWort(tour),'LOCATION:'+String(e.w||'').replace(/[,;]/g,'\\$&'),'DESCRIPTION:Abholen um '+(e.b||'')+' Uhr'+(hinweis?'. Bitte beachten: '+hinweis.replace(/[,;]/g,'\\$&'):''),'END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
   }
   var ja=antwortLink(true), nein=antwortLink(false);
   // Mit geschütztem Link geht die Antwort an den Server, die Gastgeber sehen sie in ihrer Gästeliste (UNICORN-29).
@@ -141,12 +148,12 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   }
 
   $('seite').innerHTML=
-    '<div class="spiegel"><div class="ring"><div><img src="themen/'+thema+'/cover.svg" alt="Funkel, das Einhorn"></div></div><button type="button" id="probe" aria-label="Funkels Gruß anhören">'+PLAY+'</button></div>'+
-    '<div class="titel"><div class="von">Funkel lädt ein</div><h1>'+esc(name)+' wird '+esc(alter)+'!</h1><p>Eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel.</p></div>'+
+    '<div class="spiegel"><div class="ring"><div><img src="themen/'+thema+'/cover.svg" alt="'+esc(figur+(zusatz?', '+zusatz:''))+'"></div></div><button type="button" id="probe" aria-label="'+esc(gruss)+'">'+PLAY+'</button></div>'+
+    '<div class="titel"><div class="von">'+esc(figur)+' lädt ein</div><h1>'+esc(name)+' wird '+esc(alter)+'!</h1><p>'+esc(Party.themaText(tour,'einladung'))+'</p></div>'+
     '<div class="kacheln"><div><span>Wann</span><b>'+esc(datumKurz)+'</b><small>'+esc(e.s)+' Uhr</small></div><div><span>Wo</span><b>'+esc(e.w)+'</b></div><div><span>Abholen</span><b>'+esc(e.b)+'</b><small>Uhr</small></div></div>'+
     (hinweis?'<div class="mit"><b>Bitte mitbringen und beachten</b><br>'+esc(hinweis)+'</div>':'')+
     '<div id="antwort"></div>'+
-    '<div class="fuss"><p class="leise">Selbst bald eine Party? Funkels Regenbogen plant die Schatzsuche für jeden Park und jede Wohnung.</p><a href="landing.html?utm_source=einladung">So funktioniert Schatzweg</a></div>';
+    '<div class="fuss"><p class="leise">Selbst bald eine Party? '+esc((tour && tour.titel)||'Schatzweg')+' plant die Schatzsuche für jeden Park und jede Wohnung.</p><a href="landing.html?utm_source=einladung">So funktioniert Schatzweg</a></div>';
   antwortZeichnen(mitServer && meine ? (meine.kommt?'ja':'nein') : '');
 
   document.addEventListener('click', function(ev){
@@ -179,7 +186,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
     if(ev.target.closest('#probe')){ var au=$('ton'); if(!au.paused){ au.pause(); return; } if(!au.src) au.src='themen/'+thema+'/hoerprobe.mp3'; au.play()['catch'](function(){}); }
   });
   $('ton').addEventListener('play', function(){ $('probe').innerHTML=PAUSE; $('probe').setAttribute('aria-label','Anhalten'); });
-  $('ton').addEventListener('pause', function(){ $('probe').innerHTML=PLAY; $('probe').setAttribute('aria-label','Funkels Gruß anhören'); });
+  $('ton').addEventListener('pause', function(){ $('probe').innerHTML=PLAY; $('probe').setAttribute('aria-label',gruss); });
   }
 })();
 </script>

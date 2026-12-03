@@ -1,6 +1,6 @@
 // Prüf-Abenteuer (UNICORN-251, Teil 5 von UNICORN-16): Ein neues Thema läuft nur aus Inhalten.
 // app/themen/probe/ hat 2 Stationen, Platzhalter-Bilder, keine Aufnahmen (Computerstimme), keine Erzähler, kein Extra.
-// Geprüft: nicht im Katalog; Planer, Party, Startklar, Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler.
+// Geprüft: nicht im Katalog; Planer, Party, Startklar, Druck, Einladung, Danke, Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler.
 // Anleitung für neue Abenteuer: docs/neues-abenteuer.md.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
@@ -54,6 +54,23 @@ ok(fs.existsSync(path.join(R,'docs/neues-abenteuer.md')), 'Anleitung docs/neues-
   // 4. Startklar: nichts zu laden außer dem Spiel
   await p.goto(B+'bereit.html?thema=probe'); await p.waitForTimeout(1500);
   ok(!/lässt sich nicht laden/.test(await p.evaluate(()=>document.body.innerText)), 'Startklar lädt das Thema');
+
+  // 4b. Druck, Einladung, Danke (UNICORN-256): Figur, Party-Wort und Urkunde aus dem Thema
+  await p.goto(B+'druck.html?thema=probe'); await p.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
+  const dt=await p.evaluate(()=>document.getElementById('vorschau').innerText);
+  ok(/Prüfi/.test(dt) && /Prüfung bestanden/.test(dt) && !/Funkel|Einhorn|Regenbogen/.test(dt), 'Druck: Einladung und Urkunde mit Prüfi, nichts vom Einhorn');
+  const link=await p.evaluate(()=>Party.einladungsLink(Party.lesen('probe'), Party.plan('probe')));
+  await p.goto(link); await p.waitForSelector('.von', {timeout:8000}).catch(()=>{});
+  const et=await p.evaluate(()=>document.body.innerText+' '+document.querySelector('.spiegel img').alt+' '+document.getElementById('probe').getAttribute('aria-label'));
+  ok(/Prüfi lädt ein/.test(et) && /Prüfis Gruß/.test(et) && !/Funkel|Einhorn/.test(et), 'Einladung: Prüfi lädt ein, nichts vom Einhorn');
+  await p.goto(link.replace('/einladung.html?','/danke.html?')); await p.waitForSelector('#urkunde', {timeout:8000}).catch(()=>{});
+  const dk=await p.evaluate(()=>document.body.innerText);
+  ok(/Prüfi sagt Danke|und Prüfi sagen Danke/.test(dk) && /Prüfis Urkunde/.test(dk) && !/Funkel|Einhorn/.test(dk), 'Danke: Prüfi sagt Danke, nichts vom Einhorn');
+  // Einhorn bleibt gleich
+  await p.goto(link.replace(/e=[^&]+/, 'e='+await p.evaluate(()=>{ const d=Party.einladungsDaten(Party.lesen('probe'), Party.plan('probe')); d.t='einhorn'; return Party.code(d); })));
+  await p.waitForSelector('.von', {timeout:8000}).catch(()=>{});
+  const eh=await p.evaluate(()=>document.body.innerText);
+  ok(/Funkel lädt ein/.test(eh) && /Eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel/.test(eh) && /Funkels Regenbogen plant/.test(eh), 'Einladung Einhorn: Texte wie vorher');
   await p.context().close();
 
   // 5. Generalprobe und Tour: Knöpfe drücken bis „zu Hause“
