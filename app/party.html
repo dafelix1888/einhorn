@@ -260,7 +260,8 @@
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3200); }
   function heute(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function genitiv(n){ return Party.genitiv(n); }
-  function partyTitel(p){ return p.kind && p.kind.name ? genitiv(p.kind.name)+' Einhorn-Party' : 'Eure Einhorn-Party'; }
+  function partyTitel(p){ var w=Party.partyWort(tour); return p.kind && p.kind.name ? genitiv(p.kind.name)+' '+w : 'Eure '+w; }
+  function FIG(){ return Party.figur(tour); }   // Hauptfigur des Themas (UNICORN-251), beim Einhorn „Funkel“
   function tageAb(d){ var h=new Date(); h.setHours(0,0,0,0); var x=new Date(d); x.setHours(0,0,0,0); return Math.round((x-h)/864e5); }
   function kurzDatum(d){ return d.toLocaleDateString('de-DE',{day:'numeric', month:'numeric'}); }
 
@@ -311,7 +312,7 @@
         '<div class="zwei"><label class="feld"><span>Gäste kommen</span><input id="start" type="time" step="300" value="'+esc(e.start||'15:00')+'"></label>'+
         '<label class="feld"><span>Tour startet</span><input id="tourstart" type="time" step="300" value="'+esc(Party.tourUhr(Object.assign({}, e, {datum:e.datum||heute()}),0))+'"></label></div>'+
         '<p class="leise" style="font-size:.92rem">'+dauerSatz(e, pl0)+' Name und Alter stehen auf Einladung und Urkunden. Bis ihr die Party sichert, bleibt alles auf diesem Gerät.</p>'+
-        '<p class="hinweis-loeschen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>Schatzweg löscht eure Party <b id="loesch-datum">'+loeschText(e.datum)+'</b> automatisch, mit Links, Gästeliste und Funkels Namens-Sätzen.</span></p>';
+        '<p class="hinweis-loeschen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>Schatzweg löscht eure Party <b id="loesch-datum">'+loeschText(e.datum)+'</b> automatisch, mit Links, Gästeliste und '+genitiv(FIG())+' Namens-Sätzen.</span></p>';
     } else if(sid()==='wo'){
       var d=e.ort==='draussen', ex=tour.extra;
       h+='<h1>Wer ist dabei, wo spielt ihr?</h1>'+
@@ -330,7 +331,7 @@
         '<p class="spielart-jederzeit">Alles ist später änderbar, auch noch am Partytag: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Regnet es, schaltet ihr mit einem Tipp auf Drinnen um.</p>';
     } else if(sid()==='erz'){
       h+='<h1>Wer liest die Aufgaben vor?</h1>'+
-        '<p class="leise">Funkel erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hört rein und sucht eine aus.</p>'+
+        '<p class="leise">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hört rein und sucht eine aus.</p>'+
         '<p class="spielart-jederzeit">Jederzeit änderbar: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Dort könnt ihr auch einzelne Aufgaben einer anderen Figur geben.</p>'+
         Erzaehler.zeilen(tour, Erzaehler.wahl(tour, e));
     } else {
@@ -550,7 +551,7 @@
   function ueberblick(l, n, tage, p){
     var fertig=l.filter(function(a){ return a.fertig; }).length, rest=l.length-fertig;
     var cd=tage==null?'':tage>1?'noch '+tage+' Tage':tage===1?'morgen':tage===0?'heute':'';
-    var held=(tour.figuren && tour.figuren[0])||{}, wessen=esc(genitiv(held.name||'Funkel')), bild=held.bild||info.heldBild||info.cover;
+    var held=(tour.figuren && tour.figuren[0])||{}, wessen=esc(genitiv(held.name||''+FIG()+'')), bild=held.bild||info.heldBild||info.cover;
     var h='';   // „Schatzweg“ und „Alle Abenteuer“ stehen in der Kopfzeile (UNICORN-176), „Ändern“ in der Datumszeile der Party
     var dat=Party.datum(p);
     // Zustand „Gefeiert“ (UNICORN-75): sobald die Tour auf diesem Gerät zu Ende gespielt ist, sonst zwei Stunden nach Beginn
@@ -558,7 +559,7 @@
     if(vorbei){ n=null; cd=''; }
     var loeschAm=dat && window.Konto && Konto.angemeldet && Konto.angemeldet() ? new Date(dat.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'}) : '';
     if(vorbei) h+='<section class="jetzt-karte" id="nach-der-party" aria-label="Nach der Party" style="margin-bottom:14px"><div class="marke">Nach der Party</div><h2>Danke an die Gäste</h2>'+
-      '<p>Schickt den Gast-Eltern ein Danke mit Funkels Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
+      '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
       '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>';
     var satz = vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+(rest===1?' Bogen':' Bögen')+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')
       : !fertig ? '<b>'+wessen+' Regenbogen ist weg!</b> Mit jedem Schritt holt ihr einen Bogen zurück.'
@@ -567,7 +568,7 @@
     h+='<section class="held" aria-label="'+fertig+' von '+l.length+' Schritten erledigt">'+
       (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise held-zeile"><span>'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</span><a class="textknopf" href="#" id="aendern">Ändern</a></div>'+
       '<div class="bogen'+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
-        (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||'Funkel')+' anhören"><img src="'+esc(bild)+'" alt="" data-eintauchen></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt="" data-eintauchen></span>')+
+        (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||''+FIG()+'')+' anhören"><img src="'+esc(bild)+'" alt="" data-eintauchen></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt="" data-eintauchen></span>')+
         (gefeiert>=0?FUNKEN:'')+'</div>'+
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
       (n || vorbei ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
@@ -600,12 +601,12 @@
   function spielAnsicht(l, p){
     var v=Party.variante(p), draussen=p.ort!=='drinnen';
     var lauf=draussen ? [
-        ['Das Tablet wird zum Zauberspiegel', 'Funkel spricht daraus zu den Kindern, erzählt die Geschichte und zeigt per GPS, wie nah die nächste Station ist. Am Ziel öffnet sie sich von selbst.'],
-        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht Funkel erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
+        ['Das Tablet wird zum Zauberspiegel', ''+FIG()+' spricht daraus zu den Kindern, erzählt die Geschichte und zeigt per GPS, wie nah die nächste Station ist. Am Ziel öffnet sie sich von selbst.'],
+        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht '+FIG()+' erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
         ['Ihr könnt jederzeit eingreifen', 'Über „Erwachsene“ springt ihr zu jedem Schritt. Hakt das GPS, öffnet ihr die Station von Hand.']
       ] : [
-        ['Das Tablet wird zum Zauberspiegel', 'Funkel spricht daraus zu den Kindern und erzählt die Geschichte. Jeder Raum ist eine Station: dort „Station öffnen“ tippen.'],
-        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht Funkel erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
+        ['Das Tablet wird zum Zauberspiegel', ''+FIG()+' spricht daraus zu den Kindern und erzählt die Geschichte. Jeder Raum ist eine Station: dort „Station öffnen“ tippen.'],
+        ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht '+FIG()+' erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
         ['Ihr könnt jederzeit eingreifen', 'Über „Erwachsene“ springt ihr zu jedem Schritt, vor und zurück.']
       ];
     return '<nav class="leiste-oben" aria-label="So spielt ihr"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button></nav>'+
@@ -615,7 +616,7 @@
       '<h2>Wo spielt ihr?</h2>'+Spielart.karten(tour, v)+
       (draussen && tour.extra ? '<div style="margin-top:10px">'+Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise')+'</div>' : '')+
       '<div id="spiel-wechsel">'+spielWechsel+'</div>'+
-      (Erzaehler.gibt(tour) ? '<h2 id="erzaehler">Wer liest die Aufgaben vor?</h2><p class="leise klein" style="margin:-4px 0 10px">Funkel erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, p)) : '')+
+      (Erzaehler.gibt(tour) ? '<h2 id="erzaehler">Wer liest die Aufgaben vor?</h2><p class="leise klein" style="margin:-4px 0 10px">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, p)) : '')+
       namenBlock(l, p)+
       '<h2>So läuft die Tour</h2><ol class="lauf">'+lauf.map(function(x, i){ return '<li><span class="punkt">'+(i+1)+'</span><span><b>'+x[0]+'</b><span class="x">'+x[1]+'</span></span></li>'; }).join('')+'</ol>'+
       kachel({id:'einf-zeigen', symbol:'auge', titel:'Kurz erklärt in einer Minute', text:draussen?'Euer Menü im Spiel und was hilft, wenn eine Station zu früh oder gar nicht öffnet.':'Euer Menü im Spiel und wie ihr drinnen die Stationen öffnet.'})+
@@ -630,7 +631,7 @@
     var n=esc(p.kind.name);
     return '<button type="button" class="namen-pille'+(x.fertig?' da':'')+'" data-oeffne="namen">'+
       '<span class="ton" aria-hidden="true">'+(x.fertig?HAKEN:TON)+'</span>'+
-      '<span class="t">'+(x.fertig?'<b>Funkel kennt '+n+'</b><small>Sagt den Namen dreimal laut · anhören</small>':'<b>Funkel sagt „'+n+'“</b><small>Sagt den Namen laut · Hörprobe</small>')+'</span>'+
+      '<span class="t">'+(x.fertig?'<b>'+FIG()+' kennt '+n+'</b><small>Sagt den Namen dreimal laut · anhören</small>':'<b>'+FIG()+' sagt „'+n+'“</b><small>Sagt den Namen laut · Hörprobe</small>')+'</span>'+
       '<span class="weiter" aria-hidden="true">›</span></button>';
   }
   // „Funkel kennt …“ in „So spielt ihr“ (UNICORN-54): was es ist, Hörprobe mit Beispielnamen, Weg zum Einsprechen
@@ -638,16 +639,16 @@
     var x=null; l.forEach(function(a){ a.teile.forEach(function(t){ if(t.id==='namen') x=t; }); });
     if(!x || !window.Namen) return '';
     var n=esc(p.kind.name||'das Kind'), wessen=p.kind.name?genitiv(n):'den';
-    return '<h2 id="namen-block">Funkel sagt '+wessen+' Namen</h2>'+
-      '<p class="leise klein" style="margin:-4px 0 10px">Funkel spricht '+n+' in der Tour dreimal mit Namen an: an der Haustür, beim Schatz (mit Alter) und zum Abschied zu Hause. '+(x.fertig?'Die Sätze sind eingesprochen.':'Hört rein, wie das klingt, dann sprecht ihr die Sätze mit '+(p.kind.name?genitiv(n):'dem')+' Namen ein.')+'</p>'+
+    return '<h2 id="namen-block">'+FIG()+' sagt '+wessen+' Namen</h2>'+
+      '<p class="leise klein" style="margin:-4px 0 10px">'+FIG()+' spricht '+n+' in der Tour dreimal mit Namen an: an der Haustür, beim Schatz (mit Alter) und zum Abschied zu Hause. '+(x.fertig?'Die Sätze sind eingesprochen.':'Hört rein, wie das klingt, dann sprecht ihr die Sätze mit '+(p.kind.name?genitiv(n):'dem')+' Namen ein.')+'</p>'+
       '<div class="namen-zeile"><button type="button" class="knopf mittel leer" data-namen-beispiel>▶ Hörprobe mit „'+esc(Namen.BEISPIEL)+'“</button>'+
       '<button type="button" class="knopf mittel'+(x.fertig?' leer':'')+'" data-oeffne="namen">'+(x.fertig?'Eigene Sätze anhören':'Mit „'+n+'“ einsprechen')+'</button></div>';
   }
   // „Funkel kennt …“ als eigener Moment (UNICORN-56): Funkel spricht, Zeitstrahl der Tour, ganzer Text je Stelle
   function namenAnsicht(l, p){
-    return '<nav class="leiste-oben" aria-label="Funkel kennt '+esc(p.kind.name)+'"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button></nav>'+
+    return '<nav class="leiste-oben" aria-label="'+FIG()+' kennt '+esc(p.kind.name)+'"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button></nav>'+
       '<section class="schritt-ansicht namen-ansicht" id="namen" style="--f:#FDE68A">'+
-      '<header class="schritt-kopf"><span class="kreis gross">'+TON+'</span><div><div class="marke">Für '+esc(p.kind.name)+'</div><h1 tabindex="-1">Funkel kennt '+esc(p.kind.name)+'</h1></div></header>'+
+      '<header class="schritt-kopf"><span class="kreis gross">'+TON+'</span><div><div class="marke">Für '+esc(p.kind.name)+'</div><h1 tabindex="-1">'+FIG()+' kennt '+esc(p.kind.name)+'</h1></div></header>'+
       Namen.karte(thema, tour)+
       '<div class="schritt-fuss"><button type="button" class="knopf breit" data-oeffne="">Fertig</button></div></section>';
   }
@@ -740,7 +741,7 @@
       kachel({href:'spiel.html?thema='+thema+'#einrichten', haupt:true, symbol:'liste', titel:'Liste öffnen', text:'Zeigt, welche Station in welchen Raum kommt und was dort hingehört.'});
     if(a.id==='basteln') return bastelListe(p)+(draussen ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+
       kachel({href:'spiel.html?thema='+thema+'#einrichten', symbol:'liste', titel:'Packliste öffnen', text:'Was in welche Station gehört. Dort hakt ihr ab, was fertig ist.'});
-    if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:'Funkel kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':'Funkel sagt den Namen an drei Stellen. Hört euch an, wann und wie.'}) : '')+
+    if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:''+FIG()+' kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':''+FIG()+' sagt den Namen an drei Stellen. Hört euch an, wann und wie.'}) : '')+
       kachel({oeffne:'spiel', symbol:'liste', titel:'So spielt ihr: '+spielKurz(p), text:'Vor dem Laden prüfen. „Startklar“ lädt die Stimme eures Erzählers mit aufs Tablet.'})+
       kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Gerät öffnen, mit dem die Kinder spielen. Lädt die Stimmen und prüft Ton'+(draussen?', GPS':'')+' und Akku.'})+
       kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffnet den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'});
@@ -1068,7 +1069,7 @@
   }
 
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
-    tour=r[0]; info=r[1].themen.filter(function(t){ return t.id===thema; })[0];
+    tour=r[0]; info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{};   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
     if(!Erzaehler.gibt(tour)){ FOLGE=FOLGE.filter(function(x){ return x!=='erz'; }); SCHRITTE=FOLGE.length; }
     party=Party.lesen(thema);
     if(party && party.fremd && !q.has('neu')) fremdAnsicht();
