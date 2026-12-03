@@ -24,6 +24,7 @@
  },
  "stationenAnzahl": 7,
  "appName": "Funkels Zauberspiegel",
+ "partyName": "Einhorn-Party",
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm (UNICORN-249). Der Name der Hauptfigur kommt aus „figuren“.",
   "skala": "Einhornskala",

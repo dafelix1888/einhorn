@@ -39,6 +39,7 @@
   // Karte für das Extra mit Schalter (nur draußen)
   function extraKarte(tour, an, id){
     css();
+    if(!tour.extra) return '';                   // Thema ohne Extra (UNICORN-251)
     var e=tour.extra||{};
     return '<div class="sa-extra'+(an?' an':'')+'"><img src="'+esc(bild(tour, e.bild||'hinweise'))+'" alt="" width="96" height="60"><div><b>Extra: '+esc(e.titel)+'</b><span>'+esc(e.text)+'</span>'+
       (e.braucht?'<small>Dazu braucht ihr: '+esc(e.braucht)+'</small>':'')+
