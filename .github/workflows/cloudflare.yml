@@ -105,6 +105,14 @@ jobs:
             echo "- /wichtel: $w, Überschrift gefunden: $wt"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           [ $ok = 1 ] || { echo "::error::Version $V ist auf schatzweg.de nicht angekommen"; exit 1; }
+      - name: Live-Prüfung Seiten, Weiterleitungen, Vorschaubilder
+        # UNICORN-132: alle Seiten, _redirects und og:image auf schatzweg.de. Fehler gehen anonym an
+        # fehler_melden (Seite /live-pruefung) und werden zum PBIM-Incident. Hält nichts auf.
+        if: env.HAT_TOKEN == 'true'
+        continue-on-error: true
+        env:
+          MELDEN: '1'
+        run: node tests/live-pruefung.cjs
       - name: Generalprobe anstoßen
         # UNICORN-239: Startet der Ablauf „Mergen“ diese Veröffentlichung (GITHUB_TOKEN), löst ihr Ende
         # „workflow_run“ nicht aus. Dann startet die Generalprobe hier. Bei Push oder Start von Hand

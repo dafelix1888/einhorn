@@ -1,6 +1,6 @@
 // Prüf-Abenteuer (UNICORN-251, Teil 5 von UNICORN-16): Ein neues Thema läuft nur aus Inhalten.
 // app/themen/probe/ hat 2 Stationen, Platzhalter-Bilder, keine Aufnahmen (Computerstimme), keine Erzähler, kein Extra.
-// Geprüft: nicht im Katalog; Planer, Party, Startklar, Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler.
+// Geprüft: nicht im Katalog; Planer, Party, Startklar, Druck, Einladung, Danke, Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler.
 // Anleitung für neue Abenteuer: docs/neues-abenteuer.md.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
@@ -54,6 +54,23 @@ ok(fs.existsSync(path.join(R,'docs/neues-abenteuer.md')), 'Anleitung docs/neues-
   // 4. Startklar: nichts zu laden außer dem Spiel
   await p.goto(B+'bereit.html?thema=probe'); await p.waitForTimeout(1500);
   ok(!/lässt sich nicht laden/.test(await p.evaluate(()=>document.body.innerText)), 'Startklar lädt das Thema');
+
+  // 4b. Druck, Einladung, Danke (UNICORN-256): Figur, Party-Wort und Urkunde aus dem Thema
+  await p.goto(B+'druck.html?thema=probe'); await p.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
+  const dt=await p.evaluate(()=>document.getElementById('vorschau').innerText);
+  ok(/Prüfi/.test(dt) && /Prüfung bestanden/.test(dt) && !/Funkel|Einhorn|Regenbogen/.test(dt), 'Druck: Einladung und Urkunde mit Prüfi, nichts vom Einhorn');
+  const link=await p.evaluate(()=>Party.einladungsLink(Party.lesen('probe'), Party.plan('probe')));
+  await p.goto(link); await p.waitForSelector('.von', {timeout:8000}).catch(()=>{});
+  const et=await p.evaluate(()=>document.body.innerText+' '+document.querySelector('.spiegel img').alt+' '+document.getElementById('probe').getAttribute('aria-label'));
+  ok(/Prüfi lädt ein/.test(et) && /Prüfis Gruß/.test(et) && !/Funkel|Einhorn/.test(et), 'Einladung: Prüfi lädt ein, nichts vom Einhorn');
+  await p.goto(link.replace('/einladung.html?','/danke.html?')); await p.waitForSelector('#urkunde', {timeout:8000}).catch(()=>{});
+  const dk=await p.evaluate(()=>document.body.innerText);
+  ok(/Prüfi sagt Danke|und Prüfi sagen Danke/.test(dk) && /Prüfis Urkunde/.test(dk) && !/Funkel|Einhorn/.test(dk), 'Danke: Prüfi sagt Danke, nichts vom Einhorn');
+  // Einhorn bleibt gleich
+  await p.goto(link.replace(/e=[^&]+/, 'e='+await p.evaluate(()=>{ const d=Party.einladungsDaten(Party.lesen('probe'), Party.plan('probe')); d.t='einhorn'; return Party.code(d); })));
+  await p.waitForSelector('.von', {timeout:8000}).catch(()=>{});
+  const eh=await p.evaluate(()=>document.body.innerText);
+  ok(/Funkel lädt ein/.test(eh) && /Eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel/.test(eh) && /Funkels Regenbogen plant/.test(eh), 'Einladung Einhorn: Texte wie vorher');
   await p.context().close();
 
   // 5. Generalprobe und Tour: Knöpfe drücken bis „zu Hause“
@@ -62,11 +79,12 @@ ok(fs.existsSync(path.join(R,'docs/neues-abenteuer.md')), 'Anleitung docs/neues-
     await q.goto(B+'impressum.html');
     await q.evaluate(([pl,v])=>{ localStorage.clear(); pl.variante=v; localStorage.setItem('sj.plan.probe', JSON.stringify(pl)); }, [PLAN, variante]);
     await q.goto(B+'spiel.html?thema=probe'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
-    const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||'', kompass:document.getElementById('kompass').innerHTML.length}));
-    const stationen=new Set(); let phase='', zuHause=false;
+    const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||'', kompass:document.getElementById('kompass').innerHTML.length, foto:__zs.fotoRahmenSVG(1000,1500)}));
+    const stationen=new Set(), worte=new Set(); let phase='', zuHause=false;
     for(let g=0; g<40; g++){
       const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase, i:s.idx, st:s.step}; }); phase=s.ph;
       if(s.ph==='scene') stationen.add(s.i);
+      (await q.evaluate(()=>{ const r=[]; document.querySelectorAll('body *').forEach(e=>{ if(e.closest('script,style')||!e.getClientRects().length) return; [...e.childNodes].forEach(n=>{ if(n.nodeType===3) r.push(n.textContent); }); ['aria-label','title','alt'].forEach(a=>{ if(e.getAttribute(a)) r.push(e.getAttribute(a)); }); }); return r.join(' ').match(/Funkel|Einhorn|Regenbogen/g)||[]; })).forEach(w=>worte.add(w));   // UNICORN-256
       if(s.ph==='heim' && s.st>=1){ zuHause=true; break; }
       await q.evaluate(()=>{ const t=document.getElementById('einf-tipp-zu'); if(t) t.click(); });
       const sichtbar=sel=>q.locator(sel).first().isVisible().catch(()=>false);
@@ -77,7 +95,7 @@ ok(fs.existsSync(path.join(R,'docs/neues-abenteuer.md')), 'Anleitung docs/neues-
       await q.waitForTimeout(350);
     }
     await q.context().close();
-    return {s0, stationen:[...stationen].sort(), phase, zuHause};
+    return {s0, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte]};
   }
   for(const [v,probe,name] of [['a',true,'Generalprobe draußen'],['a',false,'Tour draußen'],['c',false,'Tour drinnen']]){
     const r=await tour_(v, probe);
@@ -85,6 +103,8 @@ ok(fs.existsSync(path.join(R,'docs/neues-abenteuer.md')), 'Anleitung docs/neues-
     ok(r.s0.kompass>0, name+': Kompass zeigt die Figur des Themas');
     ok(r.stationen.join(',')==='0,1', name+': beide Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
+    ok(!r.worte.length, name+': kein „Funkel“, „Einhorn“ oder „Regenbogen“ auf dem Bildschirm'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
+    ok(!/<path /.test(r.s0.foto) && /pruefi\.svg/.test(r.s0.foto), name+': Foto-Rahmen ohne Regenbogen, mit der Figur des Themas');
   }
 
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));

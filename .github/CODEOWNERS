@@ -1,13 +1,8 @@
-# Geschützte Dateien (UNICORN-160): Änderungen hier mergt nur Felix.
+# Geschützte Dateien (UNICORN-160, gekürzt mit ADR-31/UNICORN-253): Änderungen hier mergt nur Felix.
 # Gleiche Liste wie GESCHUETZT in .github/workflows/mergen.yml. Auf GitHub-Seite greift die Regel „main schützen“
 # (Review von Code Owners nötig), eingeschaltet von Felix am 26. November 2026.
 /.github/                 @dafelix1888
-/server/                  @dafelix1888
 /tests/alle.cjs           @dafelix1888
 /tests/package.json       @dafelix1888
 /tests/package-lock.json  @dafelix1888
 /tests/playwright.config.* @dafelix1888
-/app/konto.js             @dafelix1888
-/app/wichtel-konto.js     @dafelix1888
-/app/datenschutz.html     @dafelix1888
-/app/impressum.html       @dafelix1888

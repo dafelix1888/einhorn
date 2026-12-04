@@ -2,7 +2,7 @@
 // jede Regel hat eine Zeile unter „Prüfungen im Repo“ und die genannten Testdateien gibt es.
 // Dazu die Prüfungen, die quer über alle Eltern-Seiten, Landingpages und Plattform-Seiten gehen (Handy 390 px):
 // A1 drei Teile je Abenteuer, A5 Kopfzeile, A6 Impressum und Datenschutz, B1/B2 feste Wörter, C1 basis.css ohne eigene
-// Farben in :root, C3 Schrift ohne Serifen, C4 Knöpfe ≥ 44 px, C7 kein seitliches Scrollen.
+// Farben in :root, C3 Schrift ohne Serifen, C4 Knöpfe ≥ 44 px, C7 kein seitliches Scrollen (C7 auch auf den Kinder-Ansichten, 375 und 390 px).
 // Bekannte Abweichungen stehen in AUSNAHMEN, jede mit Ticket. Neue Seiten in SEITEN, neue Abenteuer in ABENTEUER eintragen.
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
@@ -100,6 +100,17 @@ for(const s of SEITEN){
     pruef(s,'C4', r.klein.length===0, 'C4 Knöpfe mindestens 44 px'+(r.klein.length?' – '+r.klein.slice(0,4).map(k=>'„'+k.t+'“ '+k.h+' px').join(', '):''));
     pruef(s,'C7', r.breit<=390, 'C7 kein seitliches Scrollen ('+r.breit+' px)');
     await p.close();
+  }
+  // C7 auch auf den Kinder-Ansichten, 375 und 390 px (UNICORN-258: Ring um den Spiegel ragte heraus)
+  for(const t of themen){
+    const k=(ABENTEUER[t.id]||{}).kinder; if(!k) continue;
+    for(const w of [375,390]){
+      const p=await c.newPage(); await p.setViewportSize({width:w,height:844});
+      await p.goto(B+'/'+k+'?thema='+t.id, {waitUntil:'load'}); await p.waitForTimeout(400);
+      const breit=await p.evaluate(()=>document.documentElement.scrollWidth);
+      ok(breit<=w, k+'?thema='+t.id+': C7 kein seitliches Scrollen bei '+w+' px ('+breit+' px)');
+      await p.close();
+    }
   }
   await b.close();
   if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');

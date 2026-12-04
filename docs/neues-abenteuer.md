@@ -43,11 +43,18 @@ Vorlage: `app/themen/probe/tour.json` (klein) oder `app/themen/einhorn/tour.json
 - `PIC[name](farbe)` gibt ein SVG zurück. Jede Station nennt ihr Bild in `pic`.
 - `PIC.figur` (Kompass, Schatz) und `PIC.start` (schlafender Spiegel): freiwillig, sonst steht das Bild der Hauptfigur da.
 - `SPUR`, `FORTSCHRITT`: freiwillig (Einhorn: Hufspuren und Regenbogen).
+- `FOTO_OBEN(w, h, farbe)`: freiwillig, Schmuck oben im Foto-Rahmen als SVG-Teil (Einhorn: Regenbogen). Fehlt er, bleibt oben frei.
 
-## Grenzen (noch Einhorn)
+## Stationsarten
 
-- Die Stationsarten `wahl`, `recolor` und `finale` und ihre Bilder (`pfote`, `sonne`, Regenbogen) sind fürs Einhorn gebaut. Neue Abenteuer nehmen `plain`.
-- Druckvorlagen, Einladung, Danke-Seite und einige Sätze im Spiel nennen noch Funkel. Folge-Ticket: siehe UNICORN-251.
+- `plain`: Bild `pic`, Satz, weiter. Für jedes Abenteuer.
+- `recolor`: Bild `pic` erst in Farbe `falsch`, nach dem Tippen in `richtig`. Braucht ein Bild, das eine Farbe annimmt.
+- `wahl`: Bild `pic`, ohne `pic` erst der Fortschritt (`FORTSCHRITT`), danach `PIC.sonne` oder die Hauptfigur. `merken` (Spur malen und vergleichen) braucht `SPUR`.
+- `finale`: mehrere Schritte (`steps`), je Schritt ein Bild `pic`; `pic: "bogen"` zeigt den Fortschritt.
+- Neue Abenteuer fangen mit `plain` an. Die anderen Arten gehen, wenn das Thema die Bilder dazu liefert.
+
+## Grenzen
+
 - Namens-Sätze (`namenSaetze`) und Erzähler brauchen Aufnahmen (ElevenLabs).
 
 ## Prüfen

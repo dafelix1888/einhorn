@@ -105,7 +105,7 @@
     h+=zeile('sperre','Bildschirm bleibt an','Bildschirmsperre ausschalten. Apple: Einstellungen, Anzeige & Helligkeit, Automatische Sperre „Nie“. Android: Einstellungen, Display, Bildschirm-Timeout auf die längste Zeit.',
       zustand.sperre===true ? '' : '<button type="button" class="knopf klein mittel" id="sperre">Ist so</button>');
     // „Nicht stören“ (UNICORN-106): Anrufe und Mitteilungen unterbrechen Funkel sonst mitten im Satz
-    h+=zeile('stoeren','Nicht stören ist an','Sonst unterbrechen Anrufe und Mitteilungen Funkel mitten im Satz. Apple: Kontrollzentrum öffnen, „Fokus“ → „Nicht stören“. Android: von oben wischen, „Bitte nicht stören“ antippen.',
+    h+=zeile('stoeren','Nicht stören ist an','Sonst unterbrechen Anrufe und Mitteilungen '+Party.figur(tour)+' mitten im Satz. Apple: Kontrollzentrum öffnen, „Fokus“ → „Nicht stören“. Android: von oben wischen, „Bitte nicht stören“ antippen.',
       zustand.stoeren===true ? '' : '<button type="button" class="knopf klein mittel" id="stoeren">Ist an</button>');
     $('liste').innerHTML=h;
     var offen=Object.keys(zustand).filter(function(k){ return aktiv(k) && zustand[k]!==true; }).length;

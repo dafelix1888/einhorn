@@ -78,7 +78,8 @@
   "ende": "Die Prüfung ist bestanden. Danke, ihr Prüfer!",
   "heim": "Jetzt geht es nach Hause.",
   "heim2": "Ihr seid zu Hause. Bis zum nächsten Abenteuer!",
-  "foto": "Prüfis Prüfer"
+  "foto": "Prüfis Prüfer",
+  "urkunde": "hat die Prüfung bestanden."
  },
  "erzaehler": { "kaka": {}, "kakaNein": {}, "figuren": {}, "reihe": [], "kern": {}, "leise": [], "also": {}, "gag": {}, "neinKern": {} },
  "info": {

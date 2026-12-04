@@ -114,6 +114,8 @@
 
   // Erinnerungen abbestellen mit dem Schlüssel aus der Mail (UNICORN-139), ohne Anmeldung.
   function erinnerungAbbestellen(t){ return anfrage('/rest/v1/rpc/wichtel_abbestellen', {method:'POST', body:{t:t}}); }
+  // „Keine Mails mehr“ aus der Mail nach der Party (UNICORN-254), ohne Anmeldung.
+  function partyMailAbbestellen(t){ return anfrage('/rest/v1/rpc/party_abbestellen', {method:'POST', body:{t:t}}); }
 
   // ---------- Party speichern ----------
   function schluessel(p){                              // Server-ID und je Rolle ein Link-Schlüssel, einmal pro Party
@@ -136,8 +138,11 @@
     if(!erzwingen && lies('sj.konto.stand.'+thema)===st) return Promise.resolve(true);
     zustand[thema]='speichert'; zeichnen(thema);
     return token().then(function(t){
-      return anfrage('/rest/v1/parties?on_conflict=id', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal',
-        body:{id:p.server.id, thema:thema, party:p, plan:pl, datum:/^\d{4}-\d\d-\d\d$/.test(p.datum||'')?p.datum:null}})
+      var body={id:p.server.id, thema:thema, party:p, plan:pl, datum:/^\d{4}-\d\d-\d\d$/.test(p.datum||'')?p.datum:null,
+          nachher_mail_seit:p.nachherMail||null};   // Häkchen „Mail am Morgen nach der Party“: ob und seit wann (UNICORN-254)
+      function party(b){ return anfrage('/rest/v1/parties?on_conflict=id', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal', body:b}); }
+      // Fehlt die Spalte auf dem Server noch (SQL nicht eingespielt), ohne sie speichern, damit nichts hängen bleibt.
+      return party(body)['catch'](function(e){ if(!(e && e.status===400)) throw e; delete body.nachher_mail_seit; return party(body); })
       .then(function(){ return anfrage('/rest/v1/links?on_conflict=token', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal',
         body:ROLLEN.map(function(r){ return {token:p.server.k[r], party_id:p.server.id, rolle:r, daten:daten[r]}; })}); });
     }).then(function(){
@@ -363,7 +368,7 @@
     '.mb-frage-knoepfe{display:flex;gap:10px}.konto-dlg .mb-frage-knoepfe button{flex:1;min-height:44px;font-weight:700}'+
     '.konto-dlg .mb-weg{background:var(--fehler,#F87171);color:#1a0808;border:0}'+
     '.mb .mb-ok{color:var(--gut,#4ADE80);font-weight:600}'+
-    '.mb #mb-erinnern-f:empty{display:none}.mb-schalter{cursor:pointer}.konto-dlg input#mb-erinnern{flex:0 0 auto;width:24px;height:24px;margin:0;padding:0;accent-color:var(--akzent,#A78BFA)}'+
+    '.mb #mb-erinnern-f:empty,.mb #mb-nachher-f:empty{display:none}.mb-schalter{cursor:pointer}.konto-dlg input#mb-erinnern,.konto-dlg input#mb-nachher{flex:0 0 auto;width:24px;height:24px;margin:0;padding:0;accent-color:var(--akzent,#A78BFA)}'+
     '.konto-dlg button.mb-zeile{width:100%;text-align:left;font-weight:400;border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.04);border:1px solid var(--linie,#2F2740);color:inherit}'+
     '.mg h2{margin:0 40px 14px}'+
     '.mg-sterne{display:flex;justify-content:center;gap:2px}'+
@@ -423,6 +428,7 @@
         var m=dlg.querySelector('#kd-mail').value.trim(), b=dlg.querySelector('#kd-los');
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ dlg.querySelector('#kd-f').textContent='Bitte eine E-Mail-Adresse eingeben.'; return; }
         b.disabled=true; b.textContent='Schickt …'; email=m; schreib('sj.konto.email', m);
+        if(opt.codeAngefordert) try{ opt.codeAngefordert(); }catch(e){}   // Messpunkt „Code angefordert“ (UNICORN-259)
         codeSchicken(m).then(function(){ schritt2(); }, function(e){ b.disabled=false; b.textContent='Code schicken';
           if(technisch(e)){ stoerung(e); return; }
           dlg.querySelector('#kd-f').textContent='Das ging nicht. Bitte die E-Mail-Adresse prüfen.'; });
@@ -491,6 +497,17 @@
     if(!dlg){ dlg=document.createElement('dialog'); dlg.className='konto-dlg'; document.body.appendChild(dlg); }
     if(!dlg.__mb){ dlg.__mb=true;
       dlg.addEventListener('close', function(){ bereichOffen=false; meinungOffen=false; });
+      dlg.addEventListener('change', function(ev){                // Häkchen „Mail am Morgen nach der Party“ (UNICORN-254, LEG-3)
+        var cb=ev.target; if(!bereichOffen || cb.id!=='mb-nachher') return;
+        var f=dlg.querySelector('#mb-nachher-f'), th=aktuellesThema, p=root.Party && Party.lesen(th); if(f) f.textContent='';
+        if(!p || p.fremd) return;
+        var vorher=p.nachherMail||null;
+        p.nachherMail=cb.checked ? new Date().toISOString() : null; schreib('sj.party.'+th, p);
+        sync(th, true)['catch'](function(){
+          var q=Party.lesen(th); if(q){ q.nachherMail=vorher; schreib('sj.party.'+th, q); }
+          cb.checked=!!vorher; if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
+        });
+      });
       dlg.addEventListener('change', function(ev){                // Schalter „Bommi darf mich per Mail erinnern“ (UNICORN-211)
         var cb=ev.target; if(!bereichOffen || cb.id!=='mb-erinnern') return;
         var f=dlg.querySelector('#mb-erinnern-f'); if(f) f.textContent='';
@@ -577,7 +594,10 @@
         h+='<a class="mb-zeile" href="party.html?thema='+thema+'#einladung"><span><b>Gäste</b><small id="mb-gaeste">'+esc(gaesteZeile(g))+'</small></span><span class="pf"></span></a>'+
           '<h3>Links</h3><p>Jeder Link zeigt nur, was er braucht. Ein neuer Link sperrt den alten.</p>'+
           [['gast','Einladung','für die Gast-Eltern, ohne Route'],['vorausgeher','Vorausgeher','Route und Stationen'],['spiel','Tablet','die ganze Tour']].map(function(z){
-            return '<div class="mb-zeile"><span><b>'+z[1]+'</b><small>'+z[2]+'</small></span><button type="button" class="leer mb-klein" data-konto-neu="'+z[0]+'">Neuer Link</button></div>'; }).join('');
+            return '<div class="mb-zeile"><span><b>'+z[1]+'</b><small>'+z[2]+'</small></span><button type="button" class="leer mb-klein" data-konto-neu="'+z[0]+'">Neuer Link</button></div>'; }).join('')+
+          // Eigenes Häkchen für die Mail nach der Party (UNICORN-254, LEG-3): nie vorausgewählt, ohne Häkchen keine Mail
+          '<h3>Nach der Party</h3><label class="mb-zeile mb-schalter"><span><b>Schickt mir am Morgen nach der Party eine Mail</b><small>Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.</small></span>'+
+          '<input type="checkbox" role="switch" id="mb-nachher"'+(p.nachherMail?' checked':'')+'></label><p class="fehler" id="mb-nachher-f" role="status"></p>';
       }
       var weg=new Date(d.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'});
       // Party löschen (UNICORN-211): kein X auf der Karte, sondern hier mit Rückfrage, die die Party beim Namen nennt.
@@ -717,5 +737,5 @@
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
     linkRolle:linkRolle, linkStand:linkStand, aufbauMelden:aufbauMelden, aufbauLesen:aufbauLesen, aufbauBeobachten:aufbauBeobachten,
-    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, meinungGeben:meinungGeben, codePruefen:codePruefen, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
+    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, partyMailAbbestellen:partyMailAbbestellen, meinungGeben:meinungGeben, codePruefen:codePruefen, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
 })(this);

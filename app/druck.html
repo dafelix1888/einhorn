@@ -102,9 +102,11 @@
     if(!window.QR || !l || !/[?&]k=/.test(l)) return '';
     return '<div class="qr">'+QR.svg(l)+'<span>Mit dem Handy scannen und hier zu- oder absagen.</span></div>';
   }
+  // Bild aus dem Katalog; Themen ohne Katalog-Eintrag (Prüf-Abenteuer) drucken ohne Bild
+  function bildTag(){ return info && info.cover ? '<img src="'+esc(info.cover)+'" alt="">' : ''; }
   function einladung(){
     var draussen=party.ort!=='drinnen';
-    var karte='<div class="einladung"><img src="'+info.cover+'" alt=""><div><h2>'+esc(name)+' wird '+esc(alter)+'!</h2><p class="unter">Komm mit auf Funkels Regenbogen-Abenteuer, einer Einhorn-Schatzsuche mit sprechendem Zauberspiegel.</p>'+
+    var karte='<div class="einladung">'+bildTag()+'<div><h2>'+esc(name)+' wird '+esc(alter)+'!</h2><p class="unter">'+esc(Party.themaText(tour,'einladungDruck'))+'</p>'+
       '<dl><dt>Wann</dt><dd>'+esc(datumLang)+', '+esc(party.start)+' Uhr</dd><dt>Wo</dt><dd>'+esc($('treff').value)+'</dd><dt>Abholen</dt><dd>'+esc($('abholen').value)+' Uhr</dd>'+
       (Party.gaesteHinweis(party)?'<dt>Bitte</dt><dd>'+esc(Party.gaesteHinweis(party))+'</dd>':'')+'</dl>'+
       '<p class="klein">'+(antwortBis?'Bitte sagt bis '+antwortBis.toLocaleDateString('de-DE',{day:'numeric', month:'long'})+' Bescheid, ob ihr kommt.':'Bitte sagt kurz Bescheid, ob ihr kommt.')+'</p>'+qrBlock()+'</div></div>';
@@ -127,9 +129,9 @@
   }
   function urkunden(){
     var mit=urkMitNamen(), namen=mit?urkNamen():[], h='', n=Math.max(party.kinder, namen.length);
-    for(var i=0;i<n;i++) h+='<section class="blatt'+(i>0?' kopie':'')+'"><div class="urkunde"><img src="'+info.cover+'" alt=""><h2>URKUNDE</h2><div class="linie">'+(namen[i]?'<span>'+esc(namen[i])+'</span>':'')+'</div><p>gehört ab heute zu Funkels Einhorn-Helfern und hat den Regenbogen gerettet.</p>'+
+    for(var i=0;i<n;i++) h+='<section class="blatt'+(i>0?' kopie':'')+'"><div class="urkunde">'+bildTag()+'<h2>URKUNDE</h2><div class="linie">'+(namen[i]?'<span>'+esc(namen[i])+'</span>':'')+'</div><p>'+esc(Party.themaText(tour,'urkunde'))+'</p>'+
       '<p style="font-size:13pt;color:#5A5073">Auf '+esc(Party.genitiv(name))+' '+esc(alter)+'. Geburtstag am '+d.toLocaleDateString('de-DE',{day:'numeric', month:'long', year:'numeric'})+'</p>'+
-      '<div class="unterschrift"><b>Funkel</b>das Einhorn</div></div></section>';
+      '<div class="unterschrift"><b>'+esc(Party.figur(tour))+'</b>'+esc(Party.themaText(tour,'figurZusatz'))+'</div></div></section>';
     return h;
   }
 
@@ -140,7 +142,8 @@
     urkSteuer();
   }
   function textFuerChat(){
-    return name+' wird '+alter+'! 🦄\n\nWir laden zu Funkels Regenbogen-Abenteuer ein, einer Einhorn-Schatzsuche mit sprechendem Zauberspiegel.\n\n'+
+    var emo=Party.themaText(tour,'emoji');
+    return name+' wird '+alter+'!'+(emo?' '+emo:'')+'\n\n'+Party.themaText(tour,'einladungChat')+'\n\n'+
       'Wann: '+datumLang+', '+party.start+' Uhr\nWo: '+$('treff').value+'\nAbholen: '+$('abholen').value+' Uhr\n'+(Party.gaesteHinweis(party)?'Bitte mitbringen und beachten: '+Party.gaesteHinweis(party)+'\n':'')+
       '\nGebt bitte '+(antwortBis?'bis '+antwortBis.toLocaleDateString('de-DE',{day:'numeric', month:'long'})+' ':'kurz ')+'Bescheid, ob ihr kommt.';
   }
@@ -155,7 +158,7 @@
   $('link').addEventListener('click', function(){
     if(window.Konto && !Party.einladungsLink(party, plan)){ Konto.bereit(thema); return; }   // erst geschützt speichern
     var l=Party.einladungsLink(party, plan);
-    if(navigator.share){ navigator.share({title:name+' wird '+alter+'!', text:'Einladung zu '+Party.genitiv(name)+' Einhorn-Party', url:l})['catch'](function(){}); return; }
+    if(navigator.share){ navigator.share({title:name+' wird '+alter+'!', text:'Einladung zu '+Party.genitiv(name)+' '+Party.partyWort(tour), url:l})['catch'](function(){}); return; }
     try{ navigator.clipboard.writeText(l).then(function(){ toast('Link kopiert. In die Eltern-Gruppe schicken.'); }, function(){ prompt('Link kopieren:', l); }); }catch(x){ prompt('Link kopieren:', l); }
   });
   $('text').addEventListener('click', function(){

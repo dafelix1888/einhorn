@@ -520,7 +520,8 @@
       sv.hidden=true; $('s-laden').hidden=true;
       $('schranke-bild').src=WK.medien(1).bilder[0].bild;
       $('s-schranke').hidden=false; document.body.classList.add('bilder');
-      $('anmelden').onclick=function(){ WichtelKonto.anmelden($('erinnern').checked, los); };
+      messen('wichtel_signup_shown', {wo:'schranke'}, 'signup-schranke');   // UNICORN-259
+      $('anmelden').onclick=function(){ WichtelKonto.anmelden($('erinnern').checked, los, 'schranke'); };
       return;
     }
     if(window.WichtelKonto) WichtelKonto.abgleichen();

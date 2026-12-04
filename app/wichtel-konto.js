@@ -51,12 +51,14 @@
   function erinnertGemerkt(){ return !!lies('sj.wichtel.erinnern'); }
 
   // Anmelden mit dem vorhandenen Fenster aus konto.js, danach Plan abgleichen und das Häkchen speichern.
-  function anmelden(haken, weiter){
+  // wo ('plan' | 'schranke'): zählt `wichtel_signup_started`, sobald der Code angefordert wird (UNICORN-259, MAR-77).
+  function anmelden(haken, weiter, wo){
     var k=konto(); if(!k){ if(weiter) weiter(); return; }
     k.fenster('wichtel', { titel:'Bommi bleibt bei euch', vorteile:false,
       text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, kein Passwort. Habt ihr schon ein Konto von der Einhorn-Tour? Dann nehmt dieselbe Adresse.',
       wer:'<b>Eure</b> E-Mail-Adresse. Dorthin kommt der Code.',
       fertig:'Euer Plan ist jetzt im Konto.',
+      codeAngefordert: wo ? function(){ if(root.WichtelMessung) root.WichtelMessung.messen('wichtel_signup_started', {wo:wo}, 'signup-start-'+wo); } : null,
       danach:function(){ abgleichen().then(function(){ return haken ? erinnern(true) : null; }).then(function(){ if(weiter) weiter(); }); } });
   }
 

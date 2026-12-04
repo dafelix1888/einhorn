@@ -52,6 +52,13 @@ async function mock(route){
   await p.goto(B+'wichtel.html?utm_source=instagram&utm_campaign=start&pruefung=praxis'); await p.waitForSelector('#s-szenario:not([hidden])', {timeout:10000});
   await p.click('#s-szenario [data-weiter]'); await p.waitForSelector('#s-plan:not([hidden])');
   await p.click('#material'); await p.waitForSelector('#s-material:not([hidden])');
+  // UNICORN-259: nach dem Zeitplan einmal der Kasten „Bommi erinnert euch am Vorabend“, „Später“ schließt ihn
+  ok(await p.isVisible('#erinnerung'), 'Nach dem Zeitplan: Kasten zur Erinnerung sichtbar');
+  await p.waitForTimeout(700);   // Umblättern abwarten
+  ok(await p.evaluate(()=>{ const k=document.getElementById('erinnerung').getBoundingClientRect(); return k.right<=innerWidth && document.documentElement.scrollWidth<=innerWidth; }), 'Kasten ohne Überstand');
+  ok(eins(await mk(p),'wichtel_signup_shown').filter(e=>e[1].wo==='plan').length===1, 'wichtel_signup_shown mit wo plan');
+  await p.click('#erinnerung-spaeter');
+  ok(!(await p.isVisible('#erinnerung')), 'Später schließt den Kasten');
   const amz=p.locator('#kauf a.knopf').first();
   ok(await amz.count()===1, 'Material: es gibt einen Amazon-Link');
   if(await amz.count()) await amz.evaluate(a=>{ a.removeAttribute('target'); a.addEventListener('click', e=>e.preventDefault()); a.click(); });
@@ -123,10 +130,12 @@ async function mock(route){
   // Geschichte 2: Schranke, Anmeldung → signup mit familie, kanal, g1_gesehen
   await p.goto(B+'wichtel-kind.html?nr=2&ab=bilder'); await p.waitForSelector('#s-schranke:not([hidden])', {timeout:10000});
   await p.click('#anmelden');
+  ok(eins(await mk(p),'wichtel_signup_shown').filter(e=>e[1].wo==='schranke').length===1, 'Schranke: wichtel_signup_shown mit wo schranke');
   await p.waitForSelector('#kd-mail'); await p.fill('#kd-mail','familie@test.de'); await p.click('#kd-los');
   await p.waitForSelector('#kd-code'); await p.fill('#kd-code','123456'); await p.click('#kd-ok');
   await p.waitForSelector('#s-bilder:not([hidden])', {timeout:10000}); await p.waitForTimeout(800);
   l=await mk(p);
+  ok(eins(l,'wichtel_signup_started').filter(e=>e[1].wo==='schranke').length===1, 'Schranke: wichtel_signup_started mit wo schranke');
   const su=eins(l,'signup')[0];
   ok(su && su[1].herkunft==='wichtel' && su[1].produkt==='wichtel', 'signup mit herkunft und produkt wichtel');
   ok(su && /^f-[a-z0-9]{12}$/.test(su[1].familie||''), 'signup mit zufälliger familie (keine Adresse, keine Konto-ID)');
@@ -148,6 +157,21 @@ async function mock(route){
   const lq=await mk(q), s3=eins(lq,'wichtel_story_started').filter(e=>e[1].geschichte===3)[0];
   ok(s3 && s3[1].familie===fam, 'Zweites Gerät: dieselbe familie');
   ok(s3 && s3[1].pruefung==='praxis', 'Zweites Gerät: pruefung aus dem Konto');
+
+  // Gerät C (UNICORN-259): im Kasten nach dem Zeitplan anmelden → Häkchen „erinnern“ im Konto, Kasten kommt nicht wieder
+  const c3=await geraet({'sj.wichtel':{...w1, schritt:3}});
+  await c3.goto(B+'wichtel.html'); await c3.waitForSelector('#s-plan:not([hidden])', {timeout:10000});
+  await c3.click('#material'); await c3.waitForSelector('#erinnerung:not([hidden])');
+  await c3.click('#erinnerung-an');
+  await c3.waitForSelector('#kd-mail'); await c3.fill('#kd-mail','plan@test.de'); await c3.click('#kd-los');
+  await c3.waitForSelector('#kd-code'); await c3.fill('#kd-code','123456'); await c3.click('#kd-ok');
+  await c3.waitForSelector('#erinnerung', {state:'hidden', timeout:10000}); await c3.waitForTimeout(800);
+  const lc=await mk(c3);
+  ok(eins(lc,'wichtel_signup_started').filter(e=>e[1].wo==='plan').length===1, 'Kasten: wichtel_signup_started mit wo plan');
+  ok(eins(lc,'signup').length===1, 'Kasten: signup gezählt');
+  ok(db.wichtel['U-plan@test.de'] && db.wichtel['U-plan@test.de'].erinnern===true, 'Kasten: Häkchen erinnern im Konto gesetzt');
+  await c3.click('#s-material [data-zurueck]'); await c3.waitForSelector('#s-plan:not([hidden])'); await c3.click('#material'); await c3.waitForSelector('#s-material:not([hidden])');
+  ok(!(await c3.isVisible('#erinnerung')), 'Kasten kommt nur einmal');
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
