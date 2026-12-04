@@ -28,6 +28,7 @@ Damit Eltern ihre Party geschützt speichern und teilen können. Ohne diese Schr
 ## Vor dem Start für fremde Eltern
 
 - **Eigener Mailversand:** Der eingebaute Versand von Supabase schickt nur an Mitglieder des eigenen Supabase-Teams und nur wenige Mails pro Stunde. Für echte Nutzer unter Authentication → Emails → SMTP einen Anbieter eintragen (zum Beispiel Brevo, Resend, Postmark; mit Server in der EU). Bis dahin bietet die App bei gesperrtem Versand einen Notweg an („Ohne Anmeldung weiter“, Daten im Link wie früher, einen Tag lang) und meldet die Störung in der Tabelle `fehler`.
+- **Anmelde-Mail ohne Zählen (UNICORN-255, LEG-4):** Über Brevo-SMTP zählt Brevo Öffnen und Klicks. Deshalb schickt die Datenbank-Funktion `public.anmelde_mail` den Code selbst über die Brevo-API, nur als Text und ohne Link. Einschalten: SQL-Abschnitt „Anmelde-Mail ohne Zählen“ aus `supabase.sql` im SQL Editor ausführen, dann Authentication → Hooks → „Send Email hook“ → Postgres → Schema `public`, Funktion `anmelde_mail` → Speichern. Zurück: Hook ausschalten, dann gilt wieder SMTP.
 - **Datenschutz:** Hinweis zur Speicherung (E-Mail, Party-Daten, Löschung nach 30 Tagen) in die Datenschutzerklärung; Supabase als Auftragsverarbeiter (DPA im Dashboard).
 
 ## Testen

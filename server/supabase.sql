@@ -742,6 +742,56 @@ begin
   end if;
 end $$;
 
+-- Anmelde-Mail ohne Zählen (UNICORN-255, LEG-4 Fund 2): Supabase schickt den Anmelde-Code nicht mehr über
+-- Brevo-SMTP (dort zählt Brevo Öffnen und Klicks), sondern ruft diese Funktion als „Send Email Hook“ auf.
+-- Die Mail geht über die Brevo-API nur als Text (kein HTML, also kein Zähl-Pixel) und ohne Link (nichts zu klicken).
+-- Zusätzlich contactPixelTrackingConsent = false (anonym, falls Brevo das fürs Konto freischaltet).
+-- Einschalten (einmal, Felix): Authentication → Hooks → „Send Email hook“ → Postgres → public.anmelde_mail.
+-- Zurück auf SMTP: denselben Hook ausschalten. Schlüssel: brevo_api_key im Vault (wie UNICORN-31).
+-- ============================================================================================================
+
+create or replace function public.anmelde_mail_inhalt(event jsonb) returns jsonb
+language sql immutable set search_path = '' as $$
+  select jsonb_build_object(
+    'sender', jsonb_build_object('name', 'Schatzweg', 'email', 'code@schatzweg.de'),
+    'to', jsonb_build_array(jsonb_build_object(
+      'email', event->'user'->>'email',
+      'contactPixelTrackingConsent', false)),
+    'subject', 'Dein Code für Schatzweg: ' || coalesce(event->'email_data'->>'token', ''),
+    'textContent',
+      'Hallo,' || E'\n\n'
+      || 'dein Code zum Anmelden bei Schatzweg:' || E'\n\n'
+      || '    ' || coalesce(event->'email_data'->>'token', '') || E'\n\n'
+      || 'Tipp den Code in der App ein.' || E'\n\n'
+      || 'Du hast keinen Code angefordert? Dann kannst du diese Mail einfach löschen.' || E'\n\n'
+      || 'Viele Grüße' || E'\n' || 'Schatzweg',
+    'tags', jsonb_build_array('anmeldung'))
+$$;
+
+create or replace function public.anmelde_mail(event jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  schluessel text;
+begin
+  select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
+  if coalesce(btrim(schluessel), '') = '' or coalesce(event->'user'->>'email', '') = ''
+     or coalesce(event->'email_data'->>'token', '') = '' then
+    return jsonb_build_object('error', jsonb_build_object('http_code', 500, 'message', 'Anmelde-Mail nicht möglich'));
+  end if;
+  perform net.http_post(
+    url := 'https://api.brevo.com/v3/smtp/email',
+    body := public.anmelde_mail_inhalt(event),
+    headers := jsonb_build_object('api-key', btrim(schluessel), 'Content-Type', 'application/json', 'accept', 'application/json'),
+    timeout_milliseconds := 10000);
+  return '{}'::jsonb;
+exception when others then
+  return jsonb_build_object('error', jsonb_build_object('http_code', 500, 'message', 'Anmelde-Mail nicht möglich'));
+end $$;
+
+revoke all on function public.anmelde_mail(jsonb) from public, anon, authenticated;
+revoke all on function public.anmelde_mail_inhalt(jsonb) from public, anon, authenticated;
+grant execute on function public.anmelde_mail(jsonb) to supabase_auth_admin;
+=======
 -- Erinnerung am Morgen nach der Party (UNICORN-80): eine Mail an die Eltern, die feiern, mit Link zur Karte „Nach der Party“
 -- (Danke-Link für die Gäste, Feedback zur App). Einmal je Party, nie wieder. Ohne Brevo-Schlüssel passiert nichts.
 -- Gelöschte Partys sind weg (alte_partys_loeschen, Löschen in der App), bekommen also nichts.
@@ -841,3 +891,5 @@ begin
     perform cron.schedule('erinnerung-nach-party', '7 8 * * *', 'select public.erinnerung_nach_party()');
   end if;
 end $$;
+
+-- =====================================================================================================
