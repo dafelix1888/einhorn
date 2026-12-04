@@ -53,8 +53,10 @@ jobs:
           if [ "$AUTOR" != "$BESITZER" ] || [ "$QUELLE" != "$REPO" ]; then echo "Nicht vom Besitzer oder aus einem Fork: wird nie von selbst gemergt."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$KOPF" != "$SHA" ]; then echo "Inzwischen neuer Stand ($KOPF). Der nächste Testlauf entscheidet."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
 
-          # Geschützte Dateien: nur Felix mergt (UNICORN-160). Umbenennungen zählen mit dem alten und dem neuen Namen.
-          GESCHUETZT='^(\.github/|server/|tests/alle\.cjs$|tests/package(-lock)?\.json$|tests/playwright\.config|app/konto\.js$|app/wichtel-konto\.js$|app/datenschutz\.html$|app/impressum\.html$)'
+          # Geschützte Dateien: nur Felix mergt (UNICORN-160). Seit ADR-31 (UNICORN-253) nur noch die Abläufe selbst und
+          # die Test-Einstellungen. server/, Anmeldung, Datenschutz und Impressum mergen von selbst; Änderungen an Datenschutz
+          # oder Impressum prüft Legal Counsel danach (LEG-Ticket „Nachprüfung: …“). Umbenennungen zählen mit altem und neuem Namen.
+          GESCHUETZT='^(\.github/|tests/alle\.cjs$|tests/package(-lock)?\.json$|tests/playwright\.config)'
           DATEIEN=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
           TREFFER=$(echo "$DATEIEN" | grep -E "$GESCHUETZT" || true)
           if [ -n "$TREFFER" ]; then

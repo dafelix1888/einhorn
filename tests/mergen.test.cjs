@@ -27,17 +27,20 @@ const m=mergen.match(/GESCHUETZT='([^']+)'/);
 ok(!!m, 'Liste GESCHUETZT gefunden');
 if(m){
   const re=new RegExp(m[1]);
-  const geschuetzt=['.github/workflows/tests.yml','.github/workflows/neu.yml','.github/CODEOWNERS','server/supabase.sql',
-    'server/functions/pruef-anmeldung/index.ts','tests/alle.cjs','tests/package.json','tests/package-lock.json',
-    'app/konto.js','app/wichtel-konto.js','app/datenschutz.html','app/impressum.html'];
-  const frei=['app/wichtel.html','app/index.html','app/sw.js','tests/wichtel-buch.test.cjs','STATUS.md','app/themen/wichtel/material.json',
+  // ADR-31 (UNICORN-253): nur noch Abläufe und Test-Einstellungen geschützt
+  const geschuetzt=['.github/workflows/tests.yml','.github/workflows/neu.yml','.github/CODEOWNERS',
+    'tests/alle.cjs','tests/package.json','tests/package-lock.json','tests/playwright.config.cjs'];
+  const frei=['server/supabase.sql','server/functions/pruef-anmeldung/index.ts','app/konto.js','app/wichtel-konto.js','app/datenschutz.html','app/impressum.html',
+    'app/wichtel.html','app/index.html','app/sw.js','tests/wichtel-buch.test.cjs','STATUS.md','app/themen/wichtel/material.json',
     'app/konto.json','xapp/konto.js','docs/.github/x'];
   for(const p of geschuetzt) ok(re.test(p), 'geschützt: '+p);
   for(const p of frei) ok(!re.test(p), 'frei (mergt von selbst): '+p);
   // CODEOWNERS nennt dieselben Pfade
   const co=fs.readFileSync(path.join(R,'.github/CODEOWNERS'),'utf8');
-  for(const p of ['/.github/','/server/','/tests/alle.cjs','/tests/package.json','/app/konto.js','/app/wichtel-konto.js','/app/datenschutz.html','/app/impressum.html'])
+  for(const p of ['/.github/','/tests/alle.cjs','/tests/package.json'])
     ok(co.includes(p+' ')||co.includes(p+'\t'), 'CODEOWNERS: '+p);
+  for(const p of ['/server/','/app/konto.js','/app/datenschutz.html','/app/impressum.html'])
+    ok(!co.includes(p+' ') && !co.includes(p+'\t'), 'CODEOWNERS ohne '+p+' (ADR-31)');
 }
 
 const such=fs.readFileSync(path.join(R,'.github/workflows/schluessel-suche.yml'),'utf8');
