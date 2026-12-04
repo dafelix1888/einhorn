@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "id": "probe",
+ "hinweis": "Prüf-Abenteuer (UNICORN-251): nicht öffentlich, steht nicht im Katalog. Beweist, dass Planer, Generalprobe und Tour ein neues Thema nur aus Inhalten spielen. Anleitung: docs/neues-abenteuer.md.",
+ "titel": "Prüf-Abenteuer",
+ "untertitel": "Nur zum Testen, nicht öffentlich",
+ "kurz": "Zwei Stationen mit Platzhaltern. Prüft, ob ein neues Abenteuer ohne Änderung am Code läuft.",
+ "alter": "3 bis 6 Jahre",
+ "kinder": { "min": 2, "max": 12, "standard": 4 },
+ "dauer": { "minuten": 15, "text": "etwa 15 Minuten", "stationenMinuten": 10, "meterProMinute": 35 },
+ "strecke": { "standard": 300, "min": 100, "max": 800, "text": "100 bis 800 m" },
+ "stationenAnzahl": 2,
+ "appName": "Prüf-Spiegel",
+ "partyName": "Prüf-Party",
+ "speicher": "sj.probe",
+ "spiel": {
+  "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“.",
+  "skala": "Prüfskala",
+  "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
+  "foto": "Alle Prüfer zusammen.",
+  "fotoName": "Prüfer",
+  "farbeGo": "Gefunden, weiter",
+  "ende": "Alle bekommen den kleinen Schatz.",
+  "probe": "Hallo, ich bin Prüfi. Ich prüfe den Spiegel.",
+  "stimmeHoch": "Prüfi-hoch"
+ },
+ "stimmen": { "live": { "rolle": "pruefi" } },
+ "figuren": [
+  { "id": "pruefi", "name": "Prüfi", "rolle": "Hauptfigur", "text": "Platzhalter-Figur. Spricht mit der Computerstimme aus dem Spiegel.", "bild": "themen/probe/figuren/pruefi.svg" }
+ ],
+ "varianten": {
+  "a": { "name": "Draußen", "kurz": "Ihr lauft zwei Orte ab, das Tablet führt per GPS.", "braucht": "Nur das Tablet", "bild": "draussen", "draussen": true },
+  "c": { "name": "Drinnen", "kurz": "Zwei Räume, jeder Raum ist eine Station.", "braucht": "Nur das Tablet", "bild": "drinnen", "st": { "1": { "wo": "Küche" } } }
+ },
+ "stationen": [
+  {
+   "name": "Haustür",
+   "wo": "Start, braucht keinen Punkt",
+   "kind": "plain",
+   "arc": "eins",
+   "pic": "kreis",
+   "title": "Prüfis Gruß",
+   "say": "Hallo, ich bin Prüfi. Heute prüfen wir zusammen den Spiegel.",
+   "task": "Alle winken einmal. Danach „Los geht's“ tippen.",
+   "go": "Los geht's",
+   "ort": { "typ": "start" },
+   "planer": { "was": "Prüfi sagt Hallo, alle winken.", "ort": "Vor eurer Haustür." }
+  },
+  {
+   "name": "Ziel",
+   "wo": "Am Ende des Wegs",
+   "kind": "plain",
+   "arc": "zwei",
+   "pic": "stern",
+   "seek": "Jetzt geht es zum Ziel.",
+   "title": "Geschafft",
+   "say": "Ihr habt das Ziel gefunden. Die Prüfung ist bestanden!",
+   "task": "Den kleinen Schatz holen. Dann „Fertig“ tippen.",
+   "go": "Fertig",
+   "ort": { "typ": "bank", "anteil": 1, "ende": true },
+   "ansage": "Das Ziel ist {an}.",
+   "planer": { "was": "Prüfi gratuliert, dann kommt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs.", "versteck": "Kleine Kiste" }
+  }
+ ],
+ "vorbereitung": {
+  "regel": "Nur das Nötigste: das Tablet.",
+  "noetig": [ { "x": "Tablet oder Handy, startklar", "wofuer": "Der Spiegel für die ganze Tour", "notfalls": "„Startklar“ prüft es." } ],
+  "extras": [],
+  "gemeinsam": [ { "t": "Packen: bei der Gruppe", "items": ["Tablet"] } ],
+  "variante": { "a": [ { "t": "Packen: Ziel", "items": ["Kleine Kiste mit dem Schatz (Station 2)"] } ], "c": [ { "t": "Packen: Küche", "items": ["Kleine Kiste mit dem Schatz (Station 2)"] } ] },
+  "basteln": []
+ },
+ "gaben": [ { "i": "ende", "was": "Kleiner Schatz", "wie": "Am Ziel öffnen.", "art": "Schatz" } ],
+ "utensilien": [],
+ "zeitplan": { "stationen": [0, 8], "ende": 15 },
+ "texte": {
+  "start": "Tippt auf den Knopf. Dann wacht der Spiegel auf und führt euch zu zwei Stationen.",
+  "ende": "Die Prüfung ist bestanden. Danke, ihr Prüfer!",
+  "heim": "Jetzt geht es nach Hause.",
+  "heim2": "Ihr seid zu Hause. Bis zum nächsten Abenteuer!",
+  "foto": "Prüfis Prüfer",
+  "urkunde": "hat die Prüfung bestanden."
+ },
+ "erzaehler": { "kaka": {}, "kakaNein": {}, "figuren": {}, "reihe": [], "kern": {}, "leise": [], "also": {}, "gag": {}, "neinKern": {} },
+ "info": {
+  "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Spiegel aufwecken“ tippen"]] },
+  "0.0": { "a": [["Tun", "Alle winken"], ["Weiter", "„Los geht's“ tippen"]] },
+  "w1": { "a": [["Tun", "Zum Ziel laufen"]] },
+  "1.0": { "a": [["Tun", "Schatz holen"], ["Weiter", "„Fertig“ tippen"]] },
+  "ende": { "a": [["Tun", "Schatz verteilen"]] },
+  "heim": { "a": [["Tun", "Nach Hause gehen"]] },
+  "heim.ende": { "a": [["Tun", "Fertig"]] }
+ }
+}

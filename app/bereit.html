@@ -105,7 +105,7 @@
     h+=zeile('sperre','Bildschirm bleibt an','Bildschirmsperre ausschalten. Apple: Einstellungen, Anzeige & Helligkeit, Automatische Sperre „Nie“. Android: Einstellungen, Display, Bildschirm-Timeout auf die längste Zeit.',
       zustand.sperre===true ? '' : '<button type="button" class="knopf klein mittel" id="sperre">Ist so</button>');
     // „Nicht stören“ (UNICORN-106): Anrufe und Mitteilungen unterbrechen Funkel sonst mitten im Satz
-    h+=zeile('stoeren','Nicht stören ist an','Sonst unterbrechen Anrufe und Mitteilungen Funkel mitten im Satz. Apple: Kontrollzentrum öffnen, „Fokus“ → „Nicht stören“. Android: von oben wischen, „Bitte nicht stören“ antippen.',
+    h+=zeile('stoeren','Nicht stören ist an','Sonst unterbrechen Anrufe und Mitteilungen '+Party.figur(tour)+' mitten im Satz. Apple: Kontrollzentrum öffnen, „Fokus“ → „Nicht stören“. Android: von oben wischen, „Bitte nicht stören“ antippen.',
       zustand.stoeren===true ? '' : '<button type="button" class="knopf klein mittel" id="stoeren">Ist an</button>');
     $('liste').innerHTML=h;
     var offen=Object.keys(zustand).filter(function(k){ return aktiv(k) && zustand[k]!==true; }).length;
@@ -150,7 +150,8 @@
     return e;
   }
   function benoetigt(){
-    var st=spielStand(), f={}; f[erzaehler()]=1; if(st && st.erzJe) Object.keys(st.erzJe).forEach(function(k){ f[st.erzJe[k]]=1; });
+    if(!(tour && tour.stimmen && tour.stimmen.pakete)) return [];   // Thema ohne Aufnahmen: Computerstimme, nichts zu laden (UNICORN-251)
+    var st=spielStand(), f={}; if(Erzaehler.gibt(tour)){ f[erzaehler()]=1; if(st && st.erzJe) Object.keys(st.erzJe).forEach(function(k){ f[st.erzJe[k]]=1; }); }
     return ['basis'].concat(Object.keys(f));
   }
   // Zeile „So spielt ihr“: Spielart und Erzähler. Eltern ändern es in der Party, das Tablet mit Link im Spiel unter „Einrichten“.
@@ -180,7 +181,8 @@
       zustand.offline=false; details.keinNetz=true; details.on={ zustand:'offen', text:'Dieser Browser kann die Schatzsuche nicht speichern. Safari oder Chrome nutzen.' }; zeichnen(); return;
     }
     if(location.protocol==='https:') try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
-    fetch(tour.stimmen.pakete.index).then(function(r){ return r.json(); }).then(function(ix){
+    var pk=tour.stimmen && tour.stimmen.pakete;
+    (pk ? fetch(pk.index).then(function(r){ return r.json(); }) : Promise.resolve({})).then(function(ix){
       return new Promise(function(ok){ vorhanden(ok); }).then(function(da){
         var pakete=benoetigt();
         details.fehlendePakete=pakete.filter(function(p){ return Object.keys(ix[p]||{}).some(function(k){ return !da[k]; }); });

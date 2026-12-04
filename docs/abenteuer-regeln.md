@@ -73,8 +73,8 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | A4 | `tests/konto.test.cjs`, `tests/wichtel-konto.test.cjs` |
 | A5 | `tests/kopf.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | A6 | `tests/wichtel-recht.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
-| B1 | `tests/wortliste.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
-| B2 | `tests/wortliste.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
+| B1 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
+| B2 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | C0 | `tests/basis.test.cjs` |
 | C1 | `tests/basis.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | C2 | `tests/basis.test.cjs` |

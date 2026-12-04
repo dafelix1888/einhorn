@@ -34,7 +34,7 @@ $FF -f lavfi -i "color=c=0xFCFAEF:s=720x1280:r=30:d=6.2" -i $W/muster/bommi-vorl
 [1:v]scale=560:1003,setsar=1[bo];[0:v][bo]overlay=x=80:y=258,\
 drawtext=fontfile=$FONT:text='8 Wichtelgeschichten':fontsize=54:fontcolor=0x9E2B25:x=(w-text_w)/2:y=80,\
 drawtext=fontfile=$FONT:text='statt 24 Tage Stress':fontsize=46:fontcolor=0x4E6B2E:x=(w-text_w)/2:y=152,\
-drawtext=fontfile=$FONT:text='Gratis auf':fontsize=40:fontcolor=0x5A3E2B:x=(w-text_w)/2:y=232,\
+drawtext=fontfile=$FONT:text='Kostenlos auf':fontsize=40:fontcolor=0x5A3E2B:x=(w-text_w)/2:y=232,\
 drawtext=fontfile=$FONT:text='schatzweg.de':fontsize=72:fontcolor=0x9E2B25:x=(w-text_w)/2:y=284,\
 setsar=1,format=yuv420p" -t 6.2 -c:v libx264 -preset veryfast -crf 16 "$TMP/s9.mp4"
 

@@ -24,6 +24,7 @@
  },
  "stationenAnzahl": 7,
  "appName": "Funkels Zauberspiegel",
+ "partyName": "Einhorn-Party",
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm (UNICORN-249). Der Name der Hauptfigur kommt aus „figuren“.",
   "skala": "Einhornskala",
@@ -1428,7 +1429,13 @@
   "ende2": "Jetzt machen wir Fridolins grauen Bau bunt. Klebt eure Sticker darauf, dann erscheint der Schatz!",
   "heim": "Jetzt geht es nach Hause. Hüpft wie kleine Einhörner! Ich zähle eure Sprünge bis zur Haustür.",
   "heim2": "Ihr seid zu Hause! Danke, ihr Einhorn-Helfer. Bis zum nächsten Abenteuer!",
-  "foto": "Funkels Einhorn-Helfer"
+  "foto": "Funkels Einhorn-Helfer",
+  "einladung": "Eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
+  "einladungDruck": "Komm mit auf Funkels Regenbogen-Abenteuer, einer Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
+  "einladungChat": "Wir laden zu Funkels Regenbogen-Abenteuer ein, einer Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
+  "urkunde": "gehört ab heute zu Funkels Einhorn-Helfern und hat den Regenbogen gerettet.",
+  "figurZusatz": "das Einhorn",
+  "emoji": "🦄"
  },
  "erzaehler": {
   "kaka": {

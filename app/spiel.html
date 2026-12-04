@@ -1389,6 +1389,10 @@ function css(v){ return 'var('+v+')'; }
 function bogenSVG(found, such, cls){ return FORTSCHRITT.svg(found, such, cls); }   // zeichnet das Thema
 /* Bilder der Stationen (PIC, SPUR) liefert das Thema: themen/<thema>/bilder.js, geladen von tour-laden.js (UNICORN-247) */
 var PIC=(window.THEMA_BILDER||{}).PIC||{}, SPUR=(window.THEMA_BILDER||{}).SPUR||{};
+// Zwei Bilder braucht jedes Thema (UNICORN-251): PIC.figur (Hauptfigur: Kompass, Schatz, zu Hause) und PIC.start (schlafender Spiegel).
+// Einhorn nennt sie noch „einhorn“ und „horn“. Fehlen sie, steht das Bild der Hauptfigur aus tour.json „figuren“ da.
+if(!PIC.figur) PIC.figur=PIC.einhorn || function(){ return HAUPT.bild ? '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="'+String(FIG).replace(/[&<>"]/g,'')+'"><image href="'+HAUPT.bild+'" width="200" height="200"/></svg>' : ''; };
+if(!PIC.start) PIC.start=PIC.horn || PIC.figur;
 window.__BILDER={PIC:PIC, SPUR:SPUR};   // für Tests
 
 /* ---------- Ton, Stimme, Bildschirm ---------- */
@@ -1528,14 +1532,14 @@ var paketeGeladen={};
 function benoetigteErzaehler(){ var s={}; s[state.erz]=1; Object.keys(state.erzJe||{}).forEach(function(k){ s[state.erzJe[k]]=1; }); return Object.keys(s); }
 function clipsVomServer(){                 // Stimmen-Pakete: Geschichte plus nur die gewählten Erzähler (statt aller 33 MB)
   if(!window.fetch || location.protocol==='file:') return;
-  var p=TOUR.stimmen.pakete;
+  var p=TOUR.stimmen && TOUR.stimmen.pakete;
   function holen(u){
     if(paketeGeladen[u]) return; paketeGeladen[u]=true;
     fetch(u,{cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(o){
       var n=clipsImport(o,true); if(n){ renderClips(); render(); }
     })['catch'](function(){ delete paketeGeladen[u]; });
   }
-  if(!p){ holen(TOUR.stimmen.datei); return; }
+  if(!p){ if((TOUR.stimmen||{}).datei) holen(TOUR.stimmen.datei); return; }   // ohne Pakete und Datei: Computerstimme (UNICORN-251)
   fetch(p.index,{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(ix){   // nur Pakete holen, in denen etwas fehlt oder neu ist
     ['basis'].concat(benoetigteErzaehler()).forEach(function(f){
       var e=ix[f]||{}, fehlt=Object.keys(e).some(function(k){ var c=clips[k]; return !c || (!c.eigen && e[k] && c.h!==e[k]); });
@@ -2013,11 +2017,10 @@ function renderProtokoll(){
 
 /* ---------- Gruppenfoto mit Rahmen ---------- */
 var fotoStrom=null, fotoSeite='environment', fotoBlob=null;
-function fotoRahmenSVG(w,h,ohneText){        // Regenbogen oben, Funkel unten links, Banner unten – alles an der kürzeren Seite bemessen
-  var m=Math.min(w,h), r0=m*0.26, cx=w/2, cy=m*0.30, out='', farben=['--rot','--rotorange','--orange','--gelb','--hellgruen','--gruen','--tuerkis','--blau','--indigo'];
-  var sw=r0*0.075;
-  farben.forEach(function(f,i){ var r=r0-i*sw*1.15; out+='<path d="M'+(cx-r)+' '+cy+' A'+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="'+farbe(f)+'" stroke-width="'+sw+'" stroke-linecap="round"/>'; });
-  var ein=PIC.einhorn().replace(/var\((--[a-z-]+)\)/g, function(m2,v){ return farbe(v); }).replace('<svg ', '<svg x="'+(m*0.03)+'" y="'+(h-m*0.30)+'" width="'+(m*0.27)+'" height="'+(m*0.27)+'" ').replace(/class="inkfill"/g,'fill="'+farbe('--ink')+'"');
+function fotoRahmenSVG(w,h,ohneText){        // Schmuck oben aus dem Thema (Einhorn: Regenbogen), Hauptfigur unten links, Banner unten – alles an der kürzeren Seite bemessen
+  var m=Math.min(w,h), out='', oben=(window.THEMA_BILDER||{}).FOTO_OBEN;   // UNICORN-256: ohne FOTO_OBEN bleibt oben frei
+  if(typeof oben==='function') try{ out+=oben(w,h,farbe)||''; }catch(e){}
+  var ein=PIC.figur().replace(/var\((--[a-z-]+)\)/g, function(m2,v){ return farbe(v); }).replace('<svg ', '<svg x="'+(m*0.03)+'" y="'+(h-m*0.30)+'" width="'+(m*0.27)+'" height="'+(m*0.27)+'" ').replace(/class="inkfill"/g,'fill="'+farbe('--ink')+'"');
   var b=fotoBanner(w,h);
   out+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="'+(b.h/2)+'" fill="rgba(255,255,255,.88)"/>';
   if(!ohneText) out+='<text x="'+(b.x+b.w/2)+'" y="'+(b.y+b.h*0.66)+'" text-anchor="middle" font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="800" font-size="'+b.fs+'" fill="'+farbe('--magic-deep')+'">'+FOTO_TEXT+'</text>';
@@ -2462,13 +2465,13 @@ function render(keepPic){
   kopfZeigen(found);
 
   var title, pic='', tap=false;
-  if(ph==='start'){ title='Der Spiegel schläft'; pic=PIC.horn(); }
-  else if(ph==='end'){ title='Der Schatz erscheint!'; pic=PIC.einhorn(); }
-  else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : 'Hüpft nach Hause!'; pic = state.step>=1 ? PIC.einhorn() : ''; }
+  if(ph==='start'){ title='Der Spiegel schläft'; pic=PIC.start(); }
+  else if(ph==='end'){ title='Der Schatz erscheint!'; pic=PIC.figur(); }
+  else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : 'Hüpft nach Hause!'; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
   else if(st.kind==='plain'){ title=st.title; pic=PIC[st.pic](); }
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic=PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
-  else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : st.pic==='pfote' ? PIC.pfote() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne(css('--gelb')); }
+  else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : st.pic && PIC[st.pic] ? PIC[st.pic]() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne ? PIC.sonne(css('--gelb')) : PIC.figur(); }   // Bild der Station aus dem Thema (UNICORN-256)
   else { var sp=st.steps[state.step]; title=sp.title; pic = sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
   $('scene-title').textContent=title;
   $('scene-say').textContent = (ph==='scene' && st.kind==='wahl' && state.step===0 && trackMsg) ? trackMsg : aktText();
@@ -2653,6 +2656,7 @@ function erzAufgaben(){                  // alle Aufgaben, die ein Erzähler vor
 }
 function renderErz(){
   var w=$('erz-wahl'); if(!w) return;
+  if(!ERZ_REIHE.length){ var ke=$('k-erz'); if(ke) ke.hidden=true; return; }   // Thema ohne Erzähler: die Hauptfigur liest selbst vor (UNICORN-251)
   if(!w.childNodes.length){
     w.innerHTML=ERZ_REIHE.map(function(f){ var sv=document.querySelector('#kaka svg[data-figur="'+f+'"]');
       return '<div class="erz-k" role="button" tabindex="0" data-erz="'+f+'" aria-pressed="false"><span class="ava">'+(sv?sv.outerHTML.replace(' hidden=""','').replace(' hidden>','>').replace(/(id="|url\(#)kk-(braun|kittel|wolke)/g,'$1ava-$2'):'')+'</span><b>'+esc(ERZ[f].kurz)+'</b><small>'+esc(ERZ[f].was)+'</small><button type="button" class="erz-hoer" data-hoer="'+f+'">Anhören</button></div>'; }).join('');
@@ -3081,7 +3085,7 @@ $('btn-import').addEventListener('click', function(){
 window.addEventListener('hashchange', function(){ zeige(location.hash==='#einrichten'?'setup':'tour'); });
 
 /* ---------- Start ---------- */
-$('kompass').innerHTML=PIC.einhorn();
+$('kompass').innerHTML=PIC.figur();
 fuelleStimmen(); renderClips(); renderListe(); renderProtokoll();
 if(kannSprechen){ try{ speechSynthesis.addEventListener('voiceschanged', fuelleStimmen); }catch(e){ try{ speechSynthesis.onvoiceschanged=fuelleStimmen; }catch(e2){} } }
 render();
