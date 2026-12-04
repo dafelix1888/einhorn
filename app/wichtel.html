@@ -59,6 +59,8 @@
   .konto label { display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-top:6px; }
   .konto input { width:22px; height:22px; margin:1px 0 0; accent-color:var(--akzent); flex:0 0 auto; }
   section .hinweis { margin:10px 0; }
+  .erinnerung b { display:block; font-size:1.02rem; } .erinnerung p { margin:6px 0 0; } .erinnerung .klein { color:var(--leise); font-size:.86rem; } .erinnerung a { color:inherit; }
+  .erinnerung-knoepfe { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin-top:10px; }   /* UNICORN-259 */
   .home-hinweis p { margin:6px 0 0; } .home-hinweis b { display:block; } .teilen-zeichen { vertical-align:-3px; }
     h3 { font-size:1.08rem; margin:1.1em 0 .3em; }
   ul.kauf, ul.bast { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:8px; }
@@ -271,6 +273,13 @@
   <!-- Schritt 4: Material besorgen (UNICORN-137) -->
   <section id="s-material" data-schritt="4" hidden>
     <h2 tabindex="-1">Material besorgen</h2>
+    <!-- Erinnerung gleich nach dem Zeitplan anbieten (UNICORN-259, MAR-77): einmal, nicht vorausgewählt, „Später“ lässt die Schranke vor Geschichte 2 stehen -->
+    <div class="hinweis erinnerung" id="erinnerung" role="region" aria-labelledby="erinnerung-titel" hidden>
+      <b id="erinnerung-titel">Bommi erinnert euch am Vorabend</b>
+      <p>Einmal anmelden, dann kommt am Abend vor jeder Geschichte eine Mail. So verpasst ihr keine.</p>
+      <p class="klein">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit. <a href="datenschutz.html#bommi">Datenschutz</a></p>
+      <div class="erinnerung-knoepfe"><button class="knopf mittel" type="button" id="erinnerung-an">Anmelden</button><button class="textknopf" type="button" id="erinnerung-spaeter">Später</button></div>
+    </div>
     <!-- Kurz statt lang (UNICORN-208): Material-Weg als Zeile mit „Ändern“ wie in „Vorbereiten“, Basteln je Geschichte zum Aufklappen -->
     <div class="weg-zeile"><span id="mat-weg-text"></span><button class="textknopf" type="button" id="mat-weg-aendern" aria-expanded="false" aria-controls="wege">Ändern</button></div>
     <div class="wahlkarten" id="wege" role="group" aria-label="Material-Weg" hidden></div>
@@ -471,7 +480,7 @@
     var n=+ziel.s, vorher=still ? n : wahl.schritt;
     if(!still){
       if(n===3 && vorher===2) messen('wichtel_package_chosen', {anzahl:wahl.nr.length, material:wahl.szenario}, 'paket');
-      if(vorher===3 && n>3) messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan');
+      if(vorher===3 && n>3){ messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan'); erinnerungAnbieten(); }
     }
     if(n===4) messen('wichtel_shopping_list_opened', {}, 'liste');
     if(n===6 && ziel.nr) wahl.vorbNr=+ziel.nr;
@@ -673,6 +682,19 @@
   function gespielt(){ try{ return JSON.parse(localStorage.getItem('sj.wichtel.gespielt')||'[]')||[]; }catch(e){ return []; } }
   function geschichte(nr){ return G.geschichten.filter(function(g){ return g.nr===nr; })[0]||{}; }
   // Konto (UNICORN-144): angemeldet → Adresse und Häkchen „Bommi darf mich erinnern“, sonst kurzer Hinweis.
+  // Erinnerung gleich nach dem Zeitplan (UNICORN-259, MAR-77): Kasten oben in „Material besorgen“, je Gerät einmal.
+  // Nur ohne Anmeldung. „Später“ schließt ihn, die Schranke vor Geschichte 2 bleibt. Anmelden setzt das Häkchen „erinnern“.
+  var ERINNERUNG='sj.wichtel.erinnerung-angeboten';
+  function erinnerungAnbieten(){
+    var k=$('erinnerung'), WKo=window.WichtelKonto; if(!k) return;
+    if(!WKo || !window.Konto || !Konto.aktiv() || WKo.angemeldet()) return;
+    try{ if(localStorage.getItem(ERINNERUNG)) return; localStorage.setItem(ERINNERUNG, String(Date.now())); }catch(e){}
+    k.hidden=false;
+    messen('wichtel_signup_shown', {wo:'plan'}, 'signup-plan');
+    function zu(){ k.hidden=true; kontoZeichnen(); }
+    $('erinnerung-spaeter').onclick=zu;
+    $('erinnerung-an').onclick=function(){ WKo.anmelden(true, zu, 'plan'); };
+  }
   function kontoZeichnen(){
     var e=$('konto-zeile'), a=$('anmelden-zeile'), WKo=window.WichtelKonto; if(!e) return;
     if(a) a.hidden=true;

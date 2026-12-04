@@ -428,6 +428,7 @@
         var m=dlg.querySelector('#kd-mail').value.trim(), b=dlg.querySelector('#kd-los');
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ dlg.querySelector('#kd-f').textContent='Bitte eine E-Mail-Adresse eingeben.'; return; }
         b.disabled=true; b.textContent='Schickt …'; email=m; schreib('sj.konto.email', m);
+        if(opt.codeAngefordert) try{ opt.codeAngefordert(); }catch(e){}   // Messpunkt „Code angefordert“ (UNICORN-259)
         codeSchicken(m).then(function(){ schritt2(); }, function(e){ b.disabled=false; b.textContent='Code schicken';
           if(technisch(e)){ stoerung(e); return; }
           dlg.querySelector('#kd-f').textContent='Das ging nicht. Bitte die E-Mail-Adresse prüfen.'; });
