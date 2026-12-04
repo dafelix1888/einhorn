@@ -741,3 +741,103 @@ begin
     perform cron.schedule('wichtel-feedback', '7 9 * * *', 'select public.wichtel_feedback()');
   end if;
 end $$;
+
+-- Erinnerung am Morgen nach der Party (UNICORN-80): eine Mail an die Eltern, die feiern, mit Link zur Karte „Nach der Party“
+-- (Danke-Link für die Gäste, Feedback zur App). Einmal je Party, nie wieder. Ohne Brevo-Schlüssel passiert nichts.
+-- Gelöschte Partys sind weg (alte_partys_loeschen, Löschen in der App), bekommen also nichts.
+-- Nur mit eigenem Häkchen (UNICORN-254, LEG-3): „Schickt mir am Morgen nach der Party eine Mail …“ in „Mein Bereich“, nie
+-- vorausgewählt. nachher_mail_seit = ob und seit wann es gesetzt ist (kommt beim Speichern der Party mit). Abbestellen ohne
+-- Anmeldung über den Link „Keine Mails mehr“ (abbestellen.html?p=<abmelde>) setzt nachher_abbestellt; wer das Häkchen danach
+-- selbst wieder setzt, bekommt die Mail wieder. Rechtsgrundlage: Einwilligung (Datenschutz Abschnitt 2, „Mail nach der Party“).
+-- Erst einspielen, wenn Felix den PR gemergt hat. Die Spalten sind schon vorher da (die App schickt nachher_mail_seit mit).
+alter table public.parties add column if not exists erinnert_am timestamptz;
+alter table public.parties add column if not exists nachher_mail_seit timestamptz;
+alter table public.parties add column if not exists nachher_abbestellt timestamptz;
+alter table public.parties add column if not exists abmelde uuid not null default gen_random_uuid();
+create unique index if not exists parties_abmelde on public.parties (abmelde);
+
+create or replace function public.erinnerung_nach_party(nur uuid default null) returns integer
+language plpgsql security definer set search_path = public as $$
+declare
+  schluessel text;
+  r record;
+  n int := 0;
+  link text;
+  ab text;
+  gestern date := (now() at time zone 'Europe/Berlin')::date - 1;
+begin
+  select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
+  if coalesce(btrim(schluessel), '') = '' then return 0; end if;
+  for r in
+    select p.id, p.thema, p.abmelde, u.email
+    from public.parties p join auth.users u on u.id = p.owner
+    where p.datum = gestern and p.erinnert_am is null and coalesce(u.email, '') <> ''
+      and p.nachher_mail_seit is not null and p.nachher_abbestellt is null
+      and (nur is null or p.id = nur)
+    order by p.id
+    limit 100   -- Brevo erlaubt 300 Mails am Tag, auch für Login-Codes und Wichtel-Mails
+  loop
+    begin
+      -- Erst merken, dann schicken: lieber eine Mail zu wenig als zwei.
+      update public.parties set erinnert_am = now() where id = r.id and erinnert_am is null;
+      if not found then continue; end if;
+      link := 'https://schatzweg.de/app/party.html?thema=' || r.thema
+        || '&utm_source=mail&utm_medium=email&utm_campaign=erinnerung-nach-party#nach-der-party';
+      ab := 'https://schatzweg.de/app/abbestellen.html?p=' || r.abmelde;
+      perform net.http_post(
+        url := 'https://api.brevo.com/v3/smtp/email',
+        body := jsonb_build_object(
+          'sender', jsonb_build_object('name', 'Schatzweg', 'email', 'code@schatzweg.de'),
+          'to', jsonb_build_array(jsonb_build_object('email', r.email)),
+          'subject', 'Wie war eure Schatzsuche?',
+          'textContent', 'Hallo,' || E'\n\n'
+            || 'wir hoffen, die Schatzsuche gestern war ein Fest! Wenn ihr mögt, schickt den Gast-Eltern noch ein Danke mit Funkels Urkunde für jedes Kind. Und sagt uns in einer Minute, wie es war.' || E'\n\n'
+            || 'Zur Party: ' || link || E'\n\n'
+            || 'Diese Mail kommt nur einmal, weil ihr das Häkchen gesetzt habt. 30 Tage nach der Party löschen wir eure Party von selbst.' || E'\n\n'
+            || 'Schatzweg' || E'\n\n'
+            || 'Keine Mails mehr: ' || ab,
+          'htmlContent', '<div style="font-family:sans-serif;font-size:16px;line-height:1.5;max-width:520px">'
+            || '<p>Hallo,</p><p>wir hoffen, die Schatzsuche gestern war ein Fest! Wenn ihr mögt, schickt den Gast-Eltern noch ein Danke mit Funkels Urkunde für jedes Kind. Und sagt uns in einer Minute, wie es war.</p>'
+            || '<p><a href="' || link || '" style="display:inline-block;background:#7b4bb7;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none">Zur Party</a></p>'
+            || '<p style="font-size:13px;color:#777">Diese Mail kommt nur einmal, weil ihr das Häkchen gesetzt habt. 30 Tage nach der Party löschen wir eure Party von selbst.</p>'
+            || '<p>Schatzweg</p>'
+            || '<p style="font-size:13px;color:#777"><a href="' || ab || '" style="color:#777">Keine Mails mehr</a></p></div>',
+          'tags', jsonb_build_array('erinnerung-nach-party')),
+        headers := jsonb_build_object('api-key', btrim(schluessel), 'Content-Type', 'application/json', 'accept', 'application/json'),
+        timeout_milliseconds := 10000);
+      n := n + 1;
+    exception when others then
+      null;   -- eine fehlerhafte Mail hält die anderen nicht auf
+    end;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.erinnerung_nach_party(uuid) from public, anon, authenticated;
+
+-- „Keine Mails mehr“ aus der Mail (UNICORN-254): ohne Anmeldung, nur mit dem Schlüssel. Liefert true, wenn es ihn gibt.
+create or replace function public.party_abbestellen(t uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.parties set nachher_abbestellt = coalesce(nachher_abbestellt, now()) where abmelde = t;
+  return found;
+end $$;
+revoke all on function public.party_abbestellen(uuid) from public;
+grant execute on function public.party_abbestellen(uuid) to anon, authenticated;
+
+-- Wer das Häkchen selbst neu setzt (neuer Zeitpunkt), bekommt die Mail wieder.
+create or replace function public.party_wieder_erinnern() returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.nachher_mail_seit is not null and new.nachher_mail_seit is distinct from old.nachher_mail_seit then new.nachher_abbestellt := null; end if;
+  return new;
+end $$;
+drop trigger if exists party_wieder_erinnern on public.parties;
+create trigger party_wieder_erinnern before update on public.parties for each row execute function public.party_wieder_erinnern();
+
+-- Täglich um 9:07 Uhr deutscher Zeit (8:07 UTC, Winterzeit)
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'erinnerung-nach-party';
+    perform cron.schedule('erinnerung-nach-party', '7 8 * * *', 'select public.erinnerung_nach_party()');
+  end if;
+end $$;

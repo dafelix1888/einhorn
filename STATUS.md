@@ -194,7 +194,7 @@ Ziel: fremde Eltern planen und spielen ohne Hilfe; Gate bis 6. Dezember 2026: 20
 - **UNICORN-76 Eine Generalprobe:** draußen ist Schritt 3 die Generalprobe (`Party.probeStand`, Route geändert → Haken wieder offen); „Generalprobe am Vortag“ nur noch drinnen.
 - **UNICORN-77/78:** Stichpunkte Station 5 in der richtigen Reihenfolge; Ortsreste vom Original-Geburtstag entfernt, geplanter Ort hat Vorrang.
 - **UNICORN-79 Messung:** Generalprobe meldet `probe_started` statt `activated`; Ende meldet `completed` (MAR-69).
-- **UNICORN-80 Erinnerungs-Mail nach der Party:** Entwurf PR #189, nicht in Supabase eingespielt, wartet auf Felix.
+- **UNICORN-80 Erinnerungs-Mail nach der Party:** PR #370 (mit UNICORN-254, LEG-3): nur mit eigenem Häkchen in „Mein Bereich“ (`parties.nachher_mail_seit`), Link „Keine Mails mehr“ (`abbestellen.html?p=`, `party_abbestellen`). Geschützte Dateien, Felix mergt; danach SQL-Block aus `server/supabase.sql` einspielen. Voller Name im Impressum kommt aus dem GitHub-Secret `IMPRESSUM_NAME` (Handgriff Felix).
 - Test `konto.test.cjs` („Funkel spricht gleich los“) wackelte auf GitHub, wartet jetzt auf den Start der Wiedergabe.
 
 **16. November abends, UNICORN-116:** Danke-Seite belegt den Namen für die Urkunde mit dem Vornamen aus der Zusage vor (gleicher Schlüssel wie die Einladung, `sj.antwort.<k>` auf demselben Gerät, nur bei Zusage), änderbar. Test in `danke.test.cjs`. Service Worker v84.

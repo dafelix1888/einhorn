@@ -18,13 +18,14 @@
 <body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176, UNICORN-205): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
 <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
-<!-- Abbestell-Link aus den Bommi-Mails (UNICORN-139): ?t=<Schlüssel>. Ohne Anmeldung, ein Klick genügt. -->
+<!-- Abbestell-Link aus den Bommi-Mails (UNICORN-139): ?t=<Schlüssel>; aus der Mail nach der Party (UNICORN-254): ?p=<Schlüssel>.
+     Ohne Anmeldung, ein Klick genügt. -->
 <main>
   <div class="karte" id="karte" aria-live="polite">
     <h1 id="titel">Einen Moment …</h1>
     <p id="text"></p>
   </div>
-  <p class="leise">Ihr könnt die Erinnerungen jederzeit wieder einschalten: bei Bommi unter „Vorbereiten“, Häkchen „Bommi darf mich erinnern“. <a href="datenschutz.html#bommi">Datenschutz</a></p>
+  <p class="leise" id="wieder">Ihr könnt die Erinnerungen jederzeit wieder einschalten: bei Bommi unter „Vorbereiten“, Häkchen „Bommi darf mich erinnern“. <a href="datenschutz.html#bommi">Datenschutz</a></p>
 </main>
 <script src="konto.js"></script>
 <script src="kopf.js"></script>
@@ -39,6 +40,17 @@ if(window.Kopf && window.Konto) Kopf.anmelden=function(){ Konto.fenster('wichtel
 (function(){
   'use strict';
   function zeig(t, x){ document.getElementById('titel').textContent=t; document.getElementById('text').textContent=x; }
+  var pm=/[?&]p=([0-9a-fA-F-]{36})(&|$)/.exec(location.search);
+  if(pm){
+    var w=document.getElementById('wieder');
+    if(w) w.innerHTML='Ihr könnt die Mail wieder einschalten: in „Mein Bereich“ bei eurer Party, Häkchen „Schickt mir am Morgen nach der Party eine Mail“. <a href="datenschutz.html#nach-der-party">Datenschutz</a>';
+    if(!window.Konto || !Konto.partyMailAbbestellen){ zeig('Das hat nicht geklappt', 'Bitte versucht es gleich noch einmal.'); return; }
+    Konto.partyMailAbbestellen(pm[1]).then(function(ok){
+      if(ok) zeig('Abbestellt', 'Ihr bekommt keine Mail mehr nach der Party. Eure Party bleibt, wie sie ist.');
+      else zeig('Link nicht gefunden', 'Diesen Link kennen wir nicht mehr. Vielleicht ist die Party schon gelöscht. Dann kommen auch keine Mails mehr.');
+    }, function(){ zeig('Das hat nicht geklappt', 'Bitte versucht es gleich noch einmal. Klappt es nicht, schreibt uns kurz.'); });
+    return;
+  }
   var m=/[?&]t=([0-9a-fA-F-]{36})(&|$)/.exec(location.search);
   if(!m){ zeig('Link unvollständig', 'Bitte öffnet den Link direkt aus der Mail. Oder schreibt uns, dann bestellen wir die Erinnerungen von Hand ab.'); return; }
   if(!window.Konto || !Konto.erinnerungAbbestellen){ zeig('Das hat nicht geklappt', 'Bitte versucht es gleich noch einmal.'); return; }
