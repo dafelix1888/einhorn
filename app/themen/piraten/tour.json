@@ -141,42 +141,95 @@
   {
    "name": "Zeichen im Nebel",
    "wo": "An einem Baum oder Zaun",
-   "kind": "plain",
+   "kind": "wahl",
    "arc": "drei",
-   "pic": "zeichen",
+   "pic": "krone",
+   "namenOffen": true,
    "seek": "Potz Kringel, wo war ich? Ach ja! Lauft weiter, gleich zieht Nebel auf.",
    "title": "Das Zeichen im Nebel",
-   "say": "Mein Fernrohr zeigt euch ein Zeichen: die Krone. Schaut genau hin. Wo ihr die Krone findet, liegt der nächste Fetzen.",
-   "task": "Der Vorausgeher hat drei Zeichen-Schilder aufgehängt: Anker, Fisch, Krone. Die Kinder suchen die Krone. Dahinter liegt Fetzen 3. Dann „Gefunden!“ tippen.",
+   "say": "Mein Fernrohr zeigt euch ein Zeichen, aber nur ganz kurz. Dann kommt der Nebel! Schaut genau hin und merkt es euch gut.",
+   "frage": "Alle Kinder vor das Fernrohr holen. Schauen alle hin, „Zeichen zeigen“ tippen. Das Zeichen ist 3 Sekunden zu sehen, dann kommt der Nebel.",
+   "frageWahl": "Ein Kind tippt auf das Zeichen, das sie gesehen haben. Vergessen? „Noch mal zeigen“ tippen.",
+   "merken": {
+    "sekunden": 3,
+    "zeigenGo": "Zeichen zeigen",
+    "nochmalGo": "Noch mal zeigen",
+    "vergleich": "Der Nebel ist da! Welches Zeichen habt ihr gesehen? Tippt es in meinem Fernrohr an."
+   },
+   "optionen": [
+    {
+     "id": "anker",
+     "name": "Anker",
+     "nein": "Ein Anker? Hmm, das glaube ich nicht. Schaut noch mal genau!"
+    },
+    {
+     "id": "fisch",
+     "name": "Fisch",
+     "nein": "Ein Fisch? Nein, der war es nicht. Ich zeige es euch noch mal!"
+    },
+    {
+     "id": "krone",
+     "name": "Krone",
+     "ja": true
+    }
+   ],
+   "after": "Richtig, die Krone! Sucht jetzt das Schild mit der Krone. Dahinter liegt der nächste Fetzen.",
    "go": "Gefunden!",
+   "dann": "Die Kinder suchen das Schild mit der Krone. Dahinter liegt Fetzen 3. Dann „Gefunden!“ tippen.",
    "ort": {
     "typ": "zaun",
     "anteil": 0.32
    },
    "ansage": "Das Zeichen im Nebel hängt {an}.",
    "planer": {
-    "was": "Drei Zeichen-Schilder hängen nebeneinander. Die Kinder suchen die Krone, dahinter liegt Fetzen 3.",
+    "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und suchen das Kronen-Schild, dahinter liegt Fetzen 3.",
     "ort": "Ein Zaun oder ein paar Bäume, an die ihr drei Schilder hängen könnt."
    }
   },
   {
    "name": "Wer war das?",
    "wo": "An einer Wegkreuzung",
-   "kind": "plain",
+   "kind": "wahl",
    "arc": "vier",
    "pic": "spuren",
+   "namenOffen": true,
    "seek": "Schaut auf den Boden! Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!",
    "title": "Wer war das?",
-   "say": "Drei Verdächtige! Die Möwe, der Papagei, der Fisch. Wer hat Scheren, die schnipp-schnapp machen? Wer läuft seitwärts? Keiner von denen! Hmm. Ruft mal: Wer könnte es sonst sein?",
-   "task": "Die Kinder rufen, wer es sein könnte. Dann laufen alle seitwärts wie eine Krabbe bis zur nächsten Ecke. Dort liegt Fetzen 4. Dann „Wir laufen wie Krabben!“ tippen.",
+   "say": "Drei Verdächtige! Die Möwe, der Papagei, der Fisch. Wer hat Scheren, die schnipp-schnapp machen? Wer läuft seitwärts? Tippt jeden einmal an!",
+   "frage": "Ein Kind tippt nacheinander auf die drei Verdächtigen. Kringel sagt, warum es keiner war. Danach „Keiner von denen“ antippen.",
+   "alleZuerst": "Moment! Tippt erst alle drei Verdächtigen an.",
+   "optionen": [
+    {
+     "id": "moewe",
+     "name": "Möwe",
+     "nein": "Die Möwe Mampf klaut Pommes, keine Karten. Sie war es nicht!"
+    },
+    {
+     "id": "papagei",
+     "name": "Papagei",
+     "nein": "Der Papagei Plapper redet nur. Schneiden kann er nicht!"
+    },
+    {
+     "id": "flossi",
+     "name": "Fisch",
+     "nein": "Der Fisch Flossi kann nicht an Land. Er war es nicht!"
+    },
+    {
+     "id": "keiner",
+     "name": "Keiner von denen",
+     "ja": true
+    }
+   ],
+   "after": "Keiner von denen! Hmm. Ruft mal: Wer könnte es sonst sein? Und jetzt laufen alle seitwärts, so wie die Spuren. Bis zur nächsten Ecke!",
    "go": "Wir laufen wie Krabben!",
+   "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dort liegt Fetzen 4. Dann „Wir laufen wie Krabben!“ tippen.",
    "ort": {
     "typ": "kreuzung",
     "anteil": 0.5
    },
    "ansage": "Die Spuren findet ihr {an}.",
    "planer": {
-    "was": "Kringel fragt, wer die Karte zerschnippelt hat. Alle laufen seitwärts wie eine Krabbe, an der Ecke liegt Fetzen 4.",
+    "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, an der Ecke liegt Fetzen 4.",
     "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr den Fetzen versteckt."
    }
   },

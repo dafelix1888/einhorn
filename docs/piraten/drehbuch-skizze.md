@@ -59,8 +59,8 @@ Jede Station hat eine Aufgabe, die ohne Lesen geht: Kringel sagt sie an, das Fer
 | --- | --- | --- | --- |
 | 1 | Die Flaschenpost | Haustür, Start | `plain` |
 | 2 | Die Planke | Am Ende einer Kreide-Linie | `plain` |
-| 3 | Das Zeichen im Nebel | An einem Baum oder Zaun | `plain`, später `wahl` mit Merken |
-| 4 | Wer war das? | Wegkreuzung | `plain`, später `wahl` |
+| 3 | Das Zeichen im Nebel | An einem Baum oder Zaun | `wahl` mit Merken (UNICORN-264) |
+| 4 | Wer war das? | Wegkreuzung | `wahl`, erst alle drei antippen (UNICORN-264) |
 | 5 | Kanonenkugeln | Freie Wiese oder Platz | `plain` |
 | 6 | Die schlafende Krabbe | Ruhige Ecke, Hecke | `plain` |
 | 7 | Der Schatz | Letzter Ort, Bank oder Baum | `finale` |

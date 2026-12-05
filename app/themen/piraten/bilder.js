@@ -4,6 +4,7 @@
 'use strict';
 function form(name, inhalt){ return function(c){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="'+name+'">'+inhalt(c)+'</svg>'; }; }
 var MEER='#7DD3FC', HOLZ='#A16207', GOLD='#F2B90F', PAPIER='#FDF3D7', TINTE='#334155', KRABBE='#F97316';
+var SCHILD='<rect x="30" y="36" width="140" height="128" rx="12" fill="'+PAPIER+'" stroke="'+HOLZ+'" stroke-width="6"/>';   // Holzschild für die Zeichen
 var PIC={
   flasche:form('Flaschenpost', function(){ return '<path d="M10 160 Q55 140 100 160 T190 160 V200 H10Z" fill="'+MEER+'"/>'+
     '<g transform="rotate(-25 100 110)"><rect class="main" x="60" y="80" width="90" height="50" rx="22" fill="#A7F3D0" stroke="#047857" stroke-width="4"/>'+
@@ -28,7 +29,31 @@ var PIC={
     '<path d="M130 62 L152 84 M152 62 L130 84" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/>'; }),
   kiste:form('Schatzkiste', function(){ return '<path d="M40 90 Q100 40 160 90Z" fill="'+HOLZ+'"/>'+
     '<rect class="main" x="40" y="90" width="120" height="70" rx="6" fill="'+HOLZ+'" stroke="#713F12" stroke-width="4"/>'+
-    '<rect x="92" y="98" width="16" height="22" rx="3" fill="'+GOLD+'"/><circle cx="70" cy="84" r="9" fill="'+GOLD+'"/><circle cx="130" cy="82" r="9" fill="'+GOLD+'"/>'; })
+    '<rect x="92" y="98" width="16" height="22" rx="3" fill="'+GOLD+'"/><circle cx="70" cy="84" r="9" fill="'+GOLD+'"/><circle cx="130" cy="82" r="9" fill="'+GOLD+'"/>'; }),
+  // Station 3, „Zeichen im Nebel“ (UNICORN-264): je ein Schild wie in den Druckvorlagen
+  anker:form('Zeichen Anker', function(){ return SCHILD+'<g fill="none" stroke="'+TINTE+'" stroke-width="9" stroke-linecap="round">'+
+    '<path d="M100 66 V146 M76 88 H124 M66 120 Q100 162 134 120"/><circle cx="100" cy="56" r="11"/></g>'; }),
+  fisch:form('Zeichen Fisch', function(){ return SCHILD+'<path class="main" d="M56 106 Q96 62 136 106 Q96 150 56 106Z" fill="#0EA5E9"/>'+
+    '<path d="M134 106 L160 84 V128Z" fill="#0EA5E9"/><circle cx="80" cy="100" r="5" fill="'+TINTE+'"/>'; }),
+  krone:form('Zeichen Krone', function(){ return SCHILD+'<path class="main" d="M56 140 L64 80 L84 108 L100 70 L116 108 L136 80 L144 140Z" fill="'+GOLD+'" stroke="#A16207" stroke-width="4" stroke-linejoin="round"/>'+
+    '<circle cx="64" cy="76" r="6" fill="'+GOLD+'"/><circle cx="100" cy="66" r="6" fill="'+GOLD+'"/><circle cx="136" cy="76" r="6" fill="'+GOLD+'"/>'; }),
+  // Station 4, „Wer war das?“ (UNICORN-264): drei Verdächtige und „keiner“
+  moewe:form('Möwe Mampf', function(){ return '<path d="M30 96 Q62 62 100 92 Q138 62 170 96 Q138 82 100 110 Q62 82 30 96Z" fill="#fff" stroke="#64748B" stroke-width="4" stroke-linejoin="round"/>'+
+    '<ellipse class="main" cx="100" cy="116" rx="26" ry="20" fill="#fff" stroke="#64748B" stroke-width="4"/>'+
+    '<path d="M118 116 L140 122 L118 126Z" fill="'+GOLD+'"/><circle cx="110" cy="110" r="4" fill="'+TINTE+'"/>'+
+    '<path d="M60 160 h10 v28 h-10Z M74 156 h10 v32 h-10Z" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>'; }),
+  papagei:form('Papagei Plapper', function(){ return '<path d="M90 150 Q70 186 82 196 Q96 176 104 152Z" fill="#2563EB"/>'+
+    '<ellipse class="main" cx="100" cy="112" rx="34" ry="46" fill="#16A34A"/>'+
+    '<circle cx="104" cy="72" r="28" fill="#DC2626"/><circle cx="112" cy="66" r="6" fill="#fff"/><circle cx="113" cy="66" r="3" fill="'+TINTE+'"/>'+
+    '<path d="M124 74 Q146 80 132 98 Q126 86 120 84Z" fill="'+GOLD+'"/>'+
+    '<path d="M146 50 q10 -8 20 0 M150 38 q14 -10 28 0" fill="none" stroke="'+TINTE+'" stroke-width="4" stroke-linecap="round"/>'; }),
+  flossi:form('Fisch Flossi', function(){ return '<path d="M10 150 Q55 132 100 150 T190 150 V200 H10Z" fill="'+MEER+'"/>'+
+    '<path class="main" d="M48 100 Q100 50 148 100 Q100 150 48 100Z" fill="#FB923C"/>'+
+    '<path d="M146 100 L180 74 V126Z" fill="#FB923C"/><circle cx="76" cy="92" r="9" fill="#fff"/><circle cx="74" cy="92" r="4" fill="'+TINTE+'"/>'+
+    '<path d="M60 112 Q70 118 80 112" fill="none" stroke="'+TINTE+'" stroke-width="3" stroke-linecap="round"/>'; }),
+  keiner:form('Keiner von denen', function(){ return '<circle class="main" cx="100" cy="100" r="74" fill="'+PAPIER+'" stroke="'+HOLZ+'" stroke-width="5"/>'+
+    '<path d="M76 78 Q76 50 100 50 Q126 50 126 76 Q126 94 104 104 V122" fill="none" stroke="'+TINTE+'" stroke-width="14" stroke-linecap="round"/>'+
+    '<circle cx="104" cy="148" r="9" fill="'+TINTE+'"/>'; })
 };
 var SPUR={};
 window.THEMA_BILDER={PIC:PIC, SPUR:SPUR};
