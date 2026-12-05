@@ -2,6 +2,7 @@
 // app/themen/piraten/: Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme, noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; Nachbesserungen von Strategist (4.12.) im Text; Planer, Party, Startklar,
 // Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler und ohne Einhorn-Wörter.
+// Teil 2 (UNICORN-263): Material, Basteln, Packliste draußen und drinnen, Druckvorlagen nur mit Bild.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
 const R=path.join(__dirname,'..');
@@ -29,7 +30,28 @@ ok(/Tut mir leid!/.test(fin) && fin.indexOf('Tut mir leid!')<fin.indexOf('Darf i
 ok(/Ahoi, ihr Landratten! Hier spricht Käpt’n Kringel!/.test(tour.stationen[0].say), 'Begrüßung mit festem Satz');
 ok(/Wer zusammenhält, findet jeden Schatz\./.test(tour.texte.ende), 'Schlusssatz');
 const alles=JSON.stringify(tour);
-ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen/.test(alles), 'Keine alten Wörter, nichts vom Einhorn');
+ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen|Einkaufsliste|Bastelliste/.test(alles), 'Keine alten Wörter, nichts vom Einhorn');
+
+// 1b. Material, Basteln, Packliste (UNICORN-263)
+const vb=tour.vorbereitung, dinge=new Set([...vb.noetig, ...vb.extras].map(x=>x.x)), uIds=new Set(tour.utensilien.map(u=>u.id));
+ok(tour.utensilien.length>=6 && tour.utensilien.every(u=>u.id && u.name && u.menge), 'Material: Liste mit Namen und Menge');
+ok(tour.utensilien.filter(u=>!u.zuHause).every(u=>!u.asin && u.preis===undefined), 'Material: noch ohne Amazon-Links und Preise (kommen mit der Preis-Prüfung)');
+ok([...vb.noetig, ...vb.extras].every(x=>(x.u||[]).every(id=>uIds.has(id))), 'Jedes „u“ zeigt auf Material');
+ok(vb.noetig.every(x=>x.notfalls), 'Jedes nötige Ding hat eine Notlösung');
+for(const v of ['a','c']){
+  const l=vb.liste[v], alleD=[...(l.vorher||[]), ...(l.mit||[]), ...l.stationen.flatMap(g=>g.d)];
+  ok(l.stationen.map(g=>g.s).join(',')==='1,2,3,4,5,6,7', 'Packliste '+v+': alle 7 Stationen');
+  ok(alleD.every(i=>dinge.has(i.ding)), 'Packliste '+v+': jedes „ding“ steht in nötig oder Extras');
+  const fetzen=l.stationen.filter(g=>g.d.some(i=>/Fetzen \d/.test(i.x))).length;
+  ok(fetzen===7, 'Packliste '+v+': an jeder Station ein Kartenfetzen ('+fetzen+')');
+}
+ok(vb.basteln.length>=3 && vb.basteln.every(b=>b.min>0 && b.ohne), 'Basteln: Aufgaben mit Minuten und „ohne“');
+ok(JSON.stringify(tour.druckvorlagen.map(d=>d.datei))==='["druckvorlagen.html#karte","druckvorlagen.html#zeichen","druckvorlagen.html#krabbe"]', 'Druckvorlagen: Karte, Zeichen, Krabbe');
+const dv=lies('app/themen/piraten/druckvorlagen.html');
+const dvSeiten=dv.split('<section class="seite"').slice(1);
+ok(dvSeiten.length===5, 'Druckvorlagen: 5 Seiten (Karte, Anker, Fisch, Krone, Krabbe)');
+ok(dvSeiten.every(x=>!/<(text|h\d|p)\b/.test(x.split('</section>')[0])), 'Druckvorlagen: nur Bild, kein Text auf den Seiten');
+ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnittlinien für Karte und Krabbe');
 
 (async()=>{
   const b=await chromium.launch(), pf=[];
@@ -67,6 +89,19 @@ ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen/.tes
   await p.goto(B+'druck.html?thema=piraten'); await p.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
   const dt=await p.evaluate(()=>document.getElementById('vorschau').innerText);
   ok(/Kringel/.test(dt) && /Mannschaft/.test(dt) && !/Funkel|Einhorn|Regenbogen/.test(dt), 'Druck: Einladung und Urkunde mit Kringel');
+  // 4b. Basteln und drucken (UNICORN-263): Liste und Druckvorlagen in der Party
+  await p.goto(B+'party.html?thema=piraten#s-basteln'); await p.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await p.waitForTimeout(500);
+  const bt=await p.evaluate(()=>({html:document.body.innerHTML, text:document.body.innerText}));
+  ok(/Schatzkarte drucken und in 7 Fetzen schneiden/.test(bt.text), 'Party, Basteln: Bastelliste der Piraten');
+  ok(['karte','zeichen','krabbe'].every(t=>bt.html.includes('themen/piraten/druckvorlagen.html#'+t)), 'Party, Basteln: Druckvorlagen unter „Zum Ausdrucken“');
+  await p.goto(B+'party.html?thema=piraten#s-bestellen'); await p.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await p.waitForTimeout(500);
+  const mt=await p.evaluate(()=>document.body.innerText);
+  ok(/Kopftücher oder Augenklappen/.test(mt) && /Goldtaler/.test(mt), 'Party, Material besorgen: Piraten-Material');
+  await p.goto(B+'themen/piraten/druckvorlagen.html#zeichen'); await p.waitForTimeout(400);
+  const sicht=await p.evaluate(()=>[...document.querySelectorAll('.seite')].filter(s=>getComputedStyle(s).display!=='none').map(s=>s.getAttribute('aria-label')));
+  ok(sicht.join('|')==='Zeichen-Schild Anker|Zeichen-Schild Fisch|Zeichen-Schild Krone', 'Druckvorlagen #zeichen zeigt nur die drei Schilder');
+  await p.goto(B+'themen/piraten/druckvorlagen.html'); await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.seite')].every(s=>getComputedStyle(s).display!=='none')), 'Druckvorlagen ohne Auswahl zeigt alle Seiten');
   await p.context().close();
 
   // 5. Generalprobe und Tour bis „zu Hause“

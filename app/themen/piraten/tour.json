@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "piraten",
- "hinweis": "Piraten-Schatzsuche (UNICORN-246). Teil 1 (UNICORN-262): Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=piraten.",
+ "hinweis": "Piraten-Schatzsuche (UNICORN-246). Teil 1 (UNICORN-262): Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Teil 2 (UNICORN-263): Material, Basteln, Packliste, Druckvorlagen; Amazon-Links und Preise folgen mit der Preis-Prüfung. Noch nicht öffentlich: nur über ?thema=piraten.",
  "titel": "Käpt’n Kringels Schatz",
  "untertitel": "Eine Piraten-Schatzsuche mit Flaschenpost",
  "kurz": "Käpt’n Kringel hat vergessen, wo sein Schatz liegt. Und seine Schatzkarte ist in sieben Fetzen zerschnippelt! Die Kinder suchen die Fetzen, finden heraus, wer geschnippelt hat, und heben zusammen den Schatz.",
@@ -266,56 +266,520 @@
   }
  ],
  "vorbereitung": {
-  "regel": "Nur das Nötigste. Die ganze Liste kommt mit Teil 2 (UNICORN-263).",
   "noetig": [
    {
     "x": "Tablet oder Handy, startklar",
     "wofuer": "Kringels Fernrohr für die ganze Tour",
     "notfalls": "„Startklar“ prüft es. Powerbank einpacken."
+   },
+   {
+    "x": "{kinder} Kopftücher oder Augenklappen",
+    "wofuer": "Station 1: Nach der Piraten-Prüfung bekommt jedes Kind eins",
+    "notfalls": "Tücher oder Schals von zu Hause, ein Streifen Pappe mit Gummiband als Augenklappe.",
+    "u": [
+     "u0"
+    ]
+   },
+   {
+    "x": "Flaschenpost: Plastikflasche mit Fetzen 1",
+    "haus": true,
+    "wofuer": "Station 1: Die Kinder öffnen die Flasche",
+    "notfalls": "Fetzen 1 einfach zusammenrollen und mit einem Gummiband an die Haustür legen.",
+    "u": [
+     "u4"
+    ]
+   },
+   {
+    "x": "7 Kartenfetzen",
+    "wofuer": "An jeder Station ein Fetzen, am Ende liegt die Karte zusammen",
+    "notfalls": "Ein Blatt mit einem großen X bemalen und in 7 Teile reißen."
+   },
+   {
+    "x": "Straßenkreide",
+    "wofuer": "Station 2: die Planke, eine lange Linie",
+    "notfalls": "Ein Seil oder ein Stock auf dem Boden.",
+    "nur": [
+     "a",
+     "b"
+    ],
+    "u": [
+     "u1"
+    ]
+   },
+   {
+    "x": "Malerband",
+    "wofuer": "Station 2 drinnen: die Planke im Flur",
+    "notfalls": "Ein Seil oder ein Schal auf dem Boden.",
+    "nur": [
+     "c"
+    ],
+    "u": [
+     "u2"
+    ]
+   },
+   {
+    "x": "3 Zeichen-Schilder: Anker, Fisch, Krone",
+    "wofuer": "Station 3: Die Kinder suchen die Krone",
+    "notfalls": "Die drei Zeichen groß auf Zettel malen."
+   },
+   {
+    "x": "Socken-Kugeln und ein Eimer",
+    "haus": true,
+    "wofuer": "Station 5: Kanonenkugeln, bis sieben im Eimer sind",
+    "notfalls": "Zusammengeknülltes Zeitungspapier und ein Karton.",
+    "nur": [
+     "a",
+     "b"
+    ],
+    "u": [
+     "u5"
+    ]
+   },
+   {
+    "x": "Socken-Kugeln und ein Wäschekorb",
+    "haus": true,
+    "wofuer": "Station 5 drinnen: Kanonenkugeln im Wohnzimmer",
+    "notfalls": "Zusammengeknülltes Zeitungspapier und ein Karton.",
+    "nur": [
+     "c"
+    ],
+    "u": [
+     "u5"
+    ]
+   },
+   {
+    "x": "Eine Krabbe",
+    "haus": true,
+    "wofuer": "Station 6: Sie schläft neben Fetzen 6",
+    "notfalls": "Die Krabbe aus den Druckvorlagen ausschneiden.",
+    "u": [
+     "u7"
+    ]
+   },
+   {
+    "x": "Schatzkiste mit Goldtalern",
+    "wofuer": "Station 7: Die Kinder graben den Schatz aus",
+    "notfalls": "Ein Schuhkarton oder eine Dose. Statt Goldtalern Kekse oder kleine Süßigkeiten.",
+    "u": [
+     "u6",
+     "u3"
+    ]
+   },
+   {
+    "x": "Decke oder Laub über der Kiste",
+    "haus": true,
+    "wofuer": "Station 7: das Versteck für den Schatz",
+    "notfalls": "Eine Jacke oder ein Handtuch."
+   },
+   {
+    "x": "Ein Erwachsener als Vorausgeher",
+    "wofuer": "Legt die Fetzen und baut die Stationen 2 bis 7 auf, bevor die Kinder kommen",
+    "notfalls": "Vor der Party selbst auslegen."
    }
   ],
-  "extras": [],
+  "extras": [
+   {
+    "x": "Powerbank fürs Tablet",
+    "haus": true,
+    "wofuer": "Damit der Akku bis zum Schatz reicht"
+   },
+   {
+    "x": "Schatzkiste braun anmalen",
+    "wofuer": "Sieht schöner aus, ändert am Spiel nichts"
+   },
+   {
+    "x": "Papierschnipsel als Spuren von Kniffel",
+    "haus": true,
+    "wofuer": "Neben die Fetzen streuen, zum Entdecken"
+   },
+   {
+    "x": "Wasser, Becher, Decke",
+    "haus": true,
+    "wofuer": "Pause unterwegs"
+   },
+   {
+    "x": "Generalprobe zu Hause",
+    "wofuer": "Damit drinnen alles klappt",
+    "nur": [
+     "c"
+    ]
+   }
+  ],
   "gemeinsam": [
    {
     "t": "Packen: bei der Gruppe",
     "items": [
+     "{kinder} Kopftücher oder Augenklappen (Station 1)",
      "Flaschenpost mit Fetzen 1 (Station 1)",
-     "Kreide (Station 2)",
      "Tablet"
+    ]
+   },
+   {
+    "t": "Packen: Pause",
+    "items": [
+     "Wasser, Becher",
+     "Decke"
     ]
    }
   ],
   "variante": {
    "a": [
     {
-     "t": "Packen: Kanonenkugeln",
+     "t": "Packen: Vorausgeher-Tasche",
      "items": [
-      "Eimer und Socken-Kugeln (Station 5)"
+      "Kreide und Fetzen 2 (Station 2)",
+      "3 Zeichen-Schilder, Klebeband oder Schnur, Fetzen 3 (Station 3)",
+      "Fetzen 4 und Papierschnipsel (Station 4)",
+      "Eimer, Socken-Kugeln, Fetzen 5 (Station 5)",
+      "Krabbe und Fetzen 6 (Station 6)",
+      "Schatzkiste mit Goldtalern und Fetzen 7, Decke (Station 7)"
      ]
     },
     {
-     "t": "Packen: Schatz",
+     "t": "Am Tag, vor dem Start",
      "items": [
-      "Schatzkiste mit Goldtalern (Station 7)"
+      "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und baut die Stationen 2 bis 7 auf"
      ]
     }
    ],
    "c": [
     {
-     "t": "Packen: Wohnzimmer",
+     "t": "Packen: Vorausgeher-Tasche",
      "items": [
-      "Wäschekorb und Socken-Kugeln (Station 5)"
+      "Malerband und Fetzen 2 (Flur)",
+      "3 Zeichen-Schilder und Fetzen 3 (Kinderzimmer)",
+      "Fetzen 4 und Papierschnipsel (Küche)",
+      "Wäschekorb, Socken-Kugeln, Fetzen 5 (Wohnzimmer)",
+      "Krabbe und Fetzen 6 (unter dem Tisch)",
+      "Schatzkiste mit Goldtalern und Fetzen 7 unter einer Decke (letzter Raum)"
      ]
     },
     {
-     "t": "Packen: letzter Raum",
+     "t": "Am Tag",
      "items": [
-      "Schatzkiste mit Goldtalern unter einer Decke (Station 7)"
+      "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Piraten-Prüfung machen"
      ]
     }
    ]
   },
-  "basteln": []
+  "basteln": [
+   {
+    "x": "Schatzkarte drucken und in 7 Fetzen schneiden, Fetzen 1 in die Flasche",
+    "min": 10,
+    "noetig": true,
+    "braucht": "Drucker",
+    "ohne": "Ein Blatt mit einem großen X bemalen und in 7 Teile reißen."
+   },
+   {
+    "x": "3 Zeichen-Schilder drucken: Anker, Fisch, Krone",
+    "min": 5,
+    "noetig": true,
+    "braucht": "Drucker",
+    "ohne": "Die drei Zeichen groß auf Zettel malen."
+   },
+   {
+    "x": "Krabbe drucken und ausschneiden",
+    "min": 5,
+    "braucht": "Drucker",
+    "ohne": "Ein Kuscheltier nehmen."
+   },
+   {
+    "x": "Schatzkiste braun anmalen",
+    "min": 15,
+    "ohne": "Den Schuhkarton so lassen. Wichtig ist, was drin ist."
+   },
+   {
+    "x": "Urkunden drucken",
+    "min": 5,
+    "braucht": "Drucker",
+    "ohne": "Weglassen. Nach der Party schickst du den Danke-Link, darin ist die Urkunde jedes Kindes zum Speichern."
+   }
+  ],
+  "regel": "Nötig ist, was Kringel anspricht oder was die Kinder im Spiel tun (UNICORN-66), immer mit Notlösung. Extras kommen im Spiel nicht vor. „liste“ ordnet beides nach Station; „ding“ zeigt auf den Eintrag in noetig/extras.",
+  "liste": {
+   "a": {
+    "vorher": [
+     {
+      "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los",
+      "ding": "Ein Erwachsener als Vorausgeher"
+     },
+     {
+      "x": "Tablet startklar",
+      "ding": "Tablet oder Handy, startklar"
+     },
+     {
+      "x": "Karte und Zeichen-Schilder gedruckt, Karte in 7 Fetzen geschnitten",
+      "ding": "7 Kartenfetzen"
+     },
+     {
+      "x": "Schatzkiste braun anmalen",
+      "ding": "Schatzkiste braun anmalen"
+     }
+    ],
+    "stationen": [
+     {
+      "s": 1,
+      "ort": "Haustür",
+      "wer": "Gruppe",
+      "d": [
+       {
+        "x": "{kinder} Kopftücher oder Augenklappen",
+        "ding": "{kinder} Kopftücher oder Augenklappen"
+       },
+       {
+        "x": "Flaschenpost mit Fetzen 1",
+        "ding": "Flaschenpost: Plastikflasche mit Fetzen 1"
+       }
+      ]
+     },
+     {
+      "s": 2,
+      "ort": "Planke",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Kreide-Linie malen, Fetzen 2 ans Ende",
+        "ding": "Straßenkreide"
+       },
+       {
+        "x": "Fetzen 2",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 3,
+      "ort": "Baum oder Zaun",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "3 Zeichen-Schilder aufhängen, Fetzen 3 hinter die Krone",
+        "ding": "3 Zeichen-Schilder: Anker, Fisch, Krone"
+       },
+       {
+        "x": "Fetzen 3",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 4,
+      "ort": "Ecke",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Fetzen 4 an der Ecke verstecken",
+        "ding": "7 Kartenfetzen"
+       },
+       {
+        "x": "Papierschnipsel daneben",
+        "ding": "Papierschnipsel als Spuren von Kniffel"
+       }
+      ]
+     },
+     {
+      "s": 5,
+      "ort": "Wiese",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Eimer mit Socken-Kugeln",
+        "ding": "Socken-Kugeln und ein Eimer"
+       },
+       {
+        "x": "Fetzen 5 unter den Eimer",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 6,
+      "ort": "Ruhige Ecke",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Krabbe hinsetzen",
+        "ding": "Eine Krabbe"
+       },
+       {
+        "x": "Fetzen 6 daneben",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 7,
+      "ort": "Schatz",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Schatzkiste mit Goldtalern",
+        "ding": "Schatzkiste mit Goldtalern"
+       },
+       {
+        "x": "Fetzen 7 in die Kiste",
+        "ding": "7 Kartenfetzen"
+       },
+       {
+        "x": "Decke oder Laub darüber",
+        "ding": "Decke oder Laub über der Kiste"
+       }
+      ]
+     }
+    ],
+    "mit": [
+     {
+      "x": "Wasser, Becher, Decke",
+      "ding": "Wasser, Becher, Decke"
+     },
+     {
+      "x": "Powerbank fürs Tablet",
+      "ding": "Powerbank fürs Tablet"
+     }
+    ]
+   },
+   "c": {
+    "vorher": [
+     {
+      "x": "Ein Erwachsener als Vorausgeher",
+      "ding": "Ein Erwachsener als Vorausgeher"
+     },
+     {
+      "x": "Tablet startklar",
+      "ding": "Tablet oder Handy, startklar"
+     },
+     {
+      "x": "Generalprobe zu Hause",
+      "ding": "Generalprobe zu Hause"
+     },
+     {
+      "x": "Karte und Zeichen-Schilder gedruckt, Karte in 7 Fetzen geschnitten",
+      "ding": "7 Kartenfetzen"
+     },
+     {
+      "x": "Schatzkiste braun anmalen",
+      "ding": "Schatzkiste braun anmalen"
+     }
+    ],
+    "stationen": [
+     {
+      "s": 1,
+      "ort": "Start",
+      "wer": "Gruppe",
+      "d": [
+       {
+        "x": "{kinder} Kopftücher oder Augenklappen",
+        "ding": "{kinder} Kopftücher oder Augenklappen"
+       },
+       {
+        "x": "Flaschenpost mit Fetzen 1",
+        "ding": "Flaschenpost: Plastikflasche mit Fetzen 1"
+       }
+      ]
+     },
+     {
+      "s": 2,
+      "ort": "Flur",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Streifen Malerband als Planke, Fetzen 2 ans Ende",
+        "ding": "Malerband"
+       },
+       {
+        "x": "Fetzen 2",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 3,
+      "ort": "Kinderzimmer",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "3 Zeichen-Schilder an drei Türen, Fetzen 3 hinter die Krone",
+        "ding": "3 Zeichen-Schilder: Anker, Fisch, Krone"
+       },
+       {
+        "x": "Fetzen 3",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 4,
+      "ort": "Küche",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Fetzen 4 in der Küche verstecken",
+        "ding": "7 Kartenfetzen"
+       },
+       {
+        "x": "Papierschnipsel daneben",
+        "ding": "Papierschnipsel als Spuren von Kniffel"
+       }
+      ]
+     },
+     {
+      "s": 5,
+      "ort": "Wohnzimmer",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Wäschekorb mit Socken-Kugeln",
+        "ding": "Socken-Kugeln und ein Wäschekorb"
+       },
+       {
+        "x": "Fetzen 5 unter den Korb",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 6,
+      "ort": "Unter dem Tisch",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Krabbe hinsetzen",
+        "ding": "Eine Krabbe"
+       },
+       {
+        "x": "Fetzen 6 daneben",
+        "ding": "7 Kartenfetzen"
+       }
+      ]
+     },
+     {
+      "s": 7,
+      "ort": "Letzter Raum",
+      "wer": "Vorausgeher",
+      "d": [
+       {
+        "x": "Schatzkiste mit Goldtalern",
+        "ding": "Schatzkiste mit Goldtalern"
+       },
+       {
+        "x": "Fetzen 7 in die Kiste",
+        "ding": "7 Kartenfetzen"
+       },
+       {
+        "x": "Decke darüber",
+        "ding": "Decke oder Laub über der Kiste"
+       }
+      ]
+     }
+    ],
+    "mit": [
+     {
+      "x": "Powerbank fürs Tablet",
+      "ding": "Powerbank fürs Tablet"
+     }
+    ]
+   }
+  }
  },
  "gaben": [
   {
@@ -331,7 +795,69 @@
    "art": "Schatz"
   }
  ],
- "utensilien": [],
+ "utensilien": [
+  {
+   "id": "u0",
+   "name": "Piraten-Kopftücher oder Augenklappen",
+   "menge": "je Kind",
+   "wann": "Station 1",
+   "hinweis": "Link folgt. Bis dahin: Tuch oder Schal von zu Hause."
+  },
+  {
+   "id": "u1",
+   "name": "Straßenkreide",
+   "menge": 1,
+   "wann": "Station 2",
+   "hinweis": "Link folgt."
+  },
+  {
+   "id": "u2",
+   "name": "Malerband",
+   "menge": 1,
+   "wann": "Station 2 drinnen",
+   "hinweis": "Link folgt."
+  },
+  {
+   "id": "u3",
+   "name": "Schoko-Goldtaler",
+   "menge": "je Kind",
+   "wann": "Schatz",
+   "hinweis": "Link folgt. Für jedes Kind ein paar, einer für Kniffel."
+  },
+  {
+   "id": "u4",
+   "name": "Plastikflasche mit Deckel",
+   "menge": 1,
+   "wann": "Station 1",
+   "zuHause": true,
+   "link": null
+  },
+  {
+   "id": "u5",
+   "name": "Socken und ein Eimer (drinnen: Wäschekorb)",
+   "menge": 1,
+   "wann": "Station 5",
+   "zuHause": true,
+   "link": null
+  },
+  {
+   "id": "u6",
+   "name": "Schuhkarton als Schatzkiste",
+   "menge": 1,
+   "wann": "Station 7",
+   "zuHause": true,
+   "link": null
+  },
+  {
+   "id": "u7",
+   "name": "Krabbe (Kuscheltier)",
+   "menge": 1,
+   "wann": "Station 6",
+   "zuHause": true,
+   "link": null,
+   "hinweis": "Oder die Krabbe aus den Druckvorlagen."
+  }
+ ],
  "zeitplan": {
   "stationen": [
    0,
@@ -627,5 +1153,22 @@
     ]
    ]
   }
- }
+ },
+ "druckvorlagen": [
+  {
+   "name": "Schatzkarte in 7 Fetzen",
+   "seitenText": "1 Seite, entlang der Linien schneiden",
+   "datei": "druckvorlagen.html#karte"
+  },
+  {
+   "name": "Zeichen-Schilder",
+   "seitenText": "3 Seiten: Anker, Fisch, Krone",
+   "datei": "druckvorlagen.html#zeichen"
+  },
+  {
+   "name": "Krabbe zum Ausschneiden",
+   "seitenText": "1 Seite",
+   "datei": "druckvorlagen.html#krabbe"
+  }
+ ]
 }
