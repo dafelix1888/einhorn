@@ -19,10 +19,22 @@ a=auswaehlen([{filename:'app/wichtel-kind.html'},{filename:'app/sw.js',patch:ver
 ok(!a.alle && a.tests.includes('wichtel-kind.test.cjs') && a.tests.length<alle.length/2, 'Eine Seite: ihre Tests ('+a.tests.length+')');
 a=auswaehlen([{filename:'tests/kosten.test.cjs'}]);
 ok(!a.alle && a.tests.includes('kosten.test.cjs'), 'Geänderter Test läuft selbst');
-for(const [f2,grund] of [['.github/workflows/tests.yml','Workflow'],['tests/alle.cjs','Testrahmen'],['app/basis.css','Stil in vielen Seiten'],['app/konto.js','Konto in vielen Seiten']])
+for(const [f2,grund] of [['.github/workflows/tests.yml','Workflow'],['tests/alle.cjs','Testrahmen'],['tests/package.json','Testrahmen (Pakete)']])
   ok(auswaehlen([{filename:f2}]).alle, 'Volle Reihe bei '+grund);
-ok(auswaehlen([{filename:'app/party.html'},{filename:'app/planer.html'}]).alle, 'Volle Reihe bei zwei Seiten');
-ok(auswaehlen([{filename:'app/neu-'+'unbekannt.js'}]).alle, 'Volle Reihe, wenn kein Test die Datei kennt');
+// UNICORN-260: geteilte Skripte und mehrere Seiten wählen nur die Tests der betroffenen Seiten.
+const seitenTests=s=>alle.filter(t=>nennt(fs.readFileSync(path.join(__dirname,t),'utf8'),s));
+a=auswaehlen([{filename:'app/party.html'},{filename:'app/planer.html'}]);
+ok(!a.alle && [...seitenTests('party.html'),...seitenTests('planer.html')].every(t=>a.tests.includes(t)), 'Zwei Seiten: Tests beider Seiten, keine volle Reihe ('+a.tests.length+')');
+a=auswaehlen([{filename:'app/x.js'}],{tests:['seiten.test.cjs','wichtel-laden.test.cjs','a.test.cjs','b.test.cjs','c.test.cjs'],
+  quelle:t=>({'a.test.cjs':"goto('/app/eins.html')",'b.test.cjs':"goto('/app/zwei.html')",'c.test.cjs':"goto('/app/drei.html')"}[t]||''),
+  seiten:['eins.html','zwei.html','drei.html','vier.html','fuenf.html'], seitenText:s=>s==='drei.html'?'':'<script src="x.js">'});
+ok(!a.alle && a.tests.slice().sort().join()==='a.test.cjs,b.test.cjs,seiten.test.cjs,wichtel-laden.test.cjs', 'Geteiltes Skript: Tests der Seiten, die es laden ('+a.tests.join(', ')+')');
+a=auswaehlen([{filename:'app/basis.css'}]);
+ok(!a.alle || a.grund.includes('Testrahmen'), 'Stil in vielen Seiten: keine volle Reihe mehr ('+a.tests.length+' Tests)');
+a=auswaehlen([{filename:'app/themen/wichtel/neu-unbekannt.json'}]);
+ok(!a.alle && a.tests.length>=GRUNDCHECK.length, 'Unbekannte Datei: Grundcheck, volle Reihe erst nachts');
+a=auswaehlen([{filename:'tests/auswahl.cjs'}]);
+ok(!a.alle && a.tests.includes('auswahl.test.cjs'), 'Auswahl selbst geändert: ihr Test läuft');
 ok(auswaehlen(null).alle && auswaehlen([]).alle, 'Volle Reihe, wenn die Liste fehlt');
 
 ok(alle.every(t=>d[t]>0), 'Jeder Test hat eine gemessene Dauer in dauer.json');
