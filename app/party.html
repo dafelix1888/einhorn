@@ -702,6 +702,8 @@
       { name:'Urkunden', seitenText:'1 Seite je Kind, mit oder ohne Namen', href:'druck.html?thema='+thema+'#urkunden', aktion:'oeffnen', neu:false },
       { name:'Einladung', seitenText:'1 Seite, zwei Karten', href:'druck.html?thema='+thema+'#einladung', aktion:'oeffnen', neu:false }
     ];
+    // Druckvorlagen aus dem Thema (UNICORN-263): tour.druckvorlagen [{name, seitenText, datei}], Datei im Ordner des Themas
+    ((tour && tour.druckvorlagen) || []).forEach(function(d){ if(d && d.name && d.datei && !/^[a-z]+:|^\/|\.\./i.test(d.datei)) l.push({ name:d.name, seitenText:d.seitenText||'', href:'themen/'+thema+'/'+d.datei, aktion:'oeffnen', neu:false }); });
     return window.ZumDrucken ? '<h2>Zum Ausdrucken</h2>'+ZumDrucken.html(l) : '';
   }
   // Basteln und drucken (UNICORN-60): je Aufgabe Minuten, nötig oder Extra, und was du sonst machst

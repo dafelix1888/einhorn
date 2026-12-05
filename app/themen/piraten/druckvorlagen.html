@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F0B17">
+<title>Käpt’n Kringels Schatz · Druckvorlagen</title>
+<!-- UNICORN-263 (Teil 2 von UNICORN-246): Druckvorlagen nur mit Bild, ohne Text. Schatzkarte in 7 Fetzen, 3 Zeichen-Schilder, Krabbe.
+     #karte, #zeichen oder #krabbe zeigt nur diesen Teil (Links aus „Zum Ausdrucken“). -->
+<style>
+  @page { size:A4; margin:0; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { background:#0F0B17; color:#F4F1FA; font:16px/1.45 "Trebuchet MS","Avenir Next",Arial,sans-serif; }
+  .steuer { position:sticky; top:0; z-index:2; display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center; padding:12px 16px; background:#0F0B17; border-bottom:1px solid #2A2340; }
+  .steuer a, .steuer button { min-height:44px; display:inline-flex; align-items:center; padding:0 16px; border-radius:999px; border:1px solid #4B3F6B; background:#1C1630; color:#F4F1FA; font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+  .steuer a[aria-current="true"] { background:#F4F1FA; color:#0F0B17; border-color:#F4F1FA; }
+  .steuer button.haupt { background:#F2B90F; color:#241A3D; border-color:#F2B90F; }
+  .steuer a:focus-visible, .steuer button:focus-visible { outline:3px solid #F2B90F; outline-offset:2px; }
+  .vorschau { display:flex; flex-direction:column; align-items:center; gap:24px; padding:20px 16px 60px; }
+  .seite { width:210mm; height:297mm; background:#fff; position:relative; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  .seite svg { display:block; width:100%; height:100%; }
+  @media screen and (max-width:900px){ .seite { zoom:.42; } }
+  @media screen and (min-width:901px){ .seite { zoom:.7; } }
+  .aus { display:none; }
+  @media print {
+    body { background:#fff; }
+    .steuer { display:none; }
+    .vorschau { display:block; padding:0; }
+    .seite { box-shadow:none; zoom:1; page-break-after:always; break-after:page; }
+    .seite.letzte { page-break-after:auto; break-after:auto; }
+  }
+</style>
+</head>
+<body>
+<nav class="steuer" aria-label="Druckvorlagen">
+  <a href="#alle" data-teil="alle">Alle</a>
+  <a href="#karte" data-teil="karte">Schatzkarte</a>
+  <a href="#zeichen" data-teil="zeichen">Zeichen-Schilder</a>
+  <a href="#krabbe" data-teil="krabbe">Krabbe</a>
+  <button type="button" class="haupt" id="drucken">Drucken</button>
+</nav>
+<main class="vorschau">
+
+<!-- Schatzkarte: 7 Fetzen (oben 2, Mitte 3, unten 2). Punkte zeigen die Reihenfolge, das X liegt in Fetzen 7. -->
+<section class="seite" data-teil="karte" id="karte" aria-label="Schatzkarte in 7 Fetzen">
+<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schatzkarte mit Insel, Weg und X, zum Schneiden in sieben Teile">
+  <rect x="8" y="8" width="194" height="281" rx="6" fill="#FBF1D9" stroke="#B4823F" stroke-width="1.6"/>
+  <!-- Meer -->
+  <g fill="none" stroke="#7DB7D8" stroke-width="1.2" stroke-linecap="round">
+    <path d="M18 30 q5 -4 10 0 t10 0"/><path d="M160 40 q5 -4 10 0 t10 0"/><path d="M20 240 q5 -4 10 0 t10 0"/>
+    <path d="M170 150 q5 -4 10 0 t10 0"/><path d="M150 270 q5 -4 10 0 t10 0"/><path d="M60 22 q5 -4 10 0 t10 0"/>
+  </g>
+  <!-- Insel -->
+  <path d="M40 60 C70 30 140 36 168 62 C192 86 184 130 176 160 C170 200 186 236 160 262 C130 286 70 280 44 256 C22 234 34 196 30 160 C26 120 18 86 40 60Z" fill="#F3D99A" stroke="#B4823F" stroke-width="1.4"/>
+  <!-- Palmen, Felsen, Hütte -->
+  <g stroke="#7A4B1E" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M62 92 q-2 -16 4 -28"/><path d="M150 210 q2 -14 -2 -26"/></g>
+  <g fill="#3A9D4B"><path d="M66 64 q-14 -4 -20 6 q10 -2 20 -6Z"/><path d="M66 64 q12 -8 20 0 q-10 0 -20 0Z"/><path d="M66 64 q-4 -12 4 -18 q0 10 -4 18Z"/>
+    <path d="M148 184 q-14 -4 -20 6 q10 -2 20 -6Z"/><path d="M148 184 q12 -8 20 0 q-10 0 -20 0Z"/><path d="M148 184 q-4 -12 4 -18 q0 10 -4 18Z"/></g>
+  <g fill="#9AA5B1" stroke="#5C6773" stroke-width="1"><path d="M118 122 l8 -10 l8 4 l4 10 z"/><path d="M132 128 l6 -7 l7 3 l2 6 z"/></g>
+  <g fill="#3A9D4B" opacity=".85"><circle cx="58" cy="170" r="7"/><circle cx="68" cy="176" r="6"/><circle cx="52" cy="180" r="5"/></g>
+  <!-- Weg von Fetzen 1 bis zum X -->
+  <path d="M44 40 C70 50 80 74 96 84 S140 70 150 96 S100 140 70 140 S40 176 60 200 S110 214 120 236 S150 262 166 252" fill="none" stroke="#7A4B1E" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>
+  <!-- X -->
+  <path d="M164 242 L180 258 M180 242 L164 258" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Kompass -->
+  <g transform="translate(176 32)"><circle r="12" fill="#fff" stroke="#B4823F" stroke-width="1.2"/><path d="M0 -10 L3 0 L0 10 L-3 0Z" fill="#241A3D"/><path d="M0 -10 L3 0 L-3 0Z" fill="#DC2626"/></g>
+  <!-- Schnittlinien -->
+  <g stroke="#6B6B6B" stroke-width=".6" stroke-dasharray="3 2.5" fill="none">
+    <path d="M8 102 L202 102"/><path d="M8 195 L202 195"/>
+    <path d="M105 8 L105 102"/><path d="M72 102 L72 195"/><path d="M138 102 L138 195"/><path d="M105 195 L105 289"/>
+  </g>
+  <!-- Reihenfolge als Punkte, ohne Zahlen -->
+  <g fill="#7A4B1E">
+    <circle cx="16" cy="16" r="1.8"/>
+    <circle cx="113" cy="16" r="1.8"/><circle cx="119" cy="16" r="1.8"/>
+    <circle cx="16" cy="110" r="1.8"/><circle cx="22" cy="110" r="1.8"/><circle cx="28" cy="110" r="1.8"/>
+    <circle cx="80" cy="110" r="1.8"/><circle cx="86" cy="110" r="1.8"/><circle cx="92" cy="110" r="1.8"/><circle cx="98" cy="110" r="1.8"/>
+    <circle cx="146" cy="110" r="1.8"/><circle cx="152" cy="110" r="1.8"/><circle cx="158" cy="110" r="1.8"/><circle cx="164" cy="110" r="1.8"/><circle cx="170" cy="110" r="1.8"/>
+    <circle cx="16" cy="203" r="1.8"/><circle cx="22" cy="203" r="1.8"/><circle cx="28" cy="203" r="1.8"/><circle cx="34" cy="203" r="1.8"/><circle cx="40" cy="203" r="1.8"/><circle cx="46" cy="203" r="1.8"/>
+    <circle cx="113" cy="203" r="1.8"/><circle cx="119" cy="203" r="1.8"/><circle cx="125" cy="203" r="1.8"/><circle cx="131" cy="203" r="1.8"/><circle cx="137" cy="203" r="1.8"/><circle cx="143" cy="203" r="1.8"/><circle cx="149" cy="203" r="1.8"/>
+  </g>
+  <!-- Schere -->
+  <g transform="translate(3 102) rotate(0)" fill="none" stroke="#6B6B6B" stroke-width=".7"><circle cx="0" cy="-2" r="1.6"/><circle cx="0" cy="2" r="1.6"/><path d="M1.4 -1.2 L6 1 M1.4 1.2 L6 -1"/></g>
+</svg>
+</section>
+
+<section class="seite" data-teil="zeichen" id="zeichen" aria-label="Zeichen-Schild Anker">
+<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anker">
+  <rect x="12" y="12" width="186" height="273" rx="14" fill="#EAF4FB" stroke="#241A3D" stroke-width="2"/>
+  <g fill="none" stroke="#241A3D" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="105" cy="68" r="17"/><path d="M105 85 V232"/><path d="M68 112 H142"/><path d="M42 186 Q60 246 105 240 Q150 246 168 186"/>
+  </g>
+  <g fill="#241A3D"><path d="M30 192 L54 176 L52 204Z"/><path d="M180 192 L156 176 L158 204Z"/></g>
+</svg>
+</section>
+
+<section class="seite" data-teil="zeichen" aria-label="Zeichen-Schild Fisch">
+<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fisch">
+  <rect x="12" y="12" width="186" height="273" rx="14" fill="#EAF4FB" stroke="#241A3D" stroke-width="2"/>
+  <path d="M28 150 Q78 78 140 150 Q78 222 28 150Z" fill="#0EA5E9" stroke="#241A3D" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M136 150 L184 112 V188Z" fill="#0EA5E9" stroke="#241A3D" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="58" cy="140" r="8" fill="#fff" stroke="#241A3D" stroke-width="3"/><circle cx="58" cy="140" r="3.5" fill="#241A3D"/>
+  <path d="M84 124 Q94 150 84 176" fill="none" stroke="#241A3D" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</section>
+
+<section class="seite" data-teil="zeichen" aria-label="Zeichen-Schild Krone">
+<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Krone">
+  <rect x="12" y="12" width="186" height="273" rx="14" fill="#EAF4FB" stroke="#241A3D" stroke-width="2"/>
+  <path d="M34 200 L44 100 L80 146 L105 84 L130 146 L166 100 L176 200Z" fill="#F2B90F" stroke="#241A3D" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="34" y="200" width="142" height="22" rx="4" fill="#F2B90F" stroke="#241A3D" stroke-width="5"/>
+  <g fill="#DC2626" stroke="#241A3D" stroke-width="2"><circle cx="44" cy="96" r="7"/><circle cx="105" cy="80" r="8"/><circle cx="166" cy="96" r="7"/></g>
+  <g fill="#0EA5E9" stroke="#241A3D" stroke-width="2"><circle cx="72" cy="211" r="5"/><circle cx="105" cy="211" r="5"/><circle cx="138" cy="211" r="5"/></g>
+</svg>
+</section>
+
+<section class="seite" data-teil="krabbe" id="krabbe" aria-label="Krabbe zum Ausschneiden">
+<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Krabbe mit Schnittlinie">
+  <path d="M105 52 C170 52 200 96 196 150 C192 214 160 246 105 246 C50 246 18 214 14 150 C10 96 40 52 105 52Z" fill="none" stroke="#6B6B6B" stroke-width=".7" stroke-dasharray="3 2.5"/>
+  <g stroke="#B91C1C" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M58 176 L30 196"/><path d="M60 190 L36 216"/><path d="M66 202 L48 230"/>
+    <path d="M152 176 L180 196"/><path d="M150 190 L174 216"/><path d="M144 202 L162 230"/>
+    <path d="M66 146 Q40 120 50 92"/><path d="M144 146 Q170 120 160 92"/>
+  </g>
+  <g fill="#EF4444" stroke="#B91C1C" stroke-width="3" stroke-linejoin="round">
+    <path d="M32 92 L50 66 L68 92 Q50 104 32 92Z"/><path d="M142 92 L160 66 L178 92 Q160 104 142 92Z"/>
+    <ellipse cx="105" cy="170" rx="56" ry="40"/>
+  </g>
+  <g stroke="#B91C1C" stroke-width="4" stroke-linecap="round"><path d="M88 134 V118"/><path d="M122 134 V118"/></g>
+  <g fill="#fff" stroke="#241A3D" stroke-width="2.5"><circle cx="88" cy="112" r="10"/><circle cx="122" cy="112" r="10"/></g>
+  <g fill="#241A3D"><circle cx="90" cy="114" r="4.5"/><circle cx="120" cy="114" r="4.5"/></g>
+  <path d="M90 180 Q105 192 120 180" fill="none" stroke="#241A3D" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="#FCA5A5"><circle cx="72" cy="176" r="6"/><circle cx="138" cy="176" r="6"/></g>
+</svg>
+</section>
+
+</main>
+<script>
+(function(){
+  var teile=['karte','zeichen','krabbe'];
+  function zeigen(){
+    var h=(location.hash||'').slice(1), wahl=teile.indexOf(h)>=0 ? h : 'alle';
+    var sicht=[].slice.call(document.querySelectorAll('.seite'));
+    sicht.forEach(function(s){ s.classList.toggle('aus', wahl!=='alle' && s.getAttribute('data-teil')!==wahl); s.classList.remove('letzte'); });
+    var an=sicht.filter(function(s){ return !s.classList.contains('aus'); }); if(an.length) an[an.length-1].classList.add('letzte');
+    [].forEach.call(document.querySelectorAll('.steuer a'), function(a){ a.setAttribute('aria-current', a.getAttribute('data-teil')===wahl ? 'true' : 'false'); });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', zeigen); zeigen();
+  document.getElementById('drucken').addEventListener('click', function(){ window.print(); });
+})();
+</script>
+</body>
+</html>
