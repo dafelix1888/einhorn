@@ -412,6 +412,7 @@
       brief:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
       haken:'<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'};
     var held=thema==='einhorn' ? '<div class="kd-held"><img alt="" src="themen/einhorn/figuren/funkel.svg"></div>' : '';
+    var geschickt=0, WARTEN=60;   // Supabase schickt je Adresse höchstens alle 60 Sekunden einen neuen Code (UNICORN-261)
     function schritt1(fehler){
       dlg.innerHTML='<form method="dialog" id="kd1">'+held+'<h2>'+esc(opt.titel||'Erst eure Party speichern')+'</h2>'+
         '<p class="unter">'+esc(opt.text||'Mit eurer eigenen E-Mail-Adresse. Den Link zum Weiterschicken bekommt ihr gleich danach.')+'</p>'+
@@ -429,7 +430,7 @@
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ dlg.querySelector('#kd-f').textContent='Bitte eine E-Mail-Adresse eingeben.'; return; }
         b.disabled=true; b.textContent='Schickt …'; email=m; schreib('sj.konto.email', m);
         if(opt.codeAngefordert) try{ opt.codeAngefordert(); }catch(e){}   // Messpunkt „Code angefordert“ (UNICORN-259)
-        codeSchicken(m).then(function(){ schritt2(); }, function(e){ b.disabled=false; b.textContent='Code schicken';
+        codeSchicken(m).then(function(){ geschickt=Date.now(); schritt2(); }, function(e){ b.disabled=false; b.textContent='Code schicken';
           if(technisch(e)){ stoerung(e); return; }
           dlg.querySelector('#kd-f').textContent='Das ging nicht. Bitte die E-Mail-Adresse prüfen.'; });
       };
@@ -437,11 +438,36 @@
     }
     function schritt2(fehler){
       dlg.innerHTML='<form method="dialog" id="kd2"><div class="kd-held" style="width:72px;height:72px"><span class="ic" style="color:var(--akzent,#A78BFA)">'+IC.brief.replace(/20/g,'34')+'</span></div><h2>Code eingeben</h2>'+
-        '<p class="unter">Gerade an <span class="mail">'+esc(email)+'</span> geschickt.<br>Nichts da? Schaut im Spam-Ordner nach.<br>Bitte den Code eintippen. Der Link in der Mail öffnet oft einen anderen Browser, dann seid ihr nur dort angemeldet.</p>'+
+        '<p class="unter">Gerade an <span class="mail">'+esc(email)+'</span> geschickt.<br>Nichts da? Schaut im Spam-Ordner nach.<br>Bitte den Code eintippen.</p>'+
         '<input class="code" id="kd-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code" aria-label="Code aus der E-Mail" required>'+
         '<div class="fehler" id="kd-f">'+esc(fehler||'')+'</div>'+
-        '<button class="los" id="kd-ok" type="submit">Anmelden</button><button class="neben" type="button" id="kd-zurueck">Andere E-Mail</button></form>';
-      dlg.querySelector('#kd-zurueck').onclick=function(){ schritt1(); };
+        '<button class="los" id="kd-ok" type="submit">Anmelden</button>'+
+        '<button class="neben" type="button" id="kd-nochmal">Code nochmal schicken</button>'+
+        '<button class="neben" type="button" id="kd-zurueck">Andere E-Mail</button></form>';
+      dlg.querySelector('#kd-zurueck').onclick=function(){ clearInterval(uhr); schritt1(); };
+      // „Code nochmal schicken“ (UNICORN-261): Manche erste Mail kommt nicht an (Brevo-Server auf einer Sperrliste),
+      // die zweite meist schon. Erst nach 60 Sekunden, vorher zählt der Knopf herunter.
+      var nochmal=dlg.querySelector('#kd-nochmal'), uhr=null;
+      function rest(){ return Math.max(0, Math.ceil(WARTEN-(Date.now()-geschickt)/1000)); }
+      function zeigen(){
+        if(!dlg.open || !dlg.contains(nochmal)){ clearInterval(uhr); return; }
+        var r=rest(); nochmal.disabled=r>0 || nochmal.dataset.schickt==='1';
+        if(nochmal.dataset.schickt!=='1') nochmal.textContent=r>0 ? 'Code nochmal schicken (in '+r+' s)' : 'Code nochmal schicken';
+        if(r<=0) clearInterval(uhr);
+      }
+      function zaehlen(){ clearInterval(uhr); zeigen(); uhr=setInterval(zeigen, 1000); }
+      zaehlen();
+      nochmal.onclick=function(){
+        if(rest()>0){ dlg.querySelector('#kd-f').textContent='Bitte noch kurz warten.'; return; }
+        nochmal.dataset.schickt='1'; nochmal.disabled=true; nochmal.textContent='Schickt …';
+        codeSchicken(email).then(function(){ delete nochmal.dataset.schickt; geschickt=Date.now();
+            dlg.querySelector('#kd-f').textContent=''; dlg.querySelector('.unter').firstChild.textContent='Neuer Code an ';
+            zaehlen(); feld.focus(); },
+          function(e){ delete nochmal.dataset.schickt;
+            if(e && (e.status===429 || /rate.?limit/i.test((e.code||'')+' '+(e.message||'')))){ geschickt=Date.now(); zaehlen(); dlg.querySelector('#kd-f').textContent='Bitte noch kurz warten.'; return; }
+            zaehlen(); if(technisch(e)){ stoerung(e); return; }
+            dlg.querySelector('#kd-f').textContent='Das ging nicht. Bitte die E-Mail-Adresse prüfen.'; });
+      };
       var feld=dlg.querySelector('#kd-code');
       var warte=null;   // Code-Länge kann 6 bis 10 Ziffern sein: nach kurzer Tipp-Pause selbst prüfen
       feld.addEventListener('input', function(){ var c=feld.value.replace(/\D/g,''); if(c!==feld.value) feld.value=c; clearTimeout(warte);
