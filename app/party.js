@@ -70,6 +70,8 @@
     var geaendert=gelaufen && !!p.probeRoute && !!pl && p.probeRoute!==routeSchluessel(pl);
     return {gelaufen:gelaufen && !geaendert, geaendert:geaendert};
   }
+  // Namens-Sätze gibt es nur mit Stimme dafür (UNICORN-266, wie Server stimmeFuer): Einhorn immer, sonst namenSaetze.stimme
+  function namenStimme(tour){ if(!tour || !tour.id || tour.id==='einhorn') return true; var v=tour.namenSaetze; return !!(v && typeof v.stimme==='string' && /^[A-Za-z0-9]{10,40}$/.test(v.stimme)); }
   function figur(tour){ var h=((tour && tour.figuren)||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]; return (h && h.name) || 'Der Spiegel'; }   // Name der Hauptfigur aus dem Thema (UNICORN-251)
   function partyWort(tour){ return (tour && tour.partyName) || 'Party'; }   // „Einhorn-Party“, sonst „Party“
   // Texte für Einladung, Druck und Danke aus dem Thema (UNICORN-256), sonst neutral
@@ -86,7 +88,7 @@
     var erledigt=Object.assign({}, p.erledigt||{}), probe=probeStand(p, pl), selbstAufbau=draussen && !p.vorausgeher, vs=tourVersatz(p), tourDauer=dauer(p, pl, tour), pack=tour && tour.vorbereitung ? packStand(p, tour) : null;
     if(draussen) erledigt.probelauf=probe.gelaufen;   // alter Haken „Generalprobe am Vortag“ zählt, geänderte Route nicht (UNICORN-76)
     // Namens-Sätze gibt es nur mit Server (Konto) und Vornamen
-    var name=p.kind && p.kind.name ? String(p.kind.name) : '', mitNamen=!!(name && root.Konto && root.Konto.aktiv && root.Konto.aktiv());
+    var name=p.kind && p.kind.name ? String(p.kind.name) : '', mitNamen=!!(name && root.Konto && root.Konto.aktiv && root.Konto.aktiv() && namenStimme(tour));
     var ek=tour && tour.utensilien ? einkauf(p, tour) : [], allesGekauft=ek.length>0 && ek.every(function(x){ return x.fertig; });
     var km=pl && pl.strecke ? (pl.strecke>=1000 ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : Math.round(pl.strecke)+' m') : '';
     var wetter=!draussen ? '' : p.planB ? ' Regen gemeldet? Dann schaltet ihr mit einem Tipp auf drinnen um.' : ' Ohne Plan B: bei Regen Termin oder Ort überlegen.';
