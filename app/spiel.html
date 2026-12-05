@@ -1314,7 +1314,7 @@ function spurZeigen(nochmal){
   if(!spurMerken()) return;
   tonAn(); still(); clearTimeout(spurUhr);
   var m=STATIONS[state.idx].merken;
-  state.spurNach = state.spur==='wahl' ? 'wahl' : (indoor() ? 'wahl' : 'nebel');
+  state.spurNach = state.spur==='wahl' || indoor() || !m.malen ? 'wahl' : 'nebel';   // ohne „malen“ gleich zur Wahl (Piraten, UNICORN-264)
   state.spur='zeigen'; state.spurBis=Date.now()+(nochmal ? 3 : (m.sekunden||5))*1000;
   klang(KLANG_ZAUBER); save(); render(); spurUhrStellen();
 }
@@ -1323,7 +1323,7 @@ function spurUhrStellen(){
   if(!spurMerken() || state.spur!=='zeigen') return;
   spurUhr=setTimeout(function(){
     if(!spurMerken() || state.spur!=='zeigen') return;
-    state.spur=state.spurNach || (indoor() ? 'wahl' : 'nebel'); save(); render();
+    state.spur=state.spurNach || (indoor() || !STATIONS[state.idx].merken.malen ? 'wahl' : 'nebel'); save(); render();
   }, Math.max(0, (state.spurBis||0)-Date.now()));
 }
 function spurGemalt(){ if(!spurMerken() || state.spur!=='nebel') return; tonAn(); still(); state.spur='wahl'; save(); render(); }
@@ -2187,6 +2187,8 @@ function spurTipp(id){
   if(spurMerken() && state.spur!=='wahl') return;
   tonAn();
   var t=st.optionen.filter(function(x){ return x.id===id; })[0]; if(!t) return;
+  if(t.ja && st.alleZuerst && st.optionen.some(function(x){ return !x.ja && !trackTaps[x.id]; })){   // erst alle Verdächtigen anhören (UNICORN-264)
+    trackMsg=st.alleZuerst; render(); var ez=document.querySelector('.choice[data-id="'+id+'"]'); if(ez) ez.classList.add('wackel'); return; }
   if(t.ja){ state.step=1; klang(KLANG_ZAUBER); save(); render(); konfetti(50, .5, .45); }
   else { trackTaps[id]=true; trackMsg=t.nein; render(); var fn=erzFuer(state.idx, state.step), nt=erzNein(fn, id); if(nt){ nt.fig=fn; still(); kakaAuftritt(nt); } var el=document.querySelector('.choice[data-id="'+id+'"]'); if(el) el.classList.add('wackel'); }
 }
@@ -2507,7 +2509,7 @@ function render(keepPic){
   var spurWarten = spurMerken() && state.spur!=='wahl';
   if(ph==='scene' && st.kind==='wahl' && !galerieAktiv() && spurWarten){
     ch.hidden = state.spur!=='nebel';
-    ch.innerHTML = state.spur==='nebel' ? '<button type="button" class="spur-nochmal" data-spur-nochmal>Spur noch einmal zeigen</button>' : '';
+    ch.innerHTML = state.spur==='nebel' ? '<button type="button" class="spur-nochmal" data-spur-nochmal>'+esc(st.merken.nochmalGo||'Spur noch einmal zeigen')+'</button>' : '';
   } else if(ph==='scene' && st.kind==='wahl' && !galerieAktiv()){
     ch.hidden=false;
     ch.innerHTML=st.optionen.map(function(o){
@@ -2515,7 +2517,7 @@ function render(keepPic){
       var cls='choice'+(o.ja && geloest ? ' richtig' : (!o.ja && (trackTaps[o.id]||geloest) ? ' falsch' : ''));
       var bild = st.pic==='pfote' ? '<svg viewBox="0 0 200 200" aria-hidden="true">'+SPUR[o.id]+'</svg>' : PIC[o.id](o.ja && geloest ? o.richtig : o.farbe);
       return '<button type="button" class="'+cls+'" data-id="'+o.id+'" aria-label="'+esc(zeigen ? o.name : 'Spur antippen')+'">'+bild+'<span>'+(zeigen ? esc(o.name) : '?')+'</span></button>';
-    }).join('')+(spurMerken() ? '<button type="button" class="spur-nochmal" data-spur-nochmal>Spur noch einmal zeigen</button>' : '');
+    }).join('')+(spurMerken() ? '<button type="button" class="spur-nochmal" data-spur-nochmal>'+esc(st.merken.nochmalGo||'Spur noch einmal zeigen')+'</button>' : '');
   } else { ch.hidden=true; ch.innerHTML=''; }
 
   renderSetup();

@@ -16,7 +16,7 @@ const katalog=JSON.parse(lies('app/themen/index.json'));
 const eintrag=katalog.themen.find(t=>t.id==='piraten');
 ok(!eintrag || eintrag.status!=='verfuegbar', 'Piraten ist noch nicht freigeschaltet');
 ok(tour.id==='piraten' && tour.stationen.length===7 && tour.stationenAnzahl===7, 'tour.json: 7 Stationen');
-ok(tour.stationen.slice(0,6).every(s=>s.kind==='plain') && tour.stationen[6].kind==='finale', 'Stationen 1 bis 6 plain, 7 finale');
+ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Stationen 3 und 4 Wahl (UNICORN-264), 7 finale, sonst plain');
 ok(tour.appName==='Kringels Fernrohr', 'Das Tablet heißt in der Geschichte „Fernrohr“');
 ok(tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 (Strategist, 4.12.)');
 ok(!tour.stimmen.pakete && !tour.stimmen.datei, 'Keine Aufnahmen: Computerstimme');
@@ -112,7 +112,7 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
     await q.goto(B+'spiel.html?thema=piraten'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
     const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||''}));
     const stationen=new Set(), worte=new Set(), bilderLeer=[]; let phase='', zuHause=false;
-    for(let g=0; g<80; g++){
+    for(let g=0; g<120; g++){
       const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase, i:s.idx, st:s.step}; }); phase=s.ph;
       if(s.ph==='scene'){ stationen.add(s.i); if(!(await q.evaluate(()=>!!document.querySelector('#mirror-pic svg, #mirror-pic img')))) bilderLeer.push(s.i+'.'+s.st); }
       (await q.evaluate(()=>{ const r=[]; document.querySelectorAll('body *').forEach(e=>{ if(e.closest('script,style')||!e.getClientRects().length) return; [...e.childNodes].forEach(n=>{ if(n.nodeType===3) r.push(n.textContent); }); ['aria-label','title','alt'].forEach(a=>{ if(e.getAttribute(a)) r.push(e.getAttribute(a)); }); }); return r.join(' ').match(/Funkel|Einhorn|Regenbogen/g)||[]; })).forEach(w=>worte.add(w));
@@ -122,6 +122,8 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
       if(await sichtbar('#btn-pop')){ await q.click('#btn-pop'); }
       else if(s.ph==='seek'){ await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); }); }
       else if(await sichtbar('#btn-main')){ await q.click('#btn-main'); }
+      else if(await sichtbar('#choices .choice:not(.falsch)')){ await q.locator('#choices .choice:not(.falsch)').first().click(); }   // Station 3 und 4: der Reihe nach antippen (UNICORN-264)
+      else if(await q.evaluate(()=>__zs.state().spur==='zeigen')){ await q.waitForTimeout(500); }
       else break;
       await q.waitForTimeout(300);
     }
@@ -135,6 +137,56 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
     ok(!r.bilderLeer.length, name+': jede Station zeigt ein Bild'+(r.bilderLeer.length?' (fehlt: '+r.bilderLeer.join(', ')+')':''));
     ok(!r.worte.length, name+': kein „Funkel“, „Einhorn“ oder „Regenbogen“ auf dem Bildschirm'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
+  }
+
+  // 6. Station 3 „Zeichen im Nebel“ und Station 4 „Wer war das?“ (UNICORN-264)
+  {
+    const q=await neu();
+    await q.goto(B+'impressum.html');
+    await q.evaluate(pl=>{ localStorage.clear(); localStorage.setItem('sj.plan.piraten', JSON.stringify(pl)); }, PLAN);
+    await q.goto(B+'spiel.html?thema=piraten&probe=1'); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
+    const lage=()=>q.evaluate(()=>{ const s=__zs.state(), mp=document.getElementById('mirror-pic'), ch=document.getElementById('choices');
+      return {ph:s.phase, idx:s.idx, step:s.step, spur:s.spur||'', nebel:mp.classList.contains('nebel'), krone:!!mp.querySelector('svg[aria-label="Zeichen Krone"]'),
+        main:getComputedStyle(document.getElementById('btn-main')).display!=='none' && !document.getElementById('btn-main').hidden ? document.getElementById('btn-main').innerText.trim() : '',
+        wahl:ch.hidden ? [] : [...ch.querySelectorAll('.choice')].map(c=>c.getAttribute('data-id')), nochmal:(ch.querySelector('[data-spur-nochmal]')||{}).innerText||'',
+        say:document.getElementById('scene-say').innerText, text:document.body.innerText}; });
+    // zur Station 3 springen: die Tour per Knopf bis dorthin spielen
+    for(let g=0; g<40; g++){ const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase,i:s.idx}; }); if(s.ph==='scene' && s.i===2) break;
+      await q.evaluate(()=>{ const t=document.getElementById('einf-tipp-zu'); if(t) t.click(); });
+      if(await q.locator('#btn-pop').first().isVisible().catch(()=>false)) await q.click('#btn-pop');
+      else if(s.ph==='seek') await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); });
+      else await q.click('#btn-main');
+      await q.waitForTimeout(250); }
+    let l=await lage();
+    ok(l.idx===2 && l.main==='Zeichen zeigen' && l.nebel && !l.wahl.length, 'Station 3: erst Nebel und Knopf „Zeichen zeigen“');
+    await q.click('#btn-main'); await q.waitForTimeout(300); l=await lage();
+    ok(l.spur==='zeigen' && !l.nebel && l.krone, 'Station 3: die Krone ist zu sehen');
+    await q.waitForTimeout(3300); l=await lage();
+    ok(l.spur==='wahl' && l.nebel && l.wahl.join(',')==='anker,fisch,krone' && l.nochmal==='Noch mal zeigen', 'Station 3: nach 3 Sekunden Nebel, Anker, Fisch, Krone zum Antippen und „Noch mal zeigen“');
+    ok(!/Spur/.test(l.text), 'Station 3: kein Wort „Spur“ auf dem Bildschirm');
+    await q.click('#choices .choice[data-id="anker"]'); await q.waitForTimeout(200); l=await lage();
+    ok(l.step===0 && /Anker/.test(l.say), 'Station 3: falsches Zeichen, Kringel sagt etwas dazu');
+    await q.click('#choices [data-spur-nochmal]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.spur==='zeigen' && l.krone, 'Station 3: „Noch mal zeigen“ zeigt die Krone wieder');
+    await q.waitForTimeout(3300); l=await lage();
+    ok(l.spur==='wahl' && l.wahl.length===3, 'Station 3: danach wieder die Wahl');
+    await q.click('#choices .choice[data-id="krone"]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.step===1 && l.main==='Gefunden!' && /Krone/.test(l.say), 'Station 3: Krone richtig, weiter mit „Gefunden!“');
+    // weiter zu Station 4
+    for(let g=0; g<30; g++){ const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase,i:s.idx}; }); if(s.ph==='scene' && s.i===3) break;
+      if(await q.locator('#btn-pop').first().isVisible().catch(()=>false)) await q.click('#btn-pop');
+      else if(s.ph==='seek') await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); });
+      else await q.click('#btn-main');
+      await q.waitForTimeout(250); }
+    await q.waitForSelector('#choices .choice[data-id="keiner"]', {timeout:5000}).catch(()=>{});
+    l=await lage();
+    ok(l.idx===3 && l.wahl.join(',')==='moewe,papagei,flossi,keiner' && !l.main, 'Station 4: Möwe, Papagei, Fisch und „Keiner von denen“ zum Antippen'+(l.wahl.length?'':' ('+JSON.stringify({ph:l.ph,i:l.idx,s:l.step,m:l.main,w:l.wahl})+')'));
+    await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(200); l=await lage();
+    ok(l.step===0 && /erst alle drei/.test(l.say), 'Station 4: „Keiner“ geht erst, wenn alle drei angetippt sind');
+    for(const [id,w] of [['moewe','Pommes'],['papagei','redet'],['flossi','Land']]){ await q.click('#choices .choice[data-id="'+id+'"]'); await q.waitForTimeout(200); l=await lage(); ok(new RegExp(w).test(l.say), 'Station 4: '+id+' sagt, warum sie es nicht war'); }
+    await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.step===1 && l.main==='Wir laufen wie Krabben!', 'Station 4: danach gelöst, weiter mit „Wir laufen wie Krabben!“');
+    await q.context().close();
   }
 
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
