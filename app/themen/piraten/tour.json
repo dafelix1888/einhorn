@@ -1,0 +1,631 @@
+{
+ "format": 1,
+ "id": "piraten",
+ "hinweis": "Piraten-Schatzsuche (UNICORN-246). Teil 1 (UNICORN-262): Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=piraten.",
+ "titel": "Käpt’n Kringels Schatz",
+ "untertitel": "Eine Piraten-Schatzsuche mit Flaschenpost",
+ "kurz": "Käpt’n Kringel hat vergessen, wo sein Schatz liegt. Und seine Schatzkarte ist in sieben Fetzen zerschnippelt! Die Kinder suchen die Fetzen, finden heraus, wer geschnippelt hat, und heben zusammen den Schatz.",
+ "alter": "4 bis 8 Jahre",
+ "kinder": {
+  "min": 2,
+  "max": 12,
+  "standard": 6
+ },
+ "dauer": {
+  "minuten": 60,
+  "text": "etwa 60 Minuten",
+  "stationenMinuten": 40,
+  "meterProMinute": 35
+ },
+ "strecke": {
+  "standard": 800,
+  "min": 300,
+  "max": 1500,
+  "text": "300 bis 1.500 m"
+ },
+ "stationenAnzahl": 7,
+ "appName": "Kringels Fernrohr",
+ "partyName": "Piraten-Party",
+ "speicher": "sj.piraten",
+ "spiel": {
+  "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“.",
+  "skala": "Piratenskala",
+  "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
+  "foto": "Alle mit Kopftuch oder Augenklappe, Kniffel ist dabei.",
+  "fotoName": "Matrosen",
+  "farbeGo": "Fetzen gefunden, weiter",
+  "ende": "Alle bekommen Goldtaler, einer ist für Kniffel.",
+  "probe": "Ahoi, ich bin Käpt’n Kringel! Ich prüfe mein Fernrohr.",
+  "stimmeHoch": "Kringel-hoch"
+ },
+ "stimmen": {
+  "live": {
+   "rolle": "kringel"
+  }
+ },
+ "figuren": [
+  {
+   "id": "kringel",
+   "name": "Käpt’n Kringel",
+   "rolle": "Hauptfigur",
+   "text": "Der vergesslichste Pirat der sieben Meere. Spricht aus seinem Fernrohr.",
+   "bild": "themen/piraten/figuren/kringel.svg"
+  },
+  {
+   "id": "kniffel",
+   "name": "Kniffel",
+   "rolle": "Der „Dieb“",
+   "text": "Eine kleine Krabbe, die die Karte zerschnippelt hat, weil sie mitspielen wollte. Am Ende in der Mannschaft.",
+   "bild": "themen/piraten/figuren/kniffel.svg"
+  }
+ ],
+ "varianten": {
+  "a": {
+   "name": "Draußen",
+   "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.",
+   "braucht": "Kreide, ein Eimer und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+   "bild": "draussen",
+   "draussen": true
+  },
+  "c": {
+   "name": "Drinnen",
+   "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.",
+   "braucht": "Malerband, ein Wäschekorb, eine Decke",
+   "bild": "drinnen",
+   "st": {
+    "1": {
+     "wo": "Flur",
+     "task": "Alle balancieren über den Streifen Malerband. Am Ende liegt Fetzen 2. Sind alle drüben, „Alle sind drüben“ tippen."
+    },
+    "2": {
+     "wo": "Kinderzimmer",
+     "task": "An drei Türen hängen Zeichen-Schilder: Anker, Fisch, Krone. Die Kinder suchen die Krone. Dahinter liegt Fetzen 3. Dann „Gefunden!“ tippen."
+    },
+    "3": {
+     "wo": "Küche"
+    },
+    "4": {
+     "wo": "Wohnzimmer",
+     "task": "Socken-Kugeln in den Wäschekorb werfen, bis sieben drin sind. Unter dem Korb liegt Fetzen 5. Dann „Sieben Treffer!“ tippen."
+    },
+    "5": {
+     "wo": "Unter dem Tisch"
+    },
+    "6": {
+     "wo": "Letzter Raum, Schatz unter einer Decke"
+    }
+   }
+  }
+ },
+ "stationen": [
+  {
+   "name": "Haustür",
+   "wo": "Start, braucht keinen Punkt",
+   "kind": "plain",
+   "arc": "eins",
+   "pic": "flasche",
+   "title": "Die Flaschenpost",
+   "say": "Ahoi, ihr Landratten! Hier spricht Käpt’n Kringel! Ich bin der berühmteste Pirat der Welt. Und der vergesslichste. Ich weiß nicht mehr, wo mein Schatz liegt! Und meine Schatzkarte ist weg.",
+   "say2": "Schaut mal: Da liegt eine Flaschenpost! Aber zuerst die Piraten-Prüfung. Alle rufen „Arrr!“, kneifen ein Auge zu und schwanken wie auf einem Schiff.",
+   "task": "Piraten-Prüfung: „Arrr!“ rufen, ein Auge zukneifen, schwanken. Wer besteht, bekommt Kopftuch oder Augenklappe. Dann die Flasche öffnen: Fetzen 1 und Schnipsel mit Zacken. Danach „Prüfung bestanden, los!“ tippen.",
+   "go": "Prüfung bestanden, los!",
+   "ort": {
+    "typ": "start"
+   },
+   "planer": {
+    "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Piraten-Prüfung, dann die Flaschenpost öffnen.",
+    "ort": "Vor eurer Haustür."
+   }
+  },
+  {
+   "name": "Planke",
+   "wo": "Am Ende einer Kreide-Linie",
+   "kind": "plain",
+   "arc": "zwei",
+   "pic": "planke",
+   "seek": "Ihr seid jetzt meine Matrosen! Folgt der Kreide-Linie. Das ist meine Planke. Links und rechts schwimmen Haie. Kleine, freundliche Haie, aber trotzdem!",
+   "title": "Die Planke",
+   "say": "Jeder Matrose muss einmal über die Planke. Ganz langsam, Arme zur Seite. Wer runterfällt, schwimmt einmal im Kreis und probiert es noch mal.",
+   "task": "Alle balancieren über die Kreide-Linie. Am Ende liegt Fetzen 2. Sind alle drüben, „Alle sind drüben“ tippen.",
+   "go": "Alle sind drüben",
+   "ort": {
+    "typ": "weg",
+    "anteil": 0.16
+   },
+   "ansage": "Die Planke wartet {an}.",
+   "planer": {
+    "was": "Alle balancieren über eine Kreide-Linie, die Planke. Am Ende liegt Fetzen 2.",
+    "ort": "Ein gerades Stück Gehweg, auf das ihr eine lange Kreide-Linie malt."
+   }
+  },
+  {
+   "name": "Zeichen im Nebel",
+   "wo": "An einem Baum oder Zaun",
+   "kind": "plain",
+   "arc": "drei",
+   "pic": "zeichen",
+   "seek": "Potz Kringel, wo war ich? Ach ja! Lauft weiter, gleich zieht Nebel auf.",
+   "title": "Das Zeichen im Nebel",
+   "say": "Mein Fernrohr zeigt euch ein Zeichen: die Krone. Schaut genau hin. Wo ihr die Krone findet, liegt der nächste Fetzen.",
+   "task": "Der Vorausgeher hat drei Zeichen-Schilder aufgehängt: Anker, Fisch, Krone. Die Kinder suchen die Krone. Dahinter liegt Fetzen 3. Dann „Gefunden!“ tippen.",
+   "go": "Gefunden!",
+   "ort": {
+    "typ": "zaun",
+    "anteil": 0.32
+   },
+   "ansage": "Das Zeichen im Nebel hängt {an}.",
+   "planer": {
+    "was": "Drei Zeichen-Schilder hängen nebeneinander. Die Kinder suchen die Krone, dahinter liegt Fetzen 3.",
+    "ort": "Ein Zaun oder ein paar Bäume, an die ihr drei Schilder hängen könnt."
+   }
+  },
+  {
+   "name": "Wer war das?",
+   "wo": "An einer Wegkreuzung",
+   "kind": "plain",
+   "arc": "vier",
+   "pic": "spuren",
+   "seek": "Schaut auf den Boden! Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!",
+   "title": "Wer war das?",
+   "say": "Drei Verdächtige! Die Möwe, der Papagei, der Fisch. Wer hat Scheren, die schnipp-schnapp machen? Wer läuft seitwärts? Keiner von denen! Hmm. Ruft mal: Wer könnte es sonst sein?",
+   "task": "Die Kinder rufen, wer es sein könnte. Dann laufen alle seitwärts wie eine Krabbe bis zur nächsten Ecke. Dort liegt Fetzen 4. Dann „Wir laufen wie Krabben!“ tippen.",
+   "go": "Wir laufen wie Krabben!",
+   "ort": {
+    "typ": "kreuzung",
+    "anteil": 0.5
+   },
+   "ansage": "Die Spuren findet ihr {an}.",
+   "planer": {
+    "was": "Kringel fragt, wer die Karte zerschnippelt hat. Alle laufen seitwärts wie eine Krabbe, an der Ecke liegt Fetzen 4.",
+    "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr den Fetzen versteckt."
+   }
+  },
+  {
+   "name": "Kanonenkugeln",
+   "wo": "Freie Wiese oder Platz",
+   "kind": "plain",
+   "arc": "fuenf",
+   "pic": "kugel",
+   "seek": "Achtung, Matrosen! Vor uns liegt ein Felsen im Weg. Wir brauchen Kanonenkugeln.",
+   "title": "Kanonenkugeln",
+   "say": "Ladet die Kanone! Werft die Kugeln in den Eimer. Wenn ihr zusammen sieben Treffer habt, ist der Felsen weg. Ich zähle mit: Bumm!",
+   "task": "Socken-Kugeln in den Eimer werfen, bis sieben drin sind. Unter dem Eimer liegt Fetzen 5. Dann „Sieben Treffer!“ tippen.",
+   "go": "Sieben Treffer!",
+   "ort": {
+    "typ": "weg",
+    "anteil": 0.66
+   },
+   "ansage": "Die Kanone steht {an}.",
+   "planer": {
+    "was": "Alle werfen Socken-Kugeln in einen Eimer, bis sieben drin sind. Unter dem Eimer liegt Fetzen 5.",
+    "ort": "Eine freie Wiese oder ein Platz mit Raum zum Werfen."
+   }
+  },
+  {
+   "name": "Schlafende Krabbe",
+   "wo": "Ruhige Ecke, Hecke",
+   "kind": "plain",
+   "arc": "sechs",
+   "pic": "krabbe",
+   "seek": "Psst! Hört ihr das Klappern? Ganz leise jetzt. Schleicht wie Piraten in der Nacht.",
+   "title": "Die schlafende Krabbe",
+   "say": "Da schläft jemand. Mit Scheren! Und neben ihr liegt ein Fetzen. Nehmt ihn ganz leise.",
+   "say2": "Oh! Sie wacht auf und ruft: Schnipp, schnapp, ich war’s gar nicht! Harr harr! Ich glaube, sie war’s doch. Aber sie läuft weg. Hinterher, zum letzten Ort!",
+   "task": "Auf Zehenspitzen zur Krabbe schleichen und Fetzen 6 nehmen, ohne sie zu wecken. Danach dürfen alle laut sein. Dann „Fetzen geholt!“ tippen.",
+   "go": "Fetzen geholt!",
+   "ort": {
+    "typ": "weg",
+    "anteil": 0.82
+   },
+   "ansage": "Die Krabbe schläft {an}.",
+   "planer": {
+    "was": "Eine Krabbe (Kuscheltier oder Bild) schläft neben Fetzen 6. Die Kinder schleichen hin und nehmen ihn leise.",
+    "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke."
+   }
+  },
+  {
+   "name": "Der Schatz",
+   "wo": "Letzter Ort, Bank oder Baum",
+   "kind": "finale",
+   "arc": "sieben",
+   "seek": "Anker hoch, Segel setzen, weiter geht’s! Zum letzten Ort, da ist die Krabbe hingelaufen.",
+   "steps": [
+    {
+     "title": "Kniffel",
+     "pic": "krabbe",
+     "say": "Potz Kringel, da sitzt die Krabbe auf meiner Kiste! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
+     "go": "Ja, Kniffel darf mit!",
+     "dann": "Kniffel hält Fetzen 7. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen."
+    },
+    {
+     "title": "Die Karte",
+     "pic": "karte",
+     "say": "Legt alle sieben Fetzen zusammen. Seht ihr das große X? Das X zeigt genau auf diesen Ort!",
+     "go": "Die Karte ist ganz",
+     "dann": "Die sieben Fetzen zusammenlegen. Liegt die Karte ganz, „Die Karte ist ganz“ tippen."
+    },
+    {
+     "title": "Graben!",
+     "pic": "kiste",
+     "say": "Sucht und grabt! Irgendwo hier liegt meine Schatzkiste.",
+     "go": "Schatz gefunden!",
+     "dann": "Die Kiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
+    }
+   ],
+   "ort": {
+    "typ": "bank",
+    "anteil": 1,
+    "ende": true
+   },
+   "ansage": "Der letzte Ort ist {an}.",
+   "planer": {
+    "was": "Kniffel sagt sorry und darf in die Mannschaft. Die Kinder legen die Karte zusammen und graben die Schatzkiste aus.",
+    "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Kiste.",
+    "versteck": "Schatzkiste unter Decke oder Laub"
+   }
+  }
+ ],
+ "vorbereitung": {
+  "regel": "Nur das Nötigste. Die ganze Liste kommt mit Teil 2 (UNICORN-263).",
+  "noetig": [
+   {
+    "x": "Tablet oder Handy, startklar",
+    "wofuer": "Kringels Fernrohr für die ganze Tour",
+    "notfalls": "„Startklar“ prüft es. Powerbank einpacken."
+   }
+  ],
+  "extras": [],
+  "gemeinsam": [
+   {
+    "t": "Packen: bei der Gruppe",
+    "items": [
+     "Flaschenpost mit Fetzen 1 (Station 1)",
+     "Kreide (Station 2)",
+     "Tablet"
+    ]
+   }
+  ],
+  "variante": {
+   "a": [
+    {
+     "t": "Packen: Kanonenkugeln",
+     "items": [
+      "Eimer und Socken-Kugeln (Station 5)"
+     ]
+    },
+    {
+     "t": "Packen: Schatz",
+     "items": [
+      "Schatzkiste mit Goldtalern (Station 7)"
+     ]
+    }
+   ],
+   "c": [
+    {
+     "t": "Packen: Wohnzimmer",
+     "items": [
+      "Wäschekorb und Socken-Kugeln (Station 5)"
+     ]
+    },
+    {
+     "t": "Packen: letzter Raum",
+     "items": [
+      "Schatzkiste mit Goldtalern unter einer Decke (Station 7)"
+     ]
+    }
+   ]
+  },
+  "basteln": []
+ },
+ "gaben": [
+  {
+   "i": 0,
+   "was": "Kopftuch oder Augenklappe",
+   "wie": "Nach der Piraten-Prüfung, tragen sie die ganze Tour.",
+   "art": "Verkleidung"
+  },
+  {
+   "i": "ende",
+   "was": "Schatzkiste mit Goldtalern",
+   "wie": "Am letzten Ort ausgraben. Für jedes Kind ein paar, einer für Kniffel.",
+   "art": "Schatz"
+  }
+ ],
+ "utensilien": [],
+ "zeitplan": {
+  "stationen": [
+   0,
+   8,
+   14,
+   20,
+   28,
+   36,
+   42
+  ],
+  "ende": 55
+ },
+ "texte": {
+  "start": "Tippt auf den Knopf. Dann wacht mein Fernrohr auf und führt euch zu sieben Stationen.",
+  "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Für jeden Matrosen ein Goldtaler, und einer für Kniffel!",
+  "heim": "Jetzt segeln wir nach Hause. Schaukelt wie ein Schiff in den Wellen! Ich zähle die Wellen bis zur Haustür.",
+  "heim2": "Ihr seid die besten Matrosen der sieben Meere. Danke! Anker hoch, bis zum nächsten Abenteuer!",
+  "foto": "Käpt’n Kringels Mannschaft",
+  "einladung": "Eine Piraten-Schatzsuche mit Flaschenpost.",
+  "einladungDruck": "Komm mit auf Käpt’n Kringels Schatzsuche, eine Piraten-Schatzsuche mit Flaschenpost.",
+  "einladungChat": "Wir laden zu Käpt’n Kringels Schatzsuche ein, einer Piraten-Schatzsuche mit Flaschenpost.",
+  "urkunde": "gehört ab heute zu Käpt’n Kringels Mannschaft und hat den Schatz gefunden.",
+  "figurZusatz": "der Pirat",
+  "emoji": "⚓"
+ },
+ "erzaehler": {
+  "kaka": {},
+  "kakaNein": {},
+  "figuren": {},
+  "reihe": [],
+  "kern": {},
+  "leise": [],
+  "also": {},
+  "gag": {},
+  "neinKern": {}
+ },
+ "info": {
+  "start": {
+   "a": [
+    [
+     "Tun",
+     "Alle Kinder an der Haustür sammeln"
+    ],
+    [
+     "Weiter",
+     "„Spiegel aufwecken“ tippen"
+    ]
+   ]
+  },
+  "0.0": {
+   "a": [
+    [
+     "Tun",
+     "„Arrr!“ rufen, ein Auge zukneifen, schwanken"
+    ],
+    [
+     "Bekommen",
+     "Jedes Kind Kopftuch oder Augenklappe"
+    ],
+    [
+     "Finden",
+     "Fetzen 1 in der Flaschenpost"
+    ],
+    [
+     "Weiter",
+     "„Prüfung bestanden, los!“ tippen"
+    ]
+   ]
+  },
+  "w1": {
+   "a": [
+    [
+     "Tun",
+     "Der Kreide-Linie folgen"
+    ]
+   ],
+   "c": [
+    [
+     "Tun",
+     "In den Flur gehen"
+    ]
+   ]
+  },
+  "1.0": {
+   "a": [
+    [
+     "Tun",
+     "Über die Kreide-Linie balancieren"
+    ],
+    [
+     "Finden",
+     "Fetzen 2 am Ende der Linie"
+    ],
+    [
+     "Weiter",
+     "„Alle sind drüben“ tippen"
+    ]
+   ],
+   "c": [
+    [
+     "Tun",
+     "Über das Malerband balancieren"
+    ],
+    [
+     "Finden",
+     "Fetzen 2 am Ende"
+    ],
+    [
+     "Weiter",
+     "„Alle sind drüben“ tippen"
+    ]
+   ]
+  },
+  "w2": {
+   "a": [
+    [
+     "Tun",
+     "Weiterlaufen, gleich kommt der Nebel"
+    ]
+   ]
+  },
+  "2.0": {
+   "a": [
+    [
+     "Finden",
+     "Das Schild mit der Krone"
+    ],
+    [
+     "Finden",
+     "Fetzen 3 dahinter"
+    ],
+    [
+     "Weiter",
+     "„Gefunden!“ tippen"
+    ]
+   ]
+  },
+  "w3": {
+   "a": [
+    [
+     "Entdecken",
+     "Spuren, die seitwärts gehen"
+    ]
+   ]
+  },
+  "3.0": {
+   "a": [
+    [
+     "Rufen",
+     "Wer könnte es sein?"
+    ],
+    [
+     "Tun",
+     "Seitwärts laufen wie eine Krabbe"
+    ],
+    [
+     "Finden",
+     "Fetzen 4 an der Ecke"
+    ],
+    [
+     "Weiter",
+     "„Wir laufen wie Krabben!“ tippen"
+    ]
+   ]
+  },
+  "w4": {
+   "a": [
+    [
+     "Tun",
+     "Zur Kanone laufen"
+    ]
+   ]
+  },
+  "4.0": {
+   "a": [
+    [
+     "Tun",
+     "Socken-Kugeln in den Eimer werfen, bis sieben drin sind"
+    ],
+    [
+     "Finden",
+     "Fetzen 5 unter dem Eimer"
+    ],
+    [
+     "Weiter",
+     "„Sieben Treffer!“ tippen"
+    ]
+   ],
+   "c": [
+    [
+     "Tun",
+     "Socken-Kugeln in den Wäschekorb werfen, bis sieben drin sind"
+    ],
+    [
+     "Finden",
+     "Fetzen 5 unter dem Korb"
+    ],
+    [
+     "Weiter",
+     "„Sieben Treffer!“ tippen"
+    ]
+   ]
+  },
+  "w5": {
+   "a": [
+    [
+     "Tun",
+     "Leise schleichen"
+    ]
+   ]
+  },
+  "5.0": {
+   "a": [
+    [
+     "Tun",
+     "Auf Zehenspitzen zur Krabbe schleichen"
+    ],
+    [
+     "Finden",
+     "Fetzen 6 neben der Krabbe"
+    ],
+    [
+     "Weiter",
+     "„Fetzen geholt!“ tippen"
+    ]
+   ]
+  },
+  "w6": {
+   "a": [
+    [
+     "Tun",
+     "Zum letzten Ort laufen"
+    ]
+   ]
+  },
+  "6.0": {
+   "a": [
+    [
+     "Rufen",
+     "„Ja!“, Kniffel darf mit"
+    ],
+    [
+     "Weiter",
+     "„Ja, Kniffel darf mit!“ tippen"
+    ]
+   ]
+  },
+  "6.1": {
+   "a": [
+    [
+     "Tun",
+     "Die sieben Fetzen zusammenlegen"
+    ],
+    [
+     "Weiter",
+     "„Die Karte ist ganz“ tippen"
+    ]
+   ]
+  },
+  "6.2": {
+   "a": [
+    [
+     "Tun",
+     "Die Schatzkiste suchen und ausgraben"
+    ],
+    [
+     "Weiter",
+     "„Schatz gefunden!“ tippen"
+    ]
+   ]
+  },
+  "ende": {
+   "a": [
+    [
+     "Tun",
+     "Goldtaler verteilen, einer ist für Kniffel"
+    ]
+   ]
+  },
+  "heim": {
+   "a": [
+    [
+     "Tun",
+     "Nach Hause gehen, schaukeln wie ein Schiff"
+    ]
+   ]
+  },
+  "heim.ende": {
+   "a": [
+    [
+     "Tun",
+     "Fertig"
+    ]
+   ]
+  }
+ }
+}

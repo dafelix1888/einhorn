@@ -1,0 +1,107 @@
+// Piraten-Schatzsuche, Teil 1 (UNICORN-262, Teil 1 von UNICORN-246): Tour mit 7 Stationen nur aus Inhalten.
+// app/themen/piraten/: Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme, noch nicht öffentlich.
+// Geprüft: nicht freigeschaltet; Nachbesserungen von Strategist (4.12.) im Text; Planer, Party, Startklar,
+// Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler und ohne Einhorn-Wörter.
+const { chromium } = require('playwright');
+const fs=require('fs'), path=require('path');
+const R=path.join(__dirname,'..');
+const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
+let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
+const lies=f=>fs.readFileSync(path.join(R,f),'utf8');
+
+// 1. Inhalte
+const tour=JSON.parse(lies('app/themen/piraten/tour.json'));
+const katalog=JSON.parse(lies('app/themen/index.json'));
+const eintrag=katalog.themen.find(t=>t.id==='piraten');
+ok(!eintrag || eintrag.status!=='verfuegbar', 'Piraten ist noch nicht freigeschaltet');
+ok(tour.id==='piraten' && tour.stationen.length===7 && tour.stationenAnzahl===7, 'tour.json: 7 Stationen');
+ok(tour.stationen.slice(0,6).every(s=>s.kind==='plain') && tour.stationen[6].kind==='finale', 'Stationen 1 bis 6 plain, 7 finale');
+ok(tour.appName==='Kringels Fernrohr', 'Das Tablet heißt in der Geschichte „Fernrohr“');
+ok(tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 (Strategist, 4.12.)');
+ok(!tour.stimmen.pakete && !tour.stimmen.datei, 'Keine Aufnahmen: Computerstimme');
+const bilder=lies('app/themen/piraten/bilder.js');
+ok(!/einhorn|funkel/i.test(bilder), 'bilder.js kennt kein Einhorn');
+const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
+ok(pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
+const fin=tour.stationen[6].steps[0].say;
+ok(/du hast immer nur allein gesucht/i.test(fin) && !/ihr habt immer nur allein/i.test(fin), 'Station 7: Kniffel spricht Kringel an (Nachbesserung 1)');
+ok(/Tut mir leid!/.test(fin) && fin.indexOf('Tut mir leid!')<fin.indexOf('Darf ich mitspielen?'), 'Station 7: „Tut mir leid!“ vor „Darf ich mitspielen?“ (Nachbesserung 2)');
+ok(/Ahoi, ihr Landratten! Hier spricht Käpt’n Kringel!/.test(tour.stationen[0].say), 'Begrüßung mit festem Satz');
+ok(/Wer zusammenhält, findet jeden Schatz\./.test(tour.texte.ende), 'Schlusssatz');
+const alles=JSON.stringify(tour);
+ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen/.test(alles), 'Keine alten Wörter, nichts vom Einhorn');
+
+(async()=>{
+  const b=await chromium.launch(), pf=[];
+  async function neu(opt){
+    const c=await b.newContext(Object.assign({viewport:{width:393,height:852}}, opt||{}));
+    await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
+    await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    const p=await c.newPage(); p.on('pageerror', e=>pf.push(p.url().split('/').pop()+': '+e.message));
+    p.on('response', r=>{ if(r.status()===404 && /\/app\//.test(r.url())) pf.push('404 '+r.url()); });
+    return p;
+  }
+  const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i+1)}));
+  const PLAN={format:1,thema:'piraten',variante:'a',kinder:6,adresse:'Teststraße 1',strecke:800,stand:'2026-12-05T10:00:00Z',stationen:PUNKTE};
+
+  // 2. Planer
+  let p=await neu();
+  await p.goto(B+'planer.html?thema=piraten'); await p.evaluate(()=>localStorage.clear()); await p.reload();
+  await p.waitForSelector('.wegweiser'); await p.waitForTimeout(800);
+  const pt=await p.evaluate(()=>document.body.innerText);
+  ok(/Kringel/.test(pt) && !/Funkel|Einhorn/.test(pt), 'Planer zeigt die Piraten, nichts vom Einhorn');
+
+  // 3. Party
+  await p.evaluate(pl=>localStorage.setItem('sj.plan.piraten', JSON.stringify(pl)), PLAN);
+  await p.goto(B+'party.html?thema=piraten'); await p.waitForSelector('#name');
+  await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
+  for(let i=0;i<4 && await p.locator('#weiter').count();i++){ await p.click('#weiter'); await p.waitForTimeout(400); }
+  await p.waitForSelector('.held', {timeout:8000}).catch(()=>{});
+  const party=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.piraten')||'null'));
+  ok(party && party.thema==='piraten' && party.kind && party.kind.name==='Mia', 'Party gespeichert');
+  ok(!/Funkel|Einhorn/.test(await p.evaluate(()=>document.body.innerText)), 'Party-Übersicht nennt nichts vom Einhorn');
+
+  // 4. Startklar und Druck
+  await p.goto(B+'bereit.html?thema=piraten'); await p.waitForTimeout(1500);
+  ok(!/lässt sich nicht laden/.test(await p.evaluate(()=>document.body.innerText)), 'Startklar lädt das Thema');
+  await p.goto(B+'druck.html?thema=piraten'); await p.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
+  const dt=await p.evaluate(()=>document.getElementById('vorschau').innerText);
+  ok(/Kringel/.test(dt) && /Mannschaft/.test(dt) && !/Funkel|Einhorn|Regenbogen/.test(dt), 'Druck: Einladung und Urkunde mit Kringel');
+  await p.context().close();
+
+  // 5. Generalprobe und Tour bis „zu Hause“
+  async function tour_(variante, probe){
+    const q=await neu();
+    await q.goto(B+'impressum.html');
+    await q.evaluate(([pl,v])=>{ localStorage.clear(); pl.variante=v; localStorage.setItem('sj.plan.piraten', JSON.stringify(pl)); }, [PLAN, variante]);
+    await q.goto(B+'spiel.html?thema=piraten'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
+    const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||''}));
+    const stationen=new Set(), worte=new Set(), bilderLeer=[]; let phase='', zuHause=false;
+    for(let g=0; g<80; g++){
+      const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase, i:s.idx, st:s.step}; }); phase=s.ph;
+      if(s.ph==='scene'){ stationen.add(s.i); if(!(await q.evaluate(()=>!!document.querySelector('#mirror-pic svg, #mirror-pic img')))) bilderLeer.push(s.i+'.'+s.st); }
+      (await q.evaluate(()=>{ const r=[]; document.querySelectorAll('body *').forEach(e=>{ if(e.closest('script,style')||!e.getClientRects().length) return; [...e.childNodes].forEach(n=>{ if(n.nodeType===3) r.push(n.textContent); }); ['aria-label','title','alt'].forEach(a=>{ if(e.getAttribute(a)) r.push(e.getAttribute(a)); }); }); return r.join(' ').match(/Funkel|Einhorn|Regenbogen/g)||[]; })).forEach(w=>worte.add(w));
+      if(s.ph==='heim' && s.st>=1){ zuHause=true; break; }
+      await q.evaluate(()=>{ const t=document.getElementById('einf-tipp-zu'); if(t) t.click(); });
+      const sichtbar=sel=>q.locator(sel).first().isVisible().catch(()=>false);
+      if(await sichtbar('#btn-pop')){ await q.click('#btn-pop'); }
+      else if(s.ph==='seek'){ await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); }); }
+      else if(await sichtbar('#btn-main')){ await q.click('#btn-main'); }
+      else break;
+      await q.waitForTimeout(300);
+    }
+    await q.context().close();
+    return {s0, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte], bilderLeer};
+  }
+  for(const [v,probe,name] of [['a',true,'Generalprobe draußen'],['a',false,'Tour draußen'],['c',false,'Tour drinnen']]){
+    const r=await tour_(v, probe);
+    ok(r.s0.titel==='Kringels Fernrohr' && /kringel\.svg$/.test(r.s0.fig), name+': Fernrohr mit Namen und Figur von Kringel');
+    ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
+    ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
+    ok(!r.bilderLeer.length, name+': jede Station zeigt ein Bild'+(r.bilderLeer.length?' (fehlt: '+r.bilderLeer.join(', ')+')':''));
+    ok(!r.worte.length, name+': kein „Funkel“, „Einhorn“ oder „Regenbogen“ auf dem Bildschirm'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
+  }
+
+  ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
+  await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });
