@@ -1,11 +1,12 @@
-// Welche Tests braucht ein Pull Request, und wie werden sie auf parallele Teile verteilt? (UNICORN-224, ADR-30)
+// Welche Tests braucht ein Pull Request, und wie werden sie auf parallele Teile verteilt? (UNICORN-224, UNICORN-260, ADR-30)
 //
-// Sparhebel 7, nur testen, was betroffen ist:
+// Nur testen, was betroffen ist (Sparhebel 7, geschärft mit UNICORN-260):
 //   - Immer: der Grundcheck (alle Seiten laden ohne Skriptfehler, Wichtel-Seiten laden).
 //   - Dazu jeder Test, der eine geänderte Datei beim Namen nennt, und jeder geänderte Test selbst.
-//   - Ein geändertes Skript oder Stylesheet in app/ zählt auch für die Seiten, die es einbinden.
-//   - Die volle Reihe läuft, wenn: Testrahmen oder Workflows geändert, mehr als eine Seite geändert,
-//     ein Skript oder Stylesheet steckt in mehr als 3 Seiten, oder eine geänderte Code-Datei nennt kein Test.
+//   - Ein geändertes Skript oder Stylesheet in app/ zählt auch für die Seiten, die es laden, und damit für deren
+//     Tests. Andere Dateien in app/ (Daten) nur, wenn kein Test sie selbst nennt. Mehrere geänderte Seiten: die Tests aller dieser Seiten.
+//   - Die volle Reihe läuft nur, wenn der Testrahmen (tests/alle.cjs, tests/package.json, Playwright-Einstellungen)
+//     oder .github/ geändert ist, oder die Liste der Dateien fehlt. Sonst nachts einmal (tests.yml).
 //   - app/sw.js zählt nicht, wenn nur die Versionsnummer (CACHE) hochgezählt wurde.
 // Sparhebel 6, aufteilen: die gewählten Tests nach gemessener Dauer (dauer.json) auf bis zu 4 Teile verteilen.
 //
@@ -15,8 +16,7 @@
 const fs=require('fs'), path=require('path');
 const WURZEL=path.join(__dirname,'..');
 const GRUNDCHECK=['seiten.test.cjs','wichtel-laden.test.cjs'];
-const VOLL=/^(\.github\/|server\/|tests\/(alle|auswahl)\.cjs$|tests\/dauer\.json$|tests\/package(-lock)?\.json$|tests\/playwright\.config)/;
-const CODE=/\.(html|js|mjs|cjs|css|json|webmanifest)$/;
+const VOLL=/^(\.github\/|tests\/alle\.cjs$|tests\/package(-lock)?\.json$|tests\/playwright\.config)/;
 const OHNE_BELANG=/^(docs\/|claude\/|.*\.md$|tests\/preis-pruefliste\.cjs$)/;
 const MAX_TEILE=4, ZIEL_SEK=300;   // ein Teil soll höchstens ~5 Minuten Tests haben
 
@@ -43,23 +43,21 @@ function auswaehlen(dateien, opt={}){
   const geaendert=dateien.map(d=>typeof d==='string'?{filename:d}:d).filter(d=>d && d.filename);
   if(!geaendert.length) return voll('keine geänderten Dateien gefunden');
   const gewaehlt=new Set(GRUNDCHECK.filter(t=>tests.includes(t)));
-  const seitenGeaendert=geaendert.filter(d=>/^app\/[^/]+\.html$/.test(d.filename)).length;
-  if(seitenGeaendert>1) return voll(seitenGeaendert+' Seiten geändert');
   for(const d of geaendert){
     const f=d.filename, name=path.basename(f);
     if(VOLL.test(f)) return voll(f+' gehört zum Testrahmen');
     if(f==='app/sw.js' && nurVersion(d.patch)) continue;
     if(/^tests\/[^/]+\.test\.cjs$/.test(f)){ if(tests.includes(name)) gewaehlt.add(name); continue; }
     if(OHNE_BELANG.test(f)) continue;
-    const namen=[name];
-    if(/^app\/[^/]+\.(js|css)$/.test(f)){
+    const direkt=tests.filter(t=>nennt(quelle(t),name));
+    direkt.forEach(t=>gewaehlt.add(t));
+    // Skript oder Stil in app/: die Seiten, die es laden, zählen mit (ohne Obergrenze).
+    // Andere Dateien in app/ (Daten, Bilder): die Seiten nur, wenn kein Test die Datei selbst nennt.
+    const ueberSeiten=/^app\/[^/]+\.(js|mjs|css)$/.test(f) || (/^app\//.test(f) && !/^app\/[^/]+\.html$/.test(f) && !direkt.length);
+    if(ueberSeiten){
       const einbinden=seiten.filter(s=>nennt(seitenText(s),name));
-      if(einbinden.length>3) return voll(f+' steckt in '+einbinden.length+' Seiten');
-      namen.push(...einbinden);
+      tests.filter(t=>einbinden.some(n=>nennt(quelle(t),n))).forEach(t=>gewaehlt.add(t));
     }
-    const treffer=tests.filter(t=>namen.some(n=>nennt(quelle(t),n)));
-    treffer.forEach(t=>gewaehlt.add(t));
-    if(!treffer.length && CODE.test(f) && d.status!=='removed') return voll(f+' nennt kein Test');
   }
   return {tests:tests.filter(t=>gewaehlt.has(t)), alle:false, grund:'betroffene Tests'};
 }
