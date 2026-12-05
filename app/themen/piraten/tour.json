@@ -1207,6 +1207,47 @@
    ]
   }
  },
+ "namenSaetze": {
+  "version": 1,
+  "hinweis": "Käpt’n Kringel kennt das Kind (UNICORN-266): nur {name} als Variable, neutral formuliert. Ohne „stimme“ (ElevenLabs-Stimme von Kringel, kommt mit neuem Guthaben) gibt es noch keine Namens-Sätze, die Tour läuft ohne. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
+  "wer": "Käpt’n Kringel ist der vergesslichste Pirat der sieben Meere. Er weiß nicht mehr, wo sein Schatz liegt, und die Kinder helfen ihm suchen. Er spricht aus seinem Fernrohr und führt von Station zu Station.",
+  "stellen": [
+   {
+    "id": "gruss",
+    "titel": "An der Haustür",
+    "varianten": [
+     "Ahoi! Heute ist ein ganz besonderer Tag: Wir feiern den Geburtstag von {name}! {name}, du bist heute mein Erster Maat.",
+     "Ahoi, Matrosen! Wisst ihr, wessen Geburtstag wir heute feiern? Den von {name}! Hallo {name}, schön, dass du mit mir auf Schatzsuche gehst.",
+     "Heute feiern wir {name}! {name}, mit dir an Bord finden wir meinen Schatz bestimmt."
+    ]
+   },
+   {
+    "id": "schatz",
+    "titel": "Beim Schatz",
+    "moment": "Der Schatz ist gefunden",
+    "varianten": [
+     "Alles Liebe zum Geburtstag, {name}!",
+     "Herzlichen Glückwunsch zum Geburtstag, {name}!",
+     "Hurra, heute feiern wir dich, {name}! Alles, alles Liebe zum Geburtstag!"
+    ]
+   },
+   {
+    "id": "abschied",
+    "titel": "Zu Hause",
+    "varianten": [
+     "Tschüss, {name}! Feier schön weiter. Ahoi und hipp, hipp, hurra!",
+     "Mach’s gut, {name}! Mit dir hat die Schatzsuche besonders viel Spaß gemacht.",
+     "Ahoi und auf Wiedersehen, {name}! Ich schicke dir noch eine Flaschenpost zum Geburtstag."
+    ]
+   }
+  ],
+  "alter": {
+   "nach": "schatz",
+   "varianten": [
+    "Und weißt du was? {alter} Jahre, wie toll! Ich wünsche dir ein neues Lebensjahr, so voller Schätze wie meine Truhe."
+   ]
+  }
+ },
  "druckvorlagen": [
   {
    "name": "Schatzkarte in 7 Fetzen",

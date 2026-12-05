@@ -67,7 +67,7 @@
   }
   function strahlHtml(){
     var n=anzeigeName()||'Name', l=ablauf(), orte={}; MOMENTE.forEach(function(m){ orte[m.ort]=m; });
-    return '<div class="nm-strahl" role="img" aria-label="Ablauf der Tour. Funkel sagt '+esc(n)+' an der Haustür, beim Schatz und zu Hause.">'+
+    return '<div class="nm-strahl" role="img" aria-label="Ablauf der Tour. '+esc(wer())+' sagt '+esc(n)+' an der Haustür, beim Schatz und zu Hause.">'+
       '<div class="nm-bahn"><span class="nm-linie"></span>'+l.map(function(p){
         var m=orte[p.ort];
         return '<span class="nm-p'+(m?' nm-name':'')+(p.x<12?' nm-l':p.x>88?' nm-r':'')+'" style="left:'+p.x+'%;--f:'+p.farbe+'"'+(m?' data-moment="'+m.stelle+'"':'')+' title="'+esc(p.titel)+'">'+
@@ -77,13 +77,15 @@
         return '<span class="'+(p.x<12?'nm-l':'nm-r')+'" style="left:'+p.x+'%">'+(p.ort==='s0'?'Start':p.ort==='ende'?'Schatz · '+p.min+' min':'Zuhause')+'</span>';
       }).join('')+'</div></div>';
   }
+  // Überschrift je Stelle kann das Thema setzen (namenSaetze.stellen[].moment, UNICORN-266), sonst die Einhorn-Zeile
+  function momentTitel(m){ var st=((vorlagen&&vorlagen.stellen)||[]).filter(function(x){ return x.id===m.stelle; })[0]; return (st&&typeof st.moment==='string'&&st.moment)||m.titel; }
   function momenteHtml(){
     var t=saetze(); if(!t) return '';
     var ton=mitTon(), l=ablauf(), min={}; l.forEach(function(p){ min[p.ort]=p.min; });
     return MOMENTE.map(function(m, i){
       var davor=geschichte(m.davor), danach=m.danach?geschichte(m.danach):'';
       return '<article class="nm-moment" data-moment="'+m.stelle+'">'+
-        '<div class="nm-kopf"><span class="nm-nr">'+(i+1)+'</span><span class="nm-wo"><b>'+esc(m.wann)+'</b><small>'+esc(m.titel)+(min[m.ort]==null?' · nach der Tour':min[m.ort]===0?' · gleich am Anfang':' · nach '+min[m.ort]+' min')+'</small></span>'+
+        '<div class="nm-kopf"><span class="nm-nr">'+(i+1)+'</span><span class="nm-wo"><b>'+esc(m.wann)+'</b><small>'+esc(momentTitel(m))+(min[m.ort]==null?' · nach der Tour':min[m.ort]===0?' · gleich am Anfang':' · nach '+min[m.ort]+' min')+'</small></span>'+
           (ton?'<button type="button" class="knopf klein leer" data-namen-ganz="'+m.stelle+'" aria-label="'+esc(m.wann)+' mit Geschichte anhören">▶ Mit Geschichte</button>':'')+'</div>'+
         (davor?'<p class="nm-rede nm-davor">„'+esc(davor)+'“</p>':'')+
         '<p class="nm-rede nm-satz">„'+mitName(satzVon(m, t))+'“</p>'+
@@ -97,7 +99,7 @@
   function untertitelHtml(){
     var t=saetze();
     if(untertitelText!=null) return '<p class="nm-sprech">„'+untertitelText+'“</p>';
-    if(!t) return '<p class="nm-sprech leer">Tragt den Vornamen ein, dann zeigt Funkel, was er sagt.</p>';
+    if(!t) return '<p class="nm-sprech leer">Tragt den Vornamen ein, dann zeigt '+esc(wer())+', was er sagt.</p>';
     return '<p class="nm-sprech">„'+mitName(t.gruss||'')+'“</p>';
   }
   // Hörprobe mit Beispielnamen (UNICORN-54): fest erzeugt (stimmen/beispiel.mjs), kostet beim Anhören nichts
@@ -114,17 +116,17 @@
     var aus=laeuft?' disabled':'';
     // Vorher sagen, was passiert (UNICORN-54, Rückmeldung Felix): Funkel spricht jetzt mit dem echten Namen, nach etwa 10 Sekunden zu hören
     var nm=esc(K.sauber(($('namen-name')||{}).value||'')||(stand&&stand.name)||(party()&&party().kind&&party().kind.name)||'dem Namen');
-    if(!gespeichert()) return '<button type="button" class="knopf breit" data-namen-los="neu"'+aus+'>'+(laeuft?'Funkel spricht „'+nm+'“ ein … etwa 10 Sekunden':'▶ Jetzt mit „'+nm+'“ anhören')+'</button>'+
-      '<p class="leise nm-info">Funkel spricht die drei Sätze jetzt mit diesem Namen ein. Nach etwa 10 Sekunden hört ihr sie hier, und sie kommen von selbst aufs Tablet. Kostenlos, danach könnt ihr '+max+'-mal neu erzeugen.</p>';
-    if(geaendert()) return stand.uebrig>0 ? '<button type="button" class="knopf breit" data-namen-los="neu"'+aus+'>'+(laeuft?'Funkel spricht ein … etwa 10 Sekunden':'▶ Neu einsprechen und anhören')+'</button>'+
+    if(!gespeichert()) return '<button type="button" class="knopf breit" data-namen-los="neu"'+aus+'>'+(laeuft?esc(wer())+' spricht „'+nm+'“ ein … etwa 10 Sekunden':'▶ Jetzt mit „'+nm+'“ anhören')+'</button>'+
+      '<p class="leise nm-info">'+esc(wer())+' spricht die drei Sätze jetzt mit diesem Namen ein. Nach etwa 10 Sekunden hört ihr sie hier, und sie kommen von selbst aufs Tablet. Kostenlos, danach könnt ihr '+max+'-mal neu erzeugen.</p>';
+    if(geaendert()) return stand.uebrig>0 ? '<button type="button" class="knopf breit" data-namen-los="neu"'+aus+'>'+(laeuft?esc(wer())+' spricht ein … etwa 10 Sekunden':'▶ Neu einsprechen und anhören')+'</button>'+
       '<p class="leise nm-info">Zählt als 1 von '+stand.uebrig+' übrigen Mal.</p>' : '<p class="leise nm-info">Alle '+max+' Mal neu erzeugt.</p>';
     return '<button type="button" class="knopf breit" data-namen-alle'+(laeuft?' disabled':'')+'>'+(spielt()?'■ Stopp':'▶ Alle drei Stellen anhören')+'</button>';
   }
   function anpassenHtml(){
     if(!stand || !gespeichert() || geaendert()) return '';
     var u=stand.uebrig, max=stand.max||3, aus=laeuft?' disabled':'';
-    return (u>0?'<div class="namen-knoepfe"><button type="button" class="knopf mittel leer" data-namen-los="betonung"'+aus+'>'+(laeuft==='betonung'?'Funkel spricht …':'Andere Betonung')+'</button>'+
-         '<button type="button" class="knopf mittel leer" data-namen-los="worte"'+aus+'>'+(laeuft==='worte'?'Funkel spricht …':'Andere Worte')+'</button></div>':'')+
+    return (u>0?'<div class="namen-knoepfe"><button type="button" class="knopf mittel leer" data-namen-los="betonung"'+aus+'>'+(laeuft==='betonung'?esc(wer())+' spricht …':'Andere Betonung')+'</button>'+
+         '<button type="button" class="knopf mittel leer" data-namen-los="worte"'+aus+'>'+(laeuft==='worte'?esc(wer())+' spricht …':'Andere Worte')+'</button></div>':'')+
       '<p class="leise nm-info">'+(u>0?'Noch '+u+' von '+max+' Mal neu erzeugen.':'Alle '+max+' Mal neu erzeugt.')+' Das Tablet holt die Sätze beim nächsten Öffnen mit Internet.</p>';
   }
   function innen(){
@@ -136,35 +138,35 @@
         '<div class="nm-blase-gross" id="nm-untertitel" aria-live="polite">'+untertitelHtml()+'</div></div>'+
       '<p class="nm-intro" id="nm-intro">'+introText(n)+'</p>'+
       '<label class="namen-feld">Vorname<input id="namen-name" maxlength="'+K.NAME_LAENGE+'" autocomplete="off" value="'+esc(e.name)+'"></label>'+
-      '<details class="nm-aus"'+(e.aussprache?' open':'')+'><summary>Spricht Funkel den Namen falsch?</summary>'+
+      '<details class="nm-aus"'+(e.aussprache?' open':'')+'><summary>Spricht '+esc(wer())+' den Namen falsch?</summary>'+
         '<label class="namen-feld">So spricht man ihn <span class="leise">(z. B. „Mija“ für Mia)</span><input id="namen-aussprache" maxlength="'+K.NAME_LAENGE+'" autocomplete="off" value="'+esc(e.aussprache)+'"></label></details>'+
       '<p class="namen-fehler" id="namen-fehler"'+(fehler?'':' hidden')+'>'+esc(fehler)+'</p>'+
       '<div id="nm-haupt">'+hauptHtml()+'</div>'+
       '<h2>So läuft die Tour</h2><div id="nm-strahl">'+strahlHtml()+'</div>'+
-      '<h2>Das sagt Funkel</h2><p class="leise klein nm-legende">Hell: Funkels Geschichte, wie sie immer ist. Hervorgehoben: der Satz mit dem Namen.</p>'+
+      '<h2>Das sagt '+esc(wer())+'</h2><p class="leise klein nm-legende">Hell: '+esc(wessen())+' Geschichte, wie sie immer ist. Hervorgehoben: der Satz mit dem Namen.</p>'+
       '<div id="namen-texte">'+momenteHtml()+'</div>'+
       '<div id="namen-unten">'+anpassenHtml()+'</div>';
   }
   function introText(n){
     var a=alter();
-    return n ? 'Funkel nennt <b>'+esc(n)+'</b> dreimal beim Namen: zur Begrüßung an der Haustür, vor dem Schatz'+(a?' mit Glückwunsch zum '+esc(a)+'. Geburtstag':'')+' und zum Abschied zu Hause. So klingt es später auf dem Tablet.'
-             : 'Funkel nennt das Geburtstagskind dreimal beim Namen: an der Haustür, vor dem Schatz und zum Abschied.';
+    return n ? esc(wer())+' nennt <b>'+esc(n)+'</b> dreimal beim Namen: zur Begrüßung an der Haustür, vor dem Schatz'+(a?' mit Glückwunsch zum '+esc(a)+'. Geburtstag':'')+' und zum Abschied zu Hause. So klingt es später auf dem Tablet.'
+             : esc(wer())+' nennt das Geburtstagskind dreimal beim Namen: an der Haustür, vor dem Schatz und zum Abschied.';
   }
   // Ansicht für die Party-Seite: tour kommt von dort, damit nichts doppelt geladen wird
   function karte(th, t){
     thema=th; if(t){ tour=t; if(K && K.vorlagenOk(t.namenSaetze)) vorlagen=t.namenSaetze; }
     var p=party();
-    if(!root.Konto || !Konto.aktiv() || !p) return '';
+    if(!root.Konto || !Konto.aktiv() || !p || !stimmeDa(th, tour)) return '';
     setTimeout(function(){ f3dEinsetzen(); laden(); }, 0);
     return '<div class="konto namen" id="namen-karte">'+innen()+'</div>';
   }
   // Vorschau im Assistenten „Fertig“: noch ohne Server, nur aus den Vorlagen
   function vorschau(t, e){
-    if(!root.Konto || !Konto.aktiv() || !K || !t || !K.vorlagenOk(t.namenSaetze) || !e || !e.kind || !e.kind.name) return '';
+    if(!root.Konto || !Konto.aktiv() || !K || !t || !K.vorlagenOk(t.namenSaetze) || !stimmeDa(t.id, t) || !e || !e.kind || !e.kind.name) return '';
     var b=K.bilden(t.namenSaetze, {name:e.kind.name, alter:e.kind.alter}), n=esc(K.sauber(e.kind.name));
     var bild=haupt(t).bild;
-    return '<div class="nm-vorschau">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'<div><b>Funkel kennt '+n+'</b>'+
-      '<p class="nm-wer">Funkel ist das Einhorn im Zauberspiegel. Sein Regenbogen ist verschwunden, und die Kinder helfen ihm, ihn wiederzufinden. Er erzählt die Geschichte und führt von Station zu Station.</p>'+
+    return '<div class="nm-vorschau">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'<div><b>'+esc(wer(t))+' kennt '+n+'</b>'+
+      (werText(t)?'<p class="nm-wer">'+esc(werText(t))+'</p>':'')+
       '<p>Er nennt '+n+' dreimal beim Namen, zum Beispiel an der Haustür:</p><p class="nm-zitat">„'+esc(b.gruss.zeigen).split(n).join('<mark>'+n+'</mark>')+'“</p>'+
       '<p class="leise klein">Gleich nach dem Erstellen könnt ihr es anhören.</p></div></div>';
   }
@@ -213,12 +215,18 @@
       stand.texte={}; stand.wahl={}; Object.keys(r.saetze||{}).forEach(function(k){ stand.texte[k]=r.saetze[k].text; stand.wahl[k]=r.saetze[k].variante||0; });
       stand.alter=alter()||null;
       audioAus(r.saetze); zeichnen(); if(!still) alleAnhoeren(); melden();
-    }, function(x){ laeuft=''; if(!still) fehler=/nicht eingerichtet/.test(x.message||'') ? 'Funkels Stimme für Namen ist gerade nicht erreichbar. Die Tour läuft trotzdem, nur ohne die drei Namens-Sätze. Bitte später noch einmal versuchen.' : (x.message||'Das ging nicht.'); if(x.daten && typeof x.daten.uebrig==='number') stand.uebrig=x.daten.uebrig; teilweise(); });
+    }, function(x){ laeuft=''; if(!still) fehler=/nicht eingerichtet/.test(x.message||'') ? wessen()+' Stimme für Namen ist gerade nicht erreichbar. Die Tour läuft trotzdem, nur ohne die drei Namens-Sätze. Bitte später noch einmal versuchen.' : (x.message||'Das ging nicht.'); if(x.daten && typeof x.daten.uebrig==='number') stand.uebrig=x.daten.uebrig; teilweise(); });
   }
 
   // ---------- Funkel in 3D: ein Element für die ganze Seite, wird in jede neue Bühne gehängt ----------
   var f3dEl=null, f3dBereit=false;
   function F(){ return root.Funkel3D || null; }
+  // Name der Hauptfigur je Thema (UNICORN-266): Funkel, Käpt’n Kringel, …
+  function wer(t){ return haupt(t).name||'Funkel'; }
+  function wessen(t){ var n=wer(t); return /[sßxz]$/.test(n) ? n+'’' : n+'s'; }
+  function werText(t){ t=t||tour; var v=t&&t.namenSaetze; return (v&&typeof v.wer==='string'&&v.wer) || haupt(t).text || ''; }
+  // Namens-Sätze nur, wenn das Thema eine Stimme dafür hat (wie der Server, stimmeFuer): Einhorn immer, sonst namenSaetze.stimme
+  function stimmeDa(th, t){ var v=t&&t.namenSaetze; return th==='einhorn' || !!(v && typeof v.stimme==='string' && /^[A-Za-z0-9]{10,40}$/.test(v.stimme)); }
   function haupt(t){ t=t||tour; return ((t && t.figuren)||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]||{}; }   // Figur kommt aus dem Thema (UNICORN-250)
   function f3dEinsetzen(){
     var ziel=document.querySelector('#namen-karte .nm-funkel'), modell=haupt().modell; if(!ziel || !modell) return;   // ohne Modell bleibt das Bild

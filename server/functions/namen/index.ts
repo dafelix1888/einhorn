@@ -21,6 +21,12 @@ const STIMME = {
   einstellungen: { stability: 0.6, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
   vorweg: '<break time="0.3s" /> ',            // kurze Pause vorweg, sonst verschluckt das Tablet die erste Silbe
 };
+// Stimme je Thema (UNICORN-266): namenSaetze.stimme in tour.json. Einhorn ohne Angabe bleibt Funkel (gleicher Schlüssel, Speicher bleibt gültig).
+// Fehlt die Stimme bei einem anderen Thema, gibt es keine Namens-Sätze (Antwort „nicht eingerichtet“), die Tour läuft ohne.
+function stimmeFuer(thema: string, v: any) {
+  if (v && typeof v.stimme === 'string' && /^[A-Za-z0-9]{10,40}$/.test(v.stimme)) return v.stimme === STIMME.voice_id ? STIMME : { ...STIMME, voice_id: v.stimme };
+  return thema === 'einhorn' ? STIMME : null;
+}
 const SEITE = 'https://schatzweg.de/app/themen/';
 const ERLAUBT = ['https://schatzweg.de', 'https://www.schatzweg.de', 'https://dafelix1888.github.io', 'https://schnitzeljagd-app.schatzsuche-app.workers.dev', 'http://localhost:8765'];
 
@@ -68,11 +74,11 @@ async function vorlagen(thema: string) {
   return m ? m.v : null;
 }
 
-async function sprechen(text: string, key: string) {
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${STIMME.voice_id}?output_format=mp3_44100_64`, {
+async function sprechen(text: string, key: string, stimme: typeof STIMME) {
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${stimme.voice_id}?output_format=mp3_44100_64`, {
     method: 'POST',
     headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text: STIMME.vorweg + text, model_id: STIMME.modell, voice_settings: STIMME.einstellungen }),
+    body: JSON.stringify({ text: stimme.vorweg + text, model_id: stimme.modell, voice_settings: stimme.einstellungen }),
   });
   if (!r.ok) throw new Error('ElevenLabs HTTP ' + r.status);
   return await r.arrayBuffer();
@@ -133,6 +139,8 @@ Deno.serve(async (req) => {
   if (f) return antwort(400, { fehler: f });
   const v = await vorlagen(p.thema);
   if (!v) return antwort(503, { fehler: 'Die Sätze sind gerade nicht erreichbar. Bitte gleich noch einmal versuchen.' });
+  const stimme = stimmeFuer(p.thema, v);
+  if (!stimme) return antwort(503, { fehler: 'Die Stimme für dieses Thema ist noch nicht eingerichtet.' });
   const art = altS && (b.art === 'betonung' || b.art === 'worte') ? b.art : 'neu';
   const wahl = art === 'worte' ? K.naechsteWahl(v, wahlAus(altS)) : wahlAus(altS);
   const satz = K.bilden(v, { name, aussprache, alter, wahl });
@@ -140,7 +148,7 @@ Deno.serve(async (req) => {
   // Je Satz: Schlüssel, vorhandene Aufnahmen, Wahl der Aufnahme
   const plan: Record<string, any> = {};
   for (const [k, s] of Object.entries(satz) as [string, any][]) {
-    const schl = await K.schluessel(STIMME, s.sprechen);
+    const schl = await K.schluessel(stimme, s.sprechen);
     const { data: auf } = await admin.from('stimm_cache').select('aufnahme, wert').eq('schluessel', schl);
     const aktuell = altS?.[k]?.schluessel === schl ? altS[k].aufnahme : null;
     plan[k] = { ...s, schluessel: schl, aktuell, ...K.aufnahmeWaehlen(auf || [], aktuell, art === 'betonung' && k !== 'alter') };
@@ -164,7 +172,7 @@ Deno.serve(async (req) => {
     const { data: frei } = await admin.rpc('stimm_tag_buchen', { n: neu.length, grenze: TAG_MAX });
     if (frei !== true) return antwort(429, { fehler: 'Funkel ist für heute heiser. Bitte morgen noch einmal versuchen.' });
     try {
-      await Promise.all(neu.map(async ([k, x]) => { ton[k] = await sprechen(x.sprechen, key); }));
+      await Promise.all(neu.map(async ([k, x]) => { ton[k] = await sprechen(x.sprechen, key, stimme); }));
     } catch (e) {
       return antwort(502, { fehler: 'Die Stimme hat gerade nicht geantwortet. Bitte gleich noch einmal versuchen.', grund: String(e) });
     }

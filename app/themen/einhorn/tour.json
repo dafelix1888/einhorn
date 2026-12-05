@@ -2356,6 +2356,7 @@
  "namenSaetze": {
   "version": 1,
   "hinweis": "Funkel kennt das Kind (UNICORN-50, ADR-28): nur {name} als Variable, neutral formuliert. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
+  "wer": "Funkel ist das Einhorn im Zauberspiegel. Sein Regenbogen ist verschwunden, und die Kinder helfen ihm, ihn wiederzufinden. Er erzählt die Geschichte und führt von Station zu Station.",
   "stellen": [
    {
     "id": "gruss",
