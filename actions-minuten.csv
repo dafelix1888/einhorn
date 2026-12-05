@@ -117,11 +117,30 @@ dafelix1888/einhorn,2026-11-27,Cloudflare,linux-2,6,6
 dafelix1888/einhorn,2026-11-27,Generalprobe,linux-2,2,6
 dafelix1888/einhorn,2026-11-27,Actions-Minuten,linux-2,1,2
 dafelix1888/einhorn,2026-11-27,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-11-28,Tests,linux-2,9,150
+dafelix1888/einhorn,2026-11-28,pages build and deployment,linux-2,23,23
+dafelix1888/einhorn,2026-11-28,Generalprobe,linux-2,4,12
+dafelix1888/einhorn,2026-11-28,Cloudflare,linux-2,8,8
+dafelix1888/einhorn,2026-11-28,Mergen,linux-2,5,5
+dafelix1888/einhorn,2026-11-28,Actions-Minuten,linux-2,1,1
+dafelix1888/einhorn,2026-11-29,Tests,linux-2,6,142
+dafelix1888/einhorn,2026-11-29,pages build and deployment,linux-2,9,9
+dafelix1888/einhorn,2026-11-29,Mergen,linux-2,4,4
+dafelix1888/einhorn,2026-11-29,Generalprobe,linux-2,1,3
+dafelix1888/einhorn,2026-11-29,Cloudflare,linux-2,3,3
 dafelix1888/einhorn,2026-11-30,Tests,linux-2,4,98
 dafelix1888/einhorn,2026-11-30,pages build and deployment,linux-2,15,15
 dafelix1888/einhorn,2026-11-30,Generalprobe,linux-2,4,13
 dafelix1888/einhorn,2026-11-30,Cloudflare,linux-2,5,5
 dafelix1888/einhorn,2026-11-30,Mergen,linux-2,4,4
+dafelix1888/einhorn,2026-12-01,Tests,linux-2,16,114
+dafelix1888/einhorn,2026-12-01,Generalprobe,linux-2,3,9
+dafelix1888/einhorn,2026-12-01,pages build and deployment,linux-2,6,6
+dafelix1888/einhorn,2026-12-01,Mergen,linux-2,4,4
+dafelix1888/einhorn,2026-12-01,Cloudflare,linux-2,2,2
+dafelix1888/einhorn,2026-12-01,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-12-01,Stimmen erzeugen,linux-2,1,1
+dafelix1888/einhorn,2026-12-01,Actions-Minuten,linux-2,1,1
 dafelix1888/einhorn,2026-12-02,Tests,linux-2,34,150
 dafelix1888/einhorn,2026-12-02,Generalprobe,linux-2,6,19
 dafelix1888/einhorn,2026-12-02,pages build and deployment,linux-2,18,19
@@ -136,3 +155,11 @@ dafelix1888/einhorn,2026-12-03,Cloudflare,linux-2,7,8
 dafelix1888/einhorn,2026-12-03,Stimmen erzeugen,linux-2,4,7
 dafelix1888/einhorn,2026-12-03,Supabase wach halten,linux-2,1,1
 dafelix1888/einhorn,2026-12-03,Actions-Minuten,linux-2,1,1
+dafelix1888/einhorn,2026-12-04,Tests,linux-2,32,151
+dafelix1888/einhorn,2026-12-04,Generalprobe,linux-2,8,25
+dafelix1888/einhorn,2026-12-04,pages build and deployment,linux-2,21,22
+dafelix1888/einhorn,2026-12-04,Cloudflare,linux-2,7,7
+dafelix1888/einhorn,2026-12-04,Mergen,linux-2,5,5
+dafelix1888/einhorn,2026-12-04,Stimmen erzeugen,linux-2,1,1
+dafelix1888/einhorn,2026-12-04,Supabase wach halten,linux-2,1,1
+dafelix1888/einhorn,2026-12-04,Actions-Minuten,linux-2,1,1
