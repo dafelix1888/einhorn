@@ -36,7 +36,9 @@
   "farbeGo": "Fetzen gefunden, weiter",
   "ende": "Alle bekommen Goldtaler, einer ist für Kniffel.",
   "probe": "Ahoi, ich bin Käpt’n Kringel! Ich prüfe mein Fernrohr.",
-  "stimmeHoch": "Kringel-hoch"
+  "stimmeHoch": "Kringel-hoch",
+  "geraet": "Fernrohr",
+  "geraetDer": "Das Fernrohr"
  },
  "stimmen": {
   "live": {
@@ -956,7 +958,7 @@
     ],
     [
      "Weiter",
-     "„Spiegel aufwecken“ tippen"
+     "„Fernrohr aufwecken“ tippen"
     ]
    ]
   },

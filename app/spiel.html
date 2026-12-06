@@ -964,7 +964,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span class="tt"><b>GPS-Punkte</b><span id="sum-punkte"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
         <p class="lead"><a href="#" id="planer-link">Tour im Planer öffnen</a>: dort Adresse, Richtung und Strecke wählen, die Stationen kommen dann von selbst hierher.</p>
-        <p class="lead">Feinschliff vor Ort: Bei der Generalprobe an jeder Station stehen bleiben, warten bis das GPS genau ist, und den Punkt setzen. Die Haustür braucht keinen Punkt. Am besten mit diesem Gerät: Es ist später der Spiegel, so passen die Punkte am genauesten.</p>
+        <p class="lead">Feinschliff vor Ort: Bei der Generalprobe an jeder Station stehen bleiben, warten bis das GPS genau ist, und den Punkt setzen. Die Haustür braucht keinen Punkt. Am besten mit diesem Gerät: Es ist später <span data-t="geraetNom">der Spiegel</span>, so passen die Punkte am genauesten.</p>
         <div class="row">
           <button type="button" class="btn ghost small" id="btn-gps">GPS starten</button>
           <p class="chip" id="gps-chip-2"></p>
@@ -993,7 +993,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     <details class="karte" id="k-protokoll">
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tt"><b>Protokoll der Generalprobe</b><span id="sum-protokoll"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <p class="lead">Bei jedem Durchlauf merkt sich der Spiegel je Station, wie lang der Weg dauerte, wie lange ihr an der Station wart, wie genau das GPS war und ob die Station per GPS oder von Hand aufging. So seht ihr nach der Generalprobe, wo es hakt.</p>
+        <p class="lead">Bei jedem Durchlauf merkt sich <span data-t="geraetNom">der Spiegel</span> je Station, wie lang der Weg dauerte, wie lange ihr an der Station wart, wie genau das GPS war und ob die Station per GPS oder von Hand aufging. So seht ihr nach der Generalprobe, wo es hakt.</p>
         <div id="protokoll"></div>
         <div class="row"><button type="button" class="btn quiet small" id="btn-proto-reset">Protokoll löschen</button></div>
       </div>
@@ -1002,15 +1002,15 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     <details class="karte" id="k-kamera">
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tt"><b>Kamera</b><span id="sum-kamera"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <label class="schalter" for="kamera-an"><span class="st"><b>Kamera-Zauber</b><span>Aus: der Spiegel zeigt nur <span data-t="figur">die Hauptfigur</span> und die Bilder, und das Gerät fragt nie nach der Kamera.</span></span><input type="checkbox" id="kamera-an"><span class="knopf"></span></label>
-        <p class="lead">An: Unterwegs zeigt der Spiegel das Kamerabild, <span data-t="figur">die Hauptfigur</span> steht darin dort, wo das Ziel liegt. Nach jedem gelösten Farbrätsel wird der Spiegel zur Zauberlinse, im Zauberkreis bekommt, was die falsche Farbe hat, seine echte Farbe zurück. Kostet Akku und ist noch wenig erprobt.</p>
+        <label class="schalter" for="kamera-an"><span class="st"><b>Kamera-Zauber</b><span>Aus: <span data-t="geraetNom">der Spiegel</span> zeigt nur <span data-t="figur">die Hauptfigur</span> und die Bilder, und das Gerät fragt nie nach der Kamera.</span></span><input type="checkbox" id="kamera-an"><span class="knopf"></span></label>
+        <p class="lead">An: Unterwegs zeigt <span data-t="geraetNom">der Spiegel</span> das Kamerabild, <span data-t="figur">die Hauptfigur</span> steht darin dort, wo das Ziel liegt. Nach jedem gelösten Farbrätsel wird <span data-t="geraetNom">der Spiegel</span> zur Zauberlinse, im Zauberkreis bekommt, was die falsche Farbe hat, seine echte Farbe zurück. Kostet Akku und ist noch wenig erprobt.</p>
       </div>
     </details>
 
     <details class="karte nur-entwickler" id="k-stimme">
       <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></span><span class="tt"><b data-t="stimme">Stimme</b><span id="sum-stimme"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <p class="lead">Am natürlichsten klingt eine echte Stimme. Nehmt die Sätze hier auf, dann spielt der Spiegel sie statt der Computerstimme ab.</p>
+        <p class="lead">Am natürlichsten klingt eine echte Stimme. Nehmt die Sätze hier auf, dann spielt <span data-t="geraetNom">der Spiegel</span> sie statt der Computerstimme ab.</p>
         <p class="chip" id="rec-note"></p>
         <details class="box" id="clips-box">
           <summary>Sätze aufnehmen und anhören</summary>
@@ -1106,8 +1106,9 @@ var HAUPT_ROLLE=HAUPT.id||((TOUR.stimmen||{}).live||{}).rolle||'', figurBild=fal
   if(HAUPT.bild){ var img=document.createElement('img'); img.className='figur-bild'; img.alt=''; img.src=HAUPT.bild; el.appendChild(img); figurBild=true; }
 })();
 var FIG=HAUPT.name||'Der Spiegel', FIG_VON=SPIEL.figurVon||(HAUPT.name ? HAUPT.name+'s' : 'Spiegels');
+var GER=SPIEL.geraet||'Spiegel', GER_DER=SPIEL.geraetDer||('Der '+GER), GER_DEN=GER_DER.replace(/^Der /,'den ').replace(/^Das /,'das ').replace(/^Die /,'die ');   // Gerät in der Geschichte je Thema (UNICORN-267): Spiegel, bei den Piraten Fernrohr
 var STIMME_DATEI=String((TOUR.stimmen&&TOUR.stimmen.datei)||'stimme.json').split('/').pop();
-var TX={app:TOUR.appName, figur:FIG, stimme:FIG_VON+' Stimme', foto:SPIEL.foto, stimmeHoch:SPIEL.stimmeHoch, stimmeDatei:STIMME_DATEI};
+var TX={geraetNom:GER_DER.charAt(0).toLowerCase()+GER_DER.slice(1), geraetAkk:GER_DEN, app:TOUR.appName, figur:FIG, stimme:FIG_VON+' Stimme', foto:SPIEL.foto, stimmeHoch:SPIEL.stimmeHoch, stimmeDatei:STIMME_DATEI};
 if(TOUR.appName) document.title=TOUR.appName;
 Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el){ var v=TX[el.getAttribute('data-t')]; if(v) el.textContent=v; });
 if(SPIEL.skala) document.getElementById('skala').setAttribute('aria-label', SPIEL.skala+': wie nah das Ziel ist');
@@ -1865,7 +1866,7 @@ function kameraAn(){
     kamStrom=s; var v=$('kamera'); v.srcObject=s;
     try{ var pr=v.play(); if(pr && pr['catch']) pr['catch'](function(){}); }catch(e){}
     render();
-  }, function(){ kamStartet=false; kamGesperrt=true; render(); toast('Kein Zugriff auf die Kamera. Der Spiegel läuft ohne Kamerabild weiter.'); });
+  }, function(){ kamStartet=false; kamGesperrt=true; render(); toast('Kein Zugriff auf die Kamera. '+GER_DER+' läuft ohne Kamerabild weiter.'); });
 }
 function kameraAus(){
   try{ if(kamStrom) kamStrom.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
@@ -2161,9 +2162,9 @@ function startPruefen(weiter){
   var los=function(){ weiter(); if(K && K.mkMelden && !startGemeldet){ startGemeldet=true; var rolle=(K.linkRolle&&K.linkRolle(th))||'eltern';
     if(state.probe) K.mkMelden('probe_started', {rolle:rolle}); else K.mkMelden('activated', {rolle:rolle, route:!!(indoor() || gesetzt())}); } };
   if(!K || !K.aktiv() || K.linkRolle(th) || K.angemeldet()){ los(); return; }
-  var f=function(e){ if(e.detail && e.detail.art==='angemeldet'){ window.removeEventListener('konto', f); toast('Angemeldet. Jetzt „Spiegel aufwecken“ tippen.'); } };
+  var f=function(e){ if(e.detail && e.detail.art==='angemeldet'){ window.removeEventListener('konto', f); toast('Angemeldet. Jetzt „'+GER+' aufwecken“ tippen.'); } };
   window.addEventListener('konto', f);
-  K.fenster(th, {titel:'Bevor '+FIG+' loslegt', text:'Einmal kurz anmelden, dann geht eure Tour los. Schon angemeldet, aber in einem anderen Browser? Dann hier einfach noch einmal mit Code.', fertig:'Jetzt „Spiegel aufwecken“ tippen. '+FIG+' wartet schon.', weiter:los});
+  K.fenster(th, {titel:'Bevor '+FIG+' loslegt', text:'Einmal kurz anmelden, dann geht eure Tour los. Schon angemeldet, aber in einem anderen Browser? Dann hier einfach noch einmal mit Code.', fertig:'Jetzt „'+GER+' aufwecken“ tippen. '+FIG+' wartet schon.', weiter:los});
 }
 function haupt(){
   tonAn();
@@ -2314,7 +2315,7 @@ function infoZeilen(){                    // Stichpunkte zum aktuellen Schritt, 
     if(st.vorOrt) z.push(['Vor Ort', vorOrtFuer(st)]);
     z.push(['Weiter', manuell() ? 'Am Ziel „Station öffnen“ tippen' : 'Station öffnet sich am Ziel von selbst']);
   }
-  if(ph==='heim' && state.step===0) z.push(['Weiter', !manuell() ? 'Der Spiegel öffnet sich an der Tür von selbst' : 'An der Tür „Zu Hause angekommen“ tippen']);
+  if(ph==='heim' && state.step===0) z.push(['Weiter', !manuell() ? GER_DER+' öffnet sich an der Tür von selbst' : 'An der Tür „Zu Hause angekommen“ tippen']);
   return z;
 }
 var infoOffen=false, jetztLang=false;
@@ -2357,7 +2358,7 @@ function aktText(){ var a=akt(), t=a.text; for(var z=a.zweit; z; z=z.zweit) t+='
 function manuell(){ return unterwegs() && (indoor() || !(gps==='an' && ziel())); }   // Station muss von Hand geöffnet werden
 function hauptText(){                   // Beschriftung des einen Hauptknopfs, leer = kein Knopf nötig
   var ph=state.phase, st=STATIONS[state.idx];
-  if(ph==='start') return 'Spiegel aufwecken';
+  if(ph==='start') return GER+' aufwecken';
   if(ph==='end') return 'Heimweg starten';
   if(ph==='heim') return state.step>=1 ? '' : (manuell() ? 'Zu Hause angekommen' : '');   // am Ende kein Knopf, der die Tour zurücksetzt (UNICORN-75)
   if(ph==='seek') return (manuell() && !ankunft && !wartet) ? 'Station öffnen' : '';
@@ -2368,9 +2369,9 @@ function hauptText(){                   // Beschriftung des einen Hauptknopfs, l
 }
 function jetzt(){                       // was der Erzähler in diesem Moment tun soll
   var ph=state.phase, st=stv(state.idx);
-  if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „Spiegel aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „Spiegel aufwecken“ tippen.' : 'Zum Ausprobieren „Spiegel aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
+  if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : 'Zum Ausprobieren „'+GER+' aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
   if(ph==='end') return (SPIEL.ende ? SPIEL.ende+' ' : '')+'Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause. Nach Schatz und Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.';   // eine Regel für die Schatzkiste (UNICORN-74)
-  if(ph==='heim') return state.step>=1 ? 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.' : (state.heim ? 'Alle hüpfen nach Hause, der Spiegel zählt die Sprünge bis zur Haustür. Dort öffnet er sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : 'Alle hüpfen nach Hause. Der Spiegel kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
+  if(ph==='heim') return state.step>=1 ? 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.' : (state.heim ? 'Alle hüpfen nach Hause, '+GER_DER.toLowerCase()+' zählt die Sprünge bis zur Haustür. Dort öffnet er sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : 'Alle hüpfen nach Hause. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
   if(ph==='seek'){
     if(ankunft) return 'Angekommen!';
     if(wartet) return 'Alle Kinder einsammeln. Wenn alle schauen, „Weiter“ tippen, dann liest '+FIG+' die Aufgabe vor.';
@@ -2379,11 +2380,11 @@ function jetzt(){                       // was der Erzähler in diesem Moment tu
     if(!state.points[state.idx]) return vor+'Für diese Station ist kein Punkt gesetzt. Am Ziel „Station öffnen“ tippen.';
     if(gps!=='an') return vor+'Ohne GPS: zur Station laufen und dort „Station öffnen“ tippen.';
     if(kurs===null) return vor+'Dann lauft los. '+FIG+' wird größer, je näher ihr kommt, und die Station öffnet sich von selbst.';
-    if(kamImBild()) return vor+'Schwenkt den Spiegel, bis '+FIG+' im Bild steht, und lauft dorthin. '+FIG+' wird größer, je näher ihr kommt.';
+    if(kamImBild()) return vor+'Schwenkt '+GER_DEN+', bis '+FIG+' im Bild steht, und lauft dorthin. '+FIG+' wird größer, je näher ihr kommt.';
     return vor+(SPIEL.kompass||'Dreht euch, bis die Spitze nach oben zeigt, und lauft los.')+' '+FIG+' wird größer, je näher ihr kommt.';
   }
   if(st.kind==='plain') return st.task;
-  var lin = linseAn() ? 'Haltet den Spiegel auf das, was die falsche Farbe hat. Im Zauberkreis bekommt es seine echte Farbe zurück. ' : '';
+  var lin = linseAn() ? 'Haltet '+GER_DEN+' auf das, was die falsche Farbe hat. Im Zauberkreis bekommt es seine echte Farbe zurück. ' : '';
   if(st.kind==='recolor') return state.step===0 ? 'Die Kinder rufen, was nicht stimmt. Dann aufs Bild oder auf „Bild verzaubern“ tippen.' : lin+st.dann;
   if(st.kind==='wahl'){
     if(galerieAktiv()){ var go=st.optionen[galN], m=st.optionen.length;
@@ -2467,7 +2468,7 @@ function render(keepPic){
   kopfZeigen(found);
 
   var title, pic='', tap=false;
-  if(ph==='start'){ title='Der Spiegel schläft'; pic=PIC.start(); }
+  if(ph==='start'){ title=GER_DER+' schläft'; pic=PIC.start(); }
   else if(ph==='end'){ title='Der Schatz erscheint!'; pic=PIC.figur(); }
   else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : 'Hüpft nach Hause!'; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
@@ -2874,7 +2875,7 @@ document.addEventListener('einfuehrung', function(){ $('tipps-an').checked=Einfu
 var probeSchluessel='', probeSicher=false;
 // GPS-Test am Anfang der Generalprobe (UNICORN-98): gleiche Grenzen wie Startklar
 function probeGpsTest(){
-  if(gps==='keins') return {art:'mies', text:'Dieses Gerät hat kein GPS. Nehmt ein Handy als Spiegel.'};
+  if(gps==='keins') return {art:'mies', text:'Dieses Gerät hat kein GPS. Nehmt ein Handy als '+GER+'.'};
   if(gps!=='an' || !fix) return {art:'', text:'GPS-Test läuft … Bitte draußen ein paar Sekunden warten.'};
   var a=Math.round(fix.acc);
   if(a<=15) return {art:'gut', text:'GPS gut (±'+a+' m). Mit diesem Gerät könnt ihr spielen.'};
@@ -2906,7 +2907,7 @@ function probeErgebnis(){
 function probeHtml(){
   var ph=state.phase, i=state.idx, drin=indoor(), nr=i+1;
   var kopf='<div class="probe-kopf"><span class="probe-chip">Generalprobe</span><span class="wert" id="probe-wert"></span><button type="button" class="zu" id="probe-ende">Beenden</button></div>';
-  if(ph==='start') return kopf+(drin?'':'<div class="probe-geraet"><p><b>Zuerst das Gerät prüfen.</b> Hat euer Tablet Mobilfunk (eine SIM-Karte)? Sonst nehmt ein Handy als Spiegel. Ein Tablet ohne Mobilfunk hat oft kein GPS.</p><p class="probe-gps" id="probe-gps">GPS-Test läuft …</p></div>')+'<p>Lauft die Tour einmal so ab wie am Partytag. Nichts davon zählt, am Ende steht alles wieder am Anfang.</p><details class="probe-wie"><summary>So geht’s</summary><ol>'+
+  if(ph==='start') return kopf+(drin?'':'<div class="probe-geraet"><p><b>Zuerst das Gerät prüfen.</b> Hat euer Tablet Mobilfunk (eine SIM-Karte)? Sonst nehmt ein Handy als '+GER+'. Ein Tablet ohne Mobilfunk hat oft kein GPS.</p><p class="probe-gps" id="probe-gps">GPS-Test läuft …</p></div>')+'<p>Lauft die Tour einmal so ab wie am Partytag. Nichts davon zählt, am Ende steht alles wieder am Anfang.</p><details class="probe-wie"><summary>So geht’s</summary><ol>'+
     (drin ? '<li>In jedem Raum „Station öffnen“ tippen.</li><li>Prüfen, ob dort alles bereitliegt.</li>'
           : '<li>Unterwegs zeigt diese Leiste, wie weit es noch ist und wie genau das GPS ist.</li><li>Öffnet eine Station zu früh oder gar nicht: an die richtige Stelle stellen und „Punkt hier setzen“ tippen.</li><li>Am Ende seht ihr, wie jede Station geklappt hat.</li>')+
     '</ol><p>Fein einstellen könnt ihr unter „Erwachsene“ → „Einrichten“: '+(drin?'Erzähler und Spielart.':'Abstand zum Öffnen (10, 15 oder 25 m), Erzähler und Spielart.')+'</p></details>';
