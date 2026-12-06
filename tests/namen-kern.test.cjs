@@ -44,6 +44,7 @@ const STIMME={voice_id:'v', modell:'m', einstellungen:{a:1}, vorweg:'<p> '};
 
   // Eingabe prüfen (UNICORN-51)
   ok(['Leo','Marie-Luise','Zoë','Ole Jan',"D'Angelo",'Nazim','Killian','Alexander','Charlotte'].every(n=>K.pruefeName(n)===''), 'Echte Namen gehen durch');
+  ok(K.pruefeName('Nazi')==='Diesen Namen kann Funkel leider nicht sagen.' && K.pruefeName('Nazi','',"Käpt’n Kringel")==='Diesen Namen kann Käpt’n Kringel leider nicht sagen.', 'Gesperrter Name: Meldung nennt die Figur des Themas (UNICORN-16), ohne Angabe Funkel');
   ok(['','Leo3','<b>','x'.repeat(21),'Arschgesicht','Nazi','Kacke'].every(n=>K.pruefeName(n)!==''), 'Leer, Ziffern, Zeichen, zu lang, Beleidigungen abgelehnt');
 
   // Aufnahme wählen, höchstens 3 je Text

@@ -15,15 +15,15 @@
 
   function sauber(s){ return String(s==null?'':s).normalize('NFC').trim().replace(/\s+/g,' '); }
   function flach(s){ return sauber(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss'); }
-  // Leer = in Ordnung, sonst ein Satz für die Eltern
-  function pruefeName(s, wofuer){
-    s=sauber(s); var was=wofuer||'den Vornamen';
+  // Leer = in Ordnung, sonst ein Satz für die Eltern. figur = Name der Hauptfigur des Themas (UNICORN-16), sonst Funkel
+  function pruefeName(s, wofuer, figur){
+    s=sauber(s); var was=wofuer||'den Vornamen', nein='Diesen Namen kann '+(sauber(figur)||'Funkel')+' leider nicht sagen.';
     if(!s) return 'Bitte '+was+' eintragen.';
     if(s.length>NAME_LAENGE) return 'Bitte höchstens '+NAME_LAENGE+' Zeichen.';
     if(!NAME.test(s)) return 'Bitte nur Buchstaben, Leerzeichen, Bindestrich oder Apostroph.';
     var f=flach(s), worte=f.split(/[ '’-]+/);
-    for(var i=0;i<SPERR_TEIL.length;i++) if(f.indexOf(SPERR_TEIL[i])>=0) return 'Diesen Namen kann Funkel leider nicht sagen.';
-    for(var j=0;j<worte.length;j++) if(SPERR_WORT.indexOf(worte[j])>=0) return 'Diesen Namen kann Funkel leider nicht sagen.';
+    for(var i=0;i<SPERR_TEIL.length;i++) if(f.indexOf(SPERR_TEIL[i])>=0) return nein;
+    for(var j=0;j<worte.length;j++) if(SPERR_WORT.indexOf(worte[j])>=0) return nein;
     return '';
   }
 
