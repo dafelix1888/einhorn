@@ -207,7 +207,7 @@
   }
   function erzeugen(art, still){
     var e=eingabe(), p=party();
-    fehler=K.pruefeName(e.name) || (e.aussprache ? K.pruefeName(e.aussprache, 'die Aussprache') : '');
+    fehler=K.pruefeName(e.name, '', wer()) || (e.aussprache ? K.pruefeName(e.aussprache, 'die Aussprache', wer()) : '');
     if(fehler){ teilweise(); return; }
     stopp(); laeuft=art||'neu'; if(!still) teilweise();
     Konto.namenErzeugen(thema, e.name, e.aussprache, p.kind && p.kind.alter, art).then(function(r){
