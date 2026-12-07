@@ -86,18 +86,19 @@
    "id": "dino",
    "status": "bald",
    "titel": "Das verlorene Dino-Ei",
-   "untertitel": "Eine Urzeit-Expedition",
+   "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
    "held": "Professorin Knochenfeld",
-   "kurz": "Ein Dino-Ei ist aus dem Museum verschwunden. Die Kinder folgen riesigen Fußspuren und bringen es zurück, bevor es schlüpft.",
-   "alter": "4 bis 7 Jahre",
+   "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Die Kinder folgen riesigen Fußspuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft.",
+   "alter": "4 bis 8 Jahre",
    "altersgruppen": [
     "3-6",
     "6-10"
    ],
    "orte": [
-    "draussen"
+    "draussen",
+    "drinnen"
    ],
-   "minuten": 50,
+   "minuten": 55,
    "stationen": 7,
    "cover": "themen/bald/dino.svg",
    "farbe": "#4D7C0F",

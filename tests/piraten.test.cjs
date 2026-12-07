@@ -141,6 +141,7 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
   await p.waitForSelector('.held', {timeout:8000}).catch(()=>{});
   const party=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.piraten')||'null'));
   ok(party && party.thema==='piraten' && party.kind && party.kind.name==='Mia', 'Party gespeichert');
+  // Die Kopf-Karte der Party spricht noch bei jedem Thema vom Regenbogen: UNICORN-280. Ist das gebaut, hier auch „Regenbogen“ ausschließen.
   ok(!/Funkel|Einhorn/.test(await p.evaluate(()=>document.body.innerText)), 'Party-Übersicht nennt nichts vom Einhorn');
 
   // 4. Startklar und Druck

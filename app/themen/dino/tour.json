@@ -1,0 +1,309 @@
+{
+ "format": 1,
+ "id": "dino",
+ "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=dino. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Links und Preisen, Packliste je Variante, Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "titel": "Das verlorene Dino-Ei",
+ "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
+ "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen! Das Forscher-Team folgt den Spuren, sammelt Farnblätter für ein warmes Nest und ist dabei, wenn das Ei schlüpft.",
+ "alter": "4 bis 8 Jahre",
+ "kinder": { "min": 2, "max": 12, "standard": 6 },
+ "dauer": { "minuten": 55, "text": "etwa 55 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
+ "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 bis 1.500 m" },
+ "stationenAnzahl": 7,
+ "appName": "Knochenfelds Lupe",
+ "partyName": "Dino-Party",
+ "speicher": "sj.dino",
+ "spiel": {
+  "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“. Das Tablet heißt in der Geschichte „Lupe“ (weiblich).",
+  "skala": "Forscherskala",
+  "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
+  "foto": "Alle machen mit den Händen ein Fernglas vor die Augen.",
+  "fotoName": "Forscher",
+  "farbeGo": "Weiter",
+  "ende": "Das Ei aufklappen: Für jedes Kind liegt ein kleiner Dino darin.",
+  "probe": "Hallo, ich bin Professorin Knochenfeld! Ich prüfe meine Lupe. Könnt ihr mich gut hören?",
+  "stimmeHoch": "Knochenfeld-hoch",
+  "geraet": "Lupe",
+  "geraetDer": "Die Lupe"
+ },
+ "stimmen": { "live": { "rolle": "knochenfeld" } },
+ "figuren": [
+  { "id": "knochenfeld", "name": "Professorin Knochenfeld", "rolle": "Hauptfigur", "text": "Klein, wirbelig, mit viel zu großem Forscher-Hut. Verwechselt links und rechts. Spricht aus ihrer Lupe.", "bild": "themen/dino/figuren/knochenfeld.svg" },
+  { "id": "langhals", "name": "Mama Langhals", "rolle": "Die Auflösung", "text": "Ein riesiger, sanfter Dino. Sie hat das Ei geholt, weil es im Museum zu kalt war. Brummt nur.", "bild": "themen/dino/figuren/langhals.svg" },
+  { "id": "pieps", "name": "Pieps", "rolle": "Das Dino-Baby", "text": "Piepst aus dem Ei und schlüpft am Ende.", "bild": "themen/dino/figuren/pieps.svg" }
+ ],
+ "varianten": {
+  "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, Kissen oder Handtücher und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
+  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Kissen oder Handtücher", "bild": "drinnen", "st": {
+   "1": { "wo": "Flur", "task": "Im Flur liegen Kissen als Spuren. Alle springen von Kissen zu Kissen. Am Ende liegt Farnblatt 2. Sind alle da, „Alle sind da“ tippen." },
+   "2": { "wo": "Kinderzimmer", "task": "Die Kinder zeigen auf die runde, riesige Spur. An der Tür steckt Farnblatt 3. Dann „Das ist unsere Spur!“ tippen." },
+   "3": { "wo": "Küche", "task": "Die Kinder rufen, wer so groß sein könnte. Dann laufen alle mit langem Hals (ein Arm nach oben) bis ins nächste Zimmer. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen." },
+   "4": { "wo": "Wohnzimmer" },
+   "5": { "wo": "Unter dem Tisch", "task": "Auf Zehenspitzen schleichen und das große Dino-Ei suchen: Es liegt unter dem Tisch. Daneben liegt Farnblatt 6. Das Ei bleibt noch zu und kommt mit. Dann „Ei gefunden!“ tippen." },
+   "6": { "wo": "Letzter Raum, Platz für das Nest" }
+  } }
+ },
+ "stationen": [
+  {
+   "name": "Haustür",
+   "wo": "Start, braucht keinen Punkt",
+   "kind": "plain",
+   "arc": "eins",
+   "pic": "vitrine",
+   "title": "Die leere Vitrine",
+   "say": "Hallo, Forscher-Team! Hier ist Professorin Knochenfeld! Ich brauche eure Hilfe. Mein Dino-Ei ist weg! Die Vitrine ist leer. Und davor ist eine Spur. Donnerknochen, seht euch das an: So groß wie eine Badewanne!",
+   "say2": "Aber zuerst die Forscher-Prüfung. Alle stampfen wie ein Dino, brüllen einmal laut und machen mit den Händen ein Fernglas vor die Augen.",
+   "task": "Forscher-Prüfung: stampfen wie ein Dino, einmal laut brüllen, mit den Händen ein Fernglas machen. Wer besteht, bekommt einen Forscher-Sticker auf die Jacke. An der Haustür liegt Farnblatt 1. Danach „Prüfung bestanden, los!“ tippen.",
+   "go": "Prüfung bestanden, los!",
+   "ort": { "typ": "start" },
+   "planer": { "was": "Die Professorin stellt sich vor, ihr Dino-Ei ist weg. Forscher-Prüfung, dann geht es der Riesen-Spur nach.", "ort": "Vor eurer Haustür." },
+   "digital": {
+    "task": "Forscher-Prüfung: stampfen wie ein Dino, einmal laut brüllen, mit den Händen ein Fernglas machen. Wer besteht, gehört zum Forscher-Team. Danach „Prüfung bestanden, los!“ tippen, dann kommt Farnblatt 1 in die Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Riesen-Schritte",
+   "wo": "Ein gerades Stück Weg",
+   "kind": "plain",
+   "arc": "zwei",
+   "pic": "schritte",
+   "seek": "Ihr seid jetzt mein Forscher-Team! Merkt euch: Die Spur ist rund und riesig. Wer so große Füße hat, macht auch große Schritte. Könnt ihr das auch? Hut auf, Lupe hoch, weiter geht’s!",
+   "title": "Riesen-Schritte",
+   "say": "Lauft in der Spur! Ein Riesen-Schritt, noch einer. Wer am längsten Schritt wackelt, macht ihn einfach noch mal.",
+   "task": "Auf dem Weg sind große runde Spuren aus Kreide. Alle springen von Spur zu Spur. Am Ende liegt Farnblatt 2. Sind alle da, „Alle sind da“ tippen.",
+   "go": "Alle sind da",
+   "ort": { "typ": "weg", "anteil": 0.16 },
+   "ansage": "Die Riesen-Spuren beginnen {an}.",
+   "planer": { "was": "Alle springen mit Riesen-Schritten von Spur zu Spur. Am Ende liegt Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für sieben große Kreise aus Kreide." },
+   "digital": {
+    "task": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit. Sind alle da, „Alle sind da“ tippen, dann kommt Farnblatt 2 in die Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Welche Spur?",
+   "wo": "An einem Baum oder Zaun",
+   "kind": "plain",
+   "arc": "drei",
+   "pic": "spuren",
+   "seek": "Hier laufen viele Spuren durcheinander. Rechts lang! Nein, links. Ach, ihr wisst es besser.",
+   "title": "Welche Spur?",
+   "say": "Schaut in meine Lupe: drei Spuren! Eine mit drei spitzen Zehen, eine winzig kleine und eine runde, riesige. Welche ist unsere? Zeigt alle mit dem Finger darauf!",
+   "task": "Die Kinder zeigen auf die runde, riesige Spur. Am Baum oder Zaun steckt Farnblatt 3. Dann „Das ist unsere Spur!“ tippen.",
+   "go": "Das ist unsere Spur!",
+   "ort": { "typ": "zaun", "anteil": 0.32 },
+   "ansage": "Die Spuren kreuzen sich {an}.",
+   "planer": { "was": "Die Lupe zeigt drei Spuren. Die Kinder finden die runde, riesige. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt." },
+   "digital": {
+    "task": "Die Kinder zeigen auf die runde, riesige Spur. Dann „Das ist unsere Spur!“ tippen, Farnblatt 3 kommt in die Lupe.",
+    "a": { "wo": "Ruhige Stelle am Weg" }
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Wer war das?",
+   "wo": "An einer Wegkreuzung",
+   "kind": "plain",
+   "arc": "vier",
+   "pic": "verdaechtige",
+   "seek": "Spürt ihr das? Es wird wärmer. Wir kommen näher!",
+   "title": "Wer war das?",
+   "say": "Drei Verdächtige! Flatter, Rumms und Fips. Flatter trägt nur Fische. Rumms stößt alles um, bei ihm wäre mein Ei längst zerbrochen. Und Fips ist viel zu klein für so ein Ei. Wer hat runde, riesige Füße? Keiner von denen! Hmm. Ruft mal: Wer könnte so groß sein?",
+   "say2": "Und jetzt laufen alle mit langem Hals: einen Arm ganz nach oben! Bis zur nächsten Ecke.",
+   "task": "Die Kinder rufen, wer so groß sein könnte. Dann laufen alle mit langem Hals (ein Arm nach oben) bis zur nächsten Ecke. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen.",
+   "go": "Wir laufen wie Langhälse!",
+   "ort": { "typ": "kreuzung", "anteil": 0.5 },
+   "ansage": "Die drei Verdächtigen warten {an}.",
+   "planer": { "was": "In der Lupe stehen drei Verdächtige, keiner hat so große Füße. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt." },
+   "digital": {
+    "task": "Die Kinder rufen, wer so groß sein könnte. Dann laufen alle mit langem Hals (ein Arm nach oben) ein Stück weiter. Dann „Wir laufen wie Langhälse!“ tippen, Farnblatt 4 kommt in die Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Über die Lava",
+   "wo": "Freier Platz oder Wiese",
+   "kind": "plain",
+   "arc": "fuenf",
+   "pic": "lava",
+   "seek": "Achtung, Forscher-Team! Darum ist es so warm: Vor uns blubbert Lava. Kleine, gemütliche Lava, aber trotzdem!",
+   "title": "Über die Lava",
+   "say": "Der Boden ist Lava! Nur auf den Steinen ist es sicher. Hüpft hinüber und helft einander. Wer danebentritt, pustet einmal auf seinen Fuß und macht weiter.",
+   "task": "Kissen oder Handtücher sind die Steine. Alle hüpfen hinüber. Auf dem letzten Stein liegt Farnblatt 5. Sind alle drüben, „Alle sind drüben“ tippen.",
+   "go": "Alle sind drüben",
+   "ort": { "typ": "weg", "anteil": 0.66 },
+   "ansage": "Die Lava blubbert {an}.",
+   "planer": { "was": "Der Boden ist Lava. Alle hüpfen über Kissen oder Handtücher, auf dem letzten liegt Farnblatt 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Hüpfen." },
+   "digital": {
+    "task": "Steine sind alles, was es am Boden schon gibt: Fugen, Gullydeckel, Schatten. Alle hüpfen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Farnblatt 5 in die Lupe.",
+    "c": { "task": "Steine sind alles, was es am Boden schon gibt: Teppich, Fliesen, Türschwellen. Alle hüpfen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Farnblatt 5 in die Lupe." }
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Es piepst!",
+   "wo": "Ruhige Ecke, Hecke",
+   "kind": "plain",
+   "arc": "sechs",
+   "pic": "ei",
+   "seek": "Psst! Hört ihr das? Da piepst etwas. Ganz leise jetzt, schleicht wie Forscher im Dschungel.",
+   "title": "Es piepst!",
+   "say": "Da schläft Mama Langhals. Und neben ihr liegt mein Ei! Sie hat es geholt, weil es im Museum so kalt war. Aber schaut: Ihr Nest ist ganz dünn. Das Ei friert ja immer noch.",
+   "say2": "Donnerknochen, es piepst im Ei! Kommt mit zum letzten Ort, dort bauen wir ein warmes Nest.",
+   "task": "Auf Zehenspitzen schleichen und das große Dino-Ei suchen: Es liegt unter der Hecke. Daneben liegt Farnblatt 6. Das Ei bleibt noch zu und kommt mit. Dann „Ei gefunden!“ tippen.",
+   "go": "Ei gefunden!",
+   "ort": { "typ": "weg", "anteil": 0.82 },
+   "ansage": "Es piepst {an}.",
+   "planer": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Daneben liegt Farnblatt 6. Das Ei kommt mit zum letzten Ort.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.", "versteck": "Großes Dino-Ei mit den kleinen Dinos darin" },
+   "digital": {
+    "task": "Alle schleichen zehn Schritte auf Zehenspitzen und schauen dann in die Lupe: Dort liegt das Ei. Dann „Ei gefunden!“ tippen, Farnblatt 6 kommt in die Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Das warme Nest",
+   "wo": "Letzter Ort, Bank oder Baum",
+   "kind": "finale",
+   "arc": "sieben",
+   "seek": "Hut auf, Lupe hoch, weiter geht’s! Am letzten Ort ist Platz für ein großes Nest.",
+   "steps": [
+    { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "dann": "Die Kinder legen die sieben Farnblätter rund um das Ei. Dann „Das Nest ist fertig“ tippen." },
+    { "title": "Wärmen", "pic": "warm", "say": "Jetzt wärmen wir das Ei. Reibt eure Hände, bis sie ganz warm sind. Und dann haltet sie ganz nah an das Ei!", "go": "Das Ei ist warm", "dann": "Alle reiben die Hände und halten sie über das Ei. Dann „Das Ei ist warm“ tippen." },
+    { "title": "Pieps schlüpft", "pic": "pieps", "say": "Es wackelt! Es knackt! Da ist Pieps! Und Pieps sagt: Pieps! Ist das warm hier! Mama Langhals brummt ganz zufrieden.", "go": "Pieps ist da!", "dann": "Pieps schlüpft in der Lupe. Alle rufen „Hallo, Pieps!“. Dann „Pieps ist da!“ tippen." }
+   ],
+   "ort": { "typ": "bank", "anteil": 1, "ende": true },
+   "ansage": "Der letzte Ort ist {an}.",
+   "planer": { "was": "Die Kinder bauen aus sieben Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft. Im Ei liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs." },
+   "digital": {
+    "steps": [
+     { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "dann": "Alle schauen in die Lupe: Die sieben Farnblätter liegen rund um das Ei. Dann „Das Nest ist fertig“ tippen." },
+     { "title": "Wärmen", "pic": "warm", "say": "Jetzt wärmen wir das Ei. Reibt eure Hände, bis sie ganz warm sind. Und dann haltet sie ganz nah an das Ei!", "go": "Das Ei ist warm", "dann": "Alle reiben die Hände und halten sie über die Lupe. Dann „Das Ei ist warm“ tippen." },
+     { "title": "Pieps schlüpft", "pic": "pieps", "say": "Es wackelt! Es knackt! Da ist Pieps! Und Pieps sagt: Pieps! Ist das warm hier! Mama Langhals brummt ganz zufrieden.", "go": "Pieps ist da!", "dann": "Pieps schlüpft in der Lupe. Alle rufen „Hallo, Pieps!“. Dann „Pieps ist da!“ tippen." }
+    ]
+   },
+   "kauf": {}
+  }
+ ],
+ "vorbereitung": {
+  "regel": "Nötig ist, was die Professorin anspricht oder was die Kinder in die Hand bekommen. Gebastelt und gedruckt wird nichts.",
+  "noetig": [
+   { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour", "notfalls": "„Startklar“ prüft es. Powerbank einpacken." },
+   { "x": "{kinder} Forscher-Sticker", "wofuer": "Station 1: Nach der Forscher-Prüfung bekommt jedes Kind einen", "notfalls": "Ohne Sticker: ein Forscher-Handschlag für jedes Kind.", "u": ["u0"] },
+   { "x": "Straßenkreide", "wofuer": "Station 2: sieben große runde Spuren auf dem Weg", "notfalls": "Stöcke oder Steine als Spuren legen.", "nur": ["a", "b"], "u": ["u1"] },
+   { "x": "7 Farnblätter aus Filz", "wofuer": "An jeder Station eins, am Ende wird daraus das Nest", "notfalls": "Sieben große Blätter aus dem Garten oder Park.", "u": ["u2"] },
+   { "x": "Kissen oder Handtücher", "haus": true, "wofuer": "Station 5: die Steine in der Lava, drinnen auch die Spuren im Flur", "notfalls": "Jacken oder Pullover." },
+   { "x": "Großes Dino-Ei zum Aufklappen", "wofuer": "Station 6 und 7: Die Kinder finden es und wärmen es im Nest", "notfalls": "Ein Ball, in ein Handtuch gewickelt.", "u": ["u3"] },
+   { "x": "{kinder} kleine Dinos", "wofuer": "Der Schatz: Sie liegen im Ei", "notfalls": "Kekse oder kleine Süßigkeiten in einer Dose.", "u": ["u4"] },
+   { "x": "Ein Erwachsener als Vorausgeher", "wofuer": "Legt die Farnblätter und baut die Stationen 2 bis 6 auf, bevor die Kinder kommen", "notfalls": "Vor der Party selbst auslegen." }
+  ],
+  "extras": [
+   { "x": "Powerbank fürs Tablet", "haus": true, "wofuer": "Damit der Akku bis zum Nest reicht" },
+   { "x": "Wasser, Becher, Decke", "haus": true, "wofuer": "Pause unterwegs" }
+  ],
+  "gemeinsam": [ { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Forscher-Sticker (Station 1)", "Farnblatt 1 (Station 1)"] } ],
+  "variante": {
+   "a": [ { "t": "Packen: Vorausgeher", "items": ["Straßenkreide (Station 2)", "Farnblätter 2 bis 6 (Stationen 2 bis 6)", "Kissen oder Handtücher (Station 5)", "Großes Dino-Ei mit den kleinen Dinos darin (Station 6)"] } ],
+   "c": [ { "t": "Packen: in den Räumen", "items": ["Kissen im Flur (Station 2)", "Farnblätter 2 bis 6 (Stationen 2 bis 6)", "Kissen oder Handtücher im Wohnzimmer (Station 5)", "Großes Dino-Ei mit den kleinen Dinos darin, unter dem Tisch (Station 6)"] } ]
+  },
+  "basteln": []
+ },
+ "gaben": [
+  { "i": 0, "was": "Forscher-Sticker", "wie": "Nach der Forscher-Prüfung, auf die Jacke.", "art": "Abzeichen" },
+  { "i": "ende", "was": "Kleine Dinos im Ei", "wie": "Am letzten Ort das Ei aufklappen. Für jedes Kind einer.", "art": "Schatz" }
+ ],
+ "utensilien": [
+  { "id": "u0", "name": "Forscher-Sticker", "menge": "je Kind", "wann": "Station 1", "hinweis": "Link folgt." },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "hinweis": "Link folgt." },
+  { "id": "u2", "name": "Farnblätter aus Filz", "menge": 7, "wann": "Alle Stationen", "hinweis": "Link folgt. Sieben Stück." },
+  { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "hinweis": "Link folgt." },
+  { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "hinweis": "Link folgt." }
+ ],
+ "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
+ "texte": {
+  "start": "Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
+  "ende": "Mein Ei war nie gestohlen. Es hat nur gefroren. Und ihr habt es warm gemacht! Zusammen ist es am wärmsten.",
+  "heim": "Jetzt stampfen wir nach Hause, wie eine Dino-Herde. Die Großen außen, die Kleinen in der Mitte!",
+  "heim2": "Ihr seid das beste Forscher-Team der Urzeit. Danke! Hut auf, bis zum nächsten Abenteuer!",
+  "foto": "Das Forscher-Team von Professorin Knochenfeld",
+  "einladung": "Eine Urzeit-Schatzsuche mit Forscher-Lupe.",
+  "einladungDruck": "Komm mit auf die Suche nach dem verlorenen Dino-Ei, eine Urzeit-Schatzsuche mit Forscher-Lupe.",
+  "einladungChat": "Wir laden zur Suche nach dem verlorenen Dino-Ei ein, einer Urzeit-Schatzsuche mit Forscher-Lupe.",
+  "urkunde": "gehört ab heute zum Forscher-Team von Professorin Knochenfeld und hat das Dino-Ei gewärmt.",
+  "figurZusatz": "die Forscherin",
+  "emoji": "🦕"
+ },
+ "erzaehler": { "kaka": {}, "kakaNein": {}, "figuren": {}, "reihe": [], "kern": {}, "leise": [], "also": {}, "gag": {}, "neinKern": {} },
+ "info": {
+  "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Lupe aufwecken“ tippen"]] },
+  "0.0": { "a": [["Tun", "Stampfen, brüllen, Fernglas mit den Händen"], ["Bekommen", "Jedes Kind einen Forscher-Sticker"], ["Finden", "Farnblatt 1 an der Haustür"], ["Weiter", "„Prüfung bestanden, los!“ tippen"]] },
+  "w1": { "a": [["Tun", "Mit großen Schritten zu den Spuren laufen"]], "c": [["Tun", "In den Flur gehen"]] },
+  "1.0": { "a": [["Tun", "Von Kreide-Spur zu Kreide-Spur springen"], ["Finden", "Farnblatt 2 am Ende"], ["Weiter", "„Alle sind da“ tippen"]], "c": [["Tun", "Von Kissen zu Kissen springen"], ["Finden", "Farnblatt 2 am Ende"], ["Weiter", "„Alle sind da“ tippen"]] },
+  "w2": { "a": [["Tun", "Weiterlaufen, gleich kreuzen sich viele Spuren"]] },
+  "2.0": { "a": [["Tun", "Auf die runde, riesige Spur zeigen"], ["Finden", "Farnblatt 3 am Baum oder Zaun"], ["Weiter", "„Das ist unsere Spur!“ tippen"]], "c": [["Tun", "Auf die runde, riesige Spur zeigen"], ["Finden", "Farnblatt 3 an der Tür"], ["Weiter", "„Das ist unsere Spur!“ tippen"]] },
+  "w3": { "a": [["Entdecken", "Es wird wärmer"]] },
+  "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Finden", "Farnblatt 4 an der Ecke"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"]], "c": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals ins nächste Zimmer laufen"], ["Finden", "Farnblatt 4 dort"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"]] },
+  "w4": { "a": [["Tun", "Zur Lava laufen"]] },
+  "4.0": { "a": [["Tun", "Über Kissen oder Handtücher hüpfen"], ["Finden", "Farnblatt 5 auf dem letzten Stein"], ["Weiter", "„Alle sind drüben“ tippen"]] },
+  "w5": { "a": [["Tun", "Leise schleichen"]] },
+  "5.0": { "a": [["Tun", "Auf Zehenspitzen das Dino-Ei suchen"], ["Finden", "Farnblatt 6 neben dem Ei"], ["Tun", "Das Ei bleibt zu und kommt mit"], ["Weiter", "„Ei gefunden!“ tippen"]] },
+  "w6": { "a": [["Tun", "Zum letzten Ort laufen, das Ei vorsichtig tragen"]] },
+  "6.0": { "a": [["Tun", "Die sieben Farnblätter rund um das Ei legen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
+  "6.1": { "a": [["Tun", "Hände reiben und über das Ei halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
+  "6.2": { "a": [["Rufen", "„Hallo, Pieps!“"], ["Weiter", "„Pieps ist da!“ tippen"]] },
+  "ende": { "a": [["Tun", "Das Ei aufklappen, für jedes Kind ein kleiner Dino"]] },
+  "heim": { "a": [["Tun", "Nach Hause gehen, stampfen wie eine Dino-Herde"]] },
+  "heim.ende": { "a": [["Tun", "Fertig"]] }
+ },
+ "material": {
+  "an": true,
+  "hinweis": "Varianten (UNICORN-269, Form aus UNICORN-272). Dino hat keine Bastel-Fassung: Die Grundfassung ist schon „echt“ (gekauft oder aus dem Haushalt), „kauf“ ist dieselbe Fassung. „digital“: nichts kaufen, die Farnblätter kommen in die Lupe, das Ei und das Nest sind in der Lupe. „gemischt“: je Station „echt“ oder „digital“. Kreide-Kreise gelten nicht als Basteln (Strategist, UNICORN-271). Wählen kann man erst mit UNICORN-276. Links, Preise und die Packliste je Variante folgen im Teil-Ticket Material.",
+  "woerter": {
+   "utensil": ["Sticker", "Kreide", "Filz", "Kissen", "Handt", "kleiner Dino", "kleine Dinos", "aufklappen"],
+   "basteln": ["druck", "schneid", "bastel", "\\bmal(t|en)\\b", "kleb", "anmalen", "reißen"],
+   "nichtKauf": ["Schild", "Zettel", "Ausdruck"]
+  },
+  "digital": {
+   "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+   "utensilien": [],
+   "haus": [ { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" } ],
+   "basteln": [],
+   "spiel": { "ende": "Alle winken Pieps und rufen: Zusammen ist es am wärmsten!" },
+   "info": {
+    "0.0": { "a": [["Tun", "Stampfen, brüllen, Fernglas mit den Händen"], ["Weiter", "„Prüfung bestanden, los!“ tippen"], ["Bekommen", "Farnblatt 1 kommt in die Lupe"]] },
+    "1.0": { "a": [["Tun", "Sieben Riesen-Schritte machen und laut zählen"], ["Weiter", "„Alle sind da“ tippen"], ["Bekommen", "Farnblatt 2 kommt in die Lupe"]] },
+    "2.0": { "a": [["Tun", "Auf die runde, riesige Spur zeigen"], ["Weiter", "„Das ist unsere Spur!“ tippen"], ["Bekommen", "Farnblatt 3 kommt in die Lupe"]] },
+    "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"], ["Bekommen", "Farnblatt 4 kommt in die Lupe"]] },
+    "4.0": { "a": [["Tun", "Über Fugen, Gullydeckel oder Schatten hüpfen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]], "c": [["Tun", "Über Teppich, Fliesen oder Türschwellen hüpfen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]] },
+    "5.0": { "a": [["Tun", "Zehn Schritte schleichen, dann in die Lupe schauen"], ["Weiter", "„Ei gefunden!“ tippen"], ["Bekommen", "Farnblatt 6 kommt in die Lupe"]] },
+    "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
+    "6.0": { "a": [["Tun", "In der Lupe das Nest ansehen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
+    "6.1": { "a": [["Tun", "Hände reiben und über die Lupe halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
+    "ende": { "a": [["Tun", "Pieps winken"]] }
+   }
+  },
+  "kauf": {
+   "kurz": "Alles bestellt. Nichts basteln.",
+   "utensilien": ["u0", "u1", "u2", "u3", "u4"],
+   "neu": [],
+   "haus": [
+    { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" },
+    { "x": "Kissen oder Handtücher", "wofuer": "Station 5: die Steine in der Lava, drinnen auch die Spuren im Flur" }
+   ],
+   "basteln": [],
+   "spiel": {}
+  },
+  "gemischt": {
+   "kurz": "Je Station wählen: bestellen oder nur mit dem Tablet.",
+   "stationen": [
+    { "s": 1, "kauf": ["u0"] },
+    { "s": 2, "kauf": ["u1"] },
+    { "s": 3, "kauf": [] },
+    { "s": 4, "kauf": [] },
+    { "s": 5, "kauf": [] },
+    { "s": 6, "kauf": ["u3"] },
+    { "s": 7, "kauf": ["u2", "u3", "u4"] }
+   ]
+  }
+ }
+}
