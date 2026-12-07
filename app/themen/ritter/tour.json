@@ -226,6 +226,7 @@
   { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "hinweis": "Link folgt. Für jedes Kind ein paar." }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
+ "fortschritt": {"wegFett": "Der Kessel ist noch leer!", "wegSatz": "Mit jedem Schritt kommt eine Zutat für den Feuer-Trank hinein.", "neu": "Wieder eine Zutat!", "teil": "Zutat", "teile": "Zutaten", "stand": "{f} von {l} Zutaten sind im Kessel.", "dann": "ist der Feuer-Trank fertig", "da": "Der Feuer-Trank ist fertig", "alle": "Alle Zutaten sind im Kessel!"},
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht mein Zauberbuch auf und führt euch zu sieben Stationen.",
   "ende": "Mein Feuer! Es war gar nicht weg. Es hat nur auf euch gewartet. Wer zusammen lacht, dem wird warm.",
