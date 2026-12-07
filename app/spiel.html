@@ -1632,7 +1632,7 @@ function kakaSatz(){                     // Aufgabe zum aktuellen Schritt, passe
   if(state.phase!=='scene') return null;
   if(spurMerken() && state.spur) return null;   // „Wer war das?“: Nebel, Malen, Vergleich sagt nur Funkel (UNICORN-125)
   if(matHier(state.idx)==='digital' && (EZ.nenntUtensil||[]).indexOf(state.idx+'.'+state.step)>=0) return null;   // digitale Station: Sätze, die ein Utensil nennen, fallen weg (UNICORN-272)
-  var fig=erzFuer(state.idx, state.step), t=erzSatz(fig, state.idx, state.step, state.variante);
+  var fig=erzFuer(state.idx, state.step), t=erzSatz(fig, state.idx, state.step, matHier(state.idx)==='digital' ? 'a' : state.variante);   // digital: Sätze der Grundfassung, die für drinnen nennen echte Dinge (UNICORN-273)
   if(t) t.fig=fig; return t;
 }
 function kakaMund(fn){ kakaPegel=fn; }
@@ -2318,7 +2318,10 @@ function infoKey(){
   return state.idx+'.'+state.step;
 }
 function infoZeilen(){                    // Stichpunkte zum aktuellen Schritt, passend zur Variante
-  var e=INFO[infoKey()]; if(!e) return [];
+  var ik=infoKey(), p0=state.phase, fest=(p0==='start' || p0==='end' || p0==='heim');
+  // Digitale Station: eigene Stichpunkte der Variante (material.digital.info), ohne Utensilien (UNICORN-273)
+  var di=MAT_GANZ && (fest ? MAT_GANZ : matHier(state.idx))==='digital' && ((TOUR.material.digital||{}).info||{})[ik];
+  var e=di || INFO[ik]; if(!e) return [];
   var z=((state.variante!=='a' && e[state.variante]) || e.a).slice();
   var ph=state.phase, st=stv(state.idx);
   if(ph==='seek'){
@@ -2352,6 +2355,8 @@ function akt(){                         // der Satz, der gerade dran ist
   // Material-Variante (UNICORN-272): Sätze der Variante bekommen einen eigenen Schlüssel („s3.frage.digital“)
   var m=matHier(state.idx), a=m ? aktVon(Party.fassung(MAT_P, TOUR, state.idx, state.variante, true)) : b, alt={}, z;
   for(z=b; z; z=z.zweit) alt[z.key]=z.text;
+  // Drinnen und mit Extra: auch die Sätze der Grundfassung zählen, damit ein gleicher Satz seine Aufnahme behält (UNICORN-273)
+  if(m && state.variante!=='a'){ var v0=state.variante; state.variante='a'; try{ for(z=aktVon(STATIONS[state.idx]); z; z=z.zweit) if(!(z.key in alt)) alt[z.key]=z.text; }finally{ state.variante=v0; } }
   for(z=a; z; z=z.zweit){ if(MAT_FEST[z.key] || (m && alt[z.key]!==z.text)){ z.basis=z.key; z.key=z.key+'.'+(m||MAT_GANZ); MAT_KEYS[z.key]=true; } }
   return a;
 }
@@ -2389,6 +2394,7 @@ function hauptText(){                   // Beschriftung des einen Hauptknopfs, l
 function jetzt(){                       // was der Erzähler in diesem Moment tun soll
   var ph=state.phase, st=stv(state.idx);
   if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : 'Zum Ausprobieren „'+GER+' aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
+  if(ph==='end' && SPIEL.endeTun) return (SPIEL.ende ? SPIEL.ende+' ' : '')+SPIEL.endeTun;   // Schluss ohne Schatzkiste (digitale Fassung, UNICORN-273)
   if(ph==='end') return (SPIEL.ende ? SPIEL.ende+' ' : '')+'Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause. Nach Schatz und Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.';   // eine Regel für die Schatzkiste (UNICORN-74)
   if(ph==='heim') return state.step>=1 ? 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.' : (state.heim ? 'Alle hüpfen nach Hause, '+GER_DER.toLowerCase()+' zählt die Sprünge bis zur Haustür. Dort öffnet er sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : 'Alle hüpfen nach Hause. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
   if(ph==='seek'){
@@ -2488,7 +2494,7 @@ function render(keepPic){
 
   var title, pic='', tap=false;
   if(ph==='start'){ title=GER_DER+' schläft'; pic=PIC.start(); }
-  else if(ph==='end'){ title='Der Schatz erscheint!'; pic=PIC.figur(); }
+  else if(ph==='end'){ title=SPIEL.endeTitel||'Der Schatz erscheint!'; pic=PIC.figur(); }
   else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : 'Hüpft nach Hause!'; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
   else if(st.kind==='plain'){ title=st.title; pic=PIC[st.pic](); }

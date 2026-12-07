@@ -193,6 +193,10 @@
  "stationen": [
   {
    "name": "Haustür",
+   "digital": {
+    "say": "Hallo, ihr Einhorn-Helfer! Seht ihr mein Zeichen im Spiegel leuchten? Ich bin Funkel und wohne im Wald hinter euren Häusern. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg, und an jeder Station wartet ein Rätsel.",
+    "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Wer besteht, ist Einhorn-Helfer. Das Horn kommt später aufs Foto im Spiegel. Danach „Prüfung bestanden, los!“ tippen."
+   },
    "wo": "Start, braucht keinen Punkt",
    "kind": "plain",
    "arc": "lila",
@@ -212,6 +216,15 @@
   },
   {
    "name": "Ecke am Ende der Kreidespur",
+   "digital": {
+    "name": "Ecke am Weg",
+    "wo": "Ruhige Ecke am Weg",
+    "dann": "Etwas Rotes suchen und den Spiegel davorhalten. Dann kommen die roten Bögen in den Spiegel. Danach „Bögen gefunden, weiter“ tippen.",
+    "c": {
+     "wo": "Küche",
+     "dann": "In der Küche etwas Rotes suchen und den Spiegel davorhalten. Dann kommen die roten Bögen in den Spiegel. Danach „Bögen gefunden, weiter“ tippen."
+    }
+   },
    "wo": "Am Ende der Kreidespur",
    "kind": "recolor",
    "arc": "rot",
@@ -240,6 +253,18 @@
   },
   {
    "name": "Straßenübergang",
+   "digital": {
+    "vorOrt": "Ein Erwachsener geht vorn, einer hinten.",
+    "vorOrtEiner": "Wartet, bis alle Kinder da sind und die Straße frei ist. Dann gehst du vorn.",
+    "say": "Über die Regenbogenbrücke gehen Einhörner nur zusammen. Auf der anderen Seite beginnt mein Wald. Fasst euch alle an den Händen! Beim Gehen rufen wir: klipp, klopp!",
+    "task": "Tablet einstecken, alle fassen sich an den Händen. Drüben angekommen „Alle sind drüben“ tippen.",
+    "c": {
+     "wo": "Flur",
+     "vorOrt": "Im Flur Platz machen, damit alle nebeneinander gehen können.",
+     "vorOrtEiner": "Im Flur Platz machen, damit alle nebeneinander gehen können.",
+     "task": "Alle fassen sich an den Händen und gehen zusammen durch den Flur. Drüben „Alle sind drüben“ tippen."
+    }
+   },
    "wo": "Vor der Straße",
    "kind": "plain",
    "arc": null,
@@ -267,6 +292,17 @@
   },
   {
    "name": "Am Zaun",
+   "digital": {
+    "wo": "Am Anfang des Zauns",
+    "seek": "Alle gut rübergekommen? Prima! Lauft weiter, mein Spiegel hat gleich etwas Seltsames für euch.",
+    "say": "Schaut nur, was ohne meinen Regenbogen passiert ist! Mein Spiegel zeigt euch vier Quatschbilder. Ruft bei jedem, was falsch ist! Eins davon ist in echt gelb. Findet es heraus!",
+    "frage": "Die Kinder rufen bei jedem Bild, was falsch ist und welche Farbe es in echt hat. Dann tippt ein Kind auf das Ding, das in echt gelb ist.",
+    "after": "Richtig, die Sonne ist gelb! Mein gelber und mein oranger Bogen sind ganz in der Nähe. Schaut in meinen Spiegel, da kommen sie schon!",
+    "dann": "Der gelbe und der orange Bogen kommen in den Spiegel. Dann „Bögen gefunden, weiter“ tippen.",
+    "c": {
+     "wo": "Treppe oder Flur"
+    }
+   },
    "wo": "Am Anfang des Zauns",
    "kind": "wahl",
    "arc": "gelb",
@@ -323,6 +359,21 @@
   },
   {
    "name": "Wegkreuzung",
+   "digital": {
+    "frage": "Alle Kinder vor den Spiegel holen. Schauen alle hin, „Spur zeigen“ tippen. Die Spur ist 5 Sekunden zu sehen, dann kommt der Nebel.",
+    "frageNebel": "Der Nebel ist da. Gleich zeigt der Spiegel drei Spuren.",
+    "frageWahl": "Der Spiegel zeigt drei Spuren. Die Kinder beraten sich, dann tippt ein Kind auf die Spur, die sie sich gemerkt haben.",
+    "merken": {
+     "sekunden": 5,
+     "zeigenGo": "Spur zeigen",
+     "vergleich": "Der Nebel ist da! Ich zeige euch drei Spuren. Welche habt ihr euch gemerkt? Tippt sie in meinem Spiegel an."
+    },
+    "after": "Ein Fuchs! Was will denn ein Fuchs mit meinem Regenbogen? Lauft der Fuchsspur hinterher!",
+    "dann": "„Der Fuchsspur folgen“ tippen.",
+    "c": {
+     "wo": "Flur"
+    }
+   },
    "wo": "Mitten auf der Kreuzung",
    "kind": "wahl",
    "arc": null,
@@ -377,6 +428,13 @@
   },
   {
    "name": "Wolkenberg",
+   "digital": {
+    "dann": "Die Wolke schläft nur im Spiegel. Leise losschleichen, etwas Grünes suchen und den Spiegel davorhalten. Dann kommen die grünen Bögen in den Spiegel. Danach „Bögen gefunden, weiter“ tippen.",
+    "c": {
+     "wo": "Toberaum",
+     "vorOrt": "Nichts aufzubauen. Die Wolke schläft nur im Spiegel."
+    }
+   },
    "wo": "Unten am Hügel",
    "kind": "recolor",
    "arc": "gruen",
@@ -406,6 +464,35 @@
   },
   {
    "name": "Parkbank",
+   "digital": {
+    "vorOrt": "Nichts aufzubauen. Habt ihr einen Schatz von zu Hause dabei, bleibt er noch versteckt.",
+    "steps": [
+     {
+      "title": "Eine Farbe fehlt",
+      "say": "Schaut in meinen Spiegel: Da sind alle Bögen, die ihr gefunden habt. Welche Farbe fehlt?",
+      "go": "Blau fehlt!",
+      "pic": "bogen",
+      "dann": "Der Spiegel zeigt alle Bögen der Reihe nach. Rufen die Kinder „Blau!“, dann „Blau fehlt!“ tippen."
+     },
+     {
+      "title": "Wo ist Blau?",
+      "say": "Blau fehlt! Die kleinen Pfoten führen zu einem grauen Bau. Schaut durch meinen Spiegel und sucht ihn!",
+      "go": "Wir haben jemanden gefunden",
+      "pic": "pfote",
+      "dann": "Mit dem Spiegel umherschauen, bis der graue Bau auftaucht. Schaut jemand heraus, „Wir haben jemanden gefunden“ tippen."
+     },
+     {
+      "title": "Fridolin!",
+      "say": "Das ist Fridolin, der Fuchs. In seinem Bau ist alles grau, und er wollte auch so bunt sein wie ein Einhorn. Beim Wegrennen sind ihm die Bögen heruntergefallen. Tippt auf die zwei blauen Bögen, dann fliegen sie zu den anderen!",
+      "go": "Der Regenbogen ist ganz",
+      "pic": "fuchs",
+      "dann": "Ein Kind tippt die blauen Bögen an. Dann „Der Regenbogen ist ganz“ tippen."
+     }
+    ],
+    "c": {
+     "wo": "Toberaum"
+    }
+   },
    "wo": "Oben am Berg, bei der Parkbank",
    "kind": "finale",
    "arc": "blau",
@@ -1423,6 +1510,466 @@
   ],
   "ende": 50
  },
+ "material": {
+  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-270, Form aus UNICORN-272). Hier steht die Fassung „digital“ als Entwurf (UNICORN-273): nichts kaufen, nichts basteln, die Bögen kommen in den Spiegel. Ohne „an“ bleibt alles wie bisher, live ändert sich nichts. „kauf“ folgt mit UNICORN-275, die Aufgaben im Spiegel mit UNICORN-274, Auswahl und Listen mit UNICORN-276. Neue Sätze brauchen Aufnahmen (UNICORN-266).",
+  "woerter": {
+   "utensil": [
+    "Haarreif",
+    "Tattoo",
+    "Seil",
+    "Glücksstein",
+    "Zaubertafel",
+    "\\bTafel",
+    "Sticker",
+    "Kreide",
+    "Karton",
+    "\\bBand\\b",
+    "Bänder",
+    "Schleife",
+    "Kiste",
+    "Schüssel",
+    "Handtuch",
+    "Kissen",
+    "Spurenkarte",
+    "Zettel"
+   ],
+   "basteln": [
+    "bastel",
+    "schneid",
+    "kleb",
+    "druck",
+    "anmalen",
+    "bemal",
+    "\\bmal(t|en)\\b"
+   ]
+  },
+  "digital": {
+   "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+   "utensilien": [],
+   "haus": [
+    {
+     "x": "Tablet oder Handy, startklar",
+     "wofuer": "Funkels Zauberspiegel für die ganze Tour"
+    },
+    {
+     "x": "Wer mag: ein Schatz von zu Hause, zum Beispiel Kuchen oder Süßes",
+     "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut."
+    }
+   ],
+   "basteln": [],
+   "spiel": {
+    "foto": "Der Spiegel setzt jedem ein Horn auf, der Regenbogen ist komplett, Fridolin ist dabei.",
+    "ende": "Alle tippen Fridolins grauen Bau bunt.",
+   "endeTitel": "Der Regenbogen ist ganz!",
+   "endeTun": "Fridolin bedankt sich, die Urkunde kommt im Spiegel. Wer mag, holt jetzt einen Schatz von zu Hause dazu. Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
+   },
+   "texte": {
+    "ende2": "Jetzt machen wir Fridolins grauen Bau bunt. Tippt alle auf seinen Bau, bis er leuchtet! Fridolin sagt Danke, und für jeden von euch gibt es eine Urkunde in meinem Spiegel."
+   },
+   "info": {
+    "0.0": {
+     "a": [
+      [
+       "Tun",
+       "Wiehern wie ein Einhorn"
+      ],
+      [
+       "Tun",
+       "Mit dem Huf scharren"
+      ],
+      [
+       "Tun",
+       "Mit dem Horn wackeln"
+      ],
+      [
+       "Bekommen",
+       "Das Horn kommt später aufs Foto im Spiegel"
+      ],
+      [
+       "Weiter",
+       "„Prüfung bestanden, los!“"
+      ]
+     ]
+    },
+    "w1": {
+     "a": [
+      [
+       "Tun",
+       "Funkels Hufspuren im Spiegel folgen"
+      ],
+      [
+       "Entdecken",
+       "Kleine Pfoten neben den Hufspuren"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "Gemeinsam in die Küche gehen"
+      ],
+      [
+       "Entdecken",
+       "Kleine Pfoten neben den Hufspuren"
+      ]
+     ]
+    },
+    "1.1": {
+     "a": [
+      [
+       "Finden",
+       "Etwas Rotes, ganz egal was"
+      ],
+      [
+       "Tun",
+       "Spiegel davorhalten, dann kommen die roten Bögen"
+      ],
+      [
+       "Weiter",
+       "„Bögen gefunden, weiter“"
+      ]
+     ]
+    },
+    "w2": {
+     "a": [
+      [
+       "Tun",
+       "Weiter bis zur Straße gehen"
+      ],
+      [
+       "Dort",
+       "Die Regenbogenbrücke"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "In den Flur gehen"
+      ],
+      [
+       "Dort",
+       "Die Regenbogenbrücke"
+      ]
+     ]
+    },
+    "2.0": {
+     "a": [
+      [
+       "Tun",
+       "Tablet einstecken, alle fassen sich an den Händen"
+      ],
+      [
+       "Tun",
+       "Zusammen über die Straße"
+      ],
+      [
+       "Rufen",
+       "„Klipp, klopp!“"
+      ],
+      [
+       "Weiter",
+       "Drüben „Alle sind drüben“"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "Alle fassen sich an den Händen"
+      ],
+      [
+       "Tun",
+       "Zusammen durch den Flur"
+      ],
+      [
+       "Rufen",
+       "„Klipp, klopp!“"
+      ],
+      [
+       "Weiter",
+       "Drüben „Alle sind drüben“"
+      ]
+     ]
+    },
+    "w3": {
+     "a": [
+      [
+       "Tun",
+       "Hinter der Brücke weiter zur nächsten Station"
+      ],
+      [
+       "Dort",
+       "Vier Bilder mit falschen Farben, nur im Spiegel"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "Zur Treppe oder in den Flur gehen"
+      ],
+      [
+       "Dort",
+       "Vier Bilder mit falschen Farben, nur im Spiegel"
+      ]
+     ]
+    },
+    "3.0": {
+     "a": [
+      [
+       "Tun",
+       "Im Spiegel kommen vier Bilder nacheinander"
+      ],
+      [
+       "Tun",
+       "Bei jedem ein paar Schritte weitergehen"
+      ],
+      [
+       "Rufen",
+       "Was falsch ist, welche Farbe in echt"
+      ],
+      [
+       "Finden",
+       "Das Ding, das in echt gelb ist"
+      ],
+      [
+       "Lösung",
+       "Die Sonne"
+      ],
+      [
+       "Weiter",
+       "Alle vier Bilder sind gleich da, ein Kind tippt die Sonne an"
+      ]
+     ]
+    },
+    "3.1": {
+     "a": [
+      [
+       "Finden",
+       "Gelben und orangen Bogen, sie kommen in den Spiegel"
+      ],
+      [
+       "Weiter",
+       "„Bögen gefunden, weiter“"
+      ]
+     ]
+    },
+    "4.0": {
+     "a": [
+      [
+       "Tun",
+       "„Spur zeigen“ tippen, alle merken sich die Spur"
+      ],
+      [
+       "Dann",
+       "Nebel, die Spur ist weg"
+      ],
+      [
+       "Finden",
+       "Die gemerkte Spur unter drei Spuren im Spiegel"
+      ],
+      [
+       "Weiter",
+       "Ein Kind tippt die Spur an"
+      ],
+      [
+       "Lösung",
+       "Der Fuchs"
+      ]
+     ]
+    },
+    "4.1": {
+     "a": [
+      [
+       "Weiter",
+       "„Der Fuchsspur folgen“"
+      ]
+     ]
+    },
+    "w5": {
+     "a": [
+      [
+       "Tun",
+       "Leise zur nächsten Station gehen"
+      ],
+      [
+       "Leise",
+       "Dort schläft eine Regenwolke"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "Leise in den Toberaum"
+      ],
+      [
+       "Leise",
+       "Dort schläft eine Regenwolke, nur im Spiegel"
+      ]
+     ]
+    },
+    "5.1": {
+     "a": [
+      [
+       "Tun",
+       "Ganz leise zur Wolke schleichen"
+      ],
+      [
+       "Finden",
+       "Etwas Grünes, ganz egal was"
+      ],
+      [
+       "Tun",
+       "Spiegel davorhalten, dann kommen die grünen Bögen"
+      ],
+      [
+       "Weiter",
+       "„Bögen gefunden, weiter“"
+      ]
+     ]
+    },
+    "w6": {
+     "a": [
+      [
+       "Tun",
+       "Zum letzten Ort gehen"
+      ],
+      [
+       "Dort",
+       "Der Regenbogen kommt im Spiegel zusammen"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "Im Toberaum zusammenkommen"
+      ],
+      [
+       "Dort",
+       "Der Regenbogen kommt im Spiegel zusammen"
+      ]
+     ]
+    },
+    "6.0": {
+     "a": [
+      [
+       "Tun",
+       "Alle schauen in den Spiegel, dort liegen die Bögen der Reihe nach"
+      ],
+      [
+       "Finden",
+       "Welche Farbe fehlt"
+      ],
+      [
+       "Lösung",
+       "Blau"
+      ],
+      [
+       "Weiter",
+       "Rufen die Kinder „Blau!“, „Blau fehlt!“ tippen"
+      ]
+     ]
+    },
+    "6.1": {
+     "a": [
+      [
+       "Tun",
+       "Mit dem Spiegel umherschauen"
+      ],
+      [
+       "Finden",
+       "Fridolins grauen Bau, er taucht im Spiegel auf"
+      ],
+      [
+       "Weiter",
+       "„Wir haben jemanden gefunden“"
+      ]
+     ]
+    },
+    "6.2": {
+     "a": [
+      [
+       "Tun",
+       "Ein Kind tippt die blauen Bögen an"
+      ],
+      [
+       "Weiter",
+       "„Der Regenbogen ist ganz“"
+      ]
+     ]
+    },
+    "ende": {
+     "a": [
+      [
+       "Tun",
+       "Alle tippen auf Fridolins grauen Bau, bis er bunt ist"
+      ],
+      [
+       "Dann",
+       "Fridolin bedankt sich, die Urkunde kommt im Spiegel"
+      ],
+      [
+       "Tipp",
+       "Wer mag, holt jetzt einen Schatz von zu Hause dazu, zum Beispiel Kuchen"
+      ],
+      [
+       "Weiter",
+       "Nach dem Snack „Heimweg starten“"
+      ]
+     ]
+    },
+    "heim.ende": {
+     "a": [
+      [
+       "Tun",
+       "Gruppenfoto machen, am besten mit dem Handy"
+      ],
+      [
+       "Danach",
+       "Die Urkunde im Spiegel gemeinsam ansehen"
+      ]
+     ]
+    }
+   },
+   "erzaehler": {
+    "hinweis": "Erzähler-Sätze für digitale Stationen, als Entwurf für die Aufnahmen (UNICORN-266). Die App liest sie noch nicht: Bis die Aufnahmen da sind, schweigt der Erzähler an den Stellen aus „erzaehler.nenntUtensil“.",
+    "kaka": {
+     "0.0": "Oh, Verzeihung! Professor Kakapups, Einhorn-Forscher. Bevor ihr Funkel helfen dürft, kommt die Einhorn-Prüfung! Erstens: Wiehert wie ein Einhorn! Zweitens: Scharrt mit dem Huf! Drittens: Wackelt mit dem Horn! Wer das schafft, ist ein echter Einhorn-Helfer.",
+     "2.0": "Huch, schon wieder! Achtung, Achtung! Und ja nicht loslassen! Also nochmal: Alle an den Händen fassen, klipp, klopp!",
+     "3.1": "Oh, pardon! Die Bögen fliegen von ganz allein in den Spiegel, hochinteressant! Also nochmal: In den Spiegel schauen, Bögen einsammeln!",
+     "4.1": "Verzeihung! Ein Fuchs, ganz richtig erkannt, wie echte Forscher! Also nochmal: Der Fuchsspur folgen!",
+     "6.0": "Hoppla! Schön der Reihe nach, bitte! Also nochmal: In den Spiegel schauen und rufen, welche Farbe fehlt!",
+     "6.1": "Pardon! Schaut mal durch den Spiegel, vielleicht ist jemand zu Hause.",
+     "6.2": "Ähem, Entschuldigung. Ich glaube, gleich passiert etwas Magisches! Also nochmal: Blaue Bögen antippen!"
+    },
+    "kern": {
+     "0.0": "Bevor ihr Funkel helfen dürft, kommt die Einhorn-Prüfung! Erstens: Wiehert wie ein Einhorn! Zweitens: Scharrt mit dem Huf! Drittens: Wackelt mit dem Horn! Wer das schafft, ist ein echter Einhorn-Helfer.",
+     "6.1": "Schaut mal durch den Spiegel, vielleicht ist jemand zu Hause."
+    },
+    "also": {
+     "2.0": "Alle an den Händen fassen, klipp, klopp!",
+     "3.1": "In den Spiegel schauen, Bögen einsammeln!",
+     "4.1": "Der Fuchsspur folgen!",
+     "6.0": "In den Spiegel schauen und rufen, welche Farbe fehlt!",
+     "6.2": "Blaue Bögen antippen!"
+    },
+    "gag": {
+     "rudi": {
+      "6.1": "Äh, wo ist der Bau? Ich such mit, versprochen!"
+     },
+     "alfonso": {
+      "3.1": "Ich fang den Bogen! Huch, der ist ja im Spiegel. Hihi!",
+      "6.1": "Ich hab den Bau gesehen! Oder war das ein Stein? Hihi!"
+     },
+     "bruno": {
+      "3.1": "Brumm. Bögen im Spiegel. Ich hätte lieber Honig.",
+      "4.1": "Brumm. Spuren lesen ist nicht so meins. Aber ihr könnt das."
+     },
+     "dagobert": {
+      "3.1": "Bögen im Spiegel! Ich hab mal einen Spiegel abgeleckt. War nicht so lecker.",
+      "4.1": "Ich hab auch eine Spur gemacht. Mit meinem Bauch. Hihi."
+     }
+    }
+   }
+  }
+ },
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht mein Zauberspiegel auf und führt euch durch sieben Stationen.",
   "ende": "Mein Regenbogen ist wieder ganz! Morgen früh male ich alle Farben wieder richtig, und Fridolin darf mir dabei helfen. Danke, ihr Einhorn-Helfer.",
@@ -1584,6 +2131,7 @@
    }
   },
   "leise": ["2.0", "4.0", "4.1", "5.1", "6.0", "6.2"],
+  "nenntUtensil": ["0.0", "2.0", "3.1", "4.1", "6.0", "6.1", "6.2"],
   "also": {
    "1.1": {
     "a": "Rote Bögen suchen!",
