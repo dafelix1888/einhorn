@@ -117,6 +117,14 @@
    "planer": {
     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Piraten-Prüfung, dann die Flaschenpost öffnen.",
     "ort": "Vor eurer Haustür."
+   },
+   "digital": {
+    "say2": "Schaut mal in mein Fernrohr: Da schwimmt eine Flaschenpost! Aber zuerst die Piraten-Prüfung. Alle rufen „Arrr!“, kneifen ein Auge zu und schwanken wie auf einem Schiff.",
+    "task": "Piraten-Prüfung: „Arrr!“ rufen, ein Auge zukneifen, schwanken. Wer besteht, ist Matrose. Danach „Prüfung bestanden, los!“ tippen, dann kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
+   },
+   "kauf": {
+    "say2": "Schaut mal in mein Fernrohr: Da schwimmt eine Flaschenpost! Aber zuerst die Piraten-Prüfung. Alle rufen „Arrr!“, kneifen ein Auge zu und schwanken wie auf einem Schiff.",
+    "task": "Piraten-Prüfung: „Arrr!“ rufen, ein Auge zukneifen, schwanken. Wer besteht, bekommt Kopftuch oder Augenklappe. Danach „Prüfung bestanden, los!“ tippen, dann kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
    }
   },
   {
@@ -138,6 +146,19 @@
    "planer": {
     "was": "Alle balancieren über eine Kreide-Linie, die Planke. Am Ende liegt Fetzen 2.",
     "ort": "Ein gerades Stück Gehweg, auf das ihr eine lange Kreide-Linie malt."
+   },
+   "digital": {
+    "seek": "Ihr seid jetzt meine Matrosen! Sucht eine Linie auf dem Boden. Das ist meine Planke. Links und rechts schwimmen Haie. Kleine, freundliche Haie, aber trotzdem!",
+    "task": "Alle balancieren über eine Linie, die es am Boden schon gibt: eine Fuge im Pflaster oder eine Kante im Teppich. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Fetzen 2 ins Fernrohr.",
+    "a": {
+     "wo": "Ruhiger Weg mit einer Linie im Boden"
+    }
+   },
+   "kauf": {
+    "task": "Alle balancieren über die Kreide-Linie. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Fetzen 2 ins Fernrohr.",
+    "c": {
+     "task": "Alle balancieren über den Streifen Malerband. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Fetzen 2 ins Fernrohr."
+    }
    }
   },
   {
@@ -186,6 +207,26 @@
    "planer": {
     "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und suchen das Kronen-Schild, dahinter liegt Fetzen 3.",
     "ort": "Ein Zaun oder ein paar Bäume, an die ihr drei Schilder hängen könnt."
+   },
+   "digital": {
+    "after": "Richtig, die Krone! Setzt euch alle eine Krone auf: Hände auf den Kopf! Dann flattert der nächste Fetzen in mein Fernrohr.",
+    "go": "Krone auf!",
+    "dann": "Alle legen die Hände als Krone auf den Kopf. Dann „Krone auf!“ tippen, Fetzen 3 kommt ins Fernrohr.",
+    "ansage": "Der Nebel wartet {an}.",
+    "a": {
+     "wo": "Ruhige Stelle am Weg"
+    },
+    "task": "Alle legen die Hände als Krone auf den Kopf. Dann „Krone auf!“ tippen, Fetzen 3 kommt ins Fernrohr."
+   },
+   "kauf": {
+    "after": "Richtig, die Krone! Setzt euch alle eine Krone auf: Hände auf den Kopf! Dann flattert der nächste Fetzen in mein Fernrohr.",
+    "go": "Krone auf!",
+    "dann": "Alle legen die Hände als Krone auf den Kopf. Dann „Krone auf!“ tippen, Fetzen 3 kommt ins Fernrohr.",
+    "ansage": "Der Nebel wartet {an}.",
+    "a": {
+     "wo": "Ruhige Stelle am Weg"
+    },
+    "task": "Alle legen die Hände als Krone auf den Kopf. Dann „Krone auf!“ tippen, Fetzen 3 kommt ins Fernrohr."
    }
   },
   {
@@ -233,6 +274,12 @@
    "planer": {
     "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, an der Ecke liegt Fetzen 4.",
     "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr den Fetzen versteckt."
+   },
+   "digital": {
+    "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dann „Wir laufen wie Krabben!“ tippen, Fetzen 4 kommt ins Fernrohr."
+   },
+   "kauf": {
+    "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dann „Wir laufen wie Krabben!“ tippen, Fetzen 4 kommt ins Fernrohr."
    }
   },
   {
@@ -254,6 +301,16 @@
    "planer": {
     "was": "Alle werfen Socken-Kugeln in einen Eimer, bis sieben drin sind. Unter dem Eimer liegt Fetzen 5.",
     "ort": "Eine freie Wiese oder ein Platz mit Raum zum Werfen."
+   },
+   "digital": {
+    "say": "Ladet die Kanone! Hebt eine schwere Kugel aus Luft hoch, werft sie weit und ruft laut: Bumm! Nach sieben Kugeln ist der Felsen weg. Ich zähle mit!",
+    "task": "Alle werfen zusammen sieben Kugeln aus Luft und rufen bei jeder „Bumm!“. Nach dem siebten Bumm „Sieben Treffer!“ tippen, dann kommt Fetzen 5 ins Fernrohr."
+   },
+   "kauf": {
+    "task": "Die Bälle in den Eimer werfen, bis sieben drin sind. Dann „Sieben Treffer!“ tippen, Fetzen 5 kommt ins Fernrohr.",
+    "c": {
+     "task": "Die Bälle in den Wäschekorb werfen, bis sieben drin sind. Dann „Sieben Treffer!“ tippen, Fetzen 5 kommt ins Fernrohr."
+    }
    }
   },
   {
@@ -276,6 +333,14 @@
    "planer": {
     "was": "Eine Krabbe (Kuscheltier oder Bild) schläft neben Fetzen 6. Die Kinder schleichen hin und nehmen ihn leise.",
     "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke."
+   },
+   "digital": {
+    "say": "In meinem Fernrohr schläft jemand. Mit Scheren! Und neben ihr liegt ein Fetzen. Schleicht ganz leise heran, dann hole ich ihn.",
+    "task": "Alle schleichen zehn Schritte auf Zehenspitzen, ohne einen Mucks. Danach dürfen alle laut sein. Dann „Fetzen geholt!“ tippen, Fetzen 6 kommt ins Fernrohr."
+   },
+   "kauf": {
+    "say": "Da schläft jemand. Mit Scheren! Schleicht ganz leise heran und streichelt sie einmal. Dann gibt sie mir den Fetzen.",
+    "task": "Auf Zehenspitzen zur Krabbe schleichen, jedes Kind streichelt sie einmal. Danach dürfen alle laut sein. Dann „Fetzen geholt!“ tippen, Fetzen 6 kommt ins Fernrohr."
    }
   },
   {
@@ -317,6 +382,56 @@
     "was": "Kniffel sagt sorry und darf in die Mannschaft. Die Kinder legen die Karte zusammen und graben die Schatzkiste aus.",
     "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Kiste.",
     "versteck": "Schatzkiste unter Decke oder Laub"
+   },
+   "digital": {
+    "steps": [
+     {
+      "title": "Kniffel",
+      "pic": "krabbe",
+      "say": "Potz Kringel, da sitzt die Krabbe in meinem Fernrohr! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
+      "go": "Ja, Kniffel darf mit!",
+      "dann": "Kniffel sitzt im Fernrohr und hält Fetzen 7. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen."
+     },
+     {
+      "title": "Die Karte",
+      "pic": "karte",
+      "say": "Schaut in mein Fernrohr: Alle sieben Fetzen liegen zusammen. Seht ihr das große X? Das X zeigt genau auf diesen Ort!",
+      "go": "Die Karte ist ganz",
+      "dann": "Alle schauen ins Fernrohr auf die Karte. Rufen die Kinder „Ein X!“, dann „Die Karte ist ganz“ tippen."
+     },
+     {
+      "title": "Graben!",
+      "pic": "kiste",
+      "say": "Sucht und grabt! Irgendwo hier liegt meine Schatzkiste.",
+      "go": "Schatz gefunden!",
+      "dann": "Den Schatz suchen: eine Dose oder Tasche von zu Hause, unter einer Jacke oder Decke. Dann „Schatz gefunden!“ tippen."
+     }
+    ]
+   },
+   "kauf": {
+    "steps": [
+     {
+      "title": "Kniffel",
+      "pic": "krabbe",
+      "say": "Potz Kringel, da sitzt die Krabbe auf meiner Kiste! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
+      "go": "Ja, Kniffel darf mit!",
+      "dann": "Kniffel sitzt auf dem Versteck. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen, Fetzen 7 kommt ins Fernrohr."
+     },
+     {
+      "title": "Die Karte",
+      "pic": "karte",
+      "say": "Schaut in mein Fernrohr: Alle sieben Fetzen liegen zusammen. Seht ihr das große X? Das X zeigt genau auf diesen Ort!",
+      "go": "Die Karte ist ganz",
+      "dann": "Alle schauen ins Fernrohr auf die Karte. Rufen die Kinder „Ein X!“, dann „Die Karte ist ganz“ tippen."
+     },
+     {
+      "title": "Graben!",
+      "pic": "kiste",
+      "say": "Sucht und grabt! Irgendwo hier liegt meine Schatzkiste.",
+      "go": "Schatz gefunden!",
+      "dann": "Die Schatzkiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
+     }
+    ]
    }
   }
  ],
@@ -1266,5 +1381,149 @@
    "seitenText": "1 Seite",
    "datei": "druckvorlagen.html#krabbe"
   }
- ]
+ ],
+ "material": {
+  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-269, Form aus UNICORN-270/272). Ohne Wahl gilt die Fassung wie bisher. „digital“: nichts kaufen, nichts basteln; die Fetzen kommen ins Fernrohr. „kauf“: alles gekauft, nichts basteln; die Fetzen kommen auch hier ins Fernrohr, weil man eine Schatzkarte nicht kaufen kann. „gemischt“: je Station „kauf“ oder „digital“. Die Blöcke „digital“ und „kauf“ an den Stationen überschreiben die Texte, darin „a“ und „c“ je Spielart. Links und Preise folgen mit der Preis-Prüfung.",
+  "digital": {
+   "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+   "utensilien": [],
+   "haus": [
+    {
+     "x": "Tablet oder Handy, startklar",
+     "wofuer": "Kringels Fernrohr für die ganze Tour"
+    },
+    {
+     "x": "Schatz: eine Dose oder Tasche mit Keksen oder Süßem",
+     "wofuer": "Station 7: der Schatz für alle"
+    },
+    {
+     "x": "Jacke oder Decke über dem Schatz",
+     "wofuer": "Station 7: das Versteck"
+    }
+   ],
+   "basteln": [],
+   "spiel": {
+    "foto": "Alle kneifen ein Auge zu wie echte Piraten.",
+    "farbeGo": "Weiter",
+    "ende": "Alle bekommen etwas aus dem Schatz, ein Stück ist für Kniffel."
+   },
+   "texte": {
+    "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Für jeden Matrosen ein Stück, und eins für Kniffel!"
+   }
+  },
+  "kauf": {
+   "kurz": "Alles bestellt. Nichts basteln.",
+   "utensilien": [
+    "u0",
+    "u1",
+    "u2",
+    "u3",
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+   ],
+   "neu": [
+    {
+     "id": "k0",
+     "name": "Schatzkiste aus Holz",
+     "menge": 1,
+     "wann": "Station 7",
+     "hinweis": "Link folgt."
+    },
+    {
+     "id": "k1",
+     "name": "Weiche Bälle",
+     "menge": 7,
+     "wann": "Station 5",
+     "hinweis": "Link folgt. Sieben Stück reichen."
+    },
+    {
+     "id": "k2",
+     "name": "Eimer",
+     "menge": 1,
+     "wann": "Station 5",
+     "nur": [
+      "a"
+     ],
+     "hinweis": "Link folgt. Drinnen reicht ein Wäschekorb von zu Hause."
+    },
+    {
+     "id": "k3",
+     "name": "Krabbe (Kuscheltier)",
+     "menge": 1,
+     "wann": "Station 6 und 7",
+     "hinweis": "Link folgt."
+    }
+   ],
+   "haus": [
+    {
+     "x": "Tablet oder Handy, startklar",
+     "wofuer": "Kringels Fernrohr für die ganze Tour"
+    },
+    {
+     "x": "Decke oder Laub über der Kiste",
+     "wofuer": "Station 7: das Versteck"
+    },
+    {
+     "x": "Wäschekorb",
+     "wofuer": "Station 5 drinnen",
+     "nur": [
+      "c"
+     ]
+    }
+   ],
+   "basteln": [],
+   "spiel": {
+    "farbeGo": "Weiter"
+   }
+  },
+  "gemischt": {
+   "kurz": "Je Station wählen: bestellen oder nur mit dem Tablet.",
+   "stationen": [
+    {
+     "s": 1,
+     "kauf": [
+      "u0"
+     ]
+    },
+    {
+     "s": 2,
+     "kauf": [
+      "u1",
+      "u2"
+     ]
+    },
+    {
+     "s": 3,
+     "kauf": []
+    },
+    {
+     "s": 4,
+     "kauf": []
+    },
+    {
+     "s": 5,
+     "kauf": [
+      "k1",
+      "k2"
+     ]
+    },
+    {
+     "s": 6,
+     "kauf": [
+      "k3"
+     ]
+    },
+    {
+     "s": 7,
+     "kauf": [
+      "k0",
+      "u3",
+      "k3"
+     ]
+    }
+   ]
+  }
+ }
 }

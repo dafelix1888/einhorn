@@ -53,6 +53,39 @@ ok(dvSeiten.length===5, 'Druckvorlagen: 5 Seiten (Karte, Anker, Fisch, Krone, Kr
 ok(dvSeiten.every(x=>!/<(text|h\d|p)\b/.test(x.split('</section>')[0])), 'Druckvorlagen: nur Bild, kein Text auf den Seiten');
 ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnittlinien für Karte und Krabbe');
 
+// 1c. Drei Varianten (UNICORN-269): digital, kauf, gemischt. Die Texte passen zur Variante, draußen und drinnen.
+// Reihenfolge wie in UNICORN-272 geplant: Station, dann Spielart (varianten.c.st), dann Block der Variante, darin „a“/„c“.
+{
+  const putzen=o=>{ ['digital','kauf','planer','ort','optionen','pic','arc','kind'].forEach(k=>delete o[k]); return o; };
+  const fassung=(i, ort, mat)=>{
+    const s=tour.stationen[i], o=Object.assign({}, s, ((tour.varianten[ort]||{}).st||{})[i]||{}), b=mat ? s[mat]||{} : {};
+    Object.keys(b).forEach(k=>{ if(!/^[abc]$/.test(k)) o[k]=b[k]; });
+    Object.assign(o, b[ort]||{});
+    return JSON.stringify(putzen(o));
+  };
+  const m=tour.material||{};
+  ok(m.digital && m.kauf && m.gemischt, 'Varianten: digital, kauf und gemischt beschrieben');
+  ok(tour.stationen.every(s=>s.digital && s.kauf), 'Varianten: jede Station hat „digital“ und „kauf“');
+  const ding=/Kopft|Augenklappe|Kreide|Malerband|Schild|Socke|Eimer|Wäschekorb|Korb|Kuscheltier|Goldtaler|Schnipsel|Zeitung/;
+  const basteln=/druck|schneid|bastel|\bmal(t|en)\b|kleb|anmalen|reißen/i;
+  const liegt=/liegt Fetzen|Fetzen \d (nehmen|liegt)|Dahinter liegt|Unter dem (Eimer|Korb)/;
+  for(const ort of ['a','c']){
+    const d=tour.stationen.map((s,i)=>fassung(i, ort, 'digital')).join('\n'), k=tour.stationen.map((s,i)=>fassung(i, ort, 'kauf')).join('\n');
+    const dm=d.match(ding)||d.match(basteln)||d.match(liegt), km=k.match(basteln)||k.match(liegt)||k.match(/Schild|Socke|Schnipsel|Zeitung/);
+    ok(!dm, 'Variante digital ('+ort+'): kein Utensil, kein Basteln, kein Fetzen zum Hinlegen'+(dm?' · gefunden: '+dm[0]:''));
+    ok(!km, 'Variante kauf ('+ort+'): kein Basteln, nichts Gedrucktes, kein Fetzen zum Hinlegen'+(km?' · gefunden: '+km[0]:''));
+    ok(/Fernrohr/.test(d) && /Fetzen 1/.test(d) && /Fetzen 6/.test(d), 'Variante digital ('+ort+'): die Fetzen kommen ins Fernrohr');
+  }
+  const mt=JSON.stringify([m.digital.spiel, m.digital.texte, m.digital.haus]);
+  ok(!ding.test(mt) && !basteln.test(mt) && m.digital.utensilien.length===0 && m.digital.basteln.length===0, 'Variante digital: Material leer, feste Texte ohne Utensil');
+  const ids=tour.utensilien.map(u=>u.id).concat(m.kauf.neu.map(u=>u.id));
+  ok(m.kauf.utensilien.every(id=>ids.includes(id)) && m.kauf.basteln.length===0, 'Variante kauf: jeder Artikel ist bekannt, kein Basteln');
+  ok(m.kauf.utensilien.every(id=>!(tour.utensilien.find(u=>u.id===id)||{}).zuHause), 'Variante kauf: nichts davon ist „von zu Hause“');
+  ok(m.gemischt.stationen.length===7 && m.gemischt.stationen.every(g=>g.kauf.every(id=>m.kauf.utensilien.includes(id))), 'Variante gemischt: je Station die Artikel aus „kauf“');
+  ok(fassung(1,'a')===JSON.stringify(putzen(Object.assign({}, tour.stationen[1]))), 'Ohne Variante bleibt die Fassung wie bisher');
+  ok(typeof tour.spiel.digital==='undefined' && Object.values(tour.texte).every(x=>typeof x==='string'), 'Feste Texte der Varianten stehen unter „material“, „spiel“ und „texte“ bleiben wie bisher');
+}
+
 (async()=>{
   const b=await chromium.launch(), pf=[];
   async function neu(opt){
