@@ -42,10 +42,41 @@ a{color:inherit}
 .inhalt{padding:20px 24px 40px}
 .gruss{font-size:1.9rem;font-weight:800;margin:4px 0 14px}
 h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
-.kurzreihe{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.kurz{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;text-decoration:none;font-weight:700;height:64px}
-.kurz:hover{background:rgba(255,255,255,.14)}
-.kurz img{width:64px;height:64px}
+/* Fahrplan (UNICORN-287): Karte eines spielbaren Abenteuers mit seinen Schritten darunter. Jeder Schritt ist ein Direktlink. */
+.fp-karte{background:var(--karte);border:1px solid var(--linie);border-radius:14px;margin:0 0 14px;min-width:0;overflow:hidden}
+.fp-karte>.saison,.fp-karte>.produkt{border:0;border-radius:0;background:none;margin:0}
+.fp-karte>.saison:hover,.fp-karte>.produkt:hover{background:var(--hover)}
+.produkt{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text);padding:12px;min-width:0}
+.produkt img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:0 0 84px;display:block}
+.produkt .s-text{min-width:0;flex:1}
+.produkt b{display:block;font-size:1.15rem}
+.produkt .s-zeile{display:block;color:var(--leise);font-size:.95rem;margin:2px 0 8px}
+.produkt .s-stand{display:block;color:var(--text);font-weight:600;font-size:.95rem;margin:-4px 0 10px}
+.produkt .on-stand{margin:-6px 0 10px}
+.produkt .s-unten{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.produkt .s-knopf{background:var(--akzent);color:var(--auf-akzent);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.92rem}
+.produkt small{color:var(--leise);font-size:.8rem}
+.fahrplan{border-top:1px solid var(--linie);padding:6px 8px}
+.fp-karte.solo .fahrplan{border-top:0}
+.fp-zeile{margin:0;padding:0 16px 12px;color:var(--leise);font-size:.84rem}
+.fahrplan ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.fahrplan ol::-webkit-scrollbar{display:none}
+.fahrplan li{flex:0 0 auto}
+.fp{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 9px;border-radius:999px;text-decoration:none;color:var(--leise);font-size:.9rem;font-weight:600;white-space:nowrap}
+a.fp{transition:background-color var(--dauer-kurz),color var(--dauer-kurz)}
+a.fp:hover{background:var(--hover);color:var(--text)}
+.fp i{font-style:normal;flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1.5px var(--leise)}
+.fp i svg{width:15px;height:15px}
+.fp.fertig{color:var(--text)}
+.fp.fertig i{background:var(--gut);color:var(--auf-gut);box-shadow:none}
+.fp.dran{color:var(--text);background:var(--hover)}
+.fp.dran i{background:var(--akzent);color:var(--auf-akzent);box-shadow:none}
+.fp.spaeter i{box-shadow:none;border:1.5px dashed var(--leise)}
+.fp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.meine .fahrplan{border-top:0;padding:10px 0 0;margin:0 -6px}
+.fp-karte a:focus-visible,.fahrplan a:focus-visible{outline-offset:-3px}
+@media (min-width:641px){ .fahrplan ol{flex-wrap:wrap;overflow:visible;gap:2px} .fp{padding:0 10px 0 6px;gap:6px;font-size:.87rem} .fp i{flex-basis:24px;width:24px;height:24px} }
+.meine .fp.dran,.meine a.fp:hover{background:rgba(0,0,0,.28)}
 .kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px}
 @media (max-width:520px){ .kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px} .inhalt{padding:16px} }
 /* Produkt der Saison vorn (UNICORN-146): kommt aus themen/index.json „saison“, ohne Eintrag keine Kachel */
@@ -226,10 +257,6 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .probeknopf{width:48px;height:48px;border-radius:50%;border:1.5px solid #E2DAF2;background:none;display:grid;place-items:center;flex:0 0 auto}
 .probeknopf svg{width:20px;height:20px}
 .buehne .klein0{color:#E2DAF2;font-size:.85rem}
-.zahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.zahlen div{background:var(--karte);border-radius:12px;padding:8px 4px}
-.zahlen b{display:block;font-size:1.05rem}
-.zahlen span{color:var(--leise);font-size:.78rem}
 .reihe-bald h2{font-size:1.15rem;margin:6px 0 12px}
 .reihe-bald .band{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .reihe-bald a{flex:0 0 130px;text-decoration:none;scroll-snap-align:start}
@@ -389,6 +416,50 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
       '<div class="knopfreihe"><a class="voll" href="party.html?thema='+t.id+'">Weiter zur Party</a><a class="pille" href="planer.html?thema='+t.id+'">Route ändern</a></div>';
   }
 
+  // ---------- Fahrplan (UNICORN-287) ----------
+  // Die Schritte eines spielbaren Abenteuers als Leiste: Haken = erledigt, hervorgehoben = jetzt dran, jeder Schritt ein Direktlink.
+  // Gleich für angemeldet und abgemeldet, der Stand kommt vom Gerät. Ohne Party sind die Party-Schritte nur Vorschau (kein Link).
+  var HAKEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var FP_PARTY={bestellen:'Material', einladen:'Einladung', basteln:'Basteln', geraet:'Tablet', partytag:'Partytag'};
+  function schritte(t){
+    if(t.id==='wichtel'){
+      var w=lies('sj.wichtel')||{}, g=lies('sj.wichtel.gespielt')||[], s=Math.min(6, +w.schritt||0), alle=g.length>=8, st=null;
+      try{ st=window.WichtelKern && WichtelKern.stand ? WichtelKern.stand(w, g, heuteIso()) : null; }catch(e){}
+      var nr=(st && st.naechste) || 1;
+      return [['Auswahl','auswahl'],['Material-Weg','material-weg'],['Zeitplan','zeitplan'],['Material','material'],['Vorbereiten','vorbereiten'],['Geschichten','geschichte-'+nr]].map(function(x, i){
+        var n=i+1; return {titel:x[0], link:'wichtel.html#'+x[1], fertig:alle || (n<6 && n<s), dran:!alle && n===Math.max(1, s)};
+      });
+    }
+    if(!hatTour(t) || !TOUR[t.id]) return [];
+    var pa=party(t.id), pl=plan(t.id);
+    if(pa){
+      var l=Party.aufgaben(pa, TOUR[t.id], pl), n=Party.naechste(l);
+      return l.map(function(a){ return {titel:FP_PARTY[a.id] || (a.id==='route' ? (pa.ort==='drinnen'?'Räume':'Route') : a.titel), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n}; });
+    }
+    return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl, dran:!pl}, {titel:'Party', link:pl?'party.html?thema='+t.id:'', dran:!!pl}]
+      .concat(['Material','Einladung','Basteln','Tablet','Partytag'].map(function(x){ return {titel:x}; }));
+  }
+  function fahrplan(t){
+    var l=t ? schritte(t) : []; if(!l.length) return '';
+    return '<nav class="fahrplan" data-welt="'+t.id+'" aria-label="Schritte: '+esc(t.titel)+'"><ol>'+l.map(function(x, i){
+      var kl='fp'+(x.fertig?' fertig':'')+(x.dran?' dran':''), innen='<i>'+(x.fertig?HAKEN:(i+1))+'</i>'+esc(x.titel);
+      return '<li>'+(x.link ? '<a class="'+kl+'" href="'+esc(x.link)+'"'+(x.dran?' aria-current="step"':'')+'>'+innen+(x.fertig?'<span class="sr">, erledigt</span>':'')+'</a>'
+        : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt nach „Party“</span></span>')+'</li>'; }).join('')+'</ol></nav>';
+  }
+  // Karte mit Fahrplan darunter. Die Saison-Kachel bleibt, wie sie ist (a.saison), und bekommt nur den Rahmen und die Leiste.
+  function mitFahrplan(karte, t){ var f=fahrplan(t); return karte && f ? '<div class="fp-karte">'+karte+f+'</div>' : karte; }
+  function saisonKarte(){ var x=SAISON, tw=x && x.welt && thema(x.welt); return mitFahrplan(saisonHtml(), tw && verfuegbar(tw) ? tw : null); }
+  // Schatzsuchen am Rechner: gleiche Karte wie die Saison (Bild, Titel, Stand, ein Hauptknopf zum nächsten Schritt)
+  function produktHtml(t){
+    var pa=party(t.id), pl=plan(t.id), st=stand(t), tage=pa ? Party.tageBis(pa) : null;
+    var knopf=pa ? (tage!=null && tage<0 ? 'Zur Party' : 'Weiter planen') : pl ? 'Weiter zur Party' : 'Party planen';
+    return mitFahrplan('<a class="produkt" data-welt="'+t.id+'" href="'+ziel(t.id)+'"><img src="'+t.cover+'" alt=""><span class="s-text"><b>'+esc(pa?partyName(pa):t.titel)+'</b>'+
+      '<span class="s-zeile">'+esc(pa ? Party.datumText(Party.datum(pa))+' · '+countdown(pa) : t.untertitel)+'</span>'+(st?'<span class="s-stand">'+esc(st)+'</span>':'')+onStand(t)+
+      '<span class="s-unten"><span class="s-knopf">'+knopf+'</span><small>'+esc((t.preis?t.preis+' · ':'')+'für '+t.alter)+'</small></span></span></a>', t);
+  }
+  // Auf dem Handy rollt die Leiste seitlich: den Schritt, der dran ist, ins Bild holen (ohne die Seite zu bewegen)
+  function fahrplanStellen(){ [].forEach.call(document.querySelectorAll('.fahrplan ol'), function(ol){ var d=ol.querySelector('.dran'); if(d && ol.scrollWidth>ol.clientWidth) ol.scrollLeft=Math.max(0, d.offsetLeft-ol.offsetLeft-12); }); }
+
   // ---------- Startseite ----------
   function passt(t){
     if(filter==='draussen' || filter==='drinnen'){ if(t.orte.indexOf(filter)<0) return false; }
@@ -420,19 +491,21 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
   }
   function startZeigen(){
     var h=new Date().getHours(), gruss=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
-    var geplant=THEMEN.filter(function(t){ return party(t.id) || plan(t.id); });
+    var spielbar=THEMEN.filter(function(t){ return verfuegbar(t) && hatTour(t) && sichtbar(t) && !inSaison(t); });   // je Schatzsuche eine Karte mit Fahrplan (UNICORN-287)
     var l=THEMEN.filter(passt).filter(function(t){ return !inSaison(t); }), da=l.filter(verfuegbar), bald=l.filter(function(t){ return !verfuegbar(t); });
     var chips=[['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen'],['3-6','3–6 Jahre'],['6-10','6–10 Jahre']];
     $('haupt').innerHTML='<div class="inhalt'+(suche?' sucht':'')+'">'+handyHtml()+'<div class="desk">'+
-      '<p class="gruss">'+gruss+'</p>'+saisonHtml()+
+      '<p class="gruss">'+gruss+'</p>'+saisonKarte()+
+      (!suche ? spielbar.map(produktHtml).join('') : '')+
+      (l.length?'<h2 class="abschnitt">Alle Abenteuer</h2>':'')+
       '<div class="chips" style="margin:0 0 18px">'+chips.map(function(c){ return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+'</button>'; }).join('')+'</div>'+
-      (geplant.length && !suche ? '<div class="kurzreihe">'+geplant.map(function(t){ return '<a class="kurz" href="'+(party(t.id)?'party.html?thema='+t.id:'#/abenteuer/'+t.id)+'"><img src="'+t.cover+'" alt="">'+esc(party(t.id)?partyName(party(t.id))+' · '+countdown(party(t.id)):t.titel)+'</a>'; }).join('')+'</div>' : '')+
-      (!suche && filter==='alle'?'<h2 class="abschnitt">Charaktere</h2>'+figurReihe(figuren()):'')+
-      (l.length?'<h2 class="abschnitt">Alle Abenteuer</h2><div class="kacheln">'+da.concat(bald).map(kachel).join('')+'</div>':'')+
+      (l.length?'<div class="kacheln">'+da.concat(bald).map(kachel).join('')+'</div>':'')+
       (!l.length?leerHtml('suche-weg', 'Nichts gefunden', suche ? 'Zu „'+$('suche').value.trim()+'“ gibt es noch kein Abenteuer.' : 'Zu diesem Filter gibt es noch kein Abenteuer.', 'Alle Abenteuer zeigen'):'')+
+      (!suche && filter==='alle'?'<h2 class="abschnitt">Charaktere</h2>'+figurReihe(figuren()):'')+
       '<div class="mobil-jetzt" style="margin-top:30px">'+jetztHtml()+'</div>'+
       (!suche?meinungKarte():'')+
     '</div></div>';
+    fahrplanStellen();
   }
   // Handy-Start (UNICORN-28). Mit Party: „Eure Party“ als Hauptblock (Status, Regenbogen, Gäste, weiter planen),
   // das Abenteuer kompakt darunter, dann „Bald auf Schatzweg“. Ohne Party ist das spielbare Abenteuer groß der Einstieg.
@@ -454,9 +527,10 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
         '<div class="m-chips"><span>'+esc(countdown(pa))+'</span><span>'+fertig+' von '+l.length+' Schritten</span><span id="m-gaeste"'+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
         '<a class="voll m-weiter" href="party.html?thema='+tp.id+'">'+(tage!=null && tage<0 ? 'Zur Party' : fertig ? 'Weiter planen' : 'Los geht’s')+'</a>'+
         (n && !(tage<0) ? '<a class="dran0" href="party.html?thema='+tp.id+'#'+schrittAnker(n.id)+'"><span><em>Als Nächstes:</em> <b style="display:inline">'+esc(n.titel)+'</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '')+
+        fahrplan(tp)+
         '</section>';
     }
-    h+=saisonHtml();   // ganz vorn; wer schon eine Party plant, behält „Eure Party“ oben (UNICORN-146)
+    h+=saisonKarte();   // ganz vorn; wer schon eine Party plant, behält „Eure Party“ oben (UNICORN-146)
     var t=THEMEN.filter(verfuegbar).filter(hatTour)[0];
     if(t && tp){
       h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Euer Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span>'+onStand(t)+'</span></a>'+
@@ -470,7 +544,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
         (t.preis?'<span class="frei">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
         '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+ziel(t.id)+'">'+(pa2?'Zur Party':'Party planen')+'</a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, 21 Sek.</span>':'')+'</div></div></section>'+
-        '<div class="zahlen"><div><b>15 Min.</b><span>zum Planen</span></div><div><b>6</b><span>Schritte bis zur Party</span></div><div><b>'+(tour.dauer&&tour.dauer.minuten||t.minuten)+' Min.</b><span>Abenteuer</span></div></div>';
+        '<div class="fp-karte solo">'+fahrplan(t)+'<p class="fp-zeile">Planen: etwa 15 Min. · Abenteuer: '+(tour.dauer&&tour.dauer.minuten||t.minuten)+' Min.</p></div>';
     }
     // Weitere spielbare Abenteuer (Wichtel, UNICORN-183) kompakt darunter, mit Stand; ein Tipp führt hinein.
     var weitere=THEMEN.filter(function(x){ return verfuegbar(x) && x!==t && !(tp && x===tp) && !inSaison(x); });

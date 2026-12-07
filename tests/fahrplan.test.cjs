@@ -1,0 +1,76 @@
+// Fahrplan in der Übersicht (UNICORN-287, HPM-2 A0/A2/C4/C7): Unter jedem spielbaren Abenteuer stehen seine Schritte.
+// Haken = erledigt, hervorgehoben = jetzt dran, jeder Schritt ein Direktlink. Gleich für angemeldet und abgemeldet:
+// Der Stand kommt vom Gerät. Ohne Party sind die Party-Schritte nur Vorschau. Seiten: index.html, wichtel.html, party.html, planer.html.
+const { chromium } = require('playwright');
+let f=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHLER ')+t); if(!b) f++; };
+const B='http://localhost:8765/app/';
+const d=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
+const wahl={schritt:5,paket:'ganz',nr:[1,2,3,4,5,6,7,8],erster:'2026-12-01',letzter:'2026-12-24',eigene:{}};
+const party={format:1,thema:'einhorn',kind:{name:'emma',alter:5},datum:d,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}};
+const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 1',strecke:1200,stand:'x',stationen:[{lat:53.5,lng:9.9,name:'Haustür'},{lat:53.501,lng:9.901,name:'Ecke'}]};
+
+(async()=>{
+  const br=await chromium.launch(), fehler=[];
+  const neu=async(vp, daten)=>{
+    const c=await br.newContext({viewport:vp});
+    await c.addInitScript(x=>{ if(sessionStorage.getItem('__i')) return; sessionStorage.setItem('__i','1'); localStorage.clear(); for(const k in x) localStorage.setItem(k, JSON.stringify(x[k])); }, daten||{});
+    const p=await c.newPage(); p.on('pageerror', e=>fehler.push(e.message));
+    await p.goto(B+'index.html#/'); await p.waitForSelector('.fahrplan', {state:'attached'}); await p.waitForTimeout(300);
+    return p;
+  };
+  const leiste=(p, wo, welt)=>p.evaluate(a=>{ const n=document.querySelector(a.wo+' .fahrplan[data-welt="'+a.welt+'"]'); if(!n) return null;
+    return [...n.querySelectorAll('.fp')].map(e=>({t:e.childNodes[1] ? e.childNodes[1].textContent : '', link:e.getAttribute('href')||'', fertig:e.classList.contains('fertig'), dran:e.classList.contains('dran'), h:Math.round(e.getBoundingClientRect().height)})); }, {wo, welt});
+  const HANDY={width:390,height:844}, RECHNER={width:1440,height:900};
+
+  // 1. Neu und abgemeldet: beide Abenteuer zeigen ihre Schritte, der erste ist dran
+  for(const [name, vp, wo] of [['Handy',HANDY,'.handy'],['Rechner',RECHNER,'.desk']]){
+    const p=await neu(vp, {});
+    const w=await leiste(p, wo, 'wichtel'), e=await leiste(p, wo, 'einhorn');
+    ok(w && w.map(x=>x.t).join(',')==='Auswahl,Material-Weg,Zeitplan,Material,Vorbereiten,Geschichten', name+', neu: Wichtel mit sechs Schritten in fester Reihenfolge');
+    ok(w && w.every(x=>/^wichtel\.html#/.test(x.link)) && w[0].dran && !w.some(x=>x.fertig), name+', neu: jeder Wichtel-Schritt ist ein Link, „Auswahl“ ist dran');
+    ok(e && e.map(x=>x.t).join(',')==='Route,Party,Material,Einladung,Basteln,Tablet,Partytag', name+', neu: Schatzsuche mit Route, Party und den Party-Schritten');
+    ok(e && e[0].link==='planer.html?thema=einhorn' && e[0].dran && e.slice(1).every(x=>!x.link), name+', neu: nur „Route“ ist tippbar, der Rest ist Vorschau');
+    ok(w && e && w.concat(e).every(x=>x.h>=44), name+': jeder Schritt mindestens 44 px hoch');
+    ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), name+': kein seitliches Scrollen der Seite');
+    await p.close();
+  }
+
+  // 2. Route geplant, Wichtel fertig gespielt
+  let p=await neu(RECHNER, {'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3,4,5,6,7,8], 'sj.plan.einhorn':plan});
+  let w=await leiste(p, '.desk', 'wichtel'), e=await leiste(p, '.desk', 'einhorn');
+  ok(w.every(x=>x.fertig) && !w.some(x=>x.dran), 'Alle Geschichten gespielt: jeder Wichtel-Schritt hat den Haken');
+  ok(e[0].fertig && e[1].dran && e[1].link==='party.html?thema=einhorn' && e.slice(2).every(x=>!x.link), 'Route geplant: „Route“ erledigt, „Party“ ist dran und tippbar');
+  ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .produkt'); return !!k && /Weiter zur Party/.test(k.textContent) && /Route geplant/.test(k.textContent); }), 'Rechner: Karte der Schatzsuche mit Stand und Hauptknopf „Weiter zur Party“');
+  ok(await p.evaluate(()=>{ const h=[...document.querySelectorAll('.desk h2.abschnitt')].map(x=>x.textContent); return h.indexOf('Alle Abenteuer')>=0 && h.indexOf('Alle Abenteuer')<h.indexOf('Charaktere'); }), 'Rechner: „Alle Abenteuer“ steht vor „Charaktere“');
+  ok(await p.evaluate(()=>{ const c=document.querySelector('.desk .chips'), k=document.querySelector('.desk .kacheln'); return !!c && !!k && c.nextElementSibling===k; }), 'Rechner: Filter stehen direkt über den Kacheln');
+  await p.close();
+
+  // 3. Mitten drin: Party angelegt, drei Geschichten gespielt
+  const mitte={'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3], 'sj.party.einhorn':party, 'sj.plan.einhorn':plan};
+  p=await neu(HANDY, mitte);
+  w=await leiste(p, '.handy', 'wichtel'); e=await leiste(p, '.handy .meine', 'einhorn');
+  ok(w.slice(0,4).every(x=>x.fertig) && w[4].dran && w[5].link==='wichtel.html#geschichte-4', 'Wichtel mitten drin: vier Haken, „Vorbereiten“ dran, „Geschichten“ führt zur nächsten (4)');
+  ok(e && e.length===6 && e.map(x=>x.t).join(',')==='Material,Einladung,Route,Basteln,Tablet,Partytag' && e.every(x=>/^party\.html\?thema=einhorn#/.test(x.link)), 'Mit Party: sechs Schritte in „Eure Party“, jeder ein Link');
+  ok(e.filter(x=>x.dran).length===1 && await p.locator('.handy .meine .fahrplan [aria-current="step"]').count()===1, 'Mit Party: genau ein Schritt ist dran (aria-current)');
+  ok(await p.evaluate(()=>{ const ol=document.querySelector('.handy .fahrplan[data-welt="wichtel"] ol'), dr=ol.querySelector('.dran').getBoundingClientRect(), r=ol.getBoundingClientRect(); return dr.left>=r.left-1 && dr.right<=r.right+1; }), 'Handy: Der Schritt, der dran ist, steht im Bild');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy, mitten drin: kein seitliches Scrollen der Seite');
+  const links=w.map(x=>x.link).concat(e.map(x=>x.link));
+  await p.close();
+
+  // 4. Jeder Link landet im richtigen Schritt (ein Tipp von der Übersicht, HPM-2 A0)
+  const SOLL={'#auswahl':/Wie viele Geschichten/, '#material-weg':/./, '#zeitplan':/Zeitplan/, '#material':/Material besorgen/, '#vorbereiten':/Vorbereiten/, '#geschichte-4':/^4\./,
+    '#einkauf':/Material besorgen/, '#einladung':/./, '#s-route':/./, '#s-basteln':/Basteln und drucken/, '#s-geraet':/Tablet/, '#s-partytag':/Partytag/};
+  for(const l of links){
+    const c=await br.newContext({viewport:HANDY});
+    await c.addInitScript(x=>{ if(sessionStorage.getItem('__i')) return; sessionStorage.setItem('__i','1'); localStorage.clear(); for(const k in x) localStorage.setItem(k, JSON.stringify(x[k])); }, mitte);
+    const q=await c.newPage(); q.on('pageerror', x=>fehler.push(l+': '+x.message));
+    await q.goto(B+l); await q.waitForTimeout(900);
+    const hash=l.slice(l.indexOf('#'));
+    const da=await q.evaluate(()=>({hash:location.hash, seite:location.pathname.split('/').pop(), h:[...document.querySelectorAll('h1,h2')].filter(x=>x.offsetParent).map(x=>x.textContent.trim()).slice(0,3).join(' | ')}));
+    ok(da.seite===l.split(/[?#]/)[0] && da.hash===hash && SOLL[hash] && SOLL[hash].test(da.h) && !/Für wen und wann/.test(da.h), 'Direktlink '+l+' → „'+da.h.slice(0,50)+'“');
+    await c.close();
+  }
+  ok(!fehler.length, 'Keine Skriptfehler'+(fehler.length?': '+fehler.slice(0,2).join(' / '):''));
+  await br.close();
+  console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
+})();
