@@ -262,7 +262,7 @@
   function code(o){ var b=new TextEncoder().encode(JSON.stringify(o)), s=''; for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function decode(c){ var b=c.replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4) b+='='; var bin=atob(b), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(a)); }
   function basisUrl(){ return location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,''); }
-  function partyKern(p){ return {thema:p.thema, kind:p.kind, datum:p.datum, start:p.start, tourStart:p.tourStart, kinder:p.kinder, helfer:p.helfer, vorausgeher:p.vorausgeher, ort:p.ort, planB:p.planB, ausdrucke:p.ausdrucke, erz:p.erz, treffpunkt:p.treffpunkt, abholen:p.abholen, gaesteHinweis:p.gaesteHinweis}; }
+  function partyKern(p){ return {thema:p.thema, kind:p.kind, datum:p.datum, start:p.start, tourStart:p.tourStart, kinder:p.kinder, helfer:p.helfer, vorausgeher:p.vorausgeher, ort:p.ort, planB:p.planB, ausdrucke:p.ausdrucke, erz:p.erz, treffpunkt:p.treffpunkt, abholen:p.abholen, gaesteHinweis:p.gaesteHinweis, material:p.material, materialJe:p.materialJe}; }
   // Hinweis für Gast-Eltern (Mitbringen, bitte beachten); ohne eigenen Text draußen ein Vorschlag
   function gaesteHinweis(p){ if(typeof p.gaesteHinweis==='string') return p.gaesteHinweis.trim(); return p.ort==='drinnen' ? '' : p.planB ? 'Feste Schuhe und Kleidung für draußen. Bei Regen feiern wir drinnen.' : 'Feste Schuhe und Kleidung für draußen, bei Regen Regenjacke und Matschhose.'; }   // mit Plan B (UNICORN-95)
   function planKern(pl, p){ pl=pl||{}; return {format:1, thema:p.thema, stand:pl.stand, variante:pl.variante||variante(p), kinder:pl.kinder||p.kinder, erz:p.erz||pl.erz, erzStand:pl.erzStand, adresse:pl.adresse,
@@ -416,6 +416,42 @@
       .map(function(x){ x.da=!!h[x.key]; return x; });
   }
   // „Jonas’“, „Max’“, „Emmas“ (UNICORN-117): überall dieselbe Regel
+  // Material-Variante (UNICORN-272): zweite Achse neben der Spielart. „digital“, „kauf“ oder „gemischt“ (je Station).
+  // Greift nur, wenn das Thema sie einschaltet (tour.material.an). Ohne Angabe gilt die Fassung wie bisher.
+  function materialAn(tour){ return !!(tour && tour.material && tour.material.an===true); }
+  function material(p, tour){ if(!p || !materialAn(tour)) return ''; var m=p.material==='gekauft' ? 'kauf' : p.material; return m==='digital' || m==='kauf' || m==='gemischt' ? m : ''; }
+  function materialStation(p, tour, i){ var m=material(p, tour); if(m!=='gemischt') return m; var w=(p.materialJe||{})[i]; return w==='digital' ? 'digital' : (w==='echt' || w==='kauf') ? 'kauf' : ''; }
+  // Was an Station i von der Grundfassung abweicht. Reihenfolge: Spielart (varianten.x.st), dann Block der Variante, darin die Spielart.
+  // nurBlock: ohne die Spielart (für gesprochene Sätze, die die Spielart nie überschreibt).
+  function abweichung(p, tour, i, ort, nurBlock){
+    var s=(tour.stationen||[])[i]||{}, v=(tour.varianten||{})[ort], o=(!nurBlock && v && v.st && v.st[i]) || null, m=materialStation(p, tour, i), b=m && s[m];
+    if(!b) return o||{};
+    var r={}, k; for(k in o||{}) r[k]=o[k];
+    for(k in b) if(!/^[abc]$/.test(k)) r[k]=b[k];
+    var bo=b[ort] || (ort==='b' ? b.a : null); for(k in bo||{}) r[k]=bo[k];
+    return r;
+  }
+  // Die geltende Fassung einer Station für diese Party (Spiel, Vorausgeher und Listen nutzen dieselbe).
+  function fassung(p, tour, i, ort, nurBlock){
+    var s=(tour.stationen||[])[i], o=abweichung(p, tour, i, ort, nurBlock), r={}, k, da=false;
+    for(k in o){ da=true; break; }
+    if(!s || !da) return s;
+    for(k in s) r[k]=s[k];
+    for(k in o) r[k]=o[k];
+    var m=materialStation(p, tour, i);
+    if(m && s[m]){
+      delete r.digital; delete r.kauf; r.material=m;
+      if(s.ohne){ var oh={}; for(k in s.ohne) if(!(k in o)) oh[k]=s.ohne[k]; r.ohne=oh; }   // eigener Satz der Variante geht vor „ohne Ausdrucke“
+    }
+    return r;
+  }
+  // Feste Texte der Variante (material.<variante>.spiel und .texte) über die Tour legen. Gibt zurück, welche „texte“ sich geändert haben.
+  function materialFest(p, tour){
+    var m=material(p, tour), f=m && tour.material[m], anders={};
+    if(!f) return anders;
+    ['spiel','texte'].forEach(function(g){ var q=f[g]||{}; tour[g]=tour[g]||{}; Object.keys(q).forEach(function(x){ if(g==='texte' && tour.texte[x]!==q[x]) anders[x]=true; tour[g][x]=q[x]; }); });
+    return anders;
+  }
   function genitiv(n){ n=String(n||''); return /[sßxz]$/i.test(n) ? n+'’' : n+'s'; }
-  root.Party={figur:figur, partyWort:partyWort, themaText:themaText, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  root.Party={materialAn:materialAn, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, partyWort:partyWort, themaText:themaText, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
 })(this);

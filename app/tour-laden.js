@@ -31,6 +31,7 @@
 
   function anwenden(tour, plan, config){
     var tp={stand:'', punkteCode:null, variante:null, erz:null, erzStand:'', liveUrl:config.liveUrl||''};
+    if(window.Party && Party.materialFest){ var pa=Party.lesen(thema); tp.material=Party.material(pa, tour); tp.matFest=Party.materialFest(pa, tour); }   // Material-Variante (UNICORN-272): feste Texte der Variante
     var kinder=(plan && plan.kinder) || tour.kinder.standard;
     function liste(l){ return l.map(function(g){ return {t:g.t, items:g.items.map(function(x){ return fuellen(x,{kinder:kinder}); })}; }); }
     tour.vorbereitung.gemeinsam=liste(tour.vorbereitung.gemeinsam);
