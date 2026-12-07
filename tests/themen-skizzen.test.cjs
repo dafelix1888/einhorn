@@ -1,0 +1,34 @@
+// Skizzen für neue Themen (UNICORN-271): Dino und Drache, je 7 Stationen, gleich in drei Varianten.
+// Geprüft: Aufbau vollständig, jede Station hat „echt“ und „digital“, digitale Fassung nennt nichts
+// zum Kaufen oder Basteln, gesprochene Sätze ohne Ziffern, Wortliste, Thema noch nicht freigeschaltet.
+const fs=require('fs'), path=require('path');
+const R=path.join(__dirname,'..');
+let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
+const katalog=JSON.parse(fs.readFileSync(path.join(R,'app/themen/index.json'),'utf8'));
+const ALT=/Schnitzeljagd|iPad|Einkaufsliste|Bestellliste|Bastelliste|Elternbereich|Probelauf|Spiel-Gerät|Gratis/;
+const DING=/kaufen|gekauft|basteln|drucken|schneiden|Sticker|Kreide|Kochlöffel|Filz|Goldtaler|Pompon|Glasstein/i;
+for(const id of ['dino','ritter']){
+  const datei='docs/'+id+'/drehbuch-skizze.md';
+  ok(fs.existsSync(path.join(R,datei)), id+': Skizze liegt in '+datei);
+  const s=fs.readFileSync(path.join(R,datei),'utf8');
+  const e=katalog.themen.find(t=>t.id===id);
+  ok(e && e.status==='bald', id+': steht in der Themenliste als „bald“, nicht freigeschaltet');
+  ok(e && s.includes('| Titel | '+e.titel+' '), id+': Titel wie im Teaser');
+  for(const u of ['## Die drei Varianten','## Figuren','## Die 7 Stationen','## Material je Variante','## Offene Punkte für Strategist'])
+    ok(s.includes('\n'+u+'\n'), id+': Abschnitt „'+u.slice(3)+'“');
+  for(const v of ['| Voll digital |','| Komplett-Kauf |','| Mischung |']) ok(s.includes(v), id+': Variante '+v.replace(/\|/g,'').trim());
+  const teile=s.split(/\n### /).slice(1).filter(t=>/^[1-7] /.test(t));
+  ok(teile.length===7 && teile.map(t=>t[0]).join('')==='1234567', id+': 7 Stationen in Reihenfolge');
+  for(const t of teile){
+    const nr=t[0];
+    ok(/\*\*Echt( und digital gleich)?:\*\*|nur \*\*echt:\*\*/.test(t) && /\*\*Digital:\*\*|\*\*Echt und digital gleich:\*\*/.test(t), id+' Station '+nr+': Fassung „echt“ und „digital“');
+    const dig=(t.match(/\*\*Digital:\*\*[^\n]*/g)||[]).map(x=>x.split('**Echt:**')[0]).join(' ');
+    ok(!DING.test(dig), id+' Station '+nr+': „digital“ nennt nichts zum Kaufen oder Basteln'+(DING.test(dig)?' ('+dig.match(DING)[0]+')':''));
+  }
+  const gesprochen=(teile.join('\n').match(/„[^“]*“/g)||[]).join(' ');
+  ok(gesprochen.length>500 && !/\d/.test(gesprochen), id+': keine Ziffer in den gesprochenen Sätzen der Stationen');
+  ok(!ALT.test(s), id+': Wortliste eingehalten'+(ALT.test(s)?' ('+s.match(ALT)[0]+')':''));
+  ok(/Ein Schatz von zu Hause ist nur ein Tipp für die Eltern/.test(s), id+': gutes Ende ohne Gegenstand (Strategist, 7.12.)');
+}
+console.log(fehler? fehler+' Fehler':'Themen-Skizzen: alles grün');
+process.exit(fehler?1:0);
