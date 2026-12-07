@@ -1,7 +1,7 @@
 // Welche Tests braucht ein Pull Request, und wie werden sie auf parallele Teile verteilt? (UNICORN-224, UNICORN-260, ADR-30)
 //
 // Nur testen, was betroffen ist (Sparhebel 7, geschärft mit UNICORN-260):
-//   - Immer: der Grundcheck (alle Seiten laden ohne Skriptfehler, Wichtel-Seiten laden).
+//   - Immer: der Grundcheck (alle Seiten laden ohne Skriptfehler, Wichtel-Seiten laden, dauer.json vollständig: PBIM-49).
 //   - Dazu jeder Test, der eine geänderte Datei beim Namen nennt, und jeder geänderte Test selbst.
 //   - Ein geändertes Skript oder Stylesheet in app/ zählt auch für die Seiten, die es laden, und damit für deren
 //     Tests. Andere Dateien in app/ (Daten) nur, wenn kein Test sie selbst nennt. Mehrere geänderte Seiten: die Tests aller dieser Seiten.
@@ -15,10 +15,10 @@
 // Ausgabe (JSON): {"tests": ["a.test.cjs", …], "alle": true|false, "teile": [1,2,…], "grund": "…"}
 const fs=require('fs'), path=require('path');
 const WURZEL=path.join(__dirname,'..');
-const GRUNDCHECK=['seiten.test.cjs','wichtel-laden.test.cjs'];
+const GRUNDCHECK=['seiten.test.cjs','wichtel-laden.test.cjs','auswahl.test.cjs'];
 const VOLL=/^(\.github\/|tests\/alle\.cjs$|tests\/package(-lock)?\.json$|tests\/playwright\.config)/;
 const OHNE_BELANG=/^(docs\/|claude\/|.*\.md$|tests\/preis-pruefliste\.cjs$)/;
-const MAX_TEILE=4, ZIEL_SEK=300;   // ein Teil soll höchstens ~5 Minuten Tests haben
+const MAX_TEILE=4, ZIEL_SEK=300;   // Ziel ~5 Minuten Tests je Teil; die volle Reihe darf bis 9 Minuten je Teil brauchen (PBIM-49, ADR-30)
 
 function alleTests(){ return fs.readdirSync(__dirname).filter(n=>n.endsWith('.test.cjs')).sort(); }
 function dauern(){ try{ return JSON.parse(fs.readFileSync(path.join(__dirname,'dauer.json'),'utf8')); }catch(e){ return {}; } }
