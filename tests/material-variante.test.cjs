@@ -79,14 +79,14 @@ for(const id of themen){
   const tour=tourVon(id), streng=oeffentlich(id), melde=(c,t)=>{ if(c || streng) ok(c, t); else console.log('Hinweis (Entwurf) '+t); };
   if(!tour.material || !(tour.material.digital || tour.material.kauf)){ console.log('Hinweis '+id+': noch keine Varianten im Thema, nichts zu prüfen'); continue; }
   const w=tour.material.woerter||{}, re=l=>l && l.length ? new RegExp(l.join('|'), 'i') : null;
-  const utensil=re(w.utensil), basteln=re(w.basteln), nichtKauf=re(w.nichtKauf);
+  const utensil=re(w.utensil), basteln=re(w.basteln), bastelnKauf=re(w.bastelnKauf)||basteln, nichtKauf=re(w.nichtKauf);   // bastelnKauf: eigene Liste für „kauf“, wenn Kinder dort malen oder kleben dürfen (UNICORN-275)
   melde(!!utensil && !!basteln, id+': Wortliste im Thema (material.woerter: utensil, basteln)');
   if(!utensil || !basteln) continue;
   const an=Object.assign({}, tour, {material:Object.assign({}, tour.material, {an:true})});
   const text=(mat, ort)=>tour.stationen.map((s,i)=>{ const e=Object.assign({}, Party.fassung({thema:id, material:mat}, an, i, ort)); KEIN_TEXT.forEach(k=>delete e[k]); return s[mat] ? JSON.stringify(e) : ''; }).join('\n');
   for(const ort of Object.keys(tour.varianten).filter(o=>o!=='b')){
     const d=text('digital', ort), k=text('kauf', ort);
-    const du=d.match(utensil), db=d.match(basteln), kb=k.match(basteln), kn=nichtKauf && k.match(nichtKauf);
+    const du=d.match(utensil), db=d.match(basteln), kb=k.match(bastelnKauf), kn=nichtKauf && k.match(nichtKauf);
     melde(!du, id+' digital ('+ort+'): kein Utensil-Wort'+(du?' · gefunden: '+du[0]:''));
     melde(!db, id+' digital ('+ort+'): keine Bastel-Anweisung'+(db?' · gefunden: '+db[0]:''));
     melde(!kb && !kn, id+' kauf ('+ort+'): keine Bastel-Anweisung, nichts Selbstgemachtes'+((kb||kn)?' · gefunden: '+(kb||kn)[0]:''));
