@@ -26,7 +26,7 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   };
   // Handy (iPhone 13)
   const h=await neu({width:390,height:844});
-  const erstes=await h.evaluate(()=>{ const d=document.querySelector('.handy'); return d && d.firstElementChild ? d.firstElementChild.className : ''; });
+  const erstes=await h.evaluate(()=>{ const d=document.querySelector('.handy'); let e=d && d.firstElementChild; if(e && e.classList.contains('fp-karte')) e=e.firstElementChild; return e ? e.className : ''; });   // seit UNICORN-287 im Rahmen mit dem Fahrplan
   ok(erstes==='saison', 'Handy: Kachel steht ganz vorn ('+erstes+')');
   const k=h.locator('.handy a.saison');
   ok(await k.isVisible(), 'Handy: Kachel sichtbar');
@@ -45,7 +45,7 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   // Desktop
   const d=await neu({width:1280,height:900});
   ok(await d.locator('.desk a.saison').isVisible(), 'Desktop: Kachel sichtbar');
-  ok(await d.evaluate(()=>{ const g=document.querySelector('.desk .gruss'); return g && g.nextElementSibling && g.nextElementSibling.classList.contains('saison'); }), 'Desktop: Kachel direkt unter dem Gruß');
+  ok(await d.evaluate(()=>{ const g=document.querySelector('.desk .gruss'); let e=g && g.nextElementSibling; if(e && e.classList.contains('fp-karte')) e=e.firstElementChild; return !!e && e.classList.contains('saison'); }), 'Desktop: Kachel direkt unter dem Gruß');
   ok(await d.locator('.desk .kacheln .kachel').first().isVisible(), 'Desktop: Abenteuer-Kacheln weiter da');
   ok(await d.locator('.desk a.saison').getAttribute('data-welt')==='wichtel', 'Desktop: Kachel mit data-welt="wichtel"');
   // Angemeldet (Regel A0, HPM-2): Kachel genauso da, ein Tipp bis /wichtel/
