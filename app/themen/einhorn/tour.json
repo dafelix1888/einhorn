@@ -374,6 +374,23 @@
      "wo": "Flur"
     }
    },
+   "kauf": {
+    "c": {
+     "wo": "Flur",
+     "frage": "Alle Kinder vor den Spiegel holen. Schauen alle hin, „Spur zeigen“ tippen. Die Spur ist 5 Sekunden zu sehen, dann kommt der Nebel.",
+     "frageNebel": "Die Kinder suchen die Zaubertafel (liegt im Flur) und malen die Spur aus dem Gedächtnis, reihum jeder ein Stück. Dann „Fertig gemalt“ tippen. Vergessen? „Spur noch einmal zeigen“.",
+     "frageWahl": "Die Kinder halten die Zaubertafel neben den Spiegel. Ein Kind tippt auf die Spur, die sie gemalt haben.",
+     "merken": {
+      "sekunden": 5,
+      "zeigenGo": "Spur zeigen",
+      "malen": "Der Nebel ist da! Schnell, der Dieb hat hier eine Zaubertafel verloren. Sucht sie und malt die Spur darauf. Jeder malt ein Stück!",
+      "malenGo": "Fertig gemalt",
+      "vergleich": "Zeigt mir eure Zaubertafel! Haltet sie neben meinen Spiegel. Welche Spur habt ihr gemalt?"
+     },
+     "after": "Ein Fuchs! Was will denn ein Fuchs mit meinem Regenbogen? Steckt die Zaubertafel ein und lauft der Fuchsspur hinterher!",
+     "dann": "Die Zaubertafel kommt in die Tasche. Dann „Der Fuchsspur folgen“ tippen."
+    }
+   },
    "wo": "Mitten auf der Kreuzung",
    "kind": "wahl",
    "arc": null,
@@ -492,6 +509,31 @@
     "c": {
      "wo": "Toberaum"
     }
+   },
+   "kauf": {
+    "steps": [
+     {
+      "title": "Eine Farbe fehlt",
+      "say": "Legt alle Bögen der Reihe nach hin. Welche Farbe fehlt?",
+      "go": "Blau fehlt!",
+      "pic": "bogen",
+      "dann": "Alle Bögen der Reihe nach hinlegen. Rufen die Kinder „Blau!“, dann „Blau fehlt!“ tippen."
+     },
+     {
+      "title": "Wo ist Blau?",
+      "say": "Blau fehlt! Die kleinen Pfoten führen zu einem grauen Bau. Sucht das bunte Band, dort ist er!",
+      "go": "Wir haben jemanden gefunden",
+      "pic": "pfote",
+      "dann": "Das bunte Band suchen. Darunter steht die graue Box, das ist der Bau. Schaut jemand heraus, „Wir haben jemanden gefunden“ tippen."
+     },
+     {
+      "title": "Fridolin!",
+      "say": "Das ist Fridolin, der Fuchs. In seinem Bau ist alles grau, und er wollte auch so bunt sein wie ein Einhorn. Beim Wegrennen sind ihm die Bögen heruntergefallen. Legt die zwei blauen Bögen zu den anderen!",
+      "go": "Der Regenbogen ist ganz",
+      "pic": "fuchs",
+      "dann": "Die blauen Bögen zu den anderen legen. Dann „Der Regenbogen ist ganz“ tippen."
+     }
+    ]
    },
    "wo": "Oben am Berg, bei der Parkbank",
    "kind": "finale",
@@ -1511,7 +1553,7 @@
   "ende": 50
  },
  "material": {
-  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-270, Form aus UNICORN-272). Hier steht die Fassung „digital“ als Entwurf (UNICORN-273): nichts kaufen, nichts basteln, die Bögen kommen in den Spiegel. Ohne „an“ bleibt alles wie bisher, live ändert sich nichts. „kauf“ folgt mit UNICORN-275, die Aufgaben im Spiegel mit UNICORN-274, Auswahl und Listen mit UNICORN-276. Neue Sätze brauchen Aufnahmen (UNICORN-266).",
+  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-270, Form aus UNICORN-272). Hier steht die Fassung „digital“ als Entwurf (UNICORN-273): nichts kaufen, nichts basteln, die Bögen kommen in den Spiegel. Ohne „an“ bleibt alles wie bisher, live ändert sich nichts. „kauf“ steht als Entwurf (UNICORN-275): alles bestellt, nichts basteln; neue Artikel in „kauf.neu“, noch ohne Link, Preise geschätzt, alle Dinge in „kauf.dinge“. Die Aufgaben im Spiegel mit UNICORN-274, Auswahl und Listen mit UNICORN-276. Neue Sätze brauchen Aufnahmen (UNICORN-266).",
   "woerter": {
    "utensil": [
     "Haarreif",
@@ -1541,6 +1583,20 @@
     "anmalen",
     "bemal",
     "\\bmal(t|en)\\b"
+   ],
+   "bastelnKauf": [
+    "bastel",
+    "schneid",
+    "druck",
+    "anmalen",
+    "bemal",
+    "falte"
+   ],
+   "nichtKauf": [
+    "Karton",
+    "Zettel",
+    "Spurenkarte",
+    "Papier"
    ]
   },
   "digital": {
@@ -1968,6 +2024,360 @@
      }
     }
    }
+  },
+  "kauf": {
+   "kurz": "Alles bestellt. Nichts basteln.",
+   "utensilien": [
+    "u0",
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u8",
+    "u9",
+    "u10",
+    "u5",
+    "u12",
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+   ],
+   "statt": {
+    "u7": [
+     "k3"
+    ],
+    "u11": [
+     "k0",
+     "k1"
+    ]
+   },
+   "neu": [
+    {
+     "id": "k0",
+     "name": "Schatzkiste",
+     "menge": 1,
+     "wann": "Station 7",
+     "preis": 12.99,
+     "geschaetzt": true,
+     "suche": "Schatzkiste Holz Kinder groß",
+     "hinweis": "Link folgt. Groß genug für die Geschenke aller Kinder."
+    },
+    {
+     "id": "k1",
+     "name": "Graue Box als Fuchsbau",
+     "menge": 1,
+     "wann": "Station 7",
+     "preis": 6.99,
+     "geschaetzt": true,
+     "suche": "Geschenkbox grau Pappe mit Deckel 30 cm",
+     "hinweis": "Link folgt. Aus Pappe, damit die Sticker halten. Fridolin muss hineinpassen."
+    },
+    {
+     "id": "k2",
+     "name": "Bunte Bänder, fertig zugeschnitten",
+     "menge": 1,
+     "wann": "Station 7, mit Extra und drinnen auch Station 4",
+     "preis": 5.99,
+     "geschaetzt": true,
+     "suche": "Stoffbänder bunt fertig zugeschnitten Set",
+     "hinweis": "Link folgt. Blau, Pink, Grün und Rot-Weiß müssen dabei sein. Nur anbinden."
+    },
+    {
+     "id": "k3",
+     "name": "Sticker auf der Rolle",
+     "menge": 1,
+     "wann": "Station 7",
+     "preis": 4.99,
+     "geschaetzt": true,
+     "suche": "Sticker Rolle Einhorn Regenbogen",
+     "hinweis": "Link folgt. Jeder Sticker einzeln zum Abziehen."
+    }
+   ],
+   "dinge": [
+    {
+     "x": "Tablet, startklar",
+     "haus": true,
+     "wofuer": "Der Zauberspiegel für die ganze Tour"
+    },
+    {
+     "x": "{kinder} Haarreifen",
+     "wofuer": "Station 1: Nach der Einhorn-Prüfung bekommt jedes Kind sein Horn",
+     "u": [
+      "u0"
+     ]
+    },
+    {
+     "x": "{kinder} Tattoos",
+     "wofuer": "Station 1: Funkels Zeichen auf der Hand",
+     "u": [
+      "u1"
+     ]
+    },
+    {
+     "x": "Bögen in Rot, Gelb, Grün, Blau",
+     "wofuer": "Jede Station gibt einen Bogen des Regenbogens zurück",
+     "u": [
+      "u2"
+     ]
+    },
+    {
+     "x": "Seil für Station 3",
+     "wofuer": "Station 3: Alle halten sich auf der Regenbogenbrücke fest",
+     "u": [
+      "u9"
+     ]
+    },
+    {
+     "x": "{kinder} Glückssteine",
+     "wofuer": "Station 4: je Kind ein Glücksstein",
+     "u": [
+      "u3"
+     ]
+    },
+    {
+     "x": "1 Zaubertafel für Station 5",
+     "wofuer": "Station 5: für das Rätsel „Wer war das?“",
+     "u": [
+      "u4"
+     ]
+    },
+    {
+     "x": "Fridolin (Kuscheltier)",
+     "wofuer": "Station 7: Fridolin sitzt in seinem grauen Bau",
+     "u": [
+      "u8"
+     ]
+    },
+    {
+     "x": "Graue Box",
+     "wofuer": "Station 7: Fridolins grauer Bau",
+     "u": [
+      "k1"
+     ]
+    },
+    {
+     "x": "Sticker, je Kind einer",
+     "wofuer": "Station 7: Die Kinder machen den Bau bunt",
+     "u": [
+      "k3"
+     ]
+    },
+    {
+     "x": "Buntes Band am Versteck",
+     "wofuer": "Station 7: zeigt das Versteck",
+     "u": [
+      "k2"
+     ]
+    },
+    {
+     "x": "Schatzkiste",
+     "wofuer": "Station 7: der Schatz für alle",
+     "u": [
+      "k0"
+     ]
+    },
+    {
+     "x": "Geschenke für den Schatz: Kratzbilder und Tüten",
+     "wofuer": "Für die Schatzkiste, je Kind ein Geschenk",
+     "u": [
+      "u5",
+      "u12"
+     ]
+    },
+    {
+     "x": "4 bunte Bänder als Schleifen",
+     "wofuer": "Extra „Hinweise am Weg“: Station 4",
+     "u": [
+      "k2"
+     ],
+     "nur": [
+      "b"
+     ]
+    },
+    {
+     "x": "4 bunte Bänder",
+     "wofuer": "Drinnen: Bänder an der Treppe",
+     "u": [
+      "k2"
+     ],
+     "nur": [
+      "c"
+     ]
+    },
+    {
+     "x": "Blaues Handtuch, Kissen, Schüssel",
+     "haus": true,
+     "wofuer": "Drinnen: Fluss im Flur, Wolkenberg, Bögen an der Treppe",
+     "nur": [
+      "c"
+     ]
+    },
+    {
+     "x": "Kreide",
+     "wofuer": "Kreidespur von der Haustür bis Station 2, mit Extra der rote Kreidekreis",
+     "u": [
+      "u10"
+     ],
+     "nur": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "haus": [
+    {
+     "x": "Tablet, startklar",
+     "wofuer": "Funkels Zauberspiegel für die ganze Tour"
+    },
+    {
+     "x": "Blaues Handtuch, Kissen, Schüssel",
+     "wofuer": "Drinnen: Fluss im Flur, Wolkenberg, Bögen an der Treppe",
+     "nur": [
+      "c"
+     ]
+    }
+   ],
+   "basteln": [],
+   "info": {
+    "4.0": {
+     "c": [
+      [
+       "Tun",
+       "„Spur zeigen“ tippen, alle merken sich die Spur"
+      ],
+      [
+       "Dann",
+       "Nebel, die Spur ist weg"
+      ],
+      [
+       "Finden",
+       "Die Zaubertafel, im Flur versteckt"
+      ],
+      [
+       "Tun",
+       "Reihum malt jedes Kind ein Stück der Spur aus dem Gedächtnis"
+      ],
+      [
+       "Weiter",
+       "„Fertig gemalt“, dann tippt ein Kind die gemalte Spur an"
+      ],
+      [
+       "Lösung",
+       "Der Fuchs"
+      ]
+     ]
+    },
+    "4.1": {
+     "c": [
+      [
+       "Tun",
+       "Tafel neben den Spiegel halten und vergleichen"
+      ],
+      [
+       "Danach",
+       "Tafel in die Tasche, die eigenen gibt es im Schatz"
+      ],
+      [
+       "Weiter",
+       "„Der Fuchsspur folgen“"
+      ]
+     ]
+    },
+    "6.1": {
+     "a": [
+      [
+       "Finden",
+       "Das bunte Band"
+      ],
+      [
+       "Finden",
+       "Darunter die graue Box: Fridolins Bau"
+      ],
+      [
+       "Tun",
+       "Anklopfen, wer schaut heraus?"
+      ],
+      [
+       "Weiter",
+       "„Wir haben jemanden gefunden“"
+      ]
+     ],
+     "c": [
+      [
+       "Finden",
+       "Die graue Box hinter dem Sofa (buntes Band dran)"
+      ],
+      [
+       "Tun",
+       "Anklopfen, wer schaut heraus?"
+      ],
+      [
+       "Weiter",
+       "„Wir haben jemanden gefunden“"
+      ]
+     ]
+    }
+   }
+  },
+  "gemischt": {
+   "kurz": "Je Station wählen: bestellen oder nur mit dem Tablet.",
+   "stationen": [
+    {
+     "s": 1,
+     "kauf": [
+      "u0",
+      "u1",
+      "u2"
+     ]
+    },
+    {
+     "s": 2,
+     "kauf": [
+      "u2",
+      "u10"
+     ]
+    },
+    {
+     "s": 3,
+     "kauf": [
+      "u9"
+     ]
+    },
+    {
+     "s": 4,
+     "kauf": [
+      "u2",
+      "u3",
+      "k2"
+     ]
+    },
+    {
+     "s": 5,
+     "kauf": [
+      "u4"
+     ]
+    },
+    {
+     "s": 6,
+     "kauf": [
+      "u2"
+     ]
+    },
+    {
+     "s": 7,
+     "kauf": [
+      "u2",
+      "u8",
+      "k1",
+      "k2",
+      "k3",
+      "k0",
+      "u5",
+      "u12"
+     ]
+    }
+   ]
   }
  },
  "texte": {

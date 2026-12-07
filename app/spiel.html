@@ -2319,9 +2319,11 @@ function infoKey(){
 }
 function infoZeilen(){                    // Stichpunkte zum aktuellen Schritt, passend zur Variante
   var ik=infoKey(), p0=state.phase, fest=(p0==='start' || p0==='end' || p0==='heim');
-  // Digitale Station: eigene Stichpunkte der Variante (material.digital.info), ohne Utensilien (UNICORN-273)
-  var di=MAT_GANZ && (fest ? MAT_GANZ : matHier(state.idx))==='digital' && ((TOUR.material.digital||{}).info||{})[ik];
-  var e=di || INFO[ik]; if(!e) return [];
+  // Eigene Stichpunkte der Variante: digital ersetzt ganz (material.digital.info, ohne Utensilien, UNICORN-273),
+  // kauf ersetzt nur die Spielarten, die dort stehen (material.kauf.info, UNICORN-275)
+  var mv=MAT_GANZ && (fest ? MAT_GANZ : matHier(state.idx)), vi=mv && ((TOUR.material[mv]||{}).info||{})[ik];
+  var e=vi || INFO[ik]; if(!e) return [];
+  if(vi && mv!=='digital'){ var e0=INFO[ik]||{}, k0; e={}; for(k0 in e0) e[k0]=e0[k0]; for(k0 in vi) e[k0]=vi[k0]; if(!e.a) return []; }
   var z=((state.variante!=='a' && e[state.variante]) || e.a).slice();
   var ph=state.phase, st=stv(state.idx);
   if(ph==='seek'){
