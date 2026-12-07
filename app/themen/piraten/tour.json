@@ -367,7 +367,7 @@
     {
      "title": "Graben!",
      "pic": "kiste",
-     "say": "Sucht und grabt! Irgendwo hier liegt meine Schatzkiste.",
+     "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
      "go": "Schatz gefunden!",
      "dann": "Die Kiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
     }
@@ -402,9 +402,9 @@
      {
       "title": "Graben!",
       "pic": "kiste",
-      "say": "Sucht und grabt! Irgendwo hier liegt meine Schatzkiste.",
+      "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
       "go": "Schatz gefunden!",
-      "dann": "Den Schatz suchen: eine Dose oder Tasche von zu Hause, unter einer Jacke oder Decke. Dann „Schatz gefunden!“ tippen."
+      "dann": "Alle graben mit den Händen in der Luft. Dann „Schatz gefunden!“ tippen, der Schatz geht im Fernrohr auf."
      }
     ]
    },
@@ -427,7 +427,7 @@
      {
       "title": "Graben!",
       "pic": "kiste",
-      "say": "Sucht und grabt! Irgendwo hier liegt meine Schatzkiste.",
+      "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
       "go": "Schatz gefunden!",
       "dann": "Die Schatzkiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
      }
@@ -1389,32 +1389,359 @@
    "basteln": ["druck", "schneid", "bastel", "\\bmal(t|en)\\b", "kleb", "anmalen", "reißen"],
    "nichtKauf": ["Schild", "Socke", "Schnipsel", "Zeitung"]
   },
-  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-269, Form aus UNICORN-270/272). Ohne Wahl gilt die Fassung wie bisher. „an“ schaltet die Varianten für dieses Thema ein (UNICORN-272); wählen kann man sie erst mit UNICORN-276. „digital“: nichts kaufen, nichts basteln; die Fetzen kommen ins Fernrohr. „kauf“: alles gekauft, nichts basteln; die Fetzen kommen auch hier ins Fernrohr, weil man eine Schatzkarte nicht kaufen kann. „gemischt“: je Station „kauf“ oder „digital“. Die Blöcke „digital“ und „kauf“ an den Stationen überschreiben die Texte, darin „a“ und „c“ je Spielart. Links und Preise folgen mit der Preis-Prüfung.",
+  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-269, Form aus UNICORN-270/272). Ohne Wahl gilt die Fassung wie bisher. „an“ schaltet die Varianten für dieses Thema ein (UNICORN-272); wählen kann man sie erst mit UNICORN-276. „digital“: nichts kaufen, nichts basteln; die Fetzen kommen ins Fernrohr. „kauf“: alles gekauft, nichts basteln; die Fetzen kommen auch hier ins Fernrohr, weil man eine Schatzkarte nicht kaufen kann. „gemischt“: je Station „kauf“ oder „digital“. Die Blöcke „digital“ und „kauf“ an den Stationen überschreiben die Texte, darin „a“ und „c“ je Spielart. Links und Preise folgen mit der Preis-Prüfung. Dazu je Variante (UNICORN-277): „info“ (Schritte für Erwachsene; digital ersetzt ganz, kauf nur die Schritte, die dort stehen), „dinge“ (kauf: alles mit Artikel oder von zu Hause), „packen“, „liste“, „gaben“, „braucht“. Die Listen liest die App erst mit UNICORN-276.",
   "digital": {
    "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
    "utensilien": [],
    "haus": [
     {
-     "x": "Tablet oder Handy, startklar",
+     "x": "Tablet, startklar",
      "wofuer": "Kringels Fernrohr für die ganze Tour"
     },
     {
-     "x": "Schatz: eine Dose oder Tasche mit Keksen oder Süßem",
-     "wofuer": "Station 7: der Schatz für alle"
-    },
-    {
-     "x": "Jacke oder Decke über dem Schatz",
-     "wofuer": "Station 7: das Versteck"
+     "x": "Wer mag: ein Schatz von zu Hause, zum Beispiel Kekse oder Süßes",
+     "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut."
     }
    ],
    "basteln": [],
    "spiel": {
     "foto": "Alle kneifen ein Auge zu wie echte Piraten.",
     "farbeGo": "Weiter",
-    "ende": "Alle bekommen etwas aus dem Schatz, ein Stück ist für Kniffel."
+    "ende": "Die Urkunde kommt im Fernrohr. Wer mag, holt jetzt einen Schatz von zu Hause dazu."
    },
    "texte": {
-    "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Für jeden Matrosen ein Stück, und eins für Kniffel!"
+    "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Ihr gehört jetzt alle zu meiner Mannschaft, und Kniffel auch! Eure Urkunde wartet in meinem Fernrohr."
+   },
+   "info": {
+    "start": {
+     "a": [
+      [
+       "Tun",
+       "Alle Kinder an der Haustür sammeln"
+      ],
+      [
+       "Weiter",
+       "„Fernrohr aufwecken“ tippen"
+      ]
+     ]
+    },
+    "0.0": {
+     "a": [
+      [
+       "Tun",
+       "„Arrr!“ rufen, ein Auge zukneifen, schwanken"
+      ],
+      [
+       "Weiter",
+       "„Prüfung bestanden, los!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 1 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "w1": {
+     "a": [
+      [
+       "Tun",
+       "Eine Linie im Boden suchen"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "In den Flur gehen"
+      ]
+     ]
+    },
+    "1.0": {
+     "a": [
+      [
+       "Tun",
+       "Über eine Linie balancieren, die es am Boden schon gibt"
+      ],
+      [
+       "Weiter",
+       "„Alle sind drüben“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 2 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "w2": {
+     "a": [
+      [
+       "Tun",
+       "Weiterlaufen, gleich kommt der Nebel"
+      ]
+     ]
+    },
+    "2.0": {
+     "a": [
+      [
+       "Tun",
+       "Alle legen die Hände als Krone auf den Kopf"
+      ],
+      [
+       "Weiter",
+       "„Krone auf!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 3 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "w3": {
+     "a": [
+      [
+       "Entdecken",
+       "Spuren, die seitwärts gehen"
+      ]
+     ]
+    },
+    "3.0": {
+     "a": [
+      [
+       "Rufen",
+       "Wer könnte es sein?"
+      ],
+      [
+       "Tun",
+       "Seitwärts laufen wie eine Krabbe"
+      ],
+      [
+       "Weiter",
+       "„Wir laufen wie Krabben!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 4 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "w4": {
+     "a": [
+      [
+       "Tun",
+       "Zur Kanone laufen"
+      ]
+     ]
+    },
+    "4.0": {
+     "a": [
+      [
+       "Tun",
+       "Sieben Kugeln aus Luft werfen, bei jeder „Bumm!“ rufen"
+      ],
+      [
+       "Weiter",
+       "„Sieben Treffer!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 5 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "w5": {
+     "a": [
+      [
+       "Tun",
+       "Leise schleichen"
+      ]
+     ]
+    },
+    "5.0": {
+     "a": [
+      [
+       "Tun",
+       "Zehn Schritte auf Zehenspitzen schleichen, ohne einen Mucks"
+      ],
+      [
+       "Weiter",
+       "„Fetzen geholt!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 6 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "w6": {
+     "a": [
+      [
+       "Tun",
+       "Zum letzten Ort laufen"
+      ]
+     ]
+    },
+    "6.0": {
+     "a": [
+      [
+       "Entdecken",
+       "Kniffel sitzt im Fernrohr und hält Fetzen 7"
+      ],
+      [
+       "Rufen",
+       "„Ja!“, Kniffel darf mit"
+      ],
+      [
+       "Weiter",
+       "„Ja, Kniffel darf mit!“ tippen"
+      ]
+     ]
+    },
+    "6.1": {
+     "a": [
+      [
+       "Entdecken",
+       "Im Fernrohr sind alle sieben Fetzen zusammen"
+      ],
+      [
+       "Rufen",
+       "„Ein X!“"
+      ],
+      [
+       "Weiter",
+       "„Die Karte ist ganz“ tippen"
+      ]
+     ]
+    },
+    "6.2": {
+     "a": [
+      [
+       "Tun",
+       "Mit den Händen in der Luft graben"
+      ],
+      [
+       "Weiter",
+       "„Schatz gefunden!“ tippen"
+      ],
+      [
+       "Dann",
+       "Der Schatz geht im Fernrohr auf"
+      ]
+     ]
+    },
+    "ende": {
+     "a": [
+      [
+       "Entdecken",
+       "Die Urkunde im Fernrohr"
+      ],
+      [
+       "Tipp",
+       "Wer mag, holt jetzt einen Schatz von zu Hause dazu"
+      ]
+     ]
+    },
+    "heim": {
+     "a": [
+      [
+       "Tun",
+       "Nach Hause gehen, schaukeln wie ein Schiff"
+      ]
+     ]
+    },
+    "heim.ende": {
+     "a": [
+      [
+       "Tun",
+       "Fertig"
+      ]
+     ]
+    }
+   },
+   "packen": {
+    "gemeinsam": [
+     {
+      "t": "Packen: bei der Gruppe",
+      "items": [
+       "Tablet"
+      ]
+     },
+     {
+      "t": "Packen: Pause",
+      "items": [
+       "Wasser, Becher",
+       "Decke"
+      ]
+     }
+    ],
+    "variante": {
+     "a": [
+      {
+       "t": "Am Tag, vor dem Start",
+       "items": [
+        "Nichts aufbauen. Es braucht keinen Vorausgeher."
+       ]
+      }
+     ],
+     "c": [
+      {
+       "t": "Am Tag",
+       "items": [
+        "Nichts aufbauen. Es braucht keinen Vorausgeher."
+       ]
+      }
+     ]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet, startklar"
+      }
+     ],
+     "stationen": [],
+     "mit": [
+      {
+       "x": "Powerbank fürs Tablet",
+       "ding": "Powerbank fürs Tablet"
+      },
+      {
+       "x": "Wer mag: ein Schatz von zu Hause",
+       "ding": "Wer mag: ein Schatz von zu Hause, zum Beispiel Kekse oder Süßes"
+      }
+     ]
+    },
+    "c": {
+     "vorher": [
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet, startklar"
+      }
+     ],
+     "stationen": [],
+     "mit": [
+      {
+       "x": "Powerbank fürs Tablet",
+       "ding": "Powerbank fürs Tablet"
+      },
+      {
+       "x": "Wer mag: ein Schatz von zu Hause",
+       "ding": "Wer mag: ein Schatz von zu Hause, zum Beispiel Kekse oder Süßes"
+      }
+     ]
+    }
+   },
+   "gaben": [
+    {
+     "i": "ende",
+     "was": "Urkunde im Fernrohr",
+     "wie": "Kommt nach dem Schatz. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.",
+     "art": "Schatz"
+    }
+   ],
+   "braucht": {
+    "a": "Nur das Tablet. Es braucht keinen Vorausgeher",
+    "c": "Nur das Tablet"
    }
   },
   "kauf": {
@@ -1464,7 +1791,7 @@
    ],
    "haus": [
     {
-     "x": "Tablet oder Handy, startklar",
+     "x": "Tablet, startklar",
      "wofuer": "Kringels Fernrohr für die ganze Tour"
     },
     {
@@ -1482,6 +1809,509 @@
    "basteln": [],
    "spiel": {
     "farbeGo": "Weiter"
+   },
+   "info": {
+    "0.0": {
+     "a": [
+      [
+       "Tun",
+       "„Arrr!“ rufen, ein Auge zukneifen, schwanken"
+      ],
+      [
+       "Bekommen",
+       "Jedes Kind Kopftuch oder Augenklappe"
+      ],
+      [
+       "Weiter",
+       "„Prüfung bestanden, los!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 1 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "1.0": {
+     "a": [
+      [
+       "Tun",
+       "Über die Kreide-Linie balancieren"
+      ],
+      [
+       "Weiter",
+       "„Alle sind drüben“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 2 kommt ins Fernrohr"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "Über das Malerband balancieren"
+      ],
+      [
+       "Weiter",
+       "„Alle sind drüben“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 2 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "2.0": {
+     "a": [
+      [
+       "Tun",
+       "Alle legen die Hände als Krone auf den Kopf"
+      ],
+      [
+       "Weiter",
+       "„Krone auf!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 3 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "3.0": {
+     "a": [
+      [
+       "Rufen",
+       "Wer könnte es sein?"
+      ],
+      [
+       "Tun",
+       "Seitwärts laufen wie eine Krabbe"
+      ],
+      [
+       "Weiter",
+       "„Wir laufen wie Krabben!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 4 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "4.0": {
+     "a": [
+      [
+       "Tun",
+       "Die Bälle in den Eimer werfen, bis sieben drin sind"
+      ],
+      [
+       "Weiter",
+       "„Sieben Treffer!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 5 kommt ins Fernrohr"
+      ]
+     ],
+     "c": [
+      [
+       "Tun",
+       "Die Bälle in den Wäschekorb werfen, bis sieben drin sind"
+      ],
+      [
+       "Weiter",
+       "„Sieben Treffer!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 5 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "5.0": {
+     "a": [
+      [
+       "Tun",
+       "Auf Zehenspitzen zur Krabbe schleichen, jedes Kind streichelt sie einmal"
+      ],
+      [
+       "Weiter",
+       "„Fetzen geholt!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 6 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "6.0": {
+     "a": [
+      [
+       "Entdecken",
+       "Kniffel sitzt auf dem Versteck"
+      ],
+      [
+       "Rufen",
+       "„Ja!“, Kniffel darf mit"
+      ],
+      [
+       "Weiter",
+       "„Ja, Kniffel darf mit!“ tippen"
+      ],
+      [
+       "Dann",
+       "Fetzen 7 kommt ins Fernrohr"
+      ]
+     ]
+    },
+    "6.1": {
+     "a": [
+      [
+       "Entdecken",
+       "Im Fernrohr sind alle sieben Fetzen zusammen"
+      ],
+      [
+       "Rufen",
+       "„Ein X!“"
+      ],
+      [
+       "Weiter",
+       "„Die Karte ist ganz“ tippen"
+      ]
+     ]
+    }
+   },
+   "dinge": [
+    {
+     "x": "Tablet, startklar",
+     "wofuer": "Kringels Fernrohr für die ganze Tour",
+     "haus": true
+    },
+    {
+     "x": "{kinder} Kopftücher oder Augenklappen",
+     "wofuer": "Station 1: Nach der Piraten-Prüfung bekommt jedes Kind eins",
+     "u": [
+      "u0"
+     ]
+    },
+    {
+     "x": "Straßenkreide",
+     "wofuer": "Station 2: die Planke, eine lange Linie",
+     "u": [
+      "u1"
+     ],
+     "nur": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "x": "Malerband",
+     "wofuer": "Station 2 drinnen: die Planke im Flur",
+     "u": [
+      "u2"
+     ],
+     "nur": [
+      "c"
+     ]
+    },
+    {
+     "x": "7 weiche Bälle und ein Eimer",
+     "wofuer": "Station 5: Kanonenkugeln, bis sieben im Eimer sind",
+     "u": [
+      "k1",
+      "k2"
+     ],
+     "nur": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "x": "7 weiche Bälle",
+     "wofuer": "Station 5 drinnen: Kanonenkugeln im Wohnzimmer",
+     "u": [
+      "k1"
+     ],
+     "nur": [
+      "c"
+     ]
+    },
+    {
+     "x": "Wäschekorb",
+     "haus": true,
+     "wofuer": "Station 5 drinnen: Dort hinein fliegen die Bälle",
+     "nur": [
+      "c"
+     ]
+    },
+    {
+     "x": "Eine Krabbe",
+     "wofuer": "Station 6: Sie schläft. Am letzten Ort sitzt sie auf dem Versteck",
+     "u": [
+      "k3"
+     ]
+    },
+    {
+     "x": "Schatzkiste mit Goldtalern",
+     "wofuer": "Station 7: Die Kinder graben den Schatz aus",
+     "u": [
+      "k0",
+      "u3"
+     ]
+    },
+    {
+     "x": "Decke oder Laub über der Kiste",
+     "haus": true,
+     "wofuer": "Station 7: das Versteck für den Schatz"
+    }
+   ],
+   "packen": {
+    "gemeinsam": [
+     {
+      "t": "Packen: bei der Gruppe",
+      "items": [
+       "{kinder} Kopftücher oder Augenklappen (Station 1)",
+       "Tablet"
+      ]
+     },
+     {
+      "t": "Packen: Pause",
+      "items": [
+       "Wasser, Becher",
+       "Decke"
+      ]
+     }
+    ],
+    "variante": {
+     "a": [
+      {
+       "t": "Packen: Vorausgeher-Tasche",
+       "items": [
+        "Kreide (Station 2)",
+        "Eimer und sieben Bälle (Station 5)",
+        "Krabbe (Station 6)",
+        "Schatzkiste mit Goldtalern, Decke (Station 7)"
+       ]
+      },
+      {
+       "t": "Am Tag, vor dem Start",
+       "items": [
+        "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und baut die Stationen 2, 5, 6 und 7 auf",
+        "Laufen die Kinder weiter, nimmt ein Erwachsener die Krabbe heimlich mit und setzt sie am letzten Ort auf das Versteck"
+       ]
+      }
+     ],
+     "c": [
+      {
+       "t": "Packen: Vorausgeher-Tasche",
+       "items": [
+        "Malerband (Flur)",
+        "Wäschekorb und sieben Bälle (Wohnzimmer)",
+        "Krabbe (unter dem Tisch)",
+        "Schatzkiste mit Goldtalern unter einer Decke (letzter Raum)"
+       ]
+      },
+      {
+       "t": "Am Tag",
+       "items": [
+        "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Piraten-Prüfung machen",
+        "Laufen die Kinder weiter, nimmt ein Erwachsener die Krabbe heimlich mit und setzt sie am letzten Ort auf das Versteck"
+       ]
+      }
+     ]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [
+      {
+       "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los"
+      },
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet, startklar"
+      }
+     ],
+     "stationen": [
+      {
+       "s": 1,
+       "ort": "Haustür",
+       "wer": "Gruppe",
+       "d": [
+        {
+         "x": "{kinder} Kopftücher oder Augenklappen",
+         "ding": "{kinder} Kopftücher oder Augenklappen"
+        }
+       ]
+      },
+      {
+       "s": 2,
+       "ort": "Planke",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Kreide-Linie ziehen",
+         "ding": "Straßenkreide"
+        }
+       ]
+      },
+      {
+       "s": 5,
+       "ort": "Wiese",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Eimer mit sieben Bällen",
+         "ding": "7 weiche Bälle und ein Eimer"
+        }
+       ]
+      },
+      {
+       "s": 6,
+       "ort": "Ruhige Ecke",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Krabbe hinsetzen",
+         "ding": "Eine Krabbe"
+        }
+       ]
+      },
+      {
+       "s": 7,
+       "ort": "Schatz",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Schatzkiste mit Goldtalern",
+         "ding": "Schatzkiste mit Goldtalern"
+        },
+        {
+         "x": "Decke oder Laub darüber",
+         "ding": "Decke oder Laub über der Kiste"
+        },
+        {
+         "x": "Später die Krabbe von Station 6 obendrauf",
+         "ding": "Eine Krabbe"
+        }
+       ]
+      }
+     ],
+     "mit": [
+      {
+       "x": "Wasser, Becher, Decke"
+      },
+      {
+       "x": "Powerbank fürs Tablet"
+      }
+     ]
+    },
+    "c": {
+     "vorher": [
+      {
+       "x": "Ein Erwachsener als Vorausgeher"
+      },
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet, startklar"
+      },
+      {
+       "x": "Generalprobe zu Hause"
+      }
+     ],
+     "stationen": [
+      {
+       "s": 1,
+       "ort": "Start",
+       "wer": "Gruppe",
+       "d": [
+        {
+         "x": "{kinder} Kopftücher oder Augenklappen",
+         "ding": "{kinder} Kopftücher oder Augenklappen"
+        }
+       ]
+      },
+      {
+       "s": 2,
+       "ort": "Flur",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Streifen Malerband auf den Boden",
+         "ding": "Malerband"
+        }
+       ]
+      },
+      {
+       "s": 5,
+       "ort": "Wohnzimmer",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Wäschekorb hinstellen",
+         "ding": "Wäschekorb"
+        },
+        {
+         "x": "Sieben Bälle daneben",
+         "ding": "7 weiche Bälle"
+        }
+       ]
+      },
+      {
+       "s": 6,
+       "ort": "Unter dem Tisch",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Krabbe hinsetzen",
+         "ding": "Eine Krabbe"
+        }
+       ]
+      },
+      {
+       "s": 7,
+       "ort": "Letzter Raum",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Schatzkiste mit Goldtalern",
+         "ding": "Schatzkiste mit Goldtalern"
+        },
+        {
+         "x": "Decke oder Laub darüber",
+         "ding": "Decke oder Laub über der Kiste"
+        },
+        {
+         "x": "Später die Krabbe von Station 6 obendrauf",
+         "ding": "Eine Krabbe"
+        }
+       ]
+      }
+     ],
+     "mit": [
+      {
+       "x": "Powerbank fürs Tablet"
+      }
+     ]
+    }
+   },
+   "gaben": [
+    {
+     "i": 0,
+     "was": "Kopftuch oder Augenklappe",
+     "wie": "Nach der Piraten-Prüfung, tragen sie die ganze Tour.",
+     "art": "Verkleidung"
+    },
+    {
+     "i": "ende",
+     "was": "Schatzkiste mit Goldtalern",
+     "wie": "Am letzten Ort ausgraben. Für jedes Kind ein paar, einer für Kniffel.",
+     "art": "Schatz"
+    }
+   ],
+   "braucht": {
+    "a": "Kreide, ein Eimer mit Bällen und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+    "c": "Malerband, ein Wäschekorb, eine Decke"
    }
   },
   "gemischt": {

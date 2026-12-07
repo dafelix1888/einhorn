@@ -82,6 +82,33 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
   ok(m.kauf.utensilien.every(id=>ids.includes(id)) && m.kauf.basteln.length===0, 'Variante kauf: jeder Artikel ist bekannt, kein Basteln');
   ok(m.kauf.utensilien.every(id=>!(tour.utensilien.find(u=>u.id===id)||{}).zuHause), 'Variante kauf: nichts davon ist „von zu Hause“');
   ok(m.gemischt.stationen.length===7 && m.gemischt.stationen.every(g=>g.kauf.every(id=>m.kauf.utensilien.includes(id))), 'Variante gemischt: je Station die Artikel aus „kauf“');
+  // Texte für Erwachsene, Dinge, Packliste, Gaben und „braucht“ je Variante (UNICORN-277)
+  {
+    const D=m.digital, K=m.kauf, teile=['info','packen','liste','gaben','braucht'];
+    ok(teile.every(k=>D[k] && K[k]) && Array.isArray(K.dinge), 'Varianten: Schritte für Erwachsene, Packen, Packliste, Gaben und „braucht“ je Variante');
+    const dt=JSON.stringify(teile.map(k=>D[k]).concat([D.haus, D.spiel, D.texte])), df=dt.match(ding)||dt.match(basteln)||dt.match(liegt)||dt.match(/Kiste|Dose|Vorausgeher-Tasche/);
+    ok(!df, 'Variante digital: Texte für Erwachsene und Listen ohne Utensil, ohne Basteln'+(df?' · gefunden: '+df[0]:''));
+    const gedruckt=/Schild|Socke|Schnipsel|Zeitung|Flaschenpost|Plastikflasche|Kartenfetzen|Fetzen \d (unter|hinter|neben|an|am|in)\b|Druckvorlage/;
+    const kt=JSON.stringify(teile.map(k=>K[k]).concat([K.dinge, K.haus, K.spiel])), kf=kt.match(basteln)||kt.match(liegt)||kt.match(gedruckt);
+    ok(!kf, 'Variante kauf: Texte für Erwachsene und Listen ohne Basteln, nichts Gedrucktes, kein Fetzen zum Hinlegen'+(kf?' · gefunden: '+kf[0]:''));
+    ok(!/Tablet oder Handy/.test(JSON.stringify([D, K])), 'Varianten: nur „Tablet“ (Wortliste)');
+    ok(Object.keys(tour.info).every(k=>D.info[k] && D.info[k].a) , 'Variante digital: Schritte für Erwachsene zu jedem Schritt der Tour');
+    ok(Object.keys(K.info).every(k=>tour.info[k] && K.info[k].a && Object.keys(tour.info[k]).every(o=>o==='a' || K.info[k][o] || !/Socke|Fetzen \d (unter|am)/.test(JSON.stringify(tour.info[k][o])))), 'Variante kauf: eigene Schritte decken auch drinnen ab, wo die Grundfassung ein Ding nennt');
+    const offen=Object.keys(tour.info).filter(k=>!K.info[k] && (gedruckt.test(JSON.stringify(tour.info[k])) || liegt.test(JSON.stringify(tour.info[k])) || /Fetzen \d|Fetzen zusammenlegen/.test(JSON.stringify(tour.info[k]))));
+    ok(!offen.length, 'Variante kauf: kein Schritt der Grundfassung mit Fetzen aus Papier bleibt stehen'+(offen.length?' · '+offen.join(', '):''));
+    ok(K.dinge.every(d=>d.x && d.wofuer && !d.notfalls && ((d.u||[]).length ? d.u.every(id=>K.utensilien.includes(id)) : d.haus===true)) && K.utensilien.every(id=>K.dinge.some(d=>(d.u||[]).includes(id))),
+      'Variante kauf: jedes Ding hat einen Artikel oder kommt von zu Hause, jeder Artikel wird gebraucht');
+    const namen=K.dinge.map(d=>d.x), lose=[];
+    ['a','c'].forEach(o=>{ const l=K.liste[o]; l.vorher.concat(l.mit, ...l.stationen.map(x=>x.d)).forEach(e=>{ if(e.ding && !namen.includes(e.ding)) lose.push(o+': '+e.ding); }); });
+    ok(!lose.length && K.liste.a.stationen.length===5 && D.liste.a.stationen.length===0, 'Packliste je Variante: kauf nur Stationen mit Aufbau, digital ohne Aufbau'+(lose.length?' · '+lose.join(', '):''));
+    const graben=[tour.stationen[6], tour.stationen[6].digital, tour.stationen[6].kauf].map(x=>x.steps[2].say);
+    ok(graben.every(x=>x===graben[0]) && !/Kiste/.test(graben[0]), 'Finale „Graben!“: ein Satz für alle Fassungen, ohne „Kiste“');
+    ok(!/Dose|Tasche|Jacke|Decke/.test(JSON.stringify(tour.stationen[6].digital)) && /Urkunde/.test(D.texte.ende) && !/Stück|Goldtaler/.test(D.texte.ende+D.spiel.ende) && /Wer mag/.test(D.haus[1].x),
+      'Finale digital: gutes Ende ohne Gegenstand, Schatz und Urkunde im Fernrohr, Schatz von zu Hause nur als Tipp');
+    const ns=JSON.stringify(tour.namenSaetze.stellen), nf=ns.match(ding)||ns.match(/Kiste|Fetzen/);
+    ok(!nf, 'Namens-Sätze nennen kein Ding, sie passen zu jeder Variante'+(nf?' · gefunden: '+nf[0]:''));
+    ok(Object.keys(tour.erzaehler.kaka).length===0 && Object.keys(tour.erzaehler.gag).length===0, 'Erzähler: Piraten hat noch keine Erzähler-Sätze, nichts je Variante zu schreiben');
+  }
   ok(fassung(1,'a')===JSON.stringify(putzen(Object.assign({}, tour.stationen[1]))), 'Ohne Variante bleibt die Fassung wie bisher');
   ok(typeof tour.spiel.digital==='undefined' && Object.values(tour.texte).every(x=>typeof x==='string'), 'Feste Texte der Varianten stehen unter „material“, „spiel“ und „texte“ bleiben wie bisher');
 }
