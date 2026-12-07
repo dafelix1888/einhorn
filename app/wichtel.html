@@ -100,6 +100,10 @@
   ul.vorb button .bommel { width:22px; height:22px; border-radius:50%; flex:0 0 auto; border:1.5px solid var(--linie); }
   ul.vorb button .gespielt { color:var(--gut); font-size:.85rem; font-weight:700; white-space:nowrap; }
   ul.vorb button.dran { border:2px solid var(--akzent); }
+  /* Direkt ansehen: Video und Bildergeschichte je Geschichte, ein Tipp */
+  ul.vorb .ansehen { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 4px; padding:0 4px; font-size:.9rem; }
+  ul.vorb .ansehen span { color:var(--leise); }
+  ul.vorb .ansehen a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid var(--linie); border-radius:999px; color:var(--akzent); font-weight:700; text-decoration:none; }
   ul.vorb button .naechste { color:var(--akzent); font-size:.85rem; font-weight:700; white-space:nowrap; }   /* nach „Fertig“ in der Kinder-Ansicht (UNICORN-186) */
   /* Abschluss (UNICORN-220, HPM-2 A2): alle gewählten Geschichten gespielt → Schluss-Karte oben, Vorbereitung tritt zurück */
   .abschluss { background:var(--karte); border:2px solid var(--akzent); border-radius:var(--ecke-karte, 18px); padding:var(--raum-4, 18px); margin:6px 0 18px; text-align:center; }
@@ -732,7 +736,14 @@
       if(naechste && naechste.nr===z.nr) b.classList.add('naechste');
       b.innerHTML='<i class="bommel" style="background:'+(FARBE[g.bommel]||'#ddd')+'"></i><span><b>'+z.nr+'. '+esc(z.titel)+'</b><small>'+WK.kurz(z.datum)+' · aufbauen am Vorabend</small></span>'+(gesp.indexOf(z.nr)>=0?'<span class="gespielt">gespielt</span>':(naechste && naechste.nr===z.nr ? '<span class="naechste">als Nächstes</span>' : ''));
       b.onclick=function(){ gehe(6, z.nr); };
-      li.appendChild(b); u.appendChild(li);
+      li.appendChild(b);
+      // Direkt ansehen: Video oder Bildergeschichte ohne Umweg über den Aufbau. Nur wo keine Anmelde-Schranke käme (angemeldet alle, sonst Geschichte 1).
+      if(!window.WichtelKonto || !WichtelKonto.schranke(z.nr)){
+        var sw=document.createElement('p'); sw.className='ansehen';
+        sw.innerHTML='<span>Ansehen:</span><a href="wichtel-kind.html?nr='+z.nr+'" aria-label="Geschichte '+z.nr+': Video ansehen">Video</a><a href="wichtel-kind.html?nr='+z.nr+'&amp;ab=bilder" aria-label="Geschichte '+z.nr+': Bildergeschichte ansehen">Bildergeschichte</a>';
+        li.appendChild(sw);
+      }
+      u.appendChild(li);
     });
     // Hauptknopf: die nächste Geschichte zum Aufbauen (UNICORN-177, eine Knopfleiste nach HPM-2 C5)
     var n=WK.naechste(r.zeilen, h, gesp), k=$('vorb-naechste');
