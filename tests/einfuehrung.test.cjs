@@ -125,6 +125,18 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   ok(a0==='none' && anim==='none,none', 'Weniger Bewegung: keine Animation ('+a0+','+anim+')');
   await p.context().close();
 
+  // 10) Figur und Gerät kommen aus dem Thema (UNICORN-16): Piraten sagen „Käpt’n Kringel“ und „Fernrohr“, Einhorn bleibt bei Funkel und Spiegel
+  const hilfeText=async thema=>{ const q=await neu(); await q.goto(B+'spiel.html?thema='+thema); await q.waitForSelector('#btn-main');
+    await q.evaluate(()=>{ Einfuehrung.angebotWeg(); Einfuehrung.hilfe({ort:'draussen'}); }); await q.waitForSelector('.einf-hilfe');
+    const t=await q.evaluate(()=>Array.from(document.querySelectorAll('.einf-hilfe details')).map(d=>d.querySelector('summary').textContent+' '+d.querySelector('p').textContent).join(' | '));
+    await q.keyboard.press('Escape'); await q.evaluate(()=>{ Einfuehrung.zeigen({ort:'draussen', ab:'funkel'}); });
+    const k=await q.evaluate(()=>document.querySelector('.einf-blatt').textContent);
+    await q.context().close(); return t+' | '+k; };
+  const ein=await hilfeText('einhorn'), pir=await hilfeText('piraten');
+  ok(/Funkel spricht nicht/.test(ein) && /unter dem Spiegel/.test(ein) && /fragt der Spiegel/.test(ein) && /Tipp auf den Spiegel macht ihn still/.test(ein) && /Funkel sprechen lassen/.test(ein), 'Einhorn: Hilfe und Einführung sagen Funkel und Spiegel wie bisher');
+  ok(/Käpt’n Kringel spricht nicht/.test(pir) && /unter dem Fernrohr/.test(pir) && /fragt das Fernrohr/.test(pir) && /Tipp auf das Fernrohr macht es still/.test(pir) && /Käpt’n Kringel sprechen lassen/.test(pir) && /Handy als Fernrohr/.test(pir), 'Piraten: Hilfe und Einführung sagen Käpt’n Kringel und Fernrohr');
+  ok(!/Funkel|Spiegel|\{\w+\}/.test(pir), 'Piraten: kein „Funkel“, kein „Spiegel“, kein offener Platzhalter'+(/Funkel|Spiegel|\{\w+\}/.test(pir)?' ('+pir.match(/.{0,30}(Funkel|Spiegel|\{\w+\}).{0,20}/)[0]+')':''));
+
   ok(errs.length===0, 'keine JS-Fehler '+(errs.length?JSON.stringify(errs.slice(0,3)):''));
   console.log(f?f+' FEHLER':'ALLES OK'); await b.close(); process.exit(f?1:0);
 })();

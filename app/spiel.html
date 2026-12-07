@@ -1110,6 +1110,7 @@ var GER=SPIEL.geraet||'Spiegel', GER_DER=SPIEL.geraetDer||('Der '+GER), GER_DEN=
 var STIMME_DATEI=String((TOUR.stimmen&&TOUR.stimmen.datei)||'stimme.json').split('/').pop();
 var TX={geraetNom:GER_DER.charAt(0).toLowerCase()+GER_DER.slice(1), geraetAkk:GER_DEN, app:TOUR.appName, figur:FIG, stimme:FIG_VON+' Stimme', foto:SPIEL.foto, stimmeHoch:SPIEL.stimmeHoch, stimmeDatei:STIMME_DATEI};
 if(TOUR.appName) document.title=TOUR.appName;
+if(window.Einfuehrung) Einfuehrung.thema(TOUR);   // Einführung und Hilfe nennen Figur und Gerät des Themas (UNICORN-16)
 Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el){ var v=TX[el.getAttribute('data-t')]; if(v) el.textContent=v; });
 if(SPIEL.skala) document.getElementById('skala').setAttribute('aria-label', SPIEL.skala+': wie nah das Ziel ist');
 
