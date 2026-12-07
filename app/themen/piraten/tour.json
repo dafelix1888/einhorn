@@ -1383,7 +1383,13 @@
   }
  ],
  "material": {
-  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-269, Form aus UNICORN-270/272). Ohne Wahl gilt die Fassung wie bisher. „digital“: nichts kaufen, nichts basteln; die Fetzen kommen ins Fernrohr. „kauf“: alles gekauft, nichts basteln; die Fetzen kommen auch hier ins Fernrohr, weil man eine Schatzkarte nicht kaufen kann. „gemischt“: je Station „kauf“ oder „digital“. Die Blöcke „digital“ und „kauf“ an den Stationen überschreiben die Texte, darin „a“ und „c“ je Spielart. Links und Preise folgen mit der Preis-Prüfung.",
+  "an": true,
+  "woerter": {
+   "utensil": ["Kopft", "Augenklappe", "Kreide", "Malerband", "Schild", "Socke", "Eimer", "Wäschekorb", "Korb", "Kuscheltier", "Goldtaler", "Schnipsel", "Zeitung"],
+   "basteln": ["druck", "schneid", "bastel", "\\bmal(t|en)\\b", "kleb", "anmalen", "reißen"],
+   "nichtKauf": ["Schild", "Socke", "Schnipsel", "Zeitung"]
+  },
+  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-269, Form aus UNICORN-270/272). Ohne Wahl gilt die Fassung wie bisher. „an“ schaltet die Varianten für dieses Thema ein (UNICORN-272); wählen kann man sie erst mit UNICORN-276. „digital“: nichts kaufen, nichts basteln; die Fetzen kommen ins Fernrohr. „kauf“: alles gekauft, nichts basteln; die Fetzen kommen auch hier ins Fernrohr, weil man eine Schatzkarte nicht kaufen kann. „gemischt“: je Station „kauf“ oder „digital“. Die Blöcke „digital“ und „kauf“ an den Stationen überschreiben die Texte, darin „a“ und „c“ je Spielart. Links und Preise folgen mit der Preis-Prüfung.",
   "digital": {
    "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
    "utensilien": [],
