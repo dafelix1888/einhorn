@@ -76,7 +76,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
 }
 
 // 1d. Wortliste in CLAUDE.md kennt die Lupe
-ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe\)/.test(lies('CLAUDE.md')), 'Wortliste: Tablet, in der Geschichte Spiegel, Fernrohr, Lupe');
+ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.md')), 'Wortliste: Tablet, in der Geschichte Spiegel, Fernrohr, Lupe');
 
 (async()=>{
   const b=await chromium.launch(), pf=[];

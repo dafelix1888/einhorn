@@ -29,6 +29,12 @@ for(const id of ['dino','ritter']){
   ok(gesprochen.length>500 && !/\d/.test(gesprochen), id+': keine Ziffer in den gesprochenen Sätzen der Stationen');
   ok(!ALT.test(s), id+': Wortliste eingehalten'+(ALT.test(s)?' ('+s.match(ALT)[0]+')':''));
   ok(/Ein Schatz von zu Hause ist nur ein Tipp für die Eltern/.test(s), id+': gutes Ende ohne Gegenstand (Strategist, 7.12.)');
+  ok(!/Tablet oder Handy/.test(s), id+': nur „Tablet“, nie „Tablet oder Handy“ (Strategist, 7.12.)');
+  if(id==='ritter'){   // Vorgaben von Strategist für den Bau (UNICORN-279)
+    ok(/### 6 Die schlafende Burg-Katze/.test(s) && !/Rumpel|schnarch/.test(teile.join('\n')), 'ritter Station 6: die schlafende Burg-Katze, kein Riese');
+    ok(!/kitzel/i.test(teile.join('\n')) && /Quatsch-Tanz/.test(s) && /Tiergeräusche/.test(s), 'ritter Finale: Grimassen, Quatsch-Tanz, Tiergeräusche, kein Kitzeln');
+    ok(/\| Kochtopf als Kessel \|[^\n]*\| von zu Hause, ohne Basteln \|/.test(s), 'ritter Material: Der Kessel ist der Kochtopf von zu Hause');
+  }
 }
 console.log(fehler? fehler+' Fehler':'Themen-Skizzen: alles grün');
 process.exit(fehler?1:0);

@@ -1,6 +1,6 @@
 # Drachen-Schatzsuche: Drehbuch-Skizze
 
-Stand: 7. Dezember 2026, Fassung 1 (UNICORN-271). Zur Abnahme an Strategist. Nur Text: keine Bilder, keine Stimmen (keine Erzeugung bei ElevenLabs vor dem neuen Guthaben). Nichts ist öffentlich.
+Stand: 7. Dezember 2026, Fassung 1 (UNICORN-271). Zur Abnahme an Strategist. Nur Text: keine Bilder, keine Stimmen (keine Erzeugung bei ElevenLabs vor dem neuen Guthaben). Nichts ist öffentlich. Fassung 2 (UNICORN-279): Vorgaben von Strategist eingearbeitet (Burg-Katze an Station 6, kein Kitzeln, Kochtopf als Kessel, nur „Tablet“).
 
 Aufbau wie die Piraten-Schatzsuche (`docs/piraten/drehbuch-skizze.md`): Tour mit 7 Stationen, Generalprobe, Material, Packliste. Ton wie bei Bommi (STRAT-42): frech, lustig, nie gruselig, niemand wird ausgelacht, immer ein gutes Ende. Kein Datum, keine Zahl im Spieltext außer „sieben“, keine Marke, keine Figur aus Film oder Buch.
 
@@ -26,7 +26,7 @@ Anders als Einhorn, Piraten und Dino: Hier gibt es keinen Dieb und kein „Wer w
 | Variante | Was Eltern tun | Was die Kinder in der Hand haben |
 | --- | --- | --- |
 | Voll digital | Nichts kaufen, nichts basteln. Tablet laden, los. | Nur das Buch. Die Zutaten fliegen in den Kessel im Buch. |
-| Komplett-Kauf | Alles bestellen, am Partytag auspacken und verstecken. Nichts basteln, nichts drucken. | Ritter-Sticker, bunte Zutaten zum Anfassen, ein Kessel, Seifenblasen, Goldtaler. |
+| Komplett-Kauf | Alles bestellen, am Partytag auspacken und verstecken. Nichts basteln, nichts drucken. | Ritter-Sticker, bunte Zutaten zum Anfassen, der Kochtopf als Kessel, Seifenblasen, Goldtaler. |
 | Mischung | Je Station wählen: „echt“ oder „digital“. | Zum Beispiel nur Seifenblasen und Goldtaler echt, alles andere im Buch. |
 
 Regel für den Bau: In „digital“ nennt kein Text ein Ding, das man kaufen oder basteln müsste. In „echt“ gibt es nur Gekauftes oder Dinge, die in jedem Haushalt liegen (Kochtopf, Kochlöffel), nie etwas zum Schneiden, Malen oder Drucken. Das prüft der Test je Variante (UNICORN-272).
@@ -74,7 +74,7 @@ Jede Aufgabe geht ohne Lesen: Dodo sagt sie an, das Buch zeigt ein Bild. An jede
 | 3 | Ruperts Rezept | ein Sternen-Krümel | An einem Baum oder Zaun | `wahl` mit Merken |
 | 4 | Die rote Glut | etwas Rotes | Wo es bunt ist: Hecke, Spielplatz | `plain`, in „digital“ mit Kamera |
 | 5 | Der Drachen-Flug | eine Handvoll Wind | Freier Platz oder Wiese | `plain` |
-| 6 | Der schlafende Riese | ein Flüstern | Ruhige Ecke | `plain` |
+| 6 | Die schlafende Burg-Katze | ein Flüstern | Ruhige Ecke | `plain` |
 | 7 | Der Feuer-Trank | ein Lachen | Letzter Ort, Bank oder Baum | `finale` |
 
 In „echt“ ist jede Zutat ein kleines buntes Ding aus einem Set (zum Beispiel ein Pompon für das Gebrüll, eine Feder für den Wind, ein Glasstein für den Sternen-Krümel). Welche Farbe wozu gehört, zeigt das Buch.
@@ -122,13 +122,13 @@ In „echt“ ist jede Zutat ein kleines buntes Ding aus einem Set (zum Beispiel
 - **Digital:** Alle pusten auf das Buch, ein Kind tippt: Der Wind wirbelt in den Kessel.
 - **Knopf:** „Wind gefangen!“
 
-### 6 Der schlafende Riese
+### 6 Die schlafende Burg-Katze
 
-- **Unterwegs:** „Psst! Hier wohnt Riese Rumpel. Er schläft. Hört ihr ihn schnarchen? Er ist nett, aber er schläft so gern.“
-- **Dodo sagt (flüstert):** „Die nächste Zutat ist ein Flüstern. Schleicht an Rumpel vorbei und flüstert in den Kessel: Feuer, komm zurück. So leise, dass er nicht aufwacht.“
-- **Aufgabe:** Auf Zehenspitzen gehen, jedes Kind flüstert einmal. Riese Rumpel ist nur zu hören und im Buch zu sehen (schlafend, mit Schlafmütze).
+- **Unterwegs:** „Psst! Hier schläft meine Burg-Katze. Hört ihr sie schnurren? Sie ist lieb, aber sie schläft so gern.“
+- **Dodo sagt (flüstert):** „Die nächste Zutat ist ein Flüstern. Schleicht an der Katze vorbei und flüstert in den Kessel: Feuer, komm zurück. So leise, dass sie nicht aufwacht.“
+- **Aufgabe:** Auf Zehenspitzen gehen, jedes Kind flüstert einmal. Die Burg-Katze ist nur zu hören und im Buch zu sehen (schlafend, eingerollt).
 - **Echt:** Die Kinder flüstern in den Kessel, Zutat 6 liegt am Ende des Schleichwegs. **Digital:** Sie flüstern ins Buch, ein Kind tippt.
-- **Dodo danach:** „Er schläft noch. Ihr seid die leisesten Ritter der Welt. Jetzt dürft ihr wieder laut sein!“
+- **Dodo danach:** „Sie schläft noch. Ihr seid die leisesten Ritter der Welt. Jetzt dürft ihr wieder laut sein!“
 - **Knopf:** „Alle haben geflüstert“
 
 ### 7 Der Feuer-Trank (Finale)
@@ -136,7 +136,7 @@ In „echt“ ist jede Zutat ein kleines buntes Ding aus einem Set (zum Beispiel
 - Schritt 1: Umrühren. **Echt:** Jedes Kind rührt einmal mit dem Kochlöffel im Kessel. **Digital:** Jedes Kind tippt einmal, mit jedem Tipp wird der Trank im Buch bunter (Baustein „Bunt tippen“).
 - Schritt 2: **Dodo trinkt.** „Achtung, Feuer!“ Heraus kommen Seifenblasen. **Echt:** Ein Erwachsener pustet echte Seifenblasen, die Kinder fangen sie. **Digital:** Die Seifenblasen steigen im Buch auf, die Kinder tippen sie weg.
 - Schritt 3: **Rupert:** „Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel!“ **Dodo:** „Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.“
-- Schritt 4: Die Kinder bringen Dodo zum Lachen: Grimassen schneiden, sich gegenseitig kitzeln, den lustigsten Tanz tanzen. Ein Erwachsener tippt, wenn alle lachen.
+- Schritt 4: Die Kinder bringen Dodo zum Lachen: Grimassen schneiden, einen Quatsch-Tanz tanzen, Tiergeräusche machen. Ein Erwachsener tippt, wenn alle lachen.
 - Schritt 5: **Dodo lacht**, und mit dem Lachen kommt das Feuer zurück, klein und warm (im Buch, in beiden Fassungen). Die Burg wird hell.
 - Schritt 6, nur **echt:** Im Licht liegt Dodos Schatz: Goldtaler für alle, unter einer Decke oder im Laub. **Digital:** Das Buch zeigt die Ritter-Urkunde mit dem Foto vom Start. Ein Schatz von zu Hause ist nur ein Tipp für die Eltern, die Geschichte braucht ihn nicht.
 - **Dodo (Ende):** „Mein Feuer! Es war gar nicht weg. Es hat nur auf euch gewartet. Wer zusammen lacht, dem wird warm.“
@@ -151,10 +151,10 @@ In „echt“ ist jede Zutat ein kleines buntes Ding aus einem Set (zum Beispiel
 
 | Was | Wofür | Voll digital | Komplett-Kauf |
 | --- | --- | --- | --- |
-| Tablet oder Handy, startklar | das Zauberbuch, ganze Tour | ja | ja |
+| Tablet, startklar | das Zauberbuch, ganze Tour | ja | ja |
 | Ritter-Sticker, je Kind einer | Station 1 | nein, Foto im Buch | kaufen |
 | Kochlöffel | Station 1 und 7 | nein | von zu Hause, ohne Basteln |
-| Kochtopf oder kleiner Kessel | alle Stationen | nein, Kessel im Buch | von zu Hause oder kaufen |
+| Kochtopf als Kessel | alle Stationen | nein, Kessel im Buch | von zu Hause, ohne Basteln |
 | Sechs bunte Zutaten (Set aus Pompons, Federn, Glassteinen) | Station 1 bis 6 | nein, im Buch | kaufen |
 | Straßenkreide | Station 2, Graben | nein | kaufen |
 | Seifenblasen | Station 7 | nein, im Buch | kaufen |
@@ -168,7 +168,7 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 
 - Technik: Station 3 nutzt `wahl` mit Merken wie bei den Piraten (UNICORN-264). Station 4 und 7 nutzen die Bausteine „Bogen fangen“ und „Bunt tippen“ aus UNICORN-274. Bis die fertig sind, laufen beide als `plain` mit Knopf. Seifenblasen wegtippen wäre ein kleiner neuer Baustein, geht zur Not auch als Bild.
 - Gerät: `spiel.geraet` „Zauberbuch“, `spiel.geraetDer` „Das Zauberbuch“ (sächlich wie das Fernrohr, läuft schon).
-- Bilder: Dodo (mit „Pfff“, lachend, mit Feuer), Rupert mit Rezeptbuch, Riese Rumpel schlafend, Burggraben, drei Krümel, Kessel in sieben Stufen, Seifenblasen, Schatz im Feuerschein. Erst ein Figurenblatt.
+- Bilder: Dodo (mit „Pfff“, lachend, mit Feuer), Rupert mit Rezeptbuch, Burg-Katze schlafend, Burggraben, drei Krümel, Kessel in sieben Stufen, Seifenblasen, Schatz im Feuerschein. Erst ein Figurenblatt.
 - Stimmen: Dodo spricht alles, Rupert etwa acht kurze Sätze. Erst der fertige Text, dann eine Aufnahme je Satz. Die gesprochenen Sätze oben nennen kein Ding, das es nur in einer Fassung gibt, damit „echt“ und „digital“ dieselben Aufnahmen nutzen.
 
 ## Offene Punkte für Strategist
@@ -177,5 +177,5 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 2. **Alter:** Der Teaser sagt „5 bis 9 Jahre“. Vorschlag: 4 bis 8, wie bei den Piraten. Die Mutproben sind bewusst klein.
 3. **Kein Dieb:** Diese Geschichte hat keinen Streich und keine Verdächtigen. Das unterscheidet sie von den anderen drei. Bitte bestätigen.
 4. **Sechs Dinge, sieben Zutaten:** Die siebte Zutat ist das Lachen und hat auch in „echt“ kein Ding. Das Zutaten-Set braucht also sechs Teile.
-5. **Riese Rumpel:** kommt nur an Station 6 vor, schläft und spricht nicht. Falls ein Riese für Dreijährige zu viel ist: stattdessen die schlafende Burg-Katze.
+5. **Riese Rumpel:** entschieden (Strategist, 7.12.): An Station 6 schläft die Burg-Katze, kein Riese.
 6. **Teaser-Text:** „braut ihm einen Zaubertrank“ stimmt weiter. Neuer Kurztext oben; Änderung im Teaser erst beim Bau, mit MAR-Ticket.

@@ -1,0 +1,321 @@
+{
+ "format": 1,
+ "id": "ritter",
+ "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert hat noch keine eigene Stimme: Dodo sagt, was Rupert sagt. Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Links und Preisen, Packliste je Variante, Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "titel": "Der Drache ohne Feuer",
+ "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
+ "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für den Feuer-Trank und finden heraus, was Dodo wirklich fehlt.",
+ "alter": "4 bis 8 Jahre",
+ "kinder": { "min": 2, "max": 12, "standard": 6 },
+ "dauer": { "minuten": 55, "text": "etwa 55 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
+ "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 bis 1.500 m" },
+ "stationenAnzahl": 7,
+ "appName": "Dodos Zauberbuch",
+ "partyName": "Ritter-Party",
+ "speicher": "sj.ritter",
+ "spiel": {
+  "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“. Das Tablet heißt in der Geschichte „Zauberbuch“.",
+  "skala": "Ritterskala",
+  "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
+  "foto": "Alle legen die Hand aufs Herz wie echte Ritter.",
+  "fotoName": "Ritter",
+  "farbeGo": "Weiter",
+  "ende": "Im Licht liegt Dodos Schatz: Goldtaler für alle.",
+  "probe": "Hallo, ich bin Dodo, der Drache! Ich prüfe mein Zauberbuch. Könnt ihr mich gut hören?",
+  "stimmeHoch": "Dodo-hoch",
+  "geraet": "Zauberbuch",
+  "geraetDer": "Das Zauberbuch"
+ },
+ "stimmen": { "live": { "rolle": "dodo" } },
+ "figuren": [
+  { "id": "dodo", "name": "Dodo", "rolle": "Hauptfigur", "text": "Der freundlichste Drache des Landes. Sein Feuer ist weg, es kommt nur noch „Pfff“. Spricht aus seinem Zauberbuch.", "bild": "themen/ritter/figuren/dodo.svg" },
+  { "id": "rupert", "name": "Rabe Rupert", "rolle": "Das Rezept", "text": "Kleiner Rabe mit Brille und Rezeptbuch. Weiß alles besser, meint es aber gut. Die letzte Seite fehlt ihm.", "bild": "themen/ritter/figuren/rupert.svg" },
+  { "id": "katze", "name": "Die Burg-Katze", "rolle": "Schläft an Station 6", "text": "Schnurrt und schläft. An ihr schleichen die Kinder vorbei.", "bild": "themen/ritter/figuren/katze.svg" }
+ ],
+ "varianten": {
+  "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, ein Kochtopf, ein Kochlöffel und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
+  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Ein Kochtopf, ein Kochlöffel, ein blaues Handtuch", "bild": "drinnen", "st": {
+   "1": { "wo": "Flur", "task": "Das blaue Handtuch ist der Graben. Alle springen hinüber. Drüben liegt Zutat 2, sie kommt in den Kessel. Sind alle drüben, „Alle sind drüben“ tippen." },
+   "2": { "wo": "Kinderzimmer", "task": "Die Kinder zeigen auf den Sternen-Krümel. An der Tür steckt Zutat 3, sie kommt in den Kessel. Dann „Das ist der Sternen-Krümel!“ tippen." },
+   "3": { "wo": "Küche" },
+   "4": { "wo": "Wohnzimmer" },
+   "5": { "wo": "Ruhiges Zimmer" },
+   "6": { "wo": "Letzter Raum, Schatz unter einer Decke" }
+  } }
+ },
+ "stationen": [
+  {
+   "name": "Haustür",
+   "wo": "Start, braucht keinen Punkt",
+   "kind": "plain",
+   "arc": "eins",
+   "pic": "dodo",
+   "title": "Der Ritterschlag",
+   "say": "Hallo, tapfere Ritter! Ich bin’s, Dodo! Ich bin ein Drache. Aber ich habe ein Problem. Achtung, Feuer! … Pfff. Wieder nichts. Mein Feuer ist weg! Rupert kennt ein Rezept. Aber dafür brauche ich mutige Ritter.",
+   "say2": "Rupert sagt: Krah! Im Rezept steht: sieben Zutaten. Die erste ist ein Löwen-Gebrüll. Also: Steht gerade, Hand aufs Herz, und brüllt zusammen wie ein Löwe!",
+   "task": "Ritter-Prüfung: gerade stehen, Hand aufs Herz, zusammen brüllen wie ein Löwe. Dann tippt ein Erwachsener jedem Kind mit dem Kochlöffel auf die Schulter, dazu gibt es einen Ritter-Sticker. Zutat 1 kommt in den Kessel. Danach „Alle sind Ritter, los!“ tippen.",
+   "go": "Alle sind Ritter, los!",
+   "ort": { "typ": "start" },
+   "planer": { "was": "Dodo stellt sich vor, sein Feuer ist weg. Ritter-Prüfung mit Löwen-Gebrüll, dann der Ritterschlag.", "ort": "Vor eurer Haustür." },
+   "digital": {
+    "task": "Ritter-Prüfung: gerade stehen, Hand aufs Herz, zusammen brüllen wie ein Löwe. Dann tippt ein Erwachsener jedem Kind mit der Hand auf die Schulter. Danach „Alle sind Ritter, los!“ tippen, dann fliegt Zutat 1 in den Kessel im Zauberbuch."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Burggraben",
+   "wo": "Ein gerades Stück Weg",
+   "kind": "plain",
+   "arc": "zwei",
+   "pic": "graben",
+   "seek": "Ihr seid jetzt meine Ritter! Vor meiner Burg ist ein Graben. Da wohnen Frösche. Kleine, höfliche Frösche, aber nass wird man trotzdem! Flügel hoch, Schwanz gerade, weiter geht’s!",
+   "title": "Über den Burggraben",
+   "say": "Springt hinüber! Einer nach dem anderen, und die Großen helfen den Kleinen. Wer im Graben landet, quakt einmal und springt noch mal.",
+   "task": "Zwischen den zwei Kreide-Strichen ist der Graben. Alle springen hinüber. Drüben liegt Zutat 2, sie kommt in den Kessel. Sind alle drüben, „Alle sind drüben“ tippen.",
+   "go": "Alle sind drüben",
+   "ort": { "typ": "weg", "anteil": 0.16 },
+   "ansage": "Der Burggraben ist {an}.",
+   "planer": { "was": "Alle springen über den Burggraben. Drüben liegt Zutat 2.", "ort": "Ein gerades Stück Gehweg mit Platz für zwei Kreide-Striche." },
+   "digital": {
+    "task": "Der Graben ist etwas, das es am Boden schon gibt: eine breite Fuge oder ein Schatten. Alle springen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann fliegt Zutat 2 in den Kessel im Zauberbuch.",
+    "c": { "task": "Der Graben ist die Türschwelle. Alle springen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann fliegt Zutat 2 in den Kessel im Zauberbuch." }
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Ruperts Rezept",
+   "wo": "An einem Baum oder Zaun",
+   "kind": "plain",
+   "arc": "drei",
+   "pic": "kruemel",
+   "seek": "Rupert, was kommt jetzt? Rupert sagt: Krah! Im Rezept steht … Moment, es ist so dunkel in der Burg.",
+   "title": "Ruperts Rezept",
+   "say": "Schaut in mein Zauberbuch: drei Krümel! Ein Mond-Krümel, ein Sonnen-Krümel und ein Sternen-Krümel. Im Rezept steht der mit den Zacken. Zeigt alle mit dem Finger darauf!",
+   "task": "Die Kinder zeigen auf den Sternen-Krümel. Am Baum oder Zaun steckt Zutat 3, sie kommt in den Kessel. Dann „Das ist der Sternen-Krümel!“ tippen.",
+   "go": "Das ist der Sternen-Krümel!",
+   "ort": { "typ": "zaun", "anteil": 0.32 },
+   "ansage": "Rupert wartet {an}.",
+   "planer": { "was": "Das Zauberbuch zeigt drei Krümel. Die Kinder finden den Sternen-Krümel. Am Baum oder Zaun steckt Zutat 3.", "ort": "Ein Baum oder ein Zaun, an den ihr eine Zutat stecken könnt." },
+   "digital": {
+    "task": "Die Kinder zeigen auf den Sternen-Krümel. Dann „Das ist der Sternen-Krümel!“ tippen, Zutat 3 fliegt in den Kessel im Zauberbuch.",
+    "a": { "wo": "Ruhige Stelle am Weg" }
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Rote Glut",
+   "wo": "Wo es bunt ist: Hecke oder Spielplatz",
+   "kind": "plain",
+   "arc": "vier",
+   "pic": "glut",
+   "seek": "Feuer ist rot. Vielleicht hilft uns etwas Rotes! Achtung, Feuer! … Pfff. Wieder nichts.",
+   "title": "Die rote Glut",
+   "say": "Sucht etwas Rotes! Eine Blume, ein Auto, eine Mütze. Alles, was rot ist, hat ein kleines bisschen Glut.",
+   "task": "Hier ist Zutat 4 versteckt, sie ist rot. Die Kinder suchen sie, dann kommt sie in den Kessel. Dann „Gefunden“ tippen.",
+   "go": "Gefunden",
+   "ort": { "typ": "weg", "anteil": 0.5 },
+   "ansage": "Etwas Rotes findet ihr {an}.",
+   "planer": { "was": "Die Kinder suchen etwas Rotes: Zutat 4 ist hier versteckt.", "ort": "Eine Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz.", "versteck": "Zutat 4 (rot)" },
+   "digital": {
+    "task": "Die Kinder suchen irgendetwas Rotes und zeigen darauf. Dann „Gefunden“ tippen, Zutat 4 fliegt in den Kessel im Zauberbuch."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Drachen-Flug",
+   "wo": "Freier Platz oder Wiese",
+   "kind": "plain",
+   "arc": "fuenf",
+   "pic": "flug",
+   "seek": "Jetzt brauchen wir Wind. Den gibt es nur ganz oben. Könnt ihr fliegen? Ich zeige es euch. Meine Flügel sind klein, aber es geht!",
+   "title": "Der Drachen-Flug",
+   "say": "Arme weit auseinander! Fliegt einen großen Kreis und landet ganz weich. Dann fangt den Wind mit beiden Händen.",
+   "task": "Alle fliegen mit ausgebreiteten Armen einen Kreis, landen in der Hocke und fangen den Wind in den hohlen Händen. Am Landeplatz liegt Zutat 5. Sie kommt in den Kessel, alle pusten den Wind hinterher. Dann „Wind gefangen!“ tippen.",
+   "go": "Wind gefangen!",
+   "ort": { "typ": "weg", "anteil": 0.66 },
+   "ansage": "Der Landeplatz ist {an}.",
+   "planer": { "was": "Alle fliegen wie Drachen einen Kreis und fangen den Wind. Am Landeplatz liegt Zutat 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Laufen." },
+   "digital": {
+    "task": "Alle fliegen mit ausgebreiteten Armen einen Kreis, landen in der Hocke und fangen den Wind in den hohlen Händen. Dann pusten alle auf das Zauberbuch. „Wind gefangen!“ tippen, Zutat 5 fliegt in den Kessel im Zauberbuch."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Burg-Katze",
+   "wo": "Ruhige Ecke",
+   "kind": "plain",
+   "arc": "sechs",
+   "pic": "katze",
+   "seek": "Psst! Hier schläft meine Burg-Katze. Hört ihr sie schnurren? Sie ist lieb, aber sie schläft so gern.",
+   "title": "Die schlafende Burg-Katze",
+   "say": "Die nächste Zutat ist ein Flüstern. Schleicht an der Katze vorbei und flüstert in den Kessel: Feuer, komm zurück. So leise, dass sie nicht aufwacht.",
+   "say2": "Sie schläft noch. Ihr seid die leisesten Ritter der Welt. Jetzt dürft ihr wieder laut sein!",
+   "task": "Auf Zehenspitzen gehen, jedes Kind flüstert einmal in den Kessel: „Feuer, komm zurück.“ Am Ende des Schleichwegs liegt Zutat 6, sie kommt in den Kessel. Dann „Alle haben geflüstert“ tippen.",
+   "go": "Alle haben geflüstert",
+   "ort": { "typ": "weg", "anteil": 0.82 },
+   "ansage": "Die Burg-Katze schläft {an}.",
+   "planer": { "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern in den Kessel. Am Ende liegt Zutat 6.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke." },
+   "digital": {
+    "task": "Auf Zehenspitzen gehen, jedes Kind flüstert einmal ins Zauberbuch: „Feuer, komm zurück.“ Dann „Alle haben geflüstert“ tippen, Zutat 6 fliegt in den Kessel im Zauberbuch."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Der Feuer-Trank",
+   "wo": "Letzter Ort, Bank oder Baum",
+   "kind": "finale",
+   "arc": "sieben",
+   "seek": "Flügel hoch, Schwanz gerade, weiter geht’s! Am letzten Ort kochen wir den Feuer-Trank.",
+   "steps": [
+    { "title": "Umrühren", "pic": "kessel", "say": "Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Jeder Ritter einmal, immer im Kreis.", "go": "Fertig gerührt", "dann": "Jedes Kind rührt einmal mit dem Kochlöffel im Kessel. Dann „Fertig gerührt“ tippen." },
+    { "title": "Dodo trinkt", "pic": "blasen", "say": "Ich trinke. Achtung, Feuer! … Oh. Seifenblasen! Fangt sie, schnell!", "go": "Alle Blasen gefangen", "dann": "Ein Erwachsener pustet Seifenblasen, die Kinder fangen sie. Dann „Alle Blasen gefangen“ tippen." },
+    { "title": "Die letzte Seite", "pic": "rupert", "say": "Rupert sagt: Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel! Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.", "go": "Wir helfen dir, Dodo!", "dann": "Die siebte Zutat ist ein Lachen. Rufen die Kinder „Wir helfen dir!“, dann „Wir helfen dir, Dodo!“ tippen." },
+    { "title": "Lachen!", "pic": "lachen", "say": "Bringt mich zum Lachen! Schneidet Grimassen, tanzt einen Quatsch-Tanz, macht Tiergeräusche. Hihi. Hoho. Hahaha!", "go": "Alle lachen", "dann": "Grimassen, Quatsch-Tanz, Tiergeräusche. Lachen alle, „Alle lachen“ tippen." },
+    { "title": "Das Feuer", "pic": "feuer", "say": "Achtung, Feuer! … Wusch! Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.", "go": "Das Feuer brennt!", "dann": "Dodos Feuer brennt im Zauberbuch. Jetzt den Schatz suchen: Er liegt unter einer Decke oder im Laub. Dann „Das Feuer brennt!“ tippen." }
+   ],
+   "ort": { "typ": "bank", "anteil": 1, "ende": true },
+   "ansage": "Der letzte Ort ist {an}.",
+   "planer": { "was": "Die Kinder rühren den Feuer-Trank, fangen Seifenblasen und bringen Dodo zum Lachen. Dann brennt sein Feuer wieder, und im Licht liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für den Schatz.", "versteck": "Goldtaler unter Decke oder Laub" },
+   "digital": {
+    "steps": [
+     { "title": "Umrühren", "pic": "kessel", "say": "Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Jeder Ritter einmal, immer im Kreis.", "go": "Fertig gerührt", "dann": "Jedes Kind rührt einmal mit dem Finger in der Luft über dem Zauberbuch. Dann „Fertig gerührt“ tippen." },
+     { "title": "Dodo trinkt", "pic": "blasen", "say": "Ich trinke. Achtung, Feuer! … Oh. Seifenblasen! Fangt sie, schnell!", "go": "Alle Blasen gefangen", "dann": "Im Zauberbuch steigen Seifenblasen auf. Die Kinder fangen Blasen aus Luft. Dann „Alle Blasen gefangen“ tippen." },
+     { "title": "Die letzte Seite", "pic": "rupert", "say": "Rupert sagt: Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel! Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.", "go": "Wir helfen dir, Dodo!", "dann": "Die siebte Zutat ist ein Lachen. Rufen die Kinder „Wir helfen dir!“, dann „Wir helfen dir, Dodo!“ tippen." },
+     { "title": "Lachen!", "pic": "lachen", "say": "Bringt mich zum Lachen! Schneidet Grimassen, tanzt einen Quatsch-Tanz, macht Tiergeräusche. Hihi. Hoho. Hahaha!", "go": "Alle lachen", "dann": "Grimassen, Quatsch-Tanz, Tiergeräusche. Lachen alle, „Alle lachen“ tippen." },
+     { "title": "Das Feuer", "pic": "feuer", "say": "Achtung, Feuer! … Wusch! Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.", "go": "Das Feuer brennt!", "dann": "Dodos Feuer brennt im Zauberbuch. Alle halten die Hände davor. Dann „Das Feuer brennt!“ tippen." }
+    ]
+   },
+   "kauf": {}
+  }
+ ],
+ "vorbereitung": {
+  "regel": "Nötig ist, was Dodo anspricht oder was die Kinder in die Hand bekommen. Gebastelt und gedruckt wird nichts.",
+  "noetig": [
+   { "x": "Tablet, startklar", "wofuer": "Das Zauberbuch für die ganze Tour", "notfalls": "„Startklar“ prüft es. Powerbank einpacken." },
+   { "x": "{kinder} Ritter-Sticker", "wofuer": "Station 1: Nach dem Ritterschlag bekommt jedes Kind einen", "notfalls": "Ohne Sticker: ein Ritter-Handschlag für jedes Kind.", "u": ["u0"] },
+   { "x": "Kochlöffel", "haus": true, "wofuer": "Station 1: der Ritterschlag. Station 7: den Trank rühren", "notfalls": "Ein Stock." },
+   { "x": "Kochtopf als Kessel", "haus": true, "wofuer": "Ein Kind trägt ihn, an jeder Station kommt eine Zutat hinein", "notfalls": "Ein Eimer oder eine Schüssel." },
+   { "x": "6 bunte Zutaten", "wofuer": "An den Stationen 1 bis 6 je eine, Zutat 4 ist rot", "notfalls": "Sechs bunte Dinge von zu Hause: Bausteine, Murmeln, Knöpfe.", "u": ["u2"] },
+   { "x": "Straßenkreide", "wofuer": "Station 2: zwei Striche, dazwischen ist der Graben", "notfalls": "Zwei Stöcke oder Seile als Ränder.", "nur": ["a", "b"], "u": ["u1"] },
+   { "x": "Blaues Handtuch", "haus": true, "wofuer": "Station 2 drinnen: der Graben im Flur", "notfalls": "Ein Schal oder eine Jacke.", "nur": ["c"] },
+   { "x": "Seifenblasen", "wofuer": "Station 7: Dodo spuckt Seifenblasen statt Feuer", "notfalls": "Ohne Seifenblasen: Die Kinder fangen Blasen aus Luft.", "u": ["u3"] },
+   { "x": "Goldtaler aus Schokolade", "wofuer": "Der Schatz: für jedes Kind ein paar", "notfalls": "Kekse oder kleine Süßigkeiten in einer Dose.", "u": ["u4"] },
+   { "x": "Decke oder Laub über dem Schatz", "haus": true, "wofuer": "Station 7: das Versteck", "notfalls": "Eine Jacke." },
+   { "x": "Ein Erwachsener als Vorausgeher", "wofuer": "Legt die Zutaten und baut die Stationen 2 bis 7 auf, bevor die Kinder kommen", "notfalls": "Vor der Party selbst auslegen." }
+  ],
+  "extras": [
+   { "x": "Powerbank fürs Tablet", "haus": true, "wofuer": "Damit der Akku bis zum Schatz reicht" },
+   { "x": "Wasser, Becher, Decke", "haus": true, "wofuer": "Pause unterwegs" }
+  ],
+  "gemeinsam": [ { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Ritter-Sticker (Station 1)", "Kochlöffel und Kochtopf (alle Stationen)", "Zutat 1 (Station 1)", "Seifenblasen (Station 7)"] } ],
+  "variante": {
+   "a": [ { "t": "Packen: Vorausgeher", "items": ["Straßenkreide (Station 2)", "Zutaten 2 bis 6 (Stationen 2 bis 6)", "Goldtaler und Decke (Station 7)"] } ],
+   "c": [ { "t": "Packen: in den Räumen", "items": ["Blaues Handtuch im Flur (Station 2)", "Zutaten 2 bis 6 (Stationen 2 bis 6)", "Goldtaler unter einer Decke (Station 7)"] } ]
+  },
+  "basteln": []
+ },
+ "gaben": [
+  { "i": 0, "was": "Ritter-Sticker", "wie": "Nach dem Ritterschlag, auf die Jacke.", "art": "Abzeichen" },
+  { "i": "ende", "was": "Goldtaler aus Schokolade", "wie": "Am letzten Ort suchen. Für jedes Kind ein paar.", "art": "Schatz" }
+ ],
+ "utensilien": [
+  { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "hinweis": "Link folgt." },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "hinweis": "Link folgt." },
+  { "id": "u2", "name": "Bunte Zutaten (Set aus Pompons, Federn, Glassteinen)", "menge": 6, "wann": "Station 1 bis 6", "hinweis": "Link folgt. Sechs Stück, eins davon rot." },
+  { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "hinweis": "Link folgt." },
+  { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "hinweis": "Link folgt. Für jedes Kind ein paar." }
+ ],
+ "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
+ "texte": {
+  "start": "Tippt auf den Knopf. Dann wacht mein Zauberbuch auf und führt euch zu sieben Stationen.",
+  "ende": "Mein Feuer! Es war gar nicht weg. Es hat nur auf euch gewartet. Wer zusammen lacht, dem wird warm.",
+  "heim": "Jetzt reiten wir nach Hause. Hopp, hopp, wie die Ritter auf ihren Pferden!",
+  "heim2": "Ihr seid die mutigsten Ritter, die ich kenne. Danke! Flügel hoch, bis zum nächsten Abenteuer!",
+  "foto": "Dodos Ritter-Runde",
+  "einladung": "Eine Ritter-Schatzsuche mit Zauberbuch.",
+  "einladungDruck": "Komm mit zu Drache Dodo, auf eine Ritter-Schatzsuche mit Zauberbuch.",
+  "einladungChat": "Wir laden zu Drache Dodo ein, auf eine Ritter-Schatzsuche mit Zauberbuch.",
+  "urkunde": "gehört ab heute zu Dodos Ritter-Runde und hat dem Drachen sein Feuer zurückgebracht.",
+  "figurZusatz": "der Drache",
+  "emoji": "🐉"
+ },
+ "erzaehler": { "kaka": {}, "kakaNein": {}, "figuren": {}, "reihe": [], "kern": {}, "leise": [], "also": {}, "gag": {}, "neinKern": {} },
+ "info": {
+  "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Zauberbuch aufwecken“ tippen"]] },
+  "0.0": { "a": [["Tun", "Gerade stehen, Hand aufs Herz, brüllen wie ein Löwe"], ["Tun", "Ritterschlag mit dem Kochlöffel"], ["Bekommen", "Jedes Kind einen Ritter-Sticker"], ["Tun", "Zutat 1 in den Kessel"], ["Weiter", "„Alle sind Ritter, los!“ tippen"]] },
+  "w1": { "a": [["Tun", "Zum Burggraben laufen, ein Kind trägt den Kessel"]], "c": [["Tun", "In den Flur gehen, ein Kind trägt den Kessel"]] },
+  "1.0": { "a": [["Tun", "Über die zwei Kreide-Striche springen"], ["Finden", "Zutat 2 drüben"], ["Weiter", "„Alle sind drüben“ tippen"]], "c": [["Tun", "Über das blaue Handtuch springen"], ["Finden", "Zutat 2 drüben"], ["Weiter", "„Alle sind drüben“ tippen"]] },
+  "w2": { "a": [["Tun", "Weiterlaufen, Rupert sucht im Rezept"]] },
+  "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 am Baum oder Zaun"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]], "c": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 an der Tür"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]] },
+  "w3": { "a": [["Entdecken", "Was ist hier alles rot?"]] },
+  "3.0": { "a": [["Finden", "Zutat 4, sie ist rot"], ["Weiter", "„Gefunden“ tippen"]] },
+  "w4": { "a": [["Tun", "Zum Landeplatz laufen"]] },
+  "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Finden", "Zutat 5 am Landeplatz"], ["Tun", "Den Wind in den Kessel pusten"], ["Weiter", "„Wind gefangen!“ tippen"]] },
+  "w5": { "a": [["Tun", "Leise schleichen"]] },
+  "5.0": { "a": [["Tun", "Jedes Kind flüstert in den Kessel: „Feuer, komm zurück.“"], ["Finden", "Zutat 6 am Ende des Schleichwegs"], ["Weiter", "„Alle haben geflüstert“ tippen"]] },
+  "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
+  "6.0": { "a": [["Tun", "Jedes Kind rührt einmal mit dem Kochlöffel"], ["Weiter", "„Fertig gerührt“ tippen"]] },
+  "6.1": { "a": [["Tun", "Seifenblasen pusten, die Kinder fangen sie"], ["Weiter", "„Alle Blasen gefangen“ tippen"]] },
+  "6.2": { "a": [["Rufen", "„Wir helfen dir!“"], ["Weiter", "„Wir helfen dir, Dodo!“ tippen"]] },
+  "6.3": { "a": [["Tun", "Grimassen, Quatsch-Tanz, Tiergeräusche"], ["Weiter", "„Alle lachen“ tippen"]] },
+  "6.4": { "a": [["Finden", "Der Schatz unter Decke oder Laub"], ["Weiter", "„Das Feuer brennt!“ tippen"]] },
+  "ende": { "a": [["Tun", "Goldtaler verteilen"]] },
+  "heim": { "a": [["Tun", "Nach Hause gehen, reiten wie die Ritter"]] },
+  "heim.ende": { "a": [["Tun", "Fertig"]] }
+ },
+ "material": {
+  "an": true,
+  "hinweis": "Varianten (UNICORN-269, Form aus UNICORN-272). Die Drachen-Schatzsuche hat keine Bastel-Fassung: Die Grundfassung ist schon „echt“ (gekauft oder aus dem Haushalt), „kauf“ ist dieselbe Fassung. Der Kessel ist der Kochtopf von zu Hause, kein Kauf-Artikel (Strategist, UNICORN-271). „digital“: nichts kaufen, die Zutaten fliegen in den Kessel im Zauberbuch. „gemischt“: je Station „echt“ oder „digital“. Kreide-Striche gelten nicht als Basteln. Wählen kann man erst mit UNICORN-276. Links, Preise und die Packliste je Variante folgen im Teil-Ticket Material.",
+  "woerter": {
+   "utensil": ["Sticker", "Kreide", "Kochlöffel", "Kochtopf", "Handtuch", "Goldtaler", "Pompon", "Glasstein"],
+   "basteln": ["druck", "schneid(?!et Grimassen)", "bastel", "\\bmal(t|en)\\b", "kleb", "anmalen", "reißen"],
+   "nichtKauf": ["Schild", "Zettel", "Ausdruck"]
+  },
+  "digital": {
+   "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+   "utensilien": [],
+   "haus": [ { "x": "Tablet, startklar", "wofuer": "Das Zauberbuch für die ganze Tour" } ],
+   "basteln": [],
+   "spiel": { "ende": "Alle wärmen die Hände an Dodos Feuer und rufen: Wer zusammen lacht, dem wird warm!" },
+   "info": {
+    "0.0": { "a": [["Tun", "Gerade stehen, Hand aufs Herz, brüllen wie ein Löwe"], ["Tun", "Ritterschlag mit der Hand"], ["Weiter", "„Alle sind Ritter, los!“ tippen"], ["Bekommen", "Zutat 1 fliegt in den Kessel im Zauberbuch"]] },
+    "w1": { "a": [["Tun", "Zum Burggraben laufen"]], "c": [["Tun", "In den Flur gehen"]] },
+    "1.0": { "a": [["Tun", "Über eine breite Fuge oder einen Schatten springen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]], "c": [["Tun", "Über die Türschwelle springen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]] },
+    "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"], ["Bekommen", "Zutat 3 fliegt in den Kessel im Zauberbuch"]] },
+    "3.0": { "a": [["Finden", "Irgendetwas Rotes"], ["Weiter", "„Gefunden“ tippen"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
+    "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Tun", "Auf das Zauberbuch pusten"], ["Weiter", "„Wind gefangen!“ tippen"], ["Bekommen", "Zutat 5 fliegt in den Kessel im Zauberbuch"]] },
+    "5.0": { "a": [["Tun", "Jedes Kind flüstert ins Zauberbuch: „Feuer, komm zurück.“"], ["Weiter", "„Alle haben geflüstert“ tippen"], ["Bekommen", "Zutat 6 fliegt in den Kessel im Zauberbuch"]] },
+    "6.0": { "a": [["Tun", "Jedes Kind rührt einmal mit dem Finger in der Luft"], ["Weiter", "„Fertig gerührt“ tippen"]] },
+    "6.1": { "a": [["Tun", "Blasen aus Luft fangen"], ["Weiter", "„Alle Blasen gefangen“ tippen"]] },
+    "6.4": { "a": [["Tun", "Hände vor das Feuer im Zauberbuch halten"], ["Weiter", "„Das Feuer brennt!“ tippen"]] },
+    "ende": { "a": [["Tun", "Hände am Feuer wärmen"]] }
+   }
+  },
+  "kauf": {
+   "kurz": "Alles bestellt. Nichts basteln.",
+   "utensilien": ["u0", "u1", "u2", "u3", "u4"],
+   "neu": [],
+   "haus": [
+    { "x": "Tablet, startklar", "wofuer": "Das Zauberbuch für die ganze Tour" },
+    { "x": "Kochlöffel", "wofuer": "Station 1 und 7" },
+    { "x": "Kochtopf als Kessel", "wofuer": "Alle Stationen" },
+    { "x": "Blaues Handtuch", "wofuer": "Station 2 drinnen", "nur": ["c"] },
+    { "x": "Decke oder Laub über dem Schatz", "wofuer": "Station 7: das Versteck" }
+   ],
+   "basteln": [],
+   "spiel": {}
+  },
+  "gemischt": {
+   "kurz": "Je Station wählen: bestellen oder nur mit dem Tablet.",
+   "stationen": [
+    { "s": 1, "kauf": ["u0", "u2"] },
+    { "s": 2, "kauf": ["u1", "u2"] },
+    { "s": 3, "kauf": ["u2"] },
+    { "s": 4, "kauf": ["u2"] },
+    { "s": 5, "kauf": ["u2"] },
+    { "s": 6, "kauf": ["u2"] },
+    { "s": 7, "kauf": ["u3", "u4"] }
+   ]
+  }
+ }
+}
