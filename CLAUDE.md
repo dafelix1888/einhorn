@@ -27,7 +27,7 @@ Ein Wort je Sache, in allen Bildschirmtexten der App (nicht in gesprochenen Sät
 | Was die Kinder spielen, das Abenteuer als Ganzes | Schatzsuche | Schnitzeljagd, Jagd (Schnitzeljagd nur auf Landingpage und Themenseiten, wegen Suchmaschinen) |
 | Der Weg am Partytag mit den 7 Stationen | Tour | Jagd, Runde |
 | Einmal vorher ablaufen, mit dem Gerät der Tour | Generalprobe | Probelauf, Route ablaufen |
-| Das Gerät, auf dem die Kinder spielen | Tablet (in der Geschichte: Spiegel) | Spiel-Gerät, iPad |
+| Das Gerät, auf dem die Kinder spielen | Tablet (in der Geschichte: Spiegel, Fernrohr, Lupe) | Spiel-Gerät, iPad |
 | Menü für Eltern im Spiel | „Erwachsene“ → „Einrichten“ | Elternbereich |
 | Was gekauft oder von zu Hause genommen wird | Material („Material besorgen“, im Spiel „Besorgen“) | Einkaufsliste, Bestellliste |
 | Was vorher gebastelt oder gedruckt wird | Basteln („Basteln und drucken“) | Bastelliste |
