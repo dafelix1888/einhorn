@@ -275,7 +275,7 @@
   ablauf();
   if(window.Einfuehrung) Einfuehrung.anbieten({ziel:document.querySelector('.start'), wo:'bereit', ort:draussen?'draussen':'drinnen'});   // UNICORN-39: einmal anbieten, leicht zu überspringen; das Spiel bietet sie danach noch einmal an
   fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){
-    tour=t; soSpielt(); zeichnen(); standPruefen(); ohneNetzPruefen(); akkuPruefen(); if(draussen) gps();
+    tour=t; if(window.Einfuehrung) Einfuehrung.thema(t); soSpielt(); zeichnen(); standPruefen(); ohneNetzPruefen(); akkuPruefen(); if(draussen) gps();
   })['catch'](function(){ $('liste').innerHTML='<p style="padding:12px 0">Thema lässt sich nicht laden. Einmal mit Netz öffnen.</p>'; });
 })();
 </script>

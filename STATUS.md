@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**7. Dezember, Lauf 05:13-7xuc:** UNICORN-16: Einführung, Hilfe und Tipps für Erwachsene (`einfuehrung.js`) nennen Figur und Gerät des Themas. Platzhalter `{figur}`, `{geraet}`, `{geraetNom}`, `{geraetAkk}`, `{geraetDat}`, `{geraetPron}` aus `Einfuehrung.thema(tour)` (Hauptfigur, `spiel.geraet`, Artikel aus `spiel.geraetDer`); aufgerufen in spiel, party, bereit. Ohne Aufruf Funkel und Spiegel wie bisher. Piraten: „Käpt’n Kringel sprechen lassen“, „unter dem Fernrohr“, „macht es still“. Test in `tests/einfuehrung.test.cjs`. Service Worker v251.
+
 **6. Dezember, Lauf 13:13-tqwu:** UNICORN-267 (Piraten Teil 6, vorgezogen): Das Gerät in der Geschichte kommt aus dem Thema. tour.json `spiel.geraet` und `spiel.geraetDer` (Piraten: „Fernrohr“, „Das Fernrohr“), ohne Angabe „Spiegel“. Spiel-Knopf „Fernrohr aufwecken“, „Das Fernrohr schläft“, Hinweise und Erwachsenen-Texte (`data-t="geraetNom"`/`"geraetAkk"`). Einhorn unverändert. Test `tests/geraet-thema.test.cjs`. UNICORN-260: zählt bis 12.12. von selbst, Auswertung ab 13.12. Service Worker v250.
 
 **6. Dezember, Lauf 11:13-vgug:** UNICORN-16 (Namens-Sätze generisch, Rest): Meldung bei gesperrtem Namen nennt die Hauptfigur des Themas („Diesen Namen kann Käpt’n Kringel leider nicht sagen.“). `NamenKern.pruefeName(s, wofuer, figur)`, ohne Figur weiter Funkel; Server `namen` ruft ohne Figur auf (App prüft vorher, kein Einspielen nötig). Beide Kopien von `namen-kern.js` gleich. UNICORN-81/82: Seiten unter `ideen/` warten auf Marketer, weil die geplante Aufgabe das Repo `Marketer` nicht lesen darf. Service Worker v249.

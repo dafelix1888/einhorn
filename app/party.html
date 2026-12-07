@@ -1071,7 +1071,7 @@
   }
 
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
-    tour=r[0]; info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{};   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
+    tour=r[0]; if(window.Einfuehrung) Einfuehrung.thema(tour); info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{};   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
     if(!Erzaehler.gibt(tour)){ FOLGE=FOLGE.filter(function(x){ return x!=='erz'; }); SCHRITTE=FOLGE.length; }
     party=Party.lesen(thema);
     if(party && party.fremd && !q.has('neu')) fremdAnsicht();

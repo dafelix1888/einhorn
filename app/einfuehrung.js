@@ -27,27 +27,38 @@
       text:'Im Menü auf „Ablauf“ tippen und dann einen Schritt antippen. So lasst ihr eine Station aus, holt eine nach oder geht einen Schritt zurück.',
       bild:'<div class="einf-bild b2" aria-hidden="true"><ol><li class="war"><b></b>Station 1 · Haustür</li><li class="war"><b></b>Station 2</li><li class="hier einf-ring"><b></b>Station 3<em>antippen</em></li><li><b></b>Station 4</li></ol></div>' },
     { id:'ankunft', nur:'draussen', titel:'Stationen öffnen sich von selbst', frage:'Station meldet sich zu früh',
-      text:'Am Ziel meldet der Spiegel „Angekommen!“. Die Aufgabe beginnt erst, wenn ihr „Weiter“ tippt. Kommt die Meldung ein paar Meter zu früh: in Ruhe bis zur Stelle laufen und erst dort tippen.',
+      text:'Am Ziel meldet {geraetNom} „Angekommen!“. Die Aufgabe beginnt erst, wenn ihr „Weiter“ tippt. Kommt die Meldung ein paar Meter zu früh: in Ruhe bis zur Stelle laufen und erst dort tippen.',
       bild:'<div class="einf-bild b4" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-plakette"><b>Angekommen!</b><span class="einf-voll einf-ring">Weiter</span></span></div>' },
     { id:'hand', nur:'draussen', titel:'Öffnet sich eine Station nicht?', frage:'Station öffnet sich nicht',
-      text:'Ist das GPS unsicher, fragt der Spiegel „Fast da!“ und ihr tippt „Wir sind da“. Kommt gar nichts, tippt ihr unter dem Spiegel „Station von Hand öffnen“.',
+      text:'Ist das GPS unsicher, fragt {geraetNom} „Fast da!“ und ihr tippt „Wir sind da“. Kommt gar nichts, tippt ihr unter {geraetDat} „Station von Hand öffnen“.',
       bild:'<div class="einf-bild b5" aria-hidden="true"><span class="einf-voll einf-ring">Wir sind da</span><span class="einf-knopf">Station von Hand öffnen</span></div>' },
     { id:'raum', nur:'drinnen', titel:'Drinnen öffnet ihr jede Station selbst', frage:'Station öffnen (drinnen)',
       text:'Geht zum nächsten Raum und tippt dort „Station öffnen“. Welcher Raum dran ist, zeigt der „Ablauf“ im Menü.',
       bild:'<div class="einf-bild b5" aria-hidden="true"><span class="einf-raum">Küche · Flur · Treppe</span><span class="einf-voll einf-ring">Station öffnen</span></div>' },
-    { id:'funkel', titel:'Funkel spricht, ihr gebt den Takt', frage:'Funkel spricht nicht oder soll still sein',
-      text:'Unterwegs wartet Funkel, bis ihr „Funkel sprechen lassen“ tippt. So sind erst alle Kinder da. Ein Tipp auf den Spiegel macht ihn still. Die Aufgaben liest euer Erzähler vor.',
-      bild:'<div class="einf-bild b3" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-voll einf-ring einf-unten">Funkel sprechen lassen</span></div>' }
+    { id:'funkel', titel:'{figur} spricht, ihr gebt den Takt', frage:'{figur} spricht nicht oder soll still sein',
+      text:'Unterwegs wartet {figur}, bis ihr „{figur} sprechen lassen“ tippt. So sind erst alle Kinder da. Ein Tipp auf {geraetAkk} macht {geraetPron} still. Die Aufgaben liest euer Erzähler vor.',
+      bild:'<div class="einf-bild b3" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-voll einf-ring einf-unten">{figur} sprechen lassen</span></div>' }
   ];
   // Nur in der Hilfe: was man tut, wenn etwas dauerhaft hakt
   var MEHR=[
     { id:'oft', nur:'draussen', nach:'ankunft', frage:'Stationen öffnen oft zu früh oder zu spät',
-      text:'„Erwachsene“ → „Einrichten“ → „GPS-Punkte“: Abstand auf 10 m stellen, wenn es zu früh kommt, auf 25 m, wenn es zu spät kommt. Punkte, die ihr vor Ort setzt, am besten mit dem Gerät setzen, das bei der Tour der Spiegel ist. Ein Tablet ohne Mobilfunk hat oft kein GPS. Dann besser ein Handy als Spiegel nehmen oder die Stationen von Hand öffnen.' },
+      text:'„Erwachsene“ → „Einrichten“ → „GPS-Punkte“: Abstand auf 10 m stellen, wenn es zu früh kommt, auf 25 m, wenn es zu spät kommt. Punkte, die ihr vor Ort setzt, am besten mit dem Gerät setzen, das bei der Tour {geraetNom} ist. Ein Tablet ohne Mobilfunk hat oft kein GPS. Dann besser ein Handy als {geraet} nehmen oder die Stationen von Hand öffnen.' },
     { id:'ton', frage:'Kein Ton',
       text:'Stummschalter aus und Lautstärke hoch. Danach „Noch einmal hören“ tippen.' },
     { id:'regen', nur:'draussen', frage:'Es regnet',
       text:'„Erwachsene“ → „Einrichten“ → „Spielart“ → „Drinnen“. Die Geschichte bleibt gleich, die Stationen öffnet ihr von Hand.' }
   ];
+  // Figur und Gerät des Themas (UNICORN-16). Ohne Einfuehrung.thema(tour) wie beim Einhorn: „Funkel“ und „Spiegel“.
+  var W={};
+  function thema(tour){
+    var h=((tour && tour.figuren)||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0], sp=(tour && tour.spiel)||{};
+    var ger=sp.geraet||'Spiegel', art=String(sp.geraetDer||'Der').split(' ')[0].toLowerCase();
+    W={ figur: tour ? ((h && h.name) || 'Der Spiegel') : 'Funkel', geraet:ger, geraetNom:art+' '+ger,
+        geraetAkk:({der:'den', das:'das', die:'die'}[art]||'den')+' '+ger, geraetDat:({der:'dem', das:'dem', die:'der'}[art]||'dem')+' '+ger,
+        geraetPron:({der:'ihn', das:'es', die:'sie'}[art]||'ihn') };
+  }
+  thema(null);
+  function wort(t){ return String(t==null?'':t).replace(/\{(\w+)\}/g, function(m, k){ return W[k]!=null ? W[k] : m; }); }
   function passt(k, ort){ return !k.nur || k.nur===(ort==='drinnen'?'drinnen':'draussen'); }
   function karten(ort){ return KARTEN.filter(function(k){ return passt(k, ort); }); }
   // Reihenfolge der Hilfe: erst das, was unterwegs am häufigsten hakt
@@ -165,7 +176,7 @@
     function malen(){
       var s=liste[i];
       q('einf-zaehler').textContent='Kurz erklärt · '+(i+1)+' von '+liste.length;
-      q('einf-bild').innerHTML=s.bild; q('einf-titel').textContent=s.titel; q('einf-text').textContent=s.text;
+      q('einf-bild').innerHTML=wort(s.bild); q('einf-titel').textContent=wort(s.titel); q('einf-text').textContent=wort(s.text);
       q('einf-zurueck').hidden=i===0;
       q('einf-weiter').textContent=i===liste.length-1 ? 'Los geht’s' : 'Weiter';
     }
@@ -183,7 +194,7 @@
     blatt.setAttribute('aria-labelledby','einf-hilfe-titel');
     blatt.innerHTML='<div class="einf-kopf"><h2 id="einf-hilfe-titel">Hilfe</h2><button type="button" class="einf-skip" id="einf-hilfe-zu">Schließen</button></div>'+
       '<p class="einf-text">Was ihr tut, wenn unterwegs etwas hakt.</p>'+
-      hilfeListe(opt.ort).map(function(k){ return '<details data-hilfe="'+k.id+'"><summary>'+esc(k.frage||k.titel)+'</summary><p>'+esc(k.text)+'</p></details>'; }).join('')+
+      hilfeListe(opt.ort).map(function(k){ return '<details data-hilfe="'+k.id+'"><summary>'+esc(wort(k.frage||k.titel))+'</summary><p>'+esc(wort(k.text))+'</p></details>'; }).join('')+
       '<div class="einf-fuss"><button type="button" class="einf-zurueck" id="einf-von-vorn">Einführung zeigen</button></div>';
     var zu=fenster(blatt);
     blatt.querySelector('#einf-hilfe-zu').addEventListener('click', zu);
@@ -219,7 +230,7 @@
   // ---------- Tipps: einmal je Tipp, zusammen abschaltbar ----------
   var TIPP={
     start:{pfeil:true, text:'Über „Erwachsene“ springt ihr mit „Ablauf“ zu jedem Schritt. Unter „Hilfe“ steht, was ihr tut, wenn etwas hakt.'},
-    unterwegs:{text:'Öffnet sich die Station am Ziel nicht von selbst, tippt ihr unter dem Spiegel „Station von Hand öffnen“.'}
+    unterwegs:{text:'Öffnet sich die Station am Ziel nicht von selbst, tippt ihr unter {geraetDat} „Station von Hand öffnen“.'}
   };
   function gezeigt(){ try{ return JSON.parse(lies(TIPPS)||'{}')||{}; }catch(e){ return {}; } }
   function tippsAn(){ return !lies(AUS); }
@@ -234,7 +245,7 @@
     var t=TIPP[id]; if(!t || tippEl || offen || !tippOffen(id)) return false;
     tippMerken(id); stil();
     var b=el('div','einf einf-tipp'+(t.pfeil?' pfeil':'')); b.id='einf-tipp'; b.setAttribute('role','status'); b.setAttribute('data-tipp', id);
-    b.innerHTML='<b>Für Erwachsene:</b> '+esc(t.text)+'<div class="einf-tz"><button type="button" id="einf-tipp-zu">Verstanden</button><button type="button" id="einf-tipp-aus">Keine Tipps mehr</button></div>';
+    b.innerHTML='<b>Für Erwachsene:</b> '+esc(wort(t.text))+'<div class="einf-tz"><button type="button" id="einf-tipp-zu">Verstanden</button><button type="button" id="einf-tipp-aus">Keine Tipps mehr</button></div>';
     document.body.appendChild(b); tippEl=b;
     b.querySelector('#einf-tipp-zu').addEventListener('click', tippWeg);
     b.querySelector('#einf-tipp-aus').addEventListener('click', function(){ tippsSetzen(false); try{ document.dispatchEvent(new CustomEvent('einfuehrung', {detail:{tipps:false}})); }catch(e){} });
@@ -245,6 +256,6 @@
   // Beim Spielstart: Angebot weg, die Einführung gilt als erledigt, dazu einmal der Tipp unter „Erwachsene“
   function hinweis(){ angebotWeg(); setz(GESEHEN); return tipp('start'); }
 
-  window.Einfuehrung={ zeigen:zeigen, hilfe:hilfe, anbieten:anbieten, angebotWeg:angebotWeg, hinweis:hinweis, tipp:tipp, tippWeg:tippWeg, tippOffen:tippOffen, tippMerken:tippMerken, tippsAn:tippsAn, tippsSetzen:tippsSetzen,
+  window.Einfuehrung={ thema:thema, zeigen:zeigen, hilfe:hilfe, anbieten:anbieten, angebotWeg:angebotWeg, hinweis:hinweis, tipp:tipp, tippWeg:tippWeg, tippOffen:tippOffen, tippMerken:tippMerken, tippsAn:tippsAn, tippsSetzen:tippsSetzen,
     karten:karten, hilfeListe:hilfeListe, gesehen:function(){ return !!lies(GESEHEN); }, ruhig:ruhig };
 })();
