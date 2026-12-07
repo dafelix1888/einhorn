@@ -170,10 +170,10 @@
    "id": "ritter",
    "status": "bald",
    "titel": "Der Drache ohne Feuer",
-   "untertitel": "Ein Ritter-Abenteuer",
+   "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
    "held": "Drache Dodo",
-   "kurz": "Drache Dodo kann kein Feuer mehr spucken. Die Ritter-Gruppe besteht Mutproben und braut ihm einen Zaubertrank.",
-   "alter": "5 bis 9 Jahre",
+   "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für den Feuer-Trank und finden heraus, was Dodo wirklich fehlt.",
+   "alter": "4 bis 8 Jahre",
    "altersgruppen": [
     "3-6",
     "6-10"

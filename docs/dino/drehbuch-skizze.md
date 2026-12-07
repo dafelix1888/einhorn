@@ -150,7 +150,7 @@ Jede Aufgabe geht ohne Lesen: Die Professorin sagt sie an, die Lupe zeigt ein Bi
 
 | Was | Wofür | Voll digital | Komplett-Kauf |
 | --- | --- | --- | --- |
-| Tablet oder Handy, startklar | die Lupe, ganze Tour | ja | ja |
+| Tablet, startklar | die Lupe, ganze Tour | ja | ja |
 | Forscher-Sticker, je Kind einer | Station 1 | nein, Team-Foto in der Lupe | kaufen |
 | Straßenkreide | Station 2, Spuren | nein | kaufen |
 | Sieben Farnblätter aus Filz oder Stoff | alle Stationen, Nest | nein, in der Lupe | kaufen |
