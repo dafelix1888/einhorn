@@ -1040,6 +1040,7 @@
   ],
   "ende": 55
  },
+ "fortschritt": {"wegFett": "Die Schatzkarte ist zerrissen!", "wegSatz": "Mit jedem Schritt findet ihr einen Kartenfetzen.", "neu": "Wieder ein Kartenfetzen!", "teil": "Kartenfetzen", "teile": "Kartenfetzen", "stand": "{f} von {l} Kartenfetzen sind da.", "dann": "ist die Schatzkarte wieder ganz", "da": "Die Schatzkarte ist wieder ganz", "alle": "Alle Kartenfetzen sind da!"},
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht mein Fernrohr auf und führt euch zu sieben Stationen.",
   "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Für jeden Matrosen ein Goldtaler, und einer für Kniffel!",

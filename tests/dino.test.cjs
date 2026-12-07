@@ -109,8 +109,8 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
   const party=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.dino')||'null'));
   ok(party && party.thema==='dino' && party.kind && party.kind.name==='Mia', 'Party gespeichert');
   const pat=await p.evaluate(()=>document.body.innerText);
-  // Die Kopf-Karte der Party spricht noch bei jedem Thema vom Regenbogen: UNICORN-280. Ist das gebaut, hier FREMD nehmen.
-  ok(!/Funkel|Einhorn|Kringel|Pirat|Fernrohr|Spiegel/.test(pat) && !FALSCH.test(pat), 'Party-Übersicht: nichts aus anderen Themen (Regenbogen: UNICORN-280), „Lupe“ mit richtigem Artikel');
+  // Die Kopf-Karte der Party nimmt ihren Satz aus dem Thema (UNICORN-280).
+  ok(!FREMD.test(pat) && !/\bB[oö]gen\b/.test(pat) && !FALSCH.test(pat) && pat.includes('Das Nest ist noch leer!'), 'Party-Übersicht: eigener Satz zum Fortschritt, nichts aus anderen Themen, kein Regenbogen, „Lupe“ mit richtigem Artikel');
   await p.goto(B+'party.html?thema=dino#s-bestellen'); await p.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await p.waitForTimeout(500);
   const mt=await p.evaluate(()=>document.body.innerText);
   ok(/Forscher-Sticker/.test(mt) && /Dino-Ei/.test(mt), 'Party, Material besorgen: Dino-Material');

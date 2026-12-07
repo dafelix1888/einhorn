@@ -542,6 +542,18 @@
     gefeiert=-1; rueckmeldungZeigen(); feldPassen(); gaesteLaden();
     vgStandZeigen(); vgBeobachten();
   }
+  // Fortschritt in Worten je Thema (UNICORN-280). Felder: wegFett, wegSatz (noch nichts erledigt), neu (gerade ein Schritt geschafft),
+  // teil/teile („Noch 1 Kartenfetzen“), stand mit {f} und {l}, dann („…, dann ist die Karte wieder ganz“), da (ganzer Satz), alle.
+  var NEUTRAL={wegFett:'Noch {l} Schritte bis zur Party.', wegSatz:'Fangt an, womit ihr wollt. Nichts ist gesperrt.', neu:'Geschafft!', teil:'Schritt', teile:'Schritte',
+    stand:'{f} von {l} Schritten erledigt.', dann:'ist alles vorbereitet', da:'Alles ist vorbereitet', alle:'Alles vorbereitet!'};
+  function fortschrittSatz(F, vorbei, geradeEben, fertig, rest, alleN){
+    var t=function(x){ return esc(String(x||'').replace('{f}', fertig).replace('{l}', alleN)); }, noch='Noch '+rest+' '+t(rest===1?F.teil:F.teile);
+    if(vorbei) return '<b>Gefeiert!</b>'+(F===NEUTRAL ? '' : ' '+t(F.da)+'.');
+    if(geradeEben) return '<b>'+t(F.neu)+'</b> '+(rest ? noch+', dann '+t(F.dann)+'.' : t(F.da)+'.');
+    if(!fertig) return '<b>'+t(F.wegFett)+'</b> '+t(F.wegSatz);
+    if(rest) return '<b>'+t(F.stand)+'</b> '+noch+', dann '+t(F.dann)+'.';
+    return '<b>'+t(F.alle)+'</b> Am Partytag öffnet ihr nur noch „Startklar“.';
+  }
   // Regenbogen: außen der erste Schritt, innen der Partytag. Erledigte Bögen leuchten, der neueste zeichnet sich ein.
   function bogen(l, alle){
     return '<svg viewBox="0 0 160 88" aria-hidden="true">'+l.map(function(a, i){
@@ -561,7 +573,9 @@
     if(vorbei) h+='<section class="jetzt-karte" id="nach-der-party" aria-label="Nach der Party" style="margin-bottom:14px"><div class="marke">Nach der Party</div><h2>Danke an die Gäste</h2>'+
       '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
       '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>';
-    var satz = vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+(rest===1?' Bogen':' Bögen')+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')
+    // Der Satz zum Fortschritt kommt aus dem Thema (UNICORN-280): tour.fortschritt. Einhorn bleibt beim Regenbogen, ohne Angabe ein neutraler Satz.
+    var FS=tour.id==='einhorn' ? null : (tour.fortschritt || NEUTRAL);
+    var satz = FS ? fortschrittSatz(FS, vorbei, gefeiert>=0, fertig, rest, l.length) : vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+(rest===1?' Bogen':' Bögen')+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')
       : !fertig ? '<b>'+wessen+' Regenbogen ist weg!</b> Mit jedem Schritt holt ihr einen Bogen zurück.'
       : rest ? '<b>'+fertig+' von '+l.length+' Bögen leuchten.</b> Noch '+rest+', dann ist '+wessen+' Regenbogen wieder da.'
       : '<b>Alle Bögen leuchten!</b> Am Partytag öffnet ihr nur noch „Startklar“.';

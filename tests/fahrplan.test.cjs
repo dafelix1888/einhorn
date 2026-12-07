@@ -26,9 +26,11 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   for(const [name, vp, wo] of [['Handy',HANDY,'.handy'],['Rechner',RECHNER,'.desk']]){
     const p=await neu(vp, {});
     const w=await leiste(p, wo, 'wichtel'), e=await leiste(p, wo, 'einhorn');
-    ok(w && w.map(x=>x.t).join(',')==='Auswahl,Material-Weg,Zeitplan,Material,Vorbereiten,Geschichten', name+', neu: Wichtel mit sechs Schritten in fester Reihenfolge');
-    ok(w && w.every(x=>/^wichtel\.html#/.test(x.link)) && w[0].dran && !w.some(x=>x.fertig), name+', neu: jeder Wichtel-Schritt ist ein Link, „Auswahl“ ist dran');
-    ok(e && e.map(x=>x.t).join(',')==='Route,Party,Material,Einladung,Basteln,Tablet,Partytag', name+', neu: Schatzsuche mit Route, Party und den Party-Schritten');
+    ok(w && w.map(x=>x.t).join(',')==='Auswahl,Material-Weg,Zeitplan,Material,Vorbereiten,Geschichten,Abschluss', name+', neu: Wichtel mit sieben Schritten in fester Reihenfolge, am Ende „Abschluss“ (HPM-2 A2)');
+    ok(w && w[0].link==='wichtel.html#auswahl' && w[0].dran && w.slice(1).every(x=>!x.link) && !w.some(x=>x.fertig), name+', neu: ohne Auswahl ist nur „Auswahl“ tippbar, der Rest ist Vorschau (HPM-8)');
+    ok(e && e.map(x=>x.t).join(',')==='Route,Party,Material,Einladung,Basteln,Tablet,Partytag,Abschluss', name+', neu: Schatzsuche mit Route, Party, den Party-Schritten und „Abschluss“');
+    ok(await p.evaluate(a=>[...document.querySelectorAll(a+' .fp-stand')].map(x=>x.textContent).join('|'), wo)==='Schritt 1 von 7|Schritt 1 von 8', name+', neu: „Schritt 1 von 7“ und „Schritt 1 von 8“ stehen an der Leiste');
+    ok(await p.evaluate(a=>{ const x=document.querySelector(a+' .fp-stand'); return !!x && (getComputedStyle(x).display!=='none')===(window.innerWidth<=640); }, wo), name+': „Schritt n von m“ ist nur am Handy zu sehen');
     ok(e && e[0].link==='planer.html?thema=einhorn' && e[0].dran && e.slice(1).every(x=>!x.link), name+', neu: nur „Route“ ist tippbar, der Rest ist Vorschau');
     ok(w && e && w.concat(e).every(x=>x.h>=44), name+': jeder Schritt mindestens 44 px hoch');
     ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), name+': kein seitliches Scrollen der Seite');
@@ -38,7 +40,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // 2. Route geplant, Wichtel fertig gespielt
   let p=await neu(RECHNER, {'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3,4,5,6,7,8], 'sj.plan.einhorn':plan});
   let w=await leiste(p, '.desk', 'wichtel'), e=await leiste(p, '.desk', 'einhorn');
-  ok(w.every(x=>x.fertig) && !w.some(x=>x.dran), 'Alle Geschichten gespielt: jeder Wichtel-Schritt hat den Haken');
+  ok(w.slice(0,6).every(x=>x.fertig) && w[6].dran && w[6].link==='wichtel.html#vorbereiten', 'Alle Geschichten gespielt: sechs Haken, „Abschluss“ ist dran und führt zur Schluss-Karte');
   ok(e[0].fertig && e[1].dran && e[1].link==='party.html?thema=einhorn' && e.slice(2).every(x=>!x.link), 'Route geplant: „Route“ erledigt, „Party“ ist dran und tippbar');
   ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .produkt'); return !!k && /Weiter zur Party/.test(k.textContent) && /Route geplant/.test(k.textContent); }), 'Rechner: Karte der Schatzsuche mit Stand und Hauptknopf „Weiter zur Party“');
   ok(await p.evaluate(()=>{ const h=[...document.querySelectorAll('.desk h2.abschnitt')].map(x=>x.textContent); return h.indexOf('Alle Abenteuer')>=0 && h.indexOf('Alle Abenteuer')<h.indexOf('Charaktere'); }), 'Rechner: „Alle Abenteuer“ steht vor „Charaktere“');
@@ -50,11 +52,24 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   p=await neu(HANDY, mitte);
   w=await leiste(p, '.handy', 'wichtel'); e=await leiste(p, '.handy .meine', 'einhorn');
   ok(w.slice(0,4).every(x=>x.fertig) && w[4].dran && w[5].link==='wichtel.html#geschichte-4', 'Wichtel mitten drin: vier Haken, „Vorbereiten“ dran, „Geschichten“ führt zur nächsten (4)');
-  ok(e && e.length===6 && e.map(x=>x.t).join(',')==='Material,Einladung,Route,Basteln,Tablet,Partytag' && e.every(x=>/^party\.html\?thema=einhorn#/.test(x.link)), 'Mit Party: sechs Schritte in „Eure Party“, jeder ein Link');
+  ok(e && e.length===7 && e.map(x=>x.t).join(',')==='Material,Einladung,Route,Basteln,Tablet,Partytag,Abschluss' && e.slice(0,6).every(x=>/^party\.html\?thema=einhorn#/.test(x.link)) && !e[6].link, 'Mit Party: sechs Schritte in „Eure Party“ als Link, „Abschluss“ vor dem Partytag nur Vorschau');
+  ok(w[6].t==='Abschluss' && !w[6].link, 'Wichtel mitten drin: „Abschluss“ ist Vorschau, bis alles gespielt ist');
   ok(e.filter(x=>x.dran).length===1 && await p.locator('.handy .meine .fahrplan [aria-current="step"]').count()===1, 'Mit Party: genau ein Schritt ist dran (aria-current)');
   ok(await p.evaluate(()=>{ const ol=document.querySelector('.handy .fahrplan[data-welt="wichtel"] ol'), dr=ol.querySelector('.dran').getBoundingClientRect(), r=ol.getBoundingClientRect(); return dr.left>=r.left-1 && dr.right<=r.right+1; }), 'Handy: Der Schritt, der dran ist, steht im Bild');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy, mitten drin: kein seitliches Scrollen der Seite');
-  const links=w.map(x=>x.link).concat(e.map(x=>x.link));
+  const links=w.map(x=>x.link).concat(e.map(x=>x.link)).filter(Boolean);
+  await p.close();
+
+  // 3b. Nach dem Partytag führt „Abschluss“ zur Party-Übersicht („Gefeiert“, Danke-Link)
+  const gestern=new Date(Date.now()-3*86400000).toISOString().slice(0,10);
+  p=await neu(HANDY, {'sj.party.einhorn':Object.assign({}, party, {datum:gestern}), 'sj.plan.einhorn':plan});
+  e=await leiste(p, '.handy .meine', 'einhorn');
+  ok(e[6].link==='party.html?thema=einhorn' && e[6].dran && e.filter(x=>x.dran).length===1, 'Nach dem Partytag: „Abschluss“ ist dran und führt zur Party');
+  await p.close();
+  // 3c. Wichtel begonnen (Schritt 2, noch kein Zeitplan): alle Schritte bis „Geschichten“ tippbar
+  p=await neu(HANDY, {'sj.wichtel':{schritt:2}});
+  w=await leiste(p, '.handy', 'wichtel');
+  ok(w.slice(0,6).every(x=>/^wichtel\.html#/.test(x.link)) && w[1].dran && w[0].fertig, 'Wichtel begonnen: Schritte tippbar, „Material-Weg“ dran');
   await p.close();
 
   // 4. Jeder Link landet im richtigen Schritt (ein Tipp von der Übersicht, HPM-2 A0)

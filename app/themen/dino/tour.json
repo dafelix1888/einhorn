@@ -220,6 +220,7 @@
   { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "hinweis": "Link folgt." }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
+ "fortschritt": {"wegFett": "Das Nest ist noch leer!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
   "ende": "Mein Ei war nie gestohlen. Es hat nur gefroren. Und ihr habt es warm gemacht! Zusammen ist es am wärmsten.",

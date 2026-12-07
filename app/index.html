@@ -58,7 +58,9 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .produkt small{color:var(--leise);font-size:.8rem}
 .fahrplan{border-top:1px solid var(--linie);padding:6px 8px}
 .fp-karte.solo .fahrplan{border-top:0}
-.fp-zeile{margin:0;padding:0 16px 12px;color:var(--leise);font-size:.84rem}
+.fp-stand{margin:0;padding:4px 10px 0;color:var(--leise);font-size:.8rem;line-height:1.3}
+.meine .fp-stand{padding-left:8px}
+.meine .fp-stand{display:none}   /* steht schon oben in der Karte („Schritt 1 von 7“) */
 .fahrplan ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .fahrplan ol::-webkit-scrollbar{display:none}
 .fahrplan li{flex:0 0 auto}
@@ -75,7 +77,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
 .fp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .meine .fahrplan{border-top:0;padding:10px 0 0;margin:0 -6px}
 .fp-karte a:focus-visible,.fahrplan a:focus-visible{outline-offset:-3px}
-@media (min-width:641px){ .fahrplan ol{flex-wrap:wrap;overflow:visible;gap:2px} .fp{padding:0 10px 0 6px;gap:6px;font-size:.87rem} .fp i{flex-basis:24px;width:24px;height:24px} }
+@media (min-width:641px){ .fp-stand{display:none} .fahrplan ol{flex-wrap:wrap;overflow:visible;gap:2px} .fp{padding:0 10px 0 6px;gap:6px;font-size:.87rem} .fp i{flex-basis:24px;width:24px;height:24px} }
 .meine .fp.dran,.meine a.fp:hover{background:rgba(0,0,0,.28)}
 .kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px}
 @media (max-width:520px){ .kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px} .inhalt{padding:16px} }
@@ -425,26 +427,30 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     if(t.id==='wichtel'){
       var w=lies('sj.wichtel')||{}, g=lies('sj.wichtel.gespielt')||[], s=Math.min(6, +w.schritt||0), alle=g.length>=8, st=null;
       try{ st=window.WichtelKern && WichtelKern.stand ? WichtelKern.stand(w, g, heuteIso()) : null; }catch(e){}
-      var nr=(st && st.naechste) || 1;
+      var nr=(st && st.naechste) || 1, begonnen=s>0 || g.length>0;   // ohne Auswahl auf dem Gerät ist nur „Auswahl“ tippbar (HPM-8)
       return [['Auswahl','auswahl'],['Material-Weg','material-weg'],['Zeitplan','zeitplan'],['Material','material'],['Vorbereiten','vorbereiten'],['Geschichten','geschichte-'+nr]].map(function(x, i){
-        var n=i+1; return {titel:x[0], link:'wichtel.html#'+x[1], fertig:alle || (n<6 && n<s), dran:!alle && n===Math.max(1, s)};
-      });
+        var n=i+1; return {titel:x[0], link:begonnen || n===1 ? 'wichtel.html#'+x[1] : '', fertig:alle || (n<6 && n<s), dran:!alle && n===Math.max(1, s)};
+      }).concat([{titel:'Abschluss', link:alle?'wichtel.html#vorbereiten':'', fertig:alle && !!lies('sj.wichtel.feedback'), dran:alle && !lies('sj.wichtel.feedback')}]);   // Schluss-Karte steht oben in „Vorbereiten“ (UNICORN-220)
     }
     if(!hatTour(t) || !TOUR[t.id]) return [];
     var pa=party(t.id), pl=plan(t.id);
     if(pa){
       var l=Party.aufgaben(pa, TOUR[t.id], pl), n=Party.naechste(l);
-      return l.map(function(a){ return {titel:FP_PARTY[a.id] || (a.id==='route' ? (pa.ort==='drinnen'?'Räume':'Route') : a.titel), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n}; });
+      var tage=Party.tageBis(pa), vorbei=tage!=null && tage<0;   // nach dem Partytag: Party-Übersicht mit „Gefeiert“, Danke-Link und Feedback
+      return l.map(function(a){ return {titel:FP_PARTY[a.id] || (a.id==='route' ? (pa.ort==='drinnen'?'Räume':'Route') : a.titel), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n && !vorbei}; })
+        .concat([{titel:'Abschluss', link:vorbei?'party.html?thema='+t.id:'', dran:vorbei}]);
     }
     return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl, dran:!pl}, {titel:'Party', link:pl?'party.html?thema='+t.id:'', dran:!!pl}]
-      .concat(['Material','Einladung','Basteln','Tablet','Partytag'].map(function(x){ return {titel:x}; }));
+      .concat(['Material','Einladung','Basteln','Tablet','Partytag','Abschluss'].map(function(x){ return {titel:x}; }));
   }
   function fahrplan(t){
     var l=t ? schritte(t) : []; if(!l.length) return '';
-    return '<nav class="fahrplan" data-welt="'+t.id+'" aria-label="Schritte: '+esc(t.titel)+'"><ol>'+l.map(function(x, i){
+    var dr=-1; l.forEach(function(x, i){ if(x.dran && dr<0) dr=i; });
+    var wo=dr>=0 ? 'Schritt '+(dr+1)+' von '+l.length : l.every(function(x){ return x.fertig; }) ? 'Alle '+l.length+' Schritte erledigt' : '';   // am Handy sieht man nur zweieinhalb Schritte (HPM-8, A7)
+    return '<nav class="fahrplan" data-welt="'+t.id+'" aria-label="Schritte: '+esc(t.titel)+'">'+(wo?'<p class="fp-stand">'+wo+'</p>':'')+'<ol>'+l.map(function(x, i){
       var kl='fp'+(x.fertig?' fertig':'')+(x.dran?' dran':''), innen='<i>'+(x.fertig?HAKEN:(i+1))+'</i>'+esc(x.titel);
       return '<li>'+(x.link ? '<a class="'+kl+'" href="'+esc(x.link)+'"'+(x.dran?' aria-current="step"':'')+'>'+innen+(x.fertig?'<span class="sr">, erledigt</span>':'')+'</a>'
-        : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt nach „Party“</span></span>')+'</li>'; }).join('')+'</ol></nav>';
+        : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>'; }).join('')+'</ol></nav>';
   }
   // Karte mit Fahrplan darunter. Die Saison-Kachel bleibt, wie sie ist (a.saison), und bekommt nur den Rahmen und die Leiste.
   function mitFahrplan(karte, t){ var f=fahrplan(t); return karte && f ? '<div class="fp-karte">'+karte+f+'</div>' : karte; }
@@ -524,7 +530,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       h+='<section class="meine" data-welt="'+tp.id+'" aria-label="Eure Party"><div class="m-oben"><h2>Eure Party</h2><span class="m-status'+(n&&tage!==0?'':' gut')+'">'+status+'</span></div>'+
         '<a class="m-kopf" href="party.html?thema='+tp.id+'">'+miniBogen(l)+'<span style="min-width:0"><b>'+esc(partyName(pa))+'</b>'+
         '<span class="unter0">'+esc(Party.datumText(Party.datum(pa)))+' · '+esc(pa.start)+' Uhr</span></span></a>'+
-        '<div class="m-chips"><span>'+esc(countdown(pa))+'</span><span>'+fertig+' von '+l.length+' Schritten</span><span id="m-gaeste"'+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
+        '<div class="m-chips"><span>'+esc(countdown(pa))+'</span><span>'+(n && !(tage<0) ? 'Schritt '+(l.indexOf(n)+1)+' von '+(l.length+1) : fertig+' von '+l.length+' Schritten')+'</span><span id="m-gaeste"'+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
         '<a class="voll m-weiter" href="party.html?thema='+tp.id+'">'+(tage!=null && tage<0 ? 'Zur Party' : fertig ? 'Weiter planen' : 'Los geht’s')+'</a>'+
         (n && !(tage<0) ? '<a class="dran0" href="party.html?thema='+tp.id+'#'+schrittAnker(n.id)+'"><span><em>Als Nächstes:</em> <b style="display:inline">'+esc(n.titel)+'</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '')+
         fahrplan(tp)+
@@ -544,7 +550,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
         (t.preis?'<span class="frei">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
         '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+ziel(t.id)+'">'+(pa2?'Zur Party':'Party planen')+'</a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, 21 Sek.</span>':'')+'</div></div></section>'+
-        '<div class="fp-karte solo">'+fahrplan(t)+'<p class="fp-zeile">Planen: etwa 15 Min. · Abenteuer: '+(tour.dauer&&tour.dauer.minuten||t.minuten)+' Min.</p></div>';
+        '<div class="fp-karte solo">'+fahrplan(t)+'</div>';
     }
     // Weitere spielbare Abenteuer (Wichtel, UNICORN-183) kompakt darunter, mit Stand; ein Tipp führt hinein.
     var weitere=THEMEN.filter(function(x){ return verfuegbar(x) && x!==t && !(tp && x===tp) && !inSaison(x); });
