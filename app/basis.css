@@ -50,6 +50,24 @@
   color-scheme:light;
 }
 
+/* ---------- Farben: Piraten (UNICORN-246): Nachtmeer mit Türkis ----------
+   Schalter: <html data-thema="piraten">, gesetzt von app/welt.js aus ?thema=piraten. Dunkel wie Einhorn, nur Blaugrün statt Lila. */
+[data-thema="piraten"]{
+  --bg:#08141C; --panel:#0D1C26; --karte:#122530; --hover:#1B3341; --linie:#25404F;
+  --text:#F1F7F9; --leise:#A6BAC4; --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A;
+  --gut:#4ADE80; --auf-gut:#062B12; --achtung:#FACC15; --auf-achtung:#3A2A00; --fehler:#F87171;
+  --hinweis-bg:color-mix(in srgb,#5CCFDD 14%,#122530);
+  --gewaehlt-bg:color-mix(in srgb,#5CCFDD 14%,#122530);
+  --rand:#A6BAC4;
+  --buehne:#08141C;
+  --schatten-knopf:0 2px 10px rgba(0,0,0,.4);
+  --schatten-dialog:0 14px 34px rgba(0,0,0,.5);
+  --schrift-geschichte:"Baloo 2","Trebuchet MS","Avenir Next",sans-serif;
+  color-scheme:dark;
+}
+/* Grund ab dem ersten Bild: schlägt die feste Einhorn-Farbe im Kopf der Seiten */
+@media screen{ html[data-thema="piraten"]{background:var(--bg)} }
+
 /* ---------- Plattform-Rahmen (UNICORN-203, HPM-2 C0): Übersicht, Konto, Rechtliches in neutralem Graphit ----------
    Schalter: <html data-thema="plattform">. Farbe kommt nur vom Schatzweg-Ring und von den Kacheln der Abenteuer:
    Was zu einem Abenteuer gehört (Kachel, Bühne, „Deine Party“, Seite des Abenteuers), trägt data-welt="<id>" und bekommt dessen Akzent. */
@@ -60,6 +78,7 @@
 }
 [data-thema="plattform"] [data-welt="einhorn"]{ --akzent:#A78BFA; --akzent-tief:#7C5BD6; --auf-akzent:#160C2B; }
 [data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05; }
+[data-thema="plattform"] [data-welt="piraten"]{ --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A; }
 
 /* ---------- Look „Winternacht“ (UNICORN-198, HPM-4): warme Nacht mit Kerzenlicht für Wichtel ----------
    Schalter: <html data-thema="wichtel" data-look="winternacht">. Ohne data-look bleibt Wichtel helles Papier (Landingpage, bis MAR-87).

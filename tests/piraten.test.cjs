@@ -251,6 +251,26 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
     await q.context().close();
   }
 
+  // Eigene Farbwelt (UNICORN-246): Nachtmeer mit Türkis auf Eltern-Seiten und im Spiel, Einhorn bleibt Lila
+  {
+    const q=await neu();
+    const welt=async (u, name)=>{ await q.goto(B+u); await q.waitForTimeout(400);
+      return q.evaluate(n=>{ const h=document.documentElement, s=getComputedStyle(h); return { thema:h.getAttribute('data-thema'), akzent:s.getPropertyValue(n).trim(), grund:getComputedStyle(document.body).backgroundColor, html:s.backgroundColor, leiste:(document.querySelector('meta[name="theme-color"]')||{}).content||'' }; }, name); };
+    for(const s of ['party.html','planer.html','bereit.html','druck.html','vorausgeher.html']){
+      const w=await welt(s+'?thema=piraten','--akzent');
+      ok(w.thema==='piraten' && w.akzent==='#5CCFDD' && w.html==='rgb(8, 20, 28)' && w.leiste==='#08141C', 'Farbwelt Piraten auf '+s+' (Akzent Türkis, Grund Nachtmeer, Leiste gleich) '+JSON.stringify(w));
+    }
+    let w=await welt('spiel.html?thema=piraten&probe=1','--magic');
+    ok(w.thema==='piraten' && w.akzent==='#5CCFDD' && w.grund==='rgb(8, 20, 28)', 'Farbwelt Piraten im Spiel '+JSON.stringify(w));
+    w=await welt('party.html?thema=einhorn','--akzent');
+    ok(w.thema===null && w.akzent==='#A78BFA' && w.leiste.toUpperCase()==='#0F0B17', 'Einhorn bleibt Lila, ohne data-thema '+JSON.stringify(w));
+    w=await welt('spiel.html?thema=einhorn&probe=1','--magic');
+    ok(w.thema===null && w.akzent==='#A78BFA', 'Einhorn im Spiel bleibt Lila '+JSON.stringify(w));
+    w=await welt('party.html?thema=probe','--akzent');
+    ok(w.thema==='probe' && w.akzent==='#A78BFA', 'Thema ohne eigene Farbwelt sieht aus wie Einhorn '+JSON.stringify(w));
+    await q.context().close();
+  }
+
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

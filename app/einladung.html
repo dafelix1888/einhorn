@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0F0B17">
 <meta name="robots" content="noindex">
 <title>Einladung · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no-repeat,var(--bg)}
@@ -90,7 +90,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   }
   function zeigenJetzt(e){
   if(!e || !e.d){ nichtDa('Der Link ist unvollständig. Bitte die Gastgeber, ihn noch einmal zu schicken.'); return; }
-  var name=String(e.n||'').slice(0,30), alter=e.a, start=new Date(e.d+'T'+(e.s||'15:00')+':00'), thema=String(e.t||'einhorn').replace(/[^a-z0-9-]/gi,'');
+  var name=String(e.n||'').slice(0,30), alter=e.a, start=new Date(e.d+'T'+(e.s||'15:00')+':00'), thema=String(e.t||'einhorn').replace(/[^a-z0-9-]/gi,''); if(window.Welt) Welt.setzen(thema);
   var datumLang=start.toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'});
   var datumKurz=start.toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'});
   var bis=e.r && new Date(e.r+'T23:59:59')>=new Date() ? new Date(e.r+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'}) : '';   // Frist schon vorbei (kurzfristige Party): weglassen
