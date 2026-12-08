@@ -393,17 +393,17 @@
    ],
    "packen": {
     "gemeinsam": [
-     { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Ritter-Sticker (Station 1)", "Kochlöffel und Kochtopf (alle Stationen)", "Zutat 1, gelb (Station 1)", "Seifenblasen (Station 7)"] },
+     { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Ritter-Sticker (Station 1)", {"x": "Kochlöffel und Kochtopf (alle Stationen)", "s": [1, 2, 3, 4, 5, 6, 7]}, "Zutat 1, gelb (Station 1)", "Seifenblasen (Station 7)"] },
      { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }
     ],
     "variante": {
-     "a": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler und Decke (Station 7)"] }, { "t": "Am Tag, vor dem Start", "items": ["Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt die Stationen 2 bis 7"] } ],
-     "c": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Blaues Handtuch (Flur)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler unter einer Decke (letzter Raum)"] }, { "t": "Am Tag", "items": ["Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Ritter-Prüfung machen"] } ]
+     "a": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler und Decke (Station 7)"] }, { "t": "Am Tag, vor dem Start", "items": [{"x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt {stationen}", "s": [2, 3, 4, 5, 6, 7]}] } ],
+     "c": [ { "t": "Packen: Vorausgeher-Tasche", "items": [{"x": "Blaues Handtuch (Flur)", "s": [2]}, "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", {"x": "Goldtaler unter einer Decke (letzter Raum)", "s": [7]}] }, { "t": "Am Tag", "items": [{"x": "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Ritter-Prüfung machen", "s": [2, 3, 4, 5, 6, 7]}] } ]
     }
    },
    "liste": {
     "a": {
-     "vorher": [ { "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+     "vorher": [ { "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
      "stationen": [
       { "s": 1, "ort": "Haustür", "wer": "Gruppe", "d": [ { "x": "{kinder} Ritter-Sticker", "ding": "{kinder} Ritter-Sticker" }, { "x": "Zutat 1 (gelb) für den Kessel", "ding": "6 bunte Zutaten" } ] },
       { "s": 2, "ort": "Burggraben", "wer": "Vorausgeher", "d": [ { "x": "Zwei Kreide-Striche ziehen, einen großen Schritt auseinander", "ding": "Straßenkreide" }, { "x": "Zutat 2 (blau) hinter den zweiten Strich", "ding": "6 bunte Zutaten" } ] },
@@ -416,7 +416,7 @@
      "mit": [ { "x": "Kochtopf als Kessel", "ding": "Kochtopf als Kessel" }, { "x": "Kochlöffel", "ding": "Kochlöffel" }, { "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" } ]
     },
     "c": {
-     "vorher": [ { "x": "Ein Erwachsener als Vorausgeher" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+     "vorher": [ { "x": "Ein Erwachsener als Vorausgeher", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
      "stationen": [
       { "s": 1, "ort": "Start", "wer": "Gruppe", "d": [ { "x": "{kinder} Ritter-Sticker", "ding": "{kinder} Ritter-Sticker" }, { "x": "Zutat 1 (gelb) für den Kessel", "ding": "6 bunte Zutaten" } ] },
       { "s": 2, "ort": "Flur", "wer": "Vorausgeher", "d": [ { "x": "Blaues Handtuch quer auf den Boden", "ding": "Blaues Handtuch" }, { "x": "Zutat 2 (blau) hinter das Handtuch", "ding": "6 bunte Zutaten" } ] },

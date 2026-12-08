@@ -2103,8 +2103,8 @@
       {
        "t": "Am Tag, vor dem Start",
        "items": [
-        "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und baut die Stationen 2, 5, 6 und 7 auf",
-        "Laufen die Kinder weiter, nimmt ein Erwachsener die Krabbe heimlich mit und setzt sie am letzten Ort auf das Versteck"
+        {"x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und baut {stationen} auf", "s": [2, 5, 6, 7]},
+        {"x": "Laufen die Kinder weiter, nimmt ein Erwachsener die Krabbe heimlich mit und setzt sie am letzten Ort auf das Versteck", "s": [6, 7], "alle": true}
        ]
       }
      ],
@@ -2112,17 +2112,17 @@
       {
        "t": "Packen: Vorausgeher-Tasche",
        "items": [
-        "Malerband (Flur)",
-        "Wäschekorb und sieben Bälle (Wohnzimmer)",
-        "Krabbe (unter dem Tisch)",
-        "Schatzkiste mit Goldtalern unter einer Decke (letzter Raum)"
+        {"x": "Malerband (Flur)", "s": [2]},
+        {"x": "Wäschekorb und sieben Bälle (Wohnzimmer)", "s": [5]},
+        {"x": "Krabbe (unter dem Tisch)", "s": [6]},
+        {"x": "Schatzkiste mit Goldtalern unter einer Decke (letzter Raum)", "s": [7]}
        ]
       },
       {
        "t": "Am Tag",
        "items": [
-        "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Piraten-Prüfung machen",
-        "Laufen die Kinder weiter, nimmt ein Erwachsener die Krabbe heimlich mit und setzt sie am letzten Ort auf das Versteck"
+        {"x": "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Piraten-Prüfung machen", "s": [2, 5, 6, 7]},
+        {"x": "Laufen die Kinder weiter, nimmt ein Erwachsener die Krabbe heimlich mit und setzt sie am letzten Ort auf das Versteck", "s": [6, 7], "alle": true}
        ]
       }
      ]
@@ -2132,7 +2132,7 @@
     "a": {
      "vorher": [
       {
-       "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los"
+       "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "s": [2, 5, 6, 7]
       },
       {
        "x": "Tablet startklar",
@@ -2216,7 +2216,7 @@
     "c": {
      "vorher": [
       {
-       "x": "Ein Erwachsener als Vorausgeher"
+       "x": "Ein Erwachsener als Vorausgeher", "s": [2, 5, 6, 7]
       },
       {
        "x": "Tablet startklar",

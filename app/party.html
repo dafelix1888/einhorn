@@ -612,12 +612,16 @@
   var spielWechsel='';
   // Material-Weg (UNICORN-276, HPM-2 B3 und F3): drei Karten mit Preis für die Kinderzahl, bei „Gemischt“ je Station „Kaufen“ oder „Digital“.
   // Nur sichtbar, wenn das Thema die Varianten eingeschaltet hat (tour.material.an).
-  var materialWechsel='';
+  var materialWechsel='', materialOffen=false;
   function wechselHtml(m, l){ return l && l.length ? '<div class="sa-wechsel" role="status"><b>Wechsel zu „'+esc(Party.materialName(m))+'“</b><ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>' : ''; }
   function materialKarten(p, inParty){
     if(!Party.materialWege) return '';
     if(!inParty && !party && !p.material && Party.materialAn(tour)){ p.material='gemischt'; p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Gemischt“ ist vorgewählt
     var w=Party.materialWege(p, tour); if(!w.length) return '';
+    if(!inParty && p.materialAusPlaner && !materialOffen){   // schon im Planer gewählt: nicht noch einmal fragen, wie bei der Spielart
+      var gw=w.filter(function(x){ return x.an; })[0];
+      if(gw) return '<div class="spielart-zeile"><span class="leise">Material-Weg</span><b>'+esc(gw.name)+' · '+esc(gw.preis)+'</b><button type="button" class="textknopf" id="material-aendern" aria-label="Material-Weg ändern">ändern</button></div>';
+    }
     var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
     return '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2><p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
       '<div class="wege mweg" role="group" aria-label="Material-Weg">'+w.map(function(x){
@@ -914,6 +918,7 @@
       }
       if((b=t.closest('[data-spielart]'))){ entwurf.ort=b.getAttribute('data-spielart'); if(entwurf.ort==='draussen') entwurf.warDraussen=true; assistent(); var o=$('seite').querySelector('[data-spielart="'+entwurf.ort+'"]'); if(o) o.focus(); return; }
       if(t.closest('#spielart-aendern')){ spielartOffen=true; assistent(); return; }
+      if(t.closest('#material-aendern')){ materialOffen=true; assistent(); var mf=$('seite').querySelector('[data-material][aria-pressed="true"]'); if(mf) try{ mf.focus({preventScroll:true}); }catch(x){} return; }
       if((b=t.closest('[data-material]'))){ entwurf.material=b.getAttribute('data-material'); if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); var my=window.scrollY; assistent(); window.scrollTo(0, my); var mo=$('seite').querySelector('[data-material="'+entwurf.material+'"]'); if(mo) try{ mo.focus({preventScroll:true}); }catch(x){} return; }
       if((b=t.closest('[data-erz-hoer]'))){ erzHoeren(b.getAttribute('data-erz-hoer')); return; }
       if((b=t.closest('[data-erz]'))){ entwurf.erz=b.getAttribute('data-erz'); var ey=window.scrollY; assistent(); window.scrollTo(0, ey); var eb=$('seite').querySelector('[data-erz="'+entwurf.erz+'"]'); if(eb) try{ eb.focus({preventScroll:true}); }catch(x){} return; }
@@ -930,7 +935,7 @@
       return;
     }
     if(t.closest('#gast-link-2')){ var gh=$('gh'); if(gh){ party.gaesteHinweis=gh.value.trim().slice(0,200); party=Party.speichern(party); } gastLink(); return; }
-    if(t.closest('#aendern')){ ev.preventDefault(); entwurf=JSON.parse(JSON.stringify(party)); schritt=0; vgVonHand=true; voreinOffen=false; spielartOffen=false; assistent(); window.scrollTo(0,0); return; }
+    if(t.closest('#aendern')){ ev.preventDefault(); entwurf=JSON.parse(JSON.stringify(party)); schritt=0; vgVonHand=true; voreinOffen=false; spielartOffen=false; materialOffen=true; assistent(); window.scrollTo(0,0); return; }
     if((b=t.closest('[data-fertig]'))){ var fid=b.getAttribute('data-fertig'); party=Party.speichern(Party.abhaken(party, schritt_(fid), true)); feiern(fid); return; }
     if((b=t.closest('[data-teil]'))){
       var sid=b.getAttribute('data-in'), tid=b.getAttribute('data-teil'), war=schritt_(sid).fertig;
@@ -1117,7 +1122,10 @@
     entwurf={format:1, thema:thema, kind:{name:'', alter:null}, datum:'', start:'15:00', kinder:tour.kinder.standard, helfer:2, vorausgeher:true, ort:'draussen', planB:true, ausdrucke:true, erledigt:{}, einkauf:{}, erstellt:new Date().toISOString()};
     var pl=Party.plan(thema);                     // Spielart kommt aus dem Planer (UNICORN-47), nicht noch einmal fragen
     if(pl && pl.variante){ entwurf.ort=Spielart.ort(pl.variante); entwurf.ausdrucke=!Spielart.hinweise(pl.variante); entwurf.ausPlaner=true; if(pl.kinder) entwurf.kinder=pl.kinder; }
-    schritt=0; vgVonHand=false; voreinOffen=false; spielartOffen=false; assistent();
+    if(pl && pl.material && Party.materialAn && Party.materialAn(tour) && Party.materialName(pl.material)){   // Material-Weg kommt aus dem Planer (UNICORN-276)
+      entwurf.material=pl.material; entwurf.materialAusPlaner=true; if(pl.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour);
+    }
+    schritt=0; vgVonHand=false; voreinOffen=false; spielartOffen=false; materialOffen=false; assistent();
   }
 
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
@@ -1126,7 +1134,7 @@
     party=Party.lesen(thema);
     if(party && party.fremd && !q.has('neu')) fremdAnsicht();
     else if(party && !q.has('neu')) uebersicht();
-    else if(!party && !q.has('neu') && !Weg.plan(thema) && window.Konto && Konto.aktiv()) waehlen(false);
+    else if(!party && !q.has('neu') && !Weg.plan(thema) && (Party.plan(thema)||{}).variante!=='c' && window.Konto && Konto.aktiv()) waehlen(false);   // drinnen hat keine Route: Der Plan aus dem Planer zählt trotzdem, sonst führt „Neue Party planen“ im Kreis
     else { neu(); var gm=entwurfLesen(); if(gm && !party){ entwurf=gm.e; schritt=Math.min(gm.s, SCHRITTE-1); assistent(); } }
     if(window.Konto){ if(!Konto.nachMailLink(thema) && party && !party.fremd) Konto.merken(thema); }
   })['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Party lässt sich gerade nicht öffnen.', roh:e, wo:'party.html', weiter:{text:'Alle Abenteuer', href:'./'}}); });
