@@ -616,6 +616,11 @@
 
   fetch('themen/'+thema+'/tour.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(t){
     tour=t; document.title='Route planen · '+t.titel;
+    // Gerät des Themas statt „Spiegel“ (UNICORN-289): „im Fernrohr“, „in der Lupe“, „das Zauberbuch“
+    if(window.Party && Party.geraet) Array.prototype.forEach.call(document.querySelectorAll('[data-geraet]'), function(el){
+      var der=Party.geraet(t, 'der');
+      el.textContent=el.getAttribute('data-geraet')==='im' ? (der.split(' ')[0]==='die' ? 'in der ' : 'im ')+Party.geraet(t, 'kurz') : der;
+    });
     $('untertitel').textContent=t.titel;
     wahl.distanz=t.strecke.standard; wahl.kinder=t.kinder.standard;
     try{ plan=JSON.parse(localStorage.getItem(PLAN_KEY)||'null'); }catch(e){ plan=null; }

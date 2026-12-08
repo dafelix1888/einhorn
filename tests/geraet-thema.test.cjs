@@ -55,6 +55,28 @@ ok(!/Spiegel/.test(JSON.stringify(piraten.spiel)+JSON.stringify(piraten.info||{}
   ok(pi.text.includes('Das Fernrohr schläft'), 'Piraten: „Das Fernrohr schläft“');
   ok(pi.kamera.includes('das Fernrohr zeigt nur'), 'Piraten: Kamera-Zauber nennt das Fernrohr');
   ok(!/Spiegel/.test(pi.text), 'Piraten: sichtbarer Text ohne „Spiegel“');
+  // 3. Startklar und Planer nennen das Gerät des Themas (UNICORN-289)
+  const bereitSrc=fs.readFileSync(path.join(R,'app/bereit.html'),'utf8'), planerSrc=fs.readFileSync(path.join(R,'app/planer.html'),'utf8');
+  ok(!/Spiegel/.test(bereitSrc.replace('>Zauberspiegel starten<','><')), 'bereit.html nennt den Spiegel nicht mehr fest (nur der Knopf vor dem Laden)');
+  ok(!/Spiegel/.test(planerSrc.replace(/<span data-geraet="[a-z]+">[^<]*<\/span>/g,'')), 'planer.html nennt den Spiegel nur noch in den Stellen, die das Thema füllt');
+  const tag2=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  const seite=async (thema, datei)=>{
+    const c=await b.newContext({viewport:{width:390,height:844}});
+    await c.addInitScript(x=>{ localStorage.setItem('sj.party.'+x.thema, JSON.stringify(x.p)); }, {thema, p:{format:1,thema,kind:{name:'emma',alter:5},datum:tag2,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}});
+    const q=await c.newPage(); q.on('pageerror',e=>fe.push(datei+' '+thema+': '+e.message));
+    await q.goto(B+datei+'?thema='+thema); await q.waitForTimeout(900);
+    const r=await q.evaluate(()=>({text:document.body.innerText, los:(document.getElementById('los')||{}).textContent||'', ger:Array.prototype.map.call(document.querySelectorAll('[data-geraet]'), e=>e.textContent)}));
+    await c.close(); return r;
+  };
+  const WORT={piraten:['Fernrohr','im Fernrohr','das Fernrohr'], dino:['Lupe','in der Lupe','die Lupe'], ritter:['Zauberbuch','im Zauberbuch','das Zauberbuch']};
+  for(const id of Object.keys(WORT)){
+    const s1=await seite(id,'bereit.html'), s2=await seite(id,'planer.html');
+    ok(s1.los===WORT[id][0]+' starten' && !/Spiegel/.test(s1.text), 'Startklar, '+id+': Knopf „'+WORT[id][0]+' starten“, kein „Spiegel“ ('+s1.los+')');
+    ok(s2.ger.length===2 && s2.ger[0]===WORT[id][1] && s2.ger[1]===WORT[id][2], 'Planer, '+id+': „'+WORT[id][1]+'“ und „'+WORT[id][2]+'“ ('+s2.ger.join(' | ')+')');
+  }
+  const e1=await seite('einhorn','bereit.html'), e2=await seite('einhorn','planer.html');
+  ok(e1.los==='Zauberspiegel starten', 'Startklar, Einhorn: Knopf „Zauberspiegel starten“ wie vorher');
+  ok(e2.ger.join('|')==='im Spiegel|der Spiegel', 'Planer, Einhorn: „im Spiegel“ und „der Spiegel“ wie vorher');
   ok(!fe.length, 'keine Skriptfehler'+(fe.length?': '+fe.join(' | '):''));
   await b.close();
   console.log(fehler ? fehler+' Fehler' : 'Alles grün'); process.exit(fehler?1:0);

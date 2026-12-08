@@ -58,6 +58,8 @@
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3200); }
   $('zurueck').href='party.html?thema='+thema; $('los').href='spiel.html?thema='+thema;
   var party=Party.lesen(thema), plan=Party.plan(thema);
+  // Gerät des Themas (UNICORN-289): Wort mit Artikel aus dem Thema, 'den' für den vierten Fall
+  function ger(fall){ var d=Party.geraet(tour, fall==='den'?'der':fall); return fall==='den' ? d.replace(/^der /,'den ') : d; }
   var draussen=party ? party.ort!=='drinnen' : !(plan && plan.variante==='c');
   var gemeldet=false;
 
@@ -93,14 +95,14 @@
       onKnopf ? '<button type="button" class="knopf klein mittel on-knopf" id="laden"'+(on.zustand==='laedt'?' disabled':'')+'>'+esc(on.knopf)+'</button>' : '',
       on.zustand==='fertig' ? '' : '<div class="ladebalken" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(on.anteil||0)+'"><i style="transform:scaleX('+((on.anteil||0)/100)+')"></i></div>', on.zustand);
     if(mitStand) h+=zeile('stand','Stand der Party', details.standText||'Wird geprüft …', zustand.stand===false && standHolen ? '<button type="button" class="knopf klein mittel" id="stand-holen">Jetzt holen</button>' : '');
-    if(draussen) h+=zeile('gps','GPS', details.gpsText||'Misst die Genauigkeit … Mit dem Gerät prüfen, das den Spiegel spielt.',
+    if(draussen) h+=zeile('gps','GPS', details.gpsText||'Misst die Genauigkeit … Mit dem Gerät prüfen, das '+esc(ger('den'))+' spielt.',
       zustand.gps!==true && !details.gpsLaeuft ? '<button type="button" class="knopf klein leer mittel" id="gps">Nochmal</button>' : '');
     h+=zeile('akku','Akku', details.akkuText||'Mindestens halb voll für eine Stunde Spiel.',
       details.akkuAuto || zustand.akku===true ? '' : '<button type="button" class="knopf klein mittel" id="akku">Ist halb voll</button>');
     // bestätigt der Mensch
     h+=zeile('ton','Ton', details.klang?'Gut zu hören? Sonst lauter stellen und „Stumm“ ausschalten.':'Ton an (nicht stumm), Lautstärke hoch.',
       zustand.ton===true ? '' : details.klang ? '<button type="button" class="knopf klein mittel" id="gehoert">Gut zu hören</button>' : '<button type="button" class="knopf klein mittel" id="klang">Testklang</button>');
-    if(mitKonto) h+=zeile('gesichert','Party gesichert', zustand.gesichert ? 'Angemeldet. Am Partytag fragt der Spiegel nicht mehr nach einem Code.' : 'Einmal mit E-Mail und Code anmelden, am besten heute. Sonst fragt der Spiegel an der Haustür danach.',
+    if(mitKonto) h+=zeile('gesichert','Party gesichert', zustand.gesichert ? 'Angemeldet. Am Partytag fragt '+esc(ger('der'))+' nicht mehr nach einem Code.' : 'Einmal mit E-Mail und Code anmelden, am besten heute. Sonst fragt '+esc(ger('der'))+' an der Haustür danach.',
       zustand.gesichert ? '' : '<button type="button" class="knopf klein mittel" id="sichern">Jetzt sichern</button>');
     h+=zeile('sperre','Bildschirm bleibt an','Bildschirmsperre ausschalten. Apple: Einstellungen, Anzeige & Helligkeit, Automatische Sperre „Nie“. Android: Einstellungen, Display, Bildschirm-Timeout auf die längste Zeit.',
       zustand.sperre===true ? '' : '<button type="button" class="knopf klein mittel" id="sperre">Ist so</button>');
@@ -247,8 +249,8 @@
     var w=navigator.geolocation.watchPosition(function(p){
       best=Math.min(best, p.coords.accuracy); n++;
       zustand.gps=best<=25;
-      details.gpsText='Genauigkeit '+Math.round(best)+' m'+(best<=25?'. Passt.':best<=50?'. Stationen öffnen sich dann nicht von selbst: Der Spiegel meldet „Fast da“ und ein Erwachsener tippt „Wir sind da“. Unter freiem Himmel nochmal messen.':
-        '. Das ist zu ungenau für die Stationen. Ein Tablet ohne Mobilfunk hat oft kein GPS und schätzt den Ort nur über WLAN. Besser ein Handy oder ein Tablet mit Mobilfunk als Spiegel nehmen. Sonst die Stationen von Hand öffnen.');
+      details.gpsText='Genauigkeit '+Math.round(best)+' m'+(best<=25?'. Passt.':best<=50?'. Stationen öffnen sich dann nicht von selbst: '+esc(ger('Der'))+' meldet „Fast da“ und ein Erwachsener tippt „Wir sind da“. Unter freiem Himmel nochmal messen.':
+        '. Das ist zu ungenau für die Stationen. Ein Tablet ohne Mobilfunk hat oft kein GPS und schätzt den Ort nur über WLAN. Besser ein Handy oder ein Tablet mit Mobilfunk als '+esc(ger('kurz'))+' nehmen. Sonst die Stationen von Hand öffnen.');
       if(n>=4 || best<=10){ navigator.geolocation.clearWatch(w); details.gpsLaeuft=false; }
       zeichnen();
     }, function(){ navigator.geolocation.clearWatch(w); details.gpsLaeuft=false; zustand.gps=false; details.gpsText='Standort nicht erlaubt. In den Einstellungen für den Browser freigeben.'; zeichnen(); }, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
@@ -268,14 +270,14 @@
     else if(t.closest('#sperre')){ zustand.sperre=true; zeichnen(); }
     else if(t.closest('#stoeren')){ zustand.stoeren=true; zeichnen(); }
     else if(t.closest('#stand-holen')){ if(standHolen) standHolen(); location.reload(); }
-    else if(t.closest('#sichern')) K.fenster(thema, {titel:'Party sichern', text:'Einmal anmelden, dann startet der Spiegel am Partytag ohne Code.', fertig:'Gesichert. Am Partytag geht es ohne Code los.', weiter:function(){ zustand.gesichert=!!K.angemeldet(); zeichnen(); }});
+    else if(t.closest('#sichern')) K.fenster(thema, {titel:'Party sichern', text:'Einmal anmelden, dann startet '+ger('der')+' am Partytag ohne Code.', fertig:'Gesichert. Am Partytag geht es ohne Code los.', weiter:function(){ zustand.gesichert=!!K.angemeldet(); zeichnen(); }});
     else if(t.closest('#vg-link')){ var name=party.kind&&party.kind.name?party.kind.name:'Party', los=function(){ teilen(Party.vorausgeherLink(party, Party.plan(thema)), 'Vorausgeher: '+name, 'Link kopiert. An den Vorausgeher schicken.'); };
       if(window.Konto) Konto.bereit(thema, los); else los(); }
   });
   ablauf();
   if(window.Einfuehrung) Einfuehrung.anbieten({ziel:document.querySelector('.start'), wo:'bereit', ort:draussen?'draussen':'drinnen'});   // UNICORN-39: einmal anbieten, leicht zu überspringen; das Spiel bietet sie danach noch einmal an
   fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){
-    tour=t; if(window.Einfuehrung) Einfuehrung.thema(t); soSpielt(); zeichnen(); standPruefen(); ohneNetzPruefen(); akkuPruefen(); if(draussen) gps();
+    tour=t; $('los').textContent=Party.geraet(t)+' starten'; if(window.Einfuehrung) Einfuehrung.thema(t); soSpielt(); zeichnen(); standPruefen(); ohneNetzPruefen(); akkuPruefen(); if(draussen) gps();
   })['catch'](function(){ $('liste').innerHTML='<p style="padding:12px 0">Thema lässt sich nicht laden. Einmal mit Netz öffnen.</p>'; });
 })();
 </script>
