@@ -33,7 +33,7 @@ Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
 | Nr. | Regel |
 | --- | --- |
 | C0 | Die Plattform (Übersicht, Kopfzeile, Konto, Rechtliches) ist neutral in dunklem Graphit (`data-thema="plattform"`, Werte in UNICORN-203). Farbe kommt dort nur vom Schatzweg-Ring und von den Kacheln. Kein Abenteuer gibt der Plattform seine Farben. |
-| C1 | Jedes Abenteuer bringt seine eigene Farbwelt mit (Einhorn Nachtviolett, Wichtel „Winternacht“: dunkel, Kerzengold, Bommel-Rot; Papier nur für Buchseiten und Briefe). Die Farb-Namen sind überall gleich und kommen aus einer Quelle, `app/basis.css`: `--bg`, `--panel`, `--karte`, `--linie`, `--text`, `--leise`, `--akzent` (dazu `--akzent-tief`, `--gut`, `--achtung`, `--fehler`). Gilt auch für Landingpages: keine eigenen Farbwerte (MAR-85). |
+| C1 | Jedes Abenteuer bringt seine eigene Farbwelt mit (Einhorn Nachtviolett, Wichtel „Winternacht“: dunkel, Kerzengold, Bommel-Rot; Papier nur für Buchseiten und Briefe; Piraten Nachtmeer mit Türkis; Dino Urwald bei Nacht mit Bernstein; Ritter Burgstein-Blau mit Drachenrot). Die Farb-Namen sind überall gleich und kommen aus einer Quelle, `app/basis.css`: `--bg`, `--panel`, `--karte`, `--linie`, `--text`, `--leise`, `--akzent` (dazu `--akzent-tief`, `--gut`, `--achtung`, `--fehler`). Gilt auch für Landingpages: keine eigenen Farbwerte (MAR-85). |
 | C2 | Text auf Hintergrund mindestens Kontrast 4,5 : 1, Hauptknopf ebenso. |
 | C3 | Eltern-Seiten und Landingpages ohne Serifen (`system-ui` oder Avenir). Buchschrift (Georgia) nur für Briefe, Geschichtentexte und die Kinder-Ansicht. |
 | C4 | Knöpfe sind Pillen (`border-radius:999px`), mindestens 44 px hoch, Hauptknopf 48 px. |

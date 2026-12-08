@@ -47,6 +47,12 @@ ok(/\.ladebalken>i\{[^}]*transform:scaleX\(0\)/.test(css) && /transition:transfo
     const zeile=p.locator('.check[data-zustand]');
     const t0=await zeile.innerText();
     ok(/Ohne Internet/.test(t0) && /Zusammen \d+ MB/.test(t0) && /^Alles herunterladen \(\d+ MB\)$/.test((await p.locator('#laden').innerText()).trim()), name+': Zeile „Ohne Internet“ mit Größe und „Alles herunterladen (x MB)“');
+    if(name==='Handy'){   // UNICORN-292: Knopf unter dem Text, Text über die ganze Spalte
+      const m=await zeile.evaluate(e=>{ const t=e.querySelector('.text'), k=e.querySelector('#laden'), r=t.getBoundingClientRect(), kr=k.getBoundingClientRect();
+        return {breite:r.width, zeilen:Math.round(r.height/parseFloat(getComputedStyle(t).lineHeight)), knopfH:kr.height, unter:kr.top>=r.bottom-1, rechts:kr.right, innen:window.innerWidth}; });
+      ok(m.breite>=240 && m.zeilen<=4, 'Handy: Text der Zeile „Ohne Internet“ ist '+Math.round(m.breite)+' px breit, '+m.zeilen+' Zeilen (höchstens 4)');
+      ok(m.unter && m.knopfH>=44 && m.rechts<=m.innen, 'Handy: Knopf steht unter dem Text, '+Math.round(m.knopfH)+' px hoch, ragt nicht heraus');
+    }
     const h0=await zeile.evaluate(e=>e.getBoundingClientRect().height);
     if(mot==='reduce') ok(await p.locator('.ladebalken>i').evaluate(e=>parseFloat(getComputedStyle(e).transitionDuration))===0, name+': „weniger Bewegung“: Balken ohne Animation');
     await p.click('#laden');
