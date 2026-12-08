@@ -492,6 +492,30 @@
     if(m==='gemischt'){ var ks=materialKaufStationen(p, tour); gemischtStationen(tour).forEach(function(g, i){ if(g && ks[i]) (g.kauf||[]).forEach(function(id){ ids[id]=1; }); }); }
     return ids;
   }
+  // „Packen“ je Wahl: Eine Zeile gehört zu Stationen, entweder als Feld „s“ ({x:'Malerband (Flur)', s:[2]}) oder im Text („(Station 2)“, „(Stationen 2 bis 6)“).
+  // Sie bleibt, wenn eine ihrer Stationen mit gekauften Dingen läuft (mit „alle“: nur wenn alle). „{stationen}“ im Text nennt die Stationen, die bleiben.
+  // Zeilen ohne Station (Tablet, Wasser) bleiben immer. Gibt den Text zurück oder null, wenn die Zeile wegfällt.
+  function packStationen(x){
+    if(x && typeof x==='object') return x.s||null;
+    var q=/\(Station(en)? (\d+)(?: bis (\d+))?\)/.exec(String(x||'')); if(!q) return null;
+    var r=[], i, bis=+(q[3]||q[2]); for(i=+q[2]; i<=bis; i++) r.push(i);
+    return r;
+  }
+  function stationenText(l){
+    if(l.length===1) return 'die Station '+l[0];
+    if(l.length>2 && l[l.length-1]-l[0]===l.length-1) return 'die Stationen '+l[0]+' bis '+l[l.length-1];   // am Stück: „2 bis 7“
+    return 'die Stationen '+l.slice(0,-1).join(', ')+' und '+l[l.length-1];
+  }
+  function packZeile(x, ks){
+    var s=packStationen(x), t=x && typeof x==='object' ? x.x : x;
+    if(!s) return t;
+    var da=s.filter(function(n){ return ks[n-1]; });
+    if(!da.length || (x.alle && da.length<s.length)) return null;
+    return String(t).replace(/\{stationen\}/g, stationenText(da));
+  }
+  function packGruppen(l, ks){
+    return (l||[]).map(function(g){ return {t:g.t, items:(g.items||[]).map(function(x){ return packZeile(x, ks); }).filter(function(x){ return x!=null; })}; }).filter(function(g){ return g.items.length; });
+  }
   // Legt Material, „Basteln und drucken“, Packliste und Gaben der gewählten Variante über die Tour. Ohne Wahl (oder Schalter aus) steht wieder die Grundfassung da.
   function materialListen(p, tour){
     if(!tour || !tour.material || !tour.utensilien) return tour;
@@ -507,10 +531,10 @@
     else vb.noetig=(gv.noetig||[]).filter(function(x){ return (x.u||[]).length && x.u.some(function(id){ return ids[id]; }); })   // Thema noch ohne „kauf.dinge“: gekaufte Dinge der Grundfassung, dazu „kauf.haus“
       .concat((K.haus||[]).filter(function(x){ return m==='kauf' || !digitaleStation(x.wofuer); }).map(function(x){ var c=kopie(x); c.haus=true; return c; }));
     vb.extras=[]; vb.basteln=Q.basteln||[];
-    if(Q.liste && m==='gemischt'){ vb.liste={}; Object.keys(Q.liste).forEach(function(k){ var e=Q.liste[k]; vb.liste[k]={vorher:e.vorher, mit:e.mit, stationen:(e.stationen||[]).filter(function(s){ return ks[s.s-1]; })}; }); }
+    if(Q.liste && m==='gemischt'){ vb.liste={}; Object.keys(Q.liste).forEach(function(k){ var e=Q.liste[k]; vb.liste[k]={vorher:(e.vorher||[]).filter(function(x){ return !x.s || packZeile(x, ks)!=null; }), mit:e.mit, stationen:(e.stationen||[]).filter(function(s){ return ks[s.s-1]; })}; }); }
     else if(Q.liste) vb.liste=Q.liste;
     else if(m==='digital') vb.liste={a:{vorher:[], stationen:[], mit:[]}};
-    if(Q.packen){ vb.gemeinsam=Q.packen.gemeinsam||[]; vb.variante=Q.packen.variante||{}; }
+    if(Q.packen){ vb.gemeinsam=packGruppen(Q.packen.gemeinsam, ks); vb.variante={}; Object.keys(Q.packen.variante||{}).forEach(function(k){ vb.variante[k]=packGruppen(Q.packen.variante[k], ks); }); }
     else if(m==='digital'){ vb.gemeinsam=[]; vb.variante={}; }
     tour.vorbereitung=vb;
     if(Q.gaben) tour.gaben=Q.gaben;
@@ -531,7 +555,7 @@
       var q=mitWahl(p, id, id==='gemischt' ? materialJeVoll(p, tour) : null), ek=einkauf(q, tour).filter(function(x){ return !x.zuHause; }), s=0, offen=0;
       ek.forEach(function(x){ var e=preisVon(x); if(e==null) offen++; else s+=e; });
       return {id:id, name:WEG_NAMEN[id], kurz:(tour.material[id]||{}).kurz||'', an:jetzt===id, summe:s, artikel:ek.length, ohnePreis:offen,
-        preis:!ek.length ? 'ohne Kauf' : s>0 ? 'ab '+Math.round(s)+' €' : 'Preis folgt'};
+        preis:!ek.length ? '0 €' : s>0 ? 'ab '+Math.round(s)+' €' : 'Preis folgt'};
     });
     materialListen(p, tour);
     return r;

@@ -143,9 +143,22 @@
     if(r==='egal') return '<span class="r-egal">egal</span>';
     return '<b>'+r+'</b><svg class="r-pfeil" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+WINKEL[r]+'deg)"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   }
+  // Material-Weg (UNICORN-276, HPM-2 F3): dieselben drei Karten wie in der Party, Preis aus derselben Rechnung. Ohne Party; mit Party steht die Wahl dort.
+  function materialParty(){ return {thema:thema, kinder:wahl.kinder, ort:Spielart.ort(wahl.variante), ausdrucke:!Spielart.hinweise(wahl.variante), einkauf:{}, erledigt:{}, material:wahl.material}; }
+  function materialZeichnen(){
+    var an=!party && !!wahl.variante && window.Party && Party.materialAn && Party.materialAn(tour);
+    if(an && !wahl.material) wahl.material='gemischt';                               // „Gemischt“ ist vorgewählt
+    var w=an ? Party.materialWege(materialParty(), tour) : [];
+    $('sek-material').hidden=!w.length; if(!w.length) return;
+    $('material').innerHTML=w.map(function(x){
+      return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+x.name+'</b><span class="betrag">'+x.preis+'</span><small>'+String(x.kurz).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</small></button>';
+    }).join('');
+    $('material-kurz').textContent='Preise für '+wahl.kinder+' Kinder, ohne Versand.'+(wahl.material==='gemischt' ? ' Je Station wählt ihr später in der Party unter „So spielt ihr“.' : ' Das könnt ihr später in der Party noch ändern.');
+  }
   function segZeichnen(){
     $('variante').innerHTML=Spielart.karten(tour, wahl.variante);                    // UNICORN-47: zuerst Draußen oder Drinnen
     $('variante-kurz').hidden=!!wahl.variante;
+    materialZeichnen();
     $('richtung').innerHTML=RICHTUNGEN.map(function(r){ return '<button type="button" data-r="'+r+'" aria-pressed="'+(wahl.richtung===r)+'" aria-label="'+(r==='egal'?'Richtung egal':'Richtung '+HIMMEL[r])+'">'+richtungKnopf(r)+'</button>'; }).join('');
     $('richtung-text').textContent=wahl.richtung==='egal' ? 'Egal, wo es die schönsten Orte gibt' : 'Richtung '+HIMMEL[wahl.richtung];
     $('form').innerHTML=[[false,'Hin und zurück'],[true,'Rundkurs']].map(function(f){ return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(wahl.rundkurs===f[0])+'">'+f[1]+'</button>'; }).join('');
@@ -196,6 +209,7 @@
   function spielLink(p){ var u=new URL('spiel.html', location.href); u.searchParams.set('thema', thema); u.searchParams.set('plan', planCode(p)); return u.toString(); }
   function speichern(){
     plan.stand=new Date().toISOString(); plan.variante=wahl.variante; plan.kinder=wahl.kinder;
+    if(wahl.material && !party) plan.material=wahl.material;                         // die Party übernimmt die Wahl (UNICORN-276)
     try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){}
     if(window.Konto) Konto.merken(thema);           // angemeldet: Route geschützt mitspeichern
   }
@@ -548,6 +562,11 @@
 
   function verbinden(){
     $('variante').addEventListener('click', function(e){ var b=e.target.closest('button[data-spielart]'); if(!b) return; var o=b.getAttribute('data-spielart'); wahl.variante=Spielart.aus(o, wahl.variante==='b'); segZeichnen(); if(o==='draussen') vorladen(); });
+    $('material').addEventListener('click', function(e){
+      var b=e.target.closest('button[data-material]'); if(!b) return; wahl.material=b.getAttribute('data-material'); materialZeichnen();
+      var f=$('material').querySelector('[data-material="'+wahl.material+'"]'); if(f) try{ f.focus({preventScroll:true}); }catch(x){}
+      if(plan && !party){ plan.material=wahl.material; try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(x){} }   // Route steht schon: Wahl gleich merken, ohne neuen Stand
+    });
     $('form').addEventListener('click', function(e){ var b=e.target.closest('button[data-f]'); if(!b) return; var neu=b.getAttribute('data-f')==='true'; if(neu!==wahl.rundkurs){ wahl.distanz=Math.round(wahl.distanz*(neu?2:0.5)/50)*50; } wahl.rundkurs=neu; segZeichnen(); });
     $('richtung').addEventListener('click', function(e){ var b=e.target.closest('button[data-r]'); if(!b) return; wahl.richtung=b.getAttribute('data-r'); segZeichnen(); });
     $('distanz').addEventListener('input', function(){ wahl.distanz=+this.value; $('distanz-wert').textContent=km(wahl.distanz); });
@@ -601,7 +620,7 @@
     wahl.distanz=t.strecke.standard; wahl.kinder=t.kinder.standard;
     try{ plan=JSON.parse(localStorage.getItem(PLAN_KEY)||'null'); }catch(e){ plan=null; }
     if(plan){
-      wahl.variante=plan.variante||wahl.variante; wahl.kinder=plan.kinder||wahl.kinder;
+      wahl.variante=plan.variante||wahl.variante; wahl.kinder=plan.kinder||wahl.kinder; wahl.material=plan.material||wahl.material;
       if(plan.distanz) wahl.distanz=plan.distanz;
       wahl.rundkurs=!!plan.rundkurs;
       if(plan.richtung) wahl.richtung=plan.richtung;

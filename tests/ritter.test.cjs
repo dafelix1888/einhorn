@@ -114,8 +114,11 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(K.dinge.every(d=>d.x && d.wofuer && !d.notfalls && ((d.u||[]).length ? d.u.every(id=>K.utensilien.includes(id)) : d.haus===true)) && K.utensilien.every(id=>K.dinge.some(d=>(d.u||[]).includes(id))),
     'echt: jedes Ding hat einen Artikel oder kommt von zu Hause, jeder Artikel wird gebraucht');
   ok(K.dinge.every(d=>{ const n=vb.noetig.find(x=>x.x===d.x); return n && n.wofuer===d.wofuer && JSON.stringify(n.nur||null)===JSON.stringify(d.nur||null); }), 'echt: „dinge“ sind die nötigen Dinge der Grundfassung, Wort für Wort');
-  const namen=K.dinge.map(d=>d.x), ohne=l=>JSON.stringify(l, (k,v)=>k==='ding' && !namen.includes(v) ? undefined : v);
-  ok(ohne(vb.liste)===JSON.stringify(K.liste) && JSON.stringify(K.packen)===JSON.stringify({gemeinsam:vb.gemeinsam, variante:vb.variante}) && JSON.stringify(K.gaben)===JSON.stringify(tour.gaben), 'echt: Packliste, Packen und Gaben sind die der Grundfassung');
+  const namen=K.dinge.map(d=>d.x), ohne=l=>JSON.stringify(l, (k,v)=>(k==='ding' && !namen.includes(v)) || k==='s' ? undefined : v);   // „s“: Kennzeichen für „Gemischt“ (UNICORN-276)
+  // „Packen“ so, wie die App es bei „Alles kaufen“ zeigt: Zeilen mit Station sind aufgelöst
+  const packenApp=ort=>{ const t=JSON.parse(lies('app/themen/ritter/tour.json')), p={thema:'ritter',kinder:8,ort,ausdrucke:true,einkauf:{},erledigt:{},material:'kauf'}; Party.materialListen(p,t); return t.vorbereitung; };
+  const pa=packenApp('draussen'), pc=packenApp('drinnen');
+  ok(ohne(vb.liste)===ohne(K.liste) && JSON.stringify({gemeinsam:pa.gemeinsam, variante:{a:pa.variante.a, c:pc.variante.c}})===JSON.stringify({gemeinsam:vb.gemeinsam, variante:{a:vb.variante.a, c:vb.variante.c}}) && JSON.stringify(K.gaben)===JSON.stringify(tour.gaben), 'echt: Packliste, Packen und Gaben sind die der Grundfassung');
   ok(D.liste.a.stationen.length===0 && D.liste.c.stationen.length===0 && D.gaben.length===1 && /Urkunde/.test(D.gaben[0].was), 'digital: kein Aufbau, am Ende die Ritter-Urkunde');
   ok(['a','c'].every(o=>D.packen.gemeinsam.find(g=>/Pause/.test(g.t)).items.every(i=>i.split(', ').every(x=>D.liste[o].mit.some(e=>e.x.includes(x))))), 'digital: Was unter „Packen: Pause“ steht, steht auch in der Packliste unter „mit“');
   ok(/Wer mag/.test(D.haus[1].x) && /auch ohne Schatz gut/.test(D.haus[1].wofuer) && D.liste.a.mit.some(e=>e.ding===D.haus[1].x), 'digital: etwas Süßes von zu Hause ist nur ein Tipp');
@@ -144,7 +147,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(gm.kauf.join(',')==='u1,u2' && gm.gruppen.filter(g=>g.art==='station').map(g=>g.s).join('')==='24' && gm.zeilen.includes('Zutat 2 (blau) hinter den zweiten Strich') && gm.zeilen.includes('Zutat 4 (rot) verstecken') && !gm.zeilen.some(x=>/Zutat [1356]/.test(x)) && gm.noetig.includes('Kochtopf als Kessel') && !gm.noetig.includes('Seifenblasen') && !gm.noetig.includes('Decke oder Laub über dem Schatz'),
     'Mischung (Station 2 und 4 kaufen): Set einmal, in die Packliste kommen nur die Farben dieser Stationen');
   const wege=Party.materialWege({thema:'ritter', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/ritter/tour.json')));
-  ok(wege.find(x=>x.id==='kauf').preis==='ab 30 €' && wege.find(x=>x.id==='digital').preis==='ohne Kauf' && wege.find(x=>x.id==='gemischt').preis==='ab 30 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
+  ok(wege.find(x=>x.id==='kauf').preis==='ab 30 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='ab 30 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt das Zauberbuch

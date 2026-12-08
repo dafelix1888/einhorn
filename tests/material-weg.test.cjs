@@ -27,6 +27,20 @@ for(const id of themen.filter(x=>!mitWahl.includes(x))){
     id+': Schalter aus, Listen und Schritte wie bisher, keine Karten');
 }
 ok(!mitWahl.includes('einhorn'), 'Einhorn (öffentlich): Schalter ist aus');
+
+// 1b. „Packen“ bei „Gemischt“ (zweiter Teil): Zeilen einer digitalen Station fallen weg, der Satz zum Aufbau nennt nur die gekauften Stationen
+for(const id of mitWahl){
+  const K=(tourVon(id).material.kauf||{}); if(!K.packen) continue;
+  const G=tourVon(id).material.gemischt.stationen, kaufbar=G.filter(g=>(g.kauf||[]).length).map(g=>g.s);
+  for(const ort of ['draussen','drinnen']){
+    const pack=(m,je)=>{ const t=tourVon(id), p=Object.assign(party(id,m,je),{ort}); Party.materialListen(p,t); const v=Party.variante(p), vb=t.vorbereitung; return {zeilen:vb.gemeinsam.concat(vb.variante[v]||[]).flatMap(g=>g.items), gruppen:vb.gemeinsam.concat(vb.variante[v]||[]), vorher:((vb.liste[v]||vb.liste.a).vorher||[]).map(x=>x.x)}; };
+    const alle=pack('kauf'), keine=pack('gemischt', Object.fromEntries(G.map(g=>[g.s-1,'digital']))), eine=kaufbar[kaufbar.length-1], nur=pack('gemischt', Object.fromEntries(G.map(g=>[g.s-1, g.s===eine?'kauf':'digital'])));
+    ok(alle.zeilen.every(x=>typeof x==='string' && !/\{stationen\}/.test(x)) && alle.gruppen.every(g=>g.items.length), id+' '+ort+': „Alles kaufen“ packt nur Text-Zeilen, kein Platzhalter bleibt stehen');
+    ok(!keine.zeilen.some(x=>/Vorausgeher|\(Station/.test(x)) && !keine.vorher.some(x=>/Vorausgeher/.test(x)) && keine.zeilen.includes('Tablet'), id+' '+ort+': „Gemischt“, alles digital: nichts für Stationen zu packen, kein Vorausgeher, das Tablet bleibt');
+    const fremd=nur.zeilen.filter(x=>{ const q=/\(Station (\d+)\)/.exec(x); return q && +q[1]!==eine; });
+    ok(nur.zeilen.length<alle.zeilen.length && !fremd.length && !nur.zeilen.some(x=>/\{stationen\}/.test(x)) && (ort!=='draussen' || eine===1 || nur.zeilen.some(x=>new RegExp('die Station '+eine+'( |$)').test(x))), id+' '+ort+': „Gemischt“, nur Station '+eine+' gekauft: Packliste nennt nur diese Station'+(fremd.length?' (bleibt: '+fremd[0]+')':''));
+  }
+}
 ok(mitWahl.length>0, 'Mindestens ein Thema hat die Varianten eingeschaltet: '+mitWahl.join(', '));
 
 // 2. Themen mit Schalter: vollständig, und die Listen folgen der Wahl
@@ -38,7 +52,7 @@ for(const id of mitWahl){
   ok(M.kauf.utensilien.every(x=>alle.has(x)) && M.gemischt.stationen.every(g=>(g.kauf||[]).every(x=>M.kauf.utensilien.includes(x))), id+': Jeder Artikel der Wege ist bekannt, „gemischt“ nimmt nur Artikel aus „kauf“');
   const w=Party.materialWege(party(id), t);
   ok(ids(w)==='digital,gemischt,kauf' && w.map(x=>x.name).join('|')==='Ganz digital|Gemischt|Alles kaufen' && w.every(x=>!x.an), id+': drei Karten in fester Reihenfolge mit den Namen aus HPM-2 B3');
-  ok(w[0].preis==='ohne Kauf' && w.every(x=>x.preis && x.kurz) && !/voll digital|Mischung|Komplett-Kauf|\bkauf\b|\becht\b/.test(JSON.stringify(w.map(x=>[x.name,x.kurz,x.preis]))), id+': jede Karte hat Preis und Satz, keine Code-Namen');
+  ok(w[0].preis==='0 €' && w.every(x=>x.preis && x.kurz) && !/voll digital|Mischung|Komplett-Kauf|\bkauf\b|\becht\b/.test(JSON.stringify(w.map(x=>[x.name,x.kurz,x.preis]))), id+': jede Karte hat Preis und Satz, keine Code-Namen');
   const ohne=party(id), dig=party(id,'digital'), kauf=party(id,'kauf'), jeVoll=Party.materialJeVoll(party(id), t);
   const sch=p=>Party.aufgaben(p,t,null).map(a=>a.id).join(',');
   ok(Party.einkauf(dig,t).length===0 && Party.basteln(dig,t).length===0 && !/bestellen/.test(sch(dig)) && /bestellen/.test(sch(kauf)) && /bestellen/.test(sch(ohne)), id+': „Ganz digital“ hat kein Material, kein Basteln und keinen Schritt „Material besorgen“');
@@ -123,6 +137,37 @@ for(const id of mitWahl){
   ok(da && await q.getAttribute('[data-material="gemischt"]','aria-pressed')==='true', 'Neue Party: Die Auswahl steht im Assistenten, „Gemischt“ ist vorgewählt');
   if(da && process.env.BILD) await q.screenshot({path:process.env.BILD.replace('.png','-assistent.png'), fullPage:true});
   if(da){ await q.click('[data-material="kauf"]'); await q.waitForTimeout(250); ok(await q.getAttribute('[data-material="kauf"]','aria-pressed')==='true', 'Assistent: Wahl lässt sich ändern'); }
-  await c2.close(); await br.close();
+  await c2.close();
+
+  // Planer (zweiter Teil): Die Auswahl steht schon dort, die Party übernimmt sie und fragt nicht noch einmal
+  const c3=await br.newContext({viewport:{width:390,height:844}});
+  const r=await c3.newPage(); const fehlerPlaner=[]; r.on('pageerror', e=>fehlerPlaner.push(String(e)));
+  await r.goto(B+'planer.html?thema='+thema+'&probe=1'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.waitForTimeout(300);
+  ok(!(await r.isVisible('#sek-material')), 'Planer: vor „Wo spielt ihr?“ noch keine Auswahl');
+  await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
+  const pk=await r.$$eval('#material [data-material]', l=>l.map(b=>({name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
+  ok(pk.map(k=>k.name).join('|')==='Ganz digital|Gemischt|Alles kaufen' && pk[1].an==='true' && pk[0].preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Planer: drei Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');
+  ok(/Preise für \d+ Kinder/.test(await r.innerText('#material-kurz')) && await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Planer: Satz zur Kinderzahl, nichts ragt seitlich heraus');
+  if(process.env.BILD) await r.screenshot({path:process.env.BILD.replace('.png','-planer.png'), fullPage:true});
+  await r.click('#material [data-material="kauf"]'); await r.waitForTimeout(200);
+  ok(await r.getAttribute('#material [data-material="kauf"]','aria-pressed')==='true', 'Planer: Wahl lässt sich ändern');
+  await r.click('#planen'); await r.waitForTimeout(900);
+  const pl=await r.evaluate(t=>JSON.parse(localStorage.getItem('sj.plan.'+t)||'null'), thema);
+  ok(pl && pl.material==='kauf', 'Planer: Die Wahl steht im gespeicherten Plan');
+  await r.goto(B+'party.html?thema='+thema+'&probe=1'); await r.waitForTimeout(700);
+  let zeile=false;
+  for(let i=0;i<6 && !zeile;i++){ zeile=!!(await r.$('#material-aendern')); if(!zeile){ const w=await r.$('#weiter'); if(!w) break;
+    for(const e of await r.$$('#seite input[type="text"]')) if(!(await e.inputValue())) await e.fill('Emma');
+    for(const e of await r.$$('#seite input[type="number"]')) if(!(await e.inputValue())) await e.fill('6');
+    for(const e of await r.$$('#seite input[type="date"]')) if(!(await e.inputValue())) await e.fill(tag);
+    await w.click(); await r.waitForTimeout(350); } }
+  ok(zeile && /Alles kaufen/.test(await r.innerText('.spielart-zeile:has(#material-aendern)')) && !(await r.$('.mweg [data-material]')), 'Assistent: Material-Weg kommt aus dem Planer, eine Zeile mit „ändern“ statt der Karten');
+  if(zeile){ await r.click('#material-aendern'); await r.waitForTimeout(250); ok(await r.getAttribute('.mweg [data-material="kauf"]','aria-pressed')==='true', 'Assistent: „ändern“ zeigt die drei Karten, die Wahl aus dem Planer ist markiert'); }
+  // Thema mit Schalter aus (Einhorn, öffentlich): Der Planer zeigt keine Auswahl
+  await r.evaluate(()=>localStorage.clear());
+  await r.goto(B+'planer.html?thema=einhorn'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
+  ok(!(await r.isVisible('#sek-material')) && !(await r.$('#material [data-material]')), 'Planer Einhorn (Schalter aus): keine Auswahl, alles wie bisher');
+  ok(!fehlerPlaner.length, 'Planer: kein Fehler auf der Seite'+(fehlerPlaner.length?': '+fehlerPlaner[0]:''));
+  await c3.close(); await br.close();
   console.log(fehler?fehler+' FEHLER':'Alles ok'); process.exit(fehler?1:0);
 })();
