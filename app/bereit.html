@@ -13,6 +13,8 @@
 .check .text{color:var(--leise);font-size:.88rem;display:block}
 .check .mehr{grid-column:2 / 4}
 .check .knopf{font-size:.9rem;padding:8px 14px;white-space:nowrap}
+/* Handy (UNICORN-292): Der lange Knopf „Alles herunterladen (x MB)“ steht unter dem Text, sonst bleibt dem Text ein Wort je Zeile */
+@media (max-width:30rem){ .check .on-knopf{grid-column:2 / 4;justify-self:stretch;min-height:44px} }
 .heute{display:flex;flex-direction:column;gap:10px}
 .termin{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;background:var(--karte);border-radius:14px;padding:12px 14px}
 .termin > b{color:var(--akzent)}

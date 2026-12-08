@@ -115,6 +115,38 @@ for(const [name,T] of [['Einhorn',E],['Wichtel',W],['Winternacht',N]]){
   ok(lies('sw.js').includes("'./welt.js'"), 'sw.js: welt.js liegt für unterwegs bereit');
 }
 
+// ---------- Jede Schatzsuche bringt ihre Farbwelt mit (UNICORN-291, HPM-2 C1) ----------
+// Gilt für jeden Ordner in app/themen/ mit tour.json. Einhorn steht auf :root; das Prüf-Abenteuer „probe“ ist ein Platzhalter und sieht aus wie Einhorn.
+{
+  const OHNE=['einhorn','probe'];
+  const ids=fs.readdirSync(path.join(APP,'themen')).filter(d=>fs.existsSync(path.join(APP,'themen',d,'tour.json')) && !OHNE.includes(d));
+  ok(ids.includes('piraten') && ids.includes('dino') && ids.includes('ritter'), 'Farbwelt: geprüft werden '+ids.join(', '));
+  const spiel=lies('spiel.html');
+  const gruende={Einhorn:E['--bg'][0], Wichtel:W['--bg'][0], Winternacht:N['--bg'][0], Plattform:werte(block('[data-thema="plattform"]'))['--bg'][0]};
+  const akzente={Einhorn:E['--akzent'][0], Winternacht:N['--akzent'][0]};
+  for(const id of ids){
+    const T=werte(block('[data-thema="'+id+'"]'));
+    const fehlt=JE_THEMA.filter(n=>(T[n]||[]).length!==1);
+    ok(!fehlt.length, id+': eigener Block in basis.css mit allen Werten'+(fehlt.length?' (fehlt: '+fehlt.join(', ')+')':''));
+    if(fehlt.length) continue;
+    ok(T['--buehne'][0]===T['--bg'][0] && !T['--schrift'] && Object.keys(FEST).every(n=>!T[n]), id+': Grund = Bühne; Schrift, Abstände und Bewegung wie überall');
+    for(const [vorn,hinten] of [['--text','--bg'],['--text','--karte'],['--leise','--bg'],['--leise','--karte'],['--auf-akzent','--akzent'],['--akzent','--bg'],['--akzent','--karte'],['--auf-gut','--gut'],['--auf-achtung','--achtung'],['--fehler','--karte']]){
+      const k=kontrast(T[vorn][0],T[hinten][0]); ok(k>=4.5, id+': '+vorn+' auf '+hinten+' '+k.toFixed(2)+' : 1');
+    }
+    const gleichG=Object.keys(gruende).filter(n=>gruende[n].toLowerCase()===T['--bg'][0].toLowerCase());
+    const gleichA=Object.keys(akzente).filter(n=>akzente[n].toLowerCase()===T['--akzent'][0].toLowerCase());
+    ok(!gleichG.length && !gleichA.length, id+': Grund '+T['--bg'][0]+' und Akzent '+T['--akzent'][0]+' gibt es in keinem anderen Abenteuer'+(gleichG.concat(gleichA).length?' (gleich wie '+gleichG.concat(gleichA).join(', ')+')':''));
+    gruende[id]=T['--bg'][0]; akzente[id]=T['--akzent'][0];
+    ok(basis.includes('html[data-thema="'+id+'"]{background:var(--bg)}'), id+': Grund ab dem ersten Bild');
+    const kachel=werte(block('[data-thema="plattform"] [data-welt="'+id+'"]'));
+    ok(['--akzent','--akzent-tief','--auf-akzent'].every(n=>(kachel[n]||[])[0]===T[n][0]), id+': Kachel und Fahrplan in der Übersicht tragen den Akzent des Abenteuers');
+    const m=spiel.match(new RegExp('html\\[data-thema="'+id+'"\\]\\{([^}]*)\\}')), S=m ? werte(m[1]+';') : {};
+    ok(m && (S['--ground']||[])[0]===T['--bg'][0] && (S['--magic']||[])[0]===T['--akzent'][0] && (S['--ink']||[])[0]===T['--text'][0], id+': Bühne in spiel.html mit denselben Werten');
+    const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
+    ok(m && (S['--magic-rgb']||[])[0]===rgb(T['--akzent'][0]), id+': --magic-rgb passt zum Akzent');
+  }
+}
+
 // ---------- Je Bauteil eine Definition ----------
 // Definition = Regel, deren Selektor allein aus dem Bauteil besteht (auch mit Zusatz wie .knopf.leer oder .knopf:active).
 // Regeln im Zusammenhang (.unten .knopf, ul.kauf a.knopf) sind Anordnung und erlaubt.

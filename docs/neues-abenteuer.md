@@ -22,6 +22,16 @@ Alles liegt in `app/themen/<id>/` (`<id>`: nur Kleinbuchstaben, Ziffern, Bindest
 
 Öffentlich wird das Abenteuer erst mit einem Eintrag in `app/themen/index.json` (`themen[]`). Ohne Eintrag ist es nur über den Link erreichbar.
 
+## Farbwelt (Pflicht, HPM-2 C1, UNICORN-291)
+
+Jede Schatzsuche bringt ihre eigene Farbwelt mit, sonst sieht sie aus wie Einhorn. Drei Stellen, überall dieselben Werte:
+
+1. `app/basis.css`: Block `[data-thema="<id>"]` mit allen Farb-Namen (Vorlage: Piraten, Dino, Ritter), dazu die Zeile `html[data-thema="<id>"]{background:var(--bg)}`.
+2. `app/basis.css`: `[data-thema="plattform"] [data-welt="<id>"]` mit `--akzent`, `--akzent-tief`, `--auf-akzent` für Kachel und Fahrplan auf der Übersicht.
+3. `app/spiel.html`: Zeile `html[data-thema="<id>"]{…}` für die Bühne (`--ground`, `--magic`, `--magic-rgb` und die übrigen).
+
+Grund und Akzent gibt es in keinem anderen Abenteuer, Kontrast mindestens 4,5 : 1. `tests/basis.test.cjs` prüft das für jeden Ordner mit `tour.json` (außer Einhorn und `probe`). Den Schalter setzt `app/welt.js` aus `?thema=<id>`, dort ist nichts zu tun.
+
 ## tour.json: die wichtigsten Felder
 
 Vorlage: `app/themen/probe/tour.json` (klein) oder `app/themen/einhorn/tour.json` (voll).
