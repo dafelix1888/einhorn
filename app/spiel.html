@@ -1151,6 +1151,8 @@ function vorOrtFuer(st){ var p=null; try{ p=window.Party && Party.lesen(TOUR.id)
 var MAT_P=null; try{ MAT_P=window.Party && Party.lesen(TOUR.id); }catch(e){}
 var MAT_GANZ=(window.Party && Party.material) ? Party.material(MAT_P, TOUR) : '';
 function matHier(i){ return MAT_GANZ ? Party.materialStation(MAT_P, TOUR, i) : ''; }
+// Knopf nach dem Farbrätsel: bei „Gemischt“ der Text der Fassung dieser Station (UNICORN-276)
+function farbeGoHier(){ var m=MAT_GANZ==='gemischt' ? matHier(state.idx) : '', b=m && TOUR.material && TOUR.material[m] && TOUR.material[m].spiel; return (b && b.farbeGo) || SPIEL.farbeGo || 'Weiter'; }
 var MAT_FEST={}, MAT_KEYS={};            // Sätze, deren Text von der Aufnahme abweicht: eigener Schlüssel, keine falsche Aufnahme
 (function(){ var f=(MAT_GANZ && TPLAN.matFest)||{}, k={start:'start', ende:'ende.a', ende2:'ende.b', heim:'heim', heim2:'heim.ende'}; Object.keys(f).forEach(function(x){ if(k[x]) MAT_FEST[k[x]]=true; }); })();
 function stv(i){                        // Station mit den Abweichungen der gewählten Variante
@@ -2543,7 +2545,7 @@ function hauptText(){                   // Beschriftung des einen Hauptknopfs, l
   if(ph==='seek') return (manuell() && !ankunft && !wartet) ? 'Station öffnen' : '';
   if(st.kind==='plain') return st.go;
   if(fangOffen()) return fangKnopf() ? (fang().go||'Gefunden') : '';   // Bogen fangen (UNICORN-274)
-  if(st.kind==='recolor') return state.step===0 ? 'Bild verzaubern' : (SPIEL.farbeGo||'Weiter');
+  if(st.kind==='recolor') return state.step===0 ? 'Bild verzaubern' : farbeGoHier();
   if(st.kind==='wahl'){ if(spurMerken()) return !state.spur ? (st.merken.zeigenGo||'Spur zeigen') : state.spur==='nebel' ? (st.merken.malenGo||'Fertig gemalt') : ''; if(galerieAktiv()) return galN<st.optionen.length-1 ? 'Nächstes Bild' : 'Alle vier gesehen'; return state.step>=1 ? st.go : ''; }
   if(tippOffen()) return tippSchritt().go||'Antippen';
   return st.steps[state.step].go;

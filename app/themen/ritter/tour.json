@@ -433,7 +433,7 @@
    "braucht": { "a": "Alles kommt fertig, ihr legt nur aus: Ritter-Sticker, Kreide, sechs bunte Zutaten, Seifenblasen und Goldtaler. Von zu Hause: ein Kochtopf, ein Kochlöffel und eine Decke. Dazu ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "c": "Alles kommt fertig, ihr legt nur aus: Ritter-Sticker, sechs bunte Zutaten, Seifenblasen und Goldtaler. Von zu Hause: ein Kochtopf, ein Kochlöffel, ein blaues Handtuch und eine Decke. Dazu ein Vorausgeher" }
   },
   "gemischt": {
-   "kurz": "Je Station wählen: bestellen oder nur mit dem Tablet.",
+   "kurz": "Je Station wählen: Kaufen oder Digital.",
    "stationen": [
     { "s": 1, "kauf": ["u0", "u2"] },
     { "s": 2, "kauf": ["u1", "u2"] },

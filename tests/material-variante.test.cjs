@@ -183,6 +183,15 @@ for(const id of themen){
   // 5g. Erzähler: Kennzeichen „nenntUtensil“ ist verdrahtet
   const sp=lies('app/spiel.html');
   ok(/matHier\(state\.idx\)==='digital' && \(EZ\.nenntUtensil\|\|\[\]\)\.indexOf\(state\.idx\+'\.'\+state\.step\)>=0\) return null/.test(sp), 'Erzähler: Sätze mit „nenntUtensil“ fallen an digitalen Stationen weg');
+  // Knopf nach dem Farbrätsel folgt bei „Gemischt“ der Fassung der Station (UNICORN-276)
+  {
+    const m=sp.match(/function farbeGoHier\(\)\{[^\n]*\}/);
+    ok(!!m && /farbeGoHier\(\)/.test(sp.replace(m ? m[0] : '', '')), 'Spiel: Knopf nach dem Farbrätsel nimmt farbeGoHier()');
+    const go=(ganz, hier)=>vm.runInNewContext((m ? m[0] : '')+'; farbeGoHier()', {MAT_GANZ:ganz, matHier:()=>hier, state:{idx:2}, SPIEL:{farbeGo:'Fetzen gefunden, weiter'}, TOUR:{material:{digital:{spiel:{farbeGo:'Weiter'}}, kauf:{}}}});
+    ok(go('gemischt','digital')==='Weiter', 'Gemischt, Station digital: Knopf der digitalen Fassung');
+    ok(go('gemischt','kauf')==='Fetzen gefunden, weiter' && go('gemischt','')==='Fetzen gefunden, weiter', 'Gemischt, Station gekauft: Knopf wie bisher');
+    ok(go('digital','digital')==='Fetzen gefunden, weiter' && go('','')==='Fetzen gefunden, weiter', 'Ganz digital und ohne Material-Weg: Text kommt wie bisher aus „spiel“');
+  }
   ok(pf.length===0, 'Keine Seitenfehler'+(pf.length?' · '+pf.join(' | '):''));
   await b.close();
   console.log(fehler ? '\n'+fehler+' Fehler' : '\nAlles grün');
