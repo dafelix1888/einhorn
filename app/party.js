@@ -473,11 +473,14 @@
     return r;
   }
   // Feste Texte der Variante (material.<variante>.spiel und .texte) über die Tour legen. Gibt zurück, welche „texte“ sich geändert haben.
+  // Bei „gemischt“ nur die Texte zum Schluss, nach der Wahl an der letzten Station.
+  var SCHLUSS={spiel:['ende','bunt','endeTitel','endeTun','foto'], texte:['ende','ende2']};   // was zum Schluss der Tour gehört
   function materialFest(p, tour){
     materialListen(p, tour);   // Listen folgen der Wahl (UNICORN-276)
-    var m=material(p, tour), f=m && tour.material[m], anders={};
+    // „Gemischt“ (UNICORN-270): Der Schluss folgt der Wahl an der letzten Station, sonst kleben die Kinder am Ende auf etwas, das es nicht gibt.
+    var m=material(p, tour), gem=m==='gemischt', mf=gem ? materialStation(p, tour, (tour.stationen||[]).length-1) : m, f=mf && tour.material[mf], anders={};
     if(!f) return anders;
-    ['spiel','texte'].forEach(function(g){ var q=f[g]||{}; tour[g]=tour[g]||{}; Object.keys(q).forEach(function(x){ if(g==='texte' && tour.texte[x]!==q[x]) anders[x]=true; tour[g][x]=q[x]; }); });
+    ['spiel','texte'].forEach(function(g){ var q=f[g]||{}; tour[g]=tour[g]||{}; Object.keys(q).forEach(function(x){ if(gem && SCHLUSS[g].indexOf(x)<0) return; if(g==='texte' && tour.texte[x]!==q[x]) anders[x]=true; tour[g][x]=q[x]; }); });
     return anders;
   }
   // Material-Weg (UNICORN-276): Die Listen folgen der Wahl. Namen auf dem Bildschirm nach HPM-2 B3; „digital“, „kauf“, „gemischt“ sind Namen im Code.
