@@ -494,7 +494,8 @@
   }
   // „Packen“ je Wahl: Eine Zeile gehört zu Stationen, entweder als Feld „s“ ({x:'Malerband (Flur)', s:[2]}) oder im Text („(Station 2)“, „(Stationen 2 bis 6)“).
   // Sie bleibt, wenn eine ihrer Stationen mit gekauften Dingen läuft (mit „alle“: nur wenn alle). „{stationen}“ im Text nennt die Stationen, die bleiben.
-  // Zeilen ohne Station (Tablet, Wasser) bleiben immer. Gibt den Text zurück oder null, wenn die Zeile wegfällt.
+  // Zeilen ohne Station (Tablet, Wasser) bleiben immer. „ohne“ ({x:'Ei ins Nest legen', ohne:[6]}): Die Zeile steht nur da, wenn eine dieser Stationen ohne Kauf läuft,
+  // also nie bei „Alles kaufen“; gilt auch für die Zeilen einer Station in der Packliste (liste.<art>.stationen[].d). Gibt den Text zurück oder null, wenn die Zeile wegfällt.
   function packStationen(x){
     if(x && typeof x==='object') return x.s||null;
     var q=/\(Station(en)? (\d+)(?: bis (\d+))?\)/.exec(String(x||'')); if(!q) return null;
@@ -508,6 +509,7 @@
   }
   function packZeile(x, ks){
     var s=packStationen(x), t=x && typeof x==='object' ? x.x : x;
+    if(x && x.ohne && !x.ohne.some(function(n){ return !ks[n-1]; })) return null;   // „ohne“: nur, wenn eine dieser Stationen ohne Kauf läuft (UNICORN-281)
     if(!s) return t;
     var da=s.filter(function(n){ return ks[n-1]; });
     if(!da.length || (x.alle && da.length<s.length)) return null;
@@ -531,7 +533,9 @@
     else vb.noetig=(gv.noetig||[]).filter(function(x){ return (x.u||[]).length && x.u.some(function(id){ return ids[id]; }); })   // Thema noch ohne „kauf.dinge“: gekaufte Dinge der Grundfassung, dazu „kauf.haus“
       .concat((K.haus||[]).filter(function(x){ return m==='kauf' || !digitaleStation(x.wofuer); }).map(function(x){ var c=kopie(x); c.haus=true; return c; }));
     vb.extras=[]; vb.basteln=Q.basteln||[];
-    if(Q.liste && m==='gemischt'){ vb.liste={}; Object.keys(Q.liste).forEach(function(k){ var e=Q.liste[k]; vb.liste[k]={vorher:(e.vorher||[]).filter(function(x){ return !x.s || packZeile(x, ks)!=null; }), mit:e.mit, stationen:(e.stationen||[]).filter(function(s){ return ks[s.s-1]; })}; }); }
+    function listenZeilen(l){ return (l||[]).filter(function(x){ return (!x.s && !x.ohne) || packZeile(x, ks)!=null; }); }
+    if(Q.liste && m!=='digital'){ vb.liste={}; Object.keys(Q.liste).forEach(function(k){ var e=Q.liste[k]; vb.liste[k]={vorher:listenZeilen(e.vorher), mit:e.mit,
+      stationen:(e.stationen||[]).filter(function(s){ return ks[s.s-1]; }).map(function(s){ var c=kopie(s); c.d=listenZeilen(s.d); return c; })}; }); }
     else if(Q.liste) vb.liste=Q.liste;
     else if(m==='digital') vb.liste={a:{vorher:[], stationen:[], mit:[]}};
     if(Q.packen){ vb.gemeinsam=packGruppen(Q.packen.gemeinsam, ks); vb.variante={}; Object.keys(Q.packen.variante||{}).forEach(function(k){ vb.variante[k]=packGruppen(Q.packen.variante[k], ks); }); }

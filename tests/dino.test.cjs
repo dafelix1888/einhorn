@@ -43,7 +43,8 @@ ok(!/\b(gruselig|Angst|böse|tot|stirbt|frisst)\b/i.test(alles), 'Ton: nichts Gr
 
 // 1b. Material in Teil 1: Dinge und Packen sind da, noch ohne Links und Preise; nichts zum Basteln oder Drucken
 const vb=tour.vorbereitung, uIds=new Set(tour.utensilien.map(u=>u.id));
-ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && !u.asin && u.preis===undefined), 'Material: 5 Dinge mit Namen und Menge, noch ohne Links und Preise');
+ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && !u.asin && !u.link && typeof u.preis==='number' && u.preis>0 && u.geschaetzt===true && u.suche && !/bastel|amazon|http/i.test(u.suche)),
+  'Material: 5 Dinge mit Suchwort und geschätztem Preis, noch ohne Link (Felix wählt die Artikel, UNICORN-281)');
 ok([...vb.noetig, ...vb.extras].every(x=>(x.u||[]).every(id=>uIds.has(id))) && vb.noetig.every(x=>x.notfalls), 'Nötig: jedes „u“ zeigt auf Material, jedes Ding hat eine Notlösung');
 ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts zu basteln, keine Druckvorlagen');
 
@@ -73,6 +74,77 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   // Gesprochene Sätze sind in beiden Fassungen gleich (eine Aufnahme je Satz, Skizze „Für den Bau später“)
   const gesprochen=s=>JSON.stringify([s.seek, s.say, s.say2, (s.steps||[]).map(x=>x.say)]);
   ok(tour.stationen.every((s,i)=>gesprochen(Party.fassung({thema:'dino', material:'digital'}, tour, i, 'a'))===gesprochen(s)), 'Die Professorin spricht in „echt“ und „digital“ dieselben Sätze');
+}
+
+// 1e. Packliste je Station, Listen und Texte je Variante, Mischung beim Nest (UNICORN-281, Muster Piraten UNICORN-277 und Drache UNICORN-284)
+{
+  const m=tour.material, D=m.digital, K=m.kauf, w=m.woerter, teile=['info','packen','liste','gaben','braucht'];
+  const ding=new RegExp(w.utensil.join('|'), 'i'), basteln=new RegExp(w.basteln.join('|'), 'i'), nichtKauf=new RegExp(w.nichtKauf.join('|'), 'i');
+  const FARN='7 Farnblätter', EI='Großes Dino-Ei zum Aufklappen';
+  // Packliste der Grundfassung („echt“)
+  for(const o of ['a','c']){
+    const l=vb.liste[o], st=l.stationen, alle=l.vorher.concat(l.mit, ...st.map(x=>x.d));
+    ok(st.map(x=>x.s).join('')==='1234567' && st[0].wer==='Gruppe' && st.slice(1).every(x=>x.wer==='Vorausgeher') && st.every(x=>x.ort && x.d.length), 'Packliste ('+o+'): 7 Stationen, Station 1 bei der Gruppe, sonst Vorausgeher');
+    ok(st.every((x,i)=>x.d.filter(e=>e.x.startsWith('Farnblatt '+(i+1)+' ') && e.ding===FARN).length===1), 'Packliste ('+o+'): an jeder Station ein Farnblatt, das siebte am letzten Ort');
+    const kenn=new Set(vb.noetig.filter(x=>!x.nur || x.nur.includes(o)).concat(vb.extras).map(x=>x.x)), lose=alle.filter(e=>!kenn.has(e.ding)).map(e=>e.x);
+    ok(!lose.length, 'Packliste ('+o+'): jede Zeile gehört zu einem Ding aus „nötig“ oder „Extras“ dieser Spielart'+(lose.length?' · '+lose.join(', '):''));
+    const fehlt=vb.noetig.filter(x=>!x.nur || x.nur.includes(o)).map(x=>x.x).filter(x=>!alle.some(e=>e.ding===x));
+    ok(!fehlt.length, 'Packliste ('+o+'): jedes nötige Ding kommt vor'+(fehlt.length?' · fehlt: '+fehlt.join(', '):''));
+    ok(new Set(alle.map(e=>e.x)).size===alle.length && !alle.some(e=>e.ohne || e.s), 'Packliste ('+o+'): keine Zeile doppelt (Haken je Zeile), keine Zeile nur für die Mischung');
+    ok(st[5].d.some(e=>e.ding===EI) && st[5].d.some(e=>e.ding==='{kinder} kleine Dinos'), 'Packliste ('+o+'): Ei mit den kleinen Dinos an Station 6');
+  }
+  ok(vb.liste.a.stationen[1].d[0].ding==='Straßenkreide' && vb.liste.c.stationen[1].d[0].ding==='Kissen als Spuren', 'Packliste: Spuren draußen aus Kreide, drinnen aus Kissen');
+  ok(/Am letzten Ort liegt Farnblatt 7/.test(tour.stationen[6].steps[0].dann) && tour.info['6.0'].a[0][1]==='Farnblatt 7 am letzten Ort', 'Station 7: Farnblatt 7 liegt am letzten Ort (Aufgabe und Stichpunkte)');
+  // Je Variante
+  ok(teile.every(k=>D[k] && K[k]) && Array.isArray(K.dinge), 'Varianten: Schritte für Erwachsene, Packen, Packliste, Gaben und „braucht“ je Variante');
+  const dt=JSON.stringify(teile.map(k=>D[k]).concat([D.haus, D.spiel])), df=dt.match(ding)||dt.match(basteln)||dt.match(/Vorausgeher-Tasche|Farnblatt \d (an|auf|neben|als)/);
+  ok(!df, 'digital: Texte für Erwachsene und Listen ohne Utensil, ohne Basteln'+(df?' · gefunden: '+df[0]:''));
+  const kt=JSON.stringify(teile.map(k=>K[k]).concat([K.dinge, K.haus, K.spiel, vb.liste, vb.gemeinsam, vb.variante, vb.noetig, vb.extras])), kf=kt.match(basteln)||kt.match(nichtKauf);
+  ok(!kf, 'echt: Listen ohne Basteln, nichts Gedrucktes'+(kf?' · gefunden: '+kf[0]:''));
+  ok(Object.keys(tour.info).every(k=>D.info[k] && D.info[k].a) && Object.keys(D.info).length===Object.keys(tour.info).length, 'digital: Schritte für Erwachsene zu jedem Schritt der Tour');
+  ok(Object.keys(K.info).length===0, 'echt: keine eigenen Schritte, die Grundfassung ist schon „echt“');
+  ok(K.dinge.every(d=>d.x && d.wofuer && !d.notfalls && ((d.u||[]).length ? d.u.every(id=>K.utensilien.includes(id)) : d.haus===true)) && K.utensilien.every(id=>K.dinge.some(d=>(d.u||[]).includes(id))),
+    'echt: jedes Ding hat einen Artikel oder kommt von zu Hause, jeder Artikel wird gebraucht');
+  ok(K.dinge.every(d=>{ const n=vb.noetig.find(x=>x.x===d.x); return n && n.wofuer===d.wofuer && JSON.stringify(n.nur||null)===JSON.stringify(d.nur||null); }), 'echt: „dinge“ sind die nötigen Dinge der Grundfassung, Wort für Wort');
+  // „kauf.liste“ ist die Grundfassung, dazu nur Zeilen mit „ohne“ (stehen allein bei „Gemischt“) und „s“ statt „ding“ beim Vorausgeher
+  ok(['a','c'].every(o=>JSON.stringify(K.liste[o].stationen.map(x=>({s:x.s, ort:x.ort, wer:x.wer, d:x.d.filter(e=>!e.ohne)})))===JSON.stringify(vb.liste[o].stationen) && K.liste[o].vorher.map(e=>e.x).join('|')===vb.liste[o].vorher.map(e=>e.x).join('|') && K.liste[o].mit.map(e=>e.x).join('|')===vb.liste[o].mit.map(e=>e.x).join('|')),
+    'echt: Packliste ist die der Grundfassung, dazu nur Zeilen für die Mischung');
+  ok(JSON.stringify(K.gaben)===JSON.stringify(tour.gaben) && ['a','c'].every(o=>K.packen.variante[o][0].items.filter(i=>!i.ohne).length===vb.variante[o][0].items.length) && JSON.stringify(K.packen.gemeinsam)===JSON.stringify(vb.gemeinsam), 'echt: Packen und Gaben sind die der Grundfassung');
+  ok(D.liste.a.stationen.length===0 && D.liste.c.stationen.length===0 && D.gaben.length===1 && /Urkunde/.test(D.gaben[0].was), 'digital: kein Aufbau, am Ende die Forscher-Urkunde');
+  ok(['a','c'].every(o=>D.packen.gemeinsam.find(g=>/Pause/.test(g.t)).items.every(i=>i.split(', ').every(x=>D.liste[o].mit.some(e=>e.x.includes(x))))), 'digital: Was unter „Packen: Pause“ steht, steht auch in der Packliste unter „mit“');
+  ok(/Wer mag/.test(D.haus[1].x) && /auch ohne Schatz gut/.test(D.haus[1].wofuer) && D.liste.a.mit.some(e=>e.ding===D.haus[1].x), 'digital: etwas Süßes von zu Hause ist nur ein Tipp');
+  ok(['a','c'].every(o=>['Forscher-Sticker','sieben Farnblätter','großes Dino-Ei','kleine Dinos','Kissen oder Handtücher','Vorausgeher'].every(x=>K.braucht[o].includes(x))) && /Kreide/.test(K.braucht.a) && !/Kreide/.test(K.braucht.c),
+    'echt: „braucht“ nennt alle Dinge und den Vorausgeher');
+  ok(/Nur das Tablet/.test(D.braucht.a) && /keinen Vorausgeher/.test(D.braucht.a) && D.braucht.c==='Nur das Tablet', 'digital: „braucht“ nur das Tablet');
+  // Nachbesserung Strategist (Abnahme UNICORN-278)
+  const s5=Party.fassung({thema:'dino', material:'digital'}, tour, 4, 'a').task;
+  ok(!/Gully/.test(alles) && /Pflastersteine, Fugen, Schatten auf dem Gehweg oder der Wiese/.test(s5) && /nur auf Gehweg oder Wiese/.test(JSON.stringify(D.info['4.0'].a)), 'Station 5 digital: kein Gullydeckel, nur Gehweg oder Wiese (Strategist)');
+  ok(['w1','w6'].every(k=>D.info[k].a.some(z=>z[1]==='Alle setzen einen Hut aus Luft auf')) && D.info.w1.c.some(z=>z[1]==='Alle setzen einen Hut aus Luft auf'), '„Hut auf, Lupe hoch“: In „digital“ setzen alle einen Hut aus Luft auf (Strategist)');
+  // Die Listen, wie die App sie zeigt
+  const zeig=(p, o)=>{ const t=JSON.parse(lies('app/themen/dino/tour.json')), q=Object.assign({thema:'dino', kinder:8, ort:o==='c'?'drinnen':'draussen', vorausgeher:true, einkauf:{}}, p); const s=Party.packStand(q, t); return {gruppen:s.liste.gruppen, noetig:t.vorbereitung.noetig.map(x=>x.x), kauf:t.utensilien.map(u=>u.id), packen:JSON.stringify([t.vorbereitung.gemeinsam, t.vorbereitung.variante]), zeilen:s.liste.gruppen.flatMap(g=>g.items.map(i=>i.x))}; };
+  const g0=zeig({}, 'a'), gk=zeig({material:'kauf'}, 'a'), gd=zeig({material:'digital'}, 'a');
+  ok(g0.zeilen.includes('8 Forscher-Sticker') && g0.zeilen.includes('8 kleine Dinos ins Ei legen') && g0.gruppen.filter(g=>g.art==='station').length===7 && JSON.stringify(g0.zeilen)===JSON.stringify(gk.zeilen), 'App: Packliste ohne Wahl und mit „Alles kaufen“ gleich, Kinderzahl eingesetzt');
+  ok(!/ohne Kauf/.test(gk.packen) && !/Dinos darin \(Station 7\)/.test(gk.packen) && !gk.zeilen.some(x=>/ohne Kauf|das Ei ins Nest/.test(x)), 'App: „Alles kaufen“ zeigt keine Zeile für die Mischung');
+  ok(gd.gruppen.every(g=>g.art!=='station') && gd.kauf.length===0 && gd.noetig.join('|')==='Tablet, startklar|'+D.haus[1].x, 'App: „Ganz digital“ ohne Stationen und ohne Kauf');
+  for(const o of ['a','c']){ const z=zeig({material:'kauf'}, o); ok(z.gruppen.filter(g=>g.art==='station').length===7 && z.zeilen.includes(o==='c' ? 'Sieben Kissen als Spuren in den Flur legen' : 'Sieben große runde Spuren aus Kreide auf den Weg') && /Station 6|unter dem Tisch/.test(z.packen) && !/Station 7\)","Farnblätter|letzter Raum\)","Großes/.test(z.packen), 'App: „Alles kaufen“ ('+o+') mit 7 Stationen, Spuren aus '+(o==='c'?'Kissen':'Kreide')); }
+  // Mischung: Ohne eigene Wahl sind alle Stationen „Kaufen“ (kein Vorschlag des Themas gesetzt)
+  const je=Party.materialJeVoll({thema:'dino', material:'gemischt'}, tour);
+  ok(Object.values(je).every(x=>x==='kauf') && m.gemischt.stationen.every(g=>g.vor===undefined && g.kauf.includes('u2')), 'Mischung: ohne eigene Wahl alle Stationen „Kaufen“, die Farnblätter gehören zu jeder Station');
+  ok(JSON.stringify(zeig({material:'gemischt', materialJe:je}, 'a').zeilen)===JSON.stringify(gk.zeilen), 'Mischung (alle kaufen): Packliste wie „Alles kaufen“');
+  const dig={0:'digital',1:'digital',2:'digital',3:'digital',4:'digital',5:'digital',6:'digital'};
+  const g7=zeig({material:'gemischt', materialJe:Object.assign({}, dig, {6:'kauf'})}, 'a');
+  ok(g7.kauf.join(',')==='u2,u3,u4' && g7.gruppen.filter(g=>g.art==='station').map(g=>g.s).join('')==='7' && ['Farnblatt 7 als Anfang des Nests hinlegen','Farnblätter der Stationen ohne Kauf dazulegen','Kleine Dinos ins Ei, das Ei ins Nest legen'].every(x=>g7.zeilen.includes(x)) && !g7.noetig.includes('Kissen oder Handtücher') && !g7.noetig.includes('Straßenkreide') && /Farnblätter der Stationen ohne Kauf, für das Nest/.test(g7.packen) && /Dinos darin \(Station 7\)/.test(g7.packen) && !/\(Station 6\)/.test(g7.packen) && /legt die Station 7/.test(g7.packen),
+    'Mischung (nur Station 7 kaufen): Ei, kleine Dinos und alle sieben Farnblätter liegen am letzten Ort');
+  const g67=zeig({material:'gemischt', materialJe:Object.assign({}, dig, {5:'kauf', 6:'kauf'})}, 'a');
+  ok(g67.gruppen.filter(g=>g.art==='station').map(g=>g.s).join('')==='67' && g67.zeilen.includes('Großes Dino-Ei unter die Hecke legen') && !g67.zeilen.includes('Kleine Dinos ins Ei, das Ei ins Nest legen') && g67.zeilen.includes('Farnblätter der Stationen ohne Kauf dazulegen'),
+    'Mischung (Station 6 und 7 kaufen): Das Ei liegt an Station 6, die übrigen Farnblätter schon im Nest');
+  const g25=zeig({material:'gemischt', materialJe:Object.assign({}, dig, {1:'kauf', 4:'kauf'})}, 'a');
+  ok(g25.kauf.join(',')==='u1,u2' && g25.gruppen.filter(g=>g.art==='station').map(g=>g.s).join('')==='25' && g25.zeilen.includes('Farnblatt 2 ans Ende der Spuren legen') && g25.zeilen.includes('Farnblatt 5 auf den letzten Stein legen') && !g25.zeilen.some(x=>/Farnblatt [13467]/.test(x)) && g25.noetig.includes('Kissen oder Handtücher') && !g25.noetig.includes('Großes Dino-Ei zum Aufklappen') && !/ohne Kauf/.test(g25.packen),
+    'Mischung (Station 2 und 5 kaufen): Farnblätter einmal, in der Packliste nur die Blätter dieser Stationen, kein Ei');
+  const gc=zeig({material:'gemischt', materialJe:Object.assign({}, dig, {1:'kauf'})}, 'c');
+  ok(gc.noetig.includes('Kissen als Spuren') && !gc.noetig.includes('Kissen oder Handtücher') && gc.gruppen.filter(g=>g.art==='station').map(g=>g.ort).join('')==='Flur', 'Mischung drinnen (nur Station 2 kaufen): Kissen als Spuren im Flur, keine Steine für die Lava');
+  const wege=Party.materialWege({thema:'dino', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/dino/tour.json')));
+  ok(wege.find(x=>x.id==='kauf').preis==='ab 37 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='ab 37 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt die Lupe

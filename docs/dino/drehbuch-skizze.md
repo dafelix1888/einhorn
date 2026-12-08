@@ -160,6 +160,12 @@ Jede Aufgabe geht ohne Lesen: Die Professorin sagt sie an, die Lupe zeigt ein Bi
 
 Mischung: Jede Zeile ist einzeln wählbar. Sinnvoller Vorschlag für Eltern mit wenig Zeit: nur Ei und Schatz echt.
 
+Farnblatt 7 (gebaut mit UNICORN-281): An den Stationen 1 bis 6 liegt je ein Farnblatt, das siebte liegt schon am letzten Ort, als Anfang des Nests.
+
+Mischung beim Nest (gebaut mit UNICORN-281): Die Farnblätter werden einmal bestellt, sobald eine Station „echt“ ist. An den Stationen, die „echt“ sind, liegt je ein Blatt, die anderen Blätter kommen in die Lupe; die Lupe zählt immer alle sieben. Ist Station 7 „echt“, legt der Vorausgeher Farnblatt 7 und die Blätter der digitalen Stationen schon als dünnes Nest an den letzten Ort (passt zum Satz „Ihr Nest ist ganz dünn“). So liegen am Ende immer sieben Blätter um das Ei. Ist Station 7 „digital“, ist das Nest in der Lupe, die Kinder behalten ihre Blätter. Ei und kleine Dinos gehören zusammen: Ist nur Station 7 „echt“, liegt das Ei gleich am letzten Ort.
+
+Nachbesserung Strategist (UNICORN-281): Station 5 digital ohne Gullydeckel, nur Gehweg oder Wiese. „Hut auf, Lupe hoch“: In „digital“ setzen alle einen Hut aus Luft auf.
+
 Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93), nicht aus einem Abruf.
 
 ## Für den Bau später (nicht jetzt)
