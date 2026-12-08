@@ -1,0 +1,126 @@
+// Aufgaben im Spiegel (UNICORN-274, Teil C von UNICORN-270): Bausteine der Engine für die Fassung „digital“.
+// Geprüft an der Einhorn-Tour im Entwurf (Schalter im Test an, live aus): Spur merken und tippen ohne Malen;
+// Bogen fangen ohne Kamera (Knopf „Gefunden“ sofort) und mit Kamera ohne Treffer (Knopf kommt von selbst, niemand
+// bleibt hängen); der Farbton wird im Zauberkreis erkannt; die Figur taucht im Finale von selbst auf; der graue Bau
+// wird am Schluss bunt getippt; das Zeichen leuchtet beim Ankommen. Ohne Material-Variante bleibt alles wie bisher.
+const { chromium } = require('playwright');
+const fs=require('fs'), path=require('path');
+const R=path.join(__dirname,'..');
+const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
+let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
+const tour=JSON.parse(fs.readFileSync(path.join(R,'app/themen/einhorn/tour.json'),'utf8'));
+const S=tour.stationen, D=tour.material.digital;
+
+// 1. Form: Bausteine stehen nur in der Fassung „digital“, der Schalter ist aus
+ok(tour.material.an!==true, 'Schalter ist aus: live gilt die heutige Fassung');
+ok(S[1].digital.fangen.farbe==='rot' && S[5].digital.fangen.farbe==='gruen' && !S[1].fangen && !S[5].fangen, 'Bogen fangen: Station 2 rot, Station 6 grün, nur in „digital“');
+ok(S[6].digital.steps[1].finden.pic==='fuchs' && !S[6].steps.some(x=>x.finden), 'Figur finden: Finale, Schritt 2, nur in „digital“');
+ok(D.spiel.bunt && D.spiel.bunt.pic==='bau' && D.spiel.bunt.teile===7 && !(tour.spiel||{}).bunt, 'Bunt tippen: Schluss, 7 Teile, nur in „digital“');
+ok(S[0].digital.zeichen===true && !S[0].zeichen, 'Zeichen im Spiegel: Station 1, nur in „digital“');
+
+(async()=>{
+  const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}), pf=[];
+  const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i+1)}));
+  async function spiel(party, zustand, opt){
+    opt=opt||{};
+    const c=await b.newContext({viewport:{width:393,height:852}, permissions:opt.kamera?['camera']:[]});
+    await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''};
+      try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
+    await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    if(!opt.aus) await c.route(/themen\/einhorn\/tour\.json/, r=>{ const t=JSON.parse(JSON.stringify(tour)); t.material.an=true; r.fulfill({contentType:'application/json', body:JSON.stringify(t)}); });
+    const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
+    await p.goto(B+'recht.js');
+    await p.evaluate(([party, zustand, punkte, speicher])=>{
+      localStorage.clear();
+      localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:zustand.variante||'a',kinder:6,stationen:punkte,strecke:800,stand:'2026-12-05T10:00:00Z'}));
+      if(party) localStorage.setItem('sj.party.einhorn', JSON.stringify(Object.assign({thema:'einhorn', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00'}, party)));
+      localStorage.setItem(speicher+'.v1', JSON.stringify(Object.assign({points:punkte.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', step:0}, zustand)));
+    }, [party, zustand, PUNKTE, tour.speicher]);
+    await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#scene-say', {state:'attached'}); await p.waitForTimeout(1200);
+    return p;
+  }
+  const knopf=p=>p.evaluate(()=>{ const k=document.getElementById('btn-main'); return k.hidden ? '' : k.textContent; });
+  const tipp=async p=>{ await p.evaluate(()=>document.getElementById('btn-main').click()); await p.waitForTimeout(250); };
+  const st=p=>p.evaluate(()=>{ const state=__zs.state(); return {idx:state.idx, phase:state.phase, step:state.step, spur:state.spur||'', fang:state.fang||0, fund:state.fund||'', bunt:state.bunt||0}; });
+  const bogenDa=(p,a)=>p.evaluate(a=>!!__zs.boegen()[a], a);
+  const DIG={material:'digital'};
+
+  // 2. Bogen fangen ohne Kamera: Knopf „Gefunden“ sofort, Bogen zählt erst danach
+  let p=await spiel(DIG, {idx:1, phase:'scene'});
+  ok(await knopf(p)==='Bild verzaubern', 'Station 2 digital: erst das Farbrätsel');
+  await tipp(p);
+  ok(await knopf(p)==='Gefunden' && !(await bogenDa(p,'rot')), 'Ohne Kamera: Knopf „Gefunden“ ist sofort da, der rote Bogen fehlt noch');
+  ok(/Rotes suchen/.test(await p.evaluate(()=>__zs.jetzt())), 'Für Erwachsene steht da, was zu tun ist (etwas Rotes suchen)');
+  await tipp(p);
+  ok((await st(p)).fang===2 && await bogenDa(p,'rot') && await knopf(p)===tour.spiel.farbeGo, 'Nach „Gefunden“: Bogen ist da, Knopf „'+tour.spiel.farbeGo+'“');
+  ok(await p.evaluate(()=>!!document.querySelector('#mirror-pic svg.bogen-gross')), 'Der Spiegel zeigt die Bögen groß');
+  await p.reload(); await p.waitForSelector('#scene-say', {state:'attached'}); await p.waitForTimeout(900);
+  ok((await st(p)).fang===2 && await knopf(p)===tour.spiel.farbeGo, 'Nach Neuladen bleibt der Bogen gefangen');
+  await tipp(p);
+  ok((await st(p)).idx===2 && (await st(p)).phase==='seek', 'Weiter zur nächsten Station');
+  await p.context().close();
+
+  // 3. Mit Kamera ohne Treffer: Knopf kommt nach kurzer Zeit von selbst; der Farbton wird im Zauberkreis erkannt
+  p=await spiel(DIG, {idx:1, phase:'scene', kamera:true}, {kamera:true});
+  await p.waitForFunction(()=>__zs.kamera().an, null, {timeout:8000}).catch(()=>{});
+  const kam=await p.evaluate(()=>__zs.kamera().an);
+  ok(kam, 'Kamera läuft im Test (künstliches Bild)');
+  await p.evaluate(()=>__zs.fangAb(2));                       // im Test trifft das künstliche Bild nie
+  await tipp(p);
+  ok(kam && await knopf(p)==='' && await p.evaluate(()=>!document.getElementById('linse').hidden), 'Mit Kamera: Zauberkreis im Kamerabild, zuerst kein Knopf');
+  await p.waitForTimeout(5400);
+  ok(await knopf(p)==='Gefunden', 'Nach 5 Sekunden ohne Treffer: Knopf „Gefunden“ kommt von selbst');
+  const anteil=await p.evaluate(()=>{ const w=60,h=60, bild=(r,g,b)=>{ const a=new Uint8ClampedArray(w*h*4); for(let i=0;i<w*h;i++){ a[i*4]=r; a[i*4+1]=g; a[i*4+2]=b; a[i*4+3]=255; } return a; };
+    return {rot:__zs.fangAnteil(bild(210,30,40),w,h,'rot'), haut:__zs.fangAnteil(bild(224,172,140),w,h,'rot'), gruenInRot:__zs.fangAnteil(bild(40,170,60),w,h,'rot'), gruen:__zs.fangAnteil(bild(40,170,60),w,h,'gruen'), grau:__zs.fangAnteil(bild(128,128,128),w,h,'gruen')}; });
+  ok(anteil.rot>0.9 && anteil.gruen>0.9 && anteil.haut<0.05 && anteil.gruenInRot===0 && anteil.grau===0, 'Farbton: Rot und Grün werden erkannt, Haut, Grau und die falsche Farbe nicht');
+  await p.evaluate(()=>__zs.fangAb(-1));                      // jetzt trifft jedes Bild: Kreis füllt sich, Bogen kommt
+  await p.waitForFunction(()=>__zs.state().fang===2, null, {timeout:6000}).catch(()=>{});
+  ok((await st(p)).fang===2 && await bogenDa(p,'rot') && await knopf(p)===tour.spiel.farbeGo, 'Treffer im Zauberkreis: Bogen ist von selbst gefangen');
+  await p.context().close();
+
+  // 4. Spur merken und tippen: ohne Malen gleich zur Wahl (draußen)
+  p=await spiel(DIG, {idx:4, phase:'scene'});
+  ok(await knopf(p)==='Spur zeigen', 'Station 5 digital: „Spur zeigen“');
+  await tipp(p);
+  await p.waitForFunction(()=>__zs.state().spur==='wahl', null, {timeout:8000}).catch(()=>{});
+  ok((await st(p)).spur==='wahl' && await p.evaluate(()=>document.querySelectorAll('#choices .choice').length)===3, 'Nach dem Nebel: drei Spuren zum Antippen, kein Malen');
+  await p.context().close();
+
+  // 5. Figur finden: taucht ohne Kamera von selbst auf, Knopf bleibt immer da
+  p=await spiel(DIG, {idx:6, phase:'scene', step:1});
+  ok(await knopf(p)===S[6].digital.steps[1].go && (await st(p)).fund==='' && !(await p.evaluate(()=>/Fuchs/.test(document.getElementById('mirror-pic').innerHTML))), 'Finale, Schritt 2: zuerst die Pfote, Knopf ist da');
+  await p.waitForFunction(()=>__zs.state().fund==='6.1', null, {timeout:9000}).catch(()=>{});
+  ok((await st(p)).fund==='6.1' && await p.evaluate(()=>/Fuchs/.test(document.getElementById('mirror-pic').innerHTML)), 'Nach kurzer Zeit schaut Fridolin von selbst aus dem Spiegel');
+  await tipp(p); await tipp(p);
+  ok((await st(p)).phase==='end', 'Finale zu Ende gespielt');
+
+  // 6. Bunt tippen: sieben Tipps, auf den Spiegel oder auf den Knopf, dann erst „Heimweg starten“
+  ok(await knopf(p)==='Bau bunt tippen' && await p.evaluate(()=>document.getElementById('scene-title').textContent)==='Macht Fridolins Bau bunt!' && await p.evaluate(()=>document.querySelectorAll('#mirror-pic .bau-teil').length===7 && !document.querySelector('#mirror-pic .bau-teil.bunt')), 'Schluss: grauer Bau mit 7 Teilen, Knopf „Bau bunt tippen“');
+  for(let i=0;i<3;i++){ await p.evaluate(()=>document.getElementById('mirror').click()); await p.waitForTimeout(120); }
+  ok((await st(p)).bunt===3 && await p.evaluate(()=>document.querySelectorAll('#mirror-pic .bau-teil.bunt').length)===3, 'Drei Tipps auf den Spiegel: drei Teile bunt');
+  for(let i=0;i<4;i++) await tipp(p);
+  ok((await st(p)).bunt===7 && await knopf(p)==='Heimweg starten' && await p.evaluate(()=>document.getElementById('scene-title').textContent)===D.spiel.endeTitel, 'Sieben Tipps: Bau ist bunt, „'+D.spiel.endeTitel+'“, Knopf „Heimweg starten“');
+  await p.evaluate(()=>document.getElementById('mirror').click()); await p.waitForTimeout(150);
+  ok((await st(p)).bunt===7 && (await st(p)).phase==='end', 'Weitere Tipps ändern nichts mehr');
+  await p.context().close();
+
+  // 7. Zeichen im Spiegel beim Ankommen
+  p=await spiel(DIG, {idx:0, phase:'scene'});
+  ok(await p.evaluate(()=>document.getElementById('mirror-pic').classList.contains('zeichen')), 'Station 1 digital: das Zeichen leuchtet im Spiegel');
+  await p.context().close();
+
+  // 8. Ohne Material-Variante (live): keine neuen Bausteine
+  p=await spiel(null, {idx:1, phase:'scene'}, {aus:true});
+  await tipp(p);
+  ok(await knopf(p)===tour.spiel.farbeGo && await bogenDa(p,'rot'), 'Live (Schalter aus): nach dem Farbrätsel wie bisher, kein „Gefunden“');
+  await p.evaluate(()=>{ const state=__zs.state(); state.idx=0; state.phase='scene'; state.step=0; __zs.zeigen(); });
+  ok(await p.evaluate(()=>!document.getElementById('mirror-pic').classList.contains('zeichen') && !__zs.spiegel().bunt && !__zs.spiegel().finden), 'Live: kein Zeichen, kein Bunt-Tippen, kein Finden');
+  await p.evaluate(()=>{ const state=__zs.state(); state.idx=6; state.phase='end'; state.step=0; __zs.zeigen(); });
+  ok(await knopf(p)==='Heimweg starten', 'Live: Schluss mit „Heimweg starten“ wie bisher');
+  await p.context().close();
+
+  ok(!pf.length, 'Keine Fehler in der Seite'+(pf.length?' · '+pf.slice(0,3).join(' | '):''));
+  await b.close();
+  console.log(fehler ? fehler+' Fehler' : 'Alles grün');
+  process.exit(fehler?1:0);
+})();

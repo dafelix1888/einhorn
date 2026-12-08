@@ -110,7 +110,7 @@ ok(neu.join(' ')==='s0.say s2.say s3.after s4.after s4.vergleich s6.f0 s6.f1 s6.
   await p.context().close();
   p=await spiel(dig, {idx:6, phase:'end'}, true);
   z=await info(p); const seite=await p.evaluate(()=>document.body.innerText);
-  ok(/Urkunde/.test(z) && !/Kiste/.test(z) && !/Kiste|Sticker/.test(seite) && /Der Regenbogen ist ganz!/.test(seite), 'Spiel digital: Schluss ohne Kiste und ohne Sticker, mit eigener Überschrift');
+  ok(/Urkunde/.test(z) && !/Kiste/.test(z) && !/Kiste|Sticker/.test(seite) && /Macht Fridolins Bau bunt!/.test(seite), 'Spiel digital: Schluss ohne Kiste und ohne Sticker, mit eigener Überschrift (erst den Bau bunt tippen, UNICORN-274)');
   await p.context().close();
   // Live: Schalter aus, alles wie bisher
   p=await spiel(dig, {idx:2, phase:'scene'}, false);

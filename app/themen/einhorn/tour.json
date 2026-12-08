@@ -194,6 +194,7 @@
   {
    "name": "Haustür",
    "digital": {
+    "zeichen": true,
     "say": "Hallo, ihr Einhorn-Helfer! Seht ihr mein Zeichen im Spiegel leuchten? Ich bin Funkel und wohne im Wald hinter euren Häusern. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg, und an jeder Station wartet ein Rätsel.",
     "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Wer besteht, ist Einhorn-Helfer. Das Horn kommt später aufs Foto im Spiegel. Danach „Prüfung bestanden, los!“ tippen."
    },
@@ -217,6 +218,7 @@
   {
    "name": "Ecke am Ende der Kreidespur",
    "digital": {
+    "fangen": {"farbe": "rot", "go": "Gefunden"},
     "name": "Ecke am Weg",
     "wo": "Ruhige Ecke am Weg",
     "dann": "Etwas Rotes suchen und den Spiegel davorhalten. Dann kommen die roten Bögen in den Spiegel. Danach „Bögen gefunden, weiter“ tippen.",
@@ -446,6 +448,7 @@
   {
    "name": "Wolkenberg",
    "digital": {
+    "fangen": {"farbe": "gruen", "go": "Gefunden"},
     "dann": "Die Wolke schläft nur im Spiegel. Leise losschleichen, etwas Grünes suchen und den Spiegel davorhalten. Dann kommen die grünen Bögen in den Spiegel. Danach „Bögen gefunden, weiter“ tippen.",
     "c": {
      "wo": "Toberaum",
@@ -496,6 +499,7 @@
       "say": "Blau fehlt! Die kleinen Pfoten führen zu einem grauen Bau. Schaut durch meinen Spiegel und sucht ihn!",
       "go": "Wir haben jemanden gefunden",
       "pic": "pfote",
+      "finden": {"pic": "fuchs", "nach": 6},
       "dann": "Mit dem Spiegel umherschauen, bis der graue Bau auftaucht. Schaut jemand heraus, „Wir haben jemanden gefunden“ tippen."
      },
      {
@@ -1616,6 +1620,7 @@
    "spiel": {
     "foto": "Der Spiegel setzt jedem ein Horn auf, der Regenbogen ist komplett, Fridolin ist dabei.",
     "ende": "Alle tippen Fridolins grauen Bau bunt.",
+    "bunt": {"pic": "bau", "teile": 7, "titel": "Macht Fridolins Bau bunt!", "go": "Bau bunt tippen"},
    "endeTitel": "Der Regenbogen ist ganz!",
    "endeTun": "Fridolin bedankt sich, die Urkunde kommt im Spiegel. Wer mag, holt jetzt einen Schatz von zu Hause dazu. Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
    },
