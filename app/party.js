@@ -73,6 +73,16 @@
   // Namens-Sätze gibt es nur mit Stimme dafür (UNICORN-266, wie Server stimmeFuer): Einhorn immer, sonst namenSaetze.stimme
   function namenStimme(tour){ if(!tour || !tour.id || tour.id==='einhorn') return true; var v=tour.namenSaetze; return !!(v && typeof v.stimme==='string' && /^[A-Za-z0-9]{10,40}$/.test(v.stimme)); }
   function figur(tour){ var h=((tour && tour.figuren)||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]; return (h && h.name) || 'Der Spiegel'; }   // Name der Hauptfigur aus dem Thema (UNICORN-251)
+  // Das Gerät in der Geschichte (UNICORN-267): „Fernrohr“, „Lupe“, „Zauberbuch“; ohne Angabe der Zauberspiegel. fall 'den': „das Fernrohr“, „den Zauberspiegel“
+  function geraet(tour, fall){
+    var sp=(tour && tour.spiel) || {}, w=sp.geraet || 'Zauberspiegel';
+    if(fall==='kurz') return sp.geraet || 'Spiegel';
+    var art=String(sp.geraetDer || 'Der').split(' ')[0].toLowerCase();
+    if(fall==='der') return art+' '+(sp.geraet || 'Spiegel');   // „der Spiegel“, „das Fernrohr“
+    if(fall==='Der') return art.charAt(0).toUpperCase()+art.slice(1)+' '+(sp.geraet || 'Spiegel');
+    if(fall!=='den') return w;
+    return (art==='der' ? 'den' : art)+' '+w;
+  }
   function partyWort(tour){ return (tour && tour.partyName) || 'Party'; }   // „Einhorn-Party“, sonst „Party“
   // Texte für Einladung, Druck und Danke aus dem Thema (UNICORN-256), sonst neutral
   function themaText(tour, schluessel){
@@ -104,7 +114,7 @@
       draussen ?
         // Eine Generalprobe statt zwei Läufen (UNICORN-76): Schritt 3 ist die Probe, am Vortag bleibt draußen nichts mehr
         {id:'route', tag:-7, titel:route?'Generalprobe':'Route planen', kurz:route?'Einmal mit dem Tablet ablaufen'+(km?', '+km:''):'Der Planer findet die Orte für die Stationen',
-          text:route?(probe.geaendert?'Die Route hat sich seit der Generalprobe geändert. Lauft sie bitte noch einmal ab. ':'')+'Lauft die Tour einmal so ab wie am Partytag, mit dem Gerät, das der Spiegel sein wird. Ein Tablet ohne Mobilfunk hat oft kein GPS, dann besser ein Handy. Der Spiegel zeigt den Abstand zur Station. Öffnet eine zu früh oder gar nicht, setzt ihr den Punkt mit einem Tipp neu.':'Adresse eingeben, Richtung wählen: Der Planer sucht passende Orte für die Stationen. Danach macht ihr einmal die Generalprobe.',
+          text:route?(probe.geaendert?'Die Route hat sich seit der Generalprobe geändert. Lauft sie bitte noch einmal ab. ':'')+'Lauft die Tour einmal so ab wie am Partytag, mit dem Gerät, das '+geraet(tour, 'der')+' sein wird. Ein Tablet ohne Mobilfunk hat oft kein GPS, dann besser ein Handy. '+geraet(tour, 'Der')+' zeigt den Abstand zur Station. Öffnet eine zu früh oder gar nicht, setzt ihr den Punkt mit einem Tipp neu.':'Adresse eingeben, Richtung wählen: Der Planer sucht passende Orte für die Stationen. Danach macht ihr einmal die Generalprobe.',
           knopf:route?'Generalprobe starten':'Route planen', link:route?'spiel.html?thema='+t+'&probe=1':'planer.html?thema='+t,
           teile:[{id:'route', titel:'Route geplant', nurAuto:true, erkannt:route}, {id:'probelauf', titel:'Einmal abgelaufen', ungueltig:probe.geaendert, text:probe.geaendert?'Route geändert, bitte noch einmal ablaufen':''}]} :
         {id:'route', tag:-7, titel:'Räume festlegen', kurz:'Küche, Flur, Treppe, Toberaum und Sofa',
@@ -118,8 +128,8 @@
         text:(mitNamen?'Zuerst lernt '+figur(tour)+' den Namen: Er sagt „'+name+'“ an der Haustür, beim Schatz und zum Abschied. Dann ':'')+(mitNamen?'f':'F')+'ünf Minuten im WLAN: Stimmen laden, Ton'+(draussen?', GPS':'')+' und Akku prüfen.'+wetter, knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         // „Funkel kennt …“ (UNICORN-33) steht sichtbar im Ablauf, zählt aber nicht für den Haken des Schritts (Extra, später bezahlt)
         teile:(mitNamen?[{id:'namen', titel:''+figur(tour)+' kennt '+name, text:'Einmal einsprechen und anhören', extra:true}]:[]).concat([{id:'geraet', titel:'Tablet ist startklar'}])},
-      {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', draussen&&v!=='c'?'Kreidespur':'', p.vorausgeher?'Vorausgeher':'', 'Spiegel starten'].filter(Boolean).join(', '),
-        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch und legt in jedem Raum alles bereit.', 'Am Partytag:', draussen&&v!=='c'?(selbstAufbau?'Eineinhalb Stunden vor dem Tourstart die Kreidespur malen, danach die Stationen aufbauen.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):'', p.vorausgeher?'20 Minuten vor dem Tourstart geht der Vorausgeher los.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und den Zauberspiegel aufwecken.':'alle zusammenholen und den Zauberspiegel aufwecken.')].filter(Boolean).join(' '),
+      {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', draussen&&v!=='c'?'Kreidespur':'', p.vorausgeher?'Vorausgeher':'', geraet(tour, 'kurz')+' starten'].filter(Boolean).join(', '),
+        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch und legt in jedem Raum alles bereit.', 'Am Partytag:', draussen&&v!=='c'?(selbstAufbau?'Eineinhalb Stunden vor dem Tourstart die Kreidespur malen, danach die Stationen aufbauen.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):'', p.vorausgeher?'20 Minuten vor dem Tourstart geht der Vorausgeher los.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und '+geraet(tour, 'den')+' aufwecken.':'alle zusammenholen und den Zauberspiegel aufwecken.')].filter(Boolean).join(' '),
         knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         teile:[
           draussen ? null : {id:'generalprobe', titel:'Generalprobe', text:'Einmal durchspielen, Räume prüfen', vortag:true, extra:true},
@@ -130,7 +140,7 @@
           // Ohne Vorausgeher baut ihr selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
           selbstAufbau ? {id:'aufbau', minuten:vs-75, titel:'Stationen aufbauen', text:'Mit der Tasche die Stationen 2 bis 7 aufbauen. Die Schatzkiste bleibt bei euch.', link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
           {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:'Schatz und Urkunden', text:'Zu Hause: Schatz verteilen, jedes Kind bekommt seine Urkunde.', extra:true, info:true},
-          {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:'Tattoos verteilen, dann den Zauberspiegel aufwecken.'}
+          {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:'Tattoos verteilen, dann '+geraet(tour, 'den')+' aufwecken.'}
         ].filter(Boolean).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); })}
     ];
     // Material-Weg (UNICORN-276, HPM-2 F4): „Ganz digital“ hat keinen Schritt „Material besorgen“; ohne Bastel-Aufgaben bleibt nur das Drucken.
@@ -513,7 +523,10 @@
     if(!s) return t;
     var da=s.filter(function(n){ return ks[n-1]; });
     if(!da.length || (x.alle && da.length<s.length)) return null;
-    return String(t).replace(/\{stationen\}/g, stationenText(da));
+    if(da.length===1 && x.eins) t=x.eins;   // nur eine Station gekauft: Zeile in der Einzahl (UNICORN-276)
+    var nr=stationenText(da).replace(/^die Station(en)? /, '');   // „3“, „2 bis 6“, „2, 4 und 5“
+    return String(t).replace(/\{stationen\}/g, stationenText(da)).replace(/\{nummern\}/g, nr)
+      .replace(/\{teile\}/g, da.map(function(n){ return (x.teile||{})[n]; }).filter(Boolean).join(', '));
   }
   function packGruppen(l, ks){
     return (l||[]).map(function(g){ return {t:g.t, items:(g.items||[]).map(function(x){ return packZeile(x, ks); }).filter(function(x){ return x!=null; })}; }).filter(function(g){ return g.items.length; });
@@ -598,5 +611,5 @@
     return l;
   }
   function genitiv(n){ n=String(n||''); return /[sßxz]$/i.test(n) ? n+'’' : n+'s'; }
-  root.Party={materialListen:materialListen, materialWege:materialWege, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, partyWort:partyWort, themaText:themaText, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  root.Party={materialListen:materialListen, materialWege:materialWege, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
 })(this);

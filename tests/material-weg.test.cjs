@@ -41,6 +41,22 @@ for(const id of mitWahl){
     ok(nur.zeilen.length<alle.zeilen.length && !fremd.length && !nur.zeilen.some(x=>/\{stationen\}/.test(x)) && (ort!=='draussen' || eine===1 || nur.zeilen.some(x=>new RegExp('die Station '+eine+'( |$)').test(x))), id+' '+ort+': „Gemischt“, nur Station '+eine+' gekauft: Packliste nennt nur diese Station'+(fremd.length?' (bleibt: '+fremd[0]+')':''));
   }
 }
+// 1c. Dritter Teil: Eine Zeile für mehrere Stationen nennt bei „Gemischt“ nur die gekauften („Zutaten 2 und 4: blau, rot“), bei einer die Einzahl
+{
+  const reihe=(id,ort,kauf)=>{ const t=tourVon(id), G=t.material.gemischt.stationen, p=Object.assign(party(id,'gemischt', Object.fromEntries(G.map(g=>[g.s-1, kauf.includes(g.s)?'kauf':'digital']))),{ort}); Party.materialListen(p,t); const v=Party.variante(p), vb=t.vorbereitung; return vb.gemeinsam.concat(vb.variante[v]||[]).flatMap(g=>g.items); };
+  const alleR=id=>{ const t=tourVon(id), p=party(id,'kauf'); Party.materialListen(p,t); const vb=t.vorbereitung; return vb.gemeinsam.concat(vb.variante[Party.variante(p)]||[]).flatMap(g=>g.items); };
+  if(mitWahl.includes('ritter')) for(const ort of ['draussen','drinnen']){
+    const zwei=reihe('ritter',ort,[2,4]), eine=reihe('ritter',ort,[3]);
+    ok(zwei.includes('Zutaten 2 und 4: blau, rot (Stationen 2 und 4)') && !zwei.some(x=>/2 bis 6/.test(x)), 'Drache '+ort+': Stationen 2 und 4 gekauft, Packliste nennt nur diese Zutaten');
+    ok(eine.includes('Zutat 3: lila (Station 3)') && !eine.some(x=>/Zutaten/.test(x)), 'Drache '+ort+': nur Station 3 gekauft, eine Zutat in der Einzahl');
+  }
+  if(mitWahl.includes('ritter')) ok(alleR('ritter').includes('Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)'), 'Drache: „Alles kaufen“ nennt die Zutaten wie bisher');
+  if(mitWahl.includes('dino')){
+    const zwei=reihe('dino','draussen',[2,5]), eine=reihe('dino','draussen',[4]);
+    ok(zwei.includes('Farnblätter 2 und 5 (Stationen 2 und 5)') && eine.includes('Farnblatt 4 (Station 4)') && alleR('dino').includes('Farnblätter 2 bis 6 (Stationen 2 bis 6)'), 'Dino: Farnblätter je gekaufter Station, „Alles kaufen“ wie bisher');
+  }
+  for(const id of mitWahl) for(const ort of ['draussen','drinnen']) ok(!reihe(id,ort,[2]).concat(reihe(id,ort,[3,6])).some(x=>typeof x!=='string' || /\{(nummern|teile|stationen)\}/.test(x)), id+' '+ort+': kein Platzhalter bleibt in der Packliste stehen');
+}
 ok(mitWahl.length>0, 'Mindestens ein Thema hat die Varianten eingeschaltet: '+mitWahl.join(', '));
 
 // 2. Themen mit Schalter: vollständig, und die Listen folgen der Wahl
