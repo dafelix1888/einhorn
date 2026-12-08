@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "dino",
- "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=dino. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Links und Preisen, Packliste je Variante, Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=dino. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-281. Bilder und Stimmen folgen in eigenen Teil-Tickets.",
  "titel": "Das verlorene Dino-Ei",
  "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
  "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen! Das Forscher-Team folgt den Spuren, sammelt Farnblätter für ein warmes Nest und ist dabei, wenn das Ei schlüpft.",
@@ -34,7 +34,7 @@
  ],
  "varianten": {
   "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, Kissen oder Handtücher und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
-  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Kissen oder Handtücher", "bild": "drinnen", "st": {
+  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Kissen oder Handtücher und ein Vorausgeher", "bild": "drinnen", "st": {
    "1": { "wo": "Flur", "task": "Im Flur liegen Kissen als Spuren. Alle springen von Kissen zu Kissen. Am Ende liegt Farnblatt 2. Sind alle da, „Alle sind da“ tippen." },
    "2": { "wo": "Kinderzimmer", "task": "Die Kinder zeigen auf die runde, riesige Spur. An der Tür steckt Farnblatt 3. Dann „Das ist unsere Spur!“ tippen." },
    "3": { "wo": "Küche", "task": "Die Kinder rufen, wer so groß sein könnte. Dann laufen alle mit langem Hals (ein Arm nach oben) bis ins nächste Zimmer. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen." },
@@ -136,7 +136,7 @@
    "ansage": "Die Lava blubbert {an}.",
    "planer": { "was": "Der Boden ist Lava. Alle hüpfen über Kissen oder Handtücher, auf dem letzten liegt Farnblatt 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Hüpfen." },
    "digital": {
-    "task": "Steine sind alles, was es am Boden schon gibt: Fugen, Gullydeckel, Schatten. Alle hüpfen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Farnblatt 5 in die Lupe.",
+    "task": "Steine sind alles, was es am Boden schon gibt: Pflastersteine, Fugen, Schatten auf dem Gehweg oder der Wiese. Alle hüpfen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Farnblatt 5 in die Lupe.",
     "c": { "task": "Steine sind alles, was es am Boden schon gibt: Teppich, Fliesen, Türschwellen. Alle hüpfen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Farnblatt 5 in die Lupe." }
    },
    "kauf": {}
@@ -168,7 +168,7 @@
    "arc": "sieben",
    "seek": "Hut auf, Lupe hoch, weiter geht’s! Am letzten Ort ist Platz für ein großes Nest.",
    "steps": [
-    { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "dann": "Die Kinder legen die sieben Farnblätter rund um das Ei. Dann „Das Nest ist fertig“ tippen." },
+    { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "dann": "Am letzten Ort liegt Farnblatt 7. Die Kinder legen alle sieben Farnblätter rund um das Ei. Dann „Das Nest ist fertig“ tippen." },
     { "title": "Wärmen", "pic": "warm", "say": "Jetzt wärmen wir das Ei. Reibt eure Hände, bis sie ganz warm sind. Und dann haltet sie ganz nah an das Ei!", "go": "Das Ei ist warm", "dann": "Alle reiben die Hände und halten sie über das Ei. Dann „Das Ei ist warm“ tippen." },
     { "title": "Pieps schlüpft", "pic": "pieps", "say": "Es wackelt! Es knackt! Da ist Pieps! Und Pieps sagt: Pieps! Ist das warm hier! Mama Langhals brummt ganz zufrieden.", "go": "Pieps ist da!", "dann": "Pieps schlüpft in der Lupe. Alle rufen „Hallo, Pieps!“. Dann „Pieps ist da!“ tippen." }
    ],
@@ -191,33 +191,62 @@
    { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour", "notfalls": "„Startklar“ prüft es. Powerbank einpacken." },
    { "x": "{kinder} Forscher-Sticker", "wofuer": "Station 1: Nach der Forscher-Prüfung bekommt jedes Kind einen", "notfalls": "Ohne Sticker: ein Forscher-Handschlag für jedes Kind.", "u": ["u0"] },
    { "x": "Straßenkreide", "wofuer": "Station 2: sieben große runde Spuren auf dem Weg", "notfalls": "Stöcke oder Steine als Spuren legen.", "nur": ["a", "b"], "u": ["u1"] },
-   { "x": "7 Farnblätter aus Filz", "wofuer": "An jeder Station eins, am Ende wird daraus das Nest", "notfalls": "Sieben große Blätter aus dem Garten oder Park.", "u": ["u2"] },
-   { "x": "Kissen oder Handtücher", "haus": true, "wofuer": "Station 5: die Steine in der Lava, drinnen auch die Spuren im Flur", "notfalls": "Jacken oder Pullover." },
+   { "x": "Kissen als Spuren", "haus": true, "wofuer": "Station 2 drinnen: sieben Kissen im Flur", "notfalls": "Handtücher oder Zeitungen.", "nur": ["c"] },
+   { "x": "7 Farnblätter", "wofuer": "An jeder Station eins, am Ende wird daraus das Nest", "notfalls": "Sieben große Blätter aus dem Garten oder Park.", "u": ["u2"] },
+   { "x": "Kissen oder Handtücher", "haus": true, "wofuer": "Station 5: die Steine in der Lava", "notfalls": "Jacken oder Pullover." },
    { "x": "Großes Dino-Ei zum Aufklappen", "wofuer": "Station 6 und 7: Die Kinder finden es und wärmen es im Nest", "notfalls": "Ein Ball, in ein Handtuch gewickelt.", "u": ["u3"] },
    { "x": "{kinder} kleine Dinos", "wofuer": "Der Schatz: Sie liegen im Ei", "notfalls": "Kekse oder kleine Süßigkeiten in einer Dose.", "u": ["u4"] },
-   { "x": "Ein Erwachsener als Vorausgeher", "wofuer": "Legt die Farnblätter und baut die Stationen 2 bis 6 auf, bevor die Kinder kommen", "notfalls": "Vor der Party selbst auslegen." }
+   { "x": "Ein Erwachsener als Vorausgeher", "wofuer": "Legt die Farnblätter und baut die Stationen 2 bis 7 auf, bevor die Kinder kommen", "notfalls": "Vor der Party selbst auslegen." }
   ],
   "extras": [
    { "x": "Powerbank fürs Tablet", "haus": true, "wofuer": "Damit der Akku bis zum Nest reicht" },
    { "x": "Wasser, Becher, Decke", "haus": true, "wofuer": "Pause unterwegs" }
   ],
-  "gemeinsam": [ { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Forscher-Sticker (Station 1)", "Farnblatt 1 (Station 1)"] } ],
+  "gemeinsam": [{ "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Forscher-Sticker (Station 1)", "Farnblatt 1 (Station 1)"] },{ "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }],
   "variante": {
-   "a": [ { "t": "Packen: Vorausgeher", "items": ["Straßenkreide (Station 2)", "Farnblätter 2 bis 6 (Stationen 2 bis 6)", "Kissen oder Handtücher (Station 5)", "Großes Dino-Ei mit den kleinen Dinos darin (Station 6)"] } ],
-   "c": [ { "t": "Packen: in den Räumen", "items": ["Kissen im Flur (Station 2)", "Farnblätter 2 bis 6 (Stationen 2 bis 6)", "Kissen oder Handtücher im Wohnzimmer (Station 5)", "Großes Dino-Ei mit den kleinen Dinos darin, unter dem Tisch (Station 6)"] } ]
+   "a": [{ "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", "Farnblätter 2 bis 6 (Stationen 2 bis 6)", "Kissen oder Handtücher (Station 5)", "Großes Dino-Ei mit den kleinen Dinos darin (Station 6)", "Farnblatt 7 (Station 7)"] },{ "t": "Am Tag, vor dem Start", "items": ["Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt die Stationen 2 bis 7"] }],
+   "c": [{ "t": "Packen: Vorausgeher-Tasche", "items": ["Sieben Kissen als Spuren (Flur)", "Farnblätter 2 bis 6 (Stationen 2 bis 6)", "Kissen oder Handtücher (Wohnzimmer)", "Großes Dino-Ei mit den kleinen Dinos darin (unter dem Tisch)", "Farnblatt 7 (letzter Raum)"] },{ "t": "Am Tag", "items": ["Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Forscher-Prüfung machen"] }]
   },
-  "basteln": []
+  "basteln": [],
+  "liste": {
+   "a": {
+    "vorher": [{ "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "ding": "Ein Erwachsener als Vorausgeher" },{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+    "stationen": [
+     { "s": 1, "ort": "Haustür", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Sticker", "ding": "{kinder} Forscher-Sticker" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
+     { "s": 2, "ort": "Riesen-Schritte", "wer": "Vorausgeher", "d": [{ "x": "Sieben große runde Spuren aus Kreide auf den Weg", "ding": "Straßenkreide" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
+     { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an Baum oder Zaun stecken", "ding": "7 Farnblätter" }] },
+     { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 an der Ecke verstecken", "ding": "7 Farnblätter" }] },
+     { "s": 5, "ort": "Wiese", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
+     { "s": 6, "ort": "Ruhige Ecke", "wer": "Vorausgeher", "d": [{ "x": "{kinder} kleine Dinos ins Ei legen", "ding": "{kinder} kleine Dinos" },{ "x": "Großes Dino-Ei unter die Hecke legen", "ding": "Großes Dino-Ei zum Aufklappen" },{ "x": "Farnblatt 6 neben das Ei legen", "ding": "7 Farnblätter" }] },
+     { "s": 7, "ort": "Nest", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 7 als Anfang des Nests hinlegen", "ding": "7 Farnblätter" }] }
+    ],
+    "mit": [{ "x": "Wasser, Becher, Decke", "ding": "Wasser, Becher, Decke" },{ "x": "Powerbank fürs Tablet", "ding": "Powerbank fürs Tablet" }]
+   },
+   "c": {
+    "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "ding": "Ein Erwachsener als Vorausgeher" },{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+    "stationen": [
+     { "s": 1, "ort": "Start", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Sticker", "ding": "{kinder} Forscher-Sticker" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
+     { "s": 2, "ort": "Flur", "wer": "Vorausgeher", "d": [{ "x": "Sieben Kissen als Spuren in den Flur legen", "ding": "Kissen als Spuren" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
+     { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an die Tür stecken", "ding": "7 Farnblätter" }] },
+     { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 ins nächste Zimmer legen", "ding": "7 Farnblätter" }] },
+     { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
+     { "s": 6, "ort": "Unter dem Tisch", "wer": "Vorausgeher", "d": [{ "x": "{kinder} kleine Dinos ins Ei legen", "ding": "{kinder} kleine Dinos" },{ "x": "Großes Dino-Ei unter den Tisch legen", "ding": "Großes Dino-Ei zum Aufklappen" },{ "x": "Farnblatt 6 neben das Ei legen", "ding": "7 Farnblätter" }] },
+     { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 7 als Anfang des Nests hinlegen", "ding": "7 Farnblätter" }] }
+    ],
+    "mit": [{ "x": "Powerbank fürs Tablet", "ding": "Powerbank fürs Tablet" }]
+   }
+  }
  },
  "gaben": [
   { "i": 0, "was": "Forscher-Sticker", "wie": "Nach der Forscher-Prüfung, auf die Jacke.", "art": "Abzeichen" },
   { "i": "ende", "was": "Kleine Dinos im Ei", "wie": "Am letzten Ort das Ei aufklappen. Für jedes Kind einer.", "art": "Schatz" }
  ],
  "utensilien": [
-  { "id": "u0", "name": "Forscher-Sticker", "menge": "je Kind", "wann": "Station 1", "hinweis": "Link folgt." },
-  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "hinweis": "Link folgt." },
-  { "id": "u2", "name": "Farnblätter aus Filz", "menge": 7, "wann": "Alle Stationen", "hinweis": "Link folgt. Sieben Stück." },
-  { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "hinweis": "Link folgt." },
-  { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "hinweis": "Link folgt." }
+  { "id": "u0", "name": "Forscher-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Dino Sticker Kinder Bogen", "hinweis": "Link folgt." },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
+  { "id": "u2", "name": "Farnblätter aus Stoff oder Filz (Set)", "menge": 1, "wann": "Alle Stationen", "preis": 6.99, "geschaetzt": true, "suche": "künstliche Farnblätter Deko", "hinweis": "Link folgt. Ihr braucht sieben Stück." },
+  { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "preis": 9.99, "geschaetzt": true, "suche": "Dino Ei groß zum Befüllen", "hinweis": "Link folgt." },
+  { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "preis": 8.99, "geschaetzt": true, "suche": "Mini Dinosaurier Figuren Set", "hinweis": "Link folgt. Für jedes Kind einer." }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
  "fortschritt": {"wegFett": "Das Nest ist noch leer!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
@@ -249,7 +278,7 @@
   "w5": { "a": [["Tun", "Leise schleichen"]] },
   "5.0": { "a": [["Tun", "Auf Zehenspitzen das Dino-Ei suchen"], ["Finden", "Farnblatt 6 neben dem Ei"], ["Tun", "Das Ei bleibt zu und kommt mit"], ["Weiter", "„Ei gefunden!“ tippen"]] },
   "w6": { "a": [["Tun", "Zum letzten Ort laufen, das Ei vorsichtig tragen"]] },
-  "6.0": { "a": [["Tun", "Die sieben Farnblätter rund um das Ei legen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
+  "6.0": { "a": [["Finden", "Farnblatt 7 am letzten Ort"], ["Tun", "Alle sieben Farnblätter rund um das Ei legen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
   "6.1": { "a": [["Tun", "Hände reiben und über das Ei halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
   "6.2": { "a": [["Rufen", "„Hallo, Pieps!“"], ["Weiter", "„Pieps ist da!“ tippen"]] },
   "ende": { "a": [["Tun", "Das Ei aufklappen, für jedes Kind ein kleiner Dino"]] },
@@ -258,7 +287,7 @@
  },
  "material": {
   "an": true,
-  "hinweis": "Varianten (UNICORN-269, Form aus UNICORN-272). Dino hat keine Bastel-Fassung: Die Grundfassung ist schon „echt“ (gekauft oder aus dem Haushalt), „kauf“ ist dieselbe Fassung. „digital“: nichts kaufen, die Farnblätter kommen in die Lupe, das Ei und das Nest sind in der Lupe. „gemischt“: je Station „echt“ oder „digital“. Kreide-Kreise gelten nicht als Basteln (Strategist, UNICORN-271). Wählen kann man erst mit UNICORN-276. Links, Preise und die Packliste je Variante folgen im Teil-Ticket Material.",
+  "hinweis": "Varianten (UNICORN-269, Form aus UNICORN-272). Dino hat keine Bastel-Fassung: Die Grundfassung ist schon „echt“ (gekauft oder aus dem Haushalt), „kauf“ ist dieselbe Fassung. „digital“: nichts kaufen, die Farnblätter kommen in die Lupe, das Ei und das Nest sind in der Lupe. „gemischt“: je Station „echt“ oder „digital“. Kreide-Kreise gelten nicht als Basteln (Strategist, UNICORN-271). Listen je Variante mit UNICORN-281 (Form aus UNICORN-277): „kauf“ ist die Grundfassung, deshalb ist „kauf.info“ leer und „kauf.liste“ gleich „vorbereitung.liste“, dazu die Zeilen mit „ohne“ (nur bei „gemischt“). „gemischt“ beim Nest: Die Farnblätter werden einmal gekauft, sobald eine Station „Kaufen“ ist. An den Stationen mit „Kaufen“ liegt je ein Blatt, die anderen Blätter kommen in die Lupe; die Lupe zählt immer alle sieben. Ist Station 7 „Kaufen“, legt der Vorausgeher Farnblatt 7 und die Blätter der Stationen ohne Kauf schon als dünnes Nest an den letzten Ort, so liegen am Ende immer sieben Blätter um das Ei. Ist Station 7 „digital“, ist das Nest in der Lupe, die Kinder behalten ihre Blätter. Ei und kleine Dinos gehören zusammen (Station 6 und 7): Ist nur Station 7 „Kaufen“, liegt das Ei gleich am letzten Ort. Ohne eigene Wahl sind bei „gemischt“ alle Stationen „Kaufen“; ein Vorschlag des Themas („vor“, Skizze: nur Ei und Schatz) ist noch nicht gesetzt, das entscheidet Strategist. Preise sind geschätzt und stehen mit Suchwort in der Preis-Prüfliste, bis Felix die Artikel gewählt hat.",
   "woerter": {
    "utensil": ["Sticker", "Kreide", "Filz", "Kissen", "Handt", "kleiner Dino", "kleine Dinos", "aufklappen"],
    "basteln": ["druck", "schneid", "bastel", "\\bmal(t|en)\\b", "kleb", "anmalen", "reißen"],
@@ -267,21 +296,46 @@
   "digital": {
    "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
    "utensilien": [],
-   "haus": [ { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" } ],
+   "haus": [
+    { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" },
+    { "x": "Wer mag: etwas Süßes von zu Hause", "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut." }
+   ],
    "basteln": [],
    "spiel": { "ende": "Alle winken Pieps und rufen: Zusammen ist es am wärmsten!" },
    "info": {
+    "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Lupe aufwecken“ tippen"]] },
     "0.0": { "a": [["Tun", "Stampfen, brüllen, Fernglas mit den Händen"], ["Weiter", "„Prüfung bestanden, los!“ tippen"], ["Bekommen", "Farnblatt 1 kommt in die Lupe"]] },
+    "w1": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Mit großen Schritten weiterlaufen"]], "c": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "In den Flur gehen"]] },
     "1.0": { "a": [["Tun", "Sieben Riesen-Schritte machen und laut zählen"], ["Weiter", "„Alle sind da“ tippen"], ["Bekommen", "Farnblatt 2 kommt in die Lupe"]] },
+    "w2": { "a": [["Tun", "Weiterlaufen, gleich kreuzen sich viele Spuren"]] },
     "2.0": { "a": [["Tun", "Auf die runde, riesige Spur zeigen"], ["Weiter", "„Das ist unsere Spur!“ tippen"], ["Bekommen", "Farnblatt 3 kommt in die Lupe"]] },
+    "w3": { "a": [["Entdecken", "Es wird wärmer"]] },
     "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"], ["Bekommen", "Farnblatt 4 kommt in die Lupe"]] },
-    "4.0": { "a": [["Tun", "Über Fugen, Gullydeckel oder Schatten hüpfen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]], "c": [["Tun", "Über Teppich, Fliesen oder Türschwellen hüpfen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]] },
+    "w4": { "a": [["Tun", "Zur Lava laufen"]] },
+    "4.0": { "a": [["Tun", "Über Pflastersteine, Fugen oder Schatten hüpfen, nur auf Gehweg oder Wiese"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]], "c": [["Tun", "Über Teppich, Fliesen oder Türschwellen hüpfen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]] },
+    "w5": { "a": [["Tun", "Leise schleichen"]] },
     "5.0": { "a": [["Tun", "Zehn Schritte schleichen, dann in die Lupe schauen"], ["Weiter", "„Ei gefunden!“ tippen"], ["Bekommen", "Farnblatt 6 kommt in die Lupe"]] },
-    "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
+    "w6": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Zum letzten Ort laufen"]] },
     "6.0": { "a": [["Tun", "In der Lupe das Nest ansehen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
     "6.1": { "a": [["Tun", "Hände reiben und über die Lupe halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
-    "ende": { "a": [["Tun", "Pieps winken"]] }
-   }
+    "6.2": { "a": [["Rufen", "„Hallo, Pieps!“"], ["Weiter", "„Pieps ist da!“ tippen"]] },
+    "ende": { "a": [["Tun", "Pieps winken"]] },
+    "heim": { "a": [["Tun", "Nach Hause gehen, stampfen wie eine Dino-Herde"]] },
+    "heim.ende": { "a": [["Tun", "Fertig"]] }
+   },
+   "packen": {
+    "gemeinsam": [{ "t": "Packen: bei der Gruppe", "items": ["Tablet"] },{ "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }],
+    "variante": {
+     "a": [{ "t": "Am Tag, vor dem Start", "items": ["Nichts aufbauen. Es braucht keinen Vorausgeher."] }],
+     "c": [{ "t": "Am Tag", "items": ["Nichts aufbauen. Es braucht keinen Vorausgeher."] }]
+    }
+   },
+   "liste": {
+    "a": { "vorher": [{ "x": "Tablet startklar", "ding": "Tablet, startklar" }], "stationen": [], "mit": [{ "x": "Wasser, Becher, Decke" },{ "x": "Powerbank fürs Tablet" },{ "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" }] },
+    "c": { "vorher": [{ "x": "Tablet startklar", "ding": "Tablet, startklar" }], "stationen": [], "mit": [{ "x": "Wasser, Becher, Decke" },{ "x": "Powerbank fürs Tablet" },{ "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" }] }
+   },
+   "gaben": [ { "i": "ende", "was": "Forscher-Urkunde in der Lupe", "wie": "Kommt am Ende der Tour. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.", "art": "Schatz" } ],
+   "braucht": { "a": "Nur das Tablet. Es braucht keinen Vorausgeher", "c": "Nur das Tablet" }
   },
   "kauf": {
    "kurz": "Alles bestellt. Nichts basteln.",
@@ -289,20 +343,75 @@
    "neu": [],
    "haus": [
     { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" },
-    { "x": "Kissen oder Handtücher", "wofuer": "Station 5: die Steine in der Lava, drinnen auch die Spuren im Flur" }
+    { "x": "Kissen als Spuren", "wofuer": "Station 2 drinnen", "nur": ["c"] },
+    { "x": "Kissen oder Handtücher", "wofuer": "Station 5: die Steine in der Lava" }
    ],
    "basteln": [],
-   "spiel": {}
+   "spiel": {},
+   "info": {},
+   "dinge": [
+    { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour", "haus": true },
+    { "x": "{kinder} Forscher-Sticker", "wofuer": "Station 1: Nach der Forscher-Prüfung bekommt jedes Kind einen", "u": ["u0"] },
+    { "x": "Straßenkreide", "wofuer": "Station 2: sieben große runde Spuren auf dem Weg", "u": ["u1"], "nur": ["a", "b"] },
+    { "x": "Kissen als Spuren", "wofuer": "Station 2 drinnen: sieben Kissen im Flur", "haus": true, "nur": ["c"] },
+    { "x": "7 Farnblätter", "wofuer": "An jeder Station eins, am Ende wird daraus das Nest", "u": ["u2"] },
+    { "x": "Kissen oder Handtücher", "wofuer": "Station 5: die Steine in der Lava", "haus": true },
+    { "x": "Großes Dino-Ei zum Aufklappen", "wofuer": "Station 6 und 7: Die Kinder finden es und wärmen es im Nest", "u": ["u3"] },
+    { "x": "{kinder} kleine Dinos", "wofuer": "Der Schatz: Sie liegen im Ei", "u": ["u4"] }
+   ],
+   "packen": {
+    "gemeinsam": [{ "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Forscher-Sticker (Station 1)", "Farnblatt 1 (Station 1)"] },{ "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }],
+    "variante": {
+     "a": [{ "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", "Farnblätter 2 bis 6 (Stationen 2 bis 6)", "Kissen oder Handtücher (Station 5)","Großes Dino-Ei mit den kleinen Dinos darin (Station 6)", { "x": "Großes Dino-Ei mit den kleinen Dinos darin (Station 7)", "s": [7], "ohne": [6] }, "Farnblatt 7 (Station 7)",{ "x": "Farnblätter der Stationen ohne Kauf, für das Nest", "s": [7], "ohne": [1,2,3,4,5,6] }] },{ "t": "Am Tag, vor dem Start", "items": [{ "x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt {stationen}", "s": [2,3,4,5,6,7] }] }],
+     "c": [{ "t": "Packen: Vorausgeher-Tasche", "items": [{ "x": "Sieben Kissen als Spuren (Flur)", "s": [2] }, "Farnblätter 2 bis 6 (Stationen 2 bis 6)",{ "x": "Kissen oder Handtücher (Wohnzimmer)", "s": [5] },{ "x": "Großes Dino-Ei mit den kleinen Dinos darin (unter dem Tisch)", "s": [6] }, { "x": "Großes Dino-Ei mit den kleinen Dinos darin (letzter Raum)", "s": [7], "ohne": [6] },{ "x": "Farnblatt 7 (letzter Raum)", "s": [7] },{ "x": "Farnblätter der Stationen ohne Kauf, für das Nest", "s": [7], "ohne": [1,2,3,4,5,6] }] },{ "t": "Am Tag", "items": [{ "x": "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Forscher-Prüfung machen", "s": [2,3,4,5,6,7] }] }]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "s": [2,3,4,5,6,7] },{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "stationen": [
+      { "s": 1, "ort": "Haustür", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Sticker", "ding": "{kinder} Forscher-Sticker" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
+      { "s": 2, "ort": "Riesen-Schritte", "wer": "Vorausgeher", "d": [{ "x": "Sieben große runde Spuren aus Kreide auf den Weg", "ding": "Straßenkreide" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
+      { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an Baum oder Zaun stecken", "ding": "7 Farnblätter" }] },
+      { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 an der Ecke verstecken", "ding": "7 Farnblätter" }] },
+      { "s": 5, "ort": "Wiese", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
+      { "s": 6, "ort": "Ruhige Ecke", "wer": "Vorausgeher", "d": [{ "x": "{kinder} kleine Dinos ins Ei legen", "ding": "{kinder} kleine Dinos" },{ "x": "Großes Dino-Ei unter die Hecke legen", "ding": "Großes Dino-Ei zum Aufklappen" },{ "x": "Farnblatt 6 neben das Ei legen", "ding": "7 Farnblätter" }] },
+      { "s": 7, "ort": "Nest", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 7 als Anfang des Nests hinlegen", "ding": "7 Farnblätter" },{ "x": "Farnblätter der Stationen ohne Kauf dazulegen", "ding": "7 Farnblätter", "ohne": [1,2,3,4,5,6] },{ "x": "Kleine Dinos ins Ei, das Ei ins Nest legen", "ding": "Großes Dino-Ei zum Aufklappen", "ohne": [6] }] }
+     ],
+     "mit": [{ "x": "Wasser, Becher, Decke" },{ "x": "Powerbank fürs Tablet" }]
+    },
+    "c": {
+     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "s": [2,3,4,5,6,7] },{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "stationen": [
+      { "s": 1, "ort": "Start", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Sticker", "ding": "{kinder} Forscher-Sticker" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
+      { "s": 2, "ort": "Flur", "wer": "Vorausgeher", "d": [{ "x": "Sieben Kissen als Spuren in den Flur legen", "ding": "Kissen als Spuren" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
+      { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an die Tür stecken", "ding": "7 Farnblätter" }] },
+      { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 ins nächste Zimmer legen", "ding": "7 Farnblätter" }] },
+      { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
+      { "s": 6, "ort": "Unter dem Tisch", "wer": "Vorausgeher", "d": [{ "x": "{kinder} kleine Dinos ins Ei legen", "ding": "{kinder} kleine Dinos" },{ "x": "Großes Dino-Ei unter den Tisch legen", "ding": "Großes Dino-Ei zum Aufklappen" },{ "x": "Farnblatt 6 neben das Ei legen", "ding": "7 Farnblätter" }] },
+      { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 7 als Anfang des Nests hinlegen", "ding": "7 Farnblätter" },{ "x": "Farnblätter der Stationen ohne Kauf dazulegen", "ding": "7 Farnblätter", "ohne": [1,2,3,4,5,6] },{ "x": "Kleine Dinos ins Ei, das Ei ins Nest legen", "ding": "Großes Dino-Ei zum Aufklappen", "ohne": [6] }] }
+     ],
+     "mit": [{ "x": "Powerbank fürs Tablet" }]
+    }
+   },
+   "gaben": [
+    { "i": 0, "was": "Forscher-Sticker", "wie": "Nach der Forscher-Prüfung, auf die Jacke.", "art": "Abzeichen" },
+    { "i": "ende", "was": "Kleine Dinos im Ei", "wie": "Am letzten Ort das Ei aufklappen. Für jedes Kind einer.", "art": "Schatz" }
+   ],
+   "braucht": {
+    "a": "Alles kommt fertig, ihr legt nur aus: Forscher-Sticker, Kreide, sieben Farnblätter, ein großes Dino-Ei und kleine Dinos. Von zu Hause: Kissen oder Handtücher. Dazu ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+    "c": "Alles kommt fertig, ihr legt nur aus: Forscher-Sticker, sieben Farnblätter, ein großes Dino-Ei und kleine Dinos. Von zu Hause: Kissen oder Handtücher. Dazu ein Vorausgeher"
+   }
   },
   "gemischt": {
    "kurz": "Je Station wählen: bestellen oder nur mit dem Tablet.",
    "stationen": [
-    { "s": 1, "kauf": ["u0"] },
-    { "s": 2, "kauf": ["u1"] },
-    { "s": 3, "kauf": [] },
-    { "s": 4, "kauf": [] },
-    { "s": 5, "kauf": [] },
-    { "s": 6, "kauf": ["u3"] },
+    { "s": 1, "kauf": ["u0", "u2"] },
+    { "s": 2, "kauf": ["u1", "u2"] },
+    { "s": 3, "kauf": ["u2"] },
+    { "s": 4, "kauf": ["u2"] },
+    { "s": 5, "kauf": ["u2"] },
+    { "s": 6, "kauf": ["u2", "u3", "u4"] },
     { "s": 7, "kauf": ["u2", "u3", "u4"] }
    ]
   }
