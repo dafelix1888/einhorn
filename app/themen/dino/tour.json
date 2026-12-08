@@ -213,7 +213,7 @@
     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "ding": "Ein Erwachsener als Vorausgeher" },{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
     "stationen": [
      { "s": 1, "ort": "Haustür", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Sticker", "ding": "{kinder} Forscher-Sticker" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
-     { "s": 2, "ort": "Riesen-Schritte", "wer": "Vorausgeher", "d": [{ "x": "Sieben große runde Spuren aus Kreide auf den Weg", "ding": "Straßenkreide" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
+     { "s": 2, "ort": "Riesen-Schritte", "wer": "Vorausgeher", "d": [{ "x": "Sieben große runde Spuren aus Kreide auf den Gehweg", "ding": "Straßenkreide" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
      { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an Baum oder Zaun stecken", "ding": "7 Farnblätter" }] },
      { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 an der Ecke verstecken", "ding": "7 Farnblätter" }] },
      { "s": 5, "ort": "Wiese", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
@@ -371,7 +371,7 @@
      "vorher": [{ "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "s": [2,3,4,5,6,7] },{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
      "stationen": [
       { "s": 1, "ort": "Haustür", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Sticker", "ding": "{kinder} Forscher-Sticker" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
-      { "s": 2, "ort": "Riesen-Schritte", "wer": "Vorausgeher", "d": [{ "x": "Sieben große runde Spuren aus Kreide auf den Weg", "ding": "Straßenkreide" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
+      { "s": 2, "ort": "Riesen-Schritte", "wer": "Vorausgeher", "d": [{ "x": "Sieben große runde Spuren aus Kreide auf den Gehweg", "ding": "Straßenkreide" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
       { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an Baum oder Zaun stecken", "ding": "7 Farnblätter" }] },
       { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 an der Ecke verstecken", "ding": "7 Farnblätter" }] },
       { "s": 5, "ort": "Wiese", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
