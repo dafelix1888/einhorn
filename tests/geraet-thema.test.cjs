@@ -15,6 +15,25 @@ ok(/SPIEL\.geraet/.test(spiel), 'spiel.html nimmt das Gerät aus tour.json „sp
 ok(piraten.spiel.geraet==='Fernrohr' && piraten.spiel.geraetDer==='Das Fernrohr', 'Piraten: Gerät „Fernrohr“');
 ok(!/Spiegel/.test(JSON.stringify(piraten.spiel)+JSON.stringify(piraten.info||{})), 'Piraten: kein „Spiegel“ in Spiel-Texten und Hinweisen');
 
+// 1b. Auch die Party-Seite nennt das Gerät des Themas (UNICORN-276, dritter Teil)
+{
+  const vm=require('vm'), box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console, TextEncoder, btoa, atob};
+  vm.runInNewContext(fs.readFileSync(path.join(R,'app/party.js'),'utf8'), box);
+  const G=box.Party.geraet, tour=id=>JSON.parse(fs.readFileSync(path.join(R,'app/themen/'+id+'/tour.json'),'utf8'));
+  ok(G(tour('einhorn'))==='Zauberspiegel' && G(tour('einhorn'),'den')==='den Zauberspiegel', 'Party, Einhorn: „Zauberspiegel“, „den Zauberspiegel“');
+  ok(G(piraten)==='Fernrohr' && G(piraten,'den')==='das Fernrohr', 'Party, Piraten: „Fernrohr“, „das Fernrohr“');
+  ok(G(tour('dino'),'den')==='die Lupe' && G(tour('ritter'),'den')==='das Zauberbuch', 'Party, Dino und Drache: „die Lupe“, „das Zauberbuch“');
+  const tag=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
+  const start=id=>{ const p={format:1,thema:id,kind:{name:'emma',alter:5},datum:tag,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}; return JSON.stringify(box.Party.aufgaben(p, tour(id), null)); };
+  ok(/Fernrohr aufwecken/.test(start('piraten')) && !/Zauberspiegel/.test(start('piraten')), 'Party, Piraten: Zeitplan weckt das Fernrohr, kein „Zauberspiegel“');
+  ok(/den Zauberspiegel aufwecken/.test(start('einhorn')), 'Party, Einhorn: Zeitplan wie bisher');
+  ok(G(piraten,'der')==='das Fernrohr' && G(piraten,'Der')==='Das Fernrohr' && G(piraten,'kurz')==='Fernrohr' && G(tour('einhorn'),'der')==='der Spiegel' && G(tour('einhorn'),'Der')==='Der Spiegel' && G(tour('einhorn'),'kurz')==='Spiegel', 'Party: „der Spiegel“ und „das Fernrohr“ in allen Formen');
+  for(const id of ['piraten','dino','ritter']) ok(!/Spiegel/.test(start(id)), 'Party, '+id+': Schritte ohne „Spiegel“');
+  ok(/Spiegel starten/.test(start('einhorn')), 'Party, Einhorn: Schritte nennen weiter den Spiegel');
+  const seite=fs.readFileSync(path.join(R,'app/party.html'),'utf8');
+  ok(!/wird zum Zauberspiegel|weckt ihr den Zauberspiegel|der Spiegel/.test(seite) && /Party\.geraet\(tour\)/.test(seite), 'party.html nennt den Zauberspiegel nicht mehr fest');
+}
+
 // 2. Im Browser
 (async()=>{
   const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();

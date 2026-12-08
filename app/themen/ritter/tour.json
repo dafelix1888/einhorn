@@ -397,8 +397,8 @@
      { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }
     ],
     "variante": {
-     "a": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler und Decke (Station 7)"] }, { "t": "Am Tag, vor dem Start", "items": [{"x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt {stationen}", "s": [2, 3, 4, 5, 6, 7]}] } ],
-     "c": [ { "t": "Packen: Vorausgeher-Tasche", "items": [{"x": "Blaues Handtuch (Flur)", "s": [2]}, "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", {"x": "Goldtaler unter einer Decke (letzter Raum)", "s": [7]}] }, { "t": "Am Tag", "items": [{"x": "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Ritter-Prüfung machen", "s": [2, 3, 4, 5, 6, 7]}] } ]
+     "a": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", {"x": "Zutaten {nummern}: {teile} (Stationen {nummern})", "eins": "Zutat {nummern}: {teile} (Station {nummern})", "s": [2, 3, 4, 5, 6], "teile": {"2": "blau", "3": "lila", "4": "rot", "5": "grün", "6": "orange"}}, "Goldtaler und Decke (Station 7)"] }, { "t": "Am Tag, vor dem Start", "items": [{"x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt {stationen}", "s": [2, 3, 4, 5, 6, 7]}] } ],
+     "c": [ { "t": "Packen: Vorausgeher-Tasche", "items": [{"x": "Blaues Handtuch (Flur)", "s": [2]}, {"x": "Zutaten {nummern}: {teile} (Stationen {nummern})", "eins": "Zutat {nummern}: {teile} (Station {nummern})", "s": [2, 3, 4, 5, 6], "teile": {"2": "blau", "3": "lila", "4": "rot", "5": "grün", "6": "orange"}}, {"x": "Goldtaler unter einer Decke (letzter Raum)", "s": [7]}] }, { "t": "Am Tag", "items": [{"x": "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Ritter-Prüfung machen", "s": [2, 3, 4, 5, 6, 7]}] } ]
     }
    },
    "liste": {
