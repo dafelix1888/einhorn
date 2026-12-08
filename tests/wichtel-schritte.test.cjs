@@ -47,7 +47,7 @@ const breit=p=>p.evaluate(()=>document.documentElement.scrollWidth<=window.inner
       const mitten=await breit(p);   // während der Bewegung
       ok((await hash(p))===ADRESSE[n] && (await offen(p))===SCHRITT[n], name+': Schritt '+n+' mit Adresse '+ADRESSE[n]);
       const fs_=await p.locator('#fortschritt').innerText();
-      ok(n<=3 ? fs_.includes('Schritt '+n+' von 3') : /\d von 8 Bommeln/.test(fs_), name+': Fortschritt in Schritt '+n+': '+fs_.replace(/\s+/g,' ').trim());
+      ok(n<=3 ? fs_.includes('Schritt '+n+' von 7') : /\d von 8 Bommeln/.test(fs_), name+': Fortschritt in Schritt '+n+': '+fs_.replace(/\s+/g,' ').trim());
       oben.push(await p.evaluate(()=>document.getElementById('fortschritt').getBoundingClientRect().top+window.scrollY));
       const fokus=await p.evaluate(()=>{ const a=document.activeElement; return a && /^H[12]$/.test(a.tagName) && a.closest('section') && !a.closest('section').hidden; });
       ok(fokus, name+': Schritt '+n+': Überschrift hat den Fokus');
