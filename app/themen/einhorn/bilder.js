@@ -12,6 +12,13 @@ Object.assign(PIC, {
     '<path class="main" style="fill:'+c+'" d="M100 64 C150 40 182 88 164 126 C150 156 120 182 100 188 C80 182 50 156 36 126 C18 88 50 40 100 64Z"/>'+
     '<g fill="#FFF3B0"><ellipse cx="76" cy="100" rx="4" ry="6"/><ellipse cx="124" cy="100" rx="4" ry="6"/><ellipse cx="100" cy="116" rx="4" ry="6"/><ellipse cx="66" cy="128" rx="4" ry="6"/><ellipse cx="134" cy="128" rx="4" ry="6"/><ellipse cx="86" cy="144" rx="4" ry="6"/><ellipse cx="114" cy="144" rx="4" ry="6"/><ellipse cx="100" cy="166" rx="4" ry="6"/></g>'+
     '<path fill="#2E8B3D" stroke="#2E8B3D" stroke-width="8" stroke-linejoin="round" d="M100 66 L62 46 L88 46 L100 18 L112 46 L138 46Z"/></svg>'; },
+  // Fridolins Bau zum Bunt-Tippen (UNICORN-274): n von m Streifen sind schon bunt, der Rest ist grau.
+  bau:function(n, m){ n=n||0; m=m||7;
+    var F=['--rot','--orange','--gelb','--hellgruen','--tuerkis','--blau','--indigo'], o='', k, r;
+    for(k=0;k<m;k++){ r=92-k*(64/m); o+='<path class="bau-teil'+(k<n ? ' bunt' : '')+'" style="fill:'+(k<n ? css(F[k%F.length]) : (k%2 ? '#B9B6C2' : '#A7A3B3'))+'" d="M'+(100-r)+' 176 A'+r+' '+r+' 0 0 1 '+(100+r)+' 176Z"/>'; }
+    return '<svg class="pic bau" viewBox="0 0 200 200" role="img" aria-label="Fridolins Bau, '+n+' von '+m+' Streifen sind bunt">'+o+
+      '<path fill="#3A3048" d="M76 176 A24 26 0 0 1 124 176Z"/><rect x="4" y="174" width="192" height="10" rx="5" fill="'+(n>=m ? '#2E8B3D' : '#8E8A99')+'"/>'+
+      (n>=m ? '<g fill="#F2B90F"><circle cx="36" cy="52" r="5"/><circle cx="166" cy="60" r="4"/><circle cx="100" cy="30" r="6"/><circle cx="62" cy="34" r="3.5"/><circle cx="140" cy="36" r="3.5"/></g>' : '')+'</svg>'; },
   sonne:function(c){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Sonne">'+
     '<g class="main" style="fill:'+c+'"><circle cx="100" cy="100" r="46"/>'+strahlen()+'</g>'+
     '<circle class="inkfill" cx="84" cy="92" r="5.5"/><circle class="inkfill" cx="116" cy="92" r="5.5"/><path class="inkline" d="M82 110 Q100 128 118 110"/></svg>'; },
