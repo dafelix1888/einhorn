@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0F0B17">
 <meta name="robots" content="noindex">
 <title>Danke fürs Mitfeiern · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script><script src="zustand.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no-repeat,var(--bg)}
@@ -54,7 +54,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
   }
   laden().then(function(d){
     if(!d) return; e=d;
-    var th=String(e.t).replace(/[^a-z0-9-]/gi,'');
+    var th=String(e.t).replace(/[^a-z0-9-]/gi,''); if(window.Welt) Welt.setzen(th);
     return Promise.all([fetch('themen/index.json').then(function(r){ return r.json(); }), fetch('themen/'+th+'/tour.json').then(function(r){ return r.json(); })['catch'](function(){ return null; })]).then(function(r){
       var ix=r[0], l=Array.isArray(ix)?ix:(ix.themen||[]); info=l.filter(function(t){ return t.id===e.t; })[0]||{}; tour=r[1];
       zeigen();

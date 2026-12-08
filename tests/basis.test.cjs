@@ -95,6 +95,26 @@ for(const [name,T] of [['Einhorn',E],['Wichtel',W],['Winternacht',N]]){
   }
 }
 
+// ---------- Farbwelt Piraten (UNICORN-246): eigener Block, gleiche Namen, gleicher Kontrast ----------
+{
+  const P=werte(block('[data-thema="piraten"]'));
+  for(const n of JE_THEMA) ok((P[n]||[]).length===1, 'Piraten '+n+': '+(P[n]||['fehlt']).join(' | '));
+  ok(P['--buehne'] && P['--bg'] && P['--buehne'][0]===P['--bg'][0], 'Piraten: Grund = Bühne, kein heller Blitz');
+  ok(!P['--schrift'] && Object.keys(FEST).every(n=>!P[n]), 'Piraten: Schrift, Abstände, Ecken und Bewegung wie überall');
+  for(const [vorn,hinten] of [['--text','--bg'],['--text','--karte'],['--leise','--bg'],['--leise','--karte'],['--auf-akzent','--akzent'],['--akzent','--bg'],['--akzent','--karte'],['--auf-gut','--gut'],['--auf-achtung','--achtung'],['--fehler','--karte']]){
+    const k=P[vorn]&&P[hinten] ? kontrast(P[vorn][0],P[hinten][0]) : 0;
+    ok(k>=4.5, 'Piraten: '+vorn+' auf '+hinten+' '+k.toFixed(2)+' : 1');
+  }
+  ok(/\[data-thema="plattform"\] \[data-welt="piraten"\]\{[^}]*--akzent:#5CCFDD/.test(basis), 'basis.css: Kachel der Piraten in der Übersicht bekommt Türkis');
+  ok(/html\[data-thema="piraten"\]\{background:var\(--bg\)\}/.test(basis), 'basis.css: Grund der Piraten ab dem ersten Bild');
+  // welt.js setzt die Farbwelt aus ?thema=…: im Kopf jeder Seite einer Schatzsuche, gleich nach basis.css; Wichtel und Plattform brauchen es nicht
+  for(const s of ['party.html','planer.html','bereit.html','druck.html','vorausgeher.html','einladung.html','danke.html'])
+    ok(lies(s).split('</head>')[0].includes('<link rel="stylesheet" href="basis.css"><script src="welt.js"></script>'), s+': welt.js im Kopf, gleich nach basis.css');
+  ok(/<script src="welt\.js"><\/script>/.test(lies('spiel.html').split('</head>')[0]) && /html\[data-thema="piraten"\]\{--ground:#08141C;[^}]*--magic:#5CCFDD/.test(lies('spiel.html')), 'spiel.html: welt.js im Kopf, Farbwelt Piraten auf der Bühne');
+  ok(/Welt\.setzen\(thema\)/.test(lies('einladung.html')) && /Welt\.setzen\(th\)/.test(lies('danke.html')), 'Einladung und Danke: Farbwelt aus dem Link');
+  ok(lies('sw.js').includes("'./welt.js'"), 'sw.js: welt.js liegt für unterwegs bereit');
+}
+
 // ---------- Je Bauteil eine Definition ----------
 // Definition = Regel, deren Selektor allein aus dem Bauteil besteht (auch mit Zusatz wie .knopf.leer oder .knopf:active).
 // Regeln im Zusammenhang (.unten .knopf, ul.kauf a.knopf) sind Anordnung und erlaubt.
