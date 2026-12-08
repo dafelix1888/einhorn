@@ -101,6 +101,11 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
     const namen=K.dinge.map(d=>d.x), lose=[];
     ['a','c'].forEach(o=>{ const l=K.liste[o]; l.vorher.concat(l.mit, ...l.stationen.map(x=>x.d)).forEach(e=>{ if(e.ding && !namen.includes(e.ding)) lose.push(o+': '+e.ding); }); });
     ok(!lose.length && K.liste.a.stationen.length===5 && D.liste.a.stationen.length===0, 'Packliste je Variante: kauf nur Stationen mit Aufbau, digital ohne Aufbau'+(lose.length?' · '+lose.join(', '):''));
+    // Nachbesserung Strategist (UNICORN-277): „braucht“ in „kauf“ nennt alles, „mit“ in „digital“ passt zu „Packen: Pause“
+    ok(['a','c'].every(o=>['Kopftücher','Bälle','Krabbe','Schatzkiste','Vorausgeher'].every(w=>K.braucht[o].includes(w))) && /Kreide/.test(K.braucht.a) && /Eimer/.test(K.braucht.a) && /Malerband/.test(K.braucht.c) && /Wäschekorb/.test(K.braucht.c),
+      'Variante kauf: „braucht“ nennt alle Dinge und den Vorausgeher');
+    ok(['a','c'].every(o=>D.packen.gemeinsam.find(g=>/Pause/.test(g.t)).items.every(i=>i.split(', ').every(w=>D.liste[o].mit.some(e=>e.x.includes(w))))),
+      'Variante digital: Was unter „Packen: Pause“ steht, steht auch in der Packliste unter „mit“');
     const graben=[tour.stationen[6], tour.stationen[6].digital, tour.stationen[6].kauf].map(x=>x.steps[2].say);
     ok(graben.every(x=>x===graben[0]) && !/Kiste/.test(graben[0]), 'Finale „Graben!“: ein Satz für alle Fassungen, ohne „Kiste“');
     ok(!/Dose|Tasche|Jacke|Decke/.test(JSON.stringify(tour.stationen[6].digital)) && /Urkunde/.test(D.texte.ende) && !/Stück|Goldtaler/.test(D.texte.ende+D.spiel.ende) && /Wer mag/.test(D.haus[1].x),

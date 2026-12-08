@@ -1703,6 +1703,9 @@
      "stationen": [],
      "mit": [
       {
+       "x": "Wasser, Becher, Decke"
+      },
+      {
        "x": "Powerbank fürs Tablet",
        "ding": "Powerbank fürs Tablet"
       },
@@ -1721,6 +1724,9 @@
      ],
      "stationen": [],
      "mit": [
+      {
+       "x": "Wasser, Becher, Decke"
+      },
       {
        "x": "Powerbank fürs Tablet",
        "ding": "Powerbank fürs Tablet"
@@ -2311,8 +2317,8 @@
     }
    ],
    "braucht": {
-    "a": "Kreide, ein Eimer mit Bällen und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
-    "c": "Malerband, ein Wäschekorb, eine Decke"
+    "a": "Alles kommt fertig, ihr legt nur aus: Kopftücher, Kreide, Bälle mit Eimer, Krabbe und Schatzkiste. Von zu Hause: eine Decke. Dazu ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+    "c": "Alles kommt fertig, ihr legt nur aus: Kopftücher, Malerband, Bälle, Krabbe und Schatzkiste. Von zu Hause: ein Wäschekorb und eine Decke. Dazu ein Vorausgeher"
    }
   },
   "gemischt": {
