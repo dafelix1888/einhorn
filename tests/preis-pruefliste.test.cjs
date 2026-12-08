@@ -32,6 +32,11 @@ const e=d.summen.einhorn;
 ok(e.noetig>0 && e.alles>e.noetig, 'Einhorn: Alles > Nur das Nötige > 0 ('+e.noetig+' / '+e.alles+')');
 ok(d.summen.wichtel.length===3 && d.summen.wichtel.every(w=>w.landing!=null), 'Wichtel: alle drei Material-Wege auf der Landingpage gefunden');
 d.summen.wichtel.forEach(w=>ok(w.passt, 'Wichtel „'+w.name+'“: '+w.summe+' € passt zur Landingpage ('+w.landing+' €, Grenze '+GRENZE+' €)'));
+// Weitere Themen im Entwurf (UNICORN-284): Ritter mit Suchwort, geschätztem Preis und Summe aus der Rechnung der App
+const ritter=(d.themen||[]).find(t=>t.id==='ritter');
+ok(ritter && ritter.artikel.length===5 && ritter.artikel.every(a=>a.suche && a.geschaetzt && a.preis>0 && /^https:\/\/www\.amazon\.de\/s\?k=/.test(a.link)), 'Ritter: 5 Artikel als Suche mit geschätztem Preis');
+ok(ritter && ritter.summe && Math.abs(ritter.summe.summe-ritter.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && ritter.summe.ohnePreis===0 && /„Der Drache ohne Feuer“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 29,95 €\./.test(md), 'Ritter: Summe „Alles kaufen“ steht in der Prüfliste');
+ok((d.themen||[]).every(t=>t.id!=='einhorn' && t.id!=='wichtel'), 'Weitere Themen: Einhorn und Wichtel stehen nur in ihren eigenen Abschnitten');
 const probe=markdown({...d, summen:{...d.summen, wichtel:[{...d.summen.wichtel[0], summe:99, passt:false}]}});
 ok(/MAR-Ticket nötig/.test(probe), 'Selbsttest: große Abweichung verlangt ein MAR-Ticket');
 

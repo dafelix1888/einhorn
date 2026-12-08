@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "ritter",
- "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert hat noch keine eigene Stimme: Dodo sagt, was Rupert sagt. Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Links und Preisen, Packliste je Variante, Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert hat noch keine eigene Stimme: Dodo sagt, was Rupert sagt. Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-284 (Felix wählt die Artikel, dann kommen die Links). Bilder und Stimmen folgen in eigenen Teil-Tickets.",
  "titel": "Der Drache ohne Feuer",
  "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
  "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für den Feuer-Trank und finden heraus, was Dodo wirklich fehlt.",
@@ -77,7 +77,7 @@
    "ansage": "Der Burggraben ist {an}.",
    "planer": { "was": "Alle springen über den Burggraben. Drüben liegt Zutat 2.", "ort": "Ein gerades Stück Gehweg mit Platz für zwei Kreide-Striche." },
    "digital": {
-    "task": "Der Graben ist etwas, das es am Boden schon gibt: eine breite Fuge oder ein Schatten. Alle springen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann fliegt Zutat 2 in den Kessel im Zauberbuch.",
+    "task": "Der Graben ist etwas, das es am Boden schon gibt: eine breite Fuge oder ein Schatten, auf dem Gehweg oder der Wiese, nie über einen Bordstein oder die Straße. Alle springen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann fliegt Zutat 2 in den Kessel im Zauberbuch.",
     "c": { "task": "Der Graben ist die Türschwelle. Alle springen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann fliegt Zutat 2 in den Kessel im Zauberbuch." }
    },
    "kauf": {}
@@ -193,13 +193,13 @@
   "noetig": [
    { "x": "Tablet, startklar", "wofuer": "Das Zauberbuch für die ganze Tour", "notfalls": "„Startklar“ prüft es. Powerbank einpacken." },
    { "x": "{kinder} Ritter-Sticker", "wofuer": "Station 1: Nach dem Ritterschlag bekommt jedes Kind einen", "notfalls": "Ohne Sticker: ein Ritter-Handschlag für jedes Kind.", "u": ["u0"] },
-   { "x": "Kochlöffel", "haus": true, "wofuer": "Station 1: der Ritterschlag. Station 7: den Trank rühren", "notfalls": "Ein Stock." },
+   { "x": "Kochlöffel", "haus": true, "wofuer": "Der Ritterschlag an Station 1, den Trank rühren an Station 7", "notfalls": "Ein Stock." },
    { "x": "Kochtopf als Kessel", "haus": true, "wofuer": "Ein Kind trägt ihn, an jeder Station kommt eine Zutat hinein", "notfalls": "Ein Eimer oder eine Schüssel." },
-   { "x": "6 bunte Zutaten", "wofuer": "An den Stationen 1 bis 6 je eine, Zutat 4 ist rot", "notfalls": "Sechs bunte Dinge von zu Hause: Bausteine, Murmeln, Knöpfe.", "u": ["u2"] },
+   { "x": "6 bunte Zutaten", "wofuer": "An den Stationen 1 bis 6 je eine. Reihenfolge: gelb, blau, lila, rot, grün, orange", "notfalls": "Sechs bunte Dinge von zu Hause: Bausteine, Murmeln, Knöpfe.", "u": ["u2"] },
    { "x": "Straßenkreide", "wofuer": "Station 2: zwei Striche, dazwischen ist der Graben", "notfalls": "Zwei Stöcke oder Seile als Ränder.", "nur": ["a", "b"], "u": ["u1"] },
    { "x": "Blaues Handtuch", "haus": true, "wofuer": "Station 2 drinnen: der Graben im Flur", "notfalls": "Ein Schal oder eine Jacke.", "nur": ["c"] },
    { "x": "Seifenblasen", "wofuer": "Station 7: Dodo spuckt Seifenblasen statt Feuer", "notfalls": "Ohne Seifenblasen: Die Kinder fangen Blasen aus Luft.", "u": ["u3"] },
-   { "x": "Goldtaler aus Schokolade", "wofuer": "Der Schatz: für jedes Kind ein paar", "notfalls": "Kekse oder kleine Süßigkeiten in einer Dose.", "u": ["u4"] },
+   { "x": "Goldtaler aus Schokolade", "wofuer": "Station 7: der Schatz, für jedes Kind ein paar", "notfalls": "Kekse oder kleine Süßigkeiten in einer Dose.", "u": ["u4"] },
    { "x": "Decke oder Laub über dem Schatz", "haus": true, "wofuer": "Station 7: das Versteck", "notfalls": "Eine Jacke." },
    { "x": "Ein Erwachsener als Vorausgeher", "wofuer": "Legt die Zutaten und baut die Stationen 2 bis 7 auf, bevor die Kinder kommen", "notfalls": "Vor der Party selbst auslegen." }
   ],
@@ -207,23 +207,59 @@
    { "x": "Powerbank fürs Tablet", "haus": true, "wofuer": "Damit der Akku bis zum Schatz reicht" },
    { "x": "Wasser, Becher, Decke", "haus": true, "wofuer": "Pause unterwegs" }
   ],
-  "gemeinsam": [ { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Ritter-Sticker (Station 1)", "Kochlöffel und Kochtopf (alle Stationen)", "Zutat 1 (Station 1)", "Seifenblasen (Station 7)"] } ],
+  "gemeinsam": [ { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Ritter-Sticker (Station 1)", "Kochlöffel und Kochtopf (alle Stationen)", "Zutat 1, gelb (Station 1)", "Seifenblasen (Station 7)"] }, { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] } ],
   "variante": {
-   "a": [ { "t": "Packen: Vorausgeher", "items": ["Straßenkreide (Station 2)", "Zutaten 2 bis 6 (Stationen 2 bis 6)", "Goldtaler und Decke (Station 7)"] } ],
-   "c": [ { "t": "Packen: in den Räumen", "items": ["Blaues Handtuch im Flur (Station 2)", "Zutaten 2 bis 6 (Stationen 2 bis 6)", "Goldtaler unter einer Decke (Station 7)"] } ]
+   "a": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler und Decke (Station 7)"] }, { "t": "Am Tag, vor dem Start", "items": ["Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt die Stationen 2 bis 7"] } ],
+   "c": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Blaues Handtuch (Flur)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler unter einer Decke (letzter Raum)"] }, { "t": "Am Tag", "items": ["Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Ritter-Prüfung machen"] } ]
   },
-  "basteln": []
+  "basteln": [],
+  "liste": {
+   "a": {
+    "vorher": [ { "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "ding": "Ein Erwachsener als Vorausgeher" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+    "stationen": [
+     { "s": 1, "ort": "Haustür", "wer": "Gruppe", "d": [ { "x": "{kinder} Ritter-Sticker", "ding": "{kinder} Ritter-Sticker" }, { "x": "Zutat 1 (gelb) für den Kessel", "ding": "6 bunte Zutaten" } ] },
+     { "s": 2, "ort": "Burggraben", "wer": "Vorausgeher", "d": [ { "x": "Zwei Kreide-Striche ziehen, einen großen Schritt auseinander", "ding": "Straßenkreide" }, { "x": "Zutat 2 (blau) hinter den zweiten Strich", "ding": "6 bunte Zutaten" } ] },
+     { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [ { "x": "Zutat 3 (lila) an Baum oder Zaun stecken", "ding": "6 bunte Zutaten" } ] },
+     { "s": 4, "ort": "Hecke oder Spielplatz", "wer": "Vorausgeher", "d": [ { "x": "Zutat 4 (rot) verstecken", "ding": "6 bunte Zutaten" } ] },
+     { "s": 5, "ort": "Wiese", "wer": "Vorausgeher", "d": [ { "x": "Zutat 5 (grün) an den Landeplatz legen", "ding": "6 bunte Zutaten" } ] },
+     { "s": 6, "ort": "Ruhige Ecke", "wer": "Vorausgeher", "d": [ { "x": "Zutat 6 (orange) ans Ende des Schleichwegs legen", "ding": "6 bunte Zutaten" } ] },
+     { "s": 7, "ort": "Schatz", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke oder Laub darüber", "ding": "Decke oder Laub über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
+    ],
+    "mit": [ { "x": "Kochtopf als Kessel", "ding": "Kochtopf als Kessel" }, { "x": "Kochlöffel", "ding": "Kochlöffel" }, { "x": "Wasser, Becher, Decke", "ding": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet", "ding": "Powerbank fürs Tablet" } ]
+   },
+   "c": {
+    "vorher": [ { "x": "Ein Erwachsener als Vorausgeher", "ding": "Ein Erwachsener als Vorausgeher" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+    "stationen": [
+     { "s": 1, "ort": "Start", "wer": "Gruppe", "d": [ { "x": "{kinder} Ritter-Sticker", "ding": "{kinder} Ritter-Sticker" }, { "x": "Zutat 1 (gelb) für den Kessel", "ding": "6 bunte Zutaten" } ] },
+     { "s": 2, "ort": "Flur", "wer": "Vorausgeher", "d": [ { "x": "Blaues Handtuch quer auf den Boden", "ding": "Blaues Handtuch" }, { "x": "Zutat 2 (blau) hinter das Handtuch", "ding": "6 bunte Zutaten" } ] },
+     { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 3 (lila) an die Tür stecken", "ding": "6 bunte Zutaten" } ] },
+     { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [ { "x": "Zutat 4 (rot) verstecken", "ding": "6 bunte Zutaten" } ] },
+     { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 5 (grün) an den Landeplatz legen", "ding": "6 bunte Zutaten" } ] },
+     { "s": 6, "ort": "Ruhiges Zimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 6 (orange) ans Ende des Schleichwegs legen", "ding": "6 bunte Zutaten" } ] },
+     { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke darüber", "ding": "Decke oder Laub über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
+    ],
+    "mit": [ { "x": "Kochtopf als Kessel", "ding": "Kochtopf als Kessel" }, { "x": "Kochlöffel", "ding": "Kochlöffel" }, { "x": "Powerbank fürs Tablet", "ding": "Powerbank fürs Tablet" } ]
+   }
+  }
  },
  "gaben": [
   { "i": 0, "was": "Ritter-Sticker", "wie": "Nach dem Ritterschlag, auf die Jacke.", "art": "Abzeichen" },
   { "i": "ende", "was": "Goldtaler aus Schokolade", "wie": "Am letzten Ort suchen. Für jedes Kind ein paar.", "art": "Schatz" }
  ],
  "utensilien": [
-  { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "hinweis": "Link folgt." },
-  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "hinweis": "Link folgt." },
-  { "id": "u2", "name": "Bunte Zutaten (Set aus Pompons, Federn, Glassteinen)", "menge": 6, "wann": "Station 1 bis 6", "hinweis": "Link folgt. Sechs Stück, eins davon rot." },
-  { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "hinweis": "Link folgt." },
-  { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "hinweis": "Link folgt. Für jedes Kind ein paar." }
+  { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Ritter Sticker Kinder Bogen", "hinweis": "Link folgt." },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
+  { "id": "u2", "name": "Bunte Zutaten (Set aus Pompons, Federn, Glassteinen)", "menge": 1, "wann": "Station 1 bis 6", "preis": 7.99, "geschaetzt": true, "suche": "Pompons bunt groß gemischt", "hinweis": "Link folgt. Ihr braucht sechs Stück, jede Farbe einmal." },
+  { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "preis": 3.99, "geschaetzt": true, "suche": "Seifenblasen Kinder", "hinweis": "Link folgt." },
+  { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "preis": 6.99, "geschaetzt": true, "suche": "Schokoladentaler Gold Netz", "hinweis": "Link folgt. Für jedes Kind ein paar." }
+ ],
+ "zutaten": [
+  { "n": 1, "farbe": "gelb", "was": "Löwen-Gebrüll" },
+  { "n": 2, "farbe": "blau", "was": "Sprung über den Burggraben" },
+  { "n": 3, "farbe": "lila", "was": "Sternen-Krümel" },
+  { "n": 4, "farbe": "rot", "was": "Rote Glut" },
+  { "n": 5, "farbe": "grün", "was": "Wind vom Drachen-Flug" },
+  { "n": 6, "farbe": "orange", "was": "Flüstern" }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
  "fortschritt": {"wegFett": "Der Kessel ist noch leer!", "wegSatz": "Mit jedem Schritt kommt eine Zutat für den Feuer-Trank hinein.", "neu": "Wieder eine Zutat!", "teil": "Zutat", "teile": "Zutaten", "stand": "{f} von {l} Zutaten sind im Kessel.", "dann": "ist der Feuer-Trank fertig", "da": "Der Feuer-Trank ist fertig", "alle": "Alle Zutaten sind im Kessel!"},
@@ -243,17 +279,17 @@
  "erzaehler": { "kaka": {}, "kakaNein": {}, "figuren": {}, "reihe": [], "kern": {}, "leise": [], "also": {}, "gag": {}, "neinKern": {} },
  "info": {
   "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Zauberbuch aufwecken“ tippen"]] },
-  "0.0": { "a": [["Tun", "Gerade stehen, Hand aufs Herz, brüllen wie ein Löwe"], ["Tun", "Ritterschlag mit dem Kochlöffel"], ["Bekommen", "Jedes Kind einen Ritter-Sticker"], ["Tun", "Zutat 1 in den Kessel"], ["Weiter", "„Alle sind Ritter, los!“ tippen"]] },
+  "0.0": { "a": [["Tun", "Gerade stehen, Hand aufs Herz, brüllen wie ein Löwe"], ["Tun", "Ritterschlag mit dem Kochlöffel"], ["Bekommen", "Jedes Kind einen Ritter-Sticker"], ["Tun", "Zutat 1 (gelb) in den Kessel"], ["Weiter", "„Alle sind Ritter, los!“ tippen"]] },
   "w1": { "a": [["Tun", "Zum Burggraben laufen, ein Kind trägt den Kessel"]], "c": [["Tun", "In den Flur gehen, ein Kind trägt den Kessel"]] },
-  "1.0": { "a": [["Tun", "Über die zwei Kreide-Striche springen"], ["Finden", "Zutat 2 drüben"], ["Weiter", "„Alle sind drüben“ tippen"]], "c": [["Tun", "Über das blaue Handtuch springen"], ["Finden", "Zutat 2 drüben"], ["Weiter", "„Alle sind drüben“ tippen"]] },
+  "1.0": { "a": [["Tun", "Über die zwei Kreide-Striche springen"], ["Finden", "Zutat 2 (blau) drüben"], ["Weiter", "„Alle sind drüben“ tippen"]], "c": [["Tun", "Über das blaue Handtuch springen"], ["Finden", "Zutat 2 (blau) drüben"], ["Weiter", "„Alle sind drüben“ tippen"]] },
   "w2": { "a": [["Tun", "Weiterlaufen, Rupert sucht im Rezept"]] },
-  "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 am Baum oder Zaun"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]], "c": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 an der Tür"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]] },
+  "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 (lila) am Baum oder Zaun"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]], "c": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 (lila) an der Tür"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]] },
   "w3": { "a": [["Entdecken", "Was ist hier alles rot?"]] },
-  "3.0": { "a": [["Finden", "Zutat 4, sie ist rot"], ["Weiter", "„Gefunden“ tippen"]] },
+  "3.0": { "a": [["Finden", "Zutat 4 (rot), sie ist versteckt"], ["Weiter", "„Gefunden“ tippen"]] },
   "w4": { "a": [["Tun", "Zum Landeplatz laufen"]] },
-  "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Finden", "Zutat 5 am Landeplatz"], ["Tun", "Den Wind in den Kessel pusten"], ["Weiter", "„Wind gefangen!“ tippen"]] },
+  "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Finden", "Zutat 5 (grün) am Landeplatz"], ["Tun", "Den Wind in den Kessel pusten"], ["Weiter", "„Wind gefangen!“ tippen"]] },
   "w5": { "a": [["Tun", "Leise schleichen"]] },
-  "5.0": { "a": [["Tun", "Jedes Kind flüstert in den Kessel: „Feuer, komm zurück.“"], ["Finden", "Zutat 6 am Ende des Schleichwegs"], ["Weiter", "„Alle haben geflüstert“ tippen"]] },
+  "5.0": { "a": [["Tun", "Jedes Kind flüstert in den Kessel: „Feuer, komm zurück.“"], ["Finden", "Zutat 6 (orange) am Ende des Schleichwegs"], ["Weiter", "„Alle haben geflüstert“ tippen"]] },
   "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
   "6.0": { "a": [["Tun", "Jedes Kind rührt einmal mit dem Kochlöffel"], ["Weiter", "„Fertig gerührt“ tippen"]] },
   "6.1": { "a": [["Tun", "Seifenblasen pusten, die Kinder fangen sie"], ["Weiter", "„Alle Blasen gefangen“ tippen"]] },
@@ -266,7 +302,7 @@
  },
  "material": {
   "an": true,
-  "hinweis": "Varianten (UNICORN-269, Form aus UNICORN-272). Die Drachen-Schatzsuche hat keine Bastel-Fassung: Die Grundfassung ist schon „echt“ (gekauft oder aus dem Haushalt), „kauf“ ist dieselbe Fassung. Der Kessel ist der Kochtopf von zu Hause, kein Kauf-Artikel (Strategist, UNICORN-271). „digital“: nichts kaufen, die Zutaten fliegen in den Kessel im Zauberbuch. „gemischt“: je Station „echt“ oder „digital“. Kreide-Striche gelten nicht als Basteln. Wählen kann man erst mit UNICORN-276. Links, Preise und die Packliste je Variante folgen im Teil-Ticket Material.",
+  "hinweis": "Varianten (UNICORN-269, Form aus UNICORN-272, Listen je Variante mit UNICORN-284, Form aus UNICORN-277). Die Drachen-Schatzsuche hat keine Bastel-Fassung: Die Grundfassung ist schon „echt“ (gekauft oder aus dem Haushalt), „kauf“ ist dieselbe Fassung, deshalb ist „kauf.info“ leer und „kauf.liste“ gleich „vorbereitung.liste“. Der Kessel ist der Kochtopf von zu Hause, kein Kauf-Artikel (Strategist, UNICORN-271). „digital“: nichts kaufen, die Zutaten fliegen in den Kessel im Zauberbuch. „gemischt“: je Station „echt“ oder „digital“. In den Kochtopf kommen nur die Zutaten der Stationen mit „Kaufen“, die anderen fliegen in den Kessel im Zauberbuch; das Zauberbuch zählt immer alle sechs. Kochtopf und Kochlöffel gehen bei „gemischt“ immer mit (deshalb beginnt ihr „wofuer“ nicht mit „Station“). Das Zutaten-Set wird einmal gekauft, sobald eine der Stationen 1 bis 6 „Kaufen“ ist; ausgelegt werden nur die Farben dieser Stationen. Ohne eigene Wahl sind bei „gemischt“ alle Stationen „Kaufen“; ein Vorschlag des Themas („vor“, Skizze: nur Station 7) ist noch nicht gesetzt, das entscheidet Strategist. Farben der Zutaten: „zutaten“. Kreide-Striche gelten nicht als Basteln. Preise sind geschätzt und stehen mit Suchwort in der Preis-Prüfliste, bis Felix die Artikel gewählt hat.",
   "woerter": {
    "utensil": ["Sticker", "Kreide", "Kochlöffel", "Kochtopf", "Handtuch", "Goldtaler", "Pompon", "Glasstein"],
    "basteln": ["druck", "schneid(?!et Grimassen)", "bastel", "\\bmal(t|en)\\b", "kleb", "anmalen", "reißen"],
@@ -275,22 +311,59 @@
   "digital": {
    "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
    "utensilien": [],
-   "haus": [ { "x": "Tablet, startklar", "wofuer": "Das Zauberbuch für die ganze Tour" } ],
+   "haus": [
+    { "x": "Tablet, startklar", "wofuer": "Das Zauberbuch für die ganze Tour" },
+    { "x": "Wer mag: etwas Süßes von zu Hause", "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut." }
+   ],
    "basteln": [],
    "spiel": { "ende": "Alle wärmen die Hände an Dodos Feuer und rufen: Wer zusammen lacht, dem wird warm!" },
    "info": {
+    "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Zauberbuch aufwecken“ tippen"]] },
     "0.0": { "a": [["Tun", "Gerade stehen, Hand aufs Herz, brüllen wie ein Löwe"], ["Tun", "Ritterschlag mit der Hand"], ["Weiter", "„Alle sind Ritter, los!“ tippen"], ["Bekommen", "Zutat 1 fliegt in den Kessel im Zauberbuch"]] },
     "w1": { "a": [["Tun", "Zum Burggraben laufen"]], "c": [["Tun", "In den Flur gehen"]] },
-    "1.0": { "a": [["Tun", "Über eine breite Fuge oder einen Schatten springen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]], "c": [["Tun", "Über die Türschwelle springen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]] },
+    "1.0": { "a": [["Tun", "Über eine breite Fuge oder einen Schatten springen"], ["Tun", "Nur auf dem Gehweg oder der Wiese, nie über einen Bordstein oder die Straße"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]], "c": [["Tun", "Über die Türschwelle springen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]] },
+    "w2": { "a": [["Tun", "Weiterlaufen, Rupert sucht im Rezept"]] },
     "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"], ["Bekommen", "Zutat 3 fliegt in den Kessel im Zauberbuch"]] },
+    "w3": { "a": [["Entdecken", "Was ist hier alles rot?"]] },
     "3.0": { "a": [["Finden", "Irgendetwas Rotes"], ["Weiter", "„Gefunden“ tippen"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
+    "w4": { "a": [["Tun", "Zum Landeplatz laufen"]] },
     "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Tun", "Auf das Zauberbuch pusten"], ["Weiter", "„Wind gefangen!“ tippen"], ["Bekommen", "Zutat 5 fliegt in den Kessel im Zauberbuch"]] },
-    "5.0": { "a": [["Tun", "Jedes Kind flüstert ins Zauberbuch: „Feuer, komm zurück.“"], ["Weiter", "„Alle haben geflüstert“ tippen"], ["Bekommen", "Zutat 6 fliegt in den Kessel im Zauberbuch"]] },
+    "w5": { "a": [["Tun", "Leise schleichen"]] },
+    "5.0": { "a": [["Entdecken", "Die Katze schläft im Zauberbuch"], ["Tun", "Jedes Kind flüstert ins Zauberbuch: „Feuer, komm zurück.“"], ["Weiter", "„Alle haben geflüstert“ tippen"], ["Bekommen", "Zutat 6 fliegt in den Kessel im Zauberbuch"]] },
+    "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
     "6.0": { "a": [["Tun", "Jedes Kind rührt einmal mit dem Finger in der Luft"], ["Weiter", "„Fertig gerührt“ tippen"]] },
     "6.1": { "a": [["Tun", "Blasen aus Luft fangen"], ["Weiter", "„Alle Blasen gefangen“ tippen"]] },
+    "6.2": { "a": [["Rufen", "„Wir helfen dir!“"], ["Weiter", "„Wir helfen dir, Dodo!“ tippen"]] },
+    "6.3": { "a": [["Tun", "Grimassen, Quatsch-Tanz, Tiergeräusche"], ["Weiter", "„Alle lachen“ tippen"]] },
     "6.4": { "a": [["Tun", "Hände vor das Feuer im Zauberbuch halten"], ["Weiter", "„Das Feuer brennt!“ tippen"]] },
-    "ende": { "a": [["Tun", "Hände am Feuer wärmen"]] }
-   }
+    "ende": { "a": [["Tun", "Hände am Feuer wärmen"]] },
+    "heim": { "a": [["Tun", "Nach Hause gehen, reiten wie die Ritter"]] },
+    "heim.ende": { "a": [["Tun", "Fertig"]] }
+   },
+   "packen": {
+    "gemeinsam": [
+     { "t": "Packen: bei der Gruppe", "items": ["Tablet"] },
+     { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }
+    ],
+    "variante": {
+     "a": [ { "t": "Am Tag, vor dem Start", "items": ["Nichts aufbauen. Es braucht keinen Vorausgeher."] } ],
+     "c": [ { "t": "Am Tag", "items": ["Nichts aufbauen. Es braucht keinen Vorausgeher."] } ]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [ { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+     "stationen": [],
+     "mit": [ { "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" }, { "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" } ]
+    },
+    "c": {
+     "vorher": [ { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+     "stationen": [],
+     "mit": [ { "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" }, { "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" } ]
+    }
+   },
+   "gaben": [ { "i": "ende", "was": "Ritter-Urkunde im Zauberbuch", "wie": "Kommt am Ende der Tour. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.", "art": "Schatz" } ],
+   "braucht": { "a": "Nur das Tablet. Es braucht keinen Vorausgeher", "c": "Nur das Tablet" }
   },
   "kauf": {
    "kurz": "Alles bestellt. Nichts basteln.",
@@ -304,7 +377,60 @@
     { "x": "Decke oder Laub über dem Schatz", "wofuer": "Station 7: das Versteck" }
    ],
    "basteln": [],
-   "spiel": {}
+   "spiel": {},
+   "info": {},
+   "dinge": [
+    { "x": "Tablet, startklar", "wofuer": "Das Zauberbuch für die ganze Tour", "haus": true },
+    { "x": "{kinder} Ritter-Sticker", "wofuer": "Station 1: Nach dem Ritterschlag bekommt jedes Kind einen", "u": ["u0"] },
+    { "x": "Kochlöffel", "wofuer": "Der Ritterschlag an Station 1, den Trank rühren an Station 7", "haus": true },
+    { "x": "Kochtopf als Kessel", "wofuer": "Ein Kind trägt ihn, an jeder Station kommt eine Zutat hinein", "haus": true },
+    { "x": "6 bunte Zutaten", "wofuer": "An den Stationen 1 bis 6 je eine. Reihenfolge: gelb, blau, lila, rot, grün, orange", "u": ["u2"] },
+    { "x": "Straßenkreide", "wofuer": "Station 2: zwei Striche, dazwischen ist der Graben", "u": ["u1"], "nur": ["a", "b"] },
+    { "x": "Blaues Handtuch", "wofuer": "Station 2 drinnen: der Graben im Flur", "haus": true, "nur": ["c"] },
+    { "x": "Seifenblasen", "wofuer": "Station 7: Dodo spuckt Seifenblasen statt Feuer", "u": ["u3"] },
+    { "x": "Goldtaler aus Schokolade", "wofuer": "Station 7: der Schatz, für jedes Kind ein paar", "u": ["u4"] },
+    { "x": "Decke oder Laub über dem Schatz", "wofuer": "Station 7: das Versteck", "haus": true }
+   ],
+   "packen": {
+    "gemeinsam": [
+     { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Ritter-Sticker (Station 1)", "Kochlöffel und Kochtopf (alle Stationen)", "Zutat 1, gelb (Station 1)", "Seifenblasen (Station 7)"] },
+     { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }
+    ],
+    "variante": {
+     "a": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Straßenkreide (Station 2)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler und Decke (Station 7)"] }, { "t": "Am Tag, vor dem Start", "items": ["Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt die Stationen 2 bis 7"] } ],
+     "c": [ { "t": "Packen: Vorausgeher-Tasche", "items": ["Blaues Handtuch (Flur)", "Zutaten 2 bis 6: blau, lila, rot, grün, orange (Stationen 2 bis 6)", "Goldtaler unter einer Decke (letzter Raum)"] }, { "t": "Am Tag", "items": ["Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Ritter-Prüfung machen"] } ]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [ { "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+     "stationen": [
+      { "s": 1, "ort": "Haustür", "wer": "Gruppe", "d": [ { "x": "{kinder} Ritter-Sticker", "ding": "{kinder} Ritter-Sticker" }, { "x": "Zutat 1 (gelb) für den Kessel", "ding": "6 bunte Zutaten" } ] },
+      { "s": 2, "ort": "Burggraben", "wer": "Vorausgeher", "d": [ { "x": "Zwei Kreide-Striche ziehen, einen großen Schritt auseinander", "ding": "Straßenkreide" }, { "x": "Zutat 2 (blau) hinter den zweiten Strich", "ding": "6 bunte Zutaten" } ] },
+      { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [ { "x": "Zutat 3 (lila) an Baum oder Zaun stecken", "ding": "6 bunte Zutaten" } ] },
+      { "s": 4, "ort": "Hecke oder Spielplatz", "wer": "Vorausgeher", "d": [ { "x": "Zutat 4 (rot) verstecken", "ding": "6 bunte Zutaten" } ] },
+      { "s": 5, "ort": "Wiese", "wer": "Vorausgeher", "d": [ { "x": "Zutat 5 (grün) an den Landeplatz legen", "ding": "6 bunte Zutaten" } ] },
+      { "s": 6, "ort": "Ruhige Ecke", "wer": "Vorausgeher", "d": [ { "x": "Zutat 6 (orange) ans Ende des Schleichwegs legen", "ding": "6 bunte Zutaten" } ] },
+      { "s": 7, "ort": "Schatz", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke oder Laub darüber", "ding": "Decke oder Laub über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
+     ],
+     "mit": [ { "x": "Kochtopf als Kessel", "ding": "Kochtopf als Kessel" }, { "x": "Kochlöffel", "ding": "Kochlöffel" }, { "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" } ]
+    },
+    "c": {
+     "vorher": [ { "x": "Ein Erwachsener als Vorausgeher" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" } ],
+     "stationen": [
+      { "s": 1, "ort": "Start", "wer": "Gruppe", "d": [ { "x": "{kinder} Ritter-Sticker", "ding": "{kinder} Ritter-Sticker" }, { "x": "Zutat 1 (gelb) für den Kessel", "ding": "6 bunte Zutaten" } ] },
+      { "s": 2, "ort": "Flur", "wer": "Vorausgeher", "d": [ { "x": "Blaues Handtuch quer auf den Boden", "ding": "Blaues Handtuch" }, { "x": "Zutat 2 (blau) hinter das Handtuch", "ding": "6 bunte Zutaten" } ] },
+      { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 3 (lila) an die Tür stecken", "ding": "6 bunte Zutaten" } ] },
+      { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [ { "x": "Zutat 4 (rot) verstecken", "ding": "6 bunte Zutaten" } ] },
+      { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 5 (grün) an den Landeplatz legen", "ding": "6 bunte Zutaten" } ] },
+      { "s": 6, "ort": "Ruhiges Zimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 6 (orange) ans Ende des Schleichwegs legen", "ding": "6 bunte Zutaten" } ] },
+      { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke darüber", "ding": "Decke oder Laub über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
+     ],
+     "mit": [ { "x": "Kochtopf als Kessel", "ding": "Kochtopf als Kessel" }, { "x": "Kochlöffel", "ding": "Kochlöffel" }, { "x": "Powerbank fürs Tablet" } ]
+    }
+   },
+   "gaben": [ { "i": 0, "was": "Ritter-Sticker", "wie": "Nach dem Ritterschlag, auf die Jacke.", "art": "Abzeichen" }, { "i": "ende", "was": "Goldtaler aus Schokolade", "wie": "Am letzten Ort suchen. Für jedes Kind ein paar.", "art": "Schatz" } ],
+   "braucht": { "a": "Alles kommt fertig, ihr legt nur aus: Ritter-Sticker, Kreide, sechs bunte Zutaten, Seifenblasen und Goldtaler. Von zu Hause: ein Kochtopf, ein Kochlöffel und eine Decke. Dazu ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "c": "Alles kommt fertig, ihr legt nur aus: Ritter-Sticker, sechs bunte Zutaten, Seifenblasen und Goldtaler. Von zu Hause: ein Kochtopf, ein Kochlöffel, ein blaues Handtuch und eine Decke. Dazu ein Vorausgeher" }
   },
   "gemischt": {
    "kurz": "Je Station wählen: bestellen oder nur mit dem Tablet.",
