@@ -149,9 +149,10 @@
       l=l.filter(function(a){ return !(a.id==='bestellen' && mw==='digital'); });
       l.forEach(function(a){
         if(a.id==='bestellen'){ a.kurz='Material-Weg „'+WEG_NAMEN[mw]+'“: bestellen oder von zu Hause nehmen'; a.text='Euer Material-Weg ist „'+WEG_NAMEN[mw]+'“. Die Mengen passen schon zu '+p.kinder+' Kindern. Was schon da ist, hakt ihr ab.'; }
-        if(a.id==='basteln' && !basteln(p, tour).length) a.teile=[{id:'drucken', titel:'Gedruckt oder weggelassen'}];
       });
     }
+    // Ohne Bastel-Aufgaben bleibt nur das Drucken, mit oder ohne Material-Weg (UNICORN-284: Drache und Dino haben nichts zu basteln)
+    if(tour && !basteln(p, tour).length) l.forEach(function(a){ if(a.id==='basteln') a.teile=[{id:'drucken', titel:'Gedruckt oder weggelassen'}]; });
     // Ungefähre Dauer je Schritt (UNICORN-91), aus Route und Bastelliste gerechnet
     var m5=function(m){ return Math.max(5, Math.round(m/5)*5); }, laufen=m5(tourDauer.tour+tourDauer.heim), bl=tour?basteln(p, tour):[];
     var DAUER={bestellen:'ca. 10 Min.', einladen:'ca. 5 Min.', route:draussen?(route?'ca. '+laufen+' Min. zu Fuß':'ca. 15 Min.'):'ca. 15 Min.',
@@ -170,9 +171,9 @@
     return l;
   }
   function bastelMin(l, nurNoetig){ return l.filter(function(x){ return !nurNoetig || x.noetig; }).reduce(function(s, x){ return s+x.min; }, 0); }
-  function bastelKurz(p, tour){ var l=tour?basteln(p, tour):[]; if(!l.length && tour && material(p, tour)) return 'Nichts zu basteln, Urkunden wer mag'; if(!l.length) return 'Schatzkiste, Fuchsbau, Urkunden'; return 'Etwa '+bastelMin(l)+' Minuten, nötig davon nur '+bastelMin(l, true); }
+  function bastelKurz(p, tour){ var l=tour?basteln(p, tour):[]; if(!l.length && tour) return 'Nichts zu basteln, Urkunden wer mag'; if(!l.length) return 'Schatzkiste, Fuchsbau, Urkunden'; return 'Etwa '+bastelMin(l)+' Minuten, nötig davon nur '+bastelMin(l, true); }
   function bastelText(p, tour){
-    var l=tour?basteln(p, tour):[]; if(!l.length && tour && material(p, tour)) return 'Bei eurem Material-Weg gibt es nichts zu basteln. Wer mag, druckt die Urkunden. Die Tour geht auch ohne.';
+    var l=tour?basteln(p, tour):[]; if(!l.length && tour) return (material(p, tour)?'Bei eurem Material-Weg':'Bei dieser Schatzsuche')+' gibt es nichts zu basteln. Wer mag, druckt die Urkunden. Die Tour geht auch ohne.';
     if(!l.length) return 'Schatzkiste bekleben, Fuchsbau grau anmalen, Sticker schneiden, Urkunden drucken.';
     return 'Alles zusammen etwa '+bastelMin(l)+' Minuten. Nötig sind davon nur '+bastelMin(l, true)+' Minuten, der Rest ist Extra: Ohne Basteln und Drucken funktioniert die Tour genauso. Unten steht je Aufgabe, was sie bringt und was ihr sonst macht.';
   }

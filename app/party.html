@@ -751,7 +751,7 @@
   }
   // Basteln und drucken (UNICORN-60): je Aufgabe Minuten, nötig oder Extra, und was du sonst machst
   function bastelListe(p){
-    var l=Party.basteln ? Party.basteln(p, tour) : []; if(!l.length) return Party.material(p, tour) ? '<p class="bastel-summe"><b>Nichts zu basteln.</b> Bei eurem Material-Weg „'+esc(Party.materialName(Party.material(p, tour)))+'“ bastelt ihr nichts.</p>' : '';
+    var l=Party.basteln ? Party.basteln(p, tour) : []; if(!l.length) return Party.material(p, tour) ? '<p class="bastel-summe"><b>Nichts zu basteln.</b> Bei eurem Material-Weg „'+esc(Party.materialName(Party.material(p, tour)))+'“ bastelt ihr nichts.</p>' : '<p class="bastel-summe"><b>Nichts zu basteln.</b> Bei dieser Schatzsuche bastelt ihr nichts.</p>';
     var alle=l.reduce(function(s, x){ return s+x.min; }, 0), noetig=l.filter(function(x){ return x.noetig; }).reduce(function(s, x){ return s+x.min; }, 0);
     return '<p class="bastel-summe"><b>Etwa '+alle+' Minuten</b> für alles. Nötig sind nur '+noetig+' Minuten, alles andere ist Extra.</p><ul class="bastel">'+l.map(function(x){
       return '<li><span class="min">'+x.min+' Min.</span><b>'+esc(x.x)+'<span class="tag'+(x.noetig?' n':'')+'">'+(x.noetig?'Nötig':'Extra')+'</span>'+(x.braucht?'<span class="tag">'+esc(x.braucht)+'</span>':'')+'</b><span class="o">'+(x.noetig?'Sonst: ':'Ohne: ')+esc(x.ohne)+'</span></li>';

@@ -117,7 +117,7 @@
    "ansage": "Etwas Rotes findet ihr {an}.",
    "planer": { "was": "Die Kinder suchen etwas Rotes: Zutat 4 ist hier versteckt.", "ort": "Eine Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz.", "versteck": "Zutat 4 (rot)" },
    "digital": {
-    "task": "Die Kinder suchen irgendetwas Rotes und zeigen darauf. Dann „Gefunden“ tippen, Zutat 4 fliegt in den Kessel im Zauberbuch."
+    "task": "Die Kinder suchen irgendetwas Rotes in der Nähe und zeigen darauf, ohne loszulaufen. Dann „Gefunden“ tippen, Zutat 4 fliegt in den Kessel im Zauberbuch."
    },
    "kauf": {}
   },
@@ -325,7 +325,7 @@
     "w2": { "a": [["Tun", "Weiterlaufen, Rupert sucht im Rezept"]] },
     "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"], ["Bekommen", "Zutat 3 fliegt in den Kessel im Zauberbuch"]] },
     "w3": { "a": [["Entdecken", "Was ist hier alles rot?"]] },
-    "3.0": { "a": [["Finden", "Irgendetwas Rotes"], ["Weiter", "„Gefunden“ tippen"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
+    "3.0": { "a": [["Finden", "Irgendetwas Rotes in der Nähe"], ["Tun", "Nur zeigen, nicht hinlaufen"], ["Weiter", "„Gefunden“ tippen"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
     "w4": { "a": [["Tun", "Zum Landeplatz laufen"]] },
     "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Tun", "Auf das Zauberbuch pusten"], ["Weiter", "„Wind gefangen!“ tippen"], ["Bekommen", "Zutat 5 fliegt in den Kessel im Zauberbuch"]] },
     "w5": { "a": [["Tun", "Leise schleichen"]] },

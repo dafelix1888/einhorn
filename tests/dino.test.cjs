@@ -10,7 +10,7 @@ const R=path.join(__dirname,'..');
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 const lies=f=>fs.readFileSync(path.join(R,f),'utf8');
-const box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console};
+const box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console, TextEncoder, btoa, atob};
 require('vm').runInNewContext(lies('app/party.js'), box);   // party.js ohne Browser laden
 const Party=box.Party;
 
@@ -126,7 +126,12 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(g0.zeilen.includes('8 Forscher-Sticker') && g0.zeilen.includes('8 kleine Dinos ins Ei legen') && g0.gruppen.filter(g=>g.art==='station').length===7 && JSON.stringify(g0.zeilen)===JSON.stringify(gk.zeilen), 'App: Packliste ohne Wahl und mit „Alles kaufen“ gleich, Kinderzahl eingesetzt');
   ok(!/ohne Kauf/.test(gk.packen) && !/Dinos darin \(Station 7\)/.test(gk.packen) && !gk.zeilen.some(x=>/ohne Kauf|das Ei ins Nest/.test(x)), 'App: „Alles kaufen“ zeigt keine Zeile für die Mischung');
   ok(gd.gruppen.every(g=>g.art!=='station') && gd.kauf.length===0 && gd.noetig.join('|')==='Tablet, startklar|'+D.haus[1].x, 'App: „Ganz digital“ ohne Stationen und ohne Kauf');
-  for(const o of ['a','c']){ const z=zeig({material:'kauf'}, o); ok(z.gruppen.filter(g=>g.art==='station').length===7 && z.zeilen.includes(o==='c' ? 'Sieben Kissen als Spuren in den Flur legen' : 'Sieben große runde Spuren aus Kreide auf den Weg') && /Station 6|unter dem Tisch/.test(z.packen) && !/Station 7\)","Farnblätter|letzter Raum\)","Großes/.test(z.packen), 'App: „Alles kaufen“ ('+o+') mit 7 Stationen, Spuren aus '+(o==='c'?'Kissen':'Kreide')); }
+  // Nachbesserung Strategist (Abnahme UNICORN-281): Kreidespuren auf den Gehweg, nie „auf den Weg“. Fahrplan ohne Bastel-Aufgaben (UNICORN-284).
+  ok(!/Spuren aus Kreide auf den Weg/.test(JSON.stringify(tour)) && JSON.stringify(tour).split('Spuren aus Kreide auf den Gehweg').length===3, 'Station 2 „Alles kaufen“: Kreidespuren auf den Gehweg (Strategist)');
+  for(const m of [undefined,'kauf','digital','gemischt']){ const pp=Object.assign({format:1,thema:'dino',kind:{name:'emma',alter:5},datum:new Date(Date.now()+10*86400000).toISOString().slice(0,10),start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}, m?{material:m}:{});
+    const b=Party.aufgaben(pp, JSON.parse(JSON.stringify(tour)), null).find(a=>a.id==='basteln');
+    ok(/^Nichts zu basteln/.test(b.kurz) && /nichts zu basteln/.test(b.text) && !/Fuchsbau|Schatzkiste bekleben/.test(b.kurz+b.text) && b.teile.length===1, 'Fahrplan ('+(m||'ohne Material-Weg')+'): „Nichts zu basteln“, kein Text vom Einhorn (Strategist)'); }
+  for(const o of ['a','c']){ const z=zeig({material:'kauf'}, o); ok(z.gruppen.filter(g=>g.art==='station').length===7 && z.zeilen.includes(o==='c' ? 'Sieben Kissen als Spuren in den Flur legen' : 'Sieben große runde Spuren aus Kreide auf den Gehweg') && /Station 6|unter dem Tisch/.test(z.packen) && !/Station 7\)","Farnblätter|letzter Raum\)","Großes/.test(z.packen), 'App: „Alles kaufen“ ('+o+') mit 7 Stationen, Spuren aus '+(o==='c'?'Kissen':'Kreide')); }
   // Mischung: Ohne eigene Wahl sind alle Stationen „Kaufen“ (kein Vorschlag des Themas gesetzt)
   const je=Party.materialJeVoll({thema:'dino', material:'gemischt'}, tour);
   ok(Object.values(je).every(x=>x==='kauf') && m.gemischt.stationen.every(g=>g.vor===undefined && g.kauf.includes('u2')), 'Mischung: ohne eigene Wahl alle Stationen „Kaufen“, die Farnblätter gehören zu jeder Station');
