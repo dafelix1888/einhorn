@@ -162,6 +162,10 @@ In „echt“ ist jede Zutat ein kleines buntes Ding aus einem Set (zum Beispiel
 
 Mischung: Jede Zeile ist einzeln wählbar. Sinnvoller Vorschlag für Eltern mit wenig Zeit: nur Seifenblasen und Goldtaler echt.
 
+Farben der Zutaten (gebaut mit UNICORN-284, Zutat 4 ist rot): 1 gelb (Löwen-Gebrüll), 2 blau (Sprung über den Burggraben), 3 lila (Sternen-Krümel), 4 rot (Glut), 5 grün (Wind), 6 orange (Flüstern). Die Stichpunkte für Erwachsene im Buch und die Packliste nennen die Farbe.
+
+Mischung im Kessel (gebaut mit UNICORN-284): In den Kochtopf kommen nur die Zutaten der Stationen, die „echt“ sind. Die anderen fliegen in den Kessel im Buch, das Buch zählt immer alle sechs. Kochtopf und Kochlöffel gehen bei der Mischung immer mit. Das Set wird einmal bestellt, sobald eine der Stationen 1 bis 6 „echt“ ist; ausgelegt werden nur die Farben dieser Stationen.
+
 Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93), nicht aus einem Abruf.
 
 ## Für den Bau später (nicht jetzt)

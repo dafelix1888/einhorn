@@ -39,7 +39,17 @@ function daten(){
     return { szenario:s, name:mat.szenarien[s].name, summe:p.summe, ohnePreis:p.ohnePreis, landing:l?l.euro:null, landingText:l?l.text:null,
       passt: l ? Math.abs(p.summe-l.euro)<=GRENZE : false };
   });
-  return { stand:{ einhorn:tour.preisStand||null, wichtel:mat.preisStand||null }, einhorn, wichtel, einhornKauf,
+  // Weitere Themen im Entwurf (UNICORN-284, zuerst Ritter): Artikel mit Suchwort und geschätztem Preis, noch ohne Link.
+  // Summe „Alles kaufen“ für 10 Kinder aus derselben Rechnung wie die Karte in der App (Party.materialWege).
+  const themen=fs.readdirSync(path.join(W,'app/themen')).filter(id=>id!=='einhorn' && fs.existsSync(path.join(W,'app/themen',id,'tour.json'))).sort().map(id=>{
+    const t=json('app/themen/'+id+'/tour.json'), alle=(t.utensilien||[]).concat(((t.material||{}).kauf||{}).neu||[]).filter(u=>u.suche||u.asin);
+    if(!alle.length) return null;
+    const weg=(Party.materialWege({kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}, thema:id}, t)||[]).find(w=>w.id==='kauf');
+    return { id, titel:t.titel, artikel:alle.map(u=>({ thema:id, id:u.id, name:u.name, preis:u.preis??null, packung:u.packung??null,
+        link:u.asin?'https://www.amazon.de/dp/'+u.asin:'https://www.amazon.de/s?k='+encodeURIComponent(u.suche).replace(/%20/g,'+'), suche:!u.asin, geschaetzt:!!u.geschaetzt, verfuegbar:u.verfuegbar!==false })),
+      summe: weg ? { kinder:10, summe:Math.round(weg.summe*100)/100, ohnePreis:weg.ohnePreis } : null };
+  }).filter(Boolean);
+  return { stand:{ einhorn:tour.preisStand||null, wichtel:mat.preisStand||null }, einhorn, wichtel, einhornKauf, themen,
     summen:{ einhornKauf:(K.utensilien||[]).length ? Object.assign({kinder:10}, kaufSumme(10)) : null, einhorn:{ kinder:10, noetig:Math.round(a.noetig*100)/100, alles:Math.round(a.alles*100)/100 }, wichtel:wege } };
 }
 
@@ -66,9 +76,16 @@ function markdown(d){
     d.einhornKauf.forEach(x=>z.push(zeile(++i,x)));
     z.push('');
   }
+  (d.themen||[]).forEach(t=>{
+    z.push('„'+t.titel+'“ (Entwurf, noch nicht öffentlich):');
+    z.push(''); z.push('| Nr. | Artikel | Preis in der App | Hinweis | Link |'); z.push('|---|---|---|---|---|');
+    t.artikel.forEach(x=>z.push(zeile(++i,x)));
+    z.push('');
+  });
   const e=d.summen.einhorn;
   z.push('Summen ohne Amazon: Einhorn für '+e.kinder+' Kinder „Nur das Nötige“ '+euro(e.noetig)+', „Alles“ '+euro(e.alles)+'.');
   if(d.summen.einhornKauf){ const k=d.summen.einhornKauf; z.push('Einhorn „Komplett-Kauf“ für '+k.kinder+' Kinder (Entwurf): '+euro(k.summe)+(k.ohnePreis?' (plus '+k.ohnePreis+' ohne Preis)':'')+'.'); }
+  (d.themen||[]).forEach(t=>{ if(t.summe) z.push('„'+t.titel+'“, „Alles kaufen“ für '+t.summe.kinder+' Kinder (Entwurf): '+euro(t.summe.summe)+(t.summe.ohnePreis?' (plus '+t.summe.ohnePreis+' ohne Preis)':'')+'.'); });
   d.summen.wichtel.forEach(w=>z.push('Wichtel „'+w.name+'“: '+euro(w.summe)+(w.ohnePreis?' (plus '+w.ohnePreis+' ohne Preis)':'')+', Landingpage '+(w.landing==null?'ohne Zahl':w.landingText)+': '+(w.passt?'passt':'weicht mehr als '+GRENZE+' € ab, MAR-Ticket nötig')+'.'));
   return z.join('\n');
 }
