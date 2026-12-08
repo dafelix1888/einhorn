@@ -39,8 +39,8 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   // 4) Browser-Zurück im Assistenten geht einen Schritt zurück
   await p.fill('#alter','5'); await p.fill('#datum','2030-06-01');
   await p.click('#weiter'); await p.waitForFunction(()=>/schritt-2/.test(location.hash));
-  ok(/Schritt 2 von/.test(await p.locator('#seite').innerText()), 'Weiter → Schritt 2 im Verlauf');
-  await p.goBack(); await p.waitForFunction(()=>/Schritt 1 von/.test(document.getElementById('seite').innerText));
+  ok(/Teil 2 von/.test(await p.locator('#seite').innerText()), 'Weiter → Schritt 2 im Verlauf');
+  await p.goBack(); await p.waitForFunction(()=>/Teil 1 von/.test(document.getElementById('seite').innerText));
   ok(pfad(p.url()).startsWith('party.html') && await p.inputValue('#name')==='Mia', 'Browser-Zurück → Schritt 1, Eingaben noch da');
 
   // 5) Party da: Startadresse → Party-Übersicht; Übersicht ohne „← Alle Abenteuer“, Planer-Zurück → Party

@@ -42,7 +42,7 @@ ok(fs.existsSync(path.join(R,'docs/neues-abenteuer.md')), 'Anleitung docs/neues-
   // 3. Party: Assistent ohne Erzähler-Schritt
   await p.evaluate(pl=>localStorage.setItem('sj.plan.probe', JSON.stringify(pl)), PLAN);
   await p.goto(B+'party.html?thema=probe'); await p.waitForSelector('#name');
-  ok(/Schritt 1 von 3/.test(await p.locator('#seite').innerText()), 'Assistent: 3 Schritte (kein Erzähler)');
+  ok(/Teil 1 von 3/.test(await p.locator('#seite').innerText()), 'Assistent: 3 Teile (kein Erzähler)');
   await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
   for(let i=0;i<4 && await p.locator('#weiter').count();i++){ await p.click('#weiter'); await p.waitForTimeout(400); }
   await p.waitForSelector('.held', {timeout:8000}).catch(()=>{});
