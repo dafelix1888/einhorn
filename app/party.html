@@ -304,7 +304,7 @@
     var e=entwurf, zurueck=schritt>0 ? '<button type="button" class="textknopf" id="zurueck">← Zurück</button>' :
       (party ? '<a class="textknopf" href="party.html?thema='+thema+'">← Zur Party</a>'
              : '<a class="textknopf" href="'+(Weg.plan(thema)?'planer.html?thema='+thema:'landing.html')+'" data-zurueck="'+(Weg.plan(thema)?'planer.html?thema='+thema:'landing.html')+'">← Zurück</a>');
-    var h=(party ? '' : Weg.pfad('party'))+'<div class="oben">'+zurueck+'<span class="leise">Schritt '+(schritt+1)+' von '+SCHRITTE+'</span></div>'+
+    var h=(party ? '' : Weg.pfad('party'))+'<div class="oben">'+zurueck+'<span class="leise">Teil '+(schritt+1)+' von '+SCHRITTE+'</span></div>'+
       '<div class="fortschritt-schritte">'+FOLGE.map(function(x, i){ return '<i class="'+(i<=schritt?'an':'')+'"></i>'; }).join('')+'</div><div class="stapel">';
     if(sid()==='wer'){
       var pl0=Party.plan(thema), mitRoute=!party && pl0 && pl0.stationen && pl0.stationen.length>1;
@@ -591,7 +591,7 @@
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
       (n || vorbei ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
-    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung · '+fertig+' von '+l.length+' Schritten erledigt</summary>':'')+spielZeile(p)+'<h2 class="weg-titel">Eure '+l.length+' Schritte</h2><ol class="weg">'+l.map(function(a, i){
+    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung · '+fertig+' von '+l.length+' Schritten erledigt</summary>':'')+spielZeile(p)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
       if(a.id==='einladen' && gt) z=gt;
       return '<li class="station'+(a.fertig?' fertig':'')+(a===n?' dran':'')+'" style="--f:'+FARBEN[i%FARBEN.length]+'"><button type="button" data-oeffne="'+a.id+'">'+
@@ -700,9 +700,9 @@
     var vor=l[i-1], nach=l[i+1], z=a.fertig?'erledigt':zeit(a, tage), loesbar=a.teile.some(function(x){ return !x.erkannt && !x.nurAuto; });
     var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : a.id==='basteln' && a.teile.length<2 ? 'Erledigt' : FERTIG_TEXT[a.id]||'Erledigt';
     return '<nav class="leiste-oben" aria-label="Schritte"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button><ol class="punkte">'+
-      l.map(function(b, j){ return '<li><button type="button" data-oeffne="'+b.id+'" class="'+(b.fertig?'fertig':'')+(b===a?' hier':'')+'" style="--f:'+FARBEN[j%FARBEN.length]+'"'+(b===a?' aria-current="step"':'')+' aria-label="Schritt '+(j+1)+': '+esc(b.titel)+(b.fertig?', erledigt':'')+'">'+(b.fertig?HAKEN:symbol(b.id))+'</button></li>'; }).join('')+'</ol></nav>'+
+      l.map(function(b, j){ return '<li><button type="button" data-oeffne="'+b.id+'" class="'+(b.fertig?'fertig':'')+(b===a?' hier':'')+'" style="--f:'+FARBEN[j%FARBEN.length]+'"'+(b===a?' aria-current="step"':'')+' aria-label="Schritt '+(j+1+Party.VOR)+': '+esc(b.titel)+(b.fertig?', erledigt':'')+'">'+(b.fertig?HAKEN:symbol(b.id))+'</button></li>'; }).join('')+'</ol></nav>'+
       '<section class="schritt-ansicht" id="'+anker(a.id)+'" style="--f:'+FARBEN[i%FARBEN.length]+'">'+
-      '<header class="schritt-kopf"><span class="kreis gross">'+symbol(a.id)+'</span><div><div class="marke">Schritt '+(i+1)+' von '+l.length+(z?' · '+esc(z):'')+'</div><h1 tabindex="-1">'+esc(a.titel)+'</h1></div></header>'+
+      '<header class="schritt-kopf"><span class="kreis gross">'+symbol(a.id)+'</span><div><div class="marke">Schritt '+(i+1+Party.VOR)+' von '+(l.length+Party.VOR+Party.NACH)+(z?' · '+esc(z):'')+'</div><h1 tabindex="-1">'+esc(a.titel)+'</h1></div></header>'+
       '<p class="wozu">'+esc(a.text)+'</p>'+teileListe(a)+schrittInhalt(a, p, pl)+
       '<div class="schritt-fuss">'+(a.fertig
         ? '<div class="geschafft"><span class="kreis">'+HAKEN+'</span><b>Erledigt</b>'+(loesbar?'<button type="button" class="textknopf" data-umschalten="'+a.id+'">Wieder öffnen</button>':'')+'</div>'

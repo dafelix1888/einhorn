@@ -156,7 +156,7 @@
   #recht-fuss { color:var(--leise); }
   body.sw-wechsel #recht-fuss { visibility:hidden; }   /* nur für den Wechsel, siehe fussVerbergen() (UNICORN-177) */
 
-  /* Fortschritt oben, steht beim Schrittwechsel still (UNICORN-177): beim Einrichten „Schritt x von 3“ (.fortschritt-schritte),
+  /* Fortschritt oben, steht beim Schrittwechsel still (UNICORN-177): beim Einrichten „Schritt x von 7“ (.fortschritt-schritte),
      danach die Bommeln (.fortschritt-stand), beide aus basis.css. Bewegt wird nur der Schritt darunter (Bewegung.wechsel). */
   #fortschritt { min-height:28px; margin:2px 0 8px; }
   h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline:none; }
@@ -533,14 +533,14 @@
     sec.classList.add('sw-'+wie);
     bewegUhr=setTimeout(function(){ sec.classList.remove('sw-'+wie); }, (weniger() ? 120 : 240)+80);
   }
-  // Fortschritt oben: beim Einrichten „Schritt x von 3“, danach „x von 8 Bommeln“
+  // Fortschritt oben: beim Einrichten „Schritt x von 7“ (wie im Fahrplan), danach „x von 8 Bommeln“
   function fortschrittZeichnen(n){
     var f=$('fortschritt'); if(!f) return;
     if(!n){ f.hidden=true; return; }
     f.hidden=false;
     if(n<=3){
       f.className='fortschritt-schritte';
-      f.innerHTML=[1,2,3].map(function(i){ return '<i'+(i<=n?' class="an"':'')+' aria-hidden="true"></i>'; }).join('')+'<span>Schritt '+n+' von 3</span>';
+      f.innerHTML=[1,2,3,4,5,6,7].map(function(i){ return '<i'+(i<=n?' class="an"':'')+' aria-hidden="true"></i>'; }).join('')+'<span>Schritt '+n+' von 7</span>';   // zählt wie der Fahrplan in der Übersicht (UNICORN-290)
       return;
     }
     var r=WK.plan(M, G, opt(), heute()), gesp=gespielt().map(Number), st=WK.fortschritt(r.zeilen, gesp);

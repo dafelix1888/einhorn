@@ -60,7 +60,7 @@ h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 .fp-karte.solo .fahrplan{border-top:0}
 .fp-stand{margin:0;padding:4px 10px 0;color:var(--leise);font-size:.8rem;line-height:1.3}
 .meine .fp-stand{padding-left:8px}
-.meine .fp-stand{display:none}   /* steht schon oben in der Karte („Schritt 1 von 7“) */
+.meine .fp-stand{display:none}   /* steht schon oben in der Karte („Schritt 3 von 9“) */
 .fahrplan ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .fahrplan ol::-webkit-scrollbar{display:none}
 .fahrplan li{flex:0 0 auto}
@@ -324,7 +324,8 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     if(!hatTour(t)) return '';
     var pa=party(t.id);
     if(pa && TOUR[t.id]){ var l=Party.aufgaben(pa, TOUR[t.id], plan(t.id)), n=Party.naechste(l), f=l.filter(function(a){ return a.fertig; }).length;
-      return f+' von '+l.length+' Schritten'+(n ? ' · als Nächstes: '+n.titel : ' · alles bereit'); }
+      var z=n ? Party.schrittZahl(l, n) : null;   // zählt wie der Fahrplan darunter (UNICORN-290)
+      return z ? 'Schritt '+z.n+' von '+z.von+' · als Nächstes: '+n.titel : 'Alles bereit für den Partytag'; }
     return plan(t.id) ? 'Route geplant · als Nächstes: Party' : '';
   }
   // Stand „Ohne Internet“ klein unter dem Stand (UNICORN-181): nur wenn die letzte Prüfung auf diesem Gerät fertig war.
@@ -396,7 +397,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       var pa=party(tp.id), l=Party.aufgaben(pa, TOUR[tp.id], plan(tp.id)), n=Party.naechste(l), fertig=l.filter(function(a){ return a.fertig; }).length;
       return '<h2>Eure nächste Party</h2><a href="party.html?thema='+tp.id+'"><img class="cover" src="'+tp.cover+'" alt=""></a><h3>'+esc(partyName(pa))+'</h3><p class="unter">'+esc(Party.datumText(Party.datum(pa)))+', '+esc(pa.start)+' Uhr · '+esc(countdown(pa))+'</p>'+
         '<div class="box dran"><h4>'+(n?'Jetzt dran':'Alles vorbereitet')+'</h4>'+(n?'<b>'+esc(n.titel)+'</b><p class="unter" style="margin:4px 0 0">'+esc(n.kurz||n.text||'')+'</p>':'<p class="unter" style="margin:0">Am Partytag nur noch „Startklar“ öffnen.</p>')+
-          '<div class="balken"><i style="width:'+Math.round(fertig/l.length*100)+'%"></i></div><p class="unter" style="margin:0">'+fertig+' von '+l.length+' erledigt</p></div>'+
+          '<div class="balken"><i style="width:'+Math.round((fertig+Party.VOR)/(l.length+Party.VOR+Party.NACH)*100)+'%"></i></div><p class="unter" style="margin:0">'+(fertig+Party.VOR)+' von '+(l.length+Party.VOR+Party.NACH)+' Schritten erledigt</p></div>'+
         '<div class="knopfreihe"><a class="voll" href="party.html?thema='+tp.id+'">Zur Party</a><a class="pille" href="bereit.html?thema='+tp.id+'">Startklar</a></div>';
     }
     var t=THEMEN.filter(function(x){ return plan(x.id); })[0];
@@ -422,7 +423,6 @@ a.fp:hover{background:var(--hover);color:var(--text)}
   // Die Schritte eines spielbaren Abenteuers als Leiste: Haken = erledigt, hervorgehoben = jetzt dran, jeder Schritt ein Direktlink.
   // Gleich für angemeldet und abgemeldet, der Stand kommt vom Gerät. Ohne Party sind die Party-Schritte nur Vorschau (kein Link).
   var HAKEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  var FP_PARTY={bestellen:'Material', einladen:'Einladung', basteln:'Basteln', geraet:'Tablet', partytag:'Partytag'};
   function schritte(t){
     if(t.id==='wichtel'){
       var w=lies('sj.wichtel')||{}, g=lies('sj.wichtel.gespielt')||[], s=Math.min(6, +w.schritt||0), alle=g.length>=8, st=null;
@@ -437,11 +437,13 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     if(pa){
       var l=Party.aufgaben(pa, TOUR[t.id], pl), n=Party.naechste(l);
       var tage=Party.tageBis(pa), vorbei=tage!=null && tage<0;   // nach dem Partytag: Party-Übersicht mit „Gefeiert“, Danke-Link und Feedback
-      return l.map(function(a){ return {titel:FP_PARTY[a.id] || (a.id==='route' ? (pa.ort==='drinnen'?'Räume':'Route') : a.titel), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n && !vorbei}; })
+      // „Route“ und „Party“ zählen weiter mit, als erledigt: Die Zählung springt nach dem Anlegen der Party nicht zurück (UNICORN-290). Drinnen braucht es keine Route.
+      return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl || pa.ort==='drinnen'}, {titel:'Party', link:'party.html?thema='+t.id, fertig:true}]
+        .concat(l.map(function(a){ return {titel:Party.fahrplanName(a, pa), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n && !vorbei}; }))
         .concat([{titel:'Abschluss', link:vorbei?'party.html?thema='+t.id:'', dran:vorbei}]);
     }
     return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl, dran:!pl}, {titel:'Party', link:pl?'party.html?thema='+t.id:'', dran:!!pl}]
-      .concat(['Material','Einladung','Basteln','Tablet','Partytag','Abschluss'].map(function(x){ return {titel:x}; }));
+      .concat(Party.FAHRPLAN.slice(Party.VOR).map(function(x){ return {titel:x}; }));
   }
   function fahrplan(t){
     var l=t ? schritte(t) : []; if(!l.length) return '';
@@ -530,7 +532,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       h+='<section class="meine" data-welt="'+tp.id+'" aria-label="Eure Party"><div class="m-oben"><h2>Eure Party</h2><span class="m-status'+(n&&tage!==0?'':' gut')+'">'+status+'</span></div>'+
         '<a class="m-kopf" href="party.html?thema='+tp.id+'">'+miniBogen(l)+'<span style="min-width:0"><b>'+esc(partyName(pa))+'</b>'+
         '<span class="unter0">'+esc(Party.datumText(Party.datum(pa)))+' · '+esc(pa.start)+' Uhr</span></span></a>'+
-        '<div class="m-chips"><span>'+esc(countdown(pa))+'</span><span>'+(n && !(tage<0) ? 'Schritt '+(l.indexOf(n)+1)+' von '+(l.length+1) : fertig+' von '+l.length+' Schritten')+'</span><span id="m-gaeste"'+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
+        '<div class="m-chips"><span>'+esc(countdown(pa))+'</span><span>'+(n && !(tage<0) ? 'Schritt '+Party.schrittZahl(l, n).n+' von '+Party.schrittZahl(l, n).von : fertig+' von '+l.length+' Schritten')+'</span><span id="m-gaeste"'+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
         '<a class="voll m-weiter" href="party.html?thema='+tp.id+'">'+(tage!=null && tage<0 ? 'Zur Party' : fertig ? 'Weiter planen' : 'Los geht’s')+'</a>'+
         (n && !(tage<0) ? '<a class="dran0" href="party.html?thema='+tp.id+'#'+schrittAnker(n.id)+'"><span><em>Als Nächstes:</em> <b style="display:inline">'+esc(n.titel)+'</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '')+
         fahrplan(tp)+

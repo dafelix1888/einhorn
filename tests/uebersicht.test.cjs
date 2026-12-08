@@ -70,7 +70,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   const faelle=[
     [{}, null, null],
     [{'sj.wichtel':wahl, 'sj.plan.einhorn':plan}, 'Geplant · Geschichte 1 am Di 1.12.', 'Route geplant'],
-    [{'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3], 'sj.party.einhorn':party, 'sj.plan.einhorn':plan}, '3 von 8 Bommeln · weiter mit Geschichte 4 am Fr 11.12.', /^\d+ von \d+ Schritten · /],
+    [{'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3], 'sj.party.einhorn':party, 'sj.plan.einhorn':plan}, '3 von 8 Bommeln · weiter mit Geschichte 4 am Fr 11.12.', /^Schritt \d+ von 9 · als Nächstes: /],
   ];
   for(const [sp, wErw, eErw] of faelle){
     p=await neu({width:1024,height:768}, {heute:'2026-11-28', speicher:sp, ohneSaison:true});

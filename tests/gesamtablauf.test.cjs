@@ -22,14 +22,14 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // --- 1. Planer: Wegweiser zeigt, wo man im Gesamtablauf ist ---
   await p.goto(B+'planer.html?thema=einhorn'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('.wegweiser');
-  ok(await p.getAttribute('.wegweiser','aria-label')==='Abschnitt 1 von 4: Route', 'Planer: Wegweiser „Abschnitt 1 von 4: Route“');
-  ok((await p.locator('.wegweiser li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()).join('|')==='1 Route|2 Party|3 Vorbereiten|4 Feiern', 'Wegweiser: Route, Party, Vorbereiten, Feiern');
+  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 1 von 9 · Route', 'Planer: Wegweiser „Schritt 1 von 9 · Route“, wie im Fahrplan (UNICORN-290)');
+  ok(await p.locator('.wegweiser li').count()===0, 'Wegweiser: keine eigene Leiste „Route, Party, Vorbereiten, Feiern“ mehr');
 
   // --- 2. Assistent: vier Schritte, Extra früh, Erzähler mit Hörprobe ---
   await p.evaluate(pl=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)), PLAN);
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
-  ok(await p.getAttribute('.wegweiser','aria-label')==='Abschnitt 2 von 4: Party' && await p.locator('.wegweiser .war').count()===1, 'Assistent: Wegweiser bei „Party“, Route abgehakt');
-  ok(/Schritt 1 von 4/.test(await p.locator('#seite').innerText()), 'Assistent hat 4 Schritte');
+  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 2 von 9 · Party', 'Assistent: Wegweiser „Schritt 2 von 9 · Party“');
+  ok(/Teil 1 von 4/.test(await p.locator('#seite').innerText()), 'Assistent hat 4 Teile');
   await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
   await p.click('#weiter'); await p.waitForSelector('#vorein');
   ok(/ohne Extra/.test(await p.locator('#vorein summary').innerText()), 'Schritt 2: Voreinstellung nennt „ohne Extra“');
@@ -37,7 +37,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok(/Extra: Hinweise am Weg/.test(await p.locator('#vorein summary').innerText()), 'Schritt 2: Extra „Echte Hinweise am Weg“ lässt sich gleich einschalten');
   await p.uncheck('#extra-assistent');
   await p.click('#weiter'); await p.waitForSelector('.erz-liste');
-  ok(/Wer liest die Aufgaben vor\?/.test(await p.locator('h1').innerText()) && /Schritt 3 von 4/.test(await p.locator('#seite').innerText()), 'Schritt 3: „Wer liest die Aufgaben vor?“');
+  ok(/Wer liest die Aufgaben vor\?/.test(await p.locator('h1').innerText()) && /Teil 3 von 4/.test(await p.locator('#seite').innerText()), 'Schritt 3: „Wer liest die Aufgaben vor?“');
   ok(await p.locator('.erz-zeile').count()===6 && await p.locator('.erz-zeile img').count()===6, 'Sechs Erzähler mit Bild');
   ok(await p.locator('[data-erz="kakapups"][aria-pressed="true"]').count()===1, 'Der erste Erzähler ist vorgewählt');
   await p.click('[data-erz-hoer="rudi"]');
