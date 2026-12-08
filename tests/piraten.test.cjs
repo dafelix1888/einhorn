@@ -146,6 +146,10 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
   await p.waitForSelector('.held', {timeout:8000}).catch(()=>{});
   const party=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.piraten')||'null'));
   ok(party && party.thema==='piraten' && party.kind && party.kind.name==='Mia', 'Party gespeichert');
+  // Material-Weg (UNICORN-276): Eine neue Party hat „Gemischt“ vorgewählt. Ab hier prüft dieser Test die Grundfassung (mit Basteln),
+  // deshalb die Wahl wieder herausnehmen; die Wege selbst prüft tests/material-weg.test.cjs.
+  ok(party && party.material==='gemischt', 'Neue Party: Material-Weg „Gemischt“ vorgewählt');
+  await p.evaluate(()=>{ const x=JSON.parse(localStorage.getItem('sj.party.piraten')); delete x.material; delete x.materialJe; localStorage.setItem('sj.party.piraten', JSON.stringify(x)); });
   // Die Kopf-Karte der Party nimmt ihren Satz aus dem Thema (UNICORN-280): Kartenfetzen statt Regenbogen.
   const kopfText=await p.evaluate(()=>document.body.innerText);
   ok(!/Funkel|Einhorn|Regenbogen|\bB[oö]gen\b/.test(kopfText) && /Die Schatzkarte ist zerrissen!/.test(kopfText) && /Kartenfetzen/.test(kopfText), 'Party-Übersicht: Kartenfetzen, nichts vom Einhorn, kein Regenbogen');

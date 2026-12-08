@@ -191,7 +191,11 @@
 .vorein .schalter label span{color:var(--leise);font-size:.9rem}
 .wege{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 6px}.wege-fuss{grid-column:1/-1;margin:2px 0 0}
 .weg-k{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;background:var(--karte);border:2px solid var(--linie);border-radius:12px;padding:6px 4px;min-height:48px;color:inherit;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer}
-.weg-k.an{border-color:var(--akzent);background:color-mix(in srgb,var(--akzent) 14%,var(--karte))}.weg-k .betrag{font-size:.82rem;font-weight:700;color:var(--akzent)}
+.weg-k.an{border-color:var(--akzent);background:color-mix(in srgb,var(--akzent) 14%,var(--karte))}
+/* Material-Weg (UNICORN-276): drei Karten untereinander, bei „Gemischt“ je Station ein Umschalter */
+.mweg{grid-template-columns:1fr;gap:8px;margin:0 0 4px}.mweg .weg-k{display:grid;grid-template-columns:1fr auto;align-items:baseline;text-align:left;gap:2px 10px;padding:10px 14px;min-height:56px;font-size:.95rem;border-radius:14px}.mweg .weg-k small{grid-column:1/-1;color:var(--leise);font-size:.82rem;line-height:1.35}.mweg .weg-k .betrag{font-size:.9rem;white-space:nowrap}
+.mweg-satz{margin:-4px 0 10px}.mweg-st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.mweg-st li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:8px 8px 8px 14px}.mweg-st .t{min-width:0}.mweg-st .t b,.mweg-st .t small{display:block}.mweg-st .t small{color:var(--leise);font-size:.82rem;line-height:1.35}
+.mweg-um{display:flex;flex:none;border:2px solid var(--linie);border-radius:999px;overflow:hidden}.mweg-um button{min-height:44px;min-width:66px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.mweg-um button[aria-pressed="true"]{background:var(--akzent);color:var(--auf-akzent)}.mweg-um button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}.weg-k .betrag{font-size:.82rem;font-weight:700;color:var(--akzent)}
 .ek-titel{font-size:1.15rem;margin:20px 0 2px}
 .ding .dh{display:block;transition:opacity var(--dauer-mittel)}.ding.aus .dh{opacity:.45}.ding.aus input{opacity:.7}
 .tag-extra{font-style:normal;font-size:.72rem;font-weight:700;color:var(--leise);border:1px solid var(--linie);border-radius:999px;padding:1px 7px;vertical-align:2px}
@@ -321,7 +325,7 @@
         // Viele Kinder (UNICORN-120): mehr Hände an der Straße
         (e.kinder>15 && (e.helfer||2)<3 ? '<p class="leise klein erw-hinweis">Bei mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene mit. An der Straße hält jeder Erwachsene ein Seil.</p>' : '')+
         (Party.einerBeiGruppe(e) ? '<p class="leise klein erw-hinweis">Mit Vorausgeher ist anfangs nur ein Erwachsener bei den Kindern. An der Straße (Station 3) wartet ihr auf den Vorausgeher. Oder ihr nehmt einen dritten Erwachsenen mit.</p>' : '')+
-        spielartWahl(e)+
+        spielartWahl(e)+materialKarten(e, false)+
         '<details class="vorein" id="vorein"'+(voreinOffen?' open':'')+'><summary><b>Schon voreingestellt <em>'+(voreinOffen?'Fertig':'Ändern')+'</em></b><span>'+esc(voreinText(e))+'.</span></summary>'+
           (d?'<div class="schalter"><label for="planb"><b>Plan B bei Regen</b><span>Drinnen-Variante mit vorbereiten, am Partytag mit einem Tipp umschalten.</span></label><input type="checkbox" id="planb"'+(e.planB?' checked':'')+'></div>'+
              (ex?'<div class="schalter"><label for="extra-assistent"><b>Extra: '+esc(ex.titel)+'</b><span>'+esc(ex.text)+(ex.braucht?' Dazu braucht ihr: '+esc(ex.braucht)+'.':'')+'</span></label><input type="checkbox" id="extra-assistent"'+(e.ausdrucke===false?' checked':'')+'></div>':''):'')+
@@ -606,7 +610,27 @@
   // die Ansicht dahinter bündelt Spielart mit Extra, Erzähler, „Funkel kennt …“ und den Ablauf der Tour.
   // Dasselbe steht weiter im Spiel unter „Erwachsene“ → „Einrichten“; beide Stellen schreiben in dieselbe Party.
   var spielWechsel='';
-  function spielKurz(p){ var l=[Spielart.name(tour, Party.variante(p))]; if(Erzaehler.gibt(tour)) l.push(Erzaehler.satz(tour, p)); return l.join(' · '); }
+  // Material-Weg (UNICORN-276, HPM-2 B3 und F3): drei Karten mit Preis für die Kinderzahl, bei „Gemischt“ je Station „Kaufen“ oder „Digital“.
+  // Nur sichtbar, wenn das Thema die Varianten eingeschaltet hat (tour.material.an).
+  var materialWechsel='';
+  function wechselHtml(m, l){ return l && l.length ? '<div class="sa-wechsel" role="status"><b>Wechsel zu „'+esc(Party.materialName(m))+'“</b><ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>' : ''; }
+  function materialKarten(p, inParty){
+    if(!Party.materialWege) return '';
+    if(!inParty && !party && !p.material && Party.materialAn(tour)){ p.material='gemischt'; p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Gemischt“ ist vorgewählt
+    var w=Party.materialWege(p, tour); if(!w.length) return '';
+    var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
+    return '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2><p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
+      '<div class="wege mweg" role="group" aria-label="Material-Weg">'+w.map(function(x){
+        return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+esc(x.name)+'</b><span class="betrag">'+esc(x.preis)+'</span><small>'+esc(x.kurz)+'</small></button>';
+      }).join('')+'</div>'+
+      (st.length ? '<ul class="mweg-st" aria-label="Je Station">'+st.map(function(s){
+        var um=s.waehlbar ? '<span class="mweg-um" role="group" aria-label="Station '+s.s+'">'+[['kauf','Kaufen'],['digital','Digital']].map(function(o){
+          return '<button type="button" data-mstation="'+s.i+'" data-wahl="'+o[0]+'" aria-pressed="'+(s.wahl===o[0])+'">'+o[1]+'</button>'; }).join('')+'</span>' : '';
+        return '<li><span class="t"><b>Station '+s.s+(s.name?' · '+esc(s.name):'')+'</b><small>'+(s.waehlbar ? esc(s.dinge.join(', '))+' · '+esc(s.preis) : 'Nur mit dem Tablet. Hier gibt es nichts zu kaufen.')+'</small></span>'+um+'</li>';
+      }).join('')+'</ul>' : '')+
+      (inParty ? '<div id="material-wechsel">'+materialWechsel+'</div>' : m==='gemischt' ? '<p class="leise klein mweg-satz">Je Station wählt ihr später unter „So spielt ihr“.</p>' : '');
+  }
+  function spielKurz(p){ var l=[Spielart.name(tour, Party.variante(p))]; if(Party.materialName && Party.material(p, tour)) l.push(Party.materialName(Party.material(p, tour))); if(Erzaehler.gibt(tour)) l.push(Erzaehler.satz(tour, p)); return l.join(' · '); }
   function spielZeile(p){
     var f=Erzaehler.gibt(tour) ? Erzaehler.wahl(tour, p) : null;
     return '<button type="button" class="spiel-zeile" data-oeffne="spiel"><span class="sz-bild">'+(f?'<img src="'+esc(Erzaehler.bild(tour, f))+'" alt="">':symbol('start'))+'</span>'+
@@ -630,6 +654,7 @@
       '<h2>Wo spielt ihr?</h2>'+Spielart.karten(tour, v)+
       (draussen && tour.extra ? '<div style="margin-top:10px">'+Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise')+'</div>' : '')+
       '<div id="spiel-wechsel">'+spielWechsel+'</div>'+
+      materialKarten(p, true)+
       (Erzaehler.gibt(tour) ? '<h2 id="erzaehler">Wer liest die Aufgaben vor?</h2><p class="leise klein" style="margin:-4px 0 10px">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, p)) : '')+
       namenBlock(l, p)+
       '<h2>So läuft die Tour</h2><ol class="lauf">'+lauf.map(function(x, i){ return '<li><span class="punkt">'+(i+1)+'</span><span><b>'+x[0]+'</b><span class="x">'+x[1]+'</span></span></li>'; }).join('')+'</ol>'+
@@ -669,7 +694,7 @@
   // Ein Schritt als eigene Ansicht: Leiste mit allen Schritten, wozu, Werkzeuge, Abschluss
   function schrittAnsicht(a, i, l, p, pl, tage){
     var vor=l[i-1], nach=l[i+1], z=a.fertig?'erledigt':zeit(a, tage), loesbar=a.teile.some(function(x){ return !x.erkannt && !x.nurAuto; });
-    var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : FERTIG_TEXT[a.id]||'Erledigt';
+    var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : a.id==='basteln' && a.teile.length<2 ? 'Erledigt' : FERTIG_TEXT[a.id]||'Erledigt';
     return '<nav class="leiste-oben" aria-label="Schritte"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button><ol class="punkte">'+
       l.map(function(b, j){ return '<li><button type="button" data-oeffne="'+b.id+'" class="'+(b.fertig?'fertig':'')+(b===a?' hier':'')+'" style="--f:'+FARBEN[j%FARBEN.length]+'"'+(b===a?' aria-current="step"':'')+' aria-label="Schritt '+(j+1)+': '+esc(b.titel)+(b.fertig?', erledigt':'')+'">'+(b.fertig?HAKEN:symbol(b.id))+'</button></li>'; }).join('')+'</ol></nav>'+
       '<section class="schritt-ansicht" id="'+anker(a.id)+'" style="--f:'+FARBEN[i%FARBEN.length]+'">'+
@@ -722,7 +747,7 @@
   }
   // Basteln und drucken (UNICORN-60): je Aufgabe Minuten, nötig oder Extra, und was du sonst machst
   function bastelListe(p){
-    var l=Party.basteln ? Party.basteln(p, tour) : []; if(!l.length) return '';
+    var l=Party.basteln ? Party.basteln(p, tour) : []; if(!l.length) return Party.material(p, tour) ? '<p class="bastel-summe"><b>Nichts zu basteln.</b> Bei eurem Material-Weg „'+esc(Party.materialName(Party.material(p, tour)))+'“ bastelt ihr nichts.</p>' : '';
     var alle=l.reduce(function(s, x){ return s+x.min; }, 0), noetig=l.filter(function(x){ return x.noetig; }).reduce(function(s, x){ return s+x.min; }, 0);
     return '<p class="bastel-summe"><b>Etwa '+alle+' Minuten</b> für alles. Nötig sind nur '+noetig+' Minuten, alles andere ist Extra.</p><ul class="bastel">'+l.map(function(x){
       return '<li><span class="min">'+x.min+' Min.</span><b>'+esc(x.x)+'<span class="tag'+(x.noetig?' n':'')+'">'+(x.noetig?'Nötig':'Extra')+'</span>'+(x.braucht?'<span class="tag">'+esc(x.braucht)+'</span>':'')+'</b><span class="o">'+(x.noetig?'Sonst: ':'Ohne: ')+esc(x.ohne)+'</span></li>';
@@ -733,7 +758,7 @@
     if(a.id==='bestellen'){
       var ek=Party.einkauf(p, tour), fehlt=ek.filter(function(x){ return !x.fertig; }).length;
       // Reihenfolge wie die Tour, nach Stationen (UNICORN-124). Drei Wege klein direkt darüber.
-      return einkaufKopf(ek)+(fehlt?'<h2 class="ek-titel">Was die Tour braucht</h2><p class="leise klein ek-satz">In der Reihenfolge der Tour. „Extra“ ist schön, aber nicht nötig. Was schon da ist: „Hab ich schon“.</p>'+wegeBox(ek):'')+einkaufListe(ek)+
+      return einkaufKopf(ek)+(fehlt?'<h2 class="ek-titel">Was die Tour braucht</h2><p class="leise klein ek-satz">In der Reihenfolge der Tour. „Extra“ ist schön, aber nicht nötig. Was schon da ist: „Hab ich schon“.</p>'+(Party.material(p, tour) ? '<p class="leise klein ek-satz mweg-zeile">Material-Weg: <b>'+esc(Party.materialName(Party.material(p, tour)))+'</b> <button type="button" class="textknopf" data-oeffne="spiel">ändern</button></p>' : wegeBox(ek)):'')+einkaufListe(ek)+
         zuHauseBlock(p)+
         (ek.some(function(x){ return x.fertig; }) ? '<details class="erledigt-liste"'+(fehlt?'':' open')+'><summary>Schon da oder bestellt ('+ek.filter(function(x){ return x.fertig; }).length+')</summary>'+ek.filter(function(x){ return x.fertig; }).map(einkaufZeile).join('')+'</details>' : '');
     }
@@ -837,7 +862,7 @@
   function zeige(id, oben){
     var vorher=offen; id=id||'';
     if(id===vorher) return;
-    Erzaehler.still(); if(window.Namen && Namen.still) Namen.still(); if(id!=='spiel') spielWechsel='';
+    Erzaehler.still(); if(window.Namen && Namen.still) Namen.still(); if(id!=='spiel'){ spielWechsel=''; materialWechsel=''; }
     if(!vorher) ueberblickY=window.scrollY;
     offen=id;
     try{
@@ -889,6 +914,7 @@
       }
       if((b=t.closest('[data-spielart]'))){ entwurf.ort=b.getAttribute('data-spielart'); if(entwurf.ort==='draussen') entwurf.warDraussen=true; assistent(); var o=$('seite').querySelector('[data-spielart="'+entwurf.ort+'"]'); if(o) o.focus(); return; }
       if(t.closest('#spielart-aendern')){ spielartOffen=true; assistent(); return; }
+      if((b=t.closest('[data-material]'))){ entwurf.material=b.getAttribute('data-material'); if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); var my=window.scrollY; assistent(); window.scrollTo(0, my); var mo=$('seite').querySelector('[data-material="'+entwurf.material+'"]'); if(mo) try{ mo.focus({preventScroll:true}); }catch(x){} return; }
       if((b=t.closest('[data-erz-hoer]'))){ erzHoeren(b.getAttribute('data-erz-hoer')); return; }
       if((b=t.closest('[data-erz]'))){ entwurf.erz=b.getAttribute('data-erz'); var ey=window.scrollY; assistent(); window.scrollTo(0, ey); var eb=$('seite').querySelector('[data-erz="'+entwurf.erz+'"]'); if(eb) try{ eb.focus({preventScroll:true}); }catch(x){} return; }
       if(t.closest('#zurueck')){ Erzaehler.still(); uebernehmen(); merkeEntwurf(); if(gepusht>0){ history.back(); } else { schritt--; assistent(); } return; }
@@ -929,6 +955,16 @@
         spielWechsel=Spielart.wechsel(tour, valt, Party.variante(party));
       }
       neuZeichnen('[data-spielart="'+so+'"]'); return;
+    }
+    if((b=t.closest('[data-material]')) && offen==='spiel'){   // Material-Weg wechseln (UNICORN-276): gilt sofort, Hinweis zeigt, was dazukommt und wegfällt
+      var mn=b.getAttribute('data-material'), malt=JSON.parse(JSON.stringify(party));
+      if(Party.material(party, tour)!==mn){ party.material=mn; if(mn==='gemischt') party.materialJe=Party.materialJeVoll(party, tour); party=Party.speichern(party); materialWechsel=wechselHtml(mn, Party.materialWechsel(malt, party, tour)); }
+      neuZeichnen('[data-material="'+mn+'"]'); return;
+    }
+    if((b=t.closest('[data-mstation]')) && offen==='spiel'){
+      var mi=+b.getAttribute('data-mstation'), mwahl=b.getAttribute('data-wahl'), malt2=JSON.parse(JSON.stringify(party)); party.materialJe=Party.materialJeVoll(party, tour);
+      if(party.materialJe[mi]!==mwahl){ party.materialJe[mi]=mwahl; party=Party.speichern(party); materialWechsel=wechselHtml('gemischt', Party.materialWechsel(malt2, party, tour)); }
+      neuZeichnen('[data-mstation="'+mi+'"][data-wahl="'+mwahl+'"]'); return;
     }
     if(t.closest('#einf-zeigen')){ Einfuehrung.zeigen({ort:party.ort==='drinnen'?'drinnen':'draussen'}); return; }
     if(t.closest('#einf-gps')){ Einfuehrung.zeigen({ort:'draussen', ab:'ankunft'}); return; }

@@ -33,6 +33,7 @@ Ein Wort je Sache, in allen Bildschirmtexten der App (nicht in gesprochenen Sät
 | Was vorher gebastelt oder gedruckt wird | Basteln („Basteln und drucken“) | Bastelliste |
 | Was am Partytag in welche Station kommt | Packliste (im Spiel „Packen“) | Bastelliste, Liste |
 | Der Erwachsene, der die Stationen vorher aufbaut | Vorausgeher | Helfer (für ihn) |
+| Wie viel gekauft wird (drei Karten in Party und Assistent) | Material-Weg: „Ganz digital“, „Gemischt“, „Alles kaufen“; je Station „Kaufen“ oder „Digital“ | Komplett-Kauf, voll digital, Mischung, „echt“, „kauf“ (Namen im Code) |
 | Alles einmal aufs Gerät laden, damit es ohne Netz läuft | „Ohne Internet“, Knopf „Alles herunterladen“ | Download, Offline, Stimmen laden |
 
 ## Zusammenarbeit
