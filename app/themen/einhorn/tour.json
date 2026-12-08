@@ -219,6 +219,7 @@
    "name": "Ecke am Ende der Kreidespur",
    "digital": {
     "fangen": {"farbe": "rot", "go": "Gefunden"},
+    "spuren": ["hufe", "pfote"],
     "name": "Ecke am Weg",
     "wo": "Ruhige Ecke am Weg",
     "dann": "Etwas Rotes suchen und den Spiegel davorhalten. Dann kommen die roten Bögen in den Spiegel. Danach „Bögen gefunden, weiter“ tippen.",
@@ -300,6 +301,7 @@
     "say": "Schaut nur, was ohne meinen Regenbogen passiert ist! Mein Spiegel zeigt euch vier Quatschbilder. Ruft bei jedem, was falsch ist! Eins davon ist in echt gelb. Findet es heraus!",
     "frage": "Die Kinder rufen bei jedem Bild, was falsch ist und welche Farbe es in echt hat. Dann tippt ein Kind auf das Ding, das in echt gelb ist.",
     "after": "Richtig, die Sonne ist gelb! Mein gelber und mein oranger Bogen sind ganz in der Nähe. Schaut in meinen Spiegel, da kommen sie schon!",
+    "fliegen": true,
     "dann": "Der gelbe und der orange Bogen kommen in den Spiegel. Dann „Bögen gefunden, weiter“ tippen.",
     "c": {
      "wo": "Treppe oder Flur"
@@ -507,7 +509,8 @@
       "say": "Das ist Fridolin, der Fuchs. In seinem Bau ist alles grau, und er wollte auch so bunt sein wie ein Einhorn. Beim Wegrennen sind ihm die Bögen heruntergefallen. Tippt auf die zwei blauen Bögen, dann fliegen sie zu den anderen!",
       "go": "Der Regenbogen ist ganz",
       "pic": "fuchs",
-      "dann": "Ein Kind tippt die blauen Bögen an. Dann „Der Regenbogen ist ganz“ tippen."
+      "tippen": {"farben": ["tuerkis", "blau"], "go": "Blauen Bogen antippen"},
+      "dann": "Die Kinder tippen die zwei blauen Bögen im Spiegel an. Dann „Der Regenbogen ist ganz“ tippen."
      }
     ],
     "c": {

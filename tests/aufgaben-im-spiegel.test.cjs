@@ -2,7 +2,8 @@
 // Geprüft an der Einhorn-Tour im Entwurf (Schalter im Test an, live aus): Spur merken und tippen ohne Malen;
 // Bogen fangen ohne Kamera (Knopf „Gefunden“ sofort) und mit Kamera ohne Treffer (Knopf kommt von selbst, niemand
 // bleibt hängen); der Farbton wird im Zauberkreis erkannt; die Figur taucht im Finale von selbst auf; der graue Bau
-// wird am Schluss bunt getippt; das Zeichen leuchtet beim Ankommen. Ohne Material-Variante bleibt alles wie bisher.
+// wird am Schluss bunt getippt; das Zeichen leuchtet beim Ankommen. Teil 2: Spuren auf dem Weg, Bögen fliegen ein,
+// die letzten Bögen werden angetippt. Ohne Material-Variante bleibt alles wie bisher.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
 const R=path.join(__dirname,'..');
@@ -17,6 +18,7 @@ ok(S[1].digital.fangen.farbe==='rot' && S[5].digital.fangen.farbe==='gruen' && !
 ok(S[6].digital.steps[1].finden.pic==='fuchs' && !S[6].steps.some(x=>x.finden), 'Figur finden: Finale, Schritt 2, nur in „digital“');
 ok(D.spiel.bunt && D.spiel.bunt.pic==='bau' && D.spiel.bunt.teile===7 && !(tour.spiel||{}).bunt, 'Bunt tippen: Schluss, 7 Teile, nur in „digital“');
 ok(S[0].digital.zeichen===true && !S[0].zeichen, 'Zeichen im Spiegel: Station 1, nur in „digital“');
+ok(Array.isArray(S[1].digital.spuren) && !S[1].spuren && S[3].digital.fliegen===true && !S[3].fliegen && S[6].digital.steps[2].tippen.farben.length===2 && !S[6].steps.some(x=>x.tippen), 'Teil 2: Spuren (Weg zu Station 2), Fliegen (Station 4), Antippen (Finale), nur in „digital“');
 
 (async()=>{
   const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}), pf=[];
@@ -91,7 +93,8 @@ ok(S[0].digital.zeichen===true && !S[0].zeichen, 'Zeichen im Spiegel: Station 1,
   ok(await knopf(p)===S[6].digital.steps[1].go && (await st(p)).fund==='' && !(await p.evaluate(()=>/Fuchs/.test(document.getElementById('mirror-pic').innerHTML))), 'Finale, Schritt 2: zuerst die Pfote, Knopf ist da');
   await p.waitForFunction(()=>__zs.state().fund==='6.1', null, {timeout:9000}).catch(()=>{});
   ok((await st(p)).fund==='6.1' && await p.evaluate(()=>/Fuchs/.test(document.getElementById('mirror-pic').innerHTML)), 'Nach kurzer Zeit schaut Fridolin von selbst aus dem Spiegel');
-  await tipp(p); await tipp(p);
+  await tipp(p);                                              // Schritt 3: zwei blaue Bögen antippen, dann weiter
+  await tipp(p); await tipp(p); await tipp(p);
   ok((await st(p)).phase==='end', 'Finale zu Ende gespielt');
 
   // 6. Bunt tippen: sieben Tipps, auf den Spiegel oder auf den Knopf, dann erst „Heimweg starten“
@@ -109,12 +112,47 @@ ok(S[0].digital.zeichen===true && !S[0].zeichen, 'Zeichen im Spiegel: Station 1,
   ok(await p.evaluate(()=>document.getElementById('mirror-pic').classList.contains('zeichen')), 'Station 1 digital: das Zeichen leuchtet im Spiegel');
   await p.context().close();
 
+  // 7a. Spuren auf dem Weg (Teil 2): Hufspuren und Pfoten im Spiegel, nur auf dem Weg zu Station 2
+  p=await spiel(DIG, {idx:1, phase:'seek'});
+  ok(await p.evaluate(()=>{ const w=document.getElementById('wegspur'); return !w.hidden && w.querySelectorAll('svg[aria-label="Hufspuren"]').length===5 && w.querySelectorAll('svg[aria-label="Kleine Pfote"]').length===4; }), 'Weg zu Station 2 digital: Hufspuren und kleine Pfoten im Spiegel');
+  ok(await p.evaluate(()=>{ const m=document.getElementById('mirror').getBoundingClientRect(); const R=m.width/2; return [].every.call(document.querySelectorAll('#wegspur span'), x=>{ const r=x.getBoundingClientRect(); return Math.hypot(r.left+r.width/2-m.left-R, r.top+r.height/2-m.top-R)+Math.max(r.width,r.height)/2 <= R; }); }), 'Die Spuren liegen ganz im Spiegel');
+  await p.evaluate(()=>{ const state=__zs.state(); state.idx=2; state.phase='seek'; __zs.zeigen(); });
+  ok(await p.evaluate(()=>document.getElementById('wegspur').hidden), 'Weg zu Station 3: keine Spuren');
+  await p.context().close();
+
+  // 7b. Bögen fliegen in den Spiegel (Teil 2): Station 4 nach der richtigen Antwort
+  p=await spiel(DIG, {idx:3, phase:'scene'});
+  ok(!(await p.evaluate(()=>__zs.spiegel().fliegen)), 'Station 4 digital: vor der Antwort fliegt nichts');
+  await p.evaluate(()=>{ const state=__zs.state(); state.step=1; __zs.zeigen(); });
+  ok(await p.evaluate(()=>document.querySelectorAll('#mirror-pic svg.bogen-gross .arc.gelb.da.flug').length)===2 && await bogenDa(p,'gelb'), 'Nach der Antwort: gelber und oranger Bogen fliegen in den Spiegel');
+  ok(await knopf(p)===S[3].go, 'Knopf „'+S[3].go+'“ ist da');
+  await p.context().close();
+
+  // 7c. Blaue Bögen antippen (Teil 2): Finale, Schritt 3, auf den Spiegel oder den Knopf
+  p=await spiel(DIG, {idx:6, phase:'scene', step:2});
+  ok(await knopf(p)==='Blauen Bogen antippen' && await p.evaluate(()=>document.querySelectorAll('#mirror-pic .tipp-teil:not(.fort)').length)===2 && !(await bogenDa(p,'blau')), 'Finale, Schritt 3: zwei blaue Bögen liegen im Spiegel, Blau fehlt noch');
+  ok(await p.evaluate(()=>[].every.call(document.querySelectorAll('#mirror-pic .tipp-teil'), x=>x.getBoundingClientRect().width>=64)), 'Die Bögen sind groß genug zum Tippen');
+  await p.evaluate(()=>document.getElementById('mirror').click()); await p.waitForTimeout(900);
+  await p.evaluate(()=>__zs.zeigen());
+  ok(await p.evaluate(()=>__zs.state().tipp)==='6.2.1' && await p.evaluate(()=>document.querySelectorAll('#mirror-pic .tipp-teil:not(.fort)').length)===1 && (await st(p)).step===2, 'Ein Tipp auf den Spiegel: ein Bogen ist losgeflogen, einer liegt noch da');
+  await p.reload(); await p.waitForSelector('#scene-say', {state:'attached'}); await p.waitForTimeout(900);
+  ok(await p.evaluate(()=>__zs.state().tipp)==='6.2.1' && await knopf(p)==='Blauen Bogen antippen', 'Nach Neuladen bleibt der Stand');
+  await tipp(p);
+  ok(await bogenDa(p,'blau') && await knopf(p)===S[6].digital.steps[2].go && await p.evaluate(()=>!!document.querySelector('#mirror-pic svg.bogen-gross .arc.blau.da') && !document.querySelector('#mirror-pic .tipp-teile')), 'Zweiter Tipp auf den Knopf: Blau ist da, der Spiegel zeigt den ganzen Regenbogen, Knopf „'+S[6].digital.steps[2].go+'“');
+  await tipp(p);
+  ok((await st(p)).phase==='end' && await p.evaluate(()=>!__zs.state().tipp), 'Danach geht es zum Schluss');
+  await p.context().close();
+
   // 8. Ohne Material-Variante (live): keine neuen Bausteine
   p=await spiel(null, {idx:1, phase:'scene'}, {aus:true});
   await tipp(p);
   ok(await knopf(p)===tour.spiel.farbeGo && await bogenDa(p,'rot'), 'Live (Schalter aus): nach dem Farbrätsel wie bisher, kein „Gefunden“');
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=0; state.phase='scene'; state.step=0; __zs.zeigen(); });
   ok(await p.evaluate(()=>!document.getElementById('mirror-pic').classList.contains('zeichen') && !__zs.spiegel().bunt && !__zs.spiegel().finden), 'Live: kein Zeichen, kein Bunt-Tippen, kein Finden');
+  await p.evaluate(()=>{ const state=__zs.state(); state.idx=1; state.phase='seek'; state.step=0; __zs.zeigen(); });
+  ok(await p.evaluate(()=>document.getElementById('wegspur').hidden && !__zs.spiegel().spuren), 'Live: keine Spuren im Spiegel auf dem Weg');
+  await p.evaluate(()=>{ const state=__zs.state(); state.idx=6; state.phase='scene'; state.step=2; __zs.zeigen(); });
+  ok(await knopf(p)===S[6].steps[2].go && await p.evaluate(()=>!__zs.spiegel().tippen && !__zs.spiegel().fliegen), 'Live: im Finale kein Antippen, Knopf wie bisher');
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=6; state.phase='end'; state.step=0; __zs.zeigen(); });
   ok(await knopf(p)==='Heimweg starten', 'Live: Schluss mit „Heimweg starten“ wie bisher');
   await p.context().close();

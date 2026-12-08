@@ -155,6 +155,26 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .mirror-pic.zeichen svg{animation:zeichen 2.6s ease-in-out infinite}
 @keyframes zeichen{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 14px var(--gold-a))}}
 @media (prefers-reduced-motion:reduce){ .mirror-pic.zeichen svg{animation:none;filter:drop-shadow(0 0 10px var(--gold-a))} }
+/* Aufgaben im Spiegel, Teil 2 (UNICORN-274): neue Bögen fliegen ein, Teile antippen, Spuren auf dem Weg */
+.mirror-pic .arc.flug{transform-box:fill-box;transform-origin:50% 100%;animation:bogenFlug 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes bogenFlug{from{opacity:0;transform:translateY(-110px) scale(.5)}}
+.tipp-teile{position:absolute;left:2%;right:26%;bottom:-3%;display:flex;justify-content:center;gap:6%;pointer-events:none}   /* links, rechts unten steht die Figur */
+.tipp-teil{flex:0 0 40%;max-width:150px;min-width:64px;filter:drop-shadow(0 4px 6px rgba(36,26,61,.28))}
+.tipp-teil svg{width:100%;height:auto;display:block;animation:tippWink 1.8s ease-in-out infinite}
+.tipp-teil:nth-child(2) svg{animation-delay:-.9s}
+.tipp-teil path{fill:none;stroke:var(--c);stroke-width:15;stroke-linecap:round}
+.tipp-teil path.rand{stroke:#fff;stroke-width:23}
+.tipp-teil.fort{visibility:hidden}
+.tipp-teil.weg{animation:tippWeg .65s cubic-bezier(.16,1,.3,1) both}
+.tipp-teil.weg svg{animation:none}
+@keyframes tippWink{50%{transform:translateY(-5px)}}
+@keyframes tippWeg{to{opacity:0;transform:translateY(-150%) scale(.6)}}
+.wegspur{position:relative;width:100%;height:100%;pointer-events:none}
+.wegspur span{position:absolute;width:17%;aspect-ratio:1;margin:-8.5% 0 0 -8.5%;opacity:.9;filter:drop-shadow(0 0 3px rgba(255,255,255,.95));animation:spurLauf 3.6s ease-in-out infinite both}
+.wegspur span.klein{width:11%;margin:-5.5% 0 0 -5.5%}
+.wegspur svg{width:100%;height:100%;display:block}
+@keyframes spurLauf{0%,8%{opacity:0;transform:var(--dreh) scale(.7)}22%,80%{opacity:.9;transform:var(--dreh)}100%{opacity:0;transform:var(--dreh)}}
+@media (prefers-reduced-motion:reduce){ .mirror-pic .arc.flug,.tipp-teil svg,.wegspur span{animation:none} .tipp-teil.weg{animation:none;visibility:hidden} .wegspur span{transform:var(--dreh)} }
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-3deg)}100%{transform:scale(1)}}
 .wackel{animation:wackel .45s ease}
 @keyframes wackel{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
@@ -693,6 +713,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
         <svg class="lichter" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/></svg>
         <canvas id="funkeln" aria-hidden="true"></canvas>
         <div class="mirror-pic" id="mirror-pic"></div>
+        <div class="wegspur" id="wegspur" aria-hidden="true" hidden></div>
         <div class="kompass" id="kompass" hidden></div>
         <div class="pop-karte" id="pop" hidden><svg class="pop-stern" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2c1.6 9.4 8.6 16.4 18 18-9.4 1.6-16.4 8.6-18 18-1.6-9.4-8.6-16.4-18-18 9.4-1.6 16.4-8.6 18-18z"/></svg><span class="pop-nr" id="pop-nr"></span><b>Angekommen!</b><button type="button" class="btn primary" id="btn-pop">Weiter</button><span class="seit" id="pop-seit"></span><span class="pop-tipp" id="pop-tipp" hidden>Zu früh? Erst zur Stelle laufen, dann tippen.</span></div>
       </div>
@@ -1231,7 +1252,7 @@ function load(){
       if(o && typeof o.showTest==='boolean') s.showTest=o.showTest;
       if(o && typeof o.autoSag==='boolean') s.autoSag=o.autoSag;
       if(o && typeof o.kamera==='boolean') s.kamera=o.kamera;
-      if(o && o.fang>0 && o.fang<=N) s.fang=o.fang|0; if(o && typeof o.fund==='string' && /^\d\.\d$/.test(o.fund)) s.fund=o.fund; if(o && o.bunt>0 && o.bunt<50) s.bunt=o.bunt|0;   // Aufgaben im Spiegel (UNICORN-274)
+      if(o && o.fang>0 && o.fang<=N) s.fang=o.fang|0; if(o && typeof o.fund==='string' && /^\d\.\d$/.test(o.fund)) s.fund=o.fund; if(o && o.bunt>0 && o.bunt<50) s.bunt=o.bunt|0; if(o && typeof o.tipp==='string' && /^\d\.\d\.\d$/.test(o.tipp)) s.tipp=o.tipp;   // Aufgaben im Spiegel (UNICORN-274)
       if(o && VARIANTEN[o.variante]) s.variante=o.variante;
       if(o && typeof o.startZeit==='number') s.startZeit=o.startZeit;
       if(o && typeof o.probe==='boolean') s.probe=o.probe;
@@ -1425,6 +1446,46 @@ function buntTipp(){
   if(buntOffen()) klang([523+Math.round(1045*state.bunt/buntTeile())]); else { klang(KLANG_ENDE); konfetti(140, .5, .35); }
   render();
 }
+// „Antippen“ (Finale-Schritt: tippen {farben, go}): Je Farbe liegt ein Bogen im Spiegel. Jeder Tipp auf den Spiegel oder den Knopf
+// lässt einen losfliegen, nach dem letzten ist der Bogen der Station gefunden. state.tipp = Station.Schritt.Zahl.
+var tippZeit=0;
+function tippSchritt(){ if(state.phase!=='scene') return null; var st=mech(), sp=st && st.kind==='finale' && st.steps && st.steps[state.step]; return sp && sp.tippen && Array.isArray(sp.tippen.farben) && sp.tippen.farben.length ? sp.tippen : null; }
+function tippZahl(){ var t=tippSchritt(), m=/^(\d)\.(\d)\.(\d)$/.exec(state.tipp||''); return t && m && +m[1]===state.idx && +m[2]===state.step ? Math.min(t.farben.length, +m[3]) : 0; }
+function tippOffen(){ var t=tippSchritt(); return !!t && tippZahl()<t.farben.length; }
+function tippFertig(){ return !!tippSchritt() && !tippOffen(); }
+function tippTipp(){
+  if(!tippOffen()) return;
+  tonAn(); var n=tippZahl()+1; state.tipp=state.idx+'.'+state.step+'.'+n; tippZeit=Date.now(); save();
+  if(tippOffen()) klang([659+n*130]); else { klang(KLANG_ZAUBER); konfetti(90, .5, .4); }
+  render();
+}
+function tippBild(){                     // die Bögen, die noch im Spiegel liegen; der zuletzt getippte fliegt gerade weg
+  var t=tippSchritt(), n=tippZahl(), frisch=Date.now()-tippZeit<650, out='<div class="tipp-teile" aria-hidden="true">';
+  t.farben.forEach(function(f, i){
+    if(i<n && !(i===n-1 && frisch)){ out+='<span class="tipp-teil fort"></span>'; return; }
+    out+='<span class="tipp-teil'+(i<n?' weg':'')+'" style="--c:'+css(FARBE[f]||'--'+f)+'"><svg viewBox="0 0 100 64"><path class="rand" d="M14 54 A36 36 0 0 1 86 54"/><path d="M14 54 A36 36 0 0 1 86 54"/></svg></span>';
+  });
+  return out+'</div>';
+}
+// „Fliegen“ (Station: fliegen true, oder nach dem Antippen): Die neuen Bögen fliegen sichtbar in den Spiegel.
+var flugKey='', flugSeit=0;
+function flugHier(){ if(state.phase!=='scene') return false; var st=mech(); return !!st && ((!!st.fliegen && (st.kind==='wahl' || st.kind==='recolor') && state.step>=1 && !fangOffen()) || tippFertig()); }
+function flugPflege(mp){                 // aus render(), nach dem Bild
+  var st=STATIONS[state.idx], k=flugHier() && st.arc ? state.idx+'.'+state.step : '';
+  if(!k){ flugKey=''; return; }
+  if(k!==flugKey){ flugKey=k; flugSeit=Date.now(); }
+  var alt=Date.now()-flugSeit; if(alt>1500) return;
+  [].forEach.call(mp.querySelectorAll('svg.bogen-gross .arc.'+st.arc), function(a, i){ a.classList.add('flug'); a.style.animationDelay=(i*180-alt)+'ms'; });
+}
+// „Spuren“ (Station: spuren [Bildnamen]): Auf dem Weg zu dieser Station zeigt der Spiegel die Spuren, denen die Kinder folgen.
+var SPUR_PLATZ=[[16,62,-26],[29,74,-16],[42,62,-6],[55,76,6],[67,64,16]], SPUR_KLEIN=[[24,84,-20],[37,88,-10],[50,90,0],[62,86,10]];   // links und unten, rechts unten steht die Figur
+function wegSpuren(){ if(state.phase!=='seek') return null; var st=mech(), l=st && Array.isArray(st.spuren) ? st.spuren.filter(function(x){ return !!PIC[x]; }) : []; return l.length ? l : null; }
+function wegSpurBild(l){
+  var out='', eins=function(p, bild, i, klein){ return '<span'+(klein?' class="klein"':'')+' style="left:'+p[0]+'%;top:'+p[1]+'%;--dreh:rotate('+p[2]+'deg);animation-delay:'+(i*.42).toFixed(2)+'s">'+PIC[bild]()+'</span>'; };
+  SPUR_PLATZ.forEach(function(p, i){ out+=eins(p, l[0], i, false); });
+  if(l[1]) SPUR_KLEIN.forEach(function(p, i){ out+=eins(p, l[1], i+.5, true); });
+  return out;
+}
 function ausgeblendet(t){                // Schritt gehört nicht zur gewählten Variante
   return !!(t.teil || (t.nurOhne && state.variante==='a') || (t.mit && state.variante!=='a') || (t.nurDrinnen && !indoor()) || (t.nurDraussen && indoor()));
 }
@@ -1476,6 +1537,7 @@ function arcsFound(){
     else if(i===state.idx && state.phase==='scene'){
       if(st.kind==='plain') s[st.arc]=true;
       if((st.kind==='recolor' || st.kind==='wahl') && state.step>=1 && !fangOffen()) s[st.arc]=true;
+      if(st.kind==='finale' && tippFertig()) s[st.arc]=true;   // die letzten Bögen sind angetippt (UNICORN-274)
     }
   });
   return s;
@@ -2240,7 +2302,7 @@ function stationOeffnen(){               // „Weiter“ im Pop: jetzt liest Fun
 }
 function ankunftAbbrechen(){ if(ankunftT){ clearTimeout(ankunftT); ankunftT=null; } ankunft=false; wartet=false; popAus(); $('pop-tipp').hidden=true; }
 function weiter(){
-  still();
+  still(); state.tipp='';
   if(state.idx>=N-1){ state.phase='end'; state.step=0; state.bunt=0; klang(KLANG_ENDE); konfetti(160, .5, .3); setTimeout(function(){ konfetti(120, .2, .35); konfetti(120, .8, .35); }, 500); }
   else { state.idx+=1; state.phase='seek'; state.step=0; state.spur=''; naeheIst=0; naeheZiel=0; seekSeit=jetztMs(); verlassen=false; minD=Infinity; hinweis=null; hinweisKlang=false; imRadiusSeit=0; }
   save(); render(); pruefeAnkunft();
@@ -2278,6 +2340,7 @@ function haupt(){
   else if(st.kind==='recolor'){ if(state.step===0) verzaubern(); else if(fangOffen()) gefangen(); else weiter(); }
   else if(st.kind==='wahl'){ if(spurMerken()){ if(!state.spur) spurZeigen(); else if(state.spur==='nebel') spurGemalt(); return; } if(galerieAktiv()){ galN++; still(); klang(KLANG_ZAUBER); render(); var mp=$('mirror-pic'); mp.classList.remove('neu'); void mp.offsetWidth; mp.classList.add('neu'); return; } if(state.step>=1){ if(fangOffen()) gefangen(); else weiter(); } }
   else if(st.kind==='finale'){
+    if(tippOffen()){ tippTipp(); return; }
     if(state.step<st.steps.length-1){ state.step+=1; still(); klang(KLANG_ZAUBER); save(); render(); }
     else weiter();
   }
@@ -2482,6 +2545,7 @@ function hauptText(){                   // Beschriftung des einen Hauptknopfs, l
   if(fangOffen()) return fangKnopf() ? (fang().go||'Gefunden') : '';   // Bogen fangen (UNICORN-274)
   if(st.kind==='recolor') return state.step===0 ? 'Bild verzaubern' : (SPIEL.farbeGo||'Weiter');
   if(st.kind==='wahl'){ if(spurMerken()) return !state.spur ? (st.merken.zeigenGo||'Spur zeigen') : state.spur==='nebel' ? (st.merken.malenGo||'Fertig gemalt') : ''; if(galerieAktiv()) return galN<st.optionen.length-1 ? 'Nächstes Bild' : 'Alle vier gesehen'; return state.step>=1 ? st.go : ''; }
+  if(tippOffen()) return tippSchritt().go||'Antippen';
   return st.steps[state.step].go;
 }
 function jetzt(){                       // was der Erzähler in diesem Moment tun soll
@@ -2593,8 +2657,8 @@ function render(keepPic){
   else if(ph==='seek'){ title='Folgt der Spur!'; }
   else if(st.kind==='plain'){ title=st.title; pic=PIC[st.pic](); }
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic = fang() && !fangOffen() ? bogenSVG(found,null,'bogen-gross') : PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
-  else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : st.pic && PIC[st.pic] ? PIC[st.pic]() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne ? PIC.sonne(css('--gelb')) : PIC.figur(); }   // Bild der Station aus dem Thema (UNICORN-256)
-  else { var sp=st.steps[state.step], fi=findSchritt(); title=sp.title; pic = fi && !findOffen() ? PIC[fi.pic]() : sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
+  else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : flugHier() ? bogenSVG(found,null,'bogen-gross') : st.pic && PIC[st.pic] ? PIC[st.pic]() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne ? PIC.sonne(css('--gelb')) : PIC.figur(); }   // Bild der Station aus dem Thema (UNICORN-256)
+  else { var sp=st.steps[state.step], fi=findSchritt(); title=sp.title; tap=tippOffen(); pic = tippFertig() ? bogenSVG(found,null,'bogen-gross') : fi && !findOffen() ? PIC[fi.pic]() : sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
   $('scene-title').textContent=title;
   $('scene-say').textContent = (ph==='scene' && st.kind==='wahl' && state.step===0 && trackMsg) ? trackMsg : aktText();
   $('btn-speak').hidden=!(kannSprechen || Object.keys(clips).length);
@@ -2604,7 +2668,9 @@ function render(keepPic){
   var mp=$('mirror-pic');
   var nebel = spurMerken() && state.spur!=='zeigen';
   if(spurMerken() && pic) pic+='<div class="spur-nebel" aria-hidden="true"></div>'+(state.spur==='zeigen' ? '<div class="spur-uhr" style="animation-duration:'+Math.max(.3,((state.spurBis||0)-Date.now())/1000)+'s"></div>' : '');
+  if(tippOffen() && pic) pic+=tippBild();
   if(!keepPic) mp.innerHTML=pic;
+  flugPflege(mp);
   mp.classList.toggle('nebel', nebel);
   mp.classList.toggle('spur-sichtbar', spurMerken() && state.spur==='zeigen');
   var uw=unterwegs();
@@ -2619,6 +2685,8 @@ function render(keepPic){
   $('pop').hidden = !(wartet && ph==='seek');
   if(!$('pop').hidden) $('pop-nr').textContent='Station '+(state.idx+1);
   $('kompass').hidden = !uw || wartet;
+  var ws=$('wegspur'), wl=wartet ? null : wegSpuren();   // Spuren auf dem Weg (UNICORN-274)
+  ws.hidden=!wl; if(wl && ws.getAttribute('data-k')!==wl.join()){ ws.setAttribute('data-k', wl.join()); ws.innerHTML=wegSpurBild(wl); }
   kameraPflege();
   var linse=linseAn();
   $('kamera').hidden = !(kamStrom && (ph==='seek' || linse));
@@ -2895,7 +2963,7 @@ window.addEventListener('resize', funkelStart);
 $('tab-tour').addEventListener('click', function(){ zeige('tour'); render(); });
 $('tab-setup').addEventListener('click', function(){ zeige('setup'); });
 $('btn-main').addEventListener('click', haupt);
-$('mirror').addEventListener('click', function(){ if(buntOffen()){ buntTipp(); return; } if(tonLaeuft){ still(); toast(FIG+' ist still.'); return; } verzaubern(); });
+$('mirror').addEventListener('click', function(){ if(buntOffen()){ buntTipp(); return; } if(tippOffen()){ tippTipp(); return; } if(tonLaeuft){ still(); toast(FIG+' ist still.'); return; } verzaubern(); });
 $('btn-pop').addEventListener('click', function(e){ e.stopPropagation(); });
 $('btn-hand').addEventListener('click', function(){ tonAn(); if(state.phase==='seek') ankommen(hinweis||'hand'); else if(handHeim()) ohneHeimweg(); });
 $('btn-mehr').addEventListener('click', function(){ mehrAn=!mehrAn; modusZeigen(); if(!mehrAn) fokusSpiegel(); });
@@ -3236,7 +3304,7 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={boegen:function(){ return arcsFound(); }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, spiegel:function(){ return {bunt:!!bunt(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={boegen:function(){ return arcsFound(); }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 
