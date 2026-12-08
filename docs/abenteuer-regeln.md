@@ -1,6 +1,6 @@
 # Gemeinsame Regeln für alle Abenteuer
 
-Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 3** (25.11.2026). Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
+Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 4** (7.12.2026: B3 und Abschnitt F „Material-Wege“, übernommen mit UNICORN-276; davor Fassung 3 vom 25.11.2026). A7 aus Fassung 5 zieht UNICORN-287 nach. Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
 
 Gilt für jedes Abenteuer (Einhorn-Schatzsuche, Wichtel Bommi, jedes neue) und für die Landingpages von Marketer ([MAR-83](https://fepu.atlassian.net/browse/MAR-83)). Jede Regel ist mit Ja oder Nein prüfbar. Abweichung nur mit Kommentar in HPM-2.
 
@@ -24,6 +24,7 @@ Welcher Test welche Regel prüft, steht unten unter „Prüfungen im Repo“. `t
 | --- | --- |
 | B1 | Feste Wörter: „Vorbereiten“, „Material besorgen“, „Plan ausdrucken“, „Alles herunterladen“, „Zurück“, „Erwachsene“ (Rückweg aus der Kinder-Ansicht), „Alle Abenteuer“, „Kostenlos“ (nie „Gratis“). Kein zweites Wort für dieselbe Sache. |
 | B2 | „Tablet“, nie „iPad“. Keine Fachwörter (App-Store-Deutsch, Englisch) in Eltern-Texten. |
+| B3 | Die Wahl heißt überall „Material-Weg“ (wie bei Wichtel). Kartennamen in jedem Abenteuer gleich: „Alles kaufen“, „Gemischt“, dazu bei Schnitzeljagden „Ganz digital“ (bei Wichtel „Alles selbst machen“). Bei „Gemischt“ je Station: „Kaufen“ oder „Digital“. Nicht auf dem Bildschirm: „Komplett-Kauf“, „voll digital“, „Mischung“, „echt“, „kauf“ (das sind Namen im Code). |
 
 Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
 
@@ -59,6 +60,18 @@ Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
 | E4 | Jeder Schritt hat eine eigene Adresse. Die Zurück-Taste führt genau einen Schritt zurück, die Stelle auf der Seite kommt wieder. |
 | E5 | Zwischen zwei Seiten steht nie ein Bild mit falscher Grundfarbe und nie länger als 300 ms ein leerer Bildschirm. Gilt auch für den Schritt Landingpage → App. |
 | E6 | Jede Seite hat einen Lade-, einen Leer- und einen Fehlerzustand. Der Fehler hat einen Satz ohne Fachwort und „Noch einmal versuchen“. |
+
+## F. Material-Wege (Vorgabe Felix, 7.12.)
+
+| Nr. | Regel |
+| --- | --- |
+| F1 | Jede Schnitzeljagd hat drei Material-Wege: „Ganz digital“ (nichts kaufen, nichts basteln), „Gemischt“ (je Station kaufen oder digital), „Alles kaufen“ (alles mit gekauften Dingen, nichts basteln). Kreide-Kreise und Kreide-Striche gelten nicht als Basteln. Druckvorlagen höchstens als Extra. |
+| F2 | Geschichte, Aufgaben und Sprecher passen zum gewählten Weg: an digitalen Stationen kein Ding, das man anfassen müsste; bei „Ganz digital“ und „Alles kaufen“ keine Bastel-Anweisung. |
+| F3 | Die Wahl sieht in jedem Abenteuer gleich aus: drei Karten mit Preis für die eingestellte Kinderzahl, Reihenfolge „Ganz digital“, „Gemischt“, „Alles kaufen“; „Gemischt“ ist vorgewählt (wie bei Wichtel). Wechsel später: Hinweis, was dazukommt und wegfällt. |
+| F4 | Material, „Basteln und drucken“ und Packliste zeigen nur, was zum gewählten Weg gehört. Bei „Ganz digital“ gibt es keinen Schritt „Material besorgen“. |
+| F5 | Ein neues Thema geht erst öffentlich, wenn alle drei Wege durchspielbar sind. Head of Product prüft jeden Weg einmal in Handy-Größe. |
+
+Geprüft von `tests/material-variante.test.cjs` (F1, F2) und `tests/material-weg.test.cjs` (B3, F3, F4).
 
 ## Prüfungen im Repo
 

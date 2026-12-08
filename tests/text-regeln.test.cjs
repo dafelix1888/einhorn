@@ -26,6 +26,10 @@ const SPERRLISTE=[   // Wörter, die nie auf dem Bildschirm stehen (HPM-2 B1/B2)
   [/\bGratis\b/i, 'kostenlos'],
   [/Eltern-?Modus/i, '„Erwachsene“'],
   [/Material kaufen/i, 'Material besorgen'],
+  // Material-Weg (HPM-2 B3, UNICORN-276): Die Karten heißen „Ganz digital“, „Gemischt“, „Alles kaufen“. Das hier sind Namen im Code.
+  [/Komplett-?Kauf/i, '„Alles kaufen“'],
+  [/voll digital/i, '„Ganz digital“'],
+  [/\bMischung\b/, '„Gemischt“'],
 ];
 // Wo der Gerätename nötig ist (Hinweis je Gerät, Geräte-Erkennung im Code), darf „iPad“ stehen.
 const SPERR_AUSNAHMEN=[ [/\biPad\b/, /iPhone (und|oder) iPad|iPad (und|oder) iPhone|iPhone\/iPad|iPhone\|iPad/] ];
