@@ -81,6 +81,28 @@ ok(tour.erzaehler.nenntUtensil.every(is=>keys.includes('k.s'+is+'.digital')), 'K
     ok(k && k.key==='k.s2.0', 'Alles kaufen: Erzähler bleibt beim heutigen Satz · '+(k&&k.key));
     await p.context().close();
   }
+  {
+    // Liste „Eigene Aufnahmen“ unter „Einrichten“: zeigt den Satz, den das Spiel bei diesem Material-Weg wirklich spricht
+    const liste=p=>p.evaluate(()=>{ __zs.clips().length; const z0=JSON.stringify(__zs.state()); document.getElementById('tab-setup').click();
+      const r=[].map.call(document.querySelectorAll('#clips li'), li=>({key:li.querySelector('[data-rec]').getAttribute('data-rec'), play:li.querySelector('[data-play]').getAttribute('data-play'), text:li.querySelector('.wo').textContent}));
+      return {r, gleich:z0===JSON.stringify(__zs.state()), summe:document.getElementById('sum-stimme').textContent}; });
+    let p=await spiel({material:'digital'}, {idx:2, phase:'scene'}), l=await liste(p);
+    const funkel=alle.filter(s=>!/^k\./.test(s.key));
+    ok(funkel.every(s=>l.r.some(z=>z.key===s.key && z.play===s.key && z.text===s.text)), 'Ganz digital: Die Liste zeigt alle neun digitalen Sätze von Funkel mit Schlüssel „….digital“');
+    ok(!l.r.some(z=>funkel.some(s=>s.key===z.key+'.digital')), 'Ganz digital: Der ersetzte Satz steht nicht mehr daneben');
+    ok(!l.r.some(z=>z.key.indexOf('s')===0 && UT.test(z.text) && /\.digital$/.test(z.key)), 'Ganz digital: Kein digitaler Satz der Liste nennt ein Utensil');
+    ok(l.gleich, 'Die Liste ändert den Stand der Tour nicht');
+    const hoer=await p.evaluate(()=>{ window.LOG=[]; window.__hoer=function(w,k,t){ LOG.push({k:k,t:t}); return true; }; document.querySelector('#clips [data-play="s2.frage.digital"]').click(); return new Promise(r=>setTimeout(()=>r(LOG[0]||{}), 400)); });
+    ok(hoer.k==='s2.frage.digital' && hoer.t===text('s2.frage.digital'), '„Anhören“ spricht den digitalen Satz · '+hoer.k);
+    const zahl=l.r.length; await p.context().close();
+    p=await spiel({material:'gemischt', materialJe:{2:'digital'}}, {idx:0, phase:'scene'}); l=await liste(p);
+    const gem=l.r.filter(z=>/\.digital$/.test(z.key)).map(z=>z.key);
+    ok(gem.length>0 && gem.every(k=>/^s2\./.test(k)), 'Gemischt, nur Station 3 digital: digitale Sätze nur an Station 3 · '+gem.join(' '));
+    await p.context().close();
+    p=await spiel({material:'kauf'}, {idx:2, phase:'scene'}); l=await liste(p);
+    ok(!l.r.some(z=>/\.digital$/.test(z.key)) && l.r.length===zahl, 'Alles kaufen: Liste ohne digitale Sätze, gleich viele Zeilen ('+l.r.length+')');
+    await p.context().close();
+  }
   ok(pf.length===0, 'Keine Seitenfehler'+(pf.length?' · '+pf.join(' | '):''));
   await b.close();
   console.log(fehler ? '\n'+fehler+' Fehler' : '\nAlles grün');
