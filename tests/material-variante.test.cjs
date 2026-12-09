@@ -182,7 +182,7 @@ for(const id of themen){
 
   // 5g. Erzähler: Kennzeichen „nenntUtensil“ ist verdrahtet
   const sp=lies('app/spiel.html');
-  ok(/matHier\(state\.idx\)==='digital' && \(EZ\.nenntUtensil\|\|\[\]\)\.indexOf\(state\.idx\+'\.'\+state\.step\)>=0\) return null/.test(sp), 'Erzähler: Sätze mit „nenntUtensil“ fallen an digitalen Stationen weg');
+  ok(/matHier\(state\.idx\)==='digital' && \(EZ\.nenntUtensil\|\|\[\]\)\.indexOf\(state\.idx\+'\.'\+state\.step\)>=0\)\{[^\n]*\n[^\n]*erzDigital\([^\n]*\n\s*if\(d && clips\[d\.key\]\)\{ d\.fig=fd; return d; \}\n\s*return null;/.test(sp), 'Erzähler: Sätze mit „nenntUtensil“ fallen an digitalen Stationen weg (eigener Satz nur mit Aufnahme, UNICORN-270)');
   // Knopf nach dem Farbrätsel folgt bei „Gemischt“ der Fassung der Station (UNICORN-276)
   {
     const m=sp.match(/function farbeGoHier\(\)\{[^\n]*\}/);
