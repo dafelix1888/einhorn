@@ -35,7 +35,8 @@ ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen|Eink
 // 1b. Material, Basteln, Packliste (UNICORN-263)
 const vb=tour.vorbereitung, dinge=new Set([...vb.noetig, ...vb.extras].map(x=>x.x)), uIds=new Set(tour.utensilien.map(u=>u.id));
 ok(tour.utensilien.length>=6 && tour.utensilien.every(u=>u.id && u.name && u.menge), 'Material: Liste mit Namen und Menge');
-ok(tour.utensilien.filter(u=>!u.zuHause).every(u=>!u.asin && u.preis===undefined), 'Material: noch ohne Amazon-Links und Preise (kommen mit der Preis-Prüfung)');
+ok(tour.utensilien.concat(tour.material.kauf.neu).filter(u=>!u.zuHause).every(u=>!u.asin && !u.link && typeof u.preis==='number' && u.preis>0 && u.geschaetzt===true && u.suche && !/bastel|amazon|http/i.test(u.suche)),
+  'Material: jeder Artikel zum Kaufen hat einen geschätzten Preis und ein Suchwort, noch ohne Amazon-Link (UNICORN-269)');
 ok([...vb.noetig, ...vb.extras].every(x=>(x.u||[]).every(id=>uIds.has(id))), 'Jedes „u“ zeigt auf Material');
 ok(vb.noetig.every(x=>x.notfalls), 'Jedes nötige Ding hat eine Notlösung');
 for(const v of ['a','c']){
@@ -116,6 +117,22 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
   }
   ok(fassung(1,'a')===JSON.stringify(putzen(Object.assign({}, tour.stationen[1]))), 'Ohne Variante bleibt die Fassung wie bisher');
   ok(typeof tour.spiel.digital==='undefined' && Object.values(tour.texte).every(x=>typeof x==='string'), 'Feste Texte der Varianten stehen unter „material“, „spiel“ und „texte“ bleiben wie bisher');
+}
+
+// 1e. Material-Weg: Preise der drei Karten aus den geschätzten Preisen (UNICORN-269). Kreide zählt nur draußen, Malerband und kein Eimer drinnen.
+{
+  const box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console, TextEncoder, btoa, atob};
+  require('vm').runInNewContext(lies('app/party.js'), box);   // party.js ohne Browser laden
+  const Party=box.Party, frisch=()=>JSON.parse(lies('app/themen/piraten/tour.json'));
+  const wege=ort=>Party.materialWege({thema:'piraten', kinder:10, ort:ort, vorausgeher:true, einkauf:{}}, frisch());
+  const kaufen=ort=>Party.einkauf({thema:'piraten', kinder:10, ort:ort, vorausgeher:true, einkauf:{}, material:'kauf'}, frisch()).filter(x=>!x.zuHause).map(x=>x.id).join(',');
+  const a=wege('draussen'), c=wege('drinnen'), zeile=w=>w.map(x=>x.preis).join(' · ');
+  ok(zeile(a)==='0 € · 0 bis 50 € · ab 50 €', 'Material-Weg draußen: „Ganz digital“ 0 €, „Gemischt“ 0 bis 50 €, „Alles kaufen“ ab 50 € ('+zeile(a)+')');
+  ok(zeile(c)==='0 € · 0 bis 45 € · ab 45 €', 'Material-Weg drinnen: „Alles kaufen“ ab 45 € ('+zeile(c)+')');
+  ok(!a.concat(c).some(x=>x.ohnePreis || /Preis folgt/.test(x.preis)), 'Material-Weg: keine Karte zeigt „Preis folgt“');
+  ok(kaufen('draussen')==='u0,u1,u3,k0,k1,k2,k3' && kaufen('drinnen')==='u0,u2,u3,k0,k1,k3', '„Alles kaufen“: draußen Kreide und Eimer, drinnen Malerband, kein Eimer ('+kaufen('draussen')+' | '+kaufen('drinnen')+')');
+  const st=Party.materialStationen({thema:'piraten', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, frisch());
+  ok(st.filter(x=>x.waehlbar).map(x=>x.s).join('')==='12567' && st.filter(x=>x.waehlbar).every(x=>!x.ohnePreis && x.preis!=='Preis folgt'), '„Gemischt“: Stationen 1, 2, 5, 6 und 7 haben etwas zum Kaufen, jede mit Preis');
 }
 
 (async()=>{

@@ -544,7 +544,7 @@
     var K=tour.material.kauf||{}, D=tour.material.digital||{}, Q=m==='digital' ? D : K, v=variante(p), ids=materialIds(p, tour), ks=materialKaufStationen(p, tour), vb=kopie(g.vorbereitung), gv=g.vorbereitung||{};
     function digitaleStation(t){ var q=/^Station (\d+)/.exec(String(t||'')); return !!q && !ks[+q[1]-1]; }
     tour.utensilien=(g.utensilien||[]).map(function(u, i){ if(u.id) return u; var c=kopie(u); c.id='u'+i; return c; })
-      .concat((K.neu||[]).filter(function(x){ return passtArt(x, v); })).filter(function(u){ return ids[u.id]; });
+      .concat(K.neu||[]).filter(function(u){ return ids[u.id] && passtArt(u, v); });   // „nur“ gilt je Spielart, auch für Artikel der Grundliste (UNICORN-269: Kreide draußen, Malerband drinnen)
     if(m==='digital') vb.noetig=(D.haus||[]).map(function(x){ var c=kopie(x); c.haus=true; return c; });
     else if(K.dinge) vb.noetig=K.dinge.filter(function(x){ return m==='kauf' || ((x.u||[]).length ? x.u.some(function(id){ return ids[id]; }) : !digitaleStation(x.wofuer)); });
     else vb.noetig=(gv.noetig||[]).filter(function(x){ return (x.u||[]).length && x.u.some(function(id){ return ids[id]; }); })   // Thema noch ohne „kauf.dinge“: gekaufte Dinge der Grundfassung, dazu „kauf.haus“
