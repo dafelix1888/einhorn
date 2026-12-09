@@ -261,7 +261,7 @@
  ],
  "utensilien": [
   { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Ritter Sticker Kinder Bogen", "hinweis": "Link folgt." },
-  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
   { "id": "u2", "name": "Bunte Zutaten (Set aus Pompons, Federn, Glassteinen)", "menge": 1, "wann": "Station 1 bis 6", "preis": 7.99, "geschaetzt": true, "suche": "Pompons bunt groß gemischt", "hinweis": "Link folgt. Ihr braucht sechs Stück, jede Farbe einmal." },
   { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "preis": 3.99, "geschaetzt": true, "suche": "Seifenblasen Kinder", "hinweis": "Link folgt." },
   { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "preis": 6.99, "geschaetzt": true, "suche": "Schokoladentaler Gold Netz", "hinweis": "Link folgt. Für jedes Kind ein paar." }
