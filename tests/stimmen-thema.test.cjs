@@ -30,6 +30,17 @@ const m = /(\d+) Sätze neu, (\d+) Zeichen\. Nicht mehr gebraucht: keine\./.exec
 const summe = pz.reduce((s, z) => s + z.replace(/^\S+\s+\S+\s+/, '').length, 0);
 ok(n.status === 0 && +m[1] === pz.length && +m[2] === summe && summe > 1000, 'Piraten: Trockenlauf zählt alle Sätze als neu (' + m[1] + ' Sätze, ' + m[2] + ' Zeichen)');
 
+// 3b. Fassungen „digital“ und „kauf“ und die „Nein“-Sätze stehen mit in der Liste, mit den Schlüsseln des Spiels (UNICORN-246)
+const schl = pz.map((z) => z.split(/\s+/)[0]);
+const dig = schl.filter((k) => /\.digital$/.test(k)), kauf = schl.filter((k) => /\.kauf$/.test(k));
+ok(dig.length >= 5 && kauf.length >= 2 && dig.concat(kauf).every((k) => schl.includes(k.replace(/\.(digital|kauf)$/, ''))), 'Piraten: Sätze der Fassungen in der Liste (' + dig.length + ' digital, ' + kauf.length + ' kauf), jeder gehört zu einem Satz der Grundfassung');
+ok(p.stdout.includes(tour.material.digital.texte.ende) && schl.includes('ende.a.digital'), 'Piraten: eigener Schluss der Fassung „digital“ steht in der Liste');
+const neinSoll = []; tour.stationen.forEach((st, i) => { if (st.alleZuerst) neinSoll.push(['s' + i + '.zuerst', st.alleZuerst]); (st.optionen || []).forEach((o) => { if (o.nein) neinSoll.push(['s' + i + '.nein.' + o.id, o.nein]); }); });
+ok(neinSoll.length >= 5 && neinSoll.every(([k, t]) => schl.includes(k) && p.stdout.includes(t)), 'Piraten: „Nein“-Sätze und „erst alle antippen“ stehen in der Liste (' + neinSoll.length + ' Sätze), Kringel spricht sie selbst');
+ok(/Davon gleicher Text in zwei Fassungen: \d+ Sätze, \d+ Zeichen/.test(n.stdout), 'Piraten: Trockenlauf nennt Sätze, die in zwei Fassungen gleich lauten');
+const spiel = fs.readFileSync(path.join(R, 'app/spiel.html'), 'utf8');
+ok(/function heldSagt\(key, text\)\{ if\(!text \|\| ERZ_REIHE\.length\) return;/.test(spiel) && /nein\\\.\[a-z0-9-\]\+\|zuerst/.test(spiel), 'Spiel: Hauptfigur spricht „Nein“ nur in Themen ohne Erzähler; Pakete nehmen die Schlüssel an');
+
 // 4. Erzeugen ist für andere Themen gesperrt, auch mit Schlüssel; klare Meldungen bei Tippfehlern
 const g = lauf(['--thema', 'piraten'], { ELEVENLABS_API_KEY: 'kein-echter-schluessel' });
 ok(g.status === 1 && /bisher nur --liste und --neu/.test(g.stderr), 'Piraten: ohne --liste/--neu bricht der Generator ab, bevor er etwas erzeugt');

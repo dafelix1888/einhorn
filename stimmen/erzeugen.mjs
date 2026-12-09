@@ -7,7 +7,7 @@
 //   node stimmen/erzeugen.mjs --liste      (nur Sätze und Rollen zeigen, kostet nichts)
 //   node stimmen/erzeugen.mjs --neu        (nur zeigen, welche Sätze neu erzeugt würden, kostet nichts)
 //   node stimmen/erzeugen.mjs --thema piraten --liste   (UNICORN-246: Sätze eines anderen Themas, Rollen aus stimmen/rollen-<thema>.json)
-//   node stimmen/erzeugen.mjs --thema piraten --neu     (Zeichen zählen für die Schätzung; erzeugt wird für andere Themen noch nichts)
+//   node stimmen/erzeugen.mjs --thema piraten --neu     (Zeichen zählen für die Schätzung, mit den Fassungen „digital“ und „kauf“; erzeugt wird für andere Themen noch nichts)
 //   node stimmen/erzeugen.mjs --digital --digital-alle   (Sätze der Fassung „digital“ für Funkel und Kakapups zeigen, kostet nichts)
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -26,6 +26,8 @@ const nurDigital = process.argv.includes('--digital');
 if (!nurListe && !nurNeu && !nurDigital && !apiKey) fehler('ELEVENLABS_API_KEY fehlt (GitHub: Settings → Secrets and variables → Actions).');
 
 if (!/^[a-z0-9-]+$/.test(THEMA)) { console.error('Fehler: --thema braucht einen Namen, z. B. --thema piraten'); process.exit(1); }
+// Erst beenden, wenn die Ausgabe ganz geschrieben ist: Über eine Pipe (Tests, Actions) schnitt process.exit() die Liste manchmal ab.
+const ende = async () => { await new Promise((r) => process.stdout.write('', r)); process.exit(0); };
 function fehler(t) { console.error('Fehler: ' + t); if (process.env.GITHUB_ACTIONS) console.log('::error title=Stimmen::' + String(t).replace(/\r?\n/g, ' ')); process.exit(1); }
 const b = (s) => Buffer.from(s, 'base64');
 
@@ -53,21 +55,25 @@ const saetze = sandbox.TEXTE.concat(sandbox.KAKATEXTE || [], sandbox.ERZTEXTE ||
 // 2b) Fassung „digital“ (UNICORN-270): Sätze, die dort anders lauten, bekommen eine eigene Aufnahme mit Schlüssel „….digital“.
 // Erzeugt wird nur für die Figuren aus „digital“ in stimmen/rollen.json (leer = nichts, kostet nichts).
 // Funkel: dieselbe Regel wie im Spiel (akt()): gleicher Satz behält seine Aufnahme, anderer Text bekommt den neuen Schlüssel.
+// Sätze der Hauptfigur in einer Fassung („digital“ oder „kauf“), für jedes Thema (UNICORN-246): nur was anders lautet als die Grundfassung.
+function fassungSaetze(m) {
+  const l = [];
+  const box = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, location: { href: 'http://x/app/' }, console };
+  vm.runInNewContext(readFileSync(WURZEL + 'app/party.js', 'utf8'), box, { timeout: 2000 });
+  const an = JSON.parse(JSON.stringify(TOUR)); an.material.an = true;
+  const P = { thema: TOUR.id || 'einhorn', material: m };
+  const D = JSON.parse(JSON.stringify(TOUR));
+  D.stationen = TOUR.stationen.map((s, i) => box.Party.fassung(P, an, i, 'a', true));
+  D.texte = Object.assign({}, TOUR.texte, (TOUR.material[m] || {}).texte || {});
+  const sb = { TOUR: D, TEXTE: null };
+  vm.runInNewContext('var STATIONS=TOUR.stationen; var N=STATIONS.length;\n' + stueck('var T_START=', 'var TEXTE=texte();') + '\nTEXTE=texte();', sb, { timeout: 2000 });
+  const alt = {}; for (const t of sandbox.TEXTE) alt[t.key] = t.text;
+  for (const t of sb.TEXTE) if (t.key in alt && alt[t.key] !== t.text) l.push({ key: t.key + '.' + m, label: (t.label || '') + ' (' + m + ')', text: t.text });
+  return l;
+}
 function digitalSaetze(figuren) {
   const l = [];
-  if (figuren.includes('funkel')) {
-    const box = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, location: { href: 'http://x/app/' }, console };
-    vm.runInNewContext(readFileSync(WURZEL + 'app/party.js', 'utf8'), box, { timeout: 2000 });
-    const an = JSON.parse(JSON.stringify(TOUR)); an.material.an = true;
-    const P = { thema: TOUR.id || 'einhorn', material: 'digital' };
-    const D = JSON.parse(JSON.stringify(TOUR));
-    D.stationen = TOUR.stationen.map((s, i) => box.Party.fassung(P, an, i, 'a', true));
-    D.texte = Object.assign({}, TOUR.texte, (TOUR.material.digital || {}).texte || {});
-    const sb = { TOUR: D, TEXTE: null };
-    vm.runInNewContext('var STATIONS=TOUR.stationen; var N=STATIONS.length;\n' + stueck('var T_START=', 'var TEXTE=texte();') + '\nTEXTE=texte();', sb, { timeout: 2000 });
-    const alt = {}; for (const t of sandbox.TEXTE) alt[t.key] = t.text;
-    for (const t of sb.TEXTE) if (t.key in alt && alt[t.key] !== t.text) l.push({ key: t.key + '.digital', label: (t.label || '') + ' (digital)', text: t.text });
-  }
+  if (figuren.includes('funkel')) l.push(...fassungSaetze('digital'));
   const erz = figuren.filter((f) => f !== 'funkel');
   if (erz.length) {
     const sb = { TOUR, L: [] };
@@ -81,9 +87,16 @@ const digital = digitalSaetze(digitalFiguren);
 if (nurDigital) {       // nur zeigen, was die Fassung „digital“ an Aufnahmen braucht, kostet nichts
   for (const s of digital) console.log(`${s.key.padEnd(22)} ${s.text}`);
   console.log(`\n${digital.length} Sätze digital, ${digital.reduce((n, s) => n + s.text.length, 0)} Zeichen.`);
-  process.exit(0);
+  await ende();
 }
 saetze.push(...digital);
+// Andere Themen (bisher nur Liste und Trockenlauf): Die Sätze der Fassungen „digital“ und „kauf“ zählen mit, damit die Schätzung stimmt (UNICORN-246).
+if (!EINHORN) for (const m of ['digital', 'kauf']) if ((TOUR.material || {})[m]) saetze.push(...fassungSaetze(m));
+// Themen ohne Erzähler: „Nein“ und „erst alle antippen“ spricht die Hauptfigur selbst (heldSagt() im Spiel), also auch aufnehmen.
+if (!EINHORN && !((TOUR.erzaehler || {}).reihe || []).length) TOUR.stationen.forEach((st, i) => {
+  if (st.alleZuerst) saetze.push({ key: 's' + i + '.zuerst', text: st.alleZuerst });
+  for (const o of st.optionen || []) if (o.nein) saetze.push({ key: 's' + i + '.nein.' + o.id, text: o.nein });
+});
 const doppelt = saetze.map((s) => s.key).filter((k, i, l) => l.indexOf(k) !== i);
 if (doppelt.length) fehler('Doppelte Schlüssel: ' + doppelt.join(', '));
 
@@ -105,7 +118,7 @@ if (nurListe) {
   for (const s of saetze) console.log(`${s.key.padEnd(18)} ${s.rolle.padEnd(10)} ${s.text}`);
   for (const [k, g] of Object.entries(rollen.geraeusche || {})) console.log(`${k.padEnd(18)} ${'geräusch'.padEnd(10)} ${g.text}`);
   console.log(`\n${saetze.length} Sätze, ${Object.keys(rollen.geraeusche || {}).length} Geräusche.`);
-  process.exit(0);
+  await ende();
 }
 
 // 4) Erzeugen – nur, was sich an Text oder Stimme geändert hat
@@ -132,7 +145,11 @@ if (nurNeu) {                                   // Trockenlauf: welche Sätze ko
   }
   const weg = Object.keys(alt.clips || {}).filter((k) => !saetze.some((s) => s.key === k) && !(rollen.geraeusche || {})[k]);
   console.log(`\n${n} Sätze neu, ${zeichen} Zeichen. Nicht mehr gebraucht: ${weg.length ? weg.join(', ') : 'keine'}.`);
-  process.exit(0);
+  if (!EINHORN) {         // gleicher Text in zwei Fassungen („s0.b.digital“ und „s0.b.kauf“): bisher zwei Aufnahmen. Eine reicht, wenn der Generator sie teilt (UNICORN-266).
+    const erste = new Set(), dopp = saetze.filter((x) => { const k = x.rolle + '|' + x.text; if (erste.has(k)) return true; erste.add(k); return false; });
+    if (dopp.length) console.log(`Davon gleicher Text in zwei Fassungen: ${dopp.length} Sätze, ${dopp.reduce((z, x) => z + x.text.length, 0)} Zeichen (${dopp.map((x) => x.key).join(', ')}).`);
+  }
+  await ende();
 }
 let neu = 0, behalten = 0;
 const fehlerListe = [];   // Fehler bei einzelnen Sätzen brechen nicht ab: Erzeugtes wird trotzdem gespeichert

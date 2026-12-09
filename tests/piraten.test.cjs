@@ -252,8 +252,14 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
     await q.waitForTimeout(3300); l=await lage();
     ok(l.spur==='wahl' && l.nebel && l.wahl.join(',')==='anker,fisch,krone' && l.nochmal==='Noch mal zeigen', 'Station 3: nach 3 Sekunden Nebel, Anker, Fisch, Krone zum Antippen und „Noch mal zeigen“');
     ok(!/Spur/.test(l.text), 'Station 3: kein Wort „Spur“ auf dem Bildschirm');
+    // Ohne Erzähler spricht Kringel „Nein“ und „erst alle antippen“ selbst, damit kein Kind lesen muss (UNICORN-246)
+    await q.evaluate(()=>{ window.LOG=[]; window.__hoer=function(w,k,t){ LOG.push({w:w,k:k,t:t}); return true; }; });
+    const gesagt=async ()=>{ const g=await q.evaluate(()=>{ const x=window.LOG.slice(); window.LOG=[]; return x; }); return g[g.length-1]||{}; };
     await q.click('#choices .choice[data-id="anker"]'); await q.waitForTimeout(200); l=await lage();
     ok(l.step===0 && /Anker/.test(l.say), 'Station 3: falsches Zeichen, Kringel sagt etwas dazu');
+    let g=await gesagt();
+    ok(g.k==='s2.nein.anker' && /Anker/.test(g.t) && g.w!=='Erzähler', 'Station 3: Kringel spricht den Satz zum falschen Zeichen (Schlüssel s2.nein.anker)');
+    await q.evaluate(()=>{ window.__hoer=null; });
     await q.click('#choices [data-spur-nochmal]'); await q.waitForTimeout(300); l=await lage();
     ok(l.spur==='zeigen' && l.krone, 'Station 3: „Noch mal zeigen“ zeigt die Krone wieder');
     await q.waitForTimeout(3300); l=await lage();
@@ -269,8 +275,14 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
     await q.waitForSelector('#choices .choice[data-id="keiner"]', {timeout:5000}).catch(()=>{});
     l=await lage();
     ok(l.idx===3 && l.wahl.join(',')==='moewe,papagei,flossi,keiner' && !l.main, 'Station 4: Möwe, Papagei, Fisch und „Keiner von denen“ zum Antippen'+(l.wahl.length?'':' ('+JSON.stringify({ph:l.ph,i:l.idx,s:l.step,m:l.main,w:l.wahl})+')'));
+    await q.evaluate(()=>{ window.LOG=[]; window.__hoer=function(w,k,t){ LOG.push({w:w,k:k,t:t}); return true; }; });
     await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(200); l=await lage();
     ok(l.step===0 && /erst alle drei/.test(l.say), 'Station 4: „Keiner“ geht erst, wenn alle drei angetippt sind');
+    g=await gesagt();
+    ok(g.k==='s3.zuerst' && /erst alle drei/.test(g.t), 'Station 4: Kringel spricht „erst alle drei antippen“ (Schlüssel s3.zuerst)');
+    await q.click('#choices .choice[data-id="moewe"]'); await q.waitForTimeout(200); g=await gesagt();
+    ok(g.k==='s3.nein.moewe' && /Pommes/.test(g.t), 'Station 4: Kringel spricht, warum die Möwe es nicht war (Schlüssel s3.nein.moewe)');
+    await q.evaluate(()=>{ window.__hoer=null; });
     for(const [id,w] of [['moewe','Pommes'],['papagei','redet'],['flossi','Land']]){ await q.click('#choices .choice[data-id="'+id+'"]'); await q.waitForTimeout(200); l=await lage(); ok(new RegExp(w).test(l.say), 'Station 4: '+id+' sagt, warum sie es nicht war'); }
     await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(300); l=await lage();
     ok(l.step===1 && l.main==='Wir laufen wie Krabben!', 'Station 4: danach gelöst, weiter mit „Wir laufen wie Krabben!“');

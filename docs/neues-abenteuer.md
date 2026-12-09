@@ -76,7 +76,7 @@ Vorlage: `app/themen/probe/tour.json` (klein) oder `app/themen/einhorn/tour.json
 ## Grenzen
 
 - Namens-Sätze (`namenSaetze`) und Erzähler brauchen Aufnahmen (ElevenLabs).
-- Aufnahme-Liste und Schätzung vor dem Aufnehmen (UNICORN-246): `stimmen/rollen-<id>.json` anlegen (Vorlage: `stimmen/rollen-piraten.json`, `voice_id` darf noch leer sein), dann `node stimmen/erzeugen.mjs --thema <id> --liste` (alle Sätze der Grundfassung mit Rolle) und `--neu` (Anzahl und Zeichen; ein Zeichen kostet etwa einen Guthaben-Punkt). Beides kostet nichts. Erzeugt wird für andere Themen als das Einhorn noch nicht (Stimme, Zieldatei und Pakete fehlen, UNICORN-266). Die Sätze der Fassungen `digital` und `kauf` stehen noch nicht in der Liste. Test: `tests/stimmen-thema.test.cjs`.
+- Aufnahme-Liste und Schätzung vor dem Aufnehmen (UNICORN-246): `stimmen/rollen-<id>.json` anlegen (Vorlage: `stimmen/rollen-piraten.json`, `voice_id` darf noch leer sein), dann `node stimmen/erzeugen.mjs --thema <id> --liste` (alle Sätze mit Rolle: Grundfassung, eigene Sätze der Fassungen `digital` und `kauf` mit Schlüssel „….digital“ und „….kauf“, dazu „Nein“-Sätze und „erst alle antippen“, wenn das Thema keinen Erzähler hat) und `--neu` (Anzahl und Zeichen; ein Zeichen kostet etwa einen Guthaben-Punkt). Beides kostet nichts. Erzeugt wird für andere Themen als das Einhorn noch nicht (Stimme, Zieldatei und Pakete fehlen, UNICORN-266). `--neu` nennt auch Sätze, die in zwei Fassungen gleich lauten (eine Aufnahme reicht, sobald der Generator sie teilt). In Themen ohne Erzähler spricht die Hauptfigur „Nein“ und „erst alle antippen“ selbst (`heldSagt()` in `app/spiel.html`, Schlüssel `s<i>.nein.<id>` und `s<i>.zuerst`). Test: `tests/stimmen-thema.test.cjs`.
 
 ## Prüfen
 
