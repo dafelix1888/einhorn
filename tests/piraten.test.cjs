@@ -260,6 +260,58 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
     await q.context().close();
   }
 
+  // 7. Schluss der Fassung „digital“ (UNICORN-288): Schatzkiste im Fernrohr auftippen, danach die Urkunde. Gleiche Bausteine wie beim Einhorn (UNICORN-274).
+  {
+    const DS=tour.material.digital.spiel, U=DS.urkunde||{}, BU=DS.bunt||{};
+    ok(BU.pic==='truhe' && BU.teile===5 && U.text && U.fuer.length<=17 && /Kringel/.test(U.text) && !(tour.spiel||{}).bunt && !(tour.spiel||{}).urkunde && !(tour.material.kauf.spiel||{}).urkunde && /Urkunde/.test(DS.endeTun),
+      'Schluss digital: Schatzkiste mit 5 Tipps und Urkunde „'+(U.fuer||'')+'“, nur in „digital“');
+    const auf=async (party, zustand)=>{ const q=await neu(); await q.addInitScript(()=>{ try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
+      await q.goto(B+'recht.js');
+      await q.evaluate(([pl, pa, zu, sp])=>{ localStorage.clear(); localStorage.setItem('sj.plan.piraten', JSON.stringify(pl));
+        if(pa) localStorage.setItem('sj.party.piraten', JSON.stringify(Object.assign({thema:'piraten', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00'}, pa)));
+        localStorage.setItem(sp+'.v1', JSON.stringify(Object.assign({points:pl.stationen.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', step:0}, zu))); }, [PLAN, party, zustand, tour.speicher]);
+      await q.goto(B+'spiel.html?thema=piraten'); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(1200); return q; };
+    const knopf=q=>q.evaluate(()=>{ const k=document.getElementById('btn-main'); return k.hidden ? '' : k.textContent; });
+    const titel=q=>q.evaluate(()=>document.getElementById('scene-title').textContent);
+    const kiste=q=>q.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.truhe'); if(!s) return null; const m=document.getElementById('mirror').getBoundingClientRect(), R=m.width/2;
+      const drin=[...s.querySelectorAll('.truhe-taler circle, rect.main')].every(e=>{ const r=e.getBoundingClientRect(); return Math.hypot(r.left+r.width/2-m.left-R, r.top+r.height/2-m.top-R)<=R; });
+      return {taler:s.querySelectorAll('.truhe-taler').length, offen:s.classList.contains('offen'), name:s.getAttribute('aria-label'), drin}; });
+    let q=await auf({material:'digital'}, {idx:6, phase:'scene', step:2});
+    ok(await knopf(q)==='Schatz gefunden!', 'Station 7 digital, „Graben!“: Knopf „Schatz gefunden!“');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(600);
+    let k=await kiste(q);
+    ok(await q.evaluate(()=>__zs.state().phase)==='end' && !!k && k.taler===0 && !k.offen && k.drin && await titel(q)===BU.titel && await knopf(q)===BU.go, 'Danach liegt die Schatzkiste zu im Fernrohr: „'+BU.titel+'“, Knopf „'+BU.go+'“ '+JSON.stringify(k));
+    await q.evaluate(()=>document.getElementById('mirror').click()); await q.waitForTimeout(250);
+    k=await kiste(q);
+    ok(!!k && k.taler===1 && !k.offen && /1 von 5/.test(k.name), 'Ein Tipp auf das Fernrohr: der Deckel geht ein Stück auf, ein Goldtaler springt heraus');
+    for(let i=0;i<4;i++){ await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(200); }
+    k=await kiste(q);
+    ok(!!k && k.taler===5 && k.offen && k.drin && await knopf(q)==='Heimweg starten' && !(await q.evaluate(()=>__zs.spiegel().urkunde)), 'Nach fünf Tipps ist die Kiste offen, alle Goldtaler liegen im Fernrohr, Knopf „Heimweg starten“');
+    await q.waitForTimeout(2000);
+    ok(await q.evaluate(u=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'); if(!__zs.spiegel().urkunde || !s) return false; const l=s.getAttribute('aria-label'); return l.indexOf(u.text)>=0 && l.indexOf(u.fuer)>=0 && [].map.call(s.querySelectorAll(':scope > g > text'), x=>x.textContent).join('|')==='Urkunde|'+u.fuer; }, U) && await titel(q)===U.titel,
+      'Kurz danach kommt die Urkunde ins Fernrohr: „Urkunde“, „'+U.fuer+'“, „'+U.titel+'“');
+    ok(await q.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'), m=document.getElementById('mirror').getBoundingClientRect(), r=s.querySelector('rect').getBoundingClientRect(); return 13*s.getBoundingClientRect().width/200>=12 && r.left>=m.left && r.right<=m.right && r.top>=m.top && r.bottom<=m.bottom && !!s.querySelector('image, svg, path'); }), 'Urkunde liegt ganz im Fernrohr, kleinste Schrift mindestens 12 px, mit Bild von Käpt’n Kringel');
+    const erw=await q.evaluate(()=>document.body.innerText);
+    ok(!/undefined/.test(erw) && await q.evaluate(()=>!/undefined/.test(__zs.hauptText ? document.getElementById('scene-say').textContent : '')), 'Schluss ohne zweiten Satz: kein „undefined“ im Text');
+    ok(!/Funkel|Spiegel|Regenbogen|Einhorn/.test(erw), 'Schluss digital: kein Wort aus der Einhorn-Tour auf dem Bildschirm'+((erw.match(/Funkel|Spiegel|Regenbogen|Einhorn/)||[''])[0] ? ' · gefunden: '+erw.match(/Funkel|Spiegel|Regenbogen|Einhorn/)[0] : ''));
+    await q.reload(); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(900);
+    ok(await q.evaluate(()=>__zs.spiegel().urkunde && !!document.querySelector('#mirror-pic svg.urk-bild')), 'Nach Neuladen steht die Urkunde sofort wieder da');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(300);
+    ok(await q.evaluate(()=>__zs.state().phase)==='heim', '„Heimweg starten“ führt auf den Heimweg');
+    await q.evaluate(()=>{ const state=__zs.state(); state.step=1; __zs.zeigen(); }); await q.waitForTimeout(700);
+    const ab=await q.evaluate(()=>{ const a=document.getElementById('abschluss'), k=a.querySelector('.ab-urkunde'); if(a.hidden || !k) return null; const r=k.getBoundingClientRect(), z=[...a.querySelectorAll('.ab-urkunde,.ab-satz,.ab-mitmachen,.ab-leiste')].map(e=>e.getBoundingClientRect());
+      return {text:k.innerText, alles:a.innerText, links:r.left, rechts:r.right, breit:innerWidth, quer:document.documentElement.scrollWidth>innerWidth, schrift:Math.min(...[...k.querySelectorAll('p')].map(x=>parseFloat(getComputedStyle(x).fontSize))), ueber:z.some((x,i)=>i>0 && x.top<z[i-1].bottom-1), unten:z[z.length-1].bottom, hoch:innerHeight}; });
+    ok(!!ab && ab.text.indexOf(U.fuer)>=0 && ab.text.indexOf(U.text)>=0 && /Käpt’n Kringel/.test(ab.text) && /Urkunde gemeinsam ansehen/.test(ab.alles) && !/Funkel|Regenbogen|Einhorn/.test(ab.alles), 'Schluss-Seite: Urkunde mit Satz und Käpt’n Kringels Namen, „Urkunde gemeinsam ansehen“, kein Einhorn-Wort'+(ab ? '' : ' · keine Urkunde'));
+    ok(!!ab && ab.links>=0 && ab.rechts<=ab.breit && !ab.quer && ab.schrift>=14 && !ab.ueber && ab.unten<=ab.hoch, 'Schluss-Seite passt bei 393 × 852 px auf einen Bildschirm, nichts überlappt, Schrift mindestens 14 px '+JSON.stringify(ab && {u:ab.unten, h:ab.hoch, s:ab.schrift, ue:ab.ueber}));
+    await q.context().close();
+    q=await auf({material:'kauf'}, {idx:6, phase:'end'});
+    ok(!(await kiste(q)) && !(await q.evaluate(()=>__zs.spiegel().urkunde)) && await knopf(q)==='Heimweg starten', '„Alles kaufen“: Schluss wie bisher mit der echten Kiste, keine Urkunde im Fernrohr');
+    await q.context().close();
+    q=await auf({material:'gemischt', materialJe:{'6':'digital'}}, {idx:6, phase:'end', bunt:5});
+    ok(await q.evaluate(()=>__zs.spiegel().urkunde), '„Gemischt“, letzte Station digital: Urkunde im Fernrohr');
+    await q.context().close();
+  }
+
   // Eigene Farbwelt (UNICORN-246): Nachtmeer mit Türkis auf Eltern-Seiten und im Spiel, Einhorn bleibt Lila
   {
     const q=await neu();

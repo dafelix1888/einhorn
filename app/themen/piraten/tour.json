@@ -1408,7 +1408,20 @@
    "spiel": {
     "foto": "Alle kneifen ein Auge zu wie echte Piraten.",
     "farbeGo": "Weiter",
-    "ende": "Die Urkunde kommt im Fernrohr. Wer mag, holt jetzt einen Schatz von zu Hause dazu."
+    "ende": "Alle tippen die Schatzkiste auf.",
+    "bunt": {
+     "pic": "truhe",
+     "teile": 5,
+     "titel": "Macht die Schatzkiste auf!",
+     "go": "Schatzkiste auftippen"
+    },
+    "urkunde": {
+     "titel": "Eure Urkunde!",
+     "fuer": "Für alle Matrosen",
+     "text": "Ihr gehört ab heute zu Käpt’n Kringels Mannschaft und habt den Schatz gefunden."
+    },
+    "endeTitel": "Der Schatz ist da!",
+    "endeTun": "Danach kommt die Urkunde im Fernrohr. Wer mag, holt jetzt einen Schatz von zu Hause dazu. Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
    },
    "texte": {
     "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Ihr gehört jetzt alle zu meiner Mannschaft, und Kniffel auch! Eure Urkunde wartet in meinem Fernrohr."
@@ -1624,19 +1637,27 @@
       ],
       [
        "Dann",
-       "Der Schatz geht im Fernrohr auf"
+       "Die Schatzkiste kommt ins Fernrohr"
       ]
      ]
     },
     "ende": {
      "a": [
       [
-       "Entdecken",
-       "Die Urkunde im Fernrohr"
+       "Tun",
+       "Alle tippen auf die Schatzkiste, bis sie offen ist"
+      ],
+      [
+       "Dann",
+       "Die Urkunde kommt im Fernrohr"
       ],
       [
        "Tipp",
        "Wer mag, holt jetzt einen Schatz von zu Hause dazu"
+      ],
+      [
+       "Weiter",
+       "Nach dem Snack „Heimweg starten“"
       ]
      ]
     },
@@ -1742,7 +1763,7 @@
     {
      "i": "ende",
      "was": "Urkunde im Fernrohr",
-     "wie": "Kommt nach dem Schatz. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.",
+     "wie": "Kommt, wenn die Schatzkiste offen ist. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.",
      "art": "Schatz"
     }
    ],

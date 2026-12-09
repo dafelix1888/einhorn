@@ -30,6 +30,17 @@ var PIC={
   kiste:form('Schatzkiste', function(){ return '<path d="M40 90 Q100 40 160 90Z" fill="'+HOLZ+'"/>'+
     '<rect class="main" x="40" y="90" width="120" height="70" rx="6" fill="'+HOLZ+'" stroke="#713F12" stroke-width="4"/>'+
     '<rect x="92" y="98" width="16" height="22" rx="3" fill="'+GOLD+'"/><circle cx="70" cy="84" r="9" fill="'+GOLD+'"/><circle cx="130" cy="82" r="9" fill="'+GOLD+'"/>'; }),
+  // Schatzkiste zum Auftippen am Schluss der Fassung „digital“ (UNICORN-288, Baustein „bunt“ aus UNICORN-274):
+  // n von m Tipps sind getan. Mit jedem Tipp geht der Deckel weiter auf und ein Goldtaler springt heraus.
+  truhe:function(n, m){ n=Math.max(0, n||0); m=m||5; if(n>m) n=m;
+    var T=[[122,66],[150,54],[98,46],[134,34],[166,82],[108,24],[156,22]], o='', k, w=Math.round(60*n/m);
+    for(k=0;k<n;k++){ var t=T[k%T.length]; o+='<g class="truhe-taler"><circle cx="'+t[0]+'" cy="'+t[1]+'" r="10" fill="'+GOLD+'" stroke="'+HOLZ+'" stroke-width="3"/><circle cx="'+t[0]+'" cy="'+t[1]+'" r="4" fill="none" stroke="'+HOLZ+'" stroke-width="2"/></g>'; }
+    return '<svg class="pic truhe'+(n>=m ? ' offen' : '')+'" viewBox="0 0 200 200" role="img" aria-label="Schatzkiste, '+(n>=m ? 'offen' : n+' von '+m+' Mal getippt')+'">'+
+      '<path d="M4 178 Q100 150 196 178 V192 H4Z" fill="#E7C98A"/>'+
+      (n>0 ? '<ellipse cx="100" cy="94" rx="54" ry="'+(4+Math.round(10*n/m))+'" fill="'+GOLD+'"/>' : '')+
+      '<g class="truhe-deckel" transform="rotate(-'+w+' 42 94)"><path d="M40 94 Q100 42 160 94Z" fill="'+HOLZ+'" stroke="#713F12" stroke-width="4" stroke-linejoin="round"/><path d="M100 68 V94" stroke="'+GOLD+'" stroke-width="8"/></g>'+
+      '<rect class="main" x="40" y="94" width="120" height="72" rx="6" fill="'+HOLZ+'" stroke="#713F12" stroke-width="4"/>'+
+      '<path d="M66 96 V164 M134 96 V164" stroke="#713F12" stroke-width="4"/><rect x="90" y="100" width="20" height="26" rx="4" fill="'+GOLD+'" stroke="#713F12" stroke-width="3"/>'+o+'</svg>'; },
   // Station 3, „Zeichen im Nebel“ (UNICORN-264): je ein Schild wie in den Druckvorlagen
   anker:form('Zeichen Anker', function(){ return SCHILD+'<g fill="none" stroke="'+TINTE+'" stroke-width="9" stroke-linecap="round">'+
     '<path d="M100 66 V146 M76 88 H124 M66 120 Q100 162 134 120"/><circle cx="100" cy="56" r="11"/></g>'; }),
