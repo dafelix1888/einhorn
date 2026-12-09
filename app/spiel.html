@@ -1261,7 +1261,7 @@ function load(){
       if(o && Array.isArray(o.points) && o.points.length===N){ s.points=o.points.map(okPoint); }
       if(o && o.idx>=0 && o.idx<N) s.idx=o.idx|0;
       if(o && ['start','seek','scene','end','heim'].indexOf(o.phase)>=0) s.phase=o.phase;   // Heimweg übersteht Neuladen (UNICORN-123)
-      if(o && o.step>=0 && o.step<4) s.step=o.step|0;
+      if(o && o.step>=0 && o.step<8) s.step=o.step|0;   // bis 8 Schritte je Station: das Finale der Drachen hat 5 (UNICORN-274)
       if(o && ['','zeigen','nebel','wahl'].indexOf(o.spur)>=0){ s.spur=o.spur; s.spurBis=+o.spurBis||0; s.spurNach=['nebel','wahl'].indexOf(o.spurNach)>=0 ? o.spurNach : ''; }   // „Wer war das?“ (UNICORN-62)
       if(o && [10,15,25].indexOf(o.radius)>=0) s.radius=o.radius;
       if(o && typeof o.showTest==='boolean') s.showTest=o.showTest;

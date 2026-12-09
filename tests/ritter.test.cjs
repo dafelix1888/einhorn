@@ -258,6 +258,57 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
     await q.context().close();
   }
 
+  // 7. Schluss der Fassung „digital“ (UNICORN-274): Dodos Feuer im Gerät antippen, danach die Urkunde. Gleiche Bausteine wie bei Einhorn und Piraten.
+  {
+    const tour=JSON.parse(lies('app/themen/ritter/tour.json')), DS=tour.material.digital.spiel, U=DS.urkunde||{}, BU=DS.bunt||{};
+    ok(BU.pic==='lagerfeuer' && BU.teile===5 && U.text && U.fuer.length<=17 && /Dodo/.test(U.text) && !(tour.spiel||{}).bunt && !(tour.spiel||{}).urkunde && !(tour.material.kauf.spiel||{}).urkunde && /Urkunde/.test(DS.endeTun) && /Zauberbuch/.test(DS.endeTun),
+      'Schluss digital: Dodos Feuer mit 5 Tipps und Urkunde „'+(U.fuer||'')+'“, nur in „digital“');
+    const q=await neu(); await q.addInitScript(()=>{ try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
+    await q.goto(B+'recht.js');
+    await q.evaluate(([pl, sp])=>{ localStorage.clear(); localStorage.setItem('sj.plan.ritter', JSON.stringify(pl));
+      localStorage.setItem('sj.party.ritter', JSON.stringify({thema:'ritter', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00', material:'digital'}));
+      localStorage.setItem(sp+'.v1', JSON.stringify({points:pl.stationen.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', idx:6, phase:'scene', step:4})); }, [PLAN, tour.speicher]);
+    await q.goto(B+'spiel.html?thema=ritter'); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(1200);
+    const knopf=()=>q.evaluate(()=>{ const k=document.getElementById('btn-main'); return k.hidden ? '' : k.textContent; });
+    const titel=()=>q.evaluate(()=>document.getElementById('scene-title').textContent);
+    const bild=()=>q.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.lagerfeuer'); if(!s) return null; const m=document.getElementById('mirror').getBoundingClientRect(), R=m.width/2;
+      const drin=[...s.querySelectorAll('.funke, .main')].every(e=>{ const r=e.getBoundingClientRect(); return Math.hypot(r.left+r.width/2-m.left-R, r.top+r.height/2-m.top-R)<=R; });
+      return {teile:s.querySelectorAll('.funke').length, fertig:s.classList.contains('gross'), name:s.getAttribute('aria-label'), drin}; });
+    ok(await knopf()==='Das Feuer brennt!', 'Station 7 digital, letzter Schritt: Knopf „Das Feuer brennt!“ ('+await knopf()+')');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(600);
+    let k=await bild();
+    ok(await q.evaluate(()=>__zs.state().phase)==='end' && !!k && k.teile===0 && !k.fertig && k.drin && await titel()===BU.titel && await knopf()===BU.go, 'Danach: „'+BU.titel+'“, Knopf „'+BU.go+'“, noch nichts getippt '+JSON.stringify(k));
+    await q.evaluate(()=>document.getElementById('mirror').click()); await q.waitForTimeout(250);
+    k=await bild();
+    ok(!!k && k.teile===1 && !k.fertig && /1 von 5/.test(k.name), 'Ein Tipp auf das Gerät: das Feuer wird größer, ein Funke fliegt auf');
+    for(let i=0;i<4;i++){ await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(200); }
+    k=await bild();
+    ok(!!k && k.teile===5 && k.fertig && k.drin && await knopf()==='Heimweg starten' && !(await q.evaluate(()=>__zs.spiegel().urkunde)), 'Nach fünf Tipps: fünf Funken, das Feuer ist groß, alles liegt im Gerät, Knopf „Heimweg starten“ '+JSON.stringify(k));
+    await q.waitForTimeout(2000);
+    ok(await q.evaluate(u=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'); if(!__zs.spiegel().urkunde || !s) return false; const l=s.getAttribute('aria-label'); return l.indexOf(u.text)>=0 && l.indexOf(u.fuer)>=0 && [].map.call(s.querySelectorAll(':scope > g > text'), x=>x.textContent).join('|')==='Urkunde|'+u.fuer; }, U) && await titel()===U.titel,
+      'Kurz danach kommt die Urkunde ins Gerät: „Urkunde“, „'+U.fuer+'“, „'+U.titel+'“');
+    ok(await q.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'), m=document.getElementById('mirror').getBoundingClientRect(), r=s.querySelector('rect').getBoundingClientRect(); return 13*s.getBoundingClientRect().width/200>=12 && r.left>=m.left && r.right<=m.right && r.top>=m.top && r.bottom<=m.bottom; }), 'Urkunde liegt ganz im Gerät, kleinste Schrift mindestens 12 px');
+    const erw=await q.evaluate(()=>document.body.innerText);
+    ok(!/undefined/.test(erw) && !FREMD.test(erw), 'Schluss digital: kein „undefined“, kein Wort aus einem anderen Thema'+((erw.match(FREMD)||[''])[0] ? ' · gefunden: '+erw.match(FREMD)[0] : ''));
+    await q.reload(); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(900);
+    ok(await q.evaluate(()=>__zs.spiegel().urkunde && !!document.querySelector('#mirror-pic svg.urk-bild')), 'Nach Neuladen steht die Urkunde sofort wieder da');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(300);
+    ok(await q.evaluate(()=>__zs.state().phase)==='heim', '„Heimweg starten“ führt auf den Heimweg');
+    await q.evaluate(()=>{ const state=__zs.state(); state.step=1; __zs.zeigen(); }); await q.waitForTimeout(700);
+    const ab=await q.evaluate(()=>{ const a=document.getElementById('abschluss'), k=a.querySelector('.ab-urkunde'); if(a.hidden || !k) return null; const r=k.getBoundingClientRect(), z=[...a.querySelectorAll('.ab-urkunde,.ab-satz,.ab-mitmachen,.ab-leiste')].map(e=>e.getBoundingClientRect());
+      return {text:k.innerText, alles:a.innerText, links:r.left, rechts:r.right, breit:innerWidth, quer:document.documentElement.scrollWidth>innerWidth, schrift:Math.min(...[...k.querySelectorAll('p')].map(x=>parseFloat(getComputedStyle(x).fontSize))), ueber:z.some((x,i)=>i>0 && x.top<z[i-1].bottom-1), unten:z[z.length-1].bottom, hoch:innerHeight}; });
+    ok(!!ab && ab.text.indexOf(U.fuer)>=0 && ab.text.indexOf(U.text)>=0 && /Dodo/.test(ab.text) && /Urkunde gemeinsam ansehen/.test(ab.alles) && !FREMD.test(ab.alles), 'Schluss-Seite: Urkunde mit Satz und Namen der Hauptfigur, „Urkunde gemeinsam ansehen“, kein Wort aus einem anderen Thema'+(ab ? '' : ' · keine Urkunde'));
+    ok(!!ab && ab.links>=0 && ab.rechts<=ab.breit && !ab.quer && ab.schrift>=14 && !ab.ueber && ab.unten<=ab.hoch, 'Schluss-Seite passt bei 393 × 852 px auf einen Bildschirm, nichts überlappt, Schrift mindestens 14 px '+JSON.stringify(ab && {u:ab.unten, h:ab.hoch, s:ab.schrift, ue:ab.ueber}));
+    await q.context().close();
+    // „Alles kaufen“ bleibt beim echten Schatz: kein Bild zum Antippen, keine Urkunde im Gerät.
+    const e=await neu(); await e.goto(B+'recht.js');
+    await e.evaluate(([pl, sp])=>{ localStorage.clear(); localStorage.setItem('sj.plan.ritter', JSON.stringify(pl));
+      localStorage.setItem(sp+'.v1', JSON.stringify({points:pl.stationen.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', idx:6, phase:'end', step:0})); }, [PLAN, tour.speicher]);
+    await e.goto(B+'spiel.html?thema=ritter'); await e.waitForSelector('#scene-say', {state:'attached'}); await e.waitForTimeout(2600);
+    ok(await e.evaluate(()=>{ const s=__zs.spiegel(); return !s.bunt && !s.urkunde && !document.querySelector('#mirror-pic svg.lagerfeuer, #mirror-pic svg.urk-bild') && document.getElementById('btn-main').textContent==='Heimweg starten'; }), 'Ohne „digital“: Schluss wie bisher, kein Bild zum Antippen, keine Urkunde im Gerät');
+    await e.context().close();
+  }
+
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -301,7 +301,13 @@
     { "x": "Wer mag: etwas Süßes von zu Hause", "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut." }
    ],
    "basteln": [],
-   "spiel": { "ende": "Alle winken Pieps und rufen: Zusammen ist es am wärmsten!" },
+   "spiel": {
+    "ende": "Alle winken Pieps. Jeder Tipp schickt ein warmes Herz ins Nest.",
+    "bunt": { "pic": "winken", "teile": 5, "titel": "Winkt Pieps zu!", "go": "Herz schicken" },
+    "urkunde": { "titel": "Eure Urkunde!", "fuer": "Für alle Forscher", "text": "Ihr gehört ab heute zum Forscher-Team von Professorin Knochenfeld und habt das Dino-Ei gewärmt." },
+    "endeTitel": "Pieps ist da!",
+    "endeTun": "Danach kommt die Urkunde in der Lupe. Alle rufen: Zusammen ist es am wärmsten! Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
+   },
    "info": {
     "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Lupe aufwecken“ tippen"]] },
     "0.0": { "a": [["Tun", "Stampfen, brüllen, Fernglas mit den Händen"], ["Weiter", "„Prüfung bestanden, los!“ tippen"], ["Bekommen", "Farnblatt 1 kommt in die Lupe"]] },
@@ -319,7 +325,7 @@
     "6.0": { "a": [["Tun", "In der Lupe das Nest ansehen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
     "6.1": { "a": [["Tun", "Hände reiben und über die Lupe halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
     "6.2": { "a": [["Rufen", "„Hallo, Pieps!“"], ["Weiter", "„Pieps ist da!“ tippen"]] },
-    "ende": { "a": [["Tun", "Pieps winken"]] },
+    "ende": { "a": [["Tun", "Alle winken Pieps und tippen auf die Lupe, bis fünf Herzen im Nest sind"], ["Dann", "Die Urkunde kommt in der Lupe"], ["Rufen", "„Zusammen ist es am wärmsten!“"], ["Weiter", "Nach dem Snack „Heimweg starten“"]] },
     "heim": { "a": [["Tun", "Nach Hause gehen, stampfen wie eine Dino-Herde"]] },
     "heim.ende": { "a": [["Tun", "Fertig"]] }
    },
@@ -334,7 +340,7 @@
     "a": { "vorher": [{ "x": "Tablet startklar", "ding": "Tablet, startklar" }], "stationen": [], "mit": [{ "x": "Wasser, Becher, Decke" },{ "x": "Powerbank fürs Tablet" },{ "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" }] },
     "c": { "vorher": [{ "x": "Tablet startklar", "ding": "Tablet, startklar" }], "stationen": [], "mit": [{ "x": "Wasser, Becher, Decke" },{ "x": "Powerbank fürs Tablet" },{ "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" }] }
    },
-   "gaben": [ { "i": "ende", "was": "Forscher-Urkunde in der Lupe", "wie": "Kommt am Ende der Tour. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.", "art": "Schatz" } ],
+   "gaben": [ { "i": "ende", "was": "Forscher-Urkunde in der Lupe", "wie": "Kommt, wenn Pieps fünf Herzen hat. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.", "art": "Schatz" } ],
    "braucht": { "a": "Nur das Tablet. Es braucht keinen Vorausgeher", "c": "Nur das Tablet" }
   },
   "kauf": {
