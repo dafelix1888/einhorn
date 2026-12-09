@@ -1624,6 +1624,7 @@
     "foto": "Der Spiegel setzt jedem ein Horn auf, der Regenbogen ist komplett, Fridolin ist dabei.",
     "ende": "Alle tippen Fridolins grauen Bau bunt.",
     "bunt": {"pic": "bau", "teile": 7, "titel": "Macht Fridolins Bau bunt!", "go": "Bau bunt tippen"},
+    "urkunde": {"titel": "Eure Urkunde!", "fuer": "Für euch alle", "text": "Ihr gehört ab heute zu Funkels Einhorn-Helfern und habt den Regenbogen gerettet."},
    "endeTitel": "Der Regenbogen ist ganz!",
    "endeTun": "Fridolin bedankt sich, die Urkunde kommt im Spiegel. Wer mag, holt jetzt einen Schatz von zu Hause dazu. Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
    },
