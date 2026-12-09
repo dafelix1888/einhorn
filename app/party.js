@@ -474,7 +474,7 @@
   }
   // Feste Texte der Variante (material.<variante>.spiel und .texte) über die Tour legen. Gibt zurück, welche „texte“ sich geändert haben.
   // Bei „gemischt“ nur die Texte zum Schluss, nach der Wahl an der letzten Station.
-  var SCHLUSS={spiel:['ende','bunt','endeTitel','endeTun','foto'], texte:['ende','ende2']};   // was zum Schluss der Tour gehört
+  var SCHLUSS={spiel:['ende','bunt','urkunde','endeTitel','endeTun','foto'], texte:['ende','ende2']};   // was zum Schluss der Tour gehört
   function materialFest(p, tour){
     materialListen(p, tour);   // Listen folgen der Wahl (UNICORN-276)
     // „Gemischt“ (UNICORN-270): Der Schluss folgt der Wahl an der letzten Station, sonst kleben die Kinder am Ende auf etwas, das es nicht gibt.

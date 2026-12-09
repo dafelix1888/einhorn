@@ -19,6 +19,7 @@ ok(S[6].digital.steps[1].finden.pic==='fuchs' && !S[6].steps.some(x=>x.finden), 
 ok(D.spiel.bunt && D.spiel.bunt.pic==='bau' && D.spiel.bunt.teile===7 && !(tour.spiel||{}).bunt, 'Bunt tippen: Schluss, 7 Teile, nur in „digital“');
 ok(S[0].digital.zeichen===true && !S[0].zeichen, 'Zeichen im Spiegel: Station 1, nur in „digital“');
 ok(Array.isArray(S[1].digital.spuren) && !S[1].spuren && S[3].digital.fliegen===true && !S[3].fliegen && S[6].digital.steps[2].tippen.farben.length===2 && !S[6].steps.some(x=>x.tippen), 'Teil 2: Spuren (Weg zu Station 2), Fliegen (Station 4), Antippen (Finale), nur in „digital“');
+ok(D.spiel.urkunde && D.spiel.urkunde.text && D.spiel.urkunde.fuer.length<=17 && !(tour.spiel||{}).urkunde && /Urkunde/.test(D.spiel.endeTun), 'Teil 3: Urkunde im Spiegel am Schluss, nur in „digital“, kurze Zeile „'+((D.spiel.urkunde||{}).fuer||'')+'“');
 
 (async()=>{
   const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}), pf=[];
@@ -105,6 +106,32 @@ ok(Array.isArray(S[1].digital.spuren) && !S[1].spuren && S[3].digital.fliegen===
   ok((await st(p)).bunt===7 && await knopf(p)==='Heimweg starten' && await p.evaluate(()=>document.getElementById('scene-title').textContent)===D.spiel.endeTitel, 'Sieben Tipps: Bau ist bunt, „'+D.spiel.endeTitel+'“, Knopf „Heimweg starten“');
   await p.evaluate(()=>document.getElementById('mirror').click()); await p.waitForTimeout(150);
   ok((await st(p)).bunt===7 && (await st(p)).phase==='end', 'Weitere Tipps ändern nichts mehr');
+
+  // 6a. Urkunde im Spiegel (Teil 3): kommt nach dem Bunt-Tippen von selbst, bleibt nach Neuladen, steht groß auf der Schluss-Seite
+  const U=D.spiel.urkunde;
+  ok(!(await p.evaluate(()=>__zs.spiegel().urkunde)) && await p.evaluate(()=>!!document.querySelector('#mirror-pic .bau-teil.bunt')), 'Gleich nach dem letzten Tipp: der bunte Bau steht noch im Spiegel');
+  await p.waitForTimeout(2000);
+  ok(await p.evaluate(()=>__zs.spiegel().urkunde && !!document.querySelector('#mirror-pic svg.urk-bild')) && await p.evaluate(()=>document.getElementById('scene-title').textContent)===U.titel && await knopf(p)==='Heimweg starten', 'Kurz danach: die Urkunde steht im Spiegel, „'+U.titel+'“, Knopf „Heimweg starten“');
+  ok(await p.evaluate(u=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'), l=s.getAttribute('aria-label'); return l.indexOf(u.text)>=0 && l.indexOf(u.fuer)>=0 && [].map.call(s.querySelectorAll(':scope > g > text'), x=>x.textContent).join('|')==='Urkunde|'+u.fuer; }, U), 'Urkunde im Spiegel: Wort „Urkunde“, „'+U.fuer+'“, der ganze Satz zum Vorlesen im Namen des Bildes');
+  ok(await p.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'), m=document.getElementById('mirror').getBoundingClientRect(), f=s.getBoundingClientRect().width/200; const r=s.querySelector('rect').getBoundingClientRect(); return 13*f>=12 && r.left>=m.left && r.right<=m.right && r.top>=m.top && r.bottom<=m.bottom; }), 'Urkunde liegt ganz im Spiegel, kleinste Schrift mindestens 12 px (393 px breit)');
+  await p.reload(); await p.waitForSelector('#scene-say', {state:'attached'}); await p.waitForTimeout(900);
+  ok(await p.evaluate(()=>__zs.spiegel().urkunde && !!document.querySelector('#mirror-pic svg.urk-bild')), 'Nach Neuladen steht die Urkunde sofort wieder da');
+  await tipp(p);
+  ok((await st(p)).phase==='heim', '„Heimweg starten“ führt wie bisher auf den Heimweg');
+  await p.evaluate(()=>{ const state=__zs.state(); state.step=1; __zs.zeigen(); }); await p.waitForTimeout(700);
+  const ab=await p.evaluate(()=>{ const a=document.getElementById('abschluss'), k=a.querySelector('.ab-urkunde'); if(a.hidden || !k) return null; const r=k.getBoundingClientRect(), z=[...a.querySelectorAll('.ab-urkunde,.ab-satz,.ab-mitmachen,.ab-leiste')].map(e=>e.getBoundingClientRect());
+    return {text:k.innerText, alles:a.innerText, links:r.left, rechts:r.right, breit:innerWidth, quer:document.documentElement.scrollWidth>innerWidth, boegen:k.querySelectorAll('.arc.da').length, schrift:Math.min(...[...k.querySelectorAll('p')].map(x=>parseFloat(getComputedStyle(x).fontSize))), ueber:z.some((x,i)=>i>0 && x.top<z[i-1].bottom-1), unten:z[z.length-1].bottom, hoch:innerHeight}; });
+  ok(!!ab && ab.text.indexOf('Urkunde')>=0 && ab.text.indexOf(U.fuer)>=0 && ab.text.indexOf(U.text)>=0 && ab.text.indexOf('Funkel')>=0 && ab.boegen>0, 'Schluss-Seite: Urkunde mit ganzem Regenbogen, Satz und Funkels Namen');
+  ok(!!ab && /Urkunde gemeinsam ansehen/.test(ab.alles) && !/Urkunden verteilen/.test(ab.alles) && !/Schatz nach dem Essen/.test(ab.alles) && /Gruppenfoto machen/.test(ab.alles) && /Danke an die Gäste/.test(ab.alles), 'Schluss-Seite: „Urkunde gemeinsam ansehen“ statt verteilen, kein Schatz zum Verteilen');
+  ok(!!ab && ab.links>=0 && ab.rechts<=ab.breit && !ab.quer && ab.schrift>=14 && !ab.ueber && ab.unten<=ab.hoch, 'Schluss-Seite passt bei 393 × 852 px auf einen Bildschirm, nichts überlappt, Schrift mindestens 14 px');
+  await p.context().close();
+
+  // 6b. „Gemischt“: Die Urkunde folgt der Fassung der letzten Station
+  p=await spiel({material:'gemischt', materialJe:{'6':'digital'}}, {idx:6, phase:'end', bunt:7});
+  ok(await p.evaluate(()=>__zs.spiegel().urkunde), 'Gemischt, letzte Station digital: Urkunde im Spiegel');
+  await p.context().close();
+  p=await spiel({material:'gemischt', materialJe:{'0':'digital','6':'echt'}}, {idx:6, phase:'end'});
+  ok(!(await p.evaluate(()=>__zs.spiegel().urkunde)) && await knopf(p)==='Heimweg starten', 'Gemischt, letzte Station gekauft: keine Urkunde im Spiegel, Schluss wie bisher');
   await p.context().close();
 
   // 7. Zeichen im Spiegel beim Ankommen
@@ -154,7 +181,7 @@ ok(Array.isArray(S[1].digital.spuren) && !S[1].spuren && S[3].digital.fliegen===
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=6; state.phase='scene'; state.step=2; __zs.zeigen(); });
   ok(await knopf(p)===S[6].steps[2].go && await p.evaluate(()=>!__zs.spiegel().tippen && !__zs.spiegel().fliegen), 'Live: im Finale kein Antippen, Knopf wie bisher');
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=6; state.phase='end'; state.step=0; __zs.zeigen(); });
-  ok(await knopf(p)==='Heimweg starten', 'Live: Schluss mit „Heimweg starten“ wie bisher');
+  ok(await knopf(p)==='Heimweg starten' && !(await p.evaluate(()=>__zs.spiegel().urkunde || !!document.querySelector('#mirror-pic .urk-bild'))), 'Live: Schluss mit „Heimweg starten“ wie bisher, keine Urkunde im Spiegel');
   await p.context().close();
 
   ok(!pf.length, 'Keine Fehler in der Seite'+(pf.length?' · '+pf.slice(0,3).join(' | '):''));

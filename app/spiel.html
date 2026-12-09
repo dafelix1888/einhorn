@@ -113,6 +113,10 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .mirror-pic{width:76%;height:76%;display:grid;place-items:center}
 .mirror-pic svg{width:100%;height:100%;display:block}
 .mirror-pic.tap{cursor:pointer}
+.mirror-pic .urk-bild{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.mirror-pic.urk-neu .urk-bild{animation:urkKommt 500ms cubic-bezier(.16,1,.3,1) both}
+@keyframes urkKommt{from{opacity:0;transform:translateY(14%) scale(.86)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){ .mirror-pic.urk-neu .urk-bild{animation:none} }
 .mirror-pic{position:relative}
 /* „Wer war das?“ (UNICORN-62): Nebel über der Spur, Uhr während sie zu sehen ist */
 .mirror-pic .spur-nebel{position:absolute;inset:-10%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
@@ -537,6 +541,13 @@ body.schluss .top{position:relative;z-index:7}
 .ab-bogen .arc{stroke:var(--c);filter:drop-shadow(0 0 3px rgba(255,255,255,.28))}
 .ab-bogen .arc.plopp{transform-box:fill-box;transform-origin:50% 100%;animation:rg-plopp var(--dauer-lang,380ms) var(--kurve-feder,cubic-bezier(.2,1.3,.4,1)) both}
 @keyframes rg-plopp{from{transform:scale(0)}}
+.ab-urkunde{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;background:#FFF9EC;color:#241A3D;border:2px solid var(--gold-b);border-radius:14px;padding:16px 20px 14px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.ab-urkunde .ab-bogen{width:min(52vw,220px,20vh);width:min(52vw,220px,20dvh)}
+.ab-urk-titel{margin:8px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.1;letter-spacing:.04em}
+.ab-urk-fuer{margin:2px 0 0;font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:#4A3F63}
+.ab-urk-text{margin:8px 0 0;max-width:30ch;font-size:1.05rem;line-height:1.4;text-wrap:balance}
+.ab-urk-von{margin:10px 0 0;padding-top:8px;border-top:1.5px solid rgba(36,26,61,.18);min-width:60%;font-weight:700;font-size:.9rem;color:#4A3F63}
+@media (max-height:700px){ .ab-urkunde{padding:10px 16px} .ab-urkunde .ab-bogen{width:min(38vw,15vh);width:min(38vw,15dvh)} .ab-urk-titel{margin-top:2px;font-size:1.5rem} .ab-urk-fuer{margin-top:0;font-size:1rem} .ab-urk-text{margin-top:2px;font-size:1rem;line-height:1.35} .ab-urk-von{margin-top:4px;padding-top:4px;font-size:.875rem} .abschluss.mit-urkunde .ab-satz footer{display:none} }   /* kleines Handy: der Name steht schon auf der Urkunde */
 .ab-zahl{margin:0;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .ab-satz{margin:0;max-width:560px;font-family:var(--font-display);font-weight:600;font-size:clamp(1.15rem,4.6vw,1.45rem);line-height:1.3}
 .ab-satz p{margin:0}
@@ -1447,8 +1458,33 @@ function buntOffen(){ return !!bunt() && buntZahl()<buntTeile(); }
 function buntTipp(){
   if(!buntOffen()) return;
   tonAn(); state.bunt=buntZahl()+1; save();
-  if(buntOffen()) klang([523+Math.round(1045*state.bunt/buntTeile())]); else { klang(KLANG_ENDE); konfetti(140, .5, .35); }
+  if(buntOffen()) klang([523+Math.round(1045*state.bunt/buntTeile())]); else { klang(KLANG_ENDE); konfetti(140, .5, .35); urkZeit=Date.now(); if(urkunde()) setTimeout(function(){ if(state.phase==='end') render(); }, URK_NACH+40); }
   render();
+}
+// „Urkunde im Gerät“ (spiel.urkunde {titel, fuer, text}): Schluss ohne gedruckte Urkunde. Nach dem Bunt-Tippen (ohne `bunt` sofort)
+// steht die Urkunde im Spiegel, auf der Schluss-Seite groß zum Lesen. Eine Urkunde für alle Kinder, ohne Namen.
+var urkZeit=0, urkAn=false, URK_NACH=1600;
+function urkunde(){ var u=SPIEL.urkunde; return u && typeof u==='object' && u.text ? u : null; }
+function urkundeDa(){ return state.phase==='end' && !!urkunde() && !buntOffen() && (!bunt() || Date.now()-urkZeit>=URK_NACH); }
+function urkundeFuer(){ return urkunde().fuer||'Für euch alle'; }
+function urkundeBild(){
+  var u=urkunde(), fuer=urkundeFuer(), eng=fuer.length>17 ? ' textLength="112" lengthAdjust="spacingAndGlyphs"' : '';
+  return '<svg class="urk-bild" viewBox="0 0 200 200" role="img" aria-label="Urkunde. '+esc(fuer)+'. '+esc(u.text)+'"><g transform="rotate(-3 100 100)">'+
+    '<rect x="34" y="8" width="132" height="184" rx="8" fill="#FFF9EC" stroke="var(--gold-b)" stroke-width="2.5"/>'+
+    '<rect x="41" y="15" width="118" height="170" rx="5" fill="none" stroke="var(--gold-b)" stroke-width="1.2" stroke-dasharray=".1 4.2" stroke-linecap="round"/>'+
+    '<g transform="translate(66 19) scale(.34)" aria-hidden="true">'+PIC.figur()+'</g>'+
+    '<text x="100" y="112" text-anchor="middle" font-family="var(--font-display)" font-size="22" font-weight="800" letter-spacing="1.5" fill="#241A3D">Urkunde</text>'+
+    '<text x="100" y="131" text-anchor="middle" font-family="var(--font-display)" font-size="13" font-weight="700" fill="#4A3F63"'+eng+'>'+esc(fuer)+'</text>'+
+    '<circle cx="100" cy="160" r="15" fill="var(--gold-a)" stroke="var(--gold-b)" stroke-width="2"/>'+
+    '<path d="M100 150.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#FFF9EC"/>'+
+    '</g></svg>';
+}
+function urkundeKarte(alle){                       // Schluss-Seite: die Urkunde groß, mit dem ganzen Fortschritt oben
+  var u=urkunde(), tag='';
+  try{ tag=new Date().toLocaleDateString('de-DE', {day:'numeric', month:'long', year:'numeric'}); }catch(e){}
+  return '<div class="ab-urkunde" id="ab-urkunde"><div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(alle, null, 'bogen')+'</div>'+
+    '<p class="ab-urk-titel">Urkunde</p><p class="ab-urk-fuer">'+esc(urkundeFuer())+'</p><p class="ab-urk-text">'+esc(u.text)+'</p>'+
+    '<p class="ab-urk-von">'+esc(FIG)+(tag ? ' · '+esc(tag) : '')+'</p></div>';
 }
 // „Antippen“ (Finale-Schritt: tippen {farben, go}): Je Farbe liegt ein Bogen im Spiegel. Jeder Tipp auf den Spiegel oder den Knopf
 // lässt einen losfliegen, nach dem letzten ist der Bogen der Station gefunden. state.tipp = Station.Schritt.Zahl.
@@ -2557,7 +2593,7 @@ function jetzt(){                       // was der Erzähler in diesem Moment tu
   if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : 'Zum Ausprobieren „'+GER+' aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
   if(ph==='end' && SPIEL.endeTun) return (SPIEL.ende ? SPIEL.ende+' ' : '')+SPIEL.endeTun;   // Schluss ohne Schatzkiste (digitale Fassung, UNICORN-273)
   if(ph==='end') return (SPIEL.ende ? SPIEL.ende+' ' : '')+'Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause. Nach Schatz und Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.';   // eine Regel für die Schatzkiste (UNICORN-74)
-  if(ph==='heim') return state.step>=1 ? 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.' : (state.heim ? 'Alle hüpfen nach Hause, '+GER_DER.toLowerCase()+' zählt die Sprünge bis zur Haustür. Dort öffnet er sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : 'Alle hüpfen nach Hause. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
+  if(ph==='heim') return state.step>=1 ? (urkunde() ? 'Geschafft! Ihr seid zu Hause. Seht euch jetzt gemeinsam die Urkunde an.' : 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.') : (state.heim ? 'Alle hüpfen nach Hause, '+GER_DER.toLowerCase()+' zählt die Sprünge bis zur Haustür. Dort öffnet er sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : 'Alle hüpfen nach Hause. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
   if(ph==='seek'){
     if(ankunft) return 'Angekommen!';
     if(wartet) return 'Alle Kinder einsammeln. Wenn alle schauen, „Weiter“ tippen, dann liest '+FIG+' die Aufgabe vor.';
@@ -2656,7 +2692,7 @@ function render(keepPic){
 
   var title, pic='', tap=false;
   if(ph==='start'){ title=GER_DER+' schläft'; pic=PIC.start(); }
-  else if(ph==='end'){ var bu=bunt(); title=(bu && buntOffen() && bu.titel) || SPIEL.endeTitel || 'Der Schatz erscheint!'; pic=bu ? PIC[bu.pic](buntZahl(), buntTeile()) : PIC.figur(); tap=buntOffen(); }
+  else if(ph==='end'){ var bu=bunt(), ur=urkundeDa(); title=(bu && buntOffen() && bu.titel) || (ur && urkunde().titel) || SPIEL.endeTitel || 'Der Schatz erscheint!'; pic=ur ? urkundeBild() : bu ? PIC[bu.pic](buntZahl(), buntTeile()) : PIC.figur(); tap=buntOffen(); }
   else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : 'Hüpft nach Hause!'; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
   else if(st.kind==='plain'){ title=st.title; pic=PIC[st.pic](); }
@@ -2674,6 +2710,9 @@ function render(keepPic){
   if(spurMerken() && pic) pic+='<div class="spur-nebel" aria-hidden="true"></div>'+(state.spur==='zeigen' ? '<div class="spur-uhr" style="animation-duration:'+Math.max(.3,((state.spurBis||0)-Date.now())/1000)+'s"></div>' : '');
   if(tippOffen() && pic) pic+=tippBild();
   if(!keepPic) mp.innerHTML=pic;
+  var urJetzt=urkundeDa();                         // Urkunde im Spiegel (UNICORN-274): kommt einmal herein, nicht bei jedem Neuzeichnen
+  if(urJetzt && !urkAn){ mp.classList.add('urk-neu'); setTimeout(function(){ mp.classList.remove('urk-neu'); }, 600); }
+  urkAn=urJetzt;
   flugPflege(mp);
   mp.classList.toggle('nebel', nebel);
   mp.classList.toggle('spur-sichtbar', spurMerken() && state.spur==='zeigen');
@@ -2681,7 +2720,7 @@ function render(keepPic){
   mp.hidden = uw;
   mp.classList.toggle('tap', tap);
   mp.classList.toggle('zeichen', ph==='scene' && !!mech().zeichen);   // das Zeichen der Figur leuchtet im Spiegel (UNICORN-274)
-  $('funkeln').hidden = !(uw || (ph==='end' && !bunt()) || ph==='heim');
+  $('funkeln').hidden = !(uw || (ph==='end' && !bunt() && !urkundeDa()) || ph==='heim');
   $('mirror-read').hidden = !uw;
   $('kompass').hidden = !uw; $('skala').hidden = !uw;
   $('stage').classList.toggle('mit-skala', uw);
@@ -3194,13 +3233,14 @@ function abschlussZeigen(an){
   if(!el.hidden && el.innerHTML) return;          // steht schon da: nicht bei jedem render neu ploppen lassen
   var eigen=hatParty(), t=(new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,''), alle={};
   ARCS.forEach(function(a){ alle[a]=true; });
-  el.innerHTML='<div class="ab-mitte"><p class="ab-oben">'+esc(FORTSCHRITT.text.ganz)+'</p>'+
+  var urk=!!urkunde(); el.classList.toggle('mit-urkunde', urk);                             // Urkunde im Gerät statt gedruckt (UNICORN-274)
+  el.innerHTML=(urk ? urkundeKarte(alle) : '<div class="ab-mitte"><p class="ab-oben">'+esc(FORTSCHRITT.text.ganz)+'</p>'+
       '<div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(alle, null, 'bogen')+'</div>'+
-      '<p class="ab-zahl">'+esc(FORTSCHRITT.text.zahl(ARCS.length))+'</p></div>'+
+      '<p class="ab-zahl">'+esc(FORTSCHRITT.text.zahl(ARCS.length))+'</p></div>')+
     '<blockquote class="ab-satz"><p>'+esc(T_HEIM2)+'</p><footer>'+esc(FIG)+'</footer></blockquote>'+
     '<div class="ab-mitmachen"><small>Jetzt mitmachen</small><ol>'+
       '<li><button type="button" class="link" data-abschluss-foto>Gruppenfoto machen</button>, am besten mit dem Handy</li>'+
-      '<li>Urkunden verteilen</li><li>Schatz nach dem Essen verteilen</li><li>Morgen: Danke an die Gäste schicken</li></ol></div>'+
+      (urk ? '<li>Urkunde gemeinsam ansehen</li>' : '<li>Urkunden verteilen</li><li>Schatz nach dem Essen verteilen</li>')+'<li>Morgen: Danke an die Gäste schicken</li></ol></div>'+
     '<div class="ab-leiste">'+
       '<button type="button" id="abschluss-nochmal" aria-label="Noch einmal: '+esc(FIG)+' sagt Tschüss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Noch einmal</button>'+
       (eigen ? '<button type="button" id="abschluss-party" data-href="'+esc(window.Weg ? Weg.heim(t) : 'party.html?thema='+t)+'" aria-label="Fertig: 2 Sekunden halten, dann geht es zur Party"><span class="fill"></span><span>Fertig</span></button>'+
@@ -3308,7 +3348,7 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={boegen:function(){ return arcsFound(); }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={boegen:function(){ return arcsFound(); }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 
