@@ -29,6 +29,10 @@ const bilder=lies('app/themen/ritter/bilder.js');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
 ok(pics.length===11 && pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/ritter/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
+// UNICORN-285: Station 7 „digital“ verspricht nicht jedem Kind einen Tipp (sechs Tipps, oft mehr Kinder); wer nicht tippt, hat trotzdem etwas zu tun
+{ const d7=JSON.stringify(tour.stationen[6].digital);
+  ok(/Reihum, immer im Kreis\. Wer nicht rührt, ruft: Blubb!/.test(d7) && !/Jeder Ritter einmal/.test(JSON.stringify(tour)), 'Station 7, Umrühren: reihum, wer nicht rührt, ruft „Blubb!“ (ein Satz für „echt“ und „digital“)');
+  ok(/Wer keine Blase erwischt, pustet die nächste an\./.test(d7), 'Station 7 digital, Seifenblasen: Wer keine erwischt, pustet die nächste an'); }
 ok(/^Hallo, tapfere Ritter! Ich bin’s, Dodo!/.test(tour.stationen[0].say), 'Begrüßung mit festem Satz');
 const alles=JSON.stringify(tour);
 ok((alles.match(/Achtung, Feuer! … Pfff\. Wieder nichts\./g)||[]).length>=2, 'Feuer-Satz „Achtung, Feuer! … Pfff. Wieder nichts.“ mehr als einmal');

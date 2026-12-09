@@ -200,8 +200,8 @@
    "planer": { "was": "Die Kinder bauen aus sieben Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft. Im Ei liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs." },
    "digital": {
     "steps": [
-     { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "tippen": { "pic": "nest", "teile": 7, "go": "Farnblatt legen" }, "dann": "Jedes Kind tippt einmal auf die Lupe. Mit jedem Tipp legt sich ein Farnblatt um das Ei. Liegen alle sieben, „Das Nest ist fertig“ tippen." },
-     { "title": "Wärmen", "pic": "warm", "say": "Jetzt wärmen wir das Ei. Reibt eure Hände, bis sie ganz warm sind. Und dann haltet sie ganz nah an das Ei!", "go": "Das Ei ist warm", "dann": "Alle reiben die Hände und halten sie über die Lupe. Dann „Das Ei ist warm“ tippen." },
+     { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "tippen": { "pic": "nest", "teile": 7, "go": "Farnblatt legen" }, "dann": "Die Kinder tippen reihum auf die Lupe. Mit jedem Tipp legt sich ein Farnblatt um das Ei. Liegen alle sieben, „Das Nest ist fertig“ tippen." },
+     { "title": "Wärmen", "pic": "warm", "say": "Jetzt wärmen wir das Ei. Reibt eure Hände, bis sie ganz warm sind. Und dann haltet sie ganz nah an das Ei!", "go": "Das Ei ist warm", "dann": "Alle reiben die Hände und halten sie ganz nah an das Ei in der Lupe. Dann „Das Ei ist warm“ tippen." },
      { "title": "Pieps schlüpft", "pic": "pieps", "say": "Es wackelt! Es knackt! Da ist Pieps! Und Pieps sagt: Pieps! Ist das warm hier! Mama Langhals brummt ganz zufrieden.", "go": "Pieps ist da!", "dann": "Pieps schlüpft in der Lupe. Alle rufen „Hallo, Pieps!“. Dann „Pieps ist da!“ tippen." }
     ]
    },
@@ -345,8 +345,8 @@
     "w5": { "a": [["Tun", "Leise schleichen"]] },
     "5.0": { "a": [["Tun", "Zehn Schritte schleichen, dann mit der Lupe umsehen"], ["Finden", "Das Ei taucht in der Lupe auf"], ["Weiter", "„Ei gefunden!“ tippen"], ["Bekommen", "Farnblatt 6 kommt in die Lupe"]] },
     "w6": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Zum letzten Ort laufen"]] },
-    "6.0": { "a": [["Tun", "Jedes Kind tippt einmal auf die Lupe, je Tipp ein Farnblatt"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
-    "6.1": { "a": [["Tun", "Hände reiben und über die Lupe halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
+    "6.0": { "a": [["Tun", "Reihum auf die Lupe tippen, je Tipp ein Farnblatt"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
+    "6.1": { "a": [["Tun", "Hände reiben und nah an das Ei in der Lupe halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
     "6.2": { "a": [["Rufen", "„Hallo, Pieps!“"], ["Weiter", "„Pieps ist da!“ tippen"]] },
     "ende": { "a": [["Tun", "Alle winken Pieps und tippen auf die Lupe, bis fünf Herzen im Nest sind"], ["Dann", "Die Urkunde kommt in der Lupe"], ["Rufen", "„Zusammen ist es am wärmsten!“"], ["Weiter", "Nach dem Snack „Heimweg starten“"]] },
     "heim": { "a": [["Tun", "Nach Hause gehen, stampfen wie eine Dino-Herde"]] },

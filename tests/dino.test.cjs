@@ -32,6 +32,10 @@ const wahlPics=[].concat(...tour.stationen.map(s=>(s.optionen||[]).map(o=>o.id))
 ok(pics.length===9 && [...pics, ...wahlPics, ...digiPics, 'sand'].every(p=>new RegExp('\\b'+p+':(form|function)\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js, auch die Bilder zum Antippen, der Sand und die Bilder der Fassung „digital“');
 ok(wahlPics.join(',')==='zehen,winzig,riesig,flatter,rumms,fips,keiner' && digiPics.join(',')==='hecke,ei,nest', 'Bilder zum Antippen: drei Spuren, drei Verdächtige und „keiner“; „digital“: Hecke, Ei, Nest');
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/dino/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
+// UNICORN-282: Station 7 „digital“ verspricht nicht jedem Kind einen Tipp (geht nur bei genau 7 Kindern auf), und Satz und Anleitung beim Wärmen meinen dieselbe Stelle
+{ const d7=JSON.stringify(tour.stationen[6].digital);
+  ok(/tippen reihum auf die Lupe/.test(d7) && !/Jedes Kind tippt einmal/.test(JSON.stringify(tour)), 'Station 7 digital: Die Kinder tippen reihum, kein „Jedes Kind tippt einmal“');
+  ok(/ganz nah an das Ei!/.test(d7) && /ganz nah an das Ei in der Lupe/.test(d7) && !/über die Lupe/.test(JSON.stringify(tour)), 'Station 7 digital, Wärmen: Satz und Anleitung sagen beide „ganz nah an das Ei“'); }
 ok(/^Hallo, Forscher-Team! Hier ist Professorin Knochenfeld!/.test(tour.stationen[0].say), 'Begrüßung mit festem Satz');
 ok(/Donnerknochen, seht euch das an/.test(tour.stationen[0].say), 'Staun-Satz „Donnerknochen, seht euch das an“');
 ok(tour.stationen.filter(s=>/Hut auf, Lupe hoch, weiter geht’s!/.test(s.seek||'')).length>=2, 'Satz zum Weitergehen „Hut auf, Lupe hoch, weiter geht’s!“');
@@ -242,7 +246,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     ok(!r.worte.length, name+': nichts aus anderen Themen, kein falscher Artikel vor „Lupe“'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
     if(mat==='digital'){
       ok(/kommt Farnblatt 2 in die Lupe/.test(r.text) && !/Kreide|Kissen|Sticker|Handt/.test(r.text.replace(/Draußen[^\n]*|Drinnen[^\n]*/g,'')), name+': Aufgaben ohne Utensil, die Farnblätter kommen in die Lupe');
-      ok(/über die Lupe halten|halten sie über die Lupe/.test(r.text), name+': am Ende wärmen die Kinder das Ei in der Lupe');
+      ok(/nah an das Ei in der Lupe/.test(r.text), name+': am Ende wärmen die Kinder das Ei in der Lupe');
     } else {
       ok(/liegt Farnblatt 2/.test(r.text) && (v==='c' ? /Kissen zu Kissen/.test(r.text) : /Spur zu Spur/.test(r.text)), name+': Aufgaben mit den echten Dingen');
     }
