@@ -151,7 +151,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   const gc=zeig({material:'gemischt', materialJe:Object.assign({}, dig, {1:'kauf'})}, 'c');
   ok(gc.noetig.includes('Kissen als Spuren') && !gc.noetig.includes('Kissen oder Handtücher') && gc.gruppen.filter(g=>g.art==='station').map(g=>g.ort).join('')==='Flur', 'Mischung drinnen (nur Station 2 kaufen): Kissen als Spuren im Flur, keine Steine für die Lava');
   const wege=Party.materialWege({thema:'dino', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/dino/tour.json')));
-  ok(wege.find(x=>x.id==='kauf').preis==='ab 37 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='ab 37 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
+  ok(wege.find(x=>x.id==='kauf').preis==='ab 37 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 37 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt die Lupe

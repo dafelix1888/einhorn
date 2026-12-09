@@ -298,7 +298,7 @@
   function spielartWahl(e){
     var v=Party.variante(e);
     if(e.ausPlaner && !spielartOffen) return '<div class="spielart-zeile"><span class="leise">Spielart</span><b>'+esc(Spielart.name(tour, v))+'</b><button type="button" class="textknopf" id="spielart-aendern">ändern</button></div>';
-    return '<p class="spielart-titel">Wo spielt ihr?</p>'+Spielart.karten(tour, v)+(party && !party.fremd ? Spielart.wechsel(tour, Party.variante(party), v) : '');
+    return '<p class="spielart-titel">Wo spielt ihr?</p>'+Spielart.karten(tour, v, Party.material(e, tour))+(party && !party.fremd ? Spielart.wechsel(tour, Party.variante(party), v) : '');
   }
   function assistent(){
     var e=entwurf, zurueck=schritt>0 ? '<button type="button" class="textknopf" id="zurueck">← Zurück</button>' :
@@ -655,7 +655,7 @@
       '<section class="schritt-ansicht spiel-ansicht" id="so-spielt-ihr" style="--f:#A78BFA">'+
       '<header class="schritt-kopf"><span class="kreis gross">'+symbol('start')+'</span><div><div class="marke">Eure Tour</div><h1 tabindex="-1">So spielt ihr</h1></div></header>'+
       '<p class="wozu">Das Wichtige zur Tour an einer Stelle. Alles lässt sich bis zum Start ändern. Feinheiten wie einzelne Aufgaben, GPS-Abstand oder die Kamera stellt ihr im Spiel ein: oben rechts „Erwachsene“ → „Einrichten“.</p>'+
-      '<h2>Wo spielt ihr?</h2>'+Spielart.karten(tour, v)+
+      '<h2>Wo spielt ihr?</h2>'+Spielart.karten(tour, v, Party.material(p, tour))+
       (draussen && tour.extra ? '<div style="margin-top:10px">'+Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise')+'</div>' : '')+
       '<div id="spiel-wechsel">'+spielWechsel+'</div>'+
       materialKarten(p, true)+

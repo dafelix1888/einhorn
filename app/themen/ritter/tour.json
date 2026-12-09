@@ -285,7 +285,7 @@
   "einladung": "Eine Ritter-Schatzsuche mit Zauberbuch.",
   "einladungDruck": "Komm mit zu Drache Dodo, auf eine Ritter-Schatzsuche mit Zauberbuch.",
   "einladungChat": "Wir laden zu Drache Dodo ein, auf eine Ritter-Schatzsuche mit Zauberbuch.",
-  "urkunde": "gehört ab heute zu Dodos Ritter-Runde und hat dem Drachen sein Feuer zurückgebracht.",
+  "urkunde": "gehört ab heute zur Ritter-Runde und hat Dodo sein Feuer zurückgebracht.",
   "figurZusatz": "der Drache",
   "emoji": "🐉"
  },
@@ -332,7 +332,7 @@
    "spiel": {
     "ende": "Alle tippen auf Dodos Feuer. Mit jedem Tipp wird es größer.",
     "bunt": { "pic": "lagerfeuer", "teile": 5, "titel": "Macht Dodos Feuer groß!", "go": "Feuer größer machen" },
-    "urkunde": { "titel": "Eure Urkunde!", "fuer": "Für alle Ritter", "text": "Ihr gehört ab heute zu Dodos Ritter-Runde und habt dem Drachen sein Feuer zurückgebracht." },
+    "urkunde": { "titel": "Eure Urkunde!", "fuer": "Für alle Ritter", "text": "Ihr gehört ab heute zur Ritter-Runde und habt Dodo sein Feuer zurückgebracht." },
     "endeTitel": "Das Feuer ist da!",
     "endeTun": "Danach kommt die Urkunde im Zauberbuch. Alle wärmen die Hände am Feuer und rufen: Wer zusammen lacht, dem wird warm! Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
    },
