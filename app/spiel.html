@@ -1943,7 +1943,8 @@ function sagen(){                       // der Satz des Schritts; ein zweiter Te
 }
 function hoere(key){
   tonAn(); still();
-  for(var i=0;i<TEXTE.length;i++){ if(TEXTE[i].key===key){ spielen(key, TEXTE[i].text); return; } }
+  var l=clipSaetze();                    // auch Sätze des Material-Wegs („s2.frage.digital“, UNICORN-270)
+  for(var i=0;i<l.length;i++){ if(l[i].key===key){ spielen(key, l[i].text); return; } }
 }
 function mikroAus(){ try{ if(strom){ strom.getTracks().forEach(function(t){ t.stop(); }); } }catch(e){} strom=null; }
 function stoppAufnahme(){ try{ if(rec && rec.state!=='inactive') rec.stop(); }catch(e){} }
@@ -2970,9 +2971,24 @@ function fuelleStimmen(){
   note.textContent = !kannSprechen ? 'Dieses Gerät hat keine Computerstimme.' : vs.length ? '' : 'Keine deutsche Stimme gefunden. Das Gerät nimmt dann seine Standardstimme.';
   note.hidden=!note.textContent;
 }
+// Liste „Eigene Aufnahmen“ (UNICORN-270): Lautet ein Satz beim Material-Weg der Party anders, steht dort dieser Satz
+// mit seinem Schlüssel („s2.frage.digital“). Sonst landet die eigene Aufnahme unter einem Schlüssel, den das Spiel dort nie abspielt.
+function clipSaetze(){
+  if(!MAT_GANZ) return TEXTE;
+  var m={}, z0={idx:state.idx, phase:state.phase, step:state.step, spur:state.spur}, mk={}, k;
+  for(k in MAT_KEYS) mk[k]=true;
+  try{
+    TEXTE.forEach(function(t){
+      state.idx=t.i; state.phase=t.phase; state.step=t.step; state.spur=t.spur||'';
+      for(var z=akt(); z; z=z.zweit) if(z.basis && !m[z.basis]) m[z.basis]={key:z.key, text:z.text};
+    });
+  }catch(e){ m={}; }
+  finally{ state.idx=z0.idx; state.phase=z0.phase; state.step=z0.step; state.spur=z0.spur; for(k in MAT_KEYS) if(!mk[k]) delete MAT_KEYS[k]; }
+  return TEXTE.map(function(t){ var v=m[t.key]; return v ? {key:v.key, label:t.label, text:v.text} : t; });
+}
 function renderClips(){
   var n=0, kann=kannAufnehmen(), h='';
-  TEXTE.forEach(function(t){
+  clipSaetze().forEach(function(t){
     var hat=!!clips[t.key], laeuft=recKey===t.key; if(hat) n++;
     h+='<li><div class="txt"><div class="nm">'+esc(t.label)+'</div><div class="wo">'+esc(t.text)+'</div>'+
        '<div class="st'+(hat?' ok':'')+'">'+(laeuft?'Aufnahme läuft …':hat?'Eigene Aufnahme':'Computerstimme')+'</div></div><div class="btns">'+
