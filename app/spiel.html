@@ -1726,7 +1726,7 @@ function clipsImport(o, nurFehlende){        // Aufnahmen aus einer Datei übern
   if(!o || !o.clips) return 0;
   var n=0;
   Object.keys(o.clips).forEach(function(k){
-    var c=o.clips[k]; if(!c || !c.b64 || !(KEYPOS.hasOwnProperty(k) || /^[kge]\./.test(k) || KEYPOS.hasOwnProperty(k.replace(/\.(digital|kauf)$/, '')))) return;   // auch Sätze der Material-Variante („s2.frage.digital“, UNICORN-270)
+    var c=o.clips[k]; if(!c || !c.b64 || !(KEYPOS.hasOwnProperty(k) || /^[kge]\./.test(k) || /^s\d+\.(nein\.[a-z0-9-]+|zuerst)$/.test(k) || KEYPOS.hasOwnProperty(k.replace(/\.(digital|kauf)$/, '')))) return;   // auch Sätze der Material-Variante („s2.frage.digital“, UNICORN-270)
     var alt=clips[k];
     if(nurFehlende && alt && (alt.eigen || !c.h || (alt.h===c.h && (alt.rolle || !c.rolle)))) return;   // eigene Aufnahme oder schon dieselbe Fassung
     var neu={type:c.type||'audio/mp4', buf:b64zu(c.b64)};
@@ -2398,6 +2398,9 @@ function haupt(){
     else weiter();
   }
 }
+// Themen ohne Erzähler (Piraten, Dino): Die Hauptfigur spricht „Nein“ und „erst alle antippen“ selbst, damit kein Kind lesen muss (UNICORN-246).
+// Beim Einhorn sagt das der Erzähler, dort bleibt alles wie bisher.
+function heldSagt(key, text){ if(!text || ERZ_REIHE.length) return; still(); spielen(key, text); }
 function spurTipp(id){
   var st=STATIONS[state.idx];
   if(state.phase!=='scene' || st.kind!=='wahl' || state.step!==0) return;
@@ -2405,9 +2408,9 @@ function spurTipp(id){
   tonAn();
   var t=st.optionen.filter(function(x){ return x.id===id; })[0]; if(!t) return;
   if(t.ja && st.alleZuerst && st.optionen.some(function(x){ return !x.ja && !trackTaps[x.id]; })){   // erst alle Verdächtigen anhören (UNICORN-264)
-    trackMsg=st.alleZuerst; render(); var ez=document.querySelector('.choice[data-id="'+id+'"]'); if(ez) ez.classList.add('wackel'); return; }
+    trackMsg=st.alleZuerst; render(); heldSagt('s'+state.idx+'.zuerst', st.alleZuerst); var ez=document.querySelector('.choice[data-id="'+id+'"]'); if(ez) ez.classList.add('wackel'); return; }
   if(t.ja){ state.step=1; klang(KLANG_ZAUBER); save(); render(); konfetti(50, .5, .45); }
-  else { trackTaps[id]=true; trackMsg=t.nein; render(); var fn=erzFuer(state.idx, state.step), nt=erzNein(fn, id); if(nt){ nt.fig=fn; still(); kakaAuftritt(nt); } var el=document.querySelector('.choice[data-id="'+id+'"]'); if(el) el.classList.add('wackel'); }
+  else { trackTaps[id]=true; trackMsg=t.nein; render(); var fn=erzFuer(state.idx, state.step), nt=erzNein(fn, id); if(nt){ nt.fig=fn; still(); kakaAuftritt(nt); } else heldSagt('s'+state.idx+'.nein.'+id, t.nein); var el=document.querySelector('.choice[data-id="'+id+'"]'); if(el) el.classList.add('wackel'); }
 }
 function test(){ tonAn(); if(state.phase==='seek') ankommen('hand'); }
 function heimStart(){                   // nach dem Schatz: Sprünge bis zur Haustür zählen
