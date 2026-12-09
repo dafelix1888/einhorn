@@ -13,6 +13,8 @@
 # Ausgleich statt Felix' Klick: Der Job schreibt „geänderte Abläufe: …“ in den Pull Request; Security sieht diese
 # Änderungen im Monats-Screening nachträglich durch.
 # Fehlt MERGE_TOKEN oder klappt der Merge damit nicht, bleibt es wie früher: Label „felix“ und ein Hinweis, Felix mergt.
+# Zurück zum alten Schutz geht es jederzeit ohne Code: das Secret MERGE_TOKEN löschen
+# (Settings → Secrets and variables → Actions). Dann mergt wieder nur Felix solche Pull Requests.
 name: Mergen
 on:
   workflow_run:
