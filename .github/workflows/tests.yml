@@ -2,7 +2,7 @@
 # Eigene Pull Requests gehen danach von selbst live: Sind die Tests grün, mergt der Ablauf mergen.yml per Squash
 # und stößt die Veröffentlichung an (AM-2, ADR-27). Seit UNICORN-160 steht das Mergen NICHT mehr hier, weil ein
 # Pull Request diese Datei in seiner eigenen Fassung ausführt und die Regeln sonst für sich abschalten könnte.
-# mergen.yml läuft immer in der Fassung von main. Diese Datei bekommt keine Schreibrechte.
+# mergen.yml läuft immer in der Fassung von main. Diese Datei bekommt keine Schreibrechte und kennt MERGE_TOKEN nicht.
 #
 # Actions-Minuten sparen (UNICORN-224, ADR-30):
 # - Kein eigener Lauf mehr bei Push auf main. Der Stand wurde schon am Pull Request geprüft; nach dem Merge prüft die
@@ -12,8 +12,8 @@
 #   ein abgebrochener Lauf mergt also nie.
 # - Der Chromium-Download wird zwischengespeichert.
 # - Sparhebel 6 und 7 (UNICORN-224, 30.11.): Der Job „auswahl“ sucht mit tests/auswahl.cjs die Tests, die der Pull
-#   Request braucht (Grundcheck plus betroffene Seiten; bei Testrahmen, Workflows, mehreren Seiten oder geteilten
-#   Skripten die volle Reihe), und verteilt sie nach Dauer (tests/dauer.json) auf 1 bis 4 parallele Teile.
+#   Request braucht (Grundcheck plus betroffene Seiten; die volle Reihe nur bei Testrahmen oder Workflows, seit
+#   UNICORN-260), und verteilt sie nach Dauer (tests/dauer.json) auf 1 bis 4 parallele Teile.
 #   Der Job „browser“ fasst die Teile zusammen; sein Name bleibt, weil die Regel „main schützen“ ihn verlangt.
 # - Die volle Reihe läuft nachts einmal auf main, aber nur, wenn es seit gestern neue Commits gibt.
 name: Tests

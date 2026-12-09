@@ -5,9 +5,14 @@
 # nicht für sich selbst abschalten.
 #
 # Gemergt wird nur, wenn alles stimmt: Tests grün, Pull Request aus diesem Repo, vom Besitzer geöffnet, kein Entwurf,
-# genau der getestete Stand. Fasst der Pull Request geschützte Dateien an (Abläufe, Test-Starter, Datenbank,
-# Anmeldung, Datenschutz, Impressum), mergt er NICHT, sondern bekommt das Label „felix“ und einen Hinweis.
-# Felix sieht ihn sich an und mergt selbst.
+# genau der getestete Stand.
+#
+# Seit ADR-32 (UNICORN-253) mergen auch Änderungen an den Abläufen (.github/) und an den Test-Einstellungen von selbst.
+# GitHub lässt den Standard-Schlüssel solche Pull Requests nicht mergen, darum nimmt der Job dafür das Secret
+# MERGE_TOKEN (eigener Schlüssel von Felix, nur dieses Repo, Rechte Contents, Pull requests, Workflows).
+# Ausgleich statt Felix' Klick: Der Job schreibt „geänderte Abläufe: …“ in den Pull Request; Security sieht diese
+# Änderungen im Monats-Screening nachträglich durch.
+# Fehlt MERGE_TOKEN oder klappt der Merge damit nicht, bleibt es wie früher: Label „felix“ und ein Hinweis, Felix mergt.
 name: Mergen
 on:
   workflow_run:
@@ -37,6 +42,9 @@ jobs:
     steps:
       - name: Pull Request prüfen
         id: pruefen
+        env:
+          # Nur „true“ oder „false“, nie der Schlüssel selbst.
+          HAT_SCHLUESSEL: ${{ secrets.MERGE_TOKEN != '' }}
         run: |
           set -euo pipefail
           PR="${PR_AUS_LAUF:-}"
@@ -53,24 +61,67 @@ jobs:
           if [ "$AUTOR" != "$BESITZER" ] || [ "$QUELLE" != "$REPO" ]; then echo "Nicht vom Besitzer oder aus einem Fork: wird nie von selbst gemergt."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$KOPF" != "$SHA" ]; then echo "Inzwischen neuer Stand ($KOPF). Der nächste Testlauf entscheidet."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
 
-          # Geschützte Dateien: nur Felix mergt (UNICORN-160). Seit ADR-31 (UNICORN-253) nur noch die Abläufe selbst und
-          # die Test-Einstellungen. server/, Anmeldung, Datenschutz und Impressum mergen von selbst; Änderungen an Datenschutz
-          # oder Impressum prüft Legal Counsel danach (LEG-Ticket „Nachprüfung: …“). Umbenennungen zählen mit altem und neuem Namen.
+          # Abläufe und Test-Einstellungen (früher „geschützte Dateien“, UNICORN-160): Seit ADR-32 (UNICORN-253) mergen
+          # auch sie von selbst, aber mit eigenem Schlüssel und einem Vermerk im Pull Request. Ohne Schlüssel mergt Felix.
+          # Umbenennungen zählen mit altem und neuem Namen.
           GESCHUETZT='^(\.github/|tests/alle\.cjs$|tests/package(-lock)?\.json$|tests/playwright\.config)'
           DATEIEN=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+          echo "$DATEIEN" > "$RUNNER_TEMP/dateien.txt"
           TREFFER=$(echo "$DATEIEN" | grep -E "$GESCHUETZT" || true)
           if [ -n "$TREFFER" ]; then
-            echo "Geschützte Dateien geändert, kein Selbst-Merge:"; echo "$TREFFER"
+            echo "Abläufe oder Test-Einstellungen geändert:"; echo "$TREFFER"
             {
               echo "geschuetzt<<ENDE"; echo "$TREFFER"; echo "ENDE"
             } >> "$GITHUB_OUTPUT"
-            echo "weiter=felix" >> "$GITHUB_OUTPUT"; exit 0
+            if [ "$HAT_SCHLUESSEL" != "true" ]; then
+              echo "MERGE_TOKEN fehlt: kein Selbst-Merge, Felix mergt."
+              echo "weiter=felix" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "ablaeufe=ja" >> "$GITHUB_OUTPUT"
           fi
-          echo "$DATEIEN" > "$RUNNER_TEMP/dateien.txt"
           echo "weiter=ja" >> "$GITHUB_OUTPUT"
 
+      - name: Mergen (Squash)
+        id: merge
+        if: steps.pruefen.outputs.weiter == 'ja'
+        env:
+          PR: ${{ steps.pruefen.outputs.pr }}
+          ABLAEUFE: ${{ steps.pruefen.outputs.ablaeufe }}
+          # Der eigene Schlüssel wird nur genommen, wenn Abläufe oder Test-Einstellungen geändert sind.
+          GH_TOKEN: ${{ steps.pruefen.outputs.ablaeufe == 'ja' && secrets.MERGE_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          # sha: nur genau den getesteten Stand mergen. Commit-Titel = PR-Titel, damit der Ticket-Schlüssel auf main steht.
+          TITEL=$(gh api "repos/$REPO/pulls/$PR" --jq .title)
+          if gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" \
+            -f commit_title="$TITEL (#$PR)" --jq .message; then
+            echo "getan=ja" >> "$GITHUB_OUTPUT"
+          elif [ "$ABLAEUFE" = "ja" ]; then
+            echo "Merge mit MERGE_TOKEN hat nicht geklappt (abgelaufen oder Rechte fehlen): Felix mergt."
+            echo "getan=felix" >> "$GITHUB_OUTPUT"
+          else
+            exit 1
+          fi
+
+      - name: Geänderte Abläufe vermerken
+        if: steps.merge.outputs.getan == 'ja' && steps.pruefen.outputs.ablaeufe == 'ja'
+        env:
+          PR: ${{ steps.pruefen.outputs.pr }}
+          TREFFER: ${{ steps.pruefen.outputs.geschuetzt }}
+        run: |
+          set -euo pipefail
+          # Für das Monats-Screening von Security (ADR-32): eine Zeile, nach der man suchen kann.
+          {
+            echo "<!-- mergen:ablaeufe -->"
+            echo "geänderte Abläufe: $(echo "$TREFFER" | sort -u | sed 's/^/`/; s/$/`/' | paste -sd, - | sed 's/,/, /g')"
+            echo
+            echo "Von selbst gemergt nach grünen Tests (ADR-32). Security sieht die Änderung im Monats-Screening durch."
+          } > "$RUNNER_TEMP/ablaeufe.md"
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/ablaeufe.md" >/dev/null
+          echo "### Geänderte Abläufe in #$PR von selbst gemergt" >> "$GITHUB_STEP_SUMMARY"
+
       - name: An Felix übergeben
-        if: steps.pruefen.outputs.weiter == 'felix'
+        if: steps.pruefen.outputs.weiter == 'felix' || steps.merge.outputs.getan == 'felix'
         env:
           PR: ${{ steps.pruefen.outputs.pr }}
           TREFFER: ${{ steps.pruefen.outputs.geschuetzt }}
@@ -83,7 +134,7 @@ jobs:
           if [ "${SCHON:-0}" = "0" ]; then
             {
               echo "$MARKE"
-              echo "**Nicht von selbst gemergt.** Dieser Pull Request ändert geschützte Dateien (UNICORN-160):"
+              echo "**Nicht von selbst gemergt.** Dieser Pull Request ändert Abläufe oder Test-Einstellungen, und der Schlüssel \`MERGE_TOKEN\` fehlt oder reicht nicht (ADR-32):"
               echo
               echo "$TREFFER" | sed 's/^/- `/; s/$/`/'
               echo
@@ -91,28 +142,19 @@ jobs:
             } > "$RUNNER_TEMP/hinweis.md"
             gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/hinweis.md" >/dev/null
           fi
-          echo "### Wartet auf Felix: geschützte Dateien in #$PR" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Mergen (Squash)
-        id: merge
-        if: steps.pruefen.outputs.weiter == 'ja'
-        env:
-          PR: ${{ steps.pruefen.outputs.pr }}
-        run: |
-          set -euo pipefail
-          # sha: nur genau den getesteten Stand mergen. Commit-Titel = PR-Titel, damit der Ticket-Schlüssel auf main steht.
-          TITEL=$(gh api "repos/$REPO/pulls/$PR" --jq .title)
-          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" \
-            -f commit_title="$TITEL (#$PR)" --jq .message
-          echo "getan=ja" >> "$GITHUB_OUTPUT"
+          echo "### Wartet auf Felix: Abläufe geändert, MERGE_TOKEN fehlt oder reicht nicht (#$PR)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Veröffentlichung anstoßen
         if: steps.merge.outputs.getan == 'ja'
+        env:
+          ABLAEUFE: ${{ steps.pruefen.outputs.ablaeufe }}
         run: |
           set -euo pipefail
           # Ein Merge durch diesen Workflow löst keine Push-Workflows aus. Darum hier ausdrücklich starten,
           # was ein Push auf main gestartet hätte. Neue Push-Workflows hier nachtragen.
           # Stimmen: gleiche Pfade wie „on.push.paths“ in stimmen.yml (seit UNICORN-48 stehen die Sätze in tour.json).
+          # Ausnahme: Ein Merge mit MERGE_TOKEN zählt wie ein Push von Felix und startet die Push-Workflows selbst.
+          if [ "$ABLAEUFE" = "ja" ]; then echo "Mit MERGE_TOKEN gemergt: Push-Workflows starten von selbst."; exit 0; fi
           gh workflow run cloudflare.yml --repo "$REPO" --ref main
           if grep -qE '^(original\.html$|stimmen/|\.github/workflows/stimmen\.yml$|app/themen/einhorn/tour\.json$|app/spiel\.html$)' "$RUNNER_TEMP/dateien.txt"; then
             gh workflow run stimmen.yml --repo "$REPO" --ref main

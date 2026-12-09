@@ -1,8 +1,4 @@
-# Geschützte Dateien (UNICORN-160, gekürzt mit ADR-31/UNICORN-253): Änderungen hier mergt nur Felix.
-# Gleiche Liste wie GESCHUETZT in .github/workflows/mergen.yml. Auf GitHub-Seite greift die Regel „main schützen“
-# (Review von Code Owners nötig), eingeschaltet von Felix am 26. November 2026.
-/.github/                 @dafelix1888
-/tests/alle.cjs           @dafelix1888
-/tests/package.json       @dafelix1888
-/tests/package-lock.json  @dafelix1888
-/tests/playwright.config.* @dafelix1888
+# Keine geschützten Dateien mehr (ADR-32, UNICORN-253): Auch Änderungen an .github/ und an den Test-Einstellungen
+# mergt der Ablauf „Mergen“ nach grünen Tests von selbst (mit dem Secret MERGE_TOKEN) und vermerkt sie im Pull Request.
+# Diese Datei bleibt absichtlich ohne Einträge, damit die Regel „main schützen“ kein Review von Code Owners verlangt.
+# Welche Pfade als „Abläufe“ zählen: GESCHUETZT in .github/workflows/mergen.yml.
