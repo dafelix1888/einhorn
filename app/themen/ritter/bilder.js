@@ -15,6 +15,12 @@ function kessel(n){ var r='<path class="main" d="M48 104 H152 Q156 172 100 174 Q
   for(var i=0;i<n;i++) r+='<circle cx="'+(60+i*16)+'" cy="'+(78-(i%2)*14)+'" r="8" fill="'+f[i%6]+'"/>'; return r; }
 function blasen(){ var r='', p=[[40,60,14],[78,36,10],[124,52,16],[160,84,11],[60,104,9],[150,30,8]]; p.forEach(function(b){ r+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+b[2]+'" fill="#E0F2FE" stroke="#38BDF8" stroke-width="3"/>'; }); return r; }
 function stern(x, y, r){ var d=''; for(var i=0;i<10;i++){ var w=Math.PI*i/5-Math.PI/2, q=i%2?r*0.45:r; d+=(i?'L':'M')+(x+q*Math.cos(w)).toFixed(1)+' '+(y+q*Math.sin(w)).toFixed(1); } return '<path class="main" d="'+d+'Z" fill="'+GOLD+'"/>'; }
+// Ruperts Rezept (UNICORN-285): drei Krümel einzeln, das offene und das zugeklappte Rezeptbuch.
+var LEDER='#7C2D12', ZUTAT=['#F2B90F','#2563EB','#9333EA','#DC2626','#16A34A','#F97316'];
+function grund(){ return '<rect width="200" height="200" rx="14" fill="'+NACHT+'"/>'; }
+function mond(x, y, k){ return '<g transform="translate('+x+' '+y+') scale('+k+')"><path class="main" d="M-6 -30 a30 30 0 1 0 26 50 a24 24 0 1 1 -26 -50Z" fill="'+PAPIER+'"/></g>'; }
+function sonne(x, y, k){ var d=''; for(var i=0;i<8;i++){ var w=Math.PI*i/4; d+='M'+(26*Math.cos(w)).toFixed(1)+' '+(26*Math.sin(w)).toFixed(1)+'L'+(36*Math.cos(w)).toFixed(1)+' '+(36*Math.sin(w)).toFixed(1); }
+  return '<g transform="translate('+x+' '+y+') scale('+k+')"><path d="'+d+'" stroke="'+GLUT+'" stroke-width="6" stroke-linecap="round"/><circle class="main" r="19" fill="'+GLUT+'"/></g>'; }
 var PIC={
   dodo:form('Dodo spuckt nur ein Rauchwölkchen', function(){ return dodo('zu')+'<g fill="#CBD5E1"><circle cx="150" cy="60" r="10"/><circle cx="164" cy="48" r="8"/><circle cx="174" cy="36" r="6"/></g>'; }),
   graben:form('Burggraben mit Fröschen', function(){ return '<rect width="200" height="200" rx="14" fill="#BBF7D0"/><rect x="0" y="76" width="200" height="56" fill="'+WASSER+'"/>'+
@@ -32,6 +38,31 @@ var PIC={
     '<path d="M42 82 h42 M42 100 h42 M42 118 h30" stroke="'+TINTE+'" stroke-width="5" stroke-linecap="round"/><path d="M126 96 Q126 78 138 78 Q150 78 150 92 Q150 102 138 108 V118" fill="none" stroke="'+ROT+'" stroke-width="8" stroke-linecap="round"/><circle cx="138" cy="136" r="6" fill="'+ROT+'"/>'; }),
   lachen:form('Dodo lacht', function(){ return dodo('lach')+'<g fill="none" stroke="'+GOLD+'" stroke-width="5" stroke-linecap="round"><path d="M30 50 l-12 -8 M26 76 h-14 M170 50 l12 -8 M174 76 h14"/></g>'; }),
   feuer:form('Dodos Feuer brennt wieder', function(){ return '<g transform="translate(-10 40) scale(0.75)">'+dodo('feuer')+'</g>'+flamme(150, 120, 1.1); }),
+  // Station 3 „Ruperts Rezept“ (UNICORN-285): Das offene Buch zeigt die Zutat, `buchzu` liegt danach darüber (merken.decke).
+  rezept:form('Ruperts Rezeptbuch, aufgeschlagen: ein Krümel mit Zacken', function(){ return '<path d="M20 52 H98 V158 H20Z M102 52 H180 V158 H102Z" fill="'+PAPIER+'" stroke="'+TINTE+'" stroke-width="4" stroke-linejoin="round"/>'+
+    '<path d="M34 76 h50 M34 94 h50 M34 112 h36 M34 130 h44" stroke="'+TINTE+'" stroke-width="5" stroke-linecap="round" opacity=".55"/>'+stern(141, 106, 30); }),
+  buchzu:form('Ruperts Rezeptbuch, zugeklappt', function(){ return '<rect x="16" y="46" width="168" height="118" rx="8" fill="'+LEDER+'" stroke="'+TINTE+'" stroke-width="4"/><path d="M34 46 V164" stroke="'+TINTE+'" stroke-width="4"/>'+
+    '<rect x="50" y="62" width="112" height="86" rx="5" fill="none" stroke="'+GOLD+'" stroke-width="3"/><g transform="translate(106 132) scale(0.6)">'+flamme(0, 0, 1)+'</g>'+
+    '<rect class="main" x="174" y="94" width="18" height="22" rx="4" fill="'+GOLD+'" stroke="'+TINTE+'" stroke-width="3"/>'; }),
+  mondkruemel:form('Mond-Krümel', function(){ return grund()+mond(100, 100, 2); }),
+  sonnenkruemel:form('Sonnen-Krümel', function(){ return grund()+sonne(100, 100, 2); }),
+  sternkruemel:form('Sternen-Krümel', function(){ return grund()+stern(100, 104, 62); }),
+  // Station 7 in „digital“ (UNICORN-285, Baustein „tippen“ mit eigenem Bild): n von m Tipps sind getan.
+  // trank: Mit jedem Tipp kommt ein bunter Ring in den Trank, beim letzten steigen Funken auf.
+  trank:function(n, m){ n=Math.max(0, n||0); m=m||6; if(n>m) n=m;
+    var o='', k; for(k=0;k<n;k++) o+='<ellipse class="trank-ring" cx="100" cy="100" rx="'+(54-k*8)+'" ry="'+Math.max(2, 15-k*2.4).toFixed(1)+'" fill="'+ZUTAT[k%6]+'"/>';
+    if(n>=m) o+='<g fill="'+GOLD+'"><circle cx="66" cy="62" r="5"/><circle cx="100" cy="44" r="6"/><circle cx="136" cy="60" r="5"/></g>';
+    return '<svg class="pic trank'+(n>=m ? ' bunt' : '')+'" viewBox="0 0 200 200" role="img" aria-label="Der Feuer-Trank, '+(n>=m ? 'ganz bunt' : n+' von '+m+' Mal gerührt')+'">'+
+      '<path class="main" d="M42 100 H158 Q162 176 100 178 Q38 176 42 100Z" fill="'+TOPF+'"/><ellipse cx="100" cy="100" rx="60" ry="18" fill="'+TINTE+'"/><ellipse cx="100" cy="100" rx="54" ry="15" fill="'+STEIN+'"/>'+o+
+      '<path d="M128 98 L160 34" stroke="#A16207" stroke-width="9" stroke-linecap="round"/></svg>'; },
+  // blasenweg: m Seifenblasen steigen auf, mit jedem Tipp platzt eine.
+  blasenweg:function(n, m){ n=Math.max(0, n||0); m=Math.min(9, m||6); if(n>m) n=m;
+    var P=[[44,62,15],[84,36,12],[128,54,17],[164,88,12],[62,108,11],[150,28,10],[108,90,12],[30,104,9],[176,52,9]], o='', k, b;
+    for(k=0;k<m;k++){ b=P[k];
+      o+= k<n ? '<g class="blase-weg" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"><path d="M'+(b[0]-b[2])+' '+b[1]+' h-5 M'+(b[0]+b[2])+' '+b[1]+' h5 M'+b[0]+' '+(b[1]-b[2])+' v-5 M'+b[0]+' '+(b[1]+b[2])+' v5"/></g>'
+              : '<circle class="blase" cx="'+b[0]+'" cy="'+b[1]+'" r="'+b[2]+'" fill="#E0F2FE" stroke="#38BDF8" stroke-width="3"/>'; }
+    return '<svg class="pic blasenweg'+(n>=m ? ' leer' : '')+'" viewBox="0 0 200 200" role="img" aria-label="Seifenblasen, '+(n>=m ? 'alle gefangen' : 'noch '+(m-n)+' von '+m)+'">'+
+      '<g transform="translate(34 84) scale(0.6)">'+dodo(n>=m ? 'lach' : 'feuer')+'</g>'+o+'</svg>'; },
   // Dodos Feuer am Schluss der Fassung „digital“ (UNICORN-274, Baustein „bunt“): n von m Tipps sind getan.
   // Mit jedem Tipp wird die Flamme größer und ein Funke fliegt auf, beim letzten lacht Dodo.
   lagerfeuer:function(n, m){ n=Math.max(0, n||0); m=m||5; if(n>m) n=m;

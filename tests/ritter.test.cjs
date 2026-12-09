@@ -21,7 +21,7 @@ const eintrag=katalog.themen.find(t=>t.id==='ritter');
 ok(eintrag && eintrag.status==='bald' && !eintrag.tour, 'Ritter ist nicht freigeschaltet: Themenliste „bald“, ohne Tour-Link');
 ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 in Tour und Themenliste (Strategist, UNICORN-271)');
 ok(tour.id==='ritter' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.ritter', 'tour.json: 7 Stationen, eigener Speicher');
-ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,plain,plain,plain,plain,finale', 'Teil 1: Station 7 finale, sonst plain (Merken kommt im Teil-Ticket)');
+ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,plain,plain,plain,finale', 'Station 3 ist eine Wahl mit Merken (UNICORN-285), Station 7 finale, sonst plain');
 ok(tour.spiel.geraet==='Zauberbuch' && tour.spiel.geraetDer==='Das Zauberbuch' && /Zauberbuch/.test(tour.appName), 'Das Tablet heißt in der Geschichte „Zauberbuch“');
 ok(!tour.stimmen.pakete && !tour.stimmen.datei && !tour.namenSaetze, 'Keine Aufnahmen: Computerstimme');
 ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.every(f=>fs.existsSync(path.join(R,'app',f.bild))), 'Figuren: eine Hauptfigur, jedes Bild ist da');
@@ -226,6 +226,8 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
       if(await sichtbar('#btn-pop')){ await q.click('#btn-pop'); }
       else if(s.ph==='seek'){ await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); }); }
       else if(await sichtbar('#btn-main')){ await q.click('#btn-main'); }
+      else if(await sichtbar('#choices .choice:not(.falsch)')){ await q.locator('#choices .choice:not(.falsch)').first().click(); }   // Station 3: der Reihe nach antippen (UNICORN-285)
+      else if(s.ph==='scene'){ await q.waitForTimeout(700); continue; }   // Rupert zeigt gerade die Zutat
       else break;
       await q.waitForTimeout(300);
     }
@@ -242,7 +244,7 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
     ok(!r.worte.length, name+': nichts aus anderen Themen, kein falscher Artikel vor „Zauberbuch“'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
     if(mat==='digital'){
       ok(/fliegt Zutat 2 in den Kessel im Zauberbuch/.test(r.text) && !/Kreide|Kochlöffel|Sticker|Handtuch|Goldtaler/.test(r.text.replace(/Draußen[^\n]*|Drinnen[^\n]*/g,'')), name+': Aufgaben ohne Utensil, die Zutaten fliegen in den Kessel im Zauberbuch');
-      ok(/Blasen aus Luft/.test(r.text) && /halten die Hände davor/.test(r.text), name+': am Ende Blasen aus Luft und Dodos Feuer im Zauberbuch');
+      ok(/mit jedem Tipp platzt eine/.test(r.text) && /halten die Hände davor/.test(r.text), name+': am Ende Seifenblasen zum Tippen und Dodos Feuer im Zauberbuch');
     } else {
       ok(/\bliegt Zutat 2/.test(r.text) && (v==='c' ? /blaue Handtuch/.test(r.text) : /Kreide-Strichen/.test(r.text)) && /mit dem Kochlöffel/.test(r.text), name+': Aufgaben mit den echten Dingen');
     }
@@ -310,5 +312,105 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
   }
 
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
+  // 8. Station 3 „Ruperts Rezept“ als Wahl mit Merken (UNICORN-285, Muster: tests/piraten.test.cjs Abschnitt 6, tests/dino.test.cjs Abschnitt 8)
+  {
+    const s3=tour.stationen[2];
+    ok(s3.kind==='wahl' && /nur ganz kurz\. Dann klappt er das Buch zu!/.test(s3.say) && s3.merken && s3.merken.sekunden===3 && !s3.merken.malen && s3.merken.decke==='buchzu' && s3.optionen.filter(o=>o.ja).map(o=>o.id).join()==='sternkruemel' && !s3.task,
+      'Station 3: Satz aus der Skizze, 3 Sekunden merken, dann das zugeklappte Buch, richtig ist der Sternen-Krümel');
+    ok(s3.digital.after && s3.digital.go==='Alle sind Sterne!' && /fliegt in den Kessel im Zauberbuch/.test(s3.digital.dann) && !/steckt/.test(s3.digital.dann+s3.digital.after) && /Gefunden!/.test(tour.varianten.c.st['2'].dann),
+      'Station 3: „digital“ ohne Versteck (alle stehen wie ein Stern), drinnen steckt die Zutat an der Tür');
+    const q=await neu();
+    await q.goto(B+'impressum.html');
+    await q.evaluate(pl=>{ localStorage.clear(); localStorage.setItem('sj.plan.ritter', JSON.stringify(pl)); }, PLAN);
+    await q.goto(B+'spiel.html?thema=ritter&probe=1'); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
+    const lage=()=>q.evaluate(()=>{ const s=__zs.state(), mp=document.getElementById('mirror-pic'), ch=document.getElementById('choices'), sa=mp.querySelector('.spur-nebel svg');
+      return {ph:s.phase, idx:s.idx, step:s.step, spur:s.spur||'', nebel:mp.classList.contains('nebel'), rezept:!!mp.querySelector(':scope > svg[aria-label^="Ruperts Rezeptbuch, aufgeschlagen"]'),
+        zu:!!sa && sa.getAttribute('aria-label')==='Ruperts Rezeptbuch, zugeklappt' && +getComputedStyle(sa.parentNode).opacity>0.9 && +getComputedStyle(sa).opacity>0.9 && sa.getBoundingClientRect().width>=mp.getBoundingClientRect().width-2,
+        main:getComputedStyle(document.getElementById('btn-main')).display!=='none' && !document.getElementById('btn-main').hidden ? document.getElementById('btn-main').innerText.trim() : '',
+        wahl:ch.hidden ? [] : [...ch.querySelectorAll('.choice')].map(c=>c.getAttribute('data-id')), namen:ch.hidden ? '' : [...ch.querySelectorAll('.choice span')].map(c=>c.textContent).join('|'), nochmal:(ch.querySelector('[data-spur-nochmal]')||{}).innerText||'',
+        klein:ch.hidden ? 0 : Math.min(...[...ch.querySelectorAll('.choice')].map(c=>Math.min(c.getBoundingClientRect().width, c.getBoundingClientRect().height))), quer:document.documentElement.scrollWidth>innerWidth,
+        say:document.getElementById('scene-say').innerText, text:document.body.innerText}; });
+    const bis=async i=>{ for(let g=0; g<40; g++){ const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase,i:s.idx}; }); if(s.ph==='scene' && s.i===i) break;
+      await q.evaluate(()=>{ const t=document.getElementById('einf-tipp-zu'); if(t) t.click(); });
+      if(await q.locator('#btn-pop').first().isVisible().catch(()=>false)) await q.click('#btn-pop');
+      else if(s.ph==='seek') await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); });
+      else await q.click('#btn-main');
+      await q.waitForTimeout(250); } };
+    await bis(2);
+    let l=await lage();
+    ok(l.idx===2 && l.main==='Rezept zeigen' && l.nebel && l.zu && !l.wahl.length, 'Station 3: erst ist das Rezeptbuch zu, Knopf „Rezept zeigen“ '+JSON.stringify({m:l.main,n:l.nebel,z:l.zu}));
+    await q.click('#btn-main'); await q.waitForTimeout(300); l=await lage();
+    ok(l.spur==='zeigen' && !l.nebel && l.rezept, 'Station 3: das offene Buch zeigt die Zutat');
+    await q.waitForTimeout(3300); await q.waitForTimeout(1500); l=await lage();
+    ok(l.spur==='wahl' && l.nebel && l.zu && l.wahl.join(',')==='mondkruemel,sternkruemel,sonnenkruemel' && l.nochmal==='Noch mal zeigen', 'Station 3: nach 3 Sekunden klappt das Buch zu, drei Krümel zum Antippen und „Noch mal zeigen“ '+JSON.stringify({s:l.spur,z:l.zu,w:l.wahl}));
+    ok(l.namen==='Mond-Krümel|Sternen-Krümel|Sonnen-Krümel' && l.klein>=44 && !l.quer, 'Station 3: die drei Krümel mit Namen, jeder mindestens 44 px groß, nichts ragt über den Rand ('+Math.round(l.klein)+' px)');
+    ok(!/Nebel|Spur|undefined/.test(l.text) && !FREMD.test(l.text) && !FALSCH.test(l.text), 'Station 3: kein Wort „Nebel“ oder „Spur“, nichts aus einem anderen Thema');
+    await q.click('#choices .choice[data-id="sonnenkruemel"]'); await q.waitForTimeout(200); l=await lage();
+    ok(l.step===0 && /unserer hatte Zacken/.test(l.say), 'Station 3: falscher Krümel, Dodo sagt etwas dazu');
+    await q.click('#choices [data-spur-nochmal]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.spur==='zeigen' && l.rezept && !l.nebel, 'Station 3: „Noch mal zeigen“ schlägt das Buch wieder auf');
+    await q.waitForTimeout(3300); l=await lage();
+    ok(l.spur==='wahl' && l.wahl.length===3, 'Station 3: danach wieder die Wahl');
+    await q.click('#choices .choice[data-id="sternkruemel"]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.step===1 && l.main==='Gefunden!' && /Der mit den Zacken/.test(l.say) && /steckt Zutat 3 \(lila\)/.test(l.text), 'Station 3: richtig, weiter mit „Gefunden!“, Zutat 3 steckt am Baum oder Zaun');
+    await q.click('#btn-main'); await q.waitForTimeout(300);
+    ok(await q.evaluate(()=>{ const s=__zs.state(); return s.idx===3 && s.phase==='seek'; }), 'Station 3: „Gefunden!“ führt weiter zu Station 4');
+    await q.context().close();
+  }
+
+  // 9. Station 4 und 7 in „digital“ (UNICORN-285): Rotes fangen, Trank bunt tippen, Seifenblasen wegtippen
+  {
+    const d4=tour.stationen[3].digital, d7=tour.stationen[6].digital.steps;
+    ok(tour.stationen[3].kind==='plain' && d4.fangen && d4.fangen.farbe==='rot' && d4.fangen.go==='Gefunden' && !tour.stationen[3].fangen && /ohne loszulaufen/.test(d4.task) && /das geht immer/.test(d4.task),
+      'Station 4: Rotes fangen steht nur in „digital“, weiter ohne Loslaufen (Vorgabe Strategist), der Knopf geht immer');
+    ok(d7[0].tippen && d7[0].tippen.pic==='trank' && d7[0].tippen.teile===6 && d7[0].tippen.teil===false && d7[1].tippen && d7[1].tippen.pic==='blasenweg' && d7[1].tippen.teil===false && tour.stationen[6].steps.every(x=>!x.tippen),
+      'Station 7: Trank und Seifenblasen zum Tippen stehen nur in „digital“ und zählen nicht als siebte Zutat (das ist das Lachen)');
+    const auf=async (mat, zustand, kamera)=>{ const q=await neu(kamera ? {permissions:['camera']} : {}); await q.addInitScript(()=>{ try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
+      await q.goto(B+'recht.js');
+      await q.evaluate(([pl, sp, mat, zu])=>{ localStorage.clear(); localStorage.setItem('sj.plan.ritter', JSON.stringify(pl));
+        if(mat) localStorage.setItem('sj.party.ritter', JSON.stringify({thema:'ritter', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00', material:mat}));
+        localStorage.setItem(sp+'.v1', JSON.stringify(Object.assign({points:pl.stationen.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', step:0}, zu))); }, [PLAN, tour.speicher, mat, zustand]);
+      await q.goto(B+'spiel.html?thema=ritter'); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(1000); return q; };
+    const knopf=q=>q.evaluate(()=>{ const k=document.getElementById('btn-main'); return k.hidden ? '' : k.textContent; });
+    const bildName=q=>q.evaluate(()=>(document.querySelector('#mirror-pic > svg')||{getAttribute:()=>''}).getAttribute('aria-label'));
+    let q=await auf('digital', {idx:3, phase:'scene'});
+    ok(await q.evaluate(()=>__zs.spiegel().fangen) && await knopf(q)==='Gefunden' && /Rotes/.test(await bildName(q)), 'Station 4 digital: Rotes fangen läuft, ohne Kamera steht das Bild da, Knopf „Gefunden“ von Anfang an ('+await bildName(q)+')');
+    ok(/hält das Zauberbuch davor/.test(await q.evaluate(()=>document.body.innerText)), 'Station 4 digital: Aufgabe „Zauberbuch davorhalten“');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(300);
+    ok(await q.evaluate(()=>{ const s=__zs.state(); return s.idx===4 && s.phase==='seek'; }), 'Station 4 digital: „Gefunden“ führt ohne Fang weiter zu Station 5');
+    await q.context().close();
+    q=await auf('', {idx:3, phase:'scene'});
+    ok(!(await q.evaluate(()=>__zs.spiegel().fangen)) && await knopf(q)==='Gefunden', 'Station 4 echt: kein Fangen im Zauberbuch');
+    await q.context().close();
+    q=await auf('digital', {idx:6, phase:'scene', step:0});
+    const bild=kl=>q.evaluate(kl=>{ const s=document.querySelector('#mirror-pic svg.'+kl); if(!s) return null; const m=document.getElementById('mirror').getBoundingClientRect(), R=m.width/2;
+      const drin=[...s.querySelectorAll('.trank-ring, .blase, .main')].every(e=>{ const r=e.getBoundingClientRect(); return Math.hypot(r.left+r.width/2-m.left-R, r.top+r.height/2-m.top-R)<=R; });
+      return {ringe:s.querySelectorAll('.trank-ring').length, blasen:s.querySelectorAll('.blase').length, bunt:s.classList.contains('bunt'), leer:s.classList.contains('leer'), name:s.getAttribute('aria-label'), drin}; }, kl);
+    let k=await bild('trank');
+    ok(!!k && k.ringe===0 && !k.bunt && await knopf(q)==='Umrühren' && await q.evaluate(()=>__zs.spiegel().tippen), 'Station 7 digital: der Trank ist noch grau, Knopf „Umrühren“ '+JSON.stringify(k));
+    await q.evaluate(()=>document.getElementById('mirror').click()); await q.waitForTimeout(250); k=await bild('trank');
+    ok(!!k && k.ringe===1 && /1 von 6/.test(k.name), 'Ein Tipp auf das Zauberbuch: der Trank bekommt die erste Farbe');
+    await q.reload(); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(700); k=await bild('trank');
+    ok(!!k && k.ringe===1, 'Nach Neuladen ist die Farbe noch im Trank');
+    for(let i=0;i<5;i++){ await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(200); }
+    k=await bild('trank');
+    ok(!!k && k.ringe===6 && k.bunt && k.drin && await knopf(q)==='Fertig gerührt' && await q.evaluate(()=>!__zs.boegen().sieben), 'Nach sechs Tipps ist der Trank ganz bunt, Knopf „Fertig gerührt“, die siebte Zutat fehlt noch '+JSON.stringify(k));
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(300); k=await bild('blasenweg');
+    ok(!!k && k.blasen===6 && !k.leer && k.drin && await knopf(q)==='Blase fangen', 'Schritt „Dodo trinkt“: sechs Seifenblasen im Zauberbuch, Knopf „Blase fangen“ '+JSON.stringify(k));
+    await q.evaluate(()=>document.getElementById('mirror').click()); await q.waitForTimeout(250); k=await bild('blasenweg');
+    ok(!!k && k.blasen===5 && /noch 5 von 6/.test(k.name), 'Ein Tipp: eine Seifenblase platzt');
+    for(let i=0;i<5;i++){ await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(200); }
+    k=await bild('blasenweg');
+    ok(!!k && k.blasen===0 && k.leer && await knopf(q)==='Alle Blasen gefangen' && await q.evaluate(()=>!__zs.boegen().sieben), 'Nach sechs Tipps sind alle Blasen weg, Knopf „Alle Blasen gefangen“ '+JSON.stringify(k));
+    const t=await q.evaluate(()=>document.body.innerText);
+    ok(!/undefined/.test(t) && !FREMD.test(t) && !FALSCH.test(t), 'Station 7 digital: kein „undefined“, kein Wort aus einem anderen Thema');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(300);
+    ok(await q.evaluate(()=>__zs.state().step)===2 && /letzte Seite/.test(await q.evaluate(()=>document.body.innerText)), 'Danach geht es weiter mit „Die letzte Seite“');
+    await q.context().close();
+    q=await auf('', {idx:6, phase:'scene', step:0});
+    ok(!(await q.evaluate(()=>__zs.spiegel().tippen)) && await knopf(q)==='Fertig gerührt' && /Kessel/.test(await bildName(q)), 'Station 7 echt: kein Tippen, gerührt wird mit dem Kochlöffel');
+    await q.context().close();
+  }
+
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });
