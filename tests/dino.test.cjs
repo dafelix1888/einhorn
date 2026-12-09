@@ -22,13 +22,15 @@ ok(eintrag && eintrag.status==='bald' && !eintrag.tour, 'Dino ist nicht freigesc
 ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 in Tour und Themenliste (Strategist, UNICORN-271)');
 ok(!/bevor es schlüpft/.test(eintrag.kurz) && /schlüpft/.test(eintrag.kurz), 'Themenliste: Das Schlüpfen ist das gute Ende');
 ok(tour.id==='dino' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.dino', 'tour.json: 7 Stationen, eigener Speicher');
-ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,plain,plain,plain,plain,finale', 'Teil 1: Station 7 finale, sonst plain (Merken und Wahl kommen im Teil-Ticket)');
+ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Station 3 und 4 sind eine Wahl (UNICORN-282), Station 7 finale, sonst plain');
 ok(tour.spiel.geraet==='Lupe' && tour.spiel.geraetDer==='Die Lupe' && /Lupe/.test(tour.appName), 'Das Tablet heißt in der Geschichte „Lupe“');
 ok(!tour.stimmen.pakete && !tour.stimmen.datei && !tour.namenSaetze, 'Keine Aufnahmen: Computerstimme');
 ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.every(f=>fs.existsSync(path.join(R,'app',f.bild))), 'Figuren: eine Hauptfigur, jedes Bild ist da');
 const bilder=lies('app/themen/dino/bilder.js');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
-ok(pics.length===9 && pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
+const wahlPics=[].concat(...tour.stationen.map(s=>(s.optionen||[]).map(o=>o.id))), digiPics=[].concat(...tour.stationen.map(s=>[s.digital.pic, (s.digital.finden||{}).pic, ...(s.digital.steps||[]).map(x=>(x.tippen||{}).pic)])).filter(Boolean);
+ok(pics.length===9 && [...pics, ...wahlPics, ...digiPics, 'sand'].every(p=>new RegExp('\\b'+p+':(form|function)\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js, auch die Bilder zum Antippen, der Sand und die Bilder der Fassung „digital“');
+ok(wahlPics.join(',')==='zehen,winzig,riesig,flatter,rumms,fips,keiner' && digiPics.join(',')==='hecke,ei,nest', 'Bilder zum Antippen: drei Spuren, drei Verdächtige und „keiner“; „digital“: Hecke, Ei, Nest');
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/dino/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
 ok(/^Hallo, Forscher-Team! Hier ist Professorin Knochenfeld!/.test(tour.stationen[0].say), 'Begrüßung mit festem Satz');
 ok(/Donnerknochen, seht euch das an/.test(tour.stationen[0].say), 'Staun-Satz „Donnerknochen, seht euch das an“');
@@ -210,7 +212,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     await q.goto(B+'spiel.html?thema=dino'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
     const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||'', knopf:document.getElementById('btn-main').textContent.trim(), text:document.body.innerText}));
     const stationen=new Set(), worte=new Set(), bilderLeer=[], texte=[]; let phase='', zuHause=false;
-    for(let g=0; g<120; g++){
+    for(let g=0; g<170; g++){
       const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase, i:s.idx, st:s.step}; }); phase=s.ph;
       if(s.ph==='scene'){ stationen.add(s.i); if(!(await q.evaluate(()=>!!document.querySelector('#mirror-pic svg, #mirror-pic img')))) bilderLeer.push(s.i+'.'+s.st); }
       const sicht=await q.evaluate(()=>{ const r=[]; document.querySelectorAll('body *').forEach(e=>{ if(e.closest('script,style')||!e.getClientRects().length) return; [...e.childNodes].forEach(n=>{ if(n.nodeType===3) r.push(n.textContent); }); ['aria-label','title','alt'].forEach(a=>{ if(e.getAttribute(a)) r.push(e.getAttribute(a)); }); }); return r.join(' \n '); });
@@ -222,6 +224,8 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
       if(await sichtbar('#btn-pop')){ await q.click('#btn-pop'); }
       else if(s.ph==='seek'){ await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); }); }
       else if(await sichtbar('#btn-main')){ await q.click('#btn-main'); }
+      else if(await sichtbar('#choices .choice:not(.falsch)')){ await q.locator('#choices .choice:not(.falsch)').first().click(); }   // Station 3 und 4: der Reihe nach antippen (UNICORN-282)
+      else if(await q.evaluate(()=>__zs.state().spur==='zeigen')){ await q.waitForTimeout(500); }
       else break;
       await q.waitForTimeout(300);
     }
@@ -303,6 +307,103 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     await e.goto(B+'spiel.html?thema=dino'); await e.waitForSelector('#scene-say', {state:'attached'}); await e.waitForTimeout(2600);
     ok(await e.evaluate(()=>{ const s=__zs.spiegel(); return !s.bunt && !s.urkunde && !document.querySelector('#mirror-pic svg.winken, #mirror-pic svg.urk-bild') && document.getElementById('btn-main').textContent==='Heimweg starten'; }), 'Ohne „digital“: Schluss wie bisher, kein Bild zum Antippen, keine Urkunde im Gerät');
     await e.context().close();
+  }
+
+  // 8. Station 3 „Welche Spur?“ und Station 4 „Wer war das?“ als Wahl (UNICORN-282, Muster: tests/piraten.test.cjs Abschnitt 6)
+  {
+    const s3=tour.stationen[2], s4=tour.stationen[3];
+    ok(/nur ganz kurz\. Dann fegt der Wind Sand darüber!/.test(s3.say) && s3.merken && s3.merken.sekunden===3 && !s3.merken.malen && s3.optionen.filter(o=>o.ja).map(o=>o.id).join()==='riesig', 'Station 3: Satz aus der Skizze, 3 Sekunden merken, richtig ist die runde, riesige Spur');
+    ok(s4.alleZuerst && s4.optionen.length===4 && s4.optionen.slice(0,3).every(o=>o.nein && !o.ja) && s4.optionen[3].id==='keiner' && s4.optionen[3].ja && !s4.say2 && !s4.task, 'Station 4: drei Verdächtige mit je einem Satz, richtig ist „Keiner von denen“');
+    const q=await neu();
+    await q.goto(B+'impressum.html');
+    await q.evaluate(pl=>{ localStorage.clear(); localStorage.setItem('sj.plan.dino', JSON.stringify(pl)); }, PLAN);
+    await q.goto(B+'spiel.html?thema=dino&probe=1'); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
+    const lage=()=>q.evaluate(()=>{ const s=__zs.state(), mp=document.getElementById('mirror-pic'), ch=document.getElementById('choices'), sa=mp.querySelector('.spur-nebel svg');
+      return {ph:s.phase, idx:s.idx, step:s.step, spur:s.spur||'', nebel:mp.classList.contains('nebel'), riesig:!!mp.querySelector(':scope > svg[aria-label="Runde, riesige Spur"]'),
+        sand:!!sa && sa.getAttribute('aria-label')==='Sand' && +getComputedStyle(sa.parentNode).opacity>0.9 && +getComputedStyle(sa).opacity>0.9 && sa.getBoundingClientRect().width>=mp.getBoundingClientRect().width-2,
+        main:getComputedStyle(document.getElementById('btn-main')).display!=='none' && !document.getElementById('btn-main').hidden ? document.getElementById('btn-main').innerText.trim() : '',
+        wahl:ch.hidden ? [] : [...ch.querySelectorAll('.choice')].map(c=>c.getAttribute('data-id')), namen:ch.hidden ? '' : [...ch.querySelectorAll('.choice span')].map(c=>c.textContent).join('|'), nochmal:(ch.querySelector('[data-spur-nochmal]')||{}).innerText||'',
+        klein:ch.hidden ? 0 : Math.min(...[...ch.querySelectorAll('.choice')].map(c=>Math.min(c.getBoundingClientRect().width, c.getBoundingClientRect().height))), quer:document.documentElement.scrollWidth>innerWidth,
+        say:document.getElementById('scene-say').innerText, text:document.body.innerText}; });
+    const bis=async i=>{ for(let g=0; g<40; g++){ const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase,i:s.idx}; }); if(s.ph==='scene' && s.i===i) break;
+      await q.evaluate(()=>{ const t=document.getElementById('einf-tipp-zu'); if(t) t.click(); });
+      if(await q.locator('#btn-pop').first().isVisible().catch(()=>false)) await q.click('#btn-pop');
+      else if(s.ph==='seek') await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); });
+      else await q.click('#btn-main');
+      await q.waitForTimeout(250); } };
+    await bis(2);
+    let l=await lage();
+    ok(l.idx===2 && l.main==='Spur zeigen' && l.nebel && l.sand && !l.wahl.length, 'Station 3: erst liegt Sand über der Spur, Knopf „Spur zeigen“ '+JSON.stringify({m:l.main,n:l.nebel,s:l.sand}));
+    await q.click('#btn-main'); await q.waitForTimeout(300); l=await lage();
+    ok(l.spur==='zeigen' && !l.nebel && l.riesig, 'Station 3: die runde, riesige Spur ist zu sehen');
+    await q.waitForTimeout(3300); await q.waitForTimeout(1500); l=await lage();
+    ok(l.spur==='wahl' && l.nebel && l.sand && l.wahl.join(',')==='zehen,winzig,riesig' && l.nochmal==='Noch mal zeigen', 'Station 3: nach 3 Sekunden fegt Sand darüber, drei Spuren zum Antippen und „Noch mal zeigen“');
+    ok(l.namen==='Drei spitze Zehen|Winzig klein|Rund und riesig' && l.klein>=44 && !l.quer, 'Station 3: die drei Spuren mit Namen, jede mindestens 44 px groß, nichts ragt über den Rand ('+Math.round(l.klein)+' px)');
+    ok(!/Nebel|undefined/.test(l.text) && !FREMD.test(l.text), 'Station 3: kein Wort „Nebel“, nichts aus einem anderen Thema');
+    await q.click('#choices .choice[data-id="winzig"]'); await q.waitForTimeout(200); l=await lage();
+    ok(l.step===0 && /winzige Spur/.test(l.say), 'Station 3: falsche Spur, die Professorin sagt etwas dazu');
+    await q.click('#choices [data-spur-nochmal]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.spur==='zeigen' && l.riesig, 'Station 3: „Noch mal zeigen“ zeigt die Spur wieder');
+    await q.waitForTimeout(3300); l=await lage();
+    ok(l.spur==='wahl' && l.wahl.length===3, 'Station 3: danach wieder die Wahl');
+    await q.click('#choices .choice[data-id="riesig"]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.step===1 && l.main==='Gefunden!' && /rund und riesig/.test(l.say) && /steckt Farnblatt 3/.test(l.text), 'Station 3: richtig, weiter mit „Gefunden!“, Farnblatt 3 steckt am Baum oder Zaun');
+    await bis(3);
+    await q.waitForSelector('#choices .choice[data-id="keiner"]', {timeout:5000}).catch(()=>{});
+    l=await lage();
+    ok(l.idx===3 && l.wahl.join(',')==='flatter,rumms,fips,keiner' && !l.main && l.klein>=44 && !l.quer, 'Station 4: Flatter, Rumms, Fips und „Keiner von denen“ zum Antippen'+(l.wahl.length?'':' ('+JSON.stringify({ph:l.ph,i:l.idx,s:l.step,m:l.main,w:l.wahl})+')'));
+    await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(200); l=await lage();
+    ok(l.step===0 && /erst alle drei/.test(l.say), 'Station 4: „Keiner“ geht erst, wenn alle drei angetippt sind');
+    for(const [id,w] of [['flatter','Fische'],['rumms','zerbrochen'],['fips','zu klein']]){ await q.click('#choices .choice[data-id="'+id+'"]'); await q.waitForTimeout(200); l=await lage(); ok(new RegExp(w).test(l.say), 'Station 4: '+id+' – ein Satz, warum er es nicht war'); }
+    await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(300); l=await lage();
+    ok(l.step===1 && l.main==='Wir laufen wie Langhälse!' && /liegt Farnblatt 4/.test(l.text), 'Station 4: danach gelöst, weiter mit „Wir laufen wie Langhälse!“');
+    await q.context().close();
+  }
+
+  // 9. Station 6 und 7 in „digital“ (UNICORN-282): das Ei taucht in der Lupe auf, die Kinder tippen sieben Farnblätter ins Nest
+  {
+    const d6=tour.stationen[5].digital, d7=tour.stationen[6].digital.steps[0];
+    ok(d6.finden && d6.finden.pic==='ei' && d6.pic==='hecke' && !tour.stationen[5].finden && d7.tippen && d7.tippen.pic==='nest' && d7.tippen.teile===7 && !tour.stationen[6].steps[0].tippen, 'Ei finden und Nest tippen stehen nur in „digital“');
+    const auf=async (mat, zustand)=>{ const q=await neu(); await q.addInitScript(()=>{ try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
+      await q.goto(B+'recht.js');
+      await q.evaluate(([pl, sp, mat, zu])=>{ localStorage.clear(); localStorage.setItem('sj.plan.dino', JSON.stringify(pl));
+        if(mat) localStorage.setItem('sj.party.dino', JSON.stringify({thema:'dino', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00', material:mat}));
+        localStorage.setItem(sp+'.v1', JSON.stringify(Object.assign({points:pl.stationen.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', step:0}, zu))); }, [PLAN, tour.speicher, mat, zustand]);
+      await q.goto(B+'spiel.html?thema=dino'); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(1000); return q; };
+    const knopf=q=>q.evaluate(()=>{ const k=document.getElementById('btn-main'); return k.hidden ? '' : k.textContent; });
+    const bildName=q=>q.evaluate(()=>(document.querySelector('#mirror-pic > svg')||{getAttribute:()=>''}).getAttribute('aria-label'));
+    let q=await auf('digital', {idx:5, phase:'scene'});
+    ok(await q.evaluate(()=>__zs.spiegel().finden) && /Hecke/.test(await bildName(q)) && await knopf(q)==='Ei gefunden!', 'Station 6 digital: erst die Hecke, der Knopf „Ei gefunden!“ ist von Anfang an da ('+await bildName(q)+')');
+    ok(/seht ihr euch mit der Lupe um/.test(await q.evaluate(()=>document.body.innerText)), 'Station 6 digital: Aufgabe „mit der Lupe umsehen“');
+    await q.waitForFunction(()=>/Dino-Ei/.test((document.querySelector('#mirror-pic > svg')||{getAttribute:()=>''}).getAttribute('aria-label')), null, {timeout:9000}).catch(()=>{});
+    ok(/Dino-Ei/.test(await bildName(q)) && await q.evaluate(()=>__zs.state().fund)==='5.0', 'Station 6 digital: ohne Kamera taucht das Ei nach kurzer Zeit von selbst auf ('+await bildName(q)+')');
+    await q.reload(); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(700);
+    ok(/Dino-Ei/.test(await bildName(q)), 'Station 6 digital: nach Neuladen ist das Ei noch da');
+    await q.context().close();
+    q=await auf('', {idx:5, phase:'scene'});
+    ok(!(await q.evaluate(()=>__zs.spiegel().finden)) && /Dino-Ei/.test(await bildName(q)), 'Station 6 echt: kein Suchen in der Lupe, das Bild zeigt gleich das Ei');
+    await q.context().close();
+    q=await auf('digital', {idx:6, phase:'scene', step:0});
+    const nest=()=>q.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.nest-bau'); if(!s) return null; const m=document.getElementById('mirror').getBoundingClientRect(), R=m.width/2;
+      const drin=[...s.querySelectorAll('.farn, .main')].every(e=>{ const r=e.getBoundingClientRect(); return Math.hypot(r.left+r.width/2-m.left-R, r.top+r.height/2-m.top-R)<=R; });
+      return {blaetter:s.querySelectorAll('.farn').length, fertig:s.classList.contains('fertig'), name:s.getAttribute('aria-label'), drin}; });
+    let k=await nest();
+    ok(!!k && k.blaetter===0 && !k.fertig && await knopf(q)==='Farnblatt legen' && await q.evaluate(()=>__zs.spiegel().tippen), 'Station 7 digital: das Ei liegt noch ohne Nest in der Lupe, Knopf „Farnblatt legen“ '+JSON.stringify(k));
+    await q.evaluate(()=>document.getElementById('mirror').click()); await q.waitForTimeout(250); k=await nest();
+    ok(!!k && k.blaetter===1 && /1 von 7/.test(k.name) && await q.evaluate(()=>!__zs.boegen().sieben), 'Ein Tipp auf die Lupe: ein Farnblatt liegt im Nest, Farnblatt 7 zählt noch nicht');
+    await q.reload(); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(700); k=await nest();
+    ok(!!k && k.blaetter===1, 'Nach Neuladen liegt das Farnblatt noch im Nest');
+    for(let i=0;i<6;i++){ await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(200); }
+    k=await nest();
+    ok(!!k && k.blaetter===7 && k.fertig && k.drin && await knopf(q)==='Das Nest ist fertig' && await q.evaluate(()=>!!__zs.boegen().sieben), 'Nach sieben Tipps liegen alle Farnblätter um das Ei, alles liegt in der Lupe, Knopf „Das Nest ist fertig“ '+JSON.stringify(k));
+    const t=await q.evaluate(()=>document.body.innerText);
+    ok(!/undefined/.test(t) && !FREMD.test(t), 'Station 7 digital: kein „undefined“, kein Wort aus einem anderen Thema');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(300);
+    ok(await q.evaluate(()=>__zs.state().step)===1 && await knopf(q)==='Das Ei ist warm', 'Danach geht es weiter zum Wärmen');
+    await q.context().close();
+    q=await auf('', {idx:6, phase:'scene', step:0});
+    ok(!(await q.evaluate(()=>__zs.spiegel().tippen)) && await knopf(q)==='Das Nest ist fertig' && /sieben Farnblättern/.test(await bildName(q)), 'Station 7 echt: kein Tippen, die Kinder legen die echten Farnblätter');
+    await q.context().close();
   }
 
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));

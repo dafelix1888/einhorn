@@ -36,8 +36,8 @@
   "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, Kissen oder Handtücher und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
   "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Kissen oder Handtücher und ein Vorausgeher", "bild": "drinnen", "st": {
    "1": { "wo": "Flur", "task": "Im Flur liegen Kissen als Spuren. Alle springen von Kissen zu Kissen. Am Ende liegt Farnblatt 2. Sind alle da, „Alle sind da“ tippen." },
-   "2": { "wo": "Kinderzimmer", "task": "Die Kinder zeigen auf die runde, riesige Spur. An der Tür steckt Farnblatt 3. Dann „Das ist unsere Spur!“ tippen." },
-   "3": { "wo": "Küche", "task": "Die Kinder rufen, wer so groß sein könnte. Dann laufen alle mit langem Hals (ein Arm nach oben) bis ins nächste Zimmer. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen." },
+   "2": { "wo": "Kinderzimmer", "dann": "Die Kinder suchen an der Tür. Dort steckt Farnblatt 3. Dann „Gefunden!“ tippen." },
+   "3": { "wo": "Küche", "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis ins nächste Zimmer. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen." },
    "4": { "wo": "Wohnzimmer" },
    "5": { "wo": "Unter dem Tisch", "task": "Auf Zehenspitzen schleichen und das große Dino-Ei suchen: Es liegt unter dem Tisch. Daneben liegt Farnblatt 6. Das Ei bleibt noch zu und kommt mit. Dann „Ei gefunden!“ tippen." },
    "6": { "wo": "Letzter Raum, Platz für das Nest" }
@@ -84,19 +84,31 @@
   {
    "name": "Welche Spur?",
    "wo": "An einem Baum oder Zaun",
-   "kind": "plain",
+   "kind": "wahl",
    "arc": "drei",
-   "pic": "spuren",
+   "pic": "riesig",
+   "namenOffen": true,
    "seek": "Hier laufen viele Spuren durcheinander. Rechts lang! Nein, links. Ach, ihr wisst es besser.",
    "title": "Welche Spur?",
-   "say": "Schaut in meine Lupe: drei Spuren! Eine mit drei spitzen Zehen, eine winzig kleine und eine runde, riesige. Welche ist unsere? Zeigt alle mit dem Finger darauf!",
-   "task": "Die Kinder zeigen auf die runde, riesige Spur. Am Baum oder Zaun steckt Farnblatt 3. Dann „Das ist unsere Spur!“ tippen.",
-   "go": "Das ist unsere Spur!",
+   "say": "Meine Lupe zeigt euch unsere Spur, aber nur ganz kurz. Dann fegt der Wind Sand darüber! Schaut genau hin.",
+   "frage": "Alle Kinder vor die Lupe holen. Schauen alle hin, „Spur zeigen“ tippen. Die Spur ist 3 Sekunden zu sehen, dann fegt Sand darüber.",
+   "frageWahl": "Ein Kind tippt auf die Spur, die sie gesehen haben. Vergessen? „Noch mal zeigen“ tippen.",
+   "merken": { "sekunden": 3, "zeigenGo": "Spur zeigen", "nochmalGo": "Noch mal zeigen", "vergleich": "Der Sand ist da! Welche Spur habt ihr gesehen? Tippt sie in meiner Lupe an." },
+   "optionen": [
+    { "id": "zehen", "name": "Drei spitze Zehen", "nein": "Drei spitze Zehen? Hmm, das glaube ich nicht. Schaut noch mal genau!" },
+    { "id": "winzig", "name": "Winzig klein", "nein": "So eine winzige Spur? Nein, unsere war viel größer. Ich zeige sie euch noch mal!" },
+    { "id": "riesig", "name": "Rund und riesig", "ja": true }
+   ],
+   "after": "Richtig, rund und riesig! Das ist unsere Spur. Sucht jetzt das Farnblatt. Es steckt ganz in der Nähe.",
+   "go": "Gefunden!",
+   "dann": "Die Kinder suchen am Baum oder Zaun. Dort steckt Farnblatt 3. Dann „Gefunden!“ tippen.",
    "ort": { "typ": "zaun", "anteil": 0.32 },
    "ansage": "Die Spuren kreuzen sich {an}.",
-   "planer": { "was": "Die Lupe zeigt drei Spuren. Die Kinder finden die runde, riesige. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt." },
+   "planer": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt." },
    "digital": {
-    "task": "Die Kinder zeigen auf die runde, riesige Spur. Dann „Das ist unsere Spur!“ tippen, Farnblatt 3 kommt in die Lupe.",
+    "after": "Richtig, rund und riesig! Das ist unsere Spur. Zeigt mit den Armen, wie groß sie ist! Dann kommt das nächste Farnblatt in meine Lupe.",
+    "go": "So groß!",
+    "dann": "Alle zeigen mit den Armen, wie groß die Spur ist. Dann „So groß!“ tippen, Farnblatt 3 kommt in die Lupe.",
     "a": { "wo": "Ruhige Stelle am Weg" }
    },
    "kauf": {}
@@ -104,20 +116,29 @@
   {
    "name": "Wer war das?",
    "wo": "An einer Wegkreuzung",
-   "kind": "plain",
+   "kind": "wahl",
    "arc": "vier",
    "pic": "verdaechtige",
+   "namenOffen": true,
    "seek": "Spürt ihr das? Es wird wärmer. Wir kommen näher!",
    "title": "Wer war das?",
-   "say": "Drei Verdächtige! Flatter, Rumms und Fips. Flatter trägt nur Fische. Rumms stößt alles um, bei ihm wäre mein Ei längst zerbrochen. Und Fips ist viel zu klein für so ein Ei. Wer hat runde, riesige Füße? Keiner von denen! Hmm. Ruft mal: Wer könnte so groß sein?",
-   "say2": "Und jetzt laufen alle mit langem Hals: einen Arm ganz nach oben! Bis zur nächsten Ecke.",
-   "task": "Die Kinder rufen, wer so groß sein könnte. Dann laufen alle mit langem Hals (ein Arm nach oben) bis zur nächsten Ecke. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen.",
+   "say": "Drei Verdächtige! Flatter, Rumms und Fips. Tippt jeden einmal an. Wer hat runde, riesige Füße?",
+   "frage": "Ein Kind tippt nacheinander auf die drei Verdächtigen. Die Professorin sagt, warum es keiner war. Danach „Keiner von denen“ antippen.",
+   "alleZuerst": "Moment! Tippt erst alle drei Verdächtigen an.",
+   "optionen": [
+    { "id": "flatter", "name": "Flatter", "nein": "Flatter trägt nur Fische. Ein Ei ist ihm viel zu schwer!" },
+    { "id": "rumms", "name": "Rumms", "nein": "Rumms stößt alles um. Bei ihm wäre mein Ei längst zerbrochen!" },
+    { "id": "fips", "name": "Fips", "nein": "Fips ist viel zu klein für so ein großes Ei. Er war es nicht!" },
+    { "id": "keiner", "name": "Keiner von denen", "ja": true }
+   ],
+   "after": "Keiner von denen! Hmm. Ruft mal: Wer könnte so groß sein? Und jetzt laufen alle mit langem Hals: einen Arm ganz nach oben! Bis zur nächsten Ecke.",
    "go": "Wir laufen wie Langhälse!",
+   "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis zur nächsten Ecke. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen.",
    "ort": { "typ": "kreuzung", "anteil": 0.5 },
    "ansage": "Die drei Verdächtigen warten {an}.",
-   "planer": { "was": "In der Lupe stehen drei Verdächtige, keiner hat so große Füße. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt." },
+   "planer": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt." },
    "digital": {
-    "task": "Die Kinder rufen, wer so groß sein könnte. Dann laufen alle mit langem Hals (ein Arm nach oben) ein Stück weiter. Dann „Wir laufen wie Langhälse!“ tippen, Farnblatt 4 kommt in die Lupe."
+    "dann": "Alle laufen mit langem Hals (ein Arm nach oben) ein Stück weiter. Dann „Wir laufen wie Langhälse!“ tippen, Farnblatt 4 kommt in die Lupe."
    },
    "kauf": {}
   },
@@ -157,7 +178,9 @@
    "ansage": "Es piepst {an}.",
    "planer": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Daneben liegt Farnblatt 6. Das Ei kommt mit zum letzten Ort.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.", "versteck": "Großes Dino-Ei mit den kleinen Dinos darin" },
    "digital": {
-    "task": "Alle schleichen zehn Schritte auf Zehenspitzen und schauen dann in die Lupe: Dort liegt das Ei. Dann „Ei gefunden!“ tippen, Farnblatt 6 kommt in die Lupe."
+    "pic": "hecke",
+    "finden": { "pic": "ei", "nach": 6 },
+    "task": "Alle schleichen zehn Schritte auf Zehenspitzen. Dann seht ihr euch mit der Lupe um: Das Ei taucht im Bild auf. Dann „Ei gefunden!“ tippen, Farnblatt 6 kommt in die Lupe."
    },
    "kauf": {}
   },
@@ -177,7 +200,7 @@
    "planer": { "was": "Die Kinder bauen aus sieben Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft. Im Ei liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs." },
    "digital": {
     "steps": [
-     { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "dann": "Alle schauen in die Lupe: Die sieben Farnblätter liegen rund um das Ei. Dann „Das Nest ist fertig“ tippen." },
+     { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "tippen": { "pic": "nest", "teile": 7, "go": "Farnblatt legen" }, "dann": "Jedes Kind tippt einmal auf die Lupe. Mit jedem Tipp legt sich ein Farnblatt um das Ei. Liegen alle sieben, „Das Nest ist fertig“ tippen." },
      { "title": "Wärmen", "pic": "warm", "say": "Jetzt wärmen wir das Ei. Reibt eure Hände, bis sie ganz warm sind. Und dann haltet sie ganz nah an das Ei!", "go": "Das Ei ist warm", "dann": "Alle reiben die Hände und halten sie über die Lupe. Dann „Das Ei ist warm“ tippen." },
      { "title": "Pieps schlüpft", "pic": "pieps", "say": "Es wackelt! Es knackt! Da ist Pieps! Und Pieps sagt: Pieps! Ist das warm hier! Mama Langhals brummt ganz zufrieden.", "go": "Pieps ist da!", "dann": "Pieps schlüpft in der Lupe. Alle rufen „Hallo, Pieps!“. Dann „Pieps ist da!“ tippen." }
     ]
@@ -270,7 +293,7 @@
   "w1": { "a": [["Tun", "Mit großen Schritten zu den Spuren laufen"]], "c": [["Tun", "In den Flur gehen"]] },
   "1.0": { "a": [["Tun", "Von Kreide-Spur zu Kreide-Spur springen"], ["Finden", "Farnblatt 2 am Ende"], ["Weiter", "„Alle sind da“ tippen"]], "c": [["Tun", "Von Kissen zu Kissen springen"], ["Finden", "Farnblatt 2 am Ende"], ["Weiter", "„Alle sind da“ tippen"]] },
   "w2": { "a": [["Tun", "Weiterlaufen, gleich kreuzen sich viele Spuren"]] },
-  "2.0": { "a": [["Tun", "Auf die runde, riesige Spur zeigen"], ["Finden", "Farnblatt 3 am Baum oder Zaun"], ["Weiter", "„Das ist unsere Spur!“ tippen"]], "c": [["Tun", "Auf die runde, riesige Spur zeigen"], ["Finden", "Farnblatt 3 an der Tür"], ["Weiter", "„Das ist unsere Spur!“ tippen"]] },
+  "2.0": { "a": [["Finden", "Farnblatt 3 am Baum oder Zaun"], ["Weiter", "„Gefunden!“ tippen"]], "c": [["Finden", "Farnblatt 3 an der Tür"], ["Weiter", "„Gefunden!“ tippen"]] },
   "w3": { "a": [["Entdecken", "Es wird wärmer"]] },
   "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Finden", "Farnblatt 4 an der Ecke"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"]], "c": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals ins nächste Zimmer laufen"], ["Finden", "Farnblatt 4 dort"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"]] },
   "w4": { "a": [["Tun", "Zur Lava laufen"]] },
@@ -314,15 +337,15 @@
     "w1": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Mit großen Schritten weiterlaufen"]], "c": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "In den Flur gehen"]] },
     "1.0": { "a": [["Tun", "Sieben Riesen-Schritte machen und laut zählen"], ["Weiter", "„Alle sind da“ tippen"], ["Bekommen", "Farnblatt 2 kommt in die Lupe"]] },
     "w2": { "a": [["Tun", "Weiterlaufen, gleich kreuzen sich viele Spuren"]] },
-    "2.0": { "a": [["Tun", "Auf die runde, riesige Spur zeigen"], ["Weiter", "„Das ist unsere Spur!“ tippen"], ["Bekommen", "Farnblatt 3 kommt in die Lupe"]] },
+    "2.0": { "a": [["Tun", "Mit den Armen zeigen, wie groß die Spur ist"], ["Weiter", "„So groß!“ tippen"], ["Bekommen", "Farnblatt 3 kommt in die Lupe"]] },
     "w3": { "a": [["Entdecken", "Es wird wärmer"]] },
     "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"], ["Bekommen", "Farnblatt 4 kommt in die Lupe"]] },
     "w4": { "a": [["Tun", "Zur Lava laufen"]] },
     "4.0": { "a": [["Tun", "Über Pflastersteine, Fugen oder Schatten hüpfen, nur auf Gehweg oder Wiese"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]], "c": [["Tun", "Über Teppich, Fliesen oder Türschwellen hüpfen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]] },
     "w5": { "a": [["Tun", "Leise schleichen"]] },
-    "5.0": { "a": [["Tun", "Zehn Schritte schleichen, dann in die Lupe schauen"], ["Weiter", "„Ei gefunden!“ tippen"], ["Bekommen", "Farnblatt 6 kommt in die Lupe"]] },
+    "5.0": { "a": [["Tun", "Zehn Schritte schleichen, dann mit der Lupe umsehen"], ["Finden", "Das Ei taucht in der Lupe auf"], ["Weiter", "„Ei gefunden!“ tippen"], ["Bekommen", "Farnblatt 6 kommt in die Lupe"]] },
     "w6": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Zum letzten Ort laufen"]] },
-    "6.0": { "a": [["Tun", "In der Lupe das Nest ansehen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
+    "6.0": { "a": [["Tun", "Jedes Kind tippt einmal auf die Lupe, je Tipp ein Farnblatt"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
     "6.1": { "a": [["Tun", "Hände reiben und über die Lupe halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
     "6.2": { "a": [["Rufen", "„Hallo, Pieps!“"], ["Weiter", "„Pieps ist da!“ tippen"]] },
     "ende": { "a": [["Tun", "Alle winken Pieps und tippen auf die Lupe, bis fünf Herzen im Nest sind"], ["Dann", "Die Urkunde kommt in der Lupe"], ["Rufen", "„Zusammen ist es am wärmsten!“"], ["Weiter", "Nach dem Snack „Heimweg starten“"]] },
