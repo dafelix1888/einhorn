@@ -76,6 +76,7 @@ Vorlage: `app/themen/probe/tour.json` (klein) oder `app/themen/einhorn/tour.json
 ## Grenzen
 
 - Namens-Sätze (`namenSaetze`) und Erzähler brauchen Aufnahmen (ElevenLabs).
+- Aufnahme-Liste und Schätzung vor dem Aufnehmen (UNICORN-246): `stimmen/rollen-<id>.json` anlegen (Vorlage: `stimmen/rollen-piraten.json`, `voice_id` darf noch leer sein), dann `node stimmen/erzeugen.mjs --thema <id> --liste` (alle Sätze der Grundfassung mit Rolle) und `--neu` (Anzahl und Zeichen; ein Zeichen kostet etwa einen Guthaben-Punkt). Beides kostet nichts. Erzeugt wird für andere Themen als das Einhorn noch nicht (Stimme, Zieldatei und Pakete fehlen, UNICORN-266). Die Sätze der Fassungen `digital` und `kauf` stehen noch nicht in der Liste. Test: `tests/stimmen-thema.test.cjs`.
 
 ## Prüfen
 
