@@ -90,6 +90,93 @@
     var s=sitzung(); schreib(SITZUNG, null); gaesteVergessen();
     if(s) anfrage('/auth/v1/logout', {method:'POST', token:s.access_token})['catch'](function(){});
   }
+  // ---------- Abmelden räumt auf (UNICORN-296) ----------
+  // Abgemeldet soll das Gerät nicht mehr aussehen wie angemeldet. Darum: erst sichern, dann vom Gerät entfernen.
+  //  * Eigene Party mit Route: noch einmal ins Konto speichern. Klappt das, verschwinden Party und Route vom Gerät.
+  //  * Wichtel: mit dem Konto abgleichen. Klappt das, verschwinden Auswahl und gespielte Geschichten vom Gerät.
+  //  * Alles andere bleibt: nie gesicherte Party, Route ohne Party, Party aus einem fremden Link, und alles,
+  //    was sich gerade nicht sichern lässt (kein Netz, Server klemmt). Es geht nie etwas verloren.
+  // Beim Anmelden holen holen() und wichtelZurueck() alles wieder.
+  function skript(name, da){                           // party.js oder wichtel-kern.js nachladen, wo die Seite sie nicht hat
+    if(da()) return Promise.resolve(true);
+    return new Promise(function(fertig){
+      try{ var e=document.createElement('script'); e.src=name; e.onload=function(){ fertig(!!da()); }; e.onerror=function(){ fertig(false); }; document.head.appendChild(e); }
+      catch(x){ fertig(false); }
+    });
+  }
+  function hoechstens(p, ms){                          // hängt das Netz, bleibt es beim Gerät
+    return new Promise(function(fertig){ var u=setTimeout(function(){ fertig(false); }, ms);
+      p.then(function(w){ clearTimeout(u); fertig(w); }, function(){ clearTimeout(u); fertig(false); }); });
+  }
+  function partyThemen(){
+    var l=[]; try{ for(var i=0;i<localStorage.length;i++){ var m=/^sj\.party\.([a-z0-9-]+)$/.exec(localStorage.key(i)||''); if(m) l.push(m[1]); } }catch(e){}
+    return l;
+  }
+  function eigeneGesichert(th, ich){                   // eigene Party, die schon einmal in diesem Konto lag
+    var p=lies('sj.party.'+th);
+    return !!(p && p.thema===th && !p.fremd && p.server && p.server.id && ich && (!p.server.owner || p.server.owner===ich));
+  }
+  function partySichern(th){
+    return skript('party.js', function(){ return !!root.Party; }).then(function(da){
+      if(!da) return false;
+      clearTimeout(uhr[th]);
+      return sync(th, true).then(function(w){ return w===true; }, function(){ return false; });
+    });
+  }
+  function wichtelBegonnen(){ var w=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[]; return !!(w && (+w.schritt>0 || w.nr)) || g.length>0; }
+  function wichtelDa(){ return !!lies('sj.wichtel') || (lies('sj.wichtel.gespielt')||[]).length>0; }
+  function wichtelSichern(){                           // true = der Stand vom Gerät liegt im Konto
+    return skript('wichtel-kern.js', function(){ return !!(root.WichtelKern && root.WichtelKern.abgleich); }).then(function(da){
+      if(!da) return false;
+      var W=root.WichtelKern, lokal={wahl:lies('sj.wichtel'), gespielt:lies('sj.wichtel.gespielt')||[], zeit:+lies('sj.wichtel.zeit')||0};
+      var fam=lies('sj.wichtel.familie'), pr=lies('sj.wichtel.pruefung'); if(fam) lokal.familie=fam; if(pr) lokal.pruefung=pr;
+      return wichtelHolen().then(function(z){
+        var r=W.abgleich(lokal, z); if(!r.hochladen) return true;
+        var d=r.daten, t=W.termine ? W.termine(d.wahl) : null; if(t) d.termine=t;   // für die Erinnerung am Vorabend (UNICORN-139)
+        return wichtelSpeichern(d).then(function(){ return true; });
+      }).then(function(w){ return w; }, function(){ return false; });
+    });
+  }
+  // Nach dem Anmelden: Wichtel-Stand aus dem Konto holen, wenn auf dem Gerät keiner liegt (sonst gleicht die Wichtel-Seite ab).
+  function wichtelZurueck(){
+    if(wichtelDa()) return Promise.resolve(false);
+    return wichtelHolen().then(function(z){
+      var d=z && z.daten; if(!d || !((d.wahl && d.wahl.nr) || (d.gespielt||[]).length)) return false;
+      if(wichtelDa()) return false;
+      if(d.wahl) schreib('sj.wichtel', d.wahl);
+      schreib('sj.wichtel.gespielt', d.gespielt||[]); schreib('sj.wichtel.zeit', +d.zeit||null); schreib('sj.wichtel.erinnern', !!z.erinnern);
+      return true;
+    }, function(){ return false; });
+  }
+  // Liefert {weg:[…], bleibt:[…]}: was vom Gerät verschwunden ist und was dort geblieben ist ('party:einhorn', 'wichtel').
+  function abmeldenAufraeumen(){
+    var s=sitzung(), erg={weg:[], bleibt:[]};
+    if(!s || !aktiv()){ abmelden(); return Promise.resolve(erg); }
+    var themen=partyThemen().filter(function(th){ var p=lies('sj.party.'+th); return p && !p.fremd; });
+    var jobs=themen.map(function(th){
+      if(!eigeneGesichert(th, s.id)){ erg.bleibt.push('party:'+th); return Promise.resolve(); }
+      return hoechstens(partySichern(th), 8000).then(function(okay){
+        if(!okay || !sitzung()){ erg.bleibt.push('party:'+th); return; }
+        ['sj.party.','sj.plan.','sj.link.','sj.konto.stand.'].forEach(function(k){ schreib(k+th, null); });
+        erg.weg.push('party:'+th);
+      });
+    });
+    if(wichtelDa()) jobs.push(hoechstens(wichtelSichern(), 8000).then(function(okay){
+      if(!okay || !sitzung()){ erg.bleibt.push('wichtel'); return; }
+      ['sj.wichtel','sj.wichtel.gespielt','sj.wichtel.zeit','sj.wichtel.erinnern'].forEach(function(k){ schreib(k, null); });
+      erg.weg.push('wichtel');
+    }));
+    return Promise.all(jobs).then(function(){ abmelden(); return erg; }, function(){ abmelden(); return erg; });
+  }
+  // Abgemeldet und trotzdem etwas Eigenes auf dem Gerät? Dann zeigt die Übersicht „Nur auf diesem Gerät“.
+  function nurHier(){
+    if(!aktiv() || sitzung()) return false;
+    var da=wichtelBegonnen();
+    try{ for(var i=0;i<localStorage.length && !da;i++){ var k=localStorage.key(i)||'';
+      if(/^sj\.plan\.[a-z0-9-]+$/.test(k)) da=true;
+      else if(/^sj\.party\.[a-z0-9-]+$/.test(k)){ var p=lies(k); da=!!(p && !p.fremd); } } }catch(e){}
+    return da;
+  }
   // Anmelde-Link aus der Mail (gleicher Browser): Tokens stehen im #-Teil der Adresse
   function linkAusMail(){
     if(!aktiv() || !/access_token=/.test(location.hash)) return null;
@@ -510,6 +597,8 @@
   }
   function angemeldetWeiter(thema){
     return holen()['catch'](function(){ return 0; }).then(function(n){ return sync(thema, true).then(function(){ return n; }, function(){ return n; }); })
+      // Wichtel (UNICORN-296): liegt einer auf dem Gerät, ins Konto damit; sonst den aus dem Konto holen (nach dem Abmelden wieder da)
+      .then(function(n){ return (wichtelDa() ? hoechstens(wichtelSichern(), 8000) : wichtelZurueck()).then(function(){ return n; }, function(){ return n; }); })
       .then(function(n){ zeichnen(thema); melden({art:'angemeldet', thema:thema, geholt:n}); });
   }
 
@@ -742,7 +831,18 @@
     var a=b.getAttribute('data-konto');
     if(a==='anmelden'){ bereit(th); return; }
     if(a==='eigene'){ b.disabled=true; if(dlg && dlg.open) dlg.close(); eigeneOeffnen(th); return; }
-    if(a==='abmelden'){ if(confirm('Abmelden? Die Party bleibt auf diesem Gerät und auf dem Server.')){ abmelden(); zeichnen(th); melden({art:'abgemeldet', thema:th}); } return; }
+    if(a==='abmelden'){
+      if(b.disabled || !confirm('Abmelden? Was im Konto gesichert ist, verschwindet von diesem Gerät. Nach dem Anmelden ist es wieder da.')) return;
+      b.disabled=true; b.textContent='Wird abgemeldet …';
+      abmeldenAufraeumen().then(function(erg){
+        zeichnen(th); melden({art:'abgemeldet', thema:th, weg:erg.weg, bleibt:erg.bleibt});
+        if(bereichOffen && dlg && dlg.open){
+          var k=dlg.querySelector('.mb h2');
+          if(k) k.insertAdjacentHTML('afterend', '<p class="mb-ok" role="status">'+(erg.bleibt.length ? 'Abgemeldet. Was noch nicht im Konto lag, bleibt auf diesem Gerät.' : 'Abgemeldet.')+'</p>');
+        }
+      });
+      return;
+    }
     var r=b.getAttribute('data-konto-neu');
     if(r && confirm('Neuen Link erzeugen? Der alte geht dann nicht mehr.')){
       b.disabled=true; neuerLink(th, r).then(function(){ melden({art:'neuer-link', thema:th, rolle:r}); }, function(){ b.disabled=false; melden({art:'fehler', thema:th}); });
@@ -752,13 +852,18 @@
   var mailLink=null, mailLinkGenutzt=false;
   try{ mailLink=linkAusMail(); }catch(e){}
   // Kommt jemand über den Mail-Link auf einer Seite an, die danach nicht selbst speichert (Spiel, Planer): Party trotzdem sichern.
+  // Nach dem Abmelden liegt nichts Gesichertes mehr auf dem Gerät (UNICORN-296): auch auf diesem Weg zurückholen.
+  if(mailLink) mailLink.then(function(s){
+    if(!s) return;
+    holen()['catch'](function(){ return 0; }).then(function(n){ return wichtelZurueck().then(function(w){ if(n || w) melden({art:'geholt', geholt:n}); }); })['catch'](function(){});
+  }, function(){});
   if(mailLink) mailLink.then(function(){ setTimeout(function(){
     if(mailLinkGenutzt || !root.Party) return;
     var th=(new URLSearchParams(location.search).get('thema')||'').replace(/[^a-z0-9-]/gi,''); if(th) sync(th, true)['catch'](function(){});
   }, 1500); }, function(){});
 
   root.Konto={eigeneOeffnen:eigeneOeffnen, fremdHinweis:fremdHinweis, notweg:notweg, mkMelden:mkMelden, aktiv:aktiv, angemeldet:angemeldet, sitzung:sitzung, bereit:bereit, sync:sync, merken:merken, holen:holen, neuerLink:neuerLink,
-    serverLoeschen:serverLoeschen, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden,
+    serverLoeschen:serverLoeschen, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
     feedbackGeben:feedbackGeben, feedbackLesen:feedbackLesen, bereich:bereich, meinung:meinung, wertGeben:wertGeben,
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,

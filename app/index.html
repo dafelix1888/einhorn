@@ -41,6 +41,9 @@ a{color:inherit}
 /* Start */
 .inhalt{padding:20px 24px 40px}
 .gruss{font-size:1.9rem;font-weight:800;margin:4px 0 14px}
+.nur-hier{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--raum-3);margin:0 0 18px}
+.nur-hier span{flex:1 1 240px;min-width:0;color:var(--leise)} .nur-hier b{display:block;color:var(--text)}
+.handy .nur-hier{margin:0}
 h2.abschnitt{font-size:1.45rem;margin:30px 0 14px}
 /* Fahrplan (UNICORN-287): Karte eines spielbaren Abenteuers mit seinen Schritten darunter. Jeder Schritt ist ein Direktlink. */
 .fp-karte{background:var(--karte);border:1px solid var(--linie);border-radius:14px;margin:0 0 14px;min-width:0;overflow:hidden}
@@ -503,7 +506,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     var l=THEMEN.filter(passt).filter(function(t){ return !inSaison(t); }), da=l.filter(verfuegbar), bald=l.filter(function(t){ return !verfuegbar(t); });
     var chips=[['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen'],['3-6','3–6 Jahre'],['6-10','6–10 Jahre']];
     $('haupt').innerHTML='<div class="inhalt'+(suche?' sucht':'')+'">'+handyHtml()+'<div class="desk">'+
-      '<p class="gruss">'+gruss+'</p>'+saisonKarte()+
+      '<p class="gruss">'+gruss+'</p>'+geraetHinweis()+saisonKarte()+
       (!suche ? spielbar.map(produktHtml).join('') : '')+
       (l.length?'<h2 class="abschnitt">Alle Abenteuer</h2>':'')+
       '<div class="chips" style="margin:0 0 18px">'+chips.map(function(c){ return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+'</button>'; }).join('')+'</div>'+
@@ -524,8 +527,14 @@ a.fp:hover{background:var(--hover);color:var(--text)}
   }
   function schrittAnker(id){ return {einladen:'einladung', bestellen:'einkauf'}[id] || 's-'+id; }
   function gaesteStand(id){ var g=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(id) : null; return g ? Konto.gaesteKurz(g) : ''; }
+  // Abgemeldet, aber Eigenes auf dem Gerät (UNICORN-296): sagen, wo es liegt, und das Sichern anbieten.
+  function geraetHinweis(){
+    if(!window.Konto || !Konto.nurHier || !Konto.nurHier()) return '';
+    return '<div class="hinweis nur-hier" role="note"><span><b>Nur auf diesem Gerät</b> Ihr seid nicht angemeldet. Was ihr hier seht, liegt nur in diesem Browser.</span>'+
+      '<button type="button" class="knopf klein leer" data-nur-hier>Anmelden und sichern</button></div>';
+  }
   function handyHtml(){
-    var h='', tp=THEMEN.filter(function(x){ return party(x.id) && TOUR[x.id]; })[0];
+    var h=geraetHinweis(), tp=THEMEN.filter(function(x){ return party(x.id) && TOUR[x.id]; })[0];
     if(tp){
       var pa=party(tp.id), l=Party.aufgaben(pa, TOUR[tp.id], plan(tp.id)), n=Party.naechste(l), fertig=l.filter(function(a){ return a.fertig; }).length, tage=Party.tageBis(pa);
       var status=tage!=null && tage<0 ? 'Gefeiert' : tage===0 ? 'Heute ist es so weit' : !n ? 'Alles bereit' : 'In Planung', gt=gaesteStand(tp.id);
@@ -651,6 +660,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/';
       var k=document.querySelector('#haupt .kachel, #haupt .saison a, #haupt a'); try{ (k||$('haupt')).focus({preventScroll:false}); }catch(x){}
       return; }
+    b=e.target.closest('[data-nur-hier]'); if(b){ Konto.fenster(meinThema(), {titel:'Anmelden und sichern', vorteile:false, text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, kein Passwort.', fertig:'Jetzt liegt es auch im Konto.'}); return; }
     b=e.target.closest('[data-meinung]'); if(b){ if(window.Konto && Konto.meinung) Konto.meinung({wo:'start', sterne:+b.getAttribute('data-meinung'), thema:meinThema()}); return; }
     b=e.target.closest('[data-los]'); if(b){ e.preventDefault(); location.href=zielLink(thema(b.getAttribute('data-los'))); return; }
     b=e.target.closest('[data-merken]'); if(b){ var id=b.getAttribute('data-merken'), l=merkliste(), i=l.indexOf(id); if(i>=0) l.splice(i,1); else l.push(id); try{ localStorage.setItem(MERK, JSON.stringify(l)); }catch(x){} zeigen(); return; }
