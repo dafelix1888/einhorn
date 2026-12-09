@@ -1726,7 +1726,7 @@ function clipsImport(o, nurFehlende){        // Aufnahmen aus einer Datei übern
   if(!o || !o.clips) return 0;
   var n=0;
   Object.keys(o.clips).forEach(function(k){
-    var c=o.clips[k]; if(!c || !c.b64 || !(KEYPOS.hasOwnProperty(k) || /^[kge]\./.test(k))) return;
+    var c=o.clips[k]; if(!c || !c.b64 || !(KEYPOS.hasOwnProperty(k) || /^[kge]\./.test(k) || KEYPOS.hasOwnProperty(k.replace(/\.(digital|kauf)$/, '')))) return;   // auch Sätze der Material-Variante („s2.frage.digital“, UNICORN-270)
     var alt=clips[k];
     if(nurFehlende && alt && (alt.eigen || !c.h || (alt.h===c.h && (alt.rolle || !c.rolle)))) return;   // eigene Aufnahme oder schon dieselbe Fassung
     var neu={type:c.type||'audio/mp4', buf:b64zu(c.b64)};
@@ -1830,7 +1830,11 @@ function erzFuer(i, s){                  // Erzähler für Station i, Schritt s:
 function kakaSatz(){                     // Aufgabe zum aktuellen Schritt, passend zu Erzähler und Variante
   if(state.phase!=='scene') return null;
   if(spurMerken() && state.spur) return null;   // „Wer war das?“: Nebel, Malen, Vergleich sagt nur Funkel (UNICORN-125)
-  if(matHier(state.idx)==='digital' && (EZ.nenntUtensil||[]).indexOf(state.idx+'.'+state.step)>=0) return null;   // digitale Station: Sätze, die ein Utensil nennen, fallen weg (UNICORN-272)
+  if(matHier(state.idx)==='digital' && (EZ.nenntUtensil||[]).indexOf(state.idx+'.'+state.step)>=0){   // digitale Station: Sätze, die ein Utensil nennen, fallen weg (UNICORN-272)
+    var fd=erzFuer(state.idx, state.step), d=erzDigital(fd, state.idx, state.step);   // eigener Satz ohne Utensil, sobald seine Aufnahme da ist (UNICORN-270); bis dahin schweigt der Erzähler
+    if(d && clips[d.key]){ d.fig=fd; return d; }
+    return null;
+  }
   var fig=erzFuer(state.idx, state.step), t=erzSatz(fig, state.idx, state.step, matHier(state.idx)==='digital' ? 'a' : state.variante);   // digital: Sätze der Grundfassung, die für drinnen nennen echte Dinge (UNICORN-273)
   if(t) t.fig=fig; return t;
 }
@@ -2494,6 +2498,19 @@ function erzSatz(fig, i, s, v){           // Satz einer Figur für Station i, Sc
 function erzNein(fig, id){
   if(fig==='kakapups') return KAKA_NEIN[id] ? {key:'k.nein.'+id, text:KAKA_NEIN[id]} : null;
   return NEIN_KERN[id] ? {key:'e.'+fig+'.nein.'+id, text:ERZ[fig].nein+' '+NEIN_KERN[id]} : null;
+}
+// Fassung „digital“ (UNICORN-270): An den Stellen aus „nenntUtensil“ hat der Erzähler einen eigenen Satz ohne Utensil
+// (material.digital.erzaehler). Kakapups: ganzer Satz. Die anderen: Witz, dann Kern oder „Also nochmal: …“.
+function erzDigital(fig, i, s){
+  var D=((TOUR.material||{}).digital||{}).erzaehler, is=i+'.'+s; if(!D) return null;
+  if(fig==='kakapups') return (D.kaka||{})[is] ? {key:'k.s'+is+'.digital', text:D.kaka[is]} : null;
+  var g=((D.gag||{})[fig]||{})[is] || (GAG[fig]||{})[is], kn=(D.kern||{})[is], al=(D.also||{})[is]; if(!ERZ[fig] || !g || (!kn && !al)) return null;
+  return {key:'e.'+fig+'.s'+is+'.digital', text:kn ? g+' '+kn : g+' '+ERZ[fig].also+' '+al};
+}
+function erzDigitalTexte(figuren){       // für den Stimmen-Generator: Sätze der genannten Erzähler in der Fassung „digital“
+  var l=[];
+  (figuren||[]).forEach(function(fig){ (EZ.nenntUtensil||[]).forEach(function(is){ var t=erzDigital(fig, +is.split('.')[0], +is.split('.')[1]); if(t) l.push(t); }); });
+  return l;
 }
 function erzTexte(){                     // alle Sätze der neuen Erzähler, für den Stimmen-Generator
   var l=[];
@@ -3357,7 +3374,7 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={boegen:function(){ return arcsFound(); }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 
