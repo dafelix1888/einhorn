@@ -6,6 +6,8 @@
 //   ELEVENLABS_API_KEY=… node stimmen/erzeugen.mjs
 //   node stimmen/erzeugen.mjs --liste      (nur Sätze und Rollen zeigen, kostet nichts)
 //   node stimmen/erzeugen.mjs --neu        (nur zeigen, welche Sätze neu erzeugt würden, kostet nichts)
+//   node stimmen/erzeugen.mjs --thema piraten --liste   (UNICORN-246: Sätze eines anderen Themas, Rollen aus stimmen/rollen-<thema>.json)
+//   node stimmen/erzeugen.mjs --thema piraten --neu     (Zeichen zählen für die Schätzung; erzeugt wird für andere Themen noch nichts)
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -16,13 +18,20 @@ const WURZEL = new URL('..', import.meta.url).pathname;
 const nurListe = process.argv.includes('--liste');
 const nurNeu = process.argv.includes('--neu');
 const apiKey = process.env.ELEVENLABS_API_KEY;
+const themaArg = process.argv.indexOf('--thema');
+const THEMA = themaArg > 0 ? String(process.argv[themaArg + 1] || '') : 'einhorn';
+const EINHORN = THEMA === 'einhorn';
 if (!nurListe && !nurNeu && !apiKey) fehler('ELEVENLABS_API_KEY fehlt (GitHub: Settings → Secrets and variables → Actions).');
 
+if (!/^[a-z0-9-]+$/.test(THEMA)) { console.error('Fehler: --thema braucht einen Namen, z. B. --thema piraten'); process.exit(1); }
 function fehler(t) { console.error('Fehler: ' + t); if (process.env.GITHUB_ACTIONS) console.log('::error title=Stimmen::' + String(t).replace(/\r?\n/g, ' ')); process.exit(1); }
 const b = (s) => Buffer.from(s, 'base64');
 
 // 1) Tour und Satz-Funktionen des Spiels laden
-const TOUR = JSON.parse(readFileSync(WURZEL + 'app/themen/einhorn/tour.json', 'utf8'));
+if (!existsSync(WURZEL + 'app/themen/' + THEMA + '/tour.json')) fehler('Thema „' + THEMA + '“ gibt es nicht (app/themen/' + THEMA + '/tour.json fehlt).');
+// Andere Themen: bisher nur Liste und Trockenlauf. Zum Erzeugen fehlen Stimme, Zieldatei und Pakete (UNICORN-266).
+if (!EINHORN && !nurListe && !nurNeu) fehler('Für „' + THEMA + '“ geht bisher nur --liste und --neu. Erzeugt wird erst, wenn die Stimmen gewählt sind (UNICORN-266).');
+const TOUR = JSON.parse(readFileSync(WURZEL + 'app/themen/' + THEMA + '/tour.json', 'utf8'));
 const app = readFileSync(WURZEL + 'app/spiel.html', 'utf8');
 
 // 2) Sätze genau so ermitteln wie das Spiel selbst (texte(), kakaTexte(), erzTexte())
@@ -42,7 +51,9 @@ const doppelt = saetze.map((s) => s.key).filter((k, i, l) => l.indexOf(k) !== i)
 if (doppelt.length) fehler('Doppelte Schlüssel: ' + doppelt.join(', '));
 
 // 3) Rollen zuordnen
-const rollen = JSON.parse(readFileSync(WURZEL + 'stimmen/rollen.json', 'utf8'));
+const rollenDatei = EINHORN ? 'stimmen/rollen.json' : 'stimmen/rollen-' + THEMA + '.json';
+if (!existsSync(WURZEL + rollenDatei)) fehler(rollenDatei + ' fehlt: Dort steht, welche Figur welchen Satz spricht.');
+const rollen = JSON.parse(readFileSync(WURZEL + rollenDatei, 'utf8'));
 function rolleFuer(k) {
   for (const [r, keys] of Object.entries(rollen.zuordnung || {})) if (keys.includes(k)) return r;
   for (const [p, r] of Object.entries(rollen.praefix || {})) if (k.startsWith(p)) return r;
@@ -62,7 +73,7 @@ if (nurListe) {
 
 // 4) Erzeugen – nur, was sich an Text oder Stimme geändert hat
 const ziel = WURZEL + 'funkel-stimme.json';
-const alt = existsSync(ziel) ? JSON.parse(readFileSync(ziel, 'utf8')) : { clips: {} };
+const alt = EINHORN && existsSync(ziel) ? JSON.parse(readFileSync(ziel, 'utf8')) : { clips: {} };
 const MODELL = rollen.modell || 'eleven_multilingual_v2';
 const FORMAT = 'mp3_44100_64';
 const aus = { version: 2, rate: 1, clips: {} };

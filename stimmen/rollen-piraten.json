@@ -1,0 +1,10 @@
+{
+  "hinweis": "Piraten (UNICORN-246, UNICORN-266): noch keine Stimmen gewählt, voice_id ist leer. Bisher nur für die Liste und die Schätzung (node stimmen/erzeugen.mjs --thema piraten --neu).",
+  "modell": "eleven_multilingual_v2",
+  "standard": "kringel",
+  "figuren": {
+    "kringel": { "beschreibung": "Käpt’n Kringel: klein, rund, gemütlich und frech, vergesslich, nie gruselig", "voice_id": "", "tempo": 1 },
+    "kniffel": { "beschreibung": "Kniffel, die Krabbe: klein, flink, verlegen, will nur mitspielen", "voice_id": "", "tempo": 1 }
+  },
+  "zuordnung": { "kniffel": [] }
+}
