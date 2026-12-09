@@ -170,7 +170,7 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 
 ## Für den Bau später (nicht jetzt)
 
-- Technik: Station 3 und 4 nutzen `wahl` wie bei den Piraten (UNICORN-264). Station 6 und 7 nutzen die Bausteine „Figur finden“ und „Bunt tippen“ aus UNICORN-274. Bis die fertig sind, laufen beide als `plain` mit Knopf.
+- Technik: Station 3 und 4 nutzen `wahl` wie bei den Piraten (UNICORN-264). Station 6 und 7 nutzen die Bausteine „Figur finden“ und „Bunt tippen“ aus UNICORN-274. Gebaut mit UNICORN-282: Station 3 zeigt die Spur 3 Sekunden, dann liegt Sand (`PIC.sand`) darüber; Station 6 „digital“ nutzt `finden` an der Station, Station 7 „digital“ `tippen` mit dem Bild `nest` (je Tipp ein Farnblatt). Das Team-Foto mit Forscher-Hut und der Forscher-Ausweis haben noch keinen Baustein (eigenes Ticket).
 - Gerät: `spiel.geraet` „Lupe“, `spiel.geraetDer` „Die Lupe“. Die Engine kann „die“ schon (`einfuehrung.js`), im Spiel selbst ist ein weibliches Gerät noch nicht geprüft: beim Bau einen Test dafür.
 - Bilder: Professorin, Mama Langhals, Pieps im Ei und geschlüpft, drei Verdächtige, Vitrine, drei Spuren, Sand, Lava mit Steinen, Nest in sieben Stufen, Farnblatt. Erst ein Figurenblatt.
 - Stimmen: Die Professorin spricht alles, Pieps zwei Laute und einen Satz. Erst der fertige Text, dann eine Aufnahme je Satz. Für „echt“ und „digital“ so viele gleiche Sätze wie möglich: Die gesprochenen Sätze oben nennen deshalb kein Ding, das es nur in einer Fassung gibt.

@@ -124,6 +124,8 @@ button{font:inherit;color:inherit;touch-action:manipulation}
     radial-gradient(circle at 48% 76%,rgba(255,255,255,.95),rgba(255,255,255,0) 46%),radial-gradient(circle at 52% 28%,rgba(228,220,248,.95),rgba(228,220,248,0) 50%),radial-gradient(circle,rgba(246,243,253,.9),rgba(246,243,253,.6) 60%,rgba(246,243,253,0) 72%);
   filter:blur(5px);animation:nebelZieht 8s ease-in-out infinite alternate}
 .mirror-pic.nebel .spur-nebel{opacity:1}
+.mirror-pic .spur-nebel.mit-bild{inset:0;background:none;filter:none;animation:none;border-radius:0}   /* eigenes Bild des Themas statt Nebel (Dino: Sand, UNICORN-282) */
+.mirror-pic .spur-nebel.mit-bild svg,.mirror-pic.nebel .spur-nebel.mit-bild svg{width:100%;height:100%;display:block;filter:none;opacity:1}
 .mirror-pic.nebel svg,.mirror-pic.spur-sichtbar svg{transition:filter 1.4s ease,opacity 1.4s ease}
 .mirror-pic.nebel svg{filter:blur(16px);opacity:.08}
 .mirror-pic .spur-uhr{position:absolute;left:18%;right:18%;bottom:-6%;height:7px;border-radius:4px;background:var(--lila);transform-origin:left center;animation:spurUhr linear forwards}
@@ -1433,8 +1435,9 @@ function fangBild(c, w, h, f, st){      // Kamerabild im Spiegel: Zauberkreis f�
 
 // „Finden“ (Finale-Schritt: finden {pic, nach}): Die Figur taucht im Spiegel auf, wenn sich die Kinder mit dem Gerät umsehen.
 // Ohne Kamera oder ohne Kompass kommt sie nach kurzer Zeit von selbst. state.fund = Station und Schritt, an dem sie schon da ist.
+// Geht auch an einer Station mit einem Knopf (`plain`, UNICORN-282): Der Knopf der Station ist immer da, die Figur ersetzt das Bild.
 var findUhr=null, findKurs=null, findSeit=0;
-function findSchritt(){ if(state.phase!=='scene') return null; var st=mech(), sp=st && st.kind==='finale' && st.steps && st.steps[state.step]; return sp && sp.finden && PIC[sp.finden.pic] ? sp.finden : null; }
+function findSchritt(){ if(state.phase!=='scene') return null; var st=mech(), sp=st && (st.kind==='plain' ? st : st.kind==='finale' && st.steps && st.steps[state.step]); return sp && sp.finden && PIC[sp.finden.pic] ? sp.finden : null; }
 function findOffen(){ return !!findSchritt() && state.fund!==state.idx+'.'+state.step; }
 function gefunden(){ if(!findOffen()) return; state.fund=state.idx+'.'+state.step; klang(KLANG_DA); save(); render(); var s=document.querySelector('#mirror-pic svg'); if(s) s.classList.add('pop'); }
 function findPflege(){                  // aus render()
@@ -1488,10 +1491,13 @@ function urkundeKarte(alle){                       // Schluss-Seite: die Urkunde
 }
 // „Antippen“ (Finale-Schritt: tippen {farben, go}): Je Farbe liegt ein Bogen im Spiegel. Jeder Tipp auf den Spiegel oder den Knopf
 // lässt einen losfliegen, nach dem letzten ist der Bogen der Station gefunden. state.tipp = Station.Schritt.Zahl.
+// Mit eigenem Bild (tippen {pic, teile, go}, UNICORN-282): `PIC[pic](n, teile)` zeichnet das Bild nach n Tipps (Dino: je Tipp ein Farnblatt ins Nest).
 var tippZeit=0;
-function tippSchritt(){ if(state.phase!=='scene') return null; var st=mech(), sp=st && st.kind==='finale' && st.steps && st.steps[state.step]; return sp && sp.tippen && Array.isArray(sp.tippen.farben) && sp.tippen.farben.length ? sp.tippen : null; }
-function tippZahl(){ var t=tippSchritt(), m=/^(\d)\.(\d)\.(\d)$/.exec(state.tipp||''); return t && m && +m[1]===state.idx && +m[2]===state.step ? Math.min(t.farben.length, +m[3]) : 0; }
-function tippOffen(){ var t=tippSchritt(); return !!t && tippZahl()<t.farben.length; }
+function tippSchritt(){ if(state.phase!=='scene') return null; var st=mech(), sp=st && st.kind==='finale' && st.steps && st.steps[state.step]; return sp && sp.tippen && ((Array.isArray(sp.tippen.farben) && sp.tippen.farben.length) || (sp.tippen.pic && PIC[sp.tippen.pic])) ? sp.tippen : null; }
+function tippMenge(t){ return t.pic ? Math.min(9, t.teile||7) : t.farben.length; }
+function tippEigen(){ var t=tippSchritt(); return t && t.pic ? t : null; }
+function tippZahl(){ var t=tippSchritt(), m=/^(\d)\.(\d)\.(\d)$/.exec(state.tipp||''); return t && m && +m[1]===state.idx && +m[2]===state.step ? Math.min(tippMenge(t), +m[3]) : 0; }
+function tippOffen(){ var t=tippSchritt(); return !!t && tippZahl()<tippMenge(t); }
 function tippFertig(){ return !!tippSchritt() && !tippOffen(); }
 function tippTipp(){
   if(!tippOffen()) return;
@@ -1501,6 +1507,7 @@ function tippTipp(){
 }
 function tippBild(){                     // die Bögen, die noch im Spiegel liegen; der zuletzt getippte fliegt gerade weg
   var t=tippSchritt(), n=tippZahl(), frisch=Date.now()-tippZeit<650, out='<div class="tipp-teile" aria-hidden="true">';
+  if(t.pic) return '';
   t.farben.forEach(function(f, i){
     if(i<n && !(i===n-1 && frisch)){ out+='<span class="tipp-teil fort"></span>'; return; }
     out+='<span class="tipp-teil'+(i<n?' weg':'')+'" style="--c:'+css(FARBE[f]||'--'+f)+'"><svg viewBox="0 0 100 64"><path class="rand" d="M14 54 A36 36 0 0 1 86 54"/><path d="M14 54 A36 36 0 0 1 86 54"/></svg></span>';
@@ -1509,7 +1516,7 @@ function tippBild(){                     // die Bögen, die noch im Spiegel lieg
 }
 // „Fliegen“ (Station: fliegen true, oder nach dem Antippen): Die neuen Bögen fliegen sichtbar in den Spiegel.
 var flugKey='', flugSeit=0;
-function flugHier(){ if(state.phase!=='scene') return false; var st=mech(); return !!st && ((!!st.fliegen && (st.kind==='wahl' || st.kind==='recolor') && state.step>=1 && !fangOffen()) || tippFertig()); }
+function flugHier(){ if(state.phase!=='scene') return false; var st=mech(); return !!st && ((!!st.fliegen && (st.kind==='wahl' || st.kind==='recolor') && state.step>=1 && !fangOffen()) || (tippFertig() && !tippEigen())); }
 function flugPflege(mp){                 // aus render(), nach dem Bild
   var st=STATIONS[state.idx], k=flugHier() && st.arc ? state.idx+'.'+state.step : '';
   if(!k){ flugKey=''; return; }
@@ -2695,10 +2702,10 @@ function render(keepPic){
   else if(ph==='end'){ var bu=bunt(), ur=urkundeDa(); title=(bu && buntOffen() && bu.titel) || (ur && urkunde().titel) || SPIEL.endeTitel || 'Der Schatz erscheint!'; pic=ur ? urkundeBild() : bu ? PIC[bu.pic](buntZahl(), buntTeile()) : PIC.figur(); tap=buntOffen(); }
   else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : 'Hüpft nach Hause!'; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
-  else if(st.kind==='plain'){ title=st.title; pic=PIC[st.pic](); }
+  else if(st.kind==='plain'){ var fp=findSchritt(), mp0=mech().pic; title=st.title; pic=fp && !findOffen() ? PIC[fp.pic]() : PIC[fp && PIC[mp0] ? mp0 : st.pic](); }   // Bild der Variante nur beim Finden (UNICORN-282)
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic = fang() && !fangOffen() ? bogenSVG(found,null,'bogen-gross') : PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
   else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : flugHier() ? bogenSVG(found,null,'bogen-gross') : st.pic && PIC[st.pic] ? PIC[st.pic]() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne ? PIC.sonne(css('--gelb')) : PIC.figur(); }   // Bild der Station aus dem Thema (UNICORN-256)
-  else { var sp=st.steps[state.step], fi=findSchritt(); title=sp.title; tap=tippOffen(); pic = tippFertig() ? bogenSVG(found,null,'bogen-gross') : fi && !findOffen() ? PIC[fi.pic]() : sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
+  else { var sp=st.steps[state.step], fi=findSchritt(); title=sp.title; tap=tippOffen(); var te=tippEigen(); pic = te ? PIC[te.pic](tippZahl(), tippMenge(te)) : tippFertig() ? bogenSVG(found,null,'bogen-gross') : fi && !findOffen() ? PIC[fi.pic]() : sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
   $('scene-title').textContent=title;
   $('scene-say').textContent = (ph==='scene' && st.kind==='wahl' && state.step===0 && trackMsg) ? trackMsg : aktText();
   $('btn-speak').hidden=!(kannSprechen || Object.keys(clips).length);
@@ -2707,7 +2714,7 @@ function render(keepPic){
   if(ph==='scene' && st && st.deko==='wolke' && pic) pic+=DEKO_WOLKE;   // die Wolke schläft nur im Spiegel, kein Requisit nötig (UNICORN-41)
   var mp=$('mirror-pic');
   var nebel = spurMerken() && state.spur!=='zeigen';
-  if(spurMerken() && pic) pic+='<div class="spur-nebel" aria-hidden="true"></div>'+(state.spur==='zeigen' ? '<div class="spur-uhr" style="animation-duration:'+Math.max(.3,((state.spurBis||0)-Date.now())/1000)+'s"></div>' : '');
+  if(spurMerken() && pic) pic+=(PIC.sand ? '<div class="spur-nebel mit-bild" aria-hidden="true">'+PIC.sand()+'</div>' : '<div class="spur-nebel" aria-hidden="true"></div>')+(state.spur==='zeigen' ? '<div class="spur-uhr" style="animation-duration:'+Math.max(.3,((state.spurBis||0)-Date.now())/1000)+'s"></div>' : '');
   if(tippOffen() && pic) pic+=tippBild();
   if(!keepPic) mp.innerHTML=pic;
   var urJetzt=urkundeDa();                         // Urkunde im Spiegel (UNICORN-274): kommt einmal herein, nicht bei jedem Neuzeichnen
