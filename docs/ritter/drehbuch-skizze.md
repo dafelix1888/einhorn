@@ -170,7 +170,7 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 
 ## Für den Bau später (nicht jetzt)
 
-- Technik: Station 3 nutzt `wahl` mit Merken wie bei den Piraten (UNICORN-264). Station 4 und 7 nutzen die Bausteine „Bogen fangen“ und „Bunt tippen“ aus UNICORN-274. Bis die fertig sind, laufen beide als `plain` mit Knopf. Seifenblasen wegtippen wäre ein kleiner neuer Baustein, geht zur Not auch als Bild.
+- Technik: Station 3 nutzt `wahl` mit Merken wie bei den Piraten (UNICORN-264). Station 4 und 7 nutzen die Bausteine „Bogen fangen“ und „Bunt tippen“ aus UNICORN-274. Gebaut mit UNICORN-285: Station 3 mit `merken.decke` „buchzu“, Station 4 „digital“ mit `fangen` (rot, Knopf „Gefunden“ geht immer), Station 7 „digital“ mit `tippen` für den Trank und für die Seifenblasen. In „digital“ stehen die Kinder nach Station 3 wie ein Stern, statt die Zutat zu suchen.
 - Gerät: `spiel.geraet` „Zauberbuch“, `spiel.geraetDer` „Das Zauberbuch“ (sächlich wie das Fernrohr, läuft schon).
 - Bilder: Dodo (mit „Pfff“, lachend, mit Feuer), Rupert mit Rezeptbuch, Burg-Katze schlafend, Burggraben, drei Krümel, Kessel in sieben Stufen, Seifenblasen, Schatz im Feuerschein. Erst ein Figurenblatt.
 - Stimmen: Dodo spricht alles, Rupert etwa acht kurze Sätze. Erst der fertige Text, dann eine Aufnahme je Satz. Die gesprochenen Sätze oben nennen kein Ding, das es nur in einer Fassung gibt, damit „echt“ und „digital“ dieselben Aufnahmen nutzen.

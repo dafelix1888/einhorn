@@ -36,7 +36,7 @@
   "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, ein Kochtopf, ein Kochlöffel und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
   "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Ein Kochtopf, ein Kochlöffel, ein blaues Handtuch", "bild": "drinnen", "st": {
    "1": { "wo": "Flur", "task": "Das blaue Handtuch ist der Graben. Alle springen hinüber. Drüben liegt Zutat 2, sie kommt in den Kessel. Sind alle drüben, „Alle sind drüben“ tippen." },
-   "2": { "wo": "Kinderzimmer", "task": "Die Kinder zeigen auf den Sternen-Krümel. An der Tür steckt Zutat 3, sie kommt in den Kessel. Dann „Das ist der Sternen-Krümel!“ tippen." },
+   "2": { "wo": "Kinderzimmer", "dann": "Die Kinder suchen an der Tür. Dort steckt Zutat 3 (lila), sie kommt in den Kessel. Dann „Gefunden!“ tippen." },
    "3": { "wo": "Küche" },
    "4": { "wo": "Wohnzimmer" },
    "5": { "wo": "Ruhiges Zimmer" },
@@ -85,19 +85,31 @@
   {
    "name": "Ruperts Rezept",
    "wo": "An einem Baum oder Zaun",
-   "kind": "plain",
+   "kind": "wahl",
    "arc": "drei",
-   "pic": "kruemel",
+   "pic": "rezept",
+   "namenOffen": true,
    "seek": "Rupert, was kommt jetzt? Rupert sagt: Krah! Im Rezept steht … Moment, es ist so dunkel in der Burg.",
    "title": "Ruperts Rezept",
-   "say": "Schaut in mein Zauberbuch: drei Krümel! Ein Mond-Krümel, ein Sonnen-Krümel und ein Sternen-Krümel. Im Rezept steht der mit den Zacken. Zeigt alle mit dem Finger darauf!",
-   "task": "Die Kinder zeigen auf den Sternen-Krümel. Am Baum oder Zaun steckt Zutat 3, sie kommt in den Kessel. Dann „Das ist der Sternen-Krümel!“ tippen.",
-   "go": "Das ist der Sternen-Krümel!",
+   "say": "Rupert zeigt euch die nächste Zutat, aber nur ganz kurz. Dann klappt er das Buch zu! Schaut genau hin.",
+   "frage": "Alle Kinder vor das Zauberbuch holen. Schauen alle hin, „Rezept zeigen“ tippen. Die Zutat ist 3 Sekunden zu sehen, dann klappt Rupert das Buch zu.",
+   "frageWahl": "Ein Kind tippt auf den Krümel, den sie gesehen haben. Vergessen? „Noch mal zeigen“ tippen.",
+   "merken": { "sekunden": 3, "decke": "buchzu", "zeigenGo": "Rezept zeigen", "nochmalGo": "Noch mal zeigen", "vergleich": "Das Buch ist zu! Welchen Krümel habt ihr gesehen? Tippt ihn in meinem Zauberbuch an." },
+   "optionen": [
+    { "id": "mondkruemel", "name": "Mond-Krümel", "nein": "Der Mond-Krümel? Hmm, das glaube ich nicht. Schaut noch mal genau!" },
+    { "id": "sternkruemel", "name": "Sternen-Krümel", "ja": true },
+    { "id": "sonnenkruemel", "name": "Sonnen-Krümel", "nein": "Der Sonnen-Krümel? Nein, unserer hatte Zacken. Schaut noch mal genau!" }
+   ],
+   "after": "Richtig, der Sternen-Krümel! Der mit den Zacken. Sucht ihn jetzt, er steckt ganz in der Nähe.",
+   "go": "Gefunden!",
+   "dann": "Die Kinder suchen am Baum oder Zaun. Dort steckt Zutat 3 (lila), sie kommt in den Kessel. Dann „Gefunden!“ tippen.",
    "ort": { "typ": "zaun", "anteil": 0.32 },
    "ansage": "Rupert wartet {an}.",
-   "planer": { "was": "Das Zauberbuch zeigt drei Krümel. Die Kinder finden den Sternen-Krümel. Am Baum oder Zaun steckt Zutat 3.", "ort": "Ein Baum oder ein Zaun, an den ihr eine Zutat stecken könnt." },
+   "planer": { "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an. Am Baum oder Zaun steckt Zutat 3.", "ort": "Ein Baum oder ein Zaun, an den ihr eine Zutat stecken könnt." },
    "digital": {
-    "task": "Die Kinder zeigen auf den Sternen-Krümel. Dann „Das ist der Sternen-Krümel!“ tippen, Zutat 3 fliegt in den Kessel im Zauberbuch.",
+    "after": "Richtig, der Sternen-Krümel! Der mit den Zacken. Macht euch alle groß wie ein Stern: Arme und Beine weit auseinander! Dann fliegt er in den Kessel.",
+    "go": "Alle sind Sterne!",
+    "dann": "Alle stehen wie ein Stern: Arme und Beine weit auseinander. Dann „Alle sind Sterne!“ tippen, Zutat 3 fliegt in den Kessel im Zauberbuch.",
     "a": { "wo": "Ruhige Stelle am Weg" }
    },
    "kauf": {}
@@ -117,7 +129,8 @@
    "ansage": "Etwas Rotes findet ihr {an}.",
    "planer": { "was": "Die Kinder suchen etwas Rotes: Zutat 4 ist hier versteckt.", "ort": "Eine Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz.", "versteck": "Zutat 4 (rot)" },
    "digital": {
-    "task": "Die Kinder suchen irgendetwas Rotes in der Nähe und zeigen darauf, ohne loszulaufen. Dann „Gefunden“ tippen, Zutat 4 fliegt in den Kessel im Zauberbuch."
+    "fangen": { "farbe": "rot", "go": "Gefunden" },
+    "task": "Die Kinder suchen irgendetwas Rotes in der Nähe und zeigen darauf, ohne loszulaufen. Ein Erwachsener hält das Zauberbuch davor, bis der Zauberkreis rot ist. Dann „Gefunden“ tippen, das geht immer. Zutat 4 fliegt in den Kessel im Zauberbuch."
    },
    "kauf": {}
   },
@@ -178,8 +191,8 @@
    "planer": { "was": "Die Kinder rühren den Feuer-Trank, fangen Seifenblasen und bringen Dodo zum Lachen. Dann brennt sein Feuer wieder, und im Licht liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für den Schatz.", "versteck": "Goldtaler unter Decke oder Laub" },
    "digital": {
     "steps": [
-     { "title": "Umrühren", "pic": "kessel", "say": "Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Jeder Ritter einmal, immer im Kreis.", "go": "Fertig gerührt", "dann": "Jedes Kind rührt einmal mit dem Finger in der Luft über dem Zauberbuch. Dann „Fertig gerührt“ tippen." },
-     { "title": "Dodo trinkt", "pic": "blasen", "say": "Ich trinke. Achtung, Feuer! … Oh. Seifenblasen! Fangt sie, schnell!", "go": "Alle Blasen gefangen", "dann": "Im Zauberbuch steigen Seifenblasen auf. Die Kinder fangen Blasen aus Luft. Dann „Alle Blasen gefangen“ tippen." },
+     { "title": "Umrühren", "pic": "kessel", "say": "Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Jeder Ritter einmal, immer im Kreis.", "go": "Fertig gerührt", "tippen": { "pic": "trank", "teile": 6, "go": "Umrühren", "teil": false }, "dann": "Die Kinder tippen reihum auf das Zauberbuch. Mit jedem Tipp wird der Trank bunter. Nach sechs Tipps „Fertig gerührt“ tippen." },
+     { "title": "Dodo trinkt", "pic": "blasen", "say": "Ich trinke. Achtung, Feuer! … Oh. Seifenblasen! Fangt sie, schnell!", "go": "Alle Blasen gefangen", "tippen": { "pic": "blasenweg", "teile": 6, "go": "Blase fangen", "teil": false }, "dann": "Im Zauberbuch steigen sechs Seifenblasen auf. Die Kinder tippen reihum, mit jedem Tipp platzt eine. Sind alle weg, „Alle Blasen gefangen“ tippen." },
      { "title": "Die letzte Seite", "pic": "rupert", "say": "Rupert sagt: Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel! Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.", "go": "Wir helfen dir, Dodo!", "dann": "Die siebte Zutat ist ein Lachen. Rufen die Kinder „Wir helfen dir!“, dann „Wir helfen dir, Dodo!“ tippen." },
      { "title": "Lachen!", "pic": "lachen", "say": "Bringt mich zum Lachen! Schneidet Grimassen, tanzt einen Quatsch-Tanz, macht Tiergeräusche. Hihi. Hoho. Hahaha!", "go": "Alle lachen", "dann": "Grimassen, Quatsch-Tanz, Tiergeräusche. Lachen alle, „Alle lachen“ tippen." },
      { "title": "Das Feuer", "pic": "feuer", "say": "Achtung, Feuer! … Wusch! Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.", "go": "Das Feuer brennt!", "dann": "Dodos Feuer brennt im Zauberbuch. Alle halten die Hände davor. Dann „Das Feuer brennt!“ tippen." }
@@ -283,7 +296,7 @@
   "w1": { "a": [["Tun", "Zum Burggraben laufen, ein Kind trägt den Kessel"]], "c": [["Tun", "In den Flur gehen, ein Kind trägt den Kessel"]] },
   "1.0": { "a": [["Tun", "Über die zwei Kreide-Striche springen"], ["Finden", "Zutat 2 (blau) drüben"], ["Weiter", "„Alle sind drüben“ tippen"]], "c": [["Tun", "Über das blaue Handtuch springen"], ["Finden", "Zutat 2 (blau) drüben"], ["Weiter", "„Alle sind drüben“ tippen"]] },
   "w2": { "a": [["Tun", "Weiterlaufen, Rupert sucht im Rezept"]] },
-  "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 (lila) am Baum oder Zaun"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]], "c": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Finden", "Zutat 3 (lila) an der Tür"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"]] },
+  "2.0": { "a": [["Finden", "Zutat 3 (lila) am Baum oder Zaun"], ["Tun", "Zutat 3 in den Kessel"], ["Weiter", "„Gefunden!“ tippen"]], "c": [["Finden", "Zutat 3 (lila) an der Tür"], ["Tun", "Zutat 3 in den Kessel"], ["Weiter", "„Gefunden!“ tippen"]] },
   "w3": { "a": [["Entdecken", "Was ist hier alles rot?"]] },
   "3.0": { "a": [["Finden", "Zutat 4 (rot), sie ist versteckt"], ["Weiter", "„Gefunden“ tippen"]] },
   "w4": { "a": [["Tun", "Zum Landeplatz laufen"]] },
@@ -329,16 +342,16 @@
     "w1": { "a": [["Tun", "Zum Burggraben laufen"]], "c": [["Tun", "In den Flur gehen"]] },
     "1.0": { "a": [["Tun", "Über eine breite Fuge oder einen Schatten springen"], ["Tun", "Nur auf dem Gehweg oder der Wiese, nie über einen Bordstein oder die Straße"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]], "c": [["Tun", "Über die Türschwelle springen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Zutat 2 fliegt in den Kessel im Zauberbuch"]] },
     "w2": { "a": [["Tun", "Weiterlaufen, Rupert sucht im Rezept"]] },
-    "2.0": { "a": [["Tun", "Auf den Sternen-Krümel zeigen"], ["Weiter", "„Das ist der Sternen-Krümel!“ tippen"], ["Bekommen", "Zutat 3 fliegt in den Kessel im Zauberbuch"]] },
+    "2.0": { "a": [["Tun", "Wie ein Stern stehen: Arme und Beine weit auseinander"], ["Weiter", "„Alle sind Sterne!“ tippen"], ["Bekommen", "Zutat 3 fliegt in den Kessel im Zauberbuch"]] },
     "w3": { "a": [["Entdecken", "Was ist hier alles rot?"]] },
-    "3.0": { "a": [["Finden", "Irgendetwas Rotes in der Nähe"], ["Tun", "Nur zeigen, nicht hinlaufen"], ["Weiter", "„Gefunden“ tippen"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
+    "3.0": { "a": [["Finden", "Irgendetwas Rotes in der Nähe"], ["Tun", "Nur zeigen, nicht hinlaufen"], ["Tun", "Das Zauberbuch davorhalten, bis der Kreis rot ist"], ["Weiter", "„Gefunden“ tippen, das geht immer"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
     "w4": { "a": [["Tun", "Zum Landeplatz laufen"]] },
     "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Tun", "Auf das Zauberbuch pusten"], ["Weiter", "„Wind gefangen!“ tippen"], ["Bekommen", "Zutat 5 fliegt in den Kessel im Zauberbuch"]] },
     "w5": { "a": [["Tun", "Leise schleichen"]] },
     "5.0": { "a": [["Entdecken", "Die Katze schläft im Zauberbuch"], ["Tun", "Jedes Kind flüstert ins Zauberbuch: „Feuer, komm zurück.“"], ["Weiter", "„Alle haben geflüstert“ tippen"], ["Bekommen", "Zutat 6 fliegt in den Kessel im Zauberbuch"]] },
     "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
-    "6.0": { "a": [["Tun", "Jedes Kind rührt einmal mit dem Finger in der Luft"], ["Weiter", "„Fertig gerührt“ tippen"]] },
-    "6.1": { "a": [["Tun", "Blasen aus Luft fangen"], ["Weiter", "„Alle Blasen gefangen“ tippen"]] },
+    "6.0": { "a": [["Tun", "Reihum auf das Zauberbuch tippen, je Tipp wird der Trank bunter"], ["Weiter", "„Fertig gerührt“ tippen"]] },
+    "6.1": { "a": [["Tun", "Reihum tippen, je Tipp platzt eine Seifenblase"], ["Weiter", "„Alle Blasen gefangen“ tippen"]] },
     "6.2": { "a": [["Rufen", "„Wir helfen dir!“"], ["Weiter", "„Wir helfen dir, Dodo!“ tippen"]] },
     "6.3": { "a": [["Tun", "Grimassen, Quatsch-Tanz, Tiergeräusche"], ["Weiter", "„Alle lachen“ tippen"]] },
     "6.4": { "a": [["Tun", "Hände vor das Feuer im Zauberbuch halten"], ["Weiter", "„Das Feuer brennt!“ tippen"]] },

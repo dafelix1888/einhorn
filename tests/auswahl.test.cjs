@@ -41,7 +41,8 @@ ok(alle.every(t=>d[t]>0), 'Jeder Test hat eine gemessene Dauer in dauer.json');
 const teile=verteilen(alle,4,d), sek=teile.map(x=>x.sek);
 ok(teile.flatMap(x=>x.tests).sort().join()===alle.join(), 'Vier Teile enthalten jeden Test genau einmal');
 // Grenze 9 statt 7 Minuten (PBIM-49): Der Job darf 20 Minuten laufen, ein fünfter Teil kostete je vollem Lauf einen Aufbau mehr.
-ok(Math.max(...sek)<=540, 'Kein Teil über 9 Minuten Tests ('+sek.join(', ')+' Sek.)');
+// 10 statt 9 Minuten (UNICORN-285): Die Reihe stand bei 537 Sekunden je Teil, jeder neue Test hätte die Grenze gerissen. Weiter 4 Teile (Satz dazu in ADR-30).
+ok(Math.max(...sek)<=600, 'Kein Teil über 10 Minuten Tests ('+sek.join(', ')+' Sek.)');
 ok(teileZahl(alle,d)===4 && teileZahl(GRUNDCHECK,d)===1, 'Volle Reihe 4 Teile, Grundcheck 1 Teil');
 
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

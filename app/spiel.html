@@ -1392,9 +1392,10 @@ function mech(){ return matHier(state.idx) ? stv(state.idx) : STATIONS[state.idx
 var FANG_TON={rot:[[338,360],[0,14]], orange:[[15,38]], gelb:[[39,68]], gruen:[[72,168]], blau:[[188,262]], lila:[[263,325]]};
 var FANG_SATT={rot:.55, orange:.5}, FANG_BILDER=14, FANG_AB=.22;      // Rot und Orange nur kräftig, sonst zählt Haut mit
 var fangSeit=0, fangTreffer=0, fangUhr=null;
-function fang(){ if(state.phase!=='scene' || state.step<1) return null; var st=mech(); return st && st.fangen && (st.kind==='recolor' || st.kind==='wahl') ? st.fangen : null; }
+// An einer Station mit einem Knopf (`plain`, UNICORN-285, Drache „Rote Glut“) ist das Fangen die Aufgabe selbst: Der Knopf der Station ist immer da.
+function fang(){ if(state.phase!=='scene') return null; var st=mech(); if(!st || !st.fangen) return null; if(st.kind==='plain') return st.fangen; return state.step>=1 && (st.kind==='recolor' || st.kind==='wahl') ? st.fangen : null; }
 function fangOffen(){ return !!fang() && state.fang!==state.idx+1; }
-function fangKnopf(){ var f=fang(); return !!f && (!kamStrom || (!!fangSeit && Date.now()-fangSeit>=(f.warten||5)*1000)); }
+function fangKnopf(){ var f=fang(); return !!f && (mech().kind==='plain' || !kamStrom || (!!fangSeit && Date.now()-fangSeit>=(f.warten||5)*1000)); }
 function fangPflege(){                  // aus render(): Uhr für den Knopf „Gefunden“ stellen
   if(!fangOffen()){ fangSeit=0; fangTreffer=0; clearTimeout(fangUhr); fangUhr=null; return; }
   if(!fangSeit) fangSeit=Date.now();
@@ -1584,7 +1585,7 @@ function arcsFound(){
     else if(i===state.idx && state.phase==='scene'){
       if(st.kind==='plain') s[st.arc]=true;
       if((st.kind==='recolor' || st.kind==='wahl') && state.step>=1 && !fangOffen()) s[st.arc]=true;
-      if(st.kind==='finale' && tippFertig()) s[st.arc]=true;   // die letzten Bögen sind angetippt (UNICORN-274)
+      if(st.kind==='finale' && tippFertig() && tippSchritt().teil!==false) s[st.arc]=true;   // die letzten Bögen sind angetippt (UNICORN-274)
     }
   });
   return s;
@@ -2083,7 +2084,7 @@ function kameraAus(){
 function kameraPflege(){ if(kameraSoll()) kameraAn(); else kameraAus(); }
 function linseAn(){                     // Zauberlinse: nach einem gelösten Farbrätsel
   var st=STATIONS[state.idx];
-  return !!kamStrom && state.phase==='scene' && (!!st.linse || !!fang()) && state.step>=1;
+  return !!kamStrom && state.phase==='scene' && (!!fang() || (!!st.linse && state.step>=1));
 }
 function kamImBild(){ return !!kamStrom && state.phase==='seek'; }
 function umfaerben(px, w, h, von, zu){  // färbt im Zauberkreis den falschen Farbton in den echten um, alles andere bleibt
@@ -2714,7 +2715,8 @@ function render(keepPic){
   if(ph==='scene' && st && st.deko==='wolke' && pic) pic+=DEKO_WOLKE;   // die Wolke schläft nur im Spiegel, kein Requisit nötig (UNICORN-41)
   var mp=$('mirror-pic');
   var nebel = spurMerken() && state.spur!=='zeigen';
-  if(spurMerken() && pic) pic+=(PIC.sand ? '<div class="spur-nebel mit-bild" aria-hidden="true">'+PIC.sand()+'</div>' : '<div class="spur-nebel" aria-hidden="true"></div>')+(state.spur==='zeigen' ? '<div class="spur-uhr" style="animation-duration:'+Math.max(.3,((state.spurBis||0)-Date.now())/1000)+'s"></div>' : '');
+  var dk=spurMerken() && pic ? (PIC[mech().merken.decke] || PIC.sand) : null;   // eigenes Bild über dem Gemerkten: merken.decke (Drache: zugeklapptes Buch, UNICORN-285), sonst PIC.sand
+  if(spurMerken() && pic) pic+=(dk ? '<div class="spur-nebel mit-bild" aria-hidden="true">'+dk()+'</div>' : '<div class="spur-nebel" aria-hidden="true"></div>')+(state.spur==='zeigen' ? '<div class="spur-uhr" style="animation-duration:'+Math.max(.3,((state.spurBis||0)-Date.now())/1000)+'s"></div>' : '');
   if(tippOffen() && pic) pic+=tippBild();
   if(!keepPic) mp.innerHTML=pic;
   var urJetzt=urkundeDa();                         // Urkunde im Spiegel (UNICORN-274): kommt einmal herein, nicht bei jedem Neuzeichnen

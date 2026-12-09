@@ -18,7 +18,7 @@ const WURZEL=path.join(__dirname,'..');
 const GRUNDCHECK=['seiten.test.cjs','wichtel-laden.test.cjs','auswahl.test.cjs'];
 const VOLL=/^(\.github\/|tests\/alle\.cjs$|tests\/package(-lock)?\.json$|tests\/playwright\.config)/;
 const OHNE_BELANG=/^(docs\/|claude\/|.*\.md$|tests\/preis-pruefliste\.cjs$)/;
-const MAX_TEILE=4, ZIEL_SEK=300;   // Ziel ~5 Minuten Tests je Teil; die volle Reihe darf bis 9 Minuten je Teil brauchen (PBIM-49, ADR-30)
+const MAX_TEILE=4, ZIEL_SEK=300;   // Ziel ~5 Minuten Tests je Teil; die volle Reihe darf bis 10 Minuten je Teil brauchen (PBIM-49, UNICORN-285, ADR-30)
 
 function alleTests(){ return fs.readdirSync(__dirname).filter(n=>n.endsWith('.test.cjs')).sort(); }
 function dauern(){ try{ return JSON.parse(fs.readFileSync(path.join(__dirname,'dauer.json'),'utf8')); }catch(e){ return {}; } }
