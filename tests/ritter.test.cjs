@@ -153,7 +153,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(gm.kauf.join(',')==='u1,u2' && gm.gruppen.filter(g=>g.art==='station').map(g=>g.s).join('')==='24' && gm.zeilen.includes('Zutat 2 (blau) hinter den zweiten Strich') && gm.zeilen.includes('Zutat 4 (rot) verstecken') && !gm.zeilen.some(x=>/Zutat [1356]/.test(x)) && gm.noetig.includes('Kochtopf als Kessel') && !gm.noetig.includes('Seifenblasen') && !gm.noetig.includes('Decke oder Laub über dem Schatz'),
     'Mischung (Station 2 und 4 kaufen): Set einmal, in die Packliste kommen nur die Farben dieser Stationen');
   const wege=Party.materialWege({thema:'ritter', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/ritter/tour.json')));
-  ok(wege.find(x=>x.id==='kauf').preis==='ab 30 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='ab 30 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
+  ok(wege.find(x=>x.id==='kauf').preis==='ab 30 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 30 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt das Zauberbuch

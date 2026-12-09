@@ -155,10 +155,12 @@
     }).join('');
     $('material-kurz').textContent='Preise für '+wahl.kinder+' Kinder, ohne Versand.'+(wahl.material==='gemischt' ? ' Je Station wählt ihr später in der Party unter „So spielt ihr“.' : ' Das könnt ihr später in der Party noch ändern.');
   }
+  // UNICORN-47: Draußen oder Drinnen. „Dazu braucht ihr“ folgt dem Material-Weg (UNICORN-293).
+  function spielartZeichnen(){ $('variante').innerHTML=Spielart.karten(tour, wahl.variante, !party && window.Party && Party.materialAn && Party.materialAn(tour) ? wahl.material : ''); }
   function segZeichnen(){
-    $('variante').innerHTML=Spielart.karten(tour, wahl.variante);                    // UNICORN-47: zuerst Draußen oder Drinnen
+    materialZeichnen();                                                              // zuerst: setzt die Vorwahl im Material-Weg
+    spielartZeichnen();
     $('variante-kurz').hidden=!!wahl.variante;
-    materialZeichnen();
     $('richtung').innerHTML=RICHTUNGEN.map(function(r){ return '<button type="button" data-r="'+r+'" aria-pressed="'+(wahl.richtung===r)+'" aria-label="'+(r==='egal'?'Richtung egal':'Richtung '+HIMMEL[r])+'">'+richtungKnopf(r)+'</button>'; }).join('');
     $('richtung-text').textContent=wahl.richtung==='egal' ? 'Egal, wo es die schönsten Orte gibt' : 'Richtung '+HIMMEL[wahl.richtung];
     $('form').innerHTML=[[false,'Hin und zurück'],[true,'Rundkurs']].map(function(f){ return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(wahl.rundkurs===f[0])+'">'+f[1]+'</button>'; }).join('');
@@ -563,7 +565,7 @@
   function verbinden(){
     $('variante').addEventListener('click', function(e){ var b=e.target.closest('button[data-spielart]'); if(!b) return; var o=b.getAttribute('data-spielart'); wahl.variante=Spielart.aus(o, wahl.variante==='b'); segZeichnen(); if(o==='draussen') vorladen(); });
     $('material').addEventListener('click', function(e){
-      var b=e.target.closest('button[data-material]'); if(!b) return; wahl.material=b.getAttribute('data-material'); materialZeichnen();
+      var b=e.target.closest('button[data-material]'); if(!b) return; wahl.material=b.getAttribute('data-material'); materialZeichnen(); spielartZeichnen();
       var f=$('material').querySelector('[data-material="'+wahl.material+'"]'); if(f) try{ f.focus({preventScroll:true}); }catch(x){}
       if(plan && !party){ plan.material=wahl.material; try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(x){} }   // Route steht schon: Wahl gleich merken, ohne neuen Stand
     });

@@ -90,11 +90,15 @@ for(const id of mitWahl){
   const t=tourVon('einhorn'); t.material.an=true;
   const p=party('einhorn','gemischt'); p.materialJe=Party.materialJeVoll(p,t);
   const w=Party.materialWege(p,t), st=Party.materialStationen(p,t), summe=st.filter(s=>s.wahl==='kauf').reduce((a,s)=>a+s.plus,0);
-  ok(Math.abs(summe-w[1].summe)<0.01 && w[1].summe>0 && /^ab \d+ €$/.test(w[1].preis) && w[1].an, 'Preis der Karte „Gemischt“ ist die Summe der gekauften Stationen ('+w[1].preis+')');
+  ok(Math.abs(summe-w[1].summe)<0.01 && w[1].summe>0 && w[1].an, 'Preis der Karte „Gemischt“ ist die Summe der gekauften Stationen ('+Math.round(w[1].summe)+' €)');
+  // UNICORN-293: Steht jede Station auf „Kaufen“, zeigt „Gemischt“ die Spanne statt desselben Preises wie „Alles kaufen“
+  ok(w[1].preis==='0 bis '+Math.round(w[2].summe)+' €' && w[1].preis!==w[2].preis && /^ab \d+ €$/.test(w[2].preis), 'Alle Stationen auf „Kaufen“: „Gemischt“ zeigt die Spanne ('+w[1].preis+'), „Alles kaufen“ den Preis ('+w[2].preis+')');
   const ek=Party.einkauf(p,t), eigen=ek.filter(x=>!x.zuHause).reduce((a,x)=>a+(x.summe!=null?x.summe:x.schaetz||0),0);
   ok(Math.abs(eigen-w[1].summe)<0.01, 'Preis der Karte kommt aus derselben Rechnung wie die Material-Liste');
   p.materialJe[2]='digital'; const w2=Party.materialWege(p,t);
-  ok(w2[1].summe<w[1].summe && w2[2].summe===w[2].summe && w2[0].summe===0, 'Eine Station auf „Digital“ senkt nur den Preis von „Gemischt“');
+  ok(w2[1].summe<w[1].summe && w2[2].summe===w[2].summe && w2[0].summe===0 && /^ab \d+ €$/.test(w2[1].preis) && w2[1].preis!==w2[2].preis, 'Eine Station auf „Digital“ senkt nur den Preis von „Gemischt“, die Karte zeigt wieder den genauen Preis ('+w2[1].preis+')');
+  for(const id of mitWahl){ const tt=tourVon(id), pp=party(id,'gemischt'), ww=Party.materialWege(pp,tt);
+    ok(ww[1].preis!==ww[2].preis || ww[2].summe===0, id+': „Gemischt“ ('+ww[1].preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+ww[2].preis+')'); }
   ok(Party.einkauf(party('einhorn','digital'),t).length===0 && Party.basteln(party('einhorn','kauf'),t).length===0, 'Einhorn-Entwurf: „Ganz digital“ ohne Material, „Alles kaufen“ ohne Basteln');
 }
 
@@ -164,6 +168,13 @@ for(const id of mitWahl){
   const pk=await r.$$eval('#material [data-material]', l=>l.map(b=>({name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
   ok(pk.map(k=>k.name).join('|')==='Ganz digital|Gemischt|Alles kaufen' && pk[1].an==='true' && pk[0].preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Planer: drei Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');
   ok(/Preise für \d+ Kinder/.test(await r.innerText('#material-kurz')) && await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Planer: Satz zur Kinderzahl, nichts ragt seitlich heraus');
+  // UNICORN-293: „Gemischt“ zeigt nicht denselben Preis wie „Alles kaufen“, und „Dazu braucht ihr“ folgt dem Material-Weg
+  ok(pk[1].preis!==pk[2].preis && /^\d+ bis \d+ €$|^ab \d+ €$/.test(pk[1].preis), 'Planer: „Gemischt“ ('+pk[1].preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+pk[2].preis+')');
+  const vt=tourVon(thema).varianten, brauchtText=()=>r.$$eval('#variante [data-spielart] small', l=>l.map(x=>x.textContent.replace(/\s+/g,' ').trim()));
+  ok((await brauchtText()).join('|')==='Dazu braucht ihr: '+vt.a.braucht+'|Dazu braucht ihr: '+vt.c.braucht, 'Planer, „Gemischt“: „Dazu braucht ihr“ nennt die Dinge der Spielart');
+  await r.click('#material [data-material="digital"]'); await r.waitForTimeout(200);
+  ok((await brauchtText()).join('|')==='Dazu braucht ihr: das Tablet|Dazu braucht ihr: das Tablet' && await r.getAttribute('#variante [data-spielart="drinnen"]','aria-pressed')==='true', 'Planer, „Ganz digital“: „Dazu braucht ihr“ nennt nur das Tablet, die Spielart bleibt gewählt');
+  ok(await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Planer, „Ganz digital“: nichts ragt seitlich heraus');
   if(process.env.BILD) await r.screenshot({path:process.env.BILD.replace('.png','-planer.png'), fullPage:true});
   await r.click('#material [data-material="kauf"]'); await r.waitForTimeout(200);
   ok(await r.getAttribute('#material [data-material="kauf"]','aria-pressed')==='true', 'Planer: Wahl lässt sich ändern');
@@ -183,6 +194,7 @@ for(const id of mitWahl){
   await r.evaluate(()=>localStorage.clear());
   await r.goto(B+'planer.html?thema=einhorn'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
   ok(!(await r.isVisible('#sek-material')) && !(await r.$('#material [data-material]')), 'Planer Einhorn (Schalter aus): keine Auswahl, alles wie bisher');
+  ok((await r.innerText('#variante [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Planer Einhorn (Schalter aus): „Dazu braucht ihr“ unverändert');
   ok(!fehlerPlaner.length, 'Planer: kein Fehler auf der Seite'+(fehlerPlaner.length?': '+fehlerPlaner[0]:''));
   await c3.close(); await br.close();
   console.log(fehler?fehler+' FEHLER':'Alles ok'); process.exit(fehler?1:0);

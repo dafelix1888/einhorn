@@ -578,6 +578,10 @@
       return {id:id, name:WEG_NAMEN[id], kurz:(tour.material[id]||{}).kurz||'', an:jetzt===id, summe:s, artikel:ek.length, ohnePreis:offen,
         preis:!ek.length ? '0 €' : s>0 ? 'ab '+Math.round(s)+' €' : 'Preis folgt'};
     });
+    // „Gemischt“ kostet so viel wie „Alles kaufen“, solange jede Station auf „Kaufen“ steht. Dann zeigt die Karte die Spanne (UNICORN-293):
+    // kleinster Preis = alles digital, größter = alles kaufen. Sobald eine Station anders gewählt ist, steht dort wieder der genaue Preis.
+    var von=Math.round(r[0].summe), mitte=Math.round(r[1].summe), bis=Math.round(r[2].summe);
+    if(bis>0 && mitte===bis && von<bis && !r[1].ohnePreis && !r[2].ohnePreis){ r[1].preis=von+' bis '+bis+' €'; r[1].spanne=[von, bis]; }
     materialListen(p, tour);
     return r;
   }

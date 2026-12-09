@@ -25,14 +25,15 @@
   var cssDa=false;
   function css(){ if(cssDa || typeof document==='undefined') return; cssDa=true; var s=document.createElement('style'); s.textContent=CSS; document.head.appendChild(s); }
 
-  // Zwei Karten: Draußen und Drinnen, mit Bild, Satz und „Dazu brauchst du“
-  function karten(tour, v){
+  // Zwei Karten: Draußen und Drinnen, mit Bild, Satz und „Dazu braucht ihr“.
+  // material (UNICORN-293): Beim Material-Weg „Ganz digital“ braucht ihr nur das Tablet, die Dinge der Spielart fallen weg.
+  function karten(tour, v, material){
     css();
     var o=v ? ort(v) : null;
     function karte(k, key){
-      var x=tour.varianten[k]||{};
+      var x=tour.varianten[k]||{}, braucht=material==='digital' ? 'das Tablet' : x.braucht;
       return '<button type="button" data-spielart="'+key+'" aria-pressed="'+(o===key)+'"><img src="'+esc(bild(tour, x.bild||key))+'" alt="" width="160" height="100">'+
-        '<b>'+esc(x.name)+'</b><span>'+esc(x.kurz)+'</span>'+(x.braucht?'<small><em>Dazu braucht ihr:</em> '+esc(x.braucht)+'</small>':'')+'</button>';
+        '<b>'+esc(x.name)+'</b><span>'+esc(x.kurz)+'</span>'+(braucht?'<small><em>Dazu braucht ihr:</em> '+esc(braucht)+'</small>':'')+'</button>';
     }
     return '<div class="spielarten" role="group" aria-label="Wo spielt ihr?">'+karte('a','draussen')+karte('c','drinnen')+'</div>';
   }
