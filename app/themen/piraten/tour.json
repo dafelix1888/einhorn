@@ -971,6 +971,9 @@
    "name": "Piraten-Kopftücher oder Augenklappen",
    "menge": "je Kind",
    "wann": "Station 1",
+   "preis": 7.99,
+   "geschaetzt": true,
+   "suche": "Piraten Kopftuch Kinder Set",
    "hinweis": "Link folgt. Bis dahin: Tuch oder Schal von zu Hause."
   },
   {
@@ -978,6 +981,12 @@
    "name": "Straßenkreide",
    "menge": 1,
    "wann": "Station 2",
+   "nur": [
+    "a"
+   ],
+   "preis": 4.99,
+   "geschaetzt": true,
+   "suche": "Straßenkreide bunt Eimer",
    "hinweis": "Link folgt."
   },
   {
@@ -985,6 +994,12 @@
    "name": "Malerband",
    "menge": 1,
    "wann": "Station 2 drinnen",
+   "nur": [
+    "c"
+   ],
+   "preis": 3.99,
+   "geschaetzt": true,
+   "suche": "Malerband 30 mm",
    "hinweis": "Link folgt."
   },
   {
@@ -992,6 +1007,9 @@
    "name": "Schoko-Goldtaler",
    "menge": "je Kind",
    "wann": "Schatz",
+   "preis": 5.99,
+   "geschaetzt": true,
+   "suche": "Schoko Goldtaler Netz",
    "hinweis": "Link folgt. Für jedes Kind ein paar, einer für Kniffel."
   },
   {
@@ -1790,6 +1808,9 @@
      "name": "Schatzkiste aus Holz",
      "menge": 1,
      "wann": "Station 7",
+     "preis": 9.99,
+     "geschaetzt": true,
+     "suche": "Schatzkiste Holz Kinder",
      "hinweis": "Link folgt."
     },
     {
@@ -1797,6 +1818,9 @@
      "name": "Weiche Bälle",
      "menge": 7,
      "wann": "Station 5",
+     "preis": 7.99,
+     "geschaetzt": true,
+     "suche": "Softbälle Kinder klein Set",
      "hinweis": "Link folgt. Sieben Stück reichen."
     },
     {
@@ -1804,6 +1828,9 @@
      "name": "Eimer",
      "menge": 1,
      "wann": "Station 5",
+     "preis": 3.99,
+     "geschaetzt": true,
+     "suche": "Eimer 10 Liter Kunststoff",
      "nur": [
       "a"
      ],
@@ -1814,6 +1841,9 @@
      "name": "Krabbe (Kuscheltier)",
      "menge": 1,
      "wann": "Station 6 und 7",
+     "preis": 8.99,
+     "geschaetzt": true,
+     "suche": "Krabbe Kuscheltier",
      "hinweis": "Link folgt."
     }
    ],
