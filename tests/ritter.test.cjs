@@ -158,6 +158,8 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
     'Mischung (Station 2 und 4 kaufen): Set einmal, in die Packliste kommen nur die Farben dieser Stationen');
   const wege=Party.materialWege({thema:'ritter', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/ritter/tour.json')));
   ok(wege.find(x=>x.id==='kauf').preis==='ab 30 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 30 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
+  const wegeC=Party.materialWege({thema:'ritter', kinder:10, ort:'drinnen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/ritter/tour.json')));
+  ok(wegeC.find(x=>x.id==='kauf').preis==='ab 25 €' && wegeC.find(x=>x.id==='gemischt').preis==='0 bis 25 €', 'Material-Weg drinnen: ohne Straßenkreide (UNICORN-269) ('+wegeC.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt das Zauberbuch

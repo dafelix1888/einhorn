@@ -266,7 +266,7 @@
  ],
  "utensilien": [
   { "id": "u0", "name": "Forscher-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Dino Sticker Kinder Bogen", "hinweis": "Link folgt." },
-  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
   { "id": "u2", "name": "Farnblätter aus Stoff oder Filz (Set)", "menge": 1, "wann": "Alle Stationen", "preis": 6.99, "geschaetzt": true, "suche": "künstliche Farnblätter Deko", "hinweis": "Link folgt. Ihr braucht sieben Stück." },
   { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "preis": 9.99, "geschaetzt": true, "suche": "Dino Ei groß zum Befüllen", "hinweis": "Link folgt." },
   { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "preis": 8.99, "geschaetzt": true, "suche": "Mini Dinosaurier Figuren Set", "hinweis": "Link folgt. Für jedes Kind einer." }
