@@ -8,6 +8,10 @@ function spur(x, y, r){ return '<g fill="'+ERDE+'"><circle cx="'+x+'" cy="'+y+'"
 function ei(x, y, g){ return '<ellipse class="main" cx="'+x+'" cy="'+y+'" rx="'+34*g+'" ry="'+44*g+'" fill="'+SCHALE+'" stroke="'+ERDE+'" stroke-width="4"/><circle cx="'+(x-10*g)+'" cy="'+(y-10*g)+'" r="'+6*g+'" fill="'+BLATT+'"/><circle cx="'+(x+12*g)+'" cy="'+(y+8*g)+'" r="'+8*g+'" fill="'+BLATT+'"/><circle cx="'+(x-6*g)+'" cy="'+(y+22*g)+'" r="'+5*g+'" fill="'+BLATT+'"/>'; }
 function blatt(x, y, w){ return '<g transform="rotate('+w+' '+x+' '+y+')"><path d="M'+x+' '+y+' q-16 -34 0 -64 q16 30 0 64Z" fill="'+BLATT+'" stroke="'+FARN+'" stroke-width="3"/><path d="M'+x+' '+y+' v-56" stroke="'+FARN+'" stroke-width="2.5"/></g>'; }
 function nest(n){ var r=''; for(var i=0;i<n;i++) r+=blatt(100, 150, -75+i*25); return r; }
+function piepsBild(){ return nest(7)+'<path d="M64 132 L78 118 L90 132 L100 116 L110 132 L122 118 L136 132 Q136 168 100 168 Q64 168 64 132Z" fill="'+SCHALE+'" stroke="'+ERDE+'" stroke-width="4"/>'+
+    '<circle class="main" cx="100" cy="98" r="28" fill="'+BLATT+'"/><circle cx="90" cy="94" r="6" fill="#fff"/><circle cx="110" cy="94" r="6" fill="#fff"/><circle cx="91" cy="95" r="3" fill="'+TINTE+'"/><circle cx="111" cy="95" r="3" fill="'+TINTE+'"/>'+
+    '<path d="M92 108 Q100 115 108 108" fill="none" stroke="'+TINTE+'" stroke-width="3" stroke-linecap="round"/>'; }
+function herz(x, y){ return '<path class="herz" d="M'+x+' '+(y+9)+' C'+(x-17)+' '+(y-4)+' '+(x-8)+' '+(y-15)+' '+x+' '+(y-5)+' C'+(x+8)+' '+(y-15)+' '+(x+17)+' '+(y-4)+' '+x+' '+(y+9)+'Z" fill="#F87171" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round"/>'; }
 var PIC={
   vitrine:form('Leere Vitrine mit Riesen-Spur', function(){ return '<rect x="50" y="24" width="100" height="92" rx="8" fill="'+GLAS+'" stroke="'+TINTE+'" stroke-width="5"/>'+
     '<rect x="40" y="112" width="120" height="16" rx="4" fill="'+ERDE+'"/><path d="M82 100 q18 10 36 0" fill="none" stroke="'+TINTE+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 7"/>'+spur(100, 170, 20); }),
@@ -25,9 +29,15 @@ var PIC={
   nest:form('Nest aus sieben Farnblättern', function(){ return nest(7)+ei(100, 118, 0.8); }),
   warm:form('Das Ei wird warm und wackelt', function(){ return nest(7)+'<g transform="rotate(-8 100 118)">'+ei(100, 118, 0.8)+'</g>'+
     '<path d="M40 60 q6 -12 0 -24 M160 60 q6 -12 0 -24 M100 44 q6 -12 0 -24" fill="none" stroke="'+LAVA+'" stroke-width="5" stroke-linecap="round"/>'; }),
-  pieps:form('Pieps ist geschlüpft', function(){ return nest(7)+'<path d="M64 132 L78 118 L90 132 L100 116 L110 132 L122 118 L136 132 Q136 168 100 168 Q64 168 64 132Z" fill="'+SCHALE+'" stroke="'+ERDE+'" stroke-width="4"/>'+
-    '<circle class="main" cx="100" cy="98" r="28" fill="'+BLATT+'"/><circle cx="90" cy="94" r="6" fill="#fff"/><circle cx="110" cy="94" r="6" fill="#fff"/><circle cx="91" cy="95" r="3" fill="'+TINTE+'"/><circle cx="111" cy="95" r="3" fill="'+TINTE+'"/>'+
-    '<path d="M92 108 Q100 115 108 108" fill="none" stroke="'+TINTE+'" stroke-width="3" stroke-linecap="round"/>'; })
+  pieps:form('Pieps ist geschlüpft', piepsBild),
+  // Pieps zuwinken am Schluss der Fassung „digital“ (UNICORN-274, Baustein „bunt“): n von m Tipps sind getan.
+  // Mit jedem Tipp kommt ein warmes Herz zu Pieps ins Nest, beim letzten leuchtet das Nest warm.
+  winken:function(n, m){ n=Math.max(0, n||0); m=m||5; if(n>m) n=m;
+    var H=[[44,74],[156,74],[66,40],[134,40],[100,26],[30,110],[170,110]], o='', k;
+    for(k=0;k<n;k++) o+=herz(H[k%H.length][0], H[k%H.length][1]);
+    return '<svg class="pic winken'+(n>=m ? ' warm' : '')+'" viewBox="0 0 200 200" role="img" aria-label="Pieps im Nest, '+(n>=m ? 'ganz warm' : n+' von '+m+' Herzen')+'">'+
+      (n>=m ? '<circle class="winken-licht" cx="100" cy="104" r="86" fill="'+SAND+'"/>' : '')+piepsBild()+
+      '<path class="winken-arm" d="M126 104 q16 -6 18 -24" fill="none" stroke="'+BLATT+'" stroke-width="9" stroke-linecap="round"/>'+o+'</svg>'; }
 };
 window.THEMA_BILDER={PIC:PIC, SPUR:{}};
 })();

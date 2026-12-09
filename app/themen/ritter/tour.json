@@ -316,7 +316,13 @@
     { "x": "Wer mag: etwas Süßes von zu Hause", "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut." }
    ],
    "basteln": [],
-   "spiel": { "ende": "Alle wärmen die Hände an Dodos Feuer und rufen: Wer zusammen lacht, dem wird warm!" },
+   "spiel": {
+    "ende": "Alle tippen auf Dodos Feuer. Mit jedem Tipp wird es größer.",
+    "bunt": { "pic": "lagerfeuer", "teile": 5, "titel": "Macht Dodos Feuer groß!", "go": "Feuer größer machen" },
+    "urkunde": { "titel": "Eure Urkunde!", "fuer": "Für alle Ritter", "text": "Ihr gehört ab heute zu Dodos Ritter-Runde und habt dem Drachen sein Feuer zurückgebracht." },
+    "endeTitel": "Das Feuer ist da!",
+    "endeTun": "Danach kommt die Urkunde im Zauberbuch. Alle wärmen die Hände am Feuer und rufen: Wer zusammen lacht, dem wird warm! Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
+   },
    "info": {
     "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Zauberbuch aufwecken“ tippen"]] },
     "0.0": { "a": [["Tun", "Gerade stehen, Hand aufs Herz, brüllen wie ein Löwe"], ["Tun", "Ritterschlag mit der Hand"], ["Weiter", "„Alle sind Ritter, los!“ tippen"], ["Bekommen", "Zutat 1 fliegt in den Kessel im Zauberbuch"]] },
@@ -336,7 +342,7 @@
     "6.2": { "a": [["Rufen", "„Wir helfen dir!“"], ["Weiter", "„Wir helfen dir, Dodo!“ tippen"]] },
     "6.3": { "a": [["Tun", "Grimassen, Quatsch-Tanz, Tiergeräusche"], ["Weiter", "„Alle lachen“ tippen"]] },
     "6.4": { "a": [["Tun", "Hände vor das Feuer im Zauberbuch halten"], ["Weiter", "„Das Feuer brennt!“ tippen"]] },
-    "ende": { "a": [["Tun", "Hände am Feuer wärmen"]] },
+    "ende": { "a": [["Tun", "Alle tippen auf das Feuer im Zauberbuch, bis es groß ist"], ["Dann", "Die Urkunde kommt im Zauberbuch"], ["Tun", "Hände am Feuer wärmen"], ["Weiter", "Nach dem Snack „Heimweg starten“"]] },
     "heim": { "a": [["Tun", "Nach Hause gehen, reiten wie die Ritter"]] },
     "heim.ende": { "a": [["Tun", "Fertig"]] }
    },
@@ -362,7 +368,7 @@
      "mit": [ { "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" }, { "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" } ]
     }
    },
-   "gaben": [ { "i": "ende", "was": "Ritter-Urkunde im Zauberbuch", "wie": "Kommt am Ende der Tour. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.", "art": "Schatz" } ],
+   "gaben": [ { "i": "ende", "was": "Ritter-Urkunde im Zauberbuch", "wie": "Kommt, wenn Dodos Feuer groß ist. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.", "art": "Schatz" } ],
    "braucht": { "a": "Nur das Tablet. Es braucht keinen Vorausgeher", "c": "Nur das Tablet" }
   },
   "kauf": {

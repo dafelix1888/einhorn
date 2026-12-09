@@ -31,7 +31,16 @@ var PIC={
   rupert:form('Rupert: Die letzte Seite fehlt', function(){ return '<path class="main" d="M30 60 H96 V160 H30Z" fill="'+PAPIER+'" stroke="'+TINTE+'" stroke-width="4"/><path d="M104 60 H170 V160 H104Z" fill="none" stroke="'+TINTE+'" stroke-width="4" stroke-dasharray="8 8"/>'+
     '<path d="M42 82 h42 M42 100 h42 M42 118 h30" stroke="'+TINTE+'" stroke-width="5" stroke-linecap="round"/><path d="M126 96 Q126 78 138 78 Q150 78 150 92 Q150 102 138 108 V118" fill="none" stroke="'+ROT+'" stroke-width="8" stroke-linecap="round"/><circle cx="138" cy="136" r="6" fill="'+ROT+'"/>'; }),
   lachen:form('Dodo lacht', function(){ return dodo('lach')+'<g fill="none" stroke="'+GOLD+'" stroke-width="5" stroke-linecap="round"><path d="M30 50 l-12 -8 M26 76 h-14 M170 50 l12 -8 M174 76 h14"/></g>'; }),
-  feuer:form('Dodos Feuer brennt wieder', function(){ return '<g transform="translate(-10 40) scale(0.75)">'+dodo('feuer')+'</g>'+flamme(150, 120, 1.1); })
+  feuer:form('Dodos Feuer brennt wieder', function(){ return '<g transform="translate(-10 40) scale(0.75)">'+dodo('feuer')+'</g>'+flamme(150, 120, 1.1); }),
+  // Dodos Feuer am Schluss der Fassung „digital“ (UNICORN-274, Baustein „bunt“): n von m Tipps sind getan.
+  // Mit jedem Tipp wird die Flamme größer und ein Funke fliegt auf, beim letzten lacht Dodo.
+  lagerfeuer:function(n, m){ n=Math.max(0, n||0); m=m||5; if(n>m) n=m;
+    var F=[[142,50],[166,74],[118,70],[154,32],[128,36],[170,50],[112,48]], o='', k, g=0.4+1.0*n/m;
+    for(k=0;k<n;k++) o+='<circle class="funke" cx="'+F[k%F.length][0]+'" cy="'+F[k%F.length][1]+'" r="5" fill="'+GOLD+'" stroke="'+GLUT+'" stroke-width="2"/>';
+    return '<svg class="pic lagerfeuer'+(n>=m ? ' gross' : '')+'" viewBox="0 0 200 200" role="img" aria-label="Dodos Feuer, '+(n>=m ? 'groß und warm' : n+' von '+m+' Mal getippt')+'">'+
+      '<g transform="translate(-6 50) scale(0.66)">'+dodo(n>=m ? 'lach' : 'feuer')+'</g>'+
+      '<path d="M114 168 L170 156 M114 156 L170 168" stroke="#713F12" stroke-width="9" stroke-linecap="round"/>'+
+      '<g class="feuer-flamme">'+flamme(142, 160, g)+'</g>'+o+'</svg>'; }
 };
 window.THEMA_BILDER={PIC:PIC, SPUR:{}};
 })();
