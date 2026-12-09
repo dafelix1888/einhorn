@@ -134,7 +134,7 @@ Jede Aufgabe geht ohne Lesen: Die Professorin sagt sie an, die Lupe zeigt ein Bi
 ### 7 Das warme Nest (Finale)
 
 - Schritt 1: **Professorin:** „Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter!“
-- Schritt 2: Das Nest bauen. **Echt:** Die Kinder legen die sieben Farnblätter um das Ei. **Digital:** Jedes Kind tippt einmal, mit jedem Tipp legt sich ein Blatt ins Nest (Baustein „Bunt tippen“).
+- Schritt 2: Das Nest bauen. **Echt:** Die Kinder legen die sieben Farnblätter um das Ei. **Digital:** Die Kinder tippen reihum, mit jedem Tipp legt sich ein Blatt ins Nest (Baustein „Bunt tippen“).
 - Schritt 3: Das Ei wärmen. Alle reiben die Hände, bis sie warm sind, und halten sie über das Ei (echt) oder über die Lupe (digital). Das Ei wackelt und knackt.
 - Schritt 4: **Pieps schlüpft** (in der Lupe, in beiden Fassungen): „Pieps! Ist das warm hier!“ Mama Langhals brummt zufrieden.
 - Schritt 5, nur **echt:** Im Ei oder darunter liegt der Schatz: für jedes Kind ein kleiner Dino. **Digital:** Die Lupe zeigt den Forscher-Ausweis mit dem Team-Foto vom Start. Ein Schatz von zu Hause ist nur ein Tipp für die Eltern, die Geschichte braucht ihn nicht.

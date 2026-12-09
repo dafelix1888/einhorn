@@ -133,7 +133,7 @@ In „echt“ ist jede Zutat ein kleines buntes Ding aus einem Set (zum Beispiel
 
 ### 7 Der Feuer-Trank (Finale)
 
-- Schritt 1: Umrühren. **Echt:** Jedes Kind rührt einmal mit dem Kochlöffel im Kessel. **Digital:** Jedes Kind tippt einmal, mit jedem Tipp wird der Trank im Buch bunter (Baustein „Bunt tippen“).
+- Schritt 1: Umrühren. **Echt:** Jedes Kind rührt einmal mit dem Kochlöffel im Kessel. **Digital:** Die Kinder tippen reihum, mit jedem Tipp wird der Trank im Buch bunter (Baustein „Bunt tippen“).
 - Schritt 2: **Dodo trinkt.** „Achtung, Feuer!“ Heraus kommen Seifenblasen. **Echt:** Ein Erwachsener pustet echte Seifenblasen, die Kinder fangen sie. **Digital:** Die Seifenblasen steigen im Buch auf, die Kinder tippen sie weg.
 - Schritt 3: **Rupert:** „Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel!“ **Dodo:** „Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.“
 - Schritt 4: Die Kinder bringen Dodo zum Lachen: Grimassen schneiden, einen Quatsch-Tanz tanzen, Tiergeräusche machen. Ein Erwachsener tippt, wenn alle lachen.
