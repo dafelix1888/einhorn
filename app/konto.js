@@ -21,7 +21,7 @@
   var zustand={}, uhr={}, fehlerArt={};                              // je Thema: 'speichert' | 'gespeichert' | 'fehler'
   // Notweg: Klappt die Anmeldung aus technischen Gründen nicht (Mailversand gesperrt, Limit, Server weg),
   // läuft die App einen Tag lang wie ohne Server weiter: Daten stecken im Link, kein Anmelden nötig.
-  var NOTWEG='sj.konto.notweg';
+  var NOTWEG='sj.konto.notweg', CODE_ZEIT='sj.konto.code';
   function notweg(){ var t=lies(NOTWEG); return !!t && Date.now()-t<864e5; }
   function aktiv(){ return !!(SUPABASE_URL && SUPABASE_KEY) && !(notweg() && !sitzung()); }
   function technisch(e){ return !e || !e.status || e.status===429 || e.status>=500 || /not.?authori[sz]ed|over_email_send_rate_limit|rate limit/i.test((e.code||'')+' '+(e.message||'')); }
@@ -500,6 +500,10 @@
       haken:'<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'};
     var held=thema==='einhorn' ? '<div class="kd-held"><img alt="" src="themen/einhorn/figuren/funkel.svg"></div>' : '';
     var geschickt=0, WARTEN=60;   // Supabase schickt je Adresse höchstens alle 60 Sekunden einen neuen Code (UNICORN-261)
+    // Letzte Code-Anfrage merken (UNICORN-295): Wer binnen 60 Sekunden noch einmal anfragt (Fenster zu und wieder auf),
+    // bekommt von Supabase 429. Die erste Mail ist da schon raus, also gleich „Code eingeben“ statt „klemmt“.
+    function gemerkt(m){ var g=lies(CODE_ZEIT), j=Date.now(); return g && g.m===String(m||'').toLowerCase() && g.t<=j && j-g.t<WARTEN*1000 ? g.t : 0; }
+    function merken(m){ geschickt=Date.now(); schreib(CODE_ZEIT, {m:String(m).toLowerCase(), t:geschickt}); }
     function schritt1(fehler){
       dlg.innerHTML='<form method="dialog" id="kd1">'+held+'<h2>'+esc(opt.titel||'Erst eure Party speichern')+'</h2>'+
         '<p class="unter">'+esc(opt.text||'Mit eurer eigenen E-Mail-Adresse. Den Link zum Weiterschicken bekommt ihr gleich danach.')+'</p>'+
@@ -517,15 +521,19 @@
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ dlg.querySelector('#kd-f').textContent='Bitte eine E-Mail-Adresse eingeben.'; return; }
         b.disabled=true; b.textContent='Schickt …'; email=m; schreib('sj.konto.email', m);
         if(opt.codeAngefordert) try{ opt.codeAngefordert(); }catch(e){}   // Messpunkt „Code angefordert“ (UNICORN-259)
-        codeSchicken(m).then(function(){ geschickt=Date.now(); schritt2(); }, function(e){ b.disabled=false; b.textContent='Code schicken';
+        codeSchicken(m).then(function(){ merken(m); schritt2(); }, function(e){ b.disabled=false; b.textContent='Code schicken';
+          // Zu früh für dieselbe Adresse (429 „… only request this after N seconds“): kein Defekt, der Code ist unterwegs.
+          // Das Limit für alle Mails zusammen („email rate limit exceeded“) bleibt eine Störung.
+          var g=gemerkt(m), sek=e && e.status===429 && /after (\d+) seconds?/i.exec(e.message||'');
+          if(sek || (g && e && e.status===429)){ geschickt=g || Date.now()-(WARTEN-Math.min(WARTEN, +sek[1]))*1000; schritt2('', true); return; }
           if(technisch(e)){ stoerung(e); return; }
           dlg.querySelector('#kd-f').textContent='Das ging nicht. Bitte die E-Mail-Adresse prüfen.'; });
       };
       setTimeout(function(){ var i=dlg.querySelector('#kd-mail'); if(i && !i.value) i.focus(); }, 60);
     }
-    function schritt2(fehler){
+    function schritt2(fehler, unterwegs){
       dlg.innerHTML='<form method="dialog" id="kd2"><div class="kd-held" style="width:72px;height:72px"><span class="ic" style="color:var(--akzent,#A78BFA)">'+IC.brief.replace(/20/g,'34')+'</span></div><h2>Code eingeben</h2>'+
-        '<p class="unter">Gerade an <span class="mail">'+esc(email)+'</span> geschickt.<br>Nichts da? Schaut im Spam-Ordner nach.<br>Bitte den Code eintippen.</p>'+
+        '<p class="unter">'+(unterwegs ? 'Der Code ist schon unterwegs an <span class="mail">'+esc(email)+'</span><br>Schaut in euer Postfach, auch im Spam-Ordner.' : 'Gerade an <span class="mail">'+esc(email)+'</span> geschickt.<br>Nichts da? Schaut im Spam-Ordner nach.')+'<br>Bitte den Code eintippen.</p>'+
         '<input class="code" id="kd-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code" aria-label="Code aus der E-Mail" required>'+
         '<div class="fehler" id="kd-f">'+esc(fehler||'')+'</div>'+
         '<button class="los" id="kd-ok" type="submit">Anmelden</button>'+
@@ -547,8 +555,8 @@
       nochmal.onclick=function(){
         if(rest()>0){ dlg.querySelector('#kd-f').textContent='Bitte noch kurz warten.'; return; }
         nochmal.dataset.schickt='1'; nochmal.disabled=true; nochmal.textContent='Schickt …';
-        codeSchicken(email).then(function(){ delete nochmal.dataset.schickt; geschickt=Date.now();
-            dlg.querySelector('#kd-f').textContent=''; dlg.querySelector('.unter').firstChild.textContent='Neuer Code an ';
+        codeSchicken(email).then(function(){ delete nochmal.dataset.schickt; merken(email);
+            dlg.querySelector('#kd-f').textContent=''; dlg.querySelector('.unter').innerHTML='Neuer Code an <span class="mail">'+esc(email)+'</span> geschickt.<br>Nichts da? Schaut im Spam-Ordner nach.<br>Bitte den Code eintippen.';
             zaehlen(); feld.focus(); },
           function(e){ delete nochmal.dataset.schickt;
             if(e && (e.status===429 || /rate.?limit/i.test((e.code||'')+' '+(e.message||'')))){ geschickt=Date.now(); zaehlen(); dlg.querySelector('#kd-f').textContent='Bitte noch kurz warten.'; return; }
@@ -563,7 +571,7 @@
         var c=feld.value.replace(/\D/g,''), b=dlg.querySelector('#kd-ok');
         if(c.length<6){ dlg.querySelector('#kd-f').textContent='Der Code hat mindestens 6 Ziffern.'; return; }
         b.disabled=true; b.textContent='Prüft …';
-        codePruefen(email, c).then(function(){ return angemeldetWeiter(thema); }).then(function(){ fertig(); },
+        codePruefen(email, c).then(function(){ schreib(CODE_ZEIT, null); return angemeldetWeiter(thema); }).then(function(){ fertig(); },
           function(e){ b.disabled=false; b.textContent='Anmelden'; delete feld.dataset.los;
             if(!(e.status===400||e.status===401||e.status===403) && technisch(e)){ stoerung(e); return; }
             dlg.querySelector('#kd-f').textContent='Der Code stimmt nicht oder ist abgelaufen.'; });
@@ -592,7 +600,9 @@
       dlg.innerHTML='<div class="kd-fertig"><div class="haken">'+IC.haken+'</div><h2>Geschafft!</h2><p class="unter" style="margin:0">'+esc(opt.fertig||'Eure Party ist gesichert.')+'</p></div>';
       setTimeout(function(){ if(dlg.open) dlg.close(); if(opt.danach) opt.danach(); }, 1400);
     }
-    schritt1();
+    var schon=!sitzung() && email ? gemerkt(email) : 0;   // neu geöffnet, Code keine 60 Sekunden alt: gleich „Code eingeben“
+    if(schon){ geschickt=schon; if(!dlg.open) dlg.showModal(); schritt2('', true); }   // erst öffnen: Der Zähler am Knopf läuft nur im offenen Fenster
+    else schritt1();
     if(!dlg.open) dlg.showModal();
   }
   function angemeldetWeiter(thema){
