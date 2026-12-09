@@ -1,0 +1,95 @@
+# Käpt’n Kringels Schatz: Figurenblatt (UNICORN-265)
+
+Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: zur Abnahme an Strategist, das Vorlage-Bild fehlt noch (siehe „Erzeugung“).
+
+## Stil für alle Bilder
+
+- Warmes Aquarell mit Buntstift, wie ein Bilderbuch, im selben Haus-Stil wie Bommi (`app/themen/wichtel/figurenblatt.md`). Weiche Kanten, einfache runde Formen.
+- Quadratisch 1:1, eine Sache je Bild, groß in der Mitte. Die Bilder stehen im Fernrohr klein auf dunklem Grund (Nachtmeer mit Türkis), deshalb heller, ruhiger Hintergrund: Sand, Himmel, helles Meer. Keine Einzelheiten am Rand.
+- Farben: Meer Türkis und Hellblau, Holz warm braun, Gold für Schatz und Taler, Papier cremefarben, Kringels Bart rot, Kniffel orange.
+- Nie gruselig: kein Totenkopf, keine Waffen, kein Säbel, kein Holzbein, keine Hakenhand, keine Augenklappe bei Kringel. Haie klein und freundlich, nur die Flosse. Die Kanone schießt Stoffkugeln, kein Feuer, kein Rauch.
+- Keine Schrift im Bild, keine Zahlen, keine Marken, keine Figur aus Film oder Buch.
+
+## Größen im Vergleich
+
+| Figur | Größe | Im Vergleich |
+|---|---|---|
+| Käpt’n Kringel | klein und rund, fast so breit wie hoch | der Bart ist so groß wie sein Bauch |
+| Kniffel | reicht Kringel bis zum Knie | passt auf den Deckel der Schatzkiste |
+| Möwe Mampf | so groß wie Kringels Hut | |
+| Papagei Plapper | etwas kleiner als die Möwe | |
+| Fisch Flossi | so groß wie Kniffel | immer im Wasser, nie an Land |
+
+## Käpt’n Kringel (Hauptfigur)
+
+Der vergesslichste Pirat der sieben Meere. Gutmütig, laut, ein bisschen angeberisch, schnell gerührt. Ein gemütlicher Pirat, kein wilder.
+
+- **Kopf:** rundes Gesicht, rote Wangen, Knubbelnase. Man sieht meist nur ein Auge, weil der Hut rutscht. Lacht mit offenem Mund.
+- **Bart:** riesig, rot, gekringelt wie ein Kringel-Keks: zwei große Locken links und rechts, die sich nach innen rollen.
+- **Hut:** dunkelblauer Kapitänshut mit goldenem Rand und einem goldenen Kringel vorn (kein Totenkopf). Er sitzt schief und rutscht über ein Auge.
+- **Kleidung:** blau-weiß quer gestreiftes Hemd, braune kurze Hose mit breitem Gürtel und goldener Schnalle, braune Stiefel mit Umschlag.
+- **In der Hand:** ein Fernrohr aus hellem Holz mit Messing-Ringen. Manchmal ein Kringel-Keks.
+- **Haltung:** steht breitbeinig, Bauch vor, eine Hand am Hut, weil er ihn hochschieben muss.
+- **Erkennungsmerkmale:** 1) roter Kringel-Bart, 2) Hut über einem Auge, 3) Holz-Fernrohr.
+
+## Kniffel, die Krabbe
+
+Flink, neugierig, ein bisschen einsam. Will mitspielen und traut sich nicht zu fragen. Sie hat die Karte zerschnippelt, aber nicht aus Bosheit.
+
+- **Aussehen:** kleine orange Krabbe, runder Panzer, heller Bauch, zwei große Scheren, sechs kurze Beine. Große runde Augen auf kurzen Stielen, scheuer Blick von unten.
+- **Scheren:** größer als ihr Kopf, innen gezackt wie eine Zacken-Schere. Daher die Schnipsel mit Zacken-Rand.
+- **Haltung:** steht immer seitlich zum Betrachter, läuft seitwärts. Schlafend (Station 6): Augen zu, Scheren unter dem Kopf wie ein Kissen. Am Schluss (Station 7): sitzt auf der Schatzkiste und hält einen Kartenfetzen hoch.
+- **Erkennungsmerkmale:** 1) orange, 2) große Zacken-Scheren, 3) Augen auf Stielen.
+
+## Die Verdächtigen (nur Station 4, keine Stimme)
+
+- **Möwe Mampf:** weiße, dicke Möwe mit grauen Flügeln, eine Pommes im Schnabel. Schaut unschuldig zur Seite.
+- **Papagei Plapper:** grüner Papagei mit rotem Bauch und gelbem Schnabel, Schnabel weit offen, weil er redet.
+- **Fisch Flossi:** runder blauer Fisch mit gelben Flossen, schaut mit dem Kopf aus dem Wasser.
+
+## Dinge, die immer gleich aussehen
+
+- **Schatzkarte:** cremefarbenes Papier mit Zacken-Rand, gestrichelter Weg, großes rotes X. In sieben Fetzen, jeder Fetzen hat ringsum Zacken.
+- **Schatzkiste:** Holz mit goldenen Beschlägen, runder Deckel, innen Goldtaler. Kein Schloss mit Totenkopf.
+- **Flaschenpost:** grüne Glasflasche mit Korken, darin ein gerolltes Papier, liegt im Sand am Wasser.
+- **Die drei Zeichen:** Anker, Fisch, Krone, je auf einem Holzschild, dunkel gemalt, gut zu unterscheiden.
+
+## Liste der Bilder
+
+Erst das Vorlage-Bild (Kringel und Kniffel nebeneinander, ganze Figur, heller Grund). Nach der Abnahme die Bilder für das Spiel, jedes mit dem Vorlage-Bild als Vorlage. Die Namen sind die aus `bilder.js`.
+
+| Nr. | Name | Bild | Station |
+|---|---|---|---|
+| 0 | Vorlage | Kringel und Kniffel nebeneinander | Figurenblatt |
+| 1 | `kringel` | Kringel, Brustbild, lacht | Erzähler, überall |
+| 2 | `kniffel` | Kniffel wach, seitlich | 6, 7 |
+| 3 | `flasche` | Flaschenpost im Sand | 1 |
+| 4 | `planke` | Planke über dem Wasser, zwei kleine Hai-Flossen | 2 |
+| 5 | `anker` | Zeichen Anker auf Holzschild | 3 |
+| 6 | `fisch` | Zeichen Fisch auf Holzschild | 3 |
+| 7 | `krone` | Zeichen Krone auf Holzschild | 3 |
+| 8 | `spuren` | Spuren im Sand, die seitwärts laufen | 4 |
+| 9 | `moewe` | Möwe Mampf | 4 |
+| 10 | `papagei` | Papagei Plapper | 4 |
+| 11 | `flossi` | Fisch Flossi | 4 |
+| 12 | `kugel` | Eimer und Stoffkugeln | 5 |
+| 13 | `krabbe` | Kniffel schläft | 6 |
+| 14 | `karte` | Schatzkarte aus sieben Fetzen mit X | 7 |
+| 15 | `kiste` | Offene Schatzkiste mit Goldtalern, Kniffel sitzt auf dem Deckel | 7 |
+
+Bleiben gezeichnet, wie sie sind (kosten nichts): `zeichen` (alle drei Zeichen zusammen, wird aus 5 bis 7 gesetzt), `keiner` (durchgestrichener Kreis), Nebel (läuft im Spiel als Schleier über dem Zeichen).
+
+## Erzeugung
+
+- Modell `gemini-3.1-flash-image`, ein Bild je Aufruf, vorher schätzen lassen. Schätzung vom 9. Dezember: rund 406 Punkte je Bild.
+- Vorlage-Bild: 1 Bild, rund 406 Punkte. Bilder 1 bis 15: rund 6.100 Punkte. Mit Reserve für zwei misslungene Bilder: rund 7.300 Punkte.
+- Dateien sofort herunterladen (Links laufen nach etwa 3 Stunden ab), ablegen unter `app/themen/piraten/bilder/`, quadratisch, höchstens 1024 px, als JPG oder WebP.
+- Verbrauch nach jedem Lauf mit Erzeugung ins Ticket.
+
+**Beschreibung für das Vorlage-Bild (so an das Modell):**
+
+> Character sheet for a children's picture book, two original characters side by side on a plain warm cream background. Left: a small, round, cosy pirate captain with a huge curly red beard, two big curls rolled inward like a ring-shaped biscuit, round face, rosy cheeks, button nose, laughing. Dark blue captain's hat with a golden rim and a golden ring emblem, slipping down over one eye. Blue and white striped shirt, brown shorts with a wide belt and golden buckle, brown boots. He holds a light wooden telescope with brass rings. No wooden leg, no hook hand, no eye patch, no skull, no weapons. Right: a small orange crab with a round shell, two big claws with zigzag edges, large round eyes on short stalks, shy curious look, standing sideways, reaching up to the captain's knee. Warm watercolour with coloured pencil, soft edges, simple round shapes, warm light, friendly, never scary. Full bodies visible, square format. No text, no letters, no numbers, no logos.
+
+## Was es nicht gibt
+
+Keine Kindernamen, kein Datum, keine Zahl außer „sieben“, keine Marke, keine Figur aus Film oder Buch. Kein Totenkopf, keine Waffen, kein Kampf. Niemand wird ausgelacht, auch Kniffel nicht.
