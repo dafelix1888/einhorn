@@ -111,6 +111,15 @@ Bleiben gezeichnet, wie sie sind (kosten nichts): `zeichen` (alle drei Zeichen z
 - **Figuren:** `figuren/kringel.webp` und `figuren/kniffel.webp` sind aus `bilder/kringel.webp` und `bilder/kniffel.webp` freigestellt (Hintergrund durchsichtig, ohne Erzeugung). Sie ersetzen die gezeichneten Platzhalter; der alte Kringel hatte eine Augenklappe. Die alten Dateien `figuren/*.svg` liegen noch da, werden aber nicht mehr benutzt.
 - **Noch offen:** Druckvorlagen (`druckvorlagen.html`) zeigen weiter die gezeichneten Zeichen. Das Bild im Katalog (`themen/bald/piraten.svg`) ist unverändert.
 
+### Stand 10. Dezember, Lauf 17:13-6upk: Nachbesserungen ohne Erzeugung (UNICORN-298)
+
+- **Abnahme durch Strategist (Lauf 15:28-r4mx):** `planke`, `karte`, `kiste` und die Figuren abgenommen.
+- **`figuren/kniffel.webp`:** Sandfleck unter der Krabbe weggeschnitten, von außen her, Füße und Scheren bleiben.
+- **Druckvorlagen:** Die drei Zeichen-Schilder und die Krabbe zum Ausschneiden sind jetzt die gemalten Bilder aus dem Spiel (`bilder/anker`, `fisch`, `krone`, `krabbe`). Die Krabbe schläft, wie in Station 6.
+- **Katalog:** `cover.webp` ist ein Ausschnitt aus dem Vorlage-Bild (Kringel und Kniffel). Das Heldenbild im Katalog ist `figuren/kringel.webp`.
+- **Aufgeräumt:** `figuren/kringel.svg` und `figuren/kniffel.svg` sind entfernt.
+- **Noch offen:** Die Schatzkarte zum Zerschneiden bleibt gezeichnet. Eine gemalte ganze Karte gibt es nicht, sie bräuchte eine Erzeugung. `themen/bald/piraten.svg` und `themen/bald/figuren/kapitaen.svg` liegen unbenutzt im Ordner.
+
 **Beschreibung für das Vorlage-Bild (so an das Modell):**
 
 > Character sheet for a children's picture book, two original characters side by side on a plain warm cream background. Left: a small, round, cosy pirate captain with a huge curly red beard, two big curls rolled inward like a ring-shaped biscuit, round face, rosy cheeks, button nose, laughing. Dark blue captain's hat with a golden rim and a golden ring emblem, slipping down over one eye. Blue and white striped shirt, brown shorts with a wide belt and golden buckle, brown boots. He holds a light wooden telescope with brass rings. No wooden leg, no hook hand, no eye patch, no skull, no weapons. Right: a small orange crab with a round shell, two big claws with zigzag edges, large round eyes on short stalks, shy curious look, standing sideways, reaching up to the captain's knee. Warm watercolour with coloured pencil, soft edges, simple round shapes, warm light, friendly, never scary. Full bodies visible, square format. No text, no letters, no numbers, no logos.
