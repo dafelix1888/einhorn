@@ -58,7 +58,8 @@
    "ort": { "typ": "start" },
    "planer": { "was": "Dodo stellt sich vor, sein Feuer ist weg. Ritter-Prüfung mit Löwen-Gebrüll, dann der Ritterschlag.", "ort": "Vor eurer Haustür." },
    "digital": {
-    "task": "Ritter-Prüfung: gerade stehen, Hand aufs Herz, zusammen brüllen wie ein Löwe. Dann tippt ein Erwachsener jedem Kind mit der Hand auf die Schulter. Danach „Alle sind Ritter, los!“ tippen, dann fliegt Zutat 1 in den Kessel im Zauberbuch."
+    "task": "Ritter-Prüfung: gerade stehen, Hand aufs Herz, zusammen brüllen wie ein Löwe. Dann tippt ein Erwachsener jedem Kind mit der Hand auf die Schulter. Zeigt das Zauberbuch „Ritter-Foto machen“: antippen, alle stellen sich unter die Helme. Danach „Alle sind Ritter, los!“ tippen, dann fliegt Zutat 1 in den Kessel im Zauberbuch.",
+    "teamfoto": {"pic": "helm", "go": "Ritter-Foto machen", "hinweis": "Alle unter einen Helm!"}
    },
    "kauf": {}
   },

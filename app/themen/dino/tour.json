@@ -58,7 +58,8 @@
    "ort": { "typ": "start" },
    "planer": { "was": "Die Professorin stellt sich vor, ihr Dino-Ei ist weg. Forscher-Prüfung, dann geht es der Riesen-Spur nach.", "ort": "Vor eurer Haustür." },
    "digital": {
-    "task": "Forscher-Prüfung: stampfen wie ein Dino, einmal laut brüllen, mit den Händen ein Fernglas machen. Wer besteht, gehört zum Forscher-Team. Danach „Prüfung bestanden, los!“ tippen, dann kommt Farnblatt 1 in die Lupe."
+    "task": "Forscher-Prüfung: stampfen wie ein Dino, einmal laut brüllen, mit den Händen ein Fernglas machen. Wer besteht, gehört zum Forscher-Team. Zeigt die Lupe „Team-Foto machen“: antippen, alle stellen sich unter die Forscher-Hüte. Danach „Prüfung bestanden, los!“ tippen, dann kommt Farnblatt 1 in die Lupe.",
+    "teamfoto": {"pic": "hut", "go": "Team-Foto machen", "hinweis": "Alle unter einen Forscher-Hut!"}
    },
    "kauf": {}
   },

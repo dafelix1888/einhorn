@@ -68,5 +68,11 @@ var PIC={
       (n>=m ? '<circle class="winken-licht" cx="100" cy="104" r="86" fill="'+SAND+'"/>' : '')+piepsBild()+
       '<path class="winken-arm" d="M126 104 q16 -6 18 -24" fill="none" stroke="'+BLATT+'" stroke-width="9" stroke-linecap="round"/>'+o+'</svg>'; }
 };
+// Forscher-Hut fürs Team-Foto (UNICORN-294): ohne Grund, sitzt in der Kamera über den Köpfen
+PIC.hut=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Forscher-Hut">'+
+  '<ellipse cx="100" cy="150" rx="92" ry="20" fill="#D9B36A" stroke="'+ERDE+'" stroke-width="5"/>'+
+  '<path d="M44 148 C44 84 66 54 100 54 C134 54 156 84 156 148 Z" fill="#EBCB8B" stroke="'+ERDE+'" stroke-width="5" stroke-linejoin="round"/>'+
+  '<path d="M45 128 H155 V148 H45 Z" fill="'+FARN+'"/><circle cx="100" cy="138" r="8" fill="'+SAND+'" stroke="'+ERDE+'" stroke-width="3"/>'+
+  '<path d="M134 124 q8 -34 26 -44 q-2 28 -14 46Z" fill="'+BLATT+'" stroke="'+FARN+'" stroke-width="3" stroke-linejoin="round"/></svg>'; };
 window.THEMA_BILDER={PIC:PIC, SPUR:{}};
 })();

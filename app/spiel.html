@@ -545,11 +545,12 @@ body.schluss .top{position:relative;z-index:7}
 @keyframes rg-plopp{from{transform:scale(0)}}
 .ab-urkunde{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;background:#FFF9EC;color:#241A3D;border:2px solid var(--gold-b);border-radius:14px;padding:16px 20px 14px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .ab-urkunde .ab-bogen{width:min(52vw,220px,20vh);width:min(52vw,220px,20dvh)}
+.ab-urk-foto{display:block;width:auto;max-width:min(64vw,260px);max-height:24vh;max-height:24dvh;border-radius:10px;border:2px solid var(--gold-b);background:#241A3D}
 .ab-urk-titel{margin:8px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.1;letter-spacing:.04em}
 .ab-urk-fuer{margin:2px 0 0;font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:#4A3F63}
 .ab-urk-text{margin:8px 0 0;max-width:30ch;font-size:1.05rem;line-height:1.4;text-wrap:balance}
 .ab-urk-von{margin:10px 0 0;padding-top:8px;border-top:1.5px solid rgba(36,26,61,.18);min-width:60%;font-weight:700;font-size:.9rem;color:#4A3F63}
-@media (max-height:700px){ .ab-urkunde{padding:10px 16px} .ab-urkunde .ab-bogen{width:min(38vw,15vh);width:min(38vw,15dvh)} .ab-urk-titel{margin-top:2px;font-size:1.5rem} .ab-urk-fuer{margin-top:0;font-size:1rem} .ab-urk-text{margin-top:2px;font-size:1rem;line-height:1.35} .ab-urk-von{margin-top:4px;padding-top:4px;font-size:.875rem} .abschluss.mit-urkunde .ab-satz footer{display:none} }   /* kleines Handy: der Name steht schon auf der Urkunde */
+@media (max-height:700px){ .ab-urk-foto{max-height:20vh;max-height:20dvh} .ab-urkunde{padding:10px 16px} .ab-urkunde .ab-bogen{width:min(38vw,15vh);width:min(38vw,15dvh)} .ab-urk-titel{margin-top:2px;font-size:1.5rem} .ab-urk-fuer{margin-top:0;font-size:1rem} .ab-urk-text{margin-top:2px;font-size:1rem;line-height:1.35} .ab-urk-von{margin-top:4px;padding-top:4px;font-size:.875rem} .abschluss.mit-urkunde .ab-satz footer{display:none} }   /* kleines Handy: der Name steht schon auf der Urkunde */
 .ab-zahl{margin:0;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .ab-satz{margin:0;max-width:560px;font-family:var(--font-display);font-weight:600;font-size:clamp(1.15rem,4.6vw,1.45rem);line-height:1.3}
 .ab-satz p{margin:0}
@@ -667,7 +668,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
 .foto .rahmen-vorschau{position:absolute;inset:0;pointer-events:none}
 .foto .rahmen-vorschau>svg{width:100%;height:100%;display:block}
 .foto .leiste{display:flex;align-items:center;justify-content:space-around;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#000}
-.foto .leiste .btn{font-size:1rem}
+.foto .leiste .btn{font-size:1rem;min-height:44px}.foto .leiste .btn.primary{min-height:48px}
 .foto .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
 .foto .ausloeser{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:var(--magic);box-shadow:0 0 0 4px #000, 0 0 0 7px rgba(255,255,255,.4);cursor:pointer;padding:0}
 .foto .ausloeser:active{transform:scale(.92)}
@@ -1122,6 +1123,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     <div class="leiste" id="foto-leiste-2" hidden>
       <button type="button" class="btn ghost" id="foto-nochmal">Noch mal</button>
       <button type="button" class="btn primary" id="foto-teilen">Sichern oder teilen</button>
+      <button type="button" class="btn primary" id="foto-nehmen" hidden>Foto nehmen</button>
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -1269,7 +1271,7 @@ function load(){
       if(o && typeof o.showTest==='boolean') s.showTest=o.showTest;
       if(o && typeof o.autoSag==='boolean') s.autoSag=o.autoSag;
       if(o && typeof o.kamera==='boolean') s.kamera=o.kamera;
-      if(o && o.fang>0 && o.fang<=N) s.fang=o.fang|0; if(o && typeof o.fund==='string' && /^\d\.\d$/.test(o.fund)) s.fund=o.fund; if(o && o.bunt>0 && o.bunt<50) s.bunt=o.bunt|0; if(o && typeof o.tipp==='string' && /^\d\.\d\.\d$/.test(o.tipp)) s.tipp=o.tipp;   // Aufgaben im Spiegel (UNICORN-274)
+      if(o && o.fang>0 && o.fang<=N) s.fang=o.fang|0; if(o && typeof o.fund==='string' && /^\d\.\d$/.test(o.fund)) s.fund=o.fund; if(o && o.bunt>0 && o.bunt<50) s.bunt=o.bunt|0; if(o && typeof o.tipp==='string' && /^\d\.\d\.\d$/.test(o.tipp)) s.tipp=o.tipp; if(o && o.teamfoto>0 && o.teamfoto<=N) s.teamfoto=o.teamfoto|0;   // Aufgaben im Spiegel (UNICORN-274)
       if(o && VARIANTEN[o.variante]) s.variante=o.variante;
       if(o && typeof o.startZeit==='number') s.startZeit=o.startZeit;
       if(o && typeof o.probe==='boolean') s.probe=o.probe;
@@ -1282,7 +1284,8 @@ function load(){
       if(o && o.erzJe && typeof o.erzJe==='object'){ s.erzJe={}; Object.keys(o.erzJe).forEach(function(k){ if(/^\d\.\d$/.test(k) && FIGUREN.indexOf(o.erzJe[k])>=0) s.erzJe[k]=o.erzJe[k]; }); }
     }
   }catch(e){}
-  if(s.phase==='heim' && s.step>=1){ s.phase='start'; s.step=0; s.idx=0; }   // nur der laufende Heimweg übersteht Neuladen, fertige Tour beginnt neu (UNICORN-123)
+  if(s.phase==='heim' && s.step>=1){ s.phase='start'; s.step=0; s.idx=0; }
+  if(s.phase==='start'){ s.teamfoto=0; try{ localStorage.removeItem(KEY+'.teamfoto'); }catch(e){} }   // Team-Foto gehört zu einer Tour: ohne laufende Tour kein Foto auf dem Gerät (UNICORN-294)   // nur der laufende Heimweg übersteht Neuladen, fertige Tour beginnt neu (UNICORN-123)
   if(!o || o.punkteStand!==PUNKTE_STAND){ if(PUNKTE_CODE){ try{ s.points=codeEin(PUNKTE_CODE); }catch(e){} } if(TPLAN.variante && VARIANTEN[TPLAN.variante]) s.variante=TPLAN.variante; }   // neuer Plan: Punkte und Variante einmal übernehmen   // hinterlegte Punkte einmal übernehmen
   s.punkteStand=PUNKTE_STAND;
   // Erzähler aus der Party (UNICORN-54): gilt, bis hier unter „Einrichten“ ein anderer gewählt wird oder die Party ihn wieder ändert
@@ -1476,7 +1479,8 @@ function urkundeBild(){
   return '<svg class="urk-bild" viewBox="0 0 200 200" role="img" aria-label="Urkunde. '+esc(fuer)+'. '+esc(u.text)+'"><g transform="rotate(-3 100 100)">'+
     '<rect x="34" y="8" width="132" height="184" rx="8" fill="#FFF9EC" stroke="var(--gold-b)" stroke-width="2.5"/>'+
     '<rect x="41" y="15" width="118" height="170" rx="5" fill="none" stroke="var(--gold-b)" stroke-width="1.2" stroke-dasharray=".1 4.2" stroke-linecap="round"/>'+
-    '<g transform="translate(66 19) scale(.34)" aria-hidden="true">'+PIC.figur()+'</g>'+
+    (teamfotoBild() ? '<rect x="50" y="18" width="100" height="76" rx="6" fill="#241A3D" stroke="var(--gold-b)" stroke-width="2"/><image class="urk-foto" href="'+teamfotoBild()+'" x="53" y="21" width="94" height="70" preserveAspectRatio="xMidYMid meet"/>'
+                    : '<g transform="translate(66 19) scale(.34)" aria-hidden="true">'+PIC.figur()+'</g>')+
     '<text x="100" y="112" text-anchor="middle" font-family="var(--font-display)" font-size="22" font-weight="800" letter-spacing="1.5" fill="#241A3D">Urkunde</text>'+
     '<text x="100" y="131" text-anchor="middle" font-family="var(--font-display)" font-size="13" font-weight="700" fill="#4A3F63"'+eng+'>'+esc(fuer)+'</text>'+
     '<circle cx="100" cy="160" r="15" fill="var(--gold-a)" stroke="var(--gold-b)" stroke-width="2"/>'+
@@ -1486,7 +1490,8 @@ function urkundeBild(){
 function urkundeKarte(alle){                       // Schluss-Seite: die Urkunde groß, mit dem ganzen Fortschritt oben
   var u=urkunde(), tag='';
   try{ tag=new Date().toLocaleDateString('de-DE', {day:'numeric', month:'long', year:'numeric'}); }catch(e){}
-  return '<div class="ab-urkunde" id="ab-urkunde"><div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(alle, null, 'bogen')+'</div>'+
+  var tf=teamfotoBild();                           // mit Team-Foto vom Start steht das Foto oben, sonst der Fortschritt (UNICORN-294)
+  return '<div class="ab-urkunde" id="ab-urkunde">'+(tf ? '<img class="ab-urk-foto" id="ab-urk-foto" src="'+tf+'" alt="Euer Team-Foto vom Start">' : '<div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(alle, null, 'bogen')+'</div>')+
     '<p class="ab-urk-titel">Urkunde</p><p class="ab-urk-fuer">'+esc(urkundeFuer())+'</p><p class="ab-urk-text">'+esc(u.text)+'</p>'+
     '<p class="ab-urk-von">'+esc(FIG)+(tag ? ' · '+esc(tag) : '')+'</p></div>';
 }
@@ -2231,10 +2236,40 @@ function renderProtokoll(){
   sum.textContent=letzt.eintraege.length+' von '+(N-1)+' Stationen im letzten Durchlauf';
 }
 
+/* ---------- Team-Foto am Start (UNICORN-294) ---------- */
+// Station mit einem Knopf (`plain`) und `teamfoto {pic, go, hinweis, zahl}` im Block der Material-Variante: Der Knopf heißt erst `go` des
+// Bausteins und öffnet die Kamera mit einer Reihe von `PIC[pic]` (Dino: Forscher-Hut, Drache: Helm) über den Köpfen. „Foto nehmen“ legt
+// das Bild klein auf dem Gerät ab, am Schluss steht es in der Urkunde. Ohne Kamera, ohne Erlaubnis oder nach „Schließen“ geht die Station
+// wie immer weiter, niemand bleibt hängen. Das Foto verlässt das Gerät nie; es wird gelöscht, wenn die Tour von vorn beginnt, spätestens nach einem Tag.
+var TF_KEY=KEY+'.teamfoto', TF_ALTER=24*3600*1000, TF_SEITE=720, fotoTeam=null, tfBild, tfNeu='';
+function teamfoto(){ if(state.phase!=='scene') return null; var st=mech(); return st && st.kind==='plain' && st.teamfoto && PIC[st.teamfoto.pic] ? st.teamfoto : null; }
+function teamfotoOffen(){ return !!teamfoto() && state.teamfoto!==state.idx+1 && kannKamera(); }
+function teamfotoBild(){                // das Foto als Bild-Adresse, '' ohne Foto
+  if(tfBild!==undefined) return tfBild;
+  tfBild='';
+  try{ var o=JSON.parse(localStorage.getItem(TF_KEY)||'null'); if(o && typeof o.bild==='string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.bild) && Date.now()-o.zeit<TF_ALTER) tfBild=o.bild; else if(o) localStorage.removeItem(TF_KEY); }catch(e){}
+  return tfBild;
+}
+function teamfotoWeg(){ tfBild=''; tfNeu=''; state.teamfoto=0; try{ localStorage.removeItem(TF_KEY); }catch(e){} }
+function teamfotoAuf(){ fotoAuf(teamfoto()); }
+function teamfotoErledigt(){ state.teamfoto=state.idx+1; save(); render(); }
+function teamfotoNehmen(){
+  if(!fotoTeam || !tfNeu) return;
+  tfBild=tfNeu; try{ localStorage.setItem(TF_KEY, JSON.stringify({bild:tfNeu, zeit:Date.now()})); }catch(e){}   // passt es nicht in den Speicher, bleibt es bis zum Neuladen
+  tfNeu=''; fotoZu(true); klang(KLANG_ZAUBER); toast('Das Foto kommt am Schluss in die Urkunde.');
+}
+function teamfotoReihe(w,h){            // Reihe von Hüten in Kopfhöhe: Die Kinder stellen sich darunter
+  var t=fotoTeam, n=Math.max(2, Math.min(6, t.zahl|0 || 4)), m=Math.min(w,h), g=Math.min(m*0.24, w/(n+0.4)), luecke=(w-n*g)/(n+1), y=h*0.14, out='', bild=PIC[t.pic];
+  for(var i=0;i<n;i++) out+=svgTeil(bild(), luecke+i*(g+luecke), y+(i%2 ? g*0.12 : 0), g);
+  return out;
+}
+function svgTeil(svg, x, y, g){ return svg.replace(/var\((--[a-z-]+)\)/g, function(m2,v){ return farbe(v); }).replace('<svg ', '<svg x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'" ').replace(/class="inkfill"/g,'fill="'+farbe('--ink')+'"'); }
+
 /* ---------- Gruppenfoto mit Rahmen ---------- */
 var fotoStrom=null, fotoSeite='environment', fotoBlob=null;
 function fotoRahmenSVG(w,h,ohneText){        // Schmuck oben aus dem Thema (Einhorn: Regenbogen), Hauptfigur unten links, Banner unten – alles an der kürzeren Seite bemessen
   var m=Math.min(w,h), out='', oben=(window.THEMA_BILDER||{}).FOTO_OBEN;   // UNICORN-256: ohne FOTO_OBEN bleibt oben frei
+  if(fotoTeam) try{ out+=teamfotoReihe(w,h); }catch(e){} else
   if(typeof oben==='function') try{ out+=oben(w,h,farbe)||''; }catch(e){}
   var ein=PIC.figur().replace(/var\((--[a-z-]+)\)/g, function(m2,v){ return farbe(v); }).replace('<svg ', '<svg x="'+(m*0.03)+'" y="'+(h-m*0.30)+'" width="'+(m*0.27)+'" height="'+(m*0.27)+'" ').replace(/class="inkfill"/g,'fill="'+farbe('--ink')+'"');
   var b=fotoBanner(w,h);
@@ -2245,11 +2280,16 @@ function fotoRahmenSVG(w,h,ohneText){        // Schmuck oben aus dem Thema (Einh
 var FOTO_TEXT=TOUR.texte.foto;
 function fotoBanner(w,h){                       // Lage des Schriftbands
   var m=Math.min(w,h), bw=Math.min(w-m*0.36, m*0.75), bh=m*0.085, bx=w-bw-m*0.04, by=h-bh-m*0.04;
-  return {x:bx,y:by,w:bw,h:bh,fs:Math.min(bh*0.5, bw/12)};
+  return {x:bx,y:by,w:bw,h:bh,fs:Math.min(bh*0.5, bw/12, FOTO_TEXT.length>30 ? bw/(FOTO_TEXT.length*0.6) : bw)};   // lange Zeile (Dino) bleibt im Band (UNICORN-294)
 }
 function fotoBuehne(){ var b=$('foto-buehne'); return {w:b.clientWidth||innerWidth, h:b.clientHeight||innerHeight}; }
-function fotoAuf(){
+var FOTO_HINWEIS='';
+function fotoAuf(team){                 // team: Baustein „Team-Foto“ der Station, sonst das Gruppenfoto am Schluss
   if(!kannKamera()){ toast('Diese Ansicht hat keine Kamera. Die Seite auf dem Handy öffnen.'); return; }
+  fotoTeam=(team && team.pic) ? team : null; tfNeu='';
+  if(!FOTO_HINWEIS) FOTO_HINWEIS=$('foto-hinweis').textContent;
+  $('foto-hinweis').textContent=fotoTeam ? (fotoTeam.hinweis||'Alle ins Bild!') : FOTO_HINWEIS; $('foto-hinweis').hidden=false;
+  $('foto-bild').alt=fotoTeam ? 'Team-Foto' : 'Gruppenfoto'; $('foto-teilen').hidden=!!fotoTeam; $('foto-nehmen').hidden=!fotoTeam;
   $('foto').hidden=false; $('foto-bild').hidden=true; $('foto-video').hidden=false; $('foto-leiste-1').hidden=false; $('foto-leiste-2').hidden=true; fotoBlob=null;
   var bb=fotoBuehne(); $('foto-rahmen').innerHTML=fotoRahmenSVG(1000, Math.round(1000*bb.h/bb.w));
   $('foto-video').classList.toggle('spiegeln', fotoSeite==='user');
@@ -2259,10 +2299,14 @@ function fotoKamera(){
   fotoZuStrom();
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:fotoSeite}, width:{ideal:1920}, height:{ideal:1440}}, audio:false}).then(function(st){
     fotoStrom=st; var v=$('foto-video'); v.srcObject=st; try{ var pr=v.play(); if(pr&&pr['catch']) pr['catch'](function(){}); }catch(e){}
-  }, function(){ toast('Kein Zugriff auf die Kamera.'); fotoZu(); });
+  }, function(){ toast(fotoTeam ? 'Kein Zugriff auf die Kamera. Es geht ohne Foto weiter.' : 'Kein Zugriff auf die Kamera.'); fotoZu(true); });
 }
 function fotoZuStrom(){ try{ if(fotoStrom) fotoStrom.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} fotoStrom=null; }
-function fotoZu(){ fotoZuStrom(); $('foto').hidden=true; try{ $('foto-video').srcObject=null; }catch(e){} }
+function fotoZu(leise){              // Team-Foto: Schließen ohne Foto heißt „ohne Foto weiter“, die Station fragt nicht noch einmal
+  var team=fotoTeam; fotoTeam=null; tfNeu='';
+  fotoZuStrom(); $('foto').hidden=true; try{ $('foto-video').srcObject=null; }catch(e){}
+  if(team && state.phase==='scene'){ teamfotoErledigt(); if(leise!==true) toast('Ohne Foto geht es auch weiter.'); }
+}
 function fotoKnips(){
   var v=$('foto-video'), vw=v.videoWidth, vh=v.videoHeight;
   if(!vw){ toast('Die Kamera ist noch nicht bereit.'); return; }
@@ -2278,7 +2322,8 @@ function fotoKnips(){
     var b=fotoBanner(w,h);                       // Schrift direkt auf die Leinwand, damit die Seitenschrift greift (im SVG-Bild lädt sie nicht)
     cx2.font='800 '+b.fs+'px "Baloo 2", "Trebuchet MS", sans-serif'; cx2.textAlign='center'; cx2.textBaseline='middle'; cx2.fillStyle=farbe('--magic-deep');
     cx2.fillText(FOTO_TEXT, b.x+b.w/2, b.y+b.h*0.53);
-    cv.toBlob(function(bl){ fotoBlob=bl; var u=URL.createObjectURL(bl); var bild=$('foto-bild'); bild.src=u; bild.hidden=false; $('foto-video').hidden=true; $('foto-rahmen').innerHTML=''; $('foto-leiste-1').hidden=true; $('foto-leiste-2').hidden=false; fotoZuStrom(); konfetti(60,.5,.3); }, 'image/jpeg', 0.92);
+    if(fotoTeam){ try{ var k=Math.min(1, TF_SEITE/Math.max(w,h)), kl=document.createElement('canvas'); kl.width=Math.round(w*k); kl.height=Math.round(h*k); kl.getContext('2d').drawImage(cv,0,0,kl.width,kl.height); tfNeu=kl.toDataURL('image/jpeg', 0.8); }catch(e){ tfNeu=''; } }
+    cv.toBlob(function(bl){ fotoBlob=bl; if(fotoTeam) $('foto-hinweis').hidden=true; var u=URL.createObjectURL(bl); var bild=$('foto-bild'); bild.src=u; bild.hidden=false; $('foto-video').hidden=true; $('foto-rahmen').innerHTML=''; $('foto-leiste-1').hidden=true; $('foto-leiste-2').hidden=false; fotoZuStrom(); konfetti(60,.5,.3); }, 'image/jpeg', 0.92);
   };
   img.onerror=function(){ toast('Der Rahmen ließ sich nicht zeichnen.'); };
   img.src=url;
@@ -2330,7 +2375,7 @@ function konfSchritt(){
 }
 
 /* ---------- Ablauf ---------- */
-function aufwecken(){ tonAn(); wachBleiben(); gpsStart(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); klang(KLANG_DA); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
+function aufwecken(){ tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); klang(KLANG_DA); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
 var ankunft=false, ankunftT=null, wartet=false, wartetSeit=0, popTimer=null, ankunftPerGps=false;
 function popAus(){ if(popTimer){ clearInterval(popTimer); popTimer=null; } $('pop-seit').textContent=''; }   // wartet: angekommen, Kinder sammeln sich, Station öffnet erst auf „Weiter“
 function ankommen(modus){               // drei Sekunden blinken, dann das Pop mit „Weiter“
@@ -2389,7 +2434,7 @@ function haupt(){
   if(state.phase==='heim'){ if(state.step===0) heimAngekommen(); return; }   // von vorn nur noch über „Erwachsene“ (UNICORN-75)
   if(state.phase!=='scene') return;
   var st=STATIONS[state.idx];
-  if(st.kind==='plain'){ weiter(); }
+  if(st.kind==='plain'){ if(teamfotoOffen()) teamfotoAuf(); else weiter(); }
   else if(st.kind==='recolor'){ if(state.step===0) verzaubern(); else if(fangOffen()) gefangen(); else weiter(); }
   else if(st.kind==='wahl'){ if(spurMerken()){ if(!state.spur) spurZeigen(); else if(state.spur==='nebel') spurGemalt(); return; } if(galerieAktiv()){ galN++; still(); klang(KLANG_ZAUBER); render(); var mp=$('mirror-pic'); mp.classList.remove('neu'); void mp.offsetWidth; mp.classList.add('neu'); return; } if(state.step>=1){ if(fangOffen()) gefangen(); else weiter(); } }
   else if(st.kind==='finale'){
@@ -2438,7 +2483,7 @@ function gehZu(n){                      // Sprung aus dem Ablauf-Faden zu einem 
   if(t.phase!=='start'){ wachBleiben(); gpsStart(); }
   save(); zeige('tour'); render(); pruefeAnkunft();
 }
-function vonVorn(){ ankunftAbbrechen(); still(); state.idx=0; state.phase='start'; state.step=0; state.spur=''; trackTaps={}; galN=0; trackMsg=''; save(); render(); zeige('tour'); }
+function vonVorn(){ ankunftAbbrechen(); still(); teamfotoWeg(); state.idx=0; state.phase='start'; state.step=0; state.spur=''; trackTaps={}; galN=0; trackMsg=''; save(); render(); zeige('tour'); }
 function allesLoeschen(){
   ankunftAbbrechen(); still(); state.points=[null,null,null,null,null,null,null]; state.idx=0; state.phase='start'; state.step=0; save(); render();
   toast('Alle Punkte gelöscht. Die Tour steht wieder am Anfang.');
@@ -2610,7 +2655,7 @@ function hauptText(){                   // Beschriftung des einen Hauptknopfs, l
   if(ph==='end') return buntOffen() ? (bunt().go||'Bunt tippen') : 'Heimweg starten';
   if(ph==='heim') return state.step>=1 ? '' : (manuell() ? 'Zu Hause angekommen' : '');   // am Ende kein Knopf, der die Tour zurücksetzt (UNICORN-75)
   if(ph==='seek') return (manuell() && !ankunft && !wartet) ? 'Station öffnen' : '';
-  if(st.kind==='plain') return st.go;
+  if(st.kind==='plain') return teamfotoOffen() ? (teamfoto().go||'Team-Foto machen') : st.go;
   if(fangOffen()) return fangKnopf() ? (fang().go||'Gefunden') : '';   // Bogen fangen (UNICORN-274)
   if(st.kind==='recolor') return state.step===0 ? 'Bild verzaubern' : farbeGoHier();
   if(st.kind==='wahl'){ if(spurMerken()) return !state.spur ? (st.merken.zeigenGo||'Spur zeigen') : state.spur==='nebel' ? (st.merken.malenGo||'Fertig gemalt') : ''; if(galerieAktiv()) return galN<st.optionen.length-1 ? 'Nächstes Bild' : 'Alle vier gesehen'; return state.step>=1 ? st.go : ''; }
@@ -3126,12 +3171,12 @@ $('erz-je').addEventListener('change', function(e){
 });
 $('auto-sag').addEventListener('change', function(){ state.autoSag=this.checked; save(); render(); });
 $('btn-pop').addEventListener('click', stationOeffnen);
-$('btn-foto').addEventListener('click', fotoAuf);
-$('btn-foto-jetzt').addEventListener('click', fotoAuf);
-$('abschluss').addEventListener('click', function(e){ if(!e.target.closest) return; if(e.target.closest('[data-abschluss-foto]')) fotoAuf(); if(e.target.closest('#abschluss-nochmal')){ tonAn(); abschlussPloppen(); sagen(); } }); $('btn-foto-2').addEventListener('click', fotoAuf);
-$('foto-zu').addEventListener('click', fotoZu); $('foto-knips').addEventListener('click', fotoKnips);
+$('btn-foto').addEventListener('click', function(){ fotoAuf(); });
+$('btn-foto-jetzt').addEventListener('click', function(){ fotoAuf(); });
+$('abschluss').addEventListener('click', function(e){ if(!e.target.closest) return; if(e.target.closest('[data-abschluss-foto]')) fotoAuf(); if(e.target.closest('#abschluss-nochmal')){ tonAn(); abschlussPloppen(); sagen(); } }); $('btn-foto-2').addEventListener('click', function(){ fotoAuf(); });
+$('foto-zu').addEventListener('click', function(){ fotoZu(); }); $('foto-nehmen').addEventListener('click', teamfotoNehmen); $('foto-knips').addEventListener('click', fotoKnips);
 $('foto-wechsel').addEventListener('click', function(){ fotoSeite = fotoSeite==='user' ? 'environment' : 'user'; $('foto-video').classList.toggle('spiegeln', fotoSeite==='user'); fotoKamera(); });
-$('foto-nochmal').addEventListener('click', function(){ fotoAuf(); });
+$('foto-nochmal').addEventListener('click', function(){ fotoAuf(fotoTeam); });
 $('foto-teilen').addEventListener('click', fotoTeilen);
 $('btn-proto-reset').addEventListener('click', function(){ proto=[]; protoSave(); renderProtokoll(); toast('Protokoll gelöscht.'); });
 $('btn-linse').addEventListener('click', function(){ state.kamera=false; save(); kameraAus(); render(); toast('Kamera ist aus. Unter „Einrichten“ lässt sie sich wieder einschalten.'); });
@@ -3393,7 +3438,7 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 
