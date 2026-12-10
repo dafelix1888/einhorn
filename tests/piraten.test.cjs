@@ -1,5 +1,5 @@
 // Piraten-Schatzsuche, Teil 1 (UNICORN-262, Teil 1 von UNICORN-246): Tour mit 7 Stationen nur aus Inhalten.
-// app/themen/piraten/: Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme, noch nicht öffentlich.
+// app/themen/piraten/: Texte aus docs/piraten/drehbuch-skizze.md, gemalte Bilder (UNICORN-265), Computerstimme, noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; Nachbesserungen von Strategist (4.12.) im Text; Planer, Party, Startklar,
 // Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler und ohne Einhorn-Wörter.
 // Teil 2 (UNICORN-263): Material, Basteln, Packliste draußen und drinnen, Druckvorlagen nur mit Bild.
@@ -24,6 +24,13 @@ const bilder=lies('app/themen/piraten/bilder.js');
 ok(!/einhorn|funkel/i.test(bilder), 'bilder.js kennt kein Einhorn');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
 ok(pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
+// UNICORN-265: gemalte Bilder statt der gezeichneten Platzhalter
+const fotos=[...bilder.matchAll(/:form\('[^']*', foto\('([a-z]+)'\)\)/g)].map(m=>m[1]);
+const fotoDatei=n=>path.join(R,'app/themen/piraten/bilder',n+'.webp');
+ok(pics.every(p=>fotos.includes(p)), 'Jedes Stationsbild ist ein gemaltes Bild (UNICORN-265)');
+ok(fotos.length===14 && fotos.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 14 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok(fotos.every(n=>new RegExp("FOTOS=\\[[^\\]]*'"+n+"'").test(bilder)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
+ok(tour.stationen[6].steps[0].pic==='kniffel' && tour.stationen[5].pic==='krabbe', 'Station 6 zeigt Kniffel schlafend, am Schluss wach');
 const fin=tour.stationen[6].steps[0].say;
 ok(/du hast immer nur allein gesucht/i.test(fin) && !/ihr habt immer nur allein/i.test(fin), 'Station 7: Kniffel spricht Kringel an (Nachbesserung 1)');
 ok(/Tut mir leid!/.test(fin) && fin.indexOf('Tut mir leid!')<fin.indexOf('Darf ich mitspielen?'), 'Station 7: „Tut mir leid!“ vor „Darf ich mitspielen?“ (Nachbesserung 2)');
@@ -220,7 +227,7 @@ ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnit
   }
   for(const [v,probe,name] of [['a',true,'Generalprobe draußen'],['a',false,'Tour draußen'],['c',false,'Tour drinnen']]){
     const r=await tour_(v, probe);
-    ok(r.s0.titel==='Kringels Fernrohr' && /kringel\.svg$/.test(r.s0.fig), name+': Fernrohr mit Namen und Figur von Kringel');
+    ok(r.s0.titel==='Kringels Fernrohr' && /kringel\.webp$/.test(r.s0.fig), name+': Fernrohr mit Namen und Figur von Kringel');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
     ok(!r.bilderLeer.length, name+': jede Station zeigt ein Bild'+(r.bilderLeer.length?' (fehlt: '+r.bilderLeer.join(', ')+')':''));

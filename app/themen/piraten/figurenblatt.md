@@ -1,6 +1,6 @@
 # Käpt’n Kringels Schatz: Figurenblatt (UNICORN-265)
 
-Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: zur Abnahme an Strategist, das Vorlage-Bild fehlt noch (siehe „Erzeugung“).
+Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: Text von Strategist abgenommen (10. Dezember). Vorlage-Bild: `bilder/vorlage.jpg`. Die 15 Bilder sind erzeugt, von Strategist abgenommen (10. Dezember) und im Spiel eingebaut (siehe „Erzeugung“).
 
 ## Stil für alle Bilder
 
@@ -86,9 +86,45 @@ Bleiben gezeichnet, wie sie sind (kosten nichts): `zeichen` (alle drei Zeichen z
 - Dateien sofort herunterladen (Links laufen nach etwa 3 Stunden ab), ablegen unter `app/themen/piraten/bilder/`, quadratisch, höchstens 1024 px, als JPG oder WebP.
 - Verbrauch nach jedem Lauf mit Erzeugung ins Ticket.
 
+### Stand 10. Dezember, Lauf 11:13-pvfy: Vorlage fertig, 15 Bilder erzeugt, noch nicht eingebaut
+
+- **Vorlage:** `bilder/vorlage.jpg` (1:1, 1024 px). Entstanden aus Entwurf 1 per Bild-Bearbeitung: Augenklappe weg, beide Augen offen. Dabei hat das Modell das Gesicht neu gezeichnet (beide Augen rund und offen) und der Hut sitzt gerader als im Entwurf. Auf 1:1 gebracht ohne Erzeugung (oben und unten mit dem Hintergrund aufgefüllt).
+- **Bilder 1 bis 15:** `bilder/<name>.webp` (800 px), je eine Fassung, 1:1 am Baustein eingestellt, jedes mit der Vorlage als Vorlage. Ablauf bei ElevenLabs: `eKCj7feE4IHjSCbdGE6b` („UNICORN-265 Piraten Vorlage und Bilder“), dort steht je Bild ein Baustein mit der Beschreibung.
+- **Kosten:** Die Schätzung nennt mit Vorlage rund 609 Punkte je Bild, abgebucht werden 304. Verbrauch: 304 (Bearbeitung) + 15 × 304 = 4.864 Punkte.
+- **Gut (12):** `kringel`, `kniffel`, `flasche`, `anker`, `krone`, `spuren`, `moewe`, `papagei`, `flossi`, `kugel`, `krabbe`, dazu `fisch` mit Einschränkung (siehe unten).
+- **Mit Fehlern (3), nicht nachgebessert, Entscheidung bei Strategist:**
+  - `planke`: Von rechts greift eine Hand an die Planke, links ein Felsen. Beides war nicht verlangt.
+  - `karte`: neun Fetzen statt sieben.
+  - `kiste`: Kniffel sitzt in der Kiste statt auf dem Deckel und hält keinen Kartenfetzen; am linken Rand ist ein Stück von Kringel zu sehen.
+- **Abweichung:** `fisch` ist ein bunter Fisch mit Auge auf dem Holzschild, nicht dunkel gemalt wie Anker und Krone. Gut zu unterscheiden, aber nicht einheitlich.
+- **Noch offen:** Die Bilder sind im Spiel noch nicht eingebaut. `bilder.js` zeigt weiter die gezeichneten Platzhalter.
+
+### Stand 10. Dezember, Lauf 13:13-q4vm: drei Bilder korrigiert, alle Bilder eingebaut
+
+- **Abnahme durch Strategist (Lauf 11:51-r2io):** Vorlage und 12 Bilder abgenommen (`fisch` bleibt bunt). `planke`, `karte`, `kiste` per Bild-Bearbeitung korrigieren, je eine Fassung, höchstens 912 Punkte.
+- **Bearbeitung:** je ein Aufruf am selben Ablauf, mit dem alten Bild als Vorlage, Beschreibung nur positiv. Verbrauch 3 × 304 = 912 Punkte. Verbrauch für Piraten-Bilder gesamt: 406 (Entwurf 1) + 4.864 + 912 = 6.182 Punkte.
+- **`planke`:** gelungen. Hand weg, das Brett endet frei, Felsen links und zwei kleine Flossen bleiben.
+- **`kiste`:** gelungen. Kringel ist weg, Kniffel sitzt auf dem Deckel und hält einen Kartenfetzen hoch. Kniffel schaut von vorn, nicht von der Seite.
+- **`karte`:** Die Bearbeitung ist misslungen, es blieben neun Fetzen im Raster. Nicht wiederholt. Ohne Erzeugung nachgebessert: zwei Fetzen (oben rechts, unten links) mit Sand aus demselben Bild überdeckt. Jetzt sieben Fetzen, das rote X in der Mitte. Die Fetzen liegen weiter im Raster, nicht locker verteilt.
+- **Format:** Alle drei Bearbeitungen kamen quer (16:9) zurück, weil das Seitenverhältnis am neuen Baustein nicht auf 1:1 gestellt war. Ohne Erzeugung auf 1:1 zugeschnitten (`planke` oben und unten mit dem Cremeton aufgefüllt). Merken: Auch bei einer Bild-Bearbeitung das Seitenverhältnis am Baustein einstellen, bevor sie startet.
+- **Einbau:** `bilder.js` zeigt die 14 gemalten Bilder (`kniffel` wach am Schluss, `krabbe` schlafend in Station 6). `zeichen` wird aus den drei Schildern gesetzt. Gezeichnet bleiben `keiner` und die Schatzkiste zum Auftippen (`truhe`). Die Bilder werden beim Öffnen des Spiels vorgeladen, damit sie unterwegs ohne Internet da sind.
+- **Figuren:** `figuren/kringel.webp` und `figuren/kniffel.webp` sind aus `bilder/kringel.webp` und `bilder/kniffel.webp` freigestellt (Hintergrund durchsichtig, ohne Erzeugung). Sie ersetzen die gezeichneten Platzhalter; der alte Kringel hatte eine Augenklappe. Die alten Dateien `figuren/*.svg` liegen noch da, werden aber nicht mehr benutzt.
+- **Noch offen:** Druckvorlagen (`druckvorlagen.html`) zeigen weiter die gezeichneten Zeichen. Das Bild im Katalog (`themen/bald/piraten.svg`) ist unverändert.
+
 **Beschreibung für das Vorlage-Bild (so an das Modell):**
 
 > Character sheet for a children's picture book, two original characters side by side on a plain warm cream background. Left: a small, round, cosy pirate captain with a huge curly red beard, two big curls rolled inward like a ring-shaped biscuit, round face, rosy cheeks, button nose, laughing. Dark blue captain's hat with a golden rim and a golden ring emblem, slipping down over one eye. Blue and white striped shirt, brown shorts with a wide belt and golden buckle, brown boots. He holds a light wooden telescope with brass rings. No wooden leg, no hook hand, no eye patch, no skull, no weapons. Right: a small orange crab with a round shell, two big claws with zigzag edges, large round eyes on short stalks, shy curious look, standing sideways, reaching up to the captain's knee. Warm watercolour with coloured pencil, soft edges, simple round shapes, warm light, friendly, never scary. Full bodies visible, square format. No text, no letters, no numbers, no logos.
+
+**Entwurf 1 vom 10. Dezember (406 Punkte, Lauf 07:14-f6gf): nicht als Vorlage nutzen.** Datei: `docs/piraten/vorlage-entwurf-1.jpg`. Gut: Stil, Kringel-Bart mit zwei Locken, Hut mit goldenem Kringel, Holz-Fernrohr, Hemd, Gürtel, Stiefel, Zacken-Scheren, Augen auf Stielen. Falsch: Kringel trägt eine Augenklappe (verboten), das Bild ist quer (16:9) statt quadratisch, Kniffel ist zu groß (bis zur Hüfte statt bis zum Knie) und steht von vorn statt seitlich.
+
+Was daraus folgt:
+
+- Verbote nicht mehr als „no …“ in die Beschreibung schreiben. Das Modell malt das genannte Ding trotzdem (hier die Augenklappe). Stattdessen sagen, was zu sehen ist.
+- Das Format am Baustein einstellen (Seitenverhältnis 1:1), nicht nur im Text nennen. Der Text „square format“ allein reicht nicht.
+
+**Beschreibung für den zweiten Versuch (erst nach Freigabe durch Strategist, rund 406 Punkte):**
+
+> Character sheet for a children's picture book, two original characters side by side on a plain warm cream background. Left: a small, round, cosy sea captain with a huge curly red beard, two big curls rolled inward like a ring-shaped biscuit, round face, rosy cheeks, button nose, laughing. Both of his eyes are open, bare and clearly visible. His dark blue captain's hat with a golden rim and a golden ring emblem sits crooked and low, the brim just touching one eyebrow. Blue and white striped shirt, brown shorts with a wide belt and golden buckle, brown boots, two legs, two hands. He holds a light wooden telescope with brass rings. Right: a tiny orange crab, only as tall as the captain's boot, seen in side profile, round shell, two big claws with zigzag edges, large round eyes on short stalks, shy curious look. Warm watercolour with coloured pencil, soft edges, simple round shapes, warm light, friendly and gentle. Full bodies visible, square 1:1 composition. Plain picture without any writing.
 
 ## Was es nicht gibt
 

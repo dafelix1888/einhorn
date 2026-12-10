@@ -51,14 +51,14 @@
    "name": "Käpt’n Kringel",
    "rolle": "Hauptfigur",
    "text": "Der vergesslichste Pirat der sieben Meere. Spricht aus seinem Fernrohr.",
-   "bild": "themen/piraten/figuren/kringel.svg"
+   "bild": "themen/piraten/figuren/kringel.webp"
   },
   {
    "id": "kniffel",
    "name": "Kniffel",
    "rolle": "Der „Dieb“",
    "text": "Eine kleine Krabbe, die die Karte zerschnippelt hat, weil sie mitspielen wollte. Am Ende in der Mannschaft.",
-   "bild": "themen/piraten/figuren/kniffel.svg"
+   "bild": "themen/piraten/figuren/kniffel.webp"
   }
  ],
  "varianten": {
@@ -352,7 +352,7 @@
    "steps": [
     {
      "title": "Kniffel",
-     "pic": "krabbe",
+     "pic": "kniffel",
      "say": "Potz Kringel, da sitzt die Krabbe auf meiner Kiste! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
      "go": "Ja, Kniffel darf mit!",
      "dann": "Kniffel hält Fetzen 7. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen."
@@ -387,7 +387,7 @@
     "steps": [
      {
       "title": "Kniffel",
-      "pic": "krabbe",
+      "pic": "kniffel",
       "say": "Potz Kringel, da sitzt die Krabbe in meinem Fernrohr! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
       "go": "Ja, Kniffel darf mit!",
       "dann": "Kniffel sitzt im Fernrohr und hält Fetzen 7. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen."
@@ -412,7 +412,7 @@
     "steps": [
      {
       "title": "Kniffel",
-      "pic": "krabbe",
+      "pic": "kniffel",
       "say": "Potz Kringel, da sitzt die Krabbe auf meiner Kiste! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
       "go": "Ja, Kniffel darf mit!",
       "dann": "Kniffel sitzt auf dem Versteck. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen, Fetzen 7 kommt ins Fernrohr."
