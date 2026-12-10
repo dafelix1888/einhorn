@@ -373,6 +373,24 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.context().close();
   }
 
+  // 9. Einladung für Gäste (UNICORN-246): Bild und Gruß kommen aus der Themenliste, nicht aus festen Einhorn-Dateien
+  {
+    const q=await neu();
+    const link=d=>'einladung.html?e='+Buffer.from(JSON.stringify(d)).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const gast=t=>({t, n:'Mia', a:6, d:'2027-03-06', s:'15:00', w:'bei uns zu Hause', b:'17:30', o:'draussen', r:'2027-02-27', tel:'', h:''});
+    const stand=()=>q.evaluate(()=>{ const i=document.getElementById('bild'), k=document.getElementById('probe');
+      return {src:i ? i.getAttribute('src') : '', da:!!i && i.complete && i.naturalWidth>0 && !i.hidden, zoom:i ? getComputedStyle(i).transform : '', alt:i ? i.alt : '', gruss:!!k, von:(document.querySelector('.von')||{}).textContent||''}; });
+    await q.goto(B+link(gast('piraten'))); await q.waitForSelector('#bild'); await q.waitForTimeout(500);
+    let s=await stand();
+    ok(s.da && s.src===eintrag.heldBild && s.zoom==='none', 'Einladung Piraten: zeigt Käpt’n Kringel, Bild geladen, ohne Einhorn-Zoom '+JSON.stringify(s));
+    ok(/Kringel/.test(s.alt) && /Kringel lädt ein/.test(s.von), 'Einladung Piraten: Käpt’n Kringel lädt ein');
+    ok(s.gruss===!!eintrag.hoerprobe, 'Einladung Piraten: Knopf „Gruß anhören“ nur, wenn es eine Aufnahme gibt');
+    await q.goto('about:blank'); await q.goto(B+link(gast('einhorn'))); await q.waitForSelector('#bild'); await q.waitForTimeout(500);
+    s=await stand();
+    ok(s.da && s.src==='themen/einhorn/cover.svg' && s.zoom!=='none' && s.gruss, 'Einladung Einhorn bleibt: Cover mit Zoom und Gruß '+JSON.stringify(s));
+    await q.context().close();
+  }
+
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

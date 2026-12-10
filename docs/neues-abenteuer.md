@@ -17,7 +17,7 @@ Alles liegt in `app/themen/<id>/` (`<id>`: nur Kleinbuchstaben, Ziffern, Bindest
 | `figuren/<figur>.svg` | ja | Bild der Hauptfigur (steht im Spiegel, wenn es kein 3D-Modell gibt) |
 | `spielart/draussen.svg`, `spielart/drinnen.svg` | ja | Bilder für „Wo spielt ihr?“ |
 | `spielart/hinweise.svg` | nur mit Extra | Bild für das Extra |
-| `cover.svg`, `hoerprobe.mp3` | nur öffentlich | Kachel und Hörprobe im Katalog |
+| `cover.svg`, `hoerprobe.mp3` | nur öffentlich | Kachel und Hörprobe im Katalog. Die Einladung für Gäste zeigt `heldBild` (sonst `cover`) aus `index.json` und den Knopf „Gruß anhören“ nur mit `hoerprobe` (UNICORN-246) |
 | `erzaehler/` | nur mit Erzählern | Hörproben und `figuren.html` der Erzähler |
 
 Öffentlich wird das Abenteuer erst mit einem Eintrag in `app/themen/index.json` (`themen[]`). Ohne Eintrag ist es nur über den Link erreichbar.
