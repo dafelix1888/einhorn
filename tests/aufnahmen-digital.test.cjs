@@ -37,6 +37,9 @@ ok(tour.erzaehler.nenntUtensil.every(is=>keys.includes('k.s'+is+'.digital')), 'K
     const c=await b.newContext({viewport:{width:393,height:852}});
     await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
     await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    // Ohne die echten Aufnahmen aus stimmen/pakete (seit 10.12. gibt es die digitalen Sätze dort, UNICORN-270):
+    // Welche Aufnahme da ist, legt dieser Test selbst fest (clipDa, clipsImport).
+    await c.route(/stimmen\/pakete\/einhorn-index\.json/, r=>r.fulfill({contentType:'application/json', body:'{}'}));
     await c.route(/themen\/einhorn\/tour\.json/, r=>r.fulfill({contentType:'application/json', body:JSON.stringify(an)}));
     const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
     await p.goto(B+'recht.js');
