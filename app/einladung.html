@@ -12,6 +12,8 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
 .ring{width:100%;height:100%;border-radius:50%;padding:10px;background:linear-gradient(135deg,#F7DE9A,#C8922A 45%,#F2D27A 70%,#B8862B);box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .ring div{width:100%;height:100%;border-radius:50%;overflow:hidden}
 .ring img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.6);transform-origin:50% 66%}
+.ring div.figur{background:var(--panel)}   /* Thema mit eigener Figur (UNICORN-246): freigestelltes Bild, ohne Zoom */
+.ring div.figur img{transform:none;object-position:50% 0}
 #probe{position:absolute;right:0;bottom:8px;width:56px;height:56px;border-radius:50%;border:3px solid var(--bg);background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;padding:0}
 #probe svg{width:22px;height:22px}
 .titel{text-align:center}
@@ -83,10 +85,14 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   zeigen(e0);
 
   // Thema laden (Figur, Party-Wort, Texte, UNICORN-256); ohne Netz neutral weiter
-  var tour=null;
+  // Bild und Gruß kommen aus der Themenliste (UNICORN-246): nicht jedes Thema hat cover.svg und hoerprobe.mp3.
+  var tour=null, info=null;
   function zeigen(e){
     var th=String((e && e.t)||'einhorn').replace(/[^a-z0-9-]/gi,'');
-    fetch('themen/'+th+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; }, function(){}).then(function(){ zeigenJetzt(e); });
+    Promise.all([
+      fetch('themen/'+th+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; }, function(){}),
+      fetch('themen/index.json').then(function(r){ return r.json(); }).then(function(ix){ var l=Array.isArray(ix)?ix:(ix.themen||[]); info=l.filter(function(t){ return t.id===th; })[0]||null; }, function(){})
+    ]).then(function(){ zeigenJetzt(e); });
   }
   function zeigenJetzt(e){
   if(!e || !e.d){ nichtDa('Der Link ist unvollständig. Bitte die Gastgeber, ihn noch einmal zu schicken.'); return; }
@@ -98,6 +104,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   var figur=Party.figur(tour), zusatz=Party.themaText(tour,'figurZusatz'), emoji=Party.themaText(tour,'emoji'), gruss=tour ? Party.genitiv(figur)+' Gruß anhören' : 'Gruß anhören';
   var hinweis=typeof e.h==='string' ? e.h : (draussen?'Feste Schuhe und Kleidung für draußen.':'');   // ältere Links ohne Hinweisfeld
   document.title=name+' wird '+alter+'! · Einladung';
+  // Ohne Themenliste (kein Netz): Dateien wie beim Einhorn; fehlt das Bild, bleibt der Kreis weg.
+  var alt='themen/'+thema+'/cover.svg', eigen=!!(info && info.cover!==alt && (info.heldBild || info.cover));
+  var bild=eigen ? (info.heldBild || info.cover) : alt, probeTon=info ? (info.hoerprobe || '') : 'themen/'+thema+'/hoerprobe.mp3';
 
   function antwortText(ja){ return ja ? 'Hallo! Wir kommen gern zu '+Party.genitiv(name)+' '+Party.partyWort(tour)+' am '+datumLang+'.'+(emoji?' '+emoji:'') : 'Hallo! Leider können wir am '+datumLang+' nicht zu '+Party.genitiv(name)+' Party kommen. Ganz liebe Grüße!'; }
   function antwortLink(ja){
@@ -148,12 +157,13 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
   }
 
   $('seite').innerHTML=
-    '<div class="spiegel"><div class="ring"><div><img src="themen/'+thema+'/cover.svg" alt="'+esc(figur+(zusatz?', '+zusatz:''))+'"></div></div><button type="button" id="probe" aria-label="'+esc(gruss)+'">'+PLAY+'</button></div>'+
+    '<div class="spiegel"><div class="ring"><div'+(eigen?' class="figur"':'')+'><img id="bild" src="'+esc(bild)+'" alt="'+esc(figur+(zusatz?', '+zusatz:''))+'"></div></div>'+(probeTon?'<button type="button" id="probe" aria-label="'+esc(gruss)+'">'+PLAY+'</button>':'')+'</div>'+
     '<div class="titel"><div class="von">'+esc(figur)+' lädt ein</div><h1>'+esc(name)+' wird '+esc(alter)+'!</h1><p>'+esc(Party.themaText(tour,'einladung'))+'</p></div>'+
     '<div class="kacheln"><div><span>Wann</span><b>'+esc(datumKurz)+'</b><small>'+esc(e.s)+' Uhr</small></div><div><span>Wo</span><b>'+esc(e.w)+'</b></div><div><span>Abholen</span><b>'+esc(e.b)+'</b><small>Uhr</small></div></div>'+
     (hinweis?'<div class="mit"><b>Bitte mitbringen und beachten</b><br>'+esc(hinweis)+'</div>':'')+
     '<div id="antwort"></div>'+
     '<div class="fuss"><p class="leise">Selbst bald eine Party? '+esc((tour && tour.titel)||'Schatzweg')+' plant die Schatzsuche für jeden Park und jede Wohnung.</p><a href="landing.html?utm_source=einladung">So funktioniert Schatzweg</a></div>';
+  var bi=$('bild'); bi.addEventListener('error', function(){ if(probeTon) bi.hidden=true; else bi.closest('.spiegel').hidden=true; });   // Bild fehlt: kein kaputtes Bild zeigen
   antwortZeichnen(mitServer && meine ? (meine.kommt?'ja':'nein') : '');
 
   document.addEventListener('click', function(ev){
@@ -183,7 +193,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no
     }
     if(ev.target.closest('[data-zurueck]')){ antwortZeichnen(''); return; }
     if(ev.target.closest('#kal')){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'})); a.download='einladung.ics'; document.body.appendChild(a); a.click(); a.remove(); return; }
-    if(ev.target.closest('#probe')){ var au=$('ton'); if(!au.paused){ au.pause(); return; } if(!au.src) au.src='themen/'+thema+'/hoerprobe.mp3'; au.play()['catch'](function(){}); }
+    if(ev.target.closest('#probe')){ var au=$('ton'); if(!au.paused){ au.pause(); return; } if(!au.src) au.src=probeTon; au.play()['catch'](function(){}); }
   });
   $('ton').addEventListener('play', function(){ $('probe').innerHTML=PAUSE; $('probe').setAttribute('aria-label','Anhalten'); });
   $('ton').addEventListener('pause', function(){ $('probe').innerHTML=PLAY; $('probe').setAttribute('aria-label',gruss); });
