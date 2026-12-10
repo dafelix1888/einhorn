@@ -1,6 +1,6 @@
 # Käpt’n Kringels Schatz: Figurenblatt (UNICORN-265)
 
-Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: zur Abnahme an Strategist, das Vorlage-Bild fehlt noch (siehe „Erzeugung“).
+Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: Text von Strategist abgenommen (10. Dezember). Das Vorlage-Bild fehlt noch: Entwurf 1 hat Fehler (siehe „Erzeugung“).
 
 ## Stil für alle Bilder
 
@@ -89,6 +89,17 @@ Bleiben gezeichnet, wie sie sind (kosten nichts): `zeichen` (alle drei Zeichen z
 **Beschreibung für das Vorlage-Bild (so an das Modell):**
 
 > Character sheet for a children's picture book, two original characters side by side on a plain warm cream background. Left: a small, round, cosy pirate captain with a huge curly red beard, two big curls rolled inward like a ring-shaped biscuit, round face, rosy cheeks, button nose, laughing. Dark blue captain's hat with a golden rim and a golden ring emblem, slipping down over one eye. Blue and white striped shirt, brown shorts with a wide belt and golden buckle, brown boots. He holds a light wooden telescope with brass rings. No wooden leg, no hook hand, no eye patch, no skull, no weapons. Right: a small orange crab with a round shell, two big claws with zigzag edges, large round eyes on short stalks, shy curious look, standing sideways, reaching up to the captain's knee. Warm watercolour with coloured pencil, soft edges, simple round shapes, warm light, friendly, never scary. Full bodies visible, square format. No text, no letters, no numbers, no logos.
+
+**Entwurf 1 vom 10. Dezember (406 Punkte, Lauf 07:14-f6gf): nicht als Vorlage nutzen.** Datei: `docs/piraten/vorlage-entwurf-1.jpg`. Gut: Stil, Kringel-Bart mit zwei Locken, Hut mit goldenem Kringel, Holz-Fernrohr, Hemd, Gürtel, Stiefel, Zacken-Scheren, Augen auf Stielen. Falsch: Kringel trägt eine Augenklappe (verboten), das Bild ist quer (16:9) statt quadratisch, Kniffel ist zu groß (bis zur Hüfte statt bis zum Knie) und steht von vorn statt seitlich.
+
+Was daraus folgt:
+
+- Verbote nicht mehr als „no …“ in die Beschreibung schreiben. Das Modell malt das genannte Ding trotzdem (hier die Augenklappe). Stattdessen sagen, was zu sehen ist.
+- Das Format am Baustein einstellen (Seitenverhältnis 1:1), nicht nur im Text nennen. Der Text „square format“ allein reicht nicht.
+
+**Beschreibung für den zweiten Versuch (erst nach Freigabe durch Strategist, rund 406 Punkte):**
+
+> Character sheet for a children's picture book, two original characters side by side on a plain warm cream background. Left: a small, round, cosy sea captain with a huge curly red beard, two big curls rolled inward like a ring-shaped biscuit, round face, rosy cheeks, button nose, laughing. Both of his eyes are open, bare and clearly visible. His dark blue captain's hat with a golden rim and a golden ring emblem sits crooked and low, the brim just touching one eyebrow. Blue and white striped shirt, brown shorts with a wide belt and golden buckle, brown boots, two legs, two hands. He holds a light wooden telescope with brass rings. Right: a tiny orange crab, only as tall as the captain's boot, seen in side profile, round shell, two big claws with zigzag edges, large round eyes on short stalks, shy curious look. Warm watercolour with coloured pencil, soft edges, simple round shapes, warm light, friendly and gentle. Full bodies visible, square 1:1 composition. Plain picture without any writing.
 
 ## Was es nicht gibt
 
