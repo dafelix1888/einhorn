@@ -2274,10 +2274,11 @@ function fotoRahmenSVG(w,h,ohneText){        // Schmuck oben aus dem Thema (Einh
   var ein=PIC.figur().replace(/var\((--[a-z-]+)\)/g, function(m2,v){ return farbe(v); }).replace('<svg ', '<svg x="'+(m*0.03)+'" y="'+(h-m*0.30)+'" width="'+(m*0.27)+'" height="'+(m*0.27)+'" ').replace(/class="inkfill"/g,'fill="'+farbe('--ink')+'"');
   var b=fotoBanner(w,h);
   out+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="'+(b.h/2)+'" fill="rgba(255,255,255,.88)"/>';
-  if(!ohneText) out+='<text x="'+(b.x+b.w/2)+'" y="'+(b.y+b.h*0.66)+'" text-anchor="middle" font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="800" font-size="'+b.fs+'" fill="'+farbe('--magic-deep')+'">'+FOTO_TEXT+'</text>';
+  if(!ohneText) out+='<text x="'+(b.x+b.w/2)+'" y="'+(b.y+b.h*0.66)+'" text-anchor="middle" font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="800" font-size="'+b.fs+'" fill="'+FOTO_TINTE+'">'+FOTO_TEXT+'</text>';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'">'+out+ein+'</svg>';
 }
 var FOTO_TEXT=TOUR.texte.foto;
+var FOTO_TINTE='#241A3D';                  // Schrift im hellen Band: dunkle Tinte in jedem Thema, mindestens 4,5 : 1 (UNICORN-299, HPM-2 C2)
 function fotoBanner(w,h){                       // Lage des Schriftbands
   var m=Math.min(w,h), bw=Math.min(w-m*0.36, m*0.75), bh=m*0.085, bx=w-bw-m*0.04, by=h-bh-m*0.04;
   return {x:bx,y:by,w:bw,h:bh,fs:Math.min(bh*0.5, bw/12, FOTO_TEXT.length>30 ? bw/(FOTO_TEXT.length*0.6) : bw)};   // lange Zeile (Dino) bleibt im Band (UNICORN-294)
@@ -2320,7 +2321,7 @@ function fotoKnips(){
   img.onload=function(){
     cx2.drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
     var b=fotoBanner(w,h);                       // Schrift direkt auf die Leinwand, damit die Seitenschrift greift (im SVG-Bild lädt sie nicht)
-    cx2.font='800 '+b.fs+'px "Baloo 2", "Trebuchet MS", sans-serif'; cx2.textAlign='center'; cx2.textBaseline='middle'; cx2.fillStyle=farbe('--magic-deep');
+    cx2.font='800 '+b.fs+'px "Baloo 2", "Trebuchet MS", sans-serif'; cx2.textAlign='center'; cx2.textBaseline='middle'; cx2.fillStyle=FOTO_TINTE;
     cx2.fillText(FOTO_TEXT, b.x+b.w/2, b.y+b.h*0.53);
     if(fotoTeam){ try{ var k=Math.min(1, TF_SEITE/Math.max(w,h)), kl=document.createElement('canvas'); kl.width=Math.round(w*k); kl.height=Math.round(h*k); kl.getContext('2d').drawImage(cv,0,0,kl.width,kl.height); tfNeu=kl.toDataURL('image/jpeg', 0.8); }catch(e){ tfNeu=''; } }
     cv.toBlob(function(bl){ fotoBlob=bl; if(fotoTeam) $('foto-hinweis').hidden=true; var u=URL.createObjectURL(bl); var bild=$('foto-bild'); bild.src=u; bild.hidden=false; $('foto-video').hidden=true; $('foto-rahmen').innerHTML=''; $('foto-leiste-1').hidden=true; $('foto-leiste-2').hidden=false; fotoZuStrom(); konfetti(60,.5,.3); }, 'image/jpeg', 0.92);
