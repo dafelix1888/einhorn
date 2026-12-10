@@ -1,6 +1,6 @@
 # Käpt’n Kringels Schatz: Figurenblatt (UNICORN-265)
 
-Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: Text von Strategist abgenommen (10. Dezember). Vorlage-Bild: `bilder/vorlage.jpg`. Die 15 Bilder sind erzeugt, drei haben Fehler, eingebaut ist noch keins (siehe „Erzeugung“).
+Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: Text von Strategist abgenommen (10. Dezember). Vorlage-Bild: `bilder/vorlage.jpg`. Die 15 Bilder sind erzeugt, von Strategist abgenommen (10. Dezember) und im Spiel eingebaut (siehe „Erzeugung“).
 
 ## Stil für alle Bilder
 
@@ -98,6 +98,18 @@ Bleiben gezeichnet, wie sie sind (kosten nichts): `zeichen` (alle drei Zeichen z
   - `kiste`: Kniffel sitzt in der Kiste statt auf dem Deckel und hält keinen Kartenfetzen; am linken Rand ist ein Stück von Kringel zu sehen.
 - **Abweichung:** `fisch` ist ein bunter Fisch mit Auge auf dem Holzschild, nicht dunkel gemalt wie Anker und Krone. Gut zu unterscheiden, aber nicht einheitlich.
 - **Noch offen:** Die Bilder sind im Spiel noch nicht eingebaut. `bilder.js` zeigt weiter die gezeichneten Platzhalter.
+
+### Stand 10. Dezember, Lauf 13:13-q4vm: drei Bilder korrigiert, alle Bilder eingebaut
+
+- **Abnahme durch Strategist (Lauf 11:51-r2io):** Vorlage und 12 Bilder abgenommen (`fisch` bleibt bunt). `planke`, `karte`, `kiste` per Bild-Bearbeitung korrigieren, je eine Fassung, höchstens 912 Punkte.
+- **Bearbeitung:** je ein Aufruf am selben Ablauf, mit dem alten Bild als Vorlage, Beschreibung nur positiv. Verbrauch 3 × 304 = 912 Punkte. Verbrauch für Piraten-Bilder gesamt: 406 (Entwurf 1) + 4.864 + 912 = 6.182 Punkte.
+- **`planke`:** gelungen. Hand weg, das Brett endet frei, Felsen links und zwei kleine Flossen bleiben.
+- **`kiste`:** gelungen. Kringel ist weg, Kniffel sitzt auf dem Deckel und hält einen Kartenfetzen hoch. Kniffel schaut von vorn, nicht von der Seite.
+- **`karte`:** Die Bearbeitung ist misslungen, es blieben neun Fetzen im Raster. Nicht wiederholt. Ohne Erzeugung nachgebessert: zwei Fetzen (oben rechts, unten links) mit Sand aus demselben Bild überdeckt. Jetzt sieben Fetzen, das rote X in der Mitte. Die Fetzen liegen weiter im Raster, nicht locker verteilt.
+- **Format:** Alle drei Bearbeitungen kamen quer (16:9) zurück, weil das Seitenverhältnis am neuen Baustein nicht auf 1:1 gestellt war. Ohne Erzeugung auf 1:1 zugeschnitten (`planke` oben und unten mit dem Cremeton aufgefüllt). Merken: Auch bei einer Bild-Bearbeitung das Seitenverhältnis am Baustein einstellen, bevor sie startet.
+- **Einbau:** `bilder.js` zeigt die 14 gemalten Bilder (`kniffel` wach am Schluss, `krabbe` schlafend in Station 6). `zeichen` wird aus den drei Schildern gesetzt. Gezeichnet bleiben `keiner` und die Schatzkiste zum Auftippen (`truhe`). Die Bilder werden beim Öffnen des Spiels vorgeladen, damit sie unterwegs ohne Internet da sind.
+- **Figuren:** `figuren/kringel.webp` und `figuren/kniffel.webp` sind aus `bilder/kringel.webp` und `bilder/kniffel.webp` freigestellt (Hintergrund durchsichtig, ohne Erzeugung). Sie ersetzen die gezeichneten Platzhalter; der alte Kringel hatte eine Augenklappe. Die alten Dateien `figuren/*.svg` liegen noch da, werden aber nicht mehr benutzt.
+- **Noch offen:** Druckvorlagen (`druckvorlagen.html`) zeigen weiter die gezeichneten Zeichen. Das Bild im Katalog (`themen/bald/piraten.svg`) ist unverändert.
 
 **Beschreibung für das Vorlage-Bild (so an das Modell):**
 
