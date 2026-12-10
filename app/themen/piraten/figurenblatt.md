@@ -1,6 +1,6 @@
 # Käpt’n Kringels Schatz: Figurenblatt (UNICORN-265)
 
-Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: Text von Strategist abgenommen (10. Dezember). Das Vorlage-Bild fehlt noch: Entwurf 1 hat Fehler (siehe „Erzeugung“).
+Vorlage für alle Bilder der Piraten-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/piraten/drehbuch-skizze.md`. Stand: Text von Strategist abgenommen (10. Dezember). Vorlage-Bild: `bilder/vorlage.jpg`. Die 15 Bilder sind erzeugt, drei haben Fehler, eingebaut ist noch keins (siehe „Erzeugung“).
 
 ## Stil für alle Bilder
 
@@ -85,6 +85,19 @@ Bleiben gezeichnet, wie sie sind (kosten nichts): `zeichen` (alle drei Zeichen z
 - Vorlage-Bild: 1 Bild, rund 406 Punkte. Bilder 1 bis 15: rund 6.100 Punkte. Mit Reserve für zwei misslungene Bilder: rund 7.300 Punkte.
 - Dateien sofort herunterladen (Links laufen nach etwa 3 Stunden ab), ablegen unter `app/themen/piraten/bilder/`, quadratisch, höchstens 1024 px, als JPG oder WebP.
 - Verbrauch nach jedem Lauf mit Erzeugung ins Ticket.
+
+### Stand 10. Dezember, Lauf 11:13-pvfy: Vorlage fertig, 15 Bilder erzeugt, noch nicht eingebaut
+
+- **Vorlage:** `bilder/vorlage.jpg` (1:1, 1024 px). Entstanden aus Entwurf 1 per Bild-Bearbeitung: Augenklappe weg, beide Augen offen. Dabei hat das Modell das Gesicht neu gezeichnet (beide Augen rund und offen) und der Hut sitzt gerader als im Entwurf. Auf 1:1 gebracht ohne Erzeugung (oben und unten mit dem Hintergrund aufgefüllt).
+- **Bilder 1 bis 15:** `bilder/<name>.webp` (800 px), je eine Fassung, 1:1 am Baustein eingestellt, jedes mit der Vorlage als Vorlage. Ablauf bei ElevenLabs: `eKCj7feE4IHjSCbdGE6b` („UNICORN-265 Piraten Vorlage und Bilder“), dort steht je Bild ein Baustein mit der Beschreibung.
+- **Kosten:** Die Schätzung nennt mit Vorlage rund 609 Punkte je Bild, abgebucht werden 304. Verbrauch: 304 (Bearbeitung) + 15 × 304 = 4.864 Punkte.
+- **Gut (12):** `kringel`, `kniffel`, `flasche`, `anker`, `krone`, `spuren`, `moewe`, `papagei`, `flossi`, `kugel`, `krabbe`, dazu `fisch` mit Einschränkung (siehe unten).
+- **Mit Fehlern (3), nicht nachgebessert, Entscheidung bei Strategist:**
+  - `planke`: Von rechts greift eine Hand an die Planke, links ein Felsen. Beides war nicht verlangt.
+  - `karte`: neun Fetzen statt sieben.
+  - `kiste`: Kniffel sitzt in der Kiste statt auf dem Deckel und hält keinen Kartenfetzen; am linken Rand ist ein Stück von Kringel zu sehen.
+- **Abweichung:** `fisch` ist ein bunter Fisch mit Auge auf dem Holzschild, nicht dunkel gemalt wie Anker und Krone. Gut zu unterscheiden, aber nicht einheitlich.
+- **Noch offen:** Die Bilder sind im Spiel noch nicht eingebaut. `bilder.js` zeigt weiter die gezeichneten Platzhalter.
 
 **Beschreibung für das Vorlage-Bild (so an das Modell):**
 
