@@ -1,5 +1,6 @@
 // Stimmen-Generator je Thema (UNICORN-246, Vorarbeit für UNICORN-266): `--thema <id>` listet die Sätze eines anderen
-// Themas und zählt die Zeichen für die Schätzung. Erzeugt wird für andere Themen noch nichts, auch nicht mit Schlüssel.
+// Themas und zählt die Zeichen für die Schätzung. Erzeugt wird für ein anderes Thema erst, wenn seine Stimme gewählt ist
+// (voice_id in stimmen/rollen-<thema>.json, UNICORN-266). Gleicher Text mit gleicher Stimme wird nur einmal aufgenommen.
 // Das Einhorn läuft ohne `--thema` wie bisher (siehe saetze.test.cjs).
 const { spawnSync } = require('child_process');
 const fs = require('fs'), path = require('path');
@@ -27,8 +28,13 @@ ok(!/Funkel|Einhorn|Spiegel|Regenbogen/.test(p.stdout), 'Piraten: kein Satz vom 
 // 3. Trockenlauf zählt Zeichen, ohne alte Aufnahmen des Einhorns zu vergleichen
 const n = lauf(['--thema', 'piraten', '--neu']);
 const m = /(\d+) Sätze neu, (\d+) Zeichen\. Nicht mehr gebraucht: keine\./.exec(n.stdout) || [];
-const summe = pz.reduce((s, z) => s + z.replace(/^\S+\s+\S+\s+/, '').length, 0);
-ok(n.status === 0 && +m[1] === pz.length && +m[2] === summe && summe > 1000, 'Piraten: Trockenlauf zählt alle Sätze als neu (' + m[1] + ' Sätze, ' + m[2] + ' Zeichen)');
+const texte = pz.map((z) => z.replace(/^\S+\s+\S+\s+/, ''));
+const einmal = texte.filter((t, i) => texte.indexOf(t) === i);      // gleicher Text, gleiche Stimme: nur einmal (UNICORN-266)
+const summe = einmal.reduce((s, t) => s + t.length, 0);
+ok(n.status === 0 && +m[1] === einmal.length && +m[2] === summe && summe > 1000, 'Piraten: Trockenlauf zählt jeden Satz einmal als neu (' + m[1] + ' Sätze, ' + m[2] + ' Zeichen)');
+const sp = /Gleicher Text, nur einmal aufgenommen: (\d+) Sätze, (\d+) Zeichen gespart/.exec(n.stdout) || [];
+ok(+sp[1] === pz.length - einmal.length && +sp[1] >= 3 && +sp[2] === texte.reduce((s, t) => s + t.length, 0) - summe, 'Piraten: Trockenlauf nennt, was das Teilen spart (' + sp[1] + ' Sätze, ' + sp[2] + ' Zeichen)');
+ok(/Noch keine Stimme gewählt für: kringel/.test(n.stdout), 'Piraten: Trockenlauf sagt, dass die Stimme noch fehlt');
 
 // 3b. Fassungen „digital“ und „kauf“ und die „Nein“-Sätze stehen mit in der Liste, mit den Schlüsseln des Spiels (UNICORN-246)
 const schl = pz.map((z) => z.split(/\s+/)[0]);
@@ -37,19 +43,56 @@ ok(dig.length >= 5 && kauf.length >= 2 && dig.concat(kauf).every((k) => schl.inc
 ok(p.stdout.includes(tour.material.digital.texte.ende) && schl.includes('ende.a.digital'), 'Piraten: eigener Schluss der Fassung „digital“ steht in der Liste');
 const neinSoll = []; tour.stationen.forEach((st, i) => { if (st.alleZuerst) neinSoll.push(['s' + i + '.zuerst', st.alleZuerst]); (st.optionen || []).forEach((o) => { if (o.nein) neinSoll.push(['s' + i + '.nein.' + o.id, o.nein]); }); });
 ok(neinSoll.length >= 5 && neinSoll.every(([k, t]) => schl.includes(k) && p.stdout.includes(t)), 'Piraten: „Nein“-Sätze und „erst alle antippen“ stehen in der Liste (' + neinSoll.length + ' Sätze), Kringel spricht sie selbst');
-ok(/Davon gleicher Text in zwei Fassungen: \d+ Sätze, \d+ Zeichen/.test(n.stdout), 'Piraten: Trockenlauf nennt Sätze, die in zwei Fassungen gleich lauten');
 const spiel = fs.readFileSync(path.join(R, 'app/spiel.html'), 'utf8');
 ok(/function heldSagt\(key, text\)\{ if\(!text \|\| ERZ_REIHE\.length\) return;/.test(spiel) && /nein\\\.\[a-z0-9-\]\+\|zuerst/.test(spiel), 'Spiel: Hauptfigur spricht „Nein“ nur in Themen ohne Erzähler; Pakete nehmen die Schlüssel an');
 
-// 4. Erzeugen ist für andere Themen gesperrt, auch mit Schlüssel; klare Meldungen bei Tippfehlern
+// 4. Erzeugen ist gesperrt, solange die Stimme fehlt, auch mit Schlüssel; klare Meldungen bei Tippfehlern
 const g = lauf(['--thema', 'piraten'], { ELEVENLABS_API_KEY: 'kein-echter-schluessel' });
-ok(g.status === 1 && /bisher nur --liste und --neu/.test(g.stderr), 'Piraten: ohne --liste/--neu bricht der Generator ab, bevor er etwas erzeugt');
-ok(Object.values(rollen.figuren).every((f) => f.voice_id === ''), 'Piraten: noch keine Stimme gewählt (voice_id leer). Mit der Stimme kommt das Erzeugen dazu (UNICORN-266), dann diese Zeile und Abschnitt 4 anpassen');
+const stimmeDa = !!rollen.figuren[rollen.standard].voice_id;
+if (!stimmeDa) ok(g.status === 1 && /bisher nur --liste und --neu: Die Stimme fehlt für kringel/.test(g.stderr) && !fs.existsSync(path.join(R, 'stimmen/pakete/piraten-basis.json')), 'Piraten: ohne Stimme bricht der Generator ab, bevor er etwas erzeugt');
+else ok(fs.existsSync(path.join(R, 'stimmen/pakete/piraten-basis.json')) && (tour.stimmen.pakete || {}).basis === '../stimmen/pakete/piraten-basis.json', 'Piraten: Stimme gewählt, Paket liegt im Repo und steht in tour.json');
 const u = lauf(['--thema', 'gibtsnicht', '--liste']);
 ok(u.status === 1 && /gibt es nicht/.test(u.stderr), 'Unbekanntes Thema: klare Meldung');
 const o = lauf(['--liste', '--thema']);
 ok(o.status === 1 && /--thema braucht einen Namen/.test(o.stderr), '--thema ohne Namen: klare Meldung');
 const w = lauf(['--thema', '../x', '--liste']);
 ok(w.status === 1, '--thema nimmt nur einfache Namen');
+
+// 5. Probelauf in einer Kopie, ohne Netz und ohne Guthaben (UNICORN-266): mit gewählter Stimme erzeugt der Generator jeden Satz
+// genau einmal, legt geteilte Sätze unter beiden Schlüsseln ab, schreibt Paket und Index und erzeugt beim zweiten Lauf nichts neu.
+{
+  const os = require('os');
+  const T = fs.mkdtempSync(path.join(os.tmpdir(), 'stimmen-'));
+  for (const d of ['stimmen/pakete', 'app/themen/piraten', 'bin']) fs.mkdirSync(path.join(T, d), { recursive: true });
+  for (const f of ['stimmen/erzeugen.mjs', 'app/spiel.html', 'app/party.js', 'app/themen/piraten/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
+  const r2 = JSON.parse(JSON.stringify(rollen)); for (const f of Object.values(r2.figuren)) f.voice_id = f.voice_id || 'probe-stimme';
+  fs.writeFileSync(path.join(T, 'stimmen/rollen-piraten.json'), JSON.stringify(r2));
+  // ffmpeg-Attrappe (reicht die Aufnahme durch) und fetch-Attrappe (zählt die Aufrufe, liefert Probe-Daten): nichts geht ins Netz
+  fs.writeFileSync(path.join(T, 'bin/ffmpeg'), '#!/bin/sh\ncat\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(T, 'attrappe.mjs'), `import { appendFileSync } from 'node:fs';
+globalThis.fetch = async (url, o) => {
+  if (!String(url).startsWith('https://api.elevenlabs.io/v1/text-to-speech/probe-stimme')) throw new Error('unerwarteter Abruf: ' + url);
+  const text = JSON.parse(o.body).text; appendFileSync(${JSON.stringify(path.join(T, 'abrufe.txt'))}, text + '\\n');
+  return { ok: true, arrayBuffer: async () => Buffer.concat([Buffer.from(text), Buffer.alloc(2000, 1)]) };
+};
+`);
+  const probe = () => spawnSync('node', ['--import', path.join(T, 'attrappe.mjs'), 'stimmen/erzeugen.mjs', '--thema', 'piraten'], { cwd: T, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: 'kein-echter-schluessel', GITHUB_ACTIONS: '', PATH: path.join(T, 'bin') + path.delimiter + process.env.PATH }) });
+  const l1 = probe();
+  const abrufe = () => fs.existsSync(path.join(T, 'abrufe.txt')) ? fs.readFileSync(path.join(T, 'abrufe.txt'), 'utf8').split('\n').filter(Boolean) : [];
+  const a1 = abrufe();
+  ok(l1.status === 0 && a1.length === einmal.length && new Set(a1).size === a1.length, 'Probelauf: jeder Satz genau einmal erzeugt (' + a1.length + ' Abrufe für ' + pz.length + ' Schlüssel)' + (l1.status ? ' ' + l1.stderr.slice(0, 300) : ''));
+  const pfad = path.join(T, 'stimmen/pakete/piraten-basis.json');
+  const paket = fs.existsSync(pfad) ? JSON.parse(fs.readFileSync(pfad, 'utf8')) : { clips: {} };
+  const ix = fs.existsSync(path.join(T, 'stimmen/pakete/piraten-index.json')) ? JSON.parse(fs.readFileSync(path.join(T, 'stimmen/pakete/piraten-index.json'), 'utf8')) : {};
+  ok(schl.every((k) => paket.clips[k] && paket.clips[k].b64 && paket.clips[k].h && paket.clips[k].rolle === 'kringel') && Object.keys(paket.clips).length === schl.length, 'Probelauf: Paket „basis“ enthält alle ' + schl.length + ' Schlüssel der Liste');
+  const dk = schl.find((k) => /\.kauf$/.test(k) && schl.includes(k.replace(/kauf$/, 'digital')) && pz.find((z) => z.startsWith(k + ' ')).replace(/^\S+\s+\S+\s+/, '') === pz.find((z) => z.startsWith(k.replace(/kauf$/, 'digital') + ' ')).replace(/^\S+\s+\S+\s+/, ''));
+  ok(dk && paket.clips[dk].b64 === paket.clips[dk.replace(/kauf$/, 'digital')].b64 && paket.clips[dk].h === paket.clips[dk.replace(/kauf$/, 'digital')].h, 'Probelauf: gleicher Satz in „digital“ und „kauf“ teilt sich eine Aufnahme (' + dk + ')');
+  ok(Buffer.from(paket.clips[schl[0]].b64, 'base64').toString().startsWith(texte[0]), 'Probelauf: Aufnahme gehört zum Satz ihres Schlüssels');
+  ok(ix.basis && schl.every((k) => ix.basis[k] === paket.clips[k].h), 'Probelauf: Index nennt jede Aufnahme mit ihrer Fassung, wie beim Einhorn');
+  const l2 = probe();
+  ok(l2.status === 0 && abrufe().length === a1.length && /0 neu erzeugt/.test(l2.stdout), 'Probelauf: zweiter Lauf erzeugt nichts neu');
+  ok(!fs.existsSync(path.join(R, 'stimmen/pakete/piraten-basis.json')) || stimmeDa, 'Probelauf: im Repo selbst ist nichts entstanden');
+  fs.rmSync(T, { recursive: true, force: true });
+}
 
 if (fehler) { console.log(fehler + ' Fehler'); process.exit(1); } else console.log('alles ok');
