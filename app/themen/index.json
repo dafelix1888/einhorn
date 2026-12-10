@@ -78,9 +78,9 @@
    ],
    "minuten": 60,
    "stationen": 7,
-   "cover": "themen/bald/piraten.svg",
+   "cover": "themen/piraten/cover.webp",
    "farbe": "#0E7490",
-   "heldBild": "themen/bald/figuren/kapitaen.svg"
+   "heldBild": "themen/piraten/figuren/kringel.webp"
   },
   {
    "id": "dino",

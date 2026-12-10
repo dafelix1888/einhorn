@@ -60,6 +60,11 @@ const dvSeiten=dv.split('<section class="seite"').slice(1);
 ok(dvSeiten.length===5, 'Druckvorlagen: 5 Seiten (Karte, Anker, Fisch, Krone, Krabbe)');
 ok(dvSeiten.every(x=>!/<(text|h\d|p)\b/.test(x.split('</section>')[0])), 'Druckvorlagen: nur Bild, kein Text auf den Seiten');
 ok((dv.match(/stroke-dasharray="3 2.5"/g)||[]).length>=2, 'Druckvorlagen: Schnittlinien für Karte und Krabbe');
+// UNICORN-298: Schilder und Krabbe sind die gemalten Bilder aus dem Spiel, Katalog-Bild und Heldenbild auch. Alte Zeichnungen sind weg.
+ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.webp"') && fs.existsSync(fotoDatei(n))), 'Druckvorlagen: Schilder und Krabbe zeigen die gemalten Bilder');
+{ const kat=JSON.parse(lies('app/themen/index.json')).themen.find(x=>x.id==='piraten');
+  ok(kat.cover==='themen/piraten/cover.webp' && kat.heldBild==='themen/piraten/figuren/kringel.webp' && [kat.cover,kat.heldBild].every(d=>fs.existsSync(path.join(R,'app',d))), 'Katalog: gemaltes Bild und gemalter Kringel, Dateien da');
+  ok(!fs.readdirSync(path.join(R,'app/themen/piraten/figuren')).some(d=>/\.svg$/.test(d)), 'Figuren: keine gezeichneten Platzhalter mehr im Ordner'); }
 
 // 1c. Drei Varianten (UNICORN-269): digital, kauf, gemischt. Die Texte passen zur Variante, draußen und drinnen.
 // Reihenfolge wie in UNICORN-272 geplant: Station, dann Spielart (varianten.c.st), dann Block der Variante, darin „a“/„c“.

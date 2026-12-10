@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0F0B17">
 <title>Käpt’n Kringels Schatz · Druckvorlagen</title>
 <!-- UNICORN-263 (Teil 2 von UNICORN-246): Druckvorlagen nur mit Bild, ohne Text. Schatzkarte in 7 Fetzen, 3 Zeichen-Schilder, Krabbe.
+     UNICORN-298: Schilder und Krabbe sind die gemalten Bilder aus dem Spiel (bilder/*.webp). Die Schatzkarte bleibt gezeichnet, bis es eine gemalte ganze Karte gibt.
      #karte, #zeichen oder #krabbe zeigt nur diesen Teil (Links aus „Zum Ausdrucken“). -->
 <style>
   @page { size:A4; margin:0; }
@@ -88,51 +89,31 @@
 
 <section class="seite" data-teil="zeichen" id="zeichen" aria-label="Zeichen-Schild Anker">
 <svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anker">
-  <rect x="12" y="12" width="186" height="273" rx="14" fill="#EAF4FB" stroke="#241A3D" stroke-width="2"/>
-  <g fill="none" stroke="#241A3D" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="105" cy="68" r="17"/><path d="M105 85 V232"/><path d="M68 112 H142"/><path d="M42 186 Q60 246 105 240 Q150 246 168 186"/>
-  </g>
-  <g fill="#241A3D"><path d="M30 192 L54 176 L52 204Z"/><path d="M180 192 L156 176 L158 204Z"/></g>
+  <clipPath id="rund1"><rect x="12" y="55.5" width="186" height="186" rx="12"/></clipPath>
+  <image href="bilder/anker.webp" x="12" y="55.5" width="186" height="186" clip-path="url(#rund1)"/>
 </svg>
 </section>
 
 <section class="seite" data-teil="zeichen" aria-label="Zeichen-Schild Fisch">
 <svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fisch">
-  <rect x="12" y="12" width="186" height="273" rx="14" fill="#EAF4FB" stroke="#241A3D" stroke-width="2"/>
-  <path d="M28 150 Q78 78 140 150 Q78 222 28 150Z" fill="#0EA5E9" stroke="#241A3D" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M136 150 L184 112 V188Z" fill="#0EA5E9" stroke="#241A3D" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="58" cy="140" r="8" fill="#fff" stroke="#241A3D" stroke-width="3"/><circle cx="58" cy="140" r="3.5" fill="#241A3D"/>
-  <path d="M84 124 Q94 150 84 176" fill="none" stroke="#241A3D" stroke-width="3" stroke-linecap="round"/>
+  <clipPath id="rund2"><rect x="12" y="55.5" width="186" height="186" rx="12"/></clipPath>
+  <image href="bilder/fisch.webp" x="12" y="55.5" width="186" height="186" clip-path="url(#rund2)"/>
 </svg>
 </section>
 
 <section class="seite" data-teil="zeichen" aria-label="Zeichen-Schild Krone">
 <svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Krone">
-  <rect x="12" y="12" width="186" height="273" rx="14" fill="#EAF4FB" stroke="#241A3D" stroke-width="2"/>
-  <path d="M34 200 L44 100 L80 146 L105 84 L130 146 L166 100 L176 200Z" fill="#F2B90F" stroke="#241A3D" stroke-width="5" stroke-linejoin="round"/>
-  <rect x="34" y="200" width="142" height="22" rx="4" fill="#F2B90F" stroke="#241A3D" stroke-width="5"/>
-  <g fill="#DC2626" stroke="#241A3D" stroke-width="2"><circle cx="44" cy="96" r="7"/><circle cx="105" cy="80" r="8"/><circle cx="166" cy="96" r="7"/></g>
-  <g fill="#0EA5E9" stroke="#241A3D" stroke-width="2"><circle cx="72" cy="211" r="5"/><circle cx="105" cy="211" r="5"/><circle cx="138" cy="211" r="5"/></g>
+  <clipPath id="rund3"><rect x="12" y="55.5" width="186" height="186" rx="12"/></clipPath>
+  <image href="bilder/krone.webp" x="12" y="55.5" width="186" height="186" clip-path="url(#rund3)"/>
 </svg>
 </section>
 
 <section class="seite" data-teil="krabbe" id="krabbe" aria-label="Krabbe zum Ausschneiden">
-<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Krabbe mit Schnittlinie">
-  <path d="M105 52 C170 52 200 96 196 150 C192 214 160 246 105 246 C50 246 18 214 14 150 C10 96 40 52 105 52Z" fill="none" stroke="#6B6B6B" stroke-width=".7" stroke-dasharray="3 2.5"/>
-  <g stroke="#B91C1C" stroke-width="7" stroke-linecap="round" fill="none">
-    <path d="M58 176 L30 196"/><path d="M60 190 L36 216"/><path d="M66 202 L48 230"/>
-    <path d="M152 176 L180 196"/><path d="M150 190 L174 216"/><path d="M144 202 L162 230"/>
-    <path d="M66 146 Q40 120 50 92"/><path d="M144 146 Q170 120 160 92"/>
-  </g>
-  <g fill="#EF4444" stroke="#B91C1C" stroke-width="3" stroke-linejoin="round">
-    <path d="M32 92 L50 66 L68 92 Q50 104 32 92Z"/><path d="M142 92 L160 66 L178 92 Q160 104 142 92Z"/>
-    <ellipse cx="105" cy="170" rx="56" ry="40"/>
-  </g>
-  <g stroke="#B91C1C" stroke-width="4" stroke-linecap="round"><path d="M88 134 V118"/><path d="M122 134 V118"/></g>
-  <g fill="#fff" stroke="#241A3D" stroke-width="2.5"><circle cx="88" cy="112" r="10"/><circle cx="122" cy="112" r="10"/></g>
-  <g fill="#241A3D"><circle cx="90" cy="114" r="4.5"/><circle cx="120" cy="114" r="4.5"/></g>
-  <path d="M90 180 Q105 192 120 180" fill="none" stroke="#241A3D" stroke-width="3.5" stroke-linecap="round"/>
-  <g fill="#FCA5A5"><circle cx="72" cy="176" r="6"/><circle cx="138" cy="176" r="6"/></g>
+<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schlafende Krabbe mit Schnittlinie">
+  <clipPath id="rund4"><rect x="20" y="63.5" width="170" height="170" rx="16"/></clipPath>
+  <image href="bilder/krabbe.webp" x="20" y="63.5" width="170" height="170" clip-path="url(#rund4)"/>
+  <rect x="20" y="63.5" width="170" height="170" rx="16" fill="none" stroke="#6B6B6B" stroke-width=".7" stroke-dasharray="3 2.5"/>
+  <g transform="translate(14 148.5)" fill="none" stroke="#6B6B6B" stroke-width=".7"><circle cx="0" cy="-2" r="1.6"/><circle cx="0" cy="2" r="1.6"/><path d="M1.4 -1.2 L6 1 M1.4 1.2 L6 -1"/></g>
 </svg>
 </section>
 
