@@ -177,6 +177,34 @@
       material:zeile.material.slice(), mitmachen:g.mitmachen||'', brief:g.brief||'', bommel:g.bommel||'' };
   }
 
+  // Alle Geschichten immer erreichbar (UNICORN-297): die Geschichten, die nicht im Zeitplan stehen, nach Nummer.
+  // Ohne Tag und ohne Bestellung: Material steht als „selbst gemacht“ da, bis die Geschichte in den Zeitplan kommt.
+  function weitere(material, geschichten, wahl){
+    var drin=auswahl(wahl.nr), o={}; for(var k in wahl) o[k]=wahl[k];
+    o.nr=[1,2,3,4,5,6,7,8]; o.eigene={};
+    return plan(material, geschichten, o, null).zeilen.filter(function(z){ return drin.indexOf(z.nr)<0; }).map(function(z){
+      z.geplant=false; z.datum=null; z.eigen=false; z.bestellenBis=null; z.bastelnBis=null; z.kaufen=[]; z.knapp=false; z.vorbei=false;
+      z.material.forEach(function(m){ m.gekauft=false; });
+      return z;
+    }).sort(function(a,b){ return a.nr-b.nr; });
+  }
+  // Eine weitere Geschichte in den Zeitplan nehmen (UNICORN-297). Die Tage der anderen bleiben, wie sie sind.
+  // Die neue bekommt den ersten freien Tag ab morgen, nach Geschichte 1 und vor Geschichte 8 (Finale).
+  // Ist dazwischen nichts frei: der Tag vor dem Finale. Ist das Finale schon vorbei: morgen.
+  // Liefert { nr:[…], eigene:{…}, datum } oder null (Wahl unvollständig, Nr. schon drin oder ungültig).
+  function dazunehmen(wahl, nr, heute){
+    nr=+nr; var t=termine(wahl);
+    if(!t || !(nr>=1 && nr<=8) || t[nr] || !gueltig(heute)) return null;
+    var eigene={}, belegt={};
+    Object.keys(t).forEach(function(k){ eigene[k]=t[k]; belegt[t[k]]=true; });
+    var start=plus(heute, 1), ende=t[8], tag=null;
+    if(t[1]>=start) start=plus(t[1], 1);
+    for(var x=start; x<ende; x=plus(x, 1)) if(!belegt[x]){ tag=x; break; }
+    if(!tag) tag = start<ende ? plus(ende, -1) : start;
+    eigene[nr]=tag;
+    return { nr:auswahl(wahl.nr.concat([nr])), eigene:eigene, datum:tag };
+  }
+
   // Termine je Geschichte für das Konto (UNICORN-139): Der Server schickt am Vorabend die Erinnerung und rechnet selbst nicht.
   // wahl wie in sj.wichtel. Liefert { "2":"2026-12-05", … } oder null, wenn die Wahl unvollständig ist.
   function termine(wahl){
@@ -227,6 +255,6 @@
   function etwa(x){ return 'etwa '+Math.max(1, Math.round(x))+' €'; }   // glatter Betrag für Summen, wie auf der Landingpage (UNICORN-217)
 
   var WK={ saison:saison, advent:advent, paket:paket, welchesPaket:welchesPaket, auswahl:auswahl, tage:tage, plan:plan, kurz:kurz, plus:plus, euro:euro, etwa:etwa, gueltig:gueltig, medien:medien, heutige:heutige, einkauf:einkauf, link:link, fortschritt:fortschritt, dran:dran, vorbereitung:vorbereitung, braucheKonto:braucheKonto, abgleich:abgleich, termine:termine,
-    wegWerte:wegWerte, wegWechsel:wegWechsel, naechste:naechste, stand:stand };
+    wegWerte:wegWerte, wegWechsel:wegWechsel, naechste:naechste, stand:stand, weitere:weitere, dazunehmen:dazunehmen };
   if(typeof module!=='undefined' && module.exports) module.exports=WK; else wurzel.WichtelKern=WK;
 })(this);

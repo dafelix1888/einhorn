@@ -100,6 +100,14 @@
   ul.vorb button .bommel { width:22px; height:22px; border-radius:50%; flex:0 0 auto; border:1.5px solid var(--linie); }
   ul.vorb button .gespielt { color:var(--gut); font-size:.85rem; font-weight:700; white-space:nowrap; }
   ul.vorb button.dran { border:2px solid var(--akzent); }
+  /* Weitere Geschichten (UNICORN-297): nicht im Zeitplan, trotzdem immer erreichbar */
+  .weitere h3 { margin:22px 0 2px; }
+  .weitere > p { margin:0; }
+  .springen { display:flex; justify-content:space-between; gap:8px 18px; margin:18px 0 0; }
+  .springen .textknopf { min-height:44px; text-align:left; }
+  .springen .textknopf:last-child { text-align:right; margin-left:auto; }
+  .vg-wann { display:flex; flex-wrap:wrap; align-items:center; gap:2px 12px; min-height:44px; margin:0; }
+  .vg-wann .textknopf { min-height:44px; }
   /* Direkt ansehen: Video und Bildergeschichte je Geschichte, ein Tipp */
   ul.vorb .ansehen { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 4px; padding:0 4px; font-size:.9rem; }
   ul.vorb .ansehen span { color:var(--leise); }
@@ -319,6 +327,12 @@
     <div class="hinweis vorb-nur-offen" id="dran" hidden></div>
     <p class="leise vorb-nur-offen">Am Vorabend die Geschichte antippen. In zwei Minuten ist alles aufgebaut.</p>
     <ul class="vorb" id="vorb"></ul>
+    <!-- Weitere Geschichten (UNICORN-297): alle, die nicht im Zeitplan stehen. Bleibt auch nach dem Abschluss stehen. -->
+    <div class="weitere" id="weitere" hidden>
+      <h3>Weitere Geschichten</h3>
+      <p class="leise">Nicht in eurem Zeitplan. Ansehen und vorbereiten geht trotzdem jederzeit.</p>
+      <ul class="vorb" id="vorb-weitere"></ul>
+    </div>
     <!-- Material-Weg ändern (UNICORN-179): Zeile, darunter dieselben Wahl-Karten -->
     <div class="weg-zeile vorb-nur-offen"><span id="vorb-weg-text"></span><button class="textknopf" type="button" id="vorb-weg-aendern" aria-expanded="false" aria-controls="vorb-wege">Ändern</button></div>
     <div class="wahlkarten vorb-nur-offen" id="vorb-wege" role="group" aria-label="Material-Weg" hidden></div>
@@ -348,7 +362,7 @@
 
   <!-- Schritt 6: Vorbereitung einer Geschichte (UNICORN-142) -->
   <section id="s-geschichte" data-schritt="6" hidden>
-    <p class="leise" id="vg-wann"></p>
+    <p class="leise vg-wann"><span id="vg-wann" role="status"></span><button class="textknopf" type="button" id="vg-dazu" hidden>In den Zeitplan nehmen</button></p>
     <h2 id="vg-titel" tabindex="-1"></h2>
     <figure class="aufbau-bild" id="vg-aufbau-bild" hidden>
       <img id="vg-aufbau-img" width="768" height="1376" loading="lazy" decoding="async" alt="">
@@ -364,6 +378,8 @@
     <h3>Brief von Oma Mooswinkel</h3>
     <div class="brief" id="vg-brief"></div>
     <div id="zd-brief"></div>
+    <!-- Springen über alle 8 Geschichten (UNICORN-297): Nebenweg als Textknopf über der Knopfleiste (HPM-2 C5) -->
+    <p class="springen"><button class="textknopf" type="button" id="vg-vorige"></button><button class="textknopf" type="button" id="vg-folgende"></button></p>
     <div class="unten"><button class="knopf leer" type="button" id="vg-zurueck" data-zurueck>Zurück</button><a class="knopf" id="vg-kinder" href="wichtel-kind.html"><img class="vg-bild" id="vg-kinder-bild" alt="">Den Kindern zeigen</a></div>
   </section>
 
@@ -438,7 +454,8 @@
   function ersetzen(z){ try{ history.replaceState(eintrag(z), '', adresse(z.s, z.nr)); }catch(e){} }
   function richtung(von, nach, rueck){ if(nach===6 && von!==6) return 'hinein'; if(von===6 && nach!==6) return 'heraus'; return rueck ? 'zurueck' : 'vor'; }
   // Geschichte, die es im Plan gibt (sonst die erste), damit Adresse und Ansicht zusammenpassen.
-  function geschichteNr(nr){ var z=WK.plan(M, G, opt(), null).zeilen; return z.some(function(x){ return x.nr===+nr; }) ? +nr : (z[0]||{nr:1}).nr; }
+  // Jede der 8 Geschichten hat ihre Seite, auch ohne Platz im Zeitplan (UNICORN-297).
+  function geschichteNr(nr){ nr=+nr; return G.geschichten.some(function(g){ return g.nr===nr; }) ? nr : (WK.plan(M, G, opt(), null).zeilen[0]||{nr:1}).nr; }
 
   // Vorwärts per Knopf. Ist das Ziel die Ansicht direkt darunter, ist es ein Zurück (kein Hin und Her im Verlauf).
   function gehe(s, nr){
@@ -729,12 +746,12 @@
     if(naechste && naechste!==d.morgen && naechste!==d.heute) t.push('Als Nächstes: „'+naechste.titel+'“ am '+WK.kurz(naechste.datum));   // kurz() endet schon mit Punkt
     $('dran').hidden=!t.length; $('dran').textContent=t.join(' ');
     var u=$('vorb'); u.innerHTML='';
-    r.zeilen.forEach(function(z){
-      var g=geschichte(z.nr), li=document.createElement('li'), b=document.createElement('button');
+    function zeile(z, liste){
+      var g=geschichte(z.nr), li=document.createElement('li'), b=document.createElement('button'), geplant=z.geplant!==false;
       b.type='button'; b.setAttribute('data-nr', z.nr);
-      if((d.heute && d.heute.nr===z.nr) || (d.morgen && d.morgen.nr===z.nr) || (naechste && naechste.nr===z.nr)) b.className='dran';
-      if(naechste && naechste.nr===z.nr) b.classList.add('naechste');
-      b.innerHTML='<i class="bommel" style="background:'+(FARBE[g.bommel]||'#ddd')+'"></i><span><b>'+z.nr+'. '+esc(z.titel)+'</b><small>'+WK.kurz(z.datum)+' · aufbauen am Vorabend</small></span>'+(gesp.indexOf(z.nr)>=0?'<span class="gespielt">gespielt</span>':(naechste && naechste.nr===z.nr ? '<span class="naechste">als Nächstes</span>' : ''));
+      if(geplant && ((d.heute && d.heute.nr===z.nr) || (d.morgen && d.morgen.nr===z.nr) || (naechste && naechste.nr===z.nr))) b.className='dran';
+      if(geplant && naechste && naechste.nr===z.nr) b.classList.add('naechste');
+      b.innerHTML='<i class="bommel" style="background:'+(FARBE[g.bommel]||'#ddd')+'"></i><span><b>'+z.nr+'. '+esc(z.titel)+'</b><small>'+(geplant ? WK.kurz(z.datum)+' · aufbauen am Vorabend' : 'Nicht im Zeitplan')+'</small></span>'+(gesp.indexOf(z.nr)>=0?'<span class="gespielt">gespielt</span>':(geplant && naechste && naechste.nr===z.nr ? '<span class="naechste">als Nächstes</span>' : ''));
       b.onclick=function(){ gehe(6, z.nr); };
       li.appendChild(b);
       // Direkt ansehen: Video oder Bildergeschichte ohne Umweg über den Aufbau. Nur wo keine Anmelde-Schranke käme (angemeldet alle, sonst Geschichte 1).
@@ -743,8 +760,13 @@
         sw.innerHTML='<span>Ansehen:</span><a href="wichtel-kind.html?nr='+z.nr+'" aria-label="Geschichte '+z.nr+': Video ansehen">Video</a><a href="wichtel-kind.html?nr='+z.nr+'&amp;ab=bilder" aria-label="Geschichte '+z.nr+': Bildergeschichte ansehen">Bildergeschichte</a>';
         li.appendChild(sw);
       }
-      u.appendChild(li);
-    });
+      liste.appendChild(li);
+    }
+    r.zeilen.forEach(function(z){ zeile(z, u); });
+    // Weitere Geschichten (UNICORN-297): was nicht im Zeitplan steht, bleibt erreichbar.
+    var mehr=WK.weitere(M, G, opt()), uw=$('vorb-weitere'); uw.innerHTML='';
+    mehr.forEach(function(z){ zeile(z, uw); });
+    $('weitere').hidden=!mehr.length;
     // Hauptknopf: die nächste Geschichte zum Aufbauen (UNICORN-177, eine Knopfleiste nach HPM-2 C5)
     var n=WK.naechste(r.zeilen, h, gesp), k=$('vorb-naechste');
     k.hidden=!n; k.onclick=n ? function(){ gehe(6, n.nr); } : null;
@@ -810,9 +832,28 @@
     })['catch'](function(){ k.style.visibility=''; ladenSetzen({ zustand:'offen', text:'Gerade ohne Internet. Laden geht, sobald wieder Netz da ist.' }); });
   }
   function geschichteZeichnen(){
-    var r=WK.plan(M, G, opt(), heute()), z=r.zeilen.filter(function(x){ return x.nr===+wahl.vorbNr; })[0]||r.zeilen[0];
+    var r=WK.plan(M, G, opt(), heute()), nrJetzt=+wahl.vorbNr;
+    function mit(x){ return x.nr===nrJetzt; }
+    // Nicht im Zeitplan (UNICORN-297): dieselbe Seite, ohne Tag, mit „In den Zeitplan nehmen“.
+    var z=r.zeilen.filter(mit)[0]||WK.weitere(M, G, opt()).filter(mit)[0]||r.zeilen[0], geplant=z.geplant!==false;
     var g=geschichte(z.nr), v=WK.vorbereitung(z, g);
-    $('vg-wann').textContent=WK.kurz(v.datum)+' · aufbauen bis zum Vorabend ('+WK.kurz(v.bastelnBis)+')';
+    $('vg-wann').textContent=geplant ? WK.kurz(v.datum)+' · aufbauen bis zum Vorabend ('+WK.kurz(v.bastelnBis)+')' : 'Nicht in eurem Zeitplan';
+    // Die Zeile bleibt gleich hoch (kein Springen, HPM-2 E3): Aus „Nicht in eurem Zeitplan“ wird der Tag.
+    var dazu=$('vg-dazu');
+    dazu.hidden=geplant;
+    dazu.onclick=function(){
+      var n=WK.dazunehmen(wahl, z.nr, heute()); if(!n) return;
+      wahl.nr=n.nr; wahl.eigene=n.eigene; wahl.paket=WK.welchesPaket(M, wahl.nr); merken();
+      geschichteZeichnen(); fortschrittZeichnen(6);
+    };
+    // Springen über alle 8 (UNICORN-297)
+    function sprung(id, nr, vor){
+      var k=$(id), ziel=geschichte(nr); k.hidden=!ziel.nr; if(!ziel.nr) return;
+      k.textContent=vor ? nr+'. '+ziel.titel+' ›' : '‹ '+nr+'. '+ziel.titel;
+      k.setAttribute('aria-label', (vor?'Nächste':'Vorige')+' Geschichte: '+nr+'. '+ziel.titel);
+      k.onclick=function(){ gehe(6, nr); };
+    }
+    sprung('vg-vorige', z.nr-1, false); sprung('vg-folgende', z.nr+1, true);
     $('vg-titel').textContent=v.nr+'. '+v.titel;
     hakenZeichnen(v);
     aufbauBildZeichnen(v, g);
