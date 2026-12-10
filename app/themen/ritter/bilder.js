@@ -73,5 +73,12 @@ var PIC={
       '<path d="M114 168 L170 156 M114 156 L170 168" stroke="#713F12" stroke-width="9" stroke-linecap="round"/>'+
       '<g class="feuer-flamme">'+flamme(142, 160, g)+'</g>'+o+'</svg>'; }
 };
+// Ritter-Helm fürs Team-Foto (UNICORN-294): ohne Grund und ohne Visier, sitzt in der Kamera über den Köpfen, das Gesicht bleibt frei
+PIC.helm=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Ritter-Helm">'+
+  '<path d="M100 62 C92 30 112 14 140 18 C124 28 120 44 112 62 Z" fill="'+ROT+'" stroke="'+TINTE+'" stroke-width="4" stroke-linejoin="round"/>'+
+  '<path d="M40 156 C40 92 64 58 100 58 C136 58 160 92 160 156 Z" fill="'+STEIN+'" stroke="'+TINTE+'" stroke-width="5" stroke-linejoin="round"/>'+
+  '<path d="M100 60 V150" stroke="'+TINTE+'" stroke-width="4" opacity=".45"/>'+
+  '<rect x="30" y="146" width="140" height="22" rx="11" fill="'+GOLD+'" stroke="'+TINTE+'" stroke-width="5"/>'+
+  '<circle cx="62" cy="157" r="4" fill="'+TINTE+'"/><circle cx="100" cy="157" r="4" fill="'+TINTE+'"/><circle cx="138" cy="157" r="4" fill="'+TINTE+'"/></svg>'; };
 window.THEMA_BILDER={PIC:PIC, SPUR:{}};
 })();
