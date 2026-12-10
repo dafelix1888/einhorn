@@ -7,7 +7,10 @@
 //   node stimmen/erzeugen.mjs --liste      (nur Sätze und Rollen zeigen, kostet nichts)
 //   node stimmen/erzeugen.mjs --neu        (nur zeigen, welche Sätze neu erzeugt würden, kostet nichts)
 //   node stimmen/erzeugen.mjs --thema piraten --liste   (UNICORN-246: Sätze eines anderen Themas, Rollen aus stimmen/rollen-<thema>.json)
-//   node stimmen/erzeugen.mjs --thema piraten --neu     (Zeichen zählen für die Schätzung, mit den Fassungen „digital“ und „kauf“; erzeugt wird für andere Themen noch nichts)
+//   node stimmen/erzeugen.mjs --thema piraten --neu     (Zeichen zählen für die Schätzung, mit den Fassungen „digital“ und „kauf“)
+//   ELEVENLABS_API_KEY=… node stimmen/erzeugen.mjs --thema piraten   (UNICORN-266: erzeugt, sobald jede Figur in stimmen/rollen-piraten.json eine voice_id hat;
+//                                                                     schreibt stimmen/pakete/piraten-basis.json und piraten-index.json)
+// Gleicher Text mit gleicher Stimme (z. B. „s0.b.digital“ und „s0.b.kauf“) wird nur einmal aufgenommen und unter beiden Schlüsseln abgelegt.
 //   node stimmen/erzeugen.mjs --digital --digital-alle   (Sätze der Fassung „digital“ für Funkel und Kakapups zeigen, kostet nichts)
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -33,8 +36,6 @@ const b = (s) => Buffer.from(s, 'base64');
 
 // 1) Tour und Satz-Funktionen des Spiels laden
 if (!existsSync(WURZEL + 'app/themen/' + THEMA + '/tour.json')) fehler('Thema „' + THEMA + '“ gibt es nicht (app/themen/' + THEMA + '/tour.json fehlt).');
-// Andere Themen: bisher nur Liste und Trockenlauf. Zum Erzeugen fehlen Stimme, Zieldatei und Pakete (UNICORN-266).
-if (!EINHORN && !nurListe && !nurNeu) fehler('Für „' + THEMA + '“ geht bisher nur --liste und --neu. Erzeugt wird erst, wenn die Stimmen gewählt sind (UNICORN-266).');
 const TOUR = JSON.parse(readFileSync(WURZEL + 'app/themen/' + THEMA + '/tour.json', 'utf8'));
 const app = readFileSync(WURZEL + 'app/spiel.html', 'utf8');
 
@@ -113,6 +114,9 @@ for (const s of saetze) {
   s.rolle = rolleFuer(s.key);
   if (!rollen.figuren[s.rolle]) fehler('Rolle „' + s.rolle + '“ für ' + s.key + ' fehlt unter „figuren“.');
 }
+// Erzeugen nur mit gewählter Stimme: Fehlt bei einer Figur, die spricht, die voice_id, wird nichts erzeugt (UNICORN-266).
+const ohneStimme = [...new Set(saetze.map((s) => s.rolle))].filter((r) => !rollen.figuren[r].voice_id);
+if (ohneStimme.length && !nurListe && !nurNeu) fehler('Für „' + THEMA + '“ geht bisher nur --liste und --neu: Die Stimme fehlt für ' + ohneStimme.join(', ') + ' (voice_id in ' + rollenDatei + ').');
 
 if (nurListe) {
   for (const s of saetze) console.log(`${s.key.padEnd(18)} ${s.rolle.padEnd(10)} ${s.text}`);
@@ -122,12 +126,16 @@ if (nurListe) {
 }
 
 // 4) Erzeugen – nur, was sich an Text oder Stimme geändert hat
-const ziel = WURZEL + 'funkel-stimme.json';
-const alt = EINHORN && existsSync(ziel) ? JSON.parse(readFileSync(ziel, 'utf8')) : { clips: {} };
+// Einhorn: eine große Datei, die stimmen/aufteilen.mjs in Pakete teilt. Andere Themen: gleich das Paket „basis“ und sein Index.
+const ziel = EINHORN ? WURZEL + 'funkel-stimme.json' : WURZEL + 'stimmen/pakete/' + THEMA + '-basis.json';
+const alt = existsSync(ziel) ? JSON.parse(readFileSync(ziel, 'utf8')) : { clips: {} };
 const MODELL = rollen.modell || 'eleven_multilingual_v2';
 const FORMAT = 'mp3_44100_64';
 const aus = { version: 2, rate: 1, clips: {} };
 const VORLAUF = 250;   // ms Stille vor jedem Satz, sonst verschluckt das iPad (v. a. mit Bluetooth) die erste Silbe
+// Gleicher Text, gleiche Stimme, gleiche Einstellungen = gleiche Fassung: eine Aufnahme reicht, auch unter zwei Schlüsseln (UNICORN-266).
+const fertig = new Map();
+for (const c of Object.values(alt.clips || {})) if (c && c.h && c.rolle !== 'geraeusch' && c.vorlauf === VORLAUF && !fertig.has(c.h)) fertig.set(c.h, c);
 
 function mitVorlauf(mp3) {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-af', `adelay=${VORLAUF}:all=1`, '-c:a', 'libmp3lame', '-b:a', '64k', '-ar', '44100', '-f', 'mp3', 'pipe:1'], { input: mp3, maxBuffer: 64 * 1024 * 1024 });
@@ -136,22 +144,23 @@ function mitVorlauf(mp3) {
 }
 if (nurNeu) {                                   // Trockenlauf: welche Sätze kosten Credits?
   let zeichen = 0, n = 0;
+  const geteilt = [];
   for (const s of saetze) {
     const f = rollen.figuren[s.rolle];
     const fassung = createHash('sha256').update(JSON.stringify([s.text, f.voice_id, f.einstellungen || {}, MODELL, FORMAT])).digest('hex').slice(0, 16);
     const vorher = alt.clips && alt.clips[s.key];
     if (vorher && vorher.h === fassung) continue;
+    if (fertig.has(fassung)) { geteilt.push(s); continue; }      // dieselbe Aufnahme gibt es schon unter einem anderen Schlüssel
+    fertig.set(fassung, true);
     n++; zeichen += s.text.length; console.log(`neu: ${s.key.padEnd(20)} ${s.rolle.padEnd(10)} ${s.text}`);
   }
   const weg = Object.keys(alt.clips || {}).filter((k) => !saetze.some((s) => s.key === k) && !(rollen.geraeusche || {})[k]);
   console.log(`\n${n} Sätze neu, ${zeichen} Zeichen. Nicht mehr gebraucht: ${weg.length ? weg.join(', ') : 'keine'}.`);
-  if (!EINHORN) {         // gleicher Text in zwei Fassungen („s0.b.digital“ und „s0.b.kauf“): bisher zwei Aufnahmen. Eine reicht, wenn der Generator sie teilt (UNICORN-266).
-    const erste = new Set(), dopp = saetze.filter((x) => { const k = x.rolle + '|' + x.text; if (erste.has(k)) return true; erste.add(k); return false; });
-    if (dopp.length) console.log(`Davon gleicher Text in zwei Fassungen: ${dopp.length} Sätze, ${dopp.reduce((z, x) => z + x.text.length, 0)} Zeichen (${dopp.map((x) => x.key).join(', ')}).`);
-  }
+  if (geteilt.length) console.log(`Gleicher Text, nur einmal aufgenommen: ${geteilt.length} Sätze, ${geteilt.reduce((z, x) => z + x.text.length, 0)} Zeichen gespart (${geteilt.map((x) => x.key).join(', ')}).`);
+  if (ohneStimme.length) console.log(`Noch keine Stimme gewählt für: ${ohneStimme.join(', ')}. Erzeugt wird erst mit voice_id in ${rollenDatei}.`);
   await ende();
 }
-let neu = 0, behalten = 0;
+let neu = 0, behalten = 0, geteilt = 0;
 const fehlerListe = [];   // Fehler bei einzelnen Sätzen brechen nicht ab: Erzeugtes wird trotzdem gespeichert
 
 for (const s of saetze) {
@@ -165,6 +174,11 @@ for (const s of saetze) {
     }
     aus.clips[s.key] = vorher; behalten++; continue;
   }
+  const gleich = fertig.get(fassung);
+  if (gleich) {            // dieselbe Aufnahme unter einem zweiten Schlüssel ablegen, kostet keine Credits
+    aus.clips[s.key] = Object.assign({}, gleich, { rate: f.tempo || 1, rolle: s.rolle }); geteilt++;
+    console.log(`geteilt: ${s.key} (${s.rolle})`); continue;
+  }
 
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${f.voice_id}?output_format=${FORMAT}`, {
     method: 'POST',
@@ -176,6 +190,7 @@ for (const s of saetze) {
   const gepolstert = mitVorlauf(mp3);
   if (gepolstert) mp3 = gepolstert;
   aus.clips[s.key] = { type: 'audio/mpeg', b64: mp3.toString('base64'), rate: f.tempo || 1, h: fassung, rolle: s.rolle, vorlauf: gepolstert ? VORLAUF : 0 };
+  if (gepolstert) fertig.set(fassung, aus.clips[s.key]);
   neu++;
   console.log(`neu: ${s.key} (${s.rolle}, ${Math.round(mp3.length / 1024)} KB)`);
 }
@@ -198,5 +213,9 @@ for (const [k, g] of Object.entries(rollen.geraeusche || {})) {
 }
 
 writeFileSync(ziel, JSON.stringify(aus));
-console.log(`\nFertig: ${neu} neu erzeugt, ${behalten} unverändert, ${saetze.length} Sätze insgesamt.`);
+if (!EINHORN) {          // Index wie stimmen/aufteilen.mjs: Spiel und Bereit-Check laden nur, was fehlt oder neu ist
+  const index = { basis: Object.fromEntries(Object.keys(aus.clips).sort().map((k) => [k, aus.clips[k].h || ''])) };
+  writeFileSync(WURZEL + 'stimmen/pakete/' + THEMA + '-index.json', JSON.stringify(index, null, 1) + '\n');
+}
+console.log(`\nFertig: ${neu} neu erzeugt, ${geteilt} geteilt, ${behalten} unverändert, ${saetze.length} Sätze insgesamt.`);
 if (fehlerListe.length) fehler(fehlerListe.length + ' Sätze fehlen (das Übrige ist gespeichert): ' + fehlerListe.join(' | '));
