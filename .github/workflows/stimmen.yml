@@ -2,11 +2,19 @@ name: Stimmen erzeugen
 
 # Läuft, wenn sich die Sätze (tour.json, spiel.html) oder die Rollen ändern, oder per Hand unter Actions → „Stimmen erzeugen“ → Run workflow.
 # Seit UNICORN-48 kommen die Sätze aus app/themen/einhorn/tour.json, nicht mehr aus original.html. Erzeugt werden nur geänderte Sätze.
+# Andere Themen (UNICORN-266): nur per Hand mit dem Feld „thema“ (z. B. piraten), nie bei einem Push. So kostet ein Merge kein Guthaben für ein Thema,
+# das noch nicht dran ist. Erzeugt wird erst, wenn jede Figur in stimmen/rollen-<thema>.json eine voice_id hat; das Ergebnis ist stimmen/pakete/<thema>-basis.json.
 on:
   push:
     branches: [main]
     paths: ['app/themen/einhorn/tour.json', 'app/spiel.html', 'stimmen/**', '.github/workflows/stimmen.yml']
   workflow_dispatch:
+    inputs:
+      thema:
+        description: 'Thema (einhorn, piraten, …). Leer = einhorn.'
+        required: false
+        default: einhorn
+        type: string
 
 permissions:
   contents: write
@@ -20,6 +28,9 @@ concurrency:
 jobs:
   erzeugen:
     runs-on: ubuntu-latest
+    # Das Feld kommt nur über die Umgebung in die Befehle, nie direkt in eine Zeile; erzeugen.mjs lässt nur a–z, 0–9 und „-“ zu.
+    env:
+      THEMA: ${{ inputs.thema || 'einhorn' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,18 +39,18 @@ jobs:
       - name: ffmpeg für den Vorlauf vor jedem Satz
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Sätze, die neu erzeugt werden
-        run: node stimmen/erzeugen.mjs --neu
+        run: node stimmen/erzeugen.mjs --thema "$THEMA" --neu
       - name: Stimmen bei ElevenLabs erzeugen
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: node stimmen/erzeugen.mjs
+        run: node stimmen/erzeugen.mjs --thema "$THEMA"
       - name: Hörprobe für „Funkel kennt …“ (nur wenn geändert)
-        if: success() || failure()
+        if: (success() || failure()) && env.THEMA == 'einhorn'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: node stimmen/beispiel.mjs
       - name: Stimmen in Pakete für die App aufteilen
-        if: success() || failure()
+        if: (success() || failure()) && env.THEMA == 'einhorn'
         run: node stimmen/aufteilen.mjs
       - name: Neue Stimmen-Datei einchecken
         if: success() || failure()
