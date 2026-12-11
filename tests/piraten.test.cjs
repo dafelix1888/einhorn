@@ -189,6 +189,15 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   await p.goto(B+'druck.html?thema=piraten'); await p.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
   const dt=await p.evaluate(()=>document.getElementById('vorschau').innerText);
   ok(/Kringel/.test(dt) && /Mannschaft/.test(dt) && !/Funkel|Einhorn|Regenbogen/.test(dt), 'Druck: Einladung und Urkunde mit Kringel');
+  // Farben des Abenteuers auf dem Gedruckten (UNICORN-246): Meerblau und Gold statt Regenbogen und Lila
+  const df=await p.evaluate(()=>{ const u=document.querySelector('.urkunde'), e=document.querySelector('.einladung'), rgb=x=>getComputedStyle(x).color;
+    return {rand:getComputedStyle(u).borderImageSource, urk:rgb(u.querySelector('h2')), ein:rgb(e.querySelector('h2')), dt:rgb(e.querySelector('dt')), hinweis:document.querySelector('.steuer .leise').textContent, farben:Party.druckFarben(null)}; });
+  ok(df.urk==='rgb(11, 94, 117)' && df.ein===df.urk && df.dt===df.urk, 'Druck Piraten: Überschriften in Meerblau '+df.urk);
+  ok(/rgb\(14, 116, 144\)/.test(df.rand) && /rgb\(217, 164, 65\)/.test(df.rand) && !/226, 58, 63|144, 80, 200/.test(df.rand), 'Druck Piraten: Rand der Urkunde Meerblau und Gold, kein Regenbogen');
+  ok(/farbige Rand/.test(df.hinweis) && !/Regenbogen/.test(df.hinweis), 'Druck Piraten: Hinweis nennt keinen Regenbogenrand');
+  ok(df.farben.titel==='#6B35C9' && df.farben.rand.length===6 && !df.farben.eigen, 'Ohne Angabe im Thema: Farben wie beim Einhorn');
+  const kontrast=h=>{ const l=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return 1.05/(.2126*l[0]+.7152*l[1]+.0722*l[2]+.05); };
+  ok(tour.druck && kontrast(tour.druck.titel)>=4.5, 'Druck Piraten: Schrift auf Weiß mindestens 4,5 : 1 (HPM-2 C2), ist '+kontrast(tour.druck.titel).toFixed(1));
   // 4b. Basteln und drucken (UNICORN-263): Liste und Druckvorlagen in der Party
   await p.goto(B+'party.html?thema=piraten#s-basteln'); await p.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await p.waitForTimeout(500);
   const bt=await p.evaluate(()=>({html:document.body.innerHTML, text:document.body.innerText}));
@@ -388,6 +397,18 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.goto('about:blank'); await q.goto(B+link(gast('einhorn'))); await q.waitForSelector('#bild'); await q.waitForTimeout(500);
     s=await stand();
     ok(s.da && s.src==='themen/einhorn/cover.svg' && s.zoom!=='none' && s.gruss, 'Einladung Einhorn bleibt: Cover mit Zoom und Gruß '+JSON.stringify(s));
+    // 10. Urkunde als Bild für Gäste (danke.html) und Druck beim Einhorn: Rand und Schrift je Abenteuer (UNICORN-246)
+    const farbe=(x,y)=>q.evaluate(a=>{ const d=document.getElementById('urkunde').getContext('2d').getImageData(a[0],a[1],1,1).data; return d[0]+','+d[1]+','+d[2]; }, [x,y]);
+    await q.goto(B+link(gast('piraten')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde'); await q.waitForTimeout(600);
+    const aussen=await farbe(36,700), mitte=await farbe(60,700), innen=await farbe(84,700);
+    ok(aussen==='14,116,144' && mitte==='217,164,65' && innen==='14,116,144', 'Danke Piraten: Rand der Urkunde Meerblau, Gold, Meerblau ('+[aussen,mitte,innen].join(' | ')+')');
+    ok(await farbe(110,700)==='255,253,248', 'Danke Piraten: innen am Rand beginnt das Papier');
+    await q.goto('about:blank'); await q.goto(B+link(gast('einhorn')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde'); await q.waitForTimeout(600);
+    ok(await farbe(30,700)==='226,58,63' && await farbe(90,700)==='144,80,200', 'Danke Einhorn bleibt: Regenbogenrand von Rot bis Lila');
+    await q.evaluate(()=>localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:6},datum:'2027-03-06',start:'15:00',kinder:6,ort:'draussen'})));
+    await q.goto(B+'druck.html?thema=einhorn'); await q.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
+    const de=await q.evaluate(()=>{ const u=document.querySelector('.urkunde'); return u ? {rand:getComputedStyle(u).borderImageSource, urk:getComputedStyle(u.querySelector('h2')).color, hinweis:document.querySelector('.steuer .leise').textContent} : null; });
+    ok(de && de.urk==='rgb(107, 53, 201)' && /226, 58, 63/.test(de.rand) && /144, 80, 200/.test(de.rand) && /Regenbogenrand/.test(de.hinweis), 'Druck Einhorn bleibt: Lila und Regenbogenrand '+JSON.stringify(de));
     await q.context().close();
   }
 
