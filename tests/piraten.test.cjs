@@ -429,6 +429,14 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
         const s=getComputedStyle(e); ['backgroundImage','backgroundColor','borderTopColor','boxShadow','color'].forEach(k=>{ if(r.test(s[k])) fund.push((e.getAttribute('class')||e.tagName)+' '+k); }); });
       return [...new Set(fund)].slice(0,6); }, LILA.source);
     ok(await stil('.held','backgroundImage')!=='' && !lilaParty.length, 'Party Piraten: kein Einhorn-Lila in Kopf, Schritten und Karten'+(lilaParty.length?': '+lilaParty.join(' | '):''));
+    // Bögen im Kopf der Party (UNICORN-246): bei den Piraten Türkis und Gold im Wechsel, kein Regenbogen; beim Einhorn bleibt der Regenbogen
+    const boegen=()=>q.evaluate(()=>[...document.querySelectorAll('.bogen .b')].map(e=>getComputedStyle(e).stroke));
+    const bp=await boegen();
+    ok(bp.length>=5 && new Set(bp).size===2 && bp[0]==='rgb(92, 207, 221)' && bp[1]==='rgb(217, 164, 65)', 'Party Piraten: Bögen im Kopf in Türkis und Gold, kein Regenbogen ('+[...new Set(bp)].join(', ')+')');
+    await q.evaluate(()=>localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:6},datum:'2027-03-06',start:'15:00',kinder:6,ort:'draussen'})));
+    await q.goto(B+'party.html?thema=einhorn'); await q.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await q.waitForTimeout(300);
+    const be=await boegen();
+    ok(be.length>=5 && new Set(be).size===be.length && be[0]==='rgb(239, 90, 111)', 'Party Einhorn bleibt: Regenbogen, jeder Bogen in eigener Farbe');
     await q.goto(B+'vorausgeher.html?thema=piraten'); await q.waitForSelector('.fokus', {timeout:8000}).catch(()=>{});
     grund=await stil('.fokus','backgroundImage');
     ok(/gradient/.test(grund) && !LILA.test(grund), 'Vorausgeher Piraten: Karte der nächsten Station ohne Lila');

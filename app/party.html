@@ -23,6 +23,9 @@
 .bogen svg{display:block;width:100%;height:auto;overflow:visible}
 .bogen .b{fill:none;stroke-width:6.5;stroke-linecap:round;opacity:.16}
 .bogen .b.an{opacity:1;filter:drop-shadow(0 0 3px rgba(255,255,255,.28))}
+/* Andere Abenteuer als das Einhorn (UNICORN-246): kein Regenbogen, die Bögen wechseln zwischen zwei Farben des Abenteuers */
+.bogen.eigen .b{stroke:var(--akzent)}
+.bogen.eigen .b:nth-child(even){stroke:var(--bogen-2,color-mix(in srgb,var(--akzent) 50%,var(--text)))}
 .bogen .b.neu{stroke-dasharray:1;stroke-dashoffset:1;animation:bogen-an 1s .25s cubic-bezier(.3,.9,.3,1) forwards}
 @keyframes bogen-an{to{stroke-dashoffset:0}}
 .bogen .figur{position:absolute;left:50%;bottom:3%;width:27%;transform:translateX(-50%);border:0;background:none;padding:0;display:block;cursor:pointer;transition:transform var(--dauer-kurz)}
@@ -586,7 +589,7 @@
       : '<b>Alle Bögen leuchten!</b> Am Partytag öffnet ihr nur noch „Startklar“.';
     h+='<section class="held" aria-label="'+fertig+' von '+l.length+' Schritten erledigt">'+
       (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise held-zeile"><span>'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</span><a class="textknopf" href="#" id="aendern">Ändern</a></div>'+
-      '<div class="bogen'+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
+      '<div class="bogen'+(FS?' eigen':'')+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
         (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||''+FIG()+'')+' anhören"><img src="'+esc(bild)+'" alt="" data-eintauchen></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt="" data-eintauchen></span>')+
         (gefeiert>=0?FUNKEN:'')+'</div>'+
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
