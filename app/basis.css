@@ -105,6 +105,18 @@
 /* ---------- Plattform-Rahmen (UNICORN-203, HPM-2 C0): Übersicht, Konto, Rechtliches in neutralem Graphit ----------
    Schalter: <html data-thema="plattform">. Farbe kommt nur vom Schatzweg-Ring und von den Kacheln der Abenteuer:
    Was zu einem Abenteuer gehört (Kachel, Bühne, „Deine Party“, Seite des Abenteuers), trägt data-welt="<id>" und bekommt dessen Akzent. */
+/* ---------- Schein und weiche Schrift der Eltern-Seiten je Abenteuer (UNICORN-246) ----------
+   Einladung, Danke, Party und Vorausgeher hatten feste Lila-Töne. Die Seiten nehmen jetzt diese Werte;
+   fehlt einer (Einhorn), gilt der alte feste Ton, der als Ersatzwert an der Stelle steht. */
+[data-thema="piraten"],[data-thema="dino"],[data-thema="ritter"]{
+  --schein:color-mix(in srgb,var(--akzent-tief) 45%,var(--bg));       /* Licht oben und in betonten Karten */
+  --schein-tief:var(--panel);                                         /* Auslauf des Scheins */
+  --text-weich:color-mix(in srgb,var(--text) 80%,var(--leise));       /* Fließtext unter Überschriften */
+  --pille:color-mix(in srgb,var(--akzent-tief) 22%,transparent);      /* Knopf „Namen aufnehmen“ */
+  --punkt:color-mix(in srgb,var(--linie) 70%,var(--leise));           /* gepunktete Linie der Stationen */
+  --wahl-an:var(--gewaehlt-bg);                                       /* gewählte Antwort auf der Danke-Seite */
+}
+
 [data-thema="plattform"]{
   --bg:#141416; --panel:#1A1A1D; --karte:#1E1E21; --hover:#26262A; --linie:#2C2C30;
   --text:#F4F4F5; --leise:#A1A1A6; --akzent:#F4F4F5; --akzent-tief:#D4D4D8; --auf-akzent:#141416;

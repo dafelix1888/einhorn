@@ -409,6 +409,31 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.goto(B+'druck.html?thema=einhorn'); await q.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
     const de=await q.evaluate(()=>{ const u=document.querySelector('.urkunde'); return u ? {rand:getComputedStyle(u).borderImageSource, urk:getComputedStyle(u.querySelector('h2')).color, hinweis:document.querySelector('.steuer .leise').textContent} : null; });
     ok(de && de.urk==='rgb(107, 53, 201)' && /226, 58, 63/.test(de.rand) && /144, 80, 200/.test(de.rand) && /Regenbogenrand/.test(de.hinweis), 'Druck Einhorn bleibt: Lila und Regenbogenrand '+JSON.stringify(de));
+    // 11. Schein und weiche Schrift der Eltern-Seiten (UNICORN-246): bei den Piraten kein Einhorn-Lila mehr, Einhorn bleibt
+    const LILA=/59, ?42, ?100|167, ?139, ?250|139, ?92, ?246/;                    // #3B2A64, #A78BFA, #8B5CF6
+    const zahl=c=>{ const m=String(c).match(/-?\d*\.?\d+/g).map(Number); return /^color\(/.test(c) ? m.slice(0,3).map(x=>x*255) : m.slice(0,3); };
+    const hell=c=>{ const [r,g,b]=zahl(c).map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*r+.7152*g+.0722*b; };
+    const kontrast=(a,b2)=>{ const x=hell(a), y=hell(b2); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+    const stil=(sel,eig)=>q.evaluate(a=>{ const e=document.querySelector(a[0]); return e ? getComputedStyle(e)[a[1]] : ''; }, [sel,eig]);
+    await q.goto('about:blank'); await q.goto(B+link(gast('piraten'))); await q.waitForSelector('#bild'); await q.waitForTimeout(300);
+    let grund=await stil('body','backgroundImage'), weich=await stil('.titel p','color'), bg=await stil('body','backgroundColor');
+    ok(/gradient/.test(grund) && !LILA.test(grund), 'Einladung Piraten: Schein oben ohne Lila ('+grund.slice(0,90)+')');
+    ok(weich!=='rgb(217, 210, 232)' && kontrast(weich,bg)>=7, 'Einladung Piraten: weiche Schrift aus den Piraten-Farben, Kontrast '+kontrast(weich,bg).toFixed(1)+' : 1');
+    await q.goto('about:blank'); await q.goto(B+link(gast('piraten')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde'); await q.waitForTimeout(300);
+    grund=await stil('body','backgroundImage');
+    ok(/gradient/.test(grund) && !LILA.test(grund), 'Danke Piraten: Schein oben ohne Lila');
+    await q.evaluate(()=>localStorage.setItem('sj.party.piraten', JSON.stringify({format:1,thema:'piraten',kind:{name:'Mia',alter:6},datum:'2027-03-06',start:'15:00',kinder:6,ort:'draussen'})));
+    await q.goto(B+'party.html?thema=piraten'); await q.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await q.waitForTimeout(300);
+    const lilaParty=await q.evaluate(re=>{ const r=new RegExp(re), fund=[];
+      document.querySelectorAll('body, body *').forEach(e=>{ if(e.closest('.kreis')) return;   // Kreise der Schritte tragen je Schritt eine eigene Farbe, auch Lila
+        const s=getComputedStyle(e); ['backgroundImage','backgroundColor','borderTopColor','boxShadow','color'].forEach(k=>{ if(r.test(s[k])) fund.push((e.getAttribute('class')||e.tagName)+' '+k); }); });
+      return [...new Set(fund)].slice(0,6); }, LILA.source);
+    ok(await stil('.held','backgroundImage')!=='' && !lilaParty.length, 'Party Piraten: kein Einhorn-Lila in Kopf, Schritten und Karten'+(lilaParty.length?': '+lilaParty.join(' | '):''));
+    await q.goto(B+'vorausgeher.html?thema=piraten'); await q.waitForSelector('.fokus', {timeout:8000}).catch(()=>{});
+    grund=await stil('.fokus','backgroundImage');
+    ok(/gradient/.test(grund) && !LILA.test(grund), 'Vorausgeher Piraten: Karte der nächsten Station ohne Lila');
+    await q.goto('about:blank'); await q.goto(B+link(gast('einhorn'))); await q.waitForSelector('#bild'); await q.waitForTimeout(300);
+    ok(/59, 42, 100/.test(await stil('body','backgroundImage')) && await stil('.titel p','color')==='rgb(217, 210, 232)', 'Einladung Einhorn bleibt: lila Schein und helle Schrift wie bisher');
     await q.context().close();
   }
 
