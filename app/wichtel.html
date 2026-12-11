@@ -671,7 +671,7 @@
       var li=document.createElement('li'); li.setAttribute('data-id', a.id);
       var knapp=a.bis<h;
       li.innerHTML='<div class="kopf"><b>'+esc(a.name)+'</b><span class="preis">'+(a.preis==null?'Preis offen':(a.geschaetzt?'ca. ':'')+WK.euro(a.preis))+'</span></div>'+
-        '<div class="zeile2"><span class="wann'+(knapp?' knapp':'')+'">Geschichte '+a.nr.join(', ')+(a.extra?' · Extra':'')+(knapp?' · Bestelltag vorbei':' · bis '+WK.kurz(a.bis))+'</span><a class="knopf klein" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Bei Amazon</a></div>'+
+        '<div class="zeile2"><span class="wann'+(knapp?' knapp':'')+'">Geschichte '+a.nr.join(', ')+(a.extra?' · Extra':'')+(knapp?' · Bestelltag vorbei':' · bis '+WK.kurz(a.bis))+'</span><a class="knopf klein" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Bei Amazon'+Partner.stern(a.link)+'</a></div>'+
         '<details class="selbst"><summary>Oder selbst machen</summary><p>'+esc(a.selbst)+'</p><button class="textknopf" type="button" data-selbst-zu="'+esc(a.id)+'">Unter „Basteln“ zeigen</button></details>';
       li.querySelector('a.knopf').addEventListener('click', function(){ messen('wichtel_amazon_clicked', {artikel:a.id, geschichte:a.nr[0]}, 'amazon-'+a.id); });
       li.querySelector('[data-selbst-zu]').onclick=function(){ selbstZeigen(a.id); };
