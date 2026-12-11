@@ -82,7 +82,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
     $('kind').addEventListener('input', malen);
   }
 
-  // Urkunde als Bild: Regenbogenrand, Bild der Figur, Name, Satz, Datum, Unterschrift der Figur
+  // Urkunde als Bild: Rand in den Farben des Abenteuers (Einhorn: Regenbogen), Bild der Figur, Name, Satz, Datum, Unterschrift der Figur
   function umbrechen(c, text, x, y, breite, zeile){
     var w=text.split(' '), z='';
     w.forEach(function(wort){ var t=z?z+' '+wort:wort; if(c.measureText(t).width>breite && z){ c.fillText(z, x, y); y+=zeile; z=wort; } else z=t; });
@@ -91,10 +91,10 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
   function malen(){
     var cv=$('urkunde'); if(!cv) return; var c=cv.getContext('2d'), W=cv.width, H=cv.height;
     c.fillStyle='#FFFDF8'; c.fillRect(0,0,W,H);
-    var farben=['#E23A3F','#F28C1B','#F2B90F','#3A9D4B','#2B6FE0','#9050C8'];
-    farben.forEach(function(f,i){ c.strokeStyle=f; c.lineWidth=12; c.strokeRect(30+i*12, 30+i*12, W-60-i*24, H-60-i*24); });
+    var df=Party.druckFarben(tour), farben=df.rand, b=72/farben.length;   // Rand in den Farben des Abenteuers (UNICORN-246), zusammen immer gleich breit
+    farben.forEach(function(f,i){ c.strokeStyle=f; c.lineWidth=b; c.strokeRect(24+b/2+i*b, 24+b/2+i*b, W-48-b-i*2*b, H-48-b-i*2*b); });
     if(bild && bild.complete && bild.naturalWidth){ c.save(); c.beginPath(); c.arc(W/2, 400, 220, 0, Math.PI*2); c.clip(); c.drawImage(bild, W/2-220, 180, 440, 440); c.restore(); }
-    c.textAlign='center'; c.fillStyle='#6B35C9'; c.font='800 120px system-ui,-apple-system,sans-serif'; c.fillText('URKUNDE', W/2, 780);
+    c.textAlign='center'; c.fillStyle=df.titel; c.font='800 120px system-ui,-apple-system,sans-serif'; c.fillText('URKUNDE', W/2, 780);
     var n=(($('kind')||{}).value||'').trim();
     c.fillStyle='#241A3D'; c.font='italic 700 '+(n.length>14?84:104)+'px system-ui,-apple-system,sans-serif'; c.fillText(n||' ', W/2, 940);
     c.strokeStyle='#241A3D'; c.lineWidth=3; c.beginPath(); c.moveTo(220, 975); c.lineTo(W-220, 975); c.stroke();

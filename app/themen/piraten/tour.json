@@ -1072,6 +1072,7 @@
   "figurZusatz": "der Pirat",
   "emoji": "⚓"
  },
+ "druck": {"titel": "#0B5E75", "rand": ["#0E7490", "#D9A441", "#0E7490"]},
  "erzaehler": {
   "kaka": {},
   "kakaNein": {},

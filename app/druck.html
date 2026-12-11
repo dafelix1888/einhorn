@@ -18,17 +18,17 @@
 .einladung{height:148.5mm;padding:12mm 16mm;display:grid;grid-template-columns:52mm 1fr;gap:10mm;align-items:center;border-bottom:1px dashed #C9C2DA}
 .einladung:last-child{border-bottom:0}
 .einladung img{width:52mm;height:52mm;border-radius:4mm}
-.einladung h2{font-size:30pt;margin:0 0 2mm;color:#6B35C9;line-height:1.05}
+.einladung h2{font-size:30pt;margin:0 0 2mm;color:var(--druck-titel,#6B35C9);line-height:1.05}
 .einladung .unter{font-size:13pt;margin:0 0 6mm}
 .einladung dl{display:grid;grid-template-columns:28mm 1fr;gap:2mm 4mm;font-size:12pt;margin:0}
-.einladung dt{font-weight:700;color:#6B35C9}
+.einladung dt{font-weight:700;color:var(--druck-titel,#6B35C9)}
 .einladung dd{margin:0}
 .einladung .klein{font-size:10pt;color:#5A5073;margin-top:5mm}
 .einladung .qr{display:flex;gap:4mm;align-items:center;margin-top:3mm;font-size:10pt;color:#5A5073}.einladung .qr svg{width:24mm;height:24mm;flex:none}
 /* Urkunde */
-.urkunde{padding:22mm 20mm;text-align:center;height:100%;display:flex;flex-direction:column;align-items:center;border:6mm solid transparent;border-image:linear-gradient(90deg,#E23A3F,#F28C1B,#F2B90F,#3A9D4B,#2B6FE0,#9050C8) 1}
+.urkunde{padding:22mm 20mm;text-align:center;height:100%;display:flex;flex-direction:column;align-items:center;border:6mm solid transparent;border-image:var(--druck-rand,linear-gradient(90deg,#E23A3F,#F28C1B,#F2B90F,#3A9D4B,#2B6FE0,#9050C8)) 1}
 .urkunde img{width:70mm;height:70mm;border-radius:6mm;margin-bottom:8mm}
-.urkunde h2{font-size:46pt;margin:0;color:#6B35C9;letter-spacing:.04em}
+.urkunde h2{font-size:46pt;margin:0;color:var(--druck-titel,#6B35C9);letter-spacing:.04em}
 .urkunde .linie{border-bottom:1.5pt solid #241A3D;width:130mm;height:20mm;margin:12mm 0 3mm;display:flex;align-items:flex-end;justify-content:center}
 .urkunde .linie span{font-size:30pt;font-weight:800;color:#241A3D;line-height:1.1}
 .urk-namen{margin:12px 0}.urk-namen .wahl{display:flex;gap:8px;align-items:center;margin:6px 0}.urk-namen textarea{margin-top:4px}
@@ -52,7 +52,7 @@
 <div class="steuer">
   <div class="oben"><a href="#" id="zurueck">← Zur Party</a><span style="display:flex;gap:10px;align-items:center"><button class="knopf" id="drucken">Drucken oder als PDF sichern</button><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></span></div>
   <h1>Druckvorlagen</h1>
-  <p class="leise">Mit Namen, Datum und Kinderzahl aus eurer Party. Beim Drucken „Hintergrundgrafiken“ einschalten, damit der Regenbogenrand mitkommt.</p>
+  <p class="leise">Mit Namen, Datum und Kinderzahl aus eurer Party. Beim Drucken „Hintergrundgrafiken“ einschalten, damit der <span id="rand-wort">Regenbogenrand</span> mitkommt.</p>
   <div class="zwei">
     <div><label for="treff">Treffpunkt</label><input id="treff" type="text"></div>
     <div><label for="abholen">Abholen um</label><input id="abholen" type="time" step="900"></div>
@@ -167,7 +167,10 @@
     try{ navigator.clipboard.writeText(t).then(function(){ toast('Text kopiert. In WhatsApp oder die Mail einfügen.'); }, function(){ prompt('Text kopieren:', t); }); }catch(x){ prompt('Text kopieren:', t); }
   });
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
-    tour=r[0]; info=r[1].themen.filter(function(t){ return t.id===thema; })[0]; zeichnen();
+    tour=r[0]; info=r[1].themen.filter(function(t){ return t.id===thema; })[0];
+    var df=Party.druckFarben(tour);   // Farben des Abenteuers auf Einladung und Urkunde (UNICORN-246); ohne Angabe wie beim Einhorn
+    if(df.eigen){ var vs=$('vorschau').style; vs.setProperty('--druck-titel', df.titel); vs.setProperty('--druck-rand', 'linear-gradient(90deg,'+df.rand.concat(df.rand.length<2?df.rand:[]).join(',')+')'); $('rand-wort').textContent='farbige Rand'; }
+    zeichnen();
     if(location.hash==='#einladung'){ an.urkunde=false; zeichnen(); }
     if(location.hash==='#urkunden'){ an.einladung=false; zeichnen(); }   // aus „Basteln und drucken“ nur die Urkunden (UNICORN-101)
     if(window.Konto && Konto.gaeste && Konto.angemeldet && Konto.angemeldet()) Konto.gaeste(thema).then(function(){ zeichnen(); }, function(){});   // frische Zusagen für die Urkunden-Namen
