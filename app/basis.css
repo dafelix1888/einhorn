@@ -59,6 +59,7 @@
   --hinweis-bg:color-mix(in srgb,#5CCFDD 14%,#122530);
   --gewaehlt-bg:color-mix(in srgb,#5CCFDD 14%,#122530);
   --rand:#A6BAC4;
+  --bogen-2:#D9A441;   /* zweite Farbe der Bögen im Kopf der Party: Gold wie auf Einladung und Urkunde */
   --buehne:#08141C;
   --schatten-knopf:0 2px 10px rgba(0,0,0,.4);
   --schatten-dialog:0 14px 34px rgba(0,0,0,.5);
