@@ -210,6 +210,16 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   const sicht=await p.evaluate(()=>[...document.querySelectorAll('.seite')].filter(s=>getComputedStyle(s).display!=='none').map(s=>s.getAttribute('aria-label')));
   ok(sicht.join('|')==='Zeichen-Schild Anker|Zeichen-Schild Fisch|Zeichen-Schild Krone', 'Druckvorlagen #zeichen zeigt nur die drei Schilder');
   await p.goto(B+'themen/piraten/druckvorlagen.html'); await p.waitForTimeout(300);
+  // Farben der Piraten auch über den Druckvorlagen (UNICORN-246): Leiste in Nachtmeer, Knopf „Drucken“ in Türkis, kein Einhorn-Lila
+  const dvf=await p.evaluate(()=>{ const st=(sel,k)=>{ const e=document.querySelector(sel); return e ? getComputedStyle(e)[k] : ''; };
+    return { grund:st('body','backgroundColor'), leiste:st('.steuer','backgroundColor'), wahl:st('.steuer a:not([aria-current="true"])','backgroundColor'), rand:st('.steuer a:not([aria-current="true"])','borderTopColor'),
+      knopf:st('.steuer button.haupt','backgroundColor'), knopfText:st('.steuer button.haupt','color'), hoch:parseFloat(st('.steuer button.haupt','height')), meta:(document.querySelector('meta[name="theme-color"]')||{}).content||'' }; });
+  ok(dvf.grund==='rgb(8, 20, 28)' && dvf.leiste==='rgb(8, 20, 28)' && dvf.meta==='#08141C' && dvf.wahl==='rgb(18, 37, 48)', 'Druckvorlagen Piraten: Grund und Leiste in Nachtmeer '+JSON.stringify(dvf));
+  ok(dvf.knopf==='rgb(92, 207, 221)' && dvf.knopfText==='rgb(4, 34, 42)' && dvf.hoch>=44, 'Druckvorlagen Piraten: Knopf „Drucken“ in Türkis, mindestens 44 px hoch');
+  { const lum=c=>{ const [r,g,b]=c.match(/\d+/g).slice(0,3).map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*r+.7152*g+.0722*b; };
+    const k=(x,y)=>{ const a=lum(x), b2=lum(y); return (Math.max(a,b2)+.05)/(Math.min(a,b2)+.05); };
+    ok(k(dvf.knopf,dvf.knopfText)>=4.5 && k(dvf.rand,dvf.grund)>=3, 'Druckvorlagen Piraten: Schrift auf dem Knopf mindestens 4,5 : 1, Rand der Auswahl mindestens 3 : 1 (ist '+k(dvf.knopf,dvf.knopfText).toFixed(1)+' und '+k(dvf.rand,dvf.grund).toFixed(1)+')'); }
+  ok(!/#0F0B17|#1C1630|#4B3F6B|#2A2340|#F2B90F/i.test(lies('app/themen/piraten/druckvorlagen.html')), 'Druckvorlagen Piraten: keine Einhorn-Farben mehr in Leiste und Knöpfen');
   ok(await p.evaluate(()=>[...document.querySelectorAll('.seite')].every(s=>getComputedStyle(s).display!=='none')), 'Druckvorlagen ohne Auswahl zeigt alle Seiten');
   await p.context().close();
 
