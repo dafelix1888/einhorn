@@ -6,12 +6,12 @@
 <link rel="stylesheet" href="basis.css"><script src="welt.js"></script><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
-body{background:radial-gradient(ellipse at 50% 0%,#3B2A64 0%,var(--bg) 480px) no-repeat,var(--bg)}
+body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(--bg) 480px) no-repeat,var(--bg)}
 .seite{max-width:30rem;display:flex;flex-direction:column;gap:18px;padding-top:24px}
 .held{text-align:center}
 .held img{width:min(180px,48vw);aspect-ratio:1;border-radius:50%;padding:8px;background:linear-gradient(135deg,#F7DE9A,#C8922A 45%,#F2D27A 70%,#B8862B);box-shadow:0 12px 40px rgba(0,0,0,.55);object-fit:cover}
 .held h1{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.1;margin:14px 0 8px}
-.held p{margin:0;color:#D9D2E8}
+.held p{margin:0;color:var(--text-weich,#D9D2E8)}
 .seite>.karte{margin:0}   /* Karte aus basis.css; Abstand macht die Spalte */
 .karte h2{margin:0 0 6px;font-size:1.2rem}
 .karte p{margin:0 0 12px;color:var(--leise)}
@@ -20,7 +20,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
 .wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .wahl button{font:inherit;font-weight:700;border:1.5px solid var(--linie);background:var(--panel);color:var(--text);border-radius:14px;padding:12px 4px;min-height:72px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
 .wahl button span{font-size:1.7rem;line-height:1}
-.wahl button[aria-pressed="true"]{border-color:var(--akzent);background:#2A2140}
+.wahl button[aria-pressed="true"]{border-color:var(--akzent);background:var(--wahl-an,#2A2140)}
 .selbst{text-align:center}
 .selbst .knopf{display:inline-flex;text-decoration:none}
 .fuss{border-top:1px solid var(--linie);padding-top:18px;text-align:center;font-size:.92rem}

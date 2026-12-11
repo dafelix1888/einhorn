@@ -12,7 +12,7 @@
 .pfeil{width:9px;height:9px;border-right:2px solid var(--leise);border-top:2px solid var(--leise);transform:rotate(45deg);justify-self:end}
 /* Überblick: Regenbogen, ein Satz, die Schritte als Weg */
 .ansicht.neu{animation:bewegung-hoch var(--dauer-mittel) ease}   /* Übersicht → Schritt: einblenden mit 10 px anheben (basis.css) */
-.held{background:radial-gradient(130% 90% at 50% 0,rgba(167,139,250,.26),rgba(167,139,250,0) 70%),var(--panel);border-radius:22px;padding:16px 16px 14px;margin-top:4px}
+.held{background:radial-gradient(130% 90% at 50% 0,color-mix(in srgb,var(--akzent) 26%,transparent),transparent 70%),var(--panel);border-radius:22px;padding:16px 16px 14px;margin-top:4px}
 .held{position:relative}
 .held>h1{font-size:1.45rem;line-height:1.15;margin:0}
 .held>.leise{font-size:.92rem;margin-top:3px}
@@ -35,11 +35,11 @@
 @keyframes wippen{50%{transform:translateX(-50%) translateY(-5px) rotate(-4deg)}}
 .funke{position:absolute;font-style:normal;color:#FFE08A;font-size:15px;line-height:1;opacity:0;pointer-events:none;animation:funke 1.1s ease forwards}
 @keyframes funke{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.3) rotate(40deg)}100%{opacity:0;transform:scale(.6) rotate(90deg) translateY(-8px)}}
-.sprech{margin:8px 0 0;text-align:center;color:#D9D2E8;font-size:.98rem;line-height:1.35}
+.sprech{margin:8px 0 0;text-align:center;color:var(--text-weich,#D9D2E8);font-size:.98rem;line-height:1.35}
 .sprech b{color:var(--text)}
 .korb-reihe .korb-balken{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:8px 0 10px;overflow:hidden}.korb-reihe .korb-balken i{display:block;height:100%;background:var(--akzent);border-radius:3px}
 .korb-reihe .korb-name{display:block;font-size:1.15rem;line-height:1.3;margin-bottom:4px}.korb-reihe small{display:block}
-.namen-pille{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(167,139,250,.55);background:rgba(139,92,246,.16);color:var(--text);font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.namen-pille{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 12px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--akzent) 55%,transparent);background:var(--pille,rgba(139,92,246,.16));color:var(--text);font:inherit;text-align:left;cursor:pointer;min-height:52px}
 .namen-pille .ton{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#8B5CF6;color:#fff}
 .namen-pille .ton svg{width:18px;height:18px}
 .namen-pille .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}.namen-pille b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.namen-pille small{color:#C4B5FD;font-size:.84rem;font-weight:700}
@@ -61,7 +61,7 @@
 .weg-titel{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--leise);margin:14px 2px 2px}
 .weg{list-style:none;margin:0;padding:0}
 .station{position:relative}
-.station::before{content:"";position:absolute;left:21px;top:0;bottom:0;border-left:2px dotted #43385A}
+.station::before{content:"";position:absolute;left:21px;top:0;bottom:0;border-left:2px dotted var(--punkt,#43385A)}
 .station:first-child::before{top:50%}.station:last-child::before{bottom:50%}
 .station>button{position:relative;display:grid;grid-template-columns:44px 1fr 12px;gap:12px;align-items:center;width:100%;min-height:48px;padding:2px 6px 2px 0;background:none;border:0;border-radius:18px;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .kreis{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--f);color:var(--f);background:var(--bg);flex:0 0 auto}
@@ -74,7 +74,7 @@
 .station .zeile2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.station .zeile2 .zeit{display:inline}.station .dauer{color:var(--leise);font-size:.85rem}
 .station.fertig .titel b{color:var(--leise)}
 .dran-marke{display:block;font-style:normal;font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--akzent)}
-.station.dran>button{background:linear-gradient(130deg,#3B2A64,#221A30);box-shadow:inset 0 0 0 1.5px rgba(167,139,250,.6);margin:5px -8px;width:calc(100% + 16px);padding:10px 14px 10px 8px}
+.station.dran>button{background:linear-gradient(130deg,var(--schein,#3B2A64),var(--schein-tief,#221A30));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--akzent) 60%,transparent);margin:5px -8px;width:calc(100% + 16px);padding:10px 14px 10px 8px}
 .station.dran .kreis{background:var(--f);color:#160C2B;animation:puls 2.4s ease-out infinite}
 .station.dran .pfeil{border-color:var(--text)}
 @keyframes puls{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--f) 55%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
@@ -95,7 +95,7 @@
 .kreis.gross svg{width:28px;height:28px}
 .schritt-kopf .marke{color:var(--leise);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .schritt-kopf h1{font-size:1.65rem;line-height:1.1;margin:2px 0 0;outline:0}
-.wozu{color:#D9D2E8;margin:0 0 16px}
+.wozu{color:var(--text-weich,#D9D2E8);margin:0 0 16px}
 .teile{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .teile li{background:var(--karte);border-radius:14px}
 .teile li>button,.teile li>div{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:9px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left}
@@ -117,7 +117,7 @@
 .k-text span{display:block;color:var(--leise);font-size:.9rem;line-height:1.35;margin-top:2px}
 .kachel.haupt{background:color-mix(in srgb,var(--f) 15%,var(--karte));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--f) 65%,transparent)}
 .kachel.haupt .k-symbol{background:var(--f);color:#160C2B}
-.kachel.haupt .k-text span{color:#D9D2E8}
+.kachel.haupt .k-text span{color:var(--text-weich,#D9D2E8)}
 .kachel.haupt .pfeil{border-color:var(--text)}
 .feld-karte{background:var(--karte);border-radius:18px;padding:14px;margin:0 0 10px}
 .feld-karte label{display:block;font-weight:700;margin:0 0 8px}
@@ -158,7 +158,7 @@
 .erledigt-liste summary{cursor:pointer;color:var(--leise);font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}
 .planb{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .route-geschafft{display:flex;gap:14px;align-items:center;margin:0 0 20px;padding:12px 14px 12px 10px;border-radius:18px;
-  background:radial-gradient(120% 140% at 0% 0%,rgba(167,139,250,.28),rgba(167,139,250,0) 60%),var(--karte);box-shadow:inset 0 0 0 1px rgba(167,139,250,.28);animation:rg-rein var(--dauer-seite) var(--kurve-feder)}
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--akzent) 28%,transparent),transparent 60%),var(--karte);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--akzent) 28%,transparent);animation:rg-rein var(--dauer-seite) var(--kurve-feder)}
 .route-geschafft svg{flex:none;border-radius:12px;background:rgba(15,11,23,.55)}
 .route-geschafft b{display:block;font-size:1.15rem;margin:4px 0 2px}.route-geschafft .leise{display:block;font-size:.9rem}
 .rg-marke{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.02em;color:#0F2A17;background:var(--gut);border-radius:999px;padding:2px 9px}
@@ -202,7 +202,7 @@
 .ek-gruppe{font-size:1.05rem;margin:18px 0 2px}.ek-gruppe small{color:var(--leise);font-weight:600}.ek-satz{margin:0 0 8px}
 .ding .sonst{color:#A7F3D0;font-size:.88rem}.ding .wie{font-size:.8rem;color:var(--leise);margin-right:6px}
 .bastel{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.bastel li{background:var(--karte);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
-.bastel .min{grid-row:span 2;align-self:start;min-width:52px;text-align:center;font-weight:800;font-size:.9rem;padding:4px 8px;border-radius:10px;background:rgba(167,139,250,.18);color:var(--akzent)}
+.bastel .min{grid-row:span 2;align-self:start;min-width:52px;text-align:center;font-weight:800;font-size:.9rem;padding:4px 8px;border-radius:10px;background:color-mix(in srgb,var(--akzent) 18%,transparent);color:var(--akzent)}
 .bastel b{line-height:1.3}.bastel .tag{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--leise);vertical-align:2px}.bastel .tag.n{background:rgba(74,222,128,.18);color:#86EFAC}
 .bastel span.o{color:var(--leise);font-size:.88rem;line-height:1.4}.bastel-summe{margin:0 0 10px;font-size:.95rem}
 .tipp-karte{display:grid;gap:6px;background:linear-gradient(130deg,rgba(74,222,128,.14),var(--karte));border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:12px 14px;margin:10px 0}
@@ -212,7 +212,7 @@
 .hinweis-loeschen svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--akzent)}.hinweis-loeschen b{color:var(--text);font-weight:700}
 .spielart-jederzeit{margin:8px 2px 4px;color:var(--leise);font-size:.88rem;line-height:1.4;padding-left:24px;background:no-repeat left 1px/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A78BFA' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M21 12a9 9 0 1 1-3-6.7L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E")}
 .vorein-spaeter{margin:4px 0 12px;color:var(--leise);font-size:.88rem;border-top:1px solid var(--linie);padding-top:10px}
-.zusammen{background:linear-gradient(130deg,#3B2A64,#1F1929);border-radius:16px;padding:16px 18px}
+.zusammen{background:linear-gradient(130deg,var(--schein,#3B2A64),var(--schein-tief,#1F1929));border-radius:16px;padding:16px 18px}
 .zusammen b{font-size:1.2rem}
 .zusammen p{margin:4px 0 0;color:var(--leise)}
 .summe div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linie)}
