@@ -411,7 +411,7 @@
       : '<span></span>';
     var wieText={not:'Mit Notlösung', weg:'Weggelassen'}[x.wie]||'', alsNot=x.notfalls && !/^Weglassen|^Brauchst/.test(x.notfalls);
     var knopf = x.fertig ? '<span class="ding-knoepfe">'+(wieText?'<span class="wie">'+wieText+'</span>':'')+'<button type="button" class="textknopf" data-kauf-zurueck="'+x.id+'">Wieder offen</button></span>'
-      : '<span class="ding-knoepfe">'+(x.link?'<a class="knopf klein leer" href="'+esc(x.link)+'" target="_blank" rel="sponsored noopener">Ansehen</a>':'')+'<button type="button" class="textknopf" data-kauf="'+x.id+'">'+(x.zuHause?'Hab ich':'Hab ich schon')+'</button>'+
+      : '<span class="ding-knoepfe">'+(x.link?'<a class="knopf klein leer" href="'+esc(x.link)+'" target="_blank" rel="sponsored noopener">Ansehen'+Partner.stern(x.link)+'</a>':'')+'<button type="button" class="textknopf" data-kauf="'+x.id+'">'+(x.zuHause?'Hab ich':'Hab ich schon')+'</button>'+
         (x.zuHause ? '' : x.noetig ? (alsNot?'<button type="button" class="textknopf" data-kauf="'+x.id+'" data-wie="not">Notlösung</button>':'') : '<button type="button" class="textknopf" data-kauf="'+x.id+'" data-wie="'+(alsNot?'not':'weg')+'">'+(alsNot?'Notlösung':'Lass ich weg')+'</button>')+'</span>';
     var weglassbar=/^Weglassen\.?\s*/.test(x.notfalls||''), rest=weglassbar ? x.notfalls.replace(/^Weglassen\.?\s*/,'') : '';
     var sonst = x.notfalls && !x.fertig ? '<br><span class="sonst">'+(weglassbar ? 'Geht auch ohne'+(rest?': '+esc(rest):'.') : 'Sonst: '+esc(x.notfalls))+'</span>' : x.fertig && x.wie==='not' && x.notfalls ? '<br><span class="sonst">'+esc(x.notfalls)+'</span>' : '';
@@ -438,6 +438,8 @@
     if(r.pos+1>=r.liste.length) party.korbReihe=null;
   }
   function suchLink(x){ return Partner.link('https://www.amazon.de/s?k='+encodeURIComponent(x.name.replace(/\s*\(.*\)/,''))); }
+  // Hinweis unter der Liste, sobald eine Partner-ID eingetragen ist (UNICORN-11, Text aus LEG-8)
+  function partnerHinweis(){ return Partner.an() ? '<p class="leise klein ek-satz" data-partner-hinweis>'+esc(Partner.satz())+'</p>' : ''; }
   function einkaufKopf(ek){
     if(!Party.imKorb) return '';   // ältere party.js aus dem Zwischenspeicher: Liste ohne Summe zeigen
     var w=ek.filter(Party.imKorb), waehlbar=ek.filter(function(x){ return !x.fertig && x.lieferbar; }),
@@ -449,7 +451,7 @@
         '<div class="korb-balken" aria-hidden="true"><i style="width:'+Math.round(r.pos/r.liste.length*100)+'%"></i></div>'+
         '<b class="korb-name">'+esc(x.name)+'</b><small>'+(x.packungen>1?x.packungen+' Packungen':'1 Packung')+(x.packung>1?' à '+x.packung+' Stück':'')+' · ca. '+Party.euro(x.summe)+(x.packungen>1?'. Bei Amazon die Menge auf '+x.packungen+' stellen.':'')+'</small>'+
         '<small>Bei Amazon „In den Einkaufswagen“ tippen, dann hierher zurückkommen.</small></div>'+
-        '<div class="reihe"><a class="knopf mittel" id="korb-weiter" href="'+esc(x.link)+'" target="_blank" rel="sponsored noopener">Bei Amazon öffnen</a>'+
+        '<div class="reihe"><a class="knopf mittel" id="korb-weiter" href="'+esc(x.link)+'" target="_blank" rel="sponsored noopener">Bei Amazon öffnen'+Partner.stern(x.link)+'</a>'+
         '<button type="button" class="knopf mittel leer" id="korb-ueberspringen">Überspringen</button>'+
         '<button type="button" class="textknopf" id="korb-stopp">Abbrechen</button></div></div>';
     } else if(party.korbGeoeffnet && party.korbGeoeffnet.length){   // fertig: bestellt?
@@ -459,12 +461,12 @@
     }
     if(waehlbar.length && !r){
       h+='<div class="summe-box"><div><span class="leise" style="font-size:.85rem">'+w.length+' von '+waehlbar.length+' Artikeln ausgewählt, ca.</span><span class="betrag">'+Party.euro(Party.einkaufSumme(ek))+'</span>'+
-        '<small>Amazon-Preise vom '+new Date(tour.preisStand).toLocaleDateString('de-DE')+', ohne Versand. Die App öffnet einen Artikel nach dem anderen bei Amazon.'+esc(Partner.satz())+'</small></div>'+
+        '<small>Amazon-Preise vom '+new Date(tour.preisStand).toLocaleDateString('de-DE')+', ohne Versand. Die App öffnet einen Artikel nach dem anderen bei Amazon.</small></div>'+
         (w.length?'<div class="reihe"><button type="button" class="knopf mittel" id="in-korb">'+w.length+' Artikel nacheinander in den Warenkorb</button></div>':'<p class="leise klein" style="margin:8px 0 0">Nichts zu bestellen. Bei jedem Teil steht, womit es auch geht.</p>')+'</div>';
     }
     if(weg.length){
       h+='<div class="karte" style="border:2px solid #B45309;margin-bottom:10px"><b>Nicht gefunden</b><br><span class="leise">'+esc(weg.map(function(x){ return x.name; }).join(', '))+' '+(weg.length>1?'sind':'ist')+' bei Amazon gerade nicht lieferbar und kommt nicht in den Warenkorb.</span>'+
-        '<div class="reihe" style="margin-top:10px">'+weg.map(function(x){ return '<a class="knopf klein leer" href="'+esc(suchLink(x))+'" target="_blank" rel="noopener">Ähnliche suchen: '+esc(x.name.replace(/\s*\(.*\)/,''))+'</a>'; }).join('')+'</div>'+
+        '<div class="reihe" style="margin-top:10px">'+weg.map(function(x){ return '<a class="knopf klein leer" href="'+esc(suchLink(x))+'" target="_blank" rel="sponsored noopener">Ähnliche suchen: '+esc(x.name.replace(/\s*\(.*\)/,''))+Partner.stern(suchLink(x))+'</a>'; }).join('')+'</div>'+
         weg.filter(function(x){ return x.hinweis; }).map(function(x){ return '<p class="ersatz-hinweis"><b>'+esc(x.name.replace(/\s*\(.*\)/,''))+':</b> '+esc(x.hinweis)+'</p>'; }).join('')+'</div>';
     }
     return h;
@@ -766,7 +768,7 @@
     if(a.id==='bestellen'){
       var ek=Party.einkauf(p, tour), fehlt=ek.filter(function(x){ return !x.fertig; }).length;
       // Reihenfolge wie die Tour, nach Stationen (UNICORN-124). Drei Wege klein direkt darüber.
-      return einkaufKopf(ek)+(fehlt?'<h2 class="ek-titel">Was die Tour braucht</h2><p class="leise klein ek-satz">In der Reihenfolge der Tour. „Extra“ ist schön, aber nicht nötig. Was schon da ist: „Hab ich schon“.</p>'+(Party.material(p, tour) ? '<p class="leise klein ek-satz mweg-zeile">Material-Weg: <b>'+esc(Party.materialName(Party.material(p, tour)))+'</b> <button type="button" class="textknopf" data-oeffne="spiel">ändern</button></p>' : wegeBox(ek)):'')+einkaufListe(ek)+
+      return einkaufKopf(ek)+(fehlt?'<h2 class="ek-titel">Was die Tour braucht</h2><p class="leise klein ek-satz">In der Reihenfolge der Tour. „Extra“ ist schön, aber nicht nötig. Was schon da ist: „Hab ich schon“.</p>'+(Party.material(p, tour) ? '<p class="leise klein ek-satz mweg-zeile">Material-Weg: <b>'+esc(Party.materialName(Party.material(p, tour)))+'</b> <button type="button" class="textknopf" data-oeffne="spiel">ändern</button></p>' : wegeBox(ek)):'')+einkaufListe(ek)+partnerHinweis()+
         zuHauseBlock(p)+
         (ek.some(function(x){ return x.fertig; }) ? '<details class="erledigt-liste"'+(fehlt?'':' open')+'><summary>Schon da oder bestellt ('+ek.filter(function(x){ return x.fertig; }).length+')</summary>'+ek.filter(function(x){ return x.fertig; }).map(einkaufZeile).join('')+'</details>' : '');
     }
