@@ -95,4 +95,20 @@ globalThis.fetch = async (url, o) => {
   fs.rmSync(T, { recursive: true, force: true });
 }
 
+// 6. Ablauf „Stimmen erzeugen“ (UNICORN-266): anderes Thema nur per Hand mit dem Feld „thema“, nie bei einem Push
+{
+  const y = fs.readFileSync(path.join(R, '.github/workflows/stimmen.yml'), 'utf8');
+  const push = (/\n  push:\n([\s\S]*?)\n  workflow_dispatch:/.exec(y) || [])[1] || '';
+  ok(/workflow_dispatch:\n    inputs:\n      thema:/.test(y) && /THEMA: \$\{\{ inputs\.thema \|\| 'einhorn' \}\}/.test(y), 'Ablauf: Feld „thema“ beim Start per Hand, ohne Angabe Einhorn');
+  ok(push && !/piraten|dino|ritter|themen\/\*/.test(push) && /app\/themen\/einhorn\/tour\.json/.test(push), 'Ablauf: Ein Push startet nur das Einhorn, kein anderes Thema');
+  const befehle = y.split('\n').filter((z) => /^\s+run: node stimmen\/erzeugen\.mjs/.test(z));
+  ok(befehle.length === 2 && befehle.every((z) => z.includes('--thema "$THEMA"')), 'Ablauf: Schätzen und Erzeugen laufen für das gewählte Thema');
+  ok(!y.split('\n').some((z) => /^\s+(run:|[^#\s].*\|\|.*gh |\s*(node|git|gh) ).*\$\{\{\s*inputs\./.test(z)) && (y.match(/inputs\.thema/g) || []).length === 1, 'Ablauf: Das Feld steht in keiner Befehlszeile, nur in der Umgebung');
+  const nurEinhorn = (name) => new RegExp('- name: ' + name + '[^\\n]*\\n\\s+if: \\(success\\(\\) \\|\\| failure\\(\\)\\) && env\\.THEMA == \'einhorn\'').test(y);
+  ok(nurEinhorn('Hörprobe') && nurEinhorn('Stimmen in Pakete'), 'Ablauf: Hörprobe und Aufteilen nur beim Einhorn');
+  ok(/git add funkel-stimme\.json stimmen\/pakete/.test(y) && /git status --porcelain stimmen\/pakete/.test(y), 'Ablauf: Neue Pakete eines Themas werden eingecheckt');
+  const x = lauf(['--thema', 'piraten; echo x', '--neu']);
+  ok(x.status !== 0 && !/Sätze neu/.test(x.stdout), 'Generator: lehnt ein Thema mit fremden Zeichen ab');
+}
+
 if (fehler) { console.log(fehler + ' Fehler'); process.exit(1); } else console.log('alles ok');
