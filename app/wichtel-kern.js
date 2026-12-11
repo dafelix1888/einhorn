@@ -98,8 +98,9 @@
 
   // Material besorgen (UNICORN-137): Kauf-Artikel einmal je Artikel mit Link und frühestem Bestelltag, Basteln je Geschichte.
   function link(a){
-    if(a.asin) return 'https://www.amazon.de/dp/'+a.asin;
-    return 'https://www.amazon.de/s?k='+encodeURIComponent(a.suche||a.name).replace(/%20/g,'+');
+    var u=a.asin ? 'https://www.amazon.de/dp/'+a.asin : 'https://www.amazon.de/s?k='+encodeURIComponent(a.suche||a.name).replace(/%20/g,'+');
+    var pa=wurzel.Partner || (typeof module!=='undefined' && typeof require==='function' ? require('./partner.js') : null);   // Partner-ID (UNICORN-11), leer = aus
+    return pa ? pa.link(u) : u;
   }
   // Basteln je Geschichte (UNICORN-179): `was` wie bisher als Text, dazu `statt` = gekaufte Teile dieser Geschichte mit Ersatz
   // zum Selbermachen (Ziel des Sprungs „Selbst machen“) und `vorlagen` = Seiten der Druckvorlagen für selbst gemachte Teile.
