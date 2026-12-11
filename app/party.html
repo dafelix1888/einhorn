@@ -234,6 +234,7 @@
 <main class="seite" id="seite"><div class="zustand-laedt" role="status" aria-label="Lädt …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i><i class="z-karte"></i></div></main>
 <div class="toast" id="toast" hidden></div>
 <script src="planer-kern.js"></script>
+<script src="partner.js"></script>
 <script src="party.js"></script>
 <script src="spielart.js"></script>
 <script src="erzaehler.js"></script>
@@ -433,7 +434,7 @@
     party.korbReihe={ids:r.liste.map(function(x){ return x.id; }), pos:r.pos+1};
     if(r.pos+1>=r.liste.length) party.korbReihe=null;
   }
-  function suchLink(x){ return 'https://www.amazon.de/s?k='+encodeURIComponent(x.name.replace(/\s*\(.*\)/,'')); }
+  function suchLink(x){ return Partner.link('https://www.amazon.de/s?k='+encodeURIComponent(x.name.replace(/\s*\(.*\)/,''))); }
   function einkaufKopf(ek){
     if(!Party.imKorb) return '';   // ältere party.js aus dem Zwischenspeicher: Liste ohne Summe zeigen
     var w=ek.filter(Party.imKorb), waehlbar=ek.filter(function(x){ return !x.fertig && x.lieferbar; }),
@@ -455,7 +456,7 @@
     }
     if(waehlbar.length && !r){
       h+='<div class="summe-box"><div><span class="leise" style="font-size:.85rem">'+w.length+' von '+waehlbar.length+' Artikeln ausgewählt, ca.</span><span class="betrag">'+Party.euro(Party.einkaufSumme(ek))+'</span>'+
-        '<small>Amazon-Preise vom '+new Date(tour.preisStand).toLocaleDateString('de-DE')+', ohne Versand. Die App öffnet einen Artikel nach dem anderen bei Amazon.</small></div>'+
+        '<small>Amazon-Preise vom '+new Date(tour.preisStand).toLocaleDateString('de-DE')+', ohne Versand. Die App öffnet einen Artikel nach dem anderen bei Amazon.'+esc(Partner.satz())+'</small></div>'+
         (w.length?'<div class="reihe"><button type="button" class="knopf mittel" id="in-korb">'+w.length+' Artikel nacheinander in den Warenkorb</button></div>':'<p class="leise klein" style="margin:8px 0 0">Nichts zu bestellen. Bei jedem Teil steht, womit es auch geht.</p>')+'</div>';
     }
     if(weg.length){

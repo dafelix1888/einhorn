@@ -306,6 +306,7 @@
     <div id="zd-material"></div>
     <div class="hinweis" id="kleinteile"></div>
     <p class="leise">Preise ungefähr, auf Amazon noch nicht geprüft. Die Geschichten nennen keine Marke, ein ähnliches Set passt genauso.</p>
+    <p class="leise" data-partner-hinweis hidden></p>
     <div class="unten"><button class="knopf leer" type="button" data-zurueck>Zurück</button><button class="knopf" type="button" data-vorbereiten>Vorbereiten</button></div>
   </section>
 
@@ -388,6 +389,7 @@
   <div class="druck-tabelle"><table><thead><tr><th>Tag</th><th>Geschichte</th><th>Bestellen bis</th><th>Basteln bis</th></tr></thead><tbody id="druck-zeilen"></tbody></table></div>
   <div class="druck-brief" id="druck-brief"></div>
 </main>
+<script src="partner.js"></script>
 <script src="wichtel-kern.js"></script>
 <script src="recht.js"></script>
 <script src="konto.js"></script>
@@ -669,7 +671,7 @@
       var li=document.createElement('li'); li.setAttribute('data-id', a.id);
       var knapp=a.bis<h;
       li.innerHTML='<div class="kopf"><b>'+esc(a.name)+'</b><span class="preis">'+(a.preis==null?'Preis offen':(a.geschaetzt?'ca. ':'')+WK.euro(a.preis))+'</span></div>'+
-        '<div class="zeile2"><span class="wann'+(knapp?' knapp':'')+'">Geschichte '+a.nr.join(', ')+(a.extra?' · Extra':'')+(knapp?' · Bestelltag vorbei':' · bis '+WK.kurz(a.bis))+'</span><a class="knopf klein" href="'+esc(a.link)+'" target="_blank" rel="noopener">Bei Amazon</a></div>'+
+        '<div class="zeile2"><span class="wann'+(knapp?' knapp':'')+'">Geschichte '+a.nr.join(', ')+(a.extra?' · Extra':'')+(knapp?' · Bestelltag vorbei':' · bis '+WK.kurz(a.bis))+'</span><a class="knopf klein" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Bei Amazon</a></div>'+
         '<details class="selbst"><summary>Oder selbst machen</summary><p>'+esc(a.selbst)+'</p><button class="textknopf" type="button" data-selbst-zu="'+esc(a.id)+'">Unter „Basteln“ zeigen</button></details>';
       li.querySelector('a.knopf').addEventListener('click', function(){ messen('wichtel_amazon_clicked', {artikel:a.id, geschichte:a.nr[0]}, 'amazon-'+a.id); });
       li.querySelector('[data-selbst-zu]').onclick=function(){ selbstZeigen(a.id); };

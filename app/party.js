@@ -215,12 +215,15 @@
     if(r.genannt && !r.noetig && !r.notfalls && (vb.noetig||[]).some(function(x){ return (x.u||[]).indexOf(id)>=0 && !passt(x); })) r.notfalls='Braucht ihr bei dieser Spielart nicht.';
     return r;
   }
+  // Partner-ID (UNICORN-11): eine Stelle in partner.js; ohne ID bleiben die Links, wie sie sind
+  function partner(){ return root.Partner || (typeof module!=='undefined' && typeof require==='function' ? require('./partner.js') : null); }
+  function pLink(u){ var pa=partner(); return pa && u ? pa.link(u) : u; }
   function einkauf(p, tour){
     materialListen(p, tour);
     return tour.utensilien.map(function(u, i){
       var m=String(u.menge), n=/je Kind \+ ?(\d+)/.test(m) ? p.kinder+(+RegExp.$1) : /je Kind/.test(m) ? p.kinder : /^(\d+) je (\d+) Kinder$/.test(m) ? (+RegExp.$1)*Math.ceil(p.kinder/(+RegExp.$2)) : +m||1;   // „1 je 15 Kinder“: ab 16 Kindern zwei (UNICORN-120)
       var a=artikelWahl(u)||{}, preis=a.asin ? (a.preis!==undefined ? a.preis : null) : undefined;
-      var link=a.link || (a.asin ? 'https://www.amazon.de/dp/'+a.asin : undefined);
+      var link=pLink(a.link || (a.asin ? 'https://www.amazon.de/dp/'+a.asin : undefined));
       var id=u.id||'u'+i, packungen=a.asin ? Math.max(1, Math.ceil(n/(a.packung||n))) : 0;
       var ro=rolle(p, tour, u.id||'u'+i), wie=(p.einkaufWie||{})[u.id||'u'+i]||'';
       return {id:id, noetig:ro.noetig, notfalls:ro.notfalls, wie:wie, name:a.name||u.name, menge:n, wann:u.wann, link:link, asin:a.asin, packung:a.packung, packungen:packungen,
@@ -257,6 +260,7 @@
   function euro(b){ return b.toFixed(2).replace('.', ',')+' €'; }
   // Amazon-Formular „In den Einkaufswagen“: alle offenen, lieferbaren Artikel in einem Schritt
   function warenkorbLink(l, tag){
+    if(tag===undefined){ var pa=partner(); tag=pa ? pa.tag : ''; }
     var w=l.filter(imKorb);
     if(!w.length) return null;
     return 'https://www.amazon.de/gp/aws/cart/add.html?'+w.map(function(x, i){ return 'ASIN.'+(i+1)+'='+x.asin+'&Quantity.'+(i+1)+'='+x.packungen; }).join('&')+(tag?'&AssociateTag='+encodeURIComponent(tag):'');
