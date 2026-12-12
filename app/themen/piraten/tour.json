@@ -38,7 +38,12 @@
   "probe": "Ahoi, ich bin Käpt’n Kringel! Ich prüfe mein Fernrohr.",
   "stimmeHoch": "Kringel-hoch",
   "geraet": "Fernrohr",
-  "geraetDer": "Das Fernrohr"
+  "geraetDer": "Das Fernrohr",
+  "heim": {
+   "titel": "Segelt nach Hause!",
+   "tun": "Alle schaukeln nach Hause",
+   "einheit": "Wellen"
+  }
  },
  "stimmen": {
   "live": {
