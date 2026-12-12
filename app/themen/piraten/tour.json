@@ -26,6 +26,10 @@
  "stationenAnzahl": 7,
  "appName": "Kringels Fernrohr",
  "partyName": "Piraten-Party",
+ "partytag": {
+  "kreidespur": false,
+  "start": "Alle da? Dann das Fernrohr aufwecken."
+ },
  "speicher": "sj.piraten",
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“.",

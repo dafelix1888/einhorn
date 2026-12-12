@@ -12,6 +12,7 @@
  "stationenAnzahl": 7,
  "appName": "Dodos Zauberbuch",
  "partyName": "Ritter-Party",
+ "partytag": { "kreidespur": false, "start": "Alle da? Dann das Zauberbuch aufwecken." },
  "speicher": "sj.ritter",
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“. Das Tablet heißt in der Geschichte „Zauberbuch“.",
