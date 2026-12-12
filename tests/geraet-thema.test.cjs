@@ -93,7 +93,8 @@ ok(!/Spiegel/.test(JSON.stringify(piraten.spiel)+JSON.stringify(piraten.info||{}
     const kopf=await q.evaluate(()=>{ const R=e=>{ if(!e.getClientRects().length) return null; const r=document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
       const n=R(document.getElementById('station-nr')), h=R(document.querySelector('.top h1')), m=document.getElementById('btn-erw').getBoundingClientRect();
       return {mehr:document.body.classList.contains('mehr'), frei:!!n && n.right<=m.left && (!h || h.left>=n.right || h.right<=n.left), zeilen:n ? Math.floor(n.height/parseFloat(getComputedStyle(document.getElementById('station-nr')).fontSize)) : 0}; });
-    const r=await q.evaluate(()=>({text:document.body.innerText, zahl:document.getElementById('mirror-read').textContent, titel:document.getElementById('scene-title').textContent, st:__zs.state().phase}));
+    const r=await q.evaluate(()=>({text:document.body.innerText, zahl:document.getElementById('mirror-read').textContent, titel:document.getElementById('scene-title').textContent, st:__zs.state().phase,
+      skala:(()=>{ const k=document.getElementById('skala'), f=document.getElementById('skala-fuell'); return {da:!k.hidden && k.getBoundingClientRect().height>100, form:k.querySelector('svg').getAttribute('data-form')||'horn', horn:!!k.querySelector('#hornform'), regen:!!k.querySelector('#regen'), taler:k.querySelectorAll('clipPath circle').length, fuell:!!f && f.getAttribute('fill'), hoehe:f ? +f.getAttribute('height') : -1, name:k.getAttribute('aria-label')}; })()}));
     r.kopf=kopf; await c.close(); return r;
   };
   const hp=await heim('piraten', true), hp0=await heim('piraten', false), he=await heim('einhorn', true);
@@ -105,6 +106,11 @@ ok(!/Spiegel/.test(JSON.stringify(piraten.spiel)+JSON.stringify(piraten.info||{}
   ok(he.titel==='Hüpft nach Hause!' && /Sprünge, noch \d+ m/.test(he.zahl), 'Einhorn, Heimweg: „Hüpft nach Hause!“ und Sprünge wie vorher ('+he.zahl+')');
   for(const [name, x] of [['Piraten', hp], ['Piraten ohne Haustür', hp0], ['Einhorn', he]]) ok(x.kopf.mehr && x.kopf.frei && x.kopf.zeilen<=1, name+', Heimweg mit „Mehr“ am Handy: „Heimweg“ steht frei in einer Zeile, der Name liegt nicht darüber');
   ok(/Alle hüpfen nach Hause, der Spiegel zählt die Sprünge bis zur Haustür\. Dort öffnet er sich von selbst/.test(he.text), 'Einhorn, Heimweg: Hinweis nennt „der Spiegel“ groß geschrieben');
+  // 5. Skala neben dem Gerät in der Form des Themas (UNICORN-305): Piraten Goldtaler, Einhorn weiter das Horn mit Regenbogen
+  ok(/SKALA_FORMEN\[SPIEL\.skalaForm\]/.test(spiel), 'spiel.html nimmt die Form der Skala aus tour.json „spiel.skalaForm“');
+  ok(hp.skala.da && hp.skala.form==='taler' && hp.skala.taler===6 && !hp.skala.horn && !hp.skala.regen, 'Piraten: Skala aus sechs Goldtalern, kein Horn, kein Regenbogen ('+JSON.stringify(hp.skala)+')');
+  ok(hp.skala.fuell==='url(#skalafarbe)' && hp.skala.hoehe>=0 && hp.skala.hoehe<=244 && /^Piratenskala/.test(hp.skala.name), 'Piraten: Skala füllt sich in Gold und heißt „Piratenskala“');
+  ok(he.skala.da && he.skala.form==='horn' && he.skala.horn && he.skala.regen && he.skala.fuell==='url(#regen)', 'Einhorn: Skala bleibt das Horn mit Regenbogen');
   ok(!fe.length, 'keine Skriptfehler'+(fe.length?': '+fe.join(' | '):''));
   await b.close();
   console.log(fehler ? fehler+' Fehler' : 'Alles grün'); process.exit(fehler?1:0);

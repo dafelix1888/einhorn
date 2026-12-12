@@ -1160,6 +1160,18 @@ if(TOUR.appName) document.title=TOUR.appName;
 if(window.Einfuehrung) Einfuehrung.thema(TOUR);   // Einführung und Hilfe nennen Figur und Gerät des Themas (UNICORN-16)
 Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el){ var v=TX[el.getAttribute('data-t')]; if(v) el.textContent=v; });
 if(SPIEL.skala) document.getElementById('skala').setAttribute('aria-label', SPIEL.skala+': wie nah das Ziel ist');
+// Form und Farbe der Skala je Thema (UNICORN-305): tour.json „spiel.skalaForm“. Ohne Angabe bleibt das Horn mit Regenbogen (Einhorn).
+// „taler“: sechs Goldtaler übereinander, die sich von unten mit Gold füllen (Piraten). Die Füllung bleibt #skala-fuell von y 252 bis 8.
+var SKALA_FORMEN={
+  taler:function(){
+    var ys=[232,192,152,112,72,32], kreise=function(r,extra){ return ys.map(function(y){ return '<circle cx="30" cy="'+y+'" r="'+r+'"'+(extra||'')+'/>'; }).join(''); };
+    return '<defs><clipPath id="skalaform">'+kreise(19)+'</clipPath>'+
+      '<linearGradient id="skalafarbe" gradientUnits="userSpaceOnUse" x1="0" y1="252" x2="0" y2="8"><stop offset="0" style="stop-color:var(--gold-b)"/><stop offset=".5" style="stop-color:var(--gold-a)"/><stop offset="1" style="stop-color:var(--gelb)"/></linearGradient></defs>'+
+      '<g clip-path="url(#skalaform)"><rect x="0" y="0" width="60" height="262" style="fill:var(--surface)"/><rect id="skala-fuell" x="0" y="252" width="60" height="0" fill="url(#skalafarbe)"/></g>'+
+      '<g fill="none" style="stroke:var(--gold-b)">'+kreise(19,' stroke-width="3.5"')+kreise(12,' stroke-width="2" opacity=".55"')+'</g>';
+  }
+};
+if(SKALA_FORMEN[SPIEL.skalaForm]){ var skSvg=document.querySelector('#skala svg'); skSvg.innerHTML=SKALA_FORMEN[SPIEL.skalaForm](); skSvg.setAttribute('data-form', SPIEL.skalaForm); }
 
 var STATIONS=TOUR.stationen;
 var N=STATIONS.length;

@@ -34,6 +34,7 @@
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“.",
   "skala": "Piratenskala",
+  "skalaForm": "taler",
   "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
   "foto": "Alle mit Kopftuch oder Augenklappe, Kniffel ist dabei.",
   "fotoName": "Matrosen",
