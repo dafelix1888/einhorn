@@ -48,6 +48,7 @@ Vorlage: `app/themen/probe/tour.json` (klein) oder `app/themen/einhorn/tour.json
   - Eine Zeile für mehrere Stationen (UNICORN-276, dritter Teil): `{"x": "Zutaten {nummern}: {teile} (Stationen {nummern})", "eins": "Zutat {nummern}: {teile} (Station {nummern})", "s": [2, 3, 4], "teile": {"2": "blau", "3": "lila", "4": "rot"}}`. `{nummern}` und `{teile}` nennen nur die gekauften Stationen; `eins` steht da, wenn genau eine gekauft ist.
 - `spiel`: feste Texte im Spiel (Skala, Kompass, Foto, Probe-Satz)
 - `texte`: `start`, `ende`, `heim`, `heim2`, `foto`
+- `partytag` (UNICORN-246): Sätze für den Schritt „Partytag“ in Party und Startklar. `kreidespur`: `false` = keine Kreidespur von der Haustür bis Station 2 (Kreide an einer Station steht in der Packliste), sonst das Motiv als Text („Hufe, dann kleine Pfoten“). `start`: der Satz zum Tourstart („Alle da? Dann das Fernrohr aufwecken.“). Ohne Angabe gelten die Sätze vom Einhorn (Kreidespur, Tattoos), deshalb trägt jedes neue Abenteuer beides ein. Test: `tests/piraten.test.cjs`, Abschnitt 12.
 - `vorbereitung` (`noetig`, `extras`, `gemeinsam`, `variante`, `basteln`), `gaben`, `utensilien`, `zeitplan`, `info`
 - `erzaehler`: leer lassen (`"reihe": []`), dann liest die Hauptfigur selbst vor und die Wahl fällt weg
 
