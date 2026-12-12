@@ -613,6 +613,7 @@ body.schluss .top{position:relative;z-index:7}
    sammeln = unterwegs, Funkel hat noch nicht gesprochen · laufen = unterwegs, Kompass und Skala reichen
    da = angekommen, nur die Plakette · szene = Aufgabe an der Station. „Mehr“ zeigt wieder alles. */
 body.m-tour:not(.mehr) .top h1{display:none}
+@media (max-width:480px){ body.m-tour .top h1{display:none} }   /* Handy: neben „Station 3 von 7“ ist kein Platz für den Namen, sonst liegen beide übereinander (UNICORN-267) */
 body.m-laufen:not(.mehr) .pillen, body.m-da:not(.mehr) .pillen{display:none!important}
 body.m-sammeln:not(.mehr) #scene-title, body.m-sammeln:not(.mehr) #scene-say{display:none!important}
 body.m-laufen:not(.mehr) #scene-title, body.m-laufen:not(.mehr) #scene-say, body.m-laufen:not(.mehr) .jetzt, body.m-laufen:not(.mehr) #btn-speak{display:none!important}
@@ -1150,6 +1151,9 @@ var HAUPT_ROLLE=HAUPT.id||((TOUR.stimmen||{}).live||{}).rolle||'', figurBild=fal
 })();
 var FIG=HAUPT.name||'Der Spiegel', FIG_VON=SPIEL.figurVon||(HAUPT.name ? HAUPT.name+'s' : 'Spiegels');
 var GER=SPIEL.geraet||'Spiegel', GER_DER=SPIEL.geraetDer||('Der '+GER), GER_DEN=GER_DER.replace(/^Der /,'den ').replace(/^Das /,'das ').replace(/^Die /,'die ');   // Gerät in der Geschichte je Thema (UNICORN-267): Spiegel, bei den Piraten Fernrohr
+// Heimweg in den Worten des Themas (UNICORN-267): Einhorn hüpft und zählt Sprünge, Piraten schaukeln und zählen Wellen. tour.json „spiel.heim“.
+var HEIM_W=SPIEL.heim||{}, HEIM_TITEL=HEIM_W.titel||'Hüpft nach Hause!', HEIM_TUN=HEIM_W.tun||'Alle hüpfen nach Hause', HEIM_EINHEIT=HEIM_W.einheit||'Sprünge';
+var GER_DER_KLEIN=GER_DER.charAt(0).toLowerCase()+GER_DER.slice(1), GER_ER=/^Das /.test(GER_DER) ? 'es' : /^Die /.test(GER_DER) ? 'sie' : 'er';   // mitten im Satz: „der Spiegel … er“, „das Fernrohr … es“
 var STIMME_DATEI=String((TOUR.stimmen&&TOUR.stimmen.datei)||'stimme.json').split('/').pop();
 var TX={geraetNom:GER_DER.charAt(0).toLowerCase()+GER_DER.slice(1), geraetAkk:GER_DEN, app:TOUR.appName, figur:FIG, stimme:FIG_VON+' Stimme', foto:SPIEL.foto, stimmeHoch:SPIEL.stimmeHoch, stimmeDatei:STIMME_DATEI};
 if(TOUR.appName) document.title=TOUR.appName;
@@ -2668,7 +2672,7 @@ function jetzt(){                       // was der Erzähler in diesem Moment tu
   if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : 'Zum Ausprobieren „'+GER+' aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
   if(ph==='end' && SPIEL.endeTun) return (SPIEL.ende ? SPIEL.ende+' ' : '')+SPIEL.endeTun;   // Schluss ohne Schatzkiste (digitale Fassung, UNICORN-273)
   if(ph==='end') return (SPIEL.ende ? SPIEL.ende+' ' : '')+'Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause. Nach Schatz und Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.';   // eine Regel für die Schatzkiste (UNICORN-74)
-  if(ph==='heim') return state.step>=1 ? (urkunde() ? 'Geschafft! Ihr seid zu Hause. Seht euch jetzt gemeinsam die Urkunde an.' : 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.') : (state.heim ? 'Alle hüpfen nach Hause, '+GER_DER.toLowerCase()+' zählt die Sprünge bis zur Haustür. Dort öffnet er sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : 'Alle hüpfen nach Hause. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
+  if(ph==='heim') return state.step>=1 ? (urkunde() ? 'Geschafft! Ihr seid zu Hause. Seht euch jetzt gemeinsam die Urkunde an.' : 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.') : (state.heim ? HEIM_TUN+', '+GER_DER_KLEIN+' zählt die '+HEIM_EINHEIT+' bis zur Haustür. Dort öffnet '+GER_ER+' sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : HEIM_TUN+'. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
   if(ph==='seek'){
     if(ankunft) return 'Angekommen!';
     if(wartet) return 'Alle Kinder einsammeln. Wenn alle schauen, „Weiter“ tippen, dann liest '+FIG+' die Aufgabe vor.';
@@ -2768,7 +2772,7 @@ function render(keepPic){
   var title, pic='', tap=false;
   if(ph==='start'){ title=GER_DER+' schläft'; pic=PIC.start(); }
   else if(ph==='end'){ var bu=bunt(), ur=urkundeDa(); title=(bu && buntOffen() && bu.titel) || (ur && urkunde().titel) || SPIEL.endeTitel || 'Der Schatz erscheint!'; pic=ur ? urkundeBild() : bu ? PIC[bu.pic](buntZahl(), buntTeile()) : PIC.figur(); tap=buntOffen(); }
-  else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : 'Hüpft nach Hause!'; pic = state.step>=1 ? PIC.figur() : ''; }
+  else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : HEIM_TITEL; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
   else if(st.kind==='plain'){ var fp=findSchritt(), mp0=mech().pic; title=st.title; pic=fp && !findOffen() ? PIC[fp.pic]() : PIC[fp && PIC[mp0] ? mp0 : st.pic](); }   // Bild der Variante nur beim Finden (UNICORN-282)
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic = fang() && !fangOffen() ? bogenSVG(found,null,'bogen-gross') : PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
@@ -2922,9 +2926,9 @@ function live(){
     var dh=abstand();
     if(dh!==null){
       var alt2=!fixFrisch(), spr=spruenge(dh), marke=Math.floor(dh/100);
-      read.innerHTML='<span class="big"'+(alt2?' style="opacity:.45"':'')+'>'+spr+'</span><span class="lab">Sprünge, noch '+Math.round(dh)+' m</span>';
+      read.innerHTML='<span class="big"'+(alt2?' style="opacity:.45"':'')+'>'+spr+'</span><span class="lab">'+HEIM_EINHEIT+', noch '+Math.round(dh)+' m</span>';
       naeheZiel=Math.max(0, 1-dh/400); funkelZiel=0.12+0.88*naeheZiel;
-      if(marke<heimMarke && heimMarke!==Infinity && marke>=1){ klang(KLANG_ZAUBER); toast('Nur noch '+spr+' Sprünge!'); }
+      if(marke<heimMarke && heimMarke!==Infinity && marke>=1){ klang(KLANG_ZAUBER); toast('Nur noch '+spr+' '+HEIM_EINHEIT+'!'); }
       if(heimMarke===Infinity || marke<heimMarke) heimMarke=marke;
     } else {
       read.innerHTML='<span class="lab">'+(!state.heim ? 'Haustür unbekannt' : gps==='keins' ? 'Ohne GPS unterwegs' : 'Suche die Haustür …')+'</span>';
