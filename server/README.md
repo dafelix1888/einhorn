@@ -25,6 +25,15 @@ Damit Eltern ihre Party geschützt speichern und teilen können. Ohne diese Schr
 4. **Adressen erlauben:** Authentication → URL Configuration. Site URL `https://schatzweg.de/app/`, bei Redirect URLs `https://schatzweg.de/app/**`, `https://www.schatzweg.de/app/**`, `https://schnitzeljagd-app.schatzsuche-app.workers.dev/app/**` und `https://dafelix1888.github.io/einhorn/app/**` eintragen.
 5. **Schlüssel eintragen:** Project Settings → API. „Project URL“ und den öffentlichen Schlüssel („anon“ bzw. „publishable“) oben in `app/konto.js` bei `SUPABASE_URL` und `SUPABASE_KEY` eintragen. Beide sind nicht geheim, geschützt wird über die Regeln in `supabase.sql`. **Nie** den `service_role`- oder `secret`-Schlüssel eintragen.
 
+## Wach halten (UNICORN-301, ADR-11)
+
+Das kostenlose Projekt pausiert nach etwa einer Woche ohne Abfrage. Dann gehen Anmeldung und geteilte Links nicht mehr. Zwei Wege halten es wach, jeder fragt einmal am Tag (`link_lesen` mit einem Schlüssel, den es nicht gibt):
+
+- **GitHub Action** „Supabase wach halten“ (`.github/workflows/supabase-wach.yml`), 4:23 Uhr UTC. Fällt aus, wenn das Actions-Budget gestoppt ist (ADR-30).
+- **Zeitplan im Cloudflare Worker** „Karte“ (`worker/wach.js`, Zeitplan in `worker/karte.toml`), 16:17 Uhr UTC. Kostet nichts. Antwortet Supabase nach drei Versuchen nicht, steht es im Worker-Log (Cloudflare → Workers → `schnitzeljagd-karte` → Logs) und, wenn noch erreichbar, in der Tabelle `fehler` (Seite `/wach-abfrage`).
+
+Adresse und Schlüssel im Worker sind die öffentlichen aus `app/konto.js`; `tests/wach-worker.test.cjs` hält beide gleich. Ist das Projekt doch pausiert: im Supabase-Dashboard „Resume project“.
+
 ## Vor dem Start für fremde Eltern
 
 - **Eigener Mailversand:** Der eingebaute Versand von Supabase schickt nur an Mitglieder des eigenen Supabase-Teams und nur wenige Mails pro Stunde. Für echte Nutzer unter Authentication → Emails → SMTP einen Anbieter eintragen (zum Beispiel Brevo, Resend, Postmark; mit Server in der EU). Bis dahin bietet die App bei gesperrtem Versand einen Notweg an („Ohne Anmeldung weiter“, Daten im Link wie früher, einen Tag lang) und meldet die Störung in der Tabelle `fehler`.

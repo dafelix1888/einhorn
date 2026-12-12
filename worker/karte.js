@@ -11,6 +11,7 @@
 //   GET  /adresse?q=…                 Adresse → Koordinaten (Nominatim)
 //   GET  /hoehe?latitude=…&longitude=…  Höhen (Open-Meteo), bis 100 Punkte
 //   POST /overpass   body: data=…      Wege und Orte (Overpass, ersatzweise Postpass, dann OpenFreeMap); ?nur=… erzwingt eine Quelle
+import { wachhalten } from './wach.js';
 
 const AGENT = 'Schatzweg/1.0 (+https://schatzweg.de)';
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
@@ -245,6 +246,8 @@ function wegeUndOrte(daten, m, nur) {
 const zahl = (v, a, b) => { const n = Number(v); return Number.isFinite(n) && n >= a && n <= b; };
 
 export default {
+  // Zeitplan aus karte.toml: einmal am Tag Supabase wach halten (UNICORN-301, siehe wach.js)
+  async scheduled(ereignis, env, ctx) { ctx.waitUntil(wachhalten(env)); },
   async fetch(req, env, ctx) {
     const h = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { headers: (({ ok, ...k }) => k)(h) });
