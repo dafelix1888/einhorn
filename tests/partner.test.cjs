@@ -60,6 +60,12 @@ Partner.tag=echt;
 });
 ok(lies('sw.js').includes("'./partner.js'"), 'Service Worker lädt partner.js mit (ohne Internet)');
 ok(/data-partner-hinweis hidden/.test(lies('wichtel.html')) && /einkaufListe\(ek\)\+partnerHinweis\(\)/.test(lies('party.html')) && /Partner\.satz\(\)/.test(lies('index.html')), 'Platz für den Hinweis unter den Listen: Wichtel-Material, Einkauf und Detailseite');
+// UNICORN-306 (LEG-8: keine Partnerlinks): Ohne ID steht unter keiner Material-Liste ein Satz zu Partnerlinks
+['index.html','party.html','wichtel.html','planer.html','spiel.html'].forEach(f=>{
+  let t=''; try{ t=lies(f); }catch(e){ return; }
+  ok(!/können Partnerlinks sein/.test(t), f+': kein fester Satz „können Partnerlinks sein“');
+});
+ok(/\(Partner\.an\(\)\?'<p class="hinweis-klein" data-partner-hinweis>'\+esc\(Partner\.satz\(\)\)\+'<\/p>':''\)/.test(lies('index.html')), 'Detailseite: Hinweis-Absatz nur mit Partner-ID, sonst gar kein Absatz');
 ok(/rel="sponsored noopener">Bei Amazon'\+Partner\.stern\(a\.link\)/.test(lies('wichtel.html')), 'Wichtel-Kauflinks sind als „sponsored“ gekennzeichnet und tragen das Sternchen');
 // Jeder Link, der in den drei Eltern-Seiten als „sponsored“ gekennzeichnet ist, bekommt auch das Sternchen
 ['party.html','index.html','wichtel.html'].forEach(f=>{
