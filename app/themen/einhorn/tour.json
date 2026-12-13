@@ -2067,40 +2067,40 @@
      "name": "Schatzkiste",
      "menge": 1,
      "wann": "Station 7",
-     "preis": 12.99,
-     "geschaetzt": true,
-     "suche": "Schatzkiste Holz Kinder groß",
-     "hinweis": "Link folgt. Groß genug für die Geschenke aller Kinder."
+     "asin": "B07FYHTMSR",
+     "preis": 29.98,
+     "link": "https://www.amazon.de/dp/B07FYHTMSR",
+     "hinweis": "Groß genug für die Geschenke aller Kinder."
     },
     {
      "id": "k1",
      "name": "Graue Box als Fuchsbau",
      "menge": 1,
      "wann": "Station 7",
-     "preis": 6.99,
-     "geschaetzt": true,
-     "suche": "Geschenkbox grau Pappe mit Deckel 30 cm",
-     "hinweis": "Link folgt. Aus Pappe, damit die Sticker halten. Fridolin muss hineinpassen."
+     "asin": "B0C9MXB5Y1",
+     "preis": 12.99,
+     "link": "https://www.amazon.de/dp/B0C9MXB5Y1",
+     "hinweis": "Aus Pappe, damit die Sticker halten. Fridolin muss hineinpassen."
     },
     {
      "id": "k2",
-     "name": "Bunte Bänder, fertig zugeschnitten",
+     "name": "Bunte Bänder (Satinband)",
      "menge": 1,
      "wann": "Station 7, mit Extra und drinnen auch Station 4",
-     "preis": 5.99,
-     "geschaetzt": true,
-     "suche": "Stoffbänder bunt fertig zugeschnitten Set",
-     "hinweis": "Link folgt. Blau, Pink, Grün und Rot-Weiß müssen dabei sein. Nur anbinden."
+     "asin": "B0BC16C9TM",
+     "preis": 6.99,
+     "link": "https://www.amazon.de/dp/B0BC16C9TM",
+     "hinweis": "Blau, Pink, Grün und Rot-Weiß müssen dabei sein. Nur anbinden."
     },
     {
      "id": "k3",
-     "name": "Sticker auf der Rolle",
+     "name": "Einhorn-Sticker, 50 einzeln",
      "menge": 1,
      "wann": "Station 7",
-     "preis": 4.99,
-     "geschaetzt": true,
-     "suche": "Sticker Rolle Einhorn Regenbogen",
-     "hinweis": "Link folgt. Jeder Sticker einzeln zum Abziehen."
+     "asin": "B0GSZZ4F6T",
+     "preis": 5.69,
+     "link": "https://www.amazon.de/dp/B0GSZZ4F6T",
+     "hinweis": "Jeder Sticker einzeln zum Abziehen."
     }
    ],
    "dinge": [
