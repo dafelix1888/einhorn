@@ -1,0 +1,58 @@
+<!doctype html><html lang="de" data-thema="plattform"><head><meta charset="utf-8"><script src="fehler.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141416">
+<title>Bescheid bei neuen Abenteuern · Schatzweg</title>
+<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="dunkel.css">
+<style>
+  /* Farben, Schrift, Karte: basis.css */
+  main { max-width:34rem; margin:0 auto; padding:40px 16px; }
+  h1 { font-size:1.5rem; margin:0 0 12px; }
+  #knopf { margin-top:8px; width:100%; }
+  .leise { color:var(--leise); font-size:.95rem; }
+  .leise a { color:var(--akzent); }
+</style>
+</head>
+<body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176, UNICORN-205): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<!-- Links aus der Mail „Sagt mir Bescheid“ (UNICORN-114, Schnittstelle MAR-71): ?bestaetigen=<token> oder ?abmelden=<token>.
+     Gesendet wird erst nach dem Klick auf den Knopf: Mail-Dienste öffnen Links von selbst und würden sonst bestätigen. -->
+<main>
+  <div class="karte" aria-live="polite">
+    <h1 id="titel">Einen Moment …</h1>
+    <p id="text"></p>
+    <button type="button" class="knopf" id="knopf" hidden></button>
+  </div>
+  <p class="leise">Höchstens eine Mail pro Abenteuer. Abmelden geht jederzeit über den Link in jeder Mail. <a href="datenschutz.html#bescheid">Datenschutz</a></p>
+</main>
+<script src="bescheid.js"></script>
+<script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script src="recht.js"></script>
+<script>
+(function(){
+  'use strict';
+  var titel=document.getElementById('titel'), text=document.getElementById('text'), knopf=document.getElementById('knopf');
+  function zeig(t, x){ titel.textContent=t; text.textContent=x; }
+  var q=new URLSearchParams(location.search), aktion=null, token=null;
+  ['bestaetigen','abmelden'].forEach(function(a){ var v=q.get(a); if(!aktion && v && /^[A-Za-z0-9_.-]{8,200}$/.test(v)){ aktion=a; token=v; } });
+  if(!aktion){ zeig('Link unvollständig', 'Bitte öffnet den Link direkt aus der Mail.'); return; }
+  var ab=aktion==='abmelden', beschriftung=ab?'Abmelden':'Ja, Bescheid sagen';
+  if(ab) zeig('Abmelden?', 'Dann schreiben wir euch nicht mehr, wenn ein neues Abenteuer da ist.');
+  else zeig('Bescheid sagen?', 'Wir schreiben euch, wenn ein neues Abenteuer da ist. Höchstens eine Mail pro Abenteuer.');
+  knopf.textContent=beschriftung; knopf.hidden=false;
+  knopf.addEventListener('click', function(){
+    knopf.disabled=true; knopf.textContent='Wird gesendet …';
+    fetch(Bescheid.adresse(), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({app:'schatzweg', aktion:aktion, token:token})})
+      .then(function(r){
+        if(r.ok){ knopf.hidden=true; if(ab) zeig('Abgemeldet', 'Ihr seid abgemeldet.'); else zeig('Danke', 'Danke, wir sagen euch Bescheid.'); return; }
+        if(r.status===400){ knopf.hidden=true; zeig('Link geht nicht mehr', ab?'Der Link geht nicht mehr. Schreibt uns kurz, dann melden wir euch von Hand ab.':'Der Link geht nicht mehr. Setzt das Häkchen einfach noch einmal.'); return; }
+        throw new Error(r.status);
+      })['catch'](function(){ knopf.disabled=false; knopf.textContent=beschriftung; zeig('Das hat nicht geklappt', 'Bitte versucht es gleich noch einmal.'); });
+  });
+})();
+</script>
+</body>
+</html>
