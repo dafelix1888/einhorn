@@ -244,6 +244,7 @@
 <script src="einfuehrung.js"></script>
 <script src="weg.js"></script>
 <script src="konto.js"></script>
+<script src="bescheid.js"></script>
 <script src="kopf.js"></script>
 <script src="zum-drucken.js"></script>
 <script src="namen-kern.js"></script>
@@ -582,7 +583,7 @@
     var loeschAm=dat && window.Konto && Konto.angemeldet && Konto.angemeldet() ? new Date(dat.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'}) : '';
     if(vorbei) h+='<section class="jetzt-karte" id="nach-der-party" aria-label="Nach der Party" style="margin-bottom:14px"><div class="marke">Nach der Party</div><h2>Danke an die Gäste</h2>'+
       '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
-      '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>';
+      '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+(window.Bescheid?Bescheid.karte('nach-party'):'')+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>';
     // Der Satz zum Fortschritt kommt aus dem Thema (UNICORN-280): tour.fortschritt. Einhorn bleibt beim Regenbogen, ohne Angabe ein neutraler Satz.
     var FS=tour.id==='einhorn' ? null : (tour.fortschritt || NEUTRAL);
     var satz = FS ? fortschrittSatz(FS, vorbei, gefeiert>=0, fertig, rest, l.length) : vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+(rest===1?' Bogen':' Bögen')+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')

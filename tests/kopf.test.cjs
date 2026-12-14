@@ -23,6 +23,7 @@ const SEITEN=[
   ['impressum.html', '/app/impressum.html', 'h1'],
   ['datenschutz.html', '/app/datenschutz.html', 'h1'],
   ['abbestellen.html', '/app/abbestellen.html', '#titel'],
+  ['bescheid.html', '/app/bescheid.html?bestaetigen=testtoken123', '#titel'],   // UNICORN-114
 ];
 // Ohne Kopfzeile: Kinder-Ansichten und die Seite für den Vorausgeher (Helfer sehen nie den Katalog, UNICORN-25)
 const KINDER=[['spiel.html','/app/spiel.html?thema=einhorn'],['wichtel-kind.html','/app/wichtel-kind.html'],['vorausgeher.html','/app/vorausgeher.html?thema=einhorn']];

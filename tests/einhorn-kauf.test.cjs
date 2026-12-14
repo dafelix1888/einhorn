@@ -1,6 +1,6 @@
 // Einhorn-Tour, Fassung „kauf“ (UNICORN-275, Teil D von UNICORN-270): alles bestellt, nichts gebastelt. Entwurf, Schalter aus.
 // Geprüft: live bleibt alles gleich; in Komplett-Kauf gibt es keine Bastel-Anweisung und nichts Selbstgemachtes; jedes Ding
-// hat einen Artikel oder ist „von zu Hause, ohne Basteln“; neue Artikel sind Entwurf (kein Link, Preis geschätzt) und stehen
+// hat einen Artikel oder ist „von zu Hause, ohne Basteln“; neue Artikel hat Felix gewählt (Link, Preis, 13.12.) und sie stehen
 // in der Preis-Prüfliste; die gesprochenen Sätze bleiben, es braucht keine neue Aufnahme.
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const R=path.join(__dirname,'..');
@@ -27,8 +27,8 @@ ok(Array.isArray(K.basteln) && K.basteln.length===0, 'Komplett-Kauf: Basteln ist
 ok((K.utensilien||[]).length>=10 && K.utensilien.every(alle), 'Jeder Artikel der Fassung ist bekannt ('+(K.utensilien||[]).length+')');
 ok(!K.utensilien.includes('u11') && !K.utensilien.includes('u7') && Object.keys(K.statt||{}).join()==='u7,u11' && Object.values(K.statt).flat().every(id=>K.utensilien.includes(id)),
   'Schuhkarton und grauer Karton (u11) und der Stickerbogen (u7) sind ersetzt');
-ok(neu.length===4 && neu.every(u=>/^k\d$/.test(u.id) && u.name && u.wann && typeof u.preis==='number' && u.geschaetzt===true && !u.link && !u.asin && u.suche),
-  'Neue Artikel sind Entwurf: Preis geschätzt, kein Link, mit Suchwort');
+ok(neu.length===4 && neu.every(u=>/^k\d$/.test(u.id) && u.name && u.wann && typeof u.preis==='number' && !u.geschaetzt && /^B0[A-Z0-9]{8}$/.test(u.asin) && u.link==='https://www.amazon.de/dp/'+u.asin && !/Link folgt/.test(u.hinweis||'')),
+  'Neue Artikel von Felix gewählt: Artikelnummer, kurzer Link, echter Preis');
 ok(neu.every(u=>K.utensilien.includes(u.id)), 'Alle neuen Artikel gehören zur Fassung');
 
 // 3. Jedes Ding hat einen Artikel oder kommt von zu Hause, ohne Basteln

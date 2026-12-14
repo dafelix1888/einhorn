@@ -455,6 +455,37 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.context().close();
   }
 
+  // 12. Partytag (UNICORN-246): Die Sätze zum Partytag kommen aus dem Abenteuer (`partytag` in tour.json). Piraten, Dino und Drache
+  // haben keine Kreidespur von der Haustür und keine Tattoos; das Einhorn bleibt. „Startklar“ zeigt dieselben Sätze wie die Party.
+  {
+    const q=await neu();
+    await q.goto(B+'impressum.html');
+    await q.evaluate(pl=>{ localStorage.clear(); localStorage.setItem('sj.plan.piraten', JSON.stringify(pl));
+      localStorage.setItem('sj.party.piraten', JSON.stringify({format:1,thema:'piraten',kind:{name:'Mia',alter:6},datum:new Date(Date.now()+12*864e5).toISOString().slice(0,10),start:'15:00',kinder:6,ort:'draussen',vorausgeher:false})); }, PLAN);
+    await q.goto(B+'party.html?thema=piraten#s-partytag'); await q.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await q.waitForTimeout(500);
+    const tag=await q.evaluate(async()=>{ const pl={stationen:[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9}))}, r={};
+      for(const th of ['piraten','dino','ritter','einhorn']){ const tour=await (await fetch('themen/'+th+'/tour.json')).json();
+        for(const [ort,vg] of [['draussen',true],['draussen',false],['drinnen',false]]){
+          const a=Party.aufgaben({thema:th,ort,vorausgeher:vg,kinder:6,start:'15:00',datum:'2027-03-01',kind:{name:'Mia'}}, tour, pl).find(x=>x.id==='partytag');
+          r[th+'.'+ort+'.'+vg]={alles:[a.kurz, [].concat(a.text).join(' '), ...a.teile.map(x=>x.titel+' '+(x.text||''))].join(' | '), ids:a.teile.map(x=>x.id), uhr:Object.fromEntries(a.teile.map(x=>[x.id,x.uhr]))}; } }
+      return r; });
+    const EINHORN=/Tattoo|Hufe|Pfoten|Zauberspiegel|\bSpiegel\b|Kreidespur/;
+    for(const [th,geraet] of [['piraten','das Fernrohr'],['dino','die Lupe'],['ritter','das Zauberbuch']]){
+      const f=Object.keys(tag).filter(k=>k.startsWith(th+'.')).filter(k=>EINHORN.test(tag[k].alles) || tag[k].ids.includes('kreide') || !tag[k].alles.includes('Alle da? Dann '+geraet+' aufwecken.'));
+      ok(!f.length, 'Partytag '+th+': keine Kreidespur von der Haustür, keine Tattoos, kein Spiegel; Tourstart nennt '+geraet+(f.length?' ('+f.join(', ')+')':''));
+    }
+    ok(tag['piraten.draussen.false'].uhr.aufbau==='14:05' && /Gut eine Stunde vor dem Tourstart baut ihr die Stationen auf\./.test(tag['piraten.draussen.false'].alles), 'Partytag Piraten ohne Vorausgeher: Stationen aufbauen um 14:05, im Text genannt');
+    ok(/alle zusammenholen und das Fernrohr aufwecken\./.test(tag['piraten.drinnen.false'].alles), 'Partytag Piraten drinnen: „das Fernrohr aufwecken“');
+    ok(tag['einhorn.draussen.true'].ids.includes('kreide') && /Hufe, dann kleine Pfoten\./.test(tag['einhorn.draussen.true'].alles) && /Tattoos verteilen, dann den Zauberspiegel aufwecken\./.test(tag['einhorn.draussen.true'].alles) && tag['einhorn.draussen.false'].uhr.kreide==='13:50',
+      'Partytag Einhorn bleibt: Kreidespur mit Hufen und Pfoten, Tattoos, Zauberspiegel');
+    const pt=await q.evaluate(()=>document.body.innerText);
+    ok(/Alle da\? Dann das Fernrohr aufwecken\./.test(pt) && !EINHORN.test(pt), 'Party Piraten, Schritt „Partytag“: Sätze der Piraten auf dem Bildschirm');
+    await q.goto(B+'bereit.html?thema=piraten'); await q.waitForFunction(()=>/Fernrohr starten/.test(document.getElementById('los').textContent), null, {timeout:8000}).catch(()=>{}); await q.waitForTimeout(300);
+    const st=await q.evaluate(()=>document.body.innerText);
+    ok(/Alle da\? Dann das Fernrohr aufwecken\./.test(st) && /Stationen aufbauen/.test(st) && !EINHORN.test(st), 'Startklar Piraten: dieselben Sätze wie die Party, nichts vom Einhorn');
+    await q.context().close();
+  }
+
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

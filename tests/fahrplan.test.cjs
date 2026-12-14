@@ -5,7 +5,10 @@ const { chromium } = require('playwright');
 let f=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHLER ')+t); if(!b) f++; };
 const B='http://localhost:8765/app/';
 const d=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
-const wahl={schritt:5,paket:'ganz',nr:[1,2,3,4,5,6,7,8],erster:'2026-12-01',letzter:'2026-12-24',eigene:{}};
+// Zeitplan immer in der Zukunft (ab in 10 Tagen): Mit festen Tagen im Dezember 2026 hing die „nächste Geschichte“ vom Tag des Testlaufs ab
+// (ab 12.12.2026 Geschichte 5 statt 4, Test rot auf jedem PR).
+const tagIso=n=>{ const d=new Date(Date.now()+n*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const wahl={schritt:5,paket:'ganz',nr:[1,2,3,4,5,6,7,8],erster:tagIso(10),letzter:tagIso(33),eigene:{}};
 const party={format:1,thema:'einhorn',kind:{name:'emma',alter:5},datum:d,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}};
 const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 1',strecke:1200,stand:'x',stationen:[{lat:53.5,lng:9.9,name:'Haustür'},{lat:53.501,lng:9.901,name:'Ecke'}]};
 

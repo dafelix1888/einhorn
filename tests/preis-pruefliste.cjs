@@ -22,7 +22,7 @@ function daten(){
   const wichtel=mat.artikel.filter(a=>!a.aus).map(a=>({ thema:'wichtel', id:a.id, name:a.name, preis:a.preis??null, packung:null,
     link:WK.link(a), suche:!a.asin, geschaetzt:!!a.geschaetzt, verfuegbar:a.verfuegbar!==false, nr:a.nr }));
 
-  // Einhorn Komplett-Kauf (UNICORN-275, Entwurf): neue Artikel ohne Link, als Suche. Summe für 10 Kinder: je Artikel so viele Packungen wie nötig.
+  // Einhorn Komplett-Kauf (UNICORN-275, Entwurf): neue Artikel (von Felix gewählt, 13.12.). Summe für 10 Kinder: je Artikel so viele Packungen wie nötig.
   const K=(tour.material||{}).kauf||{}, neu=K.neu||[];
   const einhornKauf=neu.map(u=>({ thema:'einhorn-kauf', id:u.id, name:u.name, preis:u.preis??null, packung:u.packung??null,
     link:u.asin?'https://www.amazon.de/dp/'+u.asin:'https://www.amazon.de/s?k='+encodeURIComponent(u.suche||u.name).replace(/%20/g,'+'), suche:!u.asin, geschaetzt:!!u.geschaetzt, verfuegbar:u.verfuegbar!==false }));

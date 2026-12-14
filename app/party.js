@@ -105,7 +105,7 @@
   function aufgaben(p, tour, pl){
     if(tour) materialListen(p, tour);
     var draussen=p.ort!=='drinnen', v=variante(p), route=!!(pl && pl.stationen && pl.stationen.length), t=p.thema;
-    var erledigt=Object.assign({}, p.erledigt||{}), probe=probeStand(p, pl), selbstAufbau=draussen && !p.vorausgeher, vs=tourVersatz(p), tourDauer=dauer(p, pl, tour), pack=tour && tour.vorbereitung ? packStand(p, tour) : null;
+    var erledigt=Object.assign({}, p.erledigt||{}), probe=probeStand(p, pl), selbstAufbau=draussen && !p.vorausgeher, spur=draussen && v!=='c' && !!kreidespur(tour), vs=tourVersatz(p), tourDauer=dauer(p, pl, tour), pack=tour && tour.vorbereitung ? packStand(p, tour) : null;
     if(draussen) erledigt.probelauf=probe.gelaufen;   // alter Haken „Generalprobe am Vortag“ zählt, geänderte Route nicht (UNICORN-76)
     // Namens-Sätze gibt es nur mit Server (Konto) und Vornamen
     var name=p.kind && p.kind.name ? String(p.kind.name) : '', mitNamen=!!(name && root.Konto && root.Konto.aktiv && root.Konto.aktiv() && namenStimme(tour));
@@ -137,19 +137,19 @@
         text:(mitNamen?'Zuerst lernt '+figur(tour)+' den Namen: Er sagt „'+name+'“ an der Haustür, beim Schatz und zum Abschied. Dann ':'')+(mitNamen?'f':'F')+'ünf Minuten im WLAN: Stimmen laden, Ton'+(draussen?', GPS':'')+' und Akku prüfen.'+wetter, knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         // „Funkel kennt …“ (UNICORN-33) steht sichtbar im Ablauf, zählt aber nicht für den Haken des Schritts (Extra, später bezahlt)
         teile:(mitNamen?[{id:'namen', titel:''+figur(tour)+' kennt '+name, text:'Einmal einsprechen und anhören', extra:true}]:[]).concat([{id:'geraet', titel:'Tablet ist startklar'}])},
-      {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', draussen&&v!=='c'?'Kreidespur':'', p.vorausgeher?'Vorausgeher':'', geraet(tour, 'kurz')+' starten'].filter(Boolean).join(', '),
-        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch und legt in jedem Raum alles bereit.', 'Am Partytag:', draussen&&v!=='c'?(selbstAufbau?'Eineinhalb Stunden vor dem Tourstart die Kreidespur malen, danach die Stationen aufbauen.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):'', p.vorausgeher?'20 Minuten vor dem Tourstart geht der Vorausgeher los.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und '+geraet(tour, 'den')+' aufwecken.':'alle zusammenholen und den Zauberspiegel aufwecken.')].filter(Boolean).join(' '),
+      {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', spur?'Kreidespur':'', p.vorausgeher?'Vorausgeher':'', geraet(tour, 'kurz')+' starten'].filter(Boolean).join(', '),
+        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch und legt in jedem Raum alles bereit.', 'Am Partytag:', spur?(selbstAufbau?'Eineinhalb Stunden vor dem Tourstart die Kreidespur malen, danach die Stationen aufbauen.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):(selbstAufbau?'Gut eine Stunde vor dem Tourstart baut ihr die Stationen auf.':''), p.vorausgeher?'20 Minuten vor dem Tourstart geht der Vorausgeher los.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und '+geraet(tour, 'den')+' aufwecken.':'alle zusammenholen und '+geraet(tour, 'den')+' aufwecken.')].filter(Boolean).join(' '),
         knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         teile:[
           draussen ? null : {id:'generalprobe', titel:'Generalprobe', text:'Einmal durchspielen, Räume prüfen', vortag:true, extra:true},
           pack && pack.noetig ? {id:'packen', titel:'Taschen packen', text:'Nach der Packliste unten, Station für Station. '+pack.gepackt+' von '+pack.noetig+' nötigen gepackt.', vortag:true, erkannt:pack.gepackt>=pack.noetig} : null,
           {id:'gaeste', minuten:0, titel:'Gäste kommen', text:'Ankommen, Geschenke, kurz spielen.', extra:true, info:true},
-          draussen && v!=='c' ? {id:'kreide', minuten:vs+(selbstAufbau?-90:-60), titel:'Kreidespur malen', text:kreideText(pl)} : null,
+          spur ? {id:'kreide', minuten:vs+(selbstAufbau?-90:-60), titel:'Kreidespur malen', text:kreideText(pl, tour)} : null,
           p.vorausgeher ? {id:'vorausgeher', minuten:vs-20, titel:'Vorausgeher startet', text:'Mit der Tasche vorgehen und die Stationen 2 bis 7 aufbauen.'} : null,
           // Ohne Vorausgeher baut ihr selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
           selbstAufbau ? {id:'aufbau', minuten:vs-75, titel:'Stationen aufbauen', text:'Mit der Tasche die Stationen 2 bis 7 aufbauen. Die Schatzkiste bleibt bei euch.', link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
           {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:'Schatz und Urkunden', text:'Zu Hause: Schatz verteilen, jedes Kind bekommt seine Urkunde.', extra:true, info:true},
-          {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:'Tattoos verteilen, dann '+geraet(tour, 'den')+' aufwecken.'}
+          {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:tagText(tour, 'start')}
         ].filter(Boolean).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); })}
     ];
     // Material-Weg (UNICORN-276, HPM-2 F4): „Ganz digital“ hat keinen Schritt „Material besorgen“; ohne Bastel-Aufgaben bleibt nur das Drucken.
@@ -318,10 +318,20 @@
     m=Math.round(m/10)*10; var lang=m>150, malen=lang?100:m;
     return {meter:m, minuten:Math.max(10, Math.round(malen/6/5)*5), lang:lang};
   }
-  function kreideText(pl){
-    var k=kreide(pl); if(!k) return 'Von der Haustür bis Station 2: Hufe, dann kleine Pfoten.';
-    return k.lang ? 'Bis Station 2 sind es ca. '+k.meter+' m. Mal nur die letzten 100 m davor, das dauert etwa '+k.minuten+' Minuten. Bis dahin führt der Spiegel.'
-                  : 'Von der Haustür bis Station 2, ca. '+k.meter+' m, etwa '+k.minuten+' Minuten: Hufe, dann kleine Pfoten.';
+  // Partytag je Abenteuer (UNICORN-246): `partytag: {kreidespur, start}` im Thema. `kreidespur: false` = keine Spur von der Haustür
+  // (Piraten, Dino, Drache: Die Kreide gehört dort zu Station 2 und steht in der Packliste), sonst das Motiv der Spur als Text.
+  // `start` ist der Satz zum Tourstart. Ohne Angabe wie beim Einhorn: Hufe und Pfoten, Tattoos verteilen.
+  function partytag(tour){ return (tour && tour.partytag) || {}; }
+  function kreidespur(tour){ var k=partytag(tour).kreidespur; return k===false ? '' : (typeof k==='string' && k ? k : 'Hufe, dann kleine Pfoten'); }
+  function tagText(tour, schluessel){
+    var s=partytag(tour)[schluessel];
+    if(typeof s==='string' && s) return s;
+    return {start:'Tattoos verteilen, dann '+geraet(tour, 'den')+' aufwecken.'}[schluessel] || '';
+  }
+  function kreideText(pl, tour){
+    var k=kreide(pl), motiv=kreidespur(tour) || 'Hufe, dann kleine Pfoten'; if(!k) return 'Von der Haustür bis Station 2: '+motiv+'.';
+    return k.lang ? 'Bis Station 2 sind es ca. '+k.meter+' m. Mal nur die letzten 100 m davor, das dauert etwa '+k.minuten+' Minuten. Bis dahin führt '+geraet(tour, 'der')+'.'
+                  : 'Von der Haustür bis Station 2, ca. '+k.meter+' m, etwa '+k.minuten+' Minuten: '+motiv+'.';
   }
   // Nur ein Erwachsener bei der Gruppe, solange der Vorausgeher unterwegs ist (UNICORN-89)
   function einerBeiGruppe(p){ return !!(p && p.ort!=='drinnen' && p.vorausgeher && (p.helfer||2)<=2); }

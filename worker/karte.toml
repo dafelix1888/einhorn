@@ -1,9 +1,20 @@
 # Karte: Zwischenstation für Photon, Nominatim, Overpass und Open-Meteo (siehe karte.js).
+# Dazu der Zeitplan „Supabase wach halten“ (UNICORN-301, siehe wach.js): einmal am Tag, zweiter Weg neben der GitHub Action.
 # Bereitgestellt von .github/workflows/cloudflare.yml; Adresse steht in app/config.json bei "kartenUrl".
 name = "schnitzeljagd-karte"
 main = "karte.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
 
+# Zeiten in UTC. Die GitHub Action fragt um 4:23 Uhr, der Worker um 16:17 Uhr: so liegt nie ein ganzer Tag ohne Abfrage dazwischen.
+[triggers]
+crons = ["17 16 * * *"]
+
+[observability]
+enabled = true
+
 [vars]
 ERLAUBTE_URSPRUENGE = "https://schatzweg.de,https://www.schatzweg.de,https://dafelix1888.github.io,https://schnitzeljagd-app.schatzsuche-app.workers.dev,http://localhost:8765"
+# Öffentlich, wie in app/konto.js (kein Secret). tests/wach-worker.test.cjs hält beide gleich.
+SUPABASE_URL = "https://fsqnzmwuojngopffcxso.supabase.co"
+SUPABASE_KEY = "sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku"

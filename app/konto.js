@@ -489,6 +489,10 @@
   function melden(t){ try{ root.dispatchEvent(new CustomEvent('konto', {detail:t})); }catch(e){} }
 
   var dlg=null;
+  // Figur oben im Fenster, je Abenteuer dasselbe Bild wie `heldBild` in themen/index.json (UNICORN-246).
+  // Ohne Eintrag (Wichtel) bleibt der Kreis weg. Test: tests/konto-held.test.cjs.
+  var HELD={einhorn:'themen/einhorn/figuren/funkel.svg', piraten:'themen/piraten/figuren/kringel.webp',
+    dino:'themen/bald/figuren/professorin.svg', ritter:'themen/bald/figuren/drache.svg'};
   function fenster(thema, opt){
     opt=opt||{}; bereichOffen=false;
     stilEinmal(); aktuellesThema=thema;
@@ -498,7 +502,7 @@
       teilen:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg>',
       brief:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
       haken:'<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'};
-    var held=thema==='einhorn' ? '<div class="kd-held"><img alt="" src="themen/einhorn/figuren/funkel.svg"></div>' : '';
+    var held=HELD[thema] ? '<div class="kd-held"><img alt="" src="'+HELD[thema]+'"></div>' : '';
     var geschickt=0, WARTEN=60;   // Supabase schickt je Adresse höchstens alle 60 Sekunden einen neuen Code (UNICORN-261)
     // Letzte Code-Anfrage merken (UNICORN-295): Wer binnen 60 Sekunden noch einmal anfragt (Fenster zu und wieder auf),
     // bekommt von Supabase 429. Die erste Mail ist da schon raus, also gleich „Code eingeben“ statt „klemmt“.
