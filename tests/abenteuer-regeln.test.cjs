@@ -14,7 +14,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 // einladung), Vorausgeher, Druck und Weiterleitungen (wichtel-beitrag).
 const SEITEN=['app/index.html','app/landing.html','app/planer.html','app/party.html','app/bereit.html',
   'wichtel/index.html','app/wichtel.html','app/wichtel-feedback.html',
-  'app/impressum.html','app/datenschutz.html','app/abbestellen.html'];
+  'app/impressum.html','app/datenschutz.html','app/abbestellen.html','app/bescheid.html'];   // bescheid: UNICORN-114
 // A1: je Abenteuer Landingpage, Eltern-Bereich, Kinder-Ansicht
 const ABENTEUER={
   einhorn:{landing:'app/landing.html', eltern:'app/planer.html', kinder:'app/spiel.html'},
