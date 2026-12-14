@@ -19,6 +19,9 @@ const SEITEN=['app/index.html','app/landing.html','app/planer.html','app/party.h
 const ABENTEUER={
   einhorn:{landing:'app/landing.html', eltern:'app/planer.html', kinder:'app/spiel.html'},
   wichtel:{landing:'wichtel/index.html', eltern:'app/wichtel.html', kinder:'app/wichtel-kind.html'},
+  // Noch nicht freigeschaltet (Status „bald“): Landingpage kommt von Marketer, bis dahin steht das Ticket in `fehlt`.
+  // Beim Freischalten muss die Landingpage da sein, sonst schlägt A1 an.
+  piraten:{landing:null, fehlt:'MAR-108', eltern:'app/planer.html', kinder:'app/spiel.html', thema:true},   // UNICORN-246
 };
 // Bekannte Abweichungen: Seite, Regel, Ticket. Ist das Ticket erledigt, Zeile löschen.
 const AUSNAHMEN=[
@@ -56,8 +59,23 @@ const themen=JSON.parse(R('app/themen/index.json')).themen.filter(t=>t.status===
 for(const t of themen){
   const a=ABENTEUER[t.id];
   ok(!!a, 'A1: Abenteuer „'+t.id+'“ steht in ABENTEUER');
-  if(a) ok(['landing','eltern','kinder'].every(k=>fs.existsSync(W(a[k]))), 'A1: '+t.id+' hat Landingpage, Eltern-Bereich und Kinder-Ansicht');
+  if(a) ok(['landing','eltern','kinder'].every(k=>a[k] && fs.existsSync(W(a[k]))), 'A1: '+t.id+' hat Landingpage, Eltern-Bereich und Kinder-Ansicht');
 }
+// A1 vor dem Freischalten: eingetragene Abenteuer im Bau haben Eltern-Bereich und Kinder-Ansicht und ihr eigenes Thema;
+// fehlt die Landingpage noch, steht dort das Ticket, das sie baut.
+const alleThemen=JSON.parse(R('app/themen/index.json')).themen;
+for(const [id,a] of Object.entries(ABENTEUER)){
+  const t=alleThemen.find(x=>x.id===id);
+  ok(!!t, 'A1: Abenteuer „'+id+'“ steht in app/themen/index.json');
+  if(!t || t.status==='verfuegbar') continue;
+  ok(['eltern','kinder'].every(k=>fs.existsSync(W(a[k]))), 'A1: '+id+' (im Bau) hat Eltern-Bereich und Kinder-Ansicht');
+  if(a.thema) ok(fs.existsSync(W('app/themen/'+id+'/tour.json')), 'A1: '+id+' (im Bau) hat app/themen/'+id+'/tour.json');
+  ok(a.landing ? fs.existsSync(W(a.landing)) : /^MAR-\d+$/.test(a.fehlt||''), 'A1: '+id+' (im Bau) hat Landingpage oder ein MAR-Ticket dafür'+(a.landing?'':' ('+a.fehlt+')'));
+}
+// Seiten mit Thema: Abenteuer, die die Einhorn-Seiten mit ?thema= nutzen, werden dort ebenfalls geprüft (A5, A6, B1, C3, C4, C7).
+const THEMA_SEITEN=['app/planer.html','app/party.html','app/bereit.html'];
+const geprueft=[...SEITEN];
+for(const [id,a] of Object.entries(ABENTEUER)) if(a.thema) for(const s of THEMA_SEITEN) geprueft.push(s+'?thema='+id);
 
 // 3. Statisch je Seite: C1 basis.css, keine eigenen Farbwerte in :root
 const FARBE=/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i;
@@ -73,7 +91,7 @@ for(const s of SEITEN){
   const b=await chromium.launch();
   const c=await b.newContext({viewport:{width:390,height:844}});
   await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
-  for(const s of SEITEN){
+  for(const s of geprueft){
     const p=await c.newPage();
     await p.goto(B+'/'+s, {waitUntil:'load'}); await p.waitForTimeout(400);
     const r=await p.evaluate(()=>{
@@ -102,7 +120,8 @@ for(const s of SEITEN){
     await p.close();
   }
   // C7 auch auf den Kinder-Ansichten, 375 und 390 px (UNICORN-258: Ring um den Spiegel ragte heraus)
-  for(const t of themen){
+  const kinderThemen=[...new Set([...themen.map(t=>t.id), ...Object.keys(ABENTEUER).filter(id=>ABENTEUER[id].thema)])].map(id=>({id}));
+  for(const t of kinderThemen){
     const k=(ABENTEUER[t.id]||{}).kinder; if(!k) continue;
     for(const w of [375,390]){
       const p=await c.newPage(); await p.setViewportSize({width:w,height:844});

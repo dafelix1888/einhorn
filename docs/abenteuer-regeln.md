@@ -109,6 +109,6 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 
 ## Seiten, für die die Regeln gelten
 
-Eltern-Seiten, Landingpages und Plattform-Seiten stehen in `tests/abenteuer-regeln.test.cjs` in der Liste `SEITEN`. Ein neues Abenteuer trägt dort seine Seiten ein und in `ABENTEUER` seine drei Teile (A1). Seiten für Gäste, den Vorausgeher, den Druck und Weiterleitungen gehören nicht dazu.
+Eltern-Seiten, Landingpages und Plattform-Seiten stehen in `tests/abenteuer-regeln.test.cjs` in der Liste `SEITEN`. Ein neues Abenteuer trägt dort seine Seiten ein und in `ABENTEUER` seine drei Teile (A1). Schon im Bau (Status „bald“) steht es dort; fehlt die Landingpage noch, nennt `fehlt` das MAR-Ticket dafür. Nutzt es die Einhorn-Seiten mit `?thema=` (`thema: true`), laufen Planer, Party und Startklar mit seinem Thema durch dieselben Prüfungen. Seiten für Gäste, den Vorausgeher, den Druck und Weiterleitungen gehören nicht dazu.
 
 Bekannte Abweichungen stehen im Test in der Liste `AUSNAHMEN`, jede mit Ticket-Schlüssel. Ist das Ticket erledigt, fliegt die Zeile raus.
