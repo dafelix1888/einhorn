@@ -30,6 +30,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
 <div class="toast" id="toast" hidden></div>
 <script src="party.js"></script>
 <script src="konto.js"></script>
+<script src="bescheid.js"></script>
 <script>
 // Danke-Seite für Gast-Eltern nach der Party: Urkunde der Hauptfigur fürs eigene Kind, Rückmeldung mit einem Tipp,
 // Weg zur eigenen Party. Gleicher Schlüssel wie die Einladung (?k=…) oder Daten im Link (?e=…).
@@ -76,6 +77,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
       '<div class="wahl">'+[[3,'😍','Super'],[2,'🙂','Gut'],[1,'😐','Geht so']].map(function(w){ return '<button type="button" data-wert="'+w[0]+'" aria-pressed="false"><span aria-hidden="true">'+w[1]+'</span>'+w[2]+'</button>'; }).join('')+'</div></section>';
     h+='<section class="karte selbst"><h2>Selbst feiern?</h2><p>'+esc(titel)+' spielt in eurer eigenen Straße. Route planen geht ohne Anmeldung.</p>'+
       '<a class="knopf mittel" href="'+SELBST+'">Eigene Schatzsuche planen</a></section>';
+    if(window.Bescheid && Bescheid.an()) h+='<section class="karte" id="bescheid">'+Bescheid.karte('danke')+'</section>';   // UNICORN-114
     $('seite').innerHTML=h;
     if(k){ var alt=null; try{ alt=localStorage.getItem('sj.danke.'+k); }catch(x){} if(alt) markieren(alt, true); }
     bild=new Image(); bild.onload=malen; bild.onerror=malen; if(heldBild) bild.src=heldBild; else malen();
