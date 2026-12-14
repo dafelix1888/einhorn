@@ -1,4 +1,4 @@
 # Keine geschützten Dateien mehr (ADR-32, UNICORN-253): Auch Änderungen an .github/ und an den Test-Einstellungen
-# mergt der Ablauf „Mergen“ nach grünen Tests von selbst (mit dem Secret MERGE_TOKEN) und vermerkt sie im Pull Request.
+# mergt der Ablauf „Mergen“ nach grünen Tests von selbst (mit dem Secret MERGE_TOKEN_EINHORN) und vermerkt sie im Pull Request.
 # Diese Datei bleibt absichtlich ohne Einträge, damit die Regel „main schützen“ kein Review von Code Owners verlangt.
 # Welche Pfade als „Abläufe“ zählen: GESCHUETZT in .github/workflows/mergen.yml.

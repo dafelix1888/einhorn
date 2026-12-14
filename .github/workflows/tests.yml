@@ -2,7 +2,7 @@
 # Eigene Pull Requests gehen danach von selbst live: Sind die Tests grün, mergt der Ablauf mergen.yml per Squash
 # und stößt die Veröffentlichung an (AM-2, ADR-27). Seit UNICORN-160 steht das Mergen NICHT mehr hier, weil ein
 # Pull Request diese Datei in seiner eigenen Fassung ausführt und die Regeln sonst für sich abschalten könnte.
-# mergen.yml läuft immer in der Fassung von main. Diese Datei bekommt keine Schreibrechte und kennt MERGE_TOKEN nicht.
+# mergen.yml läuft immer in der Fassung von main. Diese Datei bekommt keine Schreibrechte und kennt MERGE_TOKEN_EINHORN nicht.
 #
 # Actions-Minuten sparen (UNICORN-224, ADR-30):
 # - Kein eigener Lauf mehr bei Push auf main. Der Stand wurde schon am Pull Request geprüft; nach dem Merge prüft die

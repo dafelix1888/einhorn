@@ -9,11 +9,11 @@
 #
 # Seit ADR-32 (UNICORN-253) mergen auch Änderungen an den Abläufen (.github/) und an den Test-Einstellungen von selbst.
 # GitHub lässt den Standard-Schlüssel solche Pull Requests nicht mergen, darum nimmt der Job dafür das Secret
-# MERGE_TOKEN (eigener Schlüssel von Felix, nur dieses Repo, Rechte Contents, Pull requests, Workflows).
+# MERGE_TOKEN_EINHORN (eigener Schlüssel von Felix, nur dieses Repo, Rechte Contents, Pull requests, Workflows).
 # Ausgleich statt Felix' Klick: Der Job schreibt „geänderte Abläufe: …“ in den Pull Request; Security sieht diese
 # Änderungen im Monats-Screening nachträglich durch.
-# Fehlt MERGE_TOKEN oder klappt der Merge damit nicht, bleibt es wie früher: Label „felix“ und ein Hinweis, Felix mergt.
-# Zurück zum alten Schutz geht es jederzeit ohne Code: das Secret MERGE_TOKEN löschen
+# Fehlt MERGE_TOKEN_EINHORN oder klappt der Merge damit nicht, bleibt es wie früher: Label „felix“ und ein Hinweis, Felix mergt.
+# Zurück zum alten Schutz geht es jederzeit ohne Code: das Secret MERGE_TOKEN_EINHORN löschen
 # (Settings → Secrets and variables → Actions). Dann mergt wieder nur Felix solche Pull Requests.
 name: Mergen
 on:
@@ -46,7 +46,7 @@ jobs:
         id: pruefen
         env:
           # Nur „true“ oder „false“, nie der Schlüssel selbst.
-          HAT_SCHLUESSEL: ${{ secrets.MERGE_TOKEN != '' }}
+          HAT_SCHLUESSEL: ${{ secrets.MERGE_TOKEN_EINHORN != '' }}
         run: |
           set -euo pipefail
           PR="${PR_AUS_LAUF:-}"
@@ -76,7 +76,7 @@ jobs:
               echo "geschuetzt<<ENDE"; echo "$TREFFER"; echo "ENDE"
             } >> "$GITHUB_OUTPUT"
             if [ "$HAT_SCHLUESSEL" != "true" ]; then
-              echo "MERGE_TOKEN fehlt: kein Selbst-Merge, Felix mergt."
+              echo "MERGE_TOKEN_EINHORN fehlt: kein Selbst-Merge, Felix mergt."
               echo "weiter=felix" >> "$GITHUB_OUTPUT"; exit 0
             fi
             echo "ablaeufe=ja" >> "$GITHUB_OUTPUT"
@@ -90,7 +90,7 @@ jobs:
           PR: ${{ steps.pruefen.outputs.pr }}
           ABLAEUFE: ${{ steps.pruefen.outputs.ablaeufe }}
           # Der eigene Schlüssel wird nur genommen, wenn Abläufe oder Test-Einstellungen geändert sind.
-          GH_TOKEN: ${{ steps.pruefen.outputs.ablaeufe == 'ja' && secrets.MERGE_TOKEN || github.token }}
+          GH_TOKEN: ${{ steps.pruefen.outputs.ablaeufe == 'ja' && secrets.MERGE_TOKEN_EINHORN || github.token }}
         run: |
           set -euo pipefail
           # sha: nur genau den getesteten Stand mergen. Commit-Titel = PR-Titel, damit der Ticket-Schlüssel auf main steht.
@@ -99,7 +99,7 @@ jobs:
             -f commit_title="$TITEL (#$PR)" --jq .message; then
             echo "getan=ja" >> "$GITHUB_OUTPUT"
           elif [ "$ABLAEUFE" = "ja" ]; then
-            echo "Merge mit MERGE_TOKEN hat nicht geklappt (abgelaufen oder Rechte fehlen): Felix mergt."
+            echo "Merge mit MERGE_TOKEN_EINHORN hat nicht geklappt (abgelaufen oder Rechte fehlen): Felix mergt."
             echo "getan=felix" >> "$GITHUB_OUTPUT"
           else
             exit 1
@@ -136,7 +136,7 @@ jobs:
           if [ "${SCHON:-0}" = "0" ]; then
             {
               echo "$MARKE"
-              echo "**Nicht von selbst gemergt.** Dieser Pull Request ändert Abläufe oder Test-Einstellungen, und der Schlüssel \`MERGE_TOKEN\` fehlt oder reicht nicht (ADR-32):"
+              echo "**Nicht von selbst gemergt.** Dieser Pull Request ändert Abläufe oder Test-Einstellungen, und der Schlüssel \`MERGE_TOKEN_EINHORN\` fehlt oder reicht nicht (ADR-32):"
               echo
               echo "$TREFFER" | sed 's/^/- `/; s/$/`/'
               echo
@@ -144,7 +144,7 @@ jobs:
             } > "$RUNNER_TEMP/hinweis.md"
             gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/hinweis.md" >/dev/null
           fi
-          echo "### Wartet auf Felix: Abläufe geändert, MERGE_TOKEN fehlt oder reicht nicht (#$PR)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Wartet auf Felix: Abläufe geändert, MERGE_TOKEN_EINHORN fehlt oder reicht nicht (#$PR)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Veröffentlichung anstoßen
         if: steps.merge.outputs.getan == 'ja'
@@ -155,8 +155,8 @@ jobs:
           # Ein Merge durch diesen Workflow löst keine Push-Workflows aus. Darum hier ausdrücklich starten,
           # was ein Push auf main gestartet hätte. Neue Push-Workflows hier nachtragen.
           # Stimmen: gleiche Pfade wie „on.push.paths“ in stimmen.yml (seit UNICORN-48 stehen die Sätze in tour.json).
-          # Ausnahme: Ein Merge mit MERGE_TOKEN zählt wie ein Push von Felix und startet die Push-Workflows selbst.
-          if [ "$ABLAEUFE" = "ja" ]; then echo "Mit MERGE_TOKEN gemergt: Push-Workflows starten von selbst."; exit 0; fi
+          # Ausnahme: Ein Merge mit MERGE_TOKEN_EINHORN zählt wie ein Push von Felix und startet die Push-Workflows selbst.
+          if [ "$ABLAEUFE" = "ja" ]; then echo "Mit MERGE_TOKEN_EINHORN gemergt: Push-Workflows starten von selbst."; exit 0; fi
           gh workflow run cloudflare.yml --repo "$REPO" --ref main
           if grep -qE '^(original\.html$|stimmen/|\.github/workflows/stimmen\.yml$|app/themen/einhorn/tour\.json$|app/spiel\.html$)' "$RUNNER_TEMP/dateien.txt"; then
             gh workflow run stimmen.yml --repo "$REPO" --ref main
