@@ -15,6 +15,7 @@
 # Fehlt MERGE_TOKEN_EINHORN oder klappt der Merge damit nicht, bleibt es wie früher: Label „felix“ und ein Hinweis, Felix mergt.
 # Zurück zum alten Schutz geht es jederzeit ohne Code: das Secret MERGE_TOKEN_EINHORN löschen
 # (Settings → Secrets and variables → Actions). Dann mergt wieder nur Felix solche Pull Requests.
+# Probe am 14.12.2026 (UNICORN-253): Ein Pull Request nur unter .github/ mergt mit MERGE_TOKEN_EINHORN von selbst.
 name: Mergen
 on:
   workflow_run:
