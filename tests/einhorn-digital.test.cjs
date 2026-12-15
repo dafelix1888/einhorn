@@ -2,7 +2,7 @@
 // Geprüft: alle sieben Stationen haben den Block „digital“; kein Text der digitalen Fassung nennt ein Utensil oder
 // eine Bastel-Anweisung (draußen, mit Extra, drinnen; auch Texte für Erwachsene, Stichpunkte und Erzähler-Entwurf);
 // kein Satz für Kinder nennt eine Kiste (gutes Ende ohne Gegenstand, Abnahme Strategist Nr. 1); die Liste der neuen
-// Aufnahmen bleibt klein; Erzähler-Sätze mit Utensil sind gekennzeichnet; der Schalter ist aus, live bleibt alles gleich.
+// Aufnahmen bleibt klein; Erzähler-Sätze mit Utensil sind gekennzeichnet; der Schalter ist an (UNICORN-311), eine Party ohne Wahl bleibt gleich.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const R=path.join(__dirname,'..');
@@ -13,12 +13,12 @@ const tour=JSON.parse(lies('app/themen/einhorn/tour.json'));
 const box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console};
 vm.runInNewContext(lies('app/party.js'), box);
 const Party=box.Party;
-const an=JSON.parse(JSON.stringify(tour)); an.material.an=true;
+const an=tour;
 const P={thema:'einhorn', material:'digital'};
 
 // 1. Form
 const M=tour.material||{}, D=M.digital||{};
-ok(M.an!==true && !Party.materialAn(tour), 'Schalter ist aus: live gilt die heutige Fassung');
+ok(M.an===true && Party.materialAn(tour) && Party.material({thema:'einhorn'}, tour)==='', 'Schalter ist an, eine Party ohne Wahl hat keinen Material-Weg');
 ok(tour.stationen.length===7 && tour.stationen.every(s=>s.digital && typeof s.digital==='object'), 'Alle sieben Stationen haben den Block „digital“');
 ok(Array.isArray(D.utensilien) && D.utensilien.length===0 && Array.isArray(D.basteln) && D.basteln.length===0, 'Digital: Material leer, Basteln leer');
 
@@ -74,15 +74,14 @@ ok(neu.join(' ')==='s0.say s2.say s3.after s4.after s4.vergleich s6.f0 s6.f1 s6.
   ok(!fehlt.length && !form.length, 'Stichpunkte: jede Stelle mit Utensil hat eine digitale Fassung'+(fehlt.length?' · fehlt: '+fehlt.join(', '):'')+(form.length?' · Form: '+form.join(', '):''));
 }
 
-// 6. Im Spiel (Schalter nur im Test eingeschaltet)
+// 6. Im Spiel
 (async()=>{
   const b=await chromium.launch(), pf=[];
   const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i+1)}));
-  async function spiel(party, zustand, schalter){
+  async function spiel(party, zustand){
     const c=await b.newContext({viewport:{width:393,height:852}});
     await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
     await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
-    if(schalter) await c.route(/themen\/einhorn\/tour\.json/, r=>r.fulfill({contentType:'application/json', body:JSON.stringify(an)}));
     const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
     await p.goto(B+'recht.js');
     await p.evaluate(([party, zustand, punkte, speicher])=>{
@@ -97,25 +96,25 @@ ok(neu.join(' ')==='s0.say s2.say s3.after s4.after s4.vergleich s6.f0 s6.f1 s6.
   const dig={material:'digital'};
   const sagen=async p=>{ await p.evaluate(()=>{ window.LOG=[]; window.__hoer=function(w,k,t){ LOG.push({k:k,t:t}); return true; }; document.getElementById('btn-speak').click(); }); await p.waitForTimeout(500); return (await p.evaluate(()=>window.LOG))[0]||{}; };
   const info=async p=>{ await p.evaluate(()=>{ const k=document.getElementById('btn-info'); if(k.getAttribute('aria-expanded')!=='true') k.click(); }); await p.waitForTimeout(200); return p.evaluate(()=>document.getElementById('jetzt-info').textContent); };
-  let p=await spiel(dig, {idx:2, phase:'scene'}, true);
+  let p=await spiel(dig, {idx:2, phase:'scene'});
   let a=await sagen(p), z=await info(p);
   ok(a.k==='s2.frage.digital' && a.t===tour.stationen[2].digital.say, 'Spiel digital: Station 3 mit eigenem Satz und eigenem Schlüssel (s2.frage.digital)');
   ok(/an den Händen/.test(z) && !UTENSIL.test(z), 'Spiel digital: Stichpunkte für Erwachsene ohne Utensil');
   ok(!UTENSIL.test(await p.evaluate(()=>document.body.innerText)), 'Spiel digital: Bildschirm an Station 3 nennt kein Utensil');
   await p.context().close();
-  p=await spiel(dig, {idx:3, phase:'seek', variante:'c'}, true);
+  p=await spiel(dig, {idx:3, phase:'seek', variante:'c'});
   a=await sagen(p); z=await info(p);
   ok(a.k==='s3.weg' && a.t===tour.stationen[3].seek, 'Spiel digital drinnen: gleicher Satz behält Schlüssel und Aufnahme (s3.weg)');
   ok(z.length>10 && !UTENSIL.test(z), 'Spiel digital drinnen: Stichpunkte ohne Utensil');
   await p.context().close();
-  p=await spiel(dig, {idx:6, phase:'end'}, true);
+  p=await spiel(dig, {idx:6, phase:'end'});
   z=await info(p); const seite=await p.evaluate(()=>document.body.innerText);
   ok(/Urkunde/.test(z) && !/Kiste/.test(z) && !/Kiste|Sticker/.test(seite) && /Macht Fridolins Bau bunt!/.test(seite), 'Spiel digital: Schluss ohne Kiste und ohne Sticker, mit eigener Überschrift (erst den Bau bunt tippen, UNICORN-274)');
   await p.context().close();
-  // Live: Schalter aus, alles wie bisher
-  p=await spiel(dig, {idx:2, phase:'scene'}, false);
+  // Party ohne Wahl: alles wie bisher
+  p=await spiel(null, {idx:2, phase:'scene'});
   a=await sagen(p); z=await info(p);
-  ok(a.k==='s2.frage' && a.t===tour.stationen[2].say && /Seil/.test(z), 'Live (Schalter aus): Satz, Schlüssel und Stichpunkte wie bisher');
+  ok(a.k==='s2.frage' && a.t===tour.stationen[2].say && /Seil/.test(z), 'Party ohne Wahl: Satz, Schlüssel und Stichpunkte wie bisher');
   await p.context().close();
   ok(/erzSatz\(fig, state\.idx, state\.step, matHier\(state\.idx\)==='digital' \? 'a' : state\.variante\)/.test(lies('app/spiel.html')), 'Erzähler: an digitalen Stationen die Sätze der Grundfassung, nicht die für drinnen');
   ok(pf.length===0, 'Keine Seitenfehler'+(pf.length?' · '+pf.join(' | '):''));

@@ -1,5 +1,5 @@
 // Vorschau der Material-Wege (UNICORN-270): Mit „?vorschau=material“ gelten die drei Material-Wege auf diesem Gerät
-// auch bei einem Thema, dessen Schalter noch aus ist (Einhorn), damit man sie vor dem Freischalten anhören und
+// auch bei einem Thema, dessen Schalter noch aus ist (hier: Einhorn mit ausgeschaltetem Schalter; live ist er seit UNICORN-311 an), damit man sie vor dem Freischalten anhören und
 // durchklicken kann. Ohne die Adresse bleibt alles wie bisher; „?vorschau=aus“ beendet die Vorschau.
 // Teil 1 ohne Browser (party.js), Teil 2 mit Browser in Handy-Größe (Planer und Spiel).
 const { chromium } = require('playwright');
@@ -9,6 +9,7 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 const lies=f=>fs.readFileSync(path.join(R,f),'utf8');
 const tourVon=id=>JSON.parse(lies('app/themen/'+id+'/tour.json'));
 const SCHL='sj.vorschau.material';
+const aus=()=>{ const t=tourVon('einhorn'); delete t.material.an; return t; };   // Thema mit drei Fassungen, Schalter noch aus
 function laden(search, lager){
   const box={localStorage:{getItem:k=>(k in lager?lager[k]:null), setItem(k,v){ lager[k]=String(v); }, removeItem(k){ delete lager[k]; }}, location:{href:'http://x/app/planer.html'+search, search}, console, TextEncoder, btoa, atob};
   vm.runInNewContext(lies('app/party.js'), box); return box.Party;
@@ -17,8 +18,8 @@ const p=m=>({format:1, thema:'einhorn', kind:{name:'emma',alter:5}, kinder:8, he
 
 // 1. Ohne Browser
 {
-  const einhorn=tourVon('einhorn');
-  ok(einhorn.material.an!==true, 'Einhorn: Schalter in den Daten ist aus');
+  ok(tourVon('einhorn').material.an===true, 'Einhorn: Schalter in den Daten ist an (UNICORN-311)');
+  const einhorn=aus();
   let lager={}, P=laden('', lager);
   ok(!P.materialAn(einhorn) && !P.materialVorschau() && P.materialWege(p('digital'), einhorn).length===0 && P.material(p('digital'), einhorn)==='', 'Ohne Vorschau: Einhorn wie bisher, keine Karten, eine Wahl in der Party zählt nicht');
   P=laden('?thema=einhorn&vorschau=material', lager);
@@ -41,7 +42,7 @@ const p=m=>({format:1, thema:'einhorn', kind:{name:'emma',alter:5}, kinder:8, he
 // 2. Mit Browser
 (async()=>{
   const br=await chromium.launch();
-  const seite=async()=>{ const c=await br.newContext({viewport:{width:390,height:844}, serviceWorkers:'block'}); const s=await c.newPage(); const f=[]; s.on('pageerror', e=>f.push(String(e))); return {c,s,f}; };
+  const seite=async()=>{ const c=await br.newContext({viewport:{width:390,height:844}, serviceWorkers:'block'}); await c.route(/themen\/einhorn\/tour\.json/, r=>r.fulfill({contentType:'application/json', body:JSON.stringify(aus())})); const s=await c.newPage(); const f=[]; s.on('pageerror', e=>f.push(String(e))); return {c,s,f}; };
   const frage=s=>s.evaluate(async()=>{ const t=await (await fetch('themen/einhorn/tour.json')).json(); return {an:Party.materialAn(t), karten:Party.materialWege({thema:'einhorn', kinder:8, ort:'draussen', einkauf:{}}, t).length}; });
   let {c,s,f}=await seite();
   await s.goto(B+'planer.html?thema=einhorn'); await s.waitForFunction(()=>window.Party);

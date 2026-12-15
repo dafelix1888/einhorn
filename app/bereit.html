@@ -164,7 +164,7 @@
     if(!tour.varianten || !tour.varianten[v]) return;
     e.href=eigen ? 'party.html?thema='+thema+'#so-spielt-ihr' : 'spiel.html?thema='+thema+'#einrichten';
     e.innerHTML=(Erzaehler.gibt(tour)?'<img src="'+esc(Erzaehler.bild(tour, f))+'" alt="">':'')+
-      '<span class="t"><b>So spielt ihr</b><small>'+esc(Spielart.name(tour, v)+(Erzaehler.gibt(tour)?' · '+Erzaehler.kurz(tour, f)+' liest vor':''))+'</small></span><em>ändern</em>';
+      '<span class="t"><b>So spielt ihr</b><small>'+esc(Spielart.name(tour, v)+(party && Party.materialName && Party.material(party, tour)?' · '+Party.materialName(Party.material(party, tour)):'')+(Erzaehler.gibt(tour)?' · '+Erzaehler.kurz(tour, f)+' liest vor':''))+'</small></span><em>ändern</em>';
     e.hidden=false;
   }
   function db(cb){ var rq=indexedDB.open(tour.speicher,1); rq.onupgradeneeded=function(){ rq.result.createObjectStore('clips'); }; rq.onsuccess=function(){ cb(rq.result); }; rq.onerror=function(){ cb(null); }; }

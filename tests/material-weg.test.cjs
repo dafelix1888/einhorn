@@ -26,7 +26,13 @@ for(const id of themen.filter(x=>!mitWahl.includes(x))){
   ok(['digital','gemischt','kauf'].every(m=>bild(party(id,m,{0:'digital'}), t)===ohne) && Party.materialWege(party(id), t).length===0 && Party.materialStationen(party(id,'gemischt'), t).length===0 && JSON.stringify(t)===vorher,
     id+': Schalter aus, Listen und Schritte wie bisher, keine Karten');
 }
-ok(!mitWahl.includes('einhorn'), 'Einhorn (öffentlich): Schalter ist aus');
+ok(mitWahl.includes('einhorn'), 'Einhorn (öffentlich): Schalter ist an (UNICORN-311)');
+// Schon angelegte Party ohne Wahl: Material, Basteln, Packliste und Schritte sind dieselben wie mit ausgeschaltetem Schalter
+for(const ort of ['draussen','drinnen']) for(const ausdrucke of [true,false]){
+  const aus=tourVon('einhorn'); delete aus.material.an;
+  const alt=()=>Object.assign(party('einhorn'),{ort, ausdrucke}), p=alt();
+  ok(bild(p, tourVon('einhorn'))===bild(alt(), aus) && Party.materialWege(p, tourVon('einhorn')).every(w=>!w.an) && !p.material, 'Alte Einhorn-Party ohne Wahl, '+ort+(ausdrucke?'':' mit Extra')+': Listen und Schritte wie bisher, keine Karte vorgewählt');
+}
 
 // 1b. „Packen“ bei „Gemischt“ (zweiter Teil): Zeilen einer digitalen Station fallen weg, der Satz zum Aufbau nennt nur die gekauften Stationen
 for(const id of mitWahl){
@@ -57,6 +63,18 @@ for(const id of mitWahl){
   }
   for(const id of mitWahl) for(const ort of ['draussen','drinnen']) ok(!reihe(id,ort,[2]).concat(reihe(id,ort,[3,6])).some(x=>typeof x!=='string' || /\{(nummern|teile|stationen)\}/.test(x)), id+' '+ort+': kein Platzhalter bleibt in der Packliste stehen');
 }
+// 1d. Einhorn (UNICORN-311): eigene Packliste und eigene Geschenke je Weg, nichts mehr zu basteln, nichts von einer digitalen Station
+{
+  const alt=/bekleb|anmalen|Karton|Zettel|Krepp/;
+  for(const ort of ['draussen','drinnen']) for(const ausdrucke of [true,false]){
+    const st=(m,je)=>{ const t=tourVon('einhorn'), p=Object.assign(party('einhorn',m,je),{ort, ausdrucke}); const l=Party.packStand(p,t).liste; const vb=t.vorbereitung; return {l, gaben:t.gaben.map(g=>g.i+':'+g.was), text:JSON.stringify([l, vb.gemeinsam, vb.variante[Party.variante(p)]||vb.variante.a])}; };
+    const wo=ort+(ausdrucke?'':' mit Extra'), k=st('kauf'), d=st('digital'), nur3=st('gemischt',{0:'digital',1:'digital',2:'kauf',3:'digital',4:'digital',5:'digital',6:'digital'}), nur7=st('gemischt',{0:'digital',1:'digital',2:'digital',3:'digital',4:'digital',5:'digital',6:'kauf'});
+    ok(!alt.test(k.text) && /Graue Box mit Fridolin/.test(k.text) && k.l.gruppen.filter(g=>g.art==='station').length===7 && !/ohne Kauf/.test(k.text), 'Einhorn '+wo+': „Alles kaufen“ packt alle sieben Stationen, nichts Gebasteltes');
+    ok(d.gaben.join()==='ende:Urkunde im Spiegel' && !/Haarreif|Kreide|Karton|Seil/.test(d.text), 'Einhorn '+wo+': „Ganz digital“ nennt nur Tablet, Pause und Urkunde');
+    ok(nur3.l.gruppen.filter(g=>g.art==='station').map(g=>g.s).join()==='3' && !/Kreide|Haarreif|Fridolin/.test(nur3.text) && nur3.gaben.join()==='ende:Urkunde im Spiegel', 'Einhorn '+wo+': „Gemischt“, nur Station 3 gekauft: nur das Seil, zum Schluss die Urkunde');
+    ok(/Bögen der Stationen ohne Kauf/.test(nur7.text) && nur7.gaben.join('|')==='6:Sticker|ende:Schatzkiste', 'Einhorn '+wo+': „Gemischt“, nur Station 7 gekauft: alle Bögen kommen mit, Sticker und Schatzkiste bleiben');
+  }
+}
 ok(mitWahl.length>0, 'Mindestens ein Thema hat die Varianten eingeschaltet: '+mitWahl.join(', '));
 
 // 2. Themen mit Schalter: vollständig, und die Listen folgen der Wahl
@@ -85,9 +103,9 @@ for(const id of mitWahl){
   ok(bild(ohne,t)===bild(party(id),tourVon(id)), id+': Nach allem steht ohne Wahl wieder die Grundfassung da (bestehende Partys bleiben, wie sie sind)');
 }
 
-// 3. Preise: eine Quelle. Die Summe der gekauften Stationen ist der Preis der Karte (am Einhorn mit Preisen, Schalter nur im Test an)
+// 3. Preise: eine Quelle. Die Summe der gekauften Stationen ist der Preis der Karte (am Einhorn mit Preisen)
 {
-  const t=tourVon('einhorn'); t.material.an=true;
+  const t=tourVon('einhorn');
   const p=party('einhorn','gemischt'); p.materialJe=Party.materialJeVoll(p,t);
   const w=Party.materialWege(p,t), st=Party.materialStationen(p,t), summe=st.filter(s=>s.wahl==='kauf').reduce((a,s)=>a+s.plus,0);
   ok(Math.abs(summe-w[1].summe)<0.01 && w[1].summe>0 && w[1].an, 'Preis der Karte „Gemischt“ ist die Summe der gekauften Stationen ('+Math.round(w[1].summe)+' €)');
@@ -190,11 +208,12 @@ for(const id of mitWahl){
     await w.click(); await r.waitForTimeout(350); } }
   ok(zeile && /Alles kaufen/.test(await r.innerText('.spielart-zeile:has(#material-aendern)')) && !(await r.$('.mweg [data-material]')), 'Assistent: Material-Weg kommt aus dem Planer, eine Zeile mit „ändern“ statt der Karten');
   if(zeile){ await r.click('#material-aendern'); await r.waitForTimeout(250); ok(await r.getAttribute('.mweg [data-material="kauf"]','aria-pressed')==='true', 'Assistent: „ändern“ zeigt die drei Karten, die Wahl aus dem Planer ist markiert'); }
-  // Thema mit Schalter aus (Einhorn, öffentlich): Der Planer zeigt keine Auswahl
+  // Einhorn (öffentlich, UNICORN-311): Der Planer zeigt allen die drei Karten, ohne „vorschau=material“
   await r.evaluate(()=>localStorage.clear());
   await r.goto(B+'planer.html?thema=einhorn'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
-  ok(!(await r.isVisible('#sek-material')) && !(await r.$('#material [data-material]')), 'Planer Einhorn (Schalter aus): keine Auswahl, alles wie bisher');
-  ok((await r.innerText('#variante [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Planer Einhorn (Schalter aus): „Dazu braucht ihr“ unverändert');
+  ok(await r.isVisible('#sek-material') && (await r.$$('#material [data-material]')).length===3 && await r.getAttribute('#material [data-material="gemischt"]','aria-pressed')==='true', 'Planer Einhorn: drei Karten, „Gemischt“ ist vorgewählt');
+  await r.click('#material [data-material="digital"]'); await r.waitForTimeout(250);
+  ok(/0 €/.test(await r.innerText('#material [data-material="digital"]')) && await r.getAttribute('#material [data-material="digital"]','aria-pressed')==='true' && !(await r.innerText('#variante [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Planer Einhorn: „Ganz digital“ für 0 €, „Dazu braucht ihr“ folgt der Wahl');
   ok(!fehlerPlaner.length, 'Planer: kein Fehler auf der Seite'+(fehlerPlaner.length?': '+fehlerPlaner[0]:''));
   await c3.close(); await br.close();
   console.log(fehler?fehler+' FEHLER':'Alles ok'); process.exit(fehler?1:0);

@@ -35,7 +35,7 @@ for(const id of themen){
     ok(gleichMit && Party.material({material:'digital'}, tour)==='', id+': Schalter aus, eine Angabe in der Party ändert nichts');
   }
 }
-ok(!Party.materialAn(tourVon('einhorn')), 'Einhorn (öffentlich): Schalter ist aus');
+ok(Party.materialAn(tourVon('einhorn')) && Party.material({thema:'einhorn'}, tourVon('einhorn'))==='', 'Einhorn (öffentlich): Schalter ist an (UNICORN-311), ohne Wahl gilt die Fassung wie bisher');
 
 // 2. Reihenfolge und Mischung an einer kleinen Tour
 {

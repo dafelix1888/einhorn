@@ -28,10 +28,9 @@ const UT=new RegExp('('+tour.material.woerter.utensil.join('|')+')','i'), u=alle
 ok(!u.length, 'Kein digitaler Satz nennt ein Utensil'+(u.length?' · '+u.map(s=>s.key).join(', '):''));
 ok(tour.erzaehler.nenntUtensil.every(is=>keys.includes('k.s'+is+'.digital')), 'Kakapups hat für jede Stelle aus „nenntUtensil“ einen digitalen Satz');
 
-// 3. Im Spiel (Schalter nur im Test eingeschaltet)
+// 3. Im Spiel
 (async()=>{
   const b=await chromium.launch(), pf=[];
-  const an=JSON.parse(JSON.stringify(tour)); an.material.an=true;
   const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i+1)}));
   async function spiel(party, zustand){
     const c=await b.newContext({viewport:{width:393,height:852}});
@@ -40,7 +39,6 @@ ok(tour.erzaehler.nenntUtensil.every(is=>keys.includes('k.s'+is+'.digital')), 'K
     // Ohne die echten Aufnahmen aus stimmen/pakete (seit 10.12. gibt es die digitalen Sätze dort, UNICORN-270):
     // Welche Aufnahme da ist, legt dieser Test selbst fest (clipDa, clipsImport).
     await c.route(/stimmen\/pakete\/einhorn-index\.json/, r=>r.fulfill({contentType:'application/json', body:'{}'}));
-    await c.route(/themen\/einhorn\/tour\.json/, r=>r.fulfill({contentType:'application/json', body:JSON.stringify(an)}));
     const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
     await p.goto(B+'recht.js');
     await p.evaluate(([party, zustand, punkte, speicher])=>{
