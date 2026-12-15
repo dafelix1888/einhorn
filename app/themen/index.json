@@ -32,6 +32,8 @@
    "cover": "themen/einhorn/cover.svg",
    "farbe": "#7C5BD6",
    "hoerprobe": "themen/einhorn/hoerprobe.mp3",
+   "hoerprobeSek": 21,
+   "box": "Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker",
    "preis": "Kostenlos",
    "tour": "themen/einhorn/tour.json",
    "heldBild": "themen/einhorn/figuren/funkel.svg"

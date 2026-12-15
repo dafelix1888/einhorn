@@ -340,6 +340,11 @@ a.fp:hover{background:var(--hover);color:var(--text)}
   function genitiv(n){ return Party.genitiv(n); }
   function partyName(pa){ var n=pa.kind && pa.kind.name ? pa.kind.name.charAt(0).toUpperCase()+pa.kind.name.slice(1) : ''; return n ? genitiv(n)+' Party' : 'Eure Party'; }
   function countdown(pa){ var t=Party.tageBis(pa); return t==null?'':t>1?'in '+t+' Tagen':t===1?'morgen':t===0?'heute':'vorbei'; }
+  // „Das Tablet wird zum sprechenden Zauberspiegel: Er“ · „zum sprechenden Fernrohr: Es“ · „zur sprechenden Lupe: Sie“ (UNICORN-267)
+  function tabletWird(tour){
+    var art=Party.geraet(tour,'der').split(' ')[0];
+    return 'Das Tablet wird '+(art==='die'?'zur':'zum')+' sprechenden '+Party.geraet(tour)+': '+({die:'Sie',das:'Es'}[art]||'Er');
+  }
   function ortText(t){ return t.orte.map(function(o){ return o==='draussen'?'draußen':'drinnen'; }).join(' & '); }
 
   // ---------- Charaktere ----------
@@ -406,7 +411,8 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     }
     var t=THEMEN.filter(function(x){ return plan(x.id); })[0];
     if(!t){
-      var e=THEMEN.filter(verfuegbar).filter(hatTour)[0];
+      var offen=THEMEN.filter(verfuegbar).filter(hatTour), hier=(location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1];
+      var e=offen.filter(function(x){ return x.id===hier; })[0] || offen[0];   // auf der Detailseite das Abenteuer, das gerade offen ist (UNICORN-267)
       return '<h2>Eure nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
         '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Name, Datum und Kinderzahl eingeben, dann die Route ab eurer Haustür. In rund 15 Minuten steht der Plan.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Party planen</a></div></div>';
     }
@@ -561,7 +567,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
         '<section class="buehne" data-welt="'+t.id+'" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
         (t.preis?'<span class="frei">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
         '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+ziel(t.id)+'">'+(pa2?'Zur Party':'Party planen')+'</a>'+
-        (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, 21 Sek.</span>':'')+'</div></div></section>'+
+        (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, '+(t.hoerprobeSek||21)+' Sek.</span>':'')+'</div></div></section>'+
         '<div class="fp-karte solo">'+fahrplan(t)+'</div>';
     }
     // Weitere spielbare Abenteuer (Wichtel, UNICORN-183) kompakt darunter, mit Stand; ein Tipp führt hinein.
@@ -608,11 +614,11 @@ a.fp:hover{background:var(--hover);color:var(--text)}
         (party(id)?'':'<button class="pille'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>')+   // UNICORN-252: wer eine Party plant, braucht kein Merken
 
       '</div>';
-    h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. Das Tablet wird zum sprechenden Zauberspiegel: Er erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
+    h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
       '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span><span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
       (tour?'<span class="fakt">ca. 90 min Vorbereitung</span><span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
-      (t.hoerprobe?'<div class="probe"><img src="'+t.cover+'" alt=""><div><b>Hörprobe: '+esc(t.held)+' stellt sich vor</b><span>Der Anfang der Geschichte · 21 Sek.</span></div><button class="gross klein" id="probe" aria-label="Hörprobe abspielen">'+PLAY+'</button></div>':'')+
+      (t.hoerprobe?'<div class="probe"><img src="'+t.cover+'" alt=""><div><b>Hörprobe: '+esc(t.held)+' stellt sich vor</b><span>Der Anfang der Geschichte · '+(t.hoerprobeSek||21)+' Sek.</span></div><button class="gross klein" id="probe" aria-label="Hörprobe abspielen">'+PLAY+'</button></div>':'')+
       '</section>';
     if(tour){
       var plan0=tour.zeitplan.stationen;
@@ -635,7 +641,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
         var info=x.zuHause?'hat man meist zu Hause':!x.asin?'':x.preis==null?'gerade nicht lieferbar':x.summe==null?'':(x.packungen>1?x.packungen+' Packungen':'1 Packung')+(x.packung>1?' à '+x.packung:'')+' · '+Party.euro(x.summe);
         return '<div class="ding"><div><b>'+esc(x.name)+'</b><span>'+esc(x.menge+'× · '+x.wann)+(info?' · '+esc(info):'')+'</span>'+(x.hinweis?'<span class="ding-hinweis'+(x.asin&&!x.lieferbar?' warn':'')+'">'+esc(x.hinweis)+'</span>':'')+'</div>'+(x.link?'<a class="pille" href="'+esc(x.link)+'" target="_blank" rel="sponsored noopener">Ansehen'+Partner.stern(x.link)+'</a>':'')+'</div>';
       }).join('')+'</div>'+
-      '<div class="paket"><div><b>Alles in einer Box</b><span>Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker für '+tour.kinder.standard+' Kinder.</span></div><button class="pille" disabled>Bald im Shop</button></div>'+
+      (t.box?'<div class="paket"><div><b>Alles in einer Box</b><span>'+esc(t.box)+' für '+tour.kinder.standard+' Kinder.</span></div><button class="pille" disabled>Bald im Shop</button></div>':'')+
       (Partner.an()?'<p class="hinweis-klein" data-partner-hinweis>'+esc(Partner.satz())+'</p>':'')+'</section>';
       h+='<section class="abschnitt-d"><h2>So könnt ihr spielen</h2><div class="ausruestung">'+['a','c'].filter(function(k){ return tour.varianten[k]; }).map(function(k){ var v=tour.varianten[k]; return '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(v.bild||k)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>'+esc(v.name)+'</b><span>'+esc(v.kurz)+'</span></div></div>'; }).join('')+
         (tour.extra ? '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(tour.extra.bild)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>Extra: '+esc(tour.extra.titel)+'</b><span>'+esc(tour.extra.text)+'</span></div></div>' : '')+'</div></section>';
