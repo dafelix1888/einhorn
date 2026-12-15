@@ -30,7 +30,7 @@ ok(V.stellen.every(s=>s.varianten.length>=2 && s.varianten.length<=3), 'Piraten:
 ok(V.stellen.every(s=>s.varianten.every(t=>!/\b(Held|Heldin|Helfer|Helferin|Junge|Mädchen|lieber|liebe|Einhorn|Regenbogen|Funkel|Pirat|Matrose)\b/.test(t))), 'Piraten: neutral, nichts vom Einhorn');
 ok(V.alter && V.alter.varianten.every(t=>t.includes('{alter}') && !t.includes('{name}')), 'Piraten: Alters-Satz ohne Namen');
 ok(/Kringel/.test(V.wer||''), 'Piraten: „wer“ beschreibt Käpt’n Kringel');
-ok(V.stimme===undefined, 'Piraten: noch ohne Stimme (kommt mit neuem Guthaben)');
+ok(V.stimme===undefined, 'Piraten: noch ohne Stimme (kommt, sobald die Edge Function „namen“ eingespielt ist)');
 const b=K.bilden(V,{name:'Emma',alter:6});
 ok(b.gruss.zeigen.includes('Emma') && b.alter.sprechen.includes('sechs'), 'Piraten: Sätze mit Name und Alter bilden');
 

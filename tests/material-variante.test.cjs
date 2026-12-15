@@ -102,10 +102,12 @@ for(const id of themen){
   const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i+1)}));
   async function spiel(thema, party, zustand, opt){
     opt=opt||{};
-    const c=await b.newContext({viewport:{width:393,height:852}});
+    const c=await b.newContext({viewport:{width:393,height:852}, serviceWorkers:opt.ohnePaket?'block':'allow'});
     await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; window.SPK=0;
       try{ SpeechSynthesis.prototype.speak=function(u){ window.SPK++; setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
     await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    // Thema ohne Stimmen-Paket nachstellen (Piraten haben seit UNICORN-266 eigene Aufnahmen)
+    if(opt.ohnePaket) await c.route(/themen\/piraten\/tour\.json/, r=>{ const o=JSON.parse(JSON.stringify(tour)); delete o.stimmen.pakete; r.fulfill({contentType:'application/json', body:JSON.stringify(o)}); });
     const p=await c.newPage(); p.on('pageerror', e=>pf.push(thema+': '+e.message));
     await p.goto(B+'recht.js');
     await p.evaluate(([thema, party, zustand, punkte, speicher, clip])=>{
@@ -165,13 +167,22 @@ for(const id of themen){
   await p.context().close();
 
   // 5e. Sprecher: Satz der Variante ohne Aufnahme wird nur gezeigt, sobald das Thema Aufnahmen hat
-  p=await spiel('piraten', {material:'digital'}, {idx:1, phase:'seek'}, {echt:true, clip:true});
+  p=await spiel('piraten', {material:'digital'}, {idx:1, phase:'seek'}, {echt:true, clip:true, ohnePaket:true});
   await p.evaluate(()=>document.getElementById('btn-speak').click()); await p.waitForTimeout(600);
   ok(await p.evaluate(()=>window.SPK)===0 && await zeigt(p)===s1.digital.seek, 'Sprecher: Satz der Variante ohne Aufnahme wird gezeigt, nicht gesprochen');
   await p.context().close();
-  p=await spiel('piraten', {material:'digital'}, {idx:1, phase:'seek'}, {echt:true});
+  p=await spiel('piraten', {material:'digital'}, {idx:1, phase:'seek'}, {echt:true, ohnePaket:true});
   await p.evaluate(()=>document.getElementById('btn-speak').click()); await p.waitForTimeout(600);
   ok(await p.evaluate(()=>window.SPK)>=1, 'Sprecher: Thema ganz ohne Aufnahmen spricht weiter mit der Computerstimme');
+  await p.context().close();
+  // Piraten mit Paket (UNICORN-266): alle Aufnahmen kommen ins Gerät, Kringel spricht auch den Satz der Variante
+  p=await spiel('piraten', {material:'digital'}, {idx:1, phase:'seek'}, {echt:true});
+  const imGeraet=()=>p.evaluate(sp=>new Promise(f=>{ const rq=indexedDB.open(sp,1); rq.onsuccess=()=>{ const g=rq.result.transaction('clips').objectStore('clips').getAllKeys(); g.onsuccess=()=>{ rq.result.close(); f(g.result); }; }; rq.onerror=()=>f([]); }), tour.speicher);
+  const soll=Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname,'..','stimmen/pakete/piraten-index.json'),'utf8')).basis);
+  let da=[]; for(let n=0; n<30 && da.length<soll.length; n++){ da=await imGeraet(); if(da.length<soll.length) await p.waitForTimeout(500); }
+  ok(soll.length>=42 && soll.every(k=>da.includes(k)), 'Piraten: alle '+soll.length+' Aufnahmen aus dem Paket im Gerät');
+  await p.evaluate(()=>document.getElementById('btn-speak').click()); await p.waitForTimeout(600);
+  ok(await p.evaluate(()=>window.SPK)===0, 'Piraten: Aufnahme statt Computerstimme');
   await p.context().close();
 
   // 5f. Einhorn (öffentlich): Angabe in der Party ändert nichts

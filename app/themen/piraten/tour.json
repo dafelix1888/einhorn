@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "piraten",
- "hinweis": "Piraten-Schatzsuche (UNICORN-246). Teil 1 (UNICORN-262): Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Teil 2 (UNICORN-263): Material, Basteln, Packliste, Druckvorlagen; Amazon-Links und Preise folgen mit der Preis-Prüfung. Noch nicht öffentlich: nur über ?thema=piraten.",
+ "hinweis": "Piraten-Schatzsuche (UNICORN-246). Teil 1 (UNICORN-262): Texte aus docs/piraten/drehbuch-skizze.md, Platzhalter-Bilder. Aufnahmen mit Kringels Stimme seit UNICORN-266 (stimmen/pakete/piraten-basis.json). Teil 2 (UNICORN-263): Material, Basteln, Packliste, Druckvorlagen; Amazon-Links und Preise folgen mit der Preis-Prüfung. Noch nicht öffentlich: nur über ?thema=piraten.",
  "titel": "Käpt’n Kringels Schatz",
  "untertitel": "Eine Piraten-Schatzsuche mit Flaschenpost",
  "kurz": "Käpt’n Kringel hat vergessen, wo sein Schatz liegt. Und seine Schatzkarte ist in sieben Fetzen zerschnippelt! Die Kinder suchen die Fetzen, finden heraus, wer geschnippelt hat, und heben zusammen den Schatz.",
@@ -51,8 +51,13 @@
   }
  },
  "stimmen": {
+  "rollen": "stimmen/rollen-piraten.json",
   "live": {
    "rolle": "kringel"
+  },
+  "pakete": {
+   "basis": "../stimmen/pakete/piraten-basis.json",
+   "index": "../stimmen/pakete/piraten-index.json"
   }
  },
  "figuren": [
@@ -1356,7 +1361,7 @@
  },
  "namenSaetze": {
   "version": 1,
-  "hinweis": "Käpt’n Kringel kennt das Kind (UNICORN-266): nur {name} als Variable, neutral formuliert. Ohne „stimme“ (ElevenLabs-Stimme von Kringel, kommt mit neuem Guthaben) gibt es noch keine Namens-Sätze, die Tour läuft ohne. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
+  "hinweis": "Käpt’n Kringel kennt das Kind (UNICORN-266): nur {name} als Variable, neutral formuliert. Ohne „stimme“ gibt es noch keine Namens-Sätze, die Tour läuft ohne. Eintragen (Kringels voice_id aus stimmen/rollen-piraten.json) erst, wenn die Edge Function „namen“ aus dem Repo eingespielt ist; die alte kennt nur eine Stimme für alle Themen. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
   "wer": "Käpt’n Kringel ist der vergesslichste Pirat der sieben Meere. Er weiß nicht mehr, wo sein Schatz liegt, und die Kinder helfen ihm suchen. Er spricht aus seinem Fernrohr und führt von Station zu Station.",
   "stellen": [
    {

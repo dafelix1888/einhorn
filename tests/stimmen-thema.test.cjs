@@ -31,10 +31,7 @@ const m = /(\d+) Sätze neu, (\d+) Zeichen\. Nicht mehr gebraucht: keine\./.exec
 const texte = pz.map((z) => z.replace(/^\S+\s+\S+\s+/, ''));
 const einmal = texte.filter((t, i) => texte.indexOf(t) === i);      // gleicher Text, gleiche Stimme: nur einmal (UNICORN-266)
 const summe = einmal.reduce((s, t) => s + t.length, 0);
-ok(n.status === 0 && +m[1] === einmal.length && +m[2] === summe && summe > 1000, 'Piraten: Trockenlauf zählt jeden Satz einmal als neu (' + m[1] + ' Sätze, ' + m[2] + ' Zeichen)');
-const sp = /Gleicher Text, nur einmal aufgenommen: (\d+) Sätze, (\d+) Zeichen gespart/.exec(n.stdout) || [];
-ok(+sp[1] === pz.length - einmal.length && +sp[1] >= 3 && +sp[2] === texte.reduce((s, t) => s + t.length, 0) - summe, 'Piraten: Trockenlauf nennt, was das Teilen spart (' + sp[1] + ' Sätze, ' + sp[2] + ' Zeichen)');
-ok(/Noch keine Stimme gewählt für: kringel/.test(n.stdout), 'Piraten: Trockenlauf sagt, dass die Stimme noch fehlt');
+ok(n.status === 0 && +m[1] === 0 && +m[2] === 0, 'Piraten: Aufnahmen passen zu den Texten, nichts neu zu erzeugen (' + m[1] + ' Sätze, ' + m[2] + ' Zeichen)');
 
 // 3b. Fassungen „digital“ und „kauf“ und die „Nein“-Sätze stehen mit in der Liste, mit den Schlüsseln des Spiels (UNICORN-246)
 const schl = pz.map((z) => z.split(/\s+/)[0]);
@@ -46,11 +43,10 @@ ok(neinSoll.length >= 5 && neinSoll.every(([k, t]) => schl.includes(k) && p.stdo
 const spiel = fs.readFileSync(path.join(R, 'app/spiel.html'), 'utf8');
 ok(/function heldSagt\(key, text\)\{ if\(!text \|\| ERZ_REIHE\.length\) return;/.test(spiel) && /nein\\\.\[a-z0-9-\]\+\|zuerst/.test(spiel), 'Spiel: Hauptfigur spricht „Nein“ nur in Themen ohne Erzähler; Pakete nehmen die Schlüssel an');
 
-// 4. Erzeugen ist gesperrt, solange die Stimme fehlt, auch mit Schlüssel; klare Meldungen bei Tippfehlern
-const g = lauf(['--thema', 'piraten'], { ELEVENLABS_API_KEY: 'kein-echter-schluessel' });
+// 4. Paket im Repo; klare Meldungen bei Tippfehlern (Sperre ohne Stimme: Abschnitt 5)
 const stimmeDa = !!rollen.figuren[rollen.standard].voice_id;
-if (!stimmeDa) ok(g.status === 1 && /bisher nur --liste und --neu: Die Stimme fehlt für kringel/.test(g.stderr) && !fs.existsSync(path.join(R, 'stimmen/pakete/piraten-basis.json')), 'Piraten: ohne Stimme bricht der Generator ab, bevor er etwas erzeugt');
-else ok(fs.existsSync(path.join(R, 'stimmen/pakete/piraten-basis.json')) && (tour.stimmen.pakete || {}).basis === '../stimmen/pakete/piraten-basis.json', 'Piraten: Stimme gewählt, Paket liegt im Repo und steht in tour.json');
+const aktuell = () => { const ix = JSON.parse(fs.readFileSync(path.join(R, 'stimmen/pakete/piraten-index.json'), 'utf8')); return schl.every((k) => ix.basis[k]); };
+ok(stimmeDa && (tour.stimmen.pakete || {}).basis === '../stimmen/pakete/piraten-basis.json' && aktuell(), 'Piraten: Stimme gewählt, Paket mit allen Sätzen liegt im Repo und steht in tour.json');
 const u = lauf(['--thema', 'gibtsnicht', '--liste']);
 ok(u.status === 1 && /gibt es nicht/.test(u.stderr), 'Unbekanntes Thema: klare Meldung');
 const o = lauf(['--liste', '--thema']);
@@ -65,7 +61,7 @@ ok(w.status === 1, '--thema nimmt nur einfache Namen');
   const T = fs.mkdtempSync(path.join(os.tmpdir(), 'stimmen-'));
   for (const d of ['stimmen/pakete', 'app/themen/piraten', 'bin']) fs.mkdirSync(path.join(T, d), { recursive: true });
   for (const f of ['stimmen/erzeugen.mjs', 'app/spiel.html', 'app/party.js', 'app/themen/piraten/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
-  const r2 = JSON.parse(JSON.stringify(rollen)); for (const f of Object.values(r2.figuren)) f.voice_id = f.voice_id || 'probe-stimme';
+  const r2 = JSON.parse(JSON.stringify(rollen)); for (const f of Object.values(r2.figuren)) f.voice_id = 'probe-stimme';
   fs.writeFileSync(path.join(T, 'stimmen/rollen-piraten.json'), JSON.stringify(r2));
   // ffmpeg-Attrappe (reicht die Aufnahme durch) und fetch-Attrappe (zählt die Aufrufe, liefert Probe-Daten): nichts geht ins Netz
   fs.writeFileSync(path.join(T, 'bin/ffmpeg'), '#!/bin/sh\ncat\n', { mode: 0o755 });
@@ -77,6 +73,17 @@ globalThis.fetch = async (url, o) => {
 };
 `);
   const probe = () => spawnSync('node', ['--import', path.join(T, 'attrappe.mjs'), 'stimmen/erzeugen.mjs', '--thema', 'piraten'], { cwd: T, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: 'kein-echter-schluessel', GITHUB_ACTIONS: '', PATH: path.join(T, 'bin') + path.delimiter + process.env.PATH }) });
+  // Ohne Stimme bricht der Generator ab, bevor er etwas erzeugt
+  const r0 = JSON.parse(JSON.stringify(r2)); r0.figuren.kringel.voice_id = '';
+  fs.writeFileSync(path.join(T, 'stimmen/rollen-piraten.json'), JSON.stringify(r0));
+  const l0 = probe();
+  ok(l0.status === 1 && /bisher nur --liste und --neu: Die Stimme fehlt für kringel/.test(l0.stderr) && !fs.existsSync(path.join(T, 'abrufe.txt')) && !fs.existsSync(path.join(T, 'stimmen/pakete/piraten-basis.json')), 'Probelauf: ohne Stimme bricht der Generator ab, bevor er etwas erzeugt');
+  const trocken = () => spawnSync('node', ['stimmen/erzeugen.mjs', '--thema', 'piraten', '--neu'], { cwd: T, encoding: 'utf8' }).stdout;
+  ok(/Noch keine Stimme gewählt für: kringel/.test(trocken()), 'Trockenlauf: sagt, dass die Stimme noch fehlt');
+  fs.writeFileSync(path.join(T, 'stimmen/rollen-piraten.json'), JSON.stringify(r2));
+  const tn = trocken(), tm = /(\d+) Sätze neu, (\d+) Zeichen\./.exec(tn) || [], sp = /Gleicher Text, nur einmal aufgenommen: (\d+) Sätze, (\d+) Zeichen gespart/.exec(tn) || [];
+  ok(+tm[1] === einmal.length && +tm[2] === summe && summe > 1000, 'Trockenlauf: zählt jeden Satz einmal als neu (' + tm[1] + ' Sätze, ' + tm[2] + ' Zeichen)');
+  ok(+sp[1] === pz.length - einmal.length && +sp[1] >= 3 && +sp[2] === texte.reduce((z, t) => z + t.length, 0) - summe, 'Trockenlauf: nennt, was das Teilen spart (' + sp[1] + ' Sätze, ' + sp[2] + ' Zeichen)');
   const l1 = probe();
   const abrufe = () => fs.existsSync(path.join(T, 'abrufe.txt')) ? fs.readFileSync(path.join(T, 'abrufe.txt'), 'utf8').split('\n').filter(Boolean) : [];
   const a1 = abrufe();

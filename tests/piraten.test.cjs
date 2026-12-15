@@ -1,5 +1,5 @@
 // Piraten-Schatzsuche, Teil 1 (UNICORN-262, Teil 1 von UNICORN-246): Tour mit 7 Stationen nur aus Inhalten.
-// app/themen/piraten/: Texte aus docs/piraten/drehbuch-skizze.md, gemalte Bilder (UNICORN-265), Computerstimme, noch nicht öffentlich.
+// app/themen/piraten/: Texte aus docs/piraten/drehbuch-skizze.md, gemalte Bilder (UNICORN-265), Aufnahmen mit Kringels Stimme (UNICORN-266), noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; Nachbesserungen von Strategist (4.12.) im Text; Planer, Party, Startklar,
 // Generalprobe und Tour (draußen und drinnen) bis „zu Hause“ ohne Seitenfehler und ohne Einhorn-Wörter.
 // Teil 2 (UNICORN-263): Material, Basteln, Packliste draußen und drinnen, Druckvorlagen nur mit Bild.
@@ -19,7 +19,9 @@ ok(tour.id==='piraten' && tour.stationen.length===7 && tour.stationenAnzahl===7,
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Stationen 3 und 4 Wahl (UNICORN-264), 7 finale, sonst plain');
 ok(tour.appName==='Kringels Fernrohr', 'Das Tablet heißt in der Geschichte „Fernrohr“');
 ok(tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 (Strategist, 4.12.)');
-ok(!tour.stimmen.pakete && !tour.stimmen.datei, 'Keine Aufnahmen: Computerstimme');
+const paket=JSON.parse(lies('stimmen/pakete/piraten-basis.json')), paketIndex=JSON.parse(lies('stimmen/pakete/piraten-index.json'));
+ok(tour.stimmen.pakete.basis==='../stimmen/pakete/piraten-basis.json' && tour.stimmen.pakete.index==='../stimmen/pakete/piraten-index.json' && !tour.stimmen.datei, 'Aufnahmen: Paket und Index stehen in tour.json (UNICORN-266)');
+ok(Object.keys(paket.clips).length>=42 && Object.keys(paket.clips).every(k=>paket.clips[k].b64.length>10000 && paketIndex.basis[k]===paket.clips[k].h), 'Aufnahmen: jede hat Ton und steht mit ihrer Fassung im Index');
 const bilder=lies('app/themen/piraten/bilder.js');
 ok(!/einhorn|funkel/i.test(bilder), 'bilder.js kennt kein Einhorn');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
