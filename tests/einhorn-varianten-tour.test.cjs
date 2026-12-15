@@ -1,6 +1,6 @@
 // Einhorn-Tour je Material-Weg von Station 1 bis zum Schluss durchgespielt (UNICORN-270, Sammelticket; Punkt 3 im Ticket).
 // „Ganz digital“, „Gemischt“ (Stationen abwechselnd) und „Alles kaufen“, je draußen und drinnen, in Handy-Größe und
-// ohne Kamera. Der Schalter ist nur im Test an, live bleibt die heutige Fassung.
+// ohne Kamera. Der Schalter ist an (UNICORN-311); ohne Wahl gilt die Fassung wie bisher.
 // Geprüft: Jede Station wird erreicht und die Tour endet (niemand bleibt hängen); an digitalen Stationen nennt kein
 // Text ein Utensil oder eine Bastel-Anweisung; in „Alles kaufen“ steht keine Bastel-Anweisung; bei „Gemischt“ folgt
 // jede Station ihrer Wahl, und der Schluss folgt der letzten Station (für jedes Thema, party.js); ohne Wahl spielt sich
@@ -39,7 +39,7 @@ const JE={0:'digital',1:'kauf',2:'digital',3:'kauf',4:'digital',5:'kauf',6:'digi
     await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''};
       try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
     await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
-    if(an) await c.route(/themen\/einhorn\/tour\.json/, r=>{ const t=JSON.parse(JSON.stringify(tour)); t.material.an=true; r.fulfill({contentType:'application/json', body:JSON.stringify(t)}); });
+    if(!an) await c.route(/themen\/einhorn\/tour\.json/, r=>{ const t=JSON.parse(JSON.stringify(tour)); delete t.material.an; r.fulfill({contentType:'application/json', body:JSON.stringify(t)}); });
     const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
     await p.goto(B+'recht.js');
     await p.evaluate(([party, ort, punkte, speicher])=>{
@@ -91,7 +91,7 @@ const JE={0:'digital',1:'kauf',2:'digital',3:'kauf',4:'digital',5:'kauf',6:'digi
   for(const ort of ['a','c']){
     const wo=ort==='a' ? 'draußen' : 'drinnen';
 
-    // Ohne Wahl, Schalter aus: die heutige Fassung
+    // Ohne Wahl: die Fassung wie bisher
     const g=L[ort+'.wie'];
     ok(g.ende && g.da.length===7, 'Wie bisher, '+wo+': alle sieben Stationen, Tour endet ('+g.stand+')');
 
@@ -117,7 +117,7 @@ const JE={0:'digital',1:'kauf',2:'digital',3:'kauf',4:'digital',5:'kauf',6:'digi
     ok(!BASTELN_KAUF.test(kauf), 'Gemischt, '+wo+': gekaufte Stationen ohne Bastel-Anweisung'+fund(kauf, BASTELN_KAUF));
   }
 
-  // Wahl in der Party, aber Schalter aus (so ist es live): Die Tour spielt sich wie ohne Wahl
+  // Wahl in der Party, aber Schalter aus (Ersatzweg, falls wir zurück müssen): Die Tour spielt sich wie ohne Wahl
   const live=L.live, grund={a:L['a.wie']};
   const nurLive=zeilen(live).filter(z=>!zeilen(grund.a).includes(z)), nurGrund=zeilen(grund.a).filter(z=>!zeilen(live).includes(z));
   ok(live.ende && !nurLive.length && !nurGrund.length, 'Schalter aus: Auch mit einer Wahl in der Party bleiben alle Texte wie heute'+(nurLive.length||nurGrund.length ? ' · nur mit Wahl: '+nurLive.slice(0,3).join(' | ')+' · nur ohne: '+nurGrund.slice(0,3).join(' | ') : ''));

@@ -54,7 +54,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok((await plan()).stand===PLAN.stand, 'Der Stand der Punkte bleibt unberührt (Spiel behält seine Punkte)');
 
   // --- 3. Überblick: Zeile „So spielt ihr“, die 6 Schritte passen weiter auf einen Bildschirm ---
-  ok(/So spielt ihr/.test(await p.locator('.spiel-zeile').innerText()) && /Draußen · Bruno liest vor/.test(await p.locator('.spiel-zeile').innerText()), 'Überblick: „So spielt ihr: Draußen · Bruno liest vor“');
+  ok(/So spielt ihr/.test(await p.locator('.spiel-zeile').innerText()) && /Draußen · Gemischt · Bruno liest vor/.test(await p.locator('.spiel-zeile').innerText()), 'Überblick: „So spielt ihr: Draußen · Gemischt · Bruno liest vor“');
   ok(await p.locator('.station').count()===6 && await p.locator('.station').last().evaluate(e=>e.getBoundingClientRect().bottom<=window.innerHeight), 'Alle 6 Schritte passen weiter auf einen Bildschirm');
 
   // --- 4. Ansicht „So spielt ihr“: Spielart mit Extra, Erzähler, Ablauf der Tour ---
@@ -73,11 +73,11 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok(/1 von 5/.test(await p.textContent('#einf-zaehler')), '„Kurz erklärt“ öffnet die Einführung schon in der Party');
   await p.keyboard.press('Escape');
   await p.goBack(); await p.waitForSelector('.held');
-  ok(!/#/.test(p.url()) && /Draußen · Rudi liest vor/.test(await p.locator('.spiel-zeile').innerText()), 'Browser-Zurück führt zum Überblick, Zeile zeigt den neuen Stand');
+  ok(!/#/.test(p.url()) && /Draußen · Gemischt · Rudi liest vor/.test(await p.locator('.spiel-zeile').innerText()), 'Browser-Zurück führt zum Überblick, Zeile zeigt den neuen Stand');
 
   // --- 5. Schritte verweisen zur rechten Zeit darauf ---
   await p.click('[data-oeffne="geraet"]'); await p.waitForSelector('#s-geraet');
-  ok(/So spielt ihr: Draußen · Rudi liest vor/.test(await p.locator('#s-geraet .kachel[data-oeffne="spiel"]').innerText()), 'Tablet startklar: Kachel zeigt Spielart und Erzähler');
+  ok(/So spielt ihr: Draußen · Gemischt · Rudi liest vor/.test(await p.locator('#s-geraet .kachel[data-oeffne="spiel"]').innerText()), 'Tablet startklar: Kachel zeigt Spielart und Erzähler');
   ok(/Erzähler schon drin/.test(await p.locator('#teilen').innerText()), 'Link fürs Tablet nennt den Erzähler');
   await p.click('#s-geraet .kachel[data-oeffne="spiel"]'); await p.waitForSelector('#so-spielt-ihr'); ok(true, 'Kachel öffnet „So spielt ihr“');
   await p.goto(B+'party.html?thema=einhorn#s-route'); await p.waitForSelector('#einf-gps');
@@ -87,7 +87,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // --- 6. Startklar: zeigt die Wahl und lädt die Stimme des gewählten Erzählers ---
   await p.goto(B+'bereit.html?thema=einhorn'); await p.waitForSelector('#so-spielt:not([hidden])');
-  ok(/Draußen · Rudi liest vor/.test(await p.locator('#so-spielt').innerText()) && /party\.html\?thema=einhorn#so-spielt-ihr$/.test(await p.getAttribute('#so-spielt','href')), 'Startklar: „So spielt ihr“ mit Weg zum Ändern');
+  ok(/Draußen · Gemischt · Rudi liest vor/.test(await p.locator('#so-spielt').innerText()) && /party\.html\?thema=einhorn#so-spielt-ihr$/.test(await p.getAttribute('#so-spielt','href')), 'Startklar: „So spielt ihr“ mit Weg zum Ändern');
   await p.waitForSelector('#laden');
   const geladen=p.waitForRequest(/einhorn-rudi\.json/, {timeout:20000}).then(()=>true, ()=>false);
   await p.click('#laden');

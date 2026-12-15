@@ -588,6 +588,9 @@
     else if(m==='digital'){ vb.gemeinsam=[]; vb.variante={}; }
     tour.vorbereitung=vb;
     if(Q.gaben) tour.gaben=Q.gaben;
+    // „Gemischt“ (UNICORN-311): Was es an einer Station ohne Kauf nicht gibt, steht auch nicht unter „Was die Kinder bekommen“. Zum Schluss gilt die Wahl der letzten Station.
+    if(m==='gemischt') tour.gaben=(tour.gaben||[]).filter(function(x){ return ks[x.i==='start' ? 0 : x.i==='ende' ? ks.length-1 : x.i]; })
+      .concat(ks[ks.length-1] ? [] : (D.gaben||[]).filter(function(x){ return x.i==='ende'; }));
     return tour;
   }
   // „Gemischt“ je Station ausgefüllt: gespeicherte Wahl, sonst der Vorschlag des Themas (gemischt.stationen[].vor), sonst „kauf“. Ohne Ding zum Kaufen: „digital“.

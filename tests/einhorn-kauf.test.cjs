@@ -1,5 +1,5 @@
-// Einhorn-Tour, Fassung „kauf“ (UNICORN-275, Teil D von UNICORN-270): alles bestellt, nichts gebastelt. Entwurf, Schalter aus.
-// Geprüft: live bleibt alles gleich; in Komplett-Kauf gibt es keine Bastel-Anweisung und nichts Selbstgemachtes; jedes Ding
+// Einhorn-Tour, Fassung „kauf“ (UNICORN-275, Teil D von UNICORN-270): alles bestellt, nichts gebastelt. Schalter an seit UNICORN-311.
+// Geprüft: eine Party ohne Wahl bleibt gleich; in Komplett-Kauf gibt es keine Bastel-Anweisung und nichts Selbstgemachtes; jedes Ding
 // hat einen Artikel oder ist „von zu Hause, ohne Basteln“; neue Artikel hat Felix gewählt (Link, Preis, 13.12.) und sie stehen
 // in der Preis-Prüfliste; die gesprochenen Sätze bleiben, es braucht keine neue Aufnahme.
 const fs=require('fs'), path=require('path'), vm=require('vm');
@@ -10,14 +10,14 @@ const tour=JSON.parse(lies('app/themen/einhorn/tour.json'));
 const box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console};
 vm.runInNewContext(lies('app/party.js'), box);
 const Party=box.Party;
-const an=JSON.parse(JSON.stringify(tour)); an.material.an=true;
+const an=tour;
 const P={thema:'einhorn', material:'kauf'};
 const M=tour.material||{}, K=M.kauf||{}, W=M.woerter||{};
 const re=l=>new RegExp(l.join('|'),'i');
 
-// 1. Live unverändert
-ok(M.an!==true && !Party.materialAn(tour), 'Schalter ist aus: live gilt die heutige Fassung');
-ok(tour.stationen.every((s,i)=>['a','b','c'].every(o=>JSON.stringify(Party.fassung(P, tour, i, o))===JSON.stringify(Party.fassung({thema:'einhorn'}, tour, i, o)))), 'Ohne Schalter ändert „kauf“ keine Station');
+// 1. Party ohne Wahl unverändert
+ok(M.an===true && Party.materialAn(tour), 'Schalter ist an (UNICORN-311)');
+ok(tour.stationen.every((s,i)=>['a','b','c'].every(o=>JSON.stringify(Party.fassung({thema:'einhorn'}, tour, i, o))===JSON.stringify(Object.assign({}, s, (((tour.varianten||{})[o]||{}).st||{})[i]||{})))), 'Ohne Wahl in der Party ändert „kauf“ keine Station');
 ok(tour.utensilien.every(u=>/^u\d+$/.test(u.id)) && tour.utensilien.length===12, 'Material-Liste von heute unverändert: zwölf Artikel, keine neuen darin');
 ok(JSON.stringify(tour.vorbereitung.basteln.map(b=>b.x)).includes('Stickerbogen'), 'Basteln von heute steht noch da (gilt weiter für die Fassung wie bisher)');
 

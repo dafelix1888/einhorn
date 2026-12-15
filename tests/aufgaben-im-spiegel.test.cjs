@@ -1,5 +1,5 @@
 // Aufgaben im Spiegel (UNICORN-274, Teil C von UNICORN-270): Bausteine der Engine für die Fassung „digital“.
-// Geprüft an der Einhorn-Tour im Entwurf (Schalter im Test an, live aus): Spur merken und tippen ohne Malen;
+// Geprüft an der Einhorn-Tour im Entwurf (Schalter seit UNICORN-311 an): Spur merken und tippen ohne Malen;
 // Bogen fangen ohne Kamera (Knopf „Gefunden“ sofort) und mit Kamera ohne Treffer (Knopf kommt von selbst, niemand
 // bleibt hängen); der Farbton wird im Zauberkreis erkannt; die Figur taucht im Finale von selbst auf; der graue Bau
 // wird am Schluss bunt getippt; das Zeichen leuchtet beim Ankommen. Teil 2: Spuren auf dem Weg, Bögen fliegen ein,
@@ -12,8 +12,8 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 const tour=JSON.parse(fs.readFileSync(path.join(R,'app/themen/einhorn/tour.json'),'utf8'));
 const S=tour.stationen, D=tour.material.digital;
 
-// 1. Form: Bausteine stehen nur in der Fassung „digital“, der Schalter ist aus
-ok(tour.material.an!==true, 'Schalter ist aus: live gilt die heutige Fassung');
+// 1. Form: Bausteine stehen nur in der Fassung „digital“
+ok(tour.material.an===true, 'Schalter ist an (UNICORN-311)');
 ok(S[1].digital.fangen.farbe==='rot' && S[5].digital.fangen.farbe==='gruen' && !S[1].fangen && !S[5].fangen, 'Bogen fangen: Station 2 rot, Station 6 grün, nur in „digital“');
 ok(S[6].digital.steps[1].finden.pic==='fuchs' && !S[6].steps.some(x=>x.finden), 'Figur finden: Finale, Schritt 2, nur in „digital“');
 ok(D.spiel.bunt && D.spiel.bunt.pic==='bau' && D.spiel.bunt.teile===7 && !(tour.spiel||{}).bunt, 'Bunt tippen: Schluss, 7 Teile, nur in „digital“');
@@ -30,7 +30,6 @@ ok(D.spiel.urkunde && D.spiel.urkunde.text && D.spiel.urkunde.fuer.length<=17 &&
     await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''};
       try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){} });
     await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
-    if(!opt.aus) await c.route(/themen\/einhorn\/tour\.json/, r=>{ const t=JSON.parse(JSON.stringify(tour)); t.material.an=true; r.fulfill({contentType:'application/json', body:JSON.stringify(t)}); });
     const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
     await p.goto(B+'recht.js');
     await p.evaluate(([party, zustand, punkte, speicher])=>{
@@ -170,16 +169,16 @@ ok(D.spiel.urkunde && D.spiel.urkunde.text && D.spiel.urkunde.fuer.length<=17 &&
   ok((await st(p)).phase==='end' && await p.evaluate(()=>!__zs.state().tipp), 'Danach geht es zum Schluss');
   await p.context().close();
 
-  // 8. Ohne Material-Variante (live): keine neuen Bausteine
-  p=await spiel(null, {idx:1, phase:'scene'}, {aus:true});
+  // 8. Party ohne Wahl (schon vor UNICORN-311 angelegt): keine neuen Bausteine
+  p=await spiel(null, {idx:1, phase:'scene'});
   await tipp(p);
-  ok(await knopf(p)===tour.spiel.farbeGo && await bogenDa(p,'rot'), 'Live (Schalter aus): nach dem Farbrätsel wie bisher, kein „Gefunden“');
+  ok(await knopf(p)===tour.spiel.farbeGo && await bogenDa(p,'rot'), 'Party ohne Wahl: nach dem Farbrätsel wie bisher, kein „Gefunden“');
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=0; state.phase='scene'; state.step=0; __zs.zeigen(); });
-  ok(await p.evaluate(()=>!document.getElementById('mirror-pic').classList.contains('zeichen') && !__zs.spiegel().bunt && !__zs.spiegel().finden), 'Live: kein Zeichen, kein Bunt-Tippen, kein Finden');
+  ok(await p.evaluate(()=>!document.getElementById('mirror-pic').classList.contains('zeichen') && !__zs.spiegel().bunt && !__zs.spiegel().finden), 'Party ohne Wahl: kein Zeichen, kein Bunt-Tippen, kein Finden');
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=1; state.phase='seek'; state.step=0; __zs.zeigen(); });
-  ok(await p.evaluate(()=>document.getElementById('wegspur').hidden && !__zs.spiegel().spuren), 'Live: keine Spuren im Spiegel auf dem Weg');
+  ok(await p.evaluate(()=>document.getElementById('wegspur').hidden && !__zs.spiegel().spuren), 'Party ohne Wahl: keine Spuren im Spiegel auf dem Weg');
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=6; state.phase='scene'; state.step=2; __zs.zeigen(); });
-  ok(await knopf(p)===S[6].steps[2].go && await p.evaluate(()=>!__zs.spiegel().tippen && !__zs.spiegel().fliegen), 'Live: im Finale kein Antippen, Knopf wie bisher');
+  ok(await knopf(p)===S[6].steps[2].go && await p.evaluate(()=>!__zs.spiegel().tippen && !__zs.spiegel().fliegen), 'Party ohne Wahl: im Finale kein Antippen, Knopf wie bisher');
   await p.evaluate(()=>{ const state=__zs.state(); state.idx=6; state.phase='end'; state.step=0; __zs.zeigen(); });
   ok(await knopf(p)==='Heimweg starten' && !(await p.evaluate(()=>__zs.spiegel().urkunde || !!document.querySelector('#mirror-pic .urk-bild'))), 'Live: Schluss mit „Heimweg starten“ wie bisher, keine Urkunde im Spiegel');
   await p.context().close();

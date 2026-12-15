@@ -1560,7 +1560,8 @@
   "ende": 50
  },
  "material": {
-  "hinweis": "Drei Varianten je Schatzsuche (UNICORN-270, Form aus UNICORN-272). Hier steht die Fassung „digital“ als Entwurf (UNICORN-273): nichts kaufen, nichts basteln, die Bögen kommen in den Spiegel. Ohne „an“ bleibt alles wie bisher, live ändert sich nichts. „kauf“ steht als Entwurf (UNICORN-275): alles bestellt, nichts basteln; neue Artikel in „kauf.neu“, noch ohne Link, Preise geschätzt, alle Dinge in „kauf.dinge“. Die Aufgaben im Spiegel mit UNICORN-274, Auswahl und Listen mit UNICORN-276. Neue Sätze brauchen Aufnahmen (UNICORN-266).",
+  "an": true,
+  "hinweis": "Drei Material-Wege je Schatzsuche (UNICORN-270, Form aus UNICORN-272). Seit UNICORN-311 für alle eingeschaltet („an“). Ohne Wahl in der Party gilt die Fassung wie bisher, so laufen schon angelegte Partys weiter. „digital“: nichts kaufen, nichts basteln, die Bögen kommen in den Spiegel. „kauf“: alles bestellt, nichts basteln; zusätzliche Artikel in „kauf.neu“, alle Dinge in „kauf.dinge“. „gemischt“: je Station eins von beiden.",
   "woerter": {
    "utensil": [
     "Haarreif",
@@ -2032,6 +2033,105 @@
       "4.1": "Ich hab auch eine Spur gemacht. Mit meinem Bauch. Hihi."
      }
     }
+   },
+   "packen": {
+    "gemeinsam": [
+     {
+      "t": "Packen: bei der Gruppe",
+      "items": [
+       "Tablet"
+      ]
+     },
+     {
+      "t": "Packen: Pause",
+      "items": [
+       "Wasser, Becher",
+       "Decke"
+      ]
+     }
+    ],
+    "variante": {
+     "a": [
+      {
+       "t": "Am Tag, vor dem Start",
+       "items": [
+        "Nichts aufbauen. Es braucht keinen Vorausgeher."
+       ]
+      }
+     ],
+     "b": [
+      {
+       "t": "Am Tag, vor dem Start",
+       "items": [
+        "Nichts aufbauen. Es braucht keinen Vorausgeher."
+       ]
+      }
+     ],
+     "c": [
+      {
+       "t": "Am Tag",
+       "items": [
+        "Nichts aufbauen. Es braucht keinen Vorausgeher."
+       ]
+      }
+     ]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet oder Handy, startklar"
+      }
+     ],
+     "stationen": [],
+     "mit": [
+      {
+       "x": "Wasser, Becher, Decke"
+      },
+      {
+       "x": "Powerbank fürs Tablet"
+      },
+      {
+       "x": "Wer mag: ein Schatz von zu Hause",
+       "ding": "Wer mag: ein Schatz von zu Hause, zum Beispiel Kuchen oder Süßes"
+      }
+     ]
+    },
+    "c": {
+     "vorher": [
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet oder Handy, startklar"
+      }
+     ],
+     "stationen": [],
+     "mit": [
+      {
+       "x": "Wasser, Becher, Decke"
+      },
+      {
+       "x": "Powerbank fürs Tablet"
+      },
+      {
+       "x": "Wer mag: ein Schatz von zu Hause",
+       "ding": "Wer mag: ein Schatz von zu Hause, zum Beispiel Kuchen oder Süßes"
+      }
+     ]
+    }
+   },
+   "gaben": [
+    {
+     "i": "ende",
+     "was": "Urkunde im Spiegel",
+     "wie": "Kommt, wenn Fridolins Bau bunt ist. Nach der Party ist sie auch im Danke-Link, für jedes Kind zum Speichern.",
+     "art": "Schatz"
+    }
+   ],
+   "braucht": {
+    "a": "Nur das Tablet. Es braucht keinen Vorausgeher",
+    "c": "Nur das Tablet"
    }
   },
   "kauf": {
@@ -2327,6 +2427,730 @@
       ]
      ]
     }
+   },
+   "packen": {
+    "gemeinsam": [
+     {
+      "t": "Packen: bei der Gruppe",
+      "items": [
+       "{kinder} Tattoos und ein feuchter Lappen, für das Ankommen (Station 1)",
+       "{kinder} Haarreifen, die zwei kleinsten Bögen (Station 1)",
+       "Seil (Station 3)",
+       "Sticker, je Kind einer (Station 7)",
+       "Tablet"
+      ]
+     },
+     {
+      "t": "Packen: Bollerwagen oder Küche",
+      "items": [
+       "Regenbogen-Snack in großer Dose: Tomaten, Mandarinen, gelbe Paprika, Gurke, Blaubeeren",
+       "Wasser, Becher",
+       "Picknickdecke, feuchte Tücher"
+      ]
+     }
+    ],
+    "variante": {
+     "a": [
+      {
+       "t": "Packen: Vorausgeher-Tasche",
+       "items": [
+        "Rote Bögen, neben etwas Rotes legen, zum Beispiel Briefkasten oder Blume. Gibt es nichts Rotes, ein rotes Tuch dazulegen (Station 2)",
+        "Gelbe und orange Bögen und die Tüte mit {kinder} Glückssteinen, an einer Stelle verstecken, die auffällt (Station 4)",
+        "Die eine Zaubertafel, in der Nähe verstecken (Station 5)",
+        "Grüne Bögen (Station 6). Die Wolke schläft nur im Spiegel. Wer mag, legt etwas Weißes dazu (Laken, Kissen, Watte)",
+        "Graue Box mit Fridolin, blaue Bögen, buntes Band (Station 7)",
+        {
+         "x": "Bögen der Stationen ohne Kauf, für den ganzen Regenbogen",
+         "s": [
+          7
+         ],
+         "ohne": [
+          1,
+          2,
+          4,
+          6
+         ]
+        },
+        "Schatzkiste mit den Geschenken: bleibt in der Tasche, nicht hinlegen (Station 7)"
+       ]
+      },
+      {
+       "t": "Am Tag, vor dem Start",
+       "items": [
+        {
+         "x": "Kreidespur von der Haustür bis Station 2: Hufe als U, ab der Hälfte Pfoten als Punkte, dazwischen Spirale, Zickzack, Wolke, Pfütze",
+         "s": [
+          2
+         ]
+        },
+        {
+         "x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und baut {stationen} auf",
+         "s": [
+          2,
+          4,
+          5,
+          6,
+          7
+         ]
+        }
+       ]
+      }
+     ],
+     "b": [
+      {
+       "t": "Packen: Vorausgeher-Tasche",
+       "items": [
+        "Rote Bögen, rote Kreide für den Kreidekreis (Station 2)",
+        "Vier bunte Bänder als Schleifen (Blau, Pink, Grün, Rot-Weiß), gelbe und orange Bögen, Tüte mit {kinder} Glückssteinen (Station 4)",
+        "Die eine Zaubertafel, in der Nähe verstecken (Station 5)",
+        "Grüne Bögen (Station 6). Die Wolke schläft nur im Spiegel. Wer mag, legt etwas Weißes dazu (Laken, Kissen, Watte)",
+        "Graue Box mit Fridolin, blaue Bögen, buntes Band (Station 7)",
+        {
+         "x": "Bögen der Stationen ohne Kauf, für den ganzen Regenbogen",
+         "s": [
+          7
+         ],
+         "ohne": [
+          1,
+          2,
+          4,
+          6
+         ]
+        },
+        "Schatzkiste mit den Geschenken: bleibt in der Tasche, nicht hinlegen (Station 7)"
+       ]
+      },
+      {
+       "t": "Am Tag, vor dem Start",
+       "items": [
+        {
+         "x": "Kreidespur von der Haustür bis Station 2: Hufe als U, ab der Hälfte Pfoten als Punkte, dazwischen Spirale, Zickzack, Wolke, Pfütze",
+         "s": [
+          2
+         ]
+        },
+        {
+         "x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und baut {stationen} auf",
+         "s": [
+          2,
+          4,
+          5,
+          6,
+          7
+         ]
+        }
+       ]
+      }
+     ],
+     "c": [
+      {
+       "t": "Packen: Vorausgeher-Tasche",
+       "items": [
+        {
+         "x": "Rote Bögen (Küche)",
+         "s": [
+          2
+         ]
+        },
+        {
+         "x": "Blaues Handtuch als Fluss (Flur)",
+         "s": [
+          3
+         ]
+        },
+        {
+         "x": "Vier Bänder (Blau, Pink, Grün, Rot-Weiß), Schüssel mit den gelben und orangen Bögen und {kinder} Glückssteinen (Treppe)",
+         "s": [
+          4
+         ]
+        },
+        {
+         "x": "Die eine Zaubertafel, im Flur verstecken (Türen)",
+         "s": [
+          5
+         ]
+        },
+        {
+         "x": "Grüne Bögen, Kissen (Kissenberg). Wer mag, legt ein weißes Kissen als Wolke dazu",
+         "s": [
+          6
+         ]
+        },
+        {
+         "x": "Graue Box mit Fridolin, blaue Bögen, buntes Band (Sofa)",
+         "s": [
+          7
+         ]
+        },
+        {
+         "x": "Bögen der Stationen ohne Kauf, für den ganzen Regenbogen",
+         "s": [
+          7
+         ],
+         "ohne": [
+          1,
+          2,
+          4,
+          6
+         ]
+        },
+        {
+         "x": "Schatzkiste mit den Geschenken: bleibt bei dir, nicht hinlegen",
+         "s": [
+          7
+         ]
+        }
+       ]
+      },
+      {
+       "t": "Am Tag",
+       "items": [
+        {
+         "x": "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Einhorn-Prüfung machen",
+         "s": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+         ]
+        },
+        {
+         "x": "Toberaum-Tür zu, wenn der Vorausgeher dort aufbaut",
+         "s": [
+          6,
+          7
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [
+      {
+       "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los",
+       "s": [
+        2,
+        4,
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "x": "Kreidespur bis Station 2",
+       "ding": "Kreide",
+       "s": [
+        2
+       ]
+      },
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet, startklar"
+      }
+     ],
+     "stationen": [
+      {
+       "s": 1,
+       "ort": "Haustür",
+       "wer": "Gruppe",
+       "d": [
+        {
+         "x": "{kinder} Haarreifen",
+         "ding": "{kinder} Haarreifen"
+        },
+        {
+         "x": "{kinder} Tattoos",
+         "ding": "{kinder} Tattoos"
+        },
+        {
+         "x": "2 kleinste Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        }
+       ]
+      },
+      {
+       "s": 2,
+       "ort": "Ecke",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Rote Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        }
+       ]
+      },
+      {
+       "s": 3,
+       "ort": "Übergang",
+       "wer": "Gruppe",
+       "d": [
+        {
+         "x": "Seil",
+         "ding": "Seil für Station 3"
+        }
+       ]
+      },
+      {
+       "s": 4,
+       "ort": "Quatschbilder",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Gelbe + orange Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "{kinder} Glückssteine",
+         "ding": "{kinder} Glückssteine"
+        }
+       ]
+      },
+      {
+       "s": 5,
+       "ort": "Spuren",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "1 Zaubertafel",
+         "ding": "1 Zaubertafel für Station 5"
+        }
+       ]
+      },
+      {
+       "s": 6,
+       "ort": "Wolke",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Grüne Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        }
+       ]
+      },
+      {
+       "s": 7,
+       "ort": "Versteck",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Graue Box mit Fridolin",
+         "ding": "Graue Box"
+        },
+        {
+         "x": "Blaue Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "Buntes Band",
+         "ding": "Buntes Band am Versteck"
+        },
+        {
+         "x": "Schatzkiste mit Geschenken, bleibt in der Tasche",
+         "ding": "Schatzkiste"
+        },
+        {
+         "x": "Sticker, je Kind einer",
+         "ding": "Sticker, je Kind einer"
+        },
+        {
+         "x": "Bögen der Stationen ohne Kauf, für den ganzen Regenbogen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau",
+         "ohne": [
+          1,
+          2,
+          4,
+          6
+         ]
+        }
+       ]
+      }
+     ],
+     "mit": [
+      {
+       "x": "Regenbogen-Snack"
+      },
+      {
+       "x": "Wasser, Becher, Decke"
+      },
+      {
+       "x": "Powerbank fürs Tablet"
+      }
+     ]
+    },
+    "b": {
+     "vorher": [
+      {
+       "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los",
+       "s": [
+        2,
+        4,
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "x": "Kreidespur bis Station 2",
+       "ding": "Kreide",
+       "s": [
+        2
+       ]
+      },
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet, startklar"
+      }
+     ],
+     "stationen": [
+      {
+       "s": 1,
+       "ort": "Haustür",
+       "wer": "Gruppe",
+       "d": [
+        {
+         "x": "{kinder} Haarreifen",
+         "ding": "{kinder} Haarreifen"
+        },
+        {
+         "x": "{kinder} Tattoos",
+         "ding": "{kinder} Tattoos"
+        },
+        {
+         "x": "2 kleinste Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        }
+       ]
+      },
+      {
+       "s": 2,
+       "ort": "Ecke",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Rote Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "Rote Kreide für den Kreidekreis",
+         "ding": "Kreide"
+        }
+       ]
+      },
+      {
+       "s": 3,
+       "ort": "Übergang",
+       "wer": "Gruppe",
+       "d": [
+        {
+         "x": "Seil",
+         "ding": "Seil für Station 3"
+        }
+       ]
+      },
+      {
+       "s": 4,
+       "ort": "Quatschbilder",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "4 bunte Bänder als Schleifen",
+         "ding": "4 bunte Bänder als Schleifen"
+        },
+        {
+         "x": "Gelbe + orange Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "{kinder} Glückssteine",
+         "ding": "{kinder} Glückssteine"
+        }
+       ]
+      },
+      {
+       "s": 5,
+       "ort": "Spuren",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "1 Zaubertafel",
+         "ding": "1 Zaubertafel für Station 5"
+        }
+       ]
+      },
+      {
+       "s": 6,
+       "ort": "Wolke",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Grüne Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        }
+       ]
+      },
+      {
+       "s": 7,
+       "ort": "Versteck",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Graue Box mit Fridolin",
+         "ding": "Graue Box"
+        },
+        {
+         "x": "Blaue Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "Buntes Band",
+         "ding": "Buntes Band am Versteck"
+        },
+        {
+         "x": "Schatzkiste mit Geschenken, bleibt in der Tasche",
+         "ding": "Schatzkiste"
+        },
+        {
+         "x": "Sticker, je Kind einer",
+         "ding": "Sticker, je Kind einer"
+        },
+        {
+         "x": "Bögen der Stationen ohne Kauf, für den ganzen Regenbogen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau",
+         "ohne": [
+          1,
+          2,
+          4,
+          6
+         ]
+        }
+       ]
+      }
+     ],
+     "mit": [
+      {
+       "x": "Regenbogen-Snack"
+      },
+      {
+       "x": "Wasser, Becher, Decke"
+      },
+      {
+       "x": "Powerbank fürs Tablet"
+      }
+     ]
+    },
+    "c": {
+     "vorher": [
+      {
+       "x": "Ein Erwachsener als Vorausgeher",
+       "s": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "x": "Tablet startklar",
+       "ding": "Tablet, startklar"
+      },
+      {
+       "x": "Generalprobe zu Hause"
+      }
+     ],
+     "stationen": [
+      {
+       "s": 1,
+       "ort": "Start",
+       "wer": "Gruppe",
+       "d": [
+        {
+         "x": "{kinder} Haarreifen",
+         "ding": "{kinder} Haarreifen"
+        },
+        {
+         "x": "{kinder} Tattoos",
+         "ding": "{kinder} Tattoos"
+        },
+        {
+         "x": "2 kleinste Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        }
+       ]
+      },
+      {
+       "s": 2,
+       "ort": "Küche",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Rote Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        }
+       ]
+      },
+      {
+       "s": 3,
+       "ort": "Flur",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Blaues Handtuch als Fluss",
+         "ding": "Blaues Handtuch, Kissen, Schüssel"
+        },
+        {
+         "x": "Seil",
+         "ding": "Seil für Station 3"
+        }
+       ]
+      },
+      {
+       "s": 4,
+       "ort": "Treppe",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "4 Bänder am Geländer",
+         "ding": "4 bunte Bänder"
+        },
+        {
+         "x": "Schüssel für Bögen und Glückssteine",
+         "ding": "Blaues Handtuch, Kissen, Schüssel"
+        },
+        {
+         "x": "Gelbe + orange Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "{kinder} Glückssteine",
+         "ding": "{kinder} Glückssteine"
+        }
+       ]
+      },
+      {
+       "s": 5,
+       "ort": "Türen",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "1 Zaubertafel",
+         "ding": "1 Zaubertafel für Station 5"
+        }
+       ]
+      },
+      {
+       "s": 6,
+       "ort": "Kissenberg",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Grüne Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "Kissen für den Wolkenberg",
+         "ding": "Blaues Handtuch, Kissen, Schüssel"
+        }
+       ]
+      },
+      {
+       "s": 7,
+       "ort": "Sofa",
+       "wer": "Vorausgeher",
+       "d": [
+        {
+         "x": "Graue Box mit Fridolin",
+         "ding": "Graue Box"
+        },
+        {
+         "x": "Blaue Bögen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau"
+        },
+        {
+         "x": "Buntes Band",
+         "ding": "Buntes Band am Versteck"
+        },
+        {
+         "x": "Schatzkiste mit Geschenken, bleibt in der Tasche",
+         "ding": "Schatzkiste"
+        },
+        {
+         "x": "Sticker, je Kind einer",
+         "ding": "Sticker, je Kind einer"
+        },
+        {
+         "x": "Bögen der Stationen ohne Kauf, für den ganzen Regenbogen",
+         "ding": "Bögen in Rot, Gelb, Grün, Blau",
+         "ohne": [
+          1,
+          2,
+          4,
+          6
+         ]
+        }
+       ]
+      }
+     ],
+     "mit": [
+      {
+       "x": "Regenbogen-Snack"
+      },
+      {
+       "x": "Wasser und Becher"
+      },
+      {
+       "x": "Powerbank fürs Tablet"
+      }
+     ]
+    }
+   },
+   "gaben": [
+    {
+     "i": "start",
+     "was": "Kindertattoo",
+     "wie": "Funkels Zeichen zum Ankommen.",
+     "art": "Verkleidung"
+    },
+    {
+     "i": 0,
+     "was": "Haarreif mit Horn",
+     "wie": "Nach der Einhorn-Prüfung, den tragen sie die ganze Tour.",
+     "art": "Verkleidung"
+    },
+    {
+     "i": 3,
+     "was": "Glücksstein",
+     "wie": "Einer pro Kind, liegt bei den gelben Bögen. Das einzige Geschenk unterwegs, am besten in einer eigenen kleinen Tüte.",
+     "art": "Unterwegs"
+    },
+    {
+     "i": 4,
+     "was": "Eine Zaubertafel für alle",
+     "wie": "Reihum malen sie die Spur aus dem Gedächtnis darauf. Danach einsammeln, am Ende kommt sie einem Kind in die Tüte.",
+     "art": "Nur ausleihen"
+    },
+    {
+     "i": 6,
+     "was": "Sticker",
+     "wie": "Kleben sie auf Fridolins grauen Bau, dann erscheint der Schatz.",
+     "art": "Bleibt dort"
+    },
+    {
+     "i": "ende",
+     "was": "Schatzkiste",
+     "wie": "Was ihr hineingelegt habt. Am Ziel öffnen und anschauen, verteilt wird nach dem Essen.",
+     "art": "Schatz"
+    }
+   ],
+   "braucht": {
+    "a": "Alles kommt fertig, ihr legt nur aus. Dazu ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+    "c": "Alles kommt fertig, ihr legt nur aus. Von zu Hause: ein blaues Handtuch, Kissen und eine Schüssel. Dazu ein Vorausgeher"
    }
   },
   "gemischt": {
