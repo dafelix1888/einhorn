@@ -119,14 +119,14 @@
   "a": {
    "name": "Draußen",
    "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.",
-   "braucht": "Kreide, ein Seil und ein Helfer, der vorausgeht. Ohne Helfer baust du vor der Party selbst auf, die App zeigt dir, was wohin kommt",
+   "braucht": "Kreide, ein Seil und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
    "bild": "draussen",
    "draussen": true
   },
   "b": {
    "name": "Draußen + Hinweise am Weg",
    "kurz": "Draußen, und an zwei Stationen gibt es echte Dinge zum Suchen.",
-   "braucht": "Kreide, ein Seil, 4 Schleifen und ein Helfer, der vorausgeht. Ohne Helfer baust du vor der Party selbst auf, die App zeigt dir, was wohin kommt",
+   "braucht": "Kreide, ein Seil, 4 Schleifen und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
    "bild": "draussen",
    "st": {
     "1": {
