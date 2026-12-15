@@ -1,0 +1,12 @@
+# Ausnahmen für die Schlüssel-Suche (UNICORN-238). Nur Werte, die öffentlich gedacht sind
+# und in jeder ausgelieferten Seite stehen. Geheime Schlüssel nie hier eintragen, sondern tauschen.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Öffentliche Kennungen"
+regexTarget = "secret"
+regexes = [
+  '''^sb_publishable_[A-Za-z0-9_-]+$''', # Supabase, für den Browser gedacht (Rechte regelt die Datenbank)
+  '''^45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07$''', # Kennung der Messung (Marketer), steht als data-key in jeder Seite
+]
