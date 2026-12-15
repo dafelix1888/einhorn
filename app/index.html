@@ -411,7 +411,8 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     }
     var t=THEMEN.filter(function(x){ return plan(x.id); })[0];
     if(!t){
-      var e=THEMEN.filter(verfuegbar).filter(hatTour)[0];
+      var offen=THEMEN.filter(verfuegbar).filter(hatTour), hier=(location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1];
+      var e=offen.filter(function(x){ return x.id===hier; })[0] || offen[0];   // auf der Detailseite das Abenteuer, das gerade offen ist (UNICORN-267)
       return '<h2>Eure nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
         '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Name, Datum und Kinderzahl eingeben, dann die Route ab eurer Haustür. In rund 15 Minuten steht der Plan.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Party planen</a></div></div>';
     }

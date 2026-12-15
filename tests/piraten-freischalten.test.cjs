@@ -26,8 +26,9 @@ Object.assign(eintrag, FREIGABE);
 
   let t=await seite('#/abenteuer/piraten');
   ok(/Das Tablet wird zum sprechenden Fernrohr: Es erzählt/.test(t), 'Detailseite: „zum sprechenden Fernrohr: Es erzählt“');
-  const fremd=t.split('Eure nächste Tour')[0].match(/Zauberspiegel|Funkel|Einhorn|Regenbogen|Haarreif/);
+  const fremd=t.match(/Zauberspiegel|Funkel|Einhorn|Regenbogen|Haarreif/);
   ok(!fremd, 'Detailseite: nichts vom Einhorn'+(fremd ? ' („'+fremd[0]+'“)' : ''));
+  ok(/Eure nächste Tour\s+Käpt’n Kringels Schatz/.test(t), 'Detailseite: „Eure nächste Tour“ bietet die Piraten an, nicht das Einhorn');
   ok(!/Alles in einer Box/.test(t), 'Detailseite: keine Box, solange es für die Piraten keine gibt');
   ok(/Hörprobe: Käpt’n Kringel stellt sich vor/.test(t) && /15 Sek\./.test(t), 'Detailseite: Hörprobe von Kringel mit ihrer Länge');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Detailseite: nichts ragt am Handy seitlich heraus');
