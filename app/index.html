@@ -185,6 +185,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
 .ding span{color:var(--leise);font-size:.85rem}
 .ding a,.ding em{font-size:.85rem;white-space:nowrap}
 .ding em{color:var(--leise);font-style:normal}
+.ding .weg-preis{color:var(--text);font-size:1rem;font-weight:800}
 .paket{margin-top:12px;max-width:60rem;border-radius:12px;padding:18px;background:linear-gradient(120deg,#3B2A64,#1F1929);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .paket b{font-size:1.1rem}
 .paket span{color:var(--leise);display:block;font-size:.92rem}
@@ -602,10 +603,22 @@ a.fp:hover{background:var(--hover);color:var(--text)}
   }
 
   // ---------- Detailseite ----------
+  function boxHtml(t, tour){ return '<div class="paket"><div><b>Alles in einer Box</b><span>'+esc(t.box)+' für '+tour.kinder.standard+' Kinder.</span></div><button class="pille" disabled>Bald im Shop</button></div>'; }
+  // „Material“ mit den drei Wegen (UNICORN-315): ohne Party alle drei mit Preis, mit Party nur der gewählte. Keine Artikel, kein Warenkorb: Die Liste steht in der Party.
+  function materialAbschnitt(id, wege, weg, kinder){
+    var h='<section class="abschnitt-d" id="material"><h2>Material</h2>', satz='<p class="hinweis-klein">Preise für '+kinder+' Kinder, ohne Versand. Können sich ändern.';
+    function ding(w, text, mehr){ return '<div class="ding" data-weg="'+w.id+'"><div><b>'+esc(w.name)+'</b><span>'+esc(text)+'</span></div><em class="weg-preis">'+esc(w.preis)+'</em>'+(mehr||'')+'</div>'; }
+    if(!weg) return h+'<div class="ausruestung">'+wege.map(function(w){ return ding(w, w.kurz); }).join('')+'</div>'+satz+' Den Weg wählt ihr beim Planen.</p>';
+    if(!weg.artikel) return h+'<div class="ausruestung">'+ding(weg, 'Ihr braucht nur das Tablet.')+'</div>';
+    return h+'<div class="ausruestung">'+ding(weg, weg.kurz)+'</div>'+satz+'</p><a class="pille" style="margin-top:10px;display:inline-flex;align-items:center;min-height:44px" href="party.html?thema='+id+'#s-bestellen">Material besorgen</a>';
+  }
   function detailZeigen(id){
     var t=thema(id); if(!t){ location.hash='#/'; return; }
     if(t.ziel && verfuegbar(t)){ location.replace(t.ziel); return; }   // eigenes Ziel (Wichtel): direkt hinein, ohne Zwischenseite
     var tour=TOUR[id], p=plan(id), gemerkt=merkliste().indexOf(id)>=0;
+    // Material-Wege (UNICORN-315): dieselben drei Karten und Preise wie im Planer. Eine Party ohne Wahl sieht die Seite wie bisher.
+    var pa=party(id), kinderN=(pa && pa.kinder) || (tour ? tour.kinder.standard : 0), wegeDa=!!tour && Party.materialAn(tour), ohneWahl=wegeDa && !!pa && !Party.material(pa, tour);
+    var wege=wegeDa && !ohneWahl ? Party.materialWege(pa || {thema:id, kinder:kinderN, ort:p && p.variante==='c' ? 'drinnen' : 'draussen', einkauf:{}, erledigt:{}}, tour) : [], weg=pa ? wege.filter(function(w){ return w.an; })[0] : null;
     var h='<div data-welt="'+t.id+'" style="--farbe:'+t.farbe+'">'+
       '<div class="held"><img src="'+t.cover+'" alt=""><div><div class="art">Schatzsuche'+(verfuegbar(t)?'':' · bald verfügbar')+'</div><h1>'+esc(t.titel)+'</h1>'+
       '<div class="wer">'+esc(t.held)+' <span>· '+esc(t.alter)+' · '+t.stationen+' Stationen · ca. '+t.minuten+' min</span></div></div></div>'+
@@ -617,7 +630,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
       '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span><span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
-      (tour?'<span class="fakt">ca. 90 min Vorbereitung</span><span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
+      (tour?(wegeDa && !ohneWahl?'':'<span class="fakt">ca. 90 min Vorbereitung</span>')+'<span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
       (t.hoerprobe?'<div class="probe"><img src="'+t.cover+'" alt=""><div><b>Hörprobe: '+esc(t.held)+' stellt sich vor</b><span>Der Anfang der Geschichte · '+(t.hoerprobeSek||21)+' Sek.</span></div><button class="gross klein" id="probe" aria-label="Hörprobe abspielen">'+PLAY+'</button></div>':'')+
       '</section>';
     if(tour){
@@ -631,18 +644,22 @@ a.fp:hover{background:var(--hover);color:var(--text)}
         var bild=f.bild?'<img src="'+esc(f.bild)+'" alt="">':esc(f.name.replace(/^(Professor|Der|Die)\s+/,'').charAt(0));
         return '<a class="figur" style="text-decoration:none" href="#/figur/'+(f.id||slug(f.name))+'"><div class="kreis">'+bild+'</div><b>'+esc(f.name)+'</b><span>'+esc(f.rolle)+'</span></a>';
       }).join('')+'</div></section>';
-      h+='<section class="abschnitt-d"><h2>Was die Kinder bekommen</h2><div class="ausruestung">'+tour.gaben.map(function(g){
+      var gaben=Party.materialListen(pa || (wege.length ? {thema:id, kinder:kinderN, material:'kauf'} : {thema:id}), tour).gaben;
+      h+='<section class="abschnitt-d"><h2>Was die Kinder bekommen</h2>'+(wege.length && !pa ? '<p class="hinweis-klein" style="margin:-4px 0 10px">Bei „Alles kaufen“. Bei „Ganz digital“ gibt es die Urkunde auf dem Tablet.</p>' : '')+'<div class="ausruestung">'+gaben.map(function(g){
         return '<div class="ding"><div><b>'+esc(g.was)+'</b><span>'+esc(g.art)+' · '+esc(g.i==='start'?'beim Ankommen':g.i==='ende'?'am Ende':'Station '+(g.i+1))+'</span></div></div>';
       }).join('')+'</div></section>';
-      var kinderN=(party(id)&&party(id).kinder)||tour.kinder.standard, ek=Party.einkauf({kinder:kinderN, einkauf:{}}, tour), korb=Party.warenkorbLink ? Party.warenkorbLink(ek) : null;
+      if(wege.length) h+=materialAbschnitt(id, wege, weg, kinderN)+(t.box && (!weg || weg.id==='kauf') ? boxHtml(t, tour) : '')+'</section>';
+      else {
+      var ek=Party.einkauf({kinder:kinderN, einkauf:{}}, tour), korb=Party.warenkorbLink ? Party.warenkorbLink(ek) : null;
       h+='<section class="abschnitt-d"><h2>Ausrüstung</h2>'+
       (korb?'<div class="summe-box" style="max-width:60rem"><div><span class="leise" style="font-size:.85rem">Alles für '+kinderN+' Kinder, ca.</span><span class="betrag">'+Party.euro(Party.einkaufSumme(ek))+'</span><small>Amazon-Preise vom '+new Date(tour.preisStand).toLocaleDateString('de-DE')+', ohne Versand. Können sich ändern.'+(ek.some(function(x){ return x.asin && !x.lieferbar; })?' Nicht gefunden: '+esc(ek.filter(function(x){ return x.asin && !x.lieferbar; }).map(function(x){ return x.name; }).join(', '))+' (gerade nicht lieferbar, nicht im Warenkorb).':'')+'</small></div><a class="voll" href="'+esc(korb)+'" target="_blank" rel="sponsored noopener">Alles in den Warenkorb'+Partner.stern(korb)+'</a></div>':'')+
       '<div class="ausruestung">'+ek.map(function(x){
         var info=x.zuHause?'hat man meist zu Hause':!x.asin?'':x.preis==null?'gerade nicht lieferbar':x.summe==null?'':(x.packungen>1?x.packungen+' Packungen':'1 Packung')+(x.packung>1?' à '+x.packung:'')+' · '+Party.euro(x.summe);
         return '<div class="ding"><div><b>'+esc(x.name)+'</b><span>'+esc(x.menge+'× · '+x.wann)+(info?' · '+esc(info):'')+'</span>'+(x.hinweis?'<span class="ding-hinweis'+(x.asin&&!x.lieferbar?' warn':'')+'">'+esc(x.hinweis)+'</span>':'')+'</div>'+(x.link?'<a class="pille" href="'+esc(x.link)+'" target="_blank" rel="sponsored noopener">Ansehen'+Partner.stern(x.link)+'</a>':'')+'</div>';
       }).join('')+'</div>'+
-      (t.box?'<div class="paket"><div><b>Alles in einer Box</b><span>'+esc(t.box)+' für '+tour.kinder.standard+' Kinder.</span></div><button class="pille" disabled>Bald im Shop</button></div>':'')+
+      (t.box?boxHtml(t, tour):'')+
       (Partner.an()?'<p class="hinweis-klein" data-partner-hinweis>'+esc(Partner.satz())+'</p>':'')+'</section>';
+      }
       h+='<section class="abschnitt-d"><h2>So könnt ihr spielen</h2><div class="ausruestung">'+['a','c'].filter(function(k){ return tour.varianten[k]; }).map(function(k){ var v=tour.varianten[k]; return '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(v.bild||k)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>'+esc(v.name)+'</b><span>'+esc(v.kurz)+'</span></div></div>'; }).join('')+
         (tour.extra ? '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(tour.extra.bild)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>Extra: '+esc(tour.extra.titel)+'</b><span>'+esc(tour.extra.text)+'</span></div></div>' : '')+'</div></section>';
     } else {

@@ -103,6 +103,32 @@ for(const id of mitWahl){
   ok(bild(ohne,t)===bild(party(id),tourVon(id)), id+': Nach allem steht ohne Wahl wieder die Grundfassung da (bestehende Partys bleiben, wie sie sind)');
 }
 
+// 2b. Partytag folgt dem Material-Weg (UNICORN-314): je Thema, Ort und Weg gegen verbotene Wörter; „Alles kaufen“ und Partys ohne Wahl wie bisher
+{
+  const VERBOTEN=/Kreide|Tattoo|Vorausgeher|aufbauen|aufbaut|baut ihr|Stationen \d|legt .*bereit|Schatz verteilen/i;
+  const tagVon=(id,m,je,mehr)=>{ const t=tourVon(id), p=Object.assign(party(id,m,je),mehr), a=Party.aufgaben(p,t,null).find(x=>x.id==='partytag'); return {text:[a.kurz,a.text].concat(a.teile.map(x=>x.titel+': '+(x.text||''))).join(' | '), ids:a.teile.map(x=>x.id), bau:Party.aufbau(p,t)}; };
+  const alle=(id,w)=>Object.fromEntries(tourVon(id).stationen.map((s,i)=>[i, w.includes(i+1)?'kauf':'digital']));
+  for(const id of mitWahl) for(const ort of ['draussen','drinnen']) for(const vorausgeher of [true,false]){
+    const wo=id+' '+ort+(vorausgeher?'':' ohne Vorausgeher'), mehr={ort,vorausgeher};
+    for(const [name,x] of [['„Ganz digital“',tagVon(id,'digital',null,mehr)],['„Gemischt“, alles digital',tagVon(id,'gemischt',alle(id,[]),mehr)]]){
+      const q=VERBOTEN.exec(x.text);
+      ok(!q && x.bau.frei && !x.bau.vorausgeher && !x.bau.selbst && !x.ids.some(i=>/kreide|vorausgeher|aufbau/.test(i)) && /Alle da\? Dann /.test(x.text) && /Urkunde/.test(x.text), wo+', '+name+': Partytag ohne Aufbau'+(q?' („'+q[0]+'“)':''));
+    }
+    const k=tagVon(id,'kauf',null,mehr), o=tagVon(id,null,null,mehr);
+    ok(k.text.replace(/\d+ von \d+/,'')===o.text.replace(/\d+ von \d+/,'') && k.ids.join()===o.ids.join(), wo+': „Alles kaufen“ hat denselben Partytag wie eine Party ohne Wahl');
+    ok(vorausgeher ? /Vorausgeher startet: Mit der Tasche vorgehen und die Stationen 2 bis 7 aufbauen/.test(o.text) : ort==='drinnen' || /Stationen aufbauen: Mit der Tasche die Stationen 2 bis 7 aufbauen\. Die Schatzkiste/.test(o.text), wo+': Party ohne Wahl wie bisher');
+    const fuenf=tagVon(id,'gemischt',alle(id,[5]),mehr);
+    ok(!/Kreide|Tattoo|2 bis 7|Schatz verteilen|die Station 5/.test(fuenf.text) && (vorausgeher || ort==='draussen' ? /Station 5 aufbauen/.test(fuenf.text) : !/aufbauen/.test(fuenf.text)), wo+': „Gemischt“, nur Station 5 gekauft: nur sie wird aufgebaut');
+  }
+  const e=(w,mehr)=>tagVon('einhorn','gemischt',alle('einhorn',w),mehr);
+  ok(/Tattoos verteilen/.test(e([1]).text) && !/Kreide|Vorausgeher/.test(e([1]).text), 'Einhorn, nur Station 1 gekauft: Tattoos ja, Kreidespur und Vorausgeher nein');
+  ok(/Kreidespur malen/.test(e([2]).text) && !/Tattoo/.test(e([2]).text) && /Station 2 aufbauen/.test(e([2]).text), 'Einhorn, nur Station 2 gekauft: Kreidespur ja, Tattoos nein');
+  ok(!/Vorausgeher|aufbauen/.test(e([3]).text), 'Einhorn, nur Station 3 gekauft, draußen: Das Seil trägt die Gruppe, kein Vorausgeher');
+  ok(/die Stationen 4 und 7 aufbauen/.test(e([4,7]).text) && /Schatz verteilen, jedes Kind/.test(e([4,7]).text), 'Einhorn, Stationen 4 und 7 gekauft: beide genannt, Schatz wird verteilt');
+  const st3=tourVon('einhorn').stationen[2], p3=party('einhorn','gemischt',alle('einhorn',[3]));
+  ok(Party.vorOrt(p3, st3, null, tourVon('einhorn'))===st3.vorOrt && Party.vorOrt(party('einhorn'), st3, null, tourVon('einhorn'))===st3.vorOrtEiner, 'Einhorn an der Straße: gewartet wird nur, wenn wirklich ein Vorausgeher unterwegs ist');
+}
+
 // 3. Preise: eine Quelle. Die Summe der gekauften Stationen ist der Preis der Karte (am Einhorn mit Preisen)
 {
   const t=tourVon('einhorn');
@@ -214,6 +240,48 @@ for(const id of mitWahl){
   ok(await r.isVisible('#sek-material') && (await r.$$('#material [data-material]')).length===3 && await r.getAttribute('#material [data-material="gemischt"]','aria-pressed')==='true', 'Planer Einhorn: drei Karten, „Gemischt“ ist vorgewählt');
   await r.click('#material [data-material="digital"]'); await r.waitForTimeout(250);
   ok(/0 €/.test(await r.innerText('#material [data-material="digital"]')) && await r.getAttribute('#material [data-material="digital"]','aria-pressed')==='true' && !(await r.innerText('#variante [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Planer Einhorn: „Ganz digital“ für 0 €, „Dazu braucht ihr“ folgt der Wahl');
+  // UNICORN-314: Assistent, Party und Startklar folgen dem Weg. UNICORN-315: Abenteuer-Seite nennt dieselben Preise wie der Planer.
+  const VERB=/Kreide|Tattoo|Vorausgeher|geht voraus|aufbau|aufgebaut|baut ihr|alles liegt|alles bereit/i, jeAlle=Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,'kauf']));
+  const treffer=t=>{ const q=VERB.exec(t); return q?' („'+q[0]+'“)':''; };
+  const setze=async(schluessel,wert,wo)=>r.evaluate(([k,v,w])=>{ localStorage.clear(); sessionStorage.clear(); window[w].setItem(k, JSON.stringify(v)); }, [schluessel,wert,wo]);
+  const oeffne=async(adresse,warte)=>{ await r.goto('about:blank'); await r.goto(B+adresse); await r.waitForSelector(warte,{timeout:8000}); await r.waitForTimeout(300); return r.evaluate(()=>(document.querySelector('#seite')||document.querySelector('main')||document.body).innerText); };
+  for(const [m,preis] of [['digital','0 €'],['gemischt',null],['kauf',null]]) for(const ort of ['draussen','drinnen']){
+    const e=Object.assign(party('einhorn',m,m==='gemischt'?jeAlle:null),{ort}), soll=preis||Party.materialWege(e,tourVon('einhorn')).find(w=>w.an).preis, name=Party.materialName(m), wo='Assistent „'+name+'“ '+ort;
+    await r.goto(B+'index.html'); await setze('sj.entwurf.einhorn',{e, s:3},'sessionStorage');
+    const t=await oeffne('party.html?thema=einhorn&neu=1#schritt-4','.aufwand'), k=await r.innerText('.aufwand');
+    ok(k.includes(name+' · '+soll) && !/drei Wege|0,00|0 bis 0 Min|Alles bestellen/.test(k), wo+': Teil 4 nennt den Weg mit Preis ('+soll+')');
+    if(m==='digital'){
+      ok(!VERB.test(t) && /Euer Plan: 5 Schritte/.test(t), wo+': Teil 4 ohne Aufbau, 5 Schritte'+treffer(t));
+      await r.goto(B+'index.html'); await setze('sj.entwurf.einhorn',{e, s:1},'sessionStorage');
+      const t2=await oeffne('party.html?thema=einhorn&neu=1#schritt-2','[data-material]'), v=await r.evaluate(()=>{ const d=document.getElementById('vorein'); if(d) d.open=true; return d?d.innerText:''; });
+      ok(!VERB.test(v) && !/geht voraus|Mit Vorausgeher/.test(t2) && !(await r.$('#vorausgeher')), wo+': Teil 2 fragt nicht nach dem Vorausgeher'+treffer(v));
+    }
+  }
+  for(const ort of ['draussen','drinnen']) for(const vorausgeher of [true,false]){
+    const p=Object.assign(party('einhorn','digital'),{ort,vorausgeher}), wo='„Ganz digital“ '+ort+(vorausgeher?'':' ohne Vorausgeher');
+    await r.goto(B+'index.html'); await setze('sj.party.einhorn',p,'localStorage');
+    const t=await oeffne('party.html?thema=einhorn#s-partytag','.schritt-ansicht');
+    ok(!VERB.test(t) && /Alle da\? Dann den Zauberspiegel/.test(t) && !(await r.$('#vg-link')), wo+': Schritt „Partytag“ ohne Aufbau'+treffer(t));
+    await oeffne('bereit.html?thema=einhorn','#heute .termin'); const s=await r.innerText('#heute');
+    ok(!VERB.test(s) && /Alle da\? Dann den Zauberspiegel/.test(s), wo+': Startklar ohne Aufbau'+treffer(s));
+  }
+  const weltweit=id=>oeffentlich(id) && mitWahl.includes(id);
+  for(const id of mitWahl.filter(weltweit)){
+    await r.goto(B+'index.html'); await r.evaluate(()=>localStorage.clear());
+    let t=await oeffne('index.html#/abenteuer/'+id,'#material .ding');
+    const soll=Party.materialWege({thema:id,kinder:tourVon(id).kinder.standard,ort:'draussen',einkauf:{},erledigt:{}},tourVon(id)), lies3=()=>r.$$eval('#material [data-weg]',l=>l.map(x=>x.querySelector('b').textContent+'='+x.querySelector('.weg-preis').textContent).join('|'));
+    ok(await lies3()===soll.map(w=>w.name+'='+w.preis).join('|') && /Den Weg wählt ihr beim Planen/.test(t) && !/Warenkorb|90 min Vorbereitung/.test(t) && !(await r.$('a[rel~="sponsored"]')), id+': Abenteuer-Seite ohne Party nennt die drei Wege mit den Preisen des Planers, kein Warenkorb');
+    ok(await r.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), id+': Abenteuer-Seite: nichts ragt seitlich heraus');
+    if(process.env.BILD){ await (await r.$('#material')).scrollIntoViewIfNeeded(); await r.screenshot({path:process.env.BILD.replace('.png','-abenteuer.png')}); }
+    const mit=async(m,je)=>{ await setze('sj.party.'+id,Object.assign(party(id,m,je),{kinder:10}),'localStorage'); return oeffne('index.html#/abenteuer/'+id,'#info'); };
+    t=await mit('digital');
+    ok(/Ihr braucht nur das Tablet\./.test(t) && !/[1-9]\d*(,\d\d)? €/.test(t) && !/Warenkorb|Haarreif mit Horn/.test(t), id+': Abenteuer-Seite mit „Ganz digital“: kein Betrag über 0 €, kein Warenkorb, keine gekauften Geschenke');
+    t=await mit('kauf');
+    const k10=Party.materialWege(Object.assign(party(id,'kauf'),{kinder:10}),tourVon(id))[2].preis;
+    ok(await lies3()==='Alles kaufen='+k10 && /party\.html\?thema=.*#s-bestellen/.test(await r.getAttribute('#material a','href')) && !/Warenkorb/.test(t), id+': Abenteuer-Seite mit „Alles kaufen“ für 10 Kinder: '+k10+' und Link „Material besorgen“');
+    t=await mit();
+    ok(!(await r.$('#material')) && /Ausrüstung/.test(t) && /Alles für 10 Kinder/.test(t) && /90 min Vorbereitung/.test(t), id+': Abenteuer-Seite mit einer Party ohne Wahl: wie bisher');
+  }
   ok(!fehlerPlaner.length, 'Planer: kein Fehler auf der Seite'+(fehlerPlaner.length?': '+fehlerPlaner[0]:''));
   await c3.close(); await br.close();
   console.log(fehler?fehler+' FEHLER':'Alles ok'); process.exit(fehler?1:0);

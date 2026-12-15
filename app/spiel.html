@@ -1179,7 +1179,7 @@ var N=STATIONS.length;
 /* ---------- Varianten ---------- */
 var VARIANTEN=TOUR.varianten;
 // „Vor Ort“ passend zur Zahl der Erwachsenen (UNICORN-89)
-function vorOrtFuer(st){ var p=null; try{ p=window.Party && Party.lesen(TOUR.id); }catch(e){} return window.Party && Party.vorOrt ? Party.vorOrt(p, st, STATIONS[state.idx]) : st.vorOrt; }
+function vorOrtFuer(st){ var p=null; try{ p=window.Party && Party.lesen(TOUR.id); }catch(e){} return window.Party && Party.vorOrt ? Party.vorOrt(p, st, STATIONS[state.idx], TOUR) : st.vorOrt; }
 // Material-Variante der Party (UNICORN-272): nur, wenn das Thema sie einschaltet. Sonst bleibt alles wie bisher.
 var MAT_P=null; try{ MAT_P=window.Party && Party.lesen(TOUR.id); }catch(e){}
 var MAT_GANZ=(window.Party && Party.material) ? Party.material(MAT_P, TOUR) : '';
