@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**16. Dezember, Lauf 09:13-ltuy:** UNICORN-313 (Landingpage und Themenseiten, MAR-121): Landingpage (Variante A und B) hat den Abschnitt „Material: drei Wege“ mit Preisen für 12 Kinder, sieben Themenseiten nennen die drei Wege in der Antwort zum Material. Dateien von Marketer unverändert. Offen bei Marketer: Seit dem neuen Satinband (UNICORN-312) zeigt die App 163 € statt rund 159 €, je Kind also rund 14 € statt 13 €.
+
 **16. Dezember:** UNICORN-266 (Piraten, Namens-Sätze): Edge Function `namen` ist als Version 10 aus dem Repo eingespielt (Stimme je Thema, Ja von Felix). Kringels Stimme steht als `namenSaetze.stimme` in `app/themen/piraten/tour.json`, damit spricht er das Geburtstagskind mit Namen an. Einhorn bleibt bei Funkels Stimme, der Stimmen-Speicher gilt weiter.
 
 **16. Dezember, Lauf 01:13-zjnx:** UNICORN-286 (Ritter, Figurenblatt, ohne Guthaben): `app/themen/ritter/figurenblatt.md` beschreibt Stil, Dodo mit vier Gesichtern, Rabe Rupert, die Burg-Katze und die festen Dinge, dazu die Liste der 16 Bilder für das Spiel, was daraus ohne Erzeugung gesetzt wird, die Beschreibungen der zwei Vorlage-Bilder und die Schätzung (5.880 Punkte mit Reserve). Nichts erzeugt, im Spiel ändert sich nichts. Offen: Abnahme und Termin durch Strategist.

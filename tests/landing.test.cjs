@@ -34,6 +34,16 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   await p.evaluate(()=>{ document.querySelector('.neu a').addEventListener('click',e=>e.preventDefault()); });
   await p.click('.neu a');
   ok((await p.evaluate(()=>__ev)).some(e=>e[0]==='cta_clicked' && e[1].ziel==='wichtel'), 'Hinweis meldet cta_clicked mit ziel wichtel');
+  // UNICORN-313 (MAR-121): drei Material-Wege in beiden Varianten, dieselben Namen wie in der App
+  for(const v of ['a','b']){
+    await p.goto(B+'landing.html?v='+v); await p.waitForTimeout(300);
+    const w=p.locator('main:not([hidden]) [data-abschnitt="material-wege"]');
+    ok(await w.count()===1 && (await w.locator('.weg b').allInnerTexts()).join()==='Ganz digital,Gemischt,Alles kaufen' && /je Kind/.test(await w.innerText()), 'Variante '+v+': „Material: drei Wege“ mit Preis je Kind');
+  }
+  for(const s of ['einhorn-schatzsuche','schatzsuche-kindergeburtstag']){
+    const t=await (await p.request.get(B+'../ideen/'+s+'.html')).text();
+    ok(['„Ganz digital“','„Gemischt“','„Alles kaufen“'].every(x=>t.split(x).length>=3), s+': Material-Wege in der Antwort und in den Daten für Google');
+  }
   ok(errs.length===0, 'keine Seitenfehler '+errs.join(' | '));
   console.log(fehler?fehler+' FEHLER':'ALLES OK'); await b.close(); process.exit(fehler?1:0);
 })();
