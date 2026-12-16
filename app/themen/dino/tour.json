@@ -77,7 +77,9 @@
    "go": "Alle sind da",
    "ort": { "typ": "weg", "anteil": 0.16 },
    "ansage": "Die Riesen-Spuren beginnen {an}.",
-   "planer": { "was": "Alle springen mit Riesen-Schritten von Spur zu Spur. Am Ende liegt Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für sieben große Kreise aus Kreide." },
+   "planer": { "was": "Alle springen mit Riesen-Schritten von Spur zu Spur. Am Ende liegt Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für sieben große Kreise aus Kreide.",
+    "digital": { "was": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit. Dann kommt Farnblatt 2 in die Lupe.", "ort": "Ein gerades Stück Gehweg mit Platz für Riesen-Schritte." },
+    "offen": { "was": "Alle machen Riesen-Schritte wie ein Dino. Danach gibt es Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für Riesen-Schritte." } },
    "digital": {
     "task": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit. Sind alle da, „Alle sind da“ tippen, dann kommt Farnblatt 2 in die Lupe."
    },
@@ -106,7 +108,9 @@
    "dann": "Die Kinder suchen am Baum oder Zaun. Dort steckt Farnblatt 3. Dann „Gefunden!“ tippen.",
    "ort": { "typ": "zaun", "anteil": 0.32 },
    "ansage": "Die Spuren kreuzen sich {an}.",
-   "planer": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt." },
+   "planer": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt.",
+    "digital": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an und zeigen mit den Armen, wie groß sie ist. Dann kommt Farnblatt 3 in die Lupe.", "ort": "Eine ruhige Stelle am Weg." },
+    "offen": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Danach gibt es Farnblatt 3.", "ort": "Eine ruhige Stelle am Weg." } },
    "digital": {
     "after": "Richtig, rund und riesig! Das ist unsere Spur. Zeigt mit den Armen, wie groß sie ist! Dann kommt das nächste Farnblatt in meine Lupe.",
     "go": "So groß!",
@@ -138,7 +142,9 @@
    "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis zur nächsten Ecke. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen.",
    "ort": { "typ": "kreuzung", "anteil": 0.5 },
    "ansage": "Die drei Verdächtigen warten {an}.",
-   "planer": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt." },
+   "planer": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt.",
+    "digital": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, und Farnblatt 4 kommt in die Lupe.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." },
+    "offen": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals. Danach gibt es Farnblatt 4.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." } },
    "digital": {
     "dann": "Alle laufen mit langem Hals (ein Arm nach oben) ein Stück weiter. Dann „Wir laufen wie Langhälse!“ tippen, Farnblatt 4 kommt in die Lupe."
    },
@@ -157,7 +163,9 @@
    "go": "Alle sind drüben",
    "ort": { "typ": "weg", "anteil": 0.66 },
    "ansage": "Die Lava blubbert {an}.",
-   "planer": { "was": "Der Boden ist Lava. Alle hüpfen über Kissen oder Handtücher, auf dem letzten liegt Farnblatt 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Hüpfen." },
+   "planer": { "was": "Der Boden ist Lava. Alle hüpfen über Kissen oder Handtücher, auf dem letzten liegt Farnblatt 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Hüpfen.",
+    "digital": { "was": "Der Boden ist Lava. Alle hüpfen über Steine, die es am Boden schon gibt: Pflastersteine, Fugen oder Schatten. Dann kommt Farnblatt 5 in die Lupe." },
+    "offen": { "was": "Der Boden ist Lava. Alle hüpfen von Stein zu Stein hinüber. Danach gibt es Farnblatt 5." } },
    "digital": {
     "task": "Steine sind alles, was es am Boden schon gibt: Pflastersteine, Fugen, Schatten auf dem Gehweg oder der Wiese. Alle hüpfen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Farnblatt 5 in die Lupe.",
     "c": { "task": "Steine sind alles, was es am Boden schon gibt: Teppich, Fliesen, Türschwellen. Alle hüpfen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann kommt Farnblatt 5 in die Lupe." }
@@ -178,7 +186,9 @@
    "go": "Ei gefunden!",
    "ort": { "typ": "weg", "anteil": 0.82 },
    "ansage": "Es piepst {an}.",
-   "planer": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Daneben liegt Farnblatt 6. Das Ei kommt mit zum letzten Ort.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.", "versteck": "Großes Dino-Ei mit den kleinen Dinos darin" },
+   "planer": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Daneben liegt Farnblatt 6. Das Ei kommt mit zum letzten Ort.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.", "versteck": "Großes Dino-Ei mit den kleinen Dinos darin",
+    "digital": { "was": "Die Kinder schleichen und finden in der Lupe das große Dino-Ei. Dann kommt Farnblatt 6 dazu." },
+    "offen": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Danach gibt es Farnblatt 6." } },
    "digital": {
     "pic": "hecke",
     "finden": { "pic": "ei", "nach": 6 },
@@ -199,7 +209,9 @@
    ],
    "ort": { "typ": "bank", "anteil": 1, "ende": true },
    "ansage": "Der letzte Ort ist {an}.",
-   "planer": { "was": "Die Kinder bauen aus sieben Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft. Im Ei liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs." },
+   "planer": { "was": "Die Kinder bauen aus sieben Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft. Im Ei liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs.",
+    "digital": { "was": "In der Lupe wird aus sieben Farnblättern ein Nest. Die Kinder wärmen das Ei mit den Händen, und Pieps schlüpft." },
+    "offen": { "was": "Aus sieben Farnblättern wird ein Nest. Die Kinder wärmen das Ei, und Pieps schlüpft." } },
    "digital": {
     "steps": [
      { "title": "Das Nest", "pic": "nest", "say": "Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. Und wir haben sieben Farnblätter! Die kommen rund um das Ei.", "go": "Das Nest ist fertig", "tippen": { "pic": "nest", "teile": 7, "go": "Farnblatt legen" }, "dann": "Die Kinder tippen reihum auf die Lupe. Mit jedem Tipp legt sich ein Farnblatt um das Ei. Liegen alle sieben, „Das Nest ist fertig“ tippen." },
@@ -267,11 +279,11 @@
   { "i": "ende", "was": "Kleine Dinos im Ei", "wie": "Am letzten Ort das Ei aufklappen. Für jedes Kind einer.", "art": "Schatz" }
  ],
  "utensilien": [
-  { "id": "u0", "name": "Forscher-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Dino Sticker Kinder Bogen", "hinweis": "Link folgt." },
-  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
-  { "id": "u2", "name": "Farnblätter aus Stoff oder Filz (Set)", "menge": 1, "wann": "Alle Stationen", "preis": 6.99, "geschaetzt": true, "suche": "künstliche Farnblätter Deko", "hinweis": "Link folgt. Ihr braucht sieben Stück." },
-  { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "preis": 9.99, "geschaetzt": true, "suche": "Dino Ei groß zum Befüllen", "hinweis": "Link folgt." },
-  { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "preis": 8.99, "geschaetzt": true, "suche": "Mini Dinosaurier Figuren Set", "hinweis": "Link folgt. Für jedes Kind einer." }
+  { "id": "u0", "name": "Forscher-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Dino Sticker Kinder Bogen" },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer" },
+  { "id": "u2", "name": "Farnblätter aus Stoff oder Filz (Set)", "menge": 1, "wann": "Alle Stationen", "preis": 6.99, "geschaetzt": true, "suche": "künstliche Farnblätter Deko", "hinweis": "Ihr braucht sieben Stück." },
+  { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "preis": 9.99, "geschaetzt": true, "suche": "Dino Ei groß zum Befüllen" },
+  { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "preis": 8.99, "geschaetzt": true, "suche": "Mini Dinosaurier Figuren Set", "hinweis": "Für jedes Kind einer." }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
  "fortschritt": {"wegFett": "Das Nest ist noch leer!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},

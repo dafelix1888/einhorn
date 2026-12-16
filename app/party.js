@@ -218,15 +218,17 @@
   // Partner-ID (UNICORN-11): eine Stelle in partner.js; ohne ID bleiben die Links, wie sie sind
   function partner(){ return root.Partner || (typeof module!=='undefined' && typeof require==='function' ? require('./partner.js') : null); }
   function pLink(u){ var pa=partner(); return pa && u ? pa.link(u) : u; }
+  // Artikel ohne festen Link, aber mit Suchwort („suche“ in tour.json): Link auf die Amazon-Suche, Preis bleibt geschätzt (UNICORN-267)
+  function sucheLink(u){ return u.suche && !u.zuHause && !u.asin && !u.link && !(Array.isArray(u.artikel) && u.artikel.length) ? 'https://www.amazon.de/s?k='+encodeURIComponent(u.suche).replace(/%20/g, '+') : undefined; }
   function einkauf(p, tour){
     materialListen(p, tour);
     return tour.utensilien.map(function(u, i){
       var m=String(u.menge), n=/je Kind \+ ?(\d+)/.test(m) ? p.kinder+(+RegExp.$1) : /je Kind/.test(m) ? p.kinder : /^(\d+) je (\d+) Kinder$/.test(m) ? (+RegExp.$1)*Math.ceil(p.kinder/(+RegExp.$2)) : +m||1;   // „1 je 15 Kinder“: ab 16 Kindern zwei (UNICORN-120)
       var a=artikelWahl(u)||{}, preis=a.asin ? (a.preis!==undefined ? a.preis : null) : undefined;
-      var link=pLink(a.link || (a.asin ? 'https://www.amazon.de/dp/'+a.asin : undefined));
+      var nurSuche=sucheLink(u), link=pLink(a.link || (a.asin ? 'https://www.amazon.de/dp/'+a.asin : nurSuche));
       var id=u.id||'u'+i, packungen=a.asin ? Math.max(1, Math.ceil(n/(a.packung||n))) : 0;
       var ro=rolle(p, tour, u.id||'u'+i), wie=(p.einkaufWie||{})[u.id||'u'+i]||'';
-      return {id:id, noetig:ro.noetig, notfalls:ro.notfalls, wie:wie, name:a.name||u.name, menge:n, wann:u.wann, link:link, asin:a.asin, packung:a.packung, packungen:packungen,
+      return {id:id, noetig:ro.noetig, notfalls:ro.notfalls, wie:wie, name:a.name||u.name, menge:n, wann:u.wann, link:link, suche:!!nurSuche, asin:a.asin, packung:a.packung, packungen:packungen,
         preis:preis, summe:preis!=null ? preis*packungen : null, zuHause:!!u.zuHause, hinweis:u.hinweis, fertig:!!(p.einkauf||{})[id],
         lieferbar:!!a.asin && preis!=null, gewaehlt:!(p.einkaufAus||{})[id],
         schaetz:!a.asin && !u.zuHause && typeof u.preis==='number' ? u.preis : null};   // geschätzter Preis, solange der Artikel noch keinen Link hat (UNICORN-276)
@@ -518,6 +520,12 @@
     }
     return r;
   }
+  // Was der Planer zu einer Station sagt (UNICORN-316): „planer“ in tour.json ist die Grundfassung, darin „digital“, „kauf“ und „offen“ je Material-Weg.
+  // „offen“: „Gemischt“, solange die Station nicht gewählt ist, also nur, was immer stimmt. „Versteckt“ gibt es nur bei „kauf“ und ohne Wahl.
+  function planerText(p, tour, i){
+    var g=(((tour||{}).stationen||[])[i]||{}).planer||{}, m=material(p, tour), w=m==='gemischt' ? (materialStation(p, tour, i)||'offen') : m, x=(w && g[w])||{};
+    return {was:x.was||g.was||'', ort:x.ort||g.ort||'', versteck:!w || w==='kauf' ? (x.versteck||g.versteck||'') : ''};
+  }
   // Feste Texte der Variante (material.<variante>.spiel und .texte) über die Tour legen. Gibt zurück, welche „texte“ sich geändert haben.
   // Bei „gemischt“ nur die Texte zum Schluss, nach der Wahl an der letzten Station.
   var SCHLUSS={spiel:['ende','bunt','urkunde','endeTitel','endeTun','foto'], texte:['ende','ende2']};   // was zum Schluss der Tour gehört
@@ -675,5 +683,5 @@
   function fahrplanName(a, p){ return FP_KURZ[a.id] || (a.id==='route' ? (p && p.ort==='drinnen' ? 'Räume' : 'Generalprobe') : a.titel); }
   // „Schritt n von m“ für einen Schritt aus aufgaben(), gezählt wie im Fahrplan
   function schrittZahl(l, a){ var i=l.indexOf(a); return i<0 ? null : {n:i+1+VOR, von:l.length+VOR+NACH}; }
-  root.Party={FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  root.Party={planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
 })(this);

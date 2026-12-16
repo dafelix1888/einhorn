@@ -131,7 +131,16 @@
    },
    "planer": {
     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Piraten-Prüfung, dann die Flaschenpost öffnen.",
-    "ort": "Vor eurer Haustür."
+    "ort": "Vor eurer Haustür.",
+    "digital": {
+     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
+    },
+    "kauf": {
+     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Nach der Piraten-Prüfung bekommt jedes Kind Kopftuch oder Augenklappe, und Fetzen 1 kommt ins Fernrohr."
+    },
+    "offen": {
+     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
+    }
    },
    "digital": {
     "say2": "Schaut mal in mein Fernrohr: Da schwimmt eine Flaschenpost! Aber zuerst die Piraten-Prüfung. Alle rufen „Arrr!“, kneifen ein Auge zu und schwanken wie auf einem Schiff.",
@@ -160,7 +169,18 @@
    "ansage": "Die Planke wartet {an}.",
    "planer": {
     "was": "Alle balancieren über eine Kreide-Linie, die Planke. Am Ende liegt Fetzen 2.",
-    "ort": "Ein gerades Stück Gehweg, auf das ihr eine lange Kreide-Linie malt."
+    "ort": "Ein gerades Stück Gehweg, auf das ihr eine lange Kreide-Linie malt.",
+    "digital": {
+     "was": "Alle balancieren über eine Linie, die es am Boden schon gibt. Das ist die Planke. Dann kommt Fetzen 2 ins Fernrohr.",
+     "ort": "Ein ruhiger Weg mit einer Linie im Boden, zum Beispiel einer Fuge im Pflaster."
+    },
+    "kauf": {
+     "was": "Alle balancieren über eine Kreide-Linie, die Planke. Dann kommt Fetzen 2 ins Fernrohr."
+    },
+    "offen": {
+     "was": "Alle balancieren über eine Linie am Boden, die Planke. Dann kommt Fetzen 2 ins Fernrohr.",
+     "ort": "Ein gerades Stück Gehweg."
+    }
    },
    "digital": {
     "seek": "Ihr seid jetzt meine Matrosen! Sucht eine Linie auf dem Boden. Das ist meine Planke. Links und rechts schwimmen Haie. Kleine, freundliche Haie, aber trotzdem!",
@@ -221,7 +241,19 @@
    "ansage": "Das Zeichen im Nebel hängt {an}.",
    "planer": {
     "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und suchen das Kronen-Schild, dahinter liegt Fetzen 3.",
-    "ort": "Ein Zaun oder ein paar Bäume, an die ihr drei Schilder hängen könnt."
+    "ort": "Ein Zaun oder ein paar Bäume, an die ihr drei Schilder hängen könnt.",
+    "digital": {
+     "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und setzen sich mit den Händen selbst eine auf. Dann kommt Fetzen 3 ins Fernrohr.",
+     "ort": "Eine ruhige Stelle am Weg."
+    },
+    "kauf": {
+     "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und setzen sich mit den Händen selbst eine auf. Dann kommt Fetzen 3 ins Fernrohr.",
+     "ort": "Eine ruhige Stelle am Weg."
+    },
+    "offen": {
+     "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und setzen sich mit den Händen selbst eine auf. Dann kommt Fetzen 3 ins Fernrohr.",
+     "ort": "Eine ruhige Stelle am Weg."
+    }
    },
    "digital": {
     "after": "Richtig, die Krone! Setzt euch alle eine Krone auf: Hände auf den Kopf! Dann flattert der nächste Fetzen in mein Fernrohr.",
@@ -288,7 +320,19 @@
    "ansage": "Die Spuren findet ihr {an}.",
    "planer": {
     "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, an der Ecke liegt Fetzen 4.",
-    "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr den Fetzen versteckt."
+    "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr den Fetzen versteckt.",
+    "digital": {
+     "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, und Fetzen 4 kommt ins Fernrohr.",
+     "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
+    },
+    "kauf": {
+     "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, und Fetzen 4 kommt ins Fernrohr.",
+     "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
+    },
+    "offen": {
+     "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, und Fetzen 4 kommt ins Fernrohr.",
+     "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
+    }
    },
    "digital": {
     "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dann „Wir laufen wie Krabben!“ tippen, Fetzen 4 kommt ins Fernrohr."
@@ -315,7 +359,16 @@
    "ansage": "Die Kanone steht {an}.",
    "planer": {
     "was": "Alle werfen Socken-Kugeln in einen Eimer, bis sieben drin sind. Unter dem Eimer liegt Fetzen 5.",
-    "ort": "Eine freie Wiese oder ein Platz mit Raum zum Werfen."
+    "ort": "Eine freie Wiese oder ein Platz mit Raum zum Werfen.",
+    "digital": {
+     "was": "Alle werfen sieben Kugeln aus Luft und rufen bei jeder „Bumm!“. Dann kommt Fetzen 5 ins Fernrohr."
+    },
+    "kauf": {
+     "was": "Alle werfen weiche Bälle in einen Eimer, bis sieben drin sind. Dann kommt Fetzen 5 ins Fernrohr."
+    },
+    "offen": {
+     "was": "Alle werfen zusammen sieben Kanonenkugeln. Dann kommt Fetzen 5 ins Fernrohr."
+    }
    },
    "digital": {
     "say": "Ladet die Kanone! Hebt eine schwere Kugel aus Luft hoch, werft sie weit und ruft laut: Bumm! Nach sieben Kugeln ist der Felsen weg. Ich zähle mit!",
@@ -347,7 +400,16 @@
    "ansage": "Die Krabbe schläft {an}.",
    "planer": {
     "was": "Eine Krabbe (Kuscheltier oder Bild) schläft neben Fetzen 6. Die Kinder schleichen hin und nehmen ihn leise.",
-    "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke."
+    "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.",
+    "digital": {
+     "was": "Im Fernrohr schläft eine Krabbe. Alle schleichen zehn Schritte auf Zehenspitzen, dann kommt Fetzen 6 ins Fernrohr."
+    },
+    "kauf": {
+     "was": "Eine Krabbe (Kuscheltier) schläft. Die Kinder schleichen hin und streicheln sie, dann kommt Fetzen 6 ins Fernrohr."
+    },
+    "offen": {
+     "was": "Eine Krabbe schläft. Alle schleichen ganz leise, dann kommt Fetzen 6 ins Fernrohr."
+    }
    },
    "digital": {
     "say": "In meinem Fernrohr schläft jemand. Mit Scheren! Und neben ihr liegt ein Fetzen. Schleicht ganz leise heran, dann hole ich ihn.",
@@ -396,7 +458,19 @@
    "planer": {
     "was": "Kniffel sagt sorry und darf in die Mannschaft. Die Kinder legen die Karte zusammen und graben die Schatzkiste aus.",
     "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Kiste.",
-    "versteck": "Schatzkiste unter Decke oder Laub"
+    "versteck": "Schatzkiste unter Decke oder Laub",
+    "digital": {
+     "was": "Kniffel sagt sorry und darf in die Mannschaft. Im Fernrohr ist die Karte ganz. Alle graben mit den Händen in der Luft, dann geht der Schatz auf.",
+     "ort": "Ein Platz zum Sitzen am Ende des Wegs."
+    },
+    "kauf": {
+     "was": "Kniffel sagt sorry und darf in die Mannschaft. Im Fernrohr ist die Karte ganz, und die Kinder graben die Schatzkiste aus.",
+     "versteck": "Schatzkiste unter Decke oder Laub, obendrauf die Krabbe"
+    },
+    "offen": {
+     "was": "Kniffel sagt sorry und darf in die Mannschaft. Im Fernrohr ist die Karte ganz, und alle graben nach dem Schatz.",
+     "ort": "Ein Platz zum Sitzen am Ende des Wegs."
+    }
    },
    "digital": {
     "steps": [
@@ -989,7 +1063,7 @@
    "preis": 7.99,
    "geschaetzt": true,
    "suche": "Piraten Kopftuch Kinder Set",
-   "hinweis": "Link folgt. Bis dahin: Tuch oder Schal von zu Hause."
+   "hinweis": "Sonst: Tuch oder Schal von zu Hause."
   },
   {
    "id": "u1",
@@ -1001,8 +1075,7 @@
    ],
    "preis": 4.99,
    "geschaetzt": true,
-   "suche": "Straßenkreide bunt Eimer",
-   "hinweis": "Link folgt."
+   "suche": "Straßenkreide bunt Eimer"
   },
   {
    "id": "u2",
@@ -1014,8 +1087,7 @@
    ],
    "preis": 3.99,
    "geschaetzt": true,
-   "suche": "Malerband 30 mm",
-   "hinweis": "Link folgt."
+   "suche": "Malerband 30 mm"
   },
   {
    "id": "u3",
@@ -1025,7 +1097,7 @@
    "preis": 5.99,
    "geschaetzt": true,
    "suche": "Schoko Goldtaler Netz",
-   "hinweis": "Link folgt. Für jedes Kind ein paar, einer für Kniffel."
+   "hinweis": "Für jedes Kind ein paar, einer für Kniffel."
   },
   {
    "id": "u4",
@@ -1827,8 +1899,7 @@
      "wann": "Station 7",
      "preis": 9.99,
      "geschaetzt": true,
-     "suche": "Schatzkiste Holz Kinder",
-     "hinweis": "Link folgt."
+     "suche": "Schatzkiste Holz Kinder"
     },
     {
      "id": "k1",
@@ -1838,7 +1909,7 @@
      "preis": 7.99,
      "geschaetzt": true,
      "suche": "Softbälle Kinder klein Set",
-     "hinweis": "Link folgt. Sieben Stück reichen."
+     "hinweis": "Sieben Stück reichen."
     },
     {
      "id": "k2",
@@ -1851,7 +1922,7 @@
      "nur": [
       "a"
      ],
-     "hinweis": "Link folgt. Drinnen reicht ein Wäschekorb von zu Hause."
+     "hinweis": "Drinnen reicht ein Wäschekorb von zu Hause."
     },
     {
      "id": "k3",
@@ -1860,8 +1931,7 @@
      "wann": "Station 6 und 7",
      "preis": 8.99,
      "geschaetzt": true,
-     "suche": "Krabbe Kuscheltier",
-     "hinweis": "Link folgt."
+     "suche": "Krabbe Kuscheltier"
     }
    ],
    "haus": [

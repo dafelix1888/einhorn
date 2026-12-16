@@ -236,6 +236,38 @@ async function codeHolen() {
     return { info: n + ' Geschichten, gespielt ' + g.join(',') };
   });
 
+  // Namens-Sätze (UNICORN-266, UNICORN-267): eine Test-Party im Testkonto, der echte Weg über die Edge Function „namen“, danach ist die Party wieder weg.
+  // Immer derselbe Name: Ab dem zweiten Lauf kommen die Sätze aus dem Stimmen-Speicher und kosten nichts.
+  // Die Party wird direkt abgelegt (nicht über Party.speichern), damit kein party_created gezählt wird.
+  for (const [thema, figur] of [['piraten', 'Käpt’n Kringel'], ['einhorn', 'Funkel']]) await schritt('Namens-Sätze: ' + figur + ' spricht das Geburtstagskind mit Namen an', async () => {
+    if (!angemeldet) return { offen: 'braucht die Anmeldung' };
+    const N = await geraet({ 'sj.konto': await p.evaluate(() => localStorage.getItem('sj.konto')) });
+    try {
+      await N.p.goto(BASIS + '/app/party.html?thema=' + thema + '&pruefung=praxis');
+      await N.p.waitForFunction(() => window.Konto && window.Party && Konto.angemeldet(), null, { timeout: 15000 });
+      const r = await N.p.evaluate(async th => {
+        const da = Party.lesen(th); if (da) return { fehler: 'im Testkonto liegt schon eine Party für ' + th };
+        localStorage.setItem('sj.party.' + th, JSON.stringify({ format: 1, thema: th, kind: { name: 'Mia', alter: 6 }, kinder: 6, ort: 'draussen', helfer: 2, datum: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), start: '15:00', erledigt: {}, einkauf: {} }));
+        localStorage.setItem('sj.plan.' + th, JSON.stringify({ format: 1, thema: th, variante: 'a', kinder: 6, stand: new Date().toISOString(), stationen: [], strecke: 0 }));
+        try {
+          if (!await Konto.sync(th, true)) return { fehler: 'Test-Party nicht gespeichert' };
+          const a = await Konto.namenErzeugen(th, 'Mia', '', 6, 'neu'), o = {};
+          for (const k in a.saetze || {}) {
+            const x = a.saetze[k], b = Uint8Array.from(atob(x.b64 || ''), z => z.charCodeAt(0));
+            o[k] = { text: x.text, sek: b.length ? (await new OfflineAudioContext(1, 44100, 44100).decodeAudioData(b.buffer)).duration : 0 };
+          }
+          return { saetze: o };
+        } catch (e) { return { fehler: String(e && e.message || e) }; }
+        finally { const q = Party.lesen(th); if (q) await Konto.serverLoeschen(th, q); localStorage.removeItem('sj.party.' + th); localStorage.removeItem('sj.plan.' + th); }
+      }, thema);
+      pruefe(!r.fehler, r.fehler);
+      const l = Object.entries(r.saetze);
+      for (const k of ['gruss', 'schatz', 'abschied']) pruefe(r.saetze[k] && /Mia/.test(r.saetze[k].text), 'Satz „' + k + '“ fehlt oder nennt das Kind nicht');
+      for (const [k, x] of l) pruefe(x.sek > 1, 'Satz „' + k + '“ hat keinen Ton');
+      return { info: l.map(([k, x]) => k + ' ' + x.sek.toFixed(1) + ' s').join(' · ') };
+    } finally { await N.c.close(); }
+  });
+
   // Mails (UNICORN-139): Häkchen im Konto setzen → das Konto steht mit Terminen auf der Liste für die Erinnerung am Vorabend.
   // Dann der Link „Abbestellen“ aus der Mail (ohne Anmeldung) → Häkchen ist aus. Echte Mails bekommt das Testkonto erst über die Mail-Probe am Ende.
   // Den Versand selbst macht Supabase jeden Abend um 17:03 (Job „wichtel-erinnerung“); der Prüflauf schickt keine Mail.
@@ -476,6 +508,13 @@ async function codeHolen() {
 
   // Ort der Seiten (UNICORN-165, HPM-1): /einhorn und /einhorn/ leiten per _redirects (Cloudflare) auf die Einhorn-Landingpage.
   // Lokal (ohne Cloudflare) gibt es die Weiterleitung nicht, dann offen.
+  // Text der Landingpage nach der Veröffentlichung (UNICORN-313, UNICORN-319): nur lesen, zählt keinen Besuch. Variante A und B, darum je zweimal.
+  await schritt('Einhorn-Landingpage: drei Material-Wege und Preis je Kind', async () => {
+    const r = await p.request.get(BASIS + '/app/landing.html'); pruefe(r.ok(), 'HTTP ' + r.status());
+    const t = await r.text();
+    for (const w of ['Material: drei Wege', 'rund 14 € je Kind']) pruefe(t.split(w).length - 1 === 2, '„' + w + '“ steht ' + (t.split(w).length - 1) + '-mal da statt zweimal');
+  });
+
   await schritt('Zurückfinden: /einhorn/ führt zur Einhorn-Landingpage', async () => {
     const G = await geraet();
     try {

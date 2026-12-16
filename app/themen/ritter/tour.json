@@ -77,7 +77,9 @@
    "go": "Alle sind drüben",
    "ort": { "typ": "weg", "anteil": 0.16 },
    "ansage": "Der Burggraben ist {an}.",
-   "planer": { "was": "Alle springen über den Burggraben. Drüben liegt Zutat 2.", "ort": "Ein gerades Stück Gehweg mit Platz für zwei Kreide-Striche." },
+   "planer": { "was": "Alle springen über den Burggraben. Drüben liegt Zutat 2.", "ort": "Ein gerades Stück Gehweg mit Platz für zwei Kreide-Striche.",
+    "digital": { "was": "Alle springen über den Burggraben, eine breite Fuge oder einen Schatten am Boden. Dann fliegt Zutat 2 in den Kessel im Zauberbuch.", "ort": "Ein gerades Stück Gehweg mit Abstand zur Straße." },
+    "offen": { "was": "Alle springen über den Burggraben. Danach gibt es Zutat 2.", "ort": "Ein gerades Stück Gehweg mit Abstand zur Straße." } },
    "digital": {
     "task": "Der Graben ist etwas, das es am Boden schon gibt: eine breite Fuge oder ein Schatten, auf dem Gehweg oder der Wiese, nie über einen Bordstein oder die Straße. Alle springen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann fliegt Zutat 2 in den Kessel im Zauberbuch.",
     "c": { "task": "Der Graben ist die Türschwelle. Alle springen hinüber. Sind alle drüben, „Alle sind drüben“ tippen, dann fliegt Zutat 2 in den Kessel im Zauberbuch." }
@@ -107,7 +109,9 @@
    "dann": "Die Kinder suchen am Baum oder Zaun. Dort steckt Zutat 3 (lila), sie kommt in den Kessel. Dann „Gefunden!“ tippen.",
    "ort": { "typ": "zaun", "anteil": 0.32 },
    "ansage": "Rupert wartet {an}.",
-   "planer": { "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an. Am Baum oder Zaun steckt Zutat 3.", "ort": "Ein Baum oder ein Zaun, an den ihr eine Zutat stecken könnt." },
+   "planer": { "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an. Am Baum oder Zaun steckt Zutat 3.", "ort": "Ein Baum oder ein Zaun, an den ihr eine Zutat stecken könnt.",
+    "digital": { "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an und stehen selbst wie ein Stern. Dann fliegt Zutat 3 in den Kessel im Zauberbuch.", "ort": "Eine ruhige Stelle am Weg." },
+    "offen": { "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an. Danach gibt es Zutat 3.", "ort": "Eine ruhige Stelle am Weg." } },
    "digital": {
     "after": "Richtig, der Sternen-Krümel! Der mit den Zacken. Macht euch alle groß wie ein Stern: Arme und Beine weit auseinander! Dann fliegt er in den Kessel.",
     "go": "Alle sind Sterne!",
@@ -129,7 +133,9 @@
    "go": "Gefunden",
    "ort": { "typ": "weg", "anteil": 0.5 },
    "ansage": "Etwas Rotes findet ihr {an}.",
-   "planer": { "was": "Die Kinder suchen etwas Rotes: Zutat 4 ist hier versteckt.", "ort": "Eine Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz.", "versteck": "Zutat 4 (rot)" },
+   "planer": { "was": "Die Kinder suchen etwas Rotes: Zutat 4 ist hier versteckt.", "ort": "Eine Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz.", "versteck": "Zutat 4 (rot)",
+    "digital": { "was": "Die Kinder suchen etwas Rotes, und ihr haltet das Zauberbuch davor. Dann fliegt Zutat 4 in den Kessel im Zauberbuch." },
+    "offen": { "was": "Die Kinder suchen etwas Rotes. Danach gibt es Zutat 4." } },
    "digital": {
     "fangen": { "farbe": "rot", "go": "Gefunden" },
     "task": "Die Kinder suchen irgendetwas Rotes in der Nähe und zeigen darauf, ohne loszulaufen. Ein Erwachsener hält das Zauberbuch davor, bis der Zauberkreis rot ist. Dann „Gefunden“ tippen, das geht immer. Zutat 4 fliegt in den Kessel im Zauberbuch."
@@ -149,7 +155,9 @@
    "go": "Wind gefangen!",
    "ort": { "typ": "weg", "anteil": 0.66 },
    "ansage": "Der Landeplatz ist {an}.",
-   "planer": { "was": "Alle fliegen wie Drachen einen Kreis und fangen den Wind. Am Landeplatz liegt Zutat 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Laufen." },
+   "planer": { "was": "Alle fliegen wie Drachen einen Kreis und fangen den Wind. Am Landeplatz liegt Zutat 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Laufen.",
+    "digital": { "was": "Alle fliegen wie Drachen einen Kreis, fangen den Wind und pusten auf das Zauberbuch. Dann fliegt Zutat 5 in den Kessel im Zauberbuch." },
+    "offen": { "was": "Alle fliegen wie Drachen einen Kreis und fangen den Wind. Danach gibt es Zutat 5." } },
    "digital": {
     "task": "Alle fliegen mit ausgebreiteten Armen einen Kreis, landen in der Hocke und fangen den Wind in den hohlen Händen. Dann pusten alle auf das Zauberbuch. „Wind gefangen!“ tippen, Zutat 5 fliegt in den Kessel im Zauberbuch."
    },
@@ -169,7 +177,9 @@
    "go": "Alle haben geflüstert",
    "ort": { "typ": "weg", "anteil": 0.82 },
    "ansage": "Die Burg-Katze schläft {an}.",
-   "planer": { "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern in den Kessel. Am Ende liegt Zutat 6.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke." },
+   "planer": { "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern in den Kessel. Am Ende liegt Zutat 6.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.",
+    "digital": { "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern hinein. Dann fliegt Zutat 6 in den Kessel im Zauberbuch." },
+    "offen": { "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern. Danach gibt es Zutat 6." } },
    "digital": {
     "task": "Auf Zehenspitzen gehen, jedes Kind flüstert einmal ins Zauberbuch: „Feuer, komm zurück.“ Dann „Alle haben geflüstert“ tippen, Zutat 6 fliegt in den Kessel im Zauberbuch."
    },
@@ -190,7 +200,9 @@
    ],
    "ort": { "typ": "bank", "anteil": 1, "ende": true },
    "ansage": "Der letzte Ort ist {an}.",
-   "planer": { "was": "Die Kinder rühren den Feuer-Trank, fangen Seifenblasen und bringen Dodo zum Lachen. Dann brennt sein Feuer wieder, und im Licht liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für den Schatz.", "versteck": "Goldtaler unter Decke oder Laub" },
+   "planer": { "was": "Die Kinder rühren den Feuer-Trank, fangen Seifenblasen und bringen Dodo zum Lachen. Dann brennt sein Feuer wieder, und im Licht liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für den Schatz.", "versteck": "Goldtaler unter Decke oder Laub",
+    "digital": { "was": "Die Kinder rühren den Feuer-Trank im Zauberbuch, lassen Seifenblasen platzen und bringen Dodo zum Lachen. Dann brennt sein Feuer wieder.", "ort": "Ein Platz zum Sitzen am Ende des Wegs." },
+    "offen": { "was": "Die Kinder rühren den Feuer-Trank, fangen Seifenblasen und bringen Dodo zum Lachen. Dann brennt sein Feuer wieder.", "ort": "Ein Platz zum Sitzen am Ende des Wegs." } },
    "digital": {
     "steps": [
      { "title": "Umrühren", "pic": "kessel", "say": "Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Reihum, immer im Kreis. Wer nicht rührt, ruft: Blubb!", "go": "Fertig gerührt", "tippen": { "pic": "trank", "teile": 6, "go": "Umrühren", "teil": false }, "dann": "Die Kinder tippen reihum auf das Zauberbuch. Mit jedem Tipp wird der Trank bunter. Nach sechs Tipps „Fertig gerührt“ tippen." },
@@ -262,11 +274,11 @@
   { "i": "ende", "was": "Goldtaler aus Schokolade", "wie": "Am letzten Ort suchen. Für jedes Kind ein paar.", "art": "Schatz" }
  ],
  "utensilien": [
-  { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Ritter Sticker Kinder Bogen", "hinweis": "Link folgt." },
-  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer", "hinweis": "Link folgt." },
-  { "id": "u2", "name": "Bunte Zutaten (Set aus Pompons, Federn, Glassteinen)", "menge": 1, "wann": "Station 1 bis 6", "preis": 7.99, "geschaetzt": true, "suche": "Pompons bunt groß gemischt", "hinweis": "Link folgt. Ihr braucht sechs Stück, jede Farbe einmal." },
-  { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "preis": 3.99, "geschaetzt": true, "suche": "Seifenblasen Kinder", "hinweis": "Link folgt." },
-  { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "preis": 6.99, "geschaetzt": true, "suche": "Schokoladentaler Gold Netz", "hinweis": "Link folgt. Für jedes Kind ein paar." }
+  { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Ritter Sticker Kinder Bogen" },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer" },
+  { "id": "u2", "name": "Bunte Zutaten (Set aus Pompons, Federn, Glassteinen)", "menge": 1, "wann": "Station 1 bis 6", "preis": 7.99, "geschaetzt": true, "suche": "Pompons bunt groß gemischt", "hinweis": "Ihr braucht sechs Stück, jede Farbe einmal." },
+  { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "preis": 3.99, "geschaetzt": true, "suche": "Seifenblasen Kinder" },
+  { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "preis": 6.99, "geschaetzt": true, "suche": "Schokoladentaler Gold Netz", "hinweis": "Für jedes Kind ein paar." }
  ],
  "zutaten": [
   { "n": 1, "farbe": "gelb", "was": "Löwen-Gebrüll" },

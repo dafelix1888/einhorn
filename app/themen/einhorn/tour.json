@@ -212,7 +212,13 @@
    },
    "planer": {
     "was": "Funkel stellt sich vor: Sein Regenbogen ist gemopst. Danach die Einhorn-Prüfung. Nach der Prüfung bekommt jedes Kind sein Horn.",
-    "ort": "Vor eurer Haustür, mit Platz für alle Kinder."
+    "ort": "Vor eurer Haustür, mit Platz für alle Kinder.",
+    "digital": {
+     "was": "Funkel stellt sich vor: Sein Regenbogen ist gemopst. Danach die Einhorn-Prüfung. Das Horn kommt später aufs Foto im Spiegel."
+    },
+    "offen": {
+     "was": "Funkel stellt sich vor: Sein Regenbogen ist gemopst. Danach die Einhorn-Prüfung."
+    }
    }
   },
   {
@@ -251,7 +257,15 @@
    "planer": {
     "was": "Im Spiegel ist die Erdbeere blau. Die Kinder rufen „Rot!“ und suchen die roten Bögen.",
     "ort": "Am Ende einer Kreidespur, ein ruhiger Fleck mit einem Versteck in Bodennähe.",
-    "versteck": "Rote Bögen"
+    "versteck": "Rote Bögen",
+    "digital": {
+     "was": "Im Spiegel ist die Erdbeere blau. Die Kinder rufen „Rot!“, suchen etwas Rotes und halten den Spiegel davor.",
+     "ort": "Eine ruhige Ecke am Weg."
+    },
+    "offen": {
+     "was": "Im Spiegel ist die Erdbeere blau. Die Kinder rufen „Rot!“ und holen die roten Bögen zurück.",
+     "ort": "Eine ruhige Ecke am Weg."
+    }
    }
   },
   {
@@ -290,7 +304,13 @@
    "ansage": "Die Regenbogenbrücke wartet {an}.",
    "planer": {
     "was": "Alle fassen das Seil und gehen gemeinsam über die Regenbogenbrücke, also über die Straße.",
-    "ort": "Eine sichere Stelle zum Überqueren, am besten Zebrastreifen oder Ampel."
+    "ort": "Eine sichere Stelle zum Überqueren, am besten Zebrastreifen oder Ampel.",
+    "digital": {
+     "was": "Alle fassen sich an den Händen und gehen gemeinsam über die Regenbogenbrücke, also über die Straße."
+    },
+    "offen": {
+     "was": "Alle gehen gemeinsam über die Regenbogenbrücke, also über die Straße."
+    }
    }
   },
   {
@@ -358,7 +378,15 @@
    "planer": {
     "was": "Der Spiegel zeigt Dinge in falschen Farben, die Kinder rufen die richtige. Danach finden sie Bögen und Glückssteine.",
     "ort": "Am Anfang eines Zauns oder einer Hecke, wo man etwas verstecken kann.",
-    "versteck": "Gelber und oranger Bogen, Glückssteine"
+    "versteck": "Gelber und oranger Bogen, Glückssteine",
+    "digital": {
+     "was": "Der Spiegel zeigt Dinge in falschen Farben, die Kinder rufen die richtige. Danach kommen der gelbe und der orange Bogen in den Spiegel.",
+     "ort": "Am Anfang eines Zauns oder einer Hecke."
+    },
+    "offen": {
+     "was": "Der Spiegel zeigt Dinge in falschen Farben, die Kinder rufen die richtige. Danach holen sie den gelben und den orangen Bogen zurück.",
+     "ort": "Am Anfang eines Zauns oder einer Hecke."
+    }
    }
   },
   {
@@ -444,7 +472,13 @@
    "planer": {
     "was": "Der Spiegel zeigt kurz eine Spur, die Kinder malen sie auf die Zaubertafel und finden heraus: ein Fuchs!",
     "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann.",
-    "versteck": "Zaubertafel"
+    "versteck": "Zaubertafel",
+    "digital": {
+     "was": "Der Spiegel zeigt kurz eine Spur, die Kinder merken sie sich und finden heraus: ein Fuchs!"
+    },
+    "offen": {
+     "was": "Der Spiegel zeigt kurz eine Spur, und die Kinder finden heraus: ein Fuchs!"
+    }
    }
   },
   {
@@ -481,7 +515,13 @@
    "planer": {
     "was": "Der Frosch ist lila statt grün. Die Wolke schläft, also schleichen alle leise los und suchen die grünen Bögen.",
     "ort": "Unten an einem kleinen Hügel oder einer Böschung.",
-    "versteck": "Grüne Bögen"
+    "versteck": "Grüne Bögen",
+    "digital": {
+     "was": "Der Frosch ist lila statt grün. Die Wolke schläft, also schleichen alle leise los, suchen etwas Grünes und halten den Spiegel davor."
+    },
+    "offen": {
+     "was": "Der Frosch ist lila statt grün. Die Wolke schläft, also schleichen alle leise los und holen die grünen Bögen zurück."
+    }
    }
   },
   {
@@ -580,7 +620,18 @@
    "planer": {
     "was": "Blau fehlt! Die Pfoten führen zu Fridolins grauem Bau. Der Fuchs gibt die Bögen zurück, dann kommt der Schatz.",
     "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen, für den Snack und den Schatz.",
-    "versteck": "Grauer Karton (Fridolins Bau), blaue Bögen"
+    "versteck": "Grauer Karton (Fridolins Bau), blaue Bögen",
+    "digital": {
+     "was": "Blau fehlt! Im Spiegel taucht Fridolins grauer Bau auf. Der Fuchs gibt die Bögen zurück, und der Regenbogen ist wieder ganz.",
+     "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen für alle."
+    },
+    "kauf": {
+     "versteck": "Graue Box (Fridolins Bau) am bunten Band, blaue Bögen"
+    },
+    "offen": {
+     "was": "Blau fehlt! Die Pfoten führen zu Fridolins grauem Bau. Der Fuchs gibt die Bögen zurück, und der Regenbogen ist wieder ganz.",
+     "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen für alle."
+    }
    }
   }
  ],
