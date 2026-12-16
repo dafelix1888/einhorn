@@ -102,9 +102,9 @@
    ],
    "minuten": 55,
    "stationen": 7,
-   "cover": "themen/bald/dino.svg",
+   "cover": "themen/dino/cover.webp",
    "farbe": "#4D7C0F",
-   "heldBild": "themen/bald/figuren/professorin.svg"
+   "heldBild": "themen/dino/figuren/knochenfeld.webp"
   },
   {
    "id": "weltraum",

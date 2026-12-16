@@ -31,6 +31,15 @@ const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.p
 const wahlPics=[].concat(...tour.stationen.map(s=>(s.optionen||[]).map(o=>o.id))), digiPics=[].concat(...tour.stationen.map(s=>[s.digital.pic, (s.digital.finden||{}).pic, ...(s.digital.steps||[]).map(x=>(x.tippen||{}).pic)])).filter(Boolean);
 ok(pics.length===9 && [...pics, ...wahlPics, ...digiPics, 'sand'].every(p=>new RegExp('\\b'+p+':(form|function)\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js, auch die Bilder zum Antippen, der Sand und die Bilder der Fassung „digital“');
 ok(wahlPics.join(',')==='zehen,winzig,riesig,flatter,rumms,fips,keiner' && digiPics.join(',')==='hecke,ei,nest', 'Bilder zum Antippen: drei Spuren, drei Verdächtige und „keiner“; „digital“: Hecke, Ei, Nest');
+// UNICORN-283: gemalte Bilder statt der gezeichneten Platzhalter. Gezeichnet bleiben nur „keiner“ und der Hut fürs Team-Foto.
+const FOTOS=JSON.parse(bilder.match(/FOTOS=(\[[^\]]*\])/)[1].replace(/'/g,'"')), fotoDatei=n=>path.join(R,'app/themen/dino/bilder',n+'.webp');
+const gemalt=[...bilder.matchAll(/(?:foto|teil)\('([a-z]+)'/g)].map(m=>m[1]);
+ok(FOTOS.length===15 && FOTOS.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 15 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok(gemalt.every(n=>FOTOS.includes(n)) && ['farnblatt','dinoei'].every(n=>bilder.includes("ORT+'"+n+".webp") && FOTOS.includes(n)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
+ok([...pics, ...wahlPics, ...digiPics].filter(p=>!['keiner','nest','warm','spuren','verdaechtige'].includes(p)).every(p=>new RegExp("\\b"+p+":form\\('[^']*', foto\\(").test(bilder)), 'Jedes Stationsbild ist ein gemaltes Bild');
+{ const kat=JSON.parse(lies('app/themen/index.json')).themen.find(x=>x.id==='dino');
+  ok(kat.cover==='themen/dino/cover.webp' && kat.heldBild==='themen/dino/figuren/knochenfeld.webp' && [kat.cover,kat.heldBild].every(d=>fs.existsSync(path.join(R,'app',d))), 'Katalog: gemaltes Bild und gemalte Professorin, Dateien da');
+  ok(!fs.readdirSync(path.join(R,'app/themen/dino/figuren')).some(d=>/\.svg$/.test(d)), 'Figuren: keine gezeichneten Platzhalter mehr im Ordner'); }
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/dino/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
 // UNICORN-282: Station 7 „digital“ verspricht nicht jedem Kind einen Tipp (geht nur bei genau 7 Kindern auf), und Satz und Anleitung beim Wärmen meinen dieselbe Stelle
 { const d7=JSON.stringify(tour.stationen[6].digital);
@@ -240,7 +249,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
   }
   for(const [v,probe,mat,name] of [['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']]){
     const r=await tour_(v, probe, mat);
-    ok(r.s0.titel==='Knochenfelds Lupe' && /knochenfeld\.svg$/.test(r.s0.fig), name+': Lupe mit Namen und Figur der Professorin');
+    ok(r.s0.titel==='Knochenfelds Lupe' && /knochenfeld\.webp$/.test(r.s0.fig), name+': Lupe mit Namen und Figur der Professorin');
     ok(r.s0.knopf==='Lupe aufwecken' && r.s0.text.includes('Die Lupe schläft'), name+': „Lupe aufwecken“ und „Die Lupe schläft“ ('+r.s0.knopf+')');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
