@@ -107,7 +107,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   pruefe(await a.locator('.m-bogen path').count()===6 && await a.locator('.m-weiter').isVisible(), 'Regenbogen und Hauptknopf in der Party-Karte');
   await a.waitForFunction(()=>/1 Zusage/.test((document.getElementById('m-gaeste')||{}).textContent||''), null, {timeout:8000}).catch(()=>{});
   pruefe(/1 Zusage/.test(await a.locator('#m-gaeste').innerText()), 'Party-Karte zeigt den Gäste-Stand');
-  pruefe(await a.locator('.buehne').count()===0 && await a.locator('.kompakt').isVisible() && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer kompakt statt bildschirmfüllend');
+  pruefe(await a.locator('.buehne').count()===0 && await a.locator('.kompakt[data-welt="einhorn"]').isVisible() && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer kompakt statt bildschirmfüllend');
   pruefe(await a.locator('.meine').evaluate(e=>e.getBoundingClientRect().bottom<window.innerHeight*0.6), 'Party-Karte steht ganz oben');
   pruefe((await a.locator('.kopfzeile .kopf-konto').innerText()).trim()==='E', 'Kreis zeigt den Anfangsbuchstaben der E-Mail');   // Konto-Knopf in der Kopfzeile (UNICORN-176)
   await a.click('.kopfzeile .kopf-konto'); await a.waitForSelector('dialog.konto-dlg[open] .mb');
