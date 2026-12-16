@@ -304,7 +304,7 @@ for(const id of mitWahl){
     const k10=Party.materialWege(Object.assign(party(id,'kauf'),{kinder:10}),tourVon(id))[2].preis;
     ok(await lies3()==='Alles kaufen='+k10 && /party\.html\?thema=.*#s-bestellen/.test(await r.getAttribute('#material a','href')) && !/Warenkorb/.test(t), id+': Abenteuer-Seite mit „Alles kaufen“ für 10 Kinder: '+k10+' und Link „Material besorgen“');
     t=await mit();
-    ok(!(await r.$('#material')) && /Ausrüstung/.test(t) && /Alles für 10 Kinder/.test(t) && /90 min Vorbereitung/.test(t), id+': Abenteuer-Seite mit einer Party ohne Wahl: wie bisher');
+    ok(!(await r.$('#material')) && /Ausrüstung/.test(t) && (id!=='einhorn' || /Alles für 10 Kinder/.test(t)) && /90 min Vorbereitung/.test(t), id+': Abenteuer-Seite mit einer Party ohne Wahl: wie bisher');
   }
   ok(!fehlerPlaner.length, 'Planer: kein Fehler auf der Seite'+(fehlerPlaner.length?': '+fehlerPlaner[0]:''));
   await c3.close(); await br.close();

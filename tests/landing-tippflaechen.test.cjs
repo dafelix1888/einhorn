@@ -10,7 +10,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
   const ideen=require('fs').readdirSync(require('path').join(__dirname,'..','ideen')).filter(d=>d.endsWith('.html')).map(d=>'ideen/'+d);
   ok(ideen.length===9, 'Themenseiten in ideen/: '+ideen.length+' (erwartet 9)');
-  for(const s of ['wichtel/index.html','app/landing.html',...ideen]){
+  for(const s of ['wichtel/index.html','piraten/index.html','app/landing.html',...ideen]){
     const p=await c.newPage();
     await p.goto(B+'/'+s, {waitUntil:'load'}); await p.waitForTimeout(400);
     const r=await p.evaluate(()=>{ const da=e=>{ const q=e.getBoundingClientRect(); return q.width>0 && q.height>0; }; return {

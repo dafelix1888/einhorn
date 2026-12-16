@@ -14,7 +14,7 @@ const lies=f=>fs.readFileSync(path.join(R,f),'utf8');
 const tour=JSON.parse(lies('app/themen/piraten/tour.json'));
 const katalog=JSON.parse(lies('app/themen/index.json'));
 const eintrag=katalog.themen.find(t=>t.id==='piraten');
-ok(!eintrag || eintrag.status!=='verfuegbar', 'Piraten ist noch nicht freigeschaltet');
+ok(!!eintrag && eintrag.status==='verfuegbar', 'Piraten ist freigeschaltet (UNICORN-267)');
 ok(tour.id==='piraten' && tour.stationen.length===7 && tour.stationenAnzahl===7, 'tour.json: 7 Stationen');
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Stationen 3 und 4 Wahl (UNICORN-264), 7 finale, sonst plain');
 ok(tour.appName==='Kringels Fernrohr', 'Das Tablet heißt in der Geschichte „Fernrohr“');
