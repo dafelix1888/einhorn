@@ -145,6 +145,8 @@
   }
   // Material-Weg (UNICORN-276, HPM-2 F3): dieselben drei Karten wie in der Party, Preis aus derselben Rechnung. Ohne Party; mit Party steht die Wahl dort.
   function materialParty(){ return {thema:thema, kinder:wahl.kinder, ort:Spielart.ort(wahl.variante), ausdrucke:!Spielart.hinweise(wahl.variante), einkauf:{}, erledigt:{}, material:wahl.material}; }
+  // Stationstexte folgen dem Material-Weg (UNICORN-316); mit Party gilt deren Wahl
+  function planerText(i){ return window.Party && Party.planerText ? Party.planerText(party||materialParty(), tour, i) : (tour.stationen[i]||{}).planer||{}; }
   function materialZeichnen(){
     var an=!party && !!wahl.variante && window.Party && Party.materialAn && Party.materialAn(tour);
     if(an && !wahl.material) wahl.material='gemischt';                               // „Gemischt“ ist vorgewählt
@@ -368,7 +370,7 @@
     else if(ersatz(i,s)) text='<span class="leise">Einfacher Wegpunkt.</span> Passt so. Gesucht war: '+esc(t.wo||'')+'. Wer mag, zieht die Station dorthin.';
     else text='<span class="ok">'+esc(s.hinweis||'passt')+'</span> · '+esc(s.name)+' · nach '+km(s.nachMeter)+(s.hoehe!=null?' · '+s.hoehe+' m hoch':'');
     $('st-titel').textContent='Station '+(i+1)+': '+stationTitel(i);
-    var pl=t.planer||{};                 // kurz, was dort passiert und welcher Ort passt (UNICORN-64)
+    var pl=planerText(i);                 // kurz, was dort passiert und welcher Ort passt (UNICORN-64)
     $('st-text').innerHTML=text+(pl.was?'<span class="st-was">'+esc(pl.was)+'</span>':'')+(pl.ort?'<span class="st-ort"><b>Passt gut:</b> '+esc(pl.ort)+'</span>':'')+
       // Versteck in der Karte der gewählten Station (UNICORN-86): ob ein Ort als Versteck taugt, ist der Grund zu verschieben
       (pl.versteck?'<span class="st-versteck"><b>Versteckt:</b> '+esc(pl.versteck)+'. Liegt hier bis zu einer Stunde allein, such eine Stelle abseits vom Weg.</span>':'');
@@ -389,7 +391,7 @@
     $('zusammenfassung').textContent=(plan.rundkurs && plan.heimweg!=null ? 'Rundkurs, '+km(plan.strecke+plan.heimweg)+' insgesamt. ' : '')+st.length+' Stationen'+(fehlt?', '+fehlt+' davon an einem einfachen Wegpunkt (gestrichelt). Das passt auch so.':', alle Orte passen zur Geschichte.');
     $('liste').innerHTML=st.map(function(s,i){
       var e=ersatz(i,s);
-      var pl=(tour.stationen[i]||{}).planer||{};
+      var pl=planerText(i);
       return '<li><button type="button" data-i="'+i+'" class="'+(e?'ersatz':'')+'"><i style="background:'+farbe(i)+'">'+(i===0?HAUS:i+1)+'</i><span><b>'+esc(stationTitel(i))+'</b>'+
         '<small>'+(i===0?'Start':(e?'Einfacher Wegpunkt':esc(s.name))+' · nach '+km(s.nachMeter))+'</small>'+
         (pl.was?'<small class="li-info">'+esc(pl.was)+'</small>':'')+(pl.ort?'<small class="li-info"><b>Passt gut:</b> '+esc(pl.ort)+'</small>':'')+(pl.versteck?'<small class="li-info"><b>Versteckt:</b> '+esc(pl.versteck)+'</small>':'')+

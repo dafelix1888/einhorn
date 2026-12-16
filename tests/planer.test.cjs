@@ -98,7 +98,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
   const v=await lauf(true, true);
   ok(v.sichtbar && v.stationen===7, 'mit gewähltem Vorschlag: Route mit 7 Stationen');
   ok(v.info && /^Station \d/.test(v.info.titel) && v.info.was.length>20 && /^Passt gut: /.test(v.info.ort), 'Station antippen: was dort passiert und welcher Ort passt (UNICORN-64)');
-  ok(v.info && v.info.tippZu && v.info.liste>=17, 'Tipp zugeklappt hinter dem Info-Knopf, Liste mit Infos je Station');
+  ok(v.info && v.info.tippZu && v.info.liste===14, 'Tipp zugeklappt hinter dem Info-Knopf, Liste je Station mit „was“ und „Passt gut“, bei „Gemischt“ ohne „Versteckt“ (UNICORN-316)');
   ok(v.log.indexOf('karte/overpass')>-1 && v.log.indexOf('karte/overpass')<v.log.indexOf('klick'), 'Kartendaten werden beim Wählen der Adresse vorgeladen');
   ok(v.log.filter(x=>x==='karte/overpass').length===1, 'Kartendaten nur einmal geholt ('+v.log.filter(x=>x==='karte/overpass').length+')');
 

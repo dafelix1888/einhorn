@@ -34,6 +34,30 @@ for(const ort of ['draussen','drinnen']) for(const ausdrucke of [true,false]){
   ok(bild(p, tourVon('einhorn'))===bild(alt(), aus) && Party.materialWege(p, tourVon('einhorn')).every(w=>!w.an) && !p.material, 'Alte Einhorn-Party ohne Wahl, '+ort+(ausdrucke?'':' mit Extra')+': Listen und Schritte wie bisher, keine Karte vorgewählt');
 }
 
+// 1a. Planer (UNICORN-316): Was je Station passiert, welcher Ort passt und was versteckt wird, folgt dem Material-Weg
+{
+  // Dinge, die man kauft, bastelt oder versteckt. „Fuge“, „Schatten“ und Dinge auf dem Tablet sind erlaubt.
+  const DING=/Kreide|Seil\b|Zaubertafel|Glücksstein|Haarreif|sein Horn|Karton|Graue Box|Band\b|Schild|Eimer|Socken|Bälle|Kuscheltier|Schatzkiste|Kopftuch|Augenklappe|Decke|Laub|Kissen|Handt|Sticker|versteck|\bliegt (Fetzen|Farnblatt|Zutat)|\bsteckt (Farnblatt|Zutat)/i;
+  const text=(id,m,je)=>{ const t=tourVon(id), p=party(id,m,je); return t.stationen.map((s,i)=>Party.planerText(p,t,i)); };
+  const alle=l=>l.map(x=>x.was+' '+x.ort).join(' | '), fund=l=>(alle(l).match(DING)||[''])[0];
+  for(const id of mitWahl){
+    const g=tourVon(id).stationen.map(s=>s.planer), n=g.length, dig=text(id,'digital'), offen=text(id,'gemischt'), kauf=text(id,'kauf');
+    ok(dig.every(x=>x.was && x.ort && !x.versteck) && !fund(dig), id+': „Ganz digital“, der Planer nennt nichts zum Kaufen, Basteln oder Verstecken'+(fund(dig)?' („'+fund(dig)+'“)':''));
+    ok(offen.every(x=>x.was && x.ort && !x.versteck) && !fund(offen), id+': „Gemischt“ ohne Wahl je Station, der Planer nennt nur, was immer stimmt'+(fund(offen)?' („'+fund(offen)+'“)':''));
+    ok(kauf.every((x,i)=>x.was && x.ort && !!x.versteck===!!((g[i].kauf||{}).versteck||g[i].versteck)), id+': „Alles kaufen“ nennt weiter, was versteckt wird');
+    ok(JSON.stringify(text(id))===JSON.stringify(g.map(x=>({was:x.was||'',ort:x.ort||'',versteck:x.versteck||''}))), id+': Party ohne Wahl, Texte im Planer wie bisher');
+    const je=text(id,'gemischt',{0:'digital',[n-1]:'kauf'});
+    ok(JSON.stringify(je[0])===JSON.stringify(dig[0]) && JSON.stringify(je[n-1])===JSON.stringify(kauf[n-1]) && JSON.stringify(je[1])===JSON.stringify(offen[1]), id+': „Gemischt“ mit Wahl, jede Station zeigt ihren Text');
+  }
+  ok(!/Unter dem Eimer|liegt Fetzen|Schild/.test(alle(text('piraten','kauf'))), 'Piraten „Alles kaufen“: die Fetzen kommen ins Fernrohr, keine Papier-Fetzen im Planer');
+}
+// 1a2. Artikel ohne festen Link (UNICORN-267): Amazon-Suche mit dem Suchwort, nie „Link folgt.“
+for(const id of mitWahl) for(const ort of ['draussen','drinnen']){
+  const t=tourVon(id), ek=Party.einkauf(Object.assign(party(id,'kauf'),{ort}),t).filter(x=>!x.zuHause);
+  ok(ek.length && ek.every(x=>/^https:\/\/www\.amazon\.de\/(dp\/|s\?k=[^&\s]+)/.test(x.link||'')) && ek.every(x=>x.suche===!x.asin && (x.asin || x.schaetz>0)), id+' '+ort+': „Alles kaufen“, jeder Artikel hat einen Link (Artikel oder Suche) und einen Preis');
+  ok(!/Link folgt/.test(JSON.stringify(t)), id+': nirgends „Link folgt.“');
+}
+
 // 1b. „Packen“ bei „Gemischt“ (zweiter Teil): Zeilen einer digitalen Station fallen weg, der Satz zum Aufbau nennt nur die gekauften Stationen
 for(const id of mitWahl){
   const K=(tourVon(id).material.kauf||{}); if(!K.packen) continue;
