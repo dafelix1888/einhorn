@@ -30,7 +30,7 @@ ok(V.stellen.every(s=>s.varianten.length>=2 && s.varianten.length<=3), 'Piraten:
 ok(V.stellen.every(s=>s.varianten.every(t=>!/\b(Held|Heldin|Helfer|Helferin|Junge|Mädchen|lieber|liebe|Einhorn|Regenbogen|Funkel|Pirat|Matrose)\b/.test(t))), 'Piraten: neutral, nichts vom Einhorn');
 ok(V.alter && V.alter.varianten.every(t=>t.includes('{alter}') && !t.includes('{name}')), 'Piraten: Alters-Satz ohne Namen');
 ok(/Kringel/.test(V.wer||''), 'Piraten: „wer“ beschreibt Käpt’n Kringel');
-ok(V.stimme===undefined, 'Piraten: noch ohne Stimme (kommt, sobald die Edge Function „namen“ eingespielt ist)');
+ok(V.stimme===JSON.parse(lies('stimmen/rollen-piraten.json')).figuren.kringel.voice_id, 'Piraten: Namens-Sätze mit derselben Stimme wie Kringels Aufnahmen');
 const b=K.bilden(V,{name:'Emma',alter:6});
 ok(b.gruss.zeigen.includes('Emma') && b.alter.sprechen.includes('sechs'), 'Piraten: Sätze mit Name und Alter bilden');
 
@@ -43,10 +43,10 @@ ok(/namenStimme\(tour\)/.test(party), 'party.js: Schritt „… kennt …“ nur
 
 // 4. App-Logik ohne Browser: stimmeDa / namenStimme
 const stimmeDa=new Function('return '+namen.match(/function stimmeDa\([\s\S]*?\n/)[0].trim())();
-ok(stimmeDa('einhorn', ein) && !stimmeDa('piraten', pir), 'stimmeDa: Einhorn ja, Piraten (noch) nein');
+ok(stimmeDa('einhorn', ein) && stimmeDa('piraten', pir) && !stimmeDa('piraten', {namenSaetze:{}}), 'stimmeDa: Einhorn ja, Piraten ja, ohne Stimme nein');
 ok(stimmeDa('piraten', {namenSaetze:{stimme:'AbCdEf1234567890'}}), 'stimmeDa: mit Stimme ja');
 const ns=new Function('return '+party.match(/function namenStimme\([\s\S]*?\n/)[0].trim())();
-ok(ns(ein) && !ns(pir) && ns(undefined), 'namenStimme: Einhorn ja, Piraten nein, ohne Tour wie bisher');
+ok(ns(ein) && ns(pir) && !ns({id:'piraten', namenSaetze:{}}) && ns(undefined), 'namenStimme: Einhorn ja, Piraten ja, ohne Stimme nein, ohne Tour wie bisher');
 
 console.log(fehler?fehler+' Fehler':'Alles ok');
 process.exit(fehler?1:0);
