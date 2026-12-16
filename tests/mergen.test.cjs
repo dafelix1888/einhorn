@@ -51,6 +51,10 @@ if(m){
 const such=fs.readFileSync(path.join(R,'.github/workflows/schluessel-suche.yml'),'utf8');
 ok(/--redact/.test(such) && /fetch-depth: 0/.test(such), 'Schlüssel-Suche: ganzer Verlauf, Werte geschwärzt');
 ok(/contents: read/.test(such) && !/write/.test(ohneKommentar(such)), 'Schlüssel-Suche: nur lesen');
+{
+  const aus=fs.readFileSync(path.join(R,'.gitleaks.toml'),'utf8');
+  ok(/useDefault = true/.test(aus) && (aus.match(/'''/g)||[]).length===4 && !/^\s*(paths|commits|stopwords)/m.test(aus), 'Schlüssel-Suche: Ausnahmen nur für zwei öffentliche Kennungen');
+}
 
 console.log(fehler ? fehler+' Fehler' : 'ALLES OK');
 process.exit(fehler?1:0);
