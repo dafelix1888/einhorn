@@ -147,7 +147,7 @@
           spur ? {id:'kreide', minuten:vs+(selbstAufbau?-90:-60), titel:'Kreidespur malen', text:kreideText(pl, tour)} : null,
           vg ? {id:'vorausgeher', minuten:vs-20, titel:'Vorausgeher startet', text:'Mit der Tasche vorgehen und '+bau.text+' aufbauen.'} : null,
           // Ohne Vorausgeher baut ihr selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
-          selbstAufbau ? {id:'aufbau', minuten:vs-75, titel:'Stationen aufbauen', text:'Mit der Tasche '+bau.text+' aufbauen.'+(bau.schatz?' Die Schatzkiste bleibt bei euch.':''), link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
+          selbstAufbau ? {id:'aufbau', minuten:vs-75, titel:'Stationen aufbauen', text:'Mit der Tasche '+bau.text+' aufbauen.'+(bau.schatz && bau.kisteBleibt?' Die Schatzkiste bleibt bei euch.':''), link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
           {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:bau.schatz?'Schatz und Urkunden':'Urkunde', text:bau.schatz?'Zu Hause: Schatz verteilen, jedes Kind bekommt seine Urkunde.':'Zu Hause: '+urkundeWo(tour)+' ansehen. Wer mag, verteilt einen kleinen Schatz.', extra:true, info:true},
           {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:tagText(tour, 'start', !bau.gekauft(1))}
         ].filter(Boolean).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); })}
@@ -336,19 +336,23 @@
     return k.lang ? 'Bis Station 2 sind es ca. '+k.meter+' m. Mal nur die letzten 100 m davor, das dauert etwa '+k.minuten+' Minuten. Bis dahin führt '+geraet(tour, 'der')+'.'
                   : 'Von der Haustür bis Station 2, ca. '+k.meter+' m, etwa '+k.minuten+' Minuten: '+motiv+'.';
   }
-  // Was am Partytag aufzubauen ist (UNICORN-314): folgt dem Material-Weg. Ohne Wahl und bei „Alles kaufen“ wie bisher.
+  // Was am Partytag aufzubauen ist (UNICORN-314): folgt dem Material-Weg. Ohne Wahl wie bisher. „Alles kaufen“ wie ohne Wahl,
+  // nur nennt „text“ allein die Stationen, die laut Packliste aufgebaut werden (UNICORN-321).
   // „Ganz digital“ (auch „Gemischt“, alles digital): nichts aufbauen, kein Vorausgeher. „Gemischt“: nur die gekauften Stationen,
   // die laut Packliste der Vorausgeher übernimmt (das Seil an der Straße trägt die Gruppe selbst).
   function aufbau(p, tour){
     var m=tour ? material(p, tour) : '', weg=m==='digital' || m==='gemischt', ks=weg ? materialKaufStationen(mitWahl(p, m, materialJeVoll(p, tour)), tour) : null, vor=null, alle=null;
+    var L=tour && m ? ((tour.material.kauf||{}).liste)||{} : {}, e=L[variante(p)]||L.a, n=function(x){ return x.s; };
+    if(m==='kauf' && e) vor=(e.stationen||[]).filter(function(x){ return x.s>1 && x.wer==='Vorausgeher'; }).map(n);
     if(weg){
-      var L=((tour.material.kauf||{}).liste)||{}, e=L[variante(p)]||L.a, n=function(x){ return x.s; }, da=function(x){ return ks[x.s-1]; };
+      var da=function(x){ return ks[x.s-1]; };
       alle=e ? (e.stationen||[]).filter(da).map(n) : ks.map(function(x, i){ return x?i+1:0; }).filter(Boolean);
       vor=e ? (e.stationen||[]).filter(function(x){ return da(x) && x.s>1 && x.wer==='Vorausgeher'; }).map(n) : alle.filter(function(s){ return s>1; });
     }
     var bauen=!weg || vor.length>0, vg=!!(p && p.vorausgeher);
     return {frei:weg && !ks.some(Boolean), teils:weg, noetig:bauen, vorausgeher:bauen && vg, selbst:bauen && !vg && !!p && p.ort!=='drinnen',
-      text:!weg ? 'die Stationen 2 bis 7' : vor.length ? stationenText(vor).replace(/^die Station /, 'Station ') : '', alle:weg && alle.length ? stationenText(alle).replace(/^die Station /, 'Station ') : '',
+      text:!vor ? 'die Stationen 2 bis 7' : vor.length ? stationenText(vor).replace(/^die Station /, 'Station ') : '', alle:weg && alle.length ? stationenText(alle).replace(/^die Station /, 'Station ') : '',
+      kisteBleibt:!m || !e || /Schatzkiste[^"]*bleibt/.test(JSON.stringify(e.stationen||[])),   // Piraten verstecken sie schon beim Aufbau
       schatz:!weg || !!ks[ks.length-1], gekauft:function(s){ return !weg || !!ks[s-1]; }};
   }
   function urkundeWo(tour){ var g=((((tour||{}).material||{}).digital||{}).gaben||[]).filter(function(x){ return x.i==='ende'; })[0]; return (g && g.was) || 'Urkunde'; }   // „Urkunde im Spiegel“

@@ -27,6 +27,26 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu(); await p.goto(B+'planer.html?thema=einhorn'); await klick(p,'#zurueck-eingabe');
   ok(pfad(p.url()).startsWith('landing.html'), 'Planer ohne Verlauf → Landingpage');
 
+  // 2b) Abenteuer mit eigener Landingpage unter /<thema>/ (UNICORN-322): „Zurück“ und Gäste-Links führen dorthin
+  const fs=require('fs'), R=require('path').join(__dirname,'..');
+  const eigene=JSON.parse(fs.readFileSync(R+'/app/themen/index.json','utf8')).themen.filter(t=>t.status==='verfuegbar' && fs.existsSync(R+'/'+t.id+'/index.html') && fs.readFileSync(R+'/'+t.id+'/index.html','utf8').includes('planer.html?thema='+t.id)).map(t=>t.id);
+  ok(eigene.includes('piraten'), 'Eigene Landingpage: '+eigene.join(', '));
+  for(const id of eigene){
+    const zu=async(wo)=>{ await p.waitForURL(u=>u.pathname==='/'+id+'/', {timeout:8000}).catch(()=>{}); ok(new URL(p.url()).pathname==='/'+id+'/', id+': '+wo+' → /'+id+'/ ('+new URL(p.url()).pathname+')'); };
+    p=await neu(); await p.goto(W+id+'/', {waitUntil:'domcontentloaded'}); await klick(p,'a.cta[href*="planer"]');
+    ok(pfad(p.url()).startsWith('planer.html') && p.url().includes('thema='+id), id+': Landingpage → Planer');
+    await klick(p,'#zurueck-eingabe'); await zu('Planer Zurück');
+    p=await neu(); await p.goto(B+'planer.html?thema='+id); await klick(p,'#zurueck-eingabe'); await zu('Planer ohne Verlauf');
+    p=await neu(); await p.goto(B+'party.html?thema='+id); await p.waitForSelector('a[data-zurueck]'); await klick(p,'a[data-zurueck]'); await zu('„Eure Party“ ohne Verlauf');
+    const link=d=>'?e='+Buffer.from(JSON.stringify(d)).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const gast=t=>link({t, n:'Mia', a:5, d:'2030-06-01', s:'15:00', w:'bei uns', b:'17:30', o:'draussen'});
+    for(const t of [id,'einhorn']){
+      const ziel=t==='einhorn' ? '/app/landing.html' : '/'+t+'/', hat=async(adresse,utm)=>{ p=await neu({['sj.party.'+t]:Object.assign({},PARTY,{thema:t})}); await p.goto(B+adresse); const a=p.locator('a[href*="utm_source='+utm+'"]').first(); await a.waitFor({timeout:8000}).catch(()=>{});
+        const h=await a.evaluate(x=>x.href).catch(()=>''); ok(h && new URL(h).pathname===ziel, t+': Gäste-Link auf '+adresse.split('?')[0]+' → '+ziel+' ('+h+')'); };
+      await hat('einladung.html'+gast(t),'einladung'); await hat('danke.html'+gast(t),'danke'); await hat('vorausgeher.html?thema='+t,'vorausgeher');
+    }
+  }
+
   // 3) Route da, keine Party: Party-Assistent Schritt 1 Zurück → Planer; Eingaben bleiben
   p=await neu({'sj.plan.einhorn':PLAN});
   await p.goto(B+'planer.html?thema=einhorn'); await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');

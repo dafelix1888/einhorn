@@ -139,7 +139,11 @@ for(const id of mitWahl){
       ok(!q && x.bau.frei && !x.bau.vorausgeher && !x.bau.selbst && !x.ids.some(i=>/kreide|vorausgeher|aufbau/.test(i)) && /Alle da\? Dann /.test(x.text) && /Urkunde/.test(x.text), wo+', '+name+': Partytag ohne Aufbau'+(q?' („'+q[0]+'“)':''));
     }
     const k=tagVon(id,'kauf',null,mehr), o=tagVon(id,null,null,mehr);
-    ok(k.text.replace(/\d+ von \d+/,'')===o.text.replace(/\d+ von \d+/,'') && k.ids.join()===o.ids.join(), wo+': „Alles kaufen“ hat denselben Partytag wie eine Party ohne Wahl');
+    // „Alles kaufen“: derselbe Ablauf, aber nur die Stationen, die laut Packliste der Vorausgeher aufbaut (UNICORN-321)
+    const tk=tourVon(id), pk=Object.assign(party(id,'kauf'),mehr); Party.materialListen(pk,tk);
+    const vor=Party.vorbereitungsListe(tk,Party.variante(pk),8).gruppen.filter(g=>g.art==='station' && g.wer==='Vorausgeher' && g.s>1).map(g=>g.s);
+    const soll=vor.join()==='2,3,4,5,6,7' ? '2 bis 7' : vor.slice(0,-1).join(', ')+' und '+vor[vor.length-1], glatt=s=>s.replace(/\d+ von \d+/,'').replace(/die Stationen [\d, undbis]+ aufbauen/g,'X aufbauen').replace(' Die Schatzkiste bleibt bei euch.','');
+    ok(glatt(k.text)===glatt(o.text) && k.ids.join()===o.ids.join() && k.bau.text==='die Stationen '+soll, wo+': „Alles kaufen“ nennt nur '+k.bau.text+', sonst wie eine Party ohne Wahl');
     ok(vorausgeher ? /Vorausgeher startet: Mit der Tasche vorgehen und die Stationen 2 bis 7 aufbauen/.test(o.text) : ort==='drinnen' || /Stationen aufbauen: Mit der Tasche die Stationen 2 bis 7 aufbauen\. Die Schatzkiste/.test(o.text), wo+': Party ohne Wahl wie bisher');
     const fuenf=tagVon(id,'gemischt',alle(id,[5]),mehr);
     ok(!/Kreide|Tattoo|2 bis 7|Schatz verteilen|die Station 5/.test(fuenf.text) && (vorausgeher || ort==='draussen' ? /Station 5 aufbauen/.test(fuenf.text) : !/aufbauen/.test(fuenf.text)), wo+': „Gemischt“, nur Station 5 gekauft: nur sie wird aufgebaut');
@@ -280,6 +284,31 @@ for(const id of mitWahl){
       const t2=await oeffne('party.html?thema=einhorn&neu=1#schritt-2','[data-material]'), v=await r.evaluate(()=>{ const d=document.getElementById('vorein'); if(d) d.open=true; return d?d.innerText:''; });
       ok(!VERB.test(v) && !/geht voraus|Mit Vorausgeher/.test(t2) && !(await r.$('#vorausgeher')), wo+': Teil 2 fragt nicht nach dem Vorausgeher'+treffer(v));
     }
+  }
+  // UNICORN-321: Die Aufbau-Liste nennt je Station dasselbe wie die Packliste der Party
+  for(const id of mitWahl.filter(oeffentlich)) for(const ort of ['draussen','drinnen']) for(const [weg,m,je] of [['Alles kaufen','kauf'],['Gemischt','gemischt',jeAlle],['Gemischt, Station 2 und 7 digital','gemischt',Object.assign({},jeAlle,{1:'digital',6:'digital'})],['Ganz digital','digital']]) for(const selbst of [true,false]){
+    const pa=Object.assign(party(id,m,je),{ort,vorausgeher:!selbst}), tt=tourVon(id), wo=id+' '+ort+', „'+weg+'“'+(selbst?', selbst aufbauen':', Vorausgeher')+': ';
+    Party.materialListen(pa,tt);
+    const soll={}; Party.vorbereitungsListe(tt,Party.variante(pa),pa.kinder).gruppen.filter(g=>g.art==='station' && g.wer==='Vorausgeher').forEach(g=>{ soll[g.s]=g.items.map(x=>x.x); });
+    await r.goto(B+'index.html'); await setze('sj.party.'+id,pa,'localStorage');
+    await oeffne('vorausgeher.html?thema='+id+(selbst?'&modus=selbst':''),'.hinlegen');
+    const ist={}, leer=[];
+    for(let nr=2;nr<=tt.stationen.length;nr++){
+      const x=await r.evaluate(()=>({da:[...document.querySelectorAll('.hinlegen label span')].map(s=>s.textContent), t:document.querySelector('.hinlegen').innerText}));
+      const nicht=/Nicht hinlegen: (.*?)\. Bleibt/.exec(x.t); ist[nr]=x.da.concat(nicht?[nicht[1]+', bleibt in der Tasche']:[]);
+      if(!x.da.length) leer.push(/Nichts aufbauen, nur vorbeigehen\./.test(x.t));
+      await r.click('[data-weiter]');
+    }
+    const s=JSON.stringify, falsch=Object.keys(ist).filter(nr=>s(ist[nr].slice().sort())!==s((soll[nr]||[]).slice().sort()));
+    ok(!falsch.length && leer.every(Boolean), wo+'Aufbau-Liste wie Packliste'+(falsch.length?' (Station '+falsch[0]+': '+s(ist[falsch[0]])+' statt '+s(soll[falsch[0]]||[])+')':''));
+    const ende=await r.innerText('.danach');
+    ok(/Fridolin/.test(ende)===/Fridolin/.test(s(soll)) && /Schatzkiste stellst/.test(ende)===/bleibt in der Tasche/.test(s(soll[7]||[])), wo+'Der Schluss nennt nur, was es gibt');
+  }
+  // „Basteln und drucken“: mit Material-Weg keine Vorlage zum Schneiden, Urkunden und Einladung bleiben (UNICORN-321)
+  for(const m of [undefined,'digital','gemischt','kauf']){
+    await r.goto(B+'index.html'); await setze('sj.party.piraten',party('piraten',m),'localStorage');
+    const t=await oeffne('party.html?thema=piraten#s-basteln','.schritt-ansicht');
+    ok(/Urkunden/.test(t) && /Einladung/.test(t) && /Schatzkarte in 7 Fetzen|Zeichen-Schilder|Krabbe zum Ausschneiden/.test(t)===!m, 'Piraten, Basteln '+(m?'„'+Party.materialName(m)+'“: keine Vorlagen zum Schneiden':'ohne Wahl: Vorlagen wie bisher'));
   }
   for(const ort of ['draussen','drinnen']) for(const vorausgeher of [true,false]){
     const p=Object.assign(party('einhorn','digital'),{ort,vorausgeher}), wo='„Ganz digital“ '+ort+(vorausgeher?'':' ohne Vorausgeher');
