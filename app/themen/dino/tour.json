@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "dino",
- "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=dino. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-281. Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, gemalte Bilder und Aufnahmen mit den Stimmen der Professorin und von Pieps (UNICORN-283, stimmen/pakete/dino-basis.json). Noch nicht öffentlich: nur über ?thema=dino. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-281. Bilder und Stimmen folgen in eigenen Teil-Tickets.",
  "titel": "Das verlorene Dino-Ei",
  "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
  "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen! Das Forscher-Team folgt den Spuren, sammelt Farnblätter für ein warmes Nest und ist dabei, wenn das Ei schlüpft.",
@@ -27,7 +27,7 @@
   "geraet": "Lupe",
   "geraetDer": "Die Lupe"
  },
- "stimmen": { "live": { "rolle": "knochenfeld" } },
+ "stimmen": { "rollen": "stimmen/rollen-dino.json", "live": { "rolle": "knochenfeld" }, "pakete": { "basis": "../stimmen/pakete/dino-basis.json", "index": "../stimmen/pakete/dino-index.json" } },
  "figuren": [
   { "id": "knochenfeld", "name": "Professorin Knochenfeld", "rolle": "Hauptfigur", "text": "Klein, wirbelig, mit viel zu großem Forscher-Hut. Verwechselt links und rechts. Spricht aus ihrer Lupe.", "bild": "themen/dino/figuren/knochenfeld.webp" },
   { "id": "langhals", "name": "Mama Langhals", "rolle": "Die Auflösung", "text": "Ein riesiger, sanfter Dino. Sie hat das Ei geholt, weil es im Museum zu kalt war. Brummt nur.", "bild": "themen/dino/figuren/langhals.webp" },

@@ -119,7 +119,14 @@ Bleiben gezeichnet, wie sie sind: `keiner` (Fragezeichen), `hut` (für das Team-
 - **Ohne Erzeugung nachgebessert:** `lava` (gemalter Rahmen) und `sand` (heller Rand) zugeschnitten, `winzig` näher herangeholt, damit man die Spur auch klein erkennt.
 - **Freigestellt:** `farnblatt` und `dinoei` für das Nest, dazu `figuren/knochenfeld.webp`, `figuren/langhals.webp` und `figuren/pieps.webp`. Die gezeichneten Figuren sind entfernt. `cover.webp` ist Vorlage A, verkleinert.
 - **Kleine Abweichungen:** Die Professorin schaut leicht zur Seite, Mama Langhals nach unten. Neben der winzigen Spur liegt ein Gänseblümchen als Größen-Vergleich. In der Vitrine liegt ein leeres Stroh-Kissen.
-- **Noch offen:** Stimmen für Professorin und Pieps, Generalprobe, Freischalten.
+- **Noch offen:** Freischalten.
+
+## Stimmen (UNICORN-283)
+
+- **Professorin Knochenfeld:** „Sandra Squirrel – Quirky Explorer“, lebhaft und neugierig, hell.
+- **Pieps:** „Kunibert Cuddle – Sweet & Puppyish“, hoch und piepsig. Zu hören an drei Stellen: auf dem Weg zu Station 6 („Pieps! Pieps!“), im Ei („Pieps!“) und beim Schlüpfen („Pieps! Ist das warm hier!“).
+- **Mama Langhals und die Verdächtigen:** keine Stimme.
+- Einstellungen und Pieps’ Stellen stehen in `stimmen/rollen-dino.json`, die Aufnahmen in `stimmen/pakete/dino-basis.json`. Ändert sich ein Satz, sagt `tests/dino.test.cjs`, dass er neu aufgenommen werden muss.
 
 **Beschreibung Vorlage A (so an das Modell):**
 

@@ -1,0 +1,27 @@
+{
+  "hinweis": "Dino (UNICORN-278, UNICORN-283): Professorin Knochenfeld spricht mit „Sandra Squirrel – Quirky Explorer“, Pieps mit „Kunibert Cuddle – Sweet & Puppyish“. Pieps’ Stellen stehen unter „teile“: Dort teilt sich ein Satz auf beide Stimmen auf, „laut“ ist nur zu hören und steht nicht im Text. Aufnehmen: Ablauf „Stimmen erzeugen“ per Hand mit thema=dino.",
+  "modell": "eleven_multilingual_v2",
+  "standard": "knochenfeld",
+  "figuren": {
+    "knochenfeld": { "beschreibung": "Professorin Knochenfeld: klein, wirbelig, begeistert, hell und flink, lacht leicht", "voice_id": "iwP1PxYYSTdHA1qXlwFe", "einstellungen": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": true }, "tempo": 1 },
+    "pieps": { "beschreibung": "Pieps, das Dino-Baby: hoch, winzig, fröhlich", "voice_id": "eRExbYUuATnn9e2um0J1", "einstellungen": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.4, "use_speaker_boost": true }, "tempo": 1 },
+    "langhals": { "beschreibung": "Mama Langhals spricht nicht, ihre Stimme bleibt leer", "voice_id": "", "tempo": 1 }
+  },
+  "zuordnung": { "pieps": [], "langhals": [] },
+  "teile": {
+    "s5.weg": [
+      { "rolle": "knochenfeld", "text": "Psst! Hört ihr das?" },
+      { "rolle": "pieps", "text": "Pieps! Pieps!", "laut": true },
+      { "rolle": "knochenfeld", "text": "Da piepst etwas. Ganz leise jetzt, schleicht wie Forscher im Dschungel." }
+    ],
+    "s5.b": [
+      { "rolle": "pieps", "text": "Pieps!", "laut": true },
+      { "rolle": "knochenfeld", "text": "Donnerknochen, es piepst im Ei! Kommt mit zum letzten Ort, dort bauen wir ein warmes Nest." }
+    ],
+    "s6.f2": [
+      { "rolle": "knochenfeld", "text": "Es wackelt! Es knackt! Da ist Pieps! Und Pieps sagt:" },
+      { "rolle": "pieps", "text": "Pieps! Ist das warm hier!" },
+      { "rolle": "knochenfeld", "text": "Mama Langhals brummt ganz zufrieden." }
+    ]
+  }
+}

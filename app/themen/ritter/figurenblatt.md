@@ -1,6 +1,6 @@
 # Der Drache ohne Feuer: Figurenblatt (UNICORN-286)
 
-Vorlage für alle Bilder der Drachen-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/ritter/drehbuch-skizze.md` (Fassung 2). Stand: Text liegt zur Abnahme bei Strategist (16. Dezember). Es ist noch kein Bild erzeugt, den Termin nennt Strategist.
+Vorlage für alle Bilder der Drachen-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/ritter/drehbuch-skizze.md` (Fassung 2). Stand: Text und Bilderliste sind von Strategist abgenommen (16. Dezember). Die zwei Vorlage-Bilder sind erzeugt (`bilder/vorlage-a.jpg`, `bilder/vorlage-b.jpg`) und liegen zur Abnahme bei Strategist. Danach die 16 Bilder fürs Spiel, Rahmen zusammen 5.900 Punkte.
 
 ## Stil für alle Bilder
 
@@ -112,6 +112,11 @@ Bleiben gezeichnet, wie sie sind: `helm` (für das Team-Foto) und die zwei Bilde
 | Sechs Bilder ohne Vorlage | 6 × 203 | 1.218 |
 | Reserve für vier Korrekturen | 4 × 304 | 1.216 |
 | **Zusammen** | | **5.880** |
+
+### Erzeugt
+
+- **Vorlagen (16. Dezember):** 2 Bilder, 406 Punkte. Ablauf bei ElevenLabs: `OpU7atYihbz2drspeem5` („UNICORN-286 Ritter Vorlagen und Bilder“). Baustein `cn3DwuKqKiiGh0ISj2Qc` ist Vorlage A, `5BNciRovsQ78LzpFBEq5` ist Vorlage B. Der leere Baustein `iPjqiRZPrNeac6FEZfDY` stammt von der Schätzung.
+- **Kleine Abweichungen:** Dodo hat an den Händen kleine, runde gelbe Nägel, seine Schwanzspitze sieht aus wie ein Blatt. Rupert ist eher blaugrau als blauschwarz, so hebt er sich auf dunklem Grund besser ab.
 
 **Beschreibung Vorlage A (so an das Modell):**
 
