@@ -30,6 +30,8 @@ ok(!K.utensilien.includes('u11') && !K.utensilien.includes('u7') && Object.keys(
 ok(neu.length===4 && neu.every(u=>/^k\d$/.test(u.id) && u.name && u.wann && typeof u.preis==='number' && !u.geschaetzt && /^B0[A-Z0-9]{8}$/.test(u.asin) && u.link==='https://www.amazon.de/dp/'+u.asin && !/Link folgt/.test(u.hinweis||'')),
   'Neue Artikel von Felix gewählt: Artikelnummer, kurzer Link, echter Preis');
 ok(neu.every(u=>K.utensilien.includes(u.id)), 'Alle neuen Artikel gehören zur Fassung');
+const band=neu.find(u=>u.id==='k2');
+ok(band && ['Blau','Pink','Grün','Rot','Weiß'].every(f=>band.hinweis.includes(f)) && /zusammen/.test(band.hinweis), 'Satinband: Hinweis nennt alle Farben von Station 4, Rot und Weiß zusammen (UNICORN-312)');
 
 // 3. Jedes Ding hat einen Artikel oder kommt von zu Hause, ohne Basteln
 const dinge=K.dinge||[];
