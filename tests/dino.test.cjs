@@ -1,5 +1,5 @@
 // Dino-Schatzsuche „Das verlorene Dino-Ei“, Teil 1 (UNICORN-278): Tour mit 7 Stationen nur aus Inhalten.
-// app/themen/dino/: Texte aus docs/dino/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme, noch nicht öffentlich.
+// app/themen/dino/: Texte aus docs/dino/drehbuch-skizze.md, gemalte Bilder, Aufnahmen (UNICORN-283), noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; feste Sätze der Professorin; je Station „echt“ (Grundfassung, Block „kauf“) und „digital“;
 // das Gerät heißt „Lupe“ (weiblich: Artikel und Fürwort stimmen); Planer, Party, Startklar, Generalprobe und Tour
 // (draußen echt und digital, drinnen echt; drinnen digital nur am Text, sonst läuft der Test zu lang) bis „zu Hause“ ohne Seitenfehler und ohne Wörter aus anderen Themen.
@@ -24,7 +24,12 @@ ok(!/bevor es schlüpft/.test(eintrag.kurz) && /schlüpft/.test(eintrag.kurz), '
 ok(tour.id==='dino' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.dino', 'tour.json: 7 Stationen, eigener Speicher');
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Station 3 und 4 sind eine Wahl (UNICORN-282), Station 7 finale, sonst plain');
 ok(tour.spiel.geraet==='Lupe' && tour.spiel.geraetDer==='Die Lupe' && /Lupe/.test(tour.appName), 'Das Tablet heißt in der Geschichte „Lupe“');
-ok(!tour.stimmen.pakete && !tour.stimmen.datei && !tour.namenSaetze, 'Keine Aufnahmen: Computerstimme');
+// UNICORN-283: Aufnahmen der Professorin, an drei Stellen spricht Pieps mit. Ob sie zu den Texten passen, sagt der Generator selbst (kostet nichts).
+const paket=JSON.parse(lies('stimmen/pakete/dino-basis.json')).clips, paketIndex=JSON.parse(lies('stimmen/pakete/dino-index.json')).basis;
+ok(tour.stimmen.pakete.basis==='../stimmen/pakete/dino-basis.json' && tour.stimmen.pakete.index==='../stimmen/pakete/dino-index.json' && !tour.stimmen.datei, 'Aufnahmen: Paket und Index stehen in tour.json');
+ok(Object.keys(paket).length>=31 && Object.keys(paket).every(k=>paket[k].b64.length>10000 && paketIndex[k]===paket[k].h), 'Aufnahmen: jede hat Ton und steht mit ihrer Fassung im Index ('+Object.keys(paket).length+')');
+const offen=require('child_process').spawnSync('node', ['stimmen/erzeugen.mjs','--thema','dino','--neu'], {cwd:R, encoding:'utf8'});
+ok(offen.status===0 && /\n0 Sätze neu, 0 Zeichen\. Nicht mehr gebraucht: keine\./.test(offen.stdout), 'Aufnahmen passen zu den Texten, nichts neu zu erzeugen');
 ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.every(f=>fs.existsSync(path.join(R,'app',f.bild))), 'Figuren: eine Hauptfigur, jedes Bild ist da');
 const bilder=lies('app/themen/dino/bilder.js');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
@@ -221,10 +226,16 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
   // 5. Generalprobe und Tour bis „zu Hause“, echt und digital
   async function tour_(variante, probe, material){
     const q=await neu();
+    // Mithören (UNICORN-283): Was geht an die Computerstimme, wie oft spielt eine Aufnahme?
+    await q.addInitScript(()=>{ window.PC=[]; window.TON=0;
+      try{ SpeechSynthesis.prototype.speak=function(u){ if((u.text||'').trim()) window.PC.push(u.text); setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){}
+      const spiel=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ window.TON++; return spiel.apply(this, arguments); }; });
     await q.goto(B+'impressum.html');
     await q.evaluate(([pl,v,mat])=>{ localStorage.clear(); pl.variante=v; localStorage.setItem('sj.plan.dino', JSON.stringify(pl));
       if(mat) localStorage.setItem('sj.party.dino', JSON.stringify({thema:'dino', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00', material:mat})); }, [PLAN, variante, material||'']);
     await q.goto(B+'spiel.html?thema=dino'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
+    const imGeraet=()=>q.evaluate(sp=>new Promise(f=>{ const rq=indexedDB.open(sp,1); rq.onsuccess=()=>{ try{ const g=rq.result.transaction('clips').objectStore('clips').getAllKeys(); g.onsuccess=()=>{ rq.result.close(); f(g.result.length); }; }catch(e){ f(0); } }; rq.onerror=()=>f(0); }), tour.speicher);
+    let geladen=0; for(let n=0; n<30 && geladen<Object.keys(paket).length; n++){ geladen=await imGeraet(); if(geladen<Object.keys(paket).length) await q.waitForTimeout(400); }
     const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||'', knopf:document.getElementById('btn-main').textContent.trim(), text:document.body.innerText}));
     const stationen=new Set(), worte=new Set(), bilderLeer=[], texte=[]; let phase='', zuHause=false;
     for(let g=0; g<170; g++){
@@ -244,8 +255,9 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
       else break;
       await q.waitForTimeout(300);
     }
+    const ton=await q.evaluate(()=>({pc:window.PC, an:window.TON}));
     await q.context().close();
-    return {s0, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte], bilderLeer, text:texte.join('\n')};
+    return {s0, ton, geladen, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte], bilderLeer, text:texte.join('\n')};
   }
   for(const [v,probe,mat,name] of [['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']]){
     const r=await tour_(v, probe, mat);
@@ -253,6 +265,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     ok(r.s0.knopf==='Lupe aufwecken' && r.s0.text.includes('Die Lupe schläft'), name+': „Lupe aufwecken“ und „Die Lupe schläft“ ('+r.s0.knopf+')');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
+    ok(r.geladen===Object.keys(paket).length && r.ton.an>=7 && !r.ton.pc.length, name+': alle Aufnahmen im Gerät, die Professorin spricht nie mit der Computerstimme ('+r.geladen+' geladen, '+r.ton.an+' mal Ton'+(r.ton.pc.length?', Computer: '+r.ton.pc.slice(0,3).join(' | '):'')+')');
     ok(!r.bilderLeer.length, name+': jede Station zeigt ein Bild'+(r.bilderLeer.length?' (fehlt: '+r.bilderLeer.join(', ')+')':''));
     ok(!r.worte.length, name+': nichts aus anderen Themen, kein falscher Artikel vor „Lupe“'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
     if(mat==='digital'){

@@ -114,7 +114,7 @@ globalThis.fetch = async (url, o) => {
   const log = path.join(T, 'abrufe.txt');
   fs.writeFileSync(path.join(T, 'attrappe.mjs'), `import { appendFileSync } from 'node:fs';
 globalThis.fetch = async (url, o) => {
-  const v = /^https:\/\/api\.elevenlabs\.io\/v1\/text-to-speech\/([^?]+)/.exec(String(url)); if (!v) throw new Error('unerwarteter Abruf: ' + url);
+  const v = /^https:[/][/]api[.]elevenlabs[.]io[/]v1[/]text-to-speech[/]([^?]+)/.exec(String(url)); if (!v) throw new Error('unerwarteter Abruf: ' + url);
   const text = JSON.parse(o.body).text; appendFileSync(${JSON.stringify(log)}, v[1] + '|' + text + '\\n');
   return { ok: true, arrayBuffer: async () => Buffer.concat([Buffer.from('<' + text + '>'), Buffer.alloc(2000, 1)]) };
 };
