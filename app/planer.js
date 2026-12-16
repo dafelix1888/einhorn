@@ -44,7 +44,7 @@
   }
   function draussen(){ return !!(tour.varianten[wahl.variante]||{}).draussen; }
   function km(m){ m=Math.round(m||0); return m>=1000 ? (m/1000).toFixed(1).replace('.',',')+' km' : m+' m'; }
-  function zurueckZiel(){ return party ? 'party.html?thema='+encodeURIComponent(thema) : 'landing.html'; }   // nie in den Katalog (UNICORN-25)
+  function zurueckZiel(){ return party ? 'party.html?thema='+encodeURIComponent(thema) : window.Weg ? Weg.landing(thema) : 'landing.html'; }   // nie in den Katalog (UNICORN-25)
 
   // ---------- Netz ----------
   function mitZeitlimit(p, ms, text){ return Promise.race([p, new Promise(function(_,nein){ setTimeout(function(){ nein(new Error(text)); }, ms); })]); }
@@ -199,7 +199,7 @@
   }
   function verlassen(){
     var s=zustand(), n=((s&&s.tiefe)||0)+1;
-    if(history.length>n && window.Weg && Weg.vonSeite(/\/(app\/|ideen\/)/)){ history.go(-n); return; }
+    if(history.length>n && window.Weg && Weg.vonSeite()){ history.go(-n); return; }
     location.href=zurueckZiel();
   }
   window.addEventListener('popstate', function(){ var s=zustand(); if(s && tour) zeigen(s.planer); });

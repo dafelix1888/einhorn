@@ -310,7 +310,7 @@
   function assistent(){
     var e=entwurf, zurueck=schritt>0 ? '<button type="button" class="textknopf" id="zurueck">← Zurück</button>' :
       (party ? '<a class="textknopf" href="party.html?thema='+thema+'">← Zur Party</a>'
-             : '<a class="textknopf" href="'+(Weg.plan(thema)?'planer.html?thema='+thema:'landing.html')+'" data-zurueck="'+(Weg.plan(thema)?'planer.html?thema='+thema:'landing.html')+'">← Zurück</a>');
+             : '<a class="textknopf" href="'+(Weg.plan(thema)?'planer.html?thema='+thema:Weg.landing(thema))+'" data-zurueck="'+(Weg.plan(thema)?'planer.html?thema='+thema:Weg.landing(thema))+'">← Zurück</a>');
     var h=(party ? '' : Weg.pfad('party'))+'<div class="oben">'+zurueck+'<span class="leise">Teil '+(schritt+1)+' von '+SCHRITTE+'</span></div>'+
       '<div class="fortschritt-schritte">'+FOLGE.map(function(x, i){ return '<i class="'+(i<=schritt?'an':'')+'"></i>'; }).join('')+'</div><div class="stapel">';
     if(sid()==='wer'){
@@ -758,7 +758,9 @@
       { name:'Einladung', seitenText:'1 Seite, zwei Karten', href:'druck.html?thema='+thema+'#einladung', aktion:'oeffnen', neu:false }
     ];
     // Druckvorlagen aus dem Thema (UNICORN-263): tour.druckvorlagen [{name, seitenText, datei}], Datei im Ordner des Themas
-    ((tour && tour.druckvorlagen) || []).forEach(function(d){ if(d && d.name && d.datei && !/^[a-z]+:|^\/|\.\./i.test(d.datei)) l.push({ name:d.name, seitenText:d.seitenText||'', href:'themen/'+thema+'/'+d.datei, aktion:'oeffnen', neu:false }); });
+    // Mit Material-Weg nur, wenn er etwas zu basteln hat: sonst braucht niemand die Vorlagen (UNICORN-321)
+    var vorlagen=tour && party && Party.material(party, tour) && !Party.basteln(party, tour).length ? [] : (tour && tour.druckvorlagen) || [];
+    vorlagen.forEach(function(d){ if(d && d.name && d.datei && !/^[a-z]+:|^\/|\.\./i.test(d.datei)) l.push({ name:d.name, seitenText:d.seitenText||'', href:'themen/'+thema+'/'+d.datei, aktion:'oeffnen', neu:false }); });
     return window.ZumDrucken ? '<h2>Zum Ausdrucken</h2>'+ZumDrucken.html(l) : '';
   }
   // Basteln und drucken (UNICORN-60): je Aufgabe Minuten, nötig oder Extra, und was du sonst machst
@@ -1105,7 +1107,7 @@
   function fremdAnsicht(){
     entwurf=null;
     var n=party.kind&&party.kind.name ? genitiv(party.kind.name)+' Party' : 'Diese Party';
-    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="landing.html" data-zurueck="landing.html">← Zurück</a></div>'+
+    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="'+Weg.landing(thema)+'" data-zurueck="'+Weg.landing(thema)+'">← Zurück</a></div>'+
       '<div class="stapel"><h1>'+esc(n)+'</h1>'+
       '<p class="leise">Diese Party ist über einen Link auf diesem Gerät und gehört jemand anderem. Ansehen und spielen geht, bearbeiten und Links teilen kann nur, wer sie angelegt hat.</p>'+
       '<a class="knopf breit" href="spiel.html?thema='+thema+'">Zur Tour</a>'+
@@ -1124,7 +1126,7 @@
       Konto.holen().then(function(){ party=Party.lesen(thema); if(party) uebersicht(); else waehlen(true); }, function(){ waehlen(true); });
       return;
     }
-    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="landing.html" data-zurueck="landing.html">← Zurück</a></div>'+
+    $('seite').innerHTML='<div class="oben"><a class="textknopf" href="'+Weg.landing(thema)+'" data-zurueck="'+Weg.landing(thema)+'">← Zurück</a></div>'+
       '<div class="stapel"><h1>Eure Party</h1>'+
       '<p class="leise">Schon eine Party geplant, zum Beispiel auf einem anderen Handy? Meldet euch an, dann holen wir sie auf dieses Gerät.</p>'+
       (nichtsGefunden ? '<p class="leise" style="color:var(--achtung)">Unter dieser E-Mail-Adresse ist noch keine Party gespeichert.</p>' : '')+

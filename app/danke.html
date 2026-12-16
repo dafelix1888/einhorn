@@ -29,6 +29,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
 <main class="seite" id="seite"><div class="zustand-laedt" role="status" aria-label="Lädt …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i><i class="z-karte"></i></div></main>
 <div class="toast" id="toast" hidden></div>
 <script src="party.js"></script>
+<script src="weg.js"></script>
 <script src="konto.js"></script>
 <script src="bescheid.js"></script>
 <script>
@@ -36,11 +37,11 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
 // Weg zur eigenen Party. Gleicher Schlüssel wie die Einladung (?k=…) oder Daten im Link (?e=…).
 (function(){
   'use strict';
-  var SELBST='landing.html?utm_source=danke&utm_medium=gaeste&utm_campaign=nach-der-party';
+  function selbst(){ return Weg.landing(String((e&&e.t)||'einhorn'), '?utm_source=danke&utm_medium=gaeste&utm_campaign=nach-der-party'); }   // Landingpage zum Thema der Party (UNICORN-322)
   function $(id){ return document.getElementById(id); }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3000); }
-  function nichtDa(t){ $('seite').innerHTML='<h1>Seite nicht gefunden</h1><p class="leise">'+esc(t)+'</p><div class="fuss"><a href="'+SELBST+'">Selbst eine Schatzsuche planen</a></div>'; }
+  function nichtDa(t){ $('seite').innerHTML='<h1>Seite nicht gefunden</h1><p class="leise">'+esc(t)+'</p><div class="fuss"><a href="'+selbst()+'">Selbst eine Schatzsuche planen</a></div>'; }
 
   var q=new URLSearchParams(location.search), k=q.get('k'), info=null, tour=null, bild=null, e=null;   // tour: Figur und Urkunden-Satz aus dem Thema (UNICORN-256)
   function laden(){
@@ -76,7 +77,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
     if(k) h+='<section class="karte" id="rueck"><h2>Wie fand euer Kind die Schatzsuche?</h2><p>Ein Tipp reicht. Das sehen nur die Gastgeber.</p>'+
       '<div class="wahl">'+[[3,'😍','Super'],[2,'🙂','Gut'],[1,'😐','Geht so']].map(function(w){ return '<button type="button" data-wert="'+w[0]+'" aria-pressed="false"><span aria-hidden="true">'+w[1]+'</span>'+w[2]+'</button>'; }).join('')+'</div></section>';
     h+='<section class="karte selbst"><h2>Selbst feiern?</h2><p>'+esc(titel)+' spielt in eurer eigenen Straße. Route planen geht ohne Anmeldung.</p>'+
-      '<a class="knopf mittel" href="'+SELBST+'">Eigene Schatzsuche planen</a></section>';
+      '<a class="knopf mittel" href="'+selbst()+'">Eigene Schatzsuche planen</a></section>';
     if(window.Bescheid && Bescheid.an()) h+='<section class="karte" id="bescheid">'+Bescheid.karte('danke')+'</section>';   // UNICORN-114
     $('seite').innerHTML=h;
     if(k){ var alt=null; try{ alt=localStorage.getItem('sj.danke.'+k); }catch(x){} if(alt) markieren(alt, true); }

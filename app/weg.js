@@ -10,14 +10,18 @@
     try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sj\.party\./.test(k) && party(k.slice(9))) return k.slice(9); } }catch(e){}
     return null;
   }
+  // Landingpage zum Thema (UNICORN-322): Abenteuer mit eigener Seite unter /<thema>/ stehen hier, alle anderen haben landing.html.
+  // Neues Abenteuer freigeschaltet? Hier eintragen; tests/klickwege.test.cjs meldet, wenn es fehlt.
+  var LANDING={piraten:'/piraten/'};
+  function landing(thema, zusatz){ return (Object.prototype.hasOwnProperty.call(LANDING, thema) ? LANDING[thema] : 'landing.html')+(zusatz||''); }
   function heim(thema){
     var t=thema && party(thema) ? thema : erstesThemaMitParty();
-    return t ? 'party.html?thema='+encodeURIComponent(t) : wichtel() ? 'wichtel.html' : 'landing.html';
+    return t ? 'party.html?thema='+encodeURIComponent(t) : wichtel() ? 'wichtel.html' : landing(thema);
   }
   // Wichtel begonnen (nach „Los geht's“)? Dann ist die Wichtel-Seite das Zuhause, solange es keine Party gibt (UNICORN-204).
   function wichtel(){ var w=lies('sj.wichtel'); return !!(w && +w.schritt>0); }
   // Kam man von einer Seite der App (gleiche Herkunft)? Dann ist „Zurück“ im Browser richtig.
-  function vonSeite(muster){ try{ return document.referrer && new URL(document.referrer).origin===location.origin && muster.test(new URL(document.referrer).pathname); }catch(e){ return false; } }
+  function vonSeite(muster){ try{ return document.referrer && new URL(document.referrer).origin===location.origin && (muster||EIGENE_SEITE).test(new URL(document.referrer).pathname); }catch(e){ return false; } }
   // Zählt jede eigene Seite in einem Ordner: /app/, /ideen/ und die Landingpages unter /<abenteuer>/, z. B. /wichtel/ (UNICORN-236, HPM-2 A5).
   // Nicht die Startadresse „/“: Die leitet nur weiter, ein Schritt zurück würde gleich wieder vorwärts springen.
   var EIGENE_SEITE=/^\/[^\/]+\//;
@@ -43,6 +47,6 @@
     var fp=(root.Party && root.Party.FAHRPLAN) || ['Route','Party'], nr=aktiv==='party' ? 1 : 0;   // dieselben Schritte wie im Fahrplan der Übersicht
     return '<p class="wegweiser">Schritt '+(nr+1)+(fp.length>2?' von '+fp.length:'')+' · <b>'+fp[nr]+'</b></p>';
   }
-  root.Weg={heim:heim, wichtel:wichtel, party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
+  root.Weg={heim:heim, landing:landing, wichtel:wichtel, party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ verdrahten(); }); else verdrahten();
 })(window);

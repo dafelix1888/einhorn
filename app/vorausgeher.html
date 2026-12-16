@@ -90,9 +90,22 @@ details.alle[open] summary svg{transform:rotate(180deg)}
   var GELEGT='sj.gelegt.'+thema, gelegt={};
   try{ gelegt=JSON.parse(localStorage.getItem(GELEGT)||'{}')||{}; }catch(e){}
 
+  function ausPackliste(){
+    var je={}; behalten={};
+    Party.vorbereitungsListe(tour, v, party.kinder).gruppen.forEach(function(g){
+      if(g.art!=='station' || g.wer!=='Vorausgeher') return;
+      g.items.forEach(function(x){
+        var i=g.s-1, m=/^(.*?),? bleibt (?:in der Tasche|bei dir)/.exec(x.x);
+        if(m) (behalten[i]=behalten[i]||[]).push(m[1]); else (je[i]=je[i]||[]).push(x.x);
+      });
+    });
+    return je;
+  }
   // Was wohin: Packliste der Vorausgeher-Tasche den Stationen zuordnen
   var behalten={};
   function wasWohin(){
+    // Mit Material-Weg gilt dieselbe Liste je Station wie auf der Packliste der Party (UNICORN-321)
+    if(Party.material(party, tour)) return ausPackliste();
     var gr=(tour.vorbereitung.variante[v]||[]).filter(function(g){ return /Vorausgeher/.test(g.t); })[0], je={}; behalten={};
     (gr?gr.items:[]).forEach(function(it){
       var t=it.replace(/\{kinder\}/g, party.kinder), m=t.match(/\(Station (\d)\)\s*$/), i=null;
@@ -139,7 +152,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
       '<div id="fokus"></div>'+
       '<details class="alle" id="alle"><summary><span id="alleTitel">Alle Stationen</span>'+PFEIL+'</summary><div class="alle-innen">'+(drinnen?'':'<div id="karte"></div>')+'<div id="liste"></div></div></details>'+
       '<p class="hinweis" id="live-hinweis">'+(window.Konto && Konto.linkRolle(thema)==='vorausgeher' ? 'Das Tablet sieht deine Haken live.' : 'Die Haken sieht nur dieses Handy.')+'</p>'+
-      (selbst?'<p class="hinweis"><a href="party.html?thema='+thema+'">Zurück zur Party</a></p>':'<p class="hinweis"><a href="landing.html?utm_source=vorausgeher">Was ist Schatzweg?</a></p>');
+      (selbst?'<p class="hinweis"><a href="party.html?thema='+thema+'">Zurück zur Party</a></p>':'<p class="hinweis"><a href="'+Weg.landing(thema, '?utm_source=vorausgeher')+'">Was ist Schatzweg?</a></p>');
     $('alle').addEventListener('toggle', function(){ if($('alle').open && !drinnen){ if(karte===null) karteBauen(); else if(karte) karte.invalidateSize(); } });
   }
 
@@ -164,13 +177,14 @@ details.alle[open] summary svg{transform:rotate(180deg)}
       h+='<button type="button" class="weiter" data-weiter="'+n.i+'">Station steht, weiter</button>';
     } else {
       // Danach (UNICORN-70): zur Gruppe zurück und mitlaufen, damit die Kinder alles finden
+      var letzte=l[l.length-1], kiste=letzte.behalten.length>0;   // Kiste in der Tasche oder schon versteckt (Piraten): folgt der Liste (UNICORN-321)
       var start=((plan&&plan.stationen)||[])[0], unterwegs=(Party.datum(party)||0)<=Date.now()-Party.tourVersatz(party)*60000;
       h+=selbst ? '<section class="fertig-karte"><h1>Alles steht!</h1><p>Zurück nach Hause, die Gäste kommen um '+esc(party.start||'')+' Uhr. Du weißt, wo alles liegt.</p></section>'
                 : '<section class="fertig-karte"><h1>Alles aufgebaut!</h1><p>Jetzt zurück zur Gruppe und mitlaufen. Du weißt, wo alles liegt.</p></section>';
       h+='<div class="hinlegen danach"><b>So geht es weiter</b><ol>'+
-        (selbst ? '<li><b>Lass die Tasche mit der Schatzkiste nicht aus den Augen.</b> Sie kommt mit auf die Tour.</li>' : '<li><b>'+(drinnen?'Geh zur Gruppe.':'Geh der Gruppe entgegen.')+'</b> '+(drinnen?'Lass die Türen hinter dir zu.':'Lauf den Weg zurück, sie kommt dir entgegen.')+' <span class="leise">'+(unterwegs?'Die Gruppe ist schon unterwegs.':'Die Gruppe startet um '+esc(Party.tourUhr(party,0))+' Uhr.')+'</span></li>')+
+        (selbst ? (kiste?'<li><b>Lass die Tasche mit der Schatzkiste nicht aus den Augen.</b> Sie kommt mit auf die Tour.</li>':'') : '<li><b>'+(drinnen?'Geh zur Gruppe.':'Geh der Gruppe entgegen.')+'</b> '+(drinnen?'Lass die Türen hinter dir zu.':'Lauf den Weg zurück, sie kommt dir entgegen.')+' <span class="leise">'+(unterwegs?'Die Gruppe ist schon unterwegs.':'Die Gruppe startet um '+esc(Party.tourUhr(party,0))+' Uhr.')+'</span></li>')+
         '<li><b>Lauf hinten mit.</b> Finden die Kinder etwas nicht, zeig unauffällig in die Richtung. Verraten nur im Notfall.</li>'+
-        '<li><b>Beim Schatz:</b> Fridolin liegt bereit. Lass die Kinder selbst suchen. Die Schatzkiste stellst du hin, während die Kinder kleben.</li></ol>'+
+        '<li><b>Beim Schatz:</b> '+(/Fridolin/.test(letzte.sachen.join(' '))?'Fridolin liegt bereit. ':'')+'Lass die Kinder selbst suchen.'+(kiste?' Die Schatzkiste stellst du hin, während die Kinder kleben.':'')+'</li></ol>'+
         '<p class="such-titel">Das suchen die Kinder</p><ul class="such">'+Party.vorbereitungsListe(tour, v, party.kinder).gruppen.filter(function(g){ return g.art==='station' && g.wer==='Vorausgeher'; }).map(function(g){ var d=g.items.filter(function(i){ return !i.extra; }).map(function(i){ return i.x; }); return d.length ? '<li><span class="nr-klein">'+g.s+'</span>'+esc(d.join(', '))+'</li>' : ''; }).join('')+'</ul>'+
         (start && start.lat!=null && !drinnen ? '<a class="knopf leer" target="_blank" rel="noopener" href="'+hinlaufLink(start)+'">'+PIN+'Zurück zum Start mit Karte</a>' : '')+'</div>';
     }
@@ -232,7 +246,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
     if(Date.now()-letzte>8000){ letzte=Date.now(); zeichnen(); }               // alle paar Sekunden: Abstand und eigener Punkt
   }, function(){}, {enableHighAccuracy:true, maximumAge:5000});
   setInterval(function(){ if(tour) $('start').innerHTML=startText(); }, 30000);
-  fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; geruest(); if(window.Weg) Weg.verdrahten(thema); zeichnen(); })
+  fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){ tour=t; Party.materialListen(party, tour); geruest(); if(window.Weg) Weg.verdrahten(thema); zeichnen(); })
     ['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Stationen lassen sich gerade nicht öffnen.', text:'Öffnet die Seite einmal mit Internet, danach geht sie auch ohne.', roh:e, wo:'vorausgeher.html'}); });
 })();
 </script>
