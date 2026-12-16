@@ -1054,16 +1054,17 @@
    "art": "Schatz"
   }
  ],
+ "preisStand": "2026-12-16",
  "utensilien": [
   {
    "id": "u0",
    "name": "Piraten-Kopftücher oder Augenklappen",
    "menge": "je Kind",
    "wann": "Station 1",
-   "preis": 7.99,
-   "geschaetzt": true,
-   "suche": "Piraten Kopftuch Kinder Set",
-   "hinweis": "Sonst: Tuch oder Schal von zu Hause."
+   "asin": "B0D9YBTD6V",
+   "preis": 8.89,
+   "link": "https://www.amazon.de/dp/B0D9YBTD6V",
+   "hinweis": "Vor dem Bestellen schauen, ob ein Set für alle Kinder reicht. Sonst: Tuch oder Schal von zu Hause."
   },
   {
    "id": "u1",
@@ -1073,9 +1074,10 @@
    "nur": [
     "a"
    ],
-   "preis": 4.99,
-   "geschaetzt": true,
-   "suche": "Straßenkreide bunt Eimer"
+   "asin": "B09RSTN3PR",
+   "packung": 20,
+   "preis": 3.99,
+   "link": "https://www.amazon.de/dp/B09RSTN3PR"
   },
   {
    "id": "u2",
@@ -1085,19 +1087,19 @@
    "nur": [
     "c"
    ],
-   "preis": 3.99,
-   "geschaetzt": true,
-   "suche": "Malerband 30 mm"
+   "asin": "B000VD8ZBW",
+   "preis": 2.69,
+   "link": "https://www.amazon.de/dp/B000VD8ZBW"
   },
   {
    "id": "u3",
    "name": "Schoko-Goldtaler",
    "menge": "je Kind",
    "wann": "Schatz",
-   "preis": 5.99,
-   "geschaetzt": true,
-   "suche": "Schoko Goldtaler Netz",
-   "hinweis": "Für jedes Kind ein paar, einer für Kniffel."
+   "asin": "B0FFBKR139",
+   "preis": 7.9,
+   "link": "https://www.amazon.de/dp/B0FFBKR139",
+   "hinweis": "Für jedes Kind ein paar, einer für Kniffel. Vor dem Bestellen schauen, ob eine Packung reicht."
   },
   {
    "id": "u4",
@@ -1897,18 +1899,18 @@
      "name": "Schatzkiste aus Holz",
      "menge": 1,
      "wann": "Station 7",
-     "preis": 9.99,
-     "geschaetzt": true,
-     "suche": "Schatzkiste Holz Kinder"
+     "asin": "B07FYMHN3K",
+     "preis": 19.98,
+     "link": "https://www.amazon.de/dp/B07FYMHN3K"
     },
     {
      "id": "k1",
      "name": "Weiche Bälle",
      "menge": 7,
      "wann": "Station 5",
-     "preis": 7.99,
-     "geschaetzt": true,
-     "suche": "Softbälle Kinder klein Set",
+     "asin": "B0D25WQ49D",
+     "preis": 14.99,
+     "link": "https://www.amazon.de/dp/B0D25WQ49D",
      "hinweis": "Sieben Stück reichen."
     },
     {
@@ -1916,9 +1918,9 @@
      "name": "Eimer",
      "menge": 1,
      "wann": "Station 5",
-     "preis": 3.99,
-     "geschaetzt": true,
-     "suche": "Eimer 10 Liter Kunststoff",
+     "asin": "B0B8NC8BW3",
+     "preis": 4.15,
+     "link": "https://www.amazon.de/dp/B0B8NC8BW3",
      "nur": [
       "a"
      ],
@@ -1929,9 +1931,9 @@
      "name": "Krabbe (Kuscheltier)",
      "menge": 1,
      "wann": "Station 6 und 7",
-     "preis": 8.99,
-     "geschaetzt": true,
-     "suche": "Krabbe Kuscheltier"
+     "asin": "B0FM7XWHTZ",
+     "preis": 15.85,
+     "link": "https://www.amazon.de/dp/B0FM7XWHTZ"
     }
    ],
    "haus": [

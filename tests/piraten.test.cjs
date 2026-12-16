@@ -44,8 +44,10 @@ ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen|Eink
 // 1b. Material, Basteln, Packliste (UNICORN-263)
 const vb=tour.vorbereitung, dinge=new Set([...vb.noetig, ...vb.extras].map(x=>x.x)), uIds=new Set(tour.utensilien.map(u=>u.id));
 ok(tour.utensilien.length>=6 && tour.utensilien.every(u=>u.id && u.name && u.menge), 'Material: Liste mit Namen und Menge');
-ok(tour.utensilien.concat(tour.material.kauf.neu).filter(u=>!u.zuHause).every(u=>!u.asin && !u.link && typeof u.preis==='number' && u.preis>0 && u.geschaetzt===true && u.suche && !/bastel|amazon|http/i.test(u.suche)),
-  'Material: jeder Artikel zum Kaufen hat einen geschätzten Preis und ein Suchwort, noch ohne Amazon-Link (UNICORN-269)');
+const kaufbar=tour.utensilien.concat(tour.material.kauf.neu).filter(u=>!u.zuHause);
+ok(kaufbar.length===8 && kaufbar.every(u=>/^B0[A-Z0-9]{8}$/.test(u.asin) && u.link==='https://www.amazon.de/dp/'+u.asin && typeof u.preis==='number' && u.preis>0 && !u.geschaetzt && !u.suche) && new Set(kaufbar.map(u=>u.asin)).size===8,
+  'Material: alle acht Artikel haben einen festen, sauberen Link und einen geprüften Preis (UNICORN-317)');
+ok(/^\d{4}-\d{2}-\d{2}$/.test(tour.preisStand||'') && !isNaN(new Date(tour.preisStand)), 'Material: Datum der Preise ist eingetragen (sonst „Invalid Date“ in der Liste)');
 ok([...vb.noetig, ...vb.extras].every(x=>(x.u||[]).every(id=>uIds.has(id))), 'Jedes „u“ zeigt auf Material');
 ok(vb.noetig.every(x=>x.notfalls), 'Jedes nötige Ding hat eine Notlösung');
 for(const v of ['a','c']){
@@ -133,7 +135,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   ok(typeof tour.spiel.digital==='undefined' && Object.values(tour.texte).every(x=>typeof x==='string'), 'Feste Texte der Varianten stehen unter „material“, „spiel“ und „texte“ bleiben wie bisher');
 }
 
-// 1e. Material-Weg: Preise der drei Karten aus den geschätzten Preisen (UNICORN-269). Kreide zählt nur draußen, Malerband und kein Eimer drinnen.
+// 1e. Material-Weg: Preise der drei Karten aus den Preisen der Artikel (UNICORN-269, UNICORN-317). Kreide zählt nur draußen, Malerband und kein Eimer drinnen.
 {
   const box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console, TextEncoder, btoa, atob};
   require('vm').runInNewContext(lies('app/party.js'), box);   // party.js ohne Browser laden
@@ -141,8 +143,8 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   const wege=ort=>Party.materialWege({thema:'piraten', kinder:10, ort:ort, vorausgeher:true, einkauf:{}}, frisch());
   const kaufen=ort=>Party.einkauf({thema:'piraten', kinder:10, ort:ort, vorausgeher:true, einkauf:{}, material:'kauf'}, frisch()).filter(x=>!x.zuHause).map(x=>x.id).join(',');
   const a=wege('draussen'), c=wege('drinnen'), zeile=w=>w.map(x=>x.preis).join(' · ');
-  ok(zeile(a)==='0 € · 0 bis 50 € · ab 50 €', 'Material-Weg draußen: „Ganz digital“ 0 €, „Gemischt“ 0 bis 50 €, „Alles kaufen“ ab 50 € ('+zeile(a)+')');
-  ok(zeile(c)==='0 € · 0 bis 45 € · ab 45 €', 'Material-Weg drinnen: „Alles kaufen“ ab 45 € ('+zeile(c)+')');
+  ok(zeile(a)==='0 € · 0 bis 76 € · ab 76 €', 'Material-Weg draußen: „Ganz digital“ 0 €, „Gemischt“ 0 bis 76 €, „Alles kaufen“ ab 76 € ('+zeile(a)+')');
+  ok(zeile(c)==='0 € · 0 bis 70 € · ab 70 €', 'Material-Weg drinnen: „Alles kaufen“ ab 70 € ('+zeile(c)+')');
   ok(!a.concat(c).some(x=>x.ohnePreis || /Preis folgt/.test(x.preis)), 'Material-Weg: keine Karte zeigt „Preis folgt“');
   ok(kaufen('draussen')==='u0,u1,u3,k0,k1,k2,k3' && kaufen('drinnen')==='u0,u2,u3,k0,k1,k3', '„Alles kaufen“: draußen Kreide und Eimer, drinnen Malerband, kein Eimer ('+kaufen('draussen')+' | '+kaufen('drinnen')+')');
   const st=Party.materialStationen({thema:'piraten', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, frisch());
