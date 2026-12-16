@@ -8,7 +8,7 @@ let fehler=0;
 function pruefe(ok, text){ console.log((ok?'ok   ':'FEHLER ')+text); if(!ok) fehler++; }
 
 const seiten={
-  'app/landing.html':['oben','so-gehts','figuren','was-ihr-bekommt','vergleich','fragen','schluss'],
+  'app/landing.html':['oben','so-gehts','figuren','material-wege','was-ihr-bekommt','vergleich','fragen','schluss'],
   'wichtel/index.html':['oben','so-gehts','geschichten','material','kostenlos','fragen','schluss']
 };
 for(const [datei, soll] of Object.entries(seiten)){
