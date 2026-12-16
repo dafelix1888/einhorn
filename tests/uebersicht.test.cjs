@@ -91,7 +91,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     await p.close();
   }
   p=await neu({width:390,height:844}, {heute:'2026-12-08', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
-  ok(await p.evaluate(()=>{ const a=document.querySelector('.handy .saison'); return !!a && /3 von 8 Bommeln/.test(a.textContent) && !document.querySelector('.handy section[aria-label="Weitere Abenteuer"]'); }), 'Handy mit Saison: Stand in der Saison-Kachel, keine zweite Wichtel-Kachel');
+  ok(await p.evaluate(()=>{ const a=document.querySelector('.handy .saison'); return !!a && /3 von 8 Bommeln/.test(a.textContent) && ![...document.querySelectorAll('.handy section[aria-label="Weitere Abenteuer"] a')].some(x=>/wichtel/i.test(x.getAttribute('href')+x.textContent)); }), 'Handy mit Saison: Stand in der Saison-Kachel, keine zweite Wichtel-Kachel');
   await p.close();
 
   // Handy ohne Saison: Wichtel unter dem spielbaren Abenteuer, ein Tipp führt hinein

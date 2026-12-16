@@ -64,7 +64,7 @@
   },
   {
    "id": "piraten",
-   "status": "bald",
+   "status": "verfuegbar",
    "titel": "Käpt’n Kringels Schatz",
    "untertitel": "Eine Piraten-Schatzsuche mit Flaschenpost",
    "held": "Käpt’n Kringel",
@@ -82,7 +82,12 @@
    "stationen": 7,
    "cover": "themen/piraten/cover.webp",
    "farbe": "#0E7490",
-   "heldBild": "themen/piraten/figuren/kringel.webp"
+   "heldBild": "themen/piraten/figuren/kringel.webp",
+   "dauer": "etwa 60 Minuten plus Heimweg",
+   "preis": "Kostenlos",
+   "tour": "themen/piraten/tour.json",
+   "hoerprobe": "themen/piraten/hoerprobe.mp3",
+   "hoerprobeSek": 15
   },
   {
    "id": "dino",
