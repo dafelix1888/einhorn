@@ -39,13 +39,14 @@ function daten(){
     return { szenario:s, name:mat.szenarien[s].name, summe:p.summe, ohnePreis:p.ohnePreis, landing:l?l.euro:null, landingText:l?l.text:null,
       passt: l ? Math.abs(p.summe-l.euro)<=GRENZE : false };
   });
-  // Weitere Themen im Entwurf (UNICORN-284, zuerst Ritter): Artikel mit Suchwort und geschätztem Preis, noch ohne Link.
+  // Weitere Themen (UNICORN-284, zuerst Ritter): Artikel mit Suchwort und geschätztem Preis, noch ohne Link. Freigeschaltete (Piraten, UNICORN-317) tragen einen Stand, die anderen „Entwurf“.
   // Summe „Alles kaufen“ für 10 Kinder aus derselben Rechnung wie die Karte in der App (Party.materialWege).
+  const status=Object.fromEntries(json('app/themen/index.json').themen.map(t=>[t.id,t.status]));
   const themen=fs.readdirSync(path.join(W,'app/themen')).filter(id=>id!=='einhorn' && fs.existsSync(path.join(W,'app/themen',id,'tour.json'))).sort().map(id=>{
     const t=json('app/themen/'+id+'/tour.json'), alle=(t.utensilien||[]).concat(((t.material||{}).kauf||{}).neu||[]).filter(u=>u.suche||u.asin);
     if(!alle.length) return null;
     const weg=(Party.materialWege({kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}, thema:id}, t)||[]).find(w=>w.id==='kauf');
-    return { id, titel:t.titel, artikel:alle.map(u=>({ thema:id, id:u.id, name:u.name, preis:u.preis??null, packung:u.packung??null,
+    return { id, titel:t.titel, live:status[id]==='verfuegbar', stand:t.preisStand||null, artikel:alle.map(u=>({ thema:id, id:u.id, name:u.name, preis:u.preis??null, packung:u.packung??null,
         link:u.asin?'https://www.amazon.de/dp/'+u.asin:'https://www.amazon.de/s?k='+encodeURIComponent(u.suche).replace(/%20/g,'+'), suche:!u.asin, geschaetzt:!!u.geschaetzt, verfuegbar:u.verfuegbar!==false })),
       summe: weg ? { kinder:10, summe:Math.round(weg.summe*100)/100, ohnePreis:weg.ohnePreis } : null };
   }).filter(Boolean);
@@ -77,7 +78,7 @@ function markdown(d){
     z.push('');
   }
   (d.themen||[]).forEach(t=>{
-    z.push('„'+t.titel+'“ (Entwurf, noch nicht öffentlich):');
+    z.push('„'+t.titel+'“ ('+(t.live?'Stand '+(t.stand||'noch nie auf Amazon geprüft'):'Entwurf, noch nicht öffentlich')+'):');
     z.push(''); z.push('| Nr. | Artikel | Preis in der App | Hinweis | Link |'); z.push('|---|---|---|---|---|');
     t.artikel.forEach(x=>z.push(zeile(++i,x)));
     z.push('');
@@ -85,7 +86,7 @@ function markdown(d){
   const e=d.summen.einhorn;
   z.push('Summen ohne Amazon: Einhorn für '+e.kinder+' Kinder „Nur das Nötige“ '+euro(e.noetig)+', „Alles“ '+euro(e.alles)+'.');
   if(d.summen.einhornKauf){ const k=d.summen.einhornKauf; z.push('Einhorn „Komplett-Kauf“ für '+k.kinder+' Kinder (Entwurf): '+euro(k.summe)+(k.ohnePreis?' (plus '+k.ohnePreis+' ohne Preis)':'')+'.'); }
-  (d.themen||[]).forEach(t=>{ if(t.summe) z.push('„'+t.titel+'“, „Alles kaufen“ für '+t.summe.kinder+' Kinder (Entwurf): '+euro(t.summe.summe)+(t.summe.ohnePreis?' (plus '+t.summe.ohnePreis+' ohne Preis)':'')+'.'); });
+  (d.themen||[]).forEach(t=>{ if(t.summe) z.push('„'+t.titel+'“, „Alles kaufen“ für '+t.summe.kinder+' Kinder'+(t.live?'':' (Entwurf)')+': '+euro(t.summe.summe)+(t.summe.ohnePreis?' (plus '+t.summe.ohnePreis+' ohne Preis)':'')+'.'); });
   d.summen.wichtel.forEach(w=>z.push('Wichtel „'+w.name+'“: '+euro(w.summe)+(w.ohnePreis?' (plus '+w.ohnePreis+' ohne Preis)':'')+', Landingpage '+(w.landing==null?'ohne Zahl':w.landingText)+': '+(w.passt?'passt':'weicht mehr als '+GRENZE+' € ab, MAR-Ticket nötig')+'.'));
   return z.join('\n');
 }

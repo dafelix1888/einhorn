@@ -27,6 +27,7 @@ ok(tour.spiel.geraet==='Lupe' && tour.spiel.geraetDer==='Die Lupe' && /Lupe/.tes
 // UNICORN-283: Aufnahmen der Professorin, an drei Stellen spricht Pieps mit. Ob sie zu den Texten passen, sagt der Generator selbst (kostet nichts).
 const paket=JSON.parse(lies('stimmen/pakete/dino-basis.json')).clips, paketIndex=JSON.parse(lies('stimmen/pakete/dino-index.json')).basis;
 ok(tour.stimmen.pakete.basis==='../stimmen/pakete/dino-basis.json' && tour.stimmen.pakete.index==='../stimmen/pakete/dino-index.json' && !tour.stimmen.datei, 'Aufnahmen: Paket und Index stehen in tour.json');
+ok(fs.readFileSync(path.join(__dirname,'../app/themen/dino/hoerprobe.mp3')).equals(Buffer.from(paket['s0.a'].b64,'base64')), 'Hörprobe für die Landingpage (MAR-137) ist genau der erste Satz der Tour');
 ok(Object.keys(paket).length>=31 && Object.keys(paket).every(k=>paket[k].b64.length>10000 && paketIndex[k]===paket[k].h), 'Aufnahmen: jede hat Ton und steht mit ihrer Fassung im Index ('+Object.keys(paket).length+')');
 const offen=require('child_process').spawnSync('node', ['stimmen/erzeugen.mjs','--thema','dino','--neu'], {cwd:R, encoding:'utf8'});
 ok(offen.status===0 && /\n0 Sätze neu, 0 Zeichen\. Nicht mehr gebraucht: keine\./.test(offen.stdout), 'Aufnahmen passen zu den Texten, nichts neu zu erzeugen');
