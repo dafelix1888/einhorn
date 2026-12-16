@@ -1,6 +1,6 @@
 # Das verlorene Dino-Ei: Figurenblatt (UNICORN-283)
 
-Vorlage für alle Bilder der Dino-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/dino/drehbuch-skizze.md`. Stand: Figurenblatt und zwei Vorlage-Bilder liegen zur Abnahme bei Strategist (15. Dezember).
+Vorlage für alle Bilder der Dino-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/dino/drehbuch-skizze.md`. Stand: Figurenblatt und Vorlagen sind abgenommen, die 17 Bilder sind erzeugt und eingebaut (16. Dezember).
 
 ## Stil für alle Bilder
 
@@ -51,7 +51,7 @@ Riesig und sanft. Spricht nicht, brummt nur tief und freundlich. Sie hat das Ei 
 
 Alle drei schauen freundlich und unschuldig. Keiner war es.
 
-- **Flatter:** lila Flugsaurier mit breiten Flügeln und orangem Schnabel, trägt einen kleinen silbernen Fisch im Schnabel.
+- **Flatter:** lila Flugsaurier mit breiten glatten Flügeln (Haut, keine Federn), kleinem Kamm am Hinterkopf und orangem Schnabel, trägt einen kleinen silbernen Fisch im Schnabel.
 - **Rumms:** grünes Dreihorn, rund und schwer, drei kurze stumpfe Hörner, stolpert gerade über einen umgefallenen Blumentopf.
 - **Fips:** kleiner oranger Flitzer auf zwei dünnen Beinen, rennt, hinter ihm eine kleine Staubwolke.
 
@@ -109,6 +109,17 @@ Bleiben gezeichnet, wie sie sind: `keiner` (Fragezeichen), `hut` (für das Team-
 - **Vorlage A** (`bilder/vorlage-a.jpg`): Professorin und Ei wie beschrieben. Zwei kleine Unterschiede zur Beschreibung, Text oben angepasst: Das Butterbrot ist nicht eingepackt, das Ei reicht bis zur Brust statt bis zur Hüfte.
 - **Vorlage B** (`bilder/vorlage-b.jpg`): Mama Langhals und Pieps wie beschrieben. Pieps ist etwas größer als Mamas Fuß.
 - **Noch offen:** Abnahme durch Strategist, dann die 17 Bilder, dann Einbau in `bilder.js`. Im Spiel stehen weiter die gezeichneten Platzhalter.
+
+### Stand 16. Dezember, Lauf 13:13-u4rk: 17 Bilder erzeugt und eingebaut
+
+- **Abnahme durch Strategist (Lauf 09:28-5e5c):** Vorlagen und Bilderliste abgenommen, Rahmen 6.400 Punkte, die Bilder prüft Unicorn selbst.
+- **Kosten:** 10 Bilder mit Vorlage zu 304 und 7 ohne zu 203, dazu eine Korrektur zu 304. Zusammen 18 Bilder, 4.765 Punkte.
+- **Riesen-Spur überall gleich:** `riesig` entstand zuerst und war die Vorlage für `vitrine`, `schritte`, `zehen` und `winzig`.
+- **Korrektur:** `flatter` sah im ersten Bild wie ein Vogel mit Federn aus. Das zweite Bild zeigt einen Flugsaurier.
+- **Ohne Erzeugung nachgebessert:** `lava` (gemalter Rahmen) und `sand` (heller Rand) zugeschnitten, `winzig` näher herangeholt, damit man die Spur auch klein erkennt.
+- **Freigestellt:** `farnblatt` und `dinoei` für das Nest, dazu `figuren/knochenfeld.webp`, `figuren/langhals.webp` und `figuren/pieps.webp`. Die gezeichneten Figuren sind entfernt. `cover.webp` ist Vorlage A, verkleinert.
+- **Kleine Abweichungen:** Die Professorin schaut leicht zur Seite, Mama Langhals nach unten. Neben der winzigen Spur liegt ein Gänseblümchen als Größen-Vergleich. In der Vitrine liegt ein leeres Stroh-Kissen.
+- **Noch offen:** Stimmen für Professorin und Pieps, Generalprobe, Freischalten.
 
 **Beschreibung Vorlage A (so an das Modell):**
 
