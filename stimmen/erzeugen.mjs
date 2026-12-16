@@ -10,6 +10,9 @@
 //   node stimmen/erzeugen.mjs --thema piraten --neu     (Zeichen zählen für die Schätzung, mit den Fassungen „digital“ und „kauf“)
 //   ELEVENLABS_API_KEY=… node stimmen/erzeugen.mjs --thema piraten   (UNICORN-266: erzeugt, sobald jede Figur in stimmen/rollen-piraten.json eine voice_id hat;
 //                                                                     schreibt stimmen/pakete/piraten-basis.json und piraten-index.json)
+// Zwei Stimmen in einem Satz (UNICORN-283): „teile“ in stimmen/rollen-<thema>.json teilt einen Satz auf mehrere Figuren auf:
+//   "s6.f2": [ { "rolle": "a", "text": "…" }, { "rolle": "b", "text": "…" }, { "rolle": "b", "text": "Pieps!", "laut": true } ]
+// Die Teile ergeben zusammen genau den Satz; nur „laut“ kommt dazu (zu hören, steht aber nicht im Text). Jeder Teil ist eine eigene Aufnahme, abgelegt wird eine Datei.
 // Gleicher Text mit gleicher Stimme (z. B. „s0.b.digital“ und „s0.b.kauf“) wird nur einmal aufgenommen und unter beiden Schlüsseln abgelegt.
 //   node stimmen/erzeugen.mjs --digital --digital-alle   (Sätze der Fassung „digital“ für Funkel und Kakapups zeigen, kostet nichts)
 
@@ -114,8 +117,18 @@ for (const s of saetze) {
   s.rolle = rolleFuer(s.key);
   if (!rollen.figuren[s.rolle]) fehler('Rolle „' + s.rolle + '“ für ' + s.key + ' fehlt unter „figuren“.');
 }
+// Sätze mit mehreren Stimmen: Teile prüfen. Ändert sich der Text im Spiel, ohne dass die Teile nachgezogen sind, bricht der Lauf ab, bevor etwas erzeugt wird.
+for (const [k, teile] of Object.entries(rollen.teile || {})) {
+  const s = saetze.find((x) => x.key === k);
+  if (!s) fehler('„teile“ nennt ' + k + ', diesen Satz gibt es nicht.');
+  for (const t of teile) if (!rollen.figuren[t.rolle]) fehler('Rolle „' + t.rolle + '“ in „teile“ für ' + k + ' fehlt unter „figuren“.');
+  if (teile.filter((t) => !t.laut).map((t) => t.text).join(' ') !== s.text) fehler('„teile“ für ' + k + ' ergeben zusammen nicht den Satz im Spiel: ' + s.text);
+  s.teile = teile;
+}
+const teileVon = (s) => s.teile || [{ rolle: s.rolle, text: s.text }];
+const zeichenVon = (s) => teileVon(s).reduce((n, t) => n + t.text.length, 0);
 // Erzeugen nur mit gewählter Stimme: Fehlt bei einer Figur, die spricht, die voice_id, wird nichts erzeugt (UNICORN-266).
-const ohneStimme = [...new Set(saetze.map((s) => s.rolle))].filter((r) => !rollen.figuren[r].voice_id);
+const ohneStimme = [...new Set(saetze.flatMap((s) => teileVon(s).map((t) => t.rolle)))].filter((r) => !rollen.figuren[r].voice_id);
 if (ohneStimme.length && !nurListe && !nurNeu) fehler('Für „' + THEMA + '“ geht bisher nur --liste und --neu: Die Stimme fehlt für ' + ohneStimme.join(', ') + ' (voice_id in ' + rollenDatei + ').');
 
 if (nurListe) {
@@ -137,6 +150,16 @@ const VORLAUF = 250;   // ms Stille vor jedem Satz, sonst verschluckt das iPad (
 const fertig = new Map();
 for (const c of Object.values(alt.clips || {})) if (c && c.h && c.rolle !== 'geraeusch' && c.vorlauf === VORLAUF && !fertig.has(c.h)) fertig.set(c.h, c);
 
+// Fassung eines Satzes. Mit einer Stimme unverändert wie bisher, sonst würden alle alten Aufnahmen neu erzeugt.
+const stimmeVon = (t) => { const f = rollen.figuren[t.rolle]; return [t.text, f.voice_id, f.einstellungen || {}]; };
+const PAUSE = 300;     // ms zwischen zwei Teilen mit verschiedenen Stimmen
+const fassungVon = (s) => createHash('sha256').update(JSON.stringify(s.teile ? ['teile', PAUSE, s.teile.map(stimmeVon), MODELL, FORMAT] : [...stimmeVon(s), MODELL, FORMAT])).digest('hex').slice(0, 16);
+
+function mitPause(mp3) {       // Stille hinter einen Teil hängen; ohne Xing-Kopf, damit sich die Teile aneinanderreihen lassen
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-af', `apad=pad_dur=${PAUSE / 1000}`, '-c:a', 'libmp3lame', '-b:a', '128k', '-ar', '44100', '-ac', '1', '-write_xing', '0', '-id3v2_version', '0', '-f', 'mp3', 'pipe:1'], { input: mp3, maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0 || !r.stdout || r.stdout.length < 1000) fehler('ffmpeg fehlt oder scheitert, kein Zusammensetzen möglich: ' + String(r.error || r.stderr || '').slice(0, 300));
+  return r.stdout;
+}
 function mitVorlauf(mp3) {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-af', `adelay=${VORLAUF}:all=1`, '-c:a', 'libmp3lame', '-b:a', '64k', '-ar', '44100', '-f', 'mp3', 'pipe:1'], { input: mp3, maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0 || !r.stdout || r.stdout.length < 1000) { fehler('ffmpeg fehlt oder scheitert, kein Vorlauf möglich: ' + String(r.error || r.stderr || '').slice(0, 300)); }
@@ -146,13 +169,12 @@ if (nurNeu) {                                   // Trockenlauf: welche Sätze ko
   let zeichen = 0, n = 0;
   const geteilt = [];
   for (const s of saetze) {
-    const f = rollen.figuren[s.rolle];
-    const fassung = createHash('sha256').update(JSON.stringify([s.text, f.voice_id, f.einstellungen || {}, MODELL, FORMAT])).digest('hex').slice(0, 16);
+    const fassung = fassungVon(s);
     const vorher = alt.clips && alt.clips[s.key];
     if (vorher && vorher.h === fassung) continue;
     if (fertig.has(fassung)) { geteilt.push(s); continue; }      // dieselbe Aufnahme gibt es schon unter einem anderen Schlüssel
     fertig.set(fassung, true);
-    n++; zeichen += s.text.length; console.log(`neu: ${s.key.padEnd(20)} ${s.rolle.padEnd(10)} ${s.text}`);
+    n++; zeichen += zeichenVon(s); console.log(`neu: ${s.key.padEnd(20)} ${[...new Set(teileVon(s).map((t) => t.rolle))].join('+').padEnd(10)} ${s.text}`);
   }
   const weg = Object.keys(alt.clips || {}).filter((k) => !saetze.some((s) => s.key === k) && !(rollen.geraeusche || {})[k]);
   console.log(`\n${n} Sätze neu, ${zeichen} Zeichen. Nicht mehr gebraucht: ${weg.length ? weg.join(', ') : 'keine'}.`);
@@ -165,7 +187,7 @@ const fehlerListe = [];   // Fehler bei einzelnen Sätzen brechen nicht ab: Erze
 
 for (const s of saetze) {
   const f = rollen.figuren[s.rolle];
-  const fassung = createHash('sha256').update(JSON.stringify([s.text, f.voice_id, f.einstellungen || {}, MODELL, FORMAT])).digest('hex').slice(0, 16);
+  const fassung = fassungVon(s);
   const vorher = alt.clips && alt.clips[s.key];
   if (vorher && vorher.h === fassung) {
     if (vorher.vorlauf !== VORLAUF) {          // ältere Fassung ohne Vorlauf: nachrüsten, kostet keine Credits
@@ -180,13 +202,20 @@ for (const s of saetze) {
     console.log(`geteilt: ${s.key} (${s.rolle})`); continue;
   }
 
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${f.voice_id}?output_format=${FORMAT}`, {
-    method: 'POST',
-    headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
-    body: JSON.stringify({ text: s.text, model_id: MODELL, voice_settings: f.einstellungen || undefined }),
-  });
-  if (!r.ok) { fehlerListe.push(`ElevenLabs lehnt ${s.key} (${s.rolle}) ab: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`); if (vorher) aus.clips[s.key] = vorher; continue; }
-  let mp3 = Buffer.from(await r.arrayBuffer());
+  const stuecke = [];
+  let abgelehnt = '';
+  for (const t of teileVon(s)) {
+    const g = rollen.figuren[t.rolle];
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${g.voice_id}?output_format=${FORMAT}`, {
+      method: 'POST',
+      headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
+      body: JSON.stringify({ text: t.text, model_id: MODELL, voice_settings: g.einstellungen || undefined }),
+    });
+    if (!r.ok) { abgelehnt = `ElevenLabs lehnt ${s.key} (${t.rolle}) ab: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`; break; }
+    stuecke.push(Buffer.from(await r.arrayBuffer()));
+  }
+  if (abgelehnt) { fehlerListe.push(abgelehnt); if (vorher) aus.clips[s.key] = vorher; continue; }
+  let mp3 = s.teile ? Buffer.concat(stuecke.map(mitPause)) : stuecke[0];
   const gepolstert = mitVorlauf(mp3);
   if (gepolstert) mp3 = gepolstert;
   aus.clips[s.key] = { type: 'audio/mpeg', b64: mp3.toString('base64'), rate: f.tempo || 1, h: fassung, rolle: s.rolle, vorlauf: gepolstert ? VORLAUF : 0 };

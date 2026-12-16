@@ -102,6 +102,41 @@ globalThis.fetch = async (url, o) => {
   fs.rmSync(T, { recursive: true, force: true });
 }
 
+// 5b. Zwei Stimmen in einem Satz (UNICORN-283): Pieps spricht mitten im Satz der Professorin. Ohne Netz und ohne Guthaben, in einer Kopie.
+{
+  const os = require('os');
+  const rd = JSON.parse(fs.readFileSync(path.join(R, 'stimmen/rollen-dino.json'), 'utf8'));
+  const T = fs.mkdtempSync(path.join(os.tmpdir(), 'stimmen-teile-'));
+  for (const d of ['stimmen/pakete', 'app/themen/dino', 'bin']) fs.mkdirSync(path.join(T, d), { recursive: true });
+  for (const f of ['stimmen/erzeugen.mjs', 'app/spiel.html', 'app/party.js', 'app/themen/dino/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
+  const schreib = (r) => fs.writeFileSync(path.join(T, 'stimmen/rollen-dino.json'), JSON.stringify(r));
+  fs.writeFileSync(path.join(T, 'bin/ffmpeg'), '#!/bin/sh\ncat\n', { mode: 0o755 });
+  const log = path.join(T, 'abrufe.txt');
+  fs.writeFileSync(path.join(T, 'attrappe.mjs'), `import { appendFileSync } from 'node:fs';
+globalThis.fetch = async (url, o) => {
+  const v = /^https:\/\/api\.elevenlabs\.io\/v1\/text-to-speech\/([^?]+)/.exec(String(url)); if (!v) throw new Error('unerwarteter Abruf: ' + url);
+  const text = JSON.parse(o.body).text; appendFileSync(${JSON.stringify(log)}, v[1] + '|' + text + '\\n');
+  return { ok: true, arrayBuffer: async () => Buffer.concat([Buffer.from('<' + text + '>'), Buffer.alloc(2000, 1)]) };
+};
+`);
+  const probe = () => spawnSync('node', ['--import', path.join(T, 'attrappe.mjs'), 'stimmen/erzeugen.mjs', '--thema', 'dino'], { cwd: T, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: 'kein-echter-schluessel', GITHUB_ACTIONS: '', PATH: path.join(T, 'bin') + ':' + process.env.PATH }) });
+  const abrufe = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+  const falsch = JSON.parse(JSON.stringify(rd)); falsch.teile['s6.f2'][0].text += ' Hallo';
+  schreib(falsch); const lf = probe();
+  ok(lf.status === 1 && /„teile“ für s6\.f2 ergeben zusammen nicht den Satz/.test(lf.stderr) && !abrufe().length, 'Zwei Stimmen: Passen die Teile nicht zum Satz im Spiel, wird nichts erzeugt');
+  const stumm = JSON.parse(JSON.stringify(rd)); stumm.figuren.pieps.voice_id = '';
+  schreib(stumm); const ls = probe();
+  ok(ls.status === 1 && /Die Stimme fehlt für pieps/.test(ls.stderr) && !abrufe().length, 'Zwei Stimmen: Fehlt Pieps’ Stimme, wird nichts erzeugt');
+  schreib(rd); const l = probe(), a = abrufe();
+  const anz = Object.values(rd.teile).reduce((z, t) => z + t.length, 0);
+  ok(l.status === 0 && a.filter((x) => x.startsWith(rd.figuren.pieps.voice_id + '|')).length === 3 && Object.values(rd.teile).flat().every((t) => a.includes(rd.figuren[t.rolle].voice_id + '|' + t.text)), 'Zwei Stimmen: jeder Teil mit der Stimme seiner Figur (' + anz + ' Teile)' + (l.status ? ' ' + l.stderr.slice(0, 300) : ''));
+  const clip = l.status === 0 ? Buffer.from(JSON.parse(fs.readFileSync(path.join(T, 'stimmen/pakete/dino-basis.json'), 'utf8')).clips['s6.f2'].b64, 'base64').toString() : '';
+  ok((clip.match(/<[^>]+>/g) || []).join(' ') === rd.teile['s6.f2'].map((t) => '<' + t.text + '>').join(' '), 'Zwei Stimmen: eine Datei, Teile in der richtigen Reihenfolge');
+  const l2 = probe();
+  ok(l2.status === 0 && abrufe().length === a.length && /0 neu erzeugt/.test(l2.stdout), 'Zwei Stimmen: zweiter Lauf erzeugt nichts neu');
+  fs.rmSync(T, { recursive: true, force: true });
+}
+
 // 6. Ablauf „Stimmen erzeugen“ (UNICORN-266): anderes Thema nur per Hand mit dem Feld „thema“, nie bei einem Push
 {
   const y = fs.readFileSync(path.join(R, '.github/workflows/stimmen.yml'), 'utf8');
