@@ -1,0 +1,25 @@
+{
+  "hinweis": "Ritter (UNICORN-279, UNICORN-286): Dodo spricht mit „Finn Fable – Children's Stories“ (tief, samtig, sanft), Rupert mit „Rupert – Your Proper Gentleman“ (steif, genau, trocken). Ruperts Stellen stehen unter „teile“: Dort teilt sich ein Satz auf beide Stimmen auf. Aufnehmen: Ablauf „Stimmen erzeugen“ per Hand mit thema=ritter.",
+  "modell": "eleven_multilingual_v2",
+  "standard": "dodo",
+  "figuren": {
+    "dodo": { "beschreibung": "Drache Dodo: groß, rund, etwas schüchtern, tief, weich, gemütlich, kichert leise, nie gruselig", "voice_id": "yYTemNXovAWXGGqLADJf", "einstellungen": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true }, "tempo": 1 },
+    "rupert": { "beschreibung": "Rabe Rupert: klein, wichtig, weiß alles besser, meint es aber gut", "voice_id": "89gcX1AeMGgcsN8ypHLu", "einstellungen": { "stability": 0.4, "similarity_boost": 0.75, "style": 0.5, "use_speaker_boost": true }, "tempo": 1 },
+    "katze": { "beschreibung": "Die Burg-Katze schläft nur, ihre Stimme bleibt leer", "voice_id": "", "tempo": 1 }
+  },
+  "zuordnung": { "rupert": [], "katze": [] },
+  "teile": {
+    "s0.b": [
+      { "rolle": "rupert", "text": "Krah! Im Rezept steht: sieben Zutaten. Die erste ist ein Löwen-Gebrüll." },
+      { "rolle": "dodo", "text": "Also: Steht gerade, Hand aufs Herz, und brüllt zusammen wie ein Löwe!" }
+    ],
+    "s2.weg": [
+      { "rolle": "dodo", "text": "Rupert, was kommt jetzt?" },
+      { "rolle": "rupert", "text": "Krah! Im Rezept steht … Moment, es ist so dunkel in der Burg." }
+    ],
+    "s6.f2": [
+      { "rolle": "rupert", "text": "Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel!" },
+      { "rolle": "dodo", "text": "Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen." }
+    ]
+  }
+}

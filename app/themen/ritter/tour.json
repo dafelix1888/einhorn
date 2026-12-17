@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "ritter",
- "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), gemalte Bilder (UNICORN-286), Computerstimme. Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert hat noch keine eigene Stimme: Dodo sagt, was Rupert sagt. Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-284 (Felix wählt die Artikel, dann kommen die Links). Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), gemalte Bilder und Aufnahmen mit den Stimmen von Dodo und Rupert (UNICORN-286, stimmen/pakete/ritter-basis.json). Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert spricht an drei Stellen selbst („teile“ in stimmen/rollen-ritter.json). Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-284 (Felix wählt die Artikel, dann kommen die Links).",
  "titel": "Der Drache ohne Feuer",
  "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
  "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für den Feuer-Trank und finden heraus, was Dodo wirklich fehlt.",
@@ -28,7 +28,7 @@
   "geraet": "Zauberbuch",
   "geraetDer": "Das Zauberbuch"
  },
- "stimmen": { "live": { "rolle": "dodo" } },
+ "stimmen": { "rollen": "stimmen/rollen-ritter.json", "live": { "rolle": "dodo" }, "pakete": { "basis": "../stimmen/pakete/ritter-basis.json", "index": "../stimmen/pakete/ritter-index.json" } },
  "figuren": [
   { "id": "dodo", "name": "Dodo", "rolle": "Hauptfigur", "text": "Der freundlichste Drache des Landes. Sein Feuer ist weg, es kommt nur noch „Pfff“. Spricht aus seinem Zauberbuch.", "bild": "themen/ritter/figuren/dodo.webp" },
   { "id": "rupert", "name": "Rabe Rupert", "rolle": "Das Rezept", "text": "Kleiner Rabe mit Brille und Rezeptbuch. Weiß alles besser, meint es aber gut. Die letzte Seite fehlt ihm.", "bild": "themen/ritter/figuren/rupert.webp" },
@@ -54,7 +54,7 @@
    "pic": "dodo",
    "title": "Der Ritterschlag",
    "say": "Hallo, tapfere Ritter! Ich bin’s, Dodo! Ich bin ein Drache. Aber ich habe ein Problem. Achtung, Feuer! … Pfff. Wieder nichts. Mein Feuer ist weg! Rupert kennt ein Rezept. Aber dafür brauche ich mutige Ritter.",
-   "say2": "Rupert sagt: Krah! Im Rezept steht: sieben Zutaten. Die erste ist ein Löwen-Gebrüll. Also: Steht gerade, Hand aufs Herz, und brüllt zusammen wie ein Löwe!",
+   "say2": "Krah! Im Rezept steht: sieben Zutaten. Die erste ist ein Löwen-Gebrüll. Also: Steht gerade, Hand aufs Herz, und brüllt zusammen wie ein Löwe!",
    "task": "Ritter-Prüfung: gerade stehen, Hand aufs Herz, zusammen brüllen wie ein Löwe. Dann tippt ein Erwachsener jedem Kind mit dem Kochlöffel auf die Schulter, dazu gibt es einen Ritter-Sticker. Zutat 1 kommt in den Kessel. Danach „Alle sind Ritter, los!“ tippen.",
    "go": "Alle sind Ritter, los!",
    "ort": { "typ": "start" },
@@ -94,7 +94,7 @@
    "arc": "drei",
    "pic": "rezept",
    "namenOffen": true,
-   "seek": "Rupert, was kommt jetzt? Rupert sagt: Krah! Im Rezept steht … Moment, es ist so dunkel in der Burg.",
+   "seek": "Rupert, was kommt jetzt? Krah! Im Rezept steht … Moment, es ist so dunkel in der Burg.",
    "title": "Ruperts Rezept",
    "say": "Rupert zeigt euch die nächste Zutat, aber nur ganz kurz. Dann klappt er das Buch zu! Schaut genau hin.",
    "frage": "Alle Kinder vor das Zauberbuch holen. Schauen alle hin, „Rezept zeigen“ tippen. Die Zutat ist 3 Sekunden zu sehen, dann klappt Rupert das Buch zu.",
@@ -195,7 +195,7 @@
    "steps": [
     { "title": "Umrühren", "pic": "kessel", "say": "Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Reihum, immer im Kreis. Wer nicht rührt, ruft: Blubb!", "go": "Fertig gerührt", "dann": "Jedes Kind rührt einmal mit dem Kochlöffel im Kessel. Dann „Fertig gerührt“ tippen." },
     { "title": "Dodo trinkt", "pic": "blasen", "say": "Ich trinke. Achtung, Feuer! … Oh. Seifenblasen! Fangt sie, schnell!", "go": "Alle Blasen gefangen", "dann": "Ein Erwachsener pustet Seifenblasen, die Kinder fangen sie. Dann „Alle Blasen gefangen“ tippen." },
-    { "title": "Die letzte Seite", "pic": "rupert", "say": "Rupert sagt: Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel! Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.", "go": "Wir helfen dir, Dodo!", "dann": "Die siebte Zutat ist ein Lachen. Rufen die Kinder „Wir helfen dir!“, dann „Wir helfen dir, Dodo!“ tippen." },
+    { "title": "Die letzte Seite", "pic": "rupert", "say": "Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel! Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.", "go": "Wir helfen dir, Dodo!", "dann": "Die siebte Zutat ist ein Lachen. Rufen die Kinder „Wir helfen dir!“, dann „Wir helfen dir, Dodo!“ tippen." },
     { "title": "Lachen!", "pic": "lachen", "say": "Bringt mich zum Lachen! Schneidet Grimassen, tanzt einen Quatsch-Tanz, macht Tiergeräusche. Hihi. Hoho. Hahaha!", "go": "Alle lachen", "dann": "Grimassen, Quatsch-Tanz, Tiergeräusche. Lachen alle, „Alle lachen“ tippen." },
     { "title": "Das Feuer", "pic": "feuer", "say": "Achtung, Feuer! … Wusch! Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.", "go": "Das Feuer brennt!", "dann": "Dodos Feuer brennt im Zauberbuch. Jetzt den Schatz suchen: Er liegt unter einer Decke oder im Laub. Dann „Das Feuer brennt!“ tippen." }
    ],
@@ -208,7 +208,7 @@
     "steps": [
      { "title": "Umrühren", "pic": "kessel", "say": "Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Reihum, immer im Kreis. Wer nicht rührt, ruft: Blubb!", "go": "Fertig gerührt", "tippen": { "pic": "trank", "teile": 6, "go": "Umrühren", "teil": false }, "dann": "Die Kinder tippen reihum auf das Zauberbuch. Mit jedem Tipp wird der Trank bunter. Nach sechs Tipps „Fertig gerührt“ tippen." },
      { "title": "Dodo trinkt", "pic": "blasen", "say": "Ich trinke. Achtung, Feuer! … Oh. Seifenblasen! Fangt sie, schnell!", "go": "Alle Blasen gefangen", "tippen": { "pic": "blasenweg", "teile": 6, "go": "Blase fangen", "teil": false }, "dann": "Im Zauberbuch steigen sechs Seifenblasen auf. Die Kinder tippen reihum, mit jedem Tipp platzt eine. Wer keine Blase erwischt, pustet die nächste an. Sind alle weg, „Alle Blasen gefangen“ tippen." },
-     { "title": "Die letzte Seite", "pic": "rupert", "say": "Rupert sagt: Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel! Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.", "go": "Wir helfen dir, Dodo!", "dann": "Die siebte Zutat ist ein Lachen. Rufen die Kinder „Wir helfen dir!“, dann „Wir helfen dir, Dodo!“ tippen." },
+     { "title": "Die letzte Seite", "pic": "rupert", "say": "Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel! Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen.", "go": "Wir helfen dir, Dodo!", "dann": "Die siebte Zutat ist ein Lachen. Rufen die Kinder „Wir helfen dir!“, dann „Wir helfen dir, Dodo!“ tippen." },
      { "title": "Lachen!", "pic": "lachen", "say": "Bringt mich zum Lachen! Schneidet Grimassen, tanzt einen Quatsch-Tanz, macht Tiergeräusche. Hihi. Hoho. Hahaha!", "go": "Alle lachen", "dann": "Grimassen, Quatsch-Tanz, Tiergeräusche. Lachen alle, „Alle lachen“ tippen." },
      { "title": "Das Feuer", "pic": "feuer", "say": "Achtung, Feuer! … Wusch! Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.", "go": "Das Feuer brennt!", "dann": "Dodos Feuer brennt im Zauberbuch. Alle halten die Hände davor. Dann „Das Feuer brennt!“ tippen." }
     ]
