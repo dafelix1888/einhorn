@@ -114,6 +114,9 @@
   --schein-tief:var(--panel);                                         /* Auslauf des Scheins */
   --text-weich:color-mix(in srgb,var(--text) 80%,var(--leise));       /* Fließtext unter Überschriften */
   --pille:color-mix(in srgb,var(--akzent-tief) 22%,transparent);      /* Knopf „Namen aufnehmen“ */
+  --route-grund:var(--bg);                                            /* Vorschau „Eure Route“ */
+  --ton:var(--akzent-tief);                                           /* runder Ton-Knopf in „Namen aufnehmen“ */
+  --akzent-hell:var(--akzent);                                        /* Unterzeile und Pfeil dort */
   --punkt:color-mix(in srgb,var(--linie) 70%,var(--leise));           /* gepunktete Linie der Stationen */
   --wahl-an:var(--gewaehlt-bg);                                       /* gewählte Antwort auf der Danke-Seite */
 }
@@ -128,6 +131,11 @@
 [data-thema="plattform"] [data-welt="piraten"]{ --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A; }
 [data-thema="plattform"] [data-welt="dino"]{ --akzent:#F2A94E; --akzent-tief:#B4690E; --auf-akzent:#2A1703; }
 [data-thema="plattform"] [data-welt="ritter"]{ --akzent:#FF8296; --akzent-tief:#BE123C; --auf-akzent:#2B0612; }
+/* „Eure Party“ auf der Übersicht (UNICORN-328): Schein und zweite Bogenfarbe je Abenteuer. Einhorn behält die Ersatzwerte an der Stelle. */
+[data-thema="plattform"] :is([data-welt="piraten"],[data-welt="dino"],[data-welt="ritter"]){
+  --schein:color-mix(in srgb,var(--akzent-tief) 45%,var(--bg)); --schein-tief:var(--panel);
+}
+[data-thema="plattform"] [data-welt="piraten"]{ --bogen-2:#D9A441; }
 
 /* ---------- Look „Winternacht“ (UNICORN-198, HPM-4): warme Nacht mit Kerzenlicht für Wichtel ----------
    Schalter: <html data-thema="wichtel" data-look="winternacht">. Ohne data-look bleibt Wichtel helles Papier (Landingpage, bis MAR-87).

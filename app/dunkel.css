@@ -34,10 +34,10 @@ input:focus{border-color:var(--akzent);outline:none}
 .leiste .bahn{flex:1;height:8px;background:var(--hover);border-radius:4px;overflow:hidden}
 .leiste .bahn i{display:block;height:100%;background:var(--gut);transition:width var(--dauer-mittel)}
 .leiste b{font-size:.92rem;white-space:nowrap}
-.jetzt-karte{background:linear-gradient(130deg,#3B2A64,#1F1929);border-radius:18px;padding:18px}
+.jetzt-karte{background:linear-gradient(130deg,var(--schein,#3B2A64),var(--schein-tief,#1F1929));border-radius:18px;padding:18px}
 .jetzt-karte .marke{color:var(--leise);font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .jetzt-karte h2{font-size:1.35rem;margin:6px 0 4px}
-.jetzt-karte p{color:#D9D2E8;margin:0 0 14px}
+.jetzt-karte p{color:var(--text-weich,#D9D2E8);margin:0 0 14px}
 .fertig-karte{background:#123321;border-radius:18px;padding:18px}
 .fertig-karte p{color:#B9E8C9;margin:4px 0 0}
 /* Weg zurück zur Übersicht (Bibliothek) */
@@ -46,6 +46,6 @@ input:focus{border-color:var(--akzent);outline:none}
 .heim-link svg{width:20px;height:20px}
 /* Einkauf: Preise, Summe, Warenkorb */
 .preis{white-space:nowrap;font-weight:700;color:var(--text)}
-.summe-box{background:linear-gradient(130deg,#3B2A64,#1F1929);border-radius:16px;padding:16px;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.summe-box{background:linear-gradient(130deg,var(--schein,#3B2A64),var(--schein-tief,#1F1929));border-radius:16px;padding:16px;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .summe-box .betrag{font-size:1.6rem;font-weight:800;display:block;line-height:1.1}
 .summe-box small{display:block;color:var(--leise);font-size:.82rem;margin-top:4px}

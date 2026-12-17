@@ -388,7 +388,7 @@
     '.nm-beispiel{width:100%;margin-top:8px}'+
     '.namen-knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.namen-knoepfe .knopf{flex:1;min-width:140px}'+
     '.namen-fehler{color:var(--fehler,#F87171);margin:4px 0 10px}#namen{scroll-margin-top:84px}'+
-    '.nm-vorschau{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(130deg,#3B2A64,#1F1929);border-radius:16px;padding:14px 16px;margin:10px 0 0}'+
+    '.nm-vorschau{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(130deg,var(--schein,#3B2A64),var(--schein-tief,#1F1929));border-radius:16px;padding:14px 16px;margin:10px 0 0}'+
     '.nm-vorschau img{flex:none;width:64px;height:64px}.nm-vorschau b{font-size:1.1rem}.nm-vorschau p{margin:4px 0 0}.nm-zitat{font-size:1rem;line-height:1.4}'+
     '@media (prefers-reduced-motion:reduce){.nm-p.nm-name,.nm-funkel::before{transition:none}}';
   document.head.appendChild(stil);

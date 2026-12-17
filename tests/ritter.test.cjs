@@ -27,6 +27,7 @@ ok(tour.spiel.geraet==='Zauberbuch' && tour.spiel.geraetDer==='Das Zauberbuch' &
 const paket=JSON.parse(lies('stimmen/pakete/ritter-basis.json')).clips, paketIndex=JSON.parse(lies('stimmen/pakete/ritter-index.json')).basis, rollen=JSON.parse(lies('stimmen/rollen-ritter.json'));
 ok(tour.stimmen.pakete.basis==='../stimmen/pakete/ritter-basis.json' && tour.stimmen.pakete.index==='../stimmen/pakete/ritter-index.json' && !tour.stimmen.datei, 'Aufnahmen: Paket und Index stehen in tour.json');
 ok(Object.keys(paket).length>=28 && Object.keys(paket).every(k=>paket[k].b64.length>10000 && paketIndex[k]===paket[k].h), 'Aufnahmen: jede hat Ton und steht mit ihrer Fassung im Index ('+Object.keys(paket).length+')');
+ok(fs.readFileSync(path.join(__dirname,'../app/themen/ritter/hoerprobe.mp3')).equals(Buffer.from(paket['s0.a'].b64,'base64')), 'Hörprobe für die Landingpage (MAR-139) ist genau der erste Satz der Tour');
 const offen=require('child_process').spawnSync('node', ['stimmen/erzeugen.mjs','--thema','ritter','--neu'], {cwd:R, encoding:'utf8'});
 ok(offen.status===0 && /\n0 Sätze neu, 0 Zeichen\. Nicht mehr gebraucht: keine\./.test(offen.stdout), 'Aufnahmen passen zu den Texten, nichts neu zu erzeugen');
 ok(['s0.b','s2.weg','s6.f2'].every(k=>rollen.teile[k].some(t=>t.rolle==='rupert' && /^Krah/.test(t.text))) && rollen.figuren.rupert.voice_id!==rollen.figuren.dodo.voice_id && !/Rupert sagt/.test(JSON.stringify(tour)), 'Rupert spricht seine drei Stellen selbst, Dodo sagt nicht mehr „Rupert sagt“');
