@@ -80,7 +80,14 @@
   // Ereignis an Marketer (gleiche Schnittstelle wie m.js, ohne Cookies, nichts auf dem Gerät).
   // Seiten mit m.js nutzen dessen track(); das Spiel lädt m.js bewusst nicht und schickt nur seine wenigen Ereignisse direkt.
   var MK_URL='https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track', MK_KEY='45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07';
+  // Welches Abenteuer (UNICORN-323)? Steht in der Adresse; ohne Angabe ist es auf diesen Seiten das Einhorn. Sonst unbekannt. Wichtel zählt eigen.
+  function mkThema(){
+    var o=location.pathname, t=(new URLSearchParams(location.search).get('thema')||'').replace(/[^a-z0-9-]/gi,'');
+    if(/wichtel/.test(o)) return '';
+    return t || (/\/(planer|party|spiel|bereit|druck|vorausgeher)(\.html)?$/.test(o) ? 'einhorn' : '');
+  }
   function mkMelden(name, props){
+    var th=mkThema(); if(th) props=Object.assign({thema:th}, props||{});
     if(root.marketer && root.marketer.track){ try{ root.marketer.track(name, props); }catch(e){} return; }
     if(!root.fetch || /^(localhost|127\.)/.test(location.hostname) && !root.MK_TEST) return;
     try{ fetch(MK_URL, {method:'POST', keepalive:true, credentials:'omit', headers:{'content-type':'application/json', authorization:'Bearer '+MK_KEY},

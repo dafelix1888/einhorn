@@ -695,7 +695,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       a.play()['catch'](function(){}); return; }
   });
   function probeKnoepfe(svg, label){ [].forEach.call(document.querySelectorAll('#probe,[data-probe]'), function(b){ b.innerHTML=svg; b.setAttribute('aria-label', label); }); }
-  $('ton').addEventListener('play', function(){ probeKnoepfe(PAUSE, 'Hörprobe anhalten'); if(window.marketer) window.marketer.track('hoerprobe_played'); });   // Marketer, Name nicht ändern
+  $('ton').addEventListener('play', function(){ probeKnoepfe(PAUSE, 'Hörprobe anhalten'); if(window.marketer) window.marketer.track('hoerprobe_played', {thema:$('ton').getAttribute('data-id')}); });   // Marketer, Name nicht ändern
   $('ton').addEventListener('pause', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('ton').addEventListener('ended', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('suche').addEventListener('input', function(){ suche=this.value.trim().toLowerCase(); if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/'; else startZeigen(); });
