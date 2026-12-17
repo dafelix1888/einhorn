@@ -125,7 +125,12 @@ Bleiben gezeichnet, wie sie sind: `helm` (für das Team-Foto) und die zwei Bilde
 - **Ohne Erzeugung nachgebessert:** `lachen` (ein zweiter Schwanz ist entfernt), `feuer` (Schwanzspitze grün statt gelb), `sonnenkruemel` (Gesicht entfernt, die anderen Krümel haben keins), `sternkruemel` näher herangeholt, `graben` und `schatz` ohne gemalten Rand.
 - **Freigestellt:** `krume` (der Stern im Rezeptbuch, aus `sternkruemel`), `dodostaunt`, `dodostrahlt`, `dodolacht` für die Bilder zum Tippen, dazu `figuren/dodo.webp` (aus Vorlage A), `figuren/rupert.webp`, `figuren/katze.webp`. Die gezeichneten Figuren sind entfernt. `cover.webp` ist Vorlage A, verkleinert.
 - **Kleine Abweichungen:** Dodo hat beim Lachen und beim Feuer ein paar kleine, stumpfe Zähne. Unter seiner Flamme liegen drei Holzscheite. Rupert blättert im offenen Buch und hält dabei ein zweites, gleiches Buch, die ausgerissene Seite ist zu sehen. Der Mond-Krümel ist eher keksfarben als silberweiß.
-- **Noch offen:** Stimmen für Dodo und Rupert, Generalprobe, Freischalten.
+- **Noch offen:** Artikel-Auswahl durch Felix, Landingpage, Freischalten.
+
+### Stimmen (17. Dezember, Lauf 17:13-04e743)
+
+- **Dodo:** „Finn Fable – Children's Stories“ (`yYTemNXovAWXGGqLADJf`), tief, samtig, sanft. **Rupert:** „Rupert – Your Proper Gentleman“ (`89gcX1AeMGgcsN8ypHLu`), steif, genau, etwas wichtig. Die Burg-Katze spricht nicht.
+- 28 Sätze, 3.051 Zeichen, in `stimmen/pakete/ritter-basis.json`. Rupert spricht an drei Stellen selbst (`s0.b`, `s2.weg`, `s6.f2`, „teile“ in `stimmen/rollen-ritter.json`). Nach einer Änderung am Text: Ablauf „Stimmen erzeugen“ per Hand mit thema=ritter.
 
 **Beschreibung Vorlage A (so an das Modell):**
 

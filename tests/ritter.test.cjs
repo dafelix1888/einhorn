@@ -1,5 +1,5 @@
 // Drachen-Schatzsuche „Der Drache ohne Feuer“, Teil 1 (UNICORN-279): Tour mit 7 Stationen nur aus Inhalten.
-// app/themen/ritter/: Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2), gemalte Bilder, Computerstimme, noch nicht öffentlich.
+// app/themen/ritter/: Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2), gemalte Bilder, Aufnahmen (UNICORN-286), noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; feste Sätze von Dodo; Vorgaben von Strategist (Burg-Katze, kein Kitzeln, Kochtopf als Kessel,
 // nur „Tablet“); je Station „echt“ (Grundfassung, Block „kauf“) und „digital“; das Gerät heißt „Zauberbuch“; Planer, Party,
 // Startklar, Generalprobe und Tour (draußen echt und digital, drinnen echt; drinnen digital nur am Text) bis „zu Hause“.
@@ -23,7 +23,13 @@ ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter==='4 bis 8 Jahre', 'Alter 4 bis
 ok(tour.id==='ritter' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.ritter', 'tour.json: 7 Stationen, eigener Speicher');
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,plain,plain,plain,finale', 'Station 3 ist eine Wahl mit Merken (UNICORN-285), Station 7 finale, sonst plain');
 ok(tour.spiel.geraet==='Zauberbuch' && tour.spiel.geraetDer==='Das Zauberbuch' && /Zauberbuch/.test(tour.appName), 'Das Tablet heißt in der Geschichte „Zauberbuch“');
-ok(!tour.stimmen.pakete && !tour.stimmen.datei && !tour.namenSaetze, 'Keine Aufnahmen: Computerstimme');
+// UNICORN-286: Aufnahmen von Dodo, an drei Stellen spricht Rupert selbst. Ob sie zu den Texten passen, sagt der Generator (kostet nichts).
+const paket=JSON.parse(lies('stimmen/pakete/ritter-basis.json')).clips, paketIndex=JSON.parse(lies('stimmen/pakete/ritter-index.json')).basis, rollen=JSON.parse(lies('stimmen/rollen-ritter.json'));
+ok(tour.stimmen.pakete.basis==='../stimmen/pakete/ritter-basis.json' && tour.stimmen.pakete.index==='../stimmen/pakete/ritter-index.json' && !tour.stimmen.datei, 'Aufnahmen: Paket und Index stehen in tour.json');
+ok(Object.keys(paket).length>=28 && Object.keys(paket).every(k=>paket[k].b64.length>10000 && paketIndex[k]===paket[k].h), 'Aufnahmen: jede hat Ton und steht mit ihrer Fassung im Index ('+Object.keys(paket).length+')');
+const offen=require('child_process').spawnSync('node', ['stimmen/erzeugen.mjs','--thema','ritter','--neu'], {cwd:R, encoding:'utf8'});
+ok(offen.status===0 && /\n0 Sätze neu, 0 Zeichen\. Nicht mehr gebraucht: keine\./.test(offen.stdout), 'Aufnahmen passen zu den Texten, nichts neu zu erzeugen');
+ok(['s0.b','s2.weg','s6.f2'].every(k=>rollen.teile[k].some(t=>t.rolle==='rupert' && /^Krah/.test(t.text))) && rollen.figuren.rupert.voice_id!==rollen.figuren.dodo.voice_id && !/Rupert sagt/.test(JSON.stringify(tour)), 'Rupert spricht seine drei Stellen selbst, Dodo sagt nicht mehr „Rupert sagt“');
 ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.every(f=>fs.existsSync(path.join(R,'app',f.bild))), 'Figuren: eine Hauptfigur, jedes Bild ist da');
 const bilder=lies('app/themen/ritter/bilder.js');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
@@ -222,13 +228,19 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
   // 5. Generalprobe und Tour bis „zu Hause“, echt und digital
   async function tour_(variante, probe, material){
     const q=await neu();
+    // Mithören (wie tests/dino.test.cjs): Was geht an die Computerstimme, wie oft spielt eine Aufnahme?
+    await q.addInitScript(()=>{ window.PC=[]; window.TON=0;
+      try{ SpeechSynthesis.prototype.speak=function(u){ if((u.text||'').trim()) window.PC.push(u.text); setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){}
+      const spiel=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ window.TON++; return spiel.apply(this, arguments); }; });
     await q.goto(B+'impressum.html');
     await q.evaluate(([pl,v,mat])=>{ localStorage.clear(); pl.variante=v; localStorage.setItem('sj.plan.ritter', JSON.stringify(pl));
       if(mat) localStorage.setItem('sj.party.ritter', JSON.stringify({thema:'ritter', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00', material:mat})); }, [PLAN, variante, material||'']);
     await q.goto(B+'spiel.html?thema=ritter'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
+    const imGeraet=()=>q.evaluate(sp=>new Promise(f=>{ const rq=indexedDB.open(sp,1); rq.onsuccess=()=>{ try{ const g=rq.result.transaction('clips').objectStore('clips').getAllKeys(); g.onsuccess=()=>{ rq.result.close(); f(g.result.length); }; }catch(e){ f(0); } }; rq.onerror=()=>f(0); }), tour.speicher);
+    let geladen=0; for(let n=0; n<30 && geladen<Object.keys(paket).length; n++){ geladen=await imGeraet(); if(geladen<Object.keys(paket).length) await q.waitForTimeout(400); }
     const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||'', knopf:document.getElementById('btn-main').textContent.trim(), text:document.body.innerText}));
     const stationen=new Set(), worte=new Set(), bilderLeer=[], texte=[]; let phase='', zuHause=false;
-    for(let g=0; g<120; g++){
+    for(let g=0; g<170; g++){
       const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase, i:s.idx, st:s.step}; }); phase=s.ph;
       if(s.ph==='scene'){ stationen.add(s.i); if(!(await q.evaluate(()=>!!document.querySelector('#mirror-pic svg, #mirror-pic img')))) bilderLeer.push(s.i+'.'+s.st); }
       const sicht=await q.evaluate(()=>{ const r=[]; document.querySelectorAll('body *').forEach(e=>{ if(e.closest('script,style')||!e.getClientRects().length) return; [...e.childNodes].forEach(n=>{ if(n.nodeType===3) r.push(n.textContent); }); ['aria-label','title','alt'].forEach(a=>{ if(e.getAttribute(a)) r.push(e.getAttribute(a)); }); }); return r.join(' \n '); });
@@ -245,8 +257,9 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
       else break;
       await q.waitForTimeout(300);
     }
+    const ton=await q.evaluate(()=>({pc:window.PC, an:window.TON}));
     await q.context().close();
-    return {s0, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte], bilderLeer, text:texte.join('\n')};
+    return {s0, ton, geladen, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte], bilderLeer, text:texte.join('\n')};
   }
   for(const [v,probe,mat,name] of [['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']]){
     const r=await tour_(v, probe, mat);
@@ -254,6 +267,7 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
     ok(r.s0.knopf==='Zauberbuch aufwecken' && r.s0.text.includes('Das Zauberbuch schläft'), name+': „Zauberbuch aufwecken“ und „Das Zauberbuch schläft“ ('+r.s0.knopf+')');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
+    ok(r.geladen===Object.keys(paket).length && r.ton.an>=7 && !r.ton.pc.length, name+': alle Aufnahmen im Gerät, Dodo spricht nie mit der Computerstimme ('+r.geladen+' geladen, '+r.ton.an+' mal Ton'+(r.ton.pc.length?', Computer: '+r.ton.pc.slice(0,3).join(' | '):'')+')');
     ok(!r.bilderLeer.length, name+': jede Station zeigt ein Bild'+(r.bilderLeer.length?' (fehlt: '+r.bilderLeer.join(', ')+')':''));
     ok(!r.worte.length, name+': nichts aus anderen Themen, kein falscher Artikel vor „Zauberbuch“'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
     if(mat==='digital'){
