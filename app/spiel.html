@@ -1186,7 +1186,10 @@ var MAT_GANZ=(window.Party && Party.material) ? Party.material(MAT_P, TOUR) : ''
 function matHier(i){ return MAT_GANZ ? Party.materialStation(MAT_P, TOUR, i) : ''; }
 // Knopf nach dem Farbrätsel: bei „Gemischt“ der Text der Fassung dieser Station (UNICORN-276)
 // Bild am Schluss aus dem Thema (spiel.endeBild, UNICORN-286), z. B. der Schatz. Nur ohne Material-Weg oder wenn die letzte Station gekauft ist: Sonst liegt dort kein Schatz.
-function endeBild(){ var m=matHier(TOUR.stationen.length-1); return !!(SPIEL.endeBild && PIC[SPIEL.endeBild] && (!MAT_GANZ || m==='kauf')); }
+function schatzDa(){ return !MAT_GANZ || matHier(TOUR.stationen.length-1)==='kauf'; }
+function endeBild(){ return !!(SPIEL.endeBild && PIC[SPIEL.endeBild] && schatzDa()); }
+// Überschrift am Schluss (UNICORN-327): verspricht den Schatz nur unter derselben Bedingung wie das Bild. Sonst steht da das Ende der Geschichte.
+function endeTitel(){ var d=((TOUR.material||{}).digital||{}).spiel||{}; return SPIEL.endeTitel || (schatzDa() ? 'Der Schatz erscheint!' : d.endeTitel || 'Geschafft!'); }
 function farbeGoHier(){ var m=MAT_GANZ==='gemischt' ? matHier(state.idx) : '', b=m && TOUR.material && TOUR.material[m] && TOUR.material[m].spiel; return (b && b.farbeGo) || SPIEL.farbeGo || 'Weiter'; }
 var MAT_FEST={}, MAT_KEYS={};            // Sätze, deren Text von der Aufnahme abweicht: eigener Schlüssel, keine falsche Aufnahme
 (function(){ var f=(MAT_GANZ && TPLAN.matFest)||{}, k={start:'start', ende:'ende.a', ende2:'ende.b', heim:'heim', heim2:'heim.ende'}; Object.keys(f).forEach(function(x){ if(k[x]) MAT_FEST[k[x]]=true; }); })();
@@ -2785,7 +2788,7 @@ function render(keepPic){
 
   var title, pic='', tap=false;
   if(ph==='start'){ title=GER_DER+' schläft'; pic=PIC.start(); }
-  else if(ph==='end'){ var bu=bunt(), ur=urkundeDa(); title=(bu && buntOffen() && bu.titel) || (ur && urkunde().titel) || SPIEL.endeTitel || 'Der Schatz erscheint!'; pic=ur ? urkundeBild() : bu ? PIC[bu.pic](buntZahl(), buntTeile()) : endeBild() ? PIC[SPIEL.endeBild]() : PIC.figur(); tap=buntOffen(); }
+  else if(ph==='end'){ var bu=bunt(), ur=urkundeDa(); title=(bu && buntOffen() && bu.titel) || (ur && urkunde().titel) || endeTitel(); pic=ur ? urkundeBild() : bu ? PIC[bu.pic](buntZahl(), buntTeile()) : endeBild() ? PIC[SPIEL.endeBild]() : PIC.figur(); tap=buntOffen(); }
   else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : HEIM_TITEL; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
   else if(st.kind==='plain'){ var fp=findSchritt(), mp0=mech().pic; title=st.title; pic=fp && !findOffen() ? PIC[fp.pic]() : PIC[fp && PIC[mp0] ? mp0 : st.pic](); }   // Bild der Variante nur beim Finden (UNICORN-282)
