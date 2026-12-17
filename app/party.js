@@ -17,7 +17,7 @@
   function speichern(p){
     var alt=lies('sj.party.'+p.thema); if(alt && alt.server) p.server=alt.server; else delete p.server;   // „server“ gehört konto.js (Schlüssel der Links)
     if(alt && alt.fremd && !p.fremd){ try{ localStorage.removeItem('sj.link.'+p.thema); }catch(e){} }   // neue eigene Party ersetzt die fremde: deren Link vergessen
-    if(!alt && root.marketer){ try{ root.marketer.track('party_created'); }catch(e){} }    // Marketer: nur beim ersten Anlegen, Name nicht ändern
+    if(!alt && root.marketer){ try{ root.marketer.track('party_created', {thema:p.thema}); }catch(e){} }    // Marketer: nur beim ersten Anlegen, Name nicht ändern
     p.geaendert=new Date().toISOString(); schreib('sj.party.'+p.thema, p);
     if(root.Konto) root.Konto.merken(p.thema);                                // angemeldet: kurz danach geschützt speichern
     var pl=plan(p.thema) || {format:1, thema:p.thema, stationen:[], strecke:0};

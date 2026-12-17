@@ -136,6 +136,7 @@
 <script src="kopf.js"></script>
 <script src="weg.js"></script>
 <script src="planer.js"></script>
-<!-- Marketer-Tracking (UNICORN-21): ohne Cookies, Zeile nicht ändern -->
-<script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" defer></script>
+<!-- Marketer-Tracking (UNICORN-21): ohne Cookies, Zeile nicht ändern. „visit“ senden wir selbst, damit das Abenteuer dabei ist (UNICORN-323) -->
+<script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" defer></script>
+<script>window.addEventListener('DOMContentLoaded', function(){ if(window.marketer) window.marketer.track('visit', {thema:(new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'')}); });</script>
 </body></html>
