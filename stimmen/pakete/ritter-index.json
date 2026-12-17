@@ -1,0 +1,32 @@
+{
+ "basis": {
+  "ende.a": "f748ee63f88de951",
+  "heim": "811159f15296aa1b",
+  "heim.ende": "42ca0546db3f6dbc",
+  "s0.a": "59d750fbcff7475c",
+  "s0.b": "896229e84eb9b92f",
+  "s1.frage": "eb3d067ef62abe57",
+  "s1.weg": "cc4c665bde3c9927",
+  "s2.antwort": "e8b5bec2cd6df0a3",
+  "s2.antwort.digital": "8d8b912469e18f65",
+  "s2.frage": "e291a71b7e450cca",
+  "s2.nein.mondkruemel": "4efa55478c03049b",
+  "s2.nein.sonnenkruemel": "002893ac2b7f597a",
+  "s2.vergleich": "ffe9b41e0e2312bc",
+  "s2.weg": "91a188ae1df062f3",
+  "s3.frage": "8cb7ef23a63af18b",
+  "s3.weg": "7a42909cbd3c0cf7",
+  "s4.frage": "43f9b3ef32fce08d",
+  "s4.weg": "a8a3f5ba3b5fbc04",
+  "s5.a": "825178686abe200c",
+  "s5.b": "2994cb195d39587f",
+  "s5.weg": "cbbfc5c06ef7fc33",
+  "s6.f0": "d6c3765465a3bdc0",
+  "s6.f1": "08e935299382d318",
+  "s6.f2": "947b57760847a47c",
+  "s6.f3": "8022a8025ab0dbf7",
+  "s6.f4": "916465536f7477cb",
+  "s6.weg": "15e832fed9bdf9fd",
+  "start": "75f901bb0a8c83d2"
+ }
+}
