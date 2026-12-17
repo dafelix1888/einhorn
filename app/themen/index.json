@@ -191,9 +191,9 @@
    ],
    "minuten": 55,
    "stationen": 7,
-   "cover": "themen/bald/ritter.svg",
+   "cover": "themen/ritter/cover.webp",
    "farbe": "#9F1239",
-   "heldBild": "themen/bald/figuren/drache.svg"
+   "heldBild": "themen/ritter/figuren/dodo.webp"
   }
  ]
 }

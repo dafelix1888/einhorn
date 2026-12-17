@@ -4,6 +4,8 @@ Stand: 16. November 2026 (schatzweg.de live). Das Konzept zum Ablauf für Eltern
 
 ## Wichtel Bommi (Schwerpunkt bis Start 27. November, STRAT-46)
 
+**17. Dezember, Lauf 13:13-0099d7:** UNICORN-286 (Drache, Bilder): 16 gemalte Bilder in `app/themen/ritter/bilder/` sind in `bilder.js` eingebaut (15 erzeugt, 5.479 Punkte, `buchzu` aus `rupert` zusammengesetzt), dazu Figuren und Katalog-Bild. Neu: `spiel.endeBild` zeigt am Schluss den Schatz, wenn es einen echten gibt. Drache bleibt auf „bald“. Offen: Stimmen, Artikel-Auswahl, Generalprobe, Freischalten. UNICORN-324: Landingpage `/piraten/` von Marketer mit den neuen Preisen (76 €) übernommen, Prüfsumme stimmt.
+
 **17. Dezember, Lauf 09:14-9fea2d:** UNICORN-323 (Messung je Abenteuer): `visit` auf Planer und Party, `route_planned`, `party_created`, `hoerprobe_played`, `activated`, `probe_started`, `completed` und `signup` (wo das Abenteuer bekannt ist) tragen `thema` mit der Kennung aus `app/themen/index.json`. Planer und Party senden `visit` selbst (`data-auto="off"`). Die Auswahl `/app/` und der Wichtel-Bereich bleiben ohne. Test: `tests/messung-thema.test.cjs`. UNICORN-324 (Piraten-Landingpage, 76 €) ist offen: Das Repo Marketer war in diesem Lauf nicht freigegeben.
 
 **16. Dezember, Lauf 21:57-a99a89:** UNICORN-317 (Piraten, feste Links): Alle acht Artikel haben die von Felix gewählten Links und Preise, `preisStand` 2026-12-16. „Alles kaufen“ kostet damit 76 € draußen und 70 € drinnen (vorher geschätzt 50 € und 45 €). Die Landingpage `/piraten/` nennt noch 50 €, das ändert Marketer (MAR-108). Stückzahlen je Packung fehlen außer bei der Kreide, die App rechnet dort mit einer Packung; sobald bekannt, `packung` ergänzen.
