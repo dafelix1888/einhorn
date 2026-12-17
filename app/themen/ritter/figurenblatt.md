@@ -1,13 +1,13 @@
 # Der Drache ohne Feuer: Figurenblatt (UNICORN-286)
 
-Vorlage für alle Bilder der Drachen-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/ritter/drehbuch-skizze.md` (Fassung 2). Stand: Text und Bilderliste sind von Strategist abgenommen (16. Dezember). Die zwei Vorlage-Bilder sind erzeugt (`bilder/vorlage-a.jpg`, `bilder/vorlage-b.jpg`) und liegen zur Abnahme bei Strategist. Danach die 16 Bilder fürs Spiel, Rahmen zusammen 5.900 Punkte.
+Vorlage für alle Bilder der Drachen-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/ritter/drehbuch-skizze.md` (Fassung 2). Stand: Figurenblatt und Vorlagen (`bilder/vorlage-a.jpg`, `bilder/vorlage-b.jpg`) sind von Strategist abgenommen, die 16 Bilder sind eingebaut (17. Dezember).
 
 ## Stil für alle Bilder
 
 - Warmes Aquarell mit Buntstift, wie ein Bilderbuch, derselbe Haus-Stil wie Bommi, die Piraten (`app/themen/piraten/figurenblatt.md`) und die Dinos (`app/themen/dino/figurenblatt.md`). Weiche Kanten, dünne braune Linien, einfache runde Formen.
 - Quadratisch 1:1, eine Sache je Bild, groß in der Mitte. Die Bilder stehen im Zauberbuch klein auf dunklem Grund (Burg bei Nacht), deshalb heller, ruhiger Hintergrund: Creme, Sand, helles Steingrau. Keine Einzelheiten am Rand.
 - Farben: Smaragdgrün, Sonnengelb, warmes Steingrau, Burgrot, etwas Gold. Einzige Ausnahme beim Hintergrund: die drei Krümel liegen auf Nachtblau, damit sie leuchten.
-- Nie gruselig: Dodo hat runde Formen, keine spitzen Zähne, keine Krallen. Sein Feuer ist klein und warm wie ein Lagerfeuer. Die Burg ist gemütlich. Keine Waffen, kein Schwert, kein Kampf.
+- Nie gruselig: Dodo hat runde Formen, keine spitzen Zähne, keine Krallen (kleine runde gelbe Nägel wie in Vorlage A sind in Ordnung). Sein Feuer ist klein und warm wie ein Lagerfeuer. Die Burg ist gemütlich. Keine Waffen, kein Schwert, kein Kampf.
 - Keine Schrift im Bild, keine Zahlen, keine Marken, keine Figur aus Film oder Buch. Auch in Ruperts Buch stehen nur Kringel-Linien.
 
 ## Größen im Vergleich
@@ -24,7 +24,7 @@ Vorlage für alle Bilder der Drachen-Schatzsuche. Jedes Bild setzt diesen Stil u
 
 Der freundlichste Drache des Landes, ein bisschen schüchtern. Er schämt sich, weil sein Feuer weg ist, und macht Witze darüber.
 
-- **Körper:** groß und rund wie eine Birne, sitzt oder steht aufrecht auf zwei kurzen dicken Beinen. Smaragdgrün, großer sonnengelber Bauch mit weichen Querfalten. Langer Schwanz mit einer runden, weichen Spitze.
+- **Körper:** groß und rund wie eine Birne, sitzt oder steht aufrecht auf zwei kurzen dicken Beinen. Smaragdgrün, großer sonnengelber Bauch mit weichen Querfalten. Langer Schwanz, die Spitze sieht aus wie ein Blatt, hellgrün (so in Vorlage A, abgenommen).
 - **Kopf:** rund, breite Schnauze mit zwei runden Nasenlöchern, große freundliche dunkle Augen, rote Wangen. Zwei kurze, stumpfe gelbe Hörnchen. Vom Kopf bis zum Schwanz eine Reihe kleiner runder gelber Zacken.
 - **Flügel:** viel zu klein für ihn, rund, hellgrün. Das ist lustig, nicht traurig.
 - **Erkennungsmerkmale:** 1) gelber Bauch, 2) winzige Flügel, 3) stumpfe gelbe Hörnchen.
@@ -41,7 +41,7 @@ Der freundlichste Drache des Landes, ein bisschen schüchtern. Er schämt sich, 
 
 Weiß alles besser, meint es aber gut.
 
-- **Aussehen:** kleiner runder Rabe, blauschwarz mit hellen Kanten an den Federn, damit er auf dunklem Grund zu sehen ist. Gelber Schnabel, gelbe dünne Beine, ein Büschel Federn steht am Kopf ab.
+- **Aussehen:** kleiner runder Rabe, blaugrau (so in Vorlage B, abgenommen) mit hellen Kanten an den Federn, damit er auf dunklem Grund zu sehen ist. Gelber Schnabel, gelbe dünne Beine, ein Büschel Federn steht am Kopf ab.
 - **Brille:** runde Brille mit dünnem goldenem Rand, sitzt ganz vorn auf dem Schnabel.
 - **Rezeptbuch:** dick, dunkelrotes Leder mit goldenem Rand, vorn eine kleine goldene Flamme, an der Seite ein goldener Verschluss. Er trägt es unter dem Flügel.
 - **Erkennungsmerkmale:** 1) Brille auf dem Schnabel, 2) dickes rotes Buch, 3) Feder-Büschel.
@@ -96,7 +96,7 @@ Aus diesen Bildern gesetzt, ohne Erzeugung:
 
 Bleiben gezeichnet, wie sie sind: `helm` (für das Team-Foto) und die zwei Bilder für „Wo spielt ihr?“ in `spielart/`, wie bei den Piraten. Das Ticket nennt diese zwei als neue Bilder; der Vorschlag spart sie ein.
 
-`schatz` braucht beim Einbau eine Stelle: In „echt“ zeigt der Schritt „Das Feuer“ erst `feuer`, der Schatz könnte im Schluss-Bild stehen. In „digital“ kommt er nicht vor, dort gibt es keinen Schatz.
+`schatz` ist das Schluss-Bild („Der Schatz erscheint!“, `spiel.endeBild` in `tour.json`), nur wenn an der letzten Station ein echter Schatz liegt. In „digital“ kommt er nicht vor.
 
 ## Erzeugung
 
@@ -117,6 +117,15 @@ Bleiben gezeichnet, wie sie sind: `helm` (für das Team-Foto) und die zwei Bilde
 
 - **Vorlagen (16. Dezember):** 2 Bilder, 406 Punkte. Ablauf bei ElevenLabs: `OpU7atYihbz2drspeem5` („UNICORN-286 Ritter Vorlagen und Bilder“). Baustein `cn3DwuKqKiiGh0ISj2Qc` ist Vorlage A, `5BNciRovsQ78LzpFBEq5` ist Vorlage B. Der leere Baustein `iPjqiRZPrNeac6FEZfDY` stammt von der Schätzung.
 - **Kleine Abweichungen:** Dodo hat an den Händen kleine, runde gelbe Nägel, seine Schwanzspitze sieht aus wie ein Blatt. Rupert ist eher blaugrau als blauschwarz, so hebt er sich auf dunklem Grund besser ab.
+
+### Stand 17. Dezember, Lauf 13:13-0099d7: 15 Bilder erzeugt, 16 eingebaut
+
+- **Kosten:** 5.479 von 5.494 Punkten. Die ersten neun Bilder kosteten den halben Preis (304 mit Vorlage, 203 ohne), ab dem zehnten rechnete ElevenLabs voll ab (609 und 406). Beim nächsten Thema deshalb mit dem vollen Preis planen und nach jedem Bild die Abbuchung (`credit_costs`) ansehen, bevor das nächste startet. Der Rahmen reicht für keine Korrektur mehr.
+- **`buchzu` ohne Erzeugung:** Einband aus dem Bild `rupert` ausgeschnitten, gerade gezogen, der Flügel davor durch die gespiegelte Hälfte ersetzt, Seiten und Schatten gezeichnet. Das Buch ist hochkant und halb so breit wie das offene.
+- **Ohne Erzeugung nachgebessert:** `lachen` (ein zweiter Schwanz ist entfernt), `feuer` (Schwanzspitze grün statt gelb), `sonnenkruemel` (Gesicht entfernt, die anderen Krümel haben keins), `sternkruemel` näher herangeholt, `graben` und `schatz` ohne gemalten Rand.
+- **Freigestellt:** `krume` (der Stern im Rezeptbuch, aus `sternkruemel`), `dodostaunt`, `dodostrahlt`, `dodolacht` für die Bilder zum Tippen, dazu `figuren/dodo.webp` (aus Vorlage A), `figuren/rupert.webp`, `figuren/katze.webp`. Die gezeichneten Figuren sind entfernt. `cover.webp` ist Vorlage A, verkleinert.
+- **Kleine Abweichungen:** Dodo hat beim Lachen und beim Feuer ein paar kleine, stumpfe Zähne. Unter seiner Flamme liegen drei Holzscheite. Rupert blättert im offenen Buch und hält dabei ein zweites, gleiches Buch, die ausgerissene Seite ist zu sehen. Der Mond-Krümel ist eher keksfarben als silberweiß.
+- **Noch offen:** Stimmen für Dodo und Rupert, Generalprobe, Freischalten.
 
 **Beschreibung Vorlage A (so an das Modell):**
 

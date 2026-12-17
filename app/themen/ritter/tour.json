@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "ritter",
- "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert hat noch keine eigene Stimme: Dodo sagt, was Rupert sagt. Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-284 (Felix wählt die Artikel, dann kommen die Links). Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), gemalte Bilder (UNICORN-286), Computerstimme. Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert hat noch keine eigene Stimme: Dodo sagt, was Rupert sagt. Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-284 (Felix wählt die Artikel, dann kommen die Links). Bilder und Stimmen folgen in eigenen Teil-Tickets.",
  "titel": "Der Drache ohne Feuer",
  "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
  "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für den Feuer-Trank und finden heraus, was Dodo wirklich fehlt.",
@@ -22,6 +22,7 @@
   "fotoName": "Ritter",
   "farbeGo": "Weiter",
   "ende": "Im Licht liegt Dodos Schatz: Goldtaler für alle.",
+  "endeBild": "schatz",
   "probe": "Hallo, ich bin Dodo, der Drache! Ich prüfe mein Zauberbuch. Könnt ihr mich gut hören?",
   "stimmeHoch": "Dodo-hoch",
   "geraet": "Zauberbuch",
@@ -29,9 +30,9 @@
  },
  "stimmen": { "live": { "rolle": "dodo" } },
  "figuren": [
-  { "id": "dodo", "name": "Dodo", "rolle": "Hauptfigur", "text": "Der freundlichste Drache des Landes. Sein Feuer ist weg, es kommt nur noch „Pfff“. Spricht aus seinem Zauberbuch.", "bild": "themen/ritter/figuren/dodo.svg" },
-  { "id": "rupert", "name": "Rabe Rupert", "rolle": "Das Rezept", "text": "Kleiner Rabe mit Brille und Rezeptbuch. Weiß alles besser, meint es aber gut. Die letzte Seite fehlt ihm.", "bild": "themen/ritter/figuren/rupert.svg" },
-  { "id": "katze", "name": "Die Burg-Katze", "rolle": "Schläft an Station 6", "text": "Schnurrt und schläft. An ihr schleichen die Kinder vorbei.", "bild": "themen/ritter/figuren/katze.svg" }
+  { "id": "dodo", "name": "Dodo", "rolle": "Hauptfigur", "text": "Der freundlichste Drache des Landes. Sein Feuer ist weg, es kommt nur noch „Pfff“. Spricht aus seinem Zauberbuch.", "bild": "themen/ritter/figuren/dodo.webp" },
+  { "id": "rupert", "name": "Rabe Rupert", "rolle": "Das Rezept", "text": "Kleiner Rabe mit Brille und Rezeptbuch. Weiß alles besser, meint es aber gut. Die letzte Seite fehlt ihm.", "bild": "themen/ritter/figuren/rupert.webp" },
+  { "id": "katze", "name": "Die Burg-Katze", "rolle": "Schläft an Station 6", "text": "Schnurrt und schläft. An ihr schleichen die Kinder vorbei.", "bild": "themen/ritter/figuren/katze.webp" }
  ],
  "varianten": {
   "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, ein Kochtopf, ein Kochlöffel und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },

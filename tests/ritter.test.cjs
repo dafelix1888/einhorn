@@ -1,5 +1,5 @@
 // Drachen-Schatzsuche „Der Drache ohne Feuer“, Teil 1 (UNICORN-279): Tour mit 7 Stationen nur aus Inhalten.
-// app/themen/ritter/: Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2), Platzhalter-Bilder, Computerstimme, noch nicht öffentlich.
+// app/themen/ritter/: Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2), gemalte Bilder, Computerstimme, noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; feste Sätze von Dodo; Vorgaben von Strategist (Burg-Katze, kein Kitzeln, Kochtopf als Kessel,
 // nur „Tablet“); je Station „echt“ (Grundfassung, Block „kauf“) und „digital“; das Gerät heißt „Zauberbuch“; Planer, Party,
 // Startklar, Generalprobe und Tour (draußen echt und digital, drinnen echt; drinnen digital nur am Text) bis „zu Hause“.
@@ -28,6 +28,14 @@ ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.eve
 const bilder=lies('app/themen/ritter/bilder.js');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
 ok(pics.length===11 && pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
+// UNICORN-286: gemalte Bilder statt der gezeichneten Platzhalter. Gezeichnet bleiben Zutaten, Blasen und Flamme zum Tippen und der Helm.
+const FOTOS=JSON.parse(bilder.match(/FOTOS=(\[[^\]]*\])/)[1].replace(/'/g,'"')), fotoDatei=n=>path.join(R,'app/themen/ritter/bilder',n+'.webp');
+ok(FOTOS.length===20 && FOTOS.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 20 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok([...bilder.matchAll(/(?:foto|teil|frei)\('([a-z]+)'/g)].map(m=>m[1]).every(n=>FOTOS.includes(n)) && ['dodostaunt','dodostrahlt','dodolacht'].every(n=>bilder.includes("'"+n+"'") && FOTOS.includes(n)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
+ok([...pics, 'buchzu', 'sternkruemel', 'mondkruemel', 'sonnenkruemel', 'schatz'].filter(p=>!['rezept','kessel'].includes(p)).every(p=>new RegExp("\\b"+p+":form\\('[^']*', foto\\(").test(bilder)) && tour.spiel.endeBild==='schatz', 'Jedes Stationsbild und der Schatz am Schluss sind gemalt');
+{ const kat=katalog.themen.find(x=>x.id==='ritter');
+  ok(kat.cover==='themen/ritter/cover.webp' && kat.heldBild==='themen/ritter/figuren/dodo.webp' && [kat.cover,kat.heldBild].every(d=>fs.existsSync(path.join(R,'app',d))), 'Katalog: gemaltes Bild und gemalter Dodo, Dateien da');
+  ok(!fs.readdirSync(path.join(R,'app/themen/ritter/figuren')).some(d=>/\.svg$/.test(d)), 'Figuren: keine gezeichneten Platzhalter mehr im Ordner'); }
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/ritter/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
 // UNICORN-285: Station 7 „digital“ verspricht nicht jedem Kind einen Tipp (sechs Tipps, oft mehr Kinder); wer nicht tippt, hat trotzdem etwas zu tun
 { const d7=JSON.stringify(tour.stationen[6].digital);
@@ -242,7 +250,7 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
   }
   for(const [v,probe,mat,name] of [['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']]){
     const r=await tour_(v, probe, mat);
-    ok(r.s0.titel==='Dodos Zauberbuch' && /dodo\.svg$/.test(r.s0.fig), name+': Zauberbuch mit Namen und Figur von Dodo');
+    ok(r.s0.titel==='Dodos Zauberbuch' && /dodo\.webp$/.test(r.s0.fig), name+': Zauberbuch mit Namen und Figur von Dodo');
     ok(r.s0.knopf==='Zauberbuch aufwecken' && r.s0.text.includes('Das Zauberbuch schläft'), name+': „Zauberbuch aufwecken“ und „Das Zauberbuch schläft“ ('+r.s0.knopf+')');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
@@ -379,6 +387,8 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
       await q.goto(B+'spiel.html?thema=ritter'); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(1000); return q; };
     const knopf=q=>q.evaluate(()=>{ const k=document.getElementById('btn-main'); return k.hidden ? '' : k.textContent; });
     const bildName=q=>q.evaluate(()=>(document.querySelector('#mirror-pic > svg')||{getAttribute:()=>''}).getAttribute('aria-label'));
+    for(const [mat, soll] of [['', /^Goldtaler/], ['kauf', /^Goldtaler/], ['gemischt', /^Dodo$/], ['digital', /^Dodos Feuer/]]){
+      const e=await auf(mat, {idx:6, phase:'end'}), n=await bildName(e); ok(soll.test(n), 'Schluss „'+(mat||'ohne Material-Weg')+'“: Schatz nur, wenn es einen echten gibt ('+n+')'); await e.close(); }
     let q=await auf('digital', {idx:3, phase:'scene'});
     ok(await q.evaluate(()=>__zs.spiegel().fangen) && await knopf(q)==='Gefunden' && /Rotes/.test(await bildName(q)), 'Station 4 digital: Rotes fangen läuft, ohne Kamera steht das Bild da, Knopf „Gefunden“ von Anfang an ('+await bildName(q)+')');
     ok(/hält das Zauberbuch davor/.test(await q.evaluate(()=>document.body.innerText)), 'Station 4 digital: Aufgabe „Zauberbuch davorhalten“');
