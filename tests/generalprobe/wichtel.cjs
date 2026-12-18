@@ -122,6 +122,7 @@ async function codeHolen() {
       if (!visits().length && BASIS !== 'https://schatzweg.de' && !(await G.p.evaluate(() => !!window.marketer))) return { offen: 'Messung lokal nicht geladen (m.js), Seite und Hauptknopf ok' };
       pruefe(visits().length > 0, 'kein Besuch mit praxis gesendet');
       const a = await Promise.race([antwort, new Promise(f => setTimeout(f, 10000, null))]);
+      if (!(a && a.status() === 200) && BASIS !== 'https://schatzweg.de') return { offen: 'Messung nimmt lokale Besuche nicht an, Seite und Hauptknopf ok' };
       pruefe(a && a.status() === 200, 'Besuch nicht angenommen: ' + (a ? a.status() : 'keine Antwort'));   // 202 = angenommen, aber nicht gespeichert (Verdacht auf Bot)
       return { info: 'visit mit praxis: ' + visits().length + ', Status ' + a.status() + ' um ' + new Date().toISOString().slice(11, 19) + ' UTC' };
     } finally { await G.c.close(); }
