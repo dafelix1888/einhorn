@@ -10,6 +10,7 @@
 // Die Anfrage „Code schicken“ fängt der Lauf ab: Es geht keine Mail raus. Den Code liefert die Edge Function.
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
+const H = require('../haenger.cjs');
 const BASIS = (process.env.BASIS || 'https://schatzweg.de').replace(/\/$/, '');
 const FAMILIE_PROBE = 'f-generalprobe';   // feste Kennung der Generalprobe im Feedback-Link (UNICORN-223), Muster f-[a-z0-9]{6,20}
 const AUS = process.env.AUSGABE || path.join(require('os').tmpdir(), 'generalprobe');
@@ -19,12 +20,25 @@ const HANDY = devices['iPhone 13'];
 // Jeder Aufruf einer Seite mit Messung (Landingpage, Wichtel-App) trägt ?pruefung=praxis, damit Marketer die Probe sicher aus dem Dashboard lässt (UNICORN-239, MAR-99).
 const PRAXIS = '?pruefung=praxis';
 fs.mkdirSync(AUS, { recursive: true });
+// Hänger (UNICORN-329): festhalten, welche Datei hing, einmal neu versuchen. In die Tabelle „fehler“ nur im echten Lauf gegen schatzweg.de.
+const S = H.sammler({ seite: '/generalprobe', quelle: 'tests/generalprobe/wichtel.cjs', an: !!process.env.GITHUB_ACTIONS && BASIS === 'https://schatzweg.de' });
+const beobachtet = [];
+function beobachte(p) { const b = H.seiteBeobachten(p, S); beobachtet.push(b); p.on('close', () => beobachtet.splice(beobachtet.indexOf(b), 1)); }
 
 const ergebnis = [];
 function melde(schritt, stand, info) { ergebnis.push({ schritt, stand, info: info || '' }); console.log({ gruen: 'grün ', rot: 'ROT  ', offen: 'offen' }[stand] + ' ' + schritt + (info ? ' · ' + info : '')); }
 async function schritt(name, fn) {
-  try { const r = await fn(); if (r && r.offen) melde(name, 'offen', r.offen); else melde(name, 'gruen', r && r.info); return true; }
-  catch (e) { melde(name, 'rot', String(e && e.message || e).split('\n')[0].slice(0, 200)); return false; }
+  const vorher = S.liste.length;
+  const neu = () => S.liste.slice(vorher);
+  try {
+    const r = await fn();
+    if (r && r.offen) melde(name, 'offen', r.offen);
+    else melde(name, 'gruen', [r && r.info, neu().length && 'Hänger, zweiter Versuch ok: ' + neu().join(' | ')].filter(Boolean).join(' · '));
+    return true;
+  } catch (e) {
+    if (H.istZeit(e)) for (const d of beobachtet.flatMap(x => x.haengend(5000)).slice(0, 3)) await S.fest(d);   // auch wenn ein Warten im Schritt abläuft
+    melde(name, 'rot', String(e && e.message || e).split('\n')[0].slice(0, 200) + (neu().length ? ' · Hänger: ' + neu().join(' | ') : '')); return false;
+  }
 }
 function pruefe(c, t) { if (!c) throw new Error(t); }
 
@@ -49,6 +63,7 @@ async function codeHolen() {
     c.on('request', q => { const d = q.postData() || ''; if (q.method() === 'POST' && (q.url().includes(MESSUNG) || /wichtel_|signup/.test(d))) mess.push(d); });   // m.js, sonst Konto.mkMelden
     if (lokal) await c.addInitScript(o => { if (!sessionStorage.getItem('gp')) { sessionStorage.setItem('gp', '1'); for (const k in o) localStorage.setItem(k, o[k]); } }, lokal);
     const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message));
+    beobachte(p);
     return { c, p, otp, mess };
   }
   const bild = (p, n) => p.screenshot({ path: path.join(AUS, n + '.png') }).catch(() => {});
@@ -90,6 +105,22 @@ async function codeHolen() {
     await p.waitForTimeout(1000);
     const visits = A.mess.slice(vorher).filter(d => /visit/.test(d));
     return { info: codes.join(' · ') + ' · visit mit praxis: ' + visits.filter(d => /praxis/.test(d)).length + '/' + visits.length };
+  });
+
+  // Landingpages der freigeschalteten Abenteuer (UNICORN-330, MAR-108). Neues Abenteuer (Dino, Drache): beim Freischalten eine Zeile dazu.
+  for (const [name, pfad, thema, ticket] of [
+    ['Piraten', '/piraten/', 'piraten', 'MAR-108'],
+  ]) await schritt('Landingpage ' + name + ': online und Besuch gemessen (' + ticket + ')', async () => {
+    const G = await geraet();
+    try {
+      const r = await G.p.goto(BASIS + pfad + PRAXIS); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
+      pruefe(await G.p.locator('a.cta[href*="thema=' + thema + '"]').count() > 0, 'Hauptknopf zur Schatzsuche „' + thema + '“ fehlt');
+      const visits = () => G.mess.filter(d => /visit/.test(d) && /praxis/.test(d));
+      for (let i = 0; i < 10 && !visits().length; i++) await G.p.waitForTimeout(500);
+      if (!visits().length && BASIS !== 'https://schatzweg.de' && !(await G.p.evaluate(() => !!window.marketer))) return { offen: 'Messung lokal nicht geladen (m.js), Seite und Hauptknopf ok' };
+      pruefe(visits().length > 0, 'kein Besuch mit praxis gesendet');
+      return { info: 'visit mit praxis: ' + visits().length };
+    } finally { await G.c.close(); }
   });
 
   await schritt('Landingpage: „Kurz reinhören“ lädt Ton erst beim Tippen und misst hoerprobe_played (MAR-88)', async () => {   // UNICORN-206
@@ -379,7 +410,7 @@ async function codeHolen() {
       await G.p.waitForFunction(() => /Alles ist auf diesem Gerät/.test(document.getElementById('laden-text').textContent), null, { timeout: 240000 });
       await bild(G.p, '8-herunterladen');
       await G.c.setOffline(true);
-      const k = await G.c.newPage(); k.on('pageerror', e => fehler.push(e.message));
+      const k = await G.c.newPage(); k.on('pageerror', e => fehler.push(e.message)); beobachte(k);
       await k.goto(BASIS + '/app/wichtel-kind.html?nr=1&pruefung=praxis'); await k.waitForSelector('#s-video:not([hidden])', { timeout: 15000 });
       const ok = await k.evaluate(() => new Promise(r => { const v = document.getElementById('video'); if (v.readyState >= 1) return r(true); v.addEventListener('loadedmetadata', () => r(true)); setTimeout(() => r(false), 15000); }));
       pruefe(ok, 'Video 1 lädt ohne Netz nicht');

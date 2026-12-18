@@ -23,5 +23,6 @@ ok(pfadNorm('/wichtel/')==='/wichtel' && pfadNorm('/wichtel/index.html')==='/wic
 ok(pfadNorm('/app/wichtel.html?p=1#x')==='/app/wichtel', 'pfadNorm: ohne Parameter');
 // meldet Fehler wie die App (anonym, fehler_melden) und nur mit MELDEN=1
 const quelle=fs.readFileSync(path.join(__dirname,'live-pruefung.cjs'),'utf8');
-ok(/rpc\/fehler_melden/.test(quelle) && /MELDEN!=='1'/.test(quelle), 'Fehler gehen nur mit MELDEN=1 an fehler_melden');
+const haenger=fs.readFileSync(path.join(__dirname,'haenger.cjs'),'utf8');
+ok(/rpc\/fehler_melden/.test(haenger) && /if\(process\.env\.MELDEN==='1'\) await H\.melden\(/.test(quelle) && /an:process\.env\.MELDEN==='1'/.test(quelle) && (quelle.match(/H\.melden\(/g)||[]).length===1, 'Fehler und Hänger gehen nur mit MELDEN=1 an fehler_melden');
 process.exit(fehler?1:0);

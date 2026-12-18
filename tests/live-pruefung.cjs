@@ -11,6 +11,7 @@
 // Ergebnis: Zeilen „ok“/„FEHLER“, Exit-Code 1 bei Fehlern; mit GITHUB_STEP_SUMMARY auch als Zusammenfassung.
 'use strict';
 const fs=require('fs'), path=require('path');
+const H=require('./haenger.cjs');
 const R=path.join(__dirname,'..');
 const BASIS=(process.env.BASIS||'https://schatzweg.de').replace(/\/$/,'');
 const lies=f=>fs.readFileSync(path.join(R,f),'utf8');
@@ -45,24 +46,22 @@ function pruefliste(){
   return {seiten:[...seiten], weiter, bilder:[...bilder].map(([bild,seite])=>({bild,seite}))};
 }
 
-async function holen(url, mitText){
-  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(), 20000);
+const S=H.sammler({seite:'/live-pruefung', quelle:'tests/live-pruefung.cjs', an:process.env.MELDEN==='1'});
+// Ein Abruf; hängt er, wird er festgehalten und nach rund 10 Sekunden einmal neu versucht (UNICORN-329).
+async function holen(url, mitText, {zeit=20000, pause, sammler=S}={}){
+  let hinweis='';
   try{
-    const r=await fetch(url, {redirect:'follow', signal:ctl.signal, headers:{'User-Agent':'schatzweg-live-pruefung'}});
-    const text=mitText ? await r.text() : (await r.arrayBuffer(), '');
-    return {status:r.status, url:r.url, typ:r.headers.get('content-type')||'', text};
-  }catch(e){ return {status:0, url:'', typ:'', text:'', fehler:e.name==='AbortError'?'Zeitüberschreitung':e.message}; }
-  finally{ clearTimeout(t); }
+    const r=await H.zweimal(()=>H.abruf(url, {zeit, text:mitText, headers:{'User-Agent':'schatzweg-live-pruefung'}}),
+      async e=>{ await sammler.fest(e.haenger); hinweis=' · Hänger, zweiter Versuch ok'; }, pause);
+    return {...r, hinweis};
+  }catch(e){
+    if(e.haenger) await sammler.fest(e.haenger);
+    return {status:0, url:'', typ:'', text:'', hinweis:'', fehler:e.haenger ? 'Zeitüberschreitung, auch beim zweiten Versuch: '+H.beschreibe(e.haenger) : e.message};
+  }
 }
 
 async function melden(meldung){
-  if(process.env.MELDEN!=='1') return;
-  const URL='https://fsqnzmwuojngopffcxso.supabase.co', KEY='sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku'; // öffentlich, wie app/fehler.js
-  try{
-    await fetch(URL+'/rest/v1/rpc/fehler_melden', {method:'POST', headers:{apikey:KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({seite:'/live-pruefung', meldung:('Live-Prüfung: '+meldung).slice(0,500), quelle:'tests/live-pruefung.cjs', zeile:0,
-        stapel:'', version:(process.env.GITHUB_SHA||'').slice(0,7), geraet:'GitHub Actions'})});
-  }catch(e){ console.log('Melden nicht möglich: '+e.message); }
+  if(process.env.MELDEN==='1') await H.melden('/live-pruefung', 'Live-Prüfung: '+meldung, 'tests/live-pruefung.cjs');
 }
 
 async function main(){
@@ -75,24 +74,24 @@ async function main(){
 
   await jeweils(L.seiten, async s=>{
     const r=await holen(BASIS+s, true);
-    ok(r.status===200 && /<html/i.test(r.text), 'Seite '+s+' → '+(r.fehler||r.status));
+    ok(r.status===200 && /<html/i.test(r.text), 'Seite '+s+' → '+(r.fehler||r.status)+r.hinweis);
   });
   await jeweils(L.weiter, async w=>{
     const r=await holen(BASIS+w.von, false);
     const ziel=r.url ? pfadNorm(new URL(r.url).pathname) : '';
-    ok(r.status===200 && ziel===pfadNorm(w.nach), 'Weiterleitung '+w.von+' → '+(r.fehler||ziel+' ('+r.status+')')+', erwartet '+w.nach);
+    ok(r.status===200 && ziel===pfadNorm(w.nach), 'Weiterleitung '+w.von+' → '+(r.fehler||ziel+' ('+r.status+')')+', erwartet '+w.nach+r.hinweis);
   });
   await jeweils(L.bilder, async b=>{
     const r=await holen(BASIS+b.bild, false);
-    ok(r.status===200 && /^image\//.test(r.typ), 'Vorschaubild '+b.bild+' (aus '+b.seite+') → '+(r.fehler||r.status+' '+r.typ));
+    ok(r.status===200 && /^image\//.test(r.typ), 'Vorschaubild '+b.bild+' (aus '+b.seite+') → '+(r.fehler||r.status+' '+r.typ)+r.hinweis);
   });
 
   zeilen.sort((a,b)=>(a.startsWith('ok')?1:0)-(b.startsWith('ok')?1:0));
   console.log(zeilen.join('\n'));
-  const kurz='Live-Prüfung '+BASIS+': '+L.seiten.length+' Seiten, '+L.weiter.length+' Weiterleitungen, '+L.bilder.length+' Vorschaubilder, '+(fehler.length?fehler.length+' Fehler':'alles ok');
+  const kurz='Live-Prüfung '+BASIS+': '+L.seiten.length+' Seiten, '+L.weiter.length+' Weiterleitungen, '+L.bilder.length+' Vorschaubilder, '+(fehler.length?fehler.length+' Fehler':'alles ok')+(S.liste.length?', '+S.liste.length+' Hänger':'');
   console.log('\n'+kurz);
   if(process.env.GITHUB_STEP_SUMMARY){
-    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### '+kurz+'\n'+(fehler.length ? fehler.map(f=>'- '+f).join('\n')+'\n' : ''));
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### '+kurz+'\n'+[...fehler, ...S.liste.map(h=>'Hänger: '+h)].map(f=>'- '+f+'\n').join(''));
   }
   // eine Meldung je Fehler (höchstens 5), damit gleiche Fehler in „fehler“ zusammenlaufen
   for(const f of fehler.slice(0,5)) await melden(f.replace(/ → .*$/,''));
@@ -100,4 +99,4 @@ async function main(){
 }
 
 if(require.main===module) main();
-module.exports={pruefliste, pfadNorm};
+module.exports={pruefliste, pfadNorm, holen};

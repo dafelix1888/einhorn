@@ -1,4 +1,4 @@
-// Skizzen für neue Themen (UNICORN-271): Dino und Drache, je 7 Stationen, gleich in drei Varianten.
+// Skizzen für neue Themen (UNICORN-271, Detektiv UNICORN-325): Dino, Drache und Detektiv, je 7 Stationen, gleich in drei Varianten.
 // Geprüft: Aufbau vollständig, jede Station hat „echt“ und „digital“, digitale Fassung nennt nichts
 // zum Kaufen oder Basteln, gesprochene Sätze ohne Ziffern, Wortliste, Thema noch nicht freigeschaltet.
 const fs=require('fs'), path=require('path');
@@ -6,8 +6,8 @@ const R=path.join(__dirname,'..');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 const katalog=JSON.parse(fs.readFileSync(path.join(R,'app/themen/index.json'),'utf8'));
 const ALT=/Schnitzeljagd|iPad|Einkaufsliste|Bestellliste|Bastelliste|Elternbereich|Probelauf|Spiel-Gerät|Gratis/;
-const DING=/kaufen|gekauft|basteln|drucken|schneiden|Sticker|Kreide|Kochlöffel|Filz|Goldtaler|Pompon|Glasstein/i;
-for(const id of ['dino','ritter']){
+const DING=/kaufen|gekauft|basteln|drucken|schneiden|Sticker|Kreide|Kochlöffel|Filz|Goldtaler|Pompon|Glasstein|Wollfaden|Wollknäuel|Spiel-Keks/i;
+for(const id of ['dino','ritter','detektiv']){
   const datei='docs/'+id+'/drehbuch-skizze.md';
   ok(fs.existsSync(path.join(R,datei)), id+': Skizze liegt in '+datei);
   const s=fs.readFileSync(path.join(R,datei),'utf8');
@@ -30,6 +30,11 @@ for(const id of ['dino','ritter']){
   ok(!ALT.test(s), id+': Wortliste eingehalten'+(ALT.test(s)?' ('+s.match(ALT)[0]+')':''));
   ok(/Ein Schatz von zu Hause ist nur ein Tipp für die Eltern/.test(s), id+': gutes Ende ohne Gegenstand (Strategist, 7.12.)');
   ok(!/Tablet oder Handy/.test(s), id+': nur „Tablet“, nie „Tablet oder Handy“ (Strategist, 7.12.)');
+  if(id==='detektiv'){   // UNICORN-325: ohne Lesen, niemand wird bloßgestellt, keine fremden Detektive
+    ok(!/Sherlock|Watson|Conan|Fragezeichen|\?\?\?|TKKG|Emil/i.test(s), 'detektiv: eigene Figuren, keine fremden Marken');
+    ok(/spielbar ohne Lesen/.test(s) && !/(Kinder|Detektive) lesen/.test(teile.join('\n')), 'detektiv: keine Station braucht Lesen');
+    ok(/Allergie/.test(s), 'detektiv: Hinweis auf Allergien bei echten Keksen');
+  }
   if(id==='ritter'){   // Vorgaben von Strategist für den Bau (UNICORN-279)
     ok(/### 6 Die schlafende Burg-Katze/.test(s) && !/Rumpel|schnarch/.test(teile.join('\n')), 'ritter Station 6: die schlafende Burg-Katze, kein Riese');
     ok(!/kitzel/i.test(teile.join('\n')) && /Quatsch-Tanz/.test(s) && /Tiergeräusche/.test(s), 'ritter Finale: Grimassen, Quatsch-Tanz, Tiergeräusche, kein Kitzeln');
