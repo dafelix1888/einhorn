@@ -1,6 +1,6 @@
 # Detektiv-Schatzsuche: Drehbuch-Skizze
 
-Stand: 18. Dezember 2026, Fassung 1 (UNICORN-325). Zur Abnahme an Strategist. Nur Text: keine Bilder, keine Stimmen. Nichts ist öffentlich. Gebaut wird erst nach der Abnahme und nach Dino (UNICORN-283) und Drache (UNICORN-286).
+Stand: 18. Dezember 2026, Fassung 2 (UNICORN-325), abgenommen von Strategist am 18. Dezember 2026, die vier Korrekturen sind eingebaut. Nur Text: keine Bilder, keine Stimmen. Nichts ist öffentlich. Gebaut wird nach Dino (UNICORN-283) und Drache (UNICORN-286).
 
 Aufbau wie Dino und Drache (`docs/dino/drehbuch-skizze.md`, `docs/ritter/drehbuch-skizze.md`): Tour mit 7 Stationen, Generalprobe, Material, Packliste. Ton wie bei Bommi (STRAT-42): frech, lustig, nie gruselig, niemand wird ausgelacht, immer ein gutes Ende. Kein Datum, keine Zahl im Spieltext außer „sieben“, keine Marke, keine Figur aus Film oder Buch.
 
@@ -61,7 +61,7 @@ Kater Samtpfote (mag nur Fisch), Elster Glitzi (sammelt nur, was glänzt), Schne
 
 ## Der Fall
 
-Gestern Abend war die Keksdose voll. Heute früh ist sie leer. Daneben: Krümel, die aus dem Haus führen.
+Gestern Abend war die Keksdose voll. Heute früh ist sie leer. Daneben: Krümel, die immer weiter führen.
 
 - **Rätsel für die Kinder:** Wer sind die Keksdiebe? Vier Spuren unterwegs: Krümel, ein Fingerabdruck mit einer Schnecken-Linie, ein blauer Faden und ein Gähnen.
 - **Auflösung:** Die Kommissarin ist im Schlaf gelaufen. Sie wollte die Kekse für ihre Spürnasen verstecken und hat im Traum schon einmal damit angefangen. Schnuffel ist mitgelaufen und hat aufgepasst. Die Keksdiebe sind also zwei, wie im Titel.
@@ -74,7 +74,7 @@ Jede Aufgabe geht ohne Lesen: Die Kommissarin sagt sie an, die Lupe zeigt ein Bi
 | Nr. | Name | Spur | Wo (Vorschlag) | Art |
 | --- | --- | --- | --- | --- |
 | 1 | Die leere Keksdose | Krümel | Haustür, Start | `plain` |
-| 2 | Auf leisen Sohlen | Die Krümel führen weg | Ein gerades Stück Weg | `plain` |
+| 2 | Auf leisen Sohlen | Die Krümel führen weiter | Ein gerades Stück Weg | `plain` |
 | 3 | Der Fingerabdruck | Schnecken-Linie | An einem Baum oder Zaun | `wahl` mit Merken |
 | 4 | Drei Verdächtige | Keiner war es | Wegkreuzung | `wahl`, erst alle drei antippen |
 | 5 | Der Geheimcode | Ein Gähnen | Freier Platz oder Wiese | `plain` |
@@ -93,7 +93,7 @@ Jede Aufgabe geht ohne Lesen: Die Kommissarin sagt sie an, die Lupe zeigt ein Bi
 
 ### 2 Auf leisen Sohlen
 
-- **Unterwegs:** „Seht ihr die Krümel? Sie führen weg vom Haus. Der Dieb hatte es wohl gar nicht eilig.“
+- **Unterwegs:** „Meine Lupe zeigt Krümel! Sie führen immer weiter. Der Dieb hatte es wohl gar nicht eilig.“
 - **Kommissarin sagt:** „Schleicht der Spur nach, ganz leise auf Zehenspitzen! Aber wenn Schnuffel bellt, bleibt ihr stehen wie eine Laterne. Wer wackelt, lacht einmal und schleicht weiter.“
 - **Aufgabe:** Schleichen und Einfrieren. Ein Kind tippt auf Schnuffel, dann bellt er und alle stehen still. Danach geht es weiter, so oft sie mögen.
 - **Echt:** Der Vorausgeher hat mit Kreide Punkte als Krümel auf den Weg getupft (kein Malen). Am letzten Krümel liegt der nächste Keks.
@@ -107,7 +107,7 @@ Jede Aufgabe geht ohne Lesen: Die Kommissarin sagt sie an, die Lupe zeigt ein Bi
 - **Kommissarin sagt:** „Da ist ein Fingerabdruck! Meine Lupe zeigt ihn euch, aber nur ganz kurz. Dann beschlägt sie. Schaut genau hin: Welche Linie hat er in der Mitte?“
 - **Bild:** ein Fingerabdruck mit einer Schnecken-Linie, dann die beschlagene Lupe.
 - **Echt und digital gleich:** Die Lupe zeigt danach drei Abdrücke: Schnecke, Welle und Herz. Die Kinder tippen den richtigen an. Wer mag, schaut seinen eigenen Finger an. Gedruckte Schilder gibt es nicht.
-- **Echt:** Der nächste Keks steckt am Baum oder Zaun. **Digital:** Er fliegt in die Dose.
+- **Echt:** Der nächste Keks liegt unten am Baum oder Zaun. **Digital:** Er fliegt in die Dose.
 - **Kommissarin danach:** „Eine Schnecke! So eine habe ich doch schon mal gesehen. Nur wo?“
 - **Knopf:** kommt mit der richtigen Wahl
 
@@ -131,16 +131,16 @@ Jede Aufgabe geht ohne Lesen: Die Kommissarin sagt sie an, die Lupe zeigt ein Bi
 
 ### 6 Der blaue Faden
 
-- **Unterwegs:** „Schaut mal, da hängt ein blauer Faden! Der Dieb trägt etwas Blaues. Etwas Weiches. Etwas zum Kuscheln.“
-- **Kommissarin sagt:** „Wir brauchen einen Beweis! Sucht etwas, das genauso blau ist wie der Faden. Wer etwas findet, ruft: Beweis!“
-- **Echt:** Der Vorausgeher hat einen blauen Wollfaden auf den Boden gelegt. Die Kinder folgen ihm, am Ende liegt der nächste Keks. Der Faden liegt immer flach am Boden, nie gespannt, und kommt danach wieder mit.
+- **Unterwegs:** „Meine Lupe zeigt einen blauen Faden! Der Dieb trägt etwas Blaues. Etwas Weiches. Etwas zum Kuscheln.“
+- **Kommissarin sagt:** „Wir brauchen einen Beweis! Findet ihr hier etwas Blaues? Dann ruft: Beweis!“
+- **Echt:** Der Vorausgeher hat einen blauen Wollfaden auf den Boden gelegt. Die Kinder entdecken ihn, rufen „Beweis!“ und folgen ihm, am Ende liegt der nächste Keks. Der Faden liegt immer flach am Boden, nie gespannt, und kommt danach wieder mit.
 - **Digital:** Die Kinder suchen irgendetwas Blaues und halten die Lupe davor (Baustein „fangen“, Farbe blau). Immer mit Knopf „Beweis gefunden“, falls die Kamera aus ist oder das Blau nicht erkannt wird. Der nächste Keks fliegt in die Dose.
 - **Kommissarin danach:** „Blau wie mein Schlafanzug! So ein Zufall.“ **Schnuffel:** „Wuff, wuff, wuff!“
 - **Knopf:** „Beweis gefunden“
 
 ### 7 Der Fall ist gelöst (Finale)
 
-- Schritt 1: **Die Beweise.** Die Lupe zeigt die Spuren noch einmal: Krümel, Schnecken-Linie, blauer Faden. **Kommissarin:** „Wer hat Krümel am Kragen? Wer hat eine Schnecke am Daumen? Und wer trägt etwas Blaues? Meine Spürnasen, zeigt auf den Dieb!“
+- Schritt 1: **Die Beweise.** Die Lupe zeigt die Spuren noch einmal: Krümel, Schnecken-Linie, blauer Faden, Gähnen. **Kommissarin:** „Wer hat Krümel am Kragen? Wer hat eine Schnecke am Daumen? Wer trägt etwas Blaues? Und wer ist heute so furchtbar müde? Meine Spürnasen, zeigt auf den Dieb!“
 - Schritt 2: Die Lupe zeigt die Kommissarin ganz groß: Krümel am Kragen, Daumen hoch, blauer Schlafanzug. Die Kinder zeigen auf sie und rufen laut: „Du!“ Ein Kind tippt sie an. Kommt niemand darauf, stupst Schnuffel sie im Bild mit der Nase an.
 - Schritt 3: **Kommissarin:** „Ich? Aber ich bin doch … Oh! Ich bin im Schlaf gelaufen! Ich wollte die Kekse für euch verstecken. Und im Traum habe ich schon damit angefangen!“ **Schnuffel:** „Das sage ich doch die ganze Zeit!“
 - Schritt 4: **Kommissarin lacht:** „Die beste Kommissarin der Welt sucht sich selbst! Das ist der lustigste Fall meines Lebens.“ Alle lachen mit.
@@ -184,10 +184,12 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 - **Stimmen:** Die Kommissarin spricht alles, Schnuffel „Wuff!“ und einen Satz. Erst der fertige Text, dann eine Aufnahme je Satz.
 - **Nicht vergessen:** Die Krümel am Kragen und der blaue Schlafanzug müssen schon auf dem ersten Bild und auf dem Katalog-Bild zu sehen sein. Der Teaser verrät die Auflösung nicht, Landingpage und Hörprobe auch nicht.
 
-## Offene Punkte für Strategist
+## Entschieden (Strategist, 18. Dezember 2026, UNICORN-325)
 
-1. **Alter:** Vorschlag 4 bis 8, wie bei den anderen, statt 6 bis 10 im Teaser. Gründe: Unser Vorteil ist das Spielen ohne Lesen, und der zählt laut Recherche (STRAT-67) bei den Kleinen am meisten. Für Kinder ab 7 gibt es schon starke Detektiv-Spiele. Ältere haben ihren Spaß daran, den Fall vor der Kommissarin zu lösen.
-2. **Auflösung:** Die Kommissarin war es selbst, im Schlaf. Das gibt es in keinem anderen Abenteuer. Bitte bestätigen.
-3. **Wort für das Tablet:** Vorschlag „Lupe“. Sie passt am besten zum Detektiv, heißt aber beim Dino auch so („Forscher-Lupe“). Ersatz wäre „Notizbuch“, dann passt das Suchen mit der Kamera schlechter.
-4. **Name:** Bei den Wichteln heißt die Hausmaus auch Krümel, und dort gibt es die Geschichte „Der Keks-Krümel-Krimi“. Vorschlag: Der Name bleibt, weil er im Teaser steht und die beiden sich nie begegnen. Ersatz wäre „Kommissarin Keks“.
-5. **Teaser-Text:** „überführen die Detektive die Täter“ klingt strenger als die Geschichte. Vorschlag für den Bau, mit MAR-Ticket: „Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdruck und Geheimcode lösen die Spürnasen den Fall.“
+1. **Alter:** 4 bis 8. Im Katalog wie bei Dino und Drache in beiden Altersgruppen zeigen.
+2. **Auflösung:** Die Kommissarin war es selbst, im Schlaf. Niemand bekommt Ärger.
+3. **Wort für das Tablet:** „Lupe“.
+4. **Name:** Kommissarin Krümel bleibt, auch wenn die Hausmaus bei den Wichteln so heißt.
+5. **Teaser-Text**, erst beim Bau zusammen mit dem Alter ändern, mit MAR-Ticket: „Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdruck und Geheimcode lösen die Spürnasen den Fall.“
+
+Figurenblatt und Stimmen gehen vor dem Freischalten noch einmal an Strategist.
