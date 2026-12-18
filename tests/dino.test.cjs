@@ -62,10 +62,11 @@ ok(!/Tablet oder Handy|\bHandy\b/.test(alles), 'Nur „Tablet“, nie „Tablet 
 ok(!/\b(dem|den|das|ein|einem|einen|mein|meinem|meinen|ihn|ihm) Lupe\b/.test(alles) && !/Lupe[^.!?]{0,40}\b(er|ihn|ihm) (zeigt|führt|schläft)/.test(alles), '„Lupe“ ist weiblich: kein falscher Artikel im Text');
 ok(!/\b(gruselig|Angst|böse|tot|stirbt|frisst)\b/i.test(alles), 'Ton: nichts Gruseliges');
 
-// 1b. Material in Teil 1: Dinge und Packen sind da, noch ohne Links und Preise; nichts zum Basteln oder Drucken
+// 1b. Material in Teil 1: Dinge und Packen sind da, mit Links und Preisen; nichts zum Basteln oder Drucken
 const vb=tour.vorbereitung, uIds=new Set(tour.utensilien.map(u=>u.id));
-ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && !u.asin && !u.link && typeof u.preis==='number' && u.preis>0 && u.geschaetzt===true && u.suche && !/bastel|amazon|http/i.test(u.suche)),
-  'Material: 5 Dinge mit Suchwort und geschätztem Preis, noch ohne Link (Felix wählt die Artikel, UNICORN-281)');
+ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && /^B0[A-Z0-9]{8}$/.test(u.asin) && u.link==='https://www.amazon.de/dp/'+u.asin && typeof u.preis==='number' && u.preis>0 && !u.geschaetzt && !u.suche) && new Set(tour.utensilien.map(u=>u.asin)).size===5,
+  'Material: 5 Dinge mit festem, sauberem Link und Preis (von Felix gewählt, UNICORN-283)');
+ok(/^\d{4}-\d{2}-\d{2}$/.test(tour.preisStand||''), 'Material: Datum der Preise ist eingetragen');
 ok([...vb.noetig, ...vb.extras].every(x=>(x.u||[]).every(id=>uIds.has(id))) && vb.noetig.every(x=>x.notfalls), 'Nötig: jedes „u“ zeigt auf Material, jedes Ding hat eine Notlösung');
 ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts zu basteln, keine Druckvorlagen');
 
@@ -134,7 +135,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(D.liste.a.stationen.length===0 && D.liste.c.stationen.length===0 && D.gaben.length===1 && /Urkunde/.test(D.gaben[0].was), 'digital: kein Aufbau, am Ende die Forscher-Urkunde');
   ok(['a','c'].every(o=>D.packen.gemeinsam.find(g=>/Pause/.test(g.t)).items.every(i=>i.split(', ').every(x=>D.liste[o].mit.some(e=>e.x.includes(x))))), 'digital: Was unter „Packen: Pause“ steht, steht auch in der Packliste unter „mit“');
   ok(/Wer mag/.test(D.haus[1].x) && /auch ohne Schatz gut/.test(D.haus[1].wofuer) && D.liste.a.mit.some(e=>e.ding===D.haus[1].x), 'digital: etwas Süßes von zu Hause ist nur ein Tipp');
-  ok(['a','c'].every(o=>['Forscher-Sticker','sieben Farnblätter','großes Dino-Ei','kleine Dinos','Kissen oder Handtücher','Vorausgeher'].every(x=>K.braucht[o].includes(x))) && /Kreide/.test(K.braucht.a) && !/Kreide/.test(K.braucht.c),
+  ok(['a','c'].every(o=>['Forscher-Tattoos','sieben Farnblätter','großes Dino-Ei','kleine Dinos','Kissen oder Handtücher','Vorausgeher'].every(x=>K.braucht[o].includes(x))) && /Kreide/.test(K.braucht.a) && !/Kreide/.test(K.braucht.c),
     'echt: „braucht“ nennt alle Dinge und den Vorausgeher');
   ok(/Nur das Tablet/.test(D.braucht.a) && /keinen Vorausgeher/.test(D.braucht.a) && D.braucht.c==='Nur das Tablet', 'digital: „braucht“ nur das Tablet');
   // Nachbesserung Strategist (Abnahme UNICORN-278)
@@ -144,7 +145,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   // Die Listen, wie die App sie zeigt
   const zeig=(p, o)=>{ const t=JSON.parse(lies('app/themen/dino/tour.json')), q=Object.assign({thema:'dino', kinder:8, ort:o==='c'?'drinnen':'draussen', vorausgeher:true, einkauf:{}}, p); const s=Party.packStand(q, t); return {gruppen:s.liste.gruppen, noetig:t.vorbereitung.noetig.map(x=>x.x), kauf:t.utensilien.map(u=>u.id), packen:JSON.stringify([t.vorbereitung.gemeinsam, t.vorbereitung.variante]), zeilen:s.liste.gruppen.flatMap(g=>g.items.map(i=>i.x))}; };
   const g0=zeig({}, 'a'), gk=zeig({material:'kauf'}, 'a'), gd=zeig({material:'digital'}, 'a');
-  ok(g0.zeilen.includes('8 Forscher-Sticker') && g0.zeilen.includes('8 kleine Dinos ins Ei legen') && g0.gruppen.filter(g=>g.art==='station').length===7 && JSON.stringify(g0.zeilen)===JSON.stringify(gk.zeilen), 'App: Packliste ohne Wahl und mit „Alles kaufen“ gleich, Kinderzahl eingesetzt');
+  ok(g0.zeilen.includes('8 Forscher-Tattoos') && g0.zeilen.includes('8 kleine Dinos ins Ei legen') && g0.gruppen.filter(g=>g.art==='station').length===7 && JSON.stringify(g0.zeilen)===JSON.stringify(gk.zeilen), 'App: Packliste ohne Wahl und mit „Alles kaufen“ gleich, Kinderzahl eingesetzt');
   ok(!/ohne Kauf/.test(gk.packen) && !/Dinos darin \(Station 7\)/.test(gk.packen) && !gk.zeilen.some(x=>/ohne Kauf|das Ei ins Nest/.test(x)), 'App: „Alles kaufen“ zeigt keine Zeile für die Mischung');
   ok(gd.gruppen.every(g=>g.art!=='station') && gd.kauf.length===0 && gd.noetig.join('|')==='Tablet, startklar|'+D.haus[1].x, 'App: „Ganz digital“ ohne Stationen und ohne Kauf');
   // Nachbesserung Strategist (Abnahme UNICORN-281): Kreidespuren auf den Gehweg, nie „auf den Weg“. Fahrplan ohne Bastel-Aufgaben (UNICORN-284).
@@ -170,9 +171,9 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   const gc=zeig({material:'gemischt', materialJe:Object.assign({}, dig, {1:'kauf'})}, 'c');
   ok(gc.noetig.includes('Kissen als Spuren') && !gc.noetig.includes('Kissen oder Handtücher') && gc.gruppen.filter(g=>g.art==='station').map(g=>g.ort).join('')==='Flur', 'Mischung drinnen (nur Station 2 kaufen): Kissen als Spuren im Flur, keine Steine für die Lava');
   const wege=Party.materialWege({thema:'dino', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/dino/tour.json')));
-  ok(wege.find(x=>x.id==='kauf').preis==='ab 37 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 37 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
+  ok(wege.find(x=>x.id==='kauf').preis==='ab 54 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 54 €', 'Material-Weg: Preise der drei Karten aus den Preisen der Artikel ('+wege.map(x=>x.preis).join(' · ')+')');
   const wegeC=Party.materialWege({thema:'dino', kinder:10, ort:'drinnen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/dino/tour.json')));
-  ok(wegeC.find(x=>x.id==='kauf').preis==='ab 32 €' && wegeC.find(x=>x.id==='gemischt').preis==='0 bis 32 €', 'Material-Weg drinnen: ohne Straßenkreide (UNICORN-269) ('+wegeC.map(x=>x.preis).join(' · ')+')');
+  ok(wegeC.find(x=>x.id==='kauf').preis==='ab 50 €' && wegeC.find(x=>x.id==='gemischt').preis==='0 bis 50 €', 'Material-Weg drinnen: ohne Straßenkreide (UNICORN-269) ('+wegeC.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt die Lupe
@@ -213,7 +214,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
   ok(!FREMD.test(pat) && !/\bB[oö]gen\b/.test(pat) && !FALSCH.test(pat) && pat.includes('Das Nest ist noch leer!'), 'Party-Übersicht: eigener Satz zum Fortschritt, nichts aus anderen Themen, kein Regenbogen, „Lupe“ mit richtigem Artikel');
   await p.goto(B+'party.html?thema=dino#s-bestellen'); await p.waitForSelector('.held', {timeout:8000}).catch(()=>{}); await p.waitForTimeout(500);
   const mt=await p.evaluate(()=>document.body.innerText);
-  ok(/Forscher-Sticker/.test(mt) && /Dino-Ei/.test(mt), 'Party, Material besorgen: Dino-Material');
+  ok(/Forscher-Tattoos/.test(mt) && /Dino-Ei/.test(mt), 'Party, Material besorgen: Dino-Material');
 
   // 4. Startklar und Druck
   await p.goto(B+'bereit.html?thema=dino'); await p.waitForTimeout(1500);
@@ -272,7 +273,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     ok(!r.bilderLeer.length, name+': jede Station zeigt ein Bild'+(r.bilderLeer.length?' (fehlt: '+r.bilderLeer.join(', ')+')':''));
     ok(!r.worte.length, name+': nichts aus anderen Themen, kein falscher Artikel vor „Lupe“'+(r.worte.length?' ('+r.worte.join(', ')+')':''));
     if(mat==='digital'){
-      ok(/kommt Farnblatt 2 in die Lupe/.test(r.text) && !/Kreide|Kissen|Sticker|Handt/.test(r.text.replace(/Draußen[^\n]*|Drinnen[^\n]*/g,'')), name+': Aufgaben ohne Utensil, die Farnblätter kommen in die Lupe');
+      ok(/kommt Farnblatt 2 in die Lupe/.test(r.text) && !/Kreide|Kissen|Sticker|Tattoo|Handt/.test(r.text.replace(/Draußen[^\n]*|Drinnen[^\n]*/g,'')), name+': Aufgaben ohne Utensil, die Farnblätter kommen in die Lupe');
       ok(/nah an das Ei in der Lupe/.test(r.text), name+': am Ende wärmen die Kinder das Ei in der Lupe');
     } else {
       ok(/liegt Farnblatt 2/.test(r.text) && (v==='c' ? /Kissen zu Kissen/.test(r.text) : /Spur zu Spur/.test(r.text)), name+': Aufgaben mit den echten Dingen');

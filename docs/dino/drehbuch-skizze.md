@@ -24,7 +24,7 @@ Neu gegenüber Einhorn und Piraten: Die Skizze ist von Anfang an für die drei V
 | Variante | Was Eltern tun | Was die Kinder in der Hand haben |
 | --- | --- | --- |
 | Voll digital | Nichts kaufen, nichts basteln. Tablet laden, los. | Nur die Lupe. Farnblätter, Spuren, Ei und Nest sind in der Lupe. |
-| Komplett-Kauf | Alles bestellen, am Partytag auspacken und verstecken. Nichts basteln, nichts drucken. | Forscher-Sticker, echte Farnblätter aus Filz, ein großes Dino-Ei, kleine Dinos als Schatz. |
+| Komplett-Kauf | Alles bestellen, am Partytag auspacken und verstecken. Nichts basteln, nichts drucken. | Forscher-Tattoos, echte Farnblätter aus Filz, ein großes Dino-Ei, kleine Dinos als Schatz. |
 | Mischung | Je Station wählen: „echt“ oder „digital“. | Zum Beispiel nur das Ei und der Schatz echt, alles andere in der Lupe. |
 
 Regel für den Bau: In „digital“ nennt kein Text ein Ding, das man kaufen oder basteln müsste. In „echt“ gibt es nur Gekauftes oder Dinge, die in jedem Haushalt liegen (Kissen, Decke), nie etwas zum Schneiden, Malen oder Drucken. Das prüft der Test je Variante (UNICORN-272).
@@ -82,7 +82,7 @@ Jede Aufgabe geht ohne Lesen: Die Professorin sagt sie an, die Lupe zeigt ein Bi
 
 - **Professorin sagt:** „Hallo, Forscher-Team! Hier ist Professorin Knochenfeld! Ich brauche eure Hilfe. Mein Dino-Ei ist weg! Die Vitrine ist leer. Und davor ist eine Spur. Donnerknochen, seht euch das an: So groß wie eine Badewanne!“
 - **Aufgabe:** Forscher-Prüfung. Alle stampfen wie ein Dino, brüllen einmal laut und machen mit den Händen ein Fernglas vor die Augen.
-- **Echt:** Wer besteht, bekommt einen Forscher-Sticker auf die Jacke.
+- **Echt:** Wer besteht, bekommt ein Forscher-Tattoo auf die Hand.
 - **Digital:** Die Lupe macht ein Foto vom Team, alle tragen darauf einen Forscher-Hut.
 - **Professorin danach:** „Ihr seid jetzt mein Forscher-Team! Merkt euch: Die Spur ist rund und riesig. Hut auf, Lupe hoch, weiter geht’s!“
 - **Knopf:** „Prüfung bestanden, los!“
@@ -151,7 +151,7 @@ Jede Aufgabe geht ohne Lesen: Die Professorin sagt sie an, die Lupe zeigt ein Bi
 | Was | Wofür | Voll digital | Komplett-Kauf |
 | --- | --- | --- | --- |
 | Tablet, startklar | die Lupe, ganze Tour | ja | ja |
-| Forscher-Sticker, je Kind einer | Station 1 | nein, Team-Foto in der Lupe | kaufen |
+| Forscher-Tattoos, je Kind eins | Station 1 | nein, Team-Foto in der Lupe | kaufen |
 | Straßenkreide | Station 2, Spuren | nein | kaufen |
 | Sieben Farnblätter aus Filz oder Stoff | alle Stationen, Nest | nein, in der Lupe | kaufen |
 | Kissen oder Handtücher | Station 5, Steine | nein | von zu Hause, ohne Basteln |
