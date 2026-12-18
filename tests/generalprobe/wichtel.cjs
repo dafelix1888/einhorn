@@ -113,13 +113,17 @@ async function codeHolen() {
   ]) await schritt('Landingpage ' + name + ': online und Besuch gemessen (' + ticket + ')', async () => {
     const G = await geraet();
     try {
+      // Auf die Antwort warten, nicht nur auf das Absenden: Wer den Browser vorher schließt, bricht den Besuch ab (UNICORN-332).
+      const antwort = G.p.waitForResponse(a => a.request().method() === 'POST' && a.url().includes(MESSUNG) && /"name":"visit"/.test(a.request().postData() || '') && /praxis/.test(a.request().postData() || ''), { timeout: 0 }).catch(() => null);
       const r = await G.p.goto(BASIS + pfad + PRAXIS); pruefe(r && r.ok(), 'Landingpage HTTP ' + (r && r.status()));
       pruefe(await G.p.locator('a.cta[href*="thema=' + thema + '"]').count() > 0, 'Hauptknopf zur Schatzsuche „' + thema + '“ fehlt');
       const visits = () => G.mess.filter(d => /visit/.test(d) && /praxis/.test(d));
       for (let i = 0; i < 10 && !visits().length; i++) await G.p.waitForTimeout(500);
       if (!visits().length && BASIS !== 'https://schatzweg.de' && !(await G.p.evaluate(() => !!window.marketer))) return { offen: 'Messung lokal nicht geladen (m.js), Seite und Hauptknopf ok' };
       pruefe(visits().length > 0, 'kein Besuch mit praxis gesendet');
-      return { info: 'visit mit praxis: ' + visits().length };
+      const a = await Promise.race([antwort, new Promise(f => setTimeout(f, 10000, null))]);
+      pruefe(a && a.status() === 200, 'Besuch nicht angenommen: ' + (a ? a.status() : 'keine Antwort'));   // 202 = angenommen, aber nicht gespeichert (Verdacht auf Bot)
+      return { info: 'visit mit praxis: ' + visits().length + ', Status ' + a.status() + ' um ' + new Date().toISOString().slice(11, 19) + ' UTC' };
     } finally { await G.c.close(); }
   });
 
