@@ -40,5 +40,8 @@ ok(['offen','gruen'].includes(st('Weitersagen')), 'lokal: Weitersagen nicht rot 
 ok(!/goto\(BASIS \+ '\/wichtel\/'\)/.test(sk) && (sk.match(/'\/wichtel\/' \+ PRAXIS/g)||[]).length===3 && sk.includes("q + PRAXIS") && sk.includes("const PRAXIS = '?pruefung=praxis'"), 'Generalprobe ruft Landingpages nur mit ?pruefung=praxis auf (UNICORN-239, MAR-99)');
 ok(/route\('https:\/\/' \+ MESSUNG \+ '\/functions\/v1\/track\*\*', r => r\.abort\(\)\)/.test(sk), 'Zurückfinden über schatzweg.de misst nicht (Start ohne Parameter, UNICORN-239)');
 ok(!/goto\(BASIS \+ '\/app\/wichtel(-kind)?\.html(\?nr=\d+)?'\)/.test(sk) && sk.includes("u.searchParams.set('pruefung', 'praxis'); a.href = u.href;") && (sk.match(/'\/app\/wichtel\.html' \+ PRAXIS/g)||[]).length===4, 'Generalprobe öffnet Wichtel-App-Seiten nur mit pruefung, auch nach dem Knopf auf der Landingpage (UNICORN-239, MAR-99)');
-ok(e.length===24, '24 Schritte im Ergebnis');
+ok(['offen','gruen'].includes(st('Landingpage Piraten: online und Besuch gemessen')), 'lokal: Piraten-Landingpage nicht rot (UNICORN-330; Messung offen ohne m.js)');
+ok(sk.includes("pruefe(visits().length > 0, 'kein Besuch mit praxis gesendet')") && sk.includes('BASIS + pfad + PRAXIS'), 'Generalprobe: Besuch der Piraten-Landingpage auf schatzweg.de Pflicht, mit ?pruefung=praxis (UNICORN-330)');
+ok(/an: !!process\.env\.GITHUB_ACTIONS && BASIS === 'https:\/\/schatzweg\.de'/.test(sk), 'Hänger gehen nur im echten Lauf an die Tabelle „fehler“ (UNICORN-329)');
+ok(e.length===25, '25 Schritte im Ergebnis');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
