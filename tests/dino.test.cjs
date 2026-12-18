@@ -260,8 +260,10 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     await q.context().close();
     return {s0, ton, geladen, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte], bilderLeer, text:texte.join('\n')};
   }
-  for(const [v,probe,mat,name] of [['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']]){
-    const r=await tour_(v, probe, mat);
+  // Alle drei Touren laufen gleichzeitig, jede in ihrem eigenen Fenster: spart Testzeit (ADR-30)
+  const TOUREN=[['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']], gespielt=await Promise.all(TOUREN.map(([v,probe,mat])=>tour_(v, probe, mat)));
+  for(const [k,[,,mat,name]] of TOUREN.entries()){
+    const v=TOUREN[k][0], r=gespielt[k];
     ok(r.s0.titel==='Knochenfelds Lupe' && /knochenfeld\.webp$/.test(r.s0.fig), name+': Lupe mit Namen und Figur der Professorin');
     ok(r.s0.knopf==='Lupe aufwecken' && r.s0.text.includes('Die Lupe schläft'), name+': „Lupe aufwecken“ und „Die Lupe schläft“ ('+r.s0.knopf+')');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');

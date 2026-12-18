@@ -499,7 +499,8 @@
   // Figur oben im Fenster, je Abenteuer dasselbe Bild wie `heldBild` in themen/index.json (UNICORN-246).
   // Ohne Eintrag (Wichtel) bleibt der Kreis weg. Test: tests/konto-held.test.cjs.
   var HELD={einhorn:'themen/einhorn/figuren/funkel.svg', piraten:'themen/piraten/figuren/kringel.webp',
-    dino:'themen/dino/figuren/knochenfeld.webp', ritter:'themen/ritter/figuren/dodo.webp'};
+    dino:'themen/dino/figuren/knochenfeld.webp', ritter:'themen/ritter/figuren/dodo.webp',
+    detektiv:'themen/detektiv/figuren/kruemel.svg'};
   function fenster(thema, opt){
     opt=opt||{}; bereichOffen=false;
     stilEinmal(); aktuellesThema=thema;

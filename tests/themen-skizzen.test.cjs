@@ -14,7 +14,7 @@ for(const id of ['dino','ritter','detektiv']){
   const e=katalog.themen.find(t=>t.id===id);
   ok(e && e.status==='bald', id+': steht in der Themenliste als „bald“, nicht freigeschaltet');
   ok(e && s.includes('| Titel | '+e.titel+' '), id+': Titel wie im Teaser');
-  for(const u of ['## Die drei Varianten','## Figuren','## Die 7 Stationen','## Material je Variante','## Offene Punkte für Strategist'])
+  for(const u of ['## Die drei Varianten','## Figuren','## Die 7 Stationen','## Material je Variante', s.includes('\n## Entschieden (Strategist') ? '## Entschieden (Strategist, 18. Dezember 2026, UNICORN-325)' : '## Offene Punkte für Strategist'])
     ok(s.includes('\n'+u+'\n'), id+': Abschnitt „'+u.slice(3)+'“');
   for(const v of ['| Voll digital |','| Komplett-Kauf |','| Mischung |']) ok(s.includes(v), id+': Variante '+v.replace(/\|/g,'').trim());
   const teile=s.split(/\n### /).slice(1).filter(t=>/^[1-7] /.test(t));

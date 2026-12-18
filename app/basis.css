@@ -103,13 +103,30 @@
 }
 @media screen{ html[data-thema="ritter"]{background:var(--bg)} }
 
+/* ---------- Farben: Detektiv (UNICORN-333): Keks-Braun mit Schlafanzug-Blau ----------
+   Schalter: <html data-thema="detektiv">, gesetzt von app/welt.js aus ?thema=detektiv. Dunkel wie Einhorn, gleiche Namen, eigene Farbe. */
+[data-thema="detektiv"]{
+  --bg:#15100C; --panel:#1D1611; --karte:#271E17; --hover:#33281F; --linie:#46382C;
+  --text:#F8F3EC; --leise:#C4B5A3; --akzent:#7DB7FF; --akzent-tief:#1D4ED8; --auf-akzent:#061D3A;
+  --gut:#4ADE80; --auf-gut:#062B12; --achtung:#FACC15; --auf-achtung:#3A2A00; --fehler:#F87171;
+  --hinweis-bg:color-mix(in srgb,#7DB7FF 14%,#271E17);
+  --gewaehlt-bg:color-mix(in srgb,#7DB7FF 14%,#271E17);
+  --rand:#C4B5A3;
+  --buehne:#15100C;
+  --schatten-knopf:0 2px 10px rgba(0,0,0,.4);
+  --schatten-dialog:0 14px 34px rgba(0,0,0,.5);
+  --schrift-geschichte:"Baloo 2","Trebuchet MS","Avenir Next",sans-serif;
+  color-scheme:dark;
+}
+@media screen{ html[data-thema="detektiv"]{background:var(--bg)} }
+
 /* ---------- Plattform-Rahmen (UNICORN-203, HPM-2 C0): Übersicht, Konto, Rechtliches in neutralem Graphit ----------
    Schalter: <html data-thema="plattform">. Farbe kommt nur vom Schatzweg-Ring und von den Kacheln der Abenteuer:
    Was zu einem Abenteuer gehört (Kachel, Bühne, „Deine Party“, Seite des Abenteuers), trägt data-welt="<id>" und bekommt dessen Akzent. */
 /* ---------- Schein und weiche Schrift der Eltern-Seiten je Abenteuer (UNICORN-246) ----------
    Einladung, Danke, Party und Vorausgeher hatten feste Lila-Töne. Die Seiten nehmen jetzt diese Werte;
    fehlt einer (Einhorn), gilt der alte feste Ton, der als Ersatzwert an der Stelle steht. */
-[data-thema="piraten"],[data-thema="dino"],[data-thema="ritter"]{
+[data-thema="piraten"],[data-thema="dino"],[data-thema="ritter"],[data-thema="detektiv"]{
   --schein:color-mix(in srgb,var(--akzent-tief) 45%,var(--bg));       /* Licht oben und in betonten Karten */
   --schein-tief:var(--panel);                                         /* Auslauf des Scheins */
   --text-weich:color-mix(in srgb,var(--text) 80%,var(--leise));       /* Fließtext unter Überschriften */
@@ -131,8 +148,9 @@
 [data-thema="plattform"] [data-welt="piraten"]{ --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A; }
 [data-thema="plattform"] [data-welt="dino"]{ --akzent:#F2A94E; --akzent-tief:#B4690E; --auf-akzent:#2A1703; }
 [data-thema="plattform"] [data-welt="ritter"]{ --akzent:#FF8296; --akzent-tief:#BE123C; --auf-akzent:#2B0612; }
+[data-thema="plattform"] [data-welt="detektiv"]{ --akzent:#7DB7FF; --akzent-tief:#1D4ED8; --auf-akzent:#061D3A; }
 /* „Eure Party“ auf der Übersicht (UNICORN-328): Schein und zweite Bogenfarbe je Abenteuer. Einhorn behält die Ersatzwerte an der Stelle. */
-[data-thema="plattform"] :is([data-welt="piraten"],[data-welt="dino"],[data-welt="ritter"]){
+[data-thema="plattform"] :is([data-welt="piraten"],[data-welt="dino"],[data-welt="ritter"],[data-welt="detektiv"]){
   --schein:color-mix(in srgb,var(--akzent-tief) 45%,var(--bg)); --schein-tief:var(--panel);
 }
 [data-thema="plattform"] [data-welt="piraten"]{ --bogen-2:#D9A441; }
