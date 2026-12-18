@@ -656,11 +656,11 @@
   function spielAnsicht(l, p){
     var v=Party.variante(p), draussen=p.ort!=='drinnen';
     var lauf=draussen ? [
-        ['Das Tablet wird zum '+esc(Party.geraet(tour)), ''+FIG()+' spricht daraus zu den Kindern, erzählt die Geschichte und zeigt per GPS, wie nah die nächste Station ist. Am Ziel öffnet sie sich von selbst.'],
+        ['Das Tablet wird '+esc(Party.zumGeraet(tour)), ''+FIG()+' spricht daraus zu den Kindern, erzählt die Geschichte und zeigt per GPS, wie nah die nächste Station ist. Am Ziel öffnet sie sich von selbst.'],
         ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht '+FIG()+' erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
         ['Ihr könnt jederzeit eingreifen', 'Über „Erwachsene“ springt ihr zu jedem Schritt. Hakt das GPS, öffnet ihr die Station von Hand.']
       ] : [
-        ['Das Tablet wird zum '+esc(Party.geraet(tour)), ''+FIG()+' spricht daraus zu den Kindern und erzählt die Geschichte. Jeder Raum ist eine Station: dort „Station öffnen“ tippen.'],
+        ['Das Tablet wird '+esc(Party.zumGeraet(tour)), ''+FIG()+' spricht daraus zu den Kindern und erzählt die Geschichte. Jeder Raum ist eine Station: dort „Station öffnen“ tippen.'],
         ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht '+FIG()+' erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
         ['Ihr könnt jederzeit eingreifen', 'Über „Erwachsene“ springt ihr zu jedem Schritt, vor und zurück.']
       ];

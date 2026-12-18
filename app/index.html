@@ -348,7 +348,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
   // „Das Tablet wird zum sprechenden Zauberspiegel: Er“ · „zum sprechenden Fernrohr: Es“ · „zur sprechenden Lupe: Sie“ (UNICORN-267)
   function tabletWird(tour){
     var art=Party.geraet(tour,'der').split(' ')[0];
-    return 'Das Tablet wird '+(art==='die'?'zur':'zum')+' sprechenden '+Party.geraet(tour)+': '+({die:'Sie',das:'Es'}[art]||'Er');
+    return 'Das Tablet wird '+Party.zumGeraet(tour,'sprechenden')+': '+({die:'Sie',das:'Es'}[art]||'Er');
   }
   function ortText(t){ return t.orte.map(function(o){ return o==='draussen'?'draußen':'drinnen'; }).join(' & '); }
 

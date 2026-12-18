@@ -550,7 +550,7 @@ begin
         url := 'https://api.brevo.com/v3/smtp/email',
         body := jsonb_build_object(
           'sender', jsonb_build_object('name', 'Bommi von Schatzweg', 'email', 'code@schatzweg.de'),
-          'to', jsonb_build_array(jsonb_build_object('email', r.email)),
+          'to', jsonb_build_array(jsonb_build_object('email', r.email, 'contactPixelTrackingConsent', false)),   -- nur anonym zählen (UNICORN-339)
           'subject', 'Morgen kommt Bommi: ' || r.titel,
           -- Text von Marketer (MAR-74, Abschnitt 4.4; UNICORN-139, Kommentar vom 22.11.)
           'textContent', 'Hallo,' || E'\n\n'
@@ -703,7 +703,7 @@ begin
         url := 'https://api.brevo.com/v3/smtp/email',
         body := jsonb_build_object(
           'sender', jsonb_build_object('name', 'Bommi von Schatzweg', 'email', 'code@schatzweg.de'),
-          'to', jsonb_build_array(jsonb_build_object('email', r.email)),
+          'to', jsonb_build_array(jsonb_build_object('email', r.email, 'contactPixelTrackingConsent', false)),   -- nur anonym zählen (UNICORN-339)
           'subject', betreff,
           'textContent', 'Hallo,' || E'\n\n' || absatz || E'\n\n'
             || 'Drei Fragen beantworten: ' || fb || E'\n\n'
@@ -791,7 +791,7 @@ end $$;
 revoke all on function public.anmelde_mail(jsonb) from public, anon, authenticated;
 revoke all on function public.anmelde_mail_inhalt(jsonb) from public, anon, authenticated;
 grant execute on function public.anmelde_mail(jsonb) to supabase_auth_admin;
-=======
+
 -- Erinnerung am Morgen nach der Party (UNICORN-80): eine Mail an die Eltern, die feiern, mit Link zur Karte „Nach der Party“
 -- (Danke-Link für die Gäste, Feedback zur App). Einmal je Party, nie wieder. Ohne Brevo-Schlüssel passiert nichts.
 -- Gelöschte Partys sind weg (alte_partys_loeschen, Löschen in der App), bekommen also nichts.
@@ -838,7 +838,7 @@ begin
         url := 'https://api.brevo.com/v3/smtp/email',
         body := jsonb_build_object(
           'sender', jsonb_build_object('name', 'Schatzweg', 'email', 'code@schatzweg.de'),
-          'to', jsonb_build_array(jsonb_build_object('email', r.email)),
+          'to', jsonb_build_array(jsonb_build_object('email', r.email, 'contactPixelTrackingConsent', false)),   -- nur anonym zählen (UNICORN-339)
           'subject', 'Wie war eure Schatzsuche?',
           'textContent', 'Hallo,' || E'\n\n'
             || 'wir hoffen, die Schatzsuche gestern war ein Fest! Wenn ihr mögt, schickt den Gast-Eltern noch ein Danke mit Funkels Urkunde für jedes Kind. Und sagt uns in einer Minute, wie es war.' || E'\n\n'

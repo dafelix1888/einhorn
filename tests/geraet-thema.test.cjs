@@ -30,8 +30,17 @@ ok(!/Spiegel/.test(JSON.stringify(piraten.spiel)+JSON.stringify(piraten.info||{}
   ok(G(piraten,'der')==='das Fernrohr' && G(piraten,'Der')==='Das Fernrohr' && G(piraten,'kurz')==='Fernrohr' && G(tour('einhorn'),'der')==='der Spiegel' && G(tour('einhorn'),'Der')==='Der Spiegel' && G(tour('einhorn'),'kurz')==='Spiegel', 'Party: „der Spiegel“ und „das Fernrohr“ in allen Formen');
   for(const id of ['piraten','dino','ritter']) ok(!/Spiegel/.test(start(id)), 'Party, '+id+': Schritte ohne „Spiegel“');
   ok(/Spiegel starten/.test(start('einhorn')), 'Party, Einhorn: Schritte nennen weiter den Spiegel');
+  // „zum“ oder „zur“ passend zu geraetDer, für jedes Thema im Ordner (UNICORN-338)
+  for(const id of fs.readdirSync(path.join(R,'app/themen')).filter(d=>fs.existsSync(path.join(R,'app/themen',d,'tour.json')))){
+    const t=tour(id), sp=t.spiel||{}, soll=(/^Die /.test(sp.geraetDer||'') ? 'zur ' : 'zum ');
+    ok(box.Party.zumGeraet(t)===soll+(sp.geraet||'Zauberspiegel'), id+': „Das Tablet wird '+box.Party.zumGeraet(t)+'“');
+  }
+  ok(box.Party.zumGeraet(tour('dino'),'sprechenden')==='zur sprechenden Lupe', 'Dino: „zur sprechenden Lupe“');
+  // Nur die Piraten zeigen Strand, Palme und Schiff bei „Draußen“ (UNICORN-338)
+  const drau=id=>fs.readFileSync(path.join(R,'app/themen',id,'spielart/draussen.svg'),'utf8').trim();
+  for(const id of fs.readdirSync(path.join(R,'app/themen')).filter(d=>d!=='piraten' && fs.existsSync(path.join(R,'app/themen',d,'spielart/draussen.svg')))) ok(drau(id)!==drau('piraten'), id+': eigenes Bild für „Draußen“, nicht das der Piraten');
   const seite=fs.readFileSync(path.join(R,'app/party.html'),'utf8');
-  ok(!/wird zum Zauberspiegel|weckt ihr den Zauberspiegel|der Spiegel/.test(seite) && /Party\.geraet\(tour\)/.test(seite), 'party.html nennt den Zauberspiegel nicht mehr fest');
+  ok(!/wird zum Zauberspiegel|weckt ihr den Zauberspiegel|der Spiegel/.test(seite) && /Party\.zumGeraet\(tour\)/.test(seite), 'party.html nennt den Zauberspiegel nicht mehr fest');
 }
 
 // 2. Im Browser
@@ -68,6 +77,16 @@ ok(!/Spiegel/.test(JSON.stringify(piraten.spiel)+JSON.stringify(piraten.info||{}
     const r=await q.evaluate(()=>({text:document.body.innerText, los:(document.getElementById('los')||{}).textContent||'', ger:Array.prototype.map.call(document.querySelectorAll('[data-geraet]'), e=>e.textContent)}));
     await c.close(); return r;
   };
+  // „Eure Party“ → „So spielt ihr“, draußen und drinnen (UNICORN-338)
+  for(const [id,soll] of [['einhorn','zum Zauberspiegel'],['piraten','zum Fernrohr'],['dino','zur Lupe'],['ritter','zum Zauberbuch'],['detektiv','zur Lupe']]) for(const ort of ['draussen','drinnen']){
+    const c=await b.newContext({viewport:{width:390,height:844}});
+    await c.addInitScript(x=>{ window.KONTO_TEST={url:'',key:''}; localStorage.setItem('sj.party.'+x.thema, JSON.stringify(x.p)); }, {thema:id, p:{format:1,thema:id,kind:{name:'emma',alter:5},datum:tag2,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort,planB:true,ausdrucke:true,erledigt:{},einkauf:{}}});
+    const q=await c.newPage(); q.on('pageerror',e=>fe.push('party '+id+': '+e.message));
+    await q.goto(B+'party.html?thema='+id); await q.locator('[data-oeffne="spiel"]').first().click(); await q.waitForSelector('#so-spielt-ihr');
+    ok((await q.textContent('#so-spielt-ihr')).includes('Das Tablet wird '+soll), id+', '+ort+': „Das Tablet wird '+soll+'“');
+    if(process.env.BILDER && ort==='draussen') await q.screenshot({path:process.env.BILDER+'/'+id+'.png', fullPage:true});
+    await c.close();
+  }
   const WORT={piraten:['Fernrohr','im Fernrohr','das Fernrohr'], dino:['Lupe','in der Lupe','die Lupe'], ritter:['Zauberbuch','im Zauberbuch','das Zauberbuch']};
   for(const id of Object.keys(WORT)){
     const s1=await seite(id,'bereit.html'), s2=await seite(id,'planer.html');
