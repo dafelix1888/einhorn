@@ -23,6 +23,13 @@ for(const fn of ['wichtel_erinnerung','wichtel_feedback']){
   ok(/where w\.erinnern and w\.abbestellt is null/.test(t.slice(0,3000)), fn+': nur Konten mit Häkchen und ohne Abbestellung');
 }
 
+// 3) Bommi-Mails und Mail nach der Party: Brevo zählt nur ohne Bezug zur Person (UNICORN-339, LEG-14)
+for(const fn of ['wichtel_erinnerung','wichtel_feedback','erinnerung_nach_party']){
+  const t=sql.slice(sql.indexOf('create or replace function public.'+fn+'(')).split('end $$;')[0];
+  ok(/'to', jsonb_build_array\(jsonb_build_object\('email', r\.email, 'contactPixelTrackingConsent', false\)\)/.test(t), fn+': Empfänger ohne Einwilligung ins Zählen');
+}
+ok(!/^(<{7}|={7}|>{7})/m.test(sql), 'supabase.sql ohne Reste vom Zusammenführen');
+
 // 4) Datenschutzerklärung
 const ds=lies('app/datenschutz.html');
 ok(!ds.includes('legen wir noch fest'), 'Datenschutz: keine offene Löschfrist mehr');
@@ -30,6 +37,9 @@ ok(ds.includes('Ein täglicher Lösch-Job entfernt sie nach 5 Jahren'), 'Datensc
 ok(ds.includes('höchstens zwei E-Mails mit der Frage nach eurer Meinung und der Bitte um einen freiwilligen Beitrag'), 'Datenschutz: Feedback-Mails mit Beitrag');
 ok(ds.includes('Keine Mails mehr') && ds.includes('(Widerruf)'), 'Datenschutz: Abbestellen und Widerruf');
 ok(ds.includes('Brevo zählt, ob eine Mail geöffnet'), 'Datenschutz: Zählen von Öffnen und Klicken');
+ok(ds.includes('welches Abenteuer ihr gewählt habt') && ds.includes('„Tour gestartet“, „Probe gestartet“ und „Tour beendet“'), 'Datenschutz: Messung nennt Abenteuer, Probe und Ende der Tour (UNICORN-337)');
+const bescheid=ds.split('id="bescheid"')[1].split('<h3>')[0];
+ok(bescheid.includes('Eure bestätigte Adresse speichern wir, bis ihr euch abmeldet oder wir diese Mails einstellen.') && bescheid.includes('Wir bekommen nur Gesamtzahlen und sehen nicht, wer es war.'), 'Datenschutz: „Sagt mir Bescheid“ mit Speicherdauer und Zählen');
 ok(ds.includes('<b>Freiwilliger Beitrag:</b>') && ds.includes('Datenschutzerklärung von PayPal') && ds.includes('euren Namen, den Betrag'), 'Datenschutz: PayPal, Name und Betrag');
 
 // 5) Impressum- und Datenschutz-Link
