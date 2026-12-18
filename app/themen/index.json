@@ -136,22 +136,23 @@
    "id": "detektiv",
    "status": "bald",
    "titel": "Die Spur der Keksdiebe",
-   "untertitel": "Ein Detektiv-Fall",
+   "untertitel": "Ein Detektiv-Fall mit Lupe",
    "held": "Kommissarin Krümel",
-   "kurz": "Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdrücken und Geheimcodes überführen die Detektive die Täter.",
-   "alter": "6 bis 10 Jahre",
+   "kurz": "Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdruck und Geheimcode lösen die Spürnasen den Fall.",
+   "alter": "4 bis 8 Jahre",
    "altersgruppen": [
+    "3-6",
     "6-10"
    ],
    "orte": [
-    "drinnen",
-    "draussen"
+    "draussen",
+    "drinnen"
    ],
    "minuten": 55,
    "stationen": 7,
    "cover": "themen/bald/detektiv.svg",
    "farbe": "#B45309",
-   "heldBild": "themen/bald/figuren/kommissarin.svg"
+   "heldBild": "themen/detektiv/figuren/kruemel.svg"
   },
   {
    "id": "feen",

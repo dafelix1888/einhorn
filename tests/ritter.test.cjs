@@ -262,8 +262,10 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
     await q.context().close();
     return {s0, ton, geladen, stationen:[...stationen].sort(), phase, zuHause, worte:[...worte], bilderLeer, text:texte.join('\n')};
   }
-  for(const [v,probe,mat,name] of [['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']]){
-    const r=await tour_(v, probe, mat);
+  // Alle drei Touren laufen gleichzeitig, jede in ihrem eigenen Fenster: spart Testzeit (ADR-30)
+  const TOUREN=[['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']], gespielt=await Promise.all(TOUREN.map(([v,probe,mat])=>tour_(v, probe, mat)));
+  for(const [k,[,,mat,name]] of TOUREN.entries()){
+    const v=TOUREN[k][0], r=gespielt[k];
     ok(r.s0.titel==='Dodos Zauberbuch' && /dodo\.webp$/.test(r.s0.fig), name+': Zauberbuch mit Namen und Figur von Dodo');
     ok(r.s0.knopf==='Zauberbuch aufwecken' && r.s0.text.includes('Das Zauberbuch schläft'), name+': „Zauberbuch aufwecken“ und „Das Zauberbuch schläft“ ('+r.s0.knopf+')');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');

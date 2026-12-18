@@ -1,0 +1,833 @@
+{
+ "format": 1,
+ "id": "detektiv",
+ "hinweis": "Detektiv-Schatzsuche (UNICORN-333, Teil 1 von UNICORN-325). Texte aus docs/detektiv/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=detektiv. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist leer, „digital“ überschreibt. Schnuffel hat noch keine eigene Stimme: Die Kommissarin sagt, was er sagt. Alle Stationen laufen mit einem Knopf; Team-Foto, Merken, Wahl und Kamera kommen mit UNICORN-335. Was die Kommissarin nach einer Station sagt, steht am Anfang vom nächsten Weg („seek“). Material: Suchwort und geschätzter Preis, Artikel und Feinschliff der Listen mit UNICORN-334, Bilder und Stimmen mit UNICORN-336.",
+ "titel": "Die Spur der Keksdiebe",
+ "untertitel": "Ein Detektiv-Fall mit Lupe",
+ "kurz": "Aus der Keksdose von Kommissarin Krümel fehlt alles. Die Spürnasen folgen Krümeln, finden einen Fingerabdruck und knacken einen Geheimcode. Am Ende wissen sie vor der Kommissarin, wer es war.",
+ "alter": "4 bis 8 Jahre",
+ "kinder": { "min": 2, "max": 12, "standard": 6 },
+ "dauer": { "minuten": 55, "text": "etwa 55 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
+ "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 bis 1.500 m" },
+ "stationenAnzahl": 7,
+ "appName": "Krümels Lupe",
+ "partyName": "Detektiv-Party",
+ "partytag": { "kreidespur": false, "start": "Alle da? Dann die Lupe aufwecken." },
+ "speicher": "sj.detektiv",
+ "spiel": {
+  "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“. Das Tablet heißt in der Geschichte „Lupe“ (weiblich).",
+  "skala": "Detektivskala",
+  "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
+  "foto": "Alle machen mit den Händen eine Lupe vor ein Auge.",
+  "fotoName": "Spürnasen",
+  "farbeGo": "Weiter",
+  "ende": "Keks 7 in die Dose legen. Unter der Decke liegt für jedes Kind ein eingepackter Keks.",
+  "probe": "Guten Tag, ich bin Kommissarin Krümel! Ich prüfe meine Lupe. Könnt ihr mich gut hören?",
+  "stimmeHoch": "Krümel-hoch",
+  "geraet": "Lupe",
+  "geraetDer": "Die Lupe"
+ },
+ "stimmen": { "live": { "rolle": "kruemel" } },
+ "figuren": [
+  {
+   "id": "kruemel",
+   "name": "Kommissarin Krümel",
+   "rolle": "Hauptfigur",
+   "text": "Die beste Kommissarin der Welt, sagt sie. Übersieht immer das, was direkt vor ihr ist. Spricht aus ihrer Lupe.",
+   "bild": "themen/detektiv/figuren/kruemel.svg"
+  },
+  {
+   "id": "schnuffel",
+   "name": "Dackel Schnuffel",
+   "rolle": "Der Gehilfe",
+   "text": "Langer Dackel mit zu großer Mütze. Weiß alles, aber die Kommissarin versteht nur „Wuff“.",
+   "bild": "themen/detektiv/figuren/schnuffel.svg"
+  }
+ ],
+ "varianten": {
+  "a": {
+   "name": "Draußen",
+   "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.",
+   "braucht": "Kreide, eine Keksdose, ein blauer Wollfaden und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+   "bild": "draussen",
+   "draussen": true
+  },
+  "c": {
+   "name": "Drinnen",
+   "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.",
+   "braucht": "Eine Keksdose, ein paar Kissen, ein blauer Wollfaden",
+   "bild": "drinnen",
+   "st": {
+    "1": {
+     "wo": "Flur",
+     "task": "Im Flur liegen Kissen, das sind große Krümel. Alle schleichen daran entlang. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Am letzten Kissen liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen."
+    },
+    "2": {
+     "wo": "Kinderzimmer",
+     "task": "Alle schauen in die Lupe und zeigen die Linie mit dem Finger in der Luft. Wer mag, schaut seinen eigenen Finger an. Unten an der Tür liegt Keks 3, er kommt in die Dose. Dann „Es ist eine Schnecke!“ tippen."
+    },
+    "3": {
+     "wo": "Küche",
+     "task": "Die Kinder tippen die drei Bilder an und machen jeden kurz nach: miauen, mit den Flügeln schlagen, kriechen. Dann gehen alle in Zeitlupe bis zur nächsten Tür. Dort liegt Keks 4, er kommt in die Dose. Dann „Wir gehen wie Schleich!“ tippen."
+    },
+    "4": {
+     "wo": "Wohnzimmer",
+     "task": "Alle machen den Code nach: klatschen, klatschen, stampfen. Erst langsam, dann schnell. Danach denkt sich das Geburtstagskind einen eigenen Code aus. Stimmt er, dürfen alle suchen: Unter einer Decke liegt Keks 5, er kommt in die Dose. Dann „Code geknackt!“ tippen."
+    },
+    "5": { "wo": "Ruhiges Zimmer" },
+    "6": { "wo": "Letzter Raum, Schatz unter einer Decke" }
+   }
+  }
+ },
+ "stationen": [
+  {
+   "name": "Haustür",
+   "wo": "Start, braucht keinen Punkt",
+   "kind": "plain",
+   "arc": "eins",
+   "pic": "leer",
+   "title": "Die leere Keksdose",
+   "say": "Guten Tag, meine Spürnasen! Kommissarin Krümel ist hier! Es ist etwas Schlimmes passiert. Meine Keksdose ist leer! Gestern waren noch sieben Kekse drin. Heute liegen da nur Krümel. Höchst verdächtig! Aber wer kann das nur sein?",
+   "say2": "Schnuffel sagt: Wuff!",
+   "task": "Detektiv-Prüfung: laut in die Luft schnuppern, mit den Händen eine Lupe vors Auge machen und einmal im Kreis schleichen. Wer besteht, bekommt einen Detektiv-Sticker. Unter der leeren Dose liegt Keks 1. Er kommt hinein, ein Kind trägt die Dose. Danach „Prüfung bestanden, los!“ tippen.",
+   "go": "Prüfung bestanden, los!",
+   "ort": { "typ": "start" },
+   "planer": { "was": "Die Kommissarin stellt sich vor, ihre Keksdose ist leer. Detektiv-Prüfung, dann geht es den Krümeln nach.", "ort": "Vor eurer Haustür." },
+   "digital": {
+    "task": "Detektiv-Prüfung: laut in die Luft schnuppern, mit den Händen eine Lupe vors Auge machen und einmal im Kreis schleichen. Danach „Prüfung bestanden, los!“ tippen, dann fliegt Keks 1 in die Dose in der Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Krümelspur",
+   "wo": "Ein gerades Stück Weg",
+   "kind": "plain",
+   "arc": "zwei",
+   "pic": "spur",
+   "title": "Auf leisen Sohlen",
+   "seek": "Ein Keks ist wieder da! Jetzt fehlen noch die anderen. Nase hoch, Lupe raus, weiter geht’s! Meine Lupe zeigt Krümel! Sie führen immer weiter. Der Dieb hatte es wohl gar nicht eilig.",
+   "say": "Schleicht der Spur nach, ganz leise auf Zehenspitzen! Aber wenn Schnuffel bellt, bleibt ihr stehen wie eine Laterne. Wer wackelt, lacht einmal und schleicht weiter.",
+   "task": "Die Kreide-Punkte auf dem Weg sind Krümel. Alle schleichen ihnen nach. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Am letzten Krümel liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen.",
+   "go": "Alle sind geschlichen",
+   "ort": { "typ": "weg", "anteil": 0.16 },
+   "ansage": "Die Krümelspur ist {an}.",
+   "planer": {
+    "was": "Alle schleichen der Krümelspur nach. Ruft ein Kind „Wuff!“, stehen alle still. Am letzten Krümel liegt Keks 2.",
+    "ort": "Ein gerades Stück Gehweg mit Platz für eine Spur aus Kreide-Punkten.",
+    "digital": {
+     "was": "Alle schleichen auf Zehenspitzen. Ruft ein Kind „Wuff!“, stehen alle still. Dann fliegt Keks 2 in die Dose in der Lupe.",
+     "ort": "Ein gerades Stück Gehweg mit Abstand zur Straße."
+    },
+    "offen": {
+     "was": "Alle schleichen auf Zehenspitzen. Ruft ein Kind „Wuff!“, stehen alle still. Danach gibt es Keks 2.",
+     "ort": "Ein gerades Stück Gehweg mit Abstand zur Straße."
+    }
+   },
+   "digital": {
+    "task": "Die Lupe zeigt die Krümelspur. Alle schleichen auf dem Gehweg bis zum nächsten Baum oder zur nächsten Laterne. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Dann „Alle sind geschlichen“ tippen, Keks 2 fliegt in die Dose in der Lupe.",
+    "c": {
+     "task": "Die Lupe zeigt die Krümelspur. Alle schleichen durch den Flur. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Dann „Alle sind geschlichen“ tippen, Keks 2 fliegt in die Dose in der Lupe."
+    }
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Fingerabdruck",
+   "wo": "An einem Baum oder Zaun",
+   "kind": "plain",
+   "arc": "drei",
+   "pic": "abdruck",
+   "title": "Der Fingerabdruck",
+   "seek": "Wer Kekse nimmt, hat klebrige Finger. Und klebrige Finger machen Abdrücke!",
+   "say": "Da ist ein Fingerabdruck! Meine Lupe zeigt ihn euch, aber nur ganz kurz. Dann beschlägt sie. Schaut genau hin: Welche Linie hat er in der Mitte?",
+   "task": "Alle schauen in die Lupe und zeigen die Linie mit dem Finger in der Luft. Wer mag, schaut seinen eigenen Finger an. Unten am Baum oder Zaun liegt Keks 3, er kommt in die Dose. Dann „Es ist eine Schnecke!“ tippen.",
+   "go": "Es ist eine Schnecke!",
+   "ort": { "typ": "zaun", "anteil": 0.32 },
+   "ansage": "Der Fingerabdruck ist {an}.",
+   "planer": {
+    "was": "Die Lupe zeigt einen Fingerabdruck mit einer Schnecken-Linie. Unten am Baum oder Zaun liegt Keks 3.",
+    "ort": "Ein Baum oder ein Zaun, an dem ihr unten einen Keks hinlegen könnt.",
+    "digital": { "was": "Die Lupe zeigt einen Fingerabdruck mit einer Schnecken-Linie. Dann fliegt Keks 3 in die Dose in der Lupe.", "ort": "Eine ruhige Stelle am Weg." },
+    "offen": { "was": "Die Lupe zeigt einen Fingerabdruck mit einer Schnecken-Linie. Danach gibt es Keks 3.", "ort": "Eine ruhige Stelle am Weg." }
+   },
+   "digital": {
+    "task": "Alle schauen in die Lupe und zeigen die Linie mit dem Finger in der Luft. Wer mag, schaut seinen eigenen Finger an. Dann „Es ist eine Schnecke!“ tippen, Keks 3 fliegt in die Dose in der Lupe.",
+    "a": { "wo": "Ruhige Stelle am Weg" }
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Drei Verdächtige",
+   "wo": "Wegkreuzung",
+   "kind": "plain",
+   "arc": "vier",
+   "pic": "verdaechtige",
+   "title": "Drei Verdächtige",
+   "seek": "Eine Schnecke! So eine habe ich doch schon mal gesehen. Nur wo? Ich habe drei Verdächtige. Die nehmen wir jetzt ganz genau unter die Lupe!",
+   "say": "Samtpfote, Glitzi und Schleich! Tippt jeden einmal an. War es einer von denen?",
+   "say2": "Samtpfote mag nur Fisch! Glitzi sammelt nur, was glänzt! Schleich wäre noch gar nicht bei der Dose! Alle drei sind unschuldig. Entschuldigung, ihr drei! Höchst verdächtig! Aber wer kann das nur sein? Schnuffel sagt: Wuff, wuff!",
+   "task": "Die Kinder tippen die drei Bilder an und machen jeden kurz nach: miauen, mit den Flügeln schlagen, kriechen. Dann gehen alle in Zeitlupe bis zur nächsten Ecke. Dort liegt Keks 4, er kommt in die Dose. Dann „Wir gehen wie Schleich!“ tippen.",
+   "go": "Wir gehen wie Schleich!",
+   "ort": { "typ": "weg", "anteil": 0.5 },
+   "ansage": "Die drei Verdächtigen warten {an}.",
+   "planer": {
+    "was": "In der Lupe stehen drei Verdächtige, aber keiner war es. Die Kinder machen sie nach und gehen in Zeitlupe. An der Ecke liegt Keks 4.",
+    "ort": "Eine Wegkreuzung mit einer Ecke, an die ihr einen Keks legt.",
+    "digital": {
+     "was": "In der Lupe stehen drei Verdächtige, aber keiner war es. Die Kinder machen sie nach und gehen in Zeitlupe. Dann fliegt Keks 4 in die Dose in der Lupe.",
+     "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
+    },
+    "offen": {
+     "was": "In der Lupe stehen drei Verdächtige, aber keiner war es. Die Kinder machen sie nach und gehen in Zeitlupe. Danach gibt es Keks 4.",
+     "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
+    }
+   },
+   "digital": {
+    "task": "Die Kinder tippen die drei Bilder an und machen jeden kurz nach: miauen, mit den Flügeln schlagen, kriechen. Dann gehen alle zehn Schritte in Zeitlupe. Dann „Wir gehen wie Schleich!“ tippen, Keks 4 fliegt in die Dose in der Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Geheimcode",
+   "wo": "Freier Platz oder Wiese",
+   "kind": "plain",
+   "arc": "fuenf",
+   "pic": "code",
+   "title": "Der Geheimcode",
+   "seek": "Uaaah! Oh, Entschuldigung. Ich bin heute so müde. Als wäre ich die ganze Nacht herumgelaufen!",
+   "say": "Hier geht es nur mit dem Geheimcode weiter. Passt auf: klatschen, klatschen, stampfen! Jetzt ihr, alle zusammen. Und noch einmal, aber schneller!",
+   "task": "Alle machen den Code nach: klatschen, klatschen, stampfen. Erst langsam, dann schnell. Danach denkt sich das Geburtstagskind einen eigenen Code aus. Stimmt er, dürfen alle suchen: Unter einer Decke oder im Laub liegt Keks 5, er kommt in die Dose. Dann „Code geknackt!“ tippen.",
+   "go": "Code geknackt!",
+   "ort": { "typ": "weg", "anteil": 0.66 },
+   "ansage": "Der Geheimcode wartet {an}.",
+   "planer": {
+    "was": "Alle klatschen und stampfen den Geheimcode. Danach suchen sie Keks 5.",
+    "ort": "Eine freie Wiese oder ein Platz mit Raum für alle.",
+    "versteck": "Keks 5 unter Decke oder Laub",
+    "digital": { "was": "Alle klatschen und stampfen den Geheimcode. Dann fliegt Keks 5 in die Dose in der Lupe." },
+    "offen": { "was": "Alle klatschen und stampfen den Geheimcode. Danach gibt es Keks 5." }
+   },
+   "digital": {
+    "task": "Alle machen den Code nach: klatschen, klatschen, stampfen. Erst langsam, dann schnell. Danach denkt sich das Geburtstagskind einen eigenen Code aus, und alle machen ihn nach. Dann „Code geknackt!“ tippen, Keks 5 fliegt in die Dose in der Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Blauer Faden",
+   "wo": "Hecke oder Spielplatz",
+   "kind": "plain",
+   "arc": "sechs",
+   "pic": "faden",
+   "title": "Der blaue Faden",
+   "seek": "Meine Lupe zeigt einen blauen Faden! Der Dieb trägt etwas Blaues. Etwas Weiches. Etwas zum Kuscheln.",
+   "say": "Wir brauchen einen Beweis! Findet ihr hier etwas Blaues? Dann ruft: Beweis!",
+   "task": "Auf dem Boden liegt ein blauer Wollfaden. Wer ihn sieht, ruft „Beweis!“. Alle folgen ihm, am Ende liegt Keks 6. Er kommt in die Dose. Den Faden danach aufrollen und mitnehmen. Dann „Beweis gefunden“ tippen.",
+   "go": "Beweis gefunden",
+   "ort": { "typ": "weg", "anteil": 0.82 },
+   "ansage": "Etwas Blaues findet ihr {an}.",
+   "planer": {
+    "was": "Die Kinder finden einen blauen Wollfaden am Boden und folgen ihm. Am Ende liegt Keks 6.",
+    "ort": "Eine ruhige Stelle an einer Hecke oder am Spielplatz. Der Faden liegt flach am Boden, nie gespannt.",
+    "digital": {
+     "was": "Die Kinder suchen etwas Blaues in der Nähe und rufen „Beweis!“. Dann fliegt Keks 6 in die Dose in der Lupe.",
+     "ort": "Eine ruhige Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz."
+    },
+    "offen": {
+     "was": "Die Kinder suchen etwas Blaues und rufen „Beweis!“. Danach gibt es Keks 6.",
+     "ort": "Eine ruhige Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz."
+    }
+   },
+   "digital": {
+    "task": "Die Kinder suchen irgendetwas Blaues in der Nähe. Sie zeigen darauf, ohne loszulaufen, und rufen „Beweis!“. Dann „Beweis gefunden“ tippen, Keks 6 fliegt in die Dose in der Lupe."
+   },
+   "kauf": {}
+  },
+  {
+   "name": "Der Fall ist gelöst",
+   "wo": "Letzter Ort, Bank oder Baum",
+   "kind": "finale",
+   "arc": "sieben",
+   "seek": "Blau wie mein Schlafanzug! So ein Zufall. Schnuffel sagt: Wuff, wuff, wuff! Nase hoch, Lupe raus, weiter geht’s!",
+   "steps": [
+    {
+     "title": "Die Beweise",
+     "pic": "beweise",
+     "say": "Wer hat Krümel am Kragen? Wer hat eine Schnecke am Daumen? Wer trägt etwas Blaues? Und wer ist heute so furchtbar müde?",
+     "go": "Wir wissen es!",
+     "dann": "Die Lupe zeigt alle vier Spuren noch einmal. Die Kinder überlegen zusammen. Dann „Wir wissen es!“ tippen."
+    },
+    {
+     "title": "Wer war es?",
+     "pic": "dieb",
+     "say": "Meine Spürnasen, zeigt auf den Dieb!",
+     "go": "Du warst es!",
+     "dann": "Die Kinder zeigen auf die Kommissarin in der Lupe und rufen laut: „Du!“ Kommt niemand darauf: Schnuffel stupst sie im Bild an. Dann „Du warst es!“ tippen."
+    },
+    {
+     "title": "Im Schlaf gelaufen",
+     "pic": "staunt",
+     "say": "Ich? Aber ich bin doch … Oh! Ich bin im Schlaf gelaufen! Ich wollte die Kekse für euch verstecken. Und im Traum habe ich schon damit angefangen! Schnuffel sagt: Das sage ich doch die ganze Zeit!",
+     "go": "Fall gelöst!",
+     "dann": "Niemand hat gestohlen, niemand bekommt Ärger. Dann „Fall gelöst!“ tippen."
+    },
+    {
+     "title": "Alle lachen",
+     "pic": "lacht",
+     "say": "Die beste Kommissarin der Welt sucht sich selbst! Das ist der lustigste Fall meines Lebens.",
+     "go": "Alle lachen mit",
+     "dann": "Alle lachen mit der Kommissarin. Dann „Alle lachen mit“ tippen."
+    }
+   ],
+   "ort": { "typ": "bank", "anteil": 1, "ende": true },
+   "ansage": "Der letzte Ort ist {an}.",
+   "planer": {
+    "was": "Die Kinder lösen den Fall vor der Kommissarin: Sie war es selbst, im Schlaf. Keks 7 kommt in die Dose, und alle teilen den Schatz.",
+    "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für den Schatz.",
+    "versteck": "Keks 7 und die eingepackten Kekse unter einer Decke",
+    "digital": {
+     "was": "Die Kinder lösen den Fall vor der Kommissarin: Sie war es selbst, im Schlaf. In der Lupe füllen sie die Dose.",
+     "ort": "Ein Platz zum Sitzen am Ende des Wegs."
+    },
+    "offen": { "was": "Die Kinder lösen den Fall vor der Kommissarin: Sie war es selbst, im Schlaf. Danach gibt es Keks 7.", "ort": "Ein Platz zum Sitzen am Ende des Wegs." }
+   },
+   "digital": { "c": { "wo": "Letzter Raum" } },
+   "kauf": {}
+  }
+ ],
+ "vorbereitung": {
+  "regel": "Nötig ist, was die Kommissarin anspricht oder was die Kinder in die Hand bekommen. Gebastelt und gedruckt wird nichts.",
+  "noetig": [
+   { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour", "notfalls": "„Startklar“ prüft es. Powerbank einpacken." },
+   {
+    "x": "{kinder} Detektiv-Sticker",
+    "wofuer": "Station 1: Nach der Detektiv-Prüfung bekommt jedes Kind einen",
+    "notfalls": "Ohne Sticker: ein geheimer Detektiv-Handschlag.",
+    "u": ["u0"]
+   },
+   { "x": "Keksdose mit Deckel", "haus": true, "wofuer": "Ein Kind trägt sie, an jeder Station kommt ein Keks hinein", "notfalls": "Eine Brotdose oder ein Beutel." },
+   {
+    "x": "7 Spiel-Kekse",
+    "wofuer": "An jeder Station einer, zum Sammeln, nicht zum Essen",
+    "notfalls": "Sieben gleiche Dinge von zu Hause: Bausteine oder Korken.",
+    "u": ["u1"]
+   },
+   { "x": "Straßenkreide", "wofuer": "Station 2: Punkte auf dem Weg sind die Krümel", "notfalls": "Kleine Steine oder Blätter.", "nur": ["a", "b"], "u": ["u2"] },
+   { "x": "5 Kissen", "haus": true, "wofuer": "Station 2 drinnen: die großen Krümel im Flur", "notfalls": "Handtücher oder Socken.", "nur": ["c"] },
+   {
+    "x": "Blauer Wollfaden",
+    "wofuer": "Station 6: Er liegt flach am Boden, nie gespannt, und kommt danach wieder mit",
+    "notfalls": "Ein blauer Schal oder ein blaues Tuch.",
+    "u": ["u3"]
+   },
+   {
+    "x": "Eingepackte Kekse",
+    "wofuer": "Station 7: der Schatz, für jedes Kind einer",
+    "notfalls": "Etwas anderes Süßes oder Obst. Vorher nach Allergien fragen.",
+    "u": ["u4"]
+   },
+   { "x": "Zwei Decken", "haus": true, "wofuer": "Station 5 und 7: die Verstecke", "notfalls": "Laub oder Jacken." },
+   {
+    "x": "Ein Erwachsener als Vorausgeher",
+    "wofuer": "Legt die Kekse und baut die Stationen 2 bis 7 auf, bevor die Kinder kommen",
+    "notfalls": "Vor der Party selbst auslegen."
+   }
+  ],
+  "extras": [
+   { "x": "Powerbank fürs Tablet", "haus": true, "wofuer": "Damit der Akku bis zum Schatz reicht" },
+   { "x": "Wasser, Becher, Decke", "haus": true, "wofuer": "Pause unterwegs" }
+  ],
+  "gemeinsam": [
+   { "t": "Packen: bei der Gruppe", "items": ["Tablet", "{kinder} Detektiv-Sticker (Station 1)", "Keksdose (alle Stationen)", "Spiel-Keks 1 (Station 1)"] },
+   { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }
+  ],
+  "variante": {
+   "a": [
+    {
+     "t": "Packen: Vorausgeher-Tasche",
+     "items": [
+      "Straßenkreide (Station 2)",
+      "Spiel-Kekse 2 bis 7 (Stationen 2 bis 7)",
+      "Decke (Station 5)",
+      "Blauer Wollfaden (Station 6)",
+      "Eingepackte Kekse und Decke (Station 7)"
+     ]
+    },
+    { "t": "Am Tag, vor dem Start", "items": ["Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt die Stationen 2 bis 7"] }
+   ],
+   "c": [
+    {
+     "t": "Packen: Vorausgeher-Tasche",
+     "items": [
+      "Kissen (Flur)",
+      "Spiel-Kekse 2 bis 7 (Stationen 2 bis 7)",
+      "Decke (Station 5)",
+      "Blauer Wollfaden (Station 6)",
+      "Eingepackte Kekse unter einer Decke (letzter Raum)"
+     ]
+    },
+    { "t": "Am Tag", "items": ["Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Detektiv-Prüfung machen"] }
+   ]
+  },
+  "basteln": [],
+  "liste": {
+   "a": {
+    "vorher": [
+     { "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "ding": "Ein Erwachsener als Vorausgeher" },
+     { "x": "Tablet startklar", "ding": "Tablet, startklar" }
+    ],
+    "stationen": [
+     {
+      "s": 1,
+      "ort": "Haustür",
+      "wer": "Gruppe",
+      "d": [{ "x": "{kinder} Detektiv-Sticker", "ding": "{kinder} Detektiv-Sticker" }, { "x": "Keks 1 unter die leere Dose", "ding": "7 Spiel-Kekse" }]
+     },
+     {
+      "s": 2,
+      "ort": "Gerades Stück Weg",
+      "wer": "Vorausgeher",
+      "d": [{ "x": "Punkte aus Kreide auf den Weg tupfen", "ding": "Straßenkreide" }, { "x": "Keks 2 an den letzten Krümel", "ding": "7 Spiel-Kekse" }]
+     },
+     { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Keks 3 unten an Baum oder Zaun legen", "ding": "7 Spiel-Kekse" }] },
+     { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Keks 4 an die nächste Ecke legen", "ding": "7 Spiel-Kekse" }] },
+     {
+      "s": 5,
+      "ort": "Wiese",
+      "wer": "Vorausgeher",
+      "d": [{ "x": "Keks 5 hinlegen", "ding": "7 Spiel-Kekse" }, { "x": "Decke oder Laub über Keks 5", "ding": "Zwei Decken" }]
+     },
+     {
+      "s": 6,
+      "ort": "Hecke oder Spielplatz",
+      "wer": "Vorausgeher",
+      "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+     },
+     {
+      "s": 7,
+      "ort": "Schatz",
+      "wer": "Vorausgeher",
+      "d": [
+       { "x": "Keks 7 neben die Bank", "ding": "7 Spiel-Kekse" },
+       { "x": "Eingepackte Kekse verstecken", "ding": "Eingepackte Kekse" },
+       { "x": "Decke über die eingepackten Kekse", "ding": "Zwei Decken" }
+      ]
+     }
+    ],
+    "mit": [
+     { "x": "Keksdose mit Deckel", "ding": "Keksdose mit Deckel" },
+     { "x": "Wasser, Becher, Decke", "ding": "Wasser, Becher, Decke" },
+     { "x": "Powerbank fürs Tablet", "ding": "Powerbank fürs Tablet" }
+    ]
+   },
+   "c": {
+    "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "ding": "Ein Erwachsener als Vorausgeher" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+    "stationen": [
+     {
+      "s": 1,
+      "ort": "Start",
+      "wer": "Gruppe",
+      "d": [{ "x": "{kinder} Detektiv-Sticker", "ding": "{kinder} Detektiv-Sticker" }, { "x": "Keks 1 unter die leere Dose", "ding": "7 Spiel-Kekse" }]
+     },
+     {
+      "s": 2,
+      "ort": "Flur",
+      "wer": "Vorausgeher",
+      "d": [{ "x": "Kissen als große Krümel in den Flur legen", "ding": "5 Kissen" }, { "x": "Keks 2 an das letzte Kissen", "ding": "7 Spiel-Kekse" }]
+     },
+     { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [{ "x": "Keks 3 unten an die Tür legen", "ding": "7 Spiel-Kekse" }] },
+     { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Keks 4 an die nächste Tür legen", "ding": "7 Spiel-Kekse" }] },
+     {
+      "s": 5,
+      "ort": "Wohnzimmer",
+      "wer": "Vorausgeher",
+      "d": [{ "x": "Keks 5 hinlegen", "ding": "7 Spiel-Kekse" }, { "x": "Decke über Keks 5", "ding": "Zwei Decken" }]
+     },
+     {
+      "s": 6,
+      "ort": "Ruhiges Zimmer",
+      "wer": "Vorausgeher",
+      "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+     },
+     {
+      "s": 7,
+      "ort": "Letzter Raum",
+      "wer": "Vorausgeher",
+      "d": [
+       { "x": "Keks 7 neben das Versteck", "ding": "7 Spiel-Kekse" },
+       { "x": "Eingepackte Kekse verstecken", "ding": "Eingepackte Kekse" },
+       { "x": "Decke über die eingepackten Kekse", "ding": "Zwei Decken" }
+      ]
+     }
+    ],
+    "mit": [{ "x": "Keksdose mit Deckel", "ding": "Keksdose mit Deckel" }, { "x": "Powerbank fürs Tablet", "ding": "Powerbank fürs Tablet" }]
+   }
+  }
+ },
+ "gaben": [
+  { "i": 0, "was": "Detektiv-Sticker", "wie": "Nach der Detektiv-Prüfung, auf die Jacke.", "art": "Abzeichen" },
+  { "i": "ende", "was": "Eingepackte Kekse", "wie": "Am letzten Ort unter der Decke. Für jedes Kind einer.", "art": "Schatz" }
+ ],
+ "utensilien": [
+  { "id": "u0", "name": "Detektiv-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Detektiv Sticker Kinder" },
+  {
+   "id": "u1",
+   "name": "Spiel-Kekse (Holz, Filz oder Kunststoff)",
+   "menge": 1,
+   "wann": "Alle Stationen",
+   "preis": 12.99,
+   "geschaetzt": true,
+   "suche": "Spielküche Kekse Holz Set",
+   "hinweis": "Ihr braucht sieben Stück, ohne Kleinteile. Zum Sammeln, nicht zum Essen."
+  },
+  { "id": "u2", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer" },
+  { "id": "u3", "name": "Blauer Wollfaden, ein Knäuel", "menge": 1, "wann": "Station 6", "preis": 3.99, "geschaetzt": true, "suche": "Wolle blau Knäuel" },
+  {
+   "id": "u4",
+   "name": "Eingepackte Kekse",
+   "menge": "je Kind",
+   "wann": "Schatz",
+   "preis": 5.99,
+   "geschaetzt": true,
+   "suche": "Kekse einzeln verpackt",
+   "hinweis": "Vorher nach Allergien fragen: Nuss, Milch, Ei, Weizen."
+  }
+ ],
+ "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
+ "fortschritt": {
+  "wegFett": "Die Keksdose ist noch leer!",
+  "wegSatz": "Mit jedem Schritt kommt ein Keks zurück.",
+  "neu": "Wieder ein Keks!",
+  "teil": "Keks",
+  "teile": "Kekse",
+  "stand": "{f} von {l} Keksen sind in der Dose.",
+  "dann": "ist die Keksdose wieder voll",
+  "da": "Die Keksdose ist wieder voll",
+  "alle": "Alle Kekse sind in der Dose!"
+ },
+ "texte": {
+  "start": "Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
+  "ende": "Der Fall ist gelöst, und zwar von euch. Geteilte Kekse schmecken am besten.",
+  "heim": "Jetzt schleichen wir nach Hause. Und wenn ich dabei einschlafe, weckt mich bitte!",
+  "heim2": "Ihr seid die besten Spürnasen der Welt. Danke! Nase hoch, bis zum nächsten Fall!",
+  "foto": "Kommissarin Krümels Spürnasen",
+  "einladung": "Ein Detektiv-Fall mit Lupe.",
+  "einladungDruck": "Komm mit auf die Spur der Keksdiebe, ein Detektiv-Fall mit Lupe.",
+  "einladungChat": "Wir laden zur Spur der Keksdiebe ein, einem Detektiv-Fall mit Lupe.",
+  "urkunde": "gehört ab heute zu Kommissarin Krümels Spürnasen und hat den Fall gelöst.",
+  "figurZusatz": "die Detektivin",
+  "emoji": "🔍"
+ },
+ "erzaehler": { "kaka": {}, "kakaNein": {}, "figuren": {}, "reihe": [], "kern": {}, "leise": [], "also": {}, "gag": {}, "neinKern": {} },
+ "info": {
+  "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Lupe aufwecken“ tippen"]] },
+  "0.0": {
+   "a": [
+    ["Tun", "Schnuppern, Hand-Lupe machen, im Kreis schleichen"],
+    ["Bekommen", "Jedes Kind einen Detektiv-Sticker"],
+    ["Finden", "Keks 1 unter der leeren Dose"],
+    ["Weiter", "„Prüfung bestanden, los!“ tippen"]
+   ]
+  },
+  "w1": { "a": [["Tun", "Den Krümeln nach, ein Kind trägt die Dose"]], "c": [["Tun", "In den Flur gehen, ein Kind trägt die Dose"]] },
+  "1.0": {
+   "a": [["Tun", "Schleichen, bei „Wuff!“ still stehen"], ["Finden", "Keks 2 am letzten Kreide-Punkt"], ["Weiter", "„Alle sind geschlichen“ tippen"]],
+   "c": [["Tun", "Schleichen, bei „Wuff!“ still stehen"], ["Finden", "Keks 2 am letzten Kissen"], ["Weiter", "„Alle sind geschlichen“ tippen"]]
+  },
+  "w2": { "a": [["Tun", "Weiterlaufen, auf klebrige Finger achten"]] },
+  "2.0": {
+   "a": [["Tun", "Die Linie in der Lupe ansehen"], ["Finden", "Keks 3 unten am Baum oder Zaun"], ["Weiter", "„Es ist eine Schnecke!“ tippen"]],
+   "c": [["Tun", "Die Linie in der Lupe ansehen"], ["Finden", "Keks 3 unten an der Tür"], ["Weiter", "„Es ist eine Schnecke!“ tippen"]]
+  },
+  "w3": { "a": [["Tun", "Zur Wegkreuzung laufen"]], "c": [["Tun", "In die Küche gehen"]] },
+  "3.0": {
+   "a": [["Tun", "Miauen, flattern, kriechen"], ["Tun", "In Zeitlupe zur nächsten Ecke"], ["Finden", "Keks 4 dort"], ["Weiter", "„Wir gehen wie Schleich!“ tippen"]],
+   "c": [["Tun", "Miauen, flattern, kriechen"], ["Tun", "In Zeitlupe zur nächsten Tür"], ["Finden", "Keks 4 dort"], ["Weiter", "„Wir gehen wie Schleich!“ tippen"]]
+  },
+  "w4": { "a": [["Tun", "Weiterlaufen und einmal laut gähnen"]] },
+  "4.0": {
+   "a": [["Tun", "Klatschen, klatschen, stampfen"], ["Finden", "Keks 5 unter Decke oder Laub"], ["Weiter", "„Code geknackt!“ tippen"]],
+   "c": [["Tun", "Klatschen, klatschen, stampfen"], ["Finden", "Keks 5 unter einer Decke"], ["Weiter", "„Code geknackt!“ tippen"]]
+  },
+  "w5": { "a": [["Entdecken", "Was ist hier alles blau?"]] },
+  "5.0": { "a": [["Tun", "Dem blauen Wollfaden folgen"], ["Finden", "Keks 6 am Ende"], ["Tun", "Den Faden wieder mitnehmen"], ["Weiter", "„Beweis gefunden“ tippen"]] },
+  "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
+  "6.0": { "a": [["Tun", "Die vier Spuren ansehen"], ["Weiter", "„Wir wissen es!“ tippen"]] },
+  "6.1": { "a": [["Rufen", "„Du!“"], ["Tun", "Auf die Kommissarin zeigen"], ["Weiter", "„Du warst es!“ tippen"]] },
+  "6.2": { "a": [["Weiter", "„Fall gelöst!“ tippen"]] },
+  "6.3": { "a": [["Tun", "Alle lachen mit"], ["Weiter", "„Alle lachen mit“ tippen"]] },
+  "ende": { "a": [["Finden", "Keks 7 und die eingepackten Kekse"], ["Tun", "Keks 7 in die Dose legen, die eingepackten Kekse teilen"]] },
+  "heim": { "a": [["Tun", "Nach Hause schleichen"]] },
+  "heim.ende": { "a": [["Tun", "Fertig"]] }
+ },
+ "material": {
+  "an": true,
+  "hinweis": "Varianten (Form aus UNICORN-272, Listen wie beim Drachen, UNICORN-284). Keine Bastel-Fassung: „kauf“ ist dieselbe Fassung wie die Grundfassung, deshalb ist „kauf.info“ leer. Die Keksdose kommt von zu Hause, kein Kauf-Artikel. „digital“: nichts kaufen, die Kekse fliegen in die Dose in der Lupe. „gemischt“: In die Dose kommen nur die Spiel-Kekse der Stationen mit „Kaufen“, die Lupe zählt immer alle sieben. Preise sind geschätzt und stehen mit Suchwort in der Preis-Prüfliste, bis Felix die Artikel gewählt hat (UNICORN-334).",
+  "woerter": {
+   "utensil": ["Sticker", "Kreide", "Wollfaden", "Spiel-Keks", "Kissen", "eingepackt", "\\bDecke\\b", "\\bLaub\\b"],
+   "basteln": ["(?<!ab)druck", "schneid", "bastel", "\\bmal(t|en)\\b", "kleb(?!rig)", "reißen"],
+   "nichtKauf": ["Schild", "Zettel", "Ausdruck"]
+  },
+  "digital": {
+   "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+   "utensilien": [],
+   "haus": [
+    { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" },
+    { "x": "Wer mag: etwas Süßes von zu Hause", "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut." }
+   ],
+   "basteln": [],
+   "spiel": {
+    "ende": "Alle tippen reihum auf die Dose. Mit jedem Tipp hüpft ein Keks hinein.",
+    "bunt": { "pic": "dose", "teile": 7, "titel": "Füllt die Keksdose!", "go": "Keks in die Dose" },
+    "urkunde": { "titel": "Euer Detektiv-Ausweis!", "fuer": "Für die Spürnasen", "text": "Ihr habt den Fall gelöst, noch vor der Kommissarin." },
+    "endeTitel": "Der Fall ist gelöst!",
+    "endeTun": "Danach kommt der Detektiv-Ausweis in der Lupe. Alle rufen: Geteilte Kekse schmecken am besten! Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
+   },
+   "info": {
+    "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Lupe aufwecken“ tippen"]] },
+    "0.0": {
+     "a": [
+      ["Tun", "Schnuppern, Hand-Lupe machen, im Kreis schleichen"],
+      ["Weiter", "„Prüfung bestanden, los!“ tippen"],
+      ["Bekommen", "Keks 1 fliegt in die Dose in der Lupe"]
+     ]
+    },
+    "w1": { "a": [["Tun", "Den Krümeln nach"]], "c": [["Tun", "In den Flur gehen"]] },
+    "1.0": { "a": [["Tun", "Schleichen, bei „Wuff!“ still stehen"], ["Weiter", "„Alle sind geschlichen“ tippen"], ["Bekommen", "Keks 2 fliegt in die Dose in der Lupe"]] },
+    "w2": { "a": [["Tun", "Weiterlaufen, auf klebrige Finger achten"]] },
+    "2.0": { "a": [["Tun", "Die Linie in der Lupe ansehen"], ["Weiter", "„Es ist eine Schnecke!“ tippen"], ["Bekommen", "Keks 3 fliegt in die Dose in der Lupe"]] },
+    "w3": { "a": [["Tun", "Zur Wegkreuzung laufen"]], "c": [["Tun", "In die Küche gehen"]] },
+    "3.0": {
+     "a": [
+      ["Tun", "Miauen, flattern, kriechen"],
+      ["Tun", "Zehn Schritte in Zeitlupe"],
+      ["Weiter", "„Wir gehen wie Schleich!“ tippen"],
+      ["Bekommen", "Keks 4 fliegt in die Dose in der Lupe"]
+     ]
+    },
+    "w4": { "a": [["Tun", "Weiterlaufen und einmal laut gähnen"]] },
+    "4.0": { "a": [["Tun", "Klatschen, klatschen, stampfen"], ["Weiter", "„Code geknackt!“ tippen"], ["Bekommen", "Keks 5 fliegt in die Dose in der Lupe"]] },
+    "w5": { "a": [["Entdecken", "Was ist hier alles blau?"]] },
+    "5.0": {
+     "a": [
+      ["Finden", "Irgendetwas Blaues in der Nähe"],
+      ["Tun", "Nur zeigen, nicht hinlaufen"],
+      ["Weiter", "„Beweis gefunden“ tippen"],
+      ["Bekommen", "Keks 6 fliegt in die Dose in der Lupe"]
+     ]
+    },
+    "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
+    "6.0": { "a": [["Tun", "Die vier Spuren ansehen"], ["Weiter", "„Wir wissen es!“ tippen"]] },
+    "6.1": { "a": [["Rufen", "„Du!“"], ["Tun", "Auf die Kommissarin zeigen"], ["Weiter", "„Du warst es!“ tippen"]] },
+    "6.2": { "a": [["Weiter", "„Fall gelöst!“ tippen"]] },
+    "6.3": { "a": [["Tun", "Alle lachen mit"], ["Weiter", "„Alle lachen mit“ tippen"]] },
+    "ende": {
+     "a": [["Tun", "Reihum tippen, je Tipp hüpft ein Keks in die Dose"], ["Dann", "Der Detektiv-Ausweis kommt in der Lupe"], ["Weiter", "Nach dem Snack „Heimweg starten“"]]
+    },
+    "heim": { "a": [["Tun", "Nach Hause schleichen"]] },
+    "heim.ende": { "a": [["Tun", "Fertig"]] }
+   },
+   "packen": {
+    "gemeinsam": [{ "t": "Packen: bei der Gruppe", "items": ["Tablet"] }, { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }],
+    "variante": {
+     "a": [{ "t": "Am Tag, vor dem Start", "items": ["Nichts aufbauen. Es braucht keinen Vorausgeher."] }],
+     "c": [{ "t": "Am Tag", "items": ["Nichts aufbauen. Es braucht keinen Vorausgeher."] }]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "stationen": [],
+     "mit": [{ "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" }, { "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" }]
+    },
+    "c": {
+     "vorher": [{ "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "stationen": [],
+     "mit": [{ "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" }, { "x": "Wer mag: etwas Süßes von zu Hause", "ding": "Wer mag: etwas Süßes von zu Hause" }]
+    }
+   },
+   "gaben": [
+    {
+     "i": "ende",
+     "was": "Detektiv-Ausweis in der Lupe",
+     "wie": "Kommt, wenn die Dose voll ist. Nach der Party ist er auch im Danke-Link, für jedes Kind zum Speichern.",
+     "art": "Schatz"
+    }
+   ],
+   "braucht": { "a": "Nur das Tablet. Es braucht keinen Vorausgeher", "c": "Nur das Tablet" }
+  },
+  "kauf": {
+   "kurz": "Alles bestellt. Nichts basteln.",
+   "utensilien": ["u0", "u1", "u2", "u3", "u4"],
+   "neu": [],
+   "haus": [
+    { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" },
+    { "x": "Keksdose mit Deckel", "wofuer": "Alle Stationen" },
+    { "x": "5 Kissen", "wofuer": "Station 2 drinnen", "nur": ["c"] },
+    { "x": "Zwei Decken", "wofuer": "Station 5 und 7" }
+   ],
+   "basteln": [],
+   "spiel": {},
+   "info": {},
+   "dinge": [
+    { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour", "haus": true },
+    { "x": "{kinder} Detektiv-Sticker", "wofuer": "Station 1: Nach der Detektiv-Prüfung bekommt jedes Kind einen", "u": ["u0"] },
+    { "x": "Keksdose mit Deckel", "wofuer": "Ein Kind trägt sie, an jeder Station kommt ein Keks hinein", "haus": true },
+    { "x": "7 Spiel-Kekse", "wofuer": "An jeder Station einer, zum Sammeln, nicht zum Essen", "u": ["u1"] },
+    { "x": "Straßenkreide", "wofuer": "Station 2: Punkte auf dem Weg sind die Krümel", "u": ["u2"], "nur": ["a", "b"] },
+    { "x": "5 Kissen", "wofuer": "Station 2 drinnen: die großen Krümel im Flur", "haus": true, "nur": ["c"] },
+    { "x": "Blauer Wollfaden", "wofuer": "Station 6: Er liegt flach am Boden, nie gespannt, und kommt danach wieder mit", "u": ["u3"] },
+    { "x": "Eingepackte Kekse", "wofuer": "Station 7: der Schatz, für jedes Kind einer", "u": ["u4"] },
+    { "x": "Zwei Decken", "wofuer": "Station 5 und 7: die Verstecke", "haus": true }
+   ],
+   "packen": {
+    "gemeinsam": [
+     {
+      "t": "Packen: bei der Gruppe",
+      "items": ["Tablet", "{kinder} Detektiv-Sticker (Station 1)", { "x": "Keksdose (alle Stationen)", "s": [1, 2, 3, 4, 5, 6, 7] }, "Spiel-Keks 1 (Station 1)"]
+     },
+     { "t": "Packen: Pause", "items": ["Wasser, Becher", "Decke"] }
+    ],
+    "variante": {
+     "a": [
+      {
+       "t": "Packen: Vorausgeher-Tasche",
+       "items": [
+        "Straßenkreide (Station 2)",
+        { "x": "Spiel-Kekse {nummern} (Stationen {nummern})", "eins": "Spiel-Keks {nummern} (Station {nummern})", "s": [2, 3, 4, 5, 6, 7] },
+        "Decke (Station 5)",
+        "Blauer Wollfaden (Station 6)",
+        "Eingepackte Kekse und Decke (Station 7)"
+       ]
+      },
+      {
+       "t": "Am Tag, vor dem Start",
+       "items": [{ "x": "Vorausgeher startet rund 20 Minuten vor der Gruppe mit der Tasche und legt {stationen}", "s": [2, 3, 4, 5, 6, 7] }]
+      }
+     ],
+     "c": [
+      {
+       "t": "Packen: Vorausgeher-Tasche",
+       "items": [
+        { "x": "Kissen (Flur)", "s": [2] },
+        { "x": "Spiel-Kekse {nummern} (Stationen {nummern})", "eins": "Spiel-Keks {nummern} (Station {nummern})", "s": [2, 3, 4, 5, 6, 7] },
+        "Decke (Station 5)",
+        "Blauer Wollfaden (Station 6)",
+        { "x": "Eingepackte Kekse unter einer Decke (letzter Raum)", "s": [7] }
+       ]
+      },
+      {
+       "t": "Am Tag",
+       "items": [{ "x": "Nichts vorab aufbauen. Der Vorausgeher legt die Stationen, während die Kinder an der Haustür die Detektiv-Prüfung machen", "s": [2, 3, 4, 5, 6, 7] }]
+      }
+     ]
+    }
+   },
+   "liste": {
+    "a": {
+     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "stationen": [
+      {
+       "s": 1,
+       "ort": "Haustür",
+       "wer": "Gruppe",
+       "d": [{ "x": "{kinder} Detektiv-Sticker", "ding": "{kinder} Detektiv-Sticker" }, { "x": "Keks 1 unter die leere Dose", "ding": "7 Spiel-Kekse" }]
+      },
+      {
+       "s": 2,
+       "ort": "Gerades Stück Weg",
+       "wer": "Vorausgeher",
+       "d": [{ "x": "Punkte aus Kreide auf den Weg tupfen", "ding": "Straßenkreide" }, { "x": "Keks 2 an den letzten Krümel", "ding": "7 Spiel-Kekse" }]
+      },
+      { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Keks 3 unten an Baum oder Zaun legen", "ding": "7 Spiel-Kekse" }] },
+      { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Keks 4 an die nächste Ecke legen", "ding": "7 Spiel-Kekse" }] },
+      {
+       "s": 5,
+       "ort": "Wiese",
+       "wer": "Vorausgeher",
+       "d": [{ "x": "Keks 5 hinlegen", "ding": "7 Spiel-Kekse" }, { "x": "Decke oder Laub über Keks 5", "ding": "Zwei Decken" }]
+      },
+      {
+       "s": 6,
+       "ort": "Hecke oder Spielplatz",
+       "wer": "Vorausgeher",
+       "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+      },
+      {
+       "s": 7,
+       "ort": "Schatz",
+       "wer": "Vorausgeher",
+       "d": [
+        { "x": "Keks 7 neben die Bank", "ding": "7 Spiel-Kekse" },
+        { "x": "Eingepackte Kekse verstecken", "ding": "Eingepackte Kekse" },
+        { "x": "Decke über die eingepackten Kekse", "ding": "Zwei Decken" }
+       ]
+      }
+     ],
+     "mit": [{ "x": "Keksdose mit Deckel", "ding": "Keksdose mit Deckel" }, { "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" }]
+    },
+    "c": {
+     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "stationen": [
+      {
+       "s": 1,
+       "ort": "Start",
+       "wer": "Gruppe",
+       "d": [{ "x": "{kinder} Detektiv-Sticker", "ding": "{kinder} Detektiv-Sticker" }, { "x": "Keks 1 unter die leere Dose", "ding": "7 Spiel-Kekse" }]
+      },
+      {
+       "s": 2,
+       "ort": "Flur",
+       "wer": "Vorausgeher",
+       "d": [{ "x": "Kissen als große Krümel in den Flur legen", "ding": "5 Kissen" }, { "x": "Keks 2 an das letzte Kissen", "ding": "7 Spiel-Kekse" }]
+      },
+      { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [{ "x": "Keks 3 unten an die Tür legen", "ding": "7 Spiel-Kekse" }] },
+      { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Keks 4 an die nächste Tür legen", "ding": "7 Spiel-Kekse" }] },
+      {
+       "s": 5,
+       "ort": "Wohnzimmer",
+       "wer": "Vorausgeher",
+       "d": [{ "x": "Keks 5 hinlegen", "ding": "7 Spiel-Kekse" }, { "x": "Decke über Keks 5", "ding": "Zwei Decken" }]
+      },
+      {
+       "s": 6,
+       "ort": "Ruhiges Zimmer",
+       "wer": "Vorausgeher",
+       "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+      },
+      {
+       "s": 7,
+       "ort": "Letzter Raum",
+       "wer": "Vorausgeher",
+       "d": [
+        { "x": "Keks 7 neben das Versteck", "ding": "7 Spiel-Kekse" },
+        { "x": "Eingepackte Kekse verstecken", "ding": "Eingepackte Kekse" },
+        { "x": "Decke über die eingepackten Kekse", "ding": "Zwei Decken" }
+       ]
+      }
+     ],
+     "mit": [{ "x": "Keksdose mit Deckel", "ding": "Keksdose mit Deckel" }, { "x": "Powerbank fürs Tablet" }]
+    }
+   },
+   "gaben": [
+    { "i": 0, "was": "Detektiv-Sticker", "wie": "Nach der Detektiv-Prüfung, auf die Jacke.", "art": "Abzeichen" },
+    { "i": "ende", "was": "Eingepackte Kekse", "wie": "Am letzten Ort unter der Decke. Für jedes Kind einer.", "art": "Schatz" }
+   ],
+   "braucht": {
+    "a": "Alles kommt fertig, ihr legt nur aus: Detektiv-Sticker, sieben Spiel-Kekse, Kreide, ein blauer Wollfaden und eingepackte Kekse. Von zu Hause: eine Keksdose und zwei Decken. Dazu ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+    "c": "Alles kommt fertig, ihr legt nur aus: Detektiv-Sticker, sieben Spiel-Kekse, ein blauer Wollfaden und eingepackte Kekse. Von zu Hause: eine Keksdose, ein paar Kissen und zwei Decken. Dazu ein Vorausgeher"
+   }
+  },
+  "gemischt": {
+   "kurz": "Je Station wählen: Kaufen oder Digital.",
+   "stationen": [
+    { "s": 1, "kauf": ["u0", "u1"] },
+    { "s": 2, "kauf": ["u1", "u2"] },
+    { "s": 3, "kauf": ["u1"] },
+    { "s": 4, "kauf": ["u1"] },
+    { "s": 5, "kauf": ["u1"] },
+    { "s": 6, "kauf": ["u1", "u3"] },
+    { "s": 7, "kauf": ["u1", "u4"] }
+   ]
+  }
+ }
+}
