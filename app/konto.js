@@ -474,6 +474,10 @@
     '.konto-dlg textarea:focus{outline:none;border-color:var(--akzent,#A78BFA);box-shadow:0 0 0 4px color-mix(in srgb,var(--akzent,#A78BFA) 22%,transparent)}'+
     '.konto-dlg textarea::placeholder{color:var(--leise,#B3A9C4);opacity:.9}'+
     '.konto-dlg textarea:focus::placeholder{color:transparent}'+          // Hinweis verschwindet beim Hineintippen, nicht erst beim Schreiben
+    '.mg-stimme{margin:0 0 12px;text-align:left}.mg-stimme[hidden],.mg-name[hidden]{display:none}'+
+    '.mg-ja{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer;font-size:.92rem;line-height:1.45}.mg-ja a{color:inherit}'+
+    '.konto-dlg input#mg-ja{flex:0 0 auto;width:24px;height:24px;margin:0;padding:0;accent-color:var(--akzent,#A78BFA)}'+
+    '.mg-name{margin-top:14px}.mg-name label{display:block;margin:0 0 6px;font-weight:700}.mg-name p{margin:0;font-size:.85rem;color:var(--leise,#B3A9C4)}'+
     '.mg-klein{margin:10px 0 0;text-align:center;font-size:.82rem;color:var(--leise,#B3A9C4)}';
   function stilEinmal(){ if(document.getElementById('konto-stil')) return; var s=document.createElement('style'); s.id='konto-stil'; s.textContent=STIL; document.head.appendChild(s); }
   var aktuellesThema=null;
@@ -751,7 +755,7 @@
                                            : 'Ohne Anmeldung bleibt eure Party nur auf diesem Gerät.')+'</p>';
     }
     if(w) h+=(p?'':'<h3>Eure Daten</h3>')+'<p>'+(s ? 'Euer Wichtel-Plan liegt im Konto. Am 31. Januar löschen wir ihn von selbst.' : 'Euer Wichtel-Plan liegt nur auf diesem Gerät.')+'</p>';
-    if(aktiv()) h+='<h3>Feedback</h3><button type="button" class="mb-zeile" data-mb="meinung"><span><b>Feedback geben</b><small>Sterne und ein paar Worte, ohne Namen</small></span><span class="pf"></span></button>';
+    if(aktiv()) h+='<h3>Feedback</h3><button type="button" class="mb-zeile" data-mb="meinung"><span><b>Feedback geben</b><small>Sterne und ein paar Worte</small></span><span class="pf"></span></button>';
     h+=(s?'<button type="button" class="leer" data-konto="abmelden">Abmelden</button>':'')+
       '<p class="mb-fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p></div>';
     dlg.innerHTML=h; bereichOffen=true;
@@ -768,6 +772,27 @@
   var STERN_WORT=['', 'Gar nicht gut', 'Nicht so gut', 'Geht so', 'Gut', 'Super'];
   var mg={sterne:0, wo:'', stand:''};
   function meinungGeben(sterne, text, wo, stand){ return anfrage('/rest/v1/rpc/meinung_geben', {method:'POST', body:{p_sterne:sterne, p_text:text||'', p_wo:wo||'', p_stand:stand||''}}); }
+  // Elternstimmen (UNICORN-320, LEG-12): Häkchen „darf auf schatzweg.de stehen“ mit Vorname. Nur angemeldet und nach dem Partytag.
+  // Das entscheidet der Server (stimme_moeglich) und prüft es beim Speichern noch einmal (stimme_geben). Antwortet er nicht, gibt es kein Häkchen.
+  // Wortlaut geändert? Neue Fassung hier und in server/supabase.sql eintragen.
+  var STIMME_FASSUNG='2026-12-18', OHNE_NAMEN='Ohne Namen. Bitte keine persönlichen Daten hineinschreiben.';
+  function stimmeMoeglich(){ return token().then(function(t){ return anfrage('/rest/v1/rpc/stimme_moeglich', {method:'POST', token:t, body:{}}); }).then(function(l){ return Array.isArray(l) ? l : []; }); }
+  function stimmeGeben(sterne, text, wo, vorname, thema){
+    return token().then(function(t){ return anfrage('/rest/v1/rpc/stimme_geben', {method:'POST', token:t, body:{p_sterne:sterne, p_text:text, p_wo:wo||'', p_vorname:vorname, p_thema:thema, p_wortlaut:STIMME_FASSUNG}}); });
+  }
+  function stimmeHtml(){
+    return '<div class="mg-stimme" hidden><label class="mg-ja"><input type="checkbox" id="mg-ja"><span>Ja, ihr dürft meinen Text mit meinem Vornamen und unserem Abenteuer öffentlich auf schatzweg.de zeigen. Ihr dürft ihn kürzen, aber nicht ändern. '+
+      'Das ist freiwillig, und ich kann es jederzeit per Mail an hallo@schatzweg.de widerrufen. Mehr dazu: <a href="datenschutz.html#elternstimmen" target="_blank" rel="noopener">Datenschutz</a></span></label>'+
+      '<div class="mg-name" hidden><label for="mg-vorname">Euer Vorname</label><input type="text" id="mg-vorname" maxlength="40" autocomplete="given-name" aria-describedby="mg-name-hinweis">'+
+      '<p id="mg-name-hinweis">Nur euer eigener Vorname. Bitte nennt auch im Text keine Namen von Kindern.</p></div></div>';
+  }
+  function stimmeAn(){ var b=dlg.querySelector('.mg-stimme'), j=dlg.querySelector('#mg-ja'); return !!(b && !b.hidden && j.checked); }
+  function stimmeZeigen(){                              // Häkchen erst, wenn etwas im Textfeld steht; Vorname erst mit Häkchen
+    var b=dlg.querySelector('.mg-stimme'); if(!b) return;
+    b.hidden=!(mg.stimme && dlg.querySelector('#mg-text').value.trim());
+    var an=stimmeAn(); dlg.querySelector('.mg-name').hidden=!an;
+    dlg.querySelector('.mg-klein').textContent=an ? 'Mit eurem Vornamen. Bitte sonst keine persönlichen Daten hineinschreiben.' : OHNE_NAMEN;
+  }
   // Wert-Frage nach der Party (UNICORN-115, für STRAT-8): anonym, nur Stufe und Betrag
   function wertGeben(stufe, betrag, thema){ return anfrage('/rest/v1/rpc/wert_geben', {method:'POST', body:{p_stufe:stufe, p_betrag:betrag, p_thema:thema||'einhorn'}}); }
   function partyStand(thema){ var p=root.Party && thema ? Party.lesen(thema) : null, t=p ? Party.tageBis(p) : null; return !p ? 'ohne-party' : t!=null && t<0 ? 'gefeiert' : 'in-planung'; }
@@ -787,9 +812,18 @@
       '<div class="mg-sterne" role="radiogroup" aria-label="Sterne von 1 bis 5">'+sterneHtml(mg.sterne)+'</div><p class="mg-wort" aria-live="polite">'+STERN_WORT[mg.sterne]+'</p>'+
       '<textarea id="mg-text" rows="4" maxlength="1000" aria-label="Euer Feedback" placeholder="Feedback zu Story-Wünschen, Charakteren usw. gerne hier"></textarea>'+
       '<p class="fehler" role="alert"></p><button class="los" type="button" data-mg="senden">Abschicken</button>'+
-      '<p class="mg-klein">Ohne Namen. Bitte keine persönlichen Daten hineinschreiben.</p></div>';
+      '<p class="mg-klein">'+OHNE_NAMEN+'</p></div>';
     meinungOffen=true;
     if(!dlg.open) dlg.showModal();
+    if(mg.wo!=='bereich' || !sitzung()) return;         // Häkchen nur hier und nur angemeldet
+    var dies=mg, thema=opt.thema||aktuellesThema;
+    stimmeMoeglich().then(function(l){
+      if(mg!==dies || !meinungOffen || !l.length) return;
+      mg.stimme=l.indexOf(thema)>=0 ? thema : l[0];
+      dlg.querySelector('#mg-text').insertAdjacentHTML('afterend', stimmeHtml());
+      dlg.querySelector('#mg-text').addEventListener('input', stimmeZeigen); dlg.querySelector('#mg-ja').addEventListener('change', stimmeZeigen);
+      stimmeZeigen();
+    })['catch'](function(){});
   }
   function meinungKlick(ev){
     if(!meinungOffen) return;
@@ -797,8 +831,10 @@
     var b=ev.target.closest('[data-mg="senden"]'); if(!b) return;
     var fehler=dlg.querySelector('.fehler'), text=dlg.querySelector('#mg-text').value.trim().slice(0,1000);
     if(!mg.sterne){ fehler.textContent='Bitte erst Sterne wählen.'; return; }
+    var stimme=stimmeAn(), vorname=stimme ? dlg.querySelector('#mg-vorname').value.trim().slice(0,40) : '';
+    if(stimme && !vorname){ fehler.textContent='Bitte noch euren Vornamen eintragen.'; dlg.querySelector('#mg-vorname').focus(); return; }
     b.disabled=true; fehler.textContent='';
-    meinungGeben(mg.sterne, text, mg.wo, mg.stand).then(function(okay){
+    (stimme ? stimmeGeben(mg.sterne, text, mg.wo, vorname, mg.stimme) : meinungGeben(mg.sterne, text, mg.wo, mg.stand)).then(function(okay){
       if(okay!==true) throw new Error('abgelehnt');
       schreib('sj.meinung', {sterne:mg.sterne, zeit:Date.now()});
       dlg.innerHTML='<div class="kd-fertig"><div class="haken"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Danke!</h2><p class="unter" style="margin:0">Wir lesen jedes Feedback.</p></div>';

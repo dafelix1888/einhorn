@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "detektiv",
- "hinweis": "Detektiv-Schatzsuche (UNICORN-333, Teil 1 von UNICORN-325). Texte aus docs/detektiv/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=detektiv. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist leer, „digital“ überschreibt. Schnuffel hat noch keine eigene Stimme: Die Kommissarin sagt, was er sagt. Alle Stationen laufen mit einem Knopf; Team-Foto, Merken, Wahl und Kamera kommen mit UNICORN-335. Was die Kommissarin nach einer Station sagt, steht am Anfang vom nächsten Weg („seek“). Material: Suchwort und geschätzter Preis, Artikel und Feinschliff der Listen mit UNICORN-334, Bilder und Stimmen mit UNICORN-336.",
+ "hinweis": "Detektiv-Schatzsuche (UNICORN-333, Teil 1 von UNICORN-325). Texte aus docs/detektiv/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=detektiv. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist leer, „digital“ überschreibt. Schnuffel hat noch keine eigene Stimme: Die Kommissarin sagt, was er sagt. Team-Foto (Station 1 digital), Schnuffel bellt (2), Merken (3), Wahl (4), Schloss (5 digital), Blau finden (6 digital) und Kommissarin antippen (7) sind mit UNICORN-335 dazugekommen. Was die Kommissarin nach einer Station mit einem Knopf sagt, steht am Anfang vom nächsten Weg („seek“), nach einer Wahl in „after“. Material: Suchwort und geschätzter Preis, Artikel und Feinschliff der Listen mit UNICORN-334, Bilder und Stimmen mit UNICORN-336.",
  "titel": "Die Spur der Keksdiebe",
  "untertitel": "Ein Detektiv-Fall mit Lupe",
  "kurz": "Aus der Keksdose von Kommissarin Krümel fehlt alles. Die Spürnasen folgen Krümeln, finden einen Fingerabdruck und knacken einen Geheimcode. Am Ende wissen sie vor der Kommissarin, wer es war.",
@@ -60,15 +60,15 @@
    "st": {
     "1": {
      "wo": "Flur",
-     "task": "Im Flur liegen Kissen, das sind große Krümel. Alle schleichen daran entlang. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Am letzten Kissen liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen."
+     "task": "Im Flur liegen Kissen, das sind große Krümel. Alle schleichen daran entlang. Ein Kind tippt in der Lupe auf Schnuffel: Er bellt, und alle stehen still. Ist der Ton aus, ruft ein Kind „Wuff!“. So oft ihr mögt. Am letzten Kissen liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen."
     },
     "2": {
      "wo": "Kinderzimmer",
-     "task": "Alle schauen in die Lupe und zeigen die Linie mit dem Finger in der Luft. Wer mag, schaut seinen eigenen Finger an. Unten an der Tür liegt Keks 3, er kommt in die Dose. Dann „Es ist eine Schnecke!“ tippen."
+     "dann": "Wer mag, schaut seinen eigenen Finger an. Unten an der Tür liegt Keks 3, er kommt in die Dose. Dann „Keks gefunden!“ tippen."
     },
     "3": {
      "wo": "Küche",
-     "task": "Die Kinder tippen die drei Bilder an und machen jeden kurz nach: miauen, mit den Flügeln schlagen, kriechen. Dann gehen alle in Zeitlupe bis zur nächsten Tür. Dort liegt Keks 4, er kommt in die Dose. Dann „Wir gehen wie Schleich!“ tippen."
+     "dann": "Alle gehen in Zeitlupe bis zur nächsten Tür. Dort liegt Keks 4, er kommt in die Dose. Dann „Wir gehen wie Schleich!“ tippen."
     },
     "4": {
      "wo": "Wohnzimmer",
@@ -94,7 +94,8 @@
    "ort": { "typ": "start" },
    "planer": { "was": "Die Kommissarin stellt sich vor, ihre Keksdose ist leer. Detektiv-Prüfung, dann geht es den Krümeln nach.", "ort": "Vor eurer Haustür." },
    "digital": {
-    "task": "Detektiv-Prüfung: laut in die Luft schnuppern, mit den Händen eine Lupe vors Auge machen und einmal im Kreis schleichen. Danach „Prüfung bestanden, los!“ tippen, dann fliegt Keks 1 in die Dose in der Lupe."
+    "task": "Detektiv-Prüfung: laut in die Luft schnuppern, mit den Händen eine Lupe vors Auge machen und einmal im Kreis schleichen. Zeigt die Lupe „Team-Foto machen“: antippen, alle stellen sich unter die Detektiv-Mützen. Danach „Prüfung bestanden, los!“ tippen, dann fliegt Keks 1 in die Dose in der Lupe.",
+    "teamfoto": { "pic": "muetze", "go": "Team-Foto machen", "hinweis": "Alle unter eine Detektiv-Mütze!" }
    },
    "kauf": {}
   },
@@ -107,26 +108,28 @@
    "title": "Auf leisen Sohlen",
    "seek": "Ein Keks ist wieder da! Jetzt fehlen noch die anderen. Nase hoch, Lupe raus, weiter geht’s! Meine Lupe zeigt Krümel! Sie führen immer weiter. Der Dieb hatte es wohl gar nicht eilig.",
    "say": "Schleicht der Spur nach, ganz leise auf Zehenspitzen! Aber wenn Schnuffel bellt, bleibt ihr stehen wie eine Laterne. Wer wackelt, lacht einmal und schleicht weiter.",
-   "task": "Die Kreide-Punkte auf dem Gehweg sind Krümel. Alle schleichen ihnen nach. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Am letzten Krümel liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen.",
+   "task": "Die Kreide-Punkte auf dem Gehweg sind Krümel. Alle schleichen ihnen nach. Ein Kind tippt in der Lupe auf Schnuffel: Er bellt, und alle stehen still. Ist der Ton aus, ruft ein Kind „Wuff!“. So oft ihr mögt. Am letzten Krümel liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen.",
    "go": "Alle sind geschlichen",
+   "antippen": { "pic": "spur", "teile": 1, "ton": "wuff" },
    "ort": { "typ": "weg", "anteil": 0.16 },
    "ansage": "Die Krümelspur ist {an}.",
    "planer": {
-    "was": "Alle schleichen der Krümelspur nach. Ruft ein Kind „Wuff!“, stehen alle still. Am letzten Krümel liegt Keks 2.",
+    "was": "Alle schleichen der Krümelspur nach. Bellt Schnuffel in der Lupe, stehen alle still. Am letzten Krümel liegt Keks 2.",
     "ort": "Ein gerades Stück Gehweg mit Platz für eine Spur aus Kreide-Punkten.",
     "digital": {
-     "was": "Alle schleichen auf Zehenspitzen. Ruft ein Kind „Wuff!“, stehen alle still. Dann fliegt Keks 2 in die Dose in der Lupe.",
+     "was": "Alle schleichen auf Zehenspitzen. Bellt Schnuffel in der Lupe, stehen alle still. Dann fliegt Keks 2 in die Dose in der Lupe.",
      "ort": "Ein gerades Stück Gehweg mit Abstand zur Straße."
     },
     "offen": {
-     "was": "Alle schleichen auf Zehenspitzen. Ruft ein Kind „Wuff!“, stehen alle still. Danach gibt es Keks 2.",
+     "was": "Alle schleichen auf Zehenspitzen. Bellt Schnuffel in der Lupe, stehen alle still. Danach gibt es Keks 2.",
      "ort": "Ein gerades Stück Gehweg mit Abstand zur Straße."
     }
    },
    "digital": {
-    "task": "Die Lupe zeigt die Krümelspur. Alle schleichen auf dem Gehweg bis zum nächsten Baum oder zur nächsten Laterne. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Dann „Alle sind geschlichen“ tippen, Keks 2 fliegt in die Dose in der Lupe.",
+    "spuren": ["kruemelspur"],
+    "task": "Die Lupe zeigt die Krümelspur. Alle schleichen auf dem Gehweg bis zum nächsten Baum oder zur nächsten Laterne. Ein Kind tippt in der Lupe auf Schnuffel: Er bellt, und alle stehen still. Ist der Ton aus, ruft ein Kind „Wuff!“. So oft ihr mögt. Dann „Alle sind geschlichen“ tippen, Keks 2 fliegt in die Dose in der Lupe.",
     "c": {
-     "task": "Die Lupe zeigt die Krümelspur. Alle schleichen durch den Flur. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Dann „Alle sind geschlichen“ tippen, Keks 2 fliegt in die Dose in der Lupe."
+     "task": "Die Lupe zeigt die Krümelspur. Alle schleichen durch den Flur. Ein Kind tippt in der Lupe auf Schnuffel: Er bellt, und alle stehen still. Ist der Ton aus, ruft ein Kind „Wuff!“. So oft ihr mögt. Dann „Alle sind geschlichen“ tippen, Keks 2 fliegt in die Dose in der Lupe."
     }
    },
    "kauf": {}
@@ -134,24 +137,41 @@
   {
    "name": "Fingerabdruck",
    "wo": "An einem Baum oder Zaun",
-   "kind": "plain",
+   "kind": "wahl",
    "arc": "drei",
    "pic": "abdruck",
    "title": "Der Fingerabdruck",
    "seek": "Wer Kekse nimmt, hat klebrige Finger. Und klebrige Finger machen Abdrücke!",
    "say": "Da ist ein Fingerabdruck! Meine Lupe zeigt ihn euch, aber nur ganz kurz. Dann beschlägt sie. Schaut genau hin: Welche Linie hat er in der Mitte?",
-   "task": "Alle schauen in die Lupe und zeigen die Linie mit dem Finger in der Luft. Wer mag, schaut seinen eigenen Finger an. Unten am Baum oder Zaun liegt Keks 3, er kommt in die Dose. Dann „Es ist eine Schnecke!“ tippen.",
-   "go": "Es ist eine Schnecke!",
+   "namenOffen": true,
+   "frage": "Alle Kinder vor die Lupe holen. Schauen alle hin, „Abdruck zeigen“ tippen. Er ist 3 Sekunden zu sehen, dann beschlägt die Lupe.",
+   "frageWahl": "Ein Kind tippt auf die Linie, die sie gesehen haben. Vergessen? „Noch mal zeigen“ tippen.",
+   "merken": {
+    "sekunden": 3,
+    "decke": "beschlagen",
+    "zeigenGo": "Abdruck zeigen",
+    "nochmalGo": "Noch mal zeigen",
+    "vergleich": "Meine Lupe ist beschlagen! Welche Linie habt ihr gesehen? Tippt sie an."
+   },
+   "optionen": [
+    { "id": "welle", "name": "Welle", "nein": "Eine Welle? Hmm, das glaube ich nicht. Schaut noch mal genau!" },
+    { "id": "schnecke", "name": "Schnecke", "ja": true },
+    { "id": "herz", "name": "Herz", "nein": "Ein Herz? Wie schön! Aber das war es nicht. Schaut noch mal genau!" }
+   ],
+   "after": "Eine Schnecke! So eine habe ich doch schon mal gesehen. Nur wo?",
+   "go": "Keks gefunden!",
+   "dann": "Wer mag, schaut seinen eigenen Finger an. Unten am Baum oder Zaun liegt Keks 3, er kommt in die Dose. Dann „Keks gefunden!“ tippen.",
    "ort": { "typ": "zaun", "anteil": 0.32 },
    "ansage": "Der Fingerabdruck ist {an}.",
    "planer": {
-    "was": "Die Lupe zeigt einen Fingerabdruck mit einer Schnecken-Linie. Unten am Baum oder Zaun liegt Keks 3.",
+    "was": "Die Lupe zeigt kurz einen Fingerabdruck, dann beschlägt sie. Die Kinder tippen die richtige Linie an. Unten am Baum oder Zaun liegt Keks 3.",
     "ort": "Ein Baum oder ein Zaun, an dem ihr unten einen Keks hinlegen könnt.",
-    "digital": { "was": "Die Lupe zeigt einen Fingerabdruck mit einer Schnecken-Linie. Dann fliegt Keks 3 in die Dose in der Lupe.", "ort": "Eine ruhige Stelle am Weg." },
-    "offen": { "was": "Die Lupe zeigt einen Fingerabdruck mit einer Schnecken-Linie. Danach gibt es Keks 3.", "ort": "Eine ruhige Stelle am Weg." }
+    "digital": { "was": "Die Lupe zeigt kurz einen Fingerabdruck, dann beschlägt sie. Die Kinder tippen die richtige Linie an. Dann fliegt Keks 3 in die Dose in der Lupe.", "ort": "Eine ruhige Stelle am Weg." },
+    "offen": { "was": "Die Lupe zeigt kurz einen Fingerabdruck, dann beschlägt sie. Die Kinder tippen die richtige Linie an. Danach gibt es Keks 3.", "ort": "Eine ruhige Stelle am Weg." }
    },
    "digital": {
-    "task": "Alle schauen in die Lupe und zeigen die Linie mit dem Finger in der Luft. Wer mag, schaut seinen eigenen Finger an. Dann „Es ist eine Schnecke!“ tippen, Keks 3 fliegt in die Dose in der Lupe.",
+    "go": "Keks in die Dose!",
+    "dann": "Alle zeigen die Schnecke mit dem Finger in der Luft. Wer mag, schaut seinen eigenen Finger an. Dann „Keks in die Dose!“ tippen, Keks 3 fliegt in die Dose in der Lupe.",
     "a": { "wo": "Ruhige Stelle am Weg" }
    },
    "kauf": {}
@@ -159,31 +179,40 @@
   {
    "name": "Drei Verdächtige",
    "wo": "Wegkreuzung",
-   "kind": "plain",
+   "kind": "wahl",
    "arc": "vier",
    "pic": "verdaechtige",
    "title": "Drei Verdächtige",
-   "seek": "Eine Schnecke! So eine habe ich doch schon mal gesehen. Nur wo? Ich habe drei Verdächtige. Die nehmen wir jetzt ganz genau unter die Lupe!",
+   "seek": "Ich habe drei Verdächtige. Die nehmen wir jetzt ganz genau unter die Lupe!",
    "say": "Samtpfote, Glitzi und Schleich! Tippt jeden einmal an. War es einer von denen?",
-   "say2": "Samtpfote mag nur Fisch! Glitzi sammelt nur, was glänzt! Schleich wäre noch gar nicht bei der Dose! Alle drei sind unschuldig. Entschuldigung, ihr drei! Höchst verdächtig! Aber wer kann das nur sein? Schnuffel sagt: Wuff, wuff!",
-   "task": "Die Kinder tippen die drei Bilder an und machen jeden kurz nach: miauen, mit den Flügeln schlagen, kriechen. Dann gehen alle in Zeitlupe bis zur nächsten Ecke. Dort liegt Keks 4, er kommt in die Dose. Dann „Wir gehen wie Schleich!“ tippen.",
+   "namenOffen": true,
+   "frage": "Die Kinder tippen nacheinander die drei Verdächtigen an. Die Kommissarin sagt, warum sie es nicht waren, und alle machen sie kurz nach: miauen, mit den Flügeln schlagen, kriechen. Danach „Keiner von denen“ antippen.",
+   "alleZuerst": "Moment! Tippt erst alle drei Verdächtigen an.",
+   "optionen": [
+    { "id": "samtpfote", "name": "Samtpfote", "nein": "Samtpfote mag nur Fisch!" },
+    { "id": "glitzi", "name": "Glitzi", "nein": "Glitzi sammelt nur, was glänzt!" },
+    { "id": "schleich", "name": "Schleich", "nein": "Schleich wäre noch gar nicht bei der Dose!" },
+    { "id": "keiner", "name": "Keiner von denen", "ja": true }
+   ],
+   "after": "Alle drei sind unschuldig. Entschuldigung, ihr drei! Höchst verdächtig! Aber wer kann das nur sein? Schnuffel sagt: Wuff, wuff!",
    "go": "Wir gehen wie Schleich!",
+   "dann": "Alle gehen in Zeitlupe bis zur nächsten Ecke. Dort liegt Keks 4, er kommt in die Dose. Dann „Wir gehen wie Schleich!“ tippen.",
    "ort": { "typ": "weg", "anteil": 0.5 },
    "ansage": "Die drei Verdächtigen warten {an}.",
    "planer": {
-    "was": "In der Lupe stehen drei Verdächtige, aber keiner war es. Die Kinder machen sie nach und gehen in Zeitlupe. An der Ecke liegt Keks 4.",
+    "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an, hören, warum es keiner war, und machen sie nach. Dann gehen alle in Zeitlupe. An der Ecke liegt Keks 4.",
     "ort": "Eine Wegkreuzung mit einer Ecke, an die ihr einen Keks legt.",
     "digital": {
-     "was": "In der Lupe stehen drei Verdächtige, aber keiner war es. Die Kinder machen sie nach und gehen in Zeitlupe. Dann fliegt Keks 4 in die Dose in der Lupe.",
+     "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an, hören, warum es keiner war, und machen sie nach. Dann gehen alle in Zeitlupe. Dann fliegt Keks 4 in die Dose in der Lupe.",
      "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
     },
     "offen": {
-     "was": "In der Lupe stehen drei Verdächtige, aber keiner war es. Die Kinder machen sie nach und gehen in Zeitlupe. Danach gibt es Keks 4.",
+     "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an, hören, warum es keiner war, und machen sie nach. Dann gehen alle in Zeitlupe. Danach gibt es Keks 4.",
      "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
     }
    },
    "digital": {
-    "task": "Die Kinder tippen die drei Bilder an und machen jeden kurz nach: miauen, mit den Flügeln schlagen, kriechen. Dann gehen alle zehn Schritte in Zeitlupe. Dann „Wir gehen wie Schleich!“ tippen, Keks 4 fliegt in die Dose in der Lupe."
+    "dann": "Alle gehen zehn Schritte in Zeitlupe. Dann „Wir gehen wie Schleich!“ tippen, Keks 4 fliegt in die Dose in der Lupe."
    },
    "kauf": {}
   },
@@ -204,11 +233,12 @@
     "was": "Alle klatschen und stampfen den Geheimcode. Danach suchen sie Keks 5.",
     "ort": "Eine freie Wiese oder ein Platz mit Raum für alle.",
     "versteck": "Keks 5 unter Decke oder Laub",
-    "digital": { "was": "Alle klatschen und stampfen den Geheimcode. Dann fliegt Keks 5 in die Dose in der Lupe." },
+    "digital": { "was": "Alle klatschen und stampfen den Geheimcode, in der Lupe springt das Schloss auf. Dann fliegt Keks 5 in die Dose in der Lupe." },
     "offen": { "was": "Alle klatschen und stampfen den Geheimcode. Danach gibt es Keks 5." }
    },
    "digital": {
-    "task": "Alle machen den Code nach: klatschen, klatschen, stampfen. Erst langsam, dann schnell. Danach denkt sich das Geburtstagskind einen eigenen Code aus, und alle machen ihn nach. Dann „Code geknackt!“ tippen, Keks 5 fliegt in die Dose in der Lupe."
+    "antippen": { "pic": "schloss", "teile": 3 },
+    "task": "Alle machen den Code nach: klatschen, klatschen, stampfen. Erst langsam, dann schnell. Danach denkt sich das Geburtstagskind einen eigenen Code aus, und alle machen ihn nach. Ein Kind tippt im Takt auf die Lupe, bis das Schloss aufspringt. Jeder Takt gilt. Dann „Code geknackt!“ tippen, Keks 5 fliegt in die Dose in der Lupe."
    },
    "kauf": {}
   },
@@ -229,7 +259,7 @@
     "was": "Die Kinder finden einen blauen Wollfaden am Boden und folgen ihm. Am Ende liegt Keks 6.",
     "ort": "Eine ruhige Stelle an einer Hecke oder am Spielplatz. Der Faden liegt flach am Boden, nie gespannt.",
     "digital": {
-     "was": "Die Kinder suchen etwas Blaues in der Nähe und rufen „Beweis!“. Dann fliegt Keks 6 in die Dose in der Lupe.",
+     "was": "Die Kinder suchen etwas Blaues in der Nähe und rufen „Beweis!“, und ihr haltet die Lupe davor. Dann fliegt Keks 6 in die Dose in der Lupe.",
      "ort": "Eine ruhige Stelle, an der es bunt ist: eine Hecke oder ein Spielplatz."
     },
     "offen": {
@@ -238,7 +268,8 @@
     }
    },
    "digital": {
-    "task": "Die Kinder suchen irgendetwas Blaues in der Nähe. Sie zeigen darauf, ohne loszulaufen, und rufen „Beweis!“. Dann „Beweis gefunden“ tippen, Keks 6 fliegt in die Dose in der Lupe."
+    "fangen": { "farbe": "blau", "go": "Beweis gefunden" },
+    "task": "Die Kinder suchen irgendetwas Blaues in der Nähe. Sie zeigen darauf, ohne loszulaufen, und rufen „Beweis!“. Ein Erwachsener hält die Lupe davor, bis sich der Kreis füllt. Dann „Beweis gefunden“ tippen, das geht immer. Keks 6 fliegt in die Dose in der Lupe."
    },
    "kauf": {}
   },
@@ -260,8 +291,9 @@
      "title": "Wer war es?",
      "pic": "dieb",
      "say": "Meine Spürnasen, zeigt auf den Dieb!",
-     "go": "Du warst es!",
-     "dann": "Die Kinder zeigen auf die Kommissarin in der Lupe und rufen laut: „Du!“ Kommt niemand darauf: Schnuffel stupst sie im Bild an. Dann „Du warst es!“ tippen."
+     "go": "Was sagt sie dazu?",
+     "tippen": { "pic": "dieb", "teile": 1, "go": "Du warst es!", "teil": false },
+     "dann": "Die Kinder zeigen auf die Kommissarin in der Lupe und rufen laut: „Du!“ Ein Kind tippt sie an. Kommt niemand darauf: Schnuffel stupst sie im Bild an. Danach „Was sagt sie dazu?“ tippen."
     },
     {
      "title": "Im Schlaf gelaufen",
@@ -532,18 +564,18 @@
   },
   "w1": { "a": [["Tun", "Den Krümeln nach, ein Kind trägt die Dose"]], "c": [["Tun", "In den Flur gehen, ein Kind trägt die Dose"]] },
   "1.0": {
-   "a": [["Tun", "Schleichen, bei „Wuff!“ still stehen"], ["Finden", "Keks 2 am letzten Kreide-Punkt"], ["Weiter", "„Alle sind geschlichen“ tippen"]],
-   "c": [["Tun", "Schleichen, bei „Wuff!“ still stehen"], ["Finden", "Keks 2 am letzten Kissen"], ["Weiter", "„Alle sind geschlichen“ tippen"]]
+   "a": [["Tun", "Auf Schnuffel tippen: Er bellt, alle stehen still"], ["Finden", "Keks 2 am letzten Kreide-Punkt"], ["Weiter", "„Alle sind geschlichen“ tippen"]],
+   "c": [["Tun", "Auf Schnuffel tippen: Er bellt, alle stehen still"], ["Finden", "Keks 2 am letzten Kissen"], ["Weiter", "„Alle sind geschlichen“ tippen"]]
   },
   "w2": { "a": [["Tun", "Weiterlaufen, auf klebrige Finger achten"]] },
   "2.0": {
-   "a": [["Tun", "Die Linie in der Lupe ansehen"], ["Finden", "Keks 3 unten am Baum oder Zaun"], ["Weiter", "„Es ist eine Schnecke!“ tippen"]],
-   "c": [["Tun", "Die Linie in der Lupe ansehen"], ["Finden", "Keks 3 unten an der Tür"], ["Weiter", "„Es ist eine Schnecke!“ tippen"]]
+   "a": [["Finden", "Keks 3 unten am Baum oder Zaun"], ["Weiter", "„Keks gefunden!“ tippen"]],
+   "c": [["Finden", "Keks 3 unten an der Tür"], ["Weiter", "„Keks gefunden!“ tippen"]]
   },
   "w3": { "a": [["Tun", "Zur Wegkreuzung laufen"]], "c": [["Tun", "In die Küche gehen"]] },
   "3.0": {
-   "a": [["Tun", "Miauen, flattern, kriechen"], ["Tun", "In Zeitlupe zur nächsten Ecke"], ["Finden", "Keks 4 dort"], ["Weiter", "„Wir gehen wie Schleich!“ tippen"]],
-   "c": [["Tun", "Miauen, flattern, kriechen"], ["Tun", "In Zeitlupe zur nächsten Tür"], ["Finden", "Keks 4 dort"], ["Weiter", "„Wir gehen wie Schleich!“ tippen"]]
+   "a": [["Tun", "In Zeitlupe zur nächsten Ecke"], ["Finden", "Keks 4 dort"], ["Weiter", "„Wir gehen wie Schleich!“ tippen"]],
+   "c": [["Tun", "In Zeitlupe zur nächsten Tür"], ["Finden", "Keks 4 dort"], ["Weiter", "„Wir gehen wie Schleich!“ tippen"]]
   },
   "w4": { "a": [["Tun", "Weiterlaufen und einmal laut gähnen"]] },
   "4.0": {
@@ -554,7 +586,7 @@
   "5.0": { "a": [["Tun", "Dem blauen Wollfaden folgen"], ["Finden", "Keks 6 am Ende"], ["Tun", "Den Faden wieder mitnehmen"], ["Weiter", "„Beweis gefunden“ tippen"]] },
   "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
   "6.0": { "a": [["Tun", "Die vier Spuren ansehen"], ["Weiter", "„Wir wissen es!“ tippen"]] },
-  "6.1": { "a": [["Rufen", "„Du!“"], ["Tun", "Auf die Kommissarin zeigen"], ["Weiter", "„Du warst es!“ tippen"]] },
+  "6.1": { "a": [["Rufen", "„Du!“"], ["Tun", "Auf die Kommissarin tippen"], ["Weiter", "„Was sagt sie dazu?“ tippen"]] },
   "6.2": { "a": [["Weiter", "„Fall gelöst!“ tippen"]] },
   "6.3": { "a": [["Tun", "Alle lachen mit"], ["Weiter", "„Alle lachen mit“ tippen"]] },
   "ende": { "a": [["Finden", "Keks 7 und die eingepackten Kekse"], ["Tun", "Keks 7 in die Dose legen, die eingepackten Kekse teilen"]] },
@@ -594,32 +626,31 @@
      ]
     },
     "w1": { "a": [["Tun", "Den Krümeln nach"]], "c": [["Tun", "In den Flur gehen"]] },
-    "1.0": { "a": [["Tun", "Schleichen, bei „Wuff!“ still stehen"], ["Weiter", "„Alle sind geschlichen“ tippen"], ["Bekommen", "Keks 2 fliegt in die Dose in der Lupe"]] },
+    "1.0": { "a": [["Tun", "Auf Schnuffel tippen: Er bellt, alle stehen still"], ["Weiter", "„Alle sind geschlichen“ tippen"], ["Bekommen", "Keks 2 fliegt in die Dose in der Lupe"]] },
     "w2": { "a": [["Tun", "Weiterlaufen, auf klebrige Finger achten"]] },
-    "2.0": { "a": [["Tun", "Die Linie in der Lupe ansehen"], ["Weiter", "„Es ist eine Schnecke!“ tippen"], ["Bekommen", "Keks 3 fliegt in die Dose in der Lupe"]] },
+    "2.0": { "a": [["Tun", "Die Schnecke mit dem Finger in der Luft zeigen"], ["Weiter", "„Keks in die Dose!“ tippen"], ["Bekommen", "Keks 3 fliegt in die Dose in der Lupe"]] },
     "w3": { "a": [["Tun", "Zur Wegkreuzung laufen"]], "c": [["Tun", "In die Küche gehen"]] },
     "3.0": {
      "a": [
-      ["Tun", "Miauen, flattern, kriechen"],
       ["Tun", "Zehn Schritte in Zeitlupe"],
       ["Weiter", "„Wir gehen wie Schleich!“ tippen"],
       ["Bekommen", "Keks 4 fliegt in die Dose in der Lupe"]
      ]
     },
     "w4": { "a": [["Tun", "Weiterlaufen und einmal laut gähnen"]] },
-    "4.0": { "a": [["Tun", "Klatschen, klatschen, stampfen"], ["Weiter", "„Code geknackt!“ tippen"], ["Bekommen", "Keks 5 fliegt in die Dose in der Lupe"]] },
+    "4.0": { "a": [["Tun", "Klatschen, klatschen, stampfen"], ["Tun", "Dreimal auf die Lupe tippen: Das Schloss geht auf"], ["Weiter", "„Code geknackt!“ tippen"], ["Bekommen", "Keks 5 fliegt in die Dose in der Lupe"]] },
     "w5": { "a": [["Entdecken", "Was ist hier alles blau?"]] },
     "5.0": {
      "a": [
       ["Finden", "Irgendetwas Blaues in der Nähe"],
-      ["Tun", "Nur zeigen, nicht hinlaufen"],
+      ["Tun", "Nur zeigen, nicht hinlaufen. Lupe davor halten"],
       ["Weiter", "„Beweis gefunden“ tippen"],
       ["Bekommen", "Keks 6 fliegt in die Dose in der Lupe"]
      ]
     },
     "w6": { "a": [["Tun", "Zum letzten Ort laufen"]] },
     "6.0": { "a": [["Tun", "Die vier Spuren ansehen"], ["Weiter", "„Wir wissen es!“ tippen"]] },
-    "6.1": { "a": [["Rufen", "„Du!“"], ["Tun", "Auf die Kommissarin zeigen"], ["Weiter", "„Du warst es!“ tippen"]] },
+    "6.1": { "a": [["Rufen", "„Du!“"], ["Tun", "Auf die Kommissarin tippen"], ["Weiter", "„Was sagt sie dazu?“ tippen"]] },
     "6.2": { "a": [["Weiter", "„Fall gelöst!“ tippen"]] },
     "6.3": { "a": [["Tun", "Alle lachen mit"], ["Weiter", "„Alle lachen mit“ tippen"]] },
     "ende": {
