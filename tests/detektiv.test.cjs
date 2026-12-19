@@ -1,4 +1,4 @@
-// Detektiv-Schatzsuche „Die Spur der Keksdiebe“, Teil 1 (UNICORN-333): Tour mit 7 Stationen nur aus Inhalten.
+// Detektiv-Schatzsuche „Die Spur der Keksdiebe“, Teil 1 (UNICORN-333), Listen (UNICORN-334) und Aufgaben in der Lupe (UNICORN-335): Tour mit 7 Stationen nur aus Inhalten.
 // app/themen/detektiv/: Texte aus docs/detektiv/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme, noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; gesprochene Sätze wörtlich aus der Skizze und in „echt“ und „digital“ gleich; das Gerät heißt „Lupe“;
 // je Station „echt“ (Grundfassung, Block „kauf“ leer) und „digital“; Planer, Party, Startklar, Druck, Generalprobe und Tour
@@ -22,12 +22,14 @@ ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter===eintrag.alter && eintrag.alte
 ok(eintrag.titel===tour.titel && eintrag.untertitel===tour.untertitel && eintrag.kurz==='Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdruck und Geheimcode lösen die Spürnasen den Fall.', 'Themenliste: neuer Teaser-Text, Wort für Wort wie abgenommen');
 ok(!/im Schlaf|selbst|Schlafanzug/.test(JSON.stringify([eintrag, tour.kurz, tour.texte.einladung, tour.texte.einladungDruck, tour.texte.einladungChat])), 'Themenliste und Einladung verraten die Auflösung nicht');
 ok(tour.id==='detektiv' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.detektiv', 'tour.json: 7 Stationen, eigener Speicher');
-ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,plain,plain,plain,plain,finale', 'Teil 1: Station 7 finale, sonst ein Knopf (Merken, Wahl und Kamera: UNICORN-335)');
+ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Station 3 und 4 sind eine Wahl, Station 7 finale, sonst ein Knopf');
 ok(tour.spiel.geraet==='Lupe' && tour.spiel.geraetDer==='Die Lupe' && /Lupe/.test(tour.appName), 'Das Tablet heißt in der Geschichte „Lupe“');
 ok(!tour.stimmen.pakete && !tour.stimmen.datei, 'Keine Aufnahmen: Computerstimme');
 ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.every(f=>fs.existsSync(path.join(R,'app',f.bild))) && fs.existsSync(path.join(R,'app',eintrag.heldBild)), 'Figuren: eine Hauptfigur, jedes Bild ist da');
 const bilder=lies('app/themen/detektiv/bilder.js'), pics=tour.stationen.flatMap(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]);
 ok(pics.length===10 && new Set(pics).size===10 && pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
+const wahlPics=tour.stationen.flatMap(s=>(s.optionen||[]).map(o=>o.id)), extraPics=['muetze','kruemelspur','beschlagen'];
+ok(wahlPics.length===7 && wahlPics.concat(extraPics).every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)) && /\bschloss:function\(n, m\)/.test(bilder), 'Bilder zum Antippen, Mütze, Krümel, beschlagene Lupe und Schloss stehen in bilder.js');
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/detektiv/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
 ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen|Kringel|Pirat|Fernrohr|Spiegel|Zauberbuch|Knochenfeld|Dodo|Einkaufsliste|Bastelliste|Tablet oder Handy|\bHandy\b/.test(alles), 'Keine alten Wörter, nichts aus anderen Themen');
 ok(!/\b(dem|den|das|ein|einem|einen|mein|meinem|meinen|ihn|ihm) Lupe\b/.test(alles), '„Lupe“ ist weiblich: kein falscher Artikel im Text');
@@ -36,7 +38,7 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
 
 // 1b. Gesprochene Sätze: wörtlich aus der Skizze, ohne Ziffern
 {
-  const sprich=s=>[s.seek, s.say, s.say2].concat((s.steps||[]).map(x=>x.say));
+  const sprich=s=>[s.seek, s.say, s.say2, s.after, s.alleZuerst, (s.merken||{}).vergleich].concat((s.optionen||[]).map(o=>o.nein), (s.steps||[]).map(x=>x.say));
   const gesprochen=tour.stationen.flatMap(sprich).concat(Object.values(tour.texte)).filter(Boolean).join(' ');
   ok(!/\d/.test(gesprochen), 'Keine Ziffer in den gesprochenen Sätzen');
   const skizze=lies('docs/detektiv/drehbuch-skizze.md').split('## Die 7 Stationen')[1].split('## Material je Variante')[0];
@@ -49,7 +51,7 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
 // 1c. Zwei Fassungen je Station, draußen und drinnen
 {
   const m=tour.material, w=m.woerter, D=m.digital, K=m.kauf, uIds=new Set(tour.utensilien.map(u=>u.id));
-  const text=(mat, ort)=>tour.stationen.map((s,i)=>{ const e=Object.assign({}, Party.fassung({thema:'detektiv', material:mat}, tour, i, ort)); ['digital','kauf','planer','ort','pic','arc','kind','material','ohne'].forEach(k=>delete e[k]); return JSON.stringify(e); }).join('\n');
+  const text=(mat, ort)=>tour.stationen.map((s,i)=>{ const e=Object.assign({}, Party.fassung({thema:'detektiv', material:mat}, tour, i, ort)); ['digital','kauf','planer','ort','pic','arc','kind','material','ohne'].forEach(k=>delete e[k]); if(e.merken){ e.merken=Object.assign({}, e.merken); delete e.merken.decke; } return JSON.stringify(e);  /* „decke“ ist hier ein Bildname */ }).join('\n');
   const ding=new RegExp(w.utensil.join('|'), 'i'), basteln=new RegExp(w.basteln.join('|'), 'i'), nichtKauf=new RegExp(w.nichtKauf.join('|'), 'i'), liegt=/\bliegt Keks|kommt in die Dose/;
   ok(m.an===true && D && K && m.gemischt && tour.stationen.every(s=>s.digital && s.kauf), 'Varianten: digital, kauf und gemischt, an jeder Station');
   for(const ort of ['a','c']){
@@ -77,7 +79,7 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
 {
   const m=tour.material, D=m.digital, K=m.kauf, vb=tour.vorbereitung, KEKS='7 Spiel-Kekse';
   ok(['a','c'].every(o=>{ const z=vb.liste[o].vorher; return z.some(e=>/Allergien fragen: Nuss, Milch, Ei, Weizen/.test(e.x)) && z.some(e=>/ohne Kleinteile, nicht zum Essen/.test(e.x)) && vb.liste[o].stationen[5].d.some(e=>/flach auf den Boden legen, nie spannen/.test(e.x)); }), 'Packliste: Hinweise auf Allergien, Kleinteile und den flachen Faden');
-  ok(vb.liste.a.stationen[2].d[0].x==='Keks 3 unten an Baum oder Zaun legen' && /Unten am Baum oder Zaun liegt Keks 3/.test(tour.stationen[2].task), 'Station 3: Der Spiel-Keks liegt unten am Baum oder Zaun');
+  ok(vb.liste.a.stationen[2].d[0].x==='Keks 3 unten an Baum oder Zaun legen' && /Unten am Baum oder Zaun liegt Keks 3/.test(tour.stationen[2].dann), 'Station 3: Der Spiel-Keks liegt unten am Baum oder Zaun');
   ok(!/(auf den|auf dem) Weg\b/.test(JSON.stringify([tour.stationen[1].task, vb, K])), 'Station 2: Kreide auf den Gehweg, nie „auf den Weg“');
   ok(/Allergien/.test(JSON.stringify(D.haus)), 'digital: auch beim Tipp „etwas Süßes“ der Hinweis auf Allergien');
   ok(K.dinge.every(d=>{ const n=vb.noetig.find(x=>x.x===d.x); return n && n.wofuer===d.wofuer && JSON.stringify(n.nur||null)===JSON.stringify(d.nur||null) && ((d.u||[]).length || d.haus===true); }), 'echt: „dinge“ sind die nötigen Dinge der Grundfassung, Wort für Wort');
@@ -151,7 +153,9 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
       const da=sel=>q.locator(sel).first().isVisible().catch(()=>false);
       if(await da('#btn-pop')) await q.click('#btn-pop');
       else if(s.ph==='seek') await q.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); if(b) b.click(); });
+      else if(await da('#choices .choice:not(.falsch)') && s.st===0) await q.locator('#choices .choice:not(.falsch)').first().click();   // Station 3 und 4: der Reihe nach antippen
       else if(await da('#btn-main')) await q.click('#btn-main');
+      else if(await q.evaluate(()=>__zs.state().spur==='zeigen')) await q.waitForTimeout(600);   // der Abdruck ist kurz zu sehen
       else break;
       await q.waitForTimeout(300);
     }
@@ -172,6 +176,65 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
       ok(/Keks 2 fliegt in die Dose in der Lupe/.test(r.text) && !/Kreide|Kissen|Sticker|Wollfaden|Spiel-Keks/.test(r.text.replace(/Draußen[^\n]*|Drinnen[^\n]*/g,'')), name+': Aufgaben ohne Utensil, die Kekse fliegen in die Dose in der Lupe');
       ok(/Füllt die Keksdose!/.test(r.text) && /Euer Detektiv-Ausweis!/.test(r.text), name+': am Schluss die Dose füllen, dann der Detektiv-Ausweis');
     } else ok(/liegt Keks 2/.test(r.text) && (v==='c' ? /Im Flur liegen Kissen/ : /Kreide-Punkte/).test(r.text) && /blauer Wollfaden/.test(r.text), name+': Aufgaben mit den echten Dingen');
+  }
+
+  // 4. Aufgaben in der Lupe (UNICORN-335)
+  {
+    const st=tour.stationen, [s1,s2,s3,s4,s5,s6,s7]=st, d=i=>st[i].digital;
+    ok(d(0).teamfoto && !s1.teamfoto && d(1).spuren.join()==='kruemelspur' && !s2.spuren && d(4).antippen.pic==='schloss' && !s5.antippen && d(5).fangen.farbe==='blau' && !s6.fangen, 'Team-Foto, Krümel auf dem Weg, Schloss und Blau finden stehen nur in „digital“');
+    ok(s2.antippen.ton==='wuff' && /Ist der Ton aus, ruft ein Kind „Wuff!“/.test(s2.task) && /das geht immer/.test(d(5).task) && d(5).fangen.go===s6.go, 'Station 2 geht auch ohne Ton, Station 6 auch ohne Kamera');
+    ok(s3.merken.sekunden===3 && s3.merken.decke==='beschlagen' && !s3.merken.malen && s3.optionen.filter(o=>o.ja).map(o=>o.id).join()==='schnecke' && !s3.task, 'Station 3: 3 Sekunden merken, dann beschlägt die Lupe, richtig ist die Schnecke');
+    ok(s4.alleZuerst && s4.optionen.map(o=>o.id).join()==='samtpfote,glitzi,schleich,keiner' && s4.optionen.slice(0,3).every(o=>o.nein && !o.ja) && s4.optionen[3].ja && !s4.task && !s4.say2, 'Station 4: drei Verdächtige mit je einem Satz, richtig ist „Keiner von denen“');
+    ok(s7.steps[1].tippen.pic==='dieb' && s7.steps[1].tippen.teile===1 && s7.steps[1].tippen.teil===false, 'Station 7: ein Tipp auf die Kommissarin');
+    const auf=async (mat, zustand, kamera)=>{ const q=await neu();
+      await q.addInitScript(k=>{ try{ SpeechSynthesis.prototype.speak=function(u){ setTimeout(()=>{ if(u.onend) u.onend(); }, 30); }; SpeechSynthesis.prototype.cancel=function(){}; }catch(e){}
+        try{ if(!k) Object.defineProperty(navigator,'mediaDevices',{value:undefined,configurable:true}); }catch(e){} }, !!kamera);
+      await q.goto(B+'recht.js');
+      await q.evaluate(([pl, sp, mat, zu])=>{ localStorage.clear(); localStorage.setItem('sj.plan.detektiv', JSON.stringify(pl));
+        if(mat) localStorage.setItem('sj.party.detektiv', JSON.stringify({thema:'detektiv', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00', material:mat}));
+        localStorage.setItem(sp+'.v1', JSON.stringify(Object.assign({points:pl.stationen.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', step:0, phase:'scene'}, zu))); }, [PLAN, tour.speicher, mat, zustand]);
+      await q.goto(B+'spiel.html?thema=detektiv'); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(900); return q; };
+    const lage=q=>q.evaluate(()=>{ const s=__zs.state(), k=document.getElementById('btn-main'), ch=document.getElementById('choices'), c=ch.hidden ? [] : [...ch.querySelectorAll('.choice')], mp=document.getElementById('mirror-pic'), neb=mp.querySelector('.spur-nebel svg');
+      return {idx:s.idx, step:s.step, spur:s.spur||'', main:k.hidden ? '' : k.textContent.trim(), say:document.getElementById('scene-say').textContent, text:document.body.innerText, wahl:c.map(x=>x.getAttribute('data-id')).join(), klein:c.length ? Math.min(...c.map(x=>Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))) : 0,
+        bild:(mp.querySelector(':scope > svg')||{getAttribute:()=>''}).getAttribute('aria-label')||'', decke:!!neb && mp.classList.contains('nebel') && neb.getAttribute('aria-label')==='Beschlagene Lupe', wuff:!!mp.querySelector('.wuff'), ant:__zs.spiegel().antippen, quer:document.documentElement.scrollWidth>innerWidth}; });
+    const foto=async (q, n)=>{ if(process.env.BILDER) await q.screenshot({path:path.join(process.env.BILDER, n+'.png')}); };
+    for(const mat of ['','digital']){
+      const n=mat||'echt';
+      let q=await auf(mat, {idx:2}), l=await lage(q);
+      ok(l.main==='Abdruck zeigen' && l.decke && !l.wahl, 'Station 3 '+n+': erst ist die Lupe beschlagen, Knopf „Abdruck zeigen“');
+      await q.click('#btn-main'); await q.waitForTimeout(300); l=await lage(q);
+      ok(l.spur==='zeigen' && !l.decke && /Schnecken-Linie/.test(l.bild), 'Station 3 '+n+': der Abdruck ist zu sehen');
+      await q.waitForFunction(()=>__zs.state().spur==='wahl', null, {timeout:6000}).catch(()=>{}); await q.waitForTimeout(1600); l=await lage(q); await foto(q, 's3-'+n);
+      ok(l.decke && l.wahl==='welle,schnecke,herz' && l.klein>=44 && !l.quer && /beschlagen/.test(l.say), 'Station 3 '+n+': die Lupe beschlägt, dann Welle, Schnecke und Herz zum Antippen');
+      await q.click('#choices [data-id="herz"]'); await q.waitForTimeout(200); l=await lage(q); ok(l.step===0 && /Ein Herz\?/.test(l.say), 'Station 3 '+n+': falsche Linie, die Kommissarin sagt etwas dazu');
+      await q.click('#choices [data-spur-nochmal]'); await q.waitForTimeout(300); ok((await lage(q)).spur==='zeigen', 'Station 3 '+n+': „Noch mal zeigen“ zeigt den Abdruck wieder');
+      await q.waitForFunction(()=>__zs.state().spur==='wahl', null, {timeout:6000}).catch(()=>{});
+      await q.click('#choices [data-id="schnecke"]'); await q.waitForTimeout(300); l=await lage(q);
+      ok(l.step===1 && /^Eine Schnecke!/.test(l.say) && (mat ? l.main==='Keks in die Dose!' && /Keks 3 fliegt/.test(l.text) : l.main==='Keks gefunden!' && /liegt Keks 3/.test(l.text)), 'Station 3 '+n+': richtig, weiter mit „'+l.main+'“');
+      await q.context().close();
+      q=await auf(mat, {idx:3}); l=await lage(q); await foto(q, 's4-'+n);
+      ok(l.wahl==='samtpfote,glitzi,schleich,keiner' && !l.main && l.klein>=44 && !l.quer, 'Station 4 '+n+': drei Verdächtige und „Keiner von denen“ zum Antippen');
+      await q.click('#choices [data-id="keiner"]'); await q.waitForTimeout(200); l=await lage(q); ok(l.step===0 && /erst alle drei/.test(l.say), 'Station 4 '+n+': „Keiner“ geht erst, wenn alle drei angetippt sind');
+      for(const o of s4.optionen.slice(0,3)){ await q.click('#choices [data-id="'+o.id+'"]'); await q.waitForTimeout(150); l=await lage(q); ok(l.say===o.nein, 'Station 4 '+n+': '+o.nein); }
+      await q.click('#choices [data-id="keiner"]'); await q.waitForTimeout(300); l=await lage(q);
+      ok(l.step===1 && l.main==='Wir gehen wie Schleich!' && /Alle drei sind unschuldig/.test(l.say) && (mat ? /Keks 4 fliegt/ : /liegt Keks 4/).test(l.text), 'Station 4 '+n+': alle drei sind unschuldig, weiter mit „Wir gehen wie Schleich!“');
+      await q.context().close();
+      q=await auf(mat, {idx:1}); await q.click('#mirror'); await q.waitForTimeout(100); l=await lage(q); await foto(q, 's2-'+n);
+      ok(l.wuff && l.main==='Alle sind geschlichen', 'Station 2 '+n+': Tipp auf Schnuffel, er bellt, der Knopf bleibt da');
+      await q.waitForTimeout(1100); l=await lage(q); await q.click('#mirror'); await q.waitForTimeout(100); ok(!l.wuff && (await lage(q)).wuff && l.idx===1, 'Station 2 '+n+': danach ist er still und bellt beim nächsten Tipp wieder');
+      await q.context().close();
+      q=await auf(mat, {idx:6, step:1}); l=await lage(q); await foto(q, 's7-'+n); ok(l.main==='Du warst es!', 'Station 7 '+n+': erst auf die Kommissarin tippen');
+      await q.click('#mirror'); await q.waitForTimeout(300); l=await lage(q); ok(l.step===1 && l.main==='Was sagt sie dazu?' && await q.evaluate(()=>!__zs.boegen().sieben), 'Station 7 '+n+': ein Tipp genügt, der siebte Keks kommt erst am Schluss');
+      await q.click('#btn-main'); await q.waitForTimeout(300); l=await lage(q); ok(l.step===2 && /im Schlaf gelaufen/.test(l.say), 'Station 7 '+n+': dann kommt die Auflösung');
+      await q.context().close();
+    }
+    let q=await auf('digital', {idx:4}), l=await lage(q); ok(/Schloss ist zu/.test(l.bild) && l.main==='Code geknackt!', 'Station 5 digital: das Schloss ist zu, der Knopf geht immer');
+    for(let i=0;i<4;i++){ await q.click('#mirror'); await q.waitForTimeout(80); } l=await lage(q); await foto(q, 's5-digital'); ok(/Schloss ist offen/.test(l.bild) && l.ant===3 && l.idx===4, 'Station 5 digital: nach drei Tipps springt es auf, mehr Tipps schaden nicht');
+    await q.click('#btn-main'); await q.waitForTimeout(300); ok((await lage(q)).idx===5, 'Station 5 digital: weiter zu Station 6'); await q.context().close();
+    q=await auf('', {idx:4}); ok((await lage(q)).ant===-1, 'Station 5 echt: kein Schloss in der Lupe'); await q.context().close();
+    q=await auf('digital', {idx:5}); l=await lage(q); ok(await q.evaluate(()=>__zs.spiegel().fangen) && l.main==='Beweis gefunden' && /blauer Faden/.test(l.bild), 'Station 6 digital ohne Kamera: Bild und Knopf „Beweis gefunden“ sind da');
+    await q.click('#btn-main'); await q.waitForTimeout(300); ok((await lage(q)).idx===6, 'Station 6 digital ohne Kamera: es geht weiter'); await q.context().close();
+    q=await auf('digital', {idx:1, phase:'seek'}); ok(await q.evaluate(()=>__zs.spiegel().spuren), 'Auf dem Weg zu Station 2 liegen in „digital“ Krümel in der Lupe'); await q.context().close();
   }
   ok(!pf.length, 'Keine Seitenfehler und keine fehlenden Dateien'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);

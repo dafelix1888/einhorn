@@ -1,7 +1,7 @@
 // Feedback zur App (UNICORN-30): 1 bis 5 Sterne und freier Text, gegen ein nachgebautes Supabase
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'), fs=require('fs'), path=require('path');
 const S='https://test.supabase.co', B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
-const meinungen=[]; let serverKaputt=false;
+const meinungen=[], stimmen=[]; let serverKaputt=false, gefeiert=[], gefragt=0;
 async function mock(route){
   const req=route.request(), u=new URL(req.url()), body=req.postData()?JSON.parse(req.postData()):null;
   const j=(s,o)=>route.fulfill({status:s, contentType:'application/json', body:o===undefined?'':JSON.stringify(o)});
@@ -9,6 +9,13 @@ async function mock(route){
     if(serverKaputt) return j(500,{message:'kaputt'});
     if(!(body.p_sterne>=1 && body.p_sterne<=5)) return j(200,false);
     meinungen.push(body); return j(200,true);
+  }
+  // Elternstimmen (UNICORN-320): wie server/supabase.sql nur mit Anmeldung und nach dem Partytag
+  if(/^\/rest\/v1\/rpc\/stimme_/.test(u.pathname)){
+    if(req.headers().authorization!=='Bearer zugang') return j(401,{message:'permission denied'});
+    if(/moeglich$/.test(u.pathname)){ gefragt++; return gefeiert===null ? j(404,{message:'fehlt'}) : j(200,gefeiert); }
+    if(!(gefeiert||[]).includes(body.p_thema) || !body.p_vorname || !body.p_text) return j(200,false);
+    stimmen.push(body); return j(200,true);
   }
   return j(401,{message:'permission denied'});
 }
@@ -80,6 +87,44 @@ const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
   pruefe(await o.locator('.meinung-karte').count()===0, 'Ohne Server: keine Feedback-Karte');
   // Ohne Server ist der Konto-Knopf der Kopfzeile ausgeblendet (UNICORN-176), damit gibt es auch dort keinen Weg zum Feedback
   pruefe(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && await o.locator('[data-mb="meinung"]').count()===0, 'Ohne Server: kein Konto-Knopf, kein Feedback-Einstieg');
+
+  // Elternstimmen (UNICORN-320, LEG-12): Häkchen nur angemeldet und nach dem Partytag, nie vorausgewählt, erst mit Text
+  const e=await geraet(); await e.setViewportSize({width:390,height:844}); await e.goto(B+'index.html');
+  const auf=async()=>{ if(await e.locator('.kd-fertig').count()) await e.waitForTimeout(1700);   // schließt von selbst
+    await e.evaluate(()=>new Promise(r=>{ const d=document.querySelector('dialog.konto-dlg[open]'); if(d) d.close(); setTimeout(r,60); })); await e.evaluate(()=>Konto.bereich('piraten')); const vor=gefragt; await e.click('[data-mb="meinung"]'); await e.waitForSelector('.mg');
+    if(await e.evaluate(()=>!!localStorage.getItem('sj.konto'))) for(let i=0;i<40 && gefragt===vor;i++) await e.waitForTimeout(50); await e.waitForTimeout(150); await e.click('.mg-sterne [data-stern="5"]'); await e.fill('#mg-text','Das war ein toller Tag.'); };
+  const haken=()=>e.locator('#mg-ja:visible').count();
+  await auf(); pruefe(await haken()===0 && gefragt===0, 'Ohne Anmeldung: kein Häkchen, keine Anfrage');
+  await e.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'zugang', refresh_token:'r', ablauf:Date.now()+36e5, email:'a@example.org', id:'u1'})));
+  await auf(); pruefe(await haken()===0 && gefragt===1, 'Angemeldet vor dem Partytag: kein Häkchen');
+  gefeiert=null; await auf(); pruefe(await haken()===0, 'Server kennt die Elternstimmen noch nicht: Feedback wie bisher');
+  gefeiert=['piraten']; await auf(); await e.fill('#mg-text','  ');
+  pruefe(await haken()===0, 'Ohne Text kein Häkchen'); await e.fill('#mg-text','Das war ein toller Tag.');
+  pruefe(await haken()===1 && !(await e.isChecked('#mg-ja')) && !(await e.isVisible('#mg-vorname')), 'Mit Text: Häkchen da, nicht vorausgewählt, noch kein Vorname');
+  pruefe((await e.innerText('.mg-ja')).trim()==='Ja, ihr dürft meinen Text mit meinem Vornamen und unserem Abenteuer öffentlich auf schatzweg.de zeigen. Ihr dürft ihn kürzen, aber nicht ändern. Das ist freiwillig, und ich kann es jederzeit per Mail an hallo@schatzweg.de widerrufen. Mehr dazu: Datenschutz', 'Wortlaut des Häkchens wie in LEG-12');
+  const vorher320=meinungen.length; await e.click('[data-mg="senden"]'); await e.waitForSelector('.kd-fertig');
+  pruefe(meinungen.length===vorher320+1 && stimmen.length===0 && Object.keys(meinungen[vorher320]).sort().join(',')==='p_stand,p_sterne,p_text,p_wo', 'Ohne Häkchen wird genau das gespeichert, was bisher gespeichert wurde');
+  await auf(); await e.check('#mg-ja');
+  pruefe(await e.isVisible('#mg-vorname') && /Mit eurem Vornamen/.test(await e.innerText('.mg-klein')), 'Mit Häkchen: Feld für den Vornamen, Hinweis passt');
+  pruefe(await e.evaluate(()=>{ const d=document.querySelector('dialog.konto-dlg'); return d.scrollWidth<=d.clientWidth && document.documentElement.scrollWidth<=innerWidth && [...d.querySelectorAll('.mg *')].every(x=>{ const r=x.getBoundingClientRect(); return !r.width || (r.left>=0 && r.right<=innerWidth); }); }), '390 px: nichts ragt heraus');
+  if(process.env.BILD) await e.screenshot({path:process.env.BILD});
+  await e.click('[data-mg="senden"]');
+  pruefe(/Vornamen/.test(await e.innerText('.mg .fehler')) && stimmen.length===0 && await e.inputValue('#mg-text')==='Das war ein toller Tag.' && await e.isChecked('#mg-ja'), 'Ohne Vorname: kurzer Hinweis, nichts geht verloren');
+  await e.fill('#mg-vorname',' Anna '); gefeiert=[]; await e.click('[data-mg="senden"]'); await e.waitForFunction(()=>/nicht geklappt/.test(document.querySelector('.mg .fehler').textContent));
+  pruefe(stimmen.length===0 && await e.inputValue('#mg-vorname')===' Anna ', 'Server lehnt ab: Meldung, Eingaben bleiben');
+  gefeiert=['piraten']; await e.click('[data-mg="senden"]'); await e.waitForSelector('.kd-fertig');
+  pruefe(JSON.stringify(stimmen)===JSON.stringify([{p_sterne:5, p_text:'Das war ein toller Tag.', p_wo:'bereich', p_vorname:'Anna', p_thema:'piraten', p_wortlaut:'2026-12-18'}]) && meinungen.length===vorher320+1, 'Mit Häkchen: Vorname, Abenteuer und Fassung, keine Party und kein Konto');
+
+  // Server-Teil und Datenschutz
+  const lies=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8'), sql=lies('server/supabase.sql');
+  const geben=sql.slice(sql.indexOf('function public.stimme_geben'), sql.indexOf('view public.elternstimmen')), moeglich=sql.slice(sql.indexOf('function public.stimme_moeglich'), sql.indexOf('function public.stimme_geben'));
+  pruefe(/owner = auth\.uid\(\) and datum < \(now\(\) at time zone 'Europe\/Berlin'\)::date/.test(moeglich) && /auth\.uid\(\) is null or not \(coalesce\(p_thema,''\) = any\(public\.stimme_moeglich\(\)\)\) then return false/.test(geben), 'Server prüft Anmeldung und Partytag beim Speichern selbst');
+  pruefe([moeglich,geben].every(t=>/from public, anon;/.test(t) && /to authenticated;/.test(t) && !/to anon/.test(t)), 'Zustimmen geht am Server nur angemeldet');
+  pruefe(/revoke all on public\.elternstimmen from public, anon, authenticated;/.test(sql) && /revoke all on public\.meinungen from anon, authenticated;/.test(sql), 'Vorname und Zustimmung sind von außen nicht lesbar');
+  pruefe(/'alte-meinungen', '[^']+', \$c\$delete from public\.meinungen where erstellt < now\(\) - interval '365 days' and zugestimmt is null\$c\$/.test(sql), 'Lösch-Job lässt Stimmen mit Zustimmung stehen');
+  const fassung=(lies('app/konto.js').match(/STIMME_FASSUNG='([^']+)'/)||[])[1];
+  pruefe(geben.includes("p_wortlaut is distinct from '"+fassung+"'"), 'App und Server nutzen dieselbe Fassung des Wortlauts');
+  pruefe(/<p id="elternstimmen">Setzt ihr beim Feedback das Häkchen/.test(lies('app/datenschutz.html')), 'Datenschutz hat den Absatz, auf den das Häkchen verlinkt');
 
   pruefe(errs.length===0, 'keine Seitenfehler '+errs.join(' | '));
   console.log(fehler?fehler+' FEHLER':'ALLES OK'); await b.close(); process.exit(fehler?1:0);

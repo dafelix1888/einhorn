@@ -1542,6 +1542,31 @@ function tippBild(){                     // die Bögen, die noch im Spiegel lieg
   });
   return out+'</div>';
 }
+// „Antippen“ an einer Station mit einem Knopf (`plain`: antippen {pic, teile, ton}, UNICORN-335, Detektiv): `PIC[pic](n, teile)` zeichnet das
+// Bild nach n Tipps auf das Gerät. `ton: "wuff"`: ein Bellen je Tipp, so oft die Kinder mögen. Ein Extra, der Knopf der Station geht immer.
+var antN=0, antOrt='', antUhr=null;
+function antippen(){ if(state.phase!=='scene') return null; var st=mech(); return st && st.kind==='plain' && st.antippen && PIC[st.antippen.pic] ? st.antippen : null; }
+function antZahl(){ return antOrt===KEY+state.idx ? antN : 0; }
+function antTipp(){
+  var a=antippen(); if(!a) return;
+  var m=a.teile||1, n=antZahl(); clearTimeout(antUhr);
+  if(!a.ton && n>=m) return;                           // schon offen
+  tonAn(); antOrt=KEY+state.idx; antN=Math.min(m, n+1);
+  if(a.ton==='wuff'){ wuff(); antUhr=setTimeout(function(){ antN=0; if(antippen()===a) render(); }, 900); }
+  else klang(antN>=m ? KLANG_ZAUBER : [523+antN*130]);
+  render();
+}
+function wuff(){                         // zwei kurze Beller, ohne Aufnahme
+  if(!actx) return;
+  try{
+    [0,.24].forEach(function(v){
+      var t=actx.currentTime+.02+v, o=actx.createOscillator(), f=actx.createBiquadFilter(), g=actx.createGain();
+      o.type='sawtooth'; o.frequency.setValueAtTime(330,t); o.frequency.exponentialRampToValueAtTime(130,t+.15); f.type='lowpass'; f.frequency.value=900;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.3,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.17);
+      o.connect(f); f.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+.2);
+    });
+  }catch(e){}
+}
 // „Fliegen“ (Station: fliegen true, oder nach dem Antippen): Die neuen Bögen fliegen sichtbar in den Spiegel.
 var flugKey='', flugSeit=0;
 function flugHier(){ if(state.phase!=='scene') return false; var st=mech(); return !!st && ((!!st.fliegen && (st.kind==='wahl' || st.kind==='recolor') && state.step>=1 && !fangOffen()) || (tippFertig() && !tippEigen())); }
@@ -2398,7 +2423,7 @@ function konfSchritt(){
 }
 
 /* ---------- Ablauf ---------- */
-function aufwecken(){ tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); klang(KLANG_DA); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
+function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); klang(KLANG_DA); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
 var ankunft=false, ankunftT=null, wartet=false, wartetSeit=0, popTimer=null, ankunftPerGps=false;
 function popAus(){ if(popTimer){ clearInterval(popTimer); popTimer=null; } $('pop-seit').textContent=''; }   // wartet: angekommen, Kinder sammeln sich, Station öffnet erst auf „Weiter“
 function ankommen(modus){               // drei Sekunden blinken, dann das Pop mit „Weiter“
@@ -2792,7 +2817,7 @@ function render(keepPic){
   else if(ph==='end'){ var bu=bunt(), ur=urkundeDa(); title=(bu && buntOffen() && bu.titel) || (ur && urkunde().titel) || endeTitel(); pic=ur ? urkundeBild() : bu ? PIC[bu.pic](buntZahl(), buntTeile()) : endeBild() ? PIC[SPIEL.endeBild]() : PIC.figur(); tap=buntOffen(); }
   else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : HEIM_TITEL; pic = state.step>=1 ? PIC.figur() : ''; }
   else if(ph==='seek'){ title='Folgt der Spur!'; }
-  else if(st.kind==='plain'){ var fp=findSchritt(), mp0=mech().pic; title=st.title; pic=fp && !findOffen() ? PIC[fp.pic]() : PIC[fp && PIC[mp0] ? mp0 : st.pic](); }   // Bild der Variante nur beim Finden (UNICORN-282)
+  else if(st.kind==='plain'){ var fp=findSchritt(), mp0=mech().pic; title=st.title; pic=fp && !findOffen() ? PIC[fp.pic]() : PIC[fp && PIC[mp0] ? mp0 : st.pic](); var ap=antippen(); if(ap){ pic=PIC[ap.pic](antZahl(), ap.teile||1); tap=true; } }   // Bild der Variante nur beim Finden (UNICORN-282)
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic = fang() && !fangOffen() ? bogenSVG(found,null,'bogen-gross') : PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
   else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : flugHier() ? bogenSVG(found,null,'bogen-gross') : st.pic && PIC[st.pic] ? PIC[st.pic]() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne ? PIC.sonne(css('--gelb')) : PIC.figur(); }   // Bild der Station aus dem Thema (UNICORN-256)
   else { var sp=st.steps[state.step], fi=findSchritt(); title=sp.title; tap=tippOffen(); var te=tippEigen(); pic = te ? PIC[te.pic](tippZahl(), tippMenge(te)) : tippFertig() ? bogenSVG(found,null,'bogen-gross') : fi && !findOffen() ? PIC[fi.pic]() : sp.pic==='bogen' ? bogenSVG(found,st.arc,'bogen-gross') : PIC[sp.pic](); }
@@ -3119,7 +3144,7 @@ window.addEventListener('resize', funkelStart);
 $('tab-tour').addEventListener('click', function(){ zeige('tour'); render(); });
 $('tab-setup').addEventListener('click', function(){ zeige('setup'); });
 $('btn-main').addEventListener('click', haupt);
-$('mirror').addEventListener('click', function(){ if(buntOffen()){ buntTipp(); return; } if(tippOffen()){ tippTipp(); return; } if(tonLaeuft){ still(); toast(FIG+' ist still.'); return; } verzaubern(); });
+$('mirror').addEventListener('click', function(){ if(buntOffen()){ buntTipp(); return; } if(tippOffen()){ tippTipp(); return; } if(tonLaeuft){ still(); toast(FIG+' ist still.'); return; } if(antippen()){ antTipp(); return; } verzaubern(); });
 $('btn-pop').addEventListener('click', function(e){ e.stopPropagation(); });
 $('btn-hand').addEventListener('click', function(){ tonAn(); if(state.phase==='seek') ankommen(hinweis||'hand'); else if(handHeim()) ohneHeimweg(); });
 $('btn-mehr').addEventListener('click', function(){ mehrAn=!mehrAn; modusZeigen(); if(!mehrAn) fokusSpiegel(); });
@@ -3461,7 +3486,7 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang()}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang(), antippen:antippen() ? antZahl() : -1}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 

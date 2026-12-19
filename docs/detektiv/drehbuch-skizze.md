@@ -184,6 +184,17 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 - **Stimmen:** Die Kommissarin spricht alles, Schnuffel „Wuff!“ und einen Satz. Erst der fertige Text, dann eine Aufnahme je Satz.
 - **Nicht vergessen:** Die Krümel am Kragen und der blaue Schlafanzug müssen schon auf dem ersten Bild und auf dem Katalog-Bild zu sehen sein. Der Teaser verrät die Auflösung nicht, Landingpage und Hörprobe auch nicht.
 
+## Ergänzt beim Bau (UNICORN-335, 19. Dezember 2026)
+
+Die Wahl an Station 3 und 4 braucht ein paar Sätze mehr, alle von der Kommissarin. Sie gehören mit auf die Liste für die Aufnahmen (UNICORN-336).
+
+- **Station 3, die Lupe ist beschlagen:** „Meine Lupe ist beschlagen! Welche Linie habt ihr gesehen? Tippt sie an.“
+- **Station 3, Welle:** „Eine Welle? Hmm, das glaube ich nicht. Schaut noch mal genau!“
+- **Station 3, Herz:** „Ein Herz? Wie schön! Aber das war es nicht. Schaut noch mal genau!“
+- **Station 4, zu früh auf „Keiner von denen“:** „Moment! Tippt erst alle drei Verdächtigen an.“
+
+Das Bellen an Station 2 macht das Gerät selbst, bis es Schnuffels Aufnahme gibt. An Station 7 tippt ein Kind auf die Kommissarin, danach heißt der Knopf „Was sagt sie dazu?“.
+
 ## Entschieden (Strategist, 18. Dezember 2026, UNICORN-325)
 
 1. **Alter:** 4 bis 8. Im Katalog wie bei Dino und Drache in beiden Altersgruppen zeigen.

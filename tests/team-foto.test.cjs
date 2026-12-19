@@ -10,7 +10,7 @@ const R=path.join(__dirname,'..');
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 const lies=f=>fs.readFileSync(path.join(R,f),'utf8');
-const THEMEN=[{id:'dino', pic:'hut', name:'Forscher-Hut'}, {id:'ritter', pic:'helm', name:'Ritter-Helm'}];
+const THEMEN=[{id:'dino', pic:'hut', name:'Forscher-Hut'}, {id:'ritter', pic:'helm', name:'Ritter-Helm'}, {id:'detektiv', pic:'muetze', name:'Detektiv-Mütze'}];
 
 // 1. Inhalte
 const spielSeite=lies('app/spiel.html');
@@ -21,7 +21,7 @@ for(const T of THEMEN){
   const tour=JSON.parse(lies('app/themen/'+T.id+'/tour.json')), s=tour.stationen[0], tf=(s.digital||{}).teamfoto||{};
   T.tour=tour; T.tf=tf;
   ok(s.kind==='plain' && tf.pic===T.pic && tf.go && tf.hinweis && !s.teamfoto && !(s.kauf||{}).teamfoto && tour.stationen.slice(1).every(x=>!(x.digital||{}).teamfoto), T.id+': Team-Foto steht nur an Station 1 in „digital“');
-  ok(new RegExp('PIC\\.'+T.pic+'=function').test(lies('app/themen/'+T.id+'/bilder.js')), T.id+': Bild „'+T.name+'“ steht in bilder.js');
+  ok(new RegExp('PIC\\.'+T.pic+'=function|\\b'+T.pic+':form\\(').test(lies('app/themen/'+T.id+'/bilder.js')), T.id+': Bild „'+T.name+'“ steht in bilder.js');
   ok(s.digital.task.indexOf('„'+tf.go+'“')>=0 && s.digital.task.indexOf('„'+s.go+'“')>=0 && /Zeigt (die Lupe|das Zauberbuch) /.test(s.digital.task), T.id+': Die Anleitung nennt beide Knöpfe und sagt, dass das Foto nur mit Kamera kommt');
   ok(tf.go!==s.go && tf.go.length<=24 && /machen$/.test(tf.go), T.id+': Knopf mit Verb, kurz: „'+tf.go+'“');
   ok(!!((tour.material.digital.spiel||{}).urkunde), T.id+': Die Urkunde im Gerät gibt es in „digital“');
@@ -78,7 +78,7 @@ for(const T of THEMEN){
     z=await tf(p);
     ok(z.da && !z.offen && await knopf(p)===go, T.id+': Nach Neuladen ist das Foto noch da, die Station fragt nicht noch einmal');
     // 3. Schluss: Foto in der Urkunde im Gerät und auf der Schluss-Seite
-    await p.evaluate(()=>{ const s=__zs.state(); s.idx=6; s.phase='end'; s.step=0; s.bunt=5; __zs.zeigen(); }); await p.waitForTimeout(500);
+    await p.evaluate(()=>{ const s=__zs.state(); s.idx=6; s.phase='end'; s.step=0; s.bunt=9; __zs.zeigen(); }); await p.waitForTimeout(500);
     const ur=await p.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'), i=s && s.querySelector('image.urk-foto'); return {urkunde:__zs.spiegel().urkunde, foto:!!i && /^data:image\/jpeg/.test(i.getAttribute('href')), label:s ? s.getAttribute('aria-label') : ''}; });
     ok(ur.urkunde && ur.foto && ur.label.indexOf(T.tour.material.digital.spiel.urkunde.text)>=0, T.id+': Am Schluss steht das Team-Foto in der Urkunde im Gerät');
     await p.evaluate(()=>{ const s=__zs.state(); s.phase='heim'; s.step=1; __zs.zeigen(); }); await p.waitForTimeout(700);
@@ -120,7 +120,7 @@ for(const T of THEMEN){
     p=await auf(T, 'digital', START, {ohneGeraet:true});
     z=await tf(p);
     ok(z.baustein && !z.offen && await knopf(p)===go, T.id+' ohne Kamera: gleich der Knopf „'+go+'“');
-    await p.evaluate(()=>{ const s=__zs.state(); s.idx=6; s.phase='end'; s.step=0; s.bunt=5; __zs.zeigen(); }); await p.waitForTimeout(400);
+    await p.evaluate(()=>{ const s=__zs.state(); s.idx=6; s.phase='end'; s.step=0; s.bunt=9; __zs.zeigen(); }); await p.waitForTimeout(400);
     ok(await p.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.urk-bild'); return !!s && !s.querySelector('image.urk-foto') && !!s.querySelector('g[aria-hidden="true"]'); }), T.id+' ohne Foto: In der Urkunde steht wie bisher die Hauptfigur');
     await p.context().close();
 

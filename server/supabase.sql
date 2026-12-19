@@ -337,7 +337,8 @@ revoke all on function public.einladung_gesehen(text) from public;
 grant execute on function public.einladung_gesehen(text) to anon, authenticated;
 
 -- Feedback zur App (UNICORN-30): 1 bis 5 Sterne und freier Text, ohne Namen und ohne Bezug zu Konto oder Party.
--- Schreiben über meinung_geben (auch ohne Anmeldung), lesen nur Server/Dashboard. Gelöscht nach 12 Monaten.
+-- Schreiben über meinung_geben (auch ohne Anmeldung), lesen nur Server/Dashboard. Gelöscht nach 12 Monaten,
+-- außer Elternstimmen mit Zustimmung (UNICORN-320).
 -- Nicht zu verwechseln mit „feedback“ oben: Das ist die Rückmeldung der Gäste nach der Party.
 create table if not exists public.meinungen (
   id       bigint generated always as identity primary key,
@@ -348,6 +349,12 @@ create table if not exists public.meinungen (
   ticket   text,                        -- verarbeitet: Ticket-Schlüssel oder „gelesen“ (Ablauf in CLAUDE.md)
   erstellt timestamptz not null default now()
 );
+-- Nur mit Zustimmung gefüllt (Elternstimmen, UNICORN-320, siehe unten), sonst leer
+alter table public.meinungen add column if not exists vorname    text;
+alter table public.meinungen add column if not exists abenteuer  text;
+alter table public.meinungen add column if not exists zugestimmt timestamptz;
+alter table public.meinungen add column if not exists wortlaut   text;
+alter table public.meinungen add column if not exists geprueft   boolean;
 alter table public.meinungen enable row level security;
 revoke all on public.meinungen from anon, authenticated;
 
@@ -371,9 +378,52 @@ do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.unschedule(jobid) from cron.job where jobname = 'alte-meinungen';
-    perform cron.schedule('alte-meinungen', '37 3 * * *', $c$delete from public.meinungen where erstellt < now() - interval '365 days'$c$);
+    perform cron.schedule('alte-meinungen', '37 3 * * *', $c$delete from public.meinungen where erstellt < now() - interval '365 days' and zugestimmt is null$c$);
   end if;
 end $$;
+
+-- Elternstimmen (UNICORN-320, Texte und Bedingung aus LEG-12): Feedback, das mit Vorname auf schatzweg.de stehen darf.
+-- Zustimmen kann nur, wer angemeldet ist und eine eigene Party hat, deren Partytag vorbei ist. Das prüft der Server beim
+-- Speichern selbst, nur dann steht geprueft = true. Gespeichert wird kein Bezug zu Konto oder Party.
+-- wortlaut = Fassung des Häkchen-Textes. Ändert sich der Text, hier und in app/konto.js (STIMME_FASSUNG) eine neue Fassung eintragen.
+--   2026-12-18: „Ja, ihr dürft meinen Text mit meinem Vornamen und unserem Abenteuer öffentlich auf schatzweg.de zeigen.
+--               Ihr dürft ihn kürzen, aber nicht ändern. Das ist freiwillig, und ich kann es jederzeit per Mail an
+--               hallo@schatzweg.de widerrufen. Mehr dazu: Datenschutz“
+-- Widerruf: die Zeile über Vorname und Text suchen und löschen.
+
+-- Für welche Abenteuer darf die angemeldete Person gerade zustimmen? Neueste Party zuerst, leer = kein Häkchen.
+create or replace function public.stimme_moeglich() returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(thema order by datum desc), '{}') from (
+    select thema, max(datum) as datum from public.parties
+    where owner = auth.uid() and datum < (now() at time zone 'Europe/Berlin')::date group by thema) p
+$$;
+revoke all on function public.stimme_moeglich() from public, anon;
+grant execute on function public.stimme_moeglich() to authenticated;
+
+create or replace function public.stimme_geben(p_sterne int, p_text text, p_wo text, p_vorname text, p_thema text, p_wortlaut text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  t text := btrim(left(regexp_replace(coalesce(p_text,''), '[\x01-\x08\x0B\x0C\x0E-\x1F]', '', 'g'), 1000));
+  v text := btrim(left(regexp_replace(coalesce(p_vorname,''), '[\x01-\x1F<>]', '', 'g'), 40));
+begin
+  if auth.uid() is null or not (coalesce(p_thema,'') = any(public.stimme_moeglich())) then return false; end if;
+  if t = '' or v = '' or p_wortlaut is distinct from '2026-12-18' then return false; end if;
+  if p_sterne is null or p_sterne < 1 or p_sterne > 5 then return false; end if;
+  if (select count(*) from public.meinungen where erstellt > now() - interval '1 day') >= 300 then return false; end if;
+  if (select count(*) from public.meinungen) >= 20000 then return false; end if;
+  insert into public.meinungen(sterne, text, wo, stand, vorname, abenteuer, zugestimmt, wortlaut, geprueft)
+    values (p_sterne, t, left(regexp_replace(coalesce(p_wo,''), '[^a-z-]', '', 'g'), 20), 'gefeiert', v, p_thema, now(), p_wortlaut, true);
+  return true;
+end $$;
+revoke all on function public.stimme_geben(int, text, text, text, text, text) from public, anon;
+grant execute on function public.stimme_geben(int, text, text, text, text, text) to authenticated;
+
+-- Für Marketer (MAR-128): nur geprüfte Stimmen mit Zustimmung. Lesen nur Server/Dashboard.
+create or replace view public.elternstimmen with (security_invoker = true) as
+  select id, text, vorname, abenteuer, sterne, zugestimmt::date as datum from public.meinungen
+  where geprueft and zugestimmt is not null and vorname <> '' order by zugestimmt desc;
+revoke all on public.elternstimmen from public, anon, authenticated;
 
 -- Mail bei neuem Feedback (UNICORN-31): Jeder neue Eintrag in meinungen schickt über pg_net eine Mail über die Brevo-API.
 -- Schlüssel und Empfänger stehen im Supabase Vault, nicht hier:
