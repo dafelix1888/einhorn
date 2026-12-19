@@ -73,6 +73,33 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
   }
 }
 
+// 1d. Listen und Texte je Variante, „Gemischt“ (UNICORN-334, Muster: tests/dino.test.cjs Abschnitt 1e)
+{
+  const m=tour.material, D=m.digital, K=m.kauf, vb=tour.vorbereitung, KEKS='7 Spiel-Kekse';
+  ok(['a','c'].every(o=>{ const z=vb.liste[o].vorher; return z.some(e=>/Allergien fragen: Nuss, Milch, Ei, Weizen/.test(e.x)) && z.some(e=>/ohne Kleinteile, nicht zum Essen/.test(e.x)) && vb.liste[o].stationen[5].d.some(e=>/flach auf den Boden legen, nie spannen/.test(e.x)); }), 'Packliste: Hinweise auf Allergien, Kleinteile und den flachen Faden');
+  ok(vb.liste.a.stationen[2].d[0].x==='Keks 3 unten an Baum oder Zaun legen' && /Unten am Baum oder Zaun liegt Keks 3/.test(tour.stationen[2].task), 'Station 3: Der Spiel-Keks liegt unten am Baum oder Zaun');
+  ok(!/(auf den|auf dem) Weg\b/.test(JSON.stringify([tour.stationen[1].task, vb, K])), 'Station 2: Kreide auf den Gehweg, nie „auf den Weg“');
+  ok(/Allergien/.test(JSON.stringify(D.haus)), 'digital: auch beim Tipp „etwas Süßes“ der Hinweis auf Allergien');
+  ok(K.dinge.every(d=>{ const n=vb.noetig.find(x=>x.x===d.x); return n && n.wofuer===d.wofuer && JSON.stringify(n.nur||null)===JSON.stringify(d.nur||null) && ((d.u||[]).length || d.haus===true); }), 'echt: „dinge“ sind die nötigen Dinge der Grundfassung, Wort für Wort');
+  ok(['a','c'].every(o=>JSON.stringify(K.liste[o].stationen)===JSON.stringify(vb.liste[o].stationen) && ['vorher','mit'].every(k=>K.liste[o][k].map(e=>e.x).join('|')===vb.liste[o][k].map(e=>e.x).join('|'))), 'echt: Packliste ist die der Grundfassung');
+  ok(JSON.stringify(K.gaben)===JSON.stringify(tour.gaben) && !D.liste.a.stationen.length && !D.liste.c.stationen.length && /Detektiv-Ausweis/.test(D.gaben[0].was), 'Gaben: echt wie die Grundfassung, digital nur der Detektiv-Ausweis');
+  ok(['a','c'].every(o=>['Detektiv-Sticker','sieben Spiel-Kekse','blauer Wollfaden','eingepackte Kekse','Keksdose','Vorausgeher'].every(x=>K.braucht[o].includes(x))) && /Kreide/.test(K.braucht.a) && !/Kreide/.test(K.braucht.c) && /keinen Vorausgeher/.test(D.braucht.a), '„braucht“ nennt je Variante die richtigen Dinge');
+  const zeig=(p, o)=>{ const t=JSON.parse(lies('app/themen/detektiv/tour.json')), s=Party.packStand(Object.assign({thema:'detektiv', kinder:8, ort:o==='c'?'drinnen':'draussen', vorausgeher:true, einkauf:{}}, p), t), g=s.liste.gruppen;
+    return {st:g.filter(x=>x.art==='station').map(x=>x.s).join(''), noetig:t.vorbereitung.noetig.map(x=>x.x), kauf:t.utensilien.map(u=>u.id).join(','), packen:JSON.stringify([t.vorbereitung.gemeinsam, t.vorbereitung.variante[o]]), zeilen:g.flatMap(x=>x.items.map(i=>i.x))}; };
+  const dig={0:'digital',1:'digital',2:'digital',3:'digital',4:'digital',5:'digital',6:'digital'}, misch=(nr, o)=>zeig({material:'gemischt', materialJe:Object.assign({}, dig, Object.fromEntries(nr.map(n=>[n-1,'kauf'])))}, o), kekse=r=>r.zeilen.filter(x=>/^Keks \d/.test(x)).map(x=>x[5]).join('');
+  for(const o of ['a','c']){
+    const g0=zeig({}, o), gk=zeig({material:'kauf'}, o), gd=zeig({material:'digital'}, o), g7=misch([7], o), g25=misch([2,5], o), g1=misch([1], o), ga=misch([1,2,3,4,5,6,7], o);
+    ok(gk.st==='1234567' && kekse(gk)==='1234567' && gk.zeilen.includes('8 Detektiv-Sticker') && [g0,ga].every(x=>JSON.stringify(x.zeilen)===JSON.stringify(gk.zeilen)), 'App ('+o+'): ohne Wahl, „Alles kaufen“ und Mischung mit allem zeigen dieselbe Packliste');
+    ok(gd.st==='' && gd.kauf==='' && !/Keks/.test(gd.zeilen.join()) && gd.noetig.join('|')==='Tablet, startklar|'+D.haus[1].x, 'App ('+o+'): „Ganz digital“ ohne Stationen, Kekse und Kauf');
+    ok(g7.st==='7' && kekse(g7)==='7' && g7.kauf==='u1,u4' && g7.noetig.includes('Zwei Decken') && g7.noetig.includes(KEKS) && /Spiel-Keks 7 \(Station 7\)/.test(g7.packen) && g7.zeilen.some(x=>/Allergien/.test(x)), 'Mischung ('+o+', nur Station 7): nur Keks 7, eingepackte Kekse, Decke und der Hinweis auf Allergien');
+    ok(g25.st==='25' && kekse(g25)==='25' && /Spiel-Kekse 2 und 5/.test(g25.packen) && /Keksdose/.test(g25.packen) && g25.noetig.includes('Zwei Decken') && !g25.noetig.includes('Eingepackte Kekse') && !g25.zeilen.some(x=>/Allergien|Wollfaden/.test(x)), 'Mischung ('+o+', Station 2 und 5): nur Keks 2 und 5 kommen in die Dose');
+    ok(g1.st==='1' && kekse(g1)==='1' && !g1.noetig.includes('Zwei Decken') && !g1.zeilen.some(x=>/Vorausgeher/.test(x)), 'Mischung ('+o+', nur Station 1): keine Decken, kein Vorausgeher');
+  }
+  ok(m.gemischt.stationen.every(g=>g.kauf.includes('u1') && g.kauf.every(id=>K.utensilien.includes(id))), 'gemischt: Die Spiel-Kekse gehören zu jeder Station');
+  const preise=ort=>Party.materialWege({thema:'detektiv', kinder:10, ort, vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/detektiv/tour.json'))).map(x=>x.id+' '+x.preis).join(' · ');
+  ok(/kauf ab 34 €/.test(preise('draussen')) && /digital 0 €/.test(preise('draussen')) && /gemischt 0 bis 34 €/.test(preise('draussen')) && /kauf ab 29 €/.test(preise('drinnen')), 'Material-Weg: Preise der drei Karten, drinnen ohne Kreide ('+preise('draussen')+')');
+}
+
 (async()=>{
   const b=await chromium.launch(), pf=[];
   async function neu(){

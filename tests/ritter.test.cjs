@@ -64,10 +64,12 @@ ok(!/\b(gruselig|Angst|böse|tot|stirbt|frisst)\b/i.test(alles), 'Ton: nichts Gr
 const gesprochenAlle=tour.stationen.flatMap(s=>[s.seek, s.say, s.say2].concat((s.steps||[]).map(x=>x.say))).concat(Object.values(tour.texte)).filter(Boolean).join(' ');
 ok(!/\d/.test(gesprochenAlle), 'Keine Ziffer in den gesprochenen Sätzen');
 
-// 1b. Material in Teil 1: Dinge und Packen sind da, noch ohne Links und Preise; nichts zum Basteln oder Drucken
+// 1b. Material in Teil 1: Dinge und Packen sind da, mit Links und Preisen; nichts zum Basteln oder Drucken
 const vb=tour.vorbereitung, uIds=new Set(tour.utensilien.map(u=>u.id));
-ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && !u.asin && !u.link && typeof u.preis==='number' && u.preis>0 && u.geschaetzt===true && u.suche && !/bastel|amazon|http/i.test(u.suche)),
-  'Material: 5 Dinge mit Suchwort und geschätztem Preis, noch ohne Link (Felix wählt die Artikel, UNICORN-284)');
+ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && /^B0[A-Z0-9]{8}$/.test(u.asin) && u.link==='https://www.amazon.de/dp/'+u.asin && typeof u.preis==='number' && u.preis>0 && !u.geschaetzt && !u.suche) && new Set(tour.utensilien.map(u=>u.asin)).size===5,
+  'Material: 5 Dinge mit festem, sauberem Link und Preis (von Felix gewählt, UNICORN-286)');
+ok(/^\d{4}-\d{2}-\d{2}$/.test(tour.preisStand||''), 'Material: Datum der Preise ist eingetragen');
+ok(/alle sechs Farben/.test(tour.utensilien.find(u=>u.id==='u2').hinweis) && tour.zutaten.every(z=>tour.vorbereitung.noetig.find(x=>(x.u||[]).includes('u2')).wofuer.includes(z.farbe)), 'Bunte Zutaten: beim Kaufen stehen alle sechs Farben');
 ok([...vb.noetig, ...vb.extras].every(x=>(x.u||[]).every(id=>uIds.has(id))) && vb.noetig.every(x=>x.notfalls), 'Nötig: jedes „u“ zeigt auf Material, jedes Ding hat eine Notlösung');
 ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts zu basteln, keine Druckvorlagen');
 
@@ -172,9 +174,9 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(gm.kauf.join(',')==='u1,u2' && gm.gruppen.filter(g=>g.art==='station').map(g=>g.s).join('')==='24' && gm.zeilen.includes('Zutat 2 (blau) hinter den zweiten Strich') && gm.zeilen.includes('Zutat 4 (rot) verstecken') && !gm.zeilen.some(x=>/Zutat [1356]/.test(x)) && gm.noetig.includes('Kochtopf als Kessel') && !gm.noetig.includes('Seifenblasen') && !gm.noetig.includes('Decke oder Laub über dem Schatz'),
     'Mischung (Station 2 und 4 kaufen): Set einmal, in die Packliste kommen nur die Farben dieser Stationen');
   const wege=Party.materialWege({thema:'ritter', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/ritter/tour.json')));
-  ok(wege.find(x=>x.id==='kauf').preis==='ab 30 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 30 €', 'Material-Weg: Preise der drei Karten aus den geschätzten Preisen ('+wege.map(x=>x.preis).join(' · ')+')');
+  ok(wege.find(x=>x.id==='kauf').preis==='ab 52 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 52 €', 'Material-Weg: Preise der drei Karten aus den Preisen der Artikel ('+wege.map(x=>x.preis).join(' · ')+')');
   const wegeC=Party.materialWege({thema:'ritter', kinder:10, ort:'drinnen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/ritter/tour.json')));
-  ok(wegeC.find(x=>x.id==='kauf').preis==='ab 25 €' && wegeC.find(x=>x.id==='gemischt').preis==='0 bis 25 €', 'Material-Weg drinnen: ohne Straßenkreide (UNICORN-269) ('+wegeC.map(x=>x.preis).join(' · ')+')');
+  ok(wegeC.find(x=>x.id==='kauf').preis==='ab 48 €' && wegeC.find(x=>x.id==='gemischt').preis==='0 bis 48 €', 'Material-Weg drinnen: ohne Straßenkreide (UNICORN-269) ('+wegeC.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt das Zauberbuch

@@ -155,7 +155,7 @@ In „echt“ ist jede Zutat ein kleines buntes Ding aus einem Set (zum Beispiel
 | Ritter-Sticker, je Kind einer | Station 1 | nein, Foto im Buch | kaufen |
 | Kochlöffel | Station 1 und 7 | nein | von zu Hause, ohne Basteln |
 | Kochtopf als Kessel | alle Stationen | nein, Kessel im Buch | von zu Hause, ohne Basteln |
-| Sechs bunte Zutaten (Set aus Pompons, Federn, Glassteinen) | Station 1 bis 6 | nein, im Buch | kaufen |
+| Sechs bunte Zutaten (Set Pompons, von Felix gewählt am 18. Dezember, UNICORN-286) | Station 1 bis 6 | nein, im Buch | kaufen |
 | Straßenkreide | Station 2, Graben | nein | kaufen |
 | Seifenblasen | Station 7 | nein, im Buch | kaufen |
 | Goldtaler aus Schokolade, je Kind ein paar | Schatz | nein (Tipp: etwas Süßes von zu Hause) | kaufen |

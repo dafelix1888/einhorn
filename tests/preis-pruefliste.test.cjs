@@ -32,14 +32,18 @@ const e=d.summen.einhorn;
 ok(e.noetig>0 && e.alles>e.noetig, 'Einhorn: Alles > Nur das Nötige > 0 ('+e.noetig+' / '+e.alles+')');
 ok(d.summen.wichtel.length===3 && d.summen.wichtel.every(w=>w.landing!=null), 'Wichtel: alle drei Material-Wege auf der Landingpage gefunden');
 d.summen.wichtel.forEach(w=>ok(w.passt, 'Wichtel „'+w.name+'“: '+w.summe+' € passt zur Landingpage ('+w.landing+' €, Grenze '+GRENZE+' €)'));
-// Weitere Themen im Entwurf (UNICORN-284): Ritter mit Suchwort, geschätztem Preis und Summe aus der Rechnung der App
+// Weitere Themen im Entwurf (UNICORN-284, UNICORN-286): Ritter mit festen Links und Summe aus der Rechnung der App
 const ritter=(d.themen||[]).find(t=>t.id==='ritter');
-ok(ritter && ritter.artikel.length===5 && ritter.artikel.every(a=>a.suche && a.geschaetzt && a.preis>0 && /^https:\/\/www\.amazon\.de\/s\?k=/.test(a.link)), 'Ritter: 5 Artikel als Suche mit geschätztem Preis');
-ok(ritter && ritter.summe && Math.abs(ritter.summe.summe-ritter.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && ritter.summe.ohnePreis===0 && /„Der Drache ohne Feuer“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 29,95 €\./.test(md), 'Ritter: Summe „Alles kaufen“ steht in der Prüfliste');
+ok(ritter && ritter.artikel.length===5 && ritter.artikel.every(a=>!a.suche && !a.geschaetzt && a.preis>0 && /\/dp\/B0/.test(a.link)), 'Ritter: 5 Artikel mit festem Link und Preis');
+ok(ritter && ritter.summe && Math.abs(ritter.summe.summe-ritter.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && ritter.summe.ohnePreis===0 && /„Der Drache ohne Feuer“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 51,95 €\./.test(md), 'Ritter: Summe „Alles kaufen“ steht in der Prüfliste');
 // Dino (UNICORN-283): feste Links, noch nicht öffentlich
 const dino=(d.themen||[]).find(t=>t.id==='dino');
 ok(dino && dino.artikel.length===5 && dino.artikel.every(a=>!a.suche && !a.geschaetzt && a.preis>0 && /\/dp\/B0/.test(a.link)), 'Dino: 5 Artikel mit festem Link und Preis');
 ok(dino && dino.summe && Math.abs(dino.summe.summe-dino.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && dino.summe.ohnePreis===0 && /„Das verlorene Dino-Ei“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 54,45 €\./.test(md), 'Dino: Summe „Alles kaufen“ steht in der Prüfliste');
+// Detektiv (UNICORN-334): Suchwörter mit geschätzten Preisen, bis Felix die Artikel gewählt hat
+const detektiv=(d.themen||[]).find(t=>t.id==='detektiv');
+ok(detektiv && detektiv.artikel.length===5 && detektiv.artikel.every(a=>a.suche && a.geschaetzt && a.preis>0 && /^https:\/\/www\.amazon\.de\/s\?k=/.test(a.link)), 'Detektiv: 5 Artikel als Suche mit geschätztem Preis');
+ok(detektiv && detektiv.summe && Math.abs(detektiv.summe.summe-detektiv.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && detektiv.summe.ohnePreis===0 && /„Die Spur der Keksdiebe“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 33,95 €\./.test(md), 'Detektiv: Summe „Alles kaufen“ steht in der Prüfliste');
 // Piraten (UNICORN-317): freigeschaltet, steht deshalb nicht mehr als Entwurf in der Liste
 const piraten=(d.themen||[]).find(t=>t.id==='piraten');
 ok(piraten && piraten.live && piraten.artikel.length===8 && piraten.artikel.every(a=>!a.suche && !a.geschaetzt && /\/dp\/B0/.test(a.link)) && /„Käpt’n Kringels Schatz“ \(Stand /.test(md) && /„Käpt’n Kringels Schatz“, „Alles kaufen“ für 10 Kinder: /.test(md), 'Piraten: 8 Artikel mit festem Link, öffentlich, mit Stand und Summe');

@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "ritter",
- "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), gemalte Bilder und Aufnahmen mit den Stimmen von Dodo und Rupert (UNICORN-286, stimmen/pakete/ritter-basis.json). Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert spricht an drei Stellen selbst („teile“ in stimmen/rollen-ritter.json). Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-284 (Felix wählt die Artikel, dann kommen die Links).",
+ "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), gemalte Bilder und Aufnahmen mit den Stimmen von Dodo und Rupert (UNICORN-286, stimmen/pakete/ritter-basis.json). Noch nicht öffentlich: nur über ?thema=ritter. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert spricht an drei Stellen selbst („teile“ in stimmen/rollen-ritter.json). Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Packliste je Station und Listen je Variante: UNICORN-284. Artikel und Preise hat Felix am 18.12.2026 gewählt (UNICORN-286).",
  "titel": "Der Drache ohne Feuer",
  "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
  "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für den Feuer-Trank und finden heraus, was Dodo wirklich fehlt.",
@@ -274,12 +274,13 @@
   { "i": 0, "was": "Ritter-Sticker", "wie": "Nach dem Ritterschlag, auf die Jacke.", "art": "Abzeichen" },
   { "i": "ende", "was": "Goldtaler aus Schokolade", "wie": "Am letzten Ort suchen. Für jedes Kind ein paar.", "art": "Schatz" }
  ],
+ "preisStand": "2026-12-18",
  "utensilien": [
-  { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "preis": 5.99, "geschaetzt": true, "suche": "Ritter Sticker Kinder Bogen" },
-  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer" },
-  { "id": "u2", "name": "Bunte Zutaten (Set aus Pompons, Federn, Glassteinen)", "menge": 1, "wann": "Station 1 bis 6", "preis": 7.99, "geschaetzt": true, "suche": "Pompons bunt groß gemischt", "hinweis": "Ihr braucht sechs Stück, jede Farbe einmal." },
-  { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "preis": 3.99, "geschaetzt": true, "suche": "Seifenblasen Kinder" },
-  { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "preis": 6.99, "geschaetzt": true, "suche": "Schokoladentaler Gold Netz", "hinweis": "Für jedes Kind ein paar." }
+  { "id": "u0", "name": "Ritter-Sticker", "menge": "je Kind", "wann": "Station 1", "asin": "B0GKBBKB3H", "preis": 9.99, "link": "https://www.amazon.de/dp/B0GKBBKB3H", "hinweis": "Vor dem Bestellen schauen, ob eine Packung für alle Kinder reicht." },
+  { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "asin": "B09RSTN3PR", "packung": 20, "preis": 3.99, "link": "https://www.amazon.de/dp/B09RSTN3PR" },
+  { "id": "u2", "name": "Bunte Zutaten (Set Pompons)", "menge": 1, "wann": "Station 1 bis 6", "asin": "B0H3Z4C46Q", "preis": 4.99, "link": "https://www.amazon.de/dp/B0H3Z4C46Q", "hinweis": "Vor dem Bestellen schauen, ob alle sechs Farben dabei sind." },
+  { "id": "u3", "name": "Seifenblasen", "menge": 1, "wann": "Station 7", "asin": "B07VGVT8KG", "preis": 12.99, "link": "https://www.amazon.de/dp/B07VGVT8KG" },
+  { "id": "u4", "name": "Goldtaler aus Schokolade", "menge": "je Kind", "wann": "Schatz", "asin": "B094JWXQGJ", "preis": 19.99, "link": "https://www.amazon.de/dp/B094JWXQGJ", "hinweis": "Für jedes Kind ein paar. Vor dem Bestellen schauen, ob eine Packung reicht." }
  ],
  "zutaten": [
   { "n": 1, "farbe": "gelb", "was": "Löwen-Gebrüll" },
