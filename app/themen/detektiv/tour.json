@@ -107,7 +107,7 @@
    "title": "Auf leisen Sohlen",
    "seek": "Ein Keks ist wieder da! Jetzt fehlen noch die anderen. Nase hoch, Lupe raus, weiter geht’s! Meine Lupe zeigt Krümel! Sie führen immer weiter. Der Dieb hatte es wohl gar nicht eilig.",
    "say": "Schleicht der Spur nach, ganz leise auf Zehenspitzen! Aber wenn Schnuffel bellt, bleibt ihr stehen wie eine Laterne. Wer wackelt, lacht einmal und schleicht weiter.",
-   "task": "Die Kreide-Punkte auf dem Weg sind Krümel. Alle schleichen ihnen nach. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Am letzten Krümel liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen.",
+   "task": "Die Kreide-Punkte auf dem Gehweg sind Krümel. Alle schleichen ihnen nach. Ein Kind ruft „Wuff!“, dann stehen alle still. So oft ihr mögt. Am letzten Krümel liegt Keks 2, er kommt in die Dose. Dann „Alle sind geschlichen“ tippen.",
    "go": "Alle sind geschlichen",
    "ort": { "typ": "weg", "anteil": 0.16 },
    "ansage": "Die Krümelspur ist {an}.",
@@ -311,7 +311,7 @@
     "notfalls": "Sieben gleiche Dinge von zu Hause: Bausteine oder Korken.",
     "u": ["u1"]
    },
-   { "x": "Straßenkreide", "wofuer": "Station 2: Punkte auf dem Weg sind die Krümel", "notfalls": "Kleine Steine oder Blätter.", "nur": ["a", "b"], "u": ["u2"] },
+   { "x": "Straßenkreide", "wofuer": "Station 2: Punkte auf dem Gehweg sind die Krümel", "notfalls": "Kleine Steine oder Blätter.", "nur": ["a", "b"], "u": ["u2"] },
    { "x": "5 Kissen", "haus": true, "wofuer": "Station 2 drinnen: die großen Krümel im Flur", "notfalls": "Handtücher oder Socken.", "nur": ["c"] },
    {
     "x": "Blauer Wollfaden",
@@ -373,7 +373,9 @@
    "a": {
     "vorher": [
      { "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "ding": "Ein Erwachsener als Vorausgeher" },
-     { "x": "Tablet startklar", "ding": "Tablet, startklar" }
+     { "x": "Tablet startklar", "ding": "Tablet, startklar" },
+     { "x": "Eltern nach Allergien fragen: Nuss, Milch, Ei, Weizen", "ding": "Eingepackte Kekse" },
+     { "x": "Spiel-Kekse prüfen: ohne Kleinteile, nicht zum Essen", "ding": "7 Spiel-Kekse" }
     ],
     "stationen": [
      {
@@ -386,7 +388,7 @@
       "s": 2,
       "ort": "Gerades Stück Weg",
       "wer": "Vorausgeher",
-      "d": [{ "x": "Punkte aus Kreide auf den Weg tupfen", "ding": "Straßenkreide" }, { "x": "Keks 2 an den letzten Krümel", "ding": "7 Spiel-Kekse" }]
+      "d": [{ "x": "Punkte aus Kreide auf den Gehweg tupfen", "ding": "Straßenkreide" }, { "x": "Keks 2 an den letzten Krümel", "ding": "7 Spiel-Kekse" }]
      },
      { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Keks 3 unten an Baum oder Zaun legen", "ding": "7 Spiel-Kekse" }] },
      { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Keks 4 an die nächste Ecke legen", "ding": "7 Spiel-Kekse" }] },
@@ -400,7 +402,7 @@
       "s": 6,
       "ort": "Hecke oder Spielplatz",
       "wer": "Vorausgeher",
-      "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+      "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen, nie spannen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
      },
      {
       "s": 7,
@@ -420,7 +422,7 @@
     ]
    },
    "c": {
-    "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "ding": "Ein Erwachsener als Vorausgeher" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+    "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "ding": "Ein Erwachsener als Vorausgeher" }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }, { "x": "Eltern nach Allergien fragen: Nuss, Milch, Ei, Weizen", "ding": "Eingepackte Kekse" }, { "x": "Spiel-Kekse prüfen: ohne Kleinteile, nicht zum Essen", "ding": "7 Spiel-Kekse" }],
     "stationen": [
      {
       "s": 1,
@@ -446,7 +448,7 @@
       "s": 6,
       "ort": "Ruhiges Zimmer",
       "wer": "Vorausgeher",
-      "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+      "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen, nie spannen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
      },
      {
       "s": 7,
@@ -572,7 +574,7 @@
    "utensilien": [],
    "haus": [
     { "x": "Tablet, startklar", "wofuer": "Die Lupe für die ganze Tour" },
-    { "x": "Wer mag: etwas Süßes von zu Hause", "wofuer": "Nach der Tour, für alle. Die Tour endet auch ohne Schatz gut." }
+    { "x": "Wer mag: etwas Süßes von zu Hause", "wofuer": "Nach der Tour, für alle. Vorher nach Allergien fragen. Die Tour endet auch ohne Schatz gut." }
    ],
    "basteln": [],
    "spiel": {
@@ -673,7 +675,7 @@
     { "x": "{kinder} Detektiv-Sticker", "wofuer": "Station 1: Nach der Detektiv-Prüfung bekommt jedes Kind einen", "u": ["u0"] },
     { "x": "Keksdose mit Deckel", "wofuer": "Ein Kind trägt sie, an jeder Station kommt ein Keks hinein", "haus": true },
     { "x": "7 Spiel-Kekse", "wofuer": "An jeder Station einer, zum Sammeln, nicht zum Essen", "u": ["u1"] },
-    { "x": "Straßenkreide", "wofuer": "Station 2: Punkte auf dem Weg sind die Krümel", "u": ["u2"], "nur": ["a", "b"] },
+    { "x": "Straßenkreide", "wofuer": "Station 2: Punkte auf dem Gehweg sind die Krümel", "u": ["u2"], "nur": ["a", "b"] },
     { "x": "5 Kissen", "wofuer": "Station 2 drinnen: die großen Krümel im Flur", "haus": true, "nur": ["c"] },
     { "x": "Blauer Wollfaden", "wofuer": "Station 6: Er liegt flach am Boden, nie gespannt, und kommt danach wieder mit", "u": ["u3"] },
     { "x": "Eingepackte Kekse", "wofuer": "Station 7: der Schatz, für jedes Kind einer", "u": ["u4"] },
@@ -724,7 +726,7 @@
    },
    "liste": {
     "a": {
-     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }, { "x": "Eltern nach Allergien fragen: Nuss, Milch, Ei, Weizen", "ding": "Eingepackte Kekse", "s": [7] }, { "x": "Spiel-Kekse prüfen: ohne Kleinteile, nicht zum Essen", "ding": "7 Spiel-Kekse", "s": [1, 2, 3, 4, 5, 6, 7] }],
      "stationen": [
       {
        "s": 1,
@@ -736,7 +738,7 @@
        "s": 2,
        "ort": "Gerades Stück Weg",
        "wer": "Vorausgeher",
-       "d": [{ "x": "Punkte aus Kreide auf den Weg tupfen", "ding": "Straßenkreide" }, { "x": "Keks 2 an den letzten Krümel", "ding": "7 Spiel-Kekse" }]
+       "d": [{ "x": "Punkte aus Kreide auf den Gehweg tupfen", "ding": "Straßenkreide" }, { "x": "Keks 2 an den letzten Krümel", "ding": "7 Spiel-Kekse" }]
       },
       { "s": 3, "ort": "Baum oder Zaun", "wer": "Vorausgeher", "d": [{ "x": "Keks 3 unten an Baum oder Zaun legen", "ding": "7 Spiel-Kekse" }] },
       { "s": 4, "ort": "Wegkreuzung", "wer": "Vorausgeher", "d": [{ "x": "Keks 4 an die nächste Ecke legen", "ding": "7 Spiel-Kekse" }] },
@@ -750,7 +752,7 @@
        "s": 6,
        "ort": "Hecke oder Spielplatz",
        "wer": "Vorausgeher",
-       "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+       "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen, nie spannen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
       },
       {
        "s": 7,
@@ -766,7 +768,7 @@
      "mit": [{ "x": "Keksdose mit Deckel", "ding": "Keksdose mit Deckel" }, { "x": "Wasser, Becher, Decke" }, { "x": "Powerbank fürs Tablet" }]
     },
     "c": {
-     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }],
+     "vorher": [{ "x": "Ein Erwachsener als Vorausgeher", "s": [2, 3, 4, 5, 6, 7] }, { "x": "Tablet startklar", "ding": "Tablet, startklar" }, { "x": "Eltern nach Allergien fragen: Nuss, Milch, Ei, Weizen", "ding": "Eingepackte Kekse", "s": [7] }, { "x": "Spiel-Kekse prüfen: ohne Kleinteile, nicht zum Essen", "ding": "7 Spiel-Kekse", "s": [1, 2, 3, 4, 5, 6, 7] }],
      "stationen": [
       {
        "s": 1,
@@ -792,7 +794,7 @@
        "s": 6,
        "ort": "Ruhiges Zimmer",
        "wer": "Vorausgeher",
-       "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
+       "d": [{ "x": "Blauen Wollfaden flach auf den Boden legen, nie spannen", "ding": "Blauer Wollfaden" }, { "x": "Keks 6 an das Ende vom Faden", "ding": "7 Spiel-Kekse" }]
       },
       {
        "s": 7,

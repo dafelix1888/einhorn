@@ -602,7 +602,7 @@
     tour.utensilien=g.utensilien; tour.vorbereitung=g.vorbereitung; tour.gaben=g.gaben;
     if(!m) return tour;
     var K=tour.material.kauf||{}, D=tour.material.digital||{}, Q=m==='digital' ? D : K, v=variante(p), ids=materialIds(p, tour), ks=materialKaufStationen(p, tour), vb=kopie(g.vorbereitung), gv=g.vorbereitung||{};
-    function digitaleStation(t){ var q=/^Station (\d+)/.exec(String(t||'')); return !!q && !ks[+q[1]-1]; }
+    function digitaleStation(t){ var q=/^Station (\d+)(?: und (\d+))?/.exec(String(t||'')); return !!q && !ks[+q[1]-1] && !(q[2] && ks[+q[2]-1]); }   // „Station 5 und 7“: fällt nur weg, wenn beide ohne Kauf laufen (UNICORN-334)
     tour.utensilien=(g.utensilien||[]).map(function(u, i){ if(u.id) return u; var c=kopie(u); c.id='u'+i; return c; })
       .concat(K.neu||[]).filter(function(u){ return ids[u.id] && passtArt(u, v); });   // „nur“ gilt je Spielart, auch für Artikel der Grundliste (UNICORN-269: Kreide draußen, Malerband drinnen)
     if(m==='digital') vb.noetig=(D.haus||[]).map(function(x){ var c=kopie(x); c.haus=true; return c; });
