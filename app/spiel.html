@@ -323,6 +323,15 @@ details.box .points li:last-child{border-bottom:0}
 .info-knopf svg{width:16px;height:16px}
 .info-knopf[aria-expanded="true"]{background:var(--magic);color:var(--magic-ink)}
 .info-knopf:active{transform:scale(.94)}
+/* Handy: im Knopf steht nur „Vorlesen“, sonst bleibt neben langen Namen („Käpt’n Kringel liest vor“) kein Platz für den Hinweis (UNICORN-340) */
+.aufg-hoer .kurz{display:none}
+@media (max-width:599px){
+  .lab-knoepfe{gap:4px}
+  .aufg-hoer{min-height:44px;padding:5px 13px 5px 10px}
+  .aufg-hoer .voll{display:none}
+  .aufg-hoer .kurz{display:inline}
+  .info-knopf{width:44px;height:44px}
+}
 .jetzt-info{list-style:none;margin:8px 0 2px;padding:10px 12px;background:var(--tint);border-radius:12px;display:flex;flex-direction:column;gap:5px;font-size:.95rem;line-height:1.35}
 .jetzt-info li{position:relative;padding-left:16px}
 .jetzt-info li::before{content:"";position:absolute;left:2px;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--magic)}
@@ -931,7 +940,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
       <h2 id="scene-title"></h2>
       <p class="say" id="scene-say"></p>
       <div class="choices" id="choices" hidden></div>
-      <div class="jetzt" id="jetzt"><div class="jetzt-zeile"><p class="was-zeile" id="jetzt-zeile"><b class="lab">Für Erwachsene:</b> <span class="was" id="jetzt-was"></span></p><span class="lab-knoepfe"><button type="button" class="aufg-hoer" id="btn-aufgabe" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span id="btn-aufgabe-txt">Aufgabe vorlesen</span></button><button type="button" class="info-knopf" id="btn-info" aria-expanded="false" aria-controls="jetzt-info" aria-label="Was ist zu tun?" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5.2" r="1.7" fill="currentColor"/><rect x="8.4" y="8.3" width="3.2" height="9" rx="1.6" fill="currentColor"/></svg></button></span></div><ul class="jetzt-info" id="jetzt-info" hidden></ul><span class="dann" id="jetzt-dann"></span></div>
+      <div class="jetzt" id="jetzt"><div class="jetzt-zeile"><p class="was-zeile" id="jetzt-zeile"><b class="lab">Für Erwachsene:</b> <span class="was" id="jetzt-was"></span></p><span class="lab-knoepfe"><button type="button" class="aufg-hoer" id="btn-aufgabe" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span class="voll" id="btn-aufgabe-txt">Aufgabe vorlesen</span><span class="kurz">Vorlesen</span></button><button type="button" class="info-knopf" id="btn-info" aria-expanded="false" aria-controls="jetzt-info" aria-label="Was ist zu tun?" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5.2" r="1.7" fill="currentColor"/><rect x="8.4" y="8.3" width="3.2" height="9" rx="1.6" fill="currentColor"/></svg></button></span></div><ul class="jetzt-info" id="jetzt-info" hidden></ul><span class="dann" id="jetzt-dann"></span></div>
       <div class="foto-jetzt" id="foto-jetzt" hidden><p><b>Jetzt ein Gruppenfoto!</b> <span data-t="foto"></span> Am besten mit dem Handy, das hat die bessere Kamera.</p><button type="button" class="btn ghost small" id="btn-foto-jetzt">Gruppenfoto mit Rahmen</button></div>
       <div class="actions">
         <button type="button" class="btn primary haupt" id="btn-main"></button>
@@ -2947,7 +2956,8 @@ function live(){
   if(kb){                                // Szene: der Erzähler liest die Aufgabe; sonst liest Funkel den Satz des Schritts noch einmal
     var sprechbar=!!ka || (state.phase!=='start' && (kannSprechen || Object.keys(clips).length>0));
     kb.hidden=!sprechbar;
-    $('btn-aufgabe-txt').textContent = ka ? ERZ[ka.fig].kurz+' liest vor' : FIG+' liest vor';
+    var wer=(ka ? ERZ[ka.fig].kurz : FIG)+' liest vor';
+    $('btn-aufgabe-txt').textContent=wer; kb.setAttribute('aria-label', 'Vorlesen: '+wer);
   }
   infoZeigen();
   var nx=TEXTE[pos()+1]; while(nx && ausgeblendet(nx)) nx=TEXTE[KEYPOS[nx.key]+1];
