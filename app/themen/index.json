@@ -181,7 +181,7 @@
   },
   {
    "id": "ritter",
-   "status": "bald",
+   "status": "verfuegbar",
    "titel": "Der Drache ohne Feuer",
    "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
    "held": "Drache Dodo",
@@ -199,7 +199,12 @@
    "stationen": 7,
    "cover": "themen/ritter/cover.webp",
    "farbe": "#9F1239",
-   "heldBild": "themen/ritter/figuren/dodo.webp"
+   "heldBild": "themen/ritter/figuren/dodo.webp",
+   "dauer": "etwa 55 Minuten plus Heimweg",
+   "preis": "Kostenlos",
+   "tour": "themen/ritter/tour.json",
+   "hoerprobe": "themen/ritter/hoerprobe.mp3",
+   "hoerprobeSek": 16
   }
  ]
 }

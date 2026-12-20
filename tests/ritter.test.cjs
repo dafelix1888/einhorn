@@ -1,9 +1,9 @@
 // Drachen-Schatzsuche „Der Drache ohne Feuer“, Teil 1 (UNICORN-279): Tour mit 7 Stationen nur aus Inhalten.
-// app/themen/ritter/: Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2), gemalte Bilder, Aufnahmen (UNICORN-286), noch nicht öffentlich.
-// Geprüft: nicht freigeschaltet; feste Sätze von Dodo; Vorgaben von Strategist (Burg-Katze, kein Kitzeln, Kochtopf als Kessel,
+// app/themen/ritter/: Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2), gemalte Bilder, Aufnahmen, freigeschaltet mit UNICORN-286.
+// Geprüft: freigeschaltet; feste Sätze von Dodo; Vorgaben von Strategist (Burg-Katze, kein Kitzeln, Kochtopf als Kessel,
 // nur „Tablet“); je Station „echt“ (Grundfassung, Block „kauf“) und „digital“; das Gerät heißt „Zauberbuch“; Planer, Party,
 // Startklar, Generalprobe und Tour (draußen echt und digital, drinnen echt; drinnen digital nur am Text) bis „zu Hause“.
-// Muster: tests/dino.test.cjs. In tests/abenteuer-regeln.test.cjs (ABENTEUER) kommt das Thema erst mit dem Freischalten.
+// Muster: tests/dino.test.cjs.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
 const R=path.join(__dirname,'..');
@@ -18,7 +18,7 @@ const Party=box.Party;
 const tour=JSON.parse(lies('app/themen/ritter/tour.json'));
 const katalog=JSON.parse(lies('app/themen/index.json'));
 const eintrag=katalog.themen.find(t=>t.id==='ritter');
-ok(eintrag && eintrag.status==='bald' && !eintrag.tour, 'Ritter ist nicht freigeschaltet: Themenliste „bald“, ohne Tour-Link');
+ok(eintrag && eintrag.status==='verfuegbar' && eintrag.tour==='themen/ritter/tour.json', 'Ritter ist freigeschaltet (UNICORN-286)');
 ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 in Tour und Themenliste (Strategist, UNICORN-271)');
 ok(tour.id==='ritter' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.ritter', 'tour.json: 7 Stationen, eigener Speicher');
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,plain,plain,plain,finale', 'Station 3 ist eine Wahl mit Merken (UNICORN-285), Station 7 finale, sonst plain');

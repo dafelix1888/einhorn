@@ -12,7 +12,7 @@ for(const id of ['dino','ritter','detektiv']){
   ok(fs.existsSync(path.join(R,datei)), id+': Skizze liegt in '+datei);
   const s=fs.readFileSync(path.join(R,datei),'utf8');
   const e=katalog.themen.find(t=>t.id===id);
-  ok(e && e.status===(id==='dino'?'verfuegbar':'bald'), id+': Stand in der Themenliste stimmt (Dino freigeschaltet mit UNICORN-283, die anderen „bald“)');
+  ok(e && e.status===(id!=='detektiv'?'verfuegbar':'bald'), id+': Stand in der Themenliste stimmt (Dino und Drache freigeschaltet, Detektiv „bald“)');
   ok(e && s.includes('| Titel | '+e.titel+' '), id+': Titel wie im Teaser');
   for(const u of ['## Die drei Varianten','## Figuren','## Die 7 Stationen','## Material je Variante', s.includes('\n## Entschieden (Strategist') ? '## Entschieden (Strategist, 18. Dezember 2026, UNICORN-325)' : '## Offene Punkte für Strategist'])
     ok(s.includes('\n'+u+'\n'), id+': Abschnitt „'+u.slice(3)+'“');

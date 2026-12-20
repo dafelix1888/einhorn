@@ -107,10 +107,11 @@ async function codeHolen() {
     return { info: codes.join(' · ') + ' · visit mit praxis: ' + visits.filter(d => /praxis/.test(d)).length + '/' + visits.length };
   });
 
-  // Landingpages der freigeschalteten Abenteuer (UNICORN-330, MAR-108). Neues Abenteuer (Drache, Detektiv): beim Freischalten eine Zeile dazu.
+  // Landingpages der freigeschalteten Abenteuer (UNICORN-330, MAR-108). Neues Abenteuer (Detektiv): beim Freischalten eine Zeile dazu.
   for (const [name, pfad, thema, ticket] of [
     ['Piraten', '/piraten/', 'piraten', 'MAR-108'],
     ['Dino', '/dino/', 'dino', 'MAR-137'],
+    ['Drache', '/ritter/', 'ritter', 'MAR-139'],
   ]) await schritt('Landingpage ' + name + ': online und Besuch gemessen (' + ticket + ')', async () => {
     const G = await geraet();
     try {
