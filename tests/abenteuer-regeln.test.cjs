@@ -13,7 +13,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 // Eltern-Seiten, Landingpages und Plattform-Seiten. Nicht dabei: Kinder-Ansichten (spiel, wichtel-kind), Gäste (danke,
 // einladung), Vorausgeher, Druck und Weiterleitungen (wichtel-beitrag).
 const SEITEN=['app/index.html','app/landing.html','app/planer.html','app/party.html','app/bereit.html',
-  'piraten/index.html','dino/index.html','wichtel/index.html','app/wichtel.html','app/wichtel-feedback.html',
+  'piraten/index.html','dino/index.html','ritter/index.html','wichtel/index.html','app/wichtel.html','app/wichtel-feedback.html',
   'app/impressum.html','app/datenschutz.html','app/abbestellen.html','app/bescheid.html'];   // bescheid: UNICORN-114
 // A1: je Abenteuer Landingpage, Eltern-Bereich, Kinder-Ansicht
 const ABENTEUER={
@@ -23,6 +23,7 @@ const ABENTEUER={
   // beim Freischalten muss die Landingpage da sein, sonst schlägt A1 an.
   piraten:{landing:'piraten/index.html', eltern:'app/planer.html', kinder:'app/spiel.html', thema:true},   // UNICORN-246
   dino:{landing:'dino/index.html', eltern:'app/planer.html', kinder:'app/spiel.html', thema:true},   // UNICORN-283
+  ritter:{landing:'ritter/index.html', eltern:'app/planer.html', kinder:'app/spiel.html', thema:true},   // UNICORN-286
 };
 // Bekannte Abweichungen: Seite, Regel, Ticket. Ist das Ticket erledigt, Zeile löschen.
 const AUSNAHMEN=[
