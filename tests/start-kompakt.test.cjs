@@ -12,7 +12,8 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   // Seit die Piraten spielbar sind (UNICORN-267), folgt auf die Karte „Auch spielbar“ und erst danach „Bald auf Schatzweg“.
   const auch=await p.locator('.reihe-bald h2', {hasText:'Auch spielbar'}).boundingBox(), bald=await p.locator('.reihe-bald h2', {hasText:'Bald auf Schatzweg'}).boundingBox();
   ok(auch && auch.y<852, '„Auch spielbar“ schon auf dem ersten Bildschirm (y='+Math.round(auch&&auch.y)+')');
-  ok(auch && bald && bald.y>auch.y && bald.y-auch.y<250, '„Bald auf Schatzweg“ folgt gleich danach (y='+Math.round(bald&&bald.y)+')');
+  const karten=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'..','app/themen/index.json'),'utf8')).themen.filter(t=>t.status==='verfuegbar' && t.tour && t.id!=='einhorn').length;   // je Karte rund 106 px
+  ok(auch && bald && bald.y>auch.y && bald.y-auch.y<140+110*karten, '„Bald auf Schatzweg“ folgt gleich danach (y='+Math.round(bald&&bald.y)+')');
   ok(await p.locator('.buehne a.voll').isVisible() && await p.locator('.buehne .probeknopf').isVisible(), '„Party planen“ und Hörprobe bleiben');
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+pf.join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0); })();

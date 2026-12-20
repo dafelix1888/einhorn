@@ -30,7 +30,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   // 2b) Abenteuer mit eigener Landingpage unter /<thema>/ (UNICORN-322): „Zurück“ und Gäste-Links führen dorthin
   const fs=require('fs'), R=require('path').join(__dirname,'..');
   const eigene=JSON.parse(fs.readFileSync(R+'/app/themen/index.json','utf8')).themen.filter(t=>t.status==='verfuegbar' && fs.existsSync(R+'/'+t.id+'/index.html') && fs.readFileSync(R+'/'+t.id+'/index.html','utf8').includes('planer.html?thema='+t.id)).map(t=>t.id);
-  ok(eigene.includes('piraten'), 'Eigene Landingpage: '+eigene.join(', '));
+  ok(['piraten','dino'].every(x=>eigene.includes(x)), 'Eigene Landingpage: '+eigene.join(', '));
   for(const id of eigene){
     const zu=async(wo)=>{ await p.waitForURL(u=>u.pathname==='/'+id+'/', {timeout:8000}).catch(()=>{}); ok(new URL(p.url()).pathname==='/'+id+'/', id+': '+wo+' → /'+id+'/ ('+new URL(p.url()).pathname+')'); };
     p=await neu(); await p.goto(W+id+'/', {waitUntil:'domcontentloaded'}); await klick(p,'a.cta[href*="planer"]');

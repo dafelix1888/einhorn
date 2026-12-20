@@ -1,6 +1,6 @@
 // Skizzen für neue Themen (UNICORN-271, Detektiv UNICORN-325): Dino, Drache und Detektiv, je 7 Stationen, gleich in drei Varianten.
 // Geprüft: Aufbau vollständig, jede Station hat „echt“ und „digital“, digitale Fassung nennt nichts
-// zum Kaufen oder Basteln, gesprochene Sätze ohne Ziffern, Wortliste, Thema noch nicht freigeschaltet.
+// zum Kaufen oder Basteln, gesprochene Sätze ohne Ziffern, Wortliste, Stand in der Themenliste.
 const fs=require('fs'), path=require('path');
 const R=path.join(__dirname,'..');
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
@@ -12,7 +12,7 @@ for(const id of ['dino','ritter','detektiv']){
   ok(fs.existsSync(path.join(R,datei)), id+': Skizze liegt in '+datei);
   const s=fs.readFileSync(path.join(R,datei),'utf8');
   const e=katalog.themen.find(t=>t.id===id);
-  ok(e && e.status==='bald', id+': steht in der Themenliste als „bald“, nicht freigeschaltet');
+  ok(e && e.status===(id==='dino'?'verfuegbar':'bald'), id+': Stand in der Themenliste stimmt (Dino freigeschaltet mit UNICORN-283, die anderen „bald“)');
   ok(e && s.includes('| Titel | '+e.titel+' '), id+': Titel wie im Teaser');
   for(const u of ['## Die drei Varianten','## Figuren','## Die 7 Stationen','## Material je Variante', s.includes('\n## Entschieden (Strategist') ? '## Entschieden (Strategist, 18. Dezember 2026, UNICORN-325)' : '## Offene Punkte für Strategist'])
     ok(s.includes('\n'+u+'\n'), id+': Abschnitt „'+u.slice(3)+'“');

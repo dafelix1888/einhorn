@@ -12,7 +12,7 @@
   }
   // Landingpage zum Thema (UNICORN-322): Abenteuer mit eigener Seite unter /<thema>/ stehen hier, alle anderen haben landing.html.
   // Neues Abenteuer freigeschaltet? Hier eintragen; tests/klickwege.test.cjs meldet, wenn es fehlt.
-  var LANDING={piraten:'/piraten/'};
+  var LANDING={piraten:'/piraten/', dino:'/dino/'};
   function landing(thema, zusatz){ return (Object.prototype.hasOwnProperty.call(LANDING, thema) ? LANDING[thema] : 'landing.html')+(zusatz||''); }
   function heim(thema){
     var t=thema && party(thema) ? thema : erstesThemaMitParty();
