@@ -332,6 +332,19 @@ for(const id of mitWahl){
     t=await mit('kauf');
     const k10=Party.materialWege(Object.assign(party(id,'kauf'),{kinder:10}),tourVon(id))[2].preis;
     ok(await lies3()==='Alles kaufen='+k10 && /party\.html\?thema=.*#s-bestellen/.test(await r.getAttribute('#material a','href')) && !/Warenkorb/.test(t), id+': Abenteuer-Seite mit „Alles kaufen“ für 10 Kinder: '+k10+' und Link „Material besorgen“');
+    // UNICORN-342: „Material besorgen“ nennt bei „Alles kaufen“ dieselbe Summe wie die Abenteuer-Seite, auch mit Artikeln, die man selbst sucht
+    t=await oeffne('party.html?thema='+id+'#s-bestellen','#seite .schritt-ansicht');
+    const ek10=Party.einkauf(Object.assign(party(id,'kauf'),{kinder:10}),tourVon(id)), selbst=ek10.filter(x=>x.schaetz!=null);
+    const zus=(await r.$('.selbst-suchen')) ? await r.innerText('.selbst-suchen') : '', korb=(await r.$('.summe-box .betrag')) ? await r.innerText('.summe-box .betrag') : '';
+    const gesamt=/Zusammen ca\. (\d+) €/.test(zus) ? +RegExp.$1 : Math.round(parseFloat(korb.replace(',','.'))||0);
+    ok('ab '+gesamt+' €'===k10 && selbst.every(x=>zus.includes(x.name)), id+': „Material besorgen“ für 10 Kinder zusammen '+gesamt+' € wie die Abenteuer-Seite ('+k10+')'+(selbst.length?', selbst suchen: '+selbst.map(x=>x.name).join(', '):''));
+    if(selbst.length){
+      await r.click('[data-zum-ding="'+selbst[0].id+'"]'); await r.waitForTimeout(200);
+      ok(await r.evaluate(i=>document.activeElement && document.activeElement.id==='ding-'+i, selbst[0].id), id+': Tipp auf „'+selbst[0].name+'“ springt zum Artikel in der Liste');
+      await r.click('#ding-'+selbst[0].id+' [data-kauf]:not([data-wie])'); await r.waitForTimeout(300);
+      const nach=(await r.$('.selbst-suchen')) ? await r.innerText('.selbst-suchen') : '';
+      ok(!nach.includes(selbst[0].name), id+': nach „Hab ich schon“ verschwindet „'+selbst[0].name+'“ oben');
+    }
     t=await mit();
     ok(!(await r.$('#material')) && /Ausrüstung/.test(t) && (id!=='einhorn' || /Alles für 10 Kinder/.test(t)) && /90 min Vorbereitung/.test(t), id+': Abenteuer-Seite mit einer Party ohne Wahl: wie bisher');
   }

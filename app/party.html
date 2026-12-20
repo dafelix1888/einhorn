@@ -150,6 +150,8 @@
 .g-liste .textknopf{padding:0}
 /* Material besorgen */
 .ding{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--linie)}
+.ding:focus{outline:2px solid var(--akzent);outline-offset:4px;border-radius:8px}
+.selbst-suchen{margin-bottom:10px}.selbst-suchen .textknopf{display:block;min-height:44px;padding:8px 0;text-align:left}.selbst-suchen .sel-summe{margin-top:4px;display:block;font-weight:800}
 .ding input{width:24px;height:24px;accent-color:var(--gut);margin-top:2px}
 .ding .menge{font-weight:800;color:var(--akzent)}
 .ding span{color:var(--leise);font-size:.88rem}
@@ -423,7 +425,7 @@
     var weglassbar=/^Weglassen\.?\s*/.test(x.notfalls||''), rest=weglassbar ? x.notfalls.replace(/^Weglassen\.?\s*/,'') : '';
     var sonst = x.notfalls && !x.fertig ? '<br><span class="sonst">'+(weglassbar ? 'Geht auch ohne'+(rest?': '+esc(rest):'.') : 'Sonst: '+esc(x.notfalls))+'</span>' : x.fertig && x.wie==='not' && x.notfalls ? '<br><span class="sonst">'+esc(x.notfalls)+'</span>' : '';
     var aus=!x.fertig && x.lieferbar && x.gewaehlt===false, wofuer=text!=null ? text : (Party.wofuerVon(tour, Party.variante(party), x.id)||x.wann);   // nicht ausgewählt: leicht grau (UNICORN-124)
-    return '<div class="ding'+(x.fertig?' fertig':'')+(aus?' aus':'')+'">'+box+'<label'+(x.lieferbar&&!x.fertig?' for="k-'+x.id+'"':'')+' style="margin:0;font-weight:400"><span class="dh"><span class="menge">'+x.menge+'×</span> '+esc(x.name)+(x.noetig?'':' <em class="tag-extra">Extra</em>')+(wofuer||x.hinweis?'<br><span>'+esc(wofuer||'')+(x.hinweis?(wofuer?' · ':'')+esc(x.hinweis):'')+'</span>':'')+'<br><span>'+preisText(x)+'</span></span>'+sonst+'</label>'+knopf+'</div>';
+    return '<div class="ding'+(x.fertig?' fertig':'')+(aus?' aus':'')+'" id="ding-'+x.id+'" tabindex="-1">'+box+'<label'+(x.lieferbar&&!x.fertig?' for="k-'+x.id+'"':'')+' style="margin:0;font-weight:400"><span class="dh"><span class="menge">'+x.menge+'×</span> '+esc(x.name)+(x.noetig?'':' <em class="tag-extra">Extra</em>')+(wofuer||x.hinweis?'<br><span>'+esc(wofuer||'')+(x.hinweis?(wofuer?' · ':'')+esc(x.hinweis):'')+'</span>':'')+'<br><span>'+preisText(x)+'</span></span>'+sonst+'</label>'+knopf+'</div>';
   }
   function preisText(x){
     if(x.zuHause) return 'Hat man meist zu Hause';
@@ -447,6 +449,13 @@
   function suchLink(x){ return Partner.link('https://www.amazon.de/s?k='+encodeURIComponent(x.name.replace(/\s*\(.*\)/,''))); }
   // Hinweis unter der Liste, sobald eine Partner-ID eingetragen ist (UNICORN-11, Text aus LEG-8)
   function partnerHinweis(){ return Partner.an() ? '<p class="leise klein ek-satz" data-partner-hinweis>'+esc(Partner.satz())+'</p>' : ''; }
+  // Was nicht in den Warenkorb kommt, steht oben dabei, bis es abgehakt ist (UNICORN-342). Ein Tipp springt zum Artikel in der Liste.
+  function selbstSuchenBox(ek, mitSumme){
+    var s=Party.selbstSuchen ? Party.selbstSuchen(ek) : {artikel:[]}; if(!s.artikel.length) return '';
+    return '<div class="karte selbst-suchen"><b>'+(mitSumme?'Dazu sucht ihr selbst:':'Das sucht ihr selbst:')+'</b>'+
+      s.artikel.map(function(x){ return '<button type="button" class="textknopf" data-zum-ding="'+x.id+'">'+esc(x.name)+', ca. '+Party.euro(x.schaetz)+'</button>'; }).join('')+
+      (mitSumme?'<span class="sel-summe">Zusammen ca. '+Math.round(Party.einkaufSumme(ek)+s.summe)+' €</span>':'')+'</div>';
+  }
   function einkaufKopf(ek){
     if(!Party.imKorb) return '';   // ältere party.js aus dem Zwischenspeicher: Liste ohne Summe zeigen
     var w=ek.filter(Party.imKorb), waehlbar=ek.filter(function(x){ return !x.fertig && x.lieferbar; }),
@@ -471,6 +480,7 @@
         '<small>Amazon-Preise vom '+new Date(tour.preisStand).toLocaleDateString('de-DE')+', ohne Versand. Die App öffnet einen Artikel nach dem anderen bei Amazon.</small></div>'+
         (w.length?'<div class="reihe"><button type="button" class="knopf mittel" id="in-korb">'+w.length+' Artikel nacheinander in den Warenkorb</button></div>':'<p class="leise klein" style="margin:8px 0 0">Nichts zu bestellen. Bei jedem Teil steht, womit es auch geht.</p>')+'</div>';
     }
+    h+=selbstSuchenBox(ek, waehlbar.length && !r);
     if(weg.length){
       h+='<div class="karte" style="border:2px solid #B45309;margin-bottom:10px"><b>Nicht gefunden</b><br><span class="leise">'+esc(weg.map(function(x){ return x.name; }).join(', '))+' '+(weg.length>1?'sind':'ist')+' bei Amazon gerade nicht lieferbar und kommt nicht in den Warenkorb.</span>'+
         '<div class="reihe" style="margin-top:10px">'+weg.map(function(x){ return '<a class="knopf klein leer" href="'+esc(suchLink(x))+'" target="_blank" rel="sponsored noopener">Ähnliche suchen: '+esc(x.name.replace(/\s*\(.*\)/,''))+Partner.stern(suchLink(x))+'</a>'; }).join('')+'</div>'+
@@ -1020,6 +1030,7 @@
     if(t.closest('#ansehen')){ bereit(function(){ location.href=Party.einladungsLink(party, Party.plan(thema)); }); return; }
     if(t.closest('#vg-link')){ bereit(function(){ teilen(Party.vorausgeherLink(party, Party.plan(thema)), 'Vorausgeher: '+partyTitel(party), 'Link kopiert. An den Vorausgeher schicken.'); }); return; }
     if(t.closest('#gast-link')){ var gh2=$('gh'); if(gh2 && gh2.value.trim().slice(0,200)!==Party.gaesteHinweis(party)){ party.gaesteHinweis=gh2.value.trim().slice(0,200); party=Party.speichern(party); } gastLink(); return; }
+    if((b=t.closest('[data-zum-ding]'))){ var zd=$('ding-'+b.getAttribute('data-zum-ding')); if(zd){ zd.scrollIntoView({block:'center'}); zd.focus({preventScroll:true}); } return; }
     var k=t.closest('[data-kauf],[data-kauf-zurueck]');
     if(k){ party.einkauf=party.einkauf||{}; party.einkaufWie=party.einkaufWie||{};
       if(k.hasAttribute('data-kauf')){ var kid=k.getAttribute('data-kauf'); party.einkauf[kid]=true; if(k.getAttribute('data-wie')) party.einkaufWie[kid]=k.getAttribute('data-wie'); else delete party.einkaufWie[kid]; }

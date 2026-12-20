@@ -6,7 +6,7 @@
  "untertitel": "Nur zum Testen, nicht öffentlich",
  "kurz": "Zwei Stationen mit Platzhaltern. Prüft, ob ein neues Abenteuer ohne Änderung am Code läuft.",
  "alter": "3 bis 6 Jahre",
- "kinder": { "min": 2, "max": 12, "standard": 4 },
+ "kinder": { "min": 3, "max": 30, "standard": 4 },
  "dauer": { "minuten": 15, "text": "etwa 15 Minuten", "stationenMinuten": 10, "meterProMinute": 35 },
  "strecke": { "standard": 300, "min": 100, "max": 800, "text": "100 bis 800 m" },
  "stationenAnzahl": 2,
