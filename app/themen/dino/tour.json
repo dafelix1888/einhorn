@@ -6,7 +6,7 @@
  "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
  "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen! Das Forscher-Team folgt den Spuren, sammelt Farnblätter für ein warmes Nest und ist dabei, wenn das Ei schlüpft.",
  "alter": "4 bis 8 Jahre",
- "kinder": { "min": 2, "max": 12, "standard": 6 },
+ "kinder": { "min": 3, "max": 30, "standard": 6 },
  "dauer": { "minuten": 55, "text": "etwa 55 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
  "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 bis 1.500 m" },
  "stationenAnzahl": 7,

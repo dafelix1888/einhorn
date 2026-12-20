@@ -6,7 +6,9 @@ const S='http://localhost:8765';
 let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehler++; };
 (async()=>{
   const tour=JSON.parse(fs.readFileSync(path.join(__dirname,'..','app/themen/einhorn/tour.json'),'utf8'));
-  ok(tour.kinder.min===3 && tour.kinder.max===30, 'tour.json: 3 bis 30 Kinder');
+  // UNICORN-341: jede Schatzsuche im Ordner, nicht nur das Einhorn, damit das nächste Abenteuer es gleich richtig hat
+  const T=path.join(__dirname,'..','app/themen'), alle=fs.readdirSync(T).filter(d=>fs.existsSync(path.join(T,d,'tour.json'))).map(d=>[d, JSON.parse(fs.readFileSync(path.join(T,d,'tour.json'),'utf8'))]).filter(([,t])=>t.kinder);
+  alle.forEach(([d,t])=>ok(t.kinder.min===3 && t.kinder.max===30 && t.kinder.standard>=3 && t.kinder.standard<=30, d+'/tour.json: 3 bis 30 Kinder'));
   const b=await chromium.launch(), c=await b.newContext({viewport:{width:393,height:852}});
   await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
   await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
@@ -32,6 +34,22 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   const sp=fs.readFileSync(path.join(__dirname,'..','app/spiel.html'),'utf8');
   ok(/#bogen-wrap\.schwebt \.arc\{stroke:var\(--c\);opacity:\.16/.test(sp) && /schweb-text/.test(sp), 'Schwebender Regenbogen: Farben wie in der Party-Übersicht, mit Satz');
   ok(/id="pop-nr"/.test(sp) && /pop-stern/.test(sp) && /prefers-reduced-motion:reduce\)\{ \.pop-karte/.test(sp), '„Angekommen!“ mit Stationsnummer, Stern, ohne Bewegung bei reduzierter Bewegung');
+  // UNICORN-341: Party-Assistent und Abenteuer-Seite der übrigen öffentlichen Schatzsuchen, Satz zu den Mengen
+  const katalog=JSON.parse(fs.readFileSync(path.join(T,'index.json'),'utf8')).themen;
+  const vm=require('vm'), box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console, TextEncoder, btoa, atob};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','app/party.js'),'utf8'), box);
+  for(const [d,t] of alle.filter(([d])=>d!=='einhorn' && (katalog.find(k=>k.id===d)||{}).status==='verfuegbar')){
+    await p.goto(S+'/app/party.html?thema='+d+'&neu=1'); await p.waitForSelector('#name');
+    await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.click('#weiter'); await p.waitForSelector('[data-z="kinder"]');
+    for(let i=0;i<30;i++) await p.click('[data-z="kinder"][data-d="1"]');
+    const z=await p.locator('.zaehlzeile').first().innerText();
+    ok(/\b30\b/.test(z) && !/\b31\b/.test(z), d+': Assistent zählt bis 30');
+    await p.goto(S+'/app/index.html#/abenteuer/'+d); await p.waitForTimeout(600);
+    ok(/3–30 Kinder/.test(await p.locator('body').innerText()), d+': Abenteuer-Seite zeigt „3–30 Kinder“');
+    const ohne=box.Party.einkauf({kinder:15, ort:'draussen', material:'kauf', einkauf:{}, erledigt:{}}, t).some(x=>x.jeKind && !x.zuHause && !x.packung);
+    const satz=box.Party.aufgaben({thema:d, kinder:15, ort:'draussen', material:'kauf', datum:'2030-06-01', einkauf:{}, erledigt:{}}, t, null).find(a=>a.id==='bestellen').text;
+    ok(ohne ? /schaut bitte, ob eine Packung für 15 Kinder reicht/.test(satz) && !/Mengen passen/.test(satz) : /Mengen passen schon zu 15 Kindern/.test(satz), d+': Satz zu den Mengen stimmt ('+(ohne?'Packungsgröße fehlt':'alle Packungsgrößen da')+')');
+  }
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+pf.join(' | '):''));
   await b.close(); process.exit(fehler?1:0);
 })();

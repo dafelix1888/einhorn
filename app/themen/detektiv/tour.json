@@ -6,7 +6,7 @@
  "untertitel": "Ein Detektiv-Fall mit Lupe",
  "kurz": "Aus der Keksdose von Kommissarin Krümel fehlt alles. Die Spürnasen folgen Krümeln, finden einen Fingerabdruck und knacken einen Geheimcode. Am Ende wissen sie vor der Kommissarin, wer es war.",
  "alter": "4 bis 8 Jahre",
- "kinder": { "min": 2, "max": 12, "standard": 6 },
+ "kinder": { "min": 3, "max": 30, "standard": 6 },
  "dauer": { "minuten": 55, "text": "etwa 55 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
  "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 bis 1.500 m" },
  "stationenAnzahl": 7,

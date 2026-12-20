@@ -7,8 +7,8 @@
  "kurz": "Käpt’n Kringel hat vergessen, wo sein Schatz liegt. Und seine Schatzkarte ist in sieben Fetzen zerschnippelt! Die Kinder suchen die Fetzen, finden heraus, wer geschnippelt hat, und heben zusammen den Schatz.",
  "alter": "4 bis 8 Jahre",
  "kinder": {
-  "min": 2,
-  "max": 12,
+  "min": 3,
+  "max": 30,
   "standard": 6
  },
  "dauer": {
