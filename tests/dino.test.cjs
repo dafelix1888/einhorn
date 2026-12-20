@@ -18,7 +18,7 @@ const Party=box.Party;
 const tour=JSON.parse(lies('app/themen/dino/tour.json'));
 const katalog=JSON.parse(lies('app/themen/index.json'));
 const eintrag=katalog.themen.find(t=>t.id==='dino');
-ok(eintrag && eintrag.status==='bald' && !eintrag.tour, 'Dino ist nicht freigeschaltet: Themenliste „bald“, ohne Tour-Link');
+ok(eintrag && eintrag.status==='verfuegbar' && eintrag.tour==='themen/dino/tour.json' && eintrag.hoerprobe==='themen/dino/hoerprobe.mp3' && eintrag.hoerprobeSek===21 && eintrag.preis==='Kostenlos', 'Dino ist freigeschaltet, mit Tour und Hörprobe (UNICORN-283)');
 ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 in Tour und Themenliste (Strategist, UNICORN-271)');
 ok(!/bevor es schlüpft/.test(eintrag.kurz) && /schlüpft/.test(eintrag.kurz), 'Themenliste: Das Schlüpfen ist das gute Ende');
 ok(tour.id==='dino' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.dino', 'tour.json: 7 Stationen, eigener Speicher');
@@ -64,8 +64,8 @@ ok(!/\b(gruselig|Angst|böse|tot|stirbt|frisst)\b/i.test(alles), 'Ton: nichts Gr
 
 // 1b. Material in Teil 1: Dinge und Packen sind da, mit Links und Preisen; nichts zum Basteln oder Drucken
 const vb=tour.vorbereitung, uIds=new Set(tour.utensilien.map(u=>u.id));
-ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && /^B0[A-Z0-9]{8}$/.test(u.asin) && u.link==='https://www.amazon.de/dp/'+u.asin && typeof u.preis==='number' && u.preis>0 && !u.geschaetzt && !u.suche) && new Set(tour.utensilien.map(u=>u.asin)).size===5,
-  'Material: 5 Dinge mit festem, sauberem Link und Preis (von Felix gewählt, UNICORN-283)');
+ok(tour.utensilien.length===5 && tour.utensilien.every(u=>u.id && u.name && u.menge && typeof u.preis==='number' && u.preis>0 && (u.id==='u3' ? !u.asin && !u.link && u.geschaetzt===true && !!u.suche : /^B0[A-Z0-9]{8}$/.test(u.asin) && u.link==='https://www.amazon.de/dp/'+u.asin && !u.geschaetzt && !u.suche)) && new Set(tour.utensilien.map(u=>u.asin)).size===5,
+  'Material: 4 Dinge mit festem, sauberem Link und Preis, das Dino-Ei als Amazon-Suche (Entscheidung Felix, UNICORN-283)');
 ok(/^\d{4}-\d{2}-\d{2}$/.test(tour.preisStand||''), 'Material: Datum der Preise ist eingetragen');
 ok([...vb.noetig, ...vb.extras].every(x=>(x.u||[]).every(id=>uIds.has(id))) && vb.noetig.every(x=>x.notfalls), 'Nötig: jedes „u“ zeigt auf Material, jedes Ding hat eine Notlösung');
 ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts zu basteln, keine Druckvorlagen');
@@ -171,9 +171,9 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   const gc=zeig({material:'gemischt', materialJe:Object.assign({}, dig, {1:'kauf'})}, 'c');
   ok(gc.noetig.includes('Kissen als Spuren') && !gc.noetig.includes('Kissen oder Handtücher') && gc.gruppen.filter(g=>g.art==='station').map(g=>g.ort).join('')==='Flur', 'Mischung drinnen (nur Station 2 kaufen): Kissen als Spuren im Flur, keine Steine für die Lava');
   const wege=Party.materialWege({thema:'dino', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/dino/tour.json')));
-  ok(wege.find(x=>x.id==='kauf').preis==='ab 54 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 54 €', 'Material-Weg: Preise der drei Karten aus den Preisen der Artikel ('+wege.map(x=>x.preis).join(' · ')+')');
+  ok(wege.find(x=>x.id==='kauf').preis==='ab 53 €' && wege.find(x=>x.id==='digital').preis==='0 €' && wege.find(x=>x.id==='gemischt').preis==='0 bis 53 €', 'Material-Weg: Preise der drei Karten aus den Preisen der Artikel ('+wege.map(x=>x.preis).join(' · ')+')');
   const wegeC=Party.materialWege({thema:'dino', kinder:10, ort:'drinnen', vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/dino/tour.json')));
-  ok(wegeC.find(x=>x.id==='kauf').preis==='ab 50 €' && wegeC.find(x=>x.id==='gemischt').preis==='0 bis 50 €', 'Material-Weg drinnen: ohne Straßenkreide (UNICORN-269) ('+wegeC.map(x=>x.preis).join(' · ')+')');
+  ok(wegeC.find(x=>x.id==='kauf').preis==='ab 49 €' && wegeC.find(x=>x.id==='gemischt').preis==='0 bis 49 €', 'Material-Weg drinnen: ohne Straßenkreide (UNICORN-269) ('+wegeC.map(x=>x.preis).join(' · ')+')');
 }
 
 // 1d. Wortliste in CLAUDE.md kennt die Lupe

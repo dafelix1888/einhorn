@@ -36,10 +36,10 @@ d.summen.wichtel.forEach(w=>ok(w.passt, 'Wichtel „'+w.name+'“: '+w.summe+' �
 const ritter=(d.themen||[]).find(t=>t.id==='ritter');
 ok(ritter && ritter.artikel.length===5 && ritter.artikel.every(a=>!a.suche && !a.geschaetzt && a.preis>0 && /\/dp\/B0/.test(a.link)), 'Ritter: 5 Artikel mit festem Link und Preis');
 ok(ritter && ritter.summe && Math.abs(ritter.summe.summe-ritter.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && ritter.summe.ohnePreis===0 && /„Der Drache ohne Feuer“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 51,95 €\./.test(md), 'Ritter: Summe „Alles kaufen“ steht in der Prüfliste');
-// Dino (UNICORN-283): feste Links, noch nicht öffentlich
+// Dino (UNICORN-283): öffentlich, vier feste Links, das Ei als Suche
 const dino=(d.themen||[]).find(t=>t.id==='dino');
-ok(dino && dino.artikel.length===5 && dino.artikel.every(a=>!a.suche && !a.geschaetzt && a.preis>0 && /\/dp\/B0/.test(a.link)), 'Dino: 5 Artikel mit festem Link und Preis');
-ok(dino && dino.summe && Math.abs(dino.summe.summe-dino.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && dino.summe.ohnePreis===0 && /„Das verlorene Dino-Ei“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 54,45 €\./.test(md), 'Dino: Summe „Alles kaufen“ steht in der Prüfliste');
+ok(dino && dino.live && dino.artikel.length===5 && dino.artikel.every(a=>a.preis>0 && (a.id==='u3' ? a.suche && a.geschaetzt && /\/s\?k=/.test(a.link) : !a.suche && !a.geschaetzt && /\/dp\/B0/.test(a.link))), 'Dino: 4 Artikel mit festem Link, das Dino-Ei als Suche mit geschätztem Preis');
+ok(dino && dino.summe && Math.abs(dino.summe.summe-dino.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && dino.summe.ohnePreis===0 && /„Das verlorene Dino-Ei“, „Alles kaufen“ für 10 Kinder: 53,02 €/.test(md), 'Dino: Summe „Alles kaufen“ steht in der Prüfliste');
 // Detektiv (UNICORN-334): Suchwörter mit geschätzten Preisen, bis Felix die Artikel gewählt hat
 const detektiv=(d.themen||[]).find(t=>t.id==='detektiv');
 ok(detektiv && detektiv.artikel.length===5 && detektiv.artikel.every(a=>a.suche && a.geschaetzt && a.preis>0 && /^https:\/\/www\.amazon\.de\/s\?k=/.test(a.link)), 'Detektiv: 5 Artikel als Suche mit geschätztem Preis');
@@ -47,7 +47,7 @@ ok(detektiv && detektiv.summe && Math.abs(detektiv.summe.summe-detektiv.artikel.
 // Piraten (UNICORN-317): freigeschaltet, steht deshalb nicht mehr als Entwurf in der Liste
 const piraten=(d.themen||[]).find(t=>t.id==='piraten');
 ok(piraten && piraten.live && piraten.artikel.length===8 && piraten.artikel.every(a=>!a.suche && !a.geschaetzt && /\/dp\/B0/.test(a.link)) && /„Käpt’n Kringels Schatz“ \(Stand /.test(md) && /„Käpt’n Kringels Schatz“, „Alles kaufen“ für 10 Kinder: /.test(md), 'Piraten: 8 Artikel mit festem Link, öffentlich, mit Stand und Summe');
-ok((d.themen||[]).filter(t=>t.id!=='piraten').every(t=>!t.live) && /„Das verlorene Dino-Ei“ \(Entwurf, noch nicht öffentlich\)/.test(md), 'Dino und Ritter bleiben „Entwurf“');
+ok((d.themen||[]).filter(t=>t.id!=='piraten' && t.id!=='dino').every(t=>!t.live) && /„Das verlorene Dino-Ei“ \(Stand /.test(md) && /„Der Drache ohne Feuer“ \(Entwurf, noch nicht öffentlich\)/.test(md), 'Dino öffentlich mit Stand, Ritter und Detektiv bleiben „Entwurf“');
 ok((d.themen||[]).every(t=>t.id!=='einhorn' && t.id!=='wichtel'), 'Weitere Themen: Einhorn und Wichtel stehen nur in ihren eigenen Abschnitten');
 const probe=markdown({...d, summen:{...d.summen, wichtel:[{...d.summen.wichtel[0], summe:99, passt:false}]}});
 ok(/MAR-Ticket nötig/.test(probe), 'Selbsttest: große Abweichung verlangt ein MAR-Ticket');

@@ -91,7 +91,7 @@
   },
   {
    "id": "dino",
-   "status": "bald",
+   "status": "verfuegbar",
    "titel": "Das verlorene Dino-Ei",
    "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
    "held": "Professorin Knochenfeld",
@@ -109,7 +109,12 @@
    "stationen": 7,
    "cover": "themen/dino/cover.webp",
    "farbe": "#4D7C0F",
-   "heldBild": "themen/dino/figuren/knochenfeld.webp"
+   "heldBild": "themen/dino/figuren/knochenfeld.webp",
+   "dauer": "etwa 55 Minuten plus Heimweg",
+   "preis": "Kostenlos",
+   "tour": "themen/dino/tour.json",
+   "hoerprobe": "themen/dino/hoerprobe.mp3",
+   "hoerprobeSek": 21
   },
   {
    "id": "weltraum",

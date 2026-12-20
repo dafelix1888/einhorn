@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "dino",
- "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, gemalte Bilder und Aufnahmen mit den Stimmen der Professorin und von Pieps (UNICORN-283, stimmen/pakete/dino-basis.json). Noch nicht öffentlich: nur über ?thema=dino. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-281. Bilder und Stimmen folgen in eigenen Teil-Tickets.",
+ "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, gemalte Bilder und Aufnahmen mit den Stimmen der Professorin und von Pieps (UNICORN-283, stimmen/pakete/dino-basis.json). Öffentlich seit 20. Dezember 2026 (UNICORN-283). Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-281. Bilder und Stimmen folgen in eigenen Teil-Tickets.",
  "titel": "Das verlorene Dino-Ei",
  "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
  "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen! Das Forscher-Team folgt den Spuren, sammelt Farnblätter für ein warmes Nest und ist dabei, wenn das Ei schlüpft.",
@@ -283,7 +283,7 @@
   { "id": "u0", "name": "Forscher-Tattoos (Dino)", "menge": "je Kind", "wann": "Station 1", "asin": "B09N71HJLG", "preis": 6.99, "link": "https://www.amazon.de/dp/B09N71HJLG", "hinweis": "Vor dem Bestellen schauen, ob eine Packung für alle Kinder reicht." },
   { "id": "u1", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "asin": "B09RSTN3PR", "packung": 20, "preis": 3.99, "link": "https://www.amazon.de/dp/B09RSTN3PR" },
   { "id": "u2", "name": "Farnblätter (Set künstliche Palmenblätter)", "menge": 1, "wann": "Alle Stationen", "asin": "B0FF3KZCT3", "preis": 9.49, "link": "https://www.amazon.de/dp/B0FF3KZCT3", "hinweis": "Ihr braucht sieben Stück." },
-  { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "asin": "B0G29FV9W8", "preis": 19.99, "link": "https://www.amazon.de/dp/B0G29FV9W8" },
+  { "id": "u3", "name": "Großes Dino-Ei zum Aufklappen", "menge": 1, "wann": "Station 6 und 7", "preis": 18.56, "geschaetzt": true, "suche": "Dino Ei groß zum Befüllen" },
   { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "asin": "B0H9V88DHC", "preis": 13.99, "link": "https://www.amazon.de/dp/B0H9V88DHC", "hinweis": "Für jedes Kind einer. Vor dem Bestellen schauen, ob eine Packung reicht." }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
