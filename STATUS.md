@@ -473,6 +473,8 @@ Aus der Einhorn-Schnitzeljagd vom Geburtstag wird eine Plattform für Schnitzelj
 
 ## Entscheidungen
 
+- Weitermachen (UNICORN-346, HPM-2 A9): `app/weitermachen.js` merkt je Abenteuer in `sj.zuletzt`, wann eine Eltern-Seite (Planer, Party, Wichtel) offen war, und liefert mit `Weitermachen.liste()` die begonnenen Abenteuer mit Stelle (Text, Adresse), zuletzt Benutztes zuerst. `/index.html` öffnet das erste davon. „Zurück“ ohne Herkunft führt im Planer und im ersten Schritt der Party zur Übersicht, nicht mehr auf die Landingpage. Teil 2 (Übersicht, UNICORN-347) und die Landingpages (MAR-150) bauen darauf.
+
 - Holz-Regenbogen: Grundsatz ist, dass ein ähnliches Produkt ohne Änderung an der Geschichte passt. Nötig sind nur Rot, Gelb, Grün und Blau, die Anzahl der Bögen ist egal. Packlisten nennen nur Farben, keine Stückzahlen oder Zwischentöne. Gesprochene Texte bleiben unverändert (Stimmen kosten Credits).
 
 - Kartendaten von OpenStreetMap (Overpass, Nominatim), Höhen von Open-Meteo, Adressvorschläge beim Tippen über Photon (komoot), alles ohne Schlüssel. Nominatim erlaubt keine Vorschläge beim Tippen, deshalb Photon dafür.

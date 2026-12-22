@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0B17">
 <title>Route planen · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
+<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script><script src="zustand.js"></script><script src="weitermachen.js"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="stil.css">
 </head><body>
@@ -14,7 +14,7 @@
 <!-- Schritt 1: Eingabe -->
 <main class="eingabe" id="eingabe">
   <div class="kopf">
-    <a class="rund" href="landing.html" id="zurueck-eingabe" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></a>
+    <a class="rund" href="./" id="zurueck-eingabe" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></a>
     <h1 id="titel">Route planen<small id="untertitel"></small></h1>
   </div>
   <div id="wegweiser"></div>
@@ -86,7 +86,7 @@
   <div id="karte" aria-label="Karte mit Route"></div>
   <div class="zieh-tipp" id="zieh-tipp" role="status" hidden><span class="zt-hand" aria-hidden="true"></span><p><b>Tipp: Stationen verschieben</b>Haltet eine Station gedrückt und zieht sie an eine andere Stelle, zum Beispiel an einen Spielplatz oder eine Bank. Weg und Zeit rechnen sich neu. Die Haustür bleibt fest.</p><button type="button" class="knopf klein" id="zieh-tipp-ok">Verstanden</button></div>
   <div class="oben-leiste">
-    <a class="rund" href="landing.html" id="zurueck-karte" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></a>
+    <a class="rund" href="./" id="zurueck-karte" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></a>
     <button type="button" class="start-pille" id="start-pille" aria-label="Start und Strecke ändern"><span id="start-text">Ab: eure Haustür</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
   </div>
 
