@@ -6,6 +6,7 @@
 //   tests/generalprobe/wichtel.cjs  auf schatzweg.de, mit echter Anmeldung (Code für das Testkonto über „pruef-anmeldung“)
 //
 // o = { basis, praxis, geraet() → {c, p}, code() → {email, code} oder {offen}, schritt(name, fn), pruefe(bed, text), bild(p, name) }
+// Adressen: schatzweg.de zeigt sie ohne „.html“ (Cloudflare), lokal mit; die Prüfungen nehmen beides.
 // Tipps zählen nur Klicks. Tippen in Felder (Name, Mail, Code) zählt nicht mit.
 // Am Ende ist die Einhorn-Party wieder aus dem Konto (die Generalprobe braucht ein Konto ohne Party, siehe „Namens-Sätze“).
 module.exports = async function kontoWege(o) {
@@ -60,7 +61,7 @@ module.exports = async function kontoWege(o) {
       const u = new URL(p.url()), da = await sichtbar(p, '#s-video:not([hidden]), #s-bilder:not([hidden])');
       await bild(p, 'a9-1-wichtel');
       w.ergebnis = da && u.searchParams.get('nr') === '2' ? 'steht in Geschichte 2' : 'steht auf ' + u.pathname + u.search;
-      pruefe(u.pathname.endsWith('/wichtel-kind.html') && u.searchParams.get('nr') === '2', 'nach der Anmeldung auf ' + u.pathname + u.search + ' statt Geschichte 2');
+      pruefe(/\/wichtel-kind(\.html)?$/.test(u.pathname) && u.searchParams.get('nr') === '2', 'nach der Anmeldung auf ' + u.pathname + u.search + ' statt Geschichte 2');
       pruefe(da, 'Geschichte 2 zeigt weder Video noch Bilder');
       return { info: w.tipps + ' Tipps, ' + w.ergebnis };
     });
@@ -129,8 +130,8 @@ module.exports = async function kontoWege(o) {
       await p.waitForTimeout(800); const st = await wichtelStelle(p), vorb = st.ok;
       await bild(p, 'a9-3-weiter-wichtel');
       w.ergebnis += '; „Los geht’s“ → ' + zielE + '; „Weiter“ → ' + zielW + ' („' + st.text + '“)';
-      pruefe(/party\.html\?thema=einhorn/.test(zielE), '„Los geht’s“ führt nach ' + zielE + ' statt zur Einhorn-Party');
-      pruefe(/wichtel\.html/.test(zielW) && vorb, '„Weiter“ bei Wichtel führt nach ' + zielW + ' statt zu Vorbereiten oder der Geschichte');
+      pruefe(/party(\.html)?\?thema=einhorn/.test(zielE), '„Los geht’s“ führt nach ' + zielE + ' statt zur Einhorn-Party');
+      pruefe(/\/wichtel(\.html)?([?#]|$)/.test(zielW) && vorb, '„Weiter“ bei Wichtel führt nach ' + zielW + ' statt zu Vorbereiten oder der Geschichte');
       return { info: w.tipps + ' Tipps, ' + w.ergebnis };
     });
 
@@ -156,7 +157,7 @@ module.exports = async function kontoWege(o) {
       w.ergebnis = 'nach Abmelden ' + nachAbmelden + ' Geschichten auf dem Gerät, nach Anmelden ' + nach.nr + ', Einhorn-Party ' + (nach.einhorn ? 'da' : 'fehlt') + ', steht auf ' + nach.url;
       pruefe(nach.nr === 8, 'Wichtel-Plan nach erneuter Anmeldung nicht da (' + nach.nr + ')');
       pruefe(!partyDa || nach.einhorn, 'Einhorn-Party nach erneuter Anmeldung nicht auf dem Gerät');
-      pruefe(/wichtel\.html/.test(nach.url), 'nach der Anmeldung auf ' + nach.url + ' statt Wichtel');
+      pruefe(/\/wichtel(\.html)?([?#]|$)/.test(nach.url), 'nach der Anmeldung auf ' + nach.url + ' statt Wichtel');
       return { info: w.tipps + ' Tipps, ' + w.ergebnis };
     });
 
@@ -183,7 +184,7 @@ module.exports = async function kontoWege(o) {
       zurueck.vorb = st.ok; zurueck.text = st.text;
       await bild(p, 'a9-5-zurueck');
       w.ergebnis = 'Einhorn: ' + beimEinhorn.pathname + beimEinhorn.search + (anE ? ' (angemeldet)' : ' (NICHT angemeldet)') + '; zurück: ' + zurueck.url + ' („' + zurueck.text + '“)' + (zurueck.an ? '' : ', abgemeldet');
-      pruefe(/\/app\/party\.html/.test(beimEinhorn.pathname) && beimEinhorn.searchParams.get('thema') === 'einhorn', 'Einhorn-Kachel führt nach ' + beimEinhorn.pathname + ' statt zur eigenen Party');
+      pruefe(/\/app\/party(\.html)?$/.test(beimEinhorn.pathname) && beimEinhorn.searchParams.get('thema') === 'einhorn', 'Einhorn-Kachel führt nach ' + beimEinhorn.pathname + ' statt zur eigenen Party');
       pruefe(anE && zurueck.an, 'beim Wechsel abgemeldet');
       pruefe(zurueck.vorb, 'zurück bei Wichtel weder in Vorbereiten noch in der Geschichte (' + zurueck.url + ', ' + zurueck.text + ')');
       return { info: w.tipps + ' Tipps, ' + w.ergebnis };
