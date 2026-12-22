@@ -6,7 +6,7 @@ const SEITEN=[
   ['index.html', {recht:true}], ['index.html#/abenteuer/einhorn', {recht:true}], ['party.html?thema=einhorn', {recht:true}],
   ['planer.html?thema=einhorn', {}], ['spiel.html?thema=einhorn', {warte:2500}], ['einladung.html', {recht:true}],
   ['danke.html', {recht:true}], ['bereit.html?thema=einhorn', {recht:true}], ['vorausgeher.html?thema=einhorn', {recht:true}],
-  ['druck.html?thema=einhorn', {}], ['impressum.html', {}], ['datenschutz.html', {}], ['landing.html', {}], ['landing.html?v=b', {}],
+  ['druck.html?thema=einhorn', {}], ['papier.html?thema=einhorn', {recht:true}], ['impressum.html', {}], ['datenschutz.html', {}], ['landing.html', {}], ['landing.html?v=b', {}],
 ];
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 (async()=>{

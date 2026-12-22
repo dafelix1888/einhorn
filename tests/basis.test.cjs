@@ -9,7 +9,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const lies=n=>fs.readFileSync(path.join(APP,n),'utf8');
 
 // Eltern-Seiten mit basis.css; Wichtel-Seiten tragen data-thema="wichtel"
-const EINHORN=['index.html','party.html','planer.html','bereit.html','druck.html','vorausgeher.html','einladung.html','danke.html','impressum.html','datenschutz.html'];
+const EINHORN=['index.html','party.html','planer.html','bereit.html','druck.html','papier.html','vorausgeher.html','einladung.html','danke.html','impressum.html','datenschutz.html'];
 const WICHTEL=['wichtel.html','wichtel-feedback.html','wichtel-beitrag.html','abbestellen.html','wichtel-kind.html'];
 const SEITEN=[...EINHORN, ...WICHTEL];
 // Ausnahmen: Seiten mit eigener Bühne oder fremdem Besitz behalten eigene Farben (nicht aus dieser Liste streichen, ohne das Ticket zu nennen)
@@ -108,7 +108,7 @@ for(const [name,T] of [['Einhorn',E],['Wichtel',W],['Winternacht',N]]){
   ok(/\[data-thema="plattform"\] \[data-welt="piraten"\]\{[^}]*--akzent:#5CCFDD/.test(basis), 'basis.css: Kachel der Piraten in der Übersicht bekommt Türkis');
   ok(/html\[data-thema="piraten"\]\{background:var\(--bg\)\}/.test(basis), 'basis.css: Grund der Piraten ab dem ersten Bild');
   // welt.js setzt die Farbwelt aus ?thema=…: im Kopf jeder Seite einer Schatzsuche, gleich nach basis.css; Wichtel und Plattform brauchen es nicht
-  for(const s of ['party.html','planer.html','bereit.html','druck.html','vorausgeher.html','einladung.html','danke.html'])
+  for(const s of ['party.html','planer.html','bereit.html','druck.html','papier.html','vorausgeher.html','einladung.html','danke.html'])
     ok(lies(s).split('</head>')[0].includes('<link rel="stylesheet" href="basis.css"><script src="welt.js"></script>'), s+': welt.js im Kopf, gleich nach basis.css');
   ok(/<script src="welt\.js"><\/script>/.test(lies('spiel.html').split('</head>')[0]) && /html\[data-thema="piraten"\]\{--ground:#08141C;[^}]*--magic:#5CCFDD/.test(lies('spiel.html')), 'spiel.html: welt.js im Kopf, Farbwelt Piraten auf der Bühne');
   ok(/Welt\.setzen\(thema\)/.test(lies('einladung.html')) && /Welt\.setzen\(th\)/.test(lies('danke.html')), 'Einladung und Danke: Farbwelt aus dem Link');

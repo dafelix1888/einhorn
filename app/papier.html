@@ -1,0 +1,273 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F0B17">
+<title>Schatzsuche auf Papier · Schatzweg</title>
+<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script>
+<link rel="stylesheet" href="dunkel.css">
+<style>
+/* Schatzsuche auf Papier (UNICORN-349): oben die Auswahl am Bildschirm, darunter die Blätter. Die Blätter baut papier-kern.js.
+   Maße in Millimetern auf A4. Schrift wie im Spiel (liegt schon im Repo), damit jedes Gerät gleich umbricht. */
+@font-face{font-family:"Baloo 2";src:url(schrift/baloo2.woff) format("woff");font-weight:400 800;font-display:swap}
+
+/* ---------- Bildschirm: Auswahl ---------- */
+.pp-steuer{max-width:44rem;margin:0 auto;padding:16px 18px 4px}
+.pp-steuer h2{margin:26px 0 8px}
+.pp-frage{margin:16px 0 0;font-weight:700}
+.pp-wahl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.pp-wahl .knopf[aria-pressed=true]{background:var(--gewaehlt-bg);border-color:var(--akzent)}
+.pp-satz{margin:0}
+.pp-haupt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 6px}
+.pp-haupt p{flex:1 1 15rem;margin:0;font-size:var(--groesse-2)}
+
+.pp-vorschau{display:flex;flex-direction:column;align-items:center;gap:22px;padding:8px 0 56px;overflow:hidden}
+
+/* ---------- Blatt ---------- */
+.pp-blatt{--pp-s:1;--pp-ton:#5A5073;flex:none;position:relative;overflow:hidden;width:210mm;height:297mm;background:#fff;color:#241A3D;
+  font-family:"Baloo 2","Trebuchet MS","Avenir Next",Arial,sans-serif;font-size:10.5pt;line-height:1.4;text-align:left;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pp-blatt.quer{width:297mm;height:210mm}
+.pp-blatt.aus{display:none}
+@media screen{ .pp-blatt{zoom:var(--pp-zoom,.45)} .pp-blatt.quer{zoom:calc(var(--pp-zoom,.45)*.7071)} }
+.pp-blatt p,.pp-blatt h2,.pp-blatt h3{color:inherit}
+.pp-dreh{position:absolute;left:0;top:0;right:0;bottom:0}
+.pp-voll{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.pp-rand{position:absolute;left:14mm;right:14mm;top:12mm;bottom:11mm;display:flex;flex-direction:column}
+
+/* Kopf einer Karte */
+.pp-kopf{flex:none;display:flex;align-items:center;gap:5mm;padding-bottom:3.5mm;border-bottom:.7mm solid var(--pp-ton)}
+.pp-nr{flex:none;display:grid;place-items:center;width:19mm;height:19mm;padding-top:1mm;border:1.5mm solid var(--pp-ton);border-radius:50%;font:800 25pt/1 "Baloo 2","Trebuchet MS",Arial,sans-serif}
+.pp-nr svg{width:10mm;height:10mm;margin-top:-1mm}
+.pp-kopf-t{flex:1 1 auto;min-width:0}
+.pp-kopf h2{margin:.5mm 0 0;font:800 23pt/1.05 "Baloo 2","Trebuchet MS",Arial,sans-serif}
+.pp-wo{margin:.8mm 0 0;font-size:10.5pt;color:#5A5073}
+.pp-bild{flex:none;width:24mm;height:24mm}
+.pp-bild svg{display:block;width:100%;height:100%}
+
+/* Inhalt: groß, was vorgelesen wird; klein im Rahmen, was nur die Erwachsenen brauchen.
+   --pp-s passt die Schrift an: so groß, wie die Karte auf ihr Blatt passt (beim Vorlesen 12 bis 16 pt). */
+.pp-inhalt{flex:1 1 auto;min-height:0;overflow:hidden}
+.pp-marke{display:block;margin-bottom:.4mm;font-size:calc(9pt*var(--pp-s));font-weight:700;color:#5A5073}
+.pp-vor{display:grid;grid-template-columns:9mm 1fr;column-gap:3mm;margin-top:calc(4.5mm*var(--pp-s))}
+.pp-zeichen svg{display:block;width:9mm;height:9mm}
+.pp-vor p{margin:0;font-size:calc(14pt*var(--pp-s));line-height:1.4}
+.pp-euch,.pp-bereit{margin-top:calc(4mm*var(--pp-s));padding:2.2mm 3.5mm 2.4mm;border:.3mm solid #B9B2CC;border-radius:2.5mm;font-size:calc(10.5pt*var(--pp-s));line-height:1.36}
+.pp-bereit{border-style:dashed}
+.pp-blatt dl{display:grid;grid-template-columns:auto 1fr;gap:.8mm 3mm;margin:0}
+.pp-blatt dt{font-weight:700}
+.pp-blatt dd{margin:0}
+.pp-euch p{margin:0}
+.pp-bg p+dl{margin-top:.9mm}
+.pp-chips{display:inline-flex;flex-wrap:wrap;gap:.6mm 3mm;margin-right:3mm;vertical-align:middle}
+.pp-chip{display:inline-flex;align-items:center;gap:1.2mm;font-weight:700;white-space:nowrap}
+.pp-chip svg{flex:none;width:8mm;height:4.4mm}
+.pp-kacheln{display:flex;gap:3mm;margin-top:1mm}
+.pp-kachel{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:1.5mm 1.5mm 1.8mm;border:.3mm solid #D8D2E6;border-radius:2mm;text-align:center}
+.pp-kachel svg{width:15mm;height:15mm}
+.pp-kachel small{font-size:calc(8.5pt*var(--pp-s));line-height:1.25;color:#5A5073}
+.pp-kachel em{margin-top:.8mm;padding:0 2mm;border:.3mm solid #241A3D;border-radius:99mm;font-style:normal;font-weight:700;font-size:calc(8.5pt*var(--pp-s))}
+.pp-kachel.pp-richtig{border:.6mm solid #241A3D}
+.pp-euch .pp-falsch-t{margin:1.6mm 0 .4mm;font-weight:700}
+.pp-falsch{margin:0;padding-left:4.5mm}
+.pp-weg{flex:none;margin-top:3mm;border-top:.3mm dashed #B9B2CC}
+.pp-weg .pp-vor{margin-top:2.6mm}
+.pp-fuss{flex:none;display:flex;justify-content:space-between;gap:4mm;margin-top:3mm;padding-top:1.8mm;border-top:.3mm solid #D8D2E6;font-size:7.5pt;color:#5A5073}
+
+/* Blatt für Erwachsene */
+.pp-erw{font-size:calc(10pt*var(--pp-s));line-height:1.38}
+.pp-gesch{margin:3.5mm 0 0;font-size:calc(11pt*var(--pp-s))}
+.pp-spalten{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.pp-erw h3{margin:calc(4.5mm*var(--pp-s)) 0 1.2mm;font:800 calc(13pt*var(--pp-s))/1.15 "Baloo 2","Trebuchet MS",Arial,sans-serif}
+.pp-erw ul,.pp-erw ol{margin:0;padding-left:4.8mm}
+.pp-erw li{margin:0 0 1.1mm}
+.pp-tab{width:100%;border-collapse:collapse;font-size:calc(9.5pt*var(--pp-s))}
+.pp-tab th,.pp-tab td{padding:1.3mm 1.6mm;border-bottom:.25mm solid #D8D2E6;text-align:left;vertical-align:top;font-weight:400}
+.pp-tab thead th{border-bottom:.4mm solid #241A3D;font-size:calc(9pt*var(--pp-s));font-weight:700;color:#5A5073}
+.pp-tab tbody th{padding-left:7mm;text-indent:-5.4mm}
+.pp-tab tbody th b{display:inline-block;min-width:5.4mm;text-indent:0}
+.pp-tab th:nth-child(1){width:25%} .pp-tab th:nth-child(2){width:22%} .pp-tab th:nth-child(4){width:17%} .pp-tab th:nth-child(5){width:13%}
+.pp-tab .pp-chips{margin:0}
+
+/* Bildkarten: vier je Blatt, jede so groß wie A6, mit Schnittlinien */
+.pp-vier{position:absolute;left:0;top:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.pp-bk{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;padding:13mm 11mm 11mm}
+.pp-vier .pp-bk:nth-child(odd){border-right:.3mm dashed #5A5073}
+.pp-vier .pp-bk:nth-child(-n+2){border-bottom:.3mm dashed #5A5073}
+.pp-bk-bild{flex:1 1 auto;display:grid;place-items:center;width:100%;min-height:0}
+.pp-bk-bild svg{width:78mm;height:78mm;max-width:100%;max-height:100%}
+.pp-bk-fuss{flex:none;margin:2mm 0 0;font-size:8pt;letter-spacing:.02em;color:#5A5073}
+.pp-schere{position:absolute;width:5mm;height:5mm;background:#fff}
+.pp-schere-a{left:105mm;top:6mm;transform:translateX(-50%) rotate(90deg)}
+.pp-schere-b{left:6mm;top:148.5mm;transform:translateY(-50%)}
+
+/* Größen für einen Druckpartner (?format=partner): dieselben Blätter, nur skaliert. A3, A5 und A6 haben die Seitenform von A4. */
+.pp-blatt.a5{width:148mm;height:210mm}
+.pp-blatt.a5>.pp-skala{position:absolute;left:0;top:0;width:210mm;height:297mm;zoom:.7048}
+.pp-blatt.a3q{width:420mm;height:297mm}
+.pp-blatt.a3q>.pp-skala{position:absolute;left:0;top:0;width:297mm;height:210mm;zoom:1.4141}
+.pp-blatt.a6{width:105mm;height:148.5mm;display:flex}
+.pp-blatt.a6>.pp-bk{flex:1 1 auto}
+
+@page{size:A4;margin:0}
+@page pp-quer{size:A4 landscape;margin:0}
+@page pp-a3q{size:A3 landscape;margin:0}
+@page pp-a5{size:A5;margin:0}
+@page pp-a6{size:105mm 148.5mm;margin:0}
+@media print{
+  html,body{background:#fff}
+  .pp-steuer,#recht-fuss{display:none!important}
+  .pp-vorschau{display:block;padding:0;overflow:visible}
+  .pp-blatt{zoom:1;box-shadow:none;page-break-after:always;break-after:page}
+  /* Querformat kommt gedreht auf ein Hochformat-Blatt: So braucht kein Drucker und kein Browser gemischte Seiten. */
+  .pp-blatt.quer{width:210mm;height:297mm}
+  .pp-blatt.quer>.pp-dreh{right:auto;bottom:auto;width:297mm;height:210mm;transform-origin:0 0;transform:translateX(210mm) rotate(90deg)}
+  .pp-partner .pp-blatt.quer{width:297mm;height:210mm;page:pp-quer}
+  .pp-partner .pp-blatt.quer>.pp-dreh{right:0;bottom:0;width:auto;height:auto;transform:none}
+  .pp-blatt.a3q{page:pp-a3q}
+  .pp-blatt.a5{page:pp-a5}
+  .pp-blatt.a6{page:pp-a6}
+}
+</style></head><body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<main class="pp-steuer" id="steuer">
+  <div class="oben"><a href="./" id="zurueck">← Zurück</a><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></div>
+  <h1 id="pp-titel">Schatzsuche auf Papier</h1>
+  <p class="leise" id="pp-kurz">Ohne Tablet: Ihr lest vor, die Kinder lösen dieselben Rätsel.</p>
+  <div id="pp-da" hidden>
+    <p class="pp-frage" id="pp-frage">Wo spielt ihr?</p>
+    <div class="pp-wahl" role="group" aria-labelledby="pp-frage">
+      <button type="button" class="knopf leer klein" data-ort="a" aria-pressed="false">Draußen</button>
+      <button type="button" class="knopf leer klein" data-ort="c" aria-pressed="false">Drinnen</button>
+    </div>
+    <p class="leise pp-satz" id="pp-route"></p>
+    <a class="textknopf" id="pp-planen" href="planer.html" hidden>Route planen</a>
+    <p class="pp-frage" id="pp-frage-druck">Wie druckt ihr?</p>
+    <div class="pp-wahl" role="group" aria-labelledby="pp-frage-druck">
+      <button type="button" class="knopf leer klein" data-druck="farbe" aria-pressed="false">In Farbe</button>
+      <button type="button" class="knopf leer klein" data-druck="sw" aria-pressed="false">Schwarz-Weiß</button>
+    </div>
+    <p class="leise pp-satz" id="pp-druckart"></p>
+    <div class="pp-haupt"><button type="button" class="knopf" id="pp-alles">Alles drucken</button><p class="leise">Im Druckfenster geht auch „Als PDF sichern“.</p></div>
+    <h2>Zum Ausdrucken</h2>
+    <div id="pp-liste"></div>
+    <h2>So sehen die Blätter aus</h2>
+  </div>
+  <div id="pp-zustand"></div>
+</main>
+<div class="pp-vorschau" id="vorschau"></div>
+<script src="weg.js"></script>
+<script src="party.js"></script>
+<script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script src="zustand.js"></script>
+<script src="zum-drucken.js"></script>
+<script src="papier-kern.js"></script>
+<script src="recht.js"></script>
+<script>
+(function(){
+  'use strict';
+  var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'').toLowerCase();
+  var partner=q.get('format')==='partner';   // Größen für einen Druckpartner: Karte A3, Stationskarten A5, Bildkarten A6
+  var tour=null, papier=null, party=Party.lesen(thema), plan=Party.plan(thema), blaetter=[];
+  var MERK='sj.papier.'+thema;
+  function $(id){ return document.getElementById(id); }
+  function gemerkt(){ try{ return JSON.parse(localStorage.getItem(MERK)||'null')||{}; }catch(e){ return {}; } }
+  function merken(o){ try{ localStorage.setItem(MERK, JSON.stringify(o)); }catch(e){} }
+  // Draußen oder drinnen: aus der Adresse (?ort=drinnen), sonst die letzte Wahl auf diesem Gerät, sonst wie in der Party
+  var ort=(function(){
+    var w=q.get('ort'), g=gemerkt().ort;
+    if(w==='drinnen') return 'c'; if(w==='draussen') return 'a';
+    if(g==='a' || g==='c') return g;
+    return party ? (party.ort==='drinnen' ? 'c' : 'a') : (plan && plan.variante==='c' ? 'c' : 'a');
+  })();
+  // In Farbe oder Schwarz-Weiß: In Schwarz-Weiß kommen Bögen und Bildkarten blass aufs Papier, zum Anmalen
+  var sw=(function(){ var w=q.get('druck'), g=gemerkt().druck; return w==='sw' ? true : w==='farbe' ? false : g==='sw'; })();
+  if(partner) document.body.classList.add('pp-partner');
+
+  // Zurück: einen Schritt zurück, wenn man aus der App kam, sonst zur Party oder zum Abenteuer in der Übersicht
+  var ersatz=party ? 'party.html?thema='+encodeURIComponent(thema) : './#/abenteuer/'+encodeURIComponent(thema);
+  $('zurueck').href=ersatz; $('zurueck').setAttribute('data-zurueck', ersatz);
+  if(window.Weg) Weg.verdrahten(thema);
+
+  // Jede Karte passt auf ihr Blatt: Die Schrift ist so groß, wie es geht, und wird in kleinen Schritten kleiner, bis alles passt.
+  // Gemessen wird in echter Größe, damit der Ausdruck genauso umbricht wie die Vorschau.
+  function hoehe(i){ var l=i.lastElementChild; return l ? l.getBoundingClientRect().bottom-i.getBoundingClientRect().top : 0; }   // so hoch ist der Inhalt wirklich
+  function platz(i){ return i.getBoundingClientRect().height; }                                                                // so viel Platz hat er (gleiches Maß, auch verkleinert)
+  function passen(){
+    var v=$('vorschau'); v.style.setProperty('--pp-zoom', '1');
+    Array.prototype.forEach.call(v.querySelectorAll('.pp-blatt'), function(b){
+      var i=b.querySelector('.pp-inhalt'); if(!i) return;
+      var s=1.14; b.style.setProperty('--pp-s', s);
+      while(hoehe(i)>platz(i)*0.995 && s>0.865){ s=Math.round((s-0.02)*100)/100; b.style.setProperty('--pp-s', s); }
+      b.setAttribute('data-skala', s);
+      b.setAttribute('data-passt', hoehe(i)<=platz(i) ? 'ja' : 'nein');
+    });
+    zoomen();
+  }
+  function zoomen(){ var v=$('vorschau'), b=Math.min(v.clientWidth-24, 600); v.style.setProperty('--pp-zoom', String(Math.max(0.2, Math.round(b/793.7*1000)/1000))); }
+
+  function zahl(teil){ return blaetter.filter(function(b){ return b.teil===teil; }).length; }
+  function zeichnen(){
+    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner});
+    $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-druck]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-druck')==='sw')===sw ? 'true' : 'false'); });
+    $('pp-druckart').textContent=sw ? 'Bögen und Bildkarten kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht immer dabei.' : 'Die Farben sind gedruckt. Ihr schneidet nur noch aus.';
+    var karte=blaetter.filter(function(b){ return b.teil==='schatzkarte'; })[0], route=!!karte && karte.art==='route';
+    $('pp-route').textContent=ort==='c' ? 'Auf der Schatzkarte tragt ihr eure Räume selbst ein.'
+      : route ? 'Die Schatzkarte zeigt eure Route aus dem Planer, ohne Straßennamen.'
+      : 'Noch keine Route geplant: Auf der Schatzkarte tragt ihr eure Plätze selbst ein.';
+    $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema); $('pp-planen').hidden=ort==='c' || route;
+    var zeilen=PapierKern.teile(papier).filter(function(t){ return zahl(t.id); }).map(function(t){
+      var n=zahl(t.id), karten=(papier.karten||[]).length;
+      return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:t.id==='bildkarten' && !partner ? n+' Seiten, '+karten+' Karten' : '', aktion:'drucken'};
+    });
+    if(party) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});
+    $('pp-liste').innerHTML=window.ZumDrucken ? ZumDrucken.html(zeilen) : '';
+    $('pp-alles').textContent='Alles drucken ('+blaetter.length+' Seiten)';
+    passen();
+  }
+
+  // Drucken: alles oder nur ein Teil. Was nicht gedruckt wird, ist solange ausgeblendet.
+  function nur(teil){ Array.prototype.forEach.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ b.classList.toggle('aus', !!teil && b.getAttribute('data-teil')!==teil); }); }
+  function drucken(teil){ passen(); nur(teil); window.print(); }   // vorher noch einmal messen: Die Schrift kann inzwischen fertig geladen sein
+  window.addEventListener('afterprint', function(){ nur(null); });
+  window.addEventListener('resize', zoomen);
+  document.addEventListener('click', function(e){
+    var t=e.target.closest ? e.target.closest('button') : null; if(!t) return;
+    if(t.id==='pp-alles') drucken(null);
+    else if(t.id && t.id.indexOf('pp-d-')===0) drucken(t.id.slice(5));
+    else if(t.hasAttribute('data-ort') && t.getAttribute('data-ort')!==ort){ ort=t.getAttribute('data-ort'); merken({ort:ort, druck:sw ? 'sw' : 'farbe'}); zeichnen(); }
+    else if(t.hasAttribute('data-druck') && (t.getAttribute('data-druck')==='sw')!==sw){ sw=!sw; merken({ort:ort, druck:sw ? 'sw' : 'farbe'}); zeichnen(); }
+  });
+
+  // Laden: Platzhalter, dann die Blätter. Gibt es für das Abenteuer keine Fassung auf Papier (404), steht das da; sonst ein Fehler mit „Noch einmal“.
+  function json(u, darfFehlen){ return fetch(u).then(function(r){ if(r.status===404 && darfFehlen) return null; if(!r.ok) throw new Error(u+': '+r.status); return r.json(); }); }
+  function bilder(){ return new Promise(function(fertig){ var s=document.createElement('script'); s.src='themen/'+thema+'/bilder.js'; s.onload=s.onerror=function(){ fertig(); }; document.head.appendChild(s); }); }
+  function laden(){
+    var z=$('pp-zustand');
+    if(window.Zustand) Zustand.laedt(z, 'zeilen');
+    Promise.all([json('themen/'+thema+'/papier.json', true), json('themen/'+thema+'/tour.json', true), bilder()]).then(function(r){
+      papier=r[0]; tour=r[1];
+      if(!papier || !tour){
+        if(window.Zustand) Zustand.leer(z, {satz:'Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.', text:'Auf Papier spielt ihr bisher Funkels Regenbogen.', knopf:{text:'Funkels Regenbogen öffnen', href:'papier.html?thema=einhorn'}});
+        else z.textContent='Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.';
+        return;
+      }
+      z.innerHTML='';
+      document.title=(papier.name||'Schatzsuche auf Papier')+': '+(tour.titel||'')+' · Schatzweg';
+      $('pp-titel').textContent=papier.name||'Schatzsuche auf Papier';
+      $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+(papier.kurz||'');
+      $('pp-da').hidden=false;
+      zeichnen();
+      if(document.fonts && document.fonts.ready) document.fonts.ready.then(passen);   // mit der richtigen Schrift noch einmal messen
+    })['catch'](function(e){
+      if(window.Zustand) Zustand.fehler(z, {satz:'Die Blätter lassen sich gerade nicht öffnen.', roh:e, wo:'papier.html', nochmal:laden, weiter:{text:'Alle Abenteuer', href:'./'}});
+      else z.textContent='Die Blätter lassen sich gerade nicht öffnen.';
+    });
+  }
+  laden();
+})();
+</script>
+</body></html>
