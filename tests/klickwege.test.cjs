@@ -23,9 +23,15 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   await klick(p,'#zurueck-eingabe');
   ok(pfad(p.url()).startsWith('landing.html'), 'Planer Zurück → Landingpage (nicht Katalog)');
 
-  // 2) Planer direkt geöffnet (ohne Verlauf), keine Party → Ersatz Landingpage
+  // 2) Planer direkt geöffnet (ohne Verlauf), keine Party → Übersicht, nie eine Landingpage, von der man nicht kam (UNICORN-346, A9 Punkt 4)
   p=await neu(); await p.goto(B+'planer.html?thema=einhorn'); await klick(p,'#zurueck-eingabe');
-  ok(pfad(p.url()).startsWith('landing.html'), 'Planer ohne Verlauf → Landingpage');
+  ok(new URL(p.url()).pathname==='/app/', 'Planer ohne Verlauf → Übersicht ('+pfad(p.url())+')');
+  // 2a) Aus der Übersicht in den Planer: „Zurück“ führt in die Übersicht (UNICORN-346)
+  p=await neu(); await p.goto(B); await p.waitForSelector('a[href^="planer.html?thema=einhorn"]', {state:'attached', timeout:10000}).catch(()=>{});
+  await p.evaluate(()=>{ const a=[...document.querySelectorAll('a[href^="planer.html?thema=einhorn"]')][0]; if(a) a.click(); }); await p.waitForURL(/planer\.html/, {timeout:8000}).catch(()=>{});
+  ok(pfad(p.url()).startsWith('planer.html'), 'Übersicht → Planer');
+  await p.waitForSelector('#zurueck-eingabe'); await klick(p,'#zurueck-eingabe');
+  ok(new URL(p.url()).pathname==='/app/', 'Übersicht → Planer → Zurück = Übersicht ('+pfad(p.url())+')');
 
   // 2b) Abenteuer mit eigener Landingpage unter /<thema>/ (UNICORN-322): „Zurück“ und Gäste-Links führen dorthin
   const fs=require('fs'), R=require('path').join(__dirname,'..');
@@ -36,8 +42,8 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     p=await neu(); await p.goto(W+id+'/', {waitUntil:'domcontentloaded'}); await klick(p,'a.cta[href*="planer"]');
     ok(pfad(p.url()).startsWith('planer.html') && p.url().includes('thema='+id), id+': Landingpage → Planer');
     await klick(p,'#zurueck-eingabe'); await zu('Planer Zurück');
-    p=await neu(); await p.goto(B+'planer.html?thema='+id); await klick(p,'#zurueck-eingabe'); await zu('Planer ohne Verlauf');
-    p=await neu(); await p.goto(B+'party.html?thema='+id); await p.waitForSelector('a[data-zurueck]'); await klick(p,'a[data-zurueck]'); await zu('„Eure Party“ ohne Verlauf');
+    p=await neu(); await p.goto(B+'planer.html?thema='+id); await klick(p,'#zurueck-eingabe'); ok(new URL(p.url()).pathname==='/app/', id+': Planer ohne Verlauf → Übersicht');
+    p=await neu(); await p.goto(B+'party.html?thema='+id); await p.waitForSelector('a[data-zurueck]'); await klick(p,'a[data-zurueck]'); await p.waitForURL(u=>u.pathname==='/app/', {timeout:8000}).catch(()=>{}); ok(new URL(p.url()).pathname==='/app/', id+': „Eure Party“ ohne Verlauf → Übersicht');
     const link=d=>'?e='+Buffer.from(JSON.stringify(d)).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     const gast=t=>link({t, n:'Mia', a:5, d:'2030-06-01', s:'15:00', w:'bei uns', b:'17:30', o:'draussen'});
     for(const t of [id,'einhorn']){
@@ -90,6 +96,30 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.wichtel':WICHTEL, 'sj.party.einhorn':PARTY}); await p.goto(W); await p.waitForURL(/party\.html/);
   ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Wichtel und Einhorn-Party → Party (wie bisher)');
   ok(await p.evaluate(()=>Weg.heim())==='party.html?thema=einhorn', 'Zuhause mit Party bleibt Party');
+
+  // 6d) Weitermachen (UNICORN-346, HPM-2 A9 Punkt 1 und 3): Wichtel bei Geschichte 4 und Einhorn-Route begonnen.
+  // Startadresse öffnet das zuletzt Benutzte; von der Eltern-Seite in 2 Tipps zurück an die Wichtel-Stelle.
+  for(const angemeldet of [false, true]){
+    const wo=angemeldet ? ' (angemeldet)' : ' (abgemeldet)';
+    const stand={'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1,2,3], 'sj.plan.einhorn':PLAN};
+    if(angemeldet) stand['sj.konto']={access_token:'AT-t', refresh_token:'RT-t', ablauf:Date.now()+3600e3, email:'test@example.org', id:'U-t'};
+    p=await neu(stand);
+    await p.goto(B+'wichtel.html'); await p.waitForTimeout(150); await p.goto(B+'planer.html?thema=einhorn'); await p.waitForTimeout(150);
+    await p.goto(W); await p.waitForURL(/app\/(party|wichtel)\.html/);
+    ok(pfad(p.url())==='party.html?thema=einhorn', 'Startadresse: zuletzt Einhorn benutzt → Einhorn an der letzten Stelle'+wo+' ('+pfad(p.url())+')');
+    await p.goto(B+'wichtel.html'); await p.waitForTimeout(150); await p.goto(W); await p.waitForURL(/app\/(party|wichtel)\.html/);
+    ok(pfad(p.url()).startsWith('wichtel.html'), 'Startadresse: zuletzt Wichtel benutzt → Wichtel, nicht mehr fest die Party'+wo+' ('+pfad(p.url())+')');
+    const l=await p.evaluate(()=>window.Weitermachen && Weitermachen.liste().map(x=>x.id+'|'+x.adresse+'|'+x.text));
+    ok(l && l.length===2 && /^wichtel\|wichtel\.html\|3 von 8/.test(l[0]) && /^einhorn\|party\.html\?thema=einhorn\|/.test(l[1]), 'Weitermachen.liste: zuletzt Benutztes zuerst, Stelle als Text und Adresse'+wo+' ('+(l||[]).join(' / ')+')');
+    // 2 Tipps: auf der Einhorn-Seite „Alle Abenteuer“, dann „Weiter“ auf der Wichtel-Karte
+    await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('a[href="./"]', {timeout:10000}).catch(()=>{});
+    await p.evaluate(()=>{ const a=[...document.querySelectorAll('a[href="./"]')].find(x=>/Alle Abenteuer/.test(x.textContent+(x.getAttribute('aria-label')||''))); if(a) a.click(); });
+    await p.waitForURL(u=>u.pathname==='/app/', {timeout:8000}).catch(()=>{});
+    await p.waitForSelector('a.saison[href="wichtel.html"]', {timeout:10000}).catch(()=>{});
+    const weiter=await p.locator('a.saison[href="wichtel.html"]').first().innerText().catch(()=>'');
+    await klick(p,'a.saison[href="wichtel.html"]');
+    ok(pfad(p.url()).startsWith('wichtel.html') && /Weiter/.test(weiter) && /3 von 8/.test(weiter), '2 Tipps zurück an die Wichtel-Stelle: „Alle Abenteuer“, „Weiter“'+wo+' ('+pfad(p.url())+')');
+  }
 
   // 6c) Wichtel abgeschlossen (UNICORN-220): alles gespielt → Schluss-Karte oben in „Vorbereiten“ → 1 Tipp zu „Alle Abenteuer“
   const ALLE=[1,2,3,4,5,6,7,8];

@@ -475,6 +475,8 @@ Aus der Einhorn-Schnitzeljagd vom Geburtstag wird eine Plattform für Schnitzelj
 
 ## Entscheidungen
 
+- Weitermachen (UNICORN-346, HPM-2 A9): `app/weitermachen.js` merkt je Abenteuer in `sj.zuletzt`, wann eine Eltern-Seite (Planer, Party, Wichtel) offen war, und liefert mit `Weitermachen.liste()` die begonnenen Abenteuer mit Stelle (Text, Adresse), zuletzt Benutztes zuerst. `/index.html` öffnet das erste davon. „Zurück“ ohne Herkunft führt im Planer und im ersten Schritt der Party zur Übersicht, nicht mehr auf die Landingpage. Teil 2 (Übersicht, UNICORN-347) und die Landingpages (MAR-150) bauen darauf.
+
 - Steckbrief (UNICORN-344, HPM-2 A8, 22.12.2026): Für, Dauer, Aufwand und Kosten je Abenteuer rechnet `app/steckbrief.js` aus denselben Daten wie der Plan (Minuten je Schritt `MIN` in `app/party.js`, Material aus `materialWege`, Wichtel aus `WichtelKern.wegWerte`). Nur der Planen-Messwert steht im Block `steckbrief` von `tour.json` bzw. `geschichten.json`. `tests/steckbrief.test.cjs` prüft Daten und Landingpages bei 390 × 664; Zahlen ausgeben: `node tests/steckbrief.test.cjs --zahlen`. Die Test-Reihe steht damit bei 600 Sekunden je Teil (Grenze in `tests/auswahl.test.cjs`).
 - Holz-Regenbogen: Grundsatz ist, dass ein ähnliches Produkt ohne Änderung an der Geschichte passt. Nötig sind nur Rot, Gelb, Grün und Blau, die Anzahl der Bögen ist egal. Packlisten nennen nur Farben, keine Stückzahlen oder Zwischentöne. Gesprochene Texte bleiben unverändert (Stimmen kosten Credits).
 
