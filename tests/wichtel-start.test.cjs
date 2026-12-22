@@ -19,6 +19,7 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   const neu=async(vp, ohneSaison)=>{
     const p=await br.newPage({viewport:vp});
     await p.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
+    await p.addInitScript(()=>{ const E=Date, T=new E('2026-12-20T09:00:00').getTime(); const D=function(...a){ return a.length? new E(...a) : new E(T); }; D.now=()=>T; D.UTC=E.UTC; D.parse=E.parse; D.prototype=E.prototype; window.Date=D; });   // Uhr in der Saison (UNICORN-345: Kachel endet am 27.12.2026)
     if(ohneSaison) await p.route(/themen\/index\.json/, async r=>{ const x=JSON.parse(fs.readFileSync(path.join(R,'app','themen','index.json'),'utf8')); delete x.saison; r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(x)}); });
     await p.goto(B+'/app/#/');
     await p.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
@@ -50,6 +51,7 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   ok(await d.locator('.desk a.saison').getAttribute('data-welt')==='wichtel', 'Desktop: Kachel mit data-welt="wichtel"');
   // Angemeldet (Regel A0, HPM-2): Kachel genauso da, ein Tipp bis /wichtel/
   const a=await br.newPage({viewport:{width:390,height:844}});
+  await a.addInitScript(()=>{ const E=Date, T=new E('2026-12-20T09:00:00').getTime(); const D=function(...a){ return a.length? new E(...a) : new E(T); }; D.now=()=>T; D.UTC=E.UTC; D.parse=E.parse; D.prototype=E.prototype; window.Date=D; });
   await a.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
   await a.goto(B+'/app/#/');
   await a.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'})));
@@ -60,6 +62,7 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   ok(/\/wichtel\/$/.test(a.url()), 'Angemeldet: ein Tipp öffnet /wichtel/');
   // Wichtel begonnen (UNICORN-204): ein Tipp bis zur eigenen Wichtel-Seite statt in die Werbung
   const w=await br.newPage({viewport:{width:390,height:844}});
+  await w.addInitScript(()=>{ const E=Date, T=new E('2026-12-20T09:00:00').getTime(); const D=function(...a){ return a.length? new E(...a) : new E(T); }; D.now=()=>T; D.UTC=E.UTC; D.parse=E.parse; D.prototype=E.prototype; window.Date=D; });
   await w.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
   await w.goto(B+'/app/#/');
   await w.evaluate(()=>localStorage.setItem('sj.wichtel', JSON.stringify({schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2026-12-01', letzter:'2026-12-24', eigene:{}, vorbNr:null})));

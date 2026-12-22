@@ -94,6 +94,25 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   ok(await p.evaluate(()=>{ const a=document.querySelector('.handy .saison'); return !!a && /3 von 8 Bommeln/.test(a.textContent) && ![...document.querySelectorAll('.handy section[aria-label="Weitere Abenteuer"] a')].some(x=>/wichtel/i.test(x.getAttribute('href')+x.textContent)); }), 'Handy mit Saison: Stand in der Saison-Kachel, keine zweite Wichtel-Kachel');
   await p.close();
 
+  // Ende der Saison (UNICORN-345, HPM-10): am 26.12. noch Saison-Kachel, ab 27.12. keine mehr, Wichtel steht in der Liste mit Stand
+  p=await neu({width:1024,height:768}, {heute:'2026-12-26', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
+  { const sa=await saison(p), k=await kachelText(p);
+    ok(sa && !k && sa.href==='wichtel.html', '26.12.: Saison-Kachel noch da, führt mit Stand in den Wichtel-Bereich'); }
+  await p.close();
+  for(const vp of [{width:1024,height:768},{width:390,height:844}]){
+    p=await neu(vp, {heute:'2026-12-27', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
+    const r=await p.evaluate(()=>{ const v=[...document.querySelectorAll('.saison')].filter(a=>a.offsetParent!==null).length;
+      const w=[...document.querySelectorAll('a')].filter(a=>a.offsetParent!==null && /Wichtel Bommi/.test(a.textContent));
+      return {saison:v, n:w.length, href:w[0]&&w[0].getAttribute('href'), text:w[0]&&w[0].innerText}; });
+    ok(r.saison===0, vp.width+' px, 27.12.: keine Saison-Kachel');
+    ok(r.n===1 && r.href==='wichtel.html' && /3 von 8 Bommeln/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal in der Liste, mit Stand, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
+    await p.close();
+  }
+  p=await neu({width:1024,height:768}, {heute:'2026-12-27'});
+  { const sa=await saison(p), k=await kachelText(p);
+    ok(!sa && k && k.href==='wichtel.html', '27.12. ohne Stand: keine Saison-Kachel, Wichtel in der Liste'); }
+  await p.close();
+
   // Handy ohne Saison: Wichtel unter dem spielbaren Abenteuer, ein Tipp führt hinein
   p=await neu({width:390,height:844}, {heute:'2026-12-08', ohneSaison:true, speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
   const hk=p.locator('.handy section[aria-label="Weitere Abenteuer"] a').first();

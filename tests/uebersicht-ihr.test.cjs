@@ -15,6 +15,8 @@ ok(/Wie gefällt euch Schatzweg\?/.test(konto) && !/gefällt dir/.test(konto), '
 
 (async()=>{ const b=await chromium.launch(), c=await b.newContext({viewport:{width:390,height:844}});
   await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
+  // Uhr auf die Saison gestellt (UNICORN-345: Saison-Kachel endet am 27.12.2026)
+  await c.addInitScript(()=>{ const E=Date, T=new E('2026-12-20T09:00:00').getTime(); const D=function(...a){ return a.length? new E(...a) : new E(T); }; D.now=()=>T; D.UTC=E.UTC; D.parse=E.parse; D.prototype=E.prototype; window.Date=D; });
   await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
   const p=await c.newPage(); const pf=[]; p.on('pageerror',e=>pf.push(e.message));
   await p.goto('http://localhost:8765/app/#/'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('#haupt .inhalt');
