@@ -1,6 +1,7 @@
 {
  "format": 1,
  "id": "dino",
+ "steckbrief": {"planenMin": 3, "planenQuelle": "Messwert Marketer: im Mittel 2,4 Minuten vom Öffnen des Planers bis zur angelegten Party (19 Fälle, Dezember 2026), aufgerundet (UNICORN-344, HPM-10)"},
  "hinweis": "Dino-Schatzsuche (UNICORN-278, Teil 1). Texte aus docs/dino/drehbuch-skizze.md, gemalte Bilder und Aufnahmen mit den Stimmen der Professorin und von Pieps (UNICORN-283, stimmen/pakete/dino-basis.json). Öffentlich seit 20. Dezember 2026 (UNICORN-283). Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer oder klein, „digital“ überschreibt. Stationen 3 und 4 laufen bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 6 und 7 ohne „Figur finden“ und „Bunt tippen“. Material mit Suchwort und geschätztem Preis, Packliste je Station und Listen je Variante: UNICORN-281. Bilder und Stimmen folgen in eigenen Teil-Tickets.",
  "titel": "Das verlorene Dino-Ei",
  "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",

@@ -45,5 +45,6 @@ ok(['offen','gruen'].includes(st('Landingpage Drache: online und Besuch gemessen
 ok(sk.includes("pruefe(visits().length > 0, 'kein Besuch mit praxis gesendet')") && sk.includes('BASIS + pfad + PRAXIS'), 'Generalprobe: Besuch der Piraten-Landingpage auf schatzweg.de Pflicht, mit ?pruefung=praxis (UNICORN-330)');
 ok(sk.includes("pruefe(a && a.status() === 200, 'Besuch nicht angenommen: '") && sk.indexOf('const antwort = G.p.waitForResponse') < sk.indexOf("await G.p.goto(BASIS + pfad + PRAXIS)"), 'Generalprobe wartet auf die Antwort 200, bevor der Browser zugeht (UNICORN-332)');
 ok(/an: !!process\.env\.GITHUB_ACTIONS && BASIS === 'https:\/\/schatzweg\.de'/.test(sk), 'Hänger gehen nur im echten Lauf an die Tabelle „fehler“ (UNICORN-329)');
-ok(e.length===27, '27 Schritte im Ergebnis');
+ok(e.filter(x=>/^Klickweg A9/.test(x.schritt)).length===5 && e.filter(x=>/^Klickweg A9/.test(x.schritt)).every(x=>x.stand==='offen'), 'ohne Ausweis: fünf Klickwege mit Anmeldung offen, nicht rot (UNICORN-348)');
+ok(e.length===32, '32 Schritte im Ergebnis (27 und fünf Klickwege mit Anmeldung, UNICORN-348)');
 console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

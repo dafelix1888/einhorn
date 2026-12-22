@@ -483,6 +483,18 @@ async function codeHolen() {
       return { info: 'alle 5 Seiten vorgelesen und umgeblättert, Schluss-Seite erreicht' };
     } finally { await V.c.close(); }
   });
+  // Klickwege mit echter Anmeldung (UNICORN-348, Regel A9 in HPM-2): fünf Wege auf frischen Geräten, je Weg Tipps und Bild.
+  // Vor der Mail-Probe, weil sie das Konto verändern; die Einhorn-Party ist danach wieder weg. Abmelden wirkt nur auf dem Gerät
+  // (/auth/v1/logout abgefangen), sonst wären die Sitzungen der übrigen Schritte ungültig. Messung aus, damit keine Party gezählt wird.
+  const wege = await require('../konto-wege.cjs')({ basis: BASIS, praxis: 'pruefung=praxis', schritt, pruefe, bild,
+    code: codeHolen,
+    geraet: async () => {
+      const g = await geraet();
+      await g.c.route(SUPA + '/auth/v1/logout**', r => r.fulfill({ status: 204, body: '' }));
+      await g.c.route(u => u.toString().includes(MESSUNG), r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+      return g;
+    } });
+
   // Mail-Probe (UNICORN-139, Start-Kriterium 3 in STRAT-46): Das Testkonto bleibt am Ende mit Häkchen stehen, damit Supabase
   // ihm echte Mails schickt. Termin nur für Geschichte 1, und zwar auf den Tag, für den der nächste Abend-Versand (17:03 UTC)
   // erinnert. Gespielt bis einschließlich FEEDBACK1_BIS nur 1 bis 3 (→ Feedback-Mail 1 um 9:07 UTC), danach alle 8
@@ -576,7 +588,8 @@ async function codeHolen() {
   const md = '## Generalprobe Wichtel (' + BASIS + ')\n\n' + zahl('gruen') + ' grün, ' + zahl('rot') + ' rot, ' + zahl('offen') + ' offen\n\n| Schritt | Stand | Hinweis |\n|---|---|---|\n' +
     ergebnis.map(e => '| ' + e.schritt + ' | ' + { gruen: '🟢 grün', rot: '🔴 rot', offen: '⚪ offen' }[e.stand] + ' | ' + e.info.replace(/\|/g, '/') + ' |').join('\n') + '\n';
   fs.writeFileSync(path.join(AUS, 'ergebnis.json'), JSON.stringify(ergebnis, null, 1));
-  fs.writeFileSync(path.join(AUS, 'ergebnis.md'), md);
+  const tippe = wege.length ? '\n\n### Klickwege mit Anmeldung (UNICORN-348)\n\n| Weg | Tipps | Ergebnis |\n|---|---|---|\n' + wege.map(w => '| ' + w.weg + ' | ' + w.tipps + ' | ' + w.ergebnis.replace(/\|/g, '/') + ' |').join('\n') + '\n' : '';
+  fs.writeFileSync(path.join(AUS, 'ergebnis.md'), md + tippe);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   console.log('\n' + md);
   process.exit(zahl('rot') ? 1 : 0);

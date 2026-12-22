@@ -215,6 +215,22 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     await c.close();
   }
 
+  // 13) Anmeldung und zweites Gerät (UNICORN-348, Regel A9): fünf Wege gegen ein nachgebautes Supabase. Dieselben Wege laufen mit
+  // echter Anmeldung in der Generalprobe auf schatzweg.de (tests/konto-wege.cjs).
+  { const N=require('./konto-nachbau.cjs')();
+    const wege=await require('./konto-wege.cjs')({ basis:B.replace(/\/app\/$/,''),
+      geraet: async()=>{ const c=await b.newContext({viewport:{width:393,height:852}, hasTouch:true});
+        await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()) && !u.toString().startsWith(N.url), r=>r.abort());
+        await N.route(c); await c.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co', key:'anon'}; });
+        const q=await c.newPage(); q.on('pageerror',e=>errs.push(q.url()+': '+e.message)); return {c, p:q}; },
+      code: async()=>({email:'probe@example.org', code:'123456'}),
+      schritt: async(n,fn)=>{ try{ const x=await fn(); ok(!(x&&x.offen), n+(x?' · '+(x.info||x.offen):'')); }catch(e){ ok(false, n+' · '+String(e&&e.message||e).split('\n')[0]); } },
+      pruefe:(c,t)=>{ if(!c) throw new Error(t); },
+      bild:(q,n)=>q.screenshot({path:require('path').join(process.env.BILDER||require('os').tmpdir(), n+'.png')}).catch(()=>{}) });
+    ok(wege.length===5 && wege.every(w=>w.tipps>0), 'Klickweg A9: fünf Wege mit Tipps ('+wege.map(w=>w.tipps).join('/')+')');
+    ok(Object.keys(N.db.parties).length===0, 'Klickweg A9: Test-Party danach wieder aus dem Konto');
+  }
+
   ok(errs.length===0, 'keine Seitenfehler '+errs.slice(0,3).join(' | '));
   console.log(fehler?fehler+' FEHLER':'ALLES OK'); await b.close(); process.exit(fehler?1:0);
 })();
