@@ -66,7 +66,7 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
   ok(!ding.test(JSON.stringify([D.spiel,D.info,D.haus,D.liste,D.packen,D.gaben,D.braucht]).replace(/Wasser, Becher, Decke|"Decke"/g,'')) && !D.utensilien.length, 'digital: feste Texte, Stichpunkte und Listen ohne Utensil');
   ok(Object.keys(tour.info).every(k=>D.info[k] && D.info[k].a) && Object.keys(D.info).length===Object.keys(tour.info).length, 'digital: Schritte für Erwachsene zu jedem Schritt der Tour');
   ok(/ohne loszulaufen/.test(Party.fassung({thema:'detektiv',material:'digital'}, tour, 5, 'a').task), 'Station 6 digital: in der Nähe suchen und zeigen, ohne loszulaufen');
-  ok(tour.vorbereitung.basteln.length===0 && !tour.druckvorlagen && tour.utensilien.length===5 && tour.utensilien.every(u=>u.suche && u.geschaetzt && u.preis>0 && !u.asin), 'Material: 5 Dinge mit Suchwort und geschätztem Preis, nichts zum Basteln oder Drucken');
+  ok(tour.vorbereitung.basteln.length===0 && !tour.druckvorlagen && tour.utensilien.length===5 && tour.utensilien.filter(u=>u.id!=='u2').every(u=>u.suche && u.geschaetzt && u.preis>0 && !u.asin) && tour.utensilien.some(u=>u.id==='u2' && u.asin==='B09RSTN3PR' && !u.geschaetzt), 'Material: 4 Dinge mit Suchwort und geschätztem Preis, Kreide wie beim Einhorn, nichts zum Basteln oder Drucken');
   ok(!tour.utensilien.some(u=>/dose/i.test(u.name)) && tour.vorbereitung.noetig.some(x=>/^Keksdose/.test(x.x) && x.haus), 'Die Keksdose kommt von zu Hause, kein Kauf-Artikel');
   ok(K.utensilien.every(id=>uIds.has(id) && K.dinge.some(d=>(d.u||[]).includes(id))) && m.gemischt.stationen.map(g=>g.s).join('')==='1234567', 'echt: jeder Artikel wird gebraucht; gemischt: alle 7 Stationen');
   for(const o of ['a','c']){
@@ -99,7 +99,7 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
   }
   ok(m.gemischt.stationen.every(g=>g.kauf.includes('u1') && g.kauf.every(id=>K.utensilien.includes(id))), 'gemischt: Die Spiel-Kekse gehören zu jeder Station');
   const preise=ort=>Party.materialWege({thema:'detektiv', kinder:10, ort, vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/detektiv/tour.json'))).map(x=>x.id+' '+x.preis).join(' · ');
-  ok(/kauf ab 34 €/.test(preise('draussen')) && /digital 0 €/.test(preise('draussen')) && /gemischt 0 bis 34 €/.test(preise('draussen')) && /kauf ab 29 €/.test(preise('drinnen')), 'Material-Weg: Preise der drei Karten, drinnen ohne Kreide ('+preise('draussen')+')');
+  ok(/kauf ab 33 €/.test(preise('draussen')) && /digital 0 €/.test(preise('draussen')) && /gemischt 0 bis 33 €/.test(preise('draussen')) && /kauf ab 29 €/.test(preise('drinnen')), 'Material-Weg: Preise der drei Karten, drinnen ohne Kreide ('+preise('draussen')+')');
 }
 
 (async()=>{

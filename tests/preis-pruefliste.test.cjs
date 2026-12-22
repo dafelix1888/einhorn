@@ -42,8 +42,8 @@ ok(dino && dino.live && dino.artikel.length===5 && dino.artikel.every(a=>a.preis
 ok(dino && dino.summe && Math.abs(dino.summe.summe-dino.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && dino.summe.ohnePreis===0 && /„Das verlorene Dino-Ei“, „Alles kaufen“ für 10 Kinder: 53,02 €/.test(md), 'Dino: Summe „Alles kaufen“ steht in der Prüfliste');
 // Detektiv (UNICORN-334): Suchwörter mit geschätzten Preisen, bis Felix die Artikel gewählt hat
 const detektiv=(d.themen||[]).find(t=>t.id==='detektiv');
-ok(detektiv && detektiv.artikel.length===5 && detektiv.artikel.every(a=>a.suche && a.geschaetzt && a.preis>0 && /^https:\/\/www\.amazon\.de\/s\?k=/.test(a.link)), 'Detektiv: 5 Artikel als Suche mit geschätztem Preis');
-ok(detektiv && detektiv.summe && Math.abs(detektiv.summe.summe-detektiv.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && detektiv.summe.ohnePreis===0 && /„Die Spur der Keksdiebe“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 33,95 €\./.test(md), 'Detektiv: Summe „Alles kaufen“ steht in der Prüfliste');
+ok(detektiv && detektiv.artikel.length===5 && detektiv.artikel.filter(a=>!/kreide/i.test(a.name)).every(a=>a.suche && a.geschaetzt && a.preis>0 && /^https:\/\/www\.amazon\.de\/s\?k=/.test(a.link)) && detektiv.artikel.some(a=>/kreide/i.test(a.name) && a.link==='https://www.amazon.de/dp/B09RSTN3PR'), 'Detektiv: 4 Artikel als Suche mit geschätztem Preis, Kreide wie beim Einhorn');
+ok(detektiv && detektiv.summe && Math.abs(detektiv.summe.summe-detektiv.artikel.reduce((s,a)=>s+a.preis,0))<0.01 && detektiv.summe.ohnePreis===0 && /„Die Spur der Keksdiebe“, „Alles kaufen“ für 10 Kinder \(Entwurf\): 32,95 €\./.test(md), 'Detektiv: Summe „Alles kaufen“ steht in der Prüfliste');
 // Piraten (UNICORN-317): freigeschaltet, steht deshalb nicht mehr als Entwurf in der Liste
 const piraten=(d.themen||[]).find(t=>t.id==='piraten');
 ok(piraten && piraten.live && piraten.artikel.length===8 && piraten.artikel.every(a=>!a.suche && !a.geschaetzt && /\/dp\/B0/.test(a.link)) && /„Käpt’n Kringels Schatz“ \(Stand /.test(md) && /„Käpt’n Kringels Schatz“, „Alles kaufen“ für 10 Kinder: /.test(md), 'Piraten: 8 Artikel mit festem Link, öffentlich, mit Stand und Summe');

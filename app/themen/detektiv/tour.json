@@ -513,7 +513,7 @@
    "suche": "Spielküche Kekse Holz Set",
    "hinweis": "Ihr braucht sieben Stück, ohne Kleinteile. Zum Sammeln, nicht zum Essen."
   },
-  { "id": "u2", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "preis": 4.99, "geschaetzt": true, "suche": "Straßenkreide bunt Eimer" },
+  { "id": "u2", "name": "Straßenkreide", "menge": 1, "wann": "Station 2", "nur": ["a", "b"], "asin": "B09RSTN3PR", "packung": 20, "preis": 3.99, "link": "https://www.amazon.de/dp/B09RSTN3PR" },
   { "id": "u3", "name": "Blauer Wollfaden, ein Knäuel", "menge": 1, "wann": "Station 6", "preis": 3.99, "geschaetzt": true, "suche": "Wolle blau Knäuel" },
   {
    "id": "u4",
