@@ -549,7 +549,9 @@
   function symbol(id){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SYMBOL[id]||'')+'</svg>'; }
   var FERTIG_TEXT={bestellen:'Alles da oder bestellt', einladen:'Einladung ist raus', route:'Route passt', basteln:'Gebastelt und gedruckt', geraet:'Tablet ist startklar', partytag:'Alles erledigt'};
   var FUNKEN=[[4,36,0],[22,8,.15],[50,-6,.3],[78,8,.45],[96,36,.6]].map(function(f){ return '<i class="funke" style="left:'+f[0]+'%;top:'+f[1]+'%;animation-delay:'+(0.9+f[2]).toFixed(2)+'s">✦</i>'; }).join('');
-  var gezeigt=null, gefeiert=-1, ueberblickY=0, schrittImVerlauf=false, hoer=null;
+  var gezeigt=null, gefeiert=-1, ueberblickY=0, schrittImVerlauf=false, hoer=null, sichernGemeldet=false;
+  // Ereignis an Marketer (UNICORN-350): über Konto.mkMelden, das thema und nach der Anmeldung familie dazugibt
+  function mk(n, pr){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, Object.assign({thema:thema}, pr||{})); }catch(e){} }
   function anker(id){ return {einladen:'einladung', bestellen:'einkauf', spiel:'so-spielt-ihr', namen:'namen'}[id] || 's-'+id; }
   // Zeithinweis je Schritt: freundlich statt „fällig“. Gelb wird es nur, wenn die Lieferzeit knapp wird.
   function zeit(a, tage){
@@ -565,6 +567,7 @@
     l.forEach(function(a, i){ if(a.id===offen) nr=i; });
     if(nr<0 && offen!=='spiel' && !(offen==='namen' && window.Namen)) offen='';
     var wechsel=gezeigt!==offen; gezeigt=offen;
+    if(wechsel && offen==='bestellen') mk('material_geoeffnet', {weg:Party.material(p, tour)||undefined});   // Marketer (UNICORN-350)
     $('seite').innerHTML='<div class="ansicht'+(wechsel?' neu':'')+'">'+(offen==='spiel' ? spielAnsicht(l, p) : offen==='namen' ? namenAnsicht(l, p) : nr<0 ? ueberblick(l, n, tage, p) : schrittAnsicht(l[nr], nr, l, p, pl, tage))+'</div>';
     gefeiert=-1; rueckmeldungZeigen(); feldPassen(); gaesteLaden();
     vgStandZeigen(); vgBeobachten();
@@ -625,6 +628,7 @@
       '<p class="leise klein" style="margin:10px 2px 0">Die Reihenfolge ist nur ein Vorschlag. Jeder Schritt geht jederzeit.</p>'+
       '<button type="button" class="textknopf klein" id="kalender">Alle Termine in den Kalender</button>'+(vorbei?'</details>':'');
     var kk=window.Konto?Konto.karte(thema):'';
+    if(kk && !sichernGemeldet && /data-konto="anmelden"/.test(kk)){ sichernGemeldet=true; mk('sichern_angeboten'); }   // Marketer: einmal je Seitenaufruf (UNICORN-350)
     return h+(kk?'<h2>Party sichern</h2>'+kk:'')+
       (meinungDa()?'<p class="leise klein" style="margin:22px 2px 0">Wie gefällt euch Schatzweg? <button type="button" class="textknopf klein" data-meinung-auf="party" style="min-height:44px;padding:0 0 0 4px">Feedback geben</button></p>':'')+
       '<div class="reihe" style="margin-top:14px"><button type="button" class="knopf leer mittel" id="loeschen">Party löschen</button></div>';
@@ -951,6 +955,7 @@
       if(t.closest('#zurueck')){ Erzaehler.still(); uebernehmen(); merkeEntwurf(); if(gepusht>0){ history.back(); } else { schritt--; assistent(); } return; }
       if(t.closest('#weiter')){
         var f=uebernehmen(); if(f){ $('fehler').textContent=f; return; }
+        if(!party) mk('party_teil_fertig', {teil:schritt+1, name:FOLGE[schritt]});   // Marketer: Teil beim Anlegen geschafft (UNICORN-350)
         if(schritt<SCHRITTE-1){ schritt++; merkeEntwurf(); try{ history.pushState({schritt:schritt},'','#schritt-'+(schritt+1)); gepusht++; }catch(e){} assistent(); window.scrollTo(0,0); return; }
         if(entwurf.ort==='draussen') entwurf.warDraussen=true;
         var neuAngelegt=!party;

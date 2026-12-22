@@ -2458,6 +2458,7 @@ function stationOeffnen(){               // „Weiter“ im Pop: jetzt liest Fun
 function ankunftAbbrechen(){ if(ankunftT){ clearTimeout(ankunftT); ankunftT=null; } ankunft=false; wartet=false; popAus(); $('pop-tipp').hidden=true; }
 function weiter(){
   still(); state.tipp='';
+  if(state.idx>=N-1 && !state.probe && state.phase!=='end' && window.Konto && Konto.mkMelden) try{ Konto.mkMelden('tour_beendet', {stationen:N}); }catch(e){}   // Marketer: letzte Station geschafft, ohne Generalprobe (UNICORN-350)
   if(state.idx>=N-1){ state.phase='end'; state.step=0; state.bunt=0; klang(KLANG_ENDE); konfetti(160, .5, .3); setTimeout(function(){ konfetti(120, .2, .35); konfetti(120, .8, .35); }, 500); }
   else { state.idx+=1; state.phase='seek'; state.step=0; state.spur=''; naeheIst=0; naeheZiel=0; seekSeit=jetztMs(); verlassen=false; minD=Infinity; hinweis=null; hinweisKlang=false; imRadiusSeit=0; }
   save(); render(); pruefeAnkunft();

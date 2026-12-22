@@ -59,5 +59,15 @@
   }
   var WM={ merken:merken, liste:liste, erstes:erstes, seite:seite, ZULETZT:ZULETZT };
   if(typeof module!=='undefined' && module.exports) module.exports=WM;
-  else { wurzel.Weitermachen=WM; var s=seite(); if(s) merken(s); }
+  else {
+    wurzel.Weitermachen=WM; var s=seite();
+    if(s){
+      // Wechsel zu einem anderen Abenteuer (UNICORN-350): zuletzt benutzt war ein anderes. Gemeldet nach dem Laden, wenn Konto.mkMelden da ist.
+      var z=zeiten(), von=null, t=0; for(var k in z) if(gueltig(k) && +z[k]>t){ t=+z[k]; von=k; }
+      merken(s);
+      if(von && von!==s && wurzel.addEventListener) wurzel.addEventListener('load', function(){
+        var K=wurzel.Konto; if(K && K.mkMelden) try{ K.mkMelden('abenteuer_gewechselt', {thema:s, von:von, nach:s}); }catch(e){}
+      });
+    }
+  }
 })(this);

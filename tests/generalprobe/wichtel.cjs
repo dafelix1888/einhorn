@@ -535,7 +535,7 @@ async function codeHolen() {
     const P = JSON.stringify({ format: 1, thema: 'einhorn', kind: { name: 'Mia', alter: 5 }, datum: '2030-06-01', start: '15:00', kinder: 6, erledigt: {}, einkauf: {} });
     // Abgemeldet: in der Wichtel-Saison bis 26.12.2026 auf /wichtel/ (UNICORN-212, MAR-92, UNICORN-345), danach Landingpage.
     const saison = Date.now() < Date.parse('2026-12-27T00:00:00+01:00');
-    const faelle = [['abgemeldet', {}, saison ? /\/wichtel\/\?utm_medium=startseite/ : /\/app\/landing(\.html)?(\?|#|$)/, '/wichtel/'], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, '/wichtel/'], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, 'wichtel.html']];   // Cloudflare kürzt .html weg (UNICORN-206)
+    const faelle = [['abgemeldet', {}, saison ? /\/wichtel\/\?utm_source=schatzweg&utm_medium=startseite/ : /\/app\/landing(\.html)?(\?|#|$)/, '/wichtel/'], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, '/wichtel/'], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, 'wichtel.html']];   // Cloudflare kürzt .html weg (UNICORN-206)
     let kachel = 0, ohne = false;
     for (const [name, daten, start, ziel] of faelle) {
       const G = await geraet(daten);

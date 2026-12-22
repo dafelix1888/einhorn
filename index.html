@@ -31,7 +31,7 @@
   var neu = saison && !location.search && !h && !eigen;
   location.replace(/^#(tour|einrichten)$/.test(h) ? 'app/spiel.html?thema=einhorn'+h
     : ziel ? ziel
-    : neu ? '/wichtel/?utm_medium=startseite'
+    : neu ? '/wichtel/?utm_source=schatzweg&utm_medium=startseite'
     : 'app/landing.html'+location.search);
 })();
 </script>

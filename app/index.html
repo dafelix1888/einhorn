@@ -679,7 +679,16 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     if(m) detailZeigen(m[1]); else if(fm){ figurZeigen(fm[1]); } else startZeigen();
     bibZeichnen(); $('jetzt').innerHTML=jetztHtml();
   }
+  // Marketer (UNICORN-350): Tipp auf den Knopf zum nächsten Schritt in der Übersicht („Weiter“, „Los geht’s“, „Weiter planen“). schritt = Seite, auf die es geht (party, planer, wichtel …).
+  function weiterGetippt(a){
+    var k=a.querySelector('.s-knopf'), txt=String((k||a).textContent||'').trim();
+    if(!(a.matches('.m-weiter,.produkt') || /^Weiter/.test(txt)) || !window.Konto || !Konto.mkMelden) return;   // Hauptknopf zum nächsten Schritt
+    var h=a.getAttribute('href')||'', s=(h.match(/([a-z-]+)\.html/)||h.match(/\/([a-z-]+)\/?(?:[?#]|$)/)||[])[1]||'';
+    var th=a.getAttribute('data-welt')||(h.match(/[?&]thema=([a-z0-9-]+)/)||[])[1]||(s==='wichtel'?'wichtel':'');
+    try{ Konto.mkMelden('weiter_getippt', th ? {schritt:s, thema:th} : {schritt:s}); }catch(x){}
+  }
   document.addEventListener('click', function(e){
+    var wa=e.target.closest && e.target.closest('a[href]'); if(wa) weiterGetippt(wa);
     var b=e.target.closest('[data-f]'); if(b){ filter=b.getAttribute('data-f'); startZeigen(); return; }
     b=e.target.closest('[data-bf]'); if(b){ bibFilter=b.getAttribute('data-bf'); bibZeichnen(); return; }
     b=e.target.closest('[data-leer] [data-zustand="los"]'); if(b){ var w=b.closest('[data-leer]').getAttribute('data-leer');
