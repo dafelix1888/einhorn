@@ -473,6 +473,7 @@ Aus der Einhorn-Schnitzeljagd vom Geburtstag wird eine Plattform für Schnitzelj
 
 ## Entscheidungen
 
+- Steckbrief (UNICORN-344, HPM-2 A8, 22.12.2026): Für, Dauer, Aufwand und Kosten je Abenteuer rechnet `app/steckbrief.js` aus denselben Daten wie der Plan (Minuten je Schritt `MIN` in `app/party.js`, Material aus `materialWege`, Wichtel aus `WichtelKern.wegWerte`). Nur der Planen-Messwert steht im Block `steckbrief` von `tour.json` bzw. `geschichten.json`. `tests/steckbrief.test.cjs` prüft Daten und Landingpages bei 390 × 664; Zahlen ausgeben: `node tests/steckbrief.test.cjs --zahlen`. Die Test-Reihe steht damit bei 600 Sekunden je Teil (Grenze in `tests/auswahl.test.cjs`).
 - Holz-Regenbogen: Grundsatz ist, dass ein ähnliches Produkt ohne Änderung an der Geschichte passt. Nötig sind nur Rot, Gelb, Grün und Blau, die Anzahl der Bögen ist egal. Packlisten nennen nur Farben, keine Stückzahlen oder Zwischentöne. Gesprochene Texte bleiben unverändert (Stimmen kosten Credits).
 
 - Kartendaten von OpenStreetMap (Overpass, Nominatim), Höhen von Open-Meteo, Adressvorschläge beim Tippen über Photon (komoot), alles ohne Schlüssel. Nominatim erlaubt keine Vorschläge beim Tippen, deshalb Photon dafür.

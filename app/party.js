@@ -166,11 +166,14 @@
     if(tour && !basteln(p, tour).length) l.forEach(function(a){ if(a.id==='basteln') a.teile=[{id:'drucken', titel:'Gedruckt oder weggelassen'}]; });
     // Ungefähre Dauer je Schritt (UNICORN-91), aus Route und Bastelliste gerechnet
     var m5=function(m){ return Math.max(5, Math.round(m/5)*5); }, laufen=m5(tourDauer.tour+tourDauer.heim), bl=tour?basteln(p, tour):[];
-    var DAUER={bestellen:'ca. 10 Min.', einladen:'ca. 5 Min.', route:draussen?(route?'ca. '+laufen+' Min. zu Fuß':'ca. 15 Min.'):'ca. 15 Min.',
-      basteln:bl.length?'ca. '+m5(bastelMin(bl, true))+' bis '+m5(bastelMin(bl))+' Min.':'', geraet:'ca. 10 Min.',
+    // Minuten je Schritt als Zahlen [von, bis] (UNICORN-344): daraus der Text im Plan und der Aufwand im Steckbrief (app/steckbrief.js, HPM-2 A8)
+    var MIN={bestellen:[10, 10], einladen:[5, 5], route:draussen && route ? [laufen, laufen] : [15, 15], basteln:bl.length ? [m5(bastelMin(bl, true)), m5(bastelMin(bl))] : null, geraet:[10, 10]};
+    var DAUER={bestellen:'ca. '+MIN.bestellen[0]+' Min.', einladen:'ca. '+MIN.einladen[0]+' Min.', route:'ca. '+MIN.route[0]+' Min.'+(draussen && route ? ' zu Fuß' : ''),
+      basteln:MIN.basteln ? 'ca. '+MIN.basteln[0]+' bis '+MIN.basteln[1]+' Min.' : '', geraet:'ca. '+MIN.geraet[0]+' Min.',
       partytag:'ca. '+String(Math.round((tourVersatz(p)+tourDauer.tour+tourDauer.heim+45+(draussen?(selbstAufbau?90:bau.frei?30:60):30))/30)/2).replace('.',',')+' Std.'};
     l.forEach(function(a){
       a.dauer=DAUER[a.id]||'';
+      a.min=MIN[a.id] ? MIN[a.id].slice() : null;
       a.datum=plus(p, a.tag);
       a.teile.forEach(function(x){
         x.auto=!!x.nurAuto; x.fertig=!x.ungueltig && (!!x.erkannt || (!x.nurAuto && !!erledigt[x.id]));

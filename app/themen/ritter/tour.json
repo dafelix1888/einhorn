@@ -1,6 +1,7 @@
 {
  "format": 1,
  "id": "ritter",
+ "steckbrief": {"planenMin": 3, "planenQuelle": "Messwert Marketer: im Mittel 2,4 Minuten vom Öffnen des Planers bis zur angelegten Party (19 Fälle, Dezember 2026), aufgerundet (UNICORN-344, HPM-10)"},
  "hinweis": "Drachen-Schatzsuche (UNICORN-279, Teil 1). Texte aus docs/ritter/drehbuch-skizze.md (Fassung 2: Burg-Katze, kein Kitzeln, Kochtopf als Kessel), gemalte Bilder und Aufnahmen mit den Stimmen von Dodo und Rupert (UNICORN-286, stimmen/pakete/ritter-basis.json). Freigeschaltet mit UNICORN-286. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist deshalb leer, „digital“ überschreibt. Rupert spricht an drei Stellen selbst („teile“ in stimmen/rollen-ritter.json). Station 3 läuft bis zum Teil-Ticket als „plain“ (später Merken und Wahl), Station 4 und 7 ohne „Bogen fangen“ und „Bunt tippen“. Packliste je Station und Listen je Variante: UNICORN-284. Artikel und Preise hat Felix am 18.12.2026 gewählt (UNICORN-286).",
  "titel": "Der Drache ohne Feuer",
  "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
