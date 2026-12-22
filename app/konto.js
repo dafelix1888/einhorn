@@ -86,8 +86,17 @@
     if(/wichtel/.test(o)) return '';
     return t || (/\/(planer|party|spiel|bereit|druck|vorausgeher)(\.html)?$/.test(o) ? 'einhorn' : '');
   }
+  // Nach der Anmeldung trägt jedes Ereignis `familie` (UNICORN-350, MAR-147): dieselbe zufällige Kennung wie im Wichtel-Bereich,
+  // nie E-Mail oder Konto-ID. Rückkehr zählt so je Familie, nicht je Gerät.
+  function mkFamilie(){
+    if(root.WichtelMessung && root.WichtelMessung.familie) return root.WichtelMessung.familie();
+    var f=lies('sj.wichtel.familie'); if(f) return f;
+    var a='abcdefghijkmnpqrstuvwxyz23456789', s=''; try{ var b=new Uint8Array(12); crypto.getRandomValues(b); for(var i=0;i<12;i++) s+=a[b[i]%a.length]; }catch(e){ return null; }
+    f='f-'+s; schreib('sj.wichtel.familie', f); return f;
+  }
   function mkMelden(name, props){
     var th=mkThema(); if(th) props=Object.assign({thema:th}, props||{});
+    if(angemeldet() && !(props && props.familie)){ var fam=mkFamilie(); if(fam) props=Object.assign({}, props||{}, {familie:fam}); }
     if(root.marketer && root.marketer.track){ try{ root.marketer.track(name, props); }catch(e){} return; }
     if(!root.fetch || /^(localhost|127\.)/.test(location.hostname) && !root.MK_TEST) return;
     try{ fetch(MK_URL, {method:'POST', keepalive:true, credentials:'omit', headers:{'content-type':'application/json', authorization:'Bearer '+MK_KEY},
@@ -226,7 +235,7 @@
     var kopie=erzwingen==='neu';
     if(kopie){ delete p.server; erzwingen=true; }   // Server lehnte ab, weil die ID einem anderen Konto gehört
     var pl=Party.plan(thema);
-    if(schluessel(p)) schreib('sj.party.'+thema, p);
+    var erstesMal=schluessel(p); if(erstesMal) schreib('sj.party.'+thema, p);
     var daten={gast:Party.einladungsDaten(p, pl), vorausgeher:Party.planKern(pl, p), spiel:Party.planKern(pl, p)};
     var st=stand([p, pl, daten]);
     if(!erzwingen && lies('sj.konto.stand.'+thema)===st) return Promise.resolve(true);
@@ -241,6 +250,7 @@
         body:ROLLEN.map(function(r){ return {token:p.server.k[r], party_id:p.server.id, rolle:r, daten:daten[r]}; })}); });
     }).then(function(){
       if(ich && p.server.owner!==ich){ p.server.owner=ich; schreib('sj.party.'+thema, p); st=stand([p, pl, daten]); }
+      if(erstesMal) mkMelden('party_gesichert', {thema:thema});   // Marketer: Party zum ersten Mal auf dem Server (UNICORN-350)
       schreib('sj.konto.stand.'+thema, st); zustand[thema]='gespeichert'; fehlerArt[thema]=''; zeichnen(thema); return true; },
       function(e){
         // Ältere Partys ohne vermerkten Besitzer: 403 = Eintrag gehört einem anderen Konto → einmal als eigene Kopie speichern (PBIM-30)

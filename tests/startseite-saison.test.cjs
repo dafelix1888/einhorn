@@ -1,5 +1,5 @@
 // Startseite in der Wichtel-Saison (UNICORN-212, MAR-92, UNICORN-345): Neue Besucher ohne Parameter kommen bis einschließlich 26.12.2026
-// auf /wichtel/?utm_medium=startseite (Bommi ist seit UNICORN-146 offen). Danach Landingpage, ohne dass jemand etwas abschaltet.
+// auf /wichtel/?utm_source=schatzweg&utm_medium=startseite (Bommi ist seit UNICORN-146 offen). Danach Landingpage, ohne dass jemand etwas abschaltet.
 // Kampagnen mit Parametern, Klicks von der eigenen Seite, Party, begonnener Wichtel und #tour bleiben wie bisher.
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
@@ -36,9 +36,9 @@ const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8]};
   }
   const HEUTE='2026-11-25T22:00:00+01:00', MITTE='2026-12-10T12:00:00+01:00', LETZT='2026-12-26T23:59:00+01:00', NACH='2026-12-27T00:00:00+01:00';
 
-  ok(await besuch(MITTE)==='/wichtel/?utm_medium=startseite', 'Saison: neuer Besucher → /wichtel/?utm_medium=startseite');
-  ok(await besuch(HEUTE)==='/wichtel/?utm_medium=startseite', 'Ab sofort (25.11.) → Wichtel');
-  ok(await besuch(LETZT)==='/wichtel/?utm_medium=startseite', '26.12.2026 abends → noch Wichtel');
+  ok(await besuch(MITTE)==='/wichtel/?utm_source=schatzweg&utm_medium=startseite', 'Saison: neuer Besucher → /wichtel/?utm_source=schatzweg&utm_medium=startseite');
+  ok(await besuch(HEUTE)==='/wichtel/?utm_source=schatzweg&utm_medium=startseite', 'Ab sofort (25.11.) → Wichtel');
+  ok(await besuch(LETZT)==='/wichtel/?utm_source=schatzweg&utm_medium=startseite', '26.12.2026 abends → noch Wichtel');
   ok(await besuch(NACH)==='/app/landing.html', 'Ab 27.12.2026 von selbst wieder Landingpage');
   ok(await besuch('2027-01-07T00:00:00+01:00')==='/app/landing.html', 'Am alten Ende (7.1.2027) erst recht Landingpage');
   // Begonnener Wichtel-Stand: an beiden Tagen in den Wichtel-Bereich (UNICORN-345)
@@ -48,7 +48,7 @@ const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8]};
 
   ok(await besuch(MITTE, {adresse:'?utm_source=test'})==='/app/landing.html?utm_source=test', 'Saison mit Parametern → Landingpage mit Parametern');
   ok(await besuch(MITTE, {referer:W+'ideen/'})==='/app/landing.html', 'Saison, Klick von /ideen/ (eigene Seite) → Landingpage');
-  ok((await besuch(MITTE, {referer:'https://www.google.com/'}))==='/wichtel/?utm_medium=startseite', 'Saison, von Google → Wichtel');
+  ok((await besuch(MITTE, {referer:'https://www.google.com/'}))==='/wichtel/?utm_source=schatzweg&utm_medium=startseite', 'Saison, von Google → Wichtel');
   ok((await besuch(MITTE, {daten:{'sj.party.einhorn':PARTY}})).startsWith('/app/party.html?thema=einhorn'), 'Saison mit Party → Party wie bisher');
   ok(await besuch(MITTE, {daten:{'sj.wichtel':WICHTEL}})==='/app/wichtel.html', 'Saison mit begonnenem Wichtel → Wichtel-Seite wie bisher');
   ok((await besuch(MITTE, {adresse:'#tour'})).startsWith('/app/spiel.html?thema=einhorn'), 'Saison, alter #tour-Link → Spiel');

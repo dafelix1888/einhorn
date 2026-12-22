@@ -154,7 +154,11 @@
     if(t.id==='urk-liste'){ party.urkundeNamen=t.value.split('\n').map(function(x){ return x.trim().slice(0,30); }).filter(Boolean).slice(0,30); party=Party.speichern(party); zeichnen(); }
     if(t.id==='treff' || t.id==='abholen' || t.id==='tel' || t.id==='hinweis-gaeste'){ party.gaesteHinweis=$('hinweis-gaeste').value.trim().slice(0,200); party.treffpunkt=$('treff').value; party.abholen=$('abholen').value; party.telefon=$('tel').value.replace(/[^0-9+]/g,''); Party.speichern(party); zeichnen(); }
   });
-  $('drucken').addEventListener('click', function(){ window.print(); });
+  // Marketer (UNICORN-350): Druckvorlagen geöffnet und gedruckt. vorlage = was gerade auf dem Blatt ist.
+  function druckMelden(n, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, p); }catch(e){} }
+  function vorlageName(){ return an.einladung && an.urkunde ? 'beide' : an.urkunde ? 'urkunden' : an.einladung ? 'einladung' : 'keine'; }
+  druckMelden('druck_geoeffnet');
+  $('drucken').addEventListener('click', function(){ druckMelden('druck_gedruckt', {vorlage:vorlageName()}); window.print(); });
   $('link').addEventListener('click', function(){
     if(window.Konto && !Party.einladungsLink(party, plan)){ Konto.bereit(thema); return; }   // erst geschützt speichern
     var l=Party.einladungsLink(party, plan);
