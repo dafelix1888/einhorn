@@ -1,6 +1,6 @@
 # Gemeinsame Regeln für alle Abenteuer
 
-Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 4** (7.12.2026: B3 und Abschnitt F „Material-Wege“, übernommen mit UNICORN-276; davor Fassung 3 vom 25.11.2026). A7 aus Fassung 5 zieht UNICORN-287 nach. Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
+Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 6** (22.12.2026: A8 „Steckbrief“ und A9 „Weitermachen“, dazu A7 aus Fassung 5 und B2 „nie Tablet oder Handy“, übernommen mit [UNICORN-344](https://fepu.atlassian.net/browse/UNICORN-344); davor Fassung 4 vom 7.12.2026 mit UNICORN-276). C1 nennt hier zusätzlich die Farbwelten von Piraten, Dino und Ritter. Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
 
 Gilt für jedes Abenteuer (Einhorn-Schatzsuche, Wichtel Bommi, jedes neue) und für die Landingpages von Marketer ([MAR-83](https://fepu.atlassian.net/browse/MAR-83)). Jede Regel ist mit Ja oder Nein prüfbar. Abweichung nur mit Kommentar in HPM-2.
 
@@ -17,13 +17,16 @@ Welcher Test welche Regel prüft, steht unten unter „Prüfungen im Repo“. `t
 | A4 | Anmeldung erst, wenn etwas geteilt oder der zweite Inhalt geöffnet wird. Immer Mail-Code, kein Passwort, ein Konto für alle Abenteuer. |
 | A5 | Von jeder Eltern-Seite und Landingpage gibt es einen Weg zurück: oben „Schatzweg“ (Link) und in jedem Schritt außer dem ersten „Zurück“. In der Kopfzeile stehen außerdem „Alle Abenteuer“ und das Konto (UNICORN-176). |
 | A6 | Jede Eltern-Seite und Landingpage hat unten Impressum und Datenschutz. |
+| A7 | Fahrplan: In der Übersicht steht unter jedem spielbaren Abenteuer eine Leiste mit seinen echten Schritten, in der Reihenfolge von A2, letzter Schritt „Abschluss“. Haken = erledigt, hervorgehoben = jetzt dran. Jeder Schritt, der schon geht, ist ein Direktlink (1 Tipp). Schritte, für die noch eine Wahl fehlt (keine Auswahl, keine Party), sind Vorschau und nicht tippbar. Gleich für angemeldet und abgemeldet. Am Handy steht „Schritt n von m“ dabei. Jedes spielbare Abenteuer hat dieselbe Karte (Bild, Titel, Stand, ein Hauptknopf). Neue Themen bringen ihren Fahrplan mit. |
+| A8 | Steckbrief: Auf dem ersten Bildschirm jeder Landingpage (Handy 390 × 664, ohne Scrollen) stehen in dieser Reihenfolge: Überschrift, die Geschichte in einem Satz mit dem Ziel der Kinder, der Steckbrief mit den vier Zeilen „Für“, „Dauer“, „Aufwand“ und „Kosten“, der Hauptknopf. „Aufwand“ nennt Minuten oder Stunden für die Eltern. „Kosten“ nennt den Preis der App und die Spanne fürs Material und sagt, ob gekauft oder gebastelt werden muss. Die Zahlen stehen an einer Stelle in den Daten des Abenteuers und sind auf der Landingpage und in der App gleich. Über der Überschrift steht kein Hinweis auf ein anderes Abenteuer. |
+| A9 | Weitermachen: (1) Von jeder Eltern-Seite und Landingpage sind es höchstens 2 Tipps zurück an die letzte Stelle jedes begonnenen Abenteuers. (2) Jede Geschichte und jeder Schritt eines begonnenen Abenteuers ist von der Übersicht in höchstens 2 Tipps offen. (3) schatzweg.de öffnet für Begonnene das zuletzt benutzte Abenteuer an der letzten Stelle. (4) „Zurück“ führt dorthin, woher man kam, und nie von einer Seite der App auf eine Landingpage, von der man nicht kam. (5) Landingpages zeigen Begonnenen als Hauptknopf „Weiter“ mit der Stelle. (6) Stand-Zeile und „Weiter“ einer Karte meinen dieselbe Stelle. Gilt angemeldet und abgemeldet auf demselben Gerät, angemeldet auch auf einem zweiten Gerät. |
 
 ## B. Benennungen (feste Wörter)
 
 | Nr. | Regel |
 | --- | --- |
 | B1 | Feste Wörter: „Vorbereiten“, „Material besorgen“, „Plan ausdrucken“, „Alles herunterladen“, „Zurück“, „Erwachsene“ (Rückweg aus der Kinder-Ansicht), „Alle Abenteuer“, „Kostenlos“ (nie „Gratis“). Kein zweites Wort für dieselbe Sache. |
-| B2 | „Tablet“, nie „iPad“. Keine Fachwörter (App-Store-Deutsch, Englisch) in Eltern-Texten. |
+| B2 | „Tablet“, nie „iPad“, nie „Tablet oder Handy“. Keine Fachwörter (App-Store-Deutsch, Englisch) in Eltern-Texten. |
 | B3 | Die Wahl heißt überall „Material-Weg“ (wie bei Wichtel). Kartennamen in jedem Abenteuer gleich: „Alles kaufen“, „Gemischt“, dazu bei Schnitzeljagden „Ganz digital“ (bei Wichtel „Alles selbst machen“). Bei „Gemischt“ je Station: „Kaufen“ oder „Digital“. Nicht auf dem Bildschirm: „Komplett-Kauf“, „voll digital“, „Mischung“, „echt“, „kauf“ (das sind Namen im Code). |
 
 Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
@@ -86,6 +89,9 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | A4 | `tests/konto.test.cjs`, `tests/wichtel-konto.test.cjs` |
 | A5 | `tests/kopf.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | A6 | `tests/wichtel-recht.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
+| A7 | `tests/fahrplan.test.cjs` |
+| A8 | `tests/steckbrief.test.cjs` (Landingpages ohne Steckbrief in `AUSNAHMEN`: MAR-145, MAR-146, HPM-12) |
+| A9 | `tests/klickwege.test.cjs` (Punkt 1; offen: UNICORN-346, UNICORN-347, UNICORN-348, MAR-150) |
 | B1 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | B2 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | C0 | `tests/basis.test.cjs` |

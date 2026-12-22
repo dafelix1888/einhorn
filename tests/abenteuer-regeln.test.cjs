@@ -41,7 +41,7 @@ ok(regelnDa, 'docs/abenteuer-regeln.md liegt im Repo');
 const doc=regelnDa ? R('docs/abenteuer-regeln.md') : '';
 ok(/HPM-2/.test(doc.split('\n').slice(0,4).join('\n')), 'oben steht der Verweis auf HPM-2');
 ok(/docs\/abenteuer-regeln\.md/.test(R('CLAUDE.md')) && /HPM-2/.test(R('CLAUDE.md')), 'CLAUDE.md verlinkt die Regeln (mit HPM-2)');
-const ALLE=['A0','A1','A2','A3','A4','A5','A6','B1','B2','C0','C1','C2','C3','C4','C5','C6','C7','C8','D1','D2','D3','E1','E2','E3','E4','E5','E6'];
+const ALLE=['A0','A1','A2','A3','A4','A5','A6','A7','A8','A9','B1','B2','C0','C1','C2','C3','C4','C5','C6','C7','C8','D1','D2','D3','E1','E2','E3','E4','E5','E6'];
 const teile=doc.split('## Prüfungen im Repo'), regelTeil=teile[0], pruefTeil=(teile[1]||'').split('\n## ')[0];
 const regelZeilen=new Set([...regelTeil.matchAll(/^\| ([A-E]\d) \|/gm)].map(m=>m[1]));
 const pruefZeilen=new Map([...pruefTeil.matchAll(/^\| ([A-E]\d) \| (.+) \|$/gm)].map(m=>[m[1],m[2]]));
