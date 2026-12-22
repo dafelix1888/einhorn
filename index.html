@@ -30,8 +30,8 @@
   var wichtel=false;
   if(!ziel) try{ var w=JSON.parse(localStorage.getItem('sj.wichtel')); wichtel=!!(w && +w.schritt>0); }catch(e){}
   // Wichtel-Saison (MAR-92, UNICORN-212): neue Besucher ohne Parameter und nicht von der eigenen Seite → /wichtel/.
-  // Endet von selbst am 7.1.2027.
-  var saison = Date.now() < Date.parse('2027-01-07T00:00:00+01:00');
+  // Endet von selbst am 27.12.2026, 0 Uhr (Felix, HPM-10, UNICORN-345). Gleiches Ende wie „bis“ der Saison-Kachel in app/themen/index.json.
+  var saison = Date.now() < Date.parse('2026-12-27T00:00:00+01:00');
   var eigen=false; try{ eigen = !!document.referrer && new URL(document.referrer).hostname === location.hostname; }catch(e){}
   var neu = saison && !location.search && !h && !eigen;
   location.replace(/^#(tour|einrichten)$/.test(h) ? 'app/spiel.html?thema=einhorn'+h

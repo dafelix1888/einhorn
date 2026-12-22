@@ -721,7 +721,8 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     if(window.Zustand) Zustand.laedt($('haupt'), 'seite');
     j('themen/index.json').then(function(ix){
       THEMEN=ix.themen.filter(sichtbar);
-      SAISON=ix.saison && ix.saison.ziel ? ix.saison : null;
+      // „bis“ (UNICORN-345): ab diesem Tag keine Saison-Kachel mehr, das Abenteuer steht wieder in der Liste, mit Stand.
+      SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) ? ix.saison : null;
       return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
     }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
