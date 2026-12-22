@@ -37,7 +37,8 @@
    "box": "Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker",
    "preis": "Kostenlos",
    "tour": "themen/einhorn/tour.json",
-   "heldBild": "themen/einhorn/figuren/funkel.svg"
+   "heldBild": "themen/einhorn/figuren/funkel.svg",
+   "papier": true
   },
   {
    "id": "wichtel",

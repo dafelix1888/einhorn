@@ -776,6 +776,8 @@
     // Mit Material-Weg nur, wenn er etwas zu basteln hat: sonst braucht niemand die Vorlagen (UNICORN-321)
     var vorlagen=tour && party && Party.material(party, tour) && !Party.basteln(party, tour).length ? [] : (tour && tour.druckvorlagen) || [];
     vorlagen.forEach(function(d){ if(d && d.name && d.datei && !/^[a-z]+:|^\/|\.\./i.test(d.datei)) l.push({ name:d.name, seitenText:d.seitenText||'', href:'themen/'+thema+'/'+d.datei, aktion:'oeffnen', neu:false }); });
+    // Schatzsuche auf Papier (UNICORN-349): ohne Tablet spielen. Nur bei Abenteuern, die eine Fassung auf Papier haben („papier“ im Katalog).
+    if(info && info.papier) l.push({ id:'zd-papier', name:'Schatzsuche auf Papier', seitenText:'ohne Tablet spielen', href:'papier.html?thema='+thema, aktion:'oeffnen', neu:false });
     return window.ZumDrucken ? '<h2>Zum Ausdrucken</h2>'+ZumDrucken.html(l) : '';
   }
   // Basteln und drucken (UNICORN-60): je Aufgabe Minuten, nötig oder Extra, und was du sonst machst

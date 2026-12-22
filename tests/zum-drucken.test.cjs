@@ -67,7 +67,8 @@ ok(lies('index.html').includes('<script src="ohne-netz.js"></script>'), 'Übersi
     const da=await p.waitForSelector('#seite .zum-drucken', {timeout:8000}).then(()=>true, ()=>false);
     if(da){
       const ze=await p.locator('.zum-drucken .zd-zeile').allInnerTexts();
-      ok(ze.length===2 && /Urkunden/.test(ze[0]) && /1 Seite je Kind/.test(ze[0]) && /Einladung/.test(ze[1]) && ze.every(z=>/Öffnen/.test(z)), name+': Schatzsuche „Zum Ausdrucken“: Urkunden und Einladung mit „Öffnen“');
+      // dritte Zeile seit UNICORN-349: die Schatzsuche auf Papier (papier.html), nur bei Abenteuern mit „papier“ im Katalog
+      ok(ze.length===3 && /Urkunden/.test(ze[0]) && /1 Seite je Kind/.test(ze[0]) && /Einladung/.test(ze[1]) && /Schatzsuche auf Papier/.test(ze[2]) && /ohne Tablet spielen/.test(ze[2]) && ze.every(z=>/Öffnen/.test(z)), name+': Schatzsuche „Zum Ausdrucken“: Urkunden, Einladung und Schatzsuche auf Papier mit „Öffnen“');
       ok(await p.locator('.zum-drucken a[href*="#urkunden"]').getAttribute('target')===null, name+': Druckseite öffnet im selben Tab');
     } else ok(false, name+': Schatzsuche zeigt „Zum Ausdrucken“ im Schritt Basteln');
 

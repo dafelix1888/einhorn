@@ -1,0 +1,227 @@
+{
+ "format": 1,
+ "hinweis": "Schatzsuche auf Papier, ohne Tablet (UNICORN-349). Geschichte und Rätsel sind dieselben wie im Spiegel. Was gleich bleibt, steht nicht doppelt hier: „@say“ holt das Feld der Station aus tour.json, „@/texte.ende“ ein Feld der ganzen Tour. {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß zum Anmalen. app/papier-kern.js baut daraus die Blätter, tests/papier.test.cjs prüft sie.",
+ "name": "Schatzsuche auf Papier",
+ "titel": "Funkels Regenbogen auf Papier",
+ "kurz": "Ohne Tablet: Ihr lest vor, die Kinder lösen dieselben Rätsel wie im Zauberspiegel.",
+ "figur": "Funkel",
+ "zeichen": {"vorlesen": {"pic": "einhorn"}, "aufgabe": {"pic": "horn"}},
+ "farben": {
+  "--ink": "#241A3D", "--gold-a": "#EBCB78", "--gold-b": "#B8862B",
+  "--rot": "#E23A3F", "--rotorange": "#EC5B2B", "--orange": "#F28C1B", "--gelb": "#F2B90F", "--hellgruen": "#9BCB3C",
+  "--gruen": "#3A9D4B", "--tuerkis": "#27A7A0", "--blau": "#2B6FE0", "--indigo": "#2F2C73", "--lila": "#9050C8", "--kern": "#7B3F2B"
+ },
+ "boegen": [
+  {"nr": 1, "wort": "Rot", "farbe": "#E23A3F"},
+  {"nr": 2, "wort": "Hellrot", "farbe": "#EC5B2B"},
+  {"nr": 3, "wort": "Orange", "farbe": "#F28C1B"},
+  {"nr": 4, "wort": "Gelb", "farbe": "#F2B90F"},
+  {"nr": 5, "wort": "Hellgrün", "farbe": "#9BCB3C"},
+  {"nr": 6, "wort": "Grün", "farbe": "#3A9D4B"},
+  {"nr": 7, "wort": "Hellblau", "farbe": "#27A7A0"},
+  {"nr": 8, "wort": "Blau", "farbe": "#2B6FE0"},
+  {"nr": 9, "wort": "Lila", "farbe": "#9050C8"},
+  {"nr": 10, "wort": "Dunkellila", "farbe": "#2F2C73"}
+ ],
+ "bogenBlatt": {
+  "titel": "Funkels Bögen",
+  "unter": ["Schneidet die zehn Bögen an den Linien aus.", "Die Zahl sagt, wohin der Bogen auf dem Regenbogen-Blatt gehört.", {"farbe": "", "sw": "Malt vorher jeden Bogen in seiner Farbe an."}]
+ },
+ "regenbogenBlatt": {
+  "titel": "Funkels Regenbogen",
+  "unter": ["Jeder Bogen hat seinen Platz.", "Legt ihn auf seine Zahl."]
+ },
+ "karte": {
+  "titel": "Funkels Schatzkarte",
+  "unter": "Folgt den Hufspuren von Station zu Station. Am Kreuz wartet das letzte Rätsel.",
+  "liste": "Eure Stationen",
+  "platz": "Euer Platz:",
+  "start": "Start",
+  "ziel": "Ziel",
+  "heimweg": "Gepunktet: der Heimweg",
+  "nebenspur": "fuchs"
+ },
+ "karten": [
+  {"id": "funkel", "st": 1, "name": "Funkel", "bild": {"pic": "einhorn"}},
+  {"id": "erdbeere", "st": 2, "name": "Erdbeere", "farbwort": "blau", "bild": {"pic": "erdbeere", "farbe": "--blau"}},
+  {"id": "moehre", "st": 4, "name": "Möhre", "farbwort": "blau", "bild": {"pic": "moehre", "farbe": "--blau"}},
+  {"id": "elefant", "st": 4, "name": "Elefant", "farbwort": "pink", "bild": {"pic": "elefant", "farbe": "#EE5FA7"}},
+  {"id": "sonne", "st": 4, "name": "Sonne", "farbwort": "grün", "bild": {"pic": "sonne", "farbe": "--gruen"}},
+  {"id": "kuh", "st": 4, "name": "Kuh", "farbwort": "rot-weiß kariert", "bild": {"pic": "kuh"}},
+  {"id": "spur-fuchs", "st": 5, "liste": "Spur: Pfote", "bild": {"spur": "fuchs"}},
+  {"id": "nebel", "st": 5, "name": "Nebel", "bild": {"svg": "<svg viewBox='0 0 200 200' role='img' aria-label='Nebel'><g fill='#ECEAF2'><ellipse cx='72' cy='64' rx='62' ry='27'/><ellipse cx='128' cy='102' rx='64' ry='29'/><ellipse cx='74' cy='140' rx='60' ry='27'/></g><g fill='#DAD7E4'><ellipse cx='124' cy='58' rx='46' ry='19'/><ellipse cx='64' cy='104' rx='48' ry='19'/><ellipse cx='130' cy='146' rx='50' ry='20'/></g><g fill='none' stroke='#A9A4BC' stroke-width='5' stroke-linecap='round'><path d='M30 30 q14 -11 28 0 t28 0 t28 0'/><path d='M88 184 q14 -11 28 0 t28 0 t28 0'/></g></svg>"}},
+  {"id": "spur-hase", "st": 5, "liste": "Spur: lange Füße", "bild": {"spur": "hase"}},
+  {"id": "spur-ente", "st": 5, "liste": "Spur: Schwimmhaut", "bild": {"spur": "ente"}},
+  {"id": "frosch", "st": 6, "name": "Frosch", "farbwort": "lila", "bild": {"pic": "frosch", "farbe": "--lila"}},
+  {"id": "wolke", "st": 6, "name": "Wolke", "bild": {"svg": "<svg viewBox='0 0 1000 620' role='img' aria-label='Schlafende Wolke'><path d='M220 520 Q90 520 90 420 Q90 320 200 310 Q200 180 340 170 Q400 70 520 90 Q640 60 700 170 Q840 160 860 290 Q960 310 950 410 Q940 520 820 520 Z' fill='#fff' stroke='#7A8CA8' stroke-width='14' stroke-linejoin='round'/><path d='M370 360 q40 30 80 0 M560 360 q40 30 80 0' fill='none' stroke='#241A3D' stroke-width='14' stroke-linecap='round'/><ellipse cx='330' cy='420' rx='34' ry='18' fill='#F4B6D2'/><ellipse cx='680' cy='420' rx='34' ry='18' fill='#F4B6D2'/><path d='M470 450 q35 22 70 0' fill='none' stroke='#241A3D' stroke-width='12' stroke-linecap='round'/><path d='M770 150 h44 l-44 50 h44' fill='none' stroke='#7A8CA8' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/><path d='M840 40 h62 l-62 70 h62' fill='none' stroke='#7A8CA8' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/></svg>"}}
+ ],
+ "stationen": [
+  {
+   "wo": {"a": "An der Haustür", "c": "Wo sich alle treffen"},
+   "bild": {"pic": "horn"},
+   "loesung": "",
+   "dazu": "Schatzkarte",
+   "bereit": [["Karten", "Schatzkarte und Bildkarte „Funkel“"], ["Bögen", "9 und 10, schon im Umschlag"]],
+   "ablauf": [
+    {"art": "euch", "zeilen": [["Zeigen", "Alle Kinder sammeln. Haltet die Bildkarte „Funkel“ hoch."]]},
+    {"art": "vorlesen", "text": "Hallo, ihr Einhorn-Helfer! Ich bin Funkel und wohne im Wald hinter euren Häusern. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Meine Schatzkarte zeigt euch den Weg, und an jeder Station wartet ein Rätsel."},
+    {"art": "vorlesen", "text": "@say2"},
+    {"art": "boegen", "nr": [9, 10], "text": "Zeigt die zwei kleinsten Bögen aus dem Umschlag. Ein Kind darf den Umschlag tragen."},
+    {"art": "aufgabe", "text": "Bevor ihr Funkel helfen dürft, kommt die Einhorn-Prüfung! Erstens: Wiehert wie ein Einhorn! Zweitens: Scharrt mit dem Huf! Drittens: Wackelt mit dem Horn! Wer das schafft, ist ein echter Einhorn-Helfer."},
+    {"art": "euch", "zeilen": [["Tun", "Macht die Prüfung vor. Das Horn ist die Hand an der Stirn."], ["Weiter", "Wenn alle bestanden haben. Ein Kind bekommt die Schatzkarte."]]}
+   ]
+  },
+  {
+   "wo": {"a": "@digital.wo", "c": "@digital.c.wo"},
+   "bild": {"pic": "erdbeere", "farbe": "--blau"},
+   "loesung": "Rot",
+   "weg": "Hier bin ich heute Nacht entlanggelaufen und habe meinen Regenbogen gesucht. Folgt meinen Hufspuren auf der Schatzkarte! Nanu, wem gehören denn die kleinen Pfoten daneben?",
+   "bereit": [["Karten", "Bildkarte „Erdbeere“"], ["Bögen", "1 und 2, bei etwas Rotem versteckt"]],
+   "ablauf": [
+    {"art": "euch", "zeilen": [["Zeigen", "Die Bildkarte „Erdbeere“."]]},
+    {"art": "vorlesen", "text": "Oh nein, schaut euch dieses Bild an! So sehen die Erdbeeren aus, seit mein Regenbogen weg ist. Was stimmt hier nicht?"},
+    {"art": "aufgabe", "text": "Ruft ganz laut, welche Farbe eine Erdbeere in echt hat!"},
+    {"art": "euch", "zeilen": [["Lösung", "Die Erdbeere im Bild ist blau. In echt ist sie rot."]]},
+    {"art": "vorlesen", "text": "@after"},
+    {"art": "boegen", "nr": [1, 2], "text": "Die Kinder suchen etwas Rotes und finden dort die zwei roten Bögen. Nichts Rotes in der Nähe? Dann sind die Bögen selbst das Rote. Beide kommen in den Umschlag.", "zeilen": [["Weiter", "Wenn beide Bögen im Umschlag sind."]]}
+   ]
+  },
+  {
+   "wo": {"a": "@wo", "c": "@digital.c.wo"},
+   "bild": {"pic": "hufe"},
+   "loesung": "",
+   "weg": "@seek",
+   "bereit": [],
+   "ablauf": [
+    {"art": "euch", "zeilen": [["Vorher", {"a": "Wartet, bis alle Kinder da sind und die Straße frei ist. Ein Erwachsener geht vorn, wenn es geht, einer hinten.", "c": "Macht im Flur Platz, damit alle nebeneinander gehen können."}]]},
+    {"art": "vorlesen", "text": "@digital.say"},
+    {"art": "euch", "zeilen": [["Tun", {"a": "Alle fassen sich an den Händen und gehen zusammen über die Straße. Dabei rufen alle: „Klipp, klopp!“", "c": "Alle fassen sich an den Händen und gehen zusammen durch den Flur. Dabei rufen alle: „Klipp, klopp!“"}], ["Weiter", "Wenn alle drüben sind."]]}
+   ]
+  },
+  {
+   "wo": {"a": "@wo", "c": "@digital.c.wo"},
+   "bild": {"pic": "sonne", "farbe": "--gruen"},
+   "loesung": "Die Sonne",
+   "weg": "Alle gut rübergekommen? Prima! Lauft weiter, gleich wartet etwas Seltsames auf euch.",
+   "bereit": [["Karten", "Die vier Quatschbilder: Möhre, Elefant, Sonne, Kuh"], ["Bögen", "3 und 4, in der Nähe versteckt"]],
+   "ablauf": [
+    {"art": "vorlesen", "text": "Schaut nur, was ohne meinen Regenbogen passiert ist! Hier sind vier Quatschbilder. Ruft bei jedem, was falsch ist! Eins davon ist in echt gelb. Findet es heraus!"},
+    {"art": "euch", "zeilen": [["Zeigen", "Ein Bild nach dem anderen. Die Kinder rufen, was falsch ist und welche Farbe es in echt hat."], ["Dann", "Legt alle vier Bilder hin. Ein Kind zeigt auf das Ding, das in echt gelb ist."]]},
+    {"art": "bilder", "zeilen": [
+     {"karte": "moehre", "info": "im Bild blau, in echt orange", "nein": "@optionen.0.nein"},
+     {"karte": "elefant", "info": "im Bild pink, in echt grau", "nein": "@optionen.1.nein"},
+     {"karte": "sonne", "info": "im Bild grün, in echt gelb", "richtig": true},
+     {"karte": "kuh", "info": "im Bild kariert, in echt schwarz und weiß", "nein": "@optionen.3.nein"}
+    ]},
+    {"art": "vorlesen", "text": "Richtig, die Sonne ist gelb! Mein gelber und mein oranger Bogen sind ganz in der Nähe. Schaut euch gut um!"},
+    {"art": "boegen", "nr": [3, 4], "text": "Die Kinder suchen den orangen und den gelben Bogen. Beide kommen in den Umschlag.", "zeilen": [["Weiter", "Wenn beide Bögen im Umschlag sind."]]}
+   ]
+  },
+  {
+   "wo": {"a": "@wo", "c": "@digital.c.wo"},
+   "bild": {"pic": "pfote"},
+   "loesung": "Die Pfote",
+   "weg": "@seek",
+   "bereit": [["Karten", "Die drei Spuren und die Bildkarte „Nebel“"]],
+   "ablauf": [
+    {"art": "vorlesen", "text": "Psst! Der Dieb hat hier eine Spur hinterlassen. Ihr seht sie nur ganz kurz. Dann kommt der Nebel! Schaut genau hin und merkt sie euch gut."},
+    {"art": "euch", "zeilen": [["Zeigen", "Holt alle Kinder zu euch. Haltet die Spur mit der Pfote hoch und zählt leise bis fünf. Dann legt ihr die Bildkarte „Nebel“ darüber."]]},
+    {"art": "vorlesen", "text": "Der Nebel ist da! Hier sind drei Spuren. Welche habt ihr euch gemerkt? Zeigt darauf!"},
+    {"art": "euch", "zeilen": [["Zeigen", "Mischt die drei Spuren und legt sie nebeneinander hin. Die Kinder beraten sich, dann zeigt ein Kind auf eine Spur."]]},
+    {"art": "bilder", "zeilen": [
+     {"karte": "spur-hase", "name": "Hase", "info": "zwei lange Füße", "nein": "@optionen.0.nein"},
+     {"karte": "spur-ente", "name": "Ente", "info": "mit Schwimmhaut", "nein": "@optionen.1.nein"},
+     {"karte": "spur-fuchs", "name": "Fuchs", "info": "die Pfote zum Merken", "richtig": true}
+    ]},
+    {"art": "vorlesen", "text": "@digital.after"},
+    {"art": "euch", "zeilen": [["Weiter", "Wenn alle wissen: Es war ein Fuchs."]]}
+   ]
+  },
+  {
+   "wo": {"a": "@wo", "c": "@digital.c.wo"},
+   "bild": {"pic": "frosch", "farbe": "--lila"},
+   "loesung": "Grün",
+   "weg": "@seek",
+   "bereit": [["Karten", "Bildkarten „Frosch“ und „Wolke“"], ["Bögen", "5 und 6, unter der Wolke"]],
+   "ablauf": [
+    {"art": "euch", "zeilen": [["Vorher", "Legt die Bildkarte „Wolke“ ein paar Schritte entfernt hin, die grünen Bögen darunter."], ["Zeigen", "Die Bildkarte „Frosch“. Ab jetzt flüstern alle."]]},
+    {"art": "vorlesen", "text": "Psst, die Wolke schläft. Schaut euch leise dieses Bild an. Was stimmt hier nicht?"},
+    {"art": "aufgabe", "text": "Flüstert, welche Farbe ein Frosch in echt hat."},
+    {"art": "euch", "zeilen": [["Lösung", "Der Frosch im Bild ist lila. In echt ist er grün."]]},
+    {"art": "vorlesen", "text": "@after"},
+    {"art": "boegen", "nr": [5, 6], "text": "Alle schleichen zur Wolke. Darunter liegen die zwei grünen Bögen. Beide kommen in den Umschlag.", "zeilen": [["Weiter", "Wenn beide Bögen im Umschlag sind."]]}
+   ]
+  },
+  {
+   "titel": "@steps.0.title",
+   "wo": {"a": "@wo", "c": "@/varianten.c.st.6.wo"},
+   "bild": {"regenbogen": true},
+   "loesung": "Blau fehlt",
+   "dazu": "Regenbogen-Blatt, Fridolins Bau",
+   "weg": "@seek",
+   "bereit": [["Blätter", "Regenbogen-Blatt und „Fridolins Bau“"], ["Bögen", "7 und 8, unter Fridolins Bau"]],
+   "ablauf": [
+    {"art": "euch", "zeilen": [["Vorher", {"a": "Versteckt das Blatt „Fridolins Bau“ in der Nähe, mit dem Bild nach unten. Die blauen Bögen liegen darunter.", "c": "Versteckt das Blatt „Fridolins Bau“ hinter dem Sofa, mit dem Bild nach unten. Die blauen Bögen liegen darunter."}], ["Tun", "Legt das Regenbogen-Blatt hin, auf eine Bank oder auf den Boden."]]},
+    {"art": "vorlesen", "text": "@steps.0.say"},
+    {"art": "euch", "zeilen": [["Tun", "Die Kinder legen alle Bögen aus dem Umschlag auf das Regenbogen-Blatt. Die Zahlen helfen."], ["Lösung", "Blau fehlt. Die Plätze 7 und 8 sind leer."]]},
+    {"art": "vorlesen", "text": "Blau fehlt! Die kleinen Pfoten führen zu einem grauen Bau. Sucht ihn, er ist ganz in der Nähe!"},
+    {"art": "aufgabe", "text": {"a": "@/erzaehler.kern.6.1.a", "c": "@/erzaehler.kern.6.1.c"}},
+    {"art": "euch", "zeilen": [["Tun", "Haben die Kinder das Blatt gefunden, klopfen sie an. Dann dreht ein Kind es um."]]},
+    {"art": "vorlesen", "text": "@steps.2.say"},
+    {"art": "boegen", "nr": [7, 8], "text": "Die zwei blauen Bögen kommen auf das Regenbogen-Blatt."},
+    {"art": "vorlesen", "text": "@/texte.ende"},
+    {"art": "euch", "zeilen": [["Weiter", "Mit der Karte „Zum Schluss“."]]}
+   ]
+  }
+ ],
+ "schluss": {
+  "titel": "Zum Schluss",
+  "wo": {"a": "An der letzten Station und auf dem Heimweg", "c": "An der letzten Station"},
+  "bild": {"pic": "fuchs"},
+  "bereit": [["Dabei", "Buntstifte. Wer mag: der Schatz und die Urkunden"]],
+  "ablauf": [
+   {"art": "vorlesen", "text": "Jetzt machen wir Fridolins grauen Bau bunt. Malt ihn alle zusammen an, dann erscheint der Schatz!"},
+   {"art": "euch", "zeilen": [["Tun", "Teilt die Stifte aus. Jedes Kind malt mit, sieben Streifen sind da."], ["Schatz", "Ist der Bau bunt, holt ihr den Schatz hervor, wenn ihr einen dabeihabt. Jetzt passen auch die Urkunden."]]},
+   {"art": "vorlesen", "nur": "a", "text": "Jetzt geht es nach Hause. Hüpft wie kleine Einhörner!"},
+   {"art": "euch", "nur": "a", "zeilen": [["Zu Hause", "Den letzten Satz lest ihr an der Haustür vor."]]},
+   {"art": "vorlesen", "nur": "a", "text": "@/texte.heim2"},
+   {"art": "vorlesen", "nur": "c", "text": "Danke, ihr Einhorn-Helfer. Bis zum nächsten Abenteuer!"}
+  ]
+ },
+ "malblatt": {
+  "name": "Fridolins Bau",
+  "titel": "Fridolins Bau",
+  "unter": ["Hier ist alles grau.", "Malt jeden Streifen in einer anderen Farbe an!"],
+  "ausschnitt": "0 62 200 126",
+  "bild": {"pic": "bau", "arg": [0, 7], "ersetzen": [["#B9B6C2", "#F2F1F5"], ["#A7A3B3", "#E6E4EC"], ["class=\"bau-teil\"", "class=\"bau-teil\" stroke=\"#5A5073\" stroke-width=\"0.9\""], ["fill=\"#8E8A99\"", "fill=\"#5A5073\""]]},
+  "davor": {"bild": {"pic": "fuchs"}, "x": 74, "y": 124, "b": 52}
+ },
+ "erwachsene": {
+  "titel": "Blatt für Erwachsene",
+  "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer der Dieb ist.",
+  "geschichte": "Über Nacht ist Funkels Regenbogen verschwunden, und alle Farben sind durcheinander. Die Kinder folgen den Hufspuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln die Bögen ein. Am Ende finden sie den Dieb: Fridolin, den kleinen Fuchs. Er wollte nur so bunt sein wie ein Einhorn.",
+  "braucht": [
+   "Alle Blätter, gedruckt auf A4. Für die Bögen ist dickes Papier schöner.",
+   "Schere und Buntstifte",
+   "Einen Umschlag oder eine kleine Tüte für die Bögen",
+   "Wer mag: einen Schatz von zu Hause, zum Beispiel Kuchen oder Süßes"
+  ],
+  "vorherTitel": "Vorbereiten, etwa 20 Minuten",
+  "vorher": [
+   "Die zehn Bögen ausschneiden. Die Bögen 9 und 10 kommen in den Umschlag.",
+   "Die Bildkarten an den gestrichelten Linien auseinanderschneiden.",
+   {"farbe": "", "sw": "Malt die Bögen und die Bildkarten an. Die Farbe steht immer dabei."},
+   "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und Bögen.",
+   {"a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.", "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."}
+  ],
+  "amTagTitel": "So läuft es",
+  "amTag": [
+   "Einer liest vor: alles, was bei „Funkel sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
+   {"a": "Die Bögen liegen schon an der Station, wenn Funkel nach ihnen fragt. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt. Ein Stein hilft gegen Wind.", "c": "Die Bögen liegen schon an der Station, wenn Funkel nach ihnen fragt. Versteckt alles vor der Party in den Räumen."},
+   "Gefundene Bögen kommen in den Umschlag. An der letzten Station legen die Kinder den Regenbogen zusammen.",
+   "Ein Kind trägt die Schatzkarte, ein anderes den Umschlag. Wechselt an jeder Station.",
+   "Dauer: {dauer}."
+  ],
+  "blick": "Die Stationen auf einen Blick"
+ }
+}

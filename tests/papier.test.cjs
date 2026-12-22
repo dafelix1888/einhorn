@@ -1,0 +1,225 @@
+// Schatzsuche auf Papier (UNICORN-349): die Einhorn-Schatzsuche ohne Tablet, alles zum Ausdrucken.
+// Ohne Browser: jede Station hat eine Papier-Fassung, alle Verweise auf tour.json gehen auf, auf Papier steht kein
+// Tablet-Wort und kein gekauftes Ding, Bilder und Lösungen sind dieselben wie im Spiel, jeder Bogen kommt genau einmal vor,
+// die Schatzkarte passt aufs Blatt und nennt keine Straßen.
+// Mit Browser (Handy und Tablet quer): 16 Blätter, nichts läuft über, Schrift beim Vorlesen mindestens 12 pt,
+// „Drucken“ je Teil, Wahl draußen/drinnen und Farbe/Schwarz-Weiß, Regeln C4 und C7, alles auf A4 hochkant im PDF,
+// Größen für einen Druckpartner (A3, A5, A6) mit ?format=partner.
+const fs=require('fs'), path=require('path');
+const W=path.join(__dirname,'..'), APP=path.join(W,'app');
+const PK=require('../app/papier-kern.js');
+const B=(process.env.BASIS||'http://localhost:8765');
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+const lies=n=>fs.readFileSync(path.join(APP,n),'utf8'), json=n=>JSON.parse(lies(n));
+const tour=json('themen/einhorn/tour.json'), papier=json('themen/einhorn/papier.json');
+const fenster={}; new Function('window', lies('themen/einhorn/bilder.js'))(fenster);
+const BILDER=fenster.THEMA_BILDER;
+const blaetter=(opt)=>PK.blaetter(tour, papier, Object.assign({bilder:BILDER}, opt));
+const zaehlen=l=>l.reduce((z,b)=>(z[b.teil]=(z[b.teil]||0)+1, z), {});
+
+// ---------- Blätter ----------
+const N=tour.stationen.length;
+for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['draußen, Schwarz-Weiß',{ort:'a', sw:true}]]){
+  const z=zaehlen(blaetter(opt));
+  ok(z.erwachsene===1 && z.schatzkarte===1 && z.stationen===N+1 && z.bildkarten===3 && z.boegen===2 && z.malblatt===1, name+': 16 Blätter (Erwachsene 1, Schatzkarte 1, Stationskarten '+(N+1)+', Bildkarten 3, Bögen 2, Fridolins Bau 1)');
+}
+ok(PK.teile(papier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,stationen,bildkarten,boegen,malblatt', 'Teile in der Reihenfolge des Drucks');
+ok(papier.stationen.length===N && papier.stationen.every(s=>(s.ablauf||[]).some(b=>b.art==='vorlesen')), 'Jede der '+N+' Stationen hat eine Papier-Fassung mit Vorlesetext');
+ok(papier.stationen.every(s=>s.wo && s.bild), 'Jede Station nennt ihren Platz und hat ein Bild');
+
+// ---------- Verweise auf tour.json ----------
+const verweise=[];
+const sammeln=(v, st, wo)=>{
+  if(typeof v==='string'){ if(v.charAt(0)==='@') verweise.push([v, st, wo]); }
+  else if(Array.isArray(v)) v.forEach((x,i)=>sammeln(x, st, wo+'['+i+']'));
+  else if(v && typeof v==='object') for(const k of Object.keys(v)) sammeln(v[k], st, wo+'.'+k);
+};
+papier.stationen.forEach((s,i)=>{ const {weg, ...rest}=s; sammeln(rest, tour.stationen[i], 'stationen['+i+']'); if(weg) sammeln(weg, tour.stationen[i], 'stationen['+i+'].weg'); });
+sammeln(papier.schluss, {}, 'schluss'); sammeln(papier.erwachsene, {}, 'erwachsene');
+const leer=verweise.filter(([v, st])=>!PK.text(v, tour, st, 'a') || !PK.text(v, tour, st, 'c'));
+ok(verweise.length>=15 && !leer.length, verweise.length+' Verweise auf tour.json, alle gehen auf'+(leer.length?' – leer: '+leer.map(x=>x[2]+' '+x[0]).join(', '):''));
+ok(PK.text({a:'draußen', c:'drinnen'}, tour, {}, 'c')==='drinnen' && PK.text({farbe:'', sw:'anmalen'}, tour, {}, 'a', true)==='anmalen' && PK.text({farbe:'bunt', sw:''}, tour, {}, 'a', false)==='bunt' && PK.text('@/titel', tour, {}, 'a')===tour.titel,
+  'Texte je Ort ({a, c}), je Druckart ({farbe, sw}) und aus der Tour („@/feld“)');
+
+// ---------- Kein Tablet-Wort, kein gekauftes Ding auf Papier ----------
+const TABLET=/tipp|Tablet|Spiegel|Bildschirm|Handy|\bApp\b|\bKnopf|GPS|antippen|herunterladen/i;
+const GEKAUFT=/Haarreif|\bSeil\b|Zaubertafel|Glücksstein|Sticker|Schüssel|\bBand\b|Bänder|Schleife|Karton|Kreide|Handtuch/i;
+for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
+  const t=blaetter(opt).map(b=>PK.klartext(b.html));
+  const tab=t.map((x,i)=>[i, (x.match(TABLET)||[])[0]]).filter(x=>x[1]), ding=t.map((x,i)=>[i, (x.match(GEKAUFT)||[])[0]]).filter(x=>x[1]);
+  ok(!tab.length, name+': kein Tablet-Wort auf den Blättern'+(tab.length?' – '+tab.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
+  ok(!ding.length, name+': kein gekauftes Ding auf den Blättern'+(ding.length?' – '+ding.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
+  ok(t.every(x=>!/undefined|NaN|\[object|@[a-z\/]/.test(x)), name+': kein „undefined“, kein offener Verweis im Text');
+}
+const draussen=blaetter({ort:'a'}), drinnen=blaetter({ort:'c'});
+const stText=(l,i)=>PK.klartext(l.filter(b=>b.teil==='stationen')[i].html);
+ok(/Straße/.test(stText(draussen,2)) && !/Straße/.test(stText(drinnen,2)) && /Flur/.test(stText(drinnen,2)), 'Station 3: draußen über die Straße, drinnen durch den Flur');
+ok(/Hüpft wie kleine Einhörner/.test(stText(draussen,N)) && !/nach Hause/.test(stText(drinnen,N)), 'Zum Schluss: Heimweg nur draußen');
+
+// ---------- Geschichte und Rätsel wie im Spiel ----------
+const st=tour.stationen;
+ok(stText(draussen,0).includes(st[0].say2) && stText(draussen,1).includes(st[1].after) && stText(draussen,5).includes(st[5].after) && stText(draussen,6).includes(st[6].steps[2].say) && stText(draussen,6).includes(tour.texte.ende),
+  'Funkels Sätze kommen aus tour.json (Station 1, 2, 6, 7 und der Schluss)');
+ok(stText(draussen,1).includes(st[2].seek) && stText(draussen,4).includes(st[5].seek), 'Jede Karte endet mit dem Satz für den Weg zur nächsten Station');
+const karte=id=>papier.karten.find(k=>k.id===id);
+const farbe=c=>String(c||'').replace(/^var\((--[a-z-]+)\)$/, '$1');
+ok(st[3].optionen.every(o=>{ const k=karte(o.id); return k && k.st===4 && k.bild.pic===o.id && (!o.farbe || farbe(o.farbe)===k.bild.farbe); }), 'Station 4: dieselben vier Quatschbilder in denselben Farben wie im Spiel');
+const zeilen=(i)=>papier.stationen[i].ablauf.find(b=>b.art==='bilder').zeilen;
+ok(st[3].optionen.every(o=>{ const z=zeilen(3).find(x=>x.karte===o.id); return z && !!z.richtig===!!o.ja; }) && st[4].optionen.every(o=>{ const z=zeilen(4).find(x=>x.karte==='spur-'+o.id); return z && !!z.richtig===!!o.ja && karte('spur-'+o.id).bild.spur===o.id; }),
+  'Station 4 und 5: dieselbe richtige Antwort wie im Spiel (Sonne, Fuchs)');
+ok(!papier.karten.filter(k=>k.bild.spur).some(k=>/Fuchs|Hase|Ente/.test((k.name||'')+PK.klartext(blaetter({ort:'a'}).filter(b=>b.teil==='bildkarten').map(b=>b.html).join('').split('data-karte="'+k.id+'"')[1].split('data-karte=')[0]))), 'Spur-Karten verraten nicht, welches Tier es war');
+const spiel=lies('spiel.html');
+const andere=Object.entries(papier.farben).filter(([n, w])=>n==='--ink' ? !/--ink:#241A3D/i.test(spiel) || w.toLowerCase()!=='#241a3d' : !new RegExp(n+':'+w+'\\b','i').test(spiel));
+ok(Object.keys(papier.farben).length>=12 && !andere.length, 'Farben auf Papier sind die Farben des Spiels'+(andere.length?' – anders: '+andere.map(x=>x[0]).join(', '):''));
+
+// ---------- Bögen ----------
+const nr=papier.boegen.map(b=>b.nr), jeStation=papier.stationen.map(s=>s.ablauf.filter(b=>b.art==='boegen').flatMap(b=>b.nr));
+ok(nr.join(',')==='1,2,3,4,5,6,7,8,9,10' && jeStation.flat().slice().sort((a,b)=>a-b).join(',')===nr.join(','), 'Zehn Bögen, jeder kommt an genau einer Station ins Spiel');
+ok(jeStation.map(x=>x.join('+')).join('|')==='9+10|1+2||3+4||5+6|7+8', 'Reihenfolge wie in der Geschichte: die zwei kleinsten am Start, dann Rot, Gelb, Grün, Blau zuletzt');
+const bogenBlatt=draussen.filter(b=>b.teil==='boegen');
+ok(papier.boegen.every(b=>bogenBlatt.every(x=>new RegExp('data-nr="'+b.nr+'"').test(x.html) && x.html.includes('>'+b.nr+' · '+b.wort+'<')||(b.nr===10 && x.html.includes('>'+b.wort+'<')))), 'Bögen und Regenbogen-Blatt: jeder Bogen mit Zahl und Farbwort (auch ohne Farbe lesbar)');
+const swBogen=blaetter({ort:'a', sw:true}).filter(b=>b.teil==='boegen')[0].html;
+ok(!papier.boegen.some(b=>swBogen.includes('fill="'+b.farbe+'" stroke')) && /Malt vorher jeden Bogen/.test(swBogen) && !/Malt vorher jeden Bogen/.test(bogenBlatt[0].html), 'Schwarz-Weiß: Bögen blass zum Anmalen, mit Hinweis');
+const swKarten=blaetter({ort:'a', sw:true}).filter(b=>b.teil==='bildkarten').map(b=>b.html).join('');
+ok(/anmalen: blau/.test(swKarten) && !swKarten.includes(papier.farben['--blau']) && draussen.filter(b=>b.teil==='bildkarten').map(b=>b.html).join('').includes(papier.farben['--blau']), 'Schwarz-Weiß: Bildkarten blass, darunter „anmalen: …“');
+const alles=draussen.map(b=>b.html).join(''), ids=[...alles.matchAll(/\sid="([\w-]+)"/g)].map(m=>m[1]);
+ok(new Set(ids).size===ids.length && [...alles.matchAll(/url\(#([\w-]+)\)/g)].every(m=>ids.includes(m[1])), 'Namen in den Bildern (Muster der Kuh, Schrift am Bogen) sind auf der Seite eindeutig');
+
+// ---------- Schatzkarte ----------
+const F=PK.FELD;
+const plan=(pkt, mehr)=>Object.assign({format:1, thema:'einhorn', variante:'a', stationen:pkt.map((p,i)=>({lat:p[0], lng:p[1], name:'Geheimweg '+(i+1)}))}, mehr||{});
+const breit=[[53.5500,10.0000],[53.5502,10.0015],[53.5506,10.0031],[53.5501,10.0046],[53.5507,10.0060],[53.5503,10.0075],[53.5508,10.0090]];
+const hoch=breit.map(p=>[53.55+(p[1]-10)*0.6, 10+(p[0]-53.55)*1.6]);
+const imFeld=w=>w.stationen.concat(w.weg).every(p=>p[0]>=F.x && p[0]<=F.x+F.b && p[1]>=F.y && p[1]<=F.y+F.h);
+const abstand=w=>Math.min(...w.stationen.flatMap((a,i)=>w.stationen.slice(i+1).map(b=>Math.hypot(a[0]-b[0], a[1]-b[1]))));
+const wb=PK.weg(plan(breit), F, N), wh=PK.weg(plan(hoch), F, N);
+ok(wb && wb.stationen.length===N && imFeld(wb) && wb.nord===0, 'Route quer: '+N+' Stationen im Feld, Norden oben');
+ok(wh && imFeld(wh) && wh.nord===-90 && wh.gedreht, 'Route hochkant: gedreht, damit sie größer aufs Blatt passt (Norden links)');
+const eng=PK.weg(plan(breit.map((p,i)=>i<3 ? [53.55, 10+i*0.00002] : p)), F, N);
+ok(eng && abstand(eng)>=12 && imFeld(eng), 'Stationen dicht beieinander: die Zahlen decken sich nicht ('+(eng?Math.round(abstand(eng)*10)/10:'-')+' mm)');
+ok(PK.weg(null, F, N)===null && PK.weg(plan(breit.slice(0,3)), F, N)===null && PK.weg(plan(breit.map(()=>[53.55,10])), F, N)===null && PK.weg(plan(breit.map((p,i)=>i===2?[NaN,10]:p)), F, N)===null,
+  'Keine Route, zu wenige Stationen, alles auf einem Fleck oder kaputte Koordinate: Musterkarte');
+const mu=PK.muster(F, N);
+ok(mu.stationen.length===N && imFeld(mu) && abstand(mu)>=20, 'Musterkarte: '+N+' Halte im Feld, mit Abstand');
+const mitRoute=blaetter({ort:'a', plan:plan(breit, {route:breit.flatMap((p,i)=>i ? [[breit[i-1][0], p[1]], p] : [p])})}).find(b=>b.teil==='schatzkarte');
+const ohneRoute=draussen.find(b=>b.teil==='schatzkarte'), innen=blaetter({ort:'c', plan:plan(breit)}).find(b=>b.teil==='schatzkarte');
+ok(mitRoute.art==='route' && (mitRoute.html.match(/class="pp-halt"/g)||[]).length===N && /class="pp-nord"/.test(mitRoute.html) && /class="pp-massstab"/.test(mitRoute.html) && !/class="pp-zeile"/.test(mitRoute.html), 'Karte mit Route: '+N+' Halte, Norden, Maßstab, keine freien Zeilen');
+ok(!/Geheimweg/.test(mitRoute.html), 'Karte mit Route nennt keine Namen aus dem Planer (keine Straßen)');
+{ const nord=(mitRoute.html.match(/class="pp-nord" transform="translate\(([\d.]+) ([\d.]+)\)/)||[]).slice(1).map(Number), halte=[...mitRoute.html.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="6\.2"/g)].map(m=>[+m[1], +m[2]]);
+  ok(nord.length===2 && halte.length===N && halte.every(h=>Math.hypot(h[0]-nord[0], h[1]-nord[1])>=14), 'Karte mit Route: Der Nordpfeil steht in einer freien Ecke, nicht auf einer Station'); }
+ok(ohneRoute.art==='muster' && (ohneRoute.html.match(/class="pp-zeile"/g)||[]).length===N && !/class="pp-nord"/.test(ohneRoute.html), 'Ohne Route: Musterkarte mit '+N+' Zeilen zum Eintragen');
+ok(innen.art==='muster' && /Küche/.test(innen.html), 'Drinnen: Musterkarte mit Räumen, auch wenn eine Route gespeichert ist');
+ok((ohneRoute.html.match(/class="pp-huf"/g)||[]).length>20 && (ohneRoute.html.match(/class="pp-pfote"/g)||[]).length>5, 'Auf der Karte: Hufspuren und daneben kleine Pfoten');
+
+// ---------- Text aus den Dateien ist nur Text ----------
+const boese=JSON.parse(JSON.stringify(papier)); boese.stationen[0].ablauf[1].text='<img src=x onerror=alert(1)> & "Zitat"'; boese.erwachsene.geschichte='<script>alert(1)</script>';
+const bh=PK.blaetter(tour, boese, {ort:'a', bilder:BILDER}).map(b=>b.html).join('');
+ok(!/<img src=x|<script>alert/.test(bh) && bh.includes('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;Zitat&quot;'), 'Texte werden maskiert, nie als Auszeichnung eingesetzt');
+
+// ---------- Einbau in die App ----------
+const katalog=json('themen/index.json').themen, mitPapier=katalog.filter(t=>t.papier).map(t=>t.id);
+ok(mitPapier.join(',')==='einhorn' && mitPapier.every(id=>fs.existsSync(path.join(APP,'themen',id,'papier.json'))), 'Katalog: „papier“ nur bei Abenteuern mit papier.json ('+mitPapier.join(', ')+')');
+const party=lies('party.html'), seite=lies('papier.html'), sw=lies('sw.js');
+ok(/info && info\.papier/.test(party) && /papier\.html\?thema=/.test(party) && /name:'Schatzsuche auf Papier'/.test(party), 'Party, „Basteln und drucken“: Zeile „Schatzsuche auf Papier“ nur mit Fassung auf Papier');
+ok(["'./papier.html'", "'./papier-kern.js'", "'./themen/einhorn/papier.json'"].every(d=>sw.includes(d)), 'Service Worker hält Seite, Baustein und Texte vor');
+ok(/<meta name="robots" content="noindex">/.test(seite) && fs.readFileSync(path.join(W,'robots.txt'),'utf8').includes('Disallow: /app/papier.html'), 'Seite nicht für Suchmaschinen (verrät die Lösung)');
+ok(seite.split('</head>')[0].indexOf('<link rel="stylesheet" href="basis.css">')<seite.indexOf('<style') && /class="kopfzeile"/.test(seite) && /<script src="recht\.js">/.test(seite), 'Seite: basis.css zuerst, Kopfzeile, Impressum und Datenschutz');
+ok(!/Atkinson|googleapis/.test(seite) && /schrift\/baloo2\.woff/.test(seite), 'Schrift aus dem Repo (Baloo 2), keine fremden Server');
+
+(async()=>{
+  let chromium; try{ ({chromium}=require('playwright')); }catch(e){ console.log('ohne Playwright: Browser-Teil übersprungen'); return ende(); }
+  const b=await chromium.launch(), errs=[];
+  const neu=async(vp)=>{ const c=await b.newContext({viewport:vp}); await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()) && !/^(data|blob):/.test(u.toString()), r=>r.abort());
+    await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; window.print=()=>{ (window.__druck=window.__druck||[]).push([...document.querySelectorAll('.pp-blatt')].filter(x=>getComputedStyle(x).display!=='none').map(x=>x.dataset.teil)); }; });
+    const p=await c.newPage(); p.on('pageerror', e=>errs.push(e.message)); return [c, p]; };
+  const offen=async(p, q)=>{ await p.goto(B+'/app/papier.html?thema=einhorn'+(q||'')); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(250); };
+  const masse=p=>p.evaluate(()=>[...document.querySelectorAll('#vorschau .pp-blatt[data-passt]')].map(x=>({name:x.getAttribute('aria-label'), s:+x.dataset.skala, passt:x.dataset.passt})));
+
+  for(const [name, vp] of [['Handy',{width:390,height:844}],['Tablet quer',{width:1180,height:820}]]){
+    const [c, p]=await neu(vp);
+    await offen(p);
+    ok(await p.locator('#vorschau .pp-blatt').count()===16 && (await p.locator('h1').innerText())==='Schatzsuche auf Papier', name+': Seite zeigt 16 Blätter');
+    let m=await masse(p);
+    ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
+    const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth, kn:[...document.querySelectorAll('.pp-steuer .knopf, .pp-steuer .zd-knopf, .pp-steuer .textknopf:not([hidden])')].filter(k=>k.offsetParent).map(k=>{ const r=k.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }),
+      kopf:!!document.querySelector('.kopfzeile .kopf-link'), recht:document.querySelectorAll('#recht-fuss a').length, breit:Math.max(...[...document.querySelectorAll('.pp-blatt')].map(x=>x.getBoundingClientRect().right))}));
+    ok(bild.sw<=bild.iw && bild.breit<=bild.iw, name+': nichts ragt seitlich heraus (C7)');
+    ok(bild.kn.length>=9 && bild.kn.every(k=>k[0]>=44 && k[1]>=44), name+': '+bild.kn.length+' Knöpfe mindestens 44 × 44 px (C4)');
+    ok(bild.kopf && bild.recht===2, name+': Kopfzeile, Impressum und Datenschutz (A5, A6)');
+    const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
+    ok(zeilen.length===6 && /Blatt für Erwachsene\s*1 Seite/.test(zeilen[0]) && /Stationskarten\s*8 Seiten/.test(zeilen[2]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[3]) && /Fridolins Bau/.test(zeilen[5]) && zeilen.every(z=>/Drucken/.test(z)), name+': „Zum Ausdrucken“ mit sechs Teilen und Seitenzahl');
+    ok(/Alles drucken \(16 Seiten\)/.test(await p.locator('#pp-alles').innerText()) && await p.locator('#pp-planen').isVisible(), name+': „Alles drucken (16 Seiten)“, ohne Route der Weg zum Planer');
+
+    // Drucken: ein Teil, dann alles
+    await p.click('#pp-d-stationen'); await p.click('#pp-d-schatzkarte'); await p.evaluate(()=>window.dispatchEvent(new Event('afterprint'))); await p.click('#pp-alles');
+    const dr=await p.evaluate(()=>window.__druck);
+    ok(dr.length===3 && dr[0].length===8 && dr[0].every(t=>t==='stationen') && dr[1].join()==='schatzkarte' && dr[2].length===16, name+': „Drucken“ je Teil druckt nur diesen Teil, „Alles drucken“ alle 16');
+    await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    ok(await p.locator('#vorschau .pp-blatt.aus').count()===0, name+': Nach dem Drucken sind alle Blätter wieder da');
+
+    // Drinnen und Schwarz-Weiß, bleibt auf dem Gerät gemerkt
+    await p.click('[data-ort="c"]'); await p.waitForFunction(()=>/Küche/.test(document.querySelector('#vorschau').textContent));
+    ok(await p.locator('[data-ort="c"]').getAttribute('aria-pressed')==='true' && await p.locator('#vorschau .pp-zeile').count()===7 && !(await p.locator('#pp-planen').isVisible()), name+': „Drinnen“ zeigt Räume und freie Zeilen, kein Weg zum Planer');
+    await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/anmalen: blau/.test(document.querySelector('#vorschau').textContent));
+    m=await masse(p);
+    ok(m.every(x=>x.passt==='ja'), name+': Drinnen in Schwarz-Weiß passt jede Karte');
+    await offen(p);
+    ok(await p.locator('[data-ort="c"]').getAttribute('aria-pressed')==='true' && await p.locator('[data-druck="sw"]').getAttribute('aria-pressed')==='true', name+': Wahl bleibt nach dem Neuladen');
+    await offen(p, '&ort=draussen&druck=farbe');
+    ok(await p.locator('[data-ort="a"]').getAttribute('aria-pressed')==='true' && await p.locator('[data-druck="farbe"]').getAttribute('aria-pressed')==='true', name+': Adresse mit ?ort= und ?druck= geht vor');
+    if(name==='Handy') await p.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'papier-handy.png')}).catch(()=>{});
+
+    // Mit Party und Route: Karte aus der Route, Urkunden als Zeile, zurück zur Party
+    await p.evaluate(()=>{
+      const pk=[[53.5500,10.0000],[53.5502,10.0015],[53.5506,10.0031],[53.5501,10.0046],[53.5507,10.0060],[53.5503,10.0075],[53.5508,10.0090]];
+      localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,stationen:pk.map((s,i)=>({lat:s[0],lng:s[1],name:'Geheimweg '+i})),route:pk,strecke:700}));
+      localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:'2030-06-15',start:'15:00',kinder:6,helfer:2,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}));
+      localStorage.removeItem('sj.papier.einhorn');
+    });
+    await offen(p);
+    ok(await p.locator('#vorschau .pp-halt').count()===7 && await p.locator('#vorschau .pp-nord').count()===1 && /eure Route/.test(await p.locator('#pp-route').innerText()) && !(await p.locator('#pp-planen').isVisible()) && !/Geheimweg/.test(await p.locator('#vorschau').innerHTML()),
+      name+': Mit Route zeigt die Schatzkarte den Weg, ohne Namen aus dem Planer');
+    ok(await p.locator('#pp-urkunden').getAttribute('href')==='druck.html?thema=einhorn' && /party\.html\?thema=einhorn/.test(await p.locator('#zurueck').getAttribute('href')), name+': Mit Party: Urkunden und Einladung als Zeile, „Zurück“ führt zur Party');
+
+    // Von der Party aus erreichbar
+    await p.goto(B+'/app/party.html?thema=einhorn'); await p.click('[data-oeffne="basteln"]');
+    const da=await p.waitForSelector('#zd-papier', {timeout:8000}).then(()=>true, ()=>false);
+    ok(da && await p.locator('#zd-papier').getAttribute('href')==='papier.html?thema=einhorn', name+': Party, „Basteln und drucken“ führt zur Schatzsuche auf Papier');
+    if(da){ await p.click('#zd-papier'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); ok(/papier\.html\?thema=einhorn/.test(p.url()), name+': ein Tipp, selbe Seite'); }
+    await p.goto(B+'/app/party.html?thema=piraten'); await p.waitForTimeout(600);
+    ok(await p.locator('#zd-papier').count()===0, name+': Abenteuer ohne Fassung auf Papier zeigen die Zeile nicht');
+    await c.close();
+  }
+
+  // Abenteuer ohne papier.json: klare Meldung statt leerer Seite
+  { const [c, p]=await neu({width:390,height:844});
+    await p.goto(B+'/app/papier.html?thema=piraten'); await p.waitForSelector('#pp-zustand .zustand-leer', {timeout:8000}).catch(()=>{});
+    ok(/noch keine Schatzsuche auf Papier/.test(await p.locator('#pp-zustand').innerText()) && await p.locator('#pp-zustand a.knopf').getAttribute('href')==='papier.html?thema=einhorn' && await p.locator('#vorschau .pp-blatt').count()===0 && !(await p.locator('#pp-da').isVisible()), 'Abenteuer ohne Fassung auf Papier: klarer Satz und der Weg zu Funkels Regenbogen statt leerer Blätter');
+    await c.close(); }
+
+  // Druck: alles auf A4 hochkant, Querformat gedreht, nichts läuft über
+  { const [c, p]=await neu({width:1200,height:900});
+    await offen(p); await p.emulateMedia({media:'print'});
+    const d=await p.evaluate(()=>{ const mm=96/25.4; return [...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>{ const r=x.getBoundingClientRect(), i=x.querySelector('.pp-inhalt'), l=i && i.lastElementChild, dr=x.querySelector('.pp-dreh'), q=dr && dr.getBoundingClientRect();
+      return {b:Math.round(r.width/mm), h:Math.round(r.height/mm), ueber:l ? Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom) : 0, quer:x.classList.contains('quer'), drin:!q || (q.left>=r.left-1 && q.right<=r.right+1 && q.top>=r.top-1 && q.bottom<=r.bottom+1 && Math.round(q.width/mm)===210 && Math.round(q.height/mm)===297)}; }); });
+    ok(d.length===16 && d.every(x=>x.b===210 && x.h===297), 'Druck: 16 Blätter, jedes 210 × 297 mm');
+    ok(d.filter(x=>x.quer).length===4 && d.every(x=>x.drin), 'Druck: Querformat (Karte, Bögen, Regenbogen-Blatt, Fridolins Bau) liegt gedreht ganz auf dem Hochformat-Blatt');
+    ok(d.every(x=>x.ueber<=0), 'Druck: Auch im Druckbild läuft kein Text über den Rand'+(d.some(x=>x.ueber>0)?' ('+d.map((x,i)=>x.ueber>0?i+': '+x.ueber+' px':'').filter(Boolean).join(', ')+')':''));
+    const boxen=pdf=>[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4]));
+    const z=l=>l.reduce((o,x)=>(o[x]=(o[x]||0)+1, o), {});
+    let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){ console.log('PDF nicht möglich: '+e.message); }
+    if(pdf){ const s=z(boxen(pdf)); ok(s['595x842']===16 && Object.keys(s).length===1, 'PDF: 16 Seiten, alle A4 hochkant ('+JSON.stringify(s)+')'); }
+    // Größen für den Druckpartner
+    await p.emulateMedia({media:'screen'}); await offen(p, '&format=partner'); await p.emulateMedia({media:'print'});
+    const fo=await p.evaluate(()=>[...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>x.dataset.teil+':'+x.dataset.partner));
+    ok(fo.filter(x=>x==='schatzkarte:A3').length===1 && fo.filter(x=>x==='stationen:A5').length===8 && fo.filter(x=>x==='bildkarten:A6').length===12, 'Druckpartner: Karte A3, 8 Stationskarten A5, 12 Bildkarten A6');
+    const pa=await p.evaluate(()=>[...document.querySelectorAll('#vorschau .pp-blatt[data-passt]')].map(x=>{ const i=x.querySelector('.pp-inhalt'), l=i.lastElementChild; return [x.dataset.passt, +x.dataset.skala, Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom)]; }));
+    ok(pa.length===9 && pa.every(x=>x[0]==='ja' && x[1]>=0.86 && x[2]<=0), 'Druckpartner: Auch verkleinert auf A5 läuft keine Karte über');
+    try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){ pdf=null; }
+    if(pdf){ const s=z(boxen(pdf)); ok(s['1191x842']===1 && s['420x595']===8 && s['298x421']===12 && s['842x595']===3 && s['595x842']===1, 'Druckpartner-PDF: A3 quer 1, A5 8, A6 12, A4 quer 3, A4 hoch 1 ('+JSON.stringify(s)+')'); }
+    await c.close(); }
+
+  ok(!errs.length, 'Keine Skriptfehler'+(errs.length?' ('+errs.slice(0,3).join(' | ')+')':''));
+  await b.close(); ende();
+})();
+function ende(){ console.log(f?f+' Fehler':'Alles ok'); process.exit(f?1:0); }
