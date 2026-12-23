@@ -35,9 +35,9 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   await p.evaluate(()=>{ __ev=[]; document.querySelector('[data-hauptknopf]').addEventListener('click',e=>e.preventDefault()); });
   await p.click('[data-hauptknopf]');
   ok((await p.evaluate(()=>__ev)).some(e=>e[0]==='cta_clicked' && e[1].ziel==='planer' && e[1].variant==='a'), 'Hauptknopf meldet cta_clicked mit ziel planer und variant a');
-  // UNICORN-313 (MAR-121): drei Material-Wege, dieselben Namen wie in der App
+  // UNICORN-313 (MAR-121), UNICORN-404: fünf Material-Wege, dieselben Namen wie in der App
   { const w=p.locator('main [data-abschnitt="material-wege"]');
-    ok(await w.count()===1 && (await w.locator('.weg b').allInnerTexts()).join()==='Ganz digital,Gemischt,Alles kaufen' && /je Kind/.test(await w.innerText()), '„Material: drei Wege“ mit Preis je Kind'); }
+    ok(await w.count()===1 && (await w.locator('.weg b').allInnerTexts()).join()==='Ganz digital,Alles selbst machen,Gemischt,Alles kaufen,Auf Papier' && /je Kind/.test(await w.innerText()), '„Material: fünf Wege“ mit Preis je Kind'); }
   for(const s of ['einhorn-schatzsuche','schatzsuche-kindergeburtstag']){
     const t=await (await p.request.get(B+'../ideen/'+s+'.html')).text();
     ok(['„Ganz digital“','„Gemischt“','„Alles kaufen“'].every(x=>t.split(x).length>=3), s+': Material-Wege in der Antwort und in den Daten für Google');
