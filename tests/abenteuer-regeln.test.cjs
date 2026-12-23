@@ -69,6 +69,18 @@ for(const a of AUSNAHMEN) ok(/^UNICORN-\d+$|^MAR-\d+$/.test(a.ticket) && ALLE.in
   ok(!((JSON.parse(R('app/themen/einhorn/tour.json')).spiel)||{}).geraetForm, 'H4 Einhorn: ohne geraetForm, der Zauberspiegel bleibt');
 }
 
+// F1 (UNICORN-360): Jedes spielbare Abenteuer mit „Alles kaufen“ hat „Alles selbst machen“: jeder Kauf-Artikel und jede Station mit Kauf-Ding
+// hat eine Fassung zum Selbermachen (tour.json → material.selbst.dinge, Form aus UNICORN-368).
+{
+  for(const id of ['einhorn'].concat(Object.entries(ABENTEUER).filter(([,a])=>a.thema).map(([id])=>id))){
+    const M=JSON.parse(R('app/themen/'+id+'/tour.json')).material||{}, kauf=(M.kauf||{}).utensilien||[];
+    if(!kauf.length) continue;
+    const dinge=(M.selbst||{}).dinge||[], da=u=>dinge.some(d=>(d.statt||[]).includes(u));
+    const loch=((M.gemischt||{}).stationen||[]).flatMap(st=>(st.kauf||[]).filter(u=>!dinge.some(d=>(d.statt||[]).includes(u) && (d.s||[]).includes(st.s))).map(u=>'Station '+st.s+' '+u));
+    ok(dinge.length>0 && kauf.every(da) && !loch.length, 'F1 '+id+': jede Station mit Kauf-Ding hat eine Fassung zum Selbermachen'+(loch.length?' – fehlt: '+loch.join(', '):''));
+  }
+}
+
 // H1, H4 (UNICORN-374): jedes spielbare Thema außer Einhorn hat seine eigene Skala neben dem Gerät (`spiel.skalaForm`),
 // keine zwei Themen teilen sich eine Form, das Horn mit Regenbogen bleibt beim Einhorn. Gezeichnet in app/spiel.html (SKALA_FORMEN).
 {
