@@ -1441,8 +1441,8 @@
  },
  "namenSaetze": {
   "version": 1,
-  "hinweis": "Käpt’n Kringel kennt das Kind (UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Kringels ElevenLabs-Stimme, dieselbe wie in stimmen/rollen-piraten.json. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
-  "stimme": "gsyjHDIEpn9vn4nglhM6",
+  "hinweis": "Käpt’n Kringel kennt das Kind (UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Kringels ElevenLabs-Stimme. Übergang seit 23.12.2026 (PBIM-69): Die Stimme der Aufnahmen hat ihr Besitzer abgeschaltet, bis zur neuen Stimme (UNICORN-382) gilt „ersatz“ aus stimmen/rollen-piraten.json. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
+  "stimme": "jPjMxBzkPlrGkkr7Q5I3",
   "wer": "Käpt’n Kringel ist der vergesslichste Pirat der sieben Meere. Er weiß nicht mehr, wo sein Schatz liegt, und die Kinder helfen ihm suchen. Er spricht aus seinem Fernrohr und führt von Station zu Station.",
   "stellen": [
    {

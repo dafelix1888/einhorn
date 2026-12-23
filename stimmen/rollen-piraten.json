@@ -3,7 +3,7 @@
   "modell": "eleven_multilingual_v2",
   "standard": "kringel",
   "figuren": {
-    "kringel": { "beschreibung": "Käpt’n Kringel: klein, rund, gemütlich und frech, vergesslich, nie gruselig", "voice_id": "gsyjHDIEpn9vn4nglhM6", "einstellungen": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true }, "tempo": 1 },
+    "kringel": { "beschreibung": "Käpt’n Kringel: klein, rund, gemütlich und frech, vergesslich, nie gruselig", "voice_id": "gsyjHDIEpn9vn4nglhM6", "ersatz": { "voice_id": "jPjMxBzkPlrGkkr7Q5I3", "seit": "2026-12-23", "ticket": "PBIM-69", "grund": "voice_id vom Besitzer abgeschaltet. Fertige Aufnahmen bleiben, neue Namens-Sätze nutzen diese. voice_id erst mit neuen Aufnahmen ändern (UNICORN-382), sonst gelten alle Sätze als neu." }, "einstellungen": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true }, "tempo": 1 },
     "kniffel": { "beschreibung": "Kniffel, die Krabbe: klein, flink, verlegen, will nur mitspielen", "voice_id": "", "tempo": 1 }
   },
   "zuordnung": { "kniffel": [] }
