@@ -646,7 +646,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     var h='<section class="abschnitt-d" id="material"><h2>Material</h2>', satz='<p class="hinweis-klein">Preise für '+kinder+' Kinder, ohne Versand. Können sich ändern.';
     function ding(w, text, mehr){ return '<div class="ding" data-weg="'+w.id+'"><div><b>'+esc(w.name)+'</b><span>'+esc(text)+'</span></div><em class="weg-preis">'+esc(w.preis)+'</em>'+(mehr||'')+'</div>'; }
     if(!weg) return h+'<div class="ausruestung">'+wege.map(function(w){ return ding(w, w.kurz); }).join('')+'</div>'+satz+' Den Weg wählt ihr beim Planen.</p>';
-    if(!weg.artikel) return h+'<div class="ausruestung">'+ding(weg, 'Ihr braucht nur das Tablet.')+'</div>';
+    if(!weg.artikel) return h+'<div class="ausruestung">'+ding(weg, weg.id==='papier' ? 'Ihr braucht nur die gedruckten Blätter.' : 'Ihr braucht nur das Tablet.')+'</div>';
     return h+'<div class="ausruestung">'+ding(weg, weg.kurz)+'</div>'+satz+'</p><a class="pille" style="margin-top:10px;display:inline-flex;align-items:center;min-height:44px" href="party.html?thema='+id+'#s-bestellen">Material besorgen</a>';
   }
   function detailZeigen(id){
@@ -805,7 +805,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       THEMEN=ix.themen.filter(sichtbar);
       // „bis“ (UNICORN-345): ab diesem Tag keine Saison-Kachel mehr, das Abenteuer steht wieder in der Liste, mit Stand.
       SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) ? ix.saison : null;
-      return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; }); }));
+      return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; if(Party.papierMerken) Party.papierMerken(x, t); }); }));   // „Auf Papier“ (UNICORN-349)
     }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
       else $('haupt').innerHTML='<p class="leer" style="margin:24px">Die Abenteuer lassen sich gerade nicht laden. Bitte neu laden.</p>';

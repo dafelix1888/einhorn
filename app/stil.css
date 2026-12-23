@@ -25,6 +25,7 @@ svg.ico{width:20px;height:20px;flex:0 0 auto}
 .mweg .weg-k.an{border-color:var(--akzent);background:var(--gewaehlt-bg)}
 .mweg .weg-k small{grid-column:1/-1;color:var(--leise);font-size:.82rem;line-height:1.35}
 .mweg .weg-k .betrag{font-size:.9rem;white-space:nowrap}
+.mweg-gruppe{grid-column:1/-1;margin:6px 2px 0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--leise)}.mweg-gruppe:first-child{margin-top:0}
 .zeile{display:flex;gap:8px;align-items:center}
 input[type=text]{font:inherit;color:var(--text);background:var(--panel);border:2px solid var(--linie);border-radius:12px;padding:10px 12px;min-height:48px;flex:1 1 auto;min-width:0;width:100%}
 input[type=text]:focus{border-color:var(--akzent);outline:none}

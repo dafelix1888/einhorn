@@ -164,7 +164,7 @@
     {"art": "euch", "zeilen": [["Vorher", {"a": "Versteckt das Blatt „Fridolins Bau“ in der Nähe, mit dem Bild nach unten. Die blauen Bögen liegen darunter.", "c": "Versteckt das Blatt „Fridolins Bau“ hinter dem Sofa, mit dem Bild nach unten. Die blauen Bögen liegen darunter."}], ["Tun", "Legt das Regenbogen-Blatt hin, auf eine Bank oder auf den Boden."]]},
     {"art": "vorlesen", "text": "@steps.0.say"},
     {"art": "euch", "zeilen": [["Tun", "Die Kinder legen alle Bögen aus dem Umschlag auf das Regenbogen-Blatt. Die Zahlen helfen."], ["Lösung", "Blau fehlt. Die Plätze 7 und 8 sind leer."]]},
-    {"art": "vorlesen", "text": "Blau fehlt! Die kleinen Pfoten führen zu einem grauen Bau. Sucht ihn, er ist ganz in der Nähe!"},
+    {"art": "vorlesen", "text": "Blau fehlt! Erinnert ihr euch an die kleinen Pfoten auf der Schatzkarte? Sie führen zu einem grauen Bau. Sucht ihn, er ist ganz in der Nähe!"},
     {"art": "aufgabe", "text": {"a": "@/erzaehler.kern.6.1.a", "c": "@/erzaehler.kern.6.1.c"}},
     {"art": "euch", "zeilen": [["Tun", "Haben die Kinder das Blatt gefunden, klopfen sie an. Dann dreht ein Kind es um."]]},
     {"art": "vorlesen", "text": "@steps.2.say"},
@@ -181,7 +181,7 @@
   "bereit": [["Dabei", "Buntstifte. Wer mag: der Schatz und die Urkunden"]],
   "ablauf": [
    {"art": "vorlesen", "text": "Jetzt machen wir Fridolins grauen Bau bunt. Malt ihn alle zusammen an, dann erscheint der Schatz!"},
-   {"art": "euch", "zeilen": [["Tun", "Teilt die Stifte aus. Jedes Kind malt mit, sieben Streifen sind da."], ["Schatz", "Ist der Bau bunt, holt ihr den Schatz hervor, wenn ihr einen dabeihabt. Jetzt passen auch die Urkunden."]]},
+   {"art": "euch", "zeilen": [["Tun", "Teilt die Stifte aus. Jedes Kind malt mit, sieben Streifen sind da. Bei mehr als sieben Kindern habt ihr das Blatt mehrmals gedruckt."], ["Schatz", "Ist der Bau bunt, holt ihr den Schatz hervor, wenn ihr einen dabeihabt. Jetzt passen auch die Urkunden."]]},
    {"art": "vorlesen", "nur": "a", "text": "Jetzt geht es nach Hause. Hüpft wie kleine Einhörner!"},
    {"art": "euch", "nur": "a", "zeilen": [["Zu Hause", "Den letzten Satz lest ihr an der Haustür vor."]]},
    {"art": "vorlesen", "nur": "a", "text": "@/texte.heim2"},
@@ -203,10 +203,12 @@
   "braucht": [
    "Alle Blätter, gedruckt auf A4. Für die Bögen ist dickes Papier schöner.",
    "Schere und Buntstifte",
+   "Das Blatt „Fridolins Bau“ hat sieben Streifen. Bei mehr als sieben Kindern druckt es mehrmals: ein Blatt für je sieben Kinder.",
    "Einen Umschlag oder eine kleine Tüte für die Bögen",
    "Wer mag: einen Schatz von zu Hause, zum Beispiel Kuchen oder Süßes"
   ],
-  "vorherTitel": "Vorbereiten, etwa 20 Minuten",
+  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
+  "minuten": {"farbe": "20", "sw": "45"},
   "vorher": [
    "Die zehn Bögen ausschneiden. Die Bögen 9 und 10 kommen in den Umschlag.",
    "Die Bildkarten an den gestrichelten Linien auseinanderschneiden.",
