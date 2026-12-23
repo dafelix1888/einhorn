@@ -3205,6 +3205,28 @@
     "c": "Alles kommt fertig, ihr legt nur aus. Von zu Hause: ein blaues Handtuch, Kissen und eine Schüssel. Dazu ein Vorausgeher"
    }
   },
+  "selbst": {
+   "hinweis": "„Alles selbst machen“ (UNICORN-368, HPM-2 F1, F2, F6): nichts kaufen, jedes Ding von „Alles kaufen“ wird gedruckt, gebastelt oder kommt von zu Hause. Im Spiel hat es dieselbe Rolle wie das gekaufte Ding, darum gelten Texte, Aufgaben und Sprecher der Fassung „kauf“ („fassung“). Je Ding: „id“, „statt“ (die Artikel aus „kauf“, die es ersetzt), „s“ (Stationen), „art“ („druck“ = Druckvorlage, „basteln“ = Bastel-Schritt, „haus“ = von zu Hause), „x“ (was es ist), „satz“ (ein Satz, wie es gemacht wird), „min“ und „minJeKind“ (Minuten vorher), „vorlage“ (Blatt in papier.json „selbst.blaetter“ oder ein Teil der Druckseite), „nur“ (Spielarten), „wofuer“ (wie bei „kauf.dinge“). Kosten und Minuten je Weg rechnet Party.wegZahlen(). Gewählt werden kann der Weg erst mit UNICORN-359.",
+   "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
+   "fassung": "kauf",
+   "druck": "papier.html?thema=einhorn&teil=selbst",
+   "dinge": [
+    {"id": "s1", "statt": ["u0"], "s": [1], "art": "druck", "vorlage": "hoerner", "x": "{kinder} Haarreifen aus Papier mit Horn", "satz": "Hörner ausdrucken und ausschneiden, jedes Horn vorn an einen Streifen Papier kleben, der Streifen wird zum Reif um den Kopf.", "min": 5, "minJeKind": 3, "wofuer": "Station 1: Nach der Einhorn-Prüfung bekommt jedes Kind sein Horn"},
+    {"id": "s2", "statt": ["u1"], "s": [1], "art": "haus", "x": "Abwaschbarer Filzstift oder Kinderschminke", "satz": "Beim Ankommen malt ihr jedem Kind Funkels Zeichen auf die Hand, ein kleines Horn.", "min": 0, "wofuer": "Station 1: Funkels Zeichen auf der Hand"},
+    {"id": "s3", "statt": ["u2"], "s": [1, 2, 4, 6, 7], "art": "druck", "vorlage": "boegen", "x": "Bögen aus Papier in allen Farben", "satz": "Das Blatt „Funkels Bögen“ ausdrucken und die zehn Bögen ausschneiden, in Schwarz-Weiß malt ihr sie vorher an.", "min": 10, "wofuer": "Jede Station gibt einen Bogen des Regenbogens zurück"},
+    {"id": "s4", "statt": ["u9"], "s": [3], "art": "haus", "x": "Wäscheleine oder Seil", "satz": "Eine Wäscheleine reicht, alle Kinder halten sich daran fest.", "min": 0, "wofuer": "Station 3: Alle halten sich auf der Regenbogenbrücke fest"},
+    {"id": "s5", "statt": ["u3"], "s": [4], "art": "basteln", "x": "{kinder} Glückssteine aus Kieseln", "satz": "Je Kind einen glatten Kiesel sammeln und mit Filzstift oder Farbe bunt anmalen.", "min": 5, "minJeKind": 2, "wofuer": "Station 4: je Kind ein Glücksstein"},
+    {"id": "s6", "statt": ["u4"], "s": [5], "art": "haus", "x": "1 Zaubertafel aus Klarsichthülle", "satz": "Ein weißes Blatt in eine Klarsichthülle stecken, darauf malt ihr mit abwischbarem Stift und wischt danach wieder weg.", "min": 2, "wofuer": "Station 5: für das Rätsel „Wer war das?“"},
+    {"id": "s7", "statt": ["u8"], "s": [7], "art": "druck", "vorlage": "fridolin", "x": "Fridolin zum Aufstellen", "satz": "Fridolin ausdrucken, auf Pappe kleben und ausschneiden, unten knicken, dann steht er in seinem Bau.", "min": 10, "wofuer": "Station 7: Fridolin sitzt in seinem grauen Bau"},
+    {"id": "s8", "statt": ["k1"], "s": [7], "art": "basteln", "x": "Schuhkarton als grauer Bau", "satz": "Einen Schuhkarton grau anmalen oder mit grauem Papier bekleben, Fridolin muss hineinpassen.", "min": 20, "wofuer": "Station 7: Fridolins grauer Bau"},
+    {"id": "s9", "statt": ["k3"], "s": [7], "art": "druck", "vorlage": "sticker", "x": "Sticker aus Papier, je Kind einer", "satz": "Das Blatt „Bunte Sticker“ ausdrucken und ausschneiden, hinten ein Stück Klebeband drauf, dann halten sie am Bau.", "min": 5, "minJeKind": 1, "wofuer": "Station 7: Die Kinder machen den Bau bunt"},
+    {"id": "s10", "statt": ["k2"], "s": [4, 7], "art": "haus", "x": "Bunte Bänder: Geschenkband, Wolle oder Stoffstreifen", "satz": "Ihr braucht Blau, Pink, Grün und Rot mit Weiß, Rot und Weiß bindet ihr zusammen an.", "min": 0, "wofuer": "Station 7: zeigt das Versteck, mit Extra und drinnen auch Station 4"},
+    {"id": "s11", "statt": ["k0"], "s": [7], "art": "haus", "x": "Schuhkarton als Schatzkiste", "satz": "Ein zweiter Schuhkarton reicht, wichtig ist, was drin ist.", "min": 0, "wofuer": "Station 7: der Schatz für alle"},
+    {"id": "s12", "statt": ["u5", "u12"], "s": [7], "art": "haus", "x": "Geschenke für den Schatz: Kleinigkeiten und Papiertüten", "satz": "Je Kind eine Kleinigkeit von zu Hause, zum Beispiel Süßes oder Seifenblasen, in einer Papiertüte mit seinem Namen.", "min": 5, "minJeKind": 1, "wofuer": "Für die Schatzkiste, je Kind ein Geschenk"},
+    {"id": "s13", "statt": ["u10"], "s": [2], "nur": ["a", "b"], "art": "haus", "x": "Kreide von zu Hause", "satz": "Mit Kreide malt ihr die Spur von der Haustür bis Station 2, ohne Kreide legt ihr Pfeile aus Papier und beschwert sie mit Steinen.", "min": 0, "wofuer": "Kreidespur von der Haustür bis Station 2, mit Extra der rote Kreidekreis"}
+   ],
+   "woerter": {"kaufArtikel": ["Einhorn-Horn", "Kindertattoo", "Tattoos", "Holz", "Stapelspielzeug", "Magnet", "Maltafel", "Kratzbild", "Zeichenschablone", "Kuscheltier", "Satinband", "Straßenkreide", "Geschenktüte", "Einhorn-Sticker", "Graue Box", "bestell", "kaufen", "Amazon", "€"]}
+  },
   "gemischt": {
    "kurz": "Je Station wählen: Kaufen oder Digital.",
    "stationen": [

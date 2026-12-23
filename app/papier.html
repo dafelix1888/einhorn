@@ -168,7 +168,8 @@
 (function(){
   'use strict';
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'').toLowerCase();
-  var partner=q.get('format')==='partner';   // Größen für einen Druckpartner: Karte A3, Stationskarten A5, Bildkarten A6
+  var partner=q.get('format')==='partner';
+  var selbst=q.get('teil')==='selbst';   // „Zum Selbermachen“ (UNICORN-368): nur die Vorlagen für „Alles selbst machen“, ohne Schatzkarte und Stationskarten   // Größen für einen Druckpartner: Karte A3, Stationskarten A5, Bildkarten A6
   var tour=null, papier=null, party=Party.lesen(thema), plan=Party.plan(thema), blaetter=[];
   var MERK='sj.papier.'+thema;
   function $(id){ return document.getElementById(id); }
@@ -209,7 +210,7 @@
 
   function zahl(teil){ return blaetter.filter(function(b){ return b.teil===teil; }).length; }
   function zeichnen(){
-    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner});
+    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst, teil:selbst ? 'selbst' : ''});
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-druck]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-druck')==='sw')===sw ? 'true' : 'false'); });
@@ -218,12 +219,13 @@
     $('pp-route').textContent=ort==='c' ? 'Auf der Schatzkarte tragt ihr eure Räume selbst ein.'
       : route ? 'Die Schatzkarte zeigt eure Route aus dem Planer, ohne Straßennamen.'
       : 'Noch keine Route geplant: Auf der Schatzkarte tragt ihr eure Plätze selbst ein.';
-    $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema); $('pp-planen').hidden=ort==='c' || route;
-    var zeilen=PapierKern.teile(papier).filter(function(t){ return zahl(t.id); }).map(function(t){
+    $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema); $('pp-planen').hidden=ort==='c' || route || selbst;
+    if(selbst){ $('pp-route').textContent=''; $('pp-druckart').textContent=sw ? 'Die Bilder kommen blass aufs Papier. Ihr malt sie vorher an.' : 'Die Farben sind gedruckt. Ihr schneidet nur noch aus.'; }
+    var zeilen=(selbst ? PapierKern.selbstTeile(papier) : PapierKern.teile(papier)).filter(function(t){ return zahl(t.id); }).map(function(t){
       var n=zahl(t.id), karten=(papier.karten||[]).length;
       return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:t.id==='bildkarten' && !partner ? n+' Seiten, '+karten+' Karten' : '', aktion:'drucken'};
     });
-    if(party) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});
+    if(party && !selbst) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});
     $('pp-liste').innerHTML=window.ZumDrucken ? ZumDrucken.html(zeilen) : '';
     $('pp-alles').textContent='Alles drucken ('+blaetter.length+' Seiten)';
     passen();
@@ -250,15 +252,18 @@
     if(window.Zustand) Zustand.laedt(z, 'zeilen');
     Promise.all([json('themen/'+thema+'/papier.json', true), json('themen/'+thema+'/tour.json', true), bilder()]).then(function(r){
       papier=r[0]; tour=r[1];
+      if(papier && selbst && !papier.selbst) papier=null;
       if(!papier || !tour){
         if(window.Zustand) Zustand.leer(z, {satz:'Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.', text:'Auf Papier spielt ihr bisher Funkels Regenbogen.', knopf:{text:'Funkels Regenbogen öffnen', href:'papier.html?thema=einhorn'}});
         else z.textContent='Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.';
         return;
       }
       z.innerHTML='';
-      document.title=(papier.name||'Schatzsuche auf Papier')+': '+(tour.titel||'')+' · Schatzweg';
-      $('pp-titel').textContent=papier.name||'Schatzsuche auf Papier';
-      $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+(papier.kurz||'');
+      var kopf=selbst ? papier.selbst : papier;
+      document.title=(kopf.name||'Schatzsuche auf Papier')+': '+(tour.titel||'')+' · Schatzweg';
+      $('pp-titel').textContent=kopf.name||'Schatzsuche auf Papier';
+      $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+(kopf.kurz||'');
+      if(selbst){ $('pp-frage').style.display='none'; $('pp-frage').nextElementSibling.style.display='none'; }   // Draußen oder drinnen ändert an den Vorlagen nichts
       $('pp-da').hidden=false;
       zeichnen();
       if(document.fonts && document.fonts.ready) document.fonts.ready.then(passen);   // mit der richtigen Schrift noch einmal messen

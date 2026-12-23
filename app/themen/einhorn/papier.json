@@ -223,5 +223,6 @@
    "Dauer: {dauer}."
   ],
   "blick": "Die Stationen auf einen Blick"
- }
+ },
+ "selbst": {"hinweis": "Druckvorlagen für „Alles selbst machen“ (UNICORN-368): papier.html?teil=selbst druckt diese Blätter und dazu die Bögen von oben. Welches Ding sie ersetzen, steht in tour.json unter material.selbst.dinge („vorlage“).", "name": "Zum Selbermachen", "kurz": "Für „Alles selbst machen“: Hörner, Bögen, Sticker und Fridolin zum Ausdrucken.", "blaetter": [{"id": "hoerner", "name": "Hörner", "titel": "Funkels Hörner", "unter": ["Schneidet jedes Horn aus und klebt es vorn an einen Streifen Papier.", "Der Streifen wird zum Reif um den Kopf. Ein Blatt reicht für 6 Kinder."], "bilder": [{"pic": "horn"}], "spalten": 2, "zeilen": 3, "jeBlatt": 6}, {"id": "sticker", "name": "Sticker", "titel": "Bunte Sticker", "unter": ["Schneidet die Sticker aus. Ein Stück Klebeband hinten drauf, dann halten sie am Bau.", "Ein Blatt reicht für 20 Kinder."], "bilder": [{"pic": "sonne", "farbe": "--gelb"}, {"pic": "erdbeere", "farbe": "--rot"}, {"pic": "frosch", "farbe": "--gruen"}, {"pic": "horn"}, {"regenbogen": true}], "spalten": 4, "zeilen": 5, "jeBlatt": 20}, {"id": "fridolin", "name": "Fridolin zum Aufstellen", "titel": "Fridolin", "unter": ["Klebt das Blatt auf Pappe und schneidet Fridolin mit dem Streifen unten aus.", "Den Streifen nach hinten knicken, dann steht er in seinem Bau."], "bilder": [{"pic": "fuchs"}], "spalten": 1, "zeilen": 1, "knick": true}]}
 }

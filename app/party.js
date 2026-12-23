@@ -659,6 +659,34 @@
     materialListen(p, tour);
     return r;
   }
+  // „Alles selbst machen“ (UNICORN-368, HPM-2 F1, F2): je Ding von „Alles kaufen“ eine Fassung, gedruckt, gebastelt oder von zu Hause.
+  // Daten in tour.material.selbst.dinge (Form dort im „hinweis“). Liefert die Dinge für Spielart und Kinderzahl, mit Minuten.
+  function selbstDinge(p, tour){
+    var m=tour && tour.material && tour.material.selbst, v=variante(p||{}), n=Math.max(1, +(p && p.kinder) || (tour && tour.kinder && tour.kinder.standard) || 10);
+    if(!m || !m.dinge) return [];
+    return m.dinge.filter(function(x){ return passtArt(x, v); }).map(function(x){
+      var r=kopie(x); r.x=String(x.x||'').replace(/\{kinder\}/g, n); r.minuten=(x.min||0)+(x.minJeKind||0)*n; return r;
+    });
+  }
+  // Kosten und Minuten fürs Vorbereiten je Weg, an einer Stelle (HPM-2 F6). Vorarbeit für die Karten der Wahl (UNICORN-359).
+  //   euro: was das Material kostet (wie die Karten in materialWege), min: [von, bis] Minuten aller Schritte vor der Party (wie der Steckbrief).
+  //   „selbst“: nichts kaufen, Schritte wie „Alles kaufen“ (gleiches Spiel), dazu die Minuten zum Drucken und Basteln aus selbstDinge.
+  function wegZahlen(p, tour){
+    if(!materialAn(tour)) return {};
+    var r={}, wege=materialWege(p, tour);
+    function minuten(w){
+      var q=kopie(p); q.material=w; if(w==='gemischt') q.materialJe=materialJeVoll(p, tour);
+      var von=0, bis=0; aufgaben(q, tour, null).forEach(function(a){ if(a.min){ von+=a.min[0]; bis+=a.min[1]; } }); return [von, bis];
+    }
+    wege.forEach(function(w){ r[w.id]={euro:Math.round(w.summe), min:minuten(w.id)}; });
+    if(tour.material.selbst && r.kauf){
+      var extra=0; selbstDinge(p, tour).forEach(function(x){ extra+=x.minuten; });
+      extra=Math.round(extra/5)*5;
+      r.selbst={euro:0, min:[r.kauf.min[0]+extra, r.kauf.min[1]+extra]};
+    }
+    materialListen(p, tour);
+    return r;
+  }
   // „Gemischt“: je Station das Ding und was „Kaufen“ dort kostet. Die Summe der gekauften Stationen ist der Preis der Karte; an einer digitalen Station steht, was „Kaufen“ dazu kostet.
   function materialStationen(p, tour){
     if(!materialAn(tour)) return [];
@@ -727,5 +755,5 @@
     }
     return r;
   }
-  root.Party={stand:stand, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  root.Party={stand:stand, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
 })(this);
