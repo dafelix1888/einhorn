@@ -449,7 +449,7 @@
    }
   },
   "selbst": {
-   "hinweis": "„Alles selbst machen“ (UNICORN-370, HPM-2 F1, F2, F6; Form wie beim Einhorn, UNICORN-368): nichts kaufen, jedes Ding von „Alles kaufen“ wird gedruckt, gebastelt oder kommt von zu Hause. Texte, Aufgaben und Sprecher der Fassung „kauf“ („fassung“). Druckvorlagen in papier.json „selbst.blaetter“. Gewählt werden kann der Weg erst mit UNICORN-359.",
+   "hinweis": "„Alles selbst machen“ (UNICORN-370, HPM-2 F1, F2, F6; Form aus UNICORN-368): nichts kaufen, jedes Ding von „Alles kaufen“ wird gedruckt, gebastelt oder kommt von zu Hause. Texte, Aufgaben und Sprecher der Fassung „kauf“ („fassung“). Druckvorlagen in papier.json „selbst.blaetter“. Gewählt werden kann der Weg erst mit UNICORN-359.",
    "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
    "fassung": "kauf",
    "druck": "papier.html?thema=dino&teil=selbst",
