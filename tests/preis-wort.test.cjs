@@ -13,9 +13,6 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const FEST={einhorn:'Kostenlos', wichtel:'Kostenlos'}, VORERST='Vorerst kostenlos';
 const LANDING={einhorn:'app/landing.html', piraten:'piraten/index.html', dino:'dino/index.html', ritter:'ritter/index.html', wichtel:'wichtel/index.html'};
 const AUSNAHMEN=[   // Landingpages von Marketer, die das Preis-Wort noch nicht haben. Ist es da, die Zeile löschen.
-  {seite:'piraten/index.html', ticket:'MAR-153'},
-  {seite:'dino/index.html', ticket:'MAR-153'},
-  {seite:'ritter/index.html', ticket:'MAR-153'},
 ];
 // „kostenlos“ ohne „vorerst“ davor (meint die Schatzsuche)
 const nackt=text=>(String(text).match(/(?:^|[^\wäöüß])(\w+\s+)?kostenlos/gi)||[]).filter(m=>!/vorerst\s+kostenlos/i.test(m));

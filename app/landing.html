@@ -132,7 +132,11 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 </head>
 <body>
 <!-- Kopfzeile wie in der App (UNICORN-176); rechts statt Konto-Knopf „Meine Party“ (die Landingpage lädt kein Konto) -->
-<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><a class="kopf-konto" href="party.html?thema=einhorn" data-track="cta_clicked" data-ziel="meine_party">Meine Party</a></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="party.html?thema=einhorn" data-track="cta_clicked" data-ziel="meine_party">Meine Party</a></nav></header>
+<script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App und bei den Wichteln. Liest nur sj.konto aus dem Gerät, lädt kein Konto; Ziel des Knopfs bleibt. */
+!function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
+  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Party'); }
+}catch(e){} }();</script>
 <main data-variant="a">
   <header class="held" data-abschnitt="oben">
     <img class="funkel-bild" src="themen/einhorn/figuren/funkel.svg" alt="" width="60" height="60">
