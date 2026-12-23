@@ -153,10 +153,11 @@
     if(an && !wahl.material) wahl.material='gemischt';                               // „Gemischt“ ist vorgewählt
     var w=an ? Party.materialWege(materialParty(), tour) : [];
     $('sek-material').hidden=!w.length; if(!w.length) return;
-    $('material').innerHTML=w.map(function(x){
+    // Gruppen „Mit Tablet“ und „Ohne Tablet“ (HPM-2 F3, UNICORN-349)
+    $('material').innerHTML=Party.wegGruppen(w).map(function(g){ return (g.titel ? '<p class="mweg-gruppe">'+g.titel+'</p>' : '')+g.wege.map(function(x){
       return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+x.name+'</b><span class="betrag">'+x.preis+'</span><small>'+String(x.kurz).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</small></button>';
-    }).join('');
-    $('material-kurz').textContent='Preise für '+wahl.kinder+' Kinder, ohne Versand.'+(wahl.material==='gemischt' ? ' Je Station wählt ihr später in der Party unter „So spielt ihr“.' : ' Das könnt ihr später in der Party noch ändern.');
+    }).join(''); }).join('');
+    $('material-kurz').textContent='Preise für '+wahl.kinder+' Kinder, ohne Versand.'+(wahl.material==='gemischt' ? ' Je Station wählt ihr später in der Party unter „So spielt ihr“.' : wahl.material==='papier' ? ' Die Schatzkarte zeigt dann eure Route. Das könnt ihr später in der Party noch ändern.' : ' Das könnt ihr später in der Party noch ändern.');
   }
   // UNICORN-47: Draußen oder Drinnen. „Dazu braucht ihr“ folgt dem Material-Weg (UNICORN-293).
   function spielartZeichnen(){ $('variante').innerHTML=Spielart.karten(tour, wahl.variante, !party && window.Party && Party.materialAn && Party.materialAn(tour) ? wahl.material : ''); }
@@ -619,7 +620,11 @@
     });
   }
 
+  // Katalog dazu (UNICORN-349): „Auf Papier“ gibt es nur bei Themen mit „papier“ im Katalog. Fehlt er, bleibt es bei den Wegen mit Tablet.
+  var katalog=fetch('themen/index.json').then(function(r){ return r.ok ? r.json() : null; })['catch'](function(){ return null; });
   fetch('themen/'+thema+'/tour.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(t){
+    return katalog.then(function(k){ if(window.Party && Party.papierMerken) Party.papierMerken(t, ((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]); return t; });
+  }).then(function(t){
     tour=t; document.title='Route planen · '+t.titel;
     // Gerät des Themas statt „Spiegel“ (UNICORN-289): „im Fernrohr“, „in der Lupe“, „das Zauberbuch“
     if(window.Party && Party.geraet) Array.prototype.forEach.call(document.querySelectorAll('[data-geraet]'), function(el){

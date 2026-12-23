@@ -31,9 +31,9 @@
     css();
     var o=v ? ort(v) : null;
     function karte(k, key){
-      var x=tour.varianten[k]||{}, braucht=material==='digital' ? 'das Tablet' : x.braucht;
+      var x=tour.varianten[k]||{}, braucht=material==='digital' ? 'das Tablet' : material==='papier' ? 'die gedruckten Blätter, Schere und Buntstifte' : x.braucht;   // „Auf Papier“ (UNICORN-349)
       return '<button type="button" data-spielart="'+key+'" aria-pressed="'+(o===key)+'"><img src="'+esc(bild(tour, x.bild||key))+'" alt="" width="160" height="100">'+
-        '<b>'+esc(x.name)+'</b><span>'+esc(x.kurz)+'</span>'+(braucht?'<small><em>Dazu braucht ihr:</em> '+esc(braucht)+'</small>':'')+'</button>';
+        '<b>'+esc(x.name)+'</b><span>'+esc(material==='papier' && /Tablet|GPS/.test(x.kurz||'') ? 'Draußen in eurer Gegend. Die Schatzkarte zeigt den Weg.' : x.kurz)+'</span>'+(braucht?'<small><em>Dazu braucht ihr:</em> '+esc(braucht)+'</small>':'')+'</button>';
     }
     return '<div class="spielarten" role="group" aria-label="Wo spielt ihr?">'+karte('a','draussen')+karte('c','drinnen')+'</div>';
   }

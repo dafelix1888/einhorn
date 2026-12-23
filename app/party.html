@@ -198,7 +198,7 @@
 .weg-k{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;background:var(--karte);border:2px solid var(--linie);border-radius:12px;padding:6px 4px;min-height:48px;color:inherit;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer}
 .weg-k.an{border-color:var(--akzent);background:color-mix(in srgb,var(--akzent) 14%,var(--karte))}
 /* Material-Weg (UNICORN-276): drei Karten untereinander, bei „Gemischt“ je Station ein Umschalter */
-.mweg{grid-template-columns:1fr;gap:8px;margin:0 0 4px}.mweg .weg-k{display:grid;grid-template-columns:1fr auto;align-items:baseline;text-align:left;gap:2px 10px;padding:10px 14px;min-height:56px;font-size:.95rem;border-radius:14px}.mweg .weg-k small{grid-column:1/-1;color:var(--leise);font-size:.82rem;line-height:1.35}.mweg .weg-k .betrag{font-size:.9rem;white-space:nowrap}
+.mweg{grid-template-columns:1fr;gap:8px;margin:0 0 4px}.mweg .weg-k{display:grid;grid-template-columns:1fr auto;align-items:baseline;text-align:left;gap:2px 10px;padding:10px 14px;min-height:56px;font-size:.95rem;border-radius:14px}.mweg .weg-k small{grid-column:1/-1;color:var(--leise);font-size:.82rem;line-height:1.35}.mweg .weg-k .betrag{font-size:.9rem;white-space:nowrap}.mweg-gruppe{grid-column:1/-1;margin:6px 2px 0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--leise)}.mweg-gruppe:first-child{margin-top:0}
 .mweg-satz{margin:-4px 0 10px}.mweg-st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.mweg-st li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:8px 8px 8px 14px}.mweg-st .t{min-width:0}.mweg-st .t b,.mweg-st .t small{display:block}.mweg-st .t small{color:var(--leise);font-size:.82rem;line-height:1.35}
 .mweg-um{display:flex;flex:none;border:2px solid var(--linie);border-radius:999px;overflow:hidden}.mweg-um button{min-height:44px;min-width:66px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.mweg-um button[aria-pressed="true"]{background:var(--akzent);color:var(--auf-akzent)}.mweg-um button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}.weg-k .betrag{font-size:.82rem;font-weight:700;color:var(--akzent)}
 .ek-titel{font-size:1.15rem;margin:20px 0 2px}
@@ -652,9 +652,9 @@
     }
     var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
     return '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2><p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
-      '<div class="wege mweg" role="group" aria-label="Material-Weg">'+w.map(function(x){
+      '<div class="wege mweg" role="group" aria-label="Material-Weg">'+Party.wegGruppen(w).map(function(g){ return (g.titel ? '<p class="mweg-gruppe">'+esc(g.titel)+'</p>' : '')+g.wege.map(function(x){   // „Mit Tablet“, „Ohne Tablet“ (HPM-2 F3)
         return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+esc(x.name)+'</b><span class="betrag">'+esc(x.preis)+'</span><small>'+esc(x.kurz)+'</small></button>';
-      }).join('')+'</div>'+
+      }).join(''); }).join('')+'</div>'+
       (st.length ? '<ul class="mweg-st" aria-label="Je Station">'+st.map(function(s){
         var um=s.waehlbar ? '<span class="mweg-um" role="group" aria-label="Station '+s.s+'">'+[['kauf','Kaufen'],['digital','Digital']].map(function(o){
           return '<button type="button" data-mstation="'+s.i+'" data-wahl="'+o[0]+'" aria-pressed="'+(s.wahl===o[0])+'">'+o[1]+'</button>'; }).join('')+'</span>' : '';
@@ -662,15 +662,19 @@
       }).join('')+'</ul>' : '')+
       (inParty ? '<div id="material-wechsel">'+materialWechsel+'</div>' : m==='gemischt' ? '<p class="leise klein mweg-satz">Je Station wählt ihr später unter „So spielt ihr“.</p>' : '');
   }
-  function spielKurz(p){ var l=[Spielart.name(tour, Party.variante(p))]; if(Party.materialName && Party.material(p, tour)) l.push(Party.materialName(Party.material(p, tour))); if(Erzaehler.gibt(tour)) l.push(Erzaehler.satz(tour, p)); return l.join(' · '); }
+  function spielKurz(p){ var l=[Spielart.name(tour, Party.variante(p))]; if(Party.materialName && Party.material(p, tour)) l.push(Party.materialName(Party.material(p, tour))); if(Erzaehler.gibt(tour) && Party.material(p, tour)!=='papier') l.push(Erzaehler.satz(tour, p)); return l.join(' · '); }   // auf Papier liest ein Erwachsener (UNICORN-349)
   function spielZeile(p){
     var f=Erzaehler.gibt(tour) ? Erzaehler.wahl(tour, p) : null;
     return '<button type="button" class="spiel-zeile" data-oeffne="spiel"><span class="sz-bild">'+(f?'<img src="'+esc(Erzaehler.bild(tour, f))+'" alt="">':symbol('start'))+'</span>'+
       '<span class="t"><b>So spielt ihr</b><small>'+esc(spielKurz(p))+'</small></span><span class="pfeil" aria-hidden="true"></span></button>';
   }
   function spielAnsicht(l, p){
-    var v=Party.variante(p), draussen=p.ort!=='drinnen';
-    var lauf=draussen ? [
+    var v=Party.variante(p), draussen=p.ort!=='drinnen', papier=Party.material(p, tour)==='papier';
+    var lauf=papier ? [   // „Auf Papier“ (UNICORN-349): ohne Tablet
+        ['Einer liest vor', 'Von den gedruckten Stationskarten: was '+FIG()+' sagt und die Aufgabe. Die Rätsel sind dieselben wie mit dem Tablet.'],
+        [draussen ? 'Die Schatzkarte zeigt den Weg' : 'Jeder Raum ist eine Station', draussen ? 'Sie zeigt eure Route mit allen sieben Stationen. Ein Kind trägt sie.' : 'Auf der Schatzkarte tragt ihr ein, welcher Raum welche Station ist.'],
+        ['Alles Weitere steht auf dem Blatt für Erwachsene', 'Ablauf, Lösungen und was ihr wann austeilt. Bitte vorher lesen.']
+      ] : draussen ? [
         ['Das Tablet wird '+esc(Party.zumGeraet(tour)), ''+FIG()+' spricht daraus zu den Kindern, erzählt die Geschichte und zeigt per GPS, wie nah die nächste Station ist. Am Ziel öffnet sie sich von selbst.'],
         ['Erst sammeln, dann hören', 'Unterwegs und an jeder Station spricht '+FIG()+' erst, wenn ihr tippt. So verpasst kein Kind etwas.'],
         ['Ihr könnt jederzeit eingreifen', 'Über „Erwachsene“ springt ihr zu jedem Schritt. Hakt das GPS, öffnet ihr die Station von Hand.']
@@ -682,15 +686,15 @@
     return '<nav class="leiste-oben" aria-label="So spielt ihr"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button></nav>'+
       '<section class="schritt-ansicht spiel-ansicht" id="so-spielt-ihr" style="--f:var(--akzent)">'+
       '<header class="schritt-kopf"><span class="kreis gross">'+symbol('start')+'</span><div><div class="marke">Eure Tour</div><h1 tabindex="-1">So spielt ihr</h1></div></header>'+
-      '<p class="wozu">Das Wichtige zur Tour an einer Stelle. Alles lässt sich bis zum Start ändern. Feinheiten wie einzelne Aufgaben, GPS-Abstand oder die Kamera stellt ihr im Spiel ein: oben rechts „Erwachsene“ → „Einrichten“.</p>'+
+      '<p class="wozu">Das Wichtige zur Tour an einer Stelle. Alles lässt sich bis zum Start ändern.'+(papier ? '' : ' Feinheiten wie einzelne Aufgaben, GPS-Abstand oder die Kamera stellt ihr im Spiel ein: oben rechts „Erwachsene“ → „Einrichten“.')+'</p>'+
       '<h2>Wo spielt ihr?</h2>'+Spielart.karten(tour, v, Party.material(p, tour))+
       (draussen && extraZeigen(p) ? '<div style="margin-top:10px">'+Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise')+'</div>' : '')+
       '<div id="spiel-wechsel">'+spielWechsel+'</div>'+
       materialKarten(p, true)+
-      (Erzaehler.gibt(tour) ? '<h2 id="erzaehler">Wer liest die Aufgaben vor?</h2><p class="leise klein" style="margin:-4px 0 10px">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, p)) : '')+
+      (Erzaehler.gibt(tour) && !papier ? '<h2 id="erzaehler">Wer liest die Aufgaben vor?</h2><p class="leise klein" style="margin:-4px 0 10px">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, p)) : '')+
       namenBlock(l, p)+
       '<h2>So läuft die Tour</h2><ol class="lauf">'+lauf.map(function(x, i){ return '<li><span class="punkt">'+(i+1)+'</span><span><b>'+x[0]+'</b><span class="x">'+x[1]+'</span></span></li>'; }).join('')+'</ol>'+
-      kachel({id:'einf-zeigen', symbol:'auge', titel:'Kurz erklärt in einer Minute', text:draussen?'Euer Menü im Spiel und was hilft, wenn eine Station zu früh oder gar nicht öffnet.':'Euer Menü im Spiel und wie ihr drinnen die Stationen öffnet.'})+
+      (papier ? kachel({id:'zd-papier-oeffnen', symbol:'druck', titel:'Schatzsuche auf Papier', text:'Alle Blätter zum Ausdrucken, in Farbe oder Schwarz-Weiß.', href:'papier.html?thema='+thema}) : kachel({id:'einf-zeigen', symbol:'auge', titel:'Kurz erklärt in einer Minute', text:draussen?'Euer Menü im Spiel und was hilft, wenn eine Station zu früh oder gar nicht öffnet.':'Euer Menü im Spiel und wie ihr drinnen die Stationen öffnet.'}))+
       '<div class="schritt-fuss"><button type="button" class="knopf breit" data-oeffne="">Fertig</button></div></section>';
   }
   // Hörprobe eines Erzählers; ohne Netz ein kurzer Hinweis statt Stille
@@ -1165,7 +1169,7 @@
   }
 
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
-    tour=r[0]; if(window.Einfuehrung) Einfuehrung.thema(tour); info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{};   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
+    tour=r[0]; if(window.Einfuehrung) Einfuehrung.thema(tour); info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{}; Party.papierMerken(tour, info);   // „Auf Papier“ (UNICORN-349)   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
     if(!Erzaehler.gibt(tour)){ FOLGE=FOLGE.filter(function(x){ return x!=='erz'; }); SCHRITTE=FOLGE.length; }
     party=Party.lesen(thema);
     if(party && party.fremd && !q.has('neu')) fremdAnsicht();
