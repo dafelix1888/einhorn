@@ -36,7 +36,8 @@ body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var
 .reihen div{display:flex;align-items:baseline;gap:24px;padding:30px 34px;border-radius:32px;background:var(--karte);border:2px solid var(--linie)}
 .reihen b{font-family:var(--schrift-geschichte);font-weight:800;font-size:60px;color:var(--akzent);white-space:nowrap}
 .reihen span{font-size:34px}
-.gruppe{position:absolute;left:44px;right:44px}
+.gruppen{position:absolute;top:250px;left:44px;right:44px}.gruppe{margin-bottom:24px}
+.gruppen.eng .weg{padding:14px 26px;margin-bottom:10px}.gruppen.eng .weg span span{font-size:24px}.gruppen.eng .gruppe{margin-bottom:14px}.gruppen.eng h3{margin-bottom:8px}
 .gruppe h3{margin:0 0 12px 6px;font-size:28px;font-weight:700;color:var(--leise);text-transform:uppercase;letter-spacing:.06em}
 .gruppe .weg{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 28px;border-radius:28px;background:var(--karte);border:2px solid var(--linie);margin-bottom:14px}
 .weg b{display:block;font-size:36px;font-family:var(--schrift-geschichte);font-weight:800;line-height:1.1}
@@ -68,9 +69,9 @@ body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var
   v+='<div class="leiste">'+[1,2,3,4,5,6].map(function(i){ return '<i'+(i<=n?' class="an"':'')+'></i>'; }).join('')+'</div><div class="marke"><span></span>Schatzweg</div>';
   if(t.kopf) v+='<div class="kopf">'+esc(t.kopf)+'</div>';
   if(t.reihen) v+='<div class="reihen">'+t.reihen.map(function(r){ return '<div><b>'+esc(r.zahl)+'</b><span>'+esc(r.was)+'</span></div>'; }).join('')+'</div>';
-  if(t.gruppen){ var oben=250; t.gruppen.forEach(function(gr){ v+='<div class="gruppe" style="top:'+oben+'px"><h3>'+esc(gr.name)+'</h3>'+gr.wege.map(function(w){
-      return '<div class="weg"><span><b>'+esc(w.name)+'</b><span>'+esc(w.kurz)+'</span></span>'+(w.preis?'<strong>'+esc(w.preis)+'</strong>':'')+'</div>'; }).join('')+'</div>';
-    oben+=58+gr.wege.length*142+26; }); }
+  // Gruppen untereinander in einem Block, damit auch fünf Wege mit zweizeiligem Satz nicht übereinanderliegen (UNICORN-359)
+  if(t.gruppen){ var nw=t.gruppen.reduce(function(x, gr){ return x+gr.wege.length; }, 0); v+='<div class="gruppen'+(nw>4?' eng':'')+'">'+t.gruppen.map(function(gr){ return '<div class="gruppe"><h3>'+esc(gr.name)+'</h3>'+gr.wege.map(function(w){
+      return '<div class="weg"><span><b>'+esc(w.name)+'</b><span>'+esc(w.kurz)+'</span></span>'+(w.preis?'<strong>'+esc(w.preis)+'</strong>':'')+'</div>'; }).join('')+'</div>'; }).join('')+'</div>'; }
   if(n===6) v+='<div class="gross" style="top:580px;font-size:52px">'+esc(t.preis)+'</div><div class="knopf">'+esc(t.knopf)+'</div><div class="adresse">'+esc(t.adresse)+'</div>';
   else v+='<div class="unten">'+esc(t.text)+(t.klein?'<small>'+esc(t.klein)+'</small>':'')+(t.chips?'<div class="chips">'+t.chips.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join('')+'</div>':'')+'</div>';
   document.getElementById('t').innerHTML=(schicht!=='vorn'?g:'')+(schicht!=='grund'?v:'');

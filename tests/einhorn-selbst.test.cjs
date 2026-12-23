@@ -86,7 +86,7 @@ for(const ort of ['draussen','drinnen']){
   ok(Party.selbstDinge(p, tour).every(d=>!/\{kinder\}/.test(d.x)), ort+': {kinder} ist eingesetzt');
 }
 ok(Party.selbstDinge({ort:'drinnen', kinder:8}, tour).every(d=>d.id!=='s13') && Party.selbstDinge({ort:'draussen', kinder:8}, tour).some(d=>d.id==='s13'), 'Kreide nur draußen');
-ok(Party.material({material:'selbst'}, tour)==='', 'Noch nicht wählbar: Für Familien ändert sich nichts (Wahl mit UNICORN-359)');
+ok(Party.material({material:'selbst'}, tour)==='selbst', 'Wählbar seit UNICORN-359: „Alles selbst machen“ gilt als Material-Weg');
 
 console.log(f ? f+' Fehler' : 'Alles gut');
 process.exit(f ? 1 : 0);

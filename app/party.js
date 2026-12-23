@@ -154,7 +154,7 @@
           // Ohne Vorausgeher baut ihr selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
           selbstAufbau ? {id:'aufbau', minuten:vs-75, titel:'Stationen aufbauen', text:'Mit der Tasche '+bau.text+' aufbauen.'+(bau.schatz && bau.kisteBleibt?' Die Schatzkiste bleibt bei euch.':''), link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
           {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:bau.schatz?'Schatz und Urkunden':'Urkunde', text:bau.schatz?'Zu Hause: Schatz verteilen, jedes Kind bekommt seine Urkunde.':'Zu Hause: '+urkundeWo(tour)+' ansehen. Wer mag, verteilt einen kleinen Schatz.', extra:true, info:true},
-          {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:tagText(tour, 'start', !bau.gekauft(1))}
+          {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:(stationWeg(p, tour, 0)==='selbst' ? function(t){ return selbstText(tour, t); } : String)(tagText(tour, 'start', !bau.gekauft(1)))}
         ].filter(Boolean).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); })}
     ];
     // Material-Weg (UNICORN-276, HPM-2 F4): „Ganz digital“ hat keinen Schritt „Material besorgen“; ohne Bastel-Aufgaben bleibt nur das Drucken.
@@ -163,6 +163,9 @@
       l=l.filter(function(a){ return !(a.id==='bestellen' && (mw==='digital' || mw==='papier')); });
       l.forEach(function(a){
         if(a.id==='bestellen'){ a.kurz='Material-Weg „'+WEG_NAMEN[mw]+'“: bestellen oder von zu Hause nehmen'; a.text='Euer Material-Weg ist „'+WEG_NAMEN[mw]+'“. '+mengenSatz(p, ek)+' Was schon da ist, hakt ihr ab.'; }
+        // „Alles selbst machen“ (UNICORN-359, HPM-2 F4): nichts bestellen, nur zusammensuchen. Drucken und Basteln steht im eigenen Schritt.
+        if(a.id==='bestellen' && mw==='selbst'){ a.kurz='Material-Weg „'+WEG_NAMEN[mw]+'“: von zu Hause nehmen'; a.text='Euer Material-Weg ist „'+WEG_NAMEN[mw]+'“. Ihr kauft nichts. Was von zu Hause kommt, hakt ihr ab. Was ihr druckt und bastelt, steht unter „Basteln und drucken“.'; a.knopf='Zur Liste'; a.teile=[{id:'bestellen', titel:'Alles von zu Hause da'}]; }
+        if(a.id==='basteln' && selbstDruck(p, tour)){ a.knopf='Vorlagen drucken'; a.link=selbstDruck(p, tour); a.neben={text:'Urkunden drucken', link:'druck.html?thema='+t+'#urkunden'}; }
       });
     }
     // „Auf Papier“ (UNICORN-349, HPM-2 F4): kein Schritt für das Tablet und keiner zum Kaufen. Drucken führt zur „Schatzsuche auf Papier“.
@@ -224,11 +227,17 @@
     });
   }
   function bastelMin(l, nurNoetig){ return l.filter(function(x){ return !nurNoetig || x.noetig; }).reduce(function(s, x){ return s+x.min; }, 0); }
-  function bastelKurz(p, tour){ var l=tour?basteln(p, tour):[]; if(!l.length && tour) return 'Nichts zu basteln, Urkunden wer mag'; if(!l.length) return 'Schatzkiste, Fuchsbau, Urkunden'; return 'Etwa '+bastelMin(l)+' Minuten, nötig davon nur '+bastelMin(l, true); }
+  function bastelKurz(p, tour){ var l=tour?basteln(p, tour):[]; if(!l.length && tour) return 'Nichts zu basteln, Urkunden wer mag'; if(!l.length) return 'Schatzkiste, Fuchsbau, Urkunden'; if(selbstDruck(p, tour)) return 'Etwa '+bastelMin(l)+' Minuten drucken und basteln'; return 'Etwa '+bastelMin(l)+' Minuten, nötig davon nur '+bastelMin(l, true); }
   function bastelText(p, tour){
-    var l=tour?basteln(p, tour):[]; if(!l.length && tour) return (material(p, tour)?'Bei eurem Material-Weg':'Bei dieser Schatzsuche')+' gibt es nichts zu basteln. Wer mag, druckt die Urkunden. Die Tour geht auch ohne.';
+    var l=tour?basteln(p, tour):[];
+    if(l.length && selbstDruck(p, tour)) return 'Alles zusammen etwa '+bastelMin(l)+' Minuten. Die Vorlagen druckt ihr auf A4, in Farbe oder Schwarz-Weiß. Unten steht je Ding, wie ihr es macht.'; if(!l.length && tour) return (material(p, tour)?'Bei eurem Material-Weg':'Bei dieser Schatzsuche')+' gibt es nichts zu basteln. Wer mag, druckt die Urkunden. Die Tour geht auch ohne.';
     if(!l.length) return 'Schatzkiste bekleben, Fuchsbau grau anmalen, Sticker schneiden, Urkunden drucken.';
     return 'Alles zusammen etwa '+bastelMin(l)+' Minuten. Nötig sind davon nur '+bastelMin(l, true)+' Minuten, der Rest ist Extra: Ohne Basteln und Drucken funktioniert die Tour genauso. Unten steht je Aufgabe, was sie bringt und was ihr sonst macht.';
+  }
+  // Link zu den Druckvorlagen zum Selbermachen, wenn die Wahl ein gedrucktes Ding braucht (material.selbst.druck)
+  function selbstDruck(p, tour){
+    if(!tour || !selbstDa(tour)) return ''; var m=material(p, tour); if(m!=='selbst' && m!=='gemischt') return '';
+    var sid=selbstIds(p, tour); return tour.material.selbst.dinge.some(function(d){ return sid[d.id] && d.art==='druck'; }) ? (tour.material.selbst.druck||'') : '';
   }
   function naechste(l){ return l.filter(function(a){ return !a.fertig; })[0]||null; }
   // Haken für einen ganzen Schritt setzen oder lösen (alle Teile, die man von Hand abhaken kann)
@@ -306,7 +315,7 @@
     materialListen(p, tour);
     var v=variante(p);
     return ((tour.vorbereitung||{}).basteln||[]).filter(function(x){ return !x.nur || x.nur.indexOf(v)>=0; }).map(function(x){
-      return {x:String(x.x).split('{kinder}').join(p.kinder), min:x.min||0, noetig:!!x.noetig, ohne:x.ohne||'', braucht:x.braucht||''};
+      return {x:String(x.x).split('{kinder}').join(p.kinder), min:x.min||0, noetig:!!x.noetig, ohne:x.ohne||'', braucht:x.braucht||'', wie:x.wie||'', selbst:x.selbst||''};
     });
   }
   function euro(b){ return b.toFixed(2).replace('.', ',')+' €'; }
@@ -393,7 +402,7 @@
   function aufbau(p, tour){
     var m=tour ? material(p, tour) : '', weg=m==='digital' || m==='gemischt' || m==='papier', ks=weg ? materialKaufStationen(mitWahl(p, m, materialJeVoll(p, tour)), tour) : null, vor=null, alle=null;
     var L=tour && m ? ((tour.material.kauf||{}).liste)||{} : {}, e=L[variante(p)]||L.a, n=function(x){ return x.s; };
-    if(m==='kauf' && e) vor=(e.stationen||[]).filter(function(x){ return x.s>1 && x.wer==='Vorausgeher'; }).map(n);
+    if((m==='kauf' || m==='selbst') && e) vor=(e.stationen||[]).filter(function(x){ return x.s>1 && x.wer==='Vorausgeher'; }).map(n);
     if(weg){
       var da=function(x){ return ks[x.s-1]; };
       alle=e ? (e.stationen||[]).filter(da).map(n) : ks.map(function(x, i){ return x?i+1:0; }).filter(Boolean);
@@ -548,12 +557,22 @@
     if(q[1]==='material') localStorage.setItem(VORSCHAU,'1'); else localStorage.removeItem(VORSCHAU); }catch(e){} })();
   function materialVorschau(){ try{ return localStorage.getItem(VORSCHAU)==='1'; }catch(e){ return false; } }
   function materialAn(tour){ var m=tour && tour.material; return !!(m && (m.an===true || (m.an!==false && m.digital && m.kauf && m.gemischt && materialVorschau()))); }
-  function material(p, tour){ if(!p || !materialAn(tour)) return ''; var m=p.material==='gekauft' ? 'kauf' : p.material; return m==='digital' || m==='kauf' || m==='gemischt' || m==='papier' ? m : ''; }
+  function material(p, tour){ if(!p || !materialAn(tour)) return ''; var m=p.material==='gekauft' ? 'kauf' : p.material; if(m==='selbst') return selbstDa(tour) ? m : 'kauf'; return m==='digital' || m==='kauf' || m==='gemischt' || m==='papier' ? m : ''; }
+  // „Alles selbst machen“ (UNICORN-368, UNICORN-359, HPM-2 F1, F2): wählbar, sobald das Thema material.selbst.dinge hat.
+  // Im Spiel ist es die Fassung „kauf“ (material.selbst.fassung): gleiche Texte, Aufgaben und Sprecher. Anders sind nur die Listen.
+  function selbstDa(tour){ var s=tour && tour.material && tour.material.selbst; return !!(s && s.dinge && s.dinge.length); }
+  function spielWeg(tour, w){ return w==='selbst' ? ((((tour||{}).material||{}).selbst||{}).fassung||'kauf') : w; }
+  // Weg fürs Spiel: „selbst“ läuft wie „kauf“ (spiel.html, tour-laden.js)
+  function spielMaterial(p, tour){ return spielWeg(tour, material(p, tour)); }
+  // Stationen, an denen ein Ding zum Selbermachen steht (1-basiert)
+  function selbstStationen(tour){ var r={}; if(selbstDa(tour)) tour.material.selbst.dinge.forEach(function(d){ (d.s||[]).forEach(function(n){ r[n]=1; }); }); return r; }
   // „Auf Papier“ (UNICORN-349, HPM-2 F1): ohne Tablet, für jedes Thema mit „papier“ im Katalog (app/themen/index.json).
   // Wer eine Tour lädt und den Katalog kennt, meldet das mit papierMerken(tour, eintrag). Eine gespeicherte Wahl „papier“ gilt immer.
   function papierMerken(tour, eintrag){ if(tour && typeof tour==='object') try{ Object.defineProperty(tour, '__papier', {value:!!(eintrag && eintrag.papier), enumerable:false, configurable:true, writable:true}); }catch(e){} return tour; }
   function papierDa(tour){ return !!(tour && tour.__papier); }
-  function materialStation(p, tour, i){ var m=material(p, tour); if(m!=='gemischt') return m; var w=(p.materialJe||{})[i]; return w==='digital' ? 'digital' : (w==='echt' || w==='kauf') ? 'kauf' : ''; }
+  function materialStation(p, tour, i){ var m=material(p, tour); if(m!=='gemischt') return spielWeg(tour, m); var w=(p.materialJe||{})[i]; return w==='digital' ? 'digital' : (w==='echt' || w==='kauf' || w==='selbst') ? 'kauf' : ''; }
+  // Weg je Station für die Listen: „kauf“, „selbst“ oder „digital“ (bei „Gemischt“ die Wahl je Station, wie materialJeVoll)
+  function stationWeg(p, tour, i){ var m=material(p, tour); if(m!=='gemischt') return m; return materialJeVoll(p, tour)[i]; }
   // Was an Station i von der Grundfassung abweicht. Reihenfolge: Spielart (varianten.x.st), dann Block der Variante, darin die Spielart.
   // nurBlock: ohne die Spielart (für gesprochene Sätze, die die Spielart nie überschreibt).
   function abweichung(p, tour, i, ort, nurBlock){
@@ -590,13 +609,13 @@
   function materialFest(p, tour){
     materialListen(p, tour);   // Listen folgen der Wahl (UNICORN-276)
     // „Gemischt“ (UNICORN-270): Der Schluss folgt der Wahl an der letzten Station, sonst kleben die Kinder am Ende auf etwas, das es nicht gibt.
-    var m=material(p, tour), gem=m==='gemischt', mf=gem ? materialStation(p, tour, (tour.stationen||[]).length-1) : m, f=mf && tour.material[mf], anders={};
+    var m=material(p, tour), gem=m==='gemischt', mf=gem ? materialStation(p, tour, (tour.stationen||[]).length-1) : spielWeg(tour, m), f=mf && tour.material[mf], anders={};
     if(!f) return anders;
     ['spiel','texte'].forEach(function(g){ var q=f[g]||{}; tour[g]=tour[g]||{}; Object.keys(q).forEach(function(x){ if(gem && SCHLUSS[g].indexOf(x)<0) return; if(g==='texte' && tour.texte[x]!==q[x]) anders[x]=true; tour[g][x]=q[x]; }); });
     return anders;
   }
   // Material-Weg (UNICORN-276): Die Listen folgen der Wahl. Namen auf dem Bildschirm nach HPM-2 B3; „digital“, „kauf“, „gemischt“ sind Namen im Code.
-  var WEG_NAMEN={digital:'Ganz digital', gemischt:'Gemischt', kauf:'Alles kaufen', papier:'Auf Papier'};
+  var WEG_NAMEN={digital:'Ganz digital', selbst:'Alles selbst machen', gemischt:'Gemischt', kauf:'Alles kaufen', papier:'Auf Papier'};
   var PAPIER_KURZ='Ohne Tablet. Ein Erwachsener liest vor, alle Blätter zum Ausdrucken.';
   function materialName(m){ return WEG_NAMEN[m]||''; }
   function passtArt(x, v){ return !x.nur || x.nur.indexOf(v)>=0 || (v==='b' && x.nur.indexOf('a')>=0); }
@@ -609,15 +628,33 @@
   // Je Station: läuft sie bei dieser Wahl mit gekauften Dingen (true) oder nur mit dem Tablet (false)?
   function materialKaufStationen(p, tour){
     var m=material(p, tour), n=(tour.stationen||[]).length, r=[], i;
-    for(i=0;i<n;i++) r.push(m==='kauf' || (m==='gemischt' && materialStation(p, tour, i)!=='digital'));
+    for(i=0;i<n;i++) r.push(m==='kauf' || m==='selbst' || (m==='gemischt' && materialStation(p, tour, i)!=='digital'));
     return r;
   }
   function gemischtStationen(tour){ var r=[]; ((((tour.material||{}).gemischt||{}).stationen)||[]).forEach(function(g, i){ r[g.s!=null ? g.s-1 : i]=g; }); return r; }
   function materialIds(p, tour){
     var m=material(p, tour), ids={};
     if(m==='kauf') (((tour.material.kauf||{}).utensilien)||[]).forEach(function(id){ ids[id]=1; });
-    if(m==='gemischt'){ var ks=materialKaufStationen(p, tour); gemischtStationen(tour).forEach(function(g, i){ if(g && ks[i]) (g.kauf||[]).forEach(function(id){ ids[id]=1; }); }); }
+    if(m==='gemischt'){ var je=materialJeVoll(p, tour); gemischtStationen(tour).forEach(function(g, i){ if(g && je[i]==='kauf') (g.kauf||[]).forEach(function(id){ ids[id]=1; }); }); }
     return ids;
+  }
+  // Dinge zum Selbermachen, die diese Wahl braucht: an einer Station mit „selbst“, und nicht schon für eine gekaufte Station bestellt
+  function selbstIds(p, tour){
+    var m=material(p, tour), r={}; if(!selbstDa(tour) || (m!=='selbst' && m!=='gemischt')) return r;
+    var ids=materialIds(p, tour), n=(tour.stationen||[]).length, w=[], i;
+    for(i=0;i<n;i++) w.push(stationWeg(p, tour, i));
+    tour.material.selbst.dinge.forEach(function(d){
+      if(!(d.s||[]).some(function(s){ return w[s-1]==='selbst'; })) return;
+      if((d.statt||[]).length && d.statt.every(function(u){ return ids[u]; })) return;
+      r[d.id]=1;
+    });
+    return r;
+  }
+  // Texte der Listen für Stationen zum Selbermachen: material.selbst.ersetzen {"Graue Box": "Grauer Bau aus Schuhkarton", …}, längste zuerst
+  function selbstText(tour, t){
+    var e=(((tour||{}).material||{}).selbst||{}).ersetzen; if(!e || t==null) return t;
+    var r=String(t); Object.keys(e).sort(function(a, b){ return b.length-a.length; }).forEach(function(k){ r=r.split(k).join('\u0000'+Object.keys(e).indexOf(k)+'\u0000'); });
+    return r.replace(/\u0000(\d+)\u0000/g, function(_, n){ return e[Object.keys(e)[+n]]; });
   }
   // „Packen“ je Wahl: Eine Zeile gehört zu Stationen, entweder als Feld „s“ ({x:'Malerband (Flur)', s:[2]}) oder im Text („(Station 2)“, „(Stationen 2 bis 6)“).
   // Sie bleibt, wenn eine ihrer Stationen mit gekauften Dingen läuft (mit „alle“: nur wenn alle). „{stationen}“ im Text nennt die Stationen, die bleiben.
@@ -664,18 +701,31 @@
     else vb.noetig=(gv.noetig||[]).filter(function(x){ return (x.u||[]).length && x.u.some(function(id){ return ids[id]; }); })   // Thema noch ohne „kauf.dinge“: gekaufte Dinge der Grundfassung, dazu „kauf.haus“
       .concat((K.haus||[]).filter(function(x){ return m==='kauf' || !digitaleStation(x.wofuer); }).map(function(x){ var c=kopie(x); c.haus=true; return c; }));
     vb.extras=[]; vb.basteln=Q.basteln||[];
-    function listenZeilen(l){ return (l||[]).filter(function(x){ return (!x.s && !x.ohne) || packZeile(x, ks)!=null; }); }
+    // „Alles selbst machen“ (UNICORN-359, HPM-2 F4): statt der gekauften Dinge die Dinge zum Selbermachen. Von zu Hause unter „Material“,
+    // Drucken und Basteln unter „Basteln und drucken“. In Pack- und Aufbau-Liste heißen die Dinge so wie das, was ihr macht (material.selbst.ersetzen).
+    var sid=selbstIds(p, tour), sl=selbstDa(tour) ? selbstDinge(p, tour).filter(function(d){ return sid[d.id]; }) : [], wj=[], ii;
+    for(ii=0; ii<ks.length; ii++) wj.push(stationWeg(p, tour, ii));
+    var mitSelbst=m==='selbst' || wj.indexOf('selbst')>=0;
+    if(sl.length){
+      vb.noetig=vb.noetig.concat(sl.filter(function(d){ return d.art==='haus'; }).map(function(d){ return {x:d.x, wofuer:d.wofuer, haus:true, nur:d.nur, selbst:d.id}; }));
+      vb.basteln=vb.basteln.concat(sl.filter(function(d){ return d.art!=='haus'; }).map(function(d){ return {x:d.x, min:d.minuten, noetig:true, wie:d.satz, braucht:d.art==='druck' ? 'Zum Drucken' : '', nur:d.nur, selbst:d.id}; }));
+    }
+    function selbstHier(st){ if(m==='selbst') return true; if(!mitSelbst || !st || !st.length) return false; var da=st.filter(function(n){ return ks[n-1]; }); return da.length>0 && da.every(function(n){ return wj[n-1]==='selbst'; }); }
+    function sZeile(x, st){ if(!mitSelbst || !selbstHier(st)) return x; if(x==null || typeof x!=='object') return selbstText(tour, x); var c=kopie(x); ['x','eins'].forEach(function(k){ if(c[k]!=null) c[k]=selbstText(tour, c[k]); }); return c; }
+    function sGruppen(l){ return mitSelbst ? (l||[]).map(function(g){ var c=kopie(g); c.items=(g.items||[]).map(function(x){ return sZeile(x, packStationen(x)); }); return c; }) : l; }
+    function listenZeilen(l, st){ return (l||[]).filter(function(x){ return (!x.s && !x.ohne) || packZeile(x, ks)!=null; }).map(function(x){ return sZeile(x, st || x.s); }); }
     if(Q.liste && m!=='digital'){ vb.liste={}; Object.keys(Q.liste).forEach(function(k){ var e=Q.liste[k]; vb.liste[k]={vorher:listenZeilen(e.vorher), mit:e.mit,
-      stationen:(e.stationen||[]).filter(function(s){ return ks[s.s-1]; }).map(function(s){ var c=kopie(s); c.d=listenZeilen(s.d); return c; })}; }); }
+      stationen:(e.stationen||[]).filter(function(s){ return ks[s.s-1]; }).map(function(s){ var c=kopie(s); c.d=listenZeilen(s.d, [s.s]); return c; })}; }); }
     else if(Q.liste) vb.liste=Q.liste;
     else if(m==='digital') vb.liste={a:{vorher:[], stationen:[], mit:[]}};
-    if(Q.packen){ vb.gemeinsam=packGruppen(Q.packen.gemeinsam, ks); vb.variante={}; Object.keys(Q.packen.variante||{}).forEach(function(k){ vb.variante[k]=packGruppen(Q.packen.variante[k], ks); }); }
+    if(Q.packen){ vb.gemeinsam=packGruppen(sGruppen(Q.packen.gemeinsam), ks); vb.variante={}; Object.keys(Q.packen.variante||{}).forEach(function(k){ vb.variante[k]=packGruppen(sGruppen(Q.packen.variante[k]), ks); }); }
     else if(m==='digital'){ vb.gemeinsam=[]; vb.variante={}; }
     tour.vorbereitung=vb;
     if(Q.gaben) tour.gaben=Q.gaben;
     // „Gemischt“ (UNICORN-311): Was es an einer Station ohne Kauf nicht gibt, steht auch nicht unter „Was die Kinder bekommen“. Zum Schluss gilt die Wahl der letzten Station.
     if(m==='gemischt') tour.gaben=(tour.gaben||[]).filter(function(x){ return ks[x.i==='start' ? 0 : x.i==='ende' ? ks.length-1 : x.i]; })
       .concat(ks[ks.length-1] ? [] : (D.gaben||[]).filter(function(x){ return x.i==='ende'; }));
+    if(mitSelbst) tour.gaben=(tour.gaben||[]).map(function(x){ var i=x.i==='start' ? 0 : x.i==='ende' ? ks.length-1 : x.i; if(!selbstHier([i+1])) return x; var c=kopie(x); c.was=selbstText(tour, c.was); c.wie=selbstText(tour, c.wie); return c; });
     return tour;
   }
   // „Auf Papier“ (UNICORN-349): nichts kaufen, nichts aufbauen. Von zu Hause kommt, was „Ganz digital“ nennt, ohne das Tablet,
@@ -694,25 +744,37 @@
   }
   // „Gemischt“ je Station ausgefüllt: gespeicherte Wahl, sonst der Vorschlag des Themas (gemischt.stationen[].vor), sonst „kauf“. Ohne Ding zum Kaufen: „digital“.
   function materialJeVoll(p, tour){
-    var G=gemischtStationen(tour), je=(p && p.materialJe)||{}, r={}, i, n=(tour.stationen||[]).length;
-    for(i=0;i<n;i++){ var g=G[i]||{}, w=je[i]; r[i]=!(g.kauf||[]).length ? 'digital' : w==='digital' ? 'digital' : (w==='kauf' || w==='echt') ? 'kauf' : g.vor==='digital' ? 'digital' : 'kauf'; }
+    var G=gemischtStationen(tour), je=(p && p.materialJe)||{}, r={}, i, n=(tour.stationen||[]).length, S=selbstStationen(tour);
+    for(i=0;i<n;i++){ var g=G[i]||{}, w=je[i]; r[i]=!(g.kauf||[]).length ? 'digital' : w==='digital' ? 'digital' : w==='selbst' && S[i+1] ? 'selbst' : (w==='kauf' || w==='echt' || w==='selbst') ? 'kauf' : g.vor==='digital' ? 'digital' : 'kauf'; }
     return r;
   }
   function mitWahl(p, m, je){ var q=kopie(p); q.material=m; if(je) q.materialJe=je; return q; }
   function preisVon(x){ return x.zuHause ? 0 : x.summe!=null ? x.summe : x.schaetz!=null ? x.schaetz : null; }
-  // Die drei Karten der Wahl (HPM-2 F3): Reihenfolge fest, Preis für die eingestellte Kinderzahl aus derselben Rechnung wie die Material-Liste (UNICORN-131)
+  // Die Karten der Wahl (HPM-2 F3, UNICORN-359): Reihenfolge fest („Ganz digital“, „Alles selbst machen“, „Gemischt“, „Alles kaufen“, dann „Auf Papier“).
+  // Preis für die eingestellte Kinderzahl aus derselben Rechnung wie die Material-Liste (UNICORN-131), Minuten fürs Vorbereiten aus dem Plan (aufgaben, a.min).
+  function wegMinuten(p, tour, w){
+    var q=mitWahl(p, w, w==='gemischt' ? materialJeVoll(p, tour) : null), von=0, bis=0;
+    if(!q.datum) q.datum='2027-06-12'; if(!q.erledigt) q.erledigt={}; if(!q.einkauf) q.einkauf={};   // Minuten hängen nicht vom Tag ab
+    try{ aufgaben(q, tour, null).forEach(function(a){ if(a.min){ von+=a.min[0]; bis+=a.min[1]; } }); }catch(e){ return null; }   // ohne Browser-Umgebung (z. B. Preis-Prüfliste): keine Minuten
+    return [von, bis];
+  }
+  function zeitText(m){ if(!m) return ''; return 'ca. '+(m[0]===m[1] ? m[0] : m[0]+' bis '+m[1])+' Min. vorbereiten'; }
   function materialWege(p, tour){
     if(!materialAn(tour)) return [];
-    var jetzt=material(p, tour), r=['digital','gemischt','kauf'].concat(papierDa(tour) || jetzt==='papier' ? ['papier'] : []).map(function(id){
-      var q=mitWahl(p, id, id==='gemischt' ? materialJeVoll(p, tour) : null), ek=einkauf(q, tour).filter(function(x){ return !x.zuHause; }), s=0, offen=0;
+    var jetzt=material(p, tour), ids=['digital'].concat(selbstDa(tour) ? ['selbst'] : [], ['gemischt','kauf'], papierDa(tour) || jetzt==='papier' ? ['papier'] : []);
+    var r=ids.map(function(id){
+      var q=mitWahl(p, id, id==='gemischt' ? materialJeVoll(p, tour) : null), ek=einkauf(q, tour).filter(function(x){ return !x.zuHause; }), s=0, offen=0, mi=wegMinuten(p, tour, id);
       ek.forEach(function(x){ var e=preisVon(x); if(e==null) offen++; else s+=e; });
-      return {id:id, name:WEG_NAMEN[id], kurz:(tour.material[id]||{}).kurz||(id==='papier' ? PAPIER_KURZ : ''), gruppe:id==='papier' ? 'ohne' : 'mit', an:jetzt===id, summe:s, artikel:ek.length, ohnePreis:offen,
-        preis:!ek.length ? '0 €' : s>0 ? 'ab '+Math.round(s)+' €' : 'Preis folgt'};
+      var kurz=(tour.material[id]||{}).kurz||(id==='papier' ? PAPIER_KURZ : '');
+      if(id==='gemischt' && selbstDa(tour)) kurz=kurz.replace('Kaufen oder Digital', 'Kaufen, Selbst machen oder Digital');   // dritte Möglichkeit je Station (UNICORN-359)
+      return {id:id, name:WEG_NAMEN[id], kurz:kurz, gruppe:id==='papier' ? 'ohne' : 'mit', an:jetzt===id, summe:s, artikel:ek.length, ohnePreis:offen,
+        preis:!ek.length ? '0 €' : s>0 ? 'ab '+Math.round(s)+' €' : 'Preis folgt', min:mi, zeit:zeitText(mi)};
     });
     // „Gemischt“ kostet so viel wie „Alles kaufen“, solange jede Station auf „Kaufen“ steht. Dann zeigt die Karte die Spanne (UNICORN-293):
     // kleinster Preis = alles digital, größter = alles kaufen. Sobald eine Station anders gewählt ist, steht dort wieder der genaue Preis.
-    var von=Math.round(r[0].summe), mitte=Math.round(r[1].summe), bis=Math.round(r[2].summe);
-    if(bis>0 && mitte===bis && von<bis && !r[1].ohnePreis && !r[2].ohnePreis){ r[1].preis=von+' bis '+bis+' €'; r[1].spanne=[von, bis]; }
+    var w=function(id){ return r.filter(function(x){ return x.id===id; })[0]; }, D=w('digital'), G=w('gemischt'), K=w('kauf');
+    var von=Math.round(D.summe), mitte=Math.round(G.summe), bis=Math.round(K.summe);
+    if(bis>0 && mitte===bis && von<bis && !G.ohnePreis && !K.ohnePreis){ G.preis=von+' bis '+bis+' €'; G.spanne=[von, bis]; }
     materialListen(p, tour);
     return r;
   }
@@ -725,23 +787,11 @@
       var r=kopie(x); r.x=String(x.x||'').replace(/\{kinder\}/g, n); r.minuten=(x.min||0)+(x.minJeKind||0)*n; return r;
     });
   }
-  // Kosten und Minuten fürs Vorbereiten je Weg, an einer Stelle (HPM-2 F6). Vorarbeit für die Karten der Wahl (UNICORN-359).
-  //   euro: was das Material kostet (wie die Karten in materialWege), min: [von, bis] Minuten aller Schritte vor der Party (wie der Steckbrief).
-  //   „selbst“: nichts kaufen, Schritte wie „Alles kaufen“ (gleiches Spiel), dazu die Minuten zum Drucken und Basteln aus selbstDinge.
+  // Kosten und Minuten fürs Vorbereiten je Weg, an einer Stelle (HPM-2 F6): Karten der Wahl, Steckbrief und Landingpage lesen hier.
+  //   euro: was das Material kostet (wie die Karten), min: [von, bis] Minuten aller Schritte vor der Party (wie der Plan).
+  //   „selbst“: nichts kaufen, das Drucken und Basteln aus selbstDinge steht im Schritt „Basteln und drucken“.
   function wegZahlen(p, tour){
-    if(!materialAn(tour)) return {};
-    var r={}, wege=materialWege(p, tour);
-    function minuten(w){
-      var q=kopie(p); q.material=w; if(w==='gemischt') q.materialJe=materialJeVoll(p, tour);
-      var von=0, bis=0; aufgaben(q, tour, null).forEach(function(a){ if(a.min){ von+=a.min[0]; bis+=a.min[1]; } }); return [von, bis];
-    }
-    wege.forEach(function(w){ r[w.id]={euro:Math.round(w.summe), min:minuten(w.id)}; });
-    if(tour.material.selbst && r.kauf){
-      var extra=0; selbstDinge(p, tour).forEach(function(x){ extra+=x.minuten; });
-      extra=Math.round(extra/5)*5;
-      r.selbst={euro:0, min:[r.kauf.min[0]+extra, r.kauf.min[1]+extra]};
-    }
-    materialListen(p, tour);
+    var r={}; materialWege(p, tour).forEach(function(w){ r[w.id]={euro:Math.round(w.summe), min:w.min ? w.min.slice() : null}; });
     return r;
   }
   // Gruppen der Wahl (HPM-2 F3): „Mit Tablet“ und „Ohne Tablet“. Ohne Weg auf Papier nur eine Gruppe ohne Titel.
@@ -752,14 +802,21 @@
   // „Gemischt“: je Station das Ding und was „Kaufen“ dort kostet. Die Summe der gekauften Stationen ist der Preis der Karte; an einer digitalen Station steht, was „Kaufen“ dazu kostet.
   function materialStationen(p, tour){
     if(!materialAn(tour)) return [];
-    var G=gemischtStationen(tour), je=materialJeVoll(p, tour), art={};
+    var G=gemischtStationen(tour), je=materialJeVoll(p, tour), art={}, SD=selbstDinge(p, tour);
     einkauf(mitWahl(p, 'kauf'), tour).forEach(function(x){ art[x.id]=x; });
     var r=(tour.stationen||[]).map(function(st, i){
       var ids=((G[i]||{}).kauf||[]).filter(function(id){ return art[id]; }), sonst={}, plus=0, offen=0;
       G.forEach(function(g, j){ if(g && j!==i && je[j]==='kauf' && (j<i || je[i]!=='kauf')) (g.kauf||[]).forEach(function(id){ sonst[id]=1; }); });   // geteiltes Ding zählt bei der ersten gekauften Station
       ids.forEach(function(id){ if(sonst[id]) return; var e=preisVon(art[id]); if(e==null) offen++; else plus+=e; });
+      // „Selbst machen“ (UNICORN-359): Minuten der Dinge an dieser Station; ein Ding für mehrere Stationen zählt bei der ersten, die selbst macht
+      var sd=SD.filter(function(d){ return (d.s||[]).indexOf(i+1)>=0; }), sMin=0;
+      var sDort=0; sd.forEach(function(d){ if((d.s||[]).some(function(n){ return n-1!==i && je[n-1]==='selbst' && (n-1<i || je[i]!=='selbst'); })){ sDort++; return; } sMin+=d.minuten; });
+      var mit=ids.length>0 && sd.length>0;
       return {i:i, s:i+1, name:st.name||'', wahl:je[i], waehlbar:ids.length>0, dinge:ids.map(function(id){ return String(art[id].name).replace(/\s*\(.*\)$/, ''); }), plus:plus, ohnePreis:offen,
-        preis:!ids.length ? '' : plus>0 ? Math.round(plus)+' €' : offen ? 'Preis folgt' : 'schon dabei'};
+        preis:!ids.length ? '' : plus>0 ? Math.round(plus)+' €' : offen ? 'Preis folgt' : 'schon dabei',
+        selbst:mit, selbstMin:sMin, selbstDinge:sd.map(function(d){ return d.x; }),
+        wahlen:!ids.length ? [] : [{id:'kauf', name:'Kaufen', wert:!ids.length ? '' : plus>0 ? Math.round(plus)+' €' : offen ? 'Preis folgt' : 'schon dabei'}]
+          .concat(mit ? [{id:'selbst', name:'Selbst machen', wert:sMin>0 ? sMin+' Min.' : sDort===sd.length ? 'schon dabei' : 'von zu Hause'}] : [], [{id:'digital', name:'Digital', wert:'0 €'}])};
     });
     materialListen(p, tour);
     return r;
@@ -777,6 +834,7 @@
     if(weg.length) l.push('Fällt weg: '+weg.join(', '));
     if(a.b && !n.b && n.m!=='papier') l.push('Zu basteln gibt es nichts mehr.');
     var ohneKauf=function(m){ return m==='digital' || m==='papier'; };
+    if(n.m==='selbst' && a.m!=='selbst') l.push('Ihr kauft nichts. Was ihr druckt und bastelt, steht unter „Basteln und drucken“.');
     if(ohneKauf(n.m) && !ohneKauf(a.m)) l.push('Der Schritt „Material besorgen“ entfällt.');
     if(ohneKauf(a.m) && !ohneKauf(n.m)) l.push('Der Schritt „Material besorgen“ kommt dazu.');
     if(n.m==='papier' && a.m!=='papier') l.push('Das Tablet braucht ihr nicht. Die Blätter druckt ihr unter „Basteln und drucken“.');
@@ -892,5 +950,5 @@
     var id='z'+form.charAt(0)+(++zeichenNr);
     return '<svg class="zeichen form-'+form+(klasse?' '+klasse:'')+'" viewBox="0 0 236 132" aria-hidden="true" data-teile="'+teile.length+'" data-an="'+teile.filter(function(t){ return t.an; }).length+'">'+ZEICHEN[form](teile, id)+'</svg>';
   }
-  root.Party={zeichen:zeichen, zeichenForm:zeichenForm, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  root.Party={zeichen:zeichen, zeichenForm:zeichenForm, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
 })(this);
