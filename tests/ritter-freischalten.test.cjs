@@ -29,7 +29,7 @@ Object.assign(eintrag, FREIGABE);
   ok(!fremd, 'Detailseite: nichts vom Einhorn'+(fremd ? ' („'+fremd[0]+'“)' : ''));
   ok(/Eure nächste Tour\s+Der Drache ohne Feuer/.test(t), 'Detailseite: „Eure nächste Tour“ bietet den Drachen an, nicht das Einhorn');
   ok(!/Alles in einer Box/.test(t), 'Detailseite: keine Box, solange es für den Drachen keine gibt');
-  ok(/Hörprobe: Drache Dodo stellt sich vor/.test(t) && /16 Sek\./.test(t), 'Detailseite: Hörprobe von Dodo mit ihrer Länge');
+  ok(/Trailer: Drache Dodo stellt sich vor/.test(t) && /45 Sek\./.test(t), 'Detailseite: Trailer von Dodo mit seiner Länge (UNICORN-403, statt Hörprobe)');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Detailseite: nichts ragt am Handy seitlich heraus');
   const dauer=await p.evaluate(u=>new Promise(r=>{ const a=new Audio(u); a.onloadedmetadata=()=>r(a.duration); a.onerror=()=>r(0); }), FREIGABE.hoerprobe);
   ok(Math.floor(dauer)===FREIGABE.hoerprobeSek, 'Hörprobe lädt und ist '+FREIGABE.hoerprobeSek+' Sekunden lang ('+dauer.toFixed(1)+')');
