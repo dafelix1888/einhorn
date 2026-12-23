@@ -444,7 +444,7 @@
   function blaetter(tour, papier, opt){
     opt=opt||{};
     var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}};
-    if(opt.teil==='selbst') return ((papier.selbst||{}).blaetter||[]).map(function(v){ return vorlageBlatt(v, k); }).concat(bogenBlaetter(k));   // „Zum Selbermachen“ (UNICORN-368)
+    if(opt.teil==='selbst') return ((papier.selbst||{}).blaetter||[]).map(function(v){ return vorlageBlatt(v, k); }).concat(papier.boegen ? bogenBlaetter(k) : []);   // „Zum Selbermachen“ (UNICORN-368); Bögen nur, wo es sie gibt (Einhorn, UNICORN-370)
     return teile(papier).reduce(function(l, t){ return l.concat(BAU[t.id](k)); }, []);
   }
   // Gedruckter Text eines Blatts, ohne Auszeichnung (für die Prüfung: kein Tablet-Wort auf Papier)
