@@ -271,6 +271,11 @@ a.fp:hover{background:var(--hover);color:var(--text)}
 .buehne .voll{min-height:48px;display:inline-flex;align-items:center}
 .probeknopf{width:48px;height:48px;border-radius:50%;border:1.5px solid #E2DAF2;background:none;display:grid;place-items:center;flex:0 0 auto}
 .probeknopf svg{width:20px;height:20px}
+/* Trailer (UNICORN-357, HPM-2 A10): hochkant über allem, ein Tipp schließt ihn. Fest positioniert, verschiebt beim Laden nichts (E3). */
+#trailer-fenster{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;border:0;padding:0;margin:0;width:100%;height:100%;cursor:pointer}
+#trailer-fenster[hidden]{display:none}
+#trailer-fenster video{display:block;height:100%;max-height:100dvh;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:#000}
+#trailer-fenster .zu-hinweis{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));min-height:44px;padding:0 16px;border-radius:999px;display:flex;align-items:center;font:600 15px/1 var(--schrift);color:#fff;background:rgba(0,0,0,.55);pointer-events:none}
 .buehne .klein0{color:#E2DAF2;font-size:.85rem}
 .reihe-bald h2{font-size:1.15rem;margin:6px 0 12px}
 .reihe-bald .band{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
@@ -577,7 +582,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     var t=THEMEN.filter(verfuegbar).filter(hatTour)[0];
     if(t && tp){
       h+='<section class="reihe-bald"><h2>'+(tp.id===t.id?'Euer Abenteuer':'Jetzt spielbar')+'</h2><div class="kompakt" data-welt="'+t.id+'"><a href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt=""><span style="min-width:0"><b>'+esc(t.titel)+'</b><span>'+esc(t.untertitel)+'</span><span>'+esc(t.alter)+' · '+esc(t.dauer||'')+'</span>'+onStand(t)+'</span></a>'+
-        (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button>':'')+'</div></section>';
+        (t.trailer||t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="'+probeName(t)+'">'+PLAY+'</button>':'')+'</div></section>';
     } else if(t){
       var pa2=party(t.id), tour=TOUR[t.id]||{};
       // kompakt (UNICORN-128): nimmt nicht mehr den ganzen Bildschirm ein; „Jetzt spielbar · 1 Abenteuer“ und „Bald“ direkt darunter zeigen, dass es das eine ist
@@ -586,7 +591,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
         '<section class="buehne" data-welt="'+t.id+'" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
         (t.preis?'<span class="frei'+(preisKlasse(t)===' vorerst'?' vorerst':'')+'">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
         '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+(pa2 && geschafft(t) ? '#/abenteuer/'+t.id : ziel(t.id))+'">'+(pa2 ? (geschafft(t) ? 'Mehr erfahren' : 'Zur Party') : 'Party planen')+'</a>'+
-        (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, '+(t.hoerprobeSek||21)+' Sek.</span>':'')+'</div></div></section>'+
+        (t.trailer||t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="'+probeName(t)+'">'+PLAY+'</button><span class="klein0">'+(t.trailer?'Trailer, '+(t.trailerSek||40):'Hörprobe, '+(t.hoerprobeSek||21))+' Sek.</span>':'')+'</div></div></section>'+
         '<div class="fp-karte solo">'+fahrplan(t)+'</div>';
     }
     // Weitere spielbare Abenteuer (Wichtel, UNICORN-183) kompakt darunter, mit Stand; ein Tipp führt hinein.
@@ -663,7 +668,8 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
       '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
       (tour?(wegeDa && !ohneWahl?'':'<span class="fakt">ca. 90 min Vorbereitung</span>')+'<span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
-      (t.hoerprobe?'<div class="probe"><img src="'+t.cover+'" alt=""><div><b>Hörprobe: '+esc(t.held)+' stellt sich vor</b><span>Der Anfang der Geschichte · '+(t.hoerprobeSek||21)+' Sek.</span></div><button class="gross klein" id="probe" aria-label="Hörprobe abspielen">'+PLAY+'</button></div>':'')+
+      (t.trailer?'<div class="probe"><img src="'+t.cover+'" alt=""><div><b>Trailer: '+esc(t.held)+' stellt sich vor</b><span>Geschichte, Aufwand und Wege · '+(t.trailerSek||40)+' Sek.</span></div><button class="gross klein" id="probe" aria-label="'+probeName(t)+'">'+PLAY+'</button></div>':
+       t.hoerprobe?'<div class="probe"><img src="'+t.cover+'" alt=""><div><b>Hörprobe: '+esc(t.held)+' stellt sich vor</b><span>Der Anfang der Geschichte · '+(t.hoerprobeSek||21)+' Sek.</span></div><button class="gross klein" id="probe" aria-label="Hörprobe abspielen">'+PLAY+'</button></div>':'')+
       '</section>';
     if(tour){
       var plan0=tour.zeitplan.stationen;
@@ -731,16 +737,55 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     b=e.target.closest('[data-merken]'); if(b){ var id=b.getAttribute('data-merken'), l=merkliste(), i=l.indexOf(id); if(i>=0) l.splice(i,1); else l.push(id); try{ localStorage.setItem(MERK, JSON.stringify(l)); }catch(x){} zeigen(); return; }
     if(e.target.closest('#mehr')){ var inf=$('info'), zu=inf.classList.toggle('zu'); e.target.closest('#mehr').textContent=zu?'… Mehr anzeigen':'Weniger anzeigen'; return; }
     b=e.target.closest('#probe,[data-probe]'); if(b){ var a=$('ton'), t=thema(b.getAttribute('data-probe')||(location.hash.match(/abenteuer\/([a-z0-9-]+)/)||[])[1]);
-      if(!a.paused){ a.pause(); return; }
-      if(a.getAttribute('data-id')!==t.id){ a.src=t.hoerprobe; a.setAttribute('data-id', t.id); }
-      a.play()['catch'](function(){}); return; }
+      if(t.trailer){ a.pause(); Trailer.zeigen(t, b); return; }
+      hoeren(t); return; }
   });
-  function probeKnoepfe(svg, label){ [].forEach.call(document.querySelectorAll('#probe,[data-probe]'), function(b){ b.innerHTML=svg; b.setAttribute('aria-label', label); }); }
+  function hoeren(t){ var a=$('ton'); if(!t.hoerprobe) return;
+    if(!a.paused){ a.pause(); return; }
+    if(a.getAttribute('data-id')!==t.id){ a.src=t.hoerprobe; a.setAttribute('data-id', t.id); }
+    a.play()['catch'](function(){}); }
+  function probeName(t){ return t.trailer ? 'Trailer ansehen' : 'Hörprobe abspielen'; }
+  // Trailer (UNICORN-357, HPM-2 A10): hochkant über allem. Ein Tipp (oder das Ende) schließt ihn, danach steht der Hauptknopf des
+  // Abenteuers im Blick und hat den Fokus. Fehlt die Datei, spielt die Hörprobe, ohne Fehlermeldung.
+  // Messen wie beim Wichtel-Trailer (UNICORN-231): gestartet, 25/50/75 %, zu Ende; mit thema und ort 'app'.
+  var Trailer=(function(){
+    var f=null, v=null, t=null, von=null, gemeldet={};
+    function track(n, p){ p.thema=t.id; p.ort='app'; if(window.marketer && window.marketer.track){ try{ window.marketer.track(n, p); }catch(e){} } }
+    function bauen(){
+      f=document.createElement('div'); f.id='trailer-fenster'; f.hidden=true; f.setAttribute('role','dialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-label','Trailer');
+      f.innerHTML='<video playsinline preload="none"></video><span class="zu-hinweis">Tippen zum Schließen</span>'; document.body.appendChild(f); v=f.querySelector('video');
+      f.addEventListener('click', zu);
+      document.addEventListener('keydown', function(e){ if(!f.hidden && (e.key==='Escape' || e.key==='Enter' || e.key===' ')){ e.preventDefault(); zu(); } });
+      v.addEventListener('play', function(){ if(v.currentTime<0.5){ gemeldet={}; track('trailer_started', {}); } });
+      v.addEventListener('timeupdate', function(){ var d=v.duration; if(!d || !isFinite(d)) return; [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s && !gemeldet[s]){ gemeldet[s]=true; track('trailer_progress', {prozent:s}); } }); });
+      v.addEventListener('ended', function(){ track('trailer_completed', {}); zu(); });
+      v.addEventListener('error', function(){ var x=t; zu(true); if(x) hoeren(x); });
+    }
+    function zeigen(thema, knopf){
+      if(!f) bauen(); t=thema; von=knopf;
+      v.setAttribute('aria-label', 'Trailer: '+thema.held+' stellt sich vor'); if(thema.trailerBild) v.poster=thema.trailerBild;
+      if(v.getAttribute('data-id')!==thema.id){ v.src=thema.trailer; v.setAttribute('data-id', thema.id); }
+      else v.currentTime=0;
+      f.hidden=false; document.documentElement.style.overflow='hidden';
+      var p=v.play(); if(p && p['catch']) p['catch'](function(){});
+      try{ f.focus(); }catch(e){}
+    }
+    function zu(still){
+      if(!f || f.hidden) return; v.pause(); f.hidden=true; document.documentElement.style.overflow='';
+      if(still===true) return;
+      // Hauptknopf: auf der Seite des Abenteuers der große Knopf, in der Übersicht der Knopf der Karte
+      var k=document.querySelector('#haupt .aktion a.gross') || (von && von.closest('section') && von.closest('section').querySelector('a.voll, a[href^="#/abenteuer/"]'));
+      if(k){ try{ k.scrollIntoView({block:'center'}); k.focus({preventScroll:true}); }catch(e){} }
+    }
+    return {zeigen:zeigen, zu:zu};
+  })();
+  window.Trailer=Trailer;
+  function probeKnoepfe(svg, label){ [].forEach.call(document.querySelectorAll('#probe,[data-probe]'), function(b){ var t=thema(b.getAttribute('data-probe')||(location.hash.match(/abenteuer\/([a-z0-9-]+)/)||[])[1]); if(t && t.trailer) return; b.innerHTML=svg; b.setAttribute('aria-label', label); }); }
   $('ton').addEventListener('play', function(){ probeKnoepfe(PAUSE, 'Hörprobe anhalten'); if(window.marketer) window.marketer.track('hoerprobe_played', {thema:$('ton').getAttribute('data-id')}); });   // Marketer, Name nicht ändern
   $('ton').addEventListener('pause', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('ton').addEventListener('ended', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('suche').addEventListener('input', function(){ suche=this.value.trim().toLowerCase(); if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/'; else startZeigen(); });
-  window.addEventListener('hashchange', function(){ $('ton').pause(); zeigen(); });
+  window.addEventListener('hashchange', function(){ $('ton').pause(); Trailer.zu(true); zeigen(); });
   // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). „Mein Bereich“ (UNICORN-28) öffnet hier mit dem Thema der eigenen Party.
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
   if(window.Kopf) Kopf.thema=meinThema;
