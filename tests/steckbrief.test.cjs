@@ -22,9 +22,6 @@ const AUSNAHMEN=[
 // Zeilen, deren neue Zahlen bei Marketer bestellt sind (Ticket): Gilt nur, solange die Seite genau die alten Zahlen zeigt.
 // Hat Marketer die Seite geliefert und die Zahlen stimmen, die Zeile hier löschen.
 const WARTET=[
-  {seite:'app/landing.html', zeile:'aufwand', ticket:'MAR-156', alt:[3,30,40,90]},   // „Alles selbst machen“ (UNICORN-359)
-  {seite:'piraten/index.html', zeile:'aufwand', ticket:'MAR-156', alt:[3,30,40,90]},
-  {seite:'dino/index.html', zeile:'aufwand', ticket:'MAR-156', alt:[3,30,40,90]},
 ];
 const themen=J('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar');
 const brief={};
