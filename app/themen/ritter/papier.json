@@ -28,7 +28,9 @@
   "sw": "Zutaten, Bildkarten und Taler kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht auf jeder Zutat."
  },
  "farben": {
-  "--ink": "#241A3D"
+  "--ink": "#241A3D",
+  "--gold-a": "#F2B90F",
+  "--flamme": "#F97316"
  },
  "karte": {
   "name": "Schatzkarte",
@@ -819,5 +821,33 @@
   ],
   "blick": "Die Stationen",
   "spalteTeile": "Zutaten"
+ },
+ "selbst": {
+  "hinweis": "Druckvorlagen für „Alles selbst machen“ (UNICORN-360): papier.html?thema=ritter&teil=selbst druckt dieses Blatt und dazu die Teile aus „wieder“ (Zutaten und Goldtaler von oben). Welches Ding sie ersetzen, steht in tour.json unter material.selbst.dinge („vorlage“).",
+  "name": "Zum Selbermachen",
+  "kurz": "Für „Alles selbst machen“: Ritter-Sticker, sechs Zutaten und Goldtaler zum Ausdrucken.",
+  "wieder": [
+   "zutaten",
+   "taler"
+  ],
+  "blaetter": [
+   {
+    "id": "sticker",
+    "name": "Ritter-Sticker",
+    "titel": "Ritter-Sticker",
+    "unter": [
+     "Schneidet jedes Wappen aus. Nach dem Ritterschlag bekommt jedes Kind eins.",
+     "Mit einem Stück Klebeband hält es auf der Jacke. Ein Blatt reicht für 12 Kinder."
+    ],
+    "bilder": [
+     {
+      "svg": "<svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Ritter-Sticker\"><path d=\"M100 14 L170 36 V98 C170 144 140 172 100 188 C60 172 30 144 30 98 V36 Z\" fill=\"#fff\" stroke=\"var(--ink)\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M100 30 L156 47 V98 C156 134 132 158 100 172 C68 158 44 134 44 98 V47 Z\" fill=\"none\" stroke=\"var(--gold-a)\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M100 52 C76 82 70 100 78.400 118.600 C85.600 135.400 114.400 135.400 121.600 118.600 C128.800 101.800 120.400 85 112 75.400 C109.600 88.600 104.800 93.400 100 94.600 C103.600 79 103.600 64.600 100 52 Z\" fill=\"var(--flamme)\" stroke=\"var(--ink)\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>"
+     }
+    ],
+    "spalten": 3,
+    "zeilen": 4,
+    "jeBlatt": 12
+   }
+  ]
  }
 }

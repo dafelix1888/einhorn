@@ -234,7 +234,8 @@
    { "x": "Blaues Handtuch", "haus": true, "wofuer": "Station 2 drinnen: der Graben im Flur", "notfalls": "Ein Schal oder eine Jacke.", "nur": ["c"] },
    { "x": "Seifenblasen", "wofuer": "Station 7: Dodo spuckt Seifenblasen statt Feuer", "notfalls": "Ohne Seifenblasen: Die Kinder fangen Blasen aus Luft.", "u": ["u3"] },
    { "x": "Goldtaler aus Schokolade", "wofuer": "Station 7: der Schatz, für jedes Kind ein paar", "notfalls": "Kekse oder kleine Süßigkeiten in einer Dose.", "u": ["u4"] },
-   { "x": "Decke oder Laub über dem Schatz", "haus": true, "wofuer": "Station 7: das Versteck", "notfalls": "Eine Jacke." },
+   { "x": "Decke oder Laub über dem Schatz", "haus": true, "wofuer": "Station 7: das Versteck", "notfalls": "Eine Jacke.", "nur": ["a", "b"] },
+   { "x": "Decke über dem Schatz", "haus": true, "wofuer": "Station 7: das Versteck", "notfalls": "Eine Jacke.", "nur": ["c"] },
    { "x": "Ein Erwachsener als Vorausgeher", "wofuer": "Legt die Zutaten und baut die Stationen 2 bis 7 auf, bevor die Kinder kommen", "notfalls": "Vor der Party selbst auslegen." }
   ],
   "extras": [
@@ -270,7 +271,7 @@
      { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [ { "x": "Zutat 4 (rot) verstecken", "ding": "6 bunte Zutaten" } ] },
      { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 5 (grün) an den Landeplatz legen", "ding": "6 bunte Zutaten" } ] },
      { "s": 6, "ort": "Ruhiges Zimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 6 (orange) ans Ende des Schleichwegs legen", "ding": "6 bunte Zutaten" } ] },
-     { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke darüber", "ding": "Decke oder Laub über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
+     { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke darüber", "ding": "Decke über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
     ],
     "mit": [ { "x": "Kochtopf als Kessel", "ding": "Kochtopf als Kessel" }, { "x": "Kochlöffel", "ding": "Kochlöffel" }, { "x": "Powerbank fürs Tablet", "ding": "Powerbank fürs Tablet" } ]
    }
@@ -415,7 +416,8 @@
     { "x": "Kochlöffel", "wofuer": "Station 1 und 7" },
     { "x": "Kochtopf als Kessel", "wofuer": "Alle Stationen" },
     { "x": "Blaues Handtuch", "wofuer": "Station 2 drinnen", "nur": ["c"] },
-    { "x": "Decke oder Laub über dem Schatz", "wofuer": "Station 7: das Versteck" }
+    { "x": "Decke oder Laub über dem Schatz", "wofuer": "Station 7: das Versteck", "nur": ["a", "b"] },
+    { "x": "Decke über dem Schatz", "wofuer": "Station 7: das Versteck", "nur": ["c"] }
    ],
    "basteln": [],
    "spiel": {},
@@ -430,7 +432,8 @@
     { "x": "Blaues Handtuch", "wofuer": "Station 2 drinnen: der Graben im Flur", "haus": true, "nur": ["c"] },
     { "x": "Seifenblasen", "wofuer": "Station 7: Dodo spuckt Seifenblasen statt Feuer", "u": ["u3"] },
     { "x": "Goldtaler aus Schokolade", "wofuer": "Station 7: der Schatz, für jedes Kind ein paar", "u": ["u4"] },
-    { "x": "Decke oder Laub über dem Schatz", "wofuer": "Station 7: das Versteck", "haus": true }
+    { "x": "Decke oder Laub über dem Schatz", "wofuer": "Station 7: das Versteck", "haus": true, "nur": ["a", "b"] },
+    { "x": "Decke über dem Schatz", "wofuer": "Station 7: das Versteck", "haus": true, "nur": ["c"] }
    ],
    "packen": {
     "gemeinsam": [
@@ -465,13 +468,28 @@
       { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [ { "x": "Zutat 4 (rot) verstecken", "ding": "6 bunte Zutaten" } ] },
       { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 5 (grün) an den Landeplatz legen", "ding": "6 bunte Zutaten" } ] },
       { "s": 6, "ort": "Ruhiges Zimmer", "wer": "Vorausgeher", "d": [ { "x": "Zutat 6 (orange) ans Ende des Schleichwegs legen", "ding": "6 bunte Zutaten" } ] },
-      { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke darüber", "ding": "Decke oder Laub über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
+      { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [ { "x": "Goldtaler verstecken", "ding": "Goldtaler aus Schokolade" }, { "x": "Decke darüber", "ding": "Decke über dem Schatz" }, { "x": "Seifenblasen, die Gruppe bringt sie mit", "ding": "Seifenblasen" } ] }
      ],
      "mit": [ { "x": "Kochtopf als Kessel", "ding": "Kochtopf als Kessel" }, { "x": "Kochlöffel", "ding": "Kochlöffel" }, { "x": "Powerbank fürs Tablet" } ]
     }
    },
    "gaben": [ { "i": 0, "was": "Ritter-Sticker", "wie": "Nach dem Ritterschlag, auf die Jacke.", "art": "Abzeichen" }, { "i": "ende", "was": "Goldtaler aus Schokolade", "wie": "Am letzten Ort suchen. Für jedes Kind ein paar.", "art": "Schatz" } ],
    "braucht": { "a": "Alles kommt fertig, ihr legt nur aus: Ritter-Sticker, Kreide, sechs bunte Zutaten, Seifenblasen und Goldtaler. Von zu Hause: ein Kochtopf, ein Kochlöffel und eine Decke. Dazu ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "c": "Alles kommt fertig, ihr legt nur aus: Ritter-Sticker, sechs bunte Zutaten, Seifenblasen und Goldtaler. Von zu Hause: ein Kochtopf, ein Kochlöffel, ein blaues Handtuch und eine Decke. Dazu ein Vorausgeher" }
+  },
+  "selbst": {
+   "hinweis": "„Alles selbst machen“ (UNICORN-360, HPM-2 F1, F2, F6; Form aus UNICORN-368): nichts kaufen, jedes Ding von „Alles kaufen“ wird gedruckt oder kommt von zu Hause. Texte, Aufgaben und Sprecher der Fassung „kauf“ („fassung“). Druckvorlagen in papier.json „selbst“: eigenes Blatt „Ritter-Sticker“, dazu Zutaten und Goldtaler aus der Schatzsuche auf Papier („wieder“, UNICORN-367). Der Kessel bleibt der Kochtopf von zu Hause.",
+   "kurz": "Nichts kaufen. Alles wird gedruckt oder kommt von zu Hause.",
+   "fassung": "kauf",
+   "druck": "papier.html?thema=ritter&teil=selbst",
+   "dinge": [
+    {"id": "r1", "statt": ["u0"], "s": [1], "art": "druck", "vorlage": "sticker", "x": "{kinder} Ritter-Sticker aus Papier", "satz": "Das Blatt „Ritter-Sticker“ ausdrucken und die Wappen ausschneiden, am Partytag klebt ihr sie mit einem Stück Klebeband auf die Jacke.", "min": 5, "minJeKind": 1, "wofuer": "Station 1: Nach dem Ritterschlag bekommt jedes Kind einen"},
+    {"id": "r2", "statt": ["u1"], "s": [2], "nur": ["a", "b"], "art": "haus", "x": "Kreide von zu Hause", "satz": "Mit Kreide zieht ihr zwei Striche als Graben, ohne Kreide legt ihr zwei Stöcke oder Seile hin.", "min": 0, "wofuer": "Station 2: zwei Striche, dazwischen ist der Graben"},
+    {"id": "r3", "statt": ["u2"], "s": [1, 2, 3, 4, 5, 6], "art": "druck", "vorlage": "zutaten", "x": "6 bunte Zutaten aus Papier", "satz": "Das Blatt „Die sechs Zutaten“ ausdrucken und jede Zutat rund ausschneiden, in Schwarz-Weiß malt ihr sie vorher in ihrer Farbe an, das Kessel-Blatt braucht ihr nicht, euer Kessel ist der Kochtopf.", "min": 10, "wofuer": "An den Stationen 1 bis 6 je eine. Reihenfolge: gelb, blau, lila, rot, grün, orange"},
+    {"id": "r4", "statt": ["u3"], "s": [7], "art": "haus", "x": "Seifenblasen von zu Hause", "satz": "Habt ihr keine im Haus, rührt ihr einen Becher Wasser mit einem Löffel Spülmittel an und pustet durch einen Ring aus Draht.", "min": 5, "wofuer": "Station 7: Dodo spuckt Seifenblasen statt Feuer"},
+    {"id": "r5", "statt": ["u4"], "s": [7], "art": "druck", "vorlage": "taler", "x": "Goldtaler aus Papier, für jedes Kind ein paar", "satz": "Das Blatt „Goldtaler“ ausdrucken und die Taler ausschneiden, in Schwarz-Weiß malt ihr sie vorher gelb an, wer mag, legt Süßes von zu Hause dazu.", "min": 10, "minJeKind": 1, "wofuer": "Station 7: der Schatz, für jedes Kind ein paar"}
+   ],
+   "ersetzen": {"Ritter-Sticker": "Ritter-Sticker aus Papier", "Straßenkreide": "Kreide von zu Hause", "Goldtaler aus Schokolade": "Goldtaler aus Papier", "6 bunte Zutaten": "6 bunte Zutaten aus Papier"},
+   "woerter": {"kaufArtikel": ["Aufkleber", "Straßenkreide", "Pompon", "Bommel", "Schoko", "Set ", "Packung", "bestell", "kaufen", "Amazon", "€"]}
   },
   "gemischt": {
    "kurz": "Je Station wählen: Kaufen oder Digital.",
