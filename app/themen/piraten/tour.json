@@ -2509,6 +2509,158 @@
      ]
     }
    ]
+  },
+  "selbst": {
+   "hinweis": "„Alles selbst machen“ (UNICORN-369, Form aus UNICORN-368, HPM-2 F1, F2, F6): nichts kaufen, jedes Ding von „Alles kaufen“ wird gedruckt, gebastelt oder kommt von zu Hause. Im Spiel hat es dieselbe Rolle wie das gekaufte Ding, darum gelten Texte, Aufgaben und Sprecher der Fassung „kauf“ („fassung“). Form der Dinge: docs/neues-abenteuer.md. Druckvorlagen: themen/piraten/papier.json „selbst“.",
+   "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
+   "fassung": "kauf",
+   "druck": "papier.html?thema=piraten&teil=selbst",
+   "dinge": [
+    {
+     "id": "p1",
+     "statt": [
+      "u0"
+     ],
+     "s": [
+      1
+     ],
+     "art": "druck",
+     "vorlage": "augenklappen",
+     "x": "{kinder} Augenklappen aus Papier",
+     "satz": "Augenklappen ausdrucken und ausschneiden, an beiden Seiten ein Loch stechen und ein Stück Gummi oder Schnur durchziehen.",
+     "min": 5,
+     "minJeKind": 2,
+     "wofuer": "Station 1: Nach der Piraten-Prüfung bekommt jedes Kind eine Augenklappe"
+    },
+    {
+     "id": "p2",
+     "statt": [
+      "u1"
+     ],
+     "s": [
+      2
+     ],
+     "nur": [
+      "a",
+      "b"
+     ],
+     "art": "haus",
+     "x": "Kreide von zu Hause",
+     "satz": "Mit Kreide zieht ihr eine lange Linie als Planke, ohne Kreide legt ihr ein Seil auf den Boden.",
+     "min": 0,
+     "wofuer": "Station 2: die Planke, eine lange Linie"
+    },
+    {
+     "id": "p3",
+     "statt": [
+      "u2"
+     ],
+     "s": [
+      2
+     ],
+     "nur": [
+      "c"
+     ],
+     "art": "haus",
+     "x": "Malerband oder anderes Klebeband von zu Hause",
+     "satz": "Ein langer Streifen auf dem Boden im Flur reicht, ohne Klebeband legt ihr ein Seil hin.",
+     "min": 0,
+     "wofuer": "Station 2 drinnen: die Planke im Flur"
+    },
+    {
+     "id": "p4",
+     "statt": [
+      "k1"
+     ],
+     "s": [
+      5
+     ],
+     "art": "basteln",
+     "x": "7 Bälle aus Zeitung",
+     "satz": "Sieben Bogen Zeitung fest zu Kugeln knüllen und mit Klebeband umwickeln, dann halten sie beim Werfen.",
+     "min": 10,
+     "wofuer": "Station 5: Kanonenkugeln, bis sieben im Eimer sind"
+    },
+    {
+     "id": "p5",
+     "statt": [
+      "k2"
+     ],
+     "s": [
+      5
+     ],
+     "nur": [
+      "a",
+      "b"
+     ],
+     "art": "haus",
+     "x": "Eimer oder Wäschekorb von zu Hause",
+     "satz": "Ein Putzeimer, ein Sandeimer oder ein Wäschekorb, Hauptsache, sieben Kugeln passen hinein.",
+     "min": 0,
+     "wofuer": "Station 5: Dort hinein fliegen die Kanonenkugeln"
+    },
+    {
+     "id": "p6",
+     "statt": [
+      "k3"
+     ],
+     "s": [
+      6,
+      7
+     ],
+     "art": "druck",
+     "vorlage": "krabbe",
+     "x": "Krabbe zum Aufstellen",
+     "satz": "Die Krabbe ausdrucken, auf Pappe kleben und ausschneiden, unten knicken, dann steht sie.",
+     "min": 10,
+     "wofuer": "Station 6: Sie schläft. Am letzten Ort sitzt sie auf dem Versteck"
+    },
+    {
+     "id": "p7",
+     "statt": [
+      "k0"
+     ],
+     "s": [
+      7
+     ],
+     "art": "basteln",
+     "x": "Schuhkarton als Schatzkiste",
+     "satz": "Einen Schuhkarton braun anmalen oder mit Packpapier bekleben, wer mag, malt noch ein großes X drauf.",
+     "min": 15,
+     "wofuer": "Station 7: Die Kinder graben den Schatz aus"
+    },
+    {
+     "id": "p8",
+     "statt": [
+      "u3"
+     ],
+     "s": [
+      7
+     ],
+     "art": "druck",
+     "vorlage": "taler",
+     "x": "Goldtaler aus Papier, je Kind einer und einer für Kniffel",
+     "satz": "Das Blatt „Goldtaler“ ausdrucken und ausschneiden, in Schwarz-Weiß malt ihr sie gelb an, wer mag, legt Süßes von zu Hause dazu.",
+     "min": 5,
+     "minJeKind": 1,
+     "wofuer": "Station 7: der Schatz in der Kiste"
+    }
+   ],
+   "woerter": {
+    "kaufArtikel": [
+     "Piraten-Kopft",
+     "Kopftücher",
+     "Straßenkreide",
+     "Schoko",
+     "Holz",
+     "Weiche Bälle",
+     "Kuscheltier",
+     "bestell",
+     "kaufen",
+     "Amazon",
+     "€"
+    ]
+   }
   }
  }
 }
