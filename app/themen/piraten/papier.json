@@ -37,7 +37,9 @@
   "--holz": "#7A4B1E",
   "--palme": "#3A9D4B",
   "--fels": "#9AA5B1",
-  "--fels-rand": "#5C6773"
+  "--fels-rand": "#5C6773",
+  "--klappe": "#3A3330",
+  "--gold-a": "#E8B53A"
  },
  "karte": {
   "name": "Seekarte",
@@ -727,5 +729,49 @@
   ],
   "blick": "Die Stationen",
   "spalteTeile": "Fetzen"
+ },
+ "selbst": {
+  "hinweis": "Druckvorlagen für „Alles selbst machen“ (UNICORN-369): papier.html?thema=piraten&teil=selbst druckt diese Blätter und dazu die Teile aus „wieder“ (Kringels Goldtaler von oben). Welches Ding sie ersetzen, steht in tour.json unter material.selbst.dinge („vorlage“).",
+  "name": "Zum Selbermachen",
+  "kurz": "Für „Alles selbst machen“: Augenklappen, Goldtaler und Kniffel zum Ausdrucken.",
+  "wieder": [
+   "taler"
+  ],
+  "blaetter": [
+   {
+    "id": "augenklappen",
+    "name": "Augenklappen",
+    "titel": "Augenklappen",
+    "unter": [
+     "Schneidet jede Augenklappe aus und stecht an beiden Seiten ein Loch.",
+     "Ein Stück Gummi oder Schnur durchziehen, fertig. Ein Blatt reicht für 6 Kinder."
+    ],
+    "bilder": [
+     {
+      "svg": "<svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Augenklappe\"><path d=\"M10 62 Q100 40 190 62\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M52 66 Q100 50 148 66 Q156 118 100 152 Q44 118 52 66 Z\" fill=\"var(--klappe)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"64\" r=\"6\" fill=\"#fff\" stroke=\"var(--ink)\" stroke-width=\"3\"/><circle cx=\"152\" cy=\"64\" r=\"6\" fill=\"#fff\" stroke=\"var(--ink)\" stroke-width=\"3\"/><path d=\"M84 86 L116 118 M116 86 L84 118\" stroke=\"var(--gold-a)\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>"
+     }
+    ],
+    "spalten": 2,
+    "zeilen": 3,
+    "jeBlatt": 6
+   },
+   {
+    "id": "krabbe",
+    "name": "Krabbe zum Aufstellen",
+    "titel": "Kniffel",
+    "unter": [
+     "Klebt das Blatt auf Pappe und schneidet Kniffel mit dem Streifen unten aus.",
+     "Den Streifen nach hinten knicken, dann steht sie."
+    ],
+    "bilder": [
+     {
+      "pic": "kniffel"
+     }
+    ],
+    "spalten": 1,
+    "zeilen": 1,
+    "knick": true
+   }
+  ]
  }
 }

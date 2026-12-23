@@ -384,9 +384,14 @@
     return {teil:'selbst-'+v.id, quer:false, format:'A4', html:blatt('selbst-'+v.id, 'A4', 'A4', innen, {name:v.name||v.titel})};
   }
   // Was „Alles selbst machen“ zum Ausdrucken braucht: die eigenen Vorlagen und die Bögen der Fassung auf Papier (wiederverwendet aus UNICORN-349)
+  // „selbst.wieder“: welche Teile der Fassung auf Papier dazugehören (Piraten: Taler, UNICORN-369); ohne Angabe die Bögen, wo es sie gibt (Einhorn)
+  function selbstWieder(papier){
+    var p=papier||{}, w=(p.selbst||{}).wieder || ['boegen'];
+    return w.filter(function(id){ return teile(p).some(function(t){ return t.id===id; }) || (id==='boegen' && p.boegen); });
+  }
   function selbstTeile(papier){
-    var s=(papier||{}).selbst||{};
-    return (s.blaetter||[]).map(function(v){ return {id:'selbst-'+v.id, name:v.name||v.titel}; }).concat((papier||{}).boegen ? [{id:'boegen', name:'Bögen und Regenbogen-Blatt'}] : []);
+    var s=(papier||{}).selbst||{}, namen={}; teile(papier).forEach(function(t){ namen[t.id]=t.name; }); namen.boegen=namen.boegen||'Bögen und Regenbogen-Blatt';
+    return (s.blaetter||[]).map(function(v){ return {id:'selbst-'+v.id, name:v.name||v.titel}; }).concat(selbstWieder(papier).map(function(id){ return {id:id, name:namen[id]}; }));
   }
 
   // ---------- Kartenfetzen: die Schatzkarte zum Zerschneiden und ein Blatt zum Zusammenlegen (hochkant) ----------
@@ -444,7 +449,7 @@
   function blaetter(tour, papier, opt){
     opt=opt||{};
     var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}};
-    if(opt.teil==='selbst') return ((papier.selbst||{}).blaetter||[]).map(function(v){ return vorlageBlatt(v, k); }).concat(papier.boegen ? bogenBlaetter(k) : []);   // „Zum Selbermachen“ (UNICORN-368); Bögen nur, wo es sie gibt (Einhorn, UNICORN-370)
+    if(opt.teil==='selbst') return ((papier.selbst||{}).blaetter||[]).map(function(v){ return vorlageBlatt(v, k); }).concat(selbstWieder(papier).reduce(function(l, id){ return l.concat(BAU[id](k)); }, []));   // „Zum Selbermachen“ (UNICORN-368), dazu Teile aus „selbst.wieder“, sonst Bögen, wo es sie gibt (UNICORN-369, UNICORN-370)
     return teile(papier).reduce(function(l, t){ return l.concat(BAU[t.id](k)); }, []);
   }
   // Gedruckter Text eines Blatts, ohne Auszeichnung (für die Prüfung: kein Tablet-Wort auf Papier)
