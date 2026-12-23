@@ -101,14 +101,14 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   pruefe(Array.isArray(fremd) && fremd.length===0, 'Fremdes Konto liest keine Antworten');
 
   // Hauptbereich: Party als Hauptblock, Abenteuer kompakt, Kreis = Mein Bereich
-  await a.goto(B+'index.html'); await a.waitForSelector('.meine');
-  const karte=await a.locator('.meine').innerText();
-  pruefe(/Eure Party/i.test(karte) && /In Planung/.test(karte) && /Emmas Party/.test(karte) && /Als Nächstes:\s*Material besorgen/.test(karte), 'Hauptbereich: „Eure Party“ mit Status und nächstem Schritt');
-  pruefe(await a.locator('.m-bogen path').count()===6 && await a.locator('.m-weiter').isVisible(), 'Regenbogen und Hauptknopf in der Party-Karte');
+  await a.goto(B+'index.html'); await a.waitForSelector('.handy .wm[data-welt="einhorn"]');
+  const karte=await a.locator('.handy .wm[data-welt="einhorn"]').innerText();
+  pruefe(/Weitermachen/.test(await a.locator('.handy .weitermachen').innerText()) && /Emmas Party/.test(karte) && /als Nächstes:\s*Material besorgen/.test(karte) && /Weiter: Material besorgen/.test(karte), 'Hauptbereich: Party-Karte unter „Weitermachen“ mit Stand und nächstem Schritt (UNICORN-347)');
+  pruefe(await a.locator('.handy .m-bogen path').count()===6 && await a.locator('.handy .m-weiter').isVisible(), 'Regenbogen und Hauptknopf in der Party-Karte');
   await a.waitForFunction(()=>/1 Zusage/.test((document.getElementById('m-gaeste')||{}).textContent||''), null, {timeout:8000}).catch(()=>{});
   pruefe(/1 Zusage/.test(await a.locator('#m-gaeste').innerText()), 'Party-Karte zeigt den Gäste-Stand');
-  pruefe(await a.locator('.buehne').count()===0 && await a.locator('.kompakt[data-welt="einhorn"]').isVisible() && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer kompakt statt bildschirmfüllend');
-  pruefe(await a.locator('.meine').evaluate(e=>e.getBoundingClientRect().bottom<window.innerHeight*0.6), 'Party-Karte steht ganz oben');
+  pruefe(await a.locator('.buehne').count()===0 && await a.locator('.neu[data-welt="einhorn"]').count()===0 && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer nicht noch einmal groß oder unter „Noch mehr Abenteuer“');
+  pruefe(await a.locator('.handy .wm[data-welt="einhorn"]').evaluate(e=>e.getBoundingClientRect().bottom<window.innerHeight*0.6), 'Party-Karte steht ganz oben');
   pruefe((await a.locator('.kopfzeile .kopf-konto').innerText()).trim()==='E', 'Kreis zeigt den Anfangsbuchstaben der E-Mail');   // Konto-Knopf in der Kopfzeile (UNICORN-176)
   await a.click('.kopfzeile .kopf-konto'); await a.waitForSelector('dialog.konto-dlg[open] .mb');
   const mb=await a.locator('.mb').innerText();
@@ -116,12 +116,12 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   pruefe(/1 Zusage · Einladung 2-mal geöffnet/.test(mb) && await a.locator('.mb [data-konto-neu]').count()===3 && /löschen wir alles von selbst/.test(mb) && !/Einstellungen/.test(mb), 'Mein Bereich: Gäste, drei Links, Löschdatum, keine Einstellungen');
   await a.click('[data-mb="zu"]'); await a.waitForTimeout(150);
   pruefe(await a.locator('dialog.konto-dlg[open]').count()===0, 'Blatt schließt');
-  await a.click('.meine .dran0'); await a.waitForSelector('#einkauf');
-  pruefe(/party\.html\?thema=einhorn#einkauf$/.test(a.url()), '„Als Nächstes“ springt direkt in den Schritt');
+  await a.click('.handy .wm[data-welt="einhorn"] .m-weiter'); await a.waitForSelector('#einkauf');
+  pruefe(/party\.html\?thema=einhorn#einkauf$/.test(a.url()), '„Weiter“ springt direkt in den Schritt');
 
   // Ohne Party und ohne Anmeldung: Abenteuer groß, Kreis lädt zum Anmelden ein
   const n=await geraet(); await n.goto(B+'index.html'); await n.waitForSelector('.buehne');
-  pruefe(await n.locator('.meine').count()===0 && (await n.locator('.kopfzeile .kopf-konto').innerText()).trim()==='Anmelden', 'Ohne Party: Abenteuer groß, Knopf „Anmelden“ (UNICORN-176)');
+  pruefe(await n.locator('.handy .wm[data-welt="einhorn"]').count()===0 && (await n.locator('.kopfzeile .kopf-konto').innerText()).trim()==='Anmelden', 'Ohne Party: Abenteuer groß, Knopf „Anmelden“ (UNICORN-176)');
   await n.click('.kopfzeile .kopf-konto'); await n.waitForSelector('.mb');
   pruefe(/kein Konto/.test(await n.locator('.mb').innerText()) && await n.locator('.mb [data-konto="anmelden"]').count()===1, 'Mein Bereich ohne Anmeldung: erklären und Anmelden anbieten');
 
@@ -136,7 +136,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   const alt=await o.evaluate(()=>Party.einladungsLink(Party.lesen('einhorn'), Party.plan('einhorn')));
   await o.goto(alt); await o.waitForSelector('#antwort');
   pruefe(await o.locator('#kind').count()===0 && await o.locator('[data-gewaehlt="ja"]').count()===1, 'Ohne Server: kein Namensfeld, Antwort wie bisher');
-  await o.goto(B+'index.html'); await o.waitForSelector('.meine');
+  await o.goto(B+'index.html'); await o.waitForSelector('.handy .wm[data-welt="einhorn"]');
   pruefe(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && await o.locator('[data-konto="anmelden"]').count()===0, 'Ohne Server: kein Konto-Knopf, nichts zum Anmelden (UNICORN-176)');
 
   pruefe(errs.length===0, 'keine Seitenfehler '+errs.join(' | '));

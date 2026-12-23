@@ -223,8 +223,8 @@ const WEGE=[
   ok(e[0]==='rgb(15, 11, 23)' && e[1]==='rgb(167, 139, 250)' && e[2]==='rgb(22, 12, 43)', 'Einhorn: dunkler Grund, violetter Hauptknopf ('+e.join(' / ')+')');
   ok(await p.goto(B+'/app/index.html').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor))==='rgb(20, 20, 22)', 'Übersicht: Grund Graphit (Plattform, UNICORN-203)');
   // UNICORN-203: Rahmen neutral, Funkel-Kachel violett
-  await p.waitForSelector('.buehne .voll, .kompakt',{state:'attached',timeout:10000}).catch(()=>{});
-  const pf=await p.evaluate(()=>{ const k=document.querySelector('[data-welt="einhorn"] .voll'); return [getComputedStyle(document.documentElement).getPropertyValue('--akzent').trim(), k?getComputedStyle(k).backgroundColor:'fehlt']; });
+  await p.waitForSelector('.buehne .voll, .kompakt, .noch-mehr .neu, .wm',{state:'attached',timeout:10000}).catch(()=>{});   // Wichtel begonnen: Einhorn unter „Noch mehr Abenteuer“ (UNICORN-347)
+  const pf=await p.evaluate(()=>{ const k=document.querySelector('.handy [data-welt="einhorn"] .voll, .handy .neu[data-welt="einhorn"] a.knopf, .handy .wm[data-welt="einhorn"] a.knopf') || document.querySelector('[data-welt="einhorn"] .voll'); return [getComputedStyle(document.documentElement).getPropertyValue('--akzent').trim(), k?getComputedStyle(k).backgroundColor:'fehlt']; });
   ok(pf[0]==='#F4F4F5' && pf[1]==='rgb(167, 139, 250)', 'Übersicht: Akzent der Plattform weiß, „Party planen“ in der Funkel-Kachel violett ('+pf.join(' / ')+')');
   ok(await p.goto(B+'/app/impressum.html').then(()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor))==='rgb(20, 20, 22)', 'Impressum: Grund Graphit');
   // Winternacht (UNICORN-198): Kinder-Ansicht dunkel, Buch bleibt Papier, Landingpage bleibt hell

@@ -260,7 +260,9 @@
     var f=fortschritt(zeilen, g), n=naechste(zeilen, heute, g), alt=n && gueltig(heute) && n.datum<heute;
     var wann=n ? (alt ? 'als Nächstes Geschichte '+n.nr : 'weiter mit Geschichte '+n.nr+' am '+kurz(n.datum)) : '';
     var text=!f.gespielt && n ? (alt ? 'Geplant · als Nächstes Geschichte '+n.nr : 'Geplant · Geschichte '+n.nr+' am '+kurz(n.datum)) : f.text+(wann ? ' · '+wann : '');
-    return { stufe:'laeuft', ende:false, gespielt:f.gespielt, von:f.von, text:text, naechste: n ? n.nr : null, weiter:weiter };
+    // „Weiter“ öffnet die Geschichte, die die Stand-Zeile nennt, in der Kinder-Ansicht (UNICORN-347, HPM-2 A9 Punkt 6)
+    if(n) weiter={text:'Weiter: Geschichte '+n.nr+' ansehen', ziel:'wichtel-kind.html?nr='+n.nr};
+    return { stufe:'laeuft', ende:false, gespielt:f.gespielt, von:f.von, text:text, naechste: n ? n.nr : null, nummern:nrs, weiter:weiter };
   }
 
   function euro(x){ return x.toFixed(2).replace('.',',').replace(',00','')+' €'; }

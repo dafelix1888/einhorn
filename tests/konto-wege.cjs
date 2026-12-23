@@ -125,13 +125,14 @@ module.exports = async function kontoWege(o) {
         await w.tipp(p, sel); await p.waitForLoadState('domcontentloaded'); await p.waitForTimeout(1500);
         const x = new URL(p.url()); return x.pathname + x.search + x.hash;
       };
-      const zielE = await ziel('main :is(a,button):has-text("Los geht")');
-      const zielW = await ziel('main >> text="Weiter"');
-      await p.waitForTimeout(800); const st = await wichtelStelle(p), vorb = st.ok;
+      // Karten unter „Weitermachen“ (UNICORN-347): „Weiter“ nennt die Stelle und führt hin
+      const zielE = await ziel('.handy .wm[data-welt="einhorn"] a.m-weiter');
+      const zielW = await ziel('.handy .wm[data-welt="wichtel"] a.knopf');
+      await p.waitForTimeout(800); const kind = /wichtel-kind\.html\?nr=\d/.test(zielW), st = kind ? { ok: true, text: 'Geschichte ' + zielW.slice(-1) } : await wichtelStelle(p), vorb = st.ok;
       await bild(p, 'a9-3-weiter-wichtel');
-      w.ergebnis += '; „Los geht’s“ → ' + zielE + '; „Weiter“ → ' + zielW + ' („' + st.text + '“)';
-      pruefe(/party(\.html)?\?thema=einhorn/.test(zielE), '„Los geht’s“ führt nach ' + zielE + ' statt zur Einhorn-Party');
-      pruefe(/\/wichtel(\.html)?([?#]|$)/.test(zielW) && vorb, '„Weiter“ bei Wichtel führt nach ' + zielW + ' statt zu Vorbereiten oder der Geschichte');
+      w.ergebnis += '; „Weiter“ Einhorn → ' + zielE + '; „Weiter“ → ' + zielW + ' („' + st.text + '“)';
+      pruefe(/party(\.html)?\?thema=einhorn/.test(zielE), '„Weiter“ bei Einhorn führt nach ' + zielE + ' statt zur Einhorn-Party');
+      pruefe(/\/wichtel(-kind)?(\.html)?([?#]|$)/.test(zielW) && vorb, '„Weiter“ bei Wichtel führt nach ' + zielW + ' statt zu Vorbereiten oder der Geschichte');
       return { info: w.tipps + ' Tipps, ' + w.ergebnis };
     });
 

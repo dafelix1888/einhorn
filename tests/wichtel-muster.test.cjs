@@ -29,7 +29,8 @@ ok(verweise.every(da), 'Alle Dateien der Seite liegen da');
 
 // Die Muster-Seite ist nirgends für Eltern oder Kinder verlinkt.
 const APP=path.join(__dirname,'..','app');
-const verlinkt=fs.readdirSync(APP).filter(f=>f.endsWith('.html')).some(f=>/wichtel\/muster/.test(fs.readFileSync(path.join(APP,f),'utf8')));
+// Gemeint ist die Seite selbst (muster/ oder muster/index.html); Bilder von Geschichte 1 liegen dort auch und dürfen gezeigt werden (UNICORN-347).
+const verlinkt=fs.readdirSync(APP).filter(f=>f.endsWith('.html')).some(f=>/wichtel\/muster\/?(index\.html)?(["'?#]|$)/m.test(fs.readFileSync(path.join(APP,f),'utf8')));
 ok(!verlinkt, 'Muster-Seite ist in der App nicht verlinkt');
 
 const stimmen=JSON.parse(fs.readFileSync(path.join(ORDNER,'..','stimmen.json'),'utf8'));

@@ -1,0 +1,76 @@
+// Übersicht mit „Weitermachen“ oben (UNICORN-347, HPM-2 A9 Punkt 2 und 6, Muster HPM-11 und HPM-14).
+// Stand: Wichtel 1, 4, 6, 8 gewählt, 1 gesehen; Einhorn-Party bei Schritt 3. Wichtel zuletzt benutzt.
+// Prüft: (a) erste Karte = zuletzt benutzt, (b) Ziel von „Weiter“ = Stelle der Stand-Zeile, (c) jede Geschichte und jeder
+// Schritt als Link in der Übersicht (1 Tipp), (d) 390 px ohne seitliches Scrollen, alle Links mindestens 44 × 44 px.
+// Dazu: ohne Begonnenes keine Reihe, Geschafftes nie unter „Weitermachen“ und nie als „Eure nächste Tour“.
+const { chromium } = require('playwright');
+const B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
+let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
+const tag=n=>{ const d=new Date(Date.now()+n*864e5); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
+const PARTY={format:1, thema:'einhorn', kind:{name:'Mia', alter:5}, datum:tag(20), start:'15:00', kinder:6, helfer:2, vorausgeher:true, ort:'draussen', planB:true, ausdrucke:true, erledigt:{}, einkauf:{}};
+const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:tag(10), eigene:{}};
+(async()=>{
+  const b=await chromium.launch(), errs=[];
+  async function seite(daten, vp){
+    const c=await b.newContext({viewport:vp||{width:390,height:844}});
+    await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    await c.addInitScript(d=>{ if(sessionStorage.getItem('__init')) return; sessionStorage.setItem('__init','1'); localStorage.clear(); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); }, daten||{});
+    const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
+    await p.goto(B); await p.waitForSelector('#haupt .inhalt', {timeout:10000}); await p.waitForTimeout(400); return p;
+  }
+  const karten=(p, wo)=>p.evaluate(w=>[...document.querySelectorAll(w+' .weitermachen .wm')].map(k=>({
+    welt:k.dataset.welt, stand:k.querySelector('.wm-stand').textContent, knopf:k.querySelector('a.knopf').textContent, ziel:k.querySelector('a.knopf').getAttribute('href'),
+    links:[...k.querySelectorAll('a')].map(a=>a.getAttribute('href')) })), wo);
+
+  // Zwei begonnene Abenteuer, Wichtel zuletzt benutzt
+  const jetzt=Date.now(), beide={'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1], 'sj.party.einhorn':PARTY, 'sj.zuletzt':{wichtel:jetzt, einhorn:jetzt-6e4}};
+  let p=await seite(beide), k=await karten(p, '.handy');
+  ok(k.length===2 && k[0].welt==='wichtel' && k[1].welt==='einhorn', '(a) Erste Karte ist das zuletzt Benutzte ('+k.map(x=>x.welt).join(', ')+')');
+  const w=k.find(x=>x.welt==='wichtel'), e=k.find(x=>x.welt==='einhorn');
+  const nr=w && (/Geschichte (\d)/.exec(w.stand)||[])[1];
+  ok(nr && w.ziel==='wichtel-kind.html?nr='+nr && w.knopf==='Weiter: Geschichte '+nr+' ansehen', '(b) Wichtel: „Weiter“ öffnet die Geschichte aus der Stand-Zeile ('+(w&&w.stand)+' → '+(w&&w.ziel)+')');
+  const naechster=e && (/als Nächstes: (.+)$/.exec(e.stand)||[])[1];
+  ok(naechster && e.knopf==='Weiter: '+naechster && /^party\.html\?thema=einhorn#/.test(e.ziel), '(b) Einhorn: „Weiter“ nennt den Schritt aus der Stand-Zeile und springt hin ('+(e&&e.stand)+' → '+(e&&e.ziel)+')');
+  ok([1,4,6,8].every(n=>w.links.includes('wichtel-kind.html?nr='+n)), '(c) Jede gewählte Geschichte ist ein Link auf der Karte (1 Tipp bis zum Video)');
+  const fp=await p.evaluate(()=>[...document.querySelectorAll('.handy .wm[data-welt="einhorn"] .fahrplan .fp')].map(a=>({link:a.tagName==='A', t:a.textContent})));
+  ok(fp.length===9 && fp.slice(0,8).every(x=>x.link) && !fp[8].link, '(c) Jeder Schritt der Party, der schon geht, ist ein Link im Fahrplan; „Abschluss“ erst nach der Party (A7) ('+fp.filter(x=>x.link).length+' von '+fp.length+')');
+  ok(await p.locator('.handy .wm[data-welt="wichtel"] .fahrplan').count()===1, 'A7: Wichtel-Karte behält ihren Fahrplan');
+  const mass=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, klein:[...document.querySelectorAll('.handy .weitermachen a, .handy .noch-mehr a')].filter(a=>{ const r=a.getBoundingClientRect(); return r.width && (r.width<44 || r.height<44); }).map(a=>a.textContent.trim().slice(0,20))}));
+  ok(mass.sw<=390 && !mass.klein.length, '(d) 390 px: nichts ragt heraus, alle Links mindestens 44 × 44 px ('+mass.sw+(mass.klein.length?'; zu klein: '+mass.klein.join(', '):'')+')');
+  ok(await p.evaluate(()=>![...document.querySelectorAll('.handy .noch-mehr .neu')].some(x=>/wichtel|einhorn/.test(x.dataset.welt))), 'Begonnene stehen nicht noch einmal unter „Noch mehr Abenteuer“');
+  // 1 Tipp: Video der Geschichte
+  await Promise.all([p.waitForURL(/wichtel-kind\.html\?nr=4/, {timeout:8000}).catch(()=>{}), p.locator('.handy .folge a[href="wichtel-kind.html?nr=4"]').click()]);
+  ok(/wichtel-kind\.html\?nr=4$/.test(p.url()), '1 Tipp von der Übersicht in Geschichte 4');
+  await p.close();
+
+  // Einhorn zuletzt benutzt: steht oben
+  p=await seite(Object.assign({}, beide, {'sj.zuletzt':{wichtel:jetzt-6e4, einhorn:jetzt}})); k=await karten(p, '.handy');
+  ok(k.length===2 && k[0].welt==='einhorn', 'Einhorn zuletzt benutzt: Einhorn-Karte oben');
+  await p.close();
+
+  // Rechner: dieselben Karten, rechts nie die geschaffte Schatzsuche
+  p=await seite(beide, {width:1280,height:900}); k=await karten(p, '.desk');
+  ok(k.length===2 && k[0].welt==='wichtel' && k[0].ziel===w.ziel && k[1].ziel===e.ziel, 'Rechner: dieselben Karten, dasselbe „Weiter“');
+  await p.close();
+
+  // Nichts begonnen: keine Reihe „Weitermachen“
+  p=await seite({});
+  ok(await p.locator('.weitermachen').count()===0 && await p.locator('.handy .buehne').count()===1, 'Nichts begonnen: keine Reihe „Weitermachen“, Startseite wie bisher');
+  await p.close();
+
+  // Party geschafft, Wichtel läuft: Party nur unter „Geschafft“, nie als nächste Tour oder neu unter „Noch mehr“
+  const alt=Object.assign({}, PARTY, {datum:tag(-30), erledigt:{danke:true}});
+  for(const vp of [{width:390,height:844},{width:1280,height:900}]){
+    p=await seite({'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1], 'sj.party.einhorn':alt}, vp);
+    const r=await p.evaluate(()=>{ const v=document.querySelector(innerWidth<641 ? '.handy' : '.desk');
+      return { wm:[...v.querySelectorAll('.weitermachen .wm')].map(x=>x.dataset.welt), neu:[...v.querySelectorAll('.noch-mehr .neu')].map(x=>x.dataset.welt),
+        geschafft:[...v.querySelectorAll('.geschafft .g-zeile')].map(x=>x.dataset.welt), jetzt:(document.getElementById('jetzt')||{}).innerText||'' }; });
+    ok(r.wm.join()==='wichtel' && r.geschafft.includes('einhorn') && !r.neu.includes('einhorn'), vp.width+' px: geschaffte Party nur unter „Geschafft“ ('+JSON.stringify(r.wm)+', '+JSON.stringify(r.geschafft)+')');
+    if(vp.width>641) ok(!/Funkels Regenbogen/.test(r.jetzt), 'Rechner: „Eure nächste Tour“ nennt nicht die geschaffte Schatzsuche');
+    await p.close();
+  }
+
+  ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.slice(0,2).join(' / '):''));
+  await b.close();
+  process.exit(fehler?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });

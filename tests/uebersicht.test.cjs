@@ -45,6 +45,9 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   };
   const kachelText=p=>p.evaluate(()=>{ const a=[...document.querySelectorAll('.desk .kachel')].find(k=>/Wichtel Bommi/.test(k.textContent)); return a ? {href:a.getAttribute('href'), text:a.innerText, sichtbar:a.offsetParent!==null} : null; });
 
+  // Wichtel-Karte unter „Weitermachen“ (UNICORN-347): Stand-Zeile, Ziel von Kopf und „Weiter“
+  const wmWichtel=(p, wo)=>p.evaluate(w=>{ const l=[...document.querySelectorAll(w+' .weitermachen .wm[data-welt="wichtel"]')]; if(!l.length) return null; const a=l[0];
+    return {karten:l.length, stand:a.querySelector('.wm-stand').textContent, kopf:a.querySelector('.wm-kopf').getAttribute('href'), weiter:a.querySelector('a.knopf').getAttribute('href'), knopf:a.querySelector('a.knopf').textContent}; }, wo);
   const saison=p=>p.evaluate(()=>{ const a=document.querySelector('.desk .saison'); if(!a) return null; const s=a.querySelector('.s-stand');
     return {href:a.getAttribute('href'), stand:s?s.textContent:null, knopf:a.querySelector('.s-knopf').textContent,
       wichtelLinks:[...document.querySelectorAll('.desk a')].filter(x=>/Wichtel Bommi/.test(x.textContent)).length}; });
@@ -85,25 +88,32 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // Saison: Wichtel nur einmal (Saison-Kachel), Stand wandert hinein. Wohin sie führt, entscheidet weiter der gemerkte Schritt (UNICORN-204).
   for(const [sp, erw] of faelle.map(f=>[f[0], f[1]])){
     p=await neu({width:1024,height:768}, {heute:'2026-11-28', speicher:sp});
-    const sa=await saison(p), k=await kachelText(p);
-    ok(sa && !k && sa.wichtelLinks===1, 'Saison: Wichtel genau einmal auf der Übersicht ('+(sa&&sa.wichtelLinks)+')');
-    ok(sa && sa.stand===erw, 'Saison-Kachel Stand: '+(sa&&sa.stand));
-    ok(sa && (erw ? sa.href==='wichtel.html' && sa.knopf==='Weiter' : sa.href==='/wichtel/' && sa.knopf==='Ansehen'), 'Saison-Kachel Ziel: '+(sa&&sa.href)+', Knopf: '+(sa&&sa.knopf));
+    const sa=await saison(p), k=await kachelText(p), w=await wmWichtel(p, '.desk');
+    if(!erw){
+      ok(sa && !k && !w && sa.wichtelLinks===1, 'Saison: Wichtel genau einmal auf der Übersicht ('+(sa&&sa.wichtelLinks)+')');
+      ok(sa && sa.stand===null, 'Saison-Kachel Stand: '+(sa&&sa.stand));
+      ok(sa && sa.href==='/wichtel/' && sa.knopf==='Ansehen', 'Saison-Kachel Ziel: '+(sa&&sa.href)+', Knopf: '+(sa&&sa.knopf));
+    } else {   // begonnen: Karte unter „Weitermachen“ statt Saison-Kachel (UNICORN-347, A9)
+      const nr=(/Geschichte (\d)/.exec(erw)||[])[1];
+      ok(!sa && !k && w && w.karten===1, 'Saison, begonnen: Wichtel genau einmal, als Karte unter „Weitermachen“');
+      ok(w && w.stand===erw, 'Weitermachen-Karte Stand: '+(w&&w.stand));
+      ok(w && w.kopf==='wichtel.html' && w.weiter==='wichtel-kind.html?nr='+nr && w.knopf==='Weiter: Geschichte '+nr+' ansehen', 'Weitermachen-Karte: Stand und „Weiter“ meinen dieselbe Geschichte ('+(w&&w.weiter)+')');
+    }
     await p.close();
   }
   p=await neu({width:390,height:844}, {heute:'2026-12-08', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
-  ok(await p.evaluate(()=>{ const a=document.querySelector('.handy .saison'); return !!a && /3 von 8 Bommeln/.test(a.textContent) && ![...document.querySelectorAll('.handy section[aria-label="Weitere Abenteuer"] a')].some(x=>/wichtel/i.test(x.getAttribute('href')+x.textContent)); }), 'Handy mit Saison: Stand in der Saison-Kachel, keine zweite Wichtel-Kachel');
+  ok(await p.evaluate(()=>{ const a=document.querySelector('.handy .weitermachen .wm[data-welt="wichtel"]'); return !!a && !document.querySelector('.handy .saison') && /3 von 8 Bommeln/.test(a.textContent) && ![...document.querySelectorAll('.handy .noch-mehr a')].some(x=>/wichtel/i.test(x.getAttribute('href')+x.textContent)); }), 'Handy mit Saison, begonnen: Stand in der Karte unter „Weitermachen“, keine zweite Wichtel-Kachel');
   await p.close();
 
   // Ende der Saison (UNICORN-345, HPM-10): am 26.12. noch Saison-Kachel, ab 27.12. keine mehr, Wichtel steht in der Liste mit Stand
   p=await neu({width:1024,height:768}, {heute:'2026-12-26', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
-  { const sa=await saison(p), k=await kachelText(p);
-    ok(sa && !k && sa.href==='wichtel.html', '26.12.: Saison-Kachel noch da, führt mit Stand in den Wichtel-Bereich'); }
+  { const sa=await saison(p), k=await kachelText(p), w=await wmWichtel(p, '.desk');
+    ok(!sa && !k && w && w.kopf==='wichtel.html' && /3 von 8 Bommeln/.test(w.stand), '26.12., begonnen: Karte unter „Weitermachen“ führt mit Stand in den Wichtel-Bereich'); }
   await p.close();
   for(const vp of [{width:1024,height:768},{width:390,height:844}]){
     p=await neu(vp, {heute:'2026-12-27', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
     const r=await p.evaluate(()=>{ const v=[...document.querySelectorAll('.saison')].filter(a=>a.offsetParent!==null).length;
-      const w=[...document.querySelectorAll('a')].filter(a=>a.offsetParent!==null && /Wichtel Bommi/.test(a.textContent));
+      const w=[...document.querySelectorAll('a')].filter(a=>a.offsetParent!==null && !a.closest('.kacheln') && /Wichtel Bommi/.test(a.textContent));   // „Alle Abenteuer“ am Rechner ist der ganze Katalog
       return {saison:v, n:w.length, href:w[0]&&w[0].getAttribute('href'), text:w[0]&&w[0].innerText}; });
     ok(r.saison===0, vp.width+' px, 27.12.: keine Saison-Kachel');
     ok(r.n===1 && r.href==='wichtel.html' && /3 von 8 Bommeln/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal in der Liste, mit Stand, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
@@ -116,10 +126,10 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
 
   // Handy ohne Saison: Wichtel unter dem spielbaren Abenteuer, ein Tipp führt hinein
   p=await neu({width:390,height:844}, {heute:'2026-12-08', ohneSaison:true, speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
-  const hk=p.locator('.handy section[aria-label="Weitere Abenteuer"] a').first();
+  const hk=p.locator('.handy .weitermachen .wm[data-welt="wichtel"] a.wm-kopf').first();   // begonnen: unter „Weitermachen“ (UNICORN-347)
   ok(await hk.isVisible(), 'Handy: Wichtel sichtbar');
   ok(/3 von 8 Bommeln/.test(await hk.innerText()), 'Handy: Stand auf der Kachel');
-  ok(await p.locator('.handy .buehne').first().isVisible(), 'Handy: Schatzsuche bleibt oben');
+  ok(await p.locator('.handy .noch-mehr .neu[data-welt="einhorn"]').first().isVisible(), 'Handy: Schatzsuche unter „Noch mehr Abenteuer“');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy: kein seitliches Scrollen');
   await p.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'uebersicht-handy.png'), fullPage:true}).catch(()=>{});
   await hk.click();
