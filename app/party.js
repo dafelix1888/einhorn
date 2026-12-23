@@ -708,7 +708,7 @@
     var mitSelbst=m==='selbst' || wj.indexOf('selbst')>=0;
     if(sl.length){
       vb.noetig=vb.noetig.concat(sl.filter(function(d){ return d.art==='haus'; }).map(function(d){ return {x:d.x, wofuer:d.wofuer, haus:true, nur:d.nur, selbst:d.id}; }));
-      vb.basteln=vb.basteln.concat(sl.filter(function(d){ return d.art!=='haus'; }).map(function(d){ return {x:d.x, min:d.minuten, noetig:true, wie:d.satz, braucht:d.art==='druck' ? 'Zum Drucken' : '', nur:d.nur, selbst:d.id}; }));
+      vb.basteln=vb.basteln.concat(sl.filter(function(d){ return d.art!=='haus'; }).map(function(d){ return {x:d.x, min:d.minuten, noetig:true, wie:d.satz, braucht:d.art==='druck' || d.vorlage ? 'Zum Drucken' : '', nur:d.nur, selbst:d.id}; }));
     }
     function selbstHier(st){ if(m==='selbst') return true; if(!mitSelbst || !st || !st.length) return false; var da=st.filter(function(n){ return ks[n-1]; }); return da.length>0 && da.every(function(n){ return wj[n-1]==='selbst'; }); }
     function sZeile(x, st){ if(!mitSelbst || !selbstHier(st)) return x; if(x==null || typeof x!=='object') return selbstText(tour, x); var c=kopie(x); ['x','eins'].forEach(function(k){ if(c[k]!=null) c[k]=selbstText(tour, c[k]); }); return c; }

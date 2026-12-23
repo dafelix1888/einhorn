@@ -88,6 +88,14 @@ for(const ort of ['draussen','drinnen']){
   ok(z.selbst.euro===0 && z.selbst.min[0]>z.kauf.min[0] && extra>0, ort+': „Alles selbst machen“ kostet 0 € und braucht '+extra+' Min. mehr zum Drucken und Basteln');
   ok(Party.selbstDinge(p, tour).every(d=>!/\{kinder\}/.test(d.x)), ort+': {kinder} ist eingesetzt');
 }
+// Packliste und Packen (UNICORN-370, Fund Head of Product): Station 1 nennt den Filzstift, nicht den Kauf-Artikel; was eine Vorlage hat, steht unter „Zum Drucken“.
+for(const ort of ['draussen','drinnen']){
+  const t=Party.materialListen({thema:'dino', ort, kinder:8, datum:'2027-06-12', uhrzeit:'15:00', material:'selbst'}, JSON.parse(JSON.stringify(tour))), vb=t.vorbereitung||{};
+  const listen=JSON.stringify([vb.liste, vb.gemeinsam, vb.variante]);
+  ok(!/\d+ Forscher-Tattoos/.test(listen) && /Filzstift für die Forscher-Tattoos/.test(listen), ort+': Packliste nennt bei Station 1 den Filzstift statt „8 Forscher-Tattoos“');
+  const vorlagen=(vb.basteln||[]).filter(b=>b.selbst && (S.dinge.find(d=>d.id===b.selbst)||{}).vorlage);
+  ok(vorlagen.length>0 && vorlagen.every(b=>b.braucht==='Zum Drucken'), ort+': Jedes Ding mit Druckvorlage steht mit „Zum Drucken“ da, auch das Große Ei');
+}
 ok(Party.selbstDinge({ort:'drinnen', kinder:8}, tour).every(d=>d.id!=='s2') && Party.selbstDinge({ort:'draussen', kinder:8}, tour).some(d=>d.id==='s2'), 'Kreide nur draußen');
 ok(Party.material({material:'selbst'}, tour)==='selbst', 'Wählbar seit UNICORN-359: „Alles selbst machen“ gilt als Material-Weg');
 
