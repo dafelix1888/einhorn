@@ -1484,7 +1484,7 @@ function spurZeigen(nochmal){
   var m=mech().merken;
   state.spurNach = state.spur==='wahl' || indoor() || !m.malen ? 'wahl' : 'nebel';   // ohne „malen“ gleich zur Wahl (Piraten, UNICORN-264)
   state.spur='zeigen'; state.spurBis=Date.now()+(nochmal ? 3 : (m.sekunden||5))*1000;
-  klang(KLANG_ZAUBER); save(); render(); spurUhrStellen();
+  signal('zauber'); save(); render(); spurUhrStellen();
 }
 function spurUhrStellen(){
   clearTimeout(spurUhr);
@@ -1515,7 +1515,7 @@ function fangPflege(){                  // aus render(): Uhr für den Knopf „G
   if(!fangSeit) fangSeit=Date.now();
   if(kamStrom && !fangKnopf() && !fangUhr) fangUhr=setTimeout(function(){ fangUhr=null; if(fangOffen()) render(true); }, Math.max(50, (fang().warten||5)*1000-(Date.now()-fangSeit)+30));
 }
-function gefangen(){ if(!fangOffen()) return; tonAn(); state.fang=state.idx+1; klang(KLANG_ZAUBER); save(); render(); konfetti(60, .5, .4); }
+function gefangen(){ if(!fangOffen()) return; tonAn(); state.fang=state.idx+1; signal('zauber'); save(); render(); konfetti(60, .5, .4); }
 function fangAnteil(px, w, h, ton){     // Anteil kräftiger Punkte im Zauberkreis mit dem gesuchten Farbton (0 bis 1)
   var T=FANG_TON[ton]; if(!T) return 0;
   var satt=FANG_SATT[ton]||.35, cx=w/2, cy=h/2, R=Math.min(w,h)*0.31, R2=R*R, n=0, alle=0;
@@ -1554,7 +1554,7 @@ function fangBild(c, w, h, f, st){      // Kamerabild im Spiegel: Zauberkreis f�
 var findUhr=null, findKurs=null, findSeit=0;
 function findSchritt(){ if(state.phase!=='scene') return null; var st=mech(), sp=st && (st.kind==='plain' ? st : st.kind==='finale' && st.steps && st.steps[state.step]); return sp && sp.finden && PIC[sp.finden.pic] ? sp.finden : null; }
 function findOffen(){ return !!findSchritt() && state.fund!==state.idx+'.'+state.step; }
-function gefunden(){ if(!findOffen()) return; state.fund=state.idx+'.'+state.step; klang(KLANG_DA); save(); render(); var s=document.querySelector('#mirror-pic svg'); if(s) s.classList.add('pop'); }
+function gefunden(){ if(!findOffen()) return; state.fund=state.idx+'.'+state.step; signal('da'); save(); render(); var s=document.querySelector('#mirror-pic svg'); if(s) s.classList.add('pop'); }
 function findPflege(){                  // aus render()
   if(!findOffen()){ clearInterval(findUhr); findUhr=null; findSeit=0; return; }
   if(findUhr) return;
@@ -1576,7 +1576,7 @@ function buntOffen(){ return !!bunt() && buntZahl()<buntTeile(); }
 function buntTipp(){
   if(!buntOffen()) return;
   tonAn(); state.bunt=buntZahl()+1; save();
-  if(buntOffen()) klang([523+Math.round(1045*state.bunt/buntTeile())]); else { klang(KLANG_ENDE); konfetti(140, .5, .35); urkZeit=Date.now(); if(urkunde()) setTimeout(function(){ if(state.phase==='end') render(); }, URK_NACH+40); }
+  if(buntOffen()) klang([523+Math.round(1045*state.bunt/buntTeile())]); else { signal('ende'); konfetti(140, .5, .35); urkZeit=Date.now(); if(urkunde()) setTimeout(function(){ if(state.phase==='end') render(); }, URK_NACH+40); }
   render();
 }
 // „Urkunde im Gerät“ (spiel.urkunde {titel, fuer, text}): Schluss ohne gedruckte Urkunde. Nach dem Bunt-Tippen (ohne `bunt` sofort)
@@ -1619,7 +1619,7 @@ function tippFertig(){ return !!tippSchritt() && !tippOffen(); }
 function tippTipp(){
   if(!tippOffen()) return;
   tonAn(); var n=tippZahl()+1; state.tipp=state.idx+'.'+state.step+'.'+n; tippZeit=Date.now(); save();
-  if(tippOffen()) klang([659+n*130]); else { klang(KLANG_ZAUBER); konfetti(90, .5, .4); }
+  if(tippOffen()) klang([659+n*130]); else { signal('zauber'); konfetti(90, .5, .4); }
   render();
 }
 function tippBild(){                     // die Bögen, die noch im Spiegel liegen; der zuletzt getippte fliegt gerade weg
@@ -1642,7 +1642,7 @@ function antTipp(){
   if(!a.ton && n>=m) return;                           // schon offen
   tonAn(); antOrt=KEY+state.idx; antN=Math.min(m, n+1);
   if(a.ton==='wuff'){ wuff(); antUhr=setTimeout(function(){ antN=0; if(antippen()===a) render(); }, 900); }
-  else klang(antN>=m ? KLANG_ZAUBER : [523+antN*130]);
+  else if(antN>=m) signal('zauber'); else klang([523+antN*130]);
   render();
 }
 function wuff(){                         // zwei kurze Beller, ohne Aufnahme
@@ -1746,20 +1746,52 @@ window.__BILDER={PIC:PIC, SPUR:SPUR};   // für Tests
 
 /* ---------- Ton, Stimme, Bildschirm ---------- */
 var actx=null, beruehrt=false;
-function tonAn(){ beruehrt=true; kompassStart(); if(state.phase!=='start') wachBleiben(); try{ var ae=audioElement(); if(!ae.src){ ae.muted=true; var p0=ae.play(); if(p0&&p0['catch']) p0['catch'](function(){}); ae.pause(); ae.muted=false; } }catch(e){} try{ if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); } if(actx && actx.state==='suspended') actx.resume(); }catch(e){} }
+function tonAn(){ beruehrt=true; kompassStart(); if(state.phase!=='start') wachBleiben(); try{ var ae=audioElement(); if(!ae.src){ ae.muted=true; var p0=ae.play(); if(p0&&p0['catch']) p0['catch'](function(){}); ae.pause(); ae.muted=false; } }catch(e){} try{ var se=signalElement(); if(!se.src){ se.muted=true; var p1=se.play(); if(p1&&p1['catch']) p1['catch'](function(){}); se.pause(); se.muted=false; } }catch(e){} try{ if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); } if(actx && actx.state==='suspended') actx.resume(); }catch(e){} }
+// Klangfarbe der kleinen Töne je Schatzsuche (UNICORN-356): Teiltöne [Vielfaches, Anteil, Abklingen in s]; ohne Angabe Dreieck wie bisher
+var KLANG_FARBEN={ glocke:[[1,1,.5],[2.76,.4,.3],[5.4,.2,.16]], schifferklavier:[[1,1,.45],[2,.62,.45],[3,.46,.45],[4,.3,.45]], marimba:[[1,1,.2],[4,.28,.055]], laute:[[1,1,.35],[2,.5,.25],[3,.3,.16]] };
+var SIG=SPIEL.klang||{}, FARBE=KLANG_FARBEN[SIG.farbe]||null;
 function klang(noten){
   if(!actx) return;
   try{
-    var t=actx.currentTime+0.02;
+    var t=actx.currentTime+0.02, teile=FARBE||[[1,1,.5]], summe=teile.reduce(function(s,p){ return s+p[1]; }, 0);
     noten.forEach(function(f,i){
-      var o=actx.createOscillator(), g=actx.createGain();
-      o.type='triangle'; o.frequency.value=f;
-      g.gain.setValueAtTime(0.0001,t+i*0.13); g.gain.exponentialRampToValueAtTime(0.22,t+i*0.13+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.13+0.5);
-      o.connect(g); g.connect(actx.destination); o.start(t+i*0.13); o.stop(t+i*0.13+0.55);
+      var t0=t+i*0.13;
+      teile.forEach(function(p){
+        if(f*p[0]>actx.sampleRate/2.2) return;
+        var o=actx.createOscillator(), g=actx.createGain(), aus=Math.min(0.5, p[2]*4);
+        o.type=FARBE ? 'sine' : 'triangle'; o.frequency.value=f*p[0];
+        g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.22*p[1]/summe,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+aus);
+        o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0+aus+0.05);
+      });
     });
   }catch(e){}
 }
 var KLANG_DA=[523,659,784,1047], KLANG_ZAUBER=[784,988,1175,1568], KLANG_ENDE=[523,659,784,1047,1319,1568];
+// Eigene Signale je Schatzsuche (UNICORN-356, HPM-2 H2 bis H5): Ankunft (da), Zauber, Schluss (ende) als kleine Dateien aus tour.json „spiel.klang“.
+// Auf dem iPhone über ein eigenes Audio-Element wie die Stimme, damit sie auch bei Stummschalter zu hören sind; sonst über Web Audio (mischt sich mit der Stimme).
+// Fehlt eine Datei (noch nicht geladen, kein Netz beim ersten Start): die alten Töne in der Klangfarbe des Themas.
+var SIG_ERSATZ={da:KLANG_DA, zauber:KLANG_ZAUBER, ende:KLANG_ENDE}, sigRoh={}, sigPuffer={}, sigUrl={}, sigEl=null, sigGespielt=[];
+function signaleLaden(){
+  if(!window.fetch || location.protocol==='file:') return;
+  ['da','zauber','ende'].forEach(function(n){
+    var u=SIG[n]; if(!u || sigRoh[n]) return;
+    fetch(u).then(function(r){ return r.ok ? r.arrayBuffer() : null; }).then(function(b){ if(b && b.byteLength) sigRoh[n]=b; })['catch'](function(){});
+  });
+}
+function signalElement(){ if(!sigEl){ sigEl=new Audio(); sigEl.setAttribute('playsinline',''); sigEl.preload='auto'; } return sigEl; }
+function signalPerElement(n){
+  try{ var el=signalElement(); if(!sigUrl[n]) sigUrl[n]=URL.createObjectURL(new Blob([sigRoh[n]],{type:'audio/mpeg'})); el.src=sigUrl[n]; var p=el.play(); if(p && p['catch']) p['catch'](function(){}); }catch(e){}
+}
+function signal(n){
+  sigGespielt.push(n);
+  if(!sigRoh[n]){ klang(SIG_ERSATZ[n]); signaleLaden(); return; }
+  if(IOS || !actx || !actx.decodeAudioData){ signalPerElement(n); return; }
+  function los(b){ try{ sigPuffer[n]=b; var q=actx.createBufferSource(); q.buffer=b; q.connect(actx.destination); q.start(); }catch(e){ signalPerElement(n); } }
+  if(sigPuffer[n]){ los(sigPuffer[n]); return; }
+  try{ var fertig=false, pr=actx.decodeAudioData(sigRoh[n].slice(0), function(b){ if(!fertig){ fertig=true; los(b); } }, function(){ if(!fertig){ fertig=true; signalPerElement(n); } }); if(pr && pr.then) pr.then(function(b){ if(!fertig){ fertig=true; los(b); } }, function(){}); }
+  catch(e){ signalPerElement(n); }
+}
+signaleLaden();
 var kannSprechen=('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function deStimmen(){
@@ -2392,7 +2424,7 @@ function teamfotoErledigt(){ state.teamfoto=state.idx+1; save(); render(); }
 function teamfotoNehmen(){
   if(!fotoTeam || !tfNeu) return;
   tfBild=tfNeu; try{ localStorage.setItem(TF_KEY, JSON.stringify({bild:tfNeu, zeit:Date.now()})); }catch(e){}   // passt es nicht in den Speicher, bleibt es bis zum Neuladen
-  tfNeu=''; fotoZu(true); klang(KLANG_ZAUBER); toast('Das Foto kommt am Schluss in die Urkunde.');
+  tfNeu=''; fotoZu(true); signal('zauber'); toast('Das Foto kommt am Schluss in die Urkunde.');
 }
 function teamfotoReihe(w,h){            // Reihe von Hüten in Kopfhöhe: Die Kinder stellen sich darunter
   var t=fotoTeam, n=Math.max(2, Math.min(6, t.zahl|0 || 4)), m=Math.min(w,h), g=Math.min(m*0.24, w/(n+0.4)), luecke=(w-n*g)/(n+1), y=h*0.14, out='', bild=PIC[t.pic];
@@ -2512,19 +2544,19 @@ function konfSchritt(){
 }
 
 /* ---------- Ablauf ---------- */
-function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); klang(KLANG_DA); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
+function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); signal('da'); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
 var ankunft=false, ankunftT=null, wartet=false, wartetSeit=0, popTimer=null, ankunftPerGps=false;
 function popAus(){ if(popTimer){ clearInterval(popTimer); popTimer=null; } $('pop-seit').textContent=''; }   // wartet: angekommen, Kinder sammeln sich, Station öffnet erst auf „Weiter“
 function ankommen(modus){               // drei Sekunden blinken, dann das Pop mit „Weiter“
   if(ankunft || wartet || state.phase!=='seek') return;
   ankunft=true; naeheZiel=1; funkelZiel=1; ankunftPerGps=modus==='gps';
   protoEintrag({i:state.idx, modus:modus||'hand', acc:fix?Math.round(fix.acc):null, dauer:Math.round((jetztMs()-seekSeit)/1000), zeit:jetztMs()});
-  klang(KLANG_DA); try{ if(navigator.vibrate) navigator.vibrate([120,80,120,80,300]); }catch(e){}
+  signal('da'); try{ if(navigator.vibrate) navigator.vibrate([120,80,120,80,300]); }catch(e){}
   $('stage').classList.add('da'); live(); funkelStart();
   ankunftT=setTimeout(function(){
     ankunftT=null; ankunft=false; wartet=true; wartetSeit=jetztMs();
     $('pop-tipp').hidden=!(ankunftPerGps && window.Einfuehrung && Einfuehrung.tippOffen('ankunft'));   // nur beim ersten Mal
-    klang(KLANG_ZAUBER); render(); konfetti(90, .5, .4);
+    signal('zauber'); render(); konfetti(90, .5, .4);
     popTimer=setInterval(function(){ var sek=Math.round((jetztMs()-wartetSeit)/1000); $('pop-seit').textContent = sek>=5 ? 'Alle da? Seit '+sek+' s' : ''; }, 1000);
   }, ruhig ? 700 : 3000);
 }
@@ -2539,13 +2571,13 @@ function ankunftAbbrechen(){ if(ankunftT){ clearTimeout(ankunftT); ankunftT=null
 function weiter(){
   still(); state.tipp='';
   if(state.idx>=N-1 && !state.probe && state.phase!=='end' && window.Konto && Konto.mkMelden) try{ Konto.mkMelden('tour_beendet', {stationen:N}); }catch(e){}   // Marketer: letzte Station geschafft, ohne Generalprobe (UNICORN-350)
-  if(state.idx>=N-1){ state.phase='end'; state.step=0; state.bunt=0; klang(KLANG_ENDE); konfetti(160, .5, .3); setTimeout(function(){ konfetti(120, .2, .35); konfetti(120, .8, .35); }, 500); }
+  if(state.idx>=N-1){ state.phase='end'; state.step=0; state.bunt=0; signal('ende'); konfetti(160, .5, .3); setTimeout(function(){ konfetti(120, .2, .35); konfetti(120, .8, .35); }, 500); }
   else { state.idx+=1; state.phase='seek'; state.step=0; state.spur=''; naeheIst=0; naeheZiel=0; seekSeit=jetztMs(); verlassen=false; minD=Infinity; hinweis=null; hinweisKlang=false; imRadiusSeit=0; }
   save(); render(); pruefeAnkunft();
 }
 function verzaubern(){
   if(state.phase!=='scene' || STATIONS[state.idx].kind!=='recolor' || state.step!==0) return;
-  tonAn(); state.step=1; klang(KLANG_ZAUBER); save();
+  tonAn(); state.step=1; signal('zauber'); save();
   var svg=document.querySelector('#mirror-pic .pic');
   var st=STATIONS[state.idx];
   if(svg){ var m=svg.querySelector('.main'); if(m) m.style.fill=css(st.richtig); svg.classList.add('pop'); }
@@ -2574,10 +2606,10 @@ function haupt(){
   var st=STATIONS[state.idx];
   if(st.kind==='plain'){ if(teamfotoOffen()) teamfotoAuf(); else weiter(); }
   else if(st.kind==='recolor'){ if(state.step===0) verzaubern(); else if(fangOffen()) gefangen(); else weiter(); }
-  else if(st.kind==='wahl'){ if(spurMerken()){ if(!state.spur) spurZeigen(); else if(state.spur==='nebel') spurGemalt(); return; } if(galerieAktiv()){ galN++; still(); klang(KLANG_ZAUBER); render(); var mp=$('mirror-pic'); mp.classList.remove('neu'); void mp.offsetWidth; mp.classList.add('neu'); return; } if(state.step>=1){ if(fangOffen()) gefangen(); else weiter(); } }
+  else if(st.kind==='wahl'){ if(spurMerken()){ if(!state.spur) spurZeigen(); else if(state.spur==='nebel') spurGemalt(); return; } if(galerieAktiv()){ galN++; still(); signal('zauber'); render(); var mp=$('mirror-pic'); mp.classList.remove('neu'); void mp.offsetWidth; mp.classList.add('neu'); return; } if(state.step>=1){ if(fangOffen()) gefangen(); else weiter(); } }
   else if(st.kind==='finale'){
     if(tippOffen()){ tippTipp(); return; }
-    if(state.step<st.steps.length-1){ state.step+=1; still(); klang(KLANG_ZAUBER); save(); render(); }
+    if(state.step<st.steps.length-1){ state.step+=1; still(); signal('zauber'); save(); render(); }
     else weiter();
   }
 }
@@ -2592,7 +2624,7 @@ function spurTipp(id){
   var t=st.optionen.filter(function(x){ return x.id===id; })[0]; if(!t) return;
   if(t.ja && st.alleZuerst && st.optionen.some(function(x){ return !x.ja && !trackTaps[x.id]; })){   // erst alle Verdächtigen anhören (UNICORN-264)
     trackMsg=st.alleZuerst; render(); heldSagt('s'+state.idx+'.zuerst', st.alleZuerst); var ez=document.querySelector('.choice[data-id="'+id+'"]'); if(ez) ez.classList.add('wackel'); return; }
-  if(t.ja){ state.step=1; klang(KLANG_ZAUBER); save(); render(); konfetti(50, .5, .45); }
+  if(t.ja){ state.step=1; signal('zauber'); save(); render(); konfetti(50, .5, .45); }
   else { trackTaps[id]=true; trackMsg=t.nein; render(); var fn=erzFuer(state.idx, state.step), nt=erzNein(fn, id); if(nt){ nt.fig=fn; still(); kakaAuftritt(nt); } else heldSagt('s'+state.idx+'.nein.'+id, t.nein); var el=document.querySelector('.choice[data-id="'+id+'"]'); if(el) el.classList.add('wackel'); }
 }
 function test(){ tonAn(); if(state.phase==='seek') ankommen('hand'); }
@@ -2608,7 +2640,7 @@ function handHeim(){                    // kleiner Knopf unter dem Spiegel: Heim
 function ohneHeimweg(){ if(state.phase==='end'){ still(); state.phase='heim'; state.step=0; } heimAngekommen(); }
 function heimAngekommen(){
   if(state.phase!=='heim' || state.step>=1) return;
-  tonAn(); state.step=1; klang(KLANG_ENDE); konfetti(140, .5, .35); save(); render();
+  tonAn(); state.step=1; signal('ende'); konfetti(140, .5, .35); save(); render();
   if(!state.probe && window.Party){ var th0=(new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,''), pa=Party.lesen(th0);   // Party-Übersicht zeigt danach „Nach der Party“ (UNICORN-75)
     if(pa && !pa.fremd){ pa.tourEnde=new Date().toISOString(); Party.speichern(pa); if(window.Konto && Konto.merken) try{ Konto.merken(th0); }catch(e){} } }
   if(!state.probe && window.Konto && Konto.mkMelden){ var th=(new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
@@ -3062,7 +3094,7 @@ function live(){
       var alt2=!fixFrisch(), spr=spruenge(dh), marke=Math.floor(dh/100);
       read.innerHTML='<span class="big"'+(alt2?' style="opacity:.45"':'')+'>'+spr+'</span><span class="lab">'+HEIM_EINHEIT+', noch '+Math.round(dh)+' m</span>';
       naeheZiel=Math.max(0, 1-dh/400); funkelZiel=0.12+0.88*naeheZiel;
-      if(marke<heimMarke && heimMarke!==Infinity && marke>=1){ klang(KLANG_ZAUBER); toast('Nur noch '+spr+' '+HEIM_EINHEIT+'!'); }
+      if(marke<heimMarke && heimMarke!==Infinity && marke>=1){ signal('zauber'); toast('Nur noch '+spr+' '+HEIM_EINHEIT+'!'); }
       if(heimMarke===Infinity || marke<heimMarke) heimMarke=marke;
     } else {
       read.innerHTML='<span class="lab">'+(!state.heim ? 'Haustür unbekannt' : gps==='keins' ? 'Ohne GPS unterwegs' : 'Suche die Haustür …')+'</span>';
@@ -3577,7 +3609,7 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang(), antippen:antippen() ? antZahl() : -1}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={signale:function(){ return {da:!!sigRoh.da, zauber:!!sigRoh.zauber, ende:!!sigRoh.ende, farbe:SIG.farbe||'', gespielt:sigGespielt.slice()}; }, boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang(), antippen:antippen() ? antZahl() : -1}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 

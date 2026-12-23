@@ -27,6 +27,7 @@
  "appName": "Funkels Zauberspiegel",
  "partyName": "Einhorn-Party",
  "spiel": {
+  "klang": { "hinweis": "Eigene Signale (UNICORN-356): gerechnet mit stimmen/toene.py. farbe = Klangfarbe der kleinen Töne beim Antippen.", "farbe": "glocke", "da": "themen/einhorn/klang/da.mp3", "zauber": "themen/einhorn/klang/zauber.mp3", "ende": "themen/einhorn/klang/ende.mp3" },
   "hinweis": "Feste Texte im Spiel-Bildschirm (UNICORN-249). Der Name der Hauptfigur kommt aus „figuren“.",
   "skala": "Einhornskala",
   "kompass": "Dreht euch, bis Funkels Horn nach oben zeigt, und lauft los.",
