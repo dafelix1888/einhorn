@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0A1510">
 <title>Dino-Schatzsuche &amp; Schnitzeljagd zum Kindergeburtstag · Schatzweg</title>
-<meta name="description" content="Dino-Schatzsuche und Schnitzeljagd zum Kindergeburtstag für Kinder von 4 bis 8: Professorin Knochenfeld spricht aus der Lupe und führt per GPS durch eure Straße. Kostenlos.">
+<meta name="description" content="Dino-Schatzsuche und Schnitzeljagd zum Kindergeburtstag für Kinder von 4 bis 8: Professorin Knochenfeld spricht aus der Lupe und führt per GPS durch eure Straße. Vorerst kostenlos.">
 <link rel="canonical" href="https://schatzweg.de/dino/">
 <link rel="icon" href="/app/themen/dino/figuren/knochenfeld.webp">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dino-Schatzsuche &amp; Schnitzeljagd zum Kindergeburtstag · Schatzweg">
-<meta property="og:description" content="Dino-Schatzsuche und Schnitzeljagd zum Kindergeburtstag für Kinder von 4 bis 8: Professorin Knochenfeld spricht aus der Lupe und führt per GPS durch eure Straße. Kostenlos.">
+<meta property="og:description" content="Dino-Schatzsuche und Schnitzeljagd zum Kindergeburtstag für Kinder von 4 bis 8: Professorin Knochenfeld spricht aus der Lupe und führt per GPS durch eure Straße. Vorerst kostenlos.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Schatzweg">
 <meta property="og:url" content="https://schatzweg.de/dino/">
@@ -27,15 +27,26 @@
 html,body{overflow-x:clip}
 body{line-height:1.55}
 main{max-width:720px;margin:0 auto;padding:0 var(--raum-4) 48px}
-.held{padding:56px 0 32px;text-align:center}
-h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 16px;text-wrap:balance}
+/* Erster Bildschirm (MAR-146, HPM-2 A8): Überschrift, Geschichte in einem Satz, Steckbrief, Hauptknopf.
+   Am Handy (390 × 664) ohne Scrollen. Die Hörprobe ist Nebenknopf darunter. Aufbau wie auf der Einhorn-Landingpage (MAR-145). */
+.held{padding:36px 0 32px;text-align:center}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 var(--raum-3);text-wrap:balance}
 h2{font-size:22px;margin:40px 0 var(--raum-4)}
-.sub{color:var(--leise);font-size:19px;margin:0 auto var(--raum-5);max-width:36em}
+.sub{color:var(--leise);font-size:16px;line-height:1.5;margin:0 auto 14px;max-width:34em}
+.steck{max-width:460px;margin:0 auto 14px;padding:0 var(--raum-3);background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);text-align:left}
+.steck div{display:grid;grid-template-columns:62px 1fr;column-gap:10px;padding:7px 0;border-top:1px solid var(--linie)}
+.steck div:first-child{border-top:0}
+.steck dt{color:var(--leise);font-size:14px;line-height:1.4}
+.steck dd{margin:0;font-size:15px;line-height:1.4;font-weight:600}
+.steck dd small{display:block;font-weight:400;font-size:13px;line-height:1.4;color:var(--leise)}
+@media (min-width:860px){.held{padding-top:56px}.sub{font-size:18px}}
+@media (max-width:379px){.held{padding-top:24px}}   /* schmale Handys (360 px): Hauptknopf bleibt ohne Scrollen sichtbar */
 .knopf.cta{padding:12px 28px;line-height:1.45;white-space:nowrap}
 .knopf:active{transform:scale(.98)}
 a:focus-visible,summary:focus-visible,.knopf:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}   /* gleich hoch wie in der App (48 px) */
-.preis{color:var(--leise);font-size:15px;margin-top:var(--raum-3)}
-.probe{margin:0 0 20px}
+.preis{color:var(--leise);font-size:15px;margin:var(--raum-3) 0 0}
+.probe{margin:var(--raum-3) 0 0}
+.held .vorn{margin-top:var(--raum-3)}   /* MAR-150: Einstieg von vorn als Nebenknopf, nur für Begonnene */
 .probe .stimme{min-width:15em}   /* springt nicht, wenn „Pause“ da steht */
 .knopf.stimme.spielt{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}
 .schritte{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:var(--raum-3)}
@@ -83,14 +94,19 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
 </head>
 <body>
-<header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" href="/app/party.html?thema=dino" data-track="cta_clicked" data-ziel="meine_party">Meine Party</a></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="/app/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/party.html?thema=dino" data-track="cta_clicked" data-ziel="meine_party">Meine Party</a></nav></header>
+<script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App und bei den Wichteln. Liest nur sj.konto aus dem Gerät, lädt kein Konto; Ziel des Knopfs bleibt. */
+!function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
+  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Party'); }
+}catch(e){} }();</script>
 <main data-variant="a">
   <header class="held" data-abschnitt="oben">
     <h1>Eine Dino-Schatzsuche, die in eurer Straße spielt</h1>
-    <p class="sub">Dino-Kindergeburtstag für Kinder von 4 bis 8, mit Professorin Knochenfeld.</p>
+    <p class="sub">Aus dem Museum ist ein Dino-Ei verschwunden. Die Kinder folgen riesigen Fußspuren und sind dabei, wenn es schlüpft.</p>
+    <dl class="steck" data-steckbrief><div data-zeile="fuer"><dt>Für</dt><dd>4 bis 8 Jahre, 3 bis 30 Kinder<small>zum Dino-Kindergeburtstag</small></dd></div><div data-zeile="dauer"><dt>Dauer</dt><dd>etwa 55 Minuten, 7 Stationen</dd></div><div data-zeile="aufwand"><dt>Aufwand</dt><dd>etwa 3 Min. planen<br>30 bis 40 Min. vorbereiten<small>am Partytag bis 90 Min. aufbauen</small></dd></div><div data-zeile="kosten"><dt>Kosten</dt><dd>App vorerst kostenlos<br>Material 0 bis 53&nbsp;€<small>für 6 Kinder. Kaufen und basteln müsst ihr nichts.</small></dd></div></dl>
+    <a class="knopf cta" href="/app/planer.html?thema=dino" data-track="cta_clicked" data-hauptknopf>Route für eure Straße planen</a>
+    <p class="preis">Vorerst kostenlos · ohne Konto ausprobieren</p>
     <div class="probe"><button type="button" class="knopf leer mittel stimme" data-src="/app/themen/dino/hoerprobe.mp3" data-figur="knochenfeld">▶ Professorin anhören</button></div>
-    <a class="knopf cta" href="/app/planer.html?thema=dino" data-track="cta_clicked">Route für eure Straße planen</a>
-    <p class="preis">Kostenlos · ohne Konto ausprobieren</p>
   </header>
   <section class="zeig" data-abschnitt="unterwegs"><h2>Was die Kinder unterwegs erleben</h2><p class="leise">Aus dem Museum ist ein Dino-Ei verschwunden. An jeder der sieben Stationen bekommen die Kinder ein Farnblatt, am Ende wird daraus ein warmes Nest.</p><ul class="bilder"><li><img src="/app/themen/dino/bilder/schritte.webp" alt="Gemalte runde Riesen-Spuren, die über Sand in die Ferne laufen" width="800" height="800" loading="lazy"><b>Die Riesen-Schritte</b><span>Wer so große Füße hat, macht auch große Schritte. Alle machen mit.</span></li><li><img src="/app/themen/dino/bilder/lava.webp" alt="Gemalter Lava-Bach mit runden grauen Steinen, am Ufer wächst Farn" width="800" height="800" loading="lazy"><b>Über die Lava</b><span>Der Boden ist Lava. Alle hüpfen von Stein zu Stein hinüber.</span></li><li><img src="/app/themen/dino/bilder/pieps.webp" alt="Gemaltes grünes Dino-Baby, das in einem Nest aus Farn aus dem Ei schaut" width="800" height="800" loading="lazy"><b>Das Ei schlüpft</b><span>Die Kinder wärmen das Ei mit den Händen. Dann ist Pieps da.</span></li></ul></section>
   <section class="zeig" data-abschnitt="so-gehts"><h2>So einfach geht&#x27;s</h2><ol class="schritte"><li class="karte"><b>Route planen</b><span>Ihr wählt sieben Orte in eurer Straße oder im Park. Der Planer schlägt passende Stellen vor.</span></li><li class="karte"><b>Material wählen</b><span>Nur das Tablet oder Handy, alles gekauft oder gemischt. Basteln und drucken müsst ihr nichts.</span></li><li class="karte"><b>Partytag</b><span>Professorin Knochenfeld spricht aus der Lupe und führt die Kinder von Station zu Station. Habt ihr Stationen gekauft, baut der Vorausgeher sie vorher auf.</span></li></ol></section>
@@ -108,6 +124,7 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
   <section class="schluss"><a class="knopf cta" href="/app/planer.html?thema=dino" data-track="cta_clicked">Route für eure Straße planen</a></section>
 </main>
 <footer class="fuss"><nav aria-label="Rechtliches"><a href="/app/">Schatzweg</a><a href="/ideen/">Ideen für den Kindergeburtstag</a><a href="/app/impressum.html">Impressum</a><a href="/app/datenschutz.html">Datenschutz</a></nav></footer>
+<script src="/app/weitermachen.js"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search).get('v');
@@ -116,6 +133,25 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
   document.querySelectorAll('main').forEach(function(m){ m.hidden=(m!==main); }); v=main.dataset.variant;
   function track(name,props){ if(window.marketer) window.marketer.track(name,Object.assign({variant:v},props||{})); }
   window.addEventListener('DOMContentLoaded',function(){ track('visit',{page:'landing'}); });
+  /* weiter:anfang (MAR-150, gebaut mit docs/research/mar-150/weiter_bauen.py) */
+  // Weitermachen (HPM-2 A9 Punkt 5): Wer dieses Abenteuer auf diesem Gerät schon begonnen hat, bekommt als Hauptknopf
+  // „Weiter“ mit der Stelle, der Einstieg von vorn steht als Nebenknopf darunter. Ohne Stand bleibt alles, wie es ist.
+  // Die Stelle liefert /app/weitermachen.js (UNICORN-346): Weitermachen.liste() → [{id, text, adresse}], Adresse relativ zu /app/.
+  (function(){
+    var W=window.Weitermachen, knopf=main.querySelector('[data-hauptknopf]'); if(!W||!W.liste||!knopf) return;
+    var vorn=knopf.getAttribute('href'), thema=(/[?&]thema=([a-z0-9-]+)/.exec(vorn)||[])[1], app=vorn.replace(/planer\.html.*$/,''), stand=null;
+    try{ W.liste().forEach(function(x){ if(x.id===thema) stand=x; }); }catch(e){}
+    if(!stand||!stand.adresse) return;
+    var text=String(stand.text||''), stelle=/als Nächstes: Party/.test(text)?'Party anlegen':/^Party geplant/.test(text)?'eure Party':'';
+    var neben=document.createElement('a'); neben.className='knopf leer mittel vorn'; neben.href=vorn; neben.textContent=knopf.textContent;
+    neben.setAttribute('data-track','cta_clicked'); neben.setAttribute('data-ziel','von_vorn');
+    main.querySelectorAll('a.cta[href="'+vorn+'"]').forEach(function(k){   // oben und unten dieselbe Stelle
+      k.textContent='Weiter'+(stelle?': '+stelle:''); k.setAttribute('href',app+stand.adresse); k.setAttribute('data-ziel','weiter'); });
+    var zeile=main.querySelector('.held .preis');
+    if(zeile){ if(text) zeile.textContent=text; zeile.parentNode.insertBefore(neben, zeile.nextSibling); }
+    else knopf.parentNode.insertBefore(neben, knopf.nextSibling);
+  })();
+  /* weiter:ende */
   var laeuft=null;   // immer nur eine Figurenstimme
   main.addEventListener('click',function(e){
     var a=e.target.closest('[data-track]'); if(a) track(a.dataset.track,{label:a.textContent.trim(),ziel:a.dataset.ziel||'planer'});

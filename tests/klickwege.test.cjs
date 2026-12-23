@@ -221,6 +221,19 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     await c.close();
   }
 
+  // 12b) Landingpages zeigen Begonnenen „Weiter“ mit der Stelle (MAR-150, HPM-2 A9 Punkt 5). Ohne Stand bleibt der Einstieg.
+  for(const [t, seite] of [['einhorn', B+'landing.html'], ['piraten', W+'piraten/'], ['dino', W+'dino/'], ['ritter', W+'ritter/']]){
+    const lage=()=>p.evaluate(()=>{ const k=document.querySelector('[data-hauptknopf]'), v=document.querySelector('.held .vorn'); return {text:k.textContent.trim(), href:k.getAttribute('href'), vorn:v ? v.getAttribute('href') : ''}; });
+    p=await neu(); await p.goto(seite); await p.waitForTimeout(200); let l=await lage();
+    ok(l.text==='Route für eure Straße planen' && /planer\.html\?thema=/.test(l.href) && !l.vorn, 'Landingpage '+t+' ohne Stand: Einstieg wie bisher');
+    p=await neu({['sj.plan.'+t]:Object.assign({}, PLAN, {thema:t})}); await p.goto(seite); await p.waitForTimeout(200); l=await lage();
+    ok(l.text==='Weiter: Party anlegen' && /planer\.html\?thema=/.test(l.vorn), 'Landingpage '+t+' mit Route: Hauptknopf „'+l.text+'“, Einstieg von vorn als Nebenknopf');
+    await klick(p,'[data-hauptknopf]');
+    ok(pfad(p.url())==='party.html?thema='+t, 'Landingpage '+t+': 1 Tipp zurück an die letzte Stelle ('+pfad(p.url())+')');
+    p=await neu({['sj.party.'+t]:Object.assign({}, PARTY, {thema:t})}); await p.goto(seite); await p.waitForTimeout(200); l=await lage();
+    ok(l.text==='Weiter: eure Party' && l.href.endsWith('party.html?thema='+t), 'Landingpage '+t+' mit Party: Hauptknopf „'+l.text+'“');
+  }
+
   // 13) Anmeldung und zweites Gerät (UNICORN-348, Regel A9): fünf Wege gegen ein nachgebautes Supabase. Dieselben Wege laufen mit
   // echter Anmeldung in der Generalprobe auf schatzweg.de (tests/konto-wege.cjs).
   { const N=require('./konto-nachbau.cjs')();

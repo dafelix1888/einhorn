@@ -16,9 +16,6 @@ const Party=box.Party;
 
 const LANDING={einhorn:'app/landing.html', piraten:'piraten/index.html', dino:'dino/index.html', ritter:'ritter/index.html', wichtel:'wichtel/index.html'};
 const AUSNAHMEN=[
-  {seite:'piraten/index.html', ticket:'MAR-146'},
-  {seite:'dino/index.html', ticket:'MAR-146'},
-  {seite:'ritter/index.html', ticket:'MAR-146'},
   {seite:'wichtel/index.html', ticket:'HPM-12'},
 ];
 
