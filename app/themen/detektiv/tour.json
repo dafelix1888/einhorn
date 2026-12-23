@@ -527,7 +527,7 @@
   }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
- "fortschritt": {
+ "fortschritt": {"form": "keksdose", 
   "wegFett": "Die Keksdose ist noch leer!",
   "wegSatz": "Mit jedem Schritt kommt ein Keks zurück.",
   "neu": "Wieder ein Keks!",

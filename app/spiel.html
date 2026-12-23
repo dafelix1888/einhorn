@@ -396,11 +396,11 @@ details.box .points li:last-child{border-bottom:0}
 
 /* ---------- Designpass: Morgenhimmel, Spiegel als Held, weiche Bewegung ---------- */
 @property --winkel{syntax:"<angle>";inherits:false;initial-value:0deg}
-:root{--gold-c:#FFF2C2;--magic-hell:#C4B2FF;--magic-rgb:167,139,250;--magic-tief-rgb:107,53,201;--himmel-a:#2A1F45;--himmel-b:#120D1D}
+:root{--feier-1:#E23A3F;--feier-2:#F2B90F;--feier-3:#3A9D4B;--feier-4:#2B6FE0;--feier-5:#9050C8;--gold-c:#FFF2C2;--magic-hell:#C4B2FF;--magic-rgb:167,139,250;--magic-tief-rgb:107,53,201;--himmel-a:#2A1F45;--himmel-b:#120D1D}
 /* Farbwelt Piraten (UNICORN-246): Nachtmeer mit Türkis, gleiche Werte wie in basis.css. Schalter: app/welt.js */
-html[data-thema="piraten"]{--ground:#08141C;--surface:#122530;--ink:#F1F7F9;--ink-soft:#A6BAC4;--line:#25404F;--magic:#5CCFDD;--magic-deep:#9BE3EC;--magic-schatten:#0E7490;--magic-ink:#04222A;--tint:#1B3341;--magic-hell:#9BE3EC;--magic-rgb:92,207,221;--magic-tief-rgb:14,116,144;--himmel-a:#12394A;--himmel-b:#0A1A24;--messing-hell:#F2D592;--messing:#A47326;--messing-dunkel:#4A3210;--tau:#E6D2A4;--tau-dunkel:#7E6238;--glas-rand:4,18,26}
-html[data-thema="dino"]{--ground:#0A1510;--surface:#14281D;--ink:#F2F8F3;--ink-soft:#A8BFAE;--line:#294634;--magic:#F2A94E;--magic-deep:#F9CF94;--magic-schatten:#B4690E;--magic-ink:#2A1703;--tint:#1D3828;--magic-hell:#F9CF94;--magic-rgb:242,169,78;--magic-tief-rgb:180,105,14;--himmel-a:#1E4A30;--himmel-b:#0C1A13;--messing-hell:#F0CF8C;--messing:#9A6B22;--messing-dunkel:#3E2C0E;--holz-hell:#A26A34;--holz:#7A4A20;--holz-dunkel:#53300F;--glas-rand:62,44,14}
-html[data-thema="ritter"]{--ground:#0C111C;--surface:#182134;--ink:#F2F5FA;--ink-soft:#A9B4C9;--line:#2E3D5A;--magic:#FF8296;--magic-deep:#FFB5C0;--magic-schatten:#BE123C;--magic-ink:#2B0612;--tint:#222E47;--magic-hell:#FFB5C0;--magic-rgb:255,130,150;--magic-tief-rgb:190,18,60;--himmel-a:#27375C;--himmel-b:#0E1422;--leder:#96263A;--leder-dunkel:#5A1321;--beschlag:#E2B955;--pergament:#FBF4E2;--pergament-dunkel:#D5C39A;--band:#D8344E;--glas-rand:90,60,20}
+html[data-thema="piraten"]{--ground:#08141C;--surface:#122530;--ink:#F1F7F9;--ink-soft:#A6BAC4;--line:#25404F;--magic:#5CCFDD;--magic-deep:#9BE3EC;--magic-schatten:#0E7490;--magic-ink:#04222A;--tint:#1B3341;--magic-hell:#9BE3EC;--magic-rgb:92,207,221;--magic-tief-rgb:14,116,144;--himmel-a:#12394A;--himmel-b:#0A1A24;--messing-hell:#F2D592;--messing:#A47326;--messing-dunkel:#4A3210;--tau:#E6D2A4;--tau-dunkel:#7E6238;--glas-rand:4,18,26;--feier-1:#FFE7A3;--feier-2:#F2C14E;--feier-3:#D9A441;--feier-4:#B07A1F;--feier-5:#8A5A12}
+html[data-thema="dino"]{--ground:#0A1510;--surface:#14281D;--ink:#F2F8F3;--ink-soft:#A8BFAE;--line:#294634;--magic:#F2A94E;--magic-deep:#F9CF94;--magic-schatten:#B4690E;--magic-ink:#2A1703;--tint:#1D3828;--magic-hell:#F9CF94;--magic-rgb:242,169,78;--magic-tief-rgb:180,105,14;--himmel-a:#1E4A30;--himmel-b:#0C1A13;--messing-hell:#F0CF8C;--messing:#9A6B22;--messing-dunkel:#3E2C0E;--holz-hell:#A26A34;--holz:#7A4A20;--holz-dunkel:#53300F;--glas-rand:62,44,14;--feier-1:#2F7A3E;--feier-2:#3A9D4B;--feier-3:#6FBF4A;--feier-4:#9BCB3C;--feier-5:#F2A94E}
+html[data-thema="ritter"]{--ground:#0C111C;--surface:#182134;--ink:#F2F5FA;--ink-soft:#A9B4C9;--line:#2E3D5A;--magic:#FF8296;--magic-deep:#FFB5C0;--magic-schatten:#BE123C;--magic-ink:#2B0612;--tint:#222E47;--magic-hell:#FFB5C0;--magic-rgb:255,130,150;--magic-tief-rgb:190,18,60;--himmel-a:#27375C;--himmel-b:#0E1422;--leder:#96263A;--leder-dunkel:#5A1321;--beschlag:#E2B955;--pergament:#FBF4E2;--pergament-dunkel:#D5C39A;--band:#D8344E;--glas-rand:90,60,20;--feier-1:#FFF2C2;--feier-2:#FFD166;--feier-3:#FF9F1C;--feier-4:#FF6B35;--feier-5:#E23A3F}
 html[data-thema="detektiv"]{--ground:#15100C;--surface:#271E17;--ink:#F8F3EC;--ink-soft:#C4B5A3;--line:#46382C;--magic:#7DB7FF;--magic-deep:#B5D6FF;--magic-schatten:#1D4ED8;--magic-ink:#061D3A;--tint:#33281F;--magic-hell:#B5D6FF;--magic-rgb:125,183,255;--magic-tief-rgb:29,78,216;--himmel-a:#4A3524;--himmel-b:#19120D}
 body{background:var(--ground)}
 .himmel{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
@@ -526,6 +526,18 @@ h2{color:var(--magic-deep)}
 .skala.voll svg{animation:skalaGlanz 1.2s ease-in-out infinite}
 @keyframes skalaGlanz{50%{filter:brightness(1.18)}}
 #konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
+/* Feier und Bewegung je Thema (UNICORN-362, HPM-2 H2, H5, H6): tour.json „spiel.feier“ und „spiel.bewegung“, ohne Angabe wie beim Einhorn.
+   Bei jeder Feier macht das Gerät einmal seine Bewegung (600 ms), das Funkeln im Gerät läuft in derselben Art. Mit „weniger Bewegung“ nichts davon (E2). */
+.spiegel-ecke.feiert{animation:feier-funkeln .6s ease-out}
+.spiegel-ecke[data-bewegung="schaukeln"].feiert{animation-name:feier-schaukeln;transform-origin:50% 90%}
+.spiegel-ecke[data-bewegung="stampfen"].feiert{animation-name:feier-stampfen}
+.spiegel-ecke[data-bewegung="flackern"].feiert{animation-name:feier-flackern;animation-timing-function:steps(6)}
+@keyframes feier-funkeln{0%,100%{filter:none}40%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(var(--magic-rgb),.7))}}
+@keyframes feier-schaukeln{0%,100%{transform:none}25%{transform:rotate(-5deg)}55%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}}
+@keyframes feier-stampfen{0%,100%{transform:none}18%{transform:translateY(-10px)}36%{transform:translateY(2px)}54%{transform:translateY(-5px)}72%{transform:translateY(1px)}}
+@keyframes feier-flackern{0%,100%{filter:none}20%{filter:brightness(1.4)}40%{filter:brightness(.85)}60%{filter:brightness(1.3)}80%{filter:brightness(.95)}}
+body.feier-laeuft .himmel .st{animation-play-state:paused}   /* H5: während der Feier bewegen sich nur Feier und Gerät */
+@media (prefers-reduced-motion:reduce){ .spiegel-ecke.feiert{animation:none} }
 .chip{background:rgba(255,255,255,.06);border-radius:999px;padding:4px 12px 4px 10px}
 details.karte{border-color:var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 details.karte>summary .ico{background:var(--tint);color:var(--magic-deep)}
@@ -2508,40 +2520,69 @@ function fotoTeilen(){
   toast('Foto gesichert.');
 }
 
-/* ---------- Konfetti ---------- */
+/* ---------- Feier je Thema (UNICORN-362, HPM-2 H6) ----------
+   Gleich in allen Themen: Zahl der Teile je Aufruf (n), Startpunkt (x/y) und Dauer (FEIER_DAUER Bilder, die letzten FEIER_AUS blenden aus).
+   Eigen: Form, Farben (--feier-1 bis --feier-5, Werte wie in basis.css) und Flugbahn. */
+var FEIER_DAUER=160, FEIER_AUS=40, FEIER_FARBEN=['--feier-1','--feier-2','--feier-3','--feier-4','--feier-5'];
+var FEIERN={
+  // Einhorn: bunte Schnipsel und Sterne, fallen
+  sterne:{neu:function(k){ k.stern=Math.random()<.3; },
+    flug:function(k){ k.vy+=0.28; k.vx*=0.985; k.r+=k.vr; },
+    mal:function(c,k){ if(k.stern) sternPfad(c,0,0,k.s*0.9); else c.fillRect(-k.s/2,-k.s/3,k.s,k.s*0.66); }},
+  // Piraten: Goldtaler, drehen sich beim Fallen um die eigene Achse
+  taler:{neu:function(k){ k.s=7+Math.random()*4; k.dreh=Math.random()*6.28; k.vd=.18+Math.random()*.14; },
+    flug:function(k){ k.vy+=0.3; k.vx*=0.985; k.dreh+=k.vd; },
+    mal:function(c,k){ var b=Math.max(.12,Math.abs(Math.cos(k.dreh))); c.scale(b,1); c.beginPath(); c.arc(0,0,k.s,0,6.283); c.fill();
+      c.globalAlpha*=.55; c.strokeStyle='#5A3A0A'; c.lineWidth=1.4; c.beginPath(); c.arc(0,0,k.s*.68,0,6.283); c.stroke(); }},
+  // Dino: Farnblätter, steigen kurz und segeln dann hin und her nach unten
+  farn:{neu:function(k){ k.s=9+Math.random()*6; k.ph=Math.random()*6.28; k.vy*=.8; },
+    flug:function(k){ k.vy=Math.min(k.vy+0.2, 1.7); k.vx=k.vx*0.94+Math.sin(k.t*.07+k.ph)*.45; k.r=Math.sin(k.t*.07+k.ph)*.7+1.57; },
+    mal:function(c,k){ var l=k.s; c.beginPath(); c.moveTo(-l,0); c.quadraticCurveTo(0,-l*.42,l,0); c.quadraticCurveTo(0,l*.42,-l,0); c.fill();
+      c.globalAlpha*=.5; c.strokeStyle='#123B1C'; c.lineWidth=1; c.beginPath(); c.moveTo(-l,0); c.lineTo(l,0); c.stroke(); }},
+  // Ritter: Funken, sprühen zur Seite und steigen auf, flackern
+  funken:{neu:function(k){ k.s=2+Math.random()*2.5; k.vx*=.7; k.vy=-(.5+Math.random()*2); },
+    flug:function(k){ k.vy=Math.max(k.vy-0.03,-3.2); k.vx*=0.96; k.vx+=(Math.random()-.5)*.5; k.r=Math.atan2(k.vy,k.vx); },
+    mal:function(c,k){ c.globalAlpha*=.55+.45*Math.random(); var l=k.s*2.6; c.fillRect(-l,-k.s/2,l*1.6,k.s); c.beginPath(); c.arc(l*.6,0,k.s*.8,0,6.283); c.fill(); }}
+};
+var FEIER=FEIERN[SPIEL.feier] ? SPIEL.feier : 'sterne';
+function sternPfad(c,x,y,z){ c.beginPath(); c.moveTo(x,y-z); c.quadraticCurveTo(x,y,x+z,y); c.quadraticCurveTo(x,y,x,y+z); c.quadraticCurveTo(x,y,x-z,y); c.quadraticCurveTo(x,y,x,y-z); c.fill(); }
 var konf=[], konfRaf=null, konfCv=null, konfCx=null;
-function konfetti(n, x, y){                 // kurzer Regen bunter Schnipsel, x/y als Anteil der Fensterbreite/-höhe
+function konfetti(n, x, y){                 // kurze Feier, x/y als Anteil der Fensterbreite/-höhe
   try{ var F=f3d(); if(F) F.freude(); }catch(e){}
   if(ruhig) return;
   try{
     if(!konfCv){ konfCv=$('konfetti'); konfCx=konfCv.getContext('2d'); }
-    var w=innerWidth, h=innerHeight, dpr=Math.min(devicePixelRatio||1,2);
+    var w=innerWidth, h=innerHeight, dpr=Math.min(devicePixelRatio||1,2), art=FEIERN[FEIER];
     konfCv.width=Math.round(w*dpr); konfCv.height=Math.round(h*dpr); konfCv.hidden=false;
-    var farben=['--rot','--gelb','--gruen','--blau','--lila','--orange','--tuerkis'];
     for(var i=0;i<n;i++){
       var a=-Math.PI/2+(Math.random()-.5)*1.6, v=6+Math.random()*9;
-      konf.push({x:w*(x===undefined?.5:x), y:h*(y===undefined?.45:y), vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:Math.random()*6.28, vr:(Math.random()-.5)*.3, s:5+Math.random()*6, f:farbe(farben[i%farben.length]), t:0, stern:Math.random()<.3});
+      var k={x:w*(x===undefined?.5:x), y:h*(y===undefined?.45:y), vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:Math.random()*6.28, vr:(Math.random()-.5)*.3, s:5+Math.random()*6, f:farbe(FEIER_FARBEN[i%FEIER_FARBEN.length]), t:0};
+      art.neu(k); konf.push(k);
     }
+    geraetFeiert(); document.body.classList.add('feier-laeuft');
     if(konfRaf===null) konfRaf=requestAnimationFrame(konfSchritt);
   }catch(e){}
 }
 function konfSchritt(){
   konfRaf=null;
-  var dpr=Math.min(devicePixelRatio||1,2), w=innerWidth, h=innerHeight;
+  var dpr=Math.min(devicePixelRatio||1,2), w=innerWidth, h=innerHeight, art=FEIERN[FEIER];
   konfCx.setTransform(dpr,0,0,dpr,0,0); konfCx.clearRect(0,0,w,h);
   var lebt=[];
   konf.forEach(function(k){
-    k.t++; k.vy+=0.28; k.vx*=0.985; k.x+=k.vx; k.y+=k.vy; k.r+=k.vr;
-    if(k.y>h+20 || k.t>160) return;
+    k.t++; art.flug(k); k.x+=k.vx; k.y+=k.vy;
+    if(k.t>FEIER_DAUER) return;             // gleiche Dauer in allen Themen, auch wenn ein Teil schon draußen ist
     lebt.push(k);
-    konfCx.save(); konfCx.translate(k.x,k.y); konfCx.rotate(k.r); konfCx.globalAlpha=k.t>120 ? 1-(k.t-120)/40 : 1; konfCx.fillStyle=k.f;
-    if(k.stern){ var z=k.s*0.9; konfCx.beginPath(); konfCx.moveTo(0,-z); konfCx.quadraticCurveTo(0,0,z,0); konfCx.quadraticCurveTo(0,0,0,z); konfCx.quadraticCurveTo(0,0,-z,0); konfCx.quadraticCurveTo(0,0,0,-z); konfCx.fill(); }
-    else konfCx.fillRect(-k.s/2,-k.s/3,k.s,k.s*0.66);
+    if(k.y>h+30 || k.y<-30 || k.x<-30 || k.x>w+30) return;
+    konfCx.save(); konfCx.translate(k.x,k.y); konfCx.rotate(k.r); konfCx.globalAlpha=k.t>FEIER_DAUER-FEIER_AUS ? 1-(k.t-FEIER_DAUER+FEIER_AUS)/FEIER_AUS : 1; konfCx.fillStyle=k.f;
+    art.mal(konfCx,k);
     konfCx.restore();
   });
   konf=lebt;
-  if(konf.length) konfRaf=requestAnimationFrame(konfSchritt); else konfCv.hidden=true;
+  if(konf.length) konfRaf=requestAnimationFrame(konfSchritt); else { konfCv.hidden=true; document.body.classList.remove('feier-laeuft'); }
 }
+// Das Gerät macht bei der Feier einmal seine Bewegung (Funkeln, Schaukeln, Stampfen, Flackern)
+var feiertT=null;
+function geraetFeiert(){ var e=$('spiegel-ecke'); if(!e || ruhig) return; e.classList.remove('feiert'); void e.offsetWidth; e.classList.add('feiert'); clearTimeout(feiertT); feiertT=setTimeout(function(){ e.classList.remove('feiert'); }, 650); }
 
 /* ---------- Ablauf ---------- */
 function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); signal('da'); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
@@ -3239,7 +3280,7 @@ var cv=$('funkeln'), cx=cv.getContext('2d'), sterne=[], funkelIst=0.12, raf=null
 var ruhig=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 (function(){
   var seed=7; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
-  var farben=['--rot','--gelb','--gruen','--blau','--lila'];
+  var farben=['--feier-1','--feier-2','--feier-3','--feier-4','--feier-5'];   // Einhorn: Regenbogen wie bisher, sonst die Farben der Feier
   for(var i=0;i<110;i++) sterne.push({a:rnd()*Math.PI*2, r:0.54+rnd()*0.38, ph:rnd()*6.28, sp:0.6+rnd()*1.6, s:0.5+rnd()*0.9, f:farben[i%5]});
 })();
 var farbWert={};
@@ -3251,13 +3292,27 @@ function zeichne(t){
   cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,w,h);
   funkelIst+=(funkelZiel-funkelIst)*0.06;
   var R=Math.min(w,h)/2, base=R*0.085, maxN=Math.min(sterne.length, Math.round(R/3.6)), n=Math.round(maxN*(0.12+funkelIst*0.88));
+  var b=ruhig ? {dreh:0, dy:0, gr:1} : bewegungJetzt(t);
   for(var i=0;i<n && i<sterne.length;i++){
-    var s=sterne[i], tw=ruhig?0.8:0.45+0.55*Math.abs(Math.sin(t/1000*s.sp+s.ph));
-    var x=w/2+Math.cos(s.a)*s.r*R, y=h/2+Math.sin(s.a)*s.r*R, z=base*s.s*(0.6+funkelIst*0.9)*tw;
+    var s=sterne[i], tw=ruhig?0.8:twinkeln(s,t);
+    var x=w/2+Math.cos(s.a+b.dreh)*s.r*R*b.gr, y=h/2+Math.sin(s.a+b.dreh)*s.r*R*b.gr+b.dy*R, z=base*s.s*(0.6+funkelIst*0.9)*tw;
     cx.globalAlpha=0.35+0.65*tw; cx.fillStyle=farbe(s.f);
     cx.beginPath(); cx.moveTo(x,y-z); cx.quadraticCurveTo(x,y,x+z,y); cx.quadraticCurveTo(x,y,x,y+z); cx.quadraticCurveTo(x,y,x-z,y); cx.quadraticCurveTo(x,y,x,y-z); cx.fill();
   }
   cx.globalAlpha=1;
+}
+// Eine Bewegung je Thema (UNICORN-362, HPM-2 H2, H6): wie die Sterne im Gerät leben. Ohne Angabe Funkeln (Einhorn).
+var BEWEGUNGEN={funkeln:1, schaukeln:1, stampfen:1, flackern:1}, BEWEGUNG=BEWEGUNGEN[SPIEL.bewegung] ? SPIEL.bewegung : 'funkeln';
+document.getElementById('spiegel-ecke').setAttribute('data-bewegung', BEWEGUNG);
+function bewegungJetzt(t){
+  if(BEWEGUNG==='schaukeln') return {dreh:Math.sin(t/1000*1.5)*0.14, dy:Math.sin(t/1000*3)*0.02, gr:1};   // wie ein Schiff auf den Wellen
+  if(BEWEGUNG==='stampfen'){ var p=(t%1300)/1300, st=p<0.16 ? Math.sin(p/0.16*Math.PI) : 0; return {dreh:0, dy:st*0.05, gr:1+st*0.06}; }   // ein Stampfer, dann Ruhe
+  return {dreh:0, dy:0, gr:1};
+}
+function twinkeln(s,t){
+  if(BEWEGUNG==='flackern') return 0.35+0.65*Math.abs(Math.sin(t/1000*s.sp*6+s.ph)*Math.sin(t/1000*s.sp*2.3+s.ph*2));   // wie Kerzen im Zug
+  if(BEWEGUNG==='funkeln') return 0.45+0.55*Math.abs(Math.sin(t/1000*s.sp+s.ph));
+  return 0.85;
 }
 function schleife(t){ raf=null; if(cv.hidden || view!=='tour') return; zeichne(t||0); kompassZeichnen(t||0); if(!ruhig) raf=requestAnimationFrame(schleife); }
 function funkelStart(){ if(raf===null && !cv.hidden && view==='tour') raf=requestAnimationFrame(schleife); }
@@ -3609,7 +3664,7 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={signale:function(){ return {da:!!sigRoh.da, zauber:!!sigRoh.zauber, ende:!!sigRoh.ende, farbe:SIG.farbe||'', gespielt:sigGespielt.slice()}; }, boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang(), antippen:antippen() ? antZahl() : -1}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={signale:function(){ return {da:!!sigRoh.da, zauber:!!sigRoh.zauber, ende:!!sigRoh.ende, farbe:SIG.farbe||'', gespielt:sigGespielt.slice()}; }, boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang(), antippen:antippen() ? antZahl() : -1}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, feier:{an:konfetti, teile:function(){ return konf; }, art:FEIER, bewegung:BEWEGUNG, jetzt:bewegungJetzt, twinkeln:twinkeln, sterne:sterne, raf:function(){ return raf; }}, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 

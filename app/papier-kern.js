@@ -8,7 +8,8 @@
 // „figurBild“ (Figur auf Karte und Blättern, sonst zeichen.vorlesen), „ton“ (Farbe der Karten ohne Bogen),
 // „fetzen“ (Schatzkarte in Fetzen und Blatt zum Zusammenlegen), „taler“ (Blatt mit Talern zum Ausschneiden),
 // „karte.stil“ (Grund, Rahmen, Weg und Spur der Schatzkarte), „druckart“ (Satz zur Wahl Farbe oder Schwarz-Weiß),
-// „sammeln“ (Teile zum Ausschneiden und ein Blatt, auf das sie am Ende kommen; Dino: Farnblätter und Nest-Blatt, UNICORN-361).
+// „sammeln“ (Teile zum Ausschneiden und ein Blatt, auf das sie am Ende kommen; Dino: Farnblätter und Nest-Blatt, UNICORN-361),
+// „zutaten“ (Zutaten zum Ausschneiden und Kessel-Blatt zum Auflegen, Ritter, UNICORN-367).
 //   PapierKern.text(wert, tour, station, ort, sw)  „@feld“ = Feld der Station in tour.json, „@/feld“ = Feld der Tour,
 //                                              {a:…, c:…} = draußen und drinnen, {farbe:…, sw:…} = je Druckart
 //   PapierKern.weg(plan, feld, n)            → Route aus dem Planer, aufs Blatt eingepasst (null: dann die Musterkarte)
@@ -111,6 +112,11 @@
     return '<span class="pp-chip"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M1.5 6.5 C4 1.2 11 1 14.6 6.5 C11 12 4 11.8 1.5 6.5Z M1.5 6.5 H14" fill="#A3D977" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/></svg><b>'+nr+'</b></span>';
   }
   function sammelChips(nr){ return (nr||[]).map(sammelChip).join(''); }
+  function zutat(papier, nr){ return (((papier||{}).zutaten||{}).liste||[]).filter(function(x){ return x.nr===nr; })[0] || null; }
+  function zutatChip(z){   // Zutat als kleiner Kreis mit Zahl und Farbwort: Die Farbe steht immer auch als Wort da (Schwarz-Weiß-Druck)
+    return '<span class="pp-chip"><svg viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.6" fill="'+z.farbe+'" stroke="'+INK+'" stroke-width=".7"/></svg><b>'+z.nr+'</b> '+esc(z.wort)+'</span>';
+  }
+  function zutatChips(nr, papier){ return (nr||[]).map(function(n){ var z=zutat(papier, n); return z ? zutatChip(z) : ''; }).join(''); }
   function chips(nr, papier){ return (nr||[]).map(function(n){ var b=bogen(papier, n); return b ? chip(b) : ''; }).join(''); }
   function zeilen(l, k){
     return '<dl>'+(l||[]).map(function(z){ var t=T(z[1], k); return t ? '<dt>'+esc(z[0])+'</dt><dd>'+esc(t)+'</dd>' : ''; }).join('')+'</dl>';
@@ -134,6 +140,7 @@
     if(b.art==='boegen') return '<div class="pp-euch pp-bg">'+marke('Für euch · Bögen')+'<p><span class="pp-chips">'+chips(b.nr, k.papier)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
     if(b.art==='fetzen') return '<div class="pp-euch pp-bg">'+marke('Für euch · '+(((k.papier.fetzen||{}).marke)||'Fetzen'))+'<p><span class="pp-chips">'+fetzenChips(b.nr)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
     if(b.art==='sammeln') return '<div class="pp-euch pp-bg">'+marke('Für euch · '+(((k.papier.sammeln||{}).marke)||'Teile'))+'<p><span class="pp-chips">'+sammelChips(b.nr)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
+    if(b.art==='zutat') return '<div class="pp-euch pp-bg">'+marke('Für euch · '+(((k.papier.zutaten||{}).marke)||'Zutat'))+'<p><span class="pp-chips">'+zutatChips(b.nr, k.papier)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
     if(b.art==='bilder') return bilderBlock(b, k);
     return '';
   }
@@ -232,9 +239,9 @@
     var S=k.tour.stationen||[], PS=k.papier.stationen||[];
     function li(l){ return (l||[]).map(function(x){ var t=T(x, k, {}).replace('{dauer}', dauer(k.tour, k.ort)); return t ? '<li>'+esc(t)+'</li>' : ''; }).join(''); }
     var reihen=S.map(function(st, i){
-      var ps=PS[i]||{}, nr=[], fz=[], sm=[]; (ps.ablauf||[]).forEach(function(b){ if(b.art==='boegen') nr=nr.concat(b.nr||[]); if(b.art==='fetzen') fz=fz.concat(b.nr||[]); if(b.art==='sammeln') sm=sm.concat(b.nr||[]); });
+      var ps=PS[i]||{}, nr=[], fz=[], sm=[], zt=[]; (ps.ablauf||[]).forEach(function(b){ if(b.art==='boegen') nr=nr.concat(b.nr||[]); if(b.art==='fetzen') fz=fz.concat(b.nr||[]); if(b.art==='sammeln') sm=sm.concat(b.nr||[]); if(b.art==='zutat') zt=zt.concat(b.nr||[]); });
       var ka=(k.papier.karten||[]).filter(function(x){ return x.st===i+1; }).map(function(x){ return x.liste||x.name; }).concat(ps.dazu ? [ps.dazu] : []);
-      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(T(ps.wo, k, st))+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length || fz.length || sm.length ? '<span class="pp-chips">'+chips(nr, k.papier)+fetzenChips(fz)+sammelChips(sm)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
+      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(T(ps.wo, k, st))+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length || fz.length || sm.length || zt.length ? '<span class="pp-chips">'+chips(nr, k.papier)+fetzenChips(fz)+sammelChips(sm)+zutatChips(zt, k.papier)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
     }).join('');
     var innen='<div class="pp-rand"><header class="pp-kopf"><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div><div class="pp-bild">'+hauptfigur(k)+'</div></header>'+
       '<div class="pp-inhalt pp-erw"><p class="pp-gesch">'+esc(e.geschichte||'')+'</p>'+
@@ -472,14 +479,39 @@
     return [{teil:'sammeln', quer:false, format:'A4', anzahl:n, html:blatt('sammeln', 'A4', 'A4', a, {name:z.titel||z.name})}, {teil:'sammeln', quer:false, format:'A4', html:blatt('sammeln', 'A4', 'A4', c, {name:lg.titel})}];
   }
 
+  // ---------- Zutaten zum Ausschneiden und Kessel-Blatt zum Auflegen (hochkant, Ritter, UNICORN-367) ----------
+  // papier.json „zutaten“: {name, titel, unter, marke, liste: [{nr, wort, farbe, was}], kessel: {titel, unter, bild}}
+  // Jede Zutat ist ein runder Chip mit Zahl, Farbwort und Namen. Auf dem Kessel-Blatt hat jede Zutat ihren Platz mit derselben Zahl.
+  function zutatenBlaetter(k){
+    var z=k.papier.zutaten; if(!z) return [];
+    var l=z.liste||[], fig=hauptfigur(k), chipsOut='', plaetze='';
+    function figur(){ return fig ? fig.replace('<svg ', '<svg x="176" y="12" width="22" height="22" ') : ''; }
+    function saetze(v){ return (v||[]).map(function(t){ return T(t, k, {}); }); }
+    l.forEach(function(x, i){
+      var cx=i%2 ? 148 : 62, cy=86+Math.floor(i/2)*72, r=30, fuell=k.sw ? blass(x.farbe, .88) : x.farbe, schrift=k.sw || hell(x.farbe)>0.6 ? INK : '#fff', was=umbrechen(T(x.was, k, {}), 16, 2);
+      chipsOut+='<g class="pp-zutat" data-nr="'+x.nr+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fuell+'" stroke="'+INK+'" stroke-width=".6"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-3)+'" fill="none" stroke="'+schrift+'" stroke-width=".45" stroke-dasharray=".1 1.4" stroke-linecap="round"/>'+
+        '<text x="'+cx+'" y="'+(cy-6)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="17" font-weight="800" fill="'+schrift+'">'+x.nr+'</text>'+
+        '<text x="'+cx+'" y="'+(cy+3.5)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="5.2" font-weight="800" fill="'+schrift+'">'+esc(x.wort)+'</text>'+
+        was.map(function(t, j){ return '<text x="'+cx+'" y="'+r1(cy+10+j*5)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="4.3" font-weight="600" fill="'+schrift+'">'+esc(t)+'</text>'; }).join('')+'</g>';
+      var px=40+(i%3)*65, py=200+Math.floor(i/3)*58;
+      plaetze+='<g class="pp-platz-zutat" data-nr="'+x.nr+'"><circle cx="'+px+'" cy="'+py+'" r="26" fill="'+(k.sw ? '#fff' : blass(x.farbe, .82))+'" stroke="'+INK+'" stroke-width=".5" stroke-dasharray="1.6 1.4"/>'+
+        '<text x="'+px+'" y="'+(py+5)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="18" font-weight="800" fill="'+LINIE+'">'+x.nr+'</text>'+
+        '<text x="'+px+'" y="'+(py+13)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="4.4" font-weight="700" fill="'+LEISE+'">'+esc(x.wort)+'</text></g>';
+    });
+    var a=svgBlatt(210, 297, z.titel||'Zutaten', kopfSvg(z.titel, saetze(z.unter), 14, 22)+figur()+chipsOut+'<g transform="translate(5.5 50) scale(.3)">'+schere()+'</g>');
+    var ks=z.kessel||{}, topf=ks.bild ? bild(ks.bild, k, k.sw).replace('<svg ', '<svg x="45" y="40" width="120" height="120" ') : '';
+    var c=svgBlatt(210, 297, ks.titel||'Kessel-Blatt', '<rect x="8" y="8" width="194" height="281" rx="5" fill="none" stroke="'+INK+'" stroke-width=".8"/>'+kopfSvg(ks.titel, saetze(ks.unter), 14, 22)+figur()+topf+plaetze);
+    return [{teil:'zutaten', quer:false, format:'A4', html:blatt('zutaten', 'A4', 'A4', a, {name:z.titel})}, {teil:'zutaten', quer:false, format:'A4', html:blatt('zutaten', 'A4', 'A4', c, {name:ks.titel})}];
+  }
+
   // ---------- Alles zusammen ----------
   var STANDARD=['erwachsene', 'schatzkarte', 'stationen', 'bildkarten', 'boegen', 'malblatt'];
-  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt, sammeln:sammelBlaetter};
+  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt, sammeln:sammelBlaetter, zutaten:zutatenBlaetter};
   function teile(papier){
     var p=papier||{}, m=p.malblatt;
     var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:(p.karte||{}).name||'Schatzkarte', stationen:'Stationskarten', bildkarten:'Bildkarten',
-      boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name, sammeln:(p.sammeln||{}).name};
-    return (p.teile||STANDARD).filter(function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln); })
+      boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name, sammeln:(p.sammeln||{}).name, zutaten:(p.zutaten||{}).name};
+    return (p.teile||STANDARD).filter(function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln) && (id!=='zutaten' || p.zutaten); })
       .map(function(id){ return {id:id, name:name[id]||id}; });
   }
   function blaetter(tour, papier, opt){

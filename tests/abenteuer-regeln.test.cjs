@@ -69,6 +69,27 @@ for(const a of AUSNAHMEN) ok(/^UNICORN-\d+$|^MAR-\d+$/.test(a.ticket) && ALLE.in
   ok(!((JSON.parse(R('app/themen/einhorn/tour.json')).spiel)||{}).geraetForm, 'H4 Einhorn: ohne geraetForm, der Zauberspiegel bleibt');
 }
 
+// H2, H4, H6 (UNICORN-362): jedes Thema mit eigener Farbwelt nennt in tour.json seine Feier (`spiel.feier`) und seine Bewegung
+// (`spiel.bewegung`), keine zwei Themen teilen sich eine, beide gibt es in app/spiel.html (FEIERN, BEWEGUNGEN).
+// Die Farben der Teile stehen je Thema in basis.css und gleich in spiel.html (--feier-1 bis --feier-5). Ablauf im Spiel: tests/feier.test.cjs.
+{
+  const spielHtml=R('app/spiel.html'), basis=R('app/basis.css'), feiern=new Map(), bewegungen=new Map();
+  const block=(css, sel)=>{ const i=css.indexOf(sel); return i<0 ? '' : css.slice(i, css.indexOf('}', i)); };
+  const farben=t=>(t.match(/--feier-[1-5]:\s*#[0-9A-Fa-f]{6}/g)||[]).map(x=>x.replace(/\s/g,'').toUpperCase()).join(' ');
+  for(const [id] of [['einhorn'], ...Object.entries(ABENTEUER).filter(([,a])=>a.thema)]){
+    const sp=(JSON.parse(R('app/themen/'+id+'/tour.json')).spiel)||{};
+    ok(!!sp.feier && new RegExp('\\n  '+sp.feier+':\\{neu:').test(spielHtml), 'H2 '+id+': eigene Feier ('+(sp.feier||'fehlt')+'), in app/spiel.html');
+    ok(!!sp.bewegung && new RegExp('[{ ]'+sp.bewegung+':1[,}]').test(spielHtml), 'H2 '+id+': eigene Bewegung ('+(sp.bewegung||'fehlt')+'), in app/spiel.html');
+    if(sp.feier){ ok(!feiern.has(sp.feier), 'H4 '+id+': Feier „'+sp.feier+'“ gehört keinem anderen Thema'+(feiern.has(sp.feier)?' (auch '+feiern.get(sp.feier)+')':'')); feiern.set(sp.feier,id); }
+    if(sp.bewegung){ ok(!bewegungen.has(sp.bewegung), 'H4 '+id+': Bewegung „'+sp.bewegung+'“ gehört keinem anderen Thema'+(bewegungen.has(sp.bewegung)?' (auch '+bewegungen.get(sp.bewegung)+')':'')); bewegungen.set(sp.bewegung,id); }
+    const fb=farben(block(basis, id==='einhorn' ? ':root{' : '[data-thema="'+id+'"]{')), fs2=farben(block(spielHtml, id==='einhorn' ? ':root{--feier-1' : 'html[data-thema="'+id+'"]{'));
+    ok(fb.split(' ').length===5, 'C1 '+id+': fünf Farben der Feier in basis.css');
+    ok(fb===fs2, 'C1 '+id+': spiel.html trägt dieselben Farben der Feier wie basis.css');
+  }
+  const ein=(JSON.parse(R('app/themen/einhorn/tour.json')).spiel)||{};
+  ok(ein.feier==='sterne' && ein.bewegung==='funkeln', 'H4 Einhorn: Sterne und Funkeln bleiben beim Einhorn');
+}
+
 // 2. A1: jedes freigeschaltete Abenteuer hat seine drei Teile
 const themen=JSON.parse(R('app/themen/index.json')).themen.filter(t=>t.status==='verfuegbar');
 for(const t of themen){
@@ -187,9 +208,9 @@ for(const s of SEITEN){
         const w=document.createElement('i'); m.appendChild(w); const wert=v=>{ w.style.color=v; return getComputedStyle(w).color; };
         const grund=[wert('var(--karte)')], tief=hell(misch(grund));   // Grund der Karte
         const r=[...m.querySelectorAll('.wm-kopf b, .wm-kopf span span')].map(e=>(hell(misch([getComputedStyle(e).color]))+.05)/(tief+.05)); w.remove();
-        return {min:Math.min(...r), bogen:[...new Set([...m.querySelectorAll('.m-bogen path')].map(e=>getComputedStyle(e).stroke))].length}; });
+        return {min:Math.min(...r), zeichen:(m.querySelector('svg.m-zeichen')||{}).getAttribute ? m.querySelector('svg.m-zeichen').getAttribute('class') : '', boegen:m.querySelectorAll('.m-bogen:not(.m-zeichen) path').length}; });
       ok(k.min>=4.5, 'C2 '+id+' Übersicht: Nebentext auf der hellsten Stelle der Karte mindestens 4,5 : 1 ('+k.min.toFixed(1)+')');
-      ok(k.bogen===2, 'C1 '+id+' Übersicht: der kleine Bogen hat zwei Farben des Abenteuers, keinen Regenbogen');
+      ok(/form-/.test(k.zeichen) && !k.boegen, 'H4 '+id+' Übersicht: eigenes Zeichen ('+k.zeichen+'), keine Bögen (UNICORN-355)');
     }
     await cc.close();
   }
