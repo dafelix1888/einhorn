@@ -26,6 +26,7 @@
   "probe": "Hallo, ich bin Professorin Knochenfeld! Ich prüfe meine Lupe. Könnt ihr mich gut hören?",
   "stimmeHoch": "Knochenfeld-hoch",
   "geraet": "Lupe",
+  "geraetForm": "lupe",
   "geraetDer": "Die Lupe"
  },
  "stimmen": { "rollen": "stimmen/rollen-dino.json", "live": { "rolle": "knochenfeld" }, "pakete": { "basis": "../stimmen/pakete/dino-basis.json", "index": "../stimmen/pakete/dino-index.json" } },

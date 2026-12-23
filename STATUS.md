@@ -508,6 +508,7 @@ Aus der Einhorn-Schnitzeljagd vom Geburtstag wird eine Plattform für Schnitzelj
 - Einladung für Gast-Eltern und Vorausgeher mit Live-Ansicht auf dem Tablet: beide gebaut.
 - **Strategist, 8. November (abends aktualisiert):** Erlös-Reihenfolge günstige Basis-Abenteuer → Namens-Sätze → Anpassungs-Paket → tiefere Individualisierung; Partnerlinks und Box nachrangig (STRAT-3). Kein Upgrade auf bezahlte Tarife vor den Schwellen in STRAT-2. Marketer: Discovery (MAR-14, MAR-15) vor Plattformbau (STRAT-10). Zweites Abenteuer (UNICORN-16) wartet auf die Entscheidung „Hauptprodukt“ (STRAT-6, Anfang Januar 2027).
 - **Klickwege, 8. November (UNICORN-25, ADR-26):** Zuhause ist die eigene Party, sonst die Landingpage; Zurück geht einen Schritt zurück; der Katalog („Alle Abenteuer“) ist nie Ziel von Zurück.
+- **Gerät je Schatzsuche, 23. Dezember (UNICORN-354, HPM-2 H2 bis H4):** `tour.json` „spiel.geraetForm“ wählt das Gerät im Spiel: Fernrohr (Piraten), Lupe (Dino), Zauberbuch (Ritter); ohne Angabe bleibt der Zauberspiegel (Einhorn). Gezeichnet in `app/spiel.html` (`GERAET_FORMEN`), Farben der Dinge je Thema bei `html[data-thema]`. Test: `tests/geraet-form.test.cjs`.
 
 ## Nächste Schritte
 

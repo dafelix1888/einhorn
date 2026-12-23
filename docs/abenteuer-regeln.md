@@ -99,11 +99,13 @@ Im Repo (UNICORN-353): Schatzsuche „Abschluss offen“, bis „Danke-Link schi
 | H1 | Skelett: Aufbau, Schritte und Reihenfolge, Wörter, Schrift, Form und Größe der Knöpfe und die Kopfzeile sind in allen Abenteuern gleich (A, B, C3 bis C7, D, E, G). Kein Abenteuer bekommt eine eigene Schrift. | bestehende Tests zu A bis G |
 | H2 | Handschrift: Jedes Abenteuer füllt dieselben Bausteine eigen: Farbwelt (C1), Hauptfigur mit Stimme, Gerät im Spiel, Zeichen für den Fortschritt, Töne für Ankunft, Zauber und Schluss, Feier, eine Bewegung, Schmuckform, Farben der Schritte, Kopf der Landingpage. Die Bausteine stehen je Thema in `tour.json` (wie `spiel.skalaForm`), Farbwerte in `basis.css`. | offen: UNICORN-354, UNICORN-355, UNICORN-356, UNICORN-362, UNICORN-363 |
 | H3 | Was die Geschichte nennt, zeigen Bild und Ton. Heißt das Tablet Fernrohr, sieht es aus wie ein Fernrohr. Ist von Kartenfetzen die Rede, sieht man Kartenfetzen. | Sichtprüfung durch Head of Product je Thema vor dem Freischalten (wie F5) |
-| H4 | Kein Abenteuer leiht sich einen Baustein eines anderen. Regenbogen und Spiegel gibt es nur beim Einhorn. | offen (UNICORN-354, UNICORN-355) |
+| H4 | Kein Abenteuer leiht sich einen Baustein eines anderen. Regenbogen und Spiegel gibt es nur beim Einhorn. | Playwright: bei keinem Thema außer Einhorn stehen Bögen oder der Spiegel auf der Seite (Spiegel: UNICORN-354; Bögen: UNICORN-355) |
 | H5 | Töne laufen über denselben Weg wie die Stimme (auch bei Stummschalter zu hören, wenn die Stimme zu hören ist), sind auf dem Lautsprecher des Tablets zu hören und je Signal höchstens 3 Sekunden lang. Je Bildschirm bewegen sich höchstens zwei Dinge, „weniger Bewegung“ gilt weiter (E2). | offen (UNICORN-356) |
 | H6 | Maß: Die Feier ist in jedem Abenteuer gleich lang und hat gleich viele Teile, eigen sind nur Form, Farben und Flugbahn. Die eine Bewegung liegt auf der Figur oder dem Gerät, nie auf Text oder Knöpfen. Die Schmuckform steht nur als Trenner über Abschnitten, im Kopf der Landingpage und in der Leiste des Trailers, nie auf Knöpfen und nie hinter Fließtext. „Als Nächstes“ bleibt in der Akzentfarbe des Abenteuers. | offen (UNICORN-362, UNICORN-363) |
 
 Hinweis zu H (23.12.): Zum Bildstil, zu gemalten Rahmen und eingespielter Musik gibt es noch keine Entscheidung: Das kostet Geld oder neue Bilder.
+
+Im Repo (UNICORN-354): Das Gerät steht in `tour.json` als `spiel.geraetForm`: `fernrohr` (Piraten), `lupe` (Dino), `buch` (Ritter). Ohne Angabe bleibt der Zauberspiegel (Einhorn). Gezeichnet wird es in `app/spiel.html` (`GERAET_FORMEN`), die Farben der Dinge (Messing, Tau, Holz, Leder, Pergament) stehen dort je Thema bei `html[data-thema]`, neben `--gold-a` und `--gold-b`.
 
 ## Prüfungen im Repo
 
@@ -121,7 +123,7 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | A7 | `tests/fahrplan.test.cjs` |
 | A8 | `tests/steckbrief.test.cjs` (Landingpages ohne Steckbrief in `AUSNAHMEN`: MAR-145, MAR-146, HPM-12) |
 | A9 | `tests/klickwege.test.cjs` (Punkt 1; offen: UNICORN-346, UNICORN-347, UNICORN-348, MAR-150) |
-| A10 | offen: Trailer mit UNICORN-357 (Einhorn zuerst) |
+| A10 | Sichtprüfung, bis der Trailer gebaut ist (UNICORN-357, Einhorn zuerst) |
 | B1 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs`, `tests/preis-wort.test.cjs` (Preis-Wort; Landingpages Piraten, Dino, Ritter: MAR-153) |
 | B2 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | C0 | `tests/basis.test.cjs` |
@@ -142,6 +144,12 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | E4 | `tests/wichtel-schritte.test.cjs`, `tests/uebergaenge.test.cjs`, `tests/klickwege.test.cjs` |
 | E5 | `tests/eintauchen.test.cjs`, `tests/uebergaenge.test.cjs` |
 | E6 | `tests/zustand.test.cjs`, `tests/fehler.test.cjs` |
+| H1 | `tests/abenteuer-regeln.test.cjs`, `tests/stand.test.cjs`, `tests/basis.test.cjs` |
+| H2 | `tests/abenteuer-regeln.test.cjs` (Gerät, UNICORN-354; Zeichen, Töne, Feier und Bewegung kommen mit UNICORN-355, UNICORN-356, UNICORN-362) |
+| H3 | Sichtprüfung |
+| H4 | `tests/geraet-form.test.cjs`, `tests/abenteuer-regeln.test.cjs` (Spiegel; Bögen kommen mit UNICORN-355) |
+| H5 | Sichtprüfung, bis die Töne gebaut sind (UNICORN-356) |
+| H6 | Sichtprüfung, bis Feier und Bewegung gebaut sind (UNICORN-362) |
 
 ## Seiten, für die die Regeln gelten
 

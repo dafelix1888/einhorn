@@ -27,6 +27,7 @@
   "probe": "Hallo, ich bin Dodo, der Drache! Ich prüfe mein Zauberbuch. Könnt ihr mich gut hören?",
   "stimmeHoch": "Dodo-hoch",
   "geraet": "Zauberbuch",
+  "geraetForm": "buch",
   "geraetDer": "Das Zauberbuch"
  },
  "stimmen": { "rollen": "stimmen/rollen-ritter.json", "live": { "rolle": "dodo" }, "pakete": { "basis": "../stimmen/pakete/ritter-basis.json", "index": "../stimmen/pakete/ritter-index.json" } },
