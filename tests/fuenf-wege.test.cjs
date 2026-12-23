@@ -41,10 +41,27 @@ const treffer=l=>l.filter(t=>SPERR.some(r=>r.test(t)));
   ok(!Party.materialWege(party(), ohne).some(x=>x.id==='selbst') && Party.material(party('selbst'), ohne)==='kauf', 'Thema ohne Daten zum Selbermachen: keine Karte, eine alte Wahl „selbst“ spielt wie „Alles kaufen“');
 }
 
+// ---------- 1b. Zeiten (UNICORN-375): „Auf Papier“ mit Drucken und Ausschneiden, nie „70 bis 70“, „Gemischt“ zählt geteilte Dinge einmal ----------
+for(const id of ['einhorn','piraten','dino','ritter']){
+  const t=geladen(id), pap=JSON.parse(fs.readFileSync(path.join(R,'app/themen/'+id+'/papier.json'),'utf8')).erwachsene.minuten, p=party(null,{thema:id});
+  ok(t.material.papier && t.material.papier.min.join()===[+pap.farbe,+pap.sw].join(), id+': Minuten für „Auf Papier“ in tour.json wie auf dem Blatt für Erwachsene ('+t.material.papier.min.join(' / ')+')');
+  const w=Party.materialWege(p, t).find(x=>x.id==='papier');
+  ok(w && w.min[0]===20+(+pap.farbe) && w.min[1]===20+(+pap.sw), id+': Karte „Auf Papier“ '+(w&&w.zeit)+' (Einladung 5, Generalprobe 15, dazu Drucken und Ausschneiden)');
+  const doppelt=[]; for(const m of ['digital','selbst','gemischt','kauf','papier']) Party.aufgaben(party(m,{thema:id}), geladen(id), null).forEach(a=>{ const z=/(\d+) bis (\d+)/.exec(a.dauer||''); if(z && z[1]===z[2]) doppelt.push(m+' '+a.id+': '+a.dauer); });
+  ok(!doppelt.length, id+': keine Spanne mit zweimal derselben Zahl'+(doppelt.length?' – '+doppelt.join(', '):''));
+}
+{
+  const t=geladen('dino'), wert=(je)=>Party.materialStationen(party('gemischt',{thema:'dino', materialJe:je}), t).filter(s=>s.selbst).map(s=>s.wahlen[1].wert);
+  const alle={}; for(let i=0;i<7;i++) alle[i]='selbst';
+  const min=Party.materialStationen(party('gemischt',{thema:'dino', materialJe:alle}), t).map(s=>s.selbstMin), farn=Party.selbstDinge(party(null,{thema:'dino'}), t).find(d=>d.vorlage==='farn').minuten;
+  ok(!wert({}).slice(1).some(x=>x===farn+' Min.'), 'Dino „Gemischt“: Farnblätter kosten nicht an jeder Station wieder '+farn+' Min. ('+wert({}).join(' | ')+')');
+  ok(min.reduce((a,b)=>a+b,0)===Party.selbstDinge(party(null,{thema:'dino'}), t).reduce((a,d)=>a+d.minuten,0), 'Dino, überall „Selbst machen“: Summe der Stationen = Summe der Dinge ('+min.join('+')+' Min.)');
+}
+
 // ---------- 2. Steckbrief liest dieselbe Stelle (F6) ----------
 {
   const sb=Steckbrief.schatzsuche(Party, tourVon('einhorn'), eintrag('einhorn'));
-  const z=Party.wegZahlen({thema:'einhorn', ort:'draussen', kinder:tourVon('einhorn').kinder.standard, datum:'2027-06-12'}, tourVon('einhorn'));
+  const z=Party.wegZahlen({thema:'einhorn', ort:'draussen', kinder:Steckbrief.KINDER, datum:'2027-06-12'}, tourVon('einhorn'));
   ok(JSON.stringify(sb.aufwand.vorbereitenMin.selbst.draussen)===JSON.stringify(z.selbst.min) && sb.aufwand.vorbereiten[1]>=z.selbst.min[1], 'Steckbrief: Vorbereiten je Weg aus Party.wegZahlen, die Spanne reicht bis „Alles selbst machen“ ('+sb.zeilen.aufwand+')');
   ok(sb.kosten.spanne[0]===0, 'Steckbrief: Material ab 0 €');
 }

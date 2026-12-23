@@ -491,6 +491,7 @@
    "ersetzen": {"Ritter-Sticker": "Ritter-Sticker aus Papier", "Straßenkreide": "Kreide von zu Hause", "Goldtaler aus Schokolade": "Goldtaler aus Papier", "6 bunte Zutaten": "6 bunte Zutaten aus Papier"},
    "woerter": {"kaufArtikel": ["Aufkleber", "Straßenkreide", "Pompon", "Bommel", "Schoko", "Set ", "Packung", "bestell", "kaufen", "Amazon", "€"]}
   },
+  "papier": { "hinweis": "Auf Papier: Minuten zum Drucken und Ausschneiden, [Farbe, Schwarz-Weiß], gleich papier.json erwachsene.minuten (UNICORN-375).", "min": [25, 40] },
   "gemischt": {
    "kurz": "Je Station wählen: Kaufen oder Digital.",
    "stationen": [

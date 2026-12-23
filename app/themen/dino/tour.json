@@ -468,6 +468,7 @@
    "ersetzen": {"{kinder} Forscher-Tattoos und ein feuchter Lappen": "Abwaschbarer Filzstift für die Forscher-Tattoos", "{kinder} Forscher-Tattoos": "Filzstift für die Forscher-Tattoos", "Straßenkreide": "Kreide von zu Hause"},
    "woerter": {"kaufArtikel": ["Kindertattoo", "Klebetattoo", "Straßenkreide", "künstlich", "Palmenblätter", "Ausgrabung", "Befüllen", "Dino-Figuren", "bestell", "kaufen", "Amazon", "€"]}
   },
+  "papier": { "hinweis": "Auf Papier: Minuten zum Drucken und Ausschneiden, [Farbe, Schwarz-Weiß], gleich papier.json erwachsene.minuten (UNICORN-375).", "min": [15, 30] },
   "gemischt": {
    "kurz": "Je Station wählen: Kaufen oder Digital.",
    "stationen": [

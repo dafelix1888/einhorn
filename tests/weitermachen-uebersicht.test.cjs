@@ -70,6 +70,30 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
     await p.close();
   }
 
+  // UNICORN-380: Karten nennen Kind und Schatzsuche wie die Party-Seite, Namen ganz, ohne Route zählt die Route nicht mit
+  const zwei={'sj.party.ritter':Object.assign({}, PARTY, {thema:'ritter', kind:{name:'maxi', alter:6}}), 'sj.party.piraten':Object.assign({}, PARTY, {thema:'piraten', kind:{name:'maxi', alter:6}, datum:tag(-30), erledigt:{danke:true}})};
+  p=await seite(zwei);
+  const hn=await p.evaluate(()=>({wm:[...document.querySelectorAll('.handy .weitermachen .wm-kopf b')].map(x=>x.textContent), g:[...document.querySelectorAll('.handy .geschafft .g-zeile b')].map(x=>x.textContent),
+    ab:[...document.querySelectorAll('.handy .noch-mehr .neu b')].filter(b=>b.scrollWidth>b.clientWidth+1 || getComputedStyle(b).whiteSpace==='nowrap').map(b=>b.textContent), n:document.querySelectorAll('.handy .noch-mehr .neu b').length}));
+  ok(hn.wm.join()==='Maxis Ritter-Party' && hn.g.join()==='Maxis Piraten-Party', 'Karten nennen Kind und Schatzsuche ('+hn.wm.concat(hn.g).join(', ')+')');
+  ok(hn.n>0 && !hn.ab.length, '390 px: kein Name eines Abenteuers abgeschnitten ('+hn.n+')'+(hn.ab.length?' – '+hn.ab.join(', '):''));
+  await p.goto(B+'party.html?thema=ritter'); await p.waitForSelector('h1');
+  ok((await p.locator('h1').first().innerText()).trim()==='Maxis Ritter-Party', 'Party-Seite: derselbe Name');
+  await p.close();
+  const ROUTE={format:1, thema:'einhorn', variante:'a', stationen:[1,2,3,4,5,6,7].map(i=>({lat:53.55+i*0.001, lng:10, name:'Punkt '+i})), strecke:800};
+  const fertig={bestellen:true, einladen:true};
+  for(const [name, mehr, plan] of [['draußen ohne Route',{},null],['draußen mit Route',{},ROUTE],['drinnen',{ort:'drinnen'},null]]){
+    const daten={'sj.party.einhorn':Object.assign({}, PARTY, {erledigt:fertig}, mehr)}; if(plan) daten['sj.plan.einhorn']=plan;
+    p=await seite(daten, {width:1280,height:900});
+    const r=await p.evaluate(()=>{ const k=document.querySelector('.desk .wm[data-welt="einhorn"]'), j=document.getElementById('jetzt');
+      return {haken:k.querySelectorAll('.fp.fertig').length, dran:[...k.querySelectorAll('.fp.dran')].map(x=>x.lastChild.textContent), dranZiel:(k.querySelector('.fp.dran')||{getAttribute(){}}).getAttribute('href'), stand:k.querySelector('.wm-stand').textContent, knopf:k.querySelector('a.knopf').textContent, ziel:k.querySelector('a.knopf').getAttribute('href'), jetzt:j.innerText}; });
+    const zahl=+(/(\d+) von 9 Schritten erledigt/.exec(r.jetzt)||[])[1];
+    ok(zahl===r.haken, name+': '+zahl+' Schritte erledigt = '+r.haken+' Häkchen');
+    ok(r.dran.length===1 && r.ziel===r.dranZiel && r.stand.split('als Nächstes: ')[1]===r.knopf.replace('Weiter: ',''), name+': Stand-Zeile, Knopf und Ziel meinen dieselbe Stelle ('+r.stand+' → '+r.ziel+')');
+    if(name==='draußen ohne Route') ok(r.knopf==='Weiter: Route planen' && r.ziel==='planer.html?thema=einhorn' && /^Schritt 1 von 9/.test(r.stand), 'Ohne Route: „Route planen“ führt in den Planer');
+    await p.close();
+  }
+
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.slice(0,2).join(' / '):''));
   await b.close();
   process.exit(fehler?1:0);

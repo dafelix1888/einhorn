@@ -547,6 +547,10 @@
      "art": "euch",
      "zeilen": [
       [
+       "Ton",
+       "Piepst leise, ohne dass die Kinder es sehen."
+      ],
+      [
        "Tun",
        {
         "a": "Die Kinder schleichen und suchen unter der Hecke. Dort liegen Mama Langhals und das Nest-Blatt. Ein Kind dreht es um: Da ist das Ei!",
@@ -576,7 +580,8 @@
      "art": "vorlesen",
      "text": "@say2"
     }
-   ]
+   ],
+   "dazu": "Nest-Blatt"
   },
   {
    "titel": "@name",
@@ -588,7 +593,6 @@
     "pic": "nest"
    },
    "loesung": "Das Nest aus sieben Farnblättern",
-   "dazu": "Nest-Blatt",
    "weg": "Weiter geht’s, Forscher-Team! Am letzten Ort ist Platz für ein großes Nest.",
    "bereit": [
     [
@@ -708,7 +712,7 @@
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer das Ei geholt hat.",
   "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
   "braucht": [
-   "Alle Blätter, gedruckt auf A4. Für Farnblätter und Nest-Blatt ist dickes Papier schöner.",
+   "Alle Blätter, gedruckt auf A4. Bitte einseitig drucken. Für Farnblätter und Nest-Blatt ist dickes Papier schöner.",
    "Schere",
    "Einen Umschlag oder eine kleine Tüte für die Farnblätter",
    {
@@ -733,7 +737,7 @@
   "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
   "vorher": [
    "Die sieben Farnblätter an den gestrichelten Linien ausschneiden. Die kleine Zahl sagt, welches es ist.",
-   "Die Bildkarten auseinanderschneiden.",
+   "Die Bildkarten auseinanderschneiden. Die Karte „Pieps“ knapp am Bild, sie kommt später auf das Ei.",
    {
     "farbe": "",
     "sw": "Malt die Farnblätter grün an."

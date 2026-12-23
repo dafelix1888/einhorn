@@ -103,7 +103,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   // Hauptbereich: Party als Hauptblock, Abenteuer kompakt, Kreis = Mein Bereich
   await a.goto(B+'index.html'); await a.waitForSelector('.handy .wm[data-welt="einhorn"]');
   const karte=await a.locator('.handy .wm[data-welt="einhorn"]').innerText();
-  pruefe(/Weitermachen/.test(await a.locator('.handy .weitermachen').innerText()) && /Emmas Party/.test(karte) && /als Nächstes:\s*Material besorgen/.test(karte) && /Weiter: Material besorgen/.test(karte), 'Hauptbereich: Party-Karte unter „Weitermachen“ mit Stand und nächstem Schritt (UNICORN-347)');
+  pruefe(/Weitermachen/.test(await a.locator('.handy .weitermachen').innerText()) && /Emmas Einhorn-Party/.test(karte) && /als Nächstes:\s*Material besorgen/.test(karte) && /Weiter: Material besorgen/.test(karte), 'Hauptbereich: Party-Karte unter „Weitermachen“ mit Stand und nächstem Schritt (UNICORN-347)');
   pruefe(await a.locator('.handy .m-bogen path').count()===6 && await a.locator('.handy .m-weiter').isVisible(), 'Regenbogen und Hauptknopf in der Party-Karte');
   await a.waitForFunction(()=>/1 Zusage/.test((document.getElementById('m-gaeste')||{}).textContent||''), null, {timeout:8000}).catch(()=>{});
   pruefe(/1 Zusage/.test(await a.locator('#m-gaeste').innerText()), 'Party-Karte zeigt den Gäste-Stand');

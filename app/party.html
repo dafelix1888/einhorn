@@ -280,7 +280,7 @@
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3200); }
   function heute(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function genitiv(n){ return Party.genitiv(n); }
-  function partyTitel(p){ var w=Party.partyWort(tour); return p.kind && p.kind.name ? genitiv(p.kind.name)+' '+w : 'Eure '+w; }
+  function partyTitel(p){ return Party.partyTitel(p, tour); }
   function FIG(){ return Party.figur(tour); }   // Hauptfigur des Themas (UNICORN-251), beim Einhorn „Funkel“
   function tageAb(d){ var h=new Date(); h.setHours(0,0,0,0); var x=new Date(d); x.setHours(0,0,0,0); return Math.round((x-h)/864e5); }
   function kurzDatum(d){ return d.toLocaleDateString('de-DE',{day:'numeric', month:'numeric'}); }

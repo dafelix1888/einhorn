@@ -22,7 +22,15 @@ const AUSNAHMEN=[
 // Zeilen, deren neue Zahlen bei Marketer bestellt sind (Ticket): Gilt nur, solange die Seite genau die alten Zahlen zeigt.
 // Hat Marketer die Seite geliefert und die Zahlen stimmen, die Zeile hier löschen.
 const WARTET=[
-  {seite:'ritter/index.html', zeile:'aufwand', alt:[3,30,40,90], ticket:'MAR-157'},   // „Alles selbst machen“ beim Ritter (UNICORN-360): bis 75 statt 40 Min.
+  // Eine Kinderzahl für alle Schatzsuchen (UNICORN-375): Minuten und Material gelten jetzt überall für 8 Kinder, beim Ritter dazu „Alles selbst machen“ (UNICORN-360)
+  {seite:'app/landing.html', zeile:'aufwand', alt:[3,30,155,90], ticket:'MAR-157'},
+  {seite:'app/landing.html', zeile:'kosten', alt:[0,163,12], ticket:'MAR-157'},
+  {seite:'piraten/index.html', zeile:'aufwand', alt:[3,30,105,90], ticket:'MAR-157'},
+  {seite:'piraten/index.html', zeile:'kosten', alt:[0,76,6], ticket:'MAR-157'},
+  {seite:'dino/index.html', zeile:'aufwand', alt:[3,30,75,90], ticket:'MAR-157'},
+  {seite:'dino/index.html', zeile:'kosten', alt:[0,53,6], ticket:'MAR-157'},
+  {seite:'ritter/index.html', zeile:'aufwand', alt:[3,30,40,90], ticket:'MAR-157'},
+  {seite:'ritter/index.html', zeile:'kosten', alt:[0,52,6], ticket:'MAR-157'},
 ];
 const themen=J('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar');
 const brief={};
@@ -48,15 +56,20 @@ for(const t of themen){
   if(t.art==='geschichten') continue;
   const tour=J('app/themen/'+t.id+'/tour.json');
   // Vorbereiten = Summe der Schritte im Plan, geprüft gegen die Texte „ca. N Min.“ (keine zweite Liste)
-  const p={thema:t.id, ort:'drinnen', material:'gemischt', kinder:tour.kinder.standard, datum:'2027-06-12', uhrzeit:'15:00'};
+  const p={thema:t.id, ort:'drinnen', material:'gemischt', kinder:S.KINDER, datum:'2027-06-12', uhrzeit:'15:00'};
   const l=Party.aufgaben(p, tour, null), ausText=l.filter(a=>a.id!=='partytag' && a.dauer).reduce((x,a)=>x+S.zahlen(a.dauer)[0],0);
   ok(s.aufwand.vorbereitenMin.gemischt.drinnen[0]===ausText, t.id+': Vorbereiten (drinnen, Gemischt) '+s.aufwand.vorbereitenMin.gemischt.drinnen[0]+' Min. = Summe der Schritte im Plan '+ausText+' Min.');
   ok(l.every(a=>a.id==='partytag' || !a.dauer || (a.min && S.zahlen(a.dauer)[0]===a.min[0])), t.id+': Minuten je Schritt und Text im Plan stimmen überein');
   // Material bis … € = teuerste Karte „Alles kaufen“ (drinnen oder draußen) für die Kinderzahl im Steckbrief (MAR-145)
   const kauf=Math.max(...['drinnen','draussen'].map(o=>Math.round(Party.materialWege(Object.assign({}, p, {ort:o, kinder:s.kosten.kinder}), tour).find(w=>w.id==='kauf').summe)));
-  ok(kauf===s.kosten.spanne[1] && s.kosten.kinder>=tour.kinder.standard, t.id+': Material bis '+s.kosten.spanne[1]+' € = Karte „Alles kaufen“ für '+s.kosten.kinder+' Kinder (drinnen oder draußen, der höhere Preis)');
+  ok(kauf===s.kosten.spanne[1] && s.kosten.kinder===S.KINDER && s.zeilen.kosten.includes('für '+S.KINDER+' Kinder'), t.id+': Material bis '+s.kosten.spanne[1]+' € = Karte „Alles kaufen“ für '+s.kosten.kinder+' Kinder (drinnen oder draußen, der höhere Preis)');
   ok(s.fuer.kinder[0]===tour.kinder.min && s.fuer.kinder[1]===tour.kinder.max, t.id+': Kinderzahl wie im Planer ('+tour.kinder.min+' bis '+tour.kinder.max+')');
   ok(s.dauer.stationen===t.stationen, t.id+': Stationen wie in der Übersicht ('+t.stationen+')');
+}
+// Vergleichbar (UNICORN-375, A11): alle Schatzsuchen nennen dieselbe Kinderzahl; die Karten der Wahl rechnen weiter mit der Party
+{
+  const zahlen=[...new Set(Object.values(brief).filter(s=>s.art==='schatzsuche').map(s=>s.kosten.kinder))];
+  ok(zahlen.length===1 && zahlen[0]===S.KINDER, 'Alle Schatzsuchen nennen Material für dieselbe Kinderzahl ('+zahlen.join(', ')+')');
 }
 // Selbsttest Zahlenvergleich
 ok(JSON.stringify(S.zahlen('3 bis 6 Jahre, 3 bis 30 Kinder'))==='[3,6,3,30]', 'Selbsttest: Zahlen aus einem Text');

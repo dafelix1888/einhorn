@@ -51,6 +51,7 @@
 .pp-vor{display:grid;grid-template-columns:9mm 1fr;column-gap:3mm;margin-top:calc(4.5mm*var(--pp-s))}
 .pp-zeichen svg{display:block;width:9mm;height:9mm}
 .pp-vor p{margin:0;font-size:calc(14pt*var(--pp-s));line-height:1.4}
+.pp-vor p+p{margin-top:calc(1.4mm*var(--pp-s))}
 .pp-euch,.pp-bereit{margin-top:calc(4mm*var(--pp-s));padding:2.2mm 3.5mm 2.4mm;border:.3mm solid #B9B2CC;border-radius:2.5mm;font-size:calc(10.5pt*var(--pp-s));line-height:1.36}
 .pp-bereit{border-style:dashed}
 .pp-blatt dl{display:grid;grid-template-columns:auto 1fr;gap:.8mm 3mm;margin:0}
@@ -148,7 +149,7 @@
       <button type="button" class="knopf leer klein" data-druck="sw" aria-pressed="false">Schwarz-Weiß</button>
     </div>
     <p class="leise pp-satz" id="pp-druckart"></p>
-    <div class="pp-haupt"><button type="button" class="knopf" id="pp-alles">Alles drucken</button><p class="leise">Im Druckfenster geht auch „Als PDF sichern“.</p></div>
+    <div class="pp-haupt"><button type="button" class="knopf" id="pp-alles">Alles drucken</button><p class="leise">Bitte einseitig drucken. Im Druckfenster geht auch „Als PDF sichern“.</p></div>
     <h2>Zum Ausdrucken</h2>
     <div id="pp-liste"></div>
     <h2>So sehen die Blätter aus</h2>
