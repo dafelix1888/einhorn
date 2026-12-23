@@ -3,18 +3,26 @@
 <!-- Bauteil für stimmen/trailer.cjs, keine Seite der App: zeichnet eine Tafel des Trailers in 720 × 1280.
      Daten: window.TRAILER (aus stimmen/trailer-daten.cjs), Adresse: ?tafel=1..6&schicht=grund|vorn.
      „grund“ = Hintergrund und Bild (bekommt im Schnitt die langsame Fahrt), „vorn“ = Leiste, Marke und Texttafel (durchsichtig, steht still).
-     Aussehen nach dem Muster in HPM-16 (sechs Striche oben, Texttafel unten), Farben aus app/basis.css. -->
-<link rel="stylesheet" href="../app/basis.css">
+     Aussehen nach dem Muster in HPM-16 (sechs Striche oben, Texttafel unten), Farben aus app/basis.css.
+     Je Schatzsuche (UNICORN-405, HPM-2 C1, H2, H6): Farbwelt über <html data-thema>, Bilder aus themen/<thema>/bilder.js,
+     Tafel 2 zeigt die Bilder aus stimmen/trailer/<thema>.json („bilder“). Der Regenbogen-Bogen gehört nur dem Einhorn,
+     die anderen tragen ihre Schmuckform in der Leiste (Tafel 1 und 6). Alle Pfade gelten ab app/ (base). -->
+<base href="../app/">
+<script>(function(){ var D=window.TRAILER||{}, t=/^[a-z0-9-]+$/.test(D.thema||'') ? D.thema : 'einhorn';
+  if(t!=='einhorn') document.documentElement.setAttribute('data-thema', t);
+  document.write('<script src="themen/'+t+'/bilder.js"><\/script>'); })();</script>
+<link rel="stylesheet" href="basis.css">
 <style>
-@font-face{font-family:"Baloo 2";src:url(../app/schrift/baloo2.woff) format("woff");font-weight:400 800;font-display:block}
-@font-face{font-family:"Atkinson Hyperlegible";src:url(../app/schrift/atkinson-regular.woff) format("woff");font-weight:400;font-display:block}
-@font-face{font-family:"Atkinson Hyperlegible";src:url(../app/schrift/atkinson-bold.woff) format("woff");font-weight:700;font-display:block}
+@font-face{font-family:"Baloo 2";src:url(schrift/baloo2.woff) format("woff");font-weight:400 800;font-display:block}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-regular.woff) format("woff");font-weight:400;font-display:block}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-bold.woff) format("woff");font-weight:700;font-display:block}
 :root{--rot:#E23A3F;--gelb:#F2B90F;--gruen:#3A9D4B;--blau:#2B6FE0;--lila:#9050C8;--orange:#F28C1B;--hellgruen:#9BCB3C;--tuerkis:#27A7A0;--indigo:#2F2C73;--ink:#241A3D;--gold-a:#EBCB78;--gold-b:#B8862B}
 html,body{margin:0;width:720px;height:1280px;overflow:hidden;background:transparent}
 body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var(--schrift)}
 .grund{position:absolute;inset:0;background:radial-gradient(130% 60% at 50% 0,color-mix(in srgb,var(--akzent-tief) 50%,var(--bg)) 0,var(--bg) 74%)}
 .bogen{position:absolute;left:50%;top:180px;width:900px;height:450px;margin-left:-450px;border-radius:450px 450px 0 0;opacity:.22;
   background:radial-gradient(circle at 50% 100%,transparent 52%,#3B82F6 52%,#3B82F6 58%,#3FB950 58%,#3FB950 64%,#F2C94C 64%,#F2C94C 70%,#F59E0B 70%,#F59E0B 76%,#EF5A6F 76%,#EF5A6F 82%,transparent 82%)}
+.schmuckleiste{position:absolute;right:32px;top:66px;width:300px;height:26px;background:var(--akzent);-webkit-mask:var(--schmuck) right center/contain no-repeat;mask:var(--schmuck) right center/contain no-repeat}
 .leiste{position:absolute;left:28px;right:28px;top:28px;display:flex;gap:10px}
 .leiste i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--text) 26%,transparent)}
 .leiste i.an{background:var(--text)}
@@ -30,6 +38,8 @@ body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var
 .figur{position:absolute;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5))}
 .pics{position:absolute;left:60px;right:60px;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
 .pics div{aspect-ratio:1;border-radius:44px;background:#FBF7FF;box-shadow:0 20px 50px rgba(0,0,0,.45);border:6px solid var(--gold-a);display:grid;place-items:center;padding:28px;box-sizing:border-box}
+html[data-thema] .pics div{border-color:var(--akzent)}
+html[data-thema] .rund{border-color:var(--akzent);box-shadow:0 0 0 8px var(--akzent-tief),0 24px 50px rgba(0,0,0,.5)}
 .pics svg{width:100%;height:100%}
 .kopf{position:absolute;left:52px;right:52px;top:150px;font-family:var(--schrift-geschichte);font-weight:800;font-size:60px}
 .reihen{position:absolute;left:52px;right:52px;top:270px;display:grid;gap:26px}
@@ -51,22 +61,24 @@ body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var
 .adresse{position:absolute;left:0;right:0;bottom:90px;text-align:center;font-weight:800;font-size:52px;font-family:var(--schrift-geschichte)}
 </style></head><body>
 <div id="t"></div>
-<script src="../app/themen/einhorn/bilder.js"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search), n=+q.get('tafel')||1, schicht=q.get('schicht')||'beide', D=window.TRAILER, t=D.tafeln[n-1];
-  var B=window.THEMA_BILDER||{PIC:{}}, P=B.PIC;
+  var B=window.THEMA_BILDER||{PIC:{}}, P=B.PIC, einhorn=!D.thema || D.thema==='einhorn';
+  var bilder=D.bilder || (einhorn ? ['hufe','erdbeere','horn','bau'] : []);
+  var bogen=function(stil){ return einhorn ? '<div class="bogen" style="'+stil+'"></div>' : ''; };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function pic(id){ return P[id] ? P[id]('var(--rot)') : ''; }
+  function pic(id){ return id==='bau' && P.bau ? P.bau(7,7) : P[id] ? P[id]('var(--rot)') : ''; }
   var g='', v='';
   // Hintergrund und Bild (bewegt sich im Schnitt)
   g+='<div class="grund"></div>';
-  if(n===1) g+='<div class="bogen" style="top:330px"></div><div class="gross" style="top:140px;font-size:84px">'+esc(t.titel)+'</div><img class="figur" style="left:110px;top:340px;width:500px" src="../app/'+D.figur+'" alt="">';
-  if(n===2) g+='<div class="pics" style="top:160px"><div>'+pic('hufe')+'</div><div>'+pic('erdbeere')+'</div><div>'+pic('horn')+'</div><div>'+(P.bau ? P.bau(7,7) : '')+'</div></div>';
+  if(n===1) g+=bogen('top:330px')+'<div class="gross" style="top:140px;font-size:84px">'+esc(t.titel)+'</div><img class="figur" style="left:110px;top:340px;width:500px" src="'+esc(D.figur)+'" alt="">';
+  if(n===2) g+='<div class="pics" style="top:160px">'+bilder.slice(0,4).map(function(id){ return '<div data-bild="'+esc(id)+'">'+pic(id)+'</div>'; }).join('')+'</div>';
   if(n===3) g+='<div class="geraet" id="schirm"></div>';
-  if(n===6) g+='<div class="bogen" style="top:120px;opacity:.3"></div><div class="rund"><img src="../app/'+D.figur+'" alt=""></div>';
+  if(n===6) g+=bogen('top:120px;opacity:.3')+'<div class="rund"><img src="'+esc(D.figur)+'" alt=""></div>';
   // Leiste, Marke, Texte (stehen still)
   v+='<div class="leiste">'+[1,2,3,4,5,6].map(function(i){ return '<i'+(i<=n?' class="an"':'')+'></i>'; }).join('')+'</div><div class="marke"><span></span>Schatzweg</div>';
+  if(!einhorn && D.schmuck && /^themen\/[a-z0-9-]+\/schmuck\.svg$/.test(D.schmuck) && (n===1 || n===6)) v+='<div class="schmuckleiste" style="--schmuck:url('+D.schmuck+')"></div>';
   if(t.kopf) v+='<div class="kopf">'+esc(t.kopf)+'</div>';
   if(t.reihen) v+='<div class="reihen">'+t.reihen.map(function(r){ return '<div><b>'+esc(r.zahl)+'</b><span>'+esc(r.was)+'</span></div>'; }).join('')+'</div>';
   // Gruppen untereinander in einem Block, damit auch fünf Wege mit zweizeiligem Satz nicht übereinanderliegen (UNICORN-359)

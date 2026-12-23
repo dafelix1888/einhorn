@@ -1,4 +1,4 @@
-// Trailer je Schatzsuche (UNICORN-357, HPM-2 A10, Drehbuch HPM-16). Heute: Einhorn.
+// Trailer je Schatzsuche (UNICORN-357, HPM-2 A10, Drehbuch HPM-16). Heute: Einhorn. Tafeln je Thema: UNICORN-405.
 // 1. Datei und Daten: app/themen/<thema>/trailer.mp4 (720 × 1280, 35 bis 45 s, höchstens 5 MB) mit Vorschaubild; trailer.json (beim Bau
 //    von stimmen/trailer.cjs geschrieben) hat dieselben Tafeln wie die Rechnung aus den Daten (stimmen/trailer-daten.cjs). Weicht sie ab,
 //    hat sich der Steckbrief oder ein Weg geändert: neu bauen mit `node stimmen/trailer.cjs <thema>`.
@@ -13,7 +13,18 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const S=require(W('app/steckbrief.js')), {daten, NAMEN}=require(W('stimmen/trailer-daten.cjs'));
 
 const katalog=J('app/themen/index.json').themen, mit=katalog.filter(t=>t.trailer);
-ok(mit.map(t=>t.id).join(',')==='einhorn', 'Trailer im Katalog: '+mit.map(t=>t.id).join(', '));
+// Jedes Thema mit Drehbuch (stimmen/trailer/<thema>.json) wird geprüft, nicht nur das Einhorn (UNICORN-405)
+const buecher=fs.readdirSync(W('stimmen/trailer')).filter(x=>/^[a-z0-9-]+\.json$/.test(x)).map(x=>x.replace('.json','')).sort();
+ok(mit.length>0 && mit.every(t=>buecher.includes(t.id)), 'Trailer im Katalog ('+mit.map(t=>t.id).join(', ')+') haben je ein Drehbuch ('+buecher.join(', ')+')');
+// Tafel 2 je Thema: Bilder aus dem eigenen bilder.js (HPM-2 C1, H2), beim Einhorn wie bisher
+const EINHORN_BILDER=['hufe','erdbeere','horn','bau'];
+function bilderVon(id){ const box={window:{}}; box.window.window=box.window; require('vm').runInNewContext(R('app/themen/'+id+'/bilder.js'), box); return Object.keys((box.window.THEMA_BILDER||{}).PIC||{}); }
+for(const id of buecher){
+  const buch=J('stimmen/trailer/'+id+'.json');
+  if(id==='einhorn'){ ok(!buch.bilder || JSON.stringify(buch.bilder)===JSON.stringify(EINHORN_BILDER), 'einhorn: Tafel 2 mit Hufen, Erdbeere, Horn, Regenbogen'); continue; }
+  const da=bilderVon(id), b=buch.bilder||[];
+  ok(b.length===4 && b.every(x=>da.includes(x)), id+': Tafel 2 hat vier Bilder aus themen/'+id+'/bilder.js ('+b.join(', ')+')');
+}
 const WEGE=['Ganz digital','Alles selbst machen','Gemischt','Alles kaufen','Auf Papier'];
 for(const t of mit){
   const id=t.id, mp4=W('app/'+t.trailer), info=J('app/themen/'+id+'/trailer.json'), d=daten(id);
@@ -58,6 +69,32 @@ for(const t of mit){
     if(fehlt) await c.route(/trailer\.mp4/, r=>r.fulfill({status:404, body:''}));
     await c.addInitScript(()=>{ window.gemessen=[]; window.marketer={track:(n,p)=>window.gemessen.push([n,p])}; });
     const p=await c.newPage(), fehler=[]; p.on('pageerror', e=>fehler.push(e.message)); return {c, p, fehler};
+  }
+  // Tafeln je Thema (UNICORN-405): Farbwelt des Themas, eigene Bilder, Regenbogen-Bogen nur beim Einhorn
+  {
+    const c=await b.newContext({viewport:{width:720, height:1280}}); await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    const T=B.replace(/app\/$/, 'stimmen/trailer-tafel.html');
+    async function tafel(id, n){
+      const p=await c.newPage(), geladen=[], fehler=[]; p.on('request', q=>geladen.push(q.url())); p.on('pageerror', e=>fehler.push(e.message));
+      await p.addInitScript(d=>{ window.TRAILER=d; }, daten(id)); await p.goto(T+'?tafel='+n+'&schicht=beide'); await p.waitForLoadState('networkidle');
+      const x=await p.evaluate(()=>{ const cs=getComputedStyle(document.documentElement), pics=[...document.querySelectorAll('.pics [data-bild]')];
+        return {thema:document.documentElement.getAttribute('data-thema'), akzent:cs.getPropertyValue('--akzent').trim(), bg:cs.getPropertyValue('--bg').trim(),
+          bogen:document.querySelectorAll('.bogen').length, schmuck:document.querySelectorAll('.schmuckleiste').length, bilder:pics.map(d=>d.dataset.bild), voll:pics.every(d=>d.querySelector('svg')),
+          figur:[...document.images].every(i=>i.complete && i.naturalWidth>0)}; });
+      await p.close(); return Object.assign(x, {geladen, fehler});
+    }
+    const e1=await tafel('einhorn', 1), e2=await tafel('einhorn', 2);
+    ok(!e1.thema && e1.bogen===1 && !e1.schmuck && e1.figur && JSON.stringify(e2.bilder)===JSON.stringify(EINHORN_BILDER) && e2.voll, 'einhorn: Tafeln wie bisher (Farben, Bogen, Bilder)');
+    for(const id of buecher.filter(x=>x!=='einhorn')){
+      const t1=await tafel(id, 1), t2=await tafel(id, 2), t6=await tafel(id, 6), alle=[t1, t2, t6], buch=J('stimmen/trailer/'+id+'.json');
+      ok(alle.every(x=>x.thema===id && x.akzent!==e1.akzent && x.bg!==e1.bg), id+': Farbwelt des Themas, kein Einhorn-Lila ('+t1.akzent+' auf '+t1.bg+')');
+      ok(alle.every(x=>!x.bogen), id+': kein Regenbogen-Bogen');
+      ok(t1.schmuck===1 && t6.schmuck===1, id+': Schmuckform in der Leiste auf Tafel 1 und 6');
+      ok(JSON.stringify(t2.bilder)===JSON.stringify(buch.bilder) && t2.voll && !t2.bilder.some(x=>EINHORN_BILDER.includes(x)), id+': Tafel 2 mit eigenen Bildern ('+t2.bilder.join(', ')+')');
+      ok(alle.every(x=>!x.geladen.some(u=>/themen\/einhorn\//.test(u)) && x.figur), id+': lädt nichts vom Einhorn, Figur ist da');
+      ok(alle.every(x=>!x.fehler.length), id+': Tafeln ohne Skriptfehler'+(alle.find(x=>x.fehler.length)?' · '+alle.find(x=>x.fehler.length).fehler[0]:''));
+    }
+    await c.close();
   }
   const lage=(p, sel)=>p.evaluate(s=>{ const e=document.querySelector(s); if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; }, sel);
 

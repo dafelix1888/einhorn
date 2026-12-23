@@ -1,6 +1,7 @@
 {
  "hinweis": "Drehbuch Trailer Piraten (UNICORN-401, HPM-16 Fassung 2). Sätze: Käpt’n Kringel, eine Aufnahme ElevenLabs mit Rufus (eleven_v4, Regie-Marken in „regie“), 23.12.2026, 378 Punkte. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/piraten.mp3 (Wortzeiten von ElevenLabs, mit Pausen gemessen). Angezeigt werden nur die „saetze“, nie die Regie.",
  "figur": "themen/piraten/figuren/kringel.webp",
+ "bilder": ["flasche", "karte", "papagei", "truhe"],
  "stimme": {
   "datei": "stimmen/trailer/piraten.mp3",
   "voice_id": "6H3bSMYtaOIq4PGDaXum",
