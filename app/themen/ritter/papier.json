@@ -1,0 +1,823 @@
+{
+ "format": 1,
+ "hinweis": "Schatzsuche auf Papier für Drache Dodo (UNICORN-367). Aufbau wie themen/piraten/papier.json: „@say“ holt das Feld der Station aus tour.json, „@/…“ ein Feld der ganzen Tour, {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß. Eigene Sätze stehen nur dort, wo das Spiel das Zauberbuch braucht (Rezept zeigen, Katze schläft im Buch, Feuer im Buch). Die Lösung bleibt dieselbe. Fortschritt auf Papier: sechs Zutaten im Kessel (Kochtopf von zu Hause), an Station 7 kommt jede auf ihre Zahl im Kessel-Blatt.",
+ "name": "Schatzsuche auf Papier",
+ "titel": "Der Drache ohne Feuer auf Papier",
+ "kurz": "Ohne Tablet: Ihr lest vor, die Kinder bestehen dieselben Mutproben wie mit Dodos Zauberbuch.",
+ "figur": "Dodo",
+ "teile": [
+  "erwachsene",
+  "schatzkarte",
+  "stationen",
+  "bildkarten",
+  "zutaten",
+  "taler"
+ ],
+ "zeichen": {
+  "vorlesen": {
+   "datei": "themen/ritter/figuren/dodo.webp",
+   "name": "Dodo"
+  },
+  "aufgabe": {
+   "pic": "helm"
+  }
+ },
+ "ton": "#9F1239",
+ "druckart": {
+  "farbe": "Die Farben sind gedruckt. Ihr schneidet nur noch aus.",
+  "sw": "Zutaten, Bildkarten und Taler kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht auf jeder Zutat."
+ },
+ "farben": {
+  "--ink": "#241A3D"
+ },
+ "karte": {
+  "name": "Schatzkarte",
+  "titel": "Dodos Schatzkarte",
+  "unter": "Reitet den Hufspuren nach, von Station zu Station.",
+  "liste": "Eure Stationen",
+  "platz": "Euer Platz:",
+  "start": "Start",
+  "ziel": "Ziel",
+  "heimweg": "Gepunktet: der Heimweg",
+  "stil": {
+   "grund": {
+    "farbe": "#FBF1D9",
+    "sw": ""
+   },
+   "rahmen": "#9F1239",
+   "weg": "#C9A46A",
+   "spur": "#7C4A21"
+  }
+ },
+ "zutaten": {
+  "name": "Sechs Zutaten und Kessel-Blatt",
+  "titel": "Die sechs Zutaten",
+  "marke": "Zutat",
+  "unter": [
+   "Schneidet jede Zutat rund aus. An jeder Station kommt eine in den Kessel.",
+   {
+    "farbe": "",
+    "sw": "Malt jede Zutat vorher in ihrer Farbe an. Die Farbe steht darauf."
+   }
+  ],
+  "liste": [
+   {
+    "nr": 1,
+    "wort": "Gelb",
+    "farbe": "#F2B90F",
+    "was": "@/zutaten.0.was"
+   },
+   {
+    "nr": 2,
+    "wort": "Blau",
+    "farbe": "#2563EB",
+    "was": "@/zutaten.1.was"
+   },
+   {
+    "nr": 3,
+    "wort": "Lila",
+    "farbe": "#9333EA",
+    "was": "@/zutaten.2.was"
+   },
+   {
+    "nr": 4,
+    "wort": "Rot",
+    "farbe": "#DC2626",
+    "was": "@/zutaten.3.was"
+   },
+   {
+    "nr": 5,
+    "wort": "Grün",
+    "farbe": "#16A34A",
+    "was": "@/zutaten.4.was"
+   },
+   {
+    "nr": 6,
+    "wort": "Orange",
+    "farbe": "#F97316",
+    "was": "@/zutaten.5.was"
+   }
+  ],
+  "kessel": {
+   "titel": "Dodos Kessel",
+   "unter": [
+    "An Station 7 legt ihr jede Zutat auf ihre Zahl.",
+    "Sind alle sechs da, wird der Feuer-Trank gerührt."
+   ],
+   "bild": {
+    "datei": "themen/ritter/bilder/topf.webp",
+    "name": "Dodos Kessel"
+   }
+  }
+ },
+ "taler": {
+  "name": "Goldtaler",
+  "titel": "Dodos Goldtaler",
+  "farbe": "#F2B90F",
+  "rand": "#B8862B",
+  "zeichen": "M10 2.5 C6 7.5 5 10.5 6.4 13.6 C7.6 16.4 12.4 16.4 13.6 13.6 C14.8 10.8 13.4 8 12 6.4 C11.6 8.6 10.8 9.4 10 9.6 C10.6 7 10.6 4.6 10 2.5Z",
+  "unter": [
+   "Schneidet die Taler aus: ein paar für jedes Kind.",
+   "Auf dem Blatt sind 36 Taler. Bei vielen Kindern druckt ihr es zweimal.",
+   {
+    "farbe": "",
+    "sw": "Malt die Taler vorher gelb an."
+   }
+  ]
+ },
+ "karten": [
+  {
+   "id": "dodo",
+   "st": 1,
+   "name": "Dodo",
+   "bild": {
+    "pic": "dodo"
+   }
+  },
+  {
+   "id": "graben",
+   "st": 2,
+   "name": "Burggraben",
+   "bild": {
+    "pic": "graben"
+   }
+  },
+  {
+   "id": "rezept",
+   "st": 3,
+   "name": "Ruperts Rezept",
+   "bild": {
+    "pic": "rezept"
+   }
+  },
+  {
+   "id": "mondkruemel",
+   "st": 3,
+   "name": "Mond-Krümel",
+   "bild": {
+    "pic": "mondkruemel"
+   }
+  },
+  {
+   "id": "sternkruemel",
+   "st": 3,
+   "name": "Sternen-Krümel",
+   "bild": {
+    "pic": "sternkruemel"
+   }
+  },
+  {
+   "id": "sonnenkruemel",
+   "st": 3,
+   "name": "Sonnen-Krümel",
+   "bild": {
+    "pic": "sonnenkruemel"
+   }
+  },
+  {
+   "id": "glut",
+   "st": 4,
+   "name": "Etwas Rotes",
+   "bild": {
+    "pic": "glut"
+   }
+  },
+  {
+   "id": "flug",
+   "st": 5,
+   "name": "Drachen-Flug",
+   "bild": {
+    "pic": "flug"
+   }
+  },
+  {
+   "id": "katze",
+   "st": 6,
+   "name": "Burg-Katze",
+   "bild": {
+    "pic": "katze"
+   }
+  },
+  {
+   "id": "blasen",
+   "st": 7,
+   "name": "Seifenblasen",
+   "bild": {
+    "pic": "blasen"
+   }
+  },
+  {
+   "id": "rupert",
+   "st": 7,
+   "name": "Rabe Rupert",
+   "bild": {
+    "pic": "rupert"
+   }
+  },
+  {
+   "id": "feuer",
+   "st": 7,
+   "name": "Dodos Feuer",
+   "bild": {
+    "pic": "feuer"
+   }
+  }
+ ],
+ "stationen": [
+  {
+   "wo": {
+    "a": "An der Haustür",
+    "c": "Wo sich alle treffen"
+   },
+   "bild": {
+    "pic": "dodo"
+   },
+   "loesung": "",
+   "dazu": "Schatzkarte",
+   "bereit": [
+    [
+     "Karte",
+     "Dodo"
+    ],
+    [
+     "Zutat",
+     "1, habt ihr dabei"
+    ],
+    [
+     "Kessel",
+     "Ein Kochtopf und ein Kochlöffel"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Alle Kinder sammeln. Haltet die Karte „Dodo“ hoch."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say2"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Alle stehen gerade, Hand aufs Herz, und brüllen zusammen wie ein Löwe."
+      ]
+     ]
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Ritterschlag",
+       "Berührt jedes Kind mit dem Kochlöffel an der Schulter. Jetzt sind alle Ritter."
+      ]
+     ]
+    },
+    {
+     "art": "zutat",
+     "nr": [
+      1
+     ],
+     "text": "Ein Kind trägt ab jetzt den Kessel. Ein anderes legt Zutat 1 hinein."
+    },
+    {
+     "art": "vorlesen",
+     "text": "Das Löwen-Gebrüll ist im Kessel! Sammelt alle sechs Zutaten, dann kochen wir meinen Feuer-Trank."
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Weiter",
+       "Ein Kind bekommt die Schatzkarte."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.1.wo"
+   },
+   "bild": {
+    "pic": "graben"
+   },
+   "loesung": "",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karte",
+     "Burggraben, neben dem Graben"
+    ],
+    [
+     "Zutat",
+     "2, drüben auf der anderen Seite"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Graben",
+       {
+        "a": "Etwas, das es am Boden schon gibt: eine breite Fuge oder ein Schatten. Nie über einen Bordstein oder die Straße.",
+        "c": "Die Türschwelle ist der Graben."
+       }
+      ],
+      [
+       "Zeigen",
+       "Zeigt den Kindern die Karte „Burggraben“."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "zutat",
+     "nr": [
+      2
+     ],
+     "text": "Drüben liegt Zutat 2. Ein Kind legt sie in den Kessel.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn alle drüben sind."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.2.wo"
+   },
+   "bild": {
+    "pic": "rezept"
+   },
+   "loesung": "Der Sternen-Krümel",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karten",
+     "Ruperts Rezept, Mond-Krümel, Sternen-Krümel, Sonnen-Krümel"
+    ],
+    [
+     "Zutat",
+     {
+      "a": "3, steckt am Baum oder Zaun",
+      "c": "3, steckt an der Tür"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Haltet die Karte „Ruperts Rezept“ hoch und zählt laut bis drei. Dann dreht sie um: Das Buch ist zu."
+      ],
+      [
+       "Dann",
+       "Mischt die drei Krümel-Karten und legt alle drei hin."
+      ]
+     ]
+    },
+    {
+     "art": "aufgabe",
+     "text": "Das Buch ist zu! Welchen Krümel habt ihr gesehen? Zeigt darauf!"
+    },
+    {
+     "art": "bilder",
+     "zeilen": [
+      {
+       "karte": "mondkruemel",
+       "nein": "@optionen.0.nein"
+      },
+      {
+       "karte": "sternkruemel",
+       "richtig": true
+      },
+      {
+       "karte": "sonnenkruemel",
+       "nein": "@optionen.2.nein"
+      }
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@after"
+    },
+    {
+     "art": "zutat",
+     "nr": [
+      3
+     ],
+     "text": {
+      "a": "Die Kinder suchen am Baum oder Zaun. Dort steckt Zutat 3, sie kommt in den Kessel.",
+      "c": "Die Kinder suchen an der Tür. Dort steckt Zutat 3, sie kommt in den Kessel."
+     },
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn Zutat 3 im Kessel ist."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.3.wo"
+   },
+   "bild": {
+    "pic": "glut"
+   },
+   "loesung": "",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karte",
+     "Etwas Rotes"
+    ],
+    [
+     "Zutat",
+     {
+      "a": "4, versteckt bei etwas Rotem",
+      "c": "4, versteckt bei etwas Rotem in der Küche"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Haltet die Karte „Etwas Rotes“ hoch."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Die Kinder suchen etwas Rotes und zeigen darauf. Bei etwas Rotem liegt Zutat 4."
+      ]
+     ]
+    },
+    {
+     "art": "zutat",
+     "nr": [
+      4
+     ],
+     "text": "Wer Zutat 4 findet, legt sie in den Kessel.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn Zutat 4 im Kessel ist."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.4.wo"
+   },
+   "bild": {
+    "pic": "flug"
+   },
+   "loesung": "",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karte",
+     "Drachen-Flug"
+    ],
+    [
+     "Zutat",
+     "5, am Landeplatz"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Haltet die Karte „Drachen-Flug“ hoch."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Alle fliegen mit ausgebreiteten Armen einen Kreis, landen in der Hocke und fangen den Wind in den hohlen Händen."
+      ]
+     ]
+    },
+    {
+     "art": "zutat",
+     "nr": [
+      5
+     ],
+     "text": "Am Landeplatz liegt Zutat 5. Sie kommt in den Kessel, alle pusten den Wind hinterher.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn der Wind gefangen ist."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.5.wo"
+   },
+   "bild": {
+    "pic": "katze"
+   },
+   "loesung": "",
+   "weg": false,
+   "bereit": [
+    [
+     "Karte",
+     "Burg-Katze, in der ruhigen Ecke"
+    ],
+    [
+     "Zutat",
+     "6, am Ende des Schleichwegs"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Legt die Karte „Burg-Katze“ in die ruhige Ecke, bevor die Kinder da sind."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@seek"
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Auf Zehenspitzen an der Katze vorbei. Jedes Kind flüstert einmal in den Kessel: „Feuer, komm zurück.“"
+      ]
+     ]
+    },
+    {
+     "art": "zutat",
+     "nr": [
+      6
+     ],
+     "text": "Am Ende des Schleichwegs liegt Zutat 6. Ein Kind legt sie ganz leise in den Kessel."
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say2"
+    }
+   ]
+  },
+  {
+   "titel": "@name",
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.6.wo"
+   },
+   "bild": {
+    "pic": "kessel"
+   },
+   "loesung": "Ein Lachen",
+   "weg": "@seek",
+   "dazu": "Kessel-Blatt",
+   "bereit": [
+    [
+     "Karten",
+     "Seifenblasen, Rabe Rupert, Dodos Feuer und das Kessel-Blatt"
+    ],
+    [
+     "Schatz",
+     {
+      "a": "Die Goldtaler in einer Dose, unter einer Decke oder im Laub",
+      "c": "Die Goldtaler in einer Dose, unter einer Decke"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Kessel",
+       "Legt das Kessel-Blatt hin. Jede Zutat aus dem Kessel kommt auf ihre Zahl."
+      ],
+      [
+       "Dann",
+       "Jedes Kind rührt einmal mit dem Kochlöffel im Kessel."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.0.say"
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.1.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Karte „Seifenblasen“ hoch. Habt ihr Seifenblasen im Haus, pustet sie. Sonst fangen alle Blasen aus Luft."
+      ],
+      [
+       "Dann",
+       "Karte „Rabe Rupert“ hoch."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.2.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Lösung",
+       "Die siebte Zutat ist ein Lachen. Die Kinder rufen: „Wir helfen dir!“"
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.3.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Lachen alle, Karte „Dodos Feuer“ hoch."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.4.say"
+    },
+    {
+     "art": "vorlesen",
+     "text": "@/texte.ende"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Schatz",
+       "Die Kinder suchen den Schatz. Jedes Kind bekommt ein paar Taler."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "schluss": {
+  "titel": "Zum Schluss",
+  "wo": {
+   "a": "Auf dem Heimweg",
+   "c": "Zum Abschied"
+  },
+  "bild": {
+   "pic": "feuer"
+  },
+  "ablauf": [
+   {
+    "art": "vorlesen",
+    "nur": "a",
+    "text": "@/texte.heim"
+   },
+   {
+    "art": "euch",
+    "nur": "a",
+    "zeilen": [
+     [
+      "Zu Hause",
+      "Den letzten Satz lest ihr an der Haustür vor."
+     ]
+    ]
+   },
+   {
+    "art": "vorlesen",
+    "text": "@/texte.heim2"
+   }
+  ]
+ },
+ "erwachsene": {
+  "titel": "Blatt für Erwachsene",
+  "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, was Dodo wirklich fehlt.",
+  "geschichte": "Drache Dodo kann kein Feuer mehr spucken, es kommt nur noch „Pfff“. Rabe Rupert kennt ein Rezept für einen Feuer-Trank. Die Kinder werden Ritter, bestehen an sieben Stationen kleine Mutproben und sammeln sechs Zutaten im Kessel. Am Ende fehlt die siebte Zutat: ein Lachen. Dodo war so lange allein, dass er es vergessen hatte. Die Kinder bringen ihn zum Lachen, sein Feuer ist wieder da, und der Schatz liegt bereit.",
+  "braucht": [
+   "Alle Blätter, gedruckt auf A4. Für Zutaten und Taler ist dickes Papier schöner.",
+   "Eine Schere",
+   "Einen Kochtopf als Kessel. Ein Eimer oder ein Beutel geht auch.",
+   "Einen Kochlöffel für den Ritterschlag und zum Umrühren. Ein Stock geht auch.",
+   {
+    "a": "Klebeband oder eine Wäscheklammer, um Zutat 3 an einen Baum oder Zaun zu stecken",
+    "c": "Klebeband, um Zutat 3 an eine Tür zu kleben"
+   },
+   {
+    "a": "Ein paar Steine gegen Wind, für die Zutaten am Boden",
+    "c": ""
+   },
+   {
+    "a": "Eine Decke oder Laub für den Schatz",
+    "c": "Eine Decke für den Schatz"
+   },
+   "Einen Beutel oder eine Dose für die Taler",
+   {
+    "farbe": "",
+    "sw": "Buntstifte für Zutaten und Taler"
+   }
+  ],
+  "minuten": {
+   "farbe": "25",
+   "sw": "40"
+  },
+  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
+  "vorher": [
+   "Die Bildkarten auseinanderschneiden, dann die sechs Zutaten und die Taler.",
+   {
+    "farbe": "",
+    "sw": "Malt jede Zutat in ihrer Farbe an, die Farbe steht darauf. Die Taler malt ihr gelb an."
+   },
+   "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihre Zutat. Das Kessel-Blatt kommt zu Station 7.",
+   {
+    "a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.",
+    "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."
+   }
+  ],
+  "amTagTitel": "So läuft es",
+  "amTag": [
+   "Einer liest vor: alles, was bei „Dodo sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
+   {
+    "a": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt.",
+    "c": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
+   },
+   "Zutat 1 habt ihr an der Haustür dabei. Die Karte „Burg-Katze“ liegt an Station 6 in der ruhigen Ecke.",
+   "An der letzten Station sind die Taler versteckt. Das Kessel-Blatt habt ihr dabei.",
+   "Dauer: {dauer}."
+  ],
+  "blick": "Die Stationen",
+  "spalteTeile": "Zutaten"
+ }
+}
