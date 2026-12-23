@@ -158,7 +158,7 @@
       var ps=PS[i]||{}, kk=Object.assign({}, k, {st:st}), next=PS[i+1], nst=S[i+1];
       out.push(stationsKarte(kk, {ps:ps, nr:i+1, fuss:'Station '+(i+1)+' von '+n,
         titel:T(ps.titel||'@title', k, st), wo:T(ps.wo, k, st),
-        weg:next ? T(next.weg||'@seek', k, nst) : '', wegZu:i+2}));
+        weg:next && next.weg!==false ? T(next.weg||'@seek', k, nst) : '', wegZu:i+2}));
     });
     var sl=k.papier.schluss;
     if(sl) out.push(stationsKarte(Object.assign({}, k, {st:{}}), {ps:sl, nr:null, fuss:sl.titel, titel:sl.titel, wo:T(sl.wo, k, {})}));
@@ -332,9 +332,9 @@
       if(neben && i%3===1){ var px=r1(p[0]+Math.cos(q)*5.4), py=r1(p[1]+Math.sin(q)*5.4);
         out+='<g class="pp-pfote" transform="translate('+px+' '+py+') rotate('+r1(p[2]+90)+') scale(.025) translate(-100 -110)" fill="'+LEISE+'">'+String(neben).replace(/^<g>|<\/g>$/g, '')+'</g>'; }
     });
-    // Halte: Zahl im Ring, am letzten ein Kreuz
+    // Halte: Zahl im Ring, am letzten ein Kreuz (außer „karte.kreuz“: false, z. B. Piraten: Das X steht erst auf den Fetzen)
     w.stationen.forEach(function(p, i){
-      if(i===n-1) out+='<path d="M'+r1(p[0]-9)+' '+r1(p[1]-9)+' L'+r1(p[0]+9)+' '+r1(p[1]+9)+' M'+r1(p[0]+9)+' '+r1(p[1]-9)+' L'+r1(p[0]-9)+' '+r1(p[1]+9)+'" stroke="#E23A3F" stroke-width="2.6" stroke-linecap="round"/>';
+      if(i===n-1 && ka.kreuz!==false) out+='<path d="M'+r1(p[0]-9)+' '+r1(p[1]-9)+' L'+r1(p[0]+9)+' '+r1(p[1]+9)+' M'+r1(p[0]+9)+' '+r1(p[1]-9)+' L'+r1(p[0]-9)+' '+r1(p[1]+9)+'" stroke="#E23A3F" stroke-width="2.6" stroke-linecap="round"/>';
       out+='<g class="pp-halt" data-nr="'+(i+1)+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="6.2" fill="#fff" stroke="'+farbe(i)+'" stroke-width="1.9"/><text x="'+p[0]+'" y="'+r1(p[1]+2.7)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="7.6" font-weight="800" fill="'+ink+'">'+(i+1)+'</text></g>';
     });
     // Norden und Maßstab nur bei einer echten Route, jeweils in der Ecke, in der am meisten Platz ist
@@ -436,7 +436,7 @@
   var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt};
   function teile(papier){
     var p=papier||{}, m=p.malblatt;
-    var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:'Schatzkarte', stationen:'Stationskarten', bildkarten:'Bildkarten',
+    var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:(p.karte||{}).name||'Schatzkarte', stationen:'Stationskarten', bildkarten:'Bildkarten',
       boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name};
     return (p.teile||STANDARD).filter(function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler); })
       .map(function(id){ return {id:id, name:name[id]||id}; });

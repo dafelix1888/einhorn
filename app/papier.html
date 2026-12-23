@@ -217,9 +217,10 @@
     var da=papier.druckart||{};   // Satz je Thema (papier.json „druckart“), sonst wie beim Einhorn
     $('pp-druckart').textContent=sw ? (da.sw||'Bögen und Bildkarten kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht immer dabei.') : (da.farbe||'Die Farben sind gedruckt. Ihr schneidet nur noch aus.');
     var karte=blaetter.filter(function(b){ return b.teil==='schatzkarte'; })[0], route=!!karte && karte.art==='route';
-    $('pp-route').textContent=ort==='c' ? 'Auf der Schatzkarte tragt ihr eure Räume selbst ein.'
-      : route ? 'Die Schatzkarte zeigt eure Route aus dem Planer, ohne Straßennamen.'
-      : 'Noch keine Route geplant: Auf der Schatzkarte tragt ihr eure Plätze selbst ein.';
+    var kn=(papier.karte||{}).name||'Schatzkarte';   // Name des Blatts mit dem Weg je Thema (Piraten: Seekarte, UNICORN-366)
+    $('pp-route').textContent=ort==='c' ? 'Auf der '+kn+' tragt ihr eure Räume selbst ein.'
+      : route ? 'Die '+kn+' zeigt eure Route aus dem Planer, ohne Straßennamen.'
+      : 'Noch keine Route geplant: Auf der '+kn+' tragt ihr eure Plätze selbst ein.';
     $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema); $('pp-planen').hidden=ort==='c' || route || selbst;
     if(selbst){ $('pp-route').textContent=''; $('pp-druckart').textContent=sw ? 'Die Bilder kommen blass aufs Papier. Ihr malt sie vorher an.' : 'Die Farben sind gedruckt. Ihr schneidet nur noch aus.'; }
     var zeilen=(selbst ? PapierKern.selbstTeile(papier) : PapierKern.teile(papier)).filter(function(t){ return zahl(t.id); }).map(function(t){
