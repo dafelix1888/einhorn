@@ -25,6 +25,8 @@ for(const id of buecher){
   const da=bilderVon(id), b=buch.bilder||[];
   ok(b.length===4 && b.every(x=>da.includes(x)), id+': Tafel 2 hat vier Bilder aus themen/'+id+'/bilder.js ('+b.join(', ')+')');
 }
+// „vorn“ bleibt durchsichtig, auch wenn basis.css html[data-thema] einfärbt; sonst deckt die Leiste Bild und Figur zu (UNICORN-401)
+ok(/html,body,html\[data-thema\]\{[^}]*background:transparent/.test(R('stimmen/trailer-tafel.html')), 'Tafel: Schicht „vorn“ ist bei jedem Thema durchsichtig');
 const WEGE=['Ganz digital','Alles selbst machen','Gemischt','Alles kaufen','Auf Papier'];
 for(const t of mit){
   const id=t.id, mp4=W('app/'+t.trailer), info=J('app/themen/'+id+'/trailer.json'), d=daten(id);
@@ -143,9 +145,10 @@ for(const t of mit){
     const fokus=await p.evaluate(()=>{ const a=document.activeElement; return a && a.matches('.aktion a.gross'); });
     ok(fokus, 'Nach dem Schließen hat der Hauptknopf des Abenteuers den Fokus');
     // Thema ohne Trailer behält die Hörprobe
-    await p.goto(B+'#/abenteuer/piraten'); await p.waitForTimeout(500);
-    const pir=await p.locator('#probe').getAttribute('aria-label').catch(()=>null);
-    ok(pir==='Hörprobe abspielen', 'Piraten (ohne Trailer): Hörprobe bleibt');
+    const ohne=katalog.find(t=>!t.trailer && t.hoerprobe && t.status==='verfuegbar');   // UNICORN-401: Piraten hat jetzt einen Trailer
+    if(ohne){ await p.goto(B+'#/abenteuer/'+ohne.id); await p.waitForTimeout(500);
+      const pir=await p.locator('#probe').getAttribute('aria-label').catch(()=>null);
+      ok(pir==='Hörprobe abspielen', ohne.id+' (ohne Trailer): Hörprobe bleibt'); }
     ok(!fehler.length, 'Seite des Abenteuers ohne Skriptfehler'+(fehler.length?' · '+fehler[0]:''));
     await c.close();
   }

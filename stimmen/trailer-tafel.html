@@ -17,8 +17,7 @@
 @font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-regular.woff) format("woff");font-weight:400;font-display:block}
 @font-face{font-family:"Atkinson Hyperlegible";src:url(schrift/atkinson-bold.woff) format("woff");font-weight:700;font-display:block}
 :root{--rot:#E23A3F;--gelb:#F2B90F;--gruen:#3A9D4B;--blau:#2B6FE0;--lila:#9050C8;--orange:#F28C1B;--hellgruen:#9BCB3C;--tuerkis:#27A7A0;--indigo:#2F2C73;--ink:#241A3D;--gold-a:#EBCB78;--gold-b:#B8862B}
-html,body{margin:0;width:720px;height:1280px;overflow:hidden;background:transparent}
-html[data-thema]{background:transparent}   /* basis.css färbt html je Thema; „vorn“ muss durchsichtig bleiben, sonst verdeckt es Titel und Bilder (UNICORN-402) */
+html,body,html[data-thema]{margin:0;width:720px;height:1280px;overflow:hidden;background:transparent}   /* html[data-thema]: basis.css malt bei Piraten, Dino, Ritter sonst die „vorn“-Schicht deckend (UNICORN-401) */
 body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var(--schrift)}
 .grund{position:absolute;inset:0;background:radial-gradient(130% 60% at 50% 0,color-mix(in srgb,var(--akzent-tief) 50%,var(--bg)) 0,var(--bg) 74%)}
 .bogen{position:absolute;left:50%;top:180px;width:900px;height:450px;margin-left:-450px;border-radius:450px 450px 0 0;opacity:.22;
