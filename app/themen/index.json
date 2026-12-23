@@ -124,7 +124,10 @@
    "papier": true,
    "tour": "themen/dino/tour.json",
    "hoerprobe": "themen/dino/hoerprobe.mp3",
-   "hoerprobeSek": 21
+   "hoerprobeSek": 21,
+   "trailer": "themen/dino/trailer.mp4",
+   "trailerBild": "themen/dino/trailer.jpg",
+   "trailerSek": 45
   },
   {
    "id": "weltraum",
