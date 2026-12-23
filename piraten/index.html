@@ -90,6 +90,27 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 .fuss nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--raum-2) var(--raum-4)}
 .fuss nav a{display:inline-flex;align-items:center;min-height:44px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html.js .zeig,html.js .figur{opacity:1;transform:none}}
+/* kopf:anfang (MAR-154, HPM-2 A8, H1, H2; gebaut mit docs/research/mar-154/kopf_bauen.py, in allen vier Landingpages gleich)
+   Erster Bildschirm: Überschrift links, Figur rechts im Rund mit dem Knopf zum Anhören, darunter Geschichte,
+   Steckbrief, Hauptknopf und Preis-Wort. Am Handy (390 × 664) ohne Scrollen, Knöpfe mindestens 44 px (C4). */
+.held{position:relative;padding:10px 0 30px;text-align:left}
+.held-kopf{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;margin:0 0 12px}
+.held-kopf h1{font-size:clamp(27px,6vw,42px);line-height:1.14;margin:0;text-wrap:balance;hyphens:manual}
+.kopf-figur{position:relative;width:124px;height:124px;margin-bottom:14px}
+.kopf-figur .rund{position:absolute;inset:4px;border-radius:50%;background:var(--hover);border:3px solid var(--akzent)}
+.kopf-figur>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px var(--bg))}
+.held .kopf-figur .funkel-buehne{position:absolute;inset:0;width:auto;margin:0}
+.held .kopf-figur .probe{position:absolute;z-index:2;left:50%;bottom:-16px;transform:translateX(-50%);margin:0}
+.held .kopf-figur .probe .knopf{min-width:0;min-height:44px;padding:0 16px;white-space:nowrap;font-size:15px;background:var(--bg);border:2px solid var(--akzent);color:var(--text)}
+.held .kopf-figur .probe .knopf.spielt{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}
+.held .sub{margin:0 0 14px;max-width:34em;color:var(--text-weich,var(--text))}
+.held .steck{margin-left:0}
+.held .steck div{padding:6px 0}
+.held [data-hauptknopf],.held .vorn{display:flex;width:fit-content;margin-left:auto;margin-right:auto}
+.held .preis{text-align:center}
+@media (min-width:640px){.held-kopf{grid-template-columns:minmax(0,1fr) 200px;gap:24px}.kopf-figur{width:200px;height:200px}.held [data-hauptknopf],.held .vorn{margin-left:0}.held .preis{text-align:left}}
+@media (max-width:379px){.held{padding-top:6px}.held .sub{font-size:15px;margin-bottom:10px}.held-kopf{grid-template-columns:minmax(0,1fr) 104px}.kopf-figur{width:104px;height:104px}.held-kopf h1{font-size:25px}}
+/* kopf:ende */
 </style>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
 </head>
@@ -101,12 +122,11 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 }catch(e){} }();</script>
 <main data-variant="a">
   <header class="held" data-abschnitt="oben">
-    <h1>Eine Piraten-Schatzsuche, die in eurer Straße spielt</h1>
+    <div class="held-kopf"><h1>Die Piraten-Schatzsuche für eure Straße</h1><div class="kopf-figur"><span class="rund" aria-hidden="true"></span><img src="/app/themen/piraten/figuren/kringel.webp" alt="Käpt’n Kringel" width="124" height="124"><div class="probe"><button type="button" class="knopf leer mittel stimme" data-src="/app/themen/piraten/hoerprobe.mp3" data-figur="kringel" aria-label="Käpt’n Kringel anhören">▶ Anhören</button></div></div></div>
     <p class="sub">Käpt’n Kringels Schatzkarte ist zerrissen. Die Kinder gewinnen die sieben Fetzen zurück und finden seine Schatzkiste.</p>
     <dl class="steck" data-steckbrief><div data-zeile="fuer"><dt>Für</dt><dd>4 bis 8 Jahre, 3 bis 30 Kinder<small>zum Piraten-Kindergeburtstag</small></dd></div><div data-zeile="dauer"><dt>Dauer</dt><dd>etwa 60 Minuten, 7 Stationen</dd></div><div data-zeile="aufwand"><dt>Aufwand</dt><dd>etwa 3 Min. planen<br>30 bis 40 Min. vorbereiten<small>am Partytag bis 90 Min. aufbauen</small></dd></div><div data-zeile="kosten"><dt>Kosten</dt><dd>App vorerst kostenlos<br>Material 0 bis 76&nbsp;€<small>für 6 Kinder. Kaufen und basteln müsst ihr nichts.</small></dd></div></dl>
     <a class="knopf cta" href="/app/planer.html?thema=piraten" data-track="cta_clicked" data-hauptknopf>Route für eure Straße planen</a>
     <p class="preis">Vorerst kostenlos · ohne Konto ausprobieren</p>
-    <div class="probe"><button type="button" class="knopf leer mittel stimme" data-src="/app/themen/piraten/hoerprobe.mp3" data-figur="kringel">▶ Käpt’n Kringel anhören</button></div>
   </header>
   <section class="zeig" data-abschnitt="unterwegs"><h2>Was die Kinder unterwegs erleben</h2><p class="leise">An jeder der sieben Stationen gewinnen die Kinder einen Fetzen der Schatzkarte. Er erscheint im Fernrohr.</p><ul class="bilder"><li><img src="/app/themen/piraten/bilder/planke.webp" alt="Gemalte Planke über dem Wasser, unten schwimmen kleine Haie" width="800" height="800" loading="lazy"><b>Die Planke</b><span>Alle balancieren über eine Linie am Boden. Unten schwimmen freundliche Haie.</span></li><li><img src="/app/themen/piraten/bilder/krabbe.webp" alt="Gemalte Krabbe, die schläft" width="800" height="800" loading="lazy"><b>Die schlafende Krabbe</b><span>Alle schleichen auf Zehenspitzen, ohne sie zu wecken. Dann kommt der nächste Fetzen.</span></li><li><img src="/app/themen/piraten/bilder/kiste.webp" alt="Gemalte Schatzkiste voller Goldtaler, auf dem Deckel sitzt Kniffel die Krabbe mit einem Kartenfetzen" width="800" height="800" loading="lazy"><b>Der Schatz</b><span>Am letzten Ort wartet die Kiste. Wer hat die Karte zerschnippelt?</span></li></ul></section>
   <section class="zeig" data-abschnitt="so-gehts"><h2>So einfach geht&#x27;s</h2><ol class="schritte"><li class="karte"><b>Route planen</b><span>Ihr wählt sieben Orte in eurer Straße oder im Park. Der Planer schlägt passende Stellen vor.</span></li><li class="karte"><b>Material wählen</b><span>Nur das Tablet oder Handy, alles gekauft oder gemischt. Basteln und drucken müsst ihr nichts.</span></li><li class="karte"><b>Partytag</b><span>Käpt’n Kringel spricht aus dem Fernrohr und führt die Kinder von Station zu Station. Habt ihr Stationen gekauft, baut der Vorausgeher sie vorher auf.</span></li></ol></section>
