@@ -2,7 +2,9 @@
 // Eine Quelle: Die Zahlen kommen aus denselben Daten und Rechnungen wie der Plan der App, nicht aus einer zweiten Liste.
 //   Schatzsuche: Alter und Preis aus app/themen/index.json, Kinderzahl aus tour.kinder, Dauer aus tour.dauer und index.json,
 //     Vorbereiten = Summe der Minuten je Schritt aus Party.aufgaben() (a.min, dieselben Werte wie „ca. 10 Min.“ im Plan),
-//     Aufbauen am Partytag aus Party.aufwand(), Material aus Party.materialWege() für die Kinderzahl tour.kinder.standard.
+//     Aufbauen am Partytag aus Party.aufwand(), Material aus Party.materialWege(): niedrigster bis höchster Preis über alle
+//     Wege, drinnen und draußen, für die Kinderzahl, bis zu der „Alles kaufen“ gleich viel kostet (Einhorn 12), mindestens
+//     tour.kinder.standard. So nennt der Steckbrief dieselben Zahlen wie „Material: drei Wege“ auf der Landingpage (MAR-145).
 //   Wichtel: Geschichten und Material aus geschichten.json und material.json über WichtelKern.wegWerte().
 //   Planen: Messwert im Block `steckbrief` der Daten (planenMin), sonst nirgends erfasst.
 // Im Browser: window.Steckbrief, in Node: require('./steckbrief.js'). Die Landingpage zeigt die vier Zeilen mit
@@ -30,20 +32,23 @@
         var auf=Party.aufwand(p, tour, null).vorlaufMin; aufbauen[o]=Math.max(aufbauen[o]||0, auf); aufbauAlle.push(auf);
       });
     });
-    var wege={}; Party.materialWege({thema:eintrag.id, ort:'drinnen', kinder:kinder}, tour).forEach(function(w){ wege[w.id]=Math.round(w.summe); });
-    var matVon=min(WEGE.map(function(w){ return wege[w]||0; })), matBis=max(WEGE.map(function(w){ return wege[w]||0; }));
+    function kauf(n){ return max(ORTE.map(function(o){ var w=Party.materialWege({thema:eintrag.id, ort:o, kinder:n}, tour).filter(function(x){ return x.id==='kauf'; })[0]; return w ? w.summe : 0; })); }
+    var fuerKinder=kinder; for(var n=(k.min||1)+1; n<=(k.max||kinder); n++){ if(kauf(n)!==kauf(k.min||1)){ fuerKinder=Math.max(kinder, n-1); break; } }
+    var wege={}, summen=[];
+    ORTE.forEach(function(o){ Party.materialWege({thema:eintrag.id, ort:o, kinder:fuerKinder}, tour).forEach(function(w){ var x=Math.round(w.summe); summen.push(x); wege[w.id]=Math.max(wege[w.id]||0, x); }); });
+    var matVon=min(summen), matBis=max(summen);
     var alter=alterVon(eintrag.alter), planen=sb.planenMin||3, vVon=min(alle), vBis=max(alle), aBis=max(aufbauAlle);
     var minuten=d.minuten||eintrag.minuten, stationen=(tour.stationen||[]).length||eintrag.stationen;
     var s={id:eintrag.id, art:'schatzsuche',
       fuer:{alter:alter, kinder:[k.min, k.max]},
       dauer:{minuten:minuten, stationen:stationen},
       aufwand:{planenMin:planen, vorbereitenMin:vorbereiten, vorbereiten:[vVon, vBis], aufbauenMin:aufbauen, aufbauenBis:aBis},
-      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], kinder:kinder}};
+      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], kinder:fuerKinder}};
     s.zeilen={
       fuer:(alter ? alter[0]+' bis '+alter[1]+' Jahre' : eintrag.alter)+', '+k.min+' bis '+k.max+' Kinder',
       dauer:'etwa '+minuten+' Minuten, '+stationen+' Stationen',
       aufwand:'etwa '+planen+' Min. planen, '+spanne(vVon, vBis, ' Min.')+' vorbereiten'+(aBis ? ', am Partytag bis '+aBis+' Min. aufbauen' : ''),
-      kosten:'App '+(eintrag.preis||'')+', Material '+spanne(matVon, matBis, ' €')+' für '+kinder+' Kinder: ausdrucken oder kaufen'};
+      kosten:'App '+(eintrag.preis||'')+', Material '+spanne(matVon, matBis, ' €')+' für '+fuerKinder+' Kinder: ausdrucken oder kaufen'};
     return s;
   }
 

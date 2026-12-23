@@ -16,7 +16,6 @@ const Party=box.Party;
 
 const LANDING={einhorn:'app/landing.html', piraten:'piraten/index.html', dino:'dino/index.html', ritter:'ritter/index.html', wichtel:'wichtel/index.html'};
 const AUSNAHMEN=[
-  {seite:'app/landing.html', ticket:'MAR-145'},
   {seite:'piraten/index.html', ticket:'MAR-146'},
   {seite:'dino/index.html', ticket:'MAR-146'},
   {seite:'ritter/index.html', ticket:'MAR-146'},
@@ -51,8 +50,9 @@ for(const t of themen){
   const l=Party.aufgaben(p, tour, null), ausText=l.filter(a=>a.id!=='partytag' && a.dauer).reduce((x,a)=>x+S.zahlen(a.dauer)[0],0);
   ok(s.aufwand.vorbereitenMin.gemischt.drinnen[0]===ausText, t.id+': Vorbereiten (drinnen, Gemischt) '+s.aufwand.vorbereitenMin.gemischt.drinnen[0]+' Min. = Summe der Schritte im Plan '+ausText+' Min.');
   ok(l.every(a=>a.id==='partytag' || !a.dauer || (a.min && S.zahlen(a.dauer)[0]===a.min[0])), t.id+': Minuten je Schritt und Text im Plan stimmen überein');
-  const wege=Party.materialWege(p, tour), kauf=wege.find(w=>w.id==='kauf');
-  ok(kauf && Math.round(kauf.summe)===s.kosten.spanne[1], t.id+': Material bis '+s.kosten.spanne[1]+' € = Karte „Alles kaufen“ für '+tour.kinder.standard+' Kinder');
+  // Material bis … € = teuerste Karte „Alles kaufen“ (drinnen oder draußen) für die Kinderzahl im Steckbrief (MAR-145)
+  const kauf=Math.max(...['drinnen','draussen'].map(o=>Math.round(Party.materialWege(Object.assign({}, p, {ort:o, kinder:s.kosten.kinder}), tour).find(w=>w.id==='kauf').summe)));
+  ok(kauf===s.kosten.spanne[1] && s.kosten.kinder>=tour.kinder.standard, t.id+': Material bis '+s.kosten.spanne[1]+' € = Karte „Alles kaufen“ für '+s.kosten.kinder+' Kinder (drinnen oder draußen, der höhere Preis)');
   ok(s.fuer.kinder[0]===tour.kinder.min && s.fuer.kinder[1]===tour.kinder.max, t.id+': Kinderzahl wie im Planer ('+tour.kinder.min+' bis '+tour.kinder.max+')');
   ok(s.dauer.stationen===t.stationen, t.id+': Stationen wie in der Übersicht ('+t.stationen+')');
 }
