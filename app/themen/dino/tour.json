@@ -18,6 +18,8 @@
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“. Das Tablet heißt in der Geschichte „Lupe“ (weiblich).",
   "skala": "Forscherskala",
+  "feier": "farn",
+  "bewegung": "stampfen",
   "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
   "foto": "Alle machen mit den Händen ein Fernglas vor die Augen.",
   "fotoName": "Forscher",
