@@ -209,6 +209,10 @@
     try{ navigator.serviceWorker.register('sw.js'); }catch(e){ return Promise.resolve(false); }
     return Promise.race([navigator.serviceWorker.ready.then(function(){ return true; }), new Promise(function(ok){ setTimeout(function(){ ok(false); }, 8000); })]);
   }
+  function signaleHolen(){   // eigene Signale der Schatzsuche (UNICORN-356): einmal holen, damit der Service Worker sie für ohne Internet hält
+    var k=(tour.spiel||{}).klang||{};
+    return Promise.all(['da','zauber','ende'].filter(function(n){ return k[n]; }).map(function(n){ return fetch(k[n]).then(function(){}, function(){}); }));
+  }
   function ohneNetzLaden(){
     if(onLaedt) return;
     var pakete=(details.fehlendePakete||benoetigt()).slice();
@@ -229,7 +233,7 @@
           });
         }, Promise.resolve());
       });
-    }).then(swBereit).then(function(){ onLaedt=false; ohneNetzPruefen(); }, function(){
+    }).then(swBereit).then(signaleHolen).then(function(){ onLaedt=false; ohneNetzPruefen(); }, function(){
       onLaedt=false; zustand.offline=false; details.on=ON.texte('abgebrochen'); zeichnen();
     });
   }
