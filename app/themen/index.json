@@ -93,7 +93,10 @@
    "preis": "Vorerst kostenlos",
    "tour": "themen/piraten/tour.json",
    "hoerprobe": "themen/piraten/hoerprobe.mp3",
-   "hoerprobeSek": 15
+   "hoerprobeSek": 15,
+   "trailer": "themen/piraten/trailer.mp4",
+   "trailerBild": "themen/piraten/trailer.jpg",
+   "trailerSek": 44
   },
   {
    "id": "dino",
