@@ -194,12 +194,12 @@
     blatt.setAttribute('aria-labelledby','einf-hilfe-titel');
     blatt.innerHTML='<div class="einf-kopf"><h2 id="einf-hilfe-titel">Hilfe</h2><button type="button" class="einf-skip" id="einf-hilfe-zu">Schließen</button></div>'+
       '<p class="einf-text">Was ihr tut, wenn unterwegs etwas hakt.</p>'+
-      hilfeListe(opt.ort).map(function(k){ return '<details data-hilfe="'+k.id+'"><summary>'+esc(wort(k.frage||k.titel))+'</summary><p>'+esc(wort(k.text))+'</p></details>'; }).join('')+
+      hilfeListe(opt.ort).map(function(k){ return '<details name="einf-hilfe" data-hilfe="'+k.id+'"><summary>'+esc(wort(k.frage||k.titel))+'</summary><p>'+esc(wort(k.text))+'</p></details>'; }).join('')+
       '<div class="einf-fuss"><button type="button" class="einf-zurueck" id="einf-von-vorn">Einführung zeigen</button></div>';
     var zu=fenster(blatt);
     blatt.querySelector('#einf-hilfe-zu').addEventListener('click', zu);
     blatt.querySelector('#einf-von-vorn').addEventListener('click', function(){ zu(); zeigen({ort:opt.ort}); });
-    blatt.addEventListener('toggle', function(e){                                  // immer nur eine Antwort offen
+    blatt.addEventListener('toggle', function(e){                                  // immer nur eine Antwort offen: macht der Browser selbst (details name), dies ist für ältere Tablets
       if(!e.target.open) return;
       Array.prototype.forEach.call(blatt.querySelectorAll('details[open]'), function(d){ if(d!==e.target) d.open=false; });
     }, true);
