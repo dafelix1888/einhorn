@@ -1,5 +1,5 @@
-// Recht vor dem Start (UNICORN-162, LEG-1/LEG-2): Häkchen-Text deckt Erinnerung, Feedback-Mails mit Beitrag und das Zählen
-// von Öffnen/Klicken ab; Feedback-Mails nur mit Häkchen; Datenschutz mit Löschfrist, Bommi-Mails und PayPal;
+// Recht vor dem Start (UNICORN-162, LEG-1/LEG-2): Häkchen-Text deckt Erinnerung und Feedback-Mails mit Beitrag ab, gezählt wird nur anonym (UNICORN-339)
+// Feedback-Mails nur mit Häkchen; Datenschutz mit Löschfrist, Bommi-Mails und PayPal;
 // Impressum und Datenschutz auf der Startadresse und auf allen Bommi-Seiten; Kinder-Ansicht ohne Kauf- oder Beitragsaufruf.
 const fs=require('fs'), path=require('path');
 const lies=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -11,7 +11,7 @@ for(const d of haken){
   const s=lies(d);
   ok(s.includes('Bommi darf mich per Mail erinnern'), d+': Häkchen „Bommi darf mich per Mail erinnern“');
   ok(s.includes('mit der Bitte um einen freiwilligen Beitrag'), d+': nennt die Bitte um einen freiwilligen Beitrag');
-  ok(s.includes('ob eine Mail geöffnet und ein Link darin angeklickt wurde'), d+': nennt das Zählen von Öffnen und Klicken');
+  ok(!s.includes('Wir sehen, ob eine Mail geöffnet'), d+': verspricht kein Zählen je Person mehr (UNICORN-339)');
   ok(s.includes('Abbestellen geht jederzeit'), d+': nennt das Abbestellen');
 }
 ok(!/id="erinnern"[^>]*checked/.test(lies('app/wichtel-kind.html')), 'Häkchen nicht vorausgewählt');
@@ -36,7 +36,8 @@ ok(!ds.includes('legen wir noch fest'), 'Datenschutz: keine offene Löschfrist m
 ok(ds.includes('Ein täglicher Lösch-Job entfernt sie nach 5 Jahren'), 'Datenschutz: Löschfrist der Messung');
 ok(ds.includes('höchstens zwei E-Mails mit der Frage nach eurer Meinung und der Bitte um einen freiwilligen Beitrag'), 'Datenschutz: Feedback-Mails mit Beitrag');
 ok(ds.includes('Keine Mails mehr') && ds.includes('(Widerruf)'), 'Datenschutz: Abbestellen und Widerruf');
-ok(ds.includes('Brevo zählt, ob eine Mail geöffnet'), 'Datenschutz: Zählen von Öffnen und Klicken');
+ok((ds.match(/Brevo zählt, wie oft diese Mails geöffnet und Links darin angetippt werden\. Die Links laufen dafür über Brevo\. Wir bekommen nur Gesamtzahlen und sehen nicht, wer es war\./g)||[]).length===3, 'Datenschutz: Zählen nur als Gesamtzahl, bei Party-, Bommi- und Bescheid-Mails (UNICORN-339)');
+ok(!ds.includes('auch das deckt euer Häkchen ab'), 'Datenschutz: Häkchen umfasst das Zählen nicht mehr (UNICORN-339)');
 ok(ds.includes('welches Abenteuer ihr gewählt habt') && ds.includes('„Tour gestartet“, „Probe gestartet“ und „Tour beendet“'), 'Datenschutz: Messung nennt Abenteuer, Probe und Ende der Tour (UNICORN-337)');
 const bescheid=ds.split('id="bescheid"')[1].split('<h3>')[0];
 ok(bescheid.includes('Eure bestätigte Adresse speichern wir, bis ihr euch abmeldet oder wir diese Mails einstellen.') && bescheid.includes('Wir bekommen nur Gesamtzahlen und sehen nicht, wer es war.'), 'Datenschutz: „Sagt mir Bescheid“ mit Speicherdauer und Zählen');

@@ -289,7 +289,7 @@
     <div class="hinweis erinnerung" id="erinnerung" role="region" aria-labelledby="erinnerung-titel" hidden>
       <b id="erinnerung-titel">Bommi erinnert euch am Vorabend</b>
       <p>Einmal anmelden, dann kommt am Abend vor jeder Geschichte eine Mail. So verpasst ihr keine.</p>
-      <p class="klein">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit. <a href="datenschutz.html#bommi">Datenschutz</a></p>
+      <p class="klein">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Abbestellen geht jederzeit. <a href="datenschutz.html#bommi">Datenschutz</a></p>
       <div class="erinnerung-knoepfe"><button class="knopf mittel" type="button" id="erinnerung-an">Anmelden</button><button class="textknopf" type="button" id="erinnerung-spaeter">Später</button></div>
     </div>
     <!-- Kurz statt lang (UNICORN-208): Material-Weg als Zeile mit „Ändern“ wie in „Vorbereiten“, Basteln je Geschichte zum Aufklappen -->
@@ -725,7 +725,7 @@
     if(!WKo.angemeldet()){ e.hidden=true; if(a) a.hidden=false; return; }   // Hinweis steht oben (UNICORN-210)
     e.hidden=false;
     e.innerHTML='Im Konto gespeichert: <b>'+esc((Konto.sitzung()||{}).email||'')+'</b>'+
-      '<label><input type="checkbox" id="konto-erinnern"'+(WKo.erinnertGemerkt()?' checked':'')+'><span>Bommi darf mich per Mail erinnern<br><small class="leise">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit.</small></span></label>';
+      '<label><input type="checkbox" id="konto-erinnern"'+(WKo.erinnertGemerkt()?' checked':'')+'><span>Bommi darf mich per Mail erinnern<br><small class="leise">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Abbestellen geht jederzeit.</small></span></label>';
     $('konto-erinnern').onchange=function(ev){ WKo.erinnern(ev.target.checked); };
   }
   // Kopfzeile (UNICORN-176): „Anmelden“ oben öffnet Bommis Anmelde-Fenster; danach neu laden, dann gleicht die Seite den Plan ab wie beim Öffnen.
