@@ -69,6 +69,23 @@ for(const a of AUSNAHMEN) ok(/^UNICORN-\d+$|^MAR-\d+$/.test(a.ticket) && ALLE.in
   ok(!((JSON.parse(R('app/themen/einhorn/tour.json')).spiel)||{}).geraetForm, 'H4 Einhorn: ohne geraetForm, der Zauberspiegel bleibt');
 }
 
+// H1, H4 (UNICORN-374): jedes spielbare Thema außer Einhorn hat seine eigene Skala neben dem Gerät (`spiel.skalaForm`),
+// keine zwei Themen teilen sich eine Form, das Horn mit Regenbogen bleibt beim Einhorn. Gezeichnet in app/spiel.html (SKALA_FORMEN).
+{
+  const spielHtml=R('app/spiel.html'), formen=new Map();
+  for(const [id,a] of Object.entries(ABENTEUER).filter(([,a])=>a.thema)){
+    const f=((JSON.parse(R('app/themen/'+id+'/tour.json')).spiel)||{}).skalaForm;
+    ok(!!f && new RegExp('\\n  '+f+':function\\(').test(spielHtml), 'H4 '+id+': eigene Skala im Spiel ('+(f||'fehlt')+'), in app/spiel.html gezeichnet');
+    if(f){ ok(!formen.has(f), 'H4 '+id+': Skala „'+f+'“ gehört keinem anderen Thema'+(formen.has(f)?' (auch '+formen.get(f)+')':'')); formen.set(f,id); }
+  }
+  ok(!((JSON.parse(R('app/themen/einhorn/tour.json')).spiel)||{}).skalaForm, 'H4 Einhorn: ohne skalaForm, das Horn bleibt');
+  // Ritter: Skala und Zeichen in den Farben der sechs Zutaten, in derselben Reihenfolge wie auf Papier
+  const zut=(JSON.parse(R('app/themen/ritter/papier.json')).zutaten||{}).liste||[], soll=zut.slice().sort((x,y)=>x.nr-y.nr).map(z=>z.farbe.toUpperCase());
+  const ist=q=>{ const m=q.match(/ZUTAT_FARBEN=\[([^\]]+)\]/); return m ? m[1].replace(/'/g,'').split(',').map(x=>x.trim().toUpperCase()) : []; };
+  ok(soll.length===6 && ist(spielHtml).join()===soll.join(), 'H2 Ritter: Skala in den sechs Zutaten-Farben wie auf Papier ('+ist(spielHtml).join(' ')+')');
+  ok(ist(R('app/party.js')).join()===soll.join(), 'H2 Ritter: Zeichen (Kessel) in den sechs Zutaten-Farben wie auf Papier');
+}
+
 // H2, H4, H6 (UNICORN-362): jedes Thema mit eigener Farbwelt nennt in tour.json seine Feier (`spiel.feier`) und seine Bewegung
 // (`spiel.bewegung`), keine zwei Themen teilen sich eine, beide gibt es in app/spiel.html (FEIERN, BEWEGUNGEN).
 // Die Farben der Teile stehen je Thema in basis.css und gleich in spiel.html (--feier-1 bis --feier-5). Ablauf im Spiel: tests/feier.test.cjs.
