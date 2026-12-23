@@ -119,10 +119,11 @@ ok(!/<img src=x|<script>alert/.test(bh) && bh.includes('&lt;img src=x onerror=al
 
 // ---------- Einbau in die App ----------
 const katalog=json('themen/index.json').themen, mitPapier=katalog.filter(t=>t.papier).map(t=>t.id);
-ok(mitPapier.join(',')==='einhorn,piraten' && mitPapier.every(id=>fs.existsSync(path.join(APP,'themen',id,'papier.json'))), 'Katalog: „papier“ nur bei Abenteuern mit papier.json ('+mitPapier.join(', ')+')');
+const ohnePapier=(katalog.find(t=>t.status==='verfuegbar' && t.tour && !t.papier)||{}).id;   // ein Abenteuer ohne Fassung auf Papier (seit UNICORN-361 nicht mehr Dino), sonst entfällt die Prüfung
+ok(['einhorn','piraten','dino'].every(id=>mitPapier.includes(id)) && mitPapier.every(id=>fs.existsSync(path.join(APP,'themen',id,'papier.json'))), 'Katalog: „papier“ nur bei Abenteuern mit papier.json ('+mitPapier.join(', ')+')');
 const party=lies('party.html'), seite=lies('papier.html'), sw=lies('sw.js');
 ok(/info && info\.papier/.test(party) && /papier\.html\?thema=/.test(party) && /name:'Schatzsuche auf Papier'/.test(party), 'Party, „Basteln und drucken“: Zeile „Schatzsuche auf Papier“ nur mit Fassung auf Papier');
-ok(["'./papier.html'", "'./papier-kern.js'", "'./themen/einhorn/papier.json'", "'./themen/piraten/papier.json'"].every(d=>sw.includes(d)), 'Service Worker hält Seite, Baustein und Texte vor');
+ok(["'./papier.html'", "'./papier-kern.js'", "'./themen/einhorn/papier.json'", "'./themen/piraten/papier.json'", "'./themen/dino/papier.json'"].every(d=>sw.includes(d)), 'Service Worker hält Seite, Baustein und Texte vor');
 ok(/<meta name="robots" content="noindex">/.test(seite) && fs.readFileSync(path.join(W,'robots.txt'),'utf8').includes('Disallow: /app/papier.html'), 'Seite nicht für Suchmaschinen (verrät die Lösung)');
 ok(seite.split('</head>')[0].indexOf('<link rel="stylesheet" href="basis.css">')<seite.indexOf('<style') && /class="kopfzeile"/.test(seite) && /<script src="recht\.js">/.test(seite), 'Seite: basis.css zuerst, Kopfzeile, Impressum und Datenschutz');
 ok(!/Atkinson|googleapis/.test(seite) && /schrift\/baloo2\.woff/.test(seite), 'Schrift aus dem Repo (Baloo 2), keine fremden Server');
@@ -188,6 +189,55 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
   ok(!s3.includes(ps[3].seek) && s4.includes(ps[3].seek) && s4.indexOf(ps[3].seek)>s4.indexOf('Karte „Spuren“'), 'Piraten Station 4: der Spuren-Satz wird beim Ankommen gelesen, nicht auf dem Weg');
 }
 
+// ---------- Dino (UNICORN-361): sieben Farnblätter und das Nest-Blatt mit dem Ei ----------
+const dTour=json('themen/dino/tour.json'), dPapier=json('themen/dino/papier.json');
+const dFenster={}; new Function('window', lies('themen/dino/bilder.js'))(dFenster);
+const dBlaetter=opt=>PK.blaetter(dTour, dPapier, Object.assign({bilder:dFenster.THEMA_BILDER}, opt));
+const DN=dTour.stationen.length, ds=dTour.stationen;
+ok(PK.teile(dPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,stationen,bildkarten,sammeln', 'Dino: Teile aus papier.json (mit Farnblättern und Nest-Blatt)');
+for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
+  const l=dBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
+  ok(l.length===15 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===DN+1 && z.bildkarten===3 && z.sammeln===2, 'Dino '+name+': 15 Blätter (Erwachsene, Schatzkarte, '+(DN+1)+' Stationskarten, 3 Bildkarten, Farnblätter und Nest-Blatt)');
+  const DTAB=/tipp|Tablet|Lupe|Bildschirm|Handy|\bApp\b|\bKnopf|GPS|antippen|herunterladen/i, DDING=/Tattoo|Kreide|Ei zum Aufklappen|kleine Dinos|Pappteller/i;
+  const tab=t.map((x,i)=>[i, (x.match(DTAB)||[])[0]]).filter(x=>x[1]), ding=t.map((x,i)=>[i, (x.match(DDING)||[])[0]]).filter(x=>x[1]);
+  ok(!tab.length, 'Dino '+name+': kein Tablet- oder Lupen-Wort auf den Blättern'+(tab.length?' – '+tab.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
+  ok(!ding.length, 'Dino '+name+': kein gekauftes Ding auf den Blättern'+(ding.length?' – '+ding.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
+  ok(t.every(x=>!/undefined|NaN|\[object|@[a-z\/]/.test(x)), 'Dino '+name+': kein „undefined“, kein offener Verweis');
+}
+{ const pv=[]; const sam=(v, st, wo)=>{ if(typeof v==='string'){ if(v.charAt(0)==='@') pv.push([v, st, wo]); } else if(Array.isArray(v)) v.forEach((x,i)=>sam(x, st, wo+'['+i+']')); else if(v && typeof v==='object') for(const k of Object.keys(v)) sam(v[k], st, wo+'.'+k); };
+  dPapier.stationen.forEach((s,i)=>{ const {weg, ...rest}=s; sam(rest, ds[i], 'stationen['+i+']'); if(weg) sam(weg, ds[i], 'stationen['+i+'].weg'); });
+  sam(dPapier.schluss, {}, 'schluss'); sam(dPapier.erwachsene, {}, 'erwachsene');
+  const leer=pv.filter(([v, st])=>!PK.text(v, dTour, st, 'a') || !PK.text(v, dTour, st, 'c'));
+  ok(pv.length>=20 && !leer.length, 'Dino: '+pv.length+' Verweise auf tour.json, alle gehen auf'+(leer.length?' – leer: '+leer.map(x=>x[2]+' '+x[0]).join(', '):'')); }
+const dDr=dBlaetter({ort:'a'}), dDi=dBlaetter({ort:'c'}), dSt=(l,i)=>PK.klartext(l.filter(b=>b.teil==='stationen')[i].html);
+ok(dSt(dDr,0).includes(ds[0].say) && dSt(dDr,0).includes(ds[0].say2) && dSt(dDr,2).includes(ds[2].after) && dSt(dDr,3).includes(ds[3].after) && dSt(dDr,5).includes(ds[5].say) && dSt(dDr,5).includes(ds[5].say2) && [0,1,2].every(j=>dSt(dDr,6).includes(ds[6].steps[j].say)) && dSt(dDr,6).includes(dTour.texte.ende),
+  'Dino: Knochenfelds Sätze kommen aus tour.json (Station 1, 3, 4, 6, 7)');
+ok(dSt(dDr,2).includes(ds[3].seek) && dSt(dDr,3).includes(ds[4].seek) && dSt(dDr,4).includes(ds[5].seek) && !dSt(dDr,0).includes(ds[1].seek) && !dSt(dDr,5).includes(ds[6].seek), 'Dino: Jede Karte endet mit dem Satz für den Weg (ohne „Lupe hoch“ zu Station 2 und 7)');
+ok(/Flur/.test(dSt(dDi,1)) && /Kissen/.test(dSt(dDi,1)) && !/Flur/.test(dSt(dDr,1)) && /Küche/.test(dSt(dDi,3)) && /unter dem Tisch/.test(dSt(dDi,5)) && /unter der Hecke/.test(dSt(dDr,5)), 'Dino: drinnen die Räume aus tour.json (Flur, Küche, unter dem Tisch)');
+{ const z=i=>dPapier.stationen[i].ablauf.find(b=>b.art==='bilder').zeilen;
+  ok(ds[2].optionen.every(o=>{ const r=z(2).find(x=>x.karte===o.id); return r && !!r.richtig===!!o.ja; }) && dPapier.stationen[2].loesung==='Rund und riesig', 'Dino Station 3: dieselbe Lösung wie im Spiel (rund und riesig)');
+  ok(ds[3].optionen.filter(o=>o.id!=='keiner').every(o=>{ const r=z(3).find(x=>x.karte===o.id); return r && !r.richtig; }) && ds[3].optionen.find(o=>o.ja).id==='keiner' && /Keiner von denen/.test(dSt(dDr,3)), 'Dino Station 4: alle drei Verdächtigen falsch, Lösung „Keiner von denen“ wie im Spiel');
+  ok(ds[3].optionen.filter(o=>o.nein).every(o=>dSt(dDr,3).includes(o.nein)) && ds[2].optionen.filter(o=>o.nein).every(o=>dSt(dDr,2).includes(o.nein)), 'Dino: Was die Professorin bei der falschen Karte sagt, kommt aus tour.json'); }
+ok(dPapier.karten.every(k=>k.bild.datei ? fs.existsSync(path.join(APP, k.bild.datei)) : typeof dFenster.THEMA_BILDER.PIC[k.bild.pic]==='function') && dPapier.karten.length===9 && /Mama Langhals/.test(PK.klartext(dDr.filter(b=>b.teil==='bildkarten').map(b=>b.html).join(''))), 'Dino: 9 Bildkarten aus den vorhandenen Bildern (Spuren, Verdächtige, Mama Langhals, Pieps)');
+{ const nr=dPapier.stationen.map(s=>s.ablauf.filter(b=>b.art==='sammeln').flatMap(b=>b.nr)).map(x=>x.join('+')).join('|');
+  ok(nr==='1|2|3|4|5|6|7', 'Dino: an jeder Station genau ein Farnblatt, 1 bis 7 der Reihe nach');
+  const sm=dDr.filter(b=>b.teil==='sammeln'), sw=dBlaetter({ort:'a', sw:true}).filter(b=>b.teil==='sammeln');
+  ok((sm[0].html.match(/class="pp-sammel"/g)||[]).length===7 && (sm[1].html.match(/class="pp-platz-sammel"/g)||[]).length===7 && /dinoei\.webp/.test(sm[1].html) && /Das Nest für das Ei/.test(PK.klartext(sm[1].html)), 'Dino: sieben Farnblätter mit Zahl, Nest-Blatt mit dem Ei und sieben Plätzen');
+  ok(/grün an/.test(PK.klartext(sw[0].html)) && !/grün an/.test(PK.klartext(sm[0].html)) && /class="pp-sammel"[^]*?opacity="\.5"/.test(sw[0].html), 'Dino Schwarz-Weiß: Farnblätter blass zum Anmalen, mit Hinweis');
+  ok(/Farnblatt/.test(dSt(dDr,0)) && (PK.klartext(dDr[0].html).match(/Farnbl/g)||[]).length>=4, 'Dino: Blatt für Erwachsene und Stationskarten nennen die Farnblätter'); }
+{ const e=PK.klartext(dDr[0].html), esw=PK.klartext(dBlaetter({ort:'a', sw:true})[0].html), ei=PK.klartext(dDi[0].html), m=dPapier.erwachsene.minuten;
+  ok(m && +m.sw>+m.farbe && e.includes('etwa '+m.farbe+' Minuten') && esw.includes('etwa '+m.sw+' Minuten'), 'Dino: Zeit fürs Vorbereiten je Druckart (F6: '+(m&&m.farbe)+' und '+(m&&m.sw)+' Minuten)');
+  ok(/Wäscheklammer oder Klebeband/.test(e) && /Klebeband/.test(ei) && /Kissen/.test(ei), 'Dino: „Ihr braucht“ nennt alles zum Aufhängen und Auslegen (Farnblatt 3, Kissen)');
+  ok(/Mama Langhals/.test(e) && /Pieps/.test(e), 'Dino: Blatt für Erwachsene sagt, wo Mama Langhals und Pieps liegen'); }
+{ const k=dDr.find(b=>b.teil==='schatzkarte'), kt=PK.klartext(k.html);
+  ok(k.art==='muster' && (k.html.match(/class="pp-rund-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && k.html.includes(dPapier.karte.stil.rahmen) && /Knochenfelds Schatzkarte/.test(kt) && !/Nest/.test(kt), 'Dino: Schatzkarte mit runden Riesen-Spuren, verrät das Nest nicht');
+  const kr=dBlaetter({ort:'a', plan:plan(breit)}).find(b=>b.teil==='schatzkarte');
+  ok(kr.art==='route' && (kr.html.match(/class="pp-halt"/g)||[]).length===DN && !/Geheimweg/.test(kr.html), 'Dino: Schatzkarte aus der Route, ohne Namen aus dem Planer'); }
+// Funde aus den Generalproben (UNICORN-349, UNICORN-366): Bildkarten heißen wie ihr Bild, Sätze über etwas am Boden dort, wo es liegt
+{ const s1=dSt(dDr,0), s6=dSt(dDr,5), s7=dSt(dDr,6);
+  ok(s1.indexOf('Leere Vitrine')<s1.indexOf(ds[0].say) && s6.indexOf('dreht es um')<s6.indexOf(ds[5].say), 'Dino: Vitrine und Ei liegen vor den Kindern, bevor die Professorin davon spricht');
+  ok(s7.indexOf('Karte „Pieps“')<s7.indexOf(ds[6].steps[2].say) && s7.indexOf('Farnblätter auf ihre Zahlen')<s7.indexOf(ds[6].steps[1].say), 'Dino Station 7: erst das Nest, dann wärmen, dann liegt Pieps auf dem Ei'); }
+
 (async()=>{
   let chromium; try{ ({chromium}=require('playwright')); }catch(e){ console.log('ohne Playwright: Browser-Teil übersprungen'); return ende(); }
   const b=await chromium.launch(), errs=[];
@@ -248,14 +298,14 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
     const da=await p.waitForSelector('#zd-papier', {timeout:8000}).then(()=>true, ()=>false);
     ok(da && await p.locator('#zd-papier').getAttribute('href')==='papier.html?thema=einhorn', name+': Party, „Basteln und drucken“ führt zur Schatzsuche auf Papier');
     if(da){ await p.click('#zd-papier'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); ok(/papier\.html\?thema=einhorn/.test(p.url()), name+': ein Tipp, selbe Seite'); }
-    await p.goto(B+'/app/party.html?thema=dino'); await p.waitForTimeout(600);
-    ok(await p.locator('#zd-papier').count()===0, name+': Abenteuer ohne Fassung auf Papier zeigen die Zeile nicht');
+    if(ohnePapier){ await p.goto(B+'/app/party.html?thema='+ohnePapier); await p.waitForTimeout(600);
+      ok(await p.locator('#zd-papier').count()===0, name+': Abenteuer ohne Fassung auf Papier zeigen die Zeile nicht ('+ohnePapier+')'); }
     await c.close();
   }
 
   // Abenteuer ohne papier.json: klare Meldung statt leerer Seite
-  { const [c, p]=await neu({width:390,height:844});
-    await p.goto(B+'/app/papier.html?thema=dino'); await p.waitForSelector('#pp-zustand .zustand-leer', {timeout:8000}).catch(()=>{});
+  if(ohnePapier){ const [c, p]=await neu({width:390,height:844});
+    await p.goto(B+'/app/papier.html?thema='+ohnePapier); await p.waitForSelector('#pp-zustand .zustand-leer', {timeout:8000}).catch(()=>{});
     ok(/noch keine Schatzsuche auf Papier/.test(await p.locator('#pp-zustand').innerText()) && await p.locator('#pp-zustand a.knopf').getAttribute('href')==='papier.html?thema=einhorn' && await p.locator('#vorschau .pp-blatt').count()===0 && !(await p.locator('#pp-da').isVisible()), 'Abenteuer ohne Fassung auf Papier: klarer Satz und der Weg zu Funkels Regenbogen statt leerer Blätter');
     await c.close(); }
 
@@ -309,6 +359,36 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
     ok(d.length===16 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Piraten Druck: 16 Blätter A4 hochkant, kein Text läuft über');
     let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){}
     if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===16 && s.every(x=>x==='595x842'), 'Piraten PDF: 16 Seiten, alle A4 hochkant'); }
+    await c.close(); }
+
+  // Dino auf Papier (UNICORN-361)
+  for(const [name, vp] of [['Handy',{width:390,height:844}],['Tablet quer',{width:1180,height:820}]]){
+    const [c, p]=await neu(vp);
+    await p.goto(B+'/app/papier.html?thema=dino'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(250);
+    ok(await p.locator('#vorschau .pp-blatt').count()===15 && /Dino-Ei/.test(await p.locator('#pp-kurz').innerText()), 'Dino '+name+': Seite zeigt 15 Blätter');
+    let m=await masse(p);
+    ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Dino '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
+    const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
+    ok(zeilen.length===5 && /Farnblätter und Nest-Blatt\s*2 Seiten/.test(zeilen[4]) && /Bildkarten\s*3 Seiten, 9 Karten/.test(zeilen[3]), 'Dino '+name+': „Zum Ausdrucken“ mit fünf Teilen, darunter Farnblätter und Nest-Blatt');
+    const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
+    ok(bild.sw<=bild.iw, 'Dino '+name+': nichts ragt seitlich heraus (C7)');
+    await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/grün an/.test(document.querySelector('#vorschau').textContent));
+    ok(/Farnblätter/.test(await p.locator('#pp-druckart').innerText()), 'Dino '+name+': Satz zur Druckart nennt die Farnblätter');
+    await p.click('[data-ort="c"]'); await p.waitForFunction(()=>/Küche/.test(document.querySelector('#vorschau').textContent));
+    m=await masse(p);
+    ok(m.every(x=>x.passt==='ja'), 'Dino '+name+': Drinnen in Schwarz-Weiß passt jede Karte');
+    await p.evaluate(()=>localStorage.setItem('sj.party.dino', JSON.stringify({format:1,thema:'dino',kind:{name:'Mia',alter:5},datum:'2030-06-15',start:'15:00',kinder:6,helfer:2,ort:'draussen',erledigt:{},einkauf:{}})));
+    await p.goto(B+'/app/party.html?thema=dino'); await p.click('[data-oeffne="basteln"]');
+    const da=await p.waitForSelector('#zd-papier', {timeout:8000}).then(()=>true, ()=>false);
+    ok(da && await p.locator('#zd-papier').getAttribute('href')==='papier.html?thema=dino', 'Dino '+name+': Party, „Basteln und drucken“ führt zur Schatzsuche auf Papier');
+    await c.close();
+  }
+  { const [c, p]=await neu({width:1200,height:900});
+    await p.goto(B+'/app/papier.html?thema=dino'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.emulateMedia({media:'print'});
+    const d=await p.evaluate(()=>{ const mm=96/25.4; return [...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>{ const r=x.getBoundingClientRect(), i=x.querySelector('.pp-inhalt'), l=i && i.lastElementChild; return {b:Math.round(r.width/mm), h:Math.round(r.height/mm), ueber:l ? Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom) : 0}; }); });
+    ok(d.length===15 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Dino Druck: 15 Blätter A4 hochkant, kein Text läuft über');
+    let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){}
+    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===15 && s.every(x=>x==='595x842'), 'Dino PDF: 15 Seiten, alle A4 hochkant'); }
     await c.close(); }
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?' ('+errs.slice(0,3).join(' | ')+')':''));

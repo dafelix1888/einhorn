@@ -7,7 +7,8 @@
 // Jedes Thema nennt seine Teile in papier.json (UNICORN-366): „teile“ (Reihenfolge, Standard wie beim Einhorn),
 // „figurBild“ (Figur auf Karte und Blättern, sonst zeichen.vorlesen), „ton“ (Farbe der Karten ohne Bogen),
 // „fetzen“ (Schatzkarte in Fetzen und Blatt zum Zusammenlegen), „taler“ (Blatt mit Talern zum Ausschneiden),
-// „karte.stil“ (Grund, Rahmen, Weg und Spur der Schatzkarte), „druckart“ (Satz zur Wahl Farbe oder Schwarz-Weiß).
+// „karte.stil“ (Grund, Rahmen, Weg und Spur der Schatzkarte), „druckart“ (Satz zur Wahl Farbe oder Schwarz-Weiß),
+// „sammeln“ (Teile zum Ausschneiden und ein Blatt, auf das sie am Ende kommen; Dino: Farnblätter und Nest-Blatt, UNICORN-361).
 //   PapierKern.text(wert, tour, station, ort, sw)  „@feld“ = Feld der Station in tour.json, „@/feld“ = Feld der Tour,
 //                                              {a:…, c:…} = draußen und drinnen, {farbe:…, sw:…} = je Druckart
 //   PapierKern.weg(plan, feld, n)            → Route aus dem Planer, aufs Blatt eingepasst (null: dann die Musterkarte)
@@ -106,6 +107,10 @@
     return '<span class="pp-chip"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M1.5 2 L6 1 L9 2.4 L14.5 1.3 L13.6 6 L14.6 11.6 L9.5 11 L5 12 L1.2 11.2 L2 6.5Z" fill="#F3D99A" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/></svg><b>'+nr+'</b></span>';
   }
   function fetzenChips(nr){ return (nr||[]).map(fetzenChip).join(''); }
+  function sammelChip(nr){   // Sammelteil (Dino: Farnblatt) als kleines Blatt mit Zahl
+    return '<span class="pp-chip"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M1.5 6.5 C4 1.2 11 1 14.6 6.5 C11 12 4 11.8 1.5 6.5Z M1.5 6.5 H14" fill="#A3D977" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/></svg><b>'+nr+'</b></span>';
+  }
+  function sammelChips(nr){ return (nr||[]).map(sammelChip).join(''); }
   function chips(nr, papier){ return (nr||[]).map(function(n){ var b=bogen(papier, n); return b ? chip(b) : ''; }).join(''); }
   function zeilen(l, k){
     return '<dl>'+(l||[]).map(function(z){ var t=T(z[1], k); return t ? '<dt>'+esc(z[0])+'</dt><dd>'+esc(t)+'</dd>' : ''; }).join('')+'</dl>';
@@ -128,6 +133,7 @@
     if(b.art==='euch') return '<div class="pp-euch">'+marke('Für euch')+zeilen(b.zeilen, k)+'</div>';
     if(b.art==='boegen') return '<div class="pp-euch pp-bg">'+marke('Für euch · Bögen')+'<p><span class="pp-chips">'+chips(b.nr, k.papier)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
     if(b.art==='fetzen') return '<div class="pp-euch pp-bg">'+marke('Für euch · '+(((k.papier.fetzen||{}).marke)||'Fetzen'))+'<p><span class="pp-chips">'+fetzenChips(b.nr)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
+    if(b.art==='sammeln') return '<div class="pp-euch pp-bg">'+marke('Für euch · '+(((k.papier.sammeln||{}).marke)||'Teile'))+'<p><span class="pp-chips">'+sammelChips(b.nr)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
     if(b.art==='bilder') return bilderBlock(b, k);
     return '';
   }
@@ -226,9 +232,9 @@
     var S=k.tour.stationen||[], PS=k.papier.stationen||[];
     function li(l){ return (l||[]).map(function(x){ var t=T(x, k, {}).replace('{dauer}', dauer(k.tour, k.ort)); return t ? '<li>'+esc(t)+'</li>' : ''; }).join(''); }
     var reihen=S.map(function(st, i){
-      var ps=PS[i]||{}, nr=[], fz=[]; (ps.ablauf||[]).forEach(function(b){ if(b.art==='boegen') nr=nr.concat(b.nr||[]); if(b.art==='fetzen') fz=fz.concat(b.nr||[]); });
+      var ps=PS[i]||{}, nr=[], fz=[], sm=[]; (ps.ablauf||[]).forEach(function(b){ if(b.art==='boegen') nr=nr.concat(b.nr||[]); if(b.art==='fetzen') fz=fz.concat(b.nr||[]); if(b.art==='sammeln') sm=sm.concat(b.nr||[]); });
       var ka=(k.papier.karten||[]).filter(function(x){ return x.st===i+1; }).map(function(x){ return x.liste||x.name; }).concat(ps.dazu ? [ps.dazu] : []);
-      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(T(ps.wo, k, st))+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length || fz.length ? '<span class="pp-chips">'+chips(nr, k.papier)+fetzenChips(fz)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
+      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(T(ps.wo, k, st))+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length || fz.length || sm.length ? '<span class="pp-chips">'+chips(nr, k.papier)+fetzenChips(fz)+sammelChips(sm)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
     }).join('');
     var innen='<div class="pp-rand"><header class="pp-kopf"><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div><div class="pp-bild">'+hauptfigur(k)+'</div></header>'+
       '<div class="pp-inhalt pp-erw"><p class="pp-gesch">'+esc(e.geschichte||'')+'</p>'+
@@ -327,7 +333,8 @@
     entlang(w.weg, 7.5).forEach(function(p, i){
       if(nahHalt(p)) return;
       var seite=i%2 ? 1.7 : -1.7, q=(p[2]+90)*Math.PI/180, x=r1(p[0]+Math.cos(q)*seite), y=r1(p[1]+Math.sin(q)*seite);
-      if(stil.tritt==='fuss') out+='<path class="pp-fuss-spur" transform="translate('+x+' '+y+') rotate('+r1(p[2])+')" d="M1.9 0 C1.9 -1 .6 -1.15 -.5 -1.05 C-1.7 -.95 -2 -.45 -2 0 C-2 .45 -1.7 .95 -.5 1.05 C.6 1.15 1.9 1 1.9 0Z" fill="'+spurFarbe+'"/>';   // Fußspur
+      if(stil.tritt==='rund') out+='<circle class="pp-rund-spur" cx="'+x+'" cy="'+y+'" r="1.6" fill="'+spurFarbe+'"/>';   // runde Riesen-Spur (Dino)
+      else if(stil.tritt==='fuss') out+='<path class="pp-fuss-spur" transform="translate('+x+' '+y+') rotate('+r1(p[2])+')" d="M1.9 0 C1.9 -1 .6 -1.15 -.5 -1.05 C-1.7 -.95 -2 -.45 -2 0 C-2 .45 -1.7 .95 -.5 1.05 C.6 1.15 1.9 1 1.9 0Z" fill="'+spurFarbe+'"/>';   // Fußspur
       else out+='<path class="pp-huf" transform="translate('+x+' '+y+') rotate('+r1(p[2])+')" d="M-1.3 -1.2 C1.7 -1.7 1.7 1.7 -1.3 1.2" fill="none" stroke="'+ink+'" stroke-width=".85" stroke-linecap="round"/>';
       if(neben && i%3===1){ var px=r1(p[0]+Math.cos(q)*5.4), py=r1(p[1]+Math.sin(q)*5.4);
         out+='<g class="pp-pfote" transform="translate('+px+' '+py+') rotate('+r1(p[2]+90)+') scale(.025) translate(-100 -110)" fill="'+LEISE+'">'+String(neben).replace(/^<g>|<\/g>$/g, '')+'</g>'; }
@@ -436,14 +443,43 @@
     return [{teil:'taler', quer:false, format:'A4', anzahl:n, html:blatt('taler', 'A4', 'A4', innen, {name:t.titel})}];
   }
 
+  // ---------- Sammelteile: ein Blatt mit den Teilen zum Ausschneiden und ein Blatt, auf das sie am Ende kommen (hochkant, UNICORN-361) ----------
+  // papier.json „sammeln“: {name, marke, titel, unter, bild (ein Teil), anzahl (7), mitte (Bild in der Mitte des Blatts zum Legen), legen: {titel, unter}}
+  // Dino: sieben Farnblätter und das Nest-Blatt mit dem Ei. Jedes Teil trägt seine Zahl, auf dem Blatt zum Legen hat jede Zahl ihren Platz rund um die Mitte.
+  function sammelBlaetter(k){
+    var z=k.papier.sammeln; if(!z) return [];
+    var n=Math.max(1, z.anzahl||7), sp=2, ze=Math.ceil(n/sp), unter=(z.unter||[]).map(function(t){ return T(t, k, {}); }).filter(Boolean), oben=30+unter.length*5.2;
+    var x0=14, b=182, h=297-14-oben, w=r1(b/sp), hz=r1(h/ze), g=Math.min(w, hz)-10, teile='', i;
+    function setzen(svg, x, y, gr, extra){ return String(svg||'').replace('<svg ', '<svg x="'+r1(x)+'" y="'+r1(y)+'" width="'+r1(gr)+'" height="'+r1(gr)+'" '+(extra||'')); }
+    function zahl(x, y, nr, r){ return '<circle cx="'+r1(x)+'" cy="'+r1(y)+'" r="'+r+'" fill="#fff" stroke="'+INK+'" stroke-width=".5"/><text x="'+r1(x)+'" y="'+r1(y+r*.42)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="'+r1(r*1.15)+'" font-weight="800" fill="'+INK+'">'+nr+'</text>'; }
+    var teilBild=bild(z.bild, k, k.sw), blassAttr=k.sw ? 'opacity=".5" ' : '';   // Schwarz-Weiß: blass zum Anmalen
+    for(i=0;i<n;i++){
+      var x=x0+(i%sp)*w, y=oben+Math.floor(i/sp)*hz;
+      teile+='<g class="pp-sammel" data-nr="'+(i+1)+'"><rect x="'+r1(x+1)+'" y="'+r1(y+1)+'" width="'+r1(w-2)+'" height="'+r1(hz-2)+'" rx="3" fill="none" stroke="'+LEISE+'" stroke-width=".5" stroke-dasharray="2.4 1.8"/>'+
+        setzen(teilBild, x+(w-g)/2, y+(hz-g)/2, g, blassAttr)+zahl(x+9, y+9, i+1, 5)+'</g>';
+    }
+    var fig=hauptfigur(k), figur=fig ? fig.replace('<svg ', '<svg x="176" y="12" width="22" height="22" ') : '';
+    var a=svgBlatt(210, 297, z.titel||z.name, kopfSvg(z.titel||z.name, unter, x0, 22)+figur+teile+'<g transform="translate(5.5 '+r1(oben-1)+') scale(.3)">'+schere()+'</g>');
+    // Blatt zum Legen: die Mitte groß, rundherum die Plätze, blass und gestrichelt, jeder mit seiner Zahl
+    var lg=z.legen||{}, cx=105, cy=172, rx=62, ry=80, g2=Math.min(52, g), plaetze='', mitte=bild(z.mitte, k), gm=84;
+    for(i=0;i<n;i++){
+      var wk=-90+i*360/n, rad=wk*Math.PI/180, px=cx+Math.cos(rad)*rx, py=cy+Math.sin(rad)*ry;
+      plaetze+='<g class="pp-platz-sammel" data-nr="'+(i+1)+'"><circle cx="'+r1(px)+'" cy="'+r1(py)+'" r="'+r1(g2/2)+'" fill="none" stroke="'+LEISE+'" stroke-width=".5" stroke-dasharray="1.6 1.4"/>'+
+        '<g transform="rotate('+r1(wk+90)+' '+r1(px)+' '+r1(py)+')">'+setzen(teilBild, px-g2/2+4, py-g2/2+4, g2-8, 'opacity=".22" ')+'</g>'+zahl(px, py, i+1, 6.5)+'</g>';
+    }
+    var c=svgBlatt(210, 297, lg.titel||'Blatt zum Legen', '<rect x="8" y="8" width="194" height="281" rx="5" fill="none" stroke="'+INK+'" stroke-width=".8"/>'+
+      kopfSvg(lg.titel, (lg.unter||[]).map(function(t){ return T(t, k, {}); }), 14, 22)+figur+plaetze+(mitte ? setzen(mitte, cx-gm/2, cy-gm/2, gm) : ''));
+    return [{teil:'sammeln', quer:false, format:'A4', anzahl:n, html:blatt('sammeln', 'A4', 'A4', a, {name:z.titel||z.name})}, {teil:'sammeln', quer:false, format:'A4', html:blatt('sammeln', 'A4', 'A4', c, {name:lg.titel})}];
+  }
+
   // ---------- Alles zusammen ----------
   var STANDARD=['erwachsene', 'schatzkarte', 'stationen', 'bildkarten', 'boegen', 'malblatt'];
-  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt};
+  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt, sammeln:sammelBlaetter};
   function teile(papier){
     var p=papier||{}, m=p.malblatt;
     var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:(p.karte||{}).name||'Schatzkarte', stationen:'Stationskarten', bildkarten:'Bildkarten',
-      boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name};
-    return (p.teile||STANDARD).filter(function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler); })
+      boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name, sammeln:(p.sammeln||{}).name};
+    return (p.teile||STANDARD).filter(function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln); })
       .map(function(id){ return {id:id, name:name[id]||id}; });
   }
   function blaetter(tour, papier, opt){

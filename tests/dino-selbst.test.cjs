@@ -62,7 +62,7 @@ const teile=PK.selbstTeile(papier).map(t=>t.id);
 const vorlagen=[...new Set(S.dinge.filter(d=>d.vorlage).map(d=>d.vorlage))];
 const ohne=vorlagen.filter(v=>!teile.includes(v) && !teile.includes('selbst-'+v));
 ok(vorlagen.length>=3 && !ohne.length, 'Jede Druckvorlage gibt es als Blatt („Zum Selbermachen“): '+vorlagen.join(', ')+(ohne.length?' – fehlt: '+ohne.join(', '):''));
-ok(!teile.includes('boegen') && !papier.erwachsene, 'Dino hat keine Bögen und noch keine Schatzsuche auf Papier, nur die Vorlagen');
+ok(!teile.includes('boegen') && !teile.includes('sammeln'), 'Dino „Zum Selbermachen“: keine Bögen, eigene Farnblätter (die Schatzsuche auf Papier hat ihre eigenen, UNICORN-361)');
 const pics=S.dinge.length && JSON.parse(lies('themen/dino/papier.json')).selbst.blaetter.flatMap(b=>b.bilder.map(x=>x.pic));
 ok(pics.every(n=>typeof fenster.THEMA_BILDER.PIC[n]==='function'), 'Alle Bilder der Vorlagen kommen aus den Dino-Bildern: '+pics.join(', '));
 for(const sw of [false, true]){
@@ -70,7 +70,7 @@ for(const sw of [false, true]){
   const n=bl.length, leer=bl.filter(b=>!/<svg[^>]*x="[\d.]+"[^>]*width/.test(b.html)).map(b=>b.teil);
   ok(n===teile.length && !leer.length && bl.every(b=>b.format==='A4'), (sw?'Schwarz-Weiß':'Farbe')+': '+n+' Blätter A4, jedes mit Bildern'+(leer.length?' – leer: '+leer.join(', '):''));
 }
-ok(/!papier\.erwachsene\) papier=null/.test(lies('papier.html')), 'papier.html?thema=dino ohne „teil=selbst“ zeigt weiter „noch keine Schatzsuche auf Papier“');
+ok(!!papier.erwachsene && !!papier.selbst, 'papier.html?thema=dino zeigt die Schatzsuche auf Papier (UNICORN-361), mit „teil=selbst“ die Vorlagen');
 const html=lies('papier.html');
 ok(/q\.get\('teil'\)==='selbst'/.test(html) && /selbstTeile/.test(html), 'papier.html?teil=selbst druckt die Vorlagen mit dem Baustein „Zum Ausdrucken“');
 ok(S.druck==='papier.html?thema=dino&teil=selbst', 'Der Link zu den Vorlagen steht in den Daten (für die Wahl in UNICORN-359)');
