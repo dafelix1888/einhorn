@@ -40,8 +40,10 @@
   "--fels-rand": "#5C6773"
  },
  "karte": {
-  "titel": "Kringels Schatzkarte",
-  "unter": "Folgt den Fußspuren von Station zu Station. Am Kreuz liegt der Schatz.",
+  "name": "Seekarte",
+  "titel": "Kringels Seekarte",
+  "unter": "Folgt den Fußspuren von Station zu Station.",
+  "kreuz": false,
   "liste": "Eure Stationen",
   "platz": "Euer Platz:",
   "start": "Start",
@@ -169,7 +171,7 @@
   {
    "id": "kugel",
    "st": 5,
-   "name": "Kanone",
+   "name": "Kanonenkugeln",
    "bild": {
     "pic": "kugel"
    }
@@ -201,11 +203,11 @@
     "pic": "flasche"
    },
    "loesung": "",
-   "dazu": "Schatzkarte",
+   "dazu": "Seekarte",
    "bereit": [
     [
      "Karten",
-     "Schatzkarte und Bildkarte „Flaschenpost“"
+     "Seekarte und Bildkarte „Flaschenpost“"
     ],
     [
      "Fetzen",
@@ -244,17 +246,20 @@
      "nr": [
       1
      ],
-     "text": "Ein Kind öffnet die Flaschenpost und rollt Fetzen 1 auf. Ein anderes Kind trägt ab jetzt die Fetzen.",
-     "zeilen": [
-      [
-       "Weiter",
-       "Ein Kind bekommt die Schatzkarte."
-      ]
-     ]
+     "text": "Ein Kind öffnet die Flaschenpost und rollt Fetzen 1 auf. Ein anderes Kind trägt ab jetzt die Fetzen."
     },
     {
      "art": "vorlesen",
      "text": "Ein Stück von meiner Schatzkarte! Sammelt alle sieben Fetzen, dann finden wir meinen Schatz."
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Weiter",
+       "Ein Kind bekommt die Seekarte."
+      ]
+     ]
     }
    ]
   },
@@ -400,7 +405,7 @@
     "pic": "spuren"
    },
    "loesung": "Keiner von denen",
-   "weg": "@seek",
+   "weg": false,
    "bereit": [
     [
      "Karten",
@@ -423,6 +428,10 @@
        "Legt die Karte „Spuren“ auf den Boden, bevor die Kinder da sind."
       ]
      ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@seek"
     },
     {
      "art": "vorlesen",
@@ -495,7 +504,7 @@
    "bereit": [
     [
      "Karte",
-     "Kanone, darunter Fetzen 5"
+     "Kanonenkugeln, darunter Fetzen 5"
     ]
    ],
    "ablauf": [
@@ -517,7 +526,7 @@
      "nr": [
       5
      ],
-     "text": "Nach dem siebten Bumm dreht ein Kind die Karte „Kanone“ um. Darunter liegt Fetzen 5."
+     "text": "Nach dem siebten Bumm dreht ein Kind die Karte „Kanonenkugeln“ um. Darunter liegt Fetzen 5."
     }
    ]
   },
@@ -671,11 +680,15 @@
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer die Karte zerschnippelt hat.",
-  "geschichte": "Käpt’n Kringel weiß nicht mehr, wo sein Schatz liegt, und seine Schatzkarte ist in sieben Fetzen zerschnippelt. Die Kinder folgen den Fußspuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln die Fetzen ein. Am Ende finden sie die kleine Krabbe Kniffel. Sie wollte nur mitspielen und darf in die Mannschaft. Die Karte ist wieder ganz, und das X zeigt auf die Goldtaler.",
+  "geschichte": "Käpt’n Kringel weiß nicht mehr, wo sein Schatz liegt, und seine Schatzkarte ist in sieben Fetzen zerschnippelt. Die Kinder folgen den Fußspuren auf der Seekarte, lösen an sieben Stationen Rätsel und sammeln die Fetzen ein. Am Ende finden sie die kleine Krabbe Kniffel. Sie wollte nur mitspielen und darf in die Mannschaft. Die Karte ist wieder ganz, und das X zeigt auf die Goldtaler.",
   "braucht": [
    "Alle Blätter, gedruckt auf A4. Für Fetzen und Taler ist dickes Papier schöner.",
    "Schere und ein Gummiband",
-   "Eine leere Plastikflasche für die Flaschenpost",
+   "Eine leere Plastikflasche für die Flaschenpost. Ist keine im Haus, reicht die Bildkarte „Flaschenpost“.",
+   {
+    "a": "Klebeband oder eine Wäscheklammer, um das Schild mit der Krone an einen Baum zu hängen",
+    "c": "Klebeband, um das Schild mit der Krone an eine Tür zu kleben"
+   },
    "Einen Beutel oder eine Dose für die Taler",
    {
     "farbe": "",
@@ -697,8 +710,8 @@
    "Fetzen 1 zusammenrollen, mit dem Gummiband umwickeln und in die Flasche stecken.",
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Fetzen.",
    {
-    "a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.",
-    "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."
+    "a": "Sucht für jede Station einen Platz. Sind auf der Seekarte Zeilen frei, tragt ihn dort ein.",
+    "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Seekarte ein."
    }
   ],
   "amTagTitel": "So läuft es",
@@ -708,7 +721,7 @@
     "a": "Die Fetzen liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt. Ein Stein hilft gegen Wind.",
     "c": "Die Fetzen liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
    },
-   "Das Schild mit der Krone hängt an Station 3. Die Karte „Kanone“ liegt an Station 5 auf Fetzen 5.",
+   "Das Schild mit der Krone hängt an Station 3. Die Karte „Kanonenkugeln“ liegt an Station 5 auf Fetzen 5.",
    "An der letzten Station sitzt Kniffel auf Fetzen 7. Die Taler sind in der Nähe versteckt.",
    "Dauer: {dauer}."
   ],

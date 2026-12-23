@@ -170,6 +170,23 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
 { const k=pDr.find(b=>b.teil==='schatzkarte'), kr=pBlaetter({ort:'a', plan:plan(breit)}).find(b=>b.teil==='schatzkarte');
   ok(k.art==='muster' && (k.html.match(/class="pp-fuss-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && k.html.includes(pPapier.karte.stil.rahmen), 'Piraten: Schatzkarte mit Fußspuren und Rahmen in Piraten-Farben');
   ok(kr.art==='route' && (kr.html.match(/class="pp-halt"/g)||[]).length===PN && !/Geheimweg/.test(kr.html), 'Piraten: Schatzkarte aus der Route, ohne Namen aus dem Planer'); }
+// Generalprobe (UNICORN-366, F5): Das Blatt mit dem Weg heißt bei den Piraten „Seekarte“ und hat kein Kreuz. „Schatzkarte“ meint nur die Karte in sieben Fetzen.
+{ const KREUZ='stroke="#E23A3F"', kn=pPapier.karte.name;
+  ok(kn==='Seekarte' && PK.teile(pPapier).find(t=>t.id==='schatzkarte').name===kn && PK.teile(papier).find(t=>t.id==='schatzkarte').name==='Schatzkarte', 'Piraten: das Blatt mit dem Weg heißt „Seekarte“ (Einhorn weiter „Schatzkarte“)');
+  for(const [name, l] of [['draußen', pDr], ['drinnen', pDi], ['mit Route', pBlaetter({ort:'a', plan:plan(breit)})]]){
+    const k=l.find(b=>b.teil==='schatzkarte'), kt=PK.klartext(k.html);
+    ok(!k.html.includes(KREUZ) && !/Kreuz|Schatzkarte/.test(kt) && kt.includes('Kringels Seekarte'), 'Piraten '+name+': Seekarte ohne Kreuz am Ziel und ohne „Schatzkarte“');
+    const e=PK.klartext(l[0].html), s1=PK.klartext(l.filter(b=>b.teil==='stationen')[0].html);
+    ok(/Seekarte/.test(e) && !/(auf|in) die Schatzkarte|auf der Schatzkarte/.test(e) && /bekommt die Seekarte/.test(s1) && !/bekommt die Schatzkarte/.test(s1), 'Piraten '+name+': Blatt für Erwachsene und Stationskarte 1 nennen die Seekarte');
+  }
+  ok(draussen.find(b=>b.teil==='schatzkarte').html.includes(KREUZ), 'Einhorn: Schatzkarte weiter mit Kreuz am Ziel');
+  // Die vier Kleinigkeiten
+  const s1=pSt(pDr,0), s4=pSt(pDr,3), s3=pSt(pDr,2), s5=pSt(pDr,4), e=PK.klartext(pDr[0].html), ei=PK.klartext(pDi[0].html);
+  ok(/Klebeband/.test(e) && /Wäscheklammer/.test(e) && /Klebeband/.test(ei), 'Piraten: „Ihr braucht“ nennt etwas zum Aufhängen des Kronen-Schilds');
+  ok(pPapier.karten.find(k=>k.id==='kugel').name==='Kanonenkugeln' && !/„Kanone“/.test(e+s5) && /„Kanonenkugeln“/.test(s5), 'Piraten: Bildkarte heißt „Kanonenkugeln“ wie die Station');
+  ok(s1.lastIndexOf('Weiter')>s1.indexOf('Ein Stück von meiner Schatzkarte'), 'Piraten Station 1: „Weiter“ steht am Ende der Karte');
+  ok(!s3.includes(ps[3].seek) && s4.includes(ps[3].seek) && s4.indexOf(ps[3].seek)>s4.indexOf('Karte „Spuren“'), 'Piraten Station 4: der Spuren-Satz wird beim Ankommen gelesen, nicht auf dem Weg');
+}
 
 (async()=>{
   let chromium; try{ ({chromium}=require('playwright')); }catch(e){ console.log('ohne Playwright: Browser-Teil übersprungen'); return ende(); }
