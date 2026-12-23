@@ -23,9 +23,10 @@ const STIMME = {
 };
 // Stimme je Thema (UNICORN-266): namenSaetze.stimme in tour.json. Einhorn ohne Angabe bleibt Funkel (gleicher Schlüssel, Speicher bleibt gültig).
 // Fehlt die Stimme bei einem anderen Thema, gibt es keine Namens-Sätze (Antwort „nicht eingerichtet“), die Tour läuft ohne.
+// Modell und Einstellungen ebenfalls aus den Daten (UNICORN-384): namenSaetze.modell, namenSaetze.einstellungen (K.stimme).
 function stimmeFuer(thema: string, v: any) {
-  if (v && typeof v.stimme === 'string' && /^[A-Za-z0-9]{10,40}$/.test(v.stimme)) return v.stimme === STIMME.voice_id ? STIMME : { ...STIMME, voice_id: v.stimme };
-  return thema === 'einhorn' ? STIMME : null;
+  const grund = v && typeof v.stimme === 'string' ? { ...STIMME, voice_id: v.stimme } : (thema === 'einhorn' ? STIMME : null);
+  return grund && K.stimme(v, grund);
 }
 const SEITE = 'https://schatzweg.de/app/themen/';
 const ERLAUBT = ['https://schatzweg.de', 'https://www.schatzweg.de', 'https://dafelix1888.github.io', 'https://schnitzeljagd-app.schatzsuche-app.workers.dev', 'http://localhost:8765'];
@@ -74,14 +75,19 @@ async function vorlagen(thema: string) {
   return m ? m.v : null;
 }
 
-async function sprechen(text: string, key: string, stimme: typeof STIMME) {
+async function sprechen(text: string, key: string, stimme: any) {
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${stimme.voice_id}?output_format=mp3_44100_64`, {
     method: 'POST',
     headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
     body: JSON.stringify({ text: stimme.vorweg + text, model_id: stimme.modell, voice_settings: stimme.einstellungen }),
   });
   if (!r.ok) throw new Error('ElevenLabs HTTP ' + r.status);
-  return await r.arrayBuffer();
+  const ton = new Uint8Array(await r.arrayBuffer());
+  if (!stimme.stille) return ton.buffer;
+  // Neuere Modelle ohne <break …>: Stille vorweg, sonst verschluckt das Tablet die erste Silbe (UNICORN-384)
+  const vor = K.stilleMp3(stimme.stille), alles = new Uint8Array(vor.length + ton.length);
+  alles.set(vor); alles.set(ton, vor.length);
+  return alles.buffer;
 }
 const pfad = (s: string, a: number) => `${s}/${a}.mp3`;
 async function laden(s: string, a: number) {
