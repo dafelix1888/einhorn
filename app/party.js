@@ -74,6 +74,7 @@
   }
   // Namens-Sätze gibt es nur mit Stimme dafür (UNICORN-266, wie Server stimmeFuer): Einhorn immer, sonst namenSaetze.stimme
   function namenStimme(tour){ if(!tour || !tour.id || tour.id==='einhorn') return true; var v=tour.namenSaetze; return !!(v && typeof v.stimme==='string' && /^[A-Za-z0-9]{10,40}$/.test(v.stimme)); }
+  function er(tour){ var v=tour && tour.namenSaetze; return v && v.pronomen==='sie' ? 'Sie' : 'Er'; }   // Er oder sie für die Hauptfigur (UNICORN-379)
   function figur(tour){ var h=((tour && tour.figuren)||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]; return (h && h.name) || 'Der Spiegel'; }   // Name der Hauptfigur aus dem Thema (UNICORN-251)
   // Das Gerät in der Geschichte (UNICORN-267): „Fernrohr“, „Lupe“, „Zauberbuch“; ohne Angabe der Zauberspiegel. fall 'den': „das Fernrohr“, „den Zauberspiegel“
   function geraet(tour, fall){
@@ -143,7 +144,7 @@
         knopf:'Urkunden drucken', link:'druck.html?thema='+t+'#urkunden', neben:{text:'Packliste im Spiel', link:'spiel.html?thema='+t+'#einrichten'},
         teile:[{id:'basteln', titel:'Gebastelt'}, {id:'drucken', titel:'Gedruckt'}]},
       {id:'geraet', tag:-1, titel:'Tablet startklar machen', kurz:(mitNamen?''+figur(tour)+' lernt den Namen, ':'')+'Stimmen laden, Ton'+(draussen?' und GPS':'')+' prüfen',
-        text:(mitNamen?'Zuerst lernt '+figur(tour)+' den Namen: Er sagt „'+name+'“ an der Haustür, beim Schatz und zum Abschied. Dann ':'')+(mitNamen?'f':'F')+'ünf Minuten im WLAN: Stimmen laden, Ton'+(draussen?', GPS':'')+' und Akku prüfen.'+wetter, knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
+        text:(mitNamen?'Zuerst lernt '+figur(tour)+' den Namen: '+er(tour)+' sagt „'+name+'“ an der Haustür, beim Schatz und zum Abschied. Dann ':'')+(mitNamen?'f':'F')+'ünf Minuten im WLAN: Stimmen laden, Ton'+(draussen?', GPS':'')+' und Akku prüfen.'+wetter, knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         // „Funkel kennt …“ (UNICORN-33) steht sichtbar im Ablauf, zählt aber nicht für den Haken des Schritts (Extra, später bezahlt)
         teile:(mitNamen?[{id:'namen', titel:''+figur(tour)+' kennt '+name, text:'Einmal einsprechen und anhören', extra:true}]:[]).concat([{id:'geraet', titel:'Tablet ist startklar'}])},
       {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', spur?'Kreidespur':'', vg?'Vorausgeher':'', geraet(tour, 'kurz')+' starten'].filter(Boolean).join(', '),

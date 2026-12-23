@@ -300,6 +300,48 @@
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
  "fortschritt": {"form": "kessel", "wegFett": "Der Kessel ist noch leer!", "wegSatz": "Mit jedem Schritt kommt eine Zutat für den Feuer-Trank hinein.", "neu": "Wieder eine Zutat!", "teil": "Zutat", "teile": "Zutaten", "stand": "{f} von {l} Zutaten sind im Kessel.", "dann": "ist der Feuer-Trank fertig", "da": "Der Feuer-Trank ist fertig", "alle": "Alle Zutaten sind im Kessel!"},
+ "namenSaetze": {
+  "version": 1,
+  "hinweis": "Dodo kennt das Kind (UNICORN-379, Muster UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Dodos ElevenLabs-Stimme, dieselbe wie in stimmen/rollen-ritter.json. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
+  "stimme": "yYTemNXovAWXGGqLADJf",
+  "wer": "Dodo ist der freundlichste Drache des Landes. Sein Feuer ist weg, und die Kinder helfen ihm, es wiederzufinden. Er spricht aus seinem Zauberbuch und führt von Station zu Station.",
+  "stellen": [
+   {
+    "id": "gruss",
+    "titel": "An der Haustür",
+    "varianten": [
+     "Heute ist ein ganz besonderer Tag: Wir feiern den Geburtstag von {name}! {name}, heute bist du ganz vorne mit dabei.",
+     "Hallo, tapfere Ritter! Wisst ihr, wessen Geburtstag wir heute feiern? Den von {name}! Hallo {name}, schön, dass du mir hilfst.",
+     "Heute feiern wir {name}! {name}, mit dir finde ich mein Feuer bestimmt wieder."
+    ]
+   },
+   {
+    "id": "schatz",
+    "titel": "Beim Feuer-Trank",
+    "moment": "Das Feuer ist zurück",
+    "varianten": [
+     "Alles Liebe zum Geburtstag, {name}!",
+     "Herzlichen Glückwunsch zum Geburtstag, {name}!",
+     "Hurra, heute feiern wir dich, {name}! Alles, alles Liebe zum Geburtstag!"
+    ]
+   },
+   {
+    "id": "abschied",
+    "titel": "Zu Hause",
+    "varianten": [
+     "Tschüss, {name}! Feier schön weiter. Flügel hoch und hipp, hipp, hurra!",
+     "Mach’s gut, {name}! Mit dir hat die Schatzsuche besonders viel Spaß gemacht.",
+     "Auf Wiedersehen, {name}! Ich puste dir noch ein kleines, warmes Geburtstags-Feuer."
+    ]
+   }
+  ],
+  "alter": {
+   "nach": "schatz",
+   "varianten": [
+    "Und weißt du was? {alter} Jahre, wie toll! Ich wünsche dir ein neues Lebensjahr, so warm wie mein Feuer."
+   ]
+  }
+ },
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht mein Zauberbuch auf und führt euch zu sieben Stationen.",
   "ende": "Mein Feuer! Es war gar nicht weg. Es hat nur auf euch gewartet. Wer zusammen lacht, dem wird warm.",

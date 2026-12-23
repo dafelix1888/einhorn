@@ -99,7 +99,7 @@
   function untertitelHtml(){
     var t=saetze();
     if(untertitelText!=null) return '<p class="nm-sprech">„'+untertitelText+'“</p>';
-    if(!t) return '<p class="nm-sprech leer">Tragt den Vornamen ein, dann zeigt '+esc(wer())+', was er sagt.</p>';
+    if(!t) return '<p class="nm-sprech leer">Tragt den Vornamen ein, dann zeigt '+esc(wer())+', was '+er()+' sagt.</p>';
     return '<p class="nm-sprech">„'+mitName(t.gruss||'')+'“</p>';
   }
   // Hörprobe mit Beispielnamen (UNICORN-54): fest erzeugt (stimmen/beispiel.mjs), kostet beim Anhören nichts
@@ -167,7 +167,7 @@
     var bild=haupt(t).bild;
     return '<div class="nm-vorschau">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'<div><b>'+esc(wer(t))+' kennt '+n+'</b>'+
       (werText(t)?'<p class="nm-wer">'+esc(werText(t))+'</p>':'')+
-      '<p>Er nennt '+n+' dreimal beim Namen, zum Beispiel an der Haustür:</p><p class="nm-zitat">„'+esc(b.gruss.zeigen).split(n).join('<mark>'+n+'</mark>')+'“</p>'+
+      '<p>'+er(t, true)+' nennt '+n+' dreimal beim Namen, zum Beispiel an der Haustür:</p><p class="nm-zitat">„'+esc(b.gruss.zeigen).split(n).join('<mark>'+n+'</mark>')+'“</p>'+
       '<p class="leise klein">Gleich nach dem Erstellen könnt ihr es anhören.</p></div></div>';
   }
   // Sätze sind da: die Party-Seite hakt „Funkel kennt …“ ab (UNICORN-33)
@@ -223,6 +223,8 @@
   function F(){ return root.Funkel3D || null; }
   // Name der Hauptfigur je Thema (UNICORN-266): Funkel, Käpt’n Kringel, …
   function wer(t){ return haupt(t).name||'Funkel'; }
+  // Er oder sie (UNICORN-379): namenSaetze.pronomen, sonst „er“
+  function er(t, gross){ t=t||tour; var v=t&&t.namenSaetze, p=v&&v.pronomen==='sie' ? 'sie' : 'er'; return gross ? p.charAt(0).toUpperCase()+p.slice(1) : p; }
   function wessen(t){ var n=wer(t); return /[sßxz]$/.test(n) ? n+'’' : n+'s'; }
   function werText(t){ t=t||tour; var v=t&&t.namenSaetze; return (v&&typeof v.wer==='string'&&v.wer) || haupt(t).text || ''; }
   // Namens-Sätze nur, wenn das Thema eine Stimme dafür hat (wie der Server, stimmeFuer): Einhorn immer, sonst namenSaetze.stimme

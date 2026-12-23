@@ -48,5 +48,35 @@ ok(stimmeDa('piraten', {namenSaetze:{stimme:'AbCdEf1234567890'}}), 'stimmeDa: mi
 const ns=new Function('return '+party.match(/function namenStimme\([\s\S]*?\n/)[0].trim())();
 ok(ns(ein) && ns(pir) && !ns({id:'piraten', namenSaetze:{}}) && ns(undefined), 'namenStimme: Einhorn ja, Piraten ja, ohne Stimme nein, ohne Tour wie bisher');
 
+// 5. Jede freigeschaltete Schatzsuche kennt das Kind (UNICORN-379, HPM-2: gleiche Möglichkeiten in allen Schatzsuchen)
+//    Ausnahme nur mit Ticket. Detektiv ist noch „bald“ und bekommt die Sätze beim eigenen Bau.
+const AUSNAHMEN={};   // z. B. {thema: 'UNICORN-123'}
+const katalog=JSON.parse(lies('app/themen/index.json')).themen.filter(t=>t.status==='verfuegbar' && t.tour);
+ok(katalog.length>=4, 'Katalog: mindestens vier freigeschaltete Schatzsuchen mit Tour');
+Object.entries(AUSNAHMEN).forEach(([th,tk])=>ok(/^[A-Z]+-\d+$/.test(tk), 'Ausnahme '+th+' mit Ticket'));
+const VERBOTEN=/\b(Held|Heldin|Helfer|Helferin|Junge|Mädchen|lieber|liebe|Prinz|Prinzessin|Ritterin|Forscherin)\b/;
+for(const k of katalog){
+  if(AUSNAHMEN[k.id]){ ok(true, k.id+': Ausnahme ('+AUSNAHMEN[k.id]+')'); continue; }
+  const t=JSON.parse(lies('app/'+k.tour)), v=t.namenSaetze;
+  ok(K.vorlagenOk(v), k.id+': Namens-Sätze gültig');
+  if(!K.vorlagenOk(v)) continue;
+  ok(v.stellen.map(s=>s.id).join()==='gruss,schatz,abschied', k.id+': dieselben drei Stellen wie im Spiel');
+  ok(v.stellen.every(s=>s.varianten.length>=2 && s.varianten.length<=3), k.id+': je Stelle 2–3 Varianten');
+  ok(v.stellen.every(s=>s.varianten.every(x=>!VERBOTEN.test(x.split('{name}').join('')))), k.id+': neutral zum Kind');
+  ok(!!v.alter && v.alter.nach==='schatz', k.id+': Alters-Satz nach dem Schatz');
+  ok(stimmeDa(k.id, t) && ns(t), k.id+': App erkennt die Stimme (Karte und Schritt „… kennt …“)');
+  if(k.id!=='einhorn'){
+    const rollen=JSON.parse(lies(t.stimmen.rollen)), live=t.stimmen.live.rolle;
+    ok(v.stimme===rollen.figuren[live].voice_id, k.id+': Namens-Sätze mit derselben Stimme wie '+live+'s Aufnahmen');
+    const h=(t.figuren||[]).find(f=>f.rolle==='Hauptfigur')||{};
+    ok(typeof v.wer==='string' && v.wer.includes(h.name.split(' ').pop()), k.id+': „wer“ beschreibt '+h.name);
+  }
+  ok(!v.pronomen || v.pronomen==='sie' || v.pronomen==='er', k.id+': pronomen „er“ oder „sie“');
+}
+const dino=JSON.parse(lies('app/themen/dino/tour.json'));
+ok(dino.namenSaetze && dino.namenSaetze.pronomen==='sie', 'Dino: Professorin Knochenfeld ist „sie“');
+ok(/function er\(/.test(namen) && !/'<p>Er nennt/.test(namen) && !/was er sagt/.test(namen), 'namen.js: „er“ oder „sie“ aus dem Thema');
+ok(/function er\(tour\)/.test(party) && !/den Namen: Er sagt/.test(party), 'party.js: „Er“ oder „Sie“ aus dem Thema');
+
 console.log(fehler?fehler+' Fehler':'Alles ok');
 process.exit(fehler?1:0);

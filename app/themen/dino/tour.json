@@ -295,6 +295,49 @@
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
  "fortschritt": {"form": "nest", "wegFett": "Das Nest ist noch ganz dünn!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
+ "namenSaetze": {
+  "version": 1,
+  "hinweis": "Professorin Knochenfeld kennt das Kind (UNICORN-379, Muster UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Knochenfelds ElevenLabs-Stimme, dieselbe wie in stimmen/rollen-dino.json. „pronomen“ für Texte wie „Sie sagt …“. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
+  "stimme": "iwP1PxYYSTdHA1qXlwFe",
+  "pronomen": "sie",
+  "wer": "Professorin Knochenfeld forscht im Dino-Museum. Ihr Dino-Ei ist verschwunden, und die Kinder helfen ihr, es zu finden. Sie spricht aus ihrer Lupe und führt von Station zu Station.",
+  "stellen": [
+   {
+    "id": "gruss",
+    "titel": "An der Haustür",
+    "varianten": [
+     "Heute ist ein ganz besonderer Tag: Wir feiern den Geburtstag von {name}! {name}, heute leitest du mit mir das Forscher-Team.",
+     "Hallo, Forscher-Team! Wisst ihr, wessen Geburtstag wir heute feiern? Den von {name}! Hallo {name}, schön, dass du mit mir das Ei suchst.",
+     "Donnerknochen, heute feiern wir {name}! {name}, mit dir finden wir mein Dino-Ei bestimmt."
+    ]
+   },
+   {
+    "id": "schatz",
+    "titel": "Beim Nest",
+    "moment": "Das Ei ist gefunden",
+    "varianten": [
+     "Alles Liebe zum Geburtstag, {name}!",
+     "Herzlichen Glückwunsch zum Geburtstag, {name}!",
+     "Hurra, heute feiern wir dich, {name}! Alles, alles Liebe zum Geburtstag!"
+    ]
+   },
+   {
+    "id": "abschied",
+    "titel": "Zu Hause",
+    "varianten": [
+     "Tschüss, {name}! Feier schön weiter. Hut auf und hipp, hipp, hurra!",
+     "Mach’s gut, {name}! Mit dir hat das Forschen besonders viel Spaß gemacht.",
+     "Auf Wiedersehen, {name}! Das kleine Dino-Baby sagt auch: Alles Gute zum Geburtstag!"
+    ]
+   }
+  ],
+  "alter": {
+   "nach": "schatz",
+   "varianten": [
+    "Und weißt du was? {alter} Jahre, wie toll! Ich wünsche dir ein neues Lebensjahr, so spannend wie die Urzeit."
+   ]
+  }
+ },
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
   "ende": "Mein Ei war nie gestohlen. Es hat nur gefroren. Und ihr habt es warm gemacht! Zusammen ist es am wärmsten.",
