@@ -73,10 +73,46 @@
 
   // Schlüssel einer Aufnahme (ADR-28): nicht der Name, nicht die Party, sondern genau das, was gesprochen wird
   function schluessel(stimme, text){
-    var s=JSON.stringify([stimme.voice_id, stimme.modell, stimme.einstellungen, stimme.vorweg||'', sauber(text)]);
+    var t=[stimme.voice_id, stimme.modell, stimme.einstellungen, stimme.vorweg||'', sauber(text)];
+    if(stimme.stille) t.push(stimme.stille);   // nur neuere Modelle, alte Schlüssel bleiben gleich
+    var s=JSON.stringify(t);
     return g.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(b){
       return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join('').slice(0,40);
     });
+  }
+
+  // Stimme eines Themas aus den Daten (UNICORN-384): namenSaetze.modell und namenSaetze.einstellungen ändern die Grund-Stimme
+  // (grund = {voice_id, modell, einstellungen, vorweg}). Ohne beides bleibt sie gleich, damit der Speicher gültig bleibt.
+  // Neuere Modelle (eleven_v3, eleven_v4 …) kennen die Pause <break …> nicht: Dort kommt kein Text vorweg, sondern
+  // vor die Aufnahme eine kurze Stille (stille, in ms; die Function hängt sie an). Kaputte Angaben = null (dann keine Sätze, keine Credits).
+  var MODELL=/^eleven_[a-z0-9_]{1,40}$/, ZAHLEN=['stability','similarity_boost','style','speed'];
+  function ohneBreak(m){ return /^eleven_v[3-9]/.test(m); }
+  function stimme(v, grund){
+    if(!grund || typeof grund.voice_id!=='string' || !/^[A-Za-z0-9]{10,40}$/.test(grund.voice_id)) return null;
+    v=v||{};
+    var s={voice_id:grund.voice_id, modell:grund.modell, einstellungen:grund.einstellungen, vorweg:grund.vorweg||''};
+    if(v.modell!=null){
+      if(typeof v.modell!=='string' || !MODELL.test(v.modell)) return null;
+      if(v.modell!==grund.modell){ s.modell=v.modell; if(ohneBreak(v.modell)){ s.vorweg=''; s.stille=300; } }
+    }
+    if(v.einstellungen!=null){
+      var e=v.einstellungen, gut=e && typeof e==='object' && !Array.isArray(e) && Object.keys(e).length>0;
+      if(gut) Object.keys(e).forEach(function(k){
+        if(k==='use_speaker_boost') gut=gut && typeof e[k]==='boolean';
+        else gut=gut && ZAHLEN.indexOf(k)>=0 && typeof e[k]==='number' && e[k]>=0 && e[k]<=2;
+      });
+      if(!gut) return null;
+      s.einstellungen=e;
+    }
+    return s;
+  }
+
+  // Stille als MP3 (MPEG-1 Layer III, 44,1 kHz, mono, 64 kbit/s, wie die Aufnahmen): leere Rahmen zu je 26 ms, 208 Byte.
+  // Vor eine Aufnahme gehängt ersetzt sie die Pause <break …> bei neueren Modellen.
+  function stilleMp3(ms){
+    var n=Math.max(1, Math.ceil((Number(ms)||0)/(1152/44.1))), r=new Uint8Array(208*n);
+    for(var i=0;i<n;i++) r.set([0xFF,0xFB,0x50,0xC0], i*208);
+    return r;
   }
 
   // Welche Aufnahme? aufnahmen = [{aufnahme, wert}] aus dem Speicher, aktuell = bisher gewählte Nummer (oder null).
@@ -98,5 +134,5 @@
   function uebrig(erzeugungen){ return Math.max(0, MAX_NEU-Math.max(0, (erzeugungen||0)-1)); }
 
   g.NamenKern={MAX_AUFNAHMEN:MAX_AUFNAHMEN, MAX_NEU:MAX_NEU, NAME_LAENGE:NAME_LAENGE, sauber:sauber, pruefeName:pruefeName, zahlwort:zahlwort, alterZahl:alterZahl,
-    fuellen:fuellen, vorlagenOk:vorlagenOk, bilden:bilden, naechsteWahl:naechsteWahl, schluessel:schluessel, aufnahmeWaehlen:aufnahmeWaehlen, uebrig:uebrig};
+    fuellen:fuellen, vorlagenOk:vorlagenOk, stimme:stimme, stilleMp3:stilleMp3, bilden:bilden, naechsteWahl:naechsteWahl, schluessel:schluessel, aufnahmeWaehlen:aufnahmeWaehlen, uebrig:uebrig};
 })(typeof globalThis!=='undefined' ? globalThis : this);

@@ -14,6 +14,8 @@
 //   "s6.f2": [ { "rolle": "a", "text": "…" }, { "rolle": "b", "text": "…" }, { "rolle": "b", "text": "Pieps!", "laut": true } ]
 // Die Teile ergeben zusammen genau den Satz; nur „laut“ kommt dazu (zu hören, steht aber nicht im Text). Jeder Teil ist eine eigene Aufnahme, abgelegt wird eine Datei.
 // Gleicher Text mit gleicher Stimme (z. B. „s0.b.digital“ und „s0.b.kauf“) wird nur einmal aufgenommen und unter beiden Schlüsseln abgelegt.
+// Regie (UNICORN-384): stimmen/regie-<thema>.json mit Regieanweisungen in [eckigen Klammern] je Satz; gesprochen nur bei Figuren mit
+//   "regie": true, Modell je Figur mit "modell" (z. B. "eleven_v4") in stimmen/rollen*.json. Ohne beides bleibt jeder Fingerabdruck gleich.
 //   node stimmen/erzeugen.mjs --digital --digital-alle   (Sätze der Fassung „digital“ für Funkel und Kakapups zeigen, kostet nichts)
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -125,8 +127,32 @@ for (const [k, teile] of Object.entries(rollen.teile || {})) {
   if (teile.filter((t) => !t.laut).map((t) => t.text).join(' ') !== s.text) fehler('„teile“ für ' + k + ' ergeben zusammen nicht den Satz im Spiel: ' + s.text);
   s.teile = teile;
 }
-const teileVon = (s) => s.teile || [{ rolle: s.rolle, text: s.text }];
-const zeichenVon = (s) => teileVon(s).reduce((n, t) => n + t.text.length, 0);
+// Regie (UNICORN-384): stimmen/regie-<thema>.json, { "<Satz-Schlüssel>": "<Text mit [Anweisungen]>" }, bei „teile“ eine Liste (ein Text je Teil).
+// Gesprochen wird der Regie-Text nur bei Figuren mit „regie“: true. Ohne die Anweisungen in eckigen Klammern muss er genau dem Satz im Spiel
+// entsprechen, sonst bricht der Lauf ab, bevor etwas aufgenommen wird. Schalter je Figur: „modell“ (z. B. eleven_v4) und „regie“ in rollen*.json.
+const regieDatei = 'stimmen/regie-' + THEMA + '.json';
+const regie = existsSync(WURZEL + regieDatei) ? JSON.parse(readFileSync(WURZEL + regieDatei, 'utf8')) : {};
+const glatt = (t) => String(t).replace(/\s+/g, ' ').trim().replace(/ ([,.!?;:…])/g, '$1');   // Leerzeichen vor Satzzeichen zählt nicht
+const ohneRegie = (t) => glatt(String(t).replace(/\[[^\[\]]*\]/g, ' '));
+for (const [k, r] of Object.entries(regie)) {
+  if (k.startsWith('_')) continue;          // „_hinweis“ o. Ä.
+  const s = saetze.find((x) => x.key === k);
+  if (!s) fehler(regieDatei + ' nennt ' + k + ', diesen Satz gibt es nicht.');
+  const soll = (s.teile || [{ text: s.text }]).map((t) => t.text);
+  const ist = Array.isArray(r) ? r : [r];
+  if (ist.length !== soll.length || ist.some((x) => typeof x !== 'string')) fehler(regieDatei + ': ' + k + ' braucht ' + (soll.length > 1 ? 'eine Liste mit ' + soll.length + ' Texten (einer je Teil)' : 'einen Text') + '.');
+  ist.forEach((x, i) => { if (ohneRegie(x) !== glatt(soll[i])) fehler(regieDatei + ': ' + k + ' weicht ohne die Anweisungen vom Satz im Spiel ab. Im Spiel: „' + soll[i] + '“, Regie ohne Anweisungen: „' + ohneRegie(x) + '“'); });
+  s.regie = ist;
+}
+for (const [r, f] of Object.entries(rollen.figuren)) {
+  if (f.modell != null && !/^eleven_[a-z0-9_]{1,40}$/.test(f.modell)) fehler('„modell“ bei ' + r + ' in ' + rollenDatei + ' ist kein ElevenLabs-Modell: ' + f.modell);
+  if (f.regie != null && typeof f.regie !== 'boolean') fehler('„regie“ bei ' + r + ' in ' + rollenDatei + ' muss true oder false sein.');
+}
+const teileVon = (s) => (s.teile || [{ rolle: s.rolle, text: s.text }]).map((t, i) => {
+  const f = rollen.figuren[t.rolle];
+  return f.regie && s.regie ? Object.assign({}, t, { sprich: s.regie[i] }) : t;
+});
+const zeichenVon = (s) => teileVon(s).reduce((n, t) => n + (t.sprich || t.text).length, 0);
 // Erzeugen nur mit gewählter Stimme: Fehlt bei einer Figur, die spricht, die voice_id, wird nichts erzeugt (UNICORN-266).
 const ohneStimme = [...new Set(saetze.flatMap((s) => teileVon(s).map((t) => t.rolle)))].filter((r) => !rollen.figuren[r].voice_id);
 if (ohneStimme.length && !nurListe && !nurNeu) fehler('Für „' + THEMA + '“ geht bisher nur --liste und --neu: Die Stimme fehlt für ' + ohneStimme.join(', ') + ' (voice_id in ' + rollenDatei + ').');
@@ -151,9 +177,14 @@ const fertig = new Map();
 for (const c of Object.values(alt.clips || {})) if (c && c.h && c.rolle !== 'geraeusch' && c.vorlauf === VORLAUF && !fertig.has(c.h)) fertig.set(c.h, c);
 
 // Fassung eines Satzes. Mit einer Stimme unverändert wie bisher, sonst würden alle alten Aufnahmen neu erzeugt.
-const stimmeVon = (t) => { const f = rollen.figuren[t.rolle]; return [t.text, f.voice_id, f.einstellungen || {}]; };
+// Figuren mit eigenem Modell oder Regie (UNICORN-384) bekommen eine eigene Fassung; alle anderen behalten ihren Fingerabdruck.
+const stimmeVon = (t) => {
+  const f = rollen.figuren[t.rolle];
+  const grund = [t.text, f.voice_id, f.einstellungen || {}];
+  return f.modell || f.regie ? [...grund, { modell: f.modell || MODELL, regie: t.sprich || '' }] : grund;
+};
 const PAUSE = 300;     // ms zwischen zwei Teilen mit verschiedenen Stimmen
-const fassungVon = (s) => createHash('sha256').update(JSON.stringify(s.teile ? ['teile', PAUSE, s.teile.map(stimmeVon), MODELL, FORMAT] : [...stimmeVon(s), MODELL, FORMAT])).digest('hex').slice(0, 16);
+const fassungVon = (s) => createHash('sha256').update(JSON.stringify(s.teile ? ['teile', PAUSE, teileVon(s).map(stimmeVon), MODELL, FORMAT] : [...stimmeVon(teileVon(s)[0]), MODELL, FORMAT])).digest('hex').slice(0, 16);
 
 function mitPause(mp3) {       // Stille hinter einen Teil hängen; ohne Xing-Kopf, damit sich die Teile aneinanderreihen lassen
   const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-af', `apad=pad_dur=${PAUSE / 1000}`, '-c:a', 'libmp3lame', '-b:a', '128k', '-ar', '44100', '-ac', '1', '-write_xing', '0', '-id3v2_version', '0', '-f', 'mp3', 'pipe:1'], { input: mp3, maxBuffer: 64 * 1024 * 1024 });
@@ -209,7 +240,7 @@ for (const s of saetze) {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${g.voice_id}?output_format=${FORMAT}`, {
       method: 'POST',
       headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
-      body: JSON.stringify({ text: t.text, model_id: MODELL, voice_settings: g.einstellungen || undefined }),
+      body: JSON.stringify({ text: t.sprich || t.text, model_id: g.modell || MODELL, voice_settings: g.einstellungen || undefined }),
     });
     if (!r.ok) { abgelehnt = `ElevenLabs lehnt ${s.key} (${t.rolle}) ab: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`; break; }
     stuecke.push(Buffer.from(await r.arrayBuffer()));

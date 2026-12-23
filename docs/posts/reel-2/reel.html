@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><title>Reel 2 · 5 Verstecke drinnen (UNICORN-394)</title><style>
+@font-face{font-family:B;src:url(baloo2.woff);font-weight:400 800}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0F0B17;font-family:B;color:#F5F2FA}
+#w{position:absolute;inset:0;background:radial-gradient(900px 760px at 50% 44%,#3a2670,#0F0B17 100%)}
+.abs{position:absolute}
+#karte1{left:60px;right:60px;top:200px;height:260px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:96px;line-height:1.02;letter-spacing:-.5px;text-wrap:balance}
+#karte1 em{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:124px;height:124px;border-radius:50%;background:#FACC15;color:#160C2B;margin-right:26px;padding-top:10px;font-size:88px;vertical-align:middle}
+#buehne{left:110px;top:520px;width:860px;height:960px;perspective:2200px}
+.karte{position:absolute;inset:0;border-radius:56px;background:#F5F2FA;overflow:hidden;transform-origin:50% 0;box-shadow:0 30px 90px rgba(0,0,0,.6);display:none;backface-visibility:hidden}
+.karte svg{position:absolute;left:0;top:0;width:860px;height:960px}
+.falz{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,12,43,.0),rgba(22,12,43,.55));pointer-events:none}
+#punkte{left:0;right:0;top:1530px;display:flex;justify-content:center;gap:26px}
+#punkte i{width:30px;height:30px;border-radius:50%;background:#4a3a6e;display:block}
+#punkte i.an{background:#FACC15}
+#tel{left:110px;top:520px;width:860px;height:1300px;border-radius:64px;border:10px solid #3b3150;background:#0F0B17;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);display:none}
+#tel img{position:absolute;left:0;top:0;width:840px;display:none}
+.tipp{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(255,255,255,.55);border:4px solid #fff;display:none}
+#raeume{left:90px;right:90px;top:600px;display:none;gap:30px;justify-content:center}
+.raum{width:280px;height:380px;border-radius:44px;background:#F5F2FA;color:#160C2B;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:30px;font-weight:800;font-size:58px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.raum svg{width:220px;height:220px;margin-bottom:6px}
+#liste{left:110px;width:860px;top:500px;display:none;background:#F5F2FA;color:#160C2B;border-radius:56px;padding:46px 54px 40px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#liste div{display:flex;align-items:center;gap:30px;font-weight:700;font-size:64px;line-height:1;height:138px}
+#liste b{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:#7C5BD6;color:#fff;font-size:60px;padding-top:8px;flex:none}
+#liste div+div{border-top:3px solid #e4dcf7}
+#merk{left:0;right:0;top:1440px;text-align:center;display:none}
+#merk span{display:inline-flex;align-items:center;gap:22px;background:#FACC15;color:#160C2B;border-radius:60px;padding:14px 46px 4px;font-weight:800;font-size:64px}
+#adresse{left:0;right:0;top:1580px;text-align:center;font-weight:700;font-size:56px;color:#cbbff0;display:none}
+</style><div id="w"></div><div id="karte1" class="abs"></div>
+<div id="buehne" class="abs"></div>
+<div id="punkte" class="abs"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="tel" class="abs"><img id="a0" src="app0.png"><img id="a1" src="app1.png"><div class="tipp" id="tp"></div></div>
+<div id="raeume" class="abs"></div>
+<div id="liste" class="abs"></div>
+<div id="merk" class="abs"><span><svg width="54" height="62" viewBox="0 0 24 28"><path d="M4 2h16v24l-8-6-8 6z" fill="#160C2B"/></svg>Speichern</span></div>
+<div id="adresse" class="abs">schatzweg.de</div>
+<script>
+const $=i=>document.getElementById(i);let Z;
+const k=x=>x<0?0:x>1?1:x,ease=x=>{x=k(x);return x*x*(3-2*x);},hopp=x=>{x=k(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);};
+const NS='http://www.w3.org/2000/svg';
+// Der Schatz: ein goldener Stein mit Glanz
+const stein=(id,x,y,s)=>`<g id="${id}" transform="translate(${x} ${y}) scale(${s})"><g class="glanz" opacity="0"><path d="M0-118v46M0 72v46M-118 0h46M72 0h46M-80-80l26 26M54 54l26 26M80-80l-26 26M-54 54l-26 26" stroke="#FACC15" stroke-width="10" stroke-linecap="round"/></g><path d="M-62-22 -32-56h64l30 34L0 62z" fill="#F2B90C"/><path d="M-62-22h124L0 62z" fill="#FACC15"/><path d="M-32-56h64l-32 34z" fill="#FDE68A"/><path d="M-32-56-62-22h30zM32-56l30 34H32z" fill="#FBD34D"/><path d="M-32-22 0 62 32-22z" fill="#F59E0B" opacity=".55"/></g>`;
+const boden=`<rect width="860" height="960" fill="#EFE9FA"/>`;
+// Fünf gezeichnete Karten. Jede hat ein Bild (svg) und eine Bewegung (auf), u = 0..1
+const KARTEN=[
+ {wort:'Gummistiefel',svg:`${boden}<rect y="700" width="860" height="260" fill="#D9CDEF"/><rect x="560" y="120" width="190" height="580" rx="10" fill="#C9B8EA"/><circle cx="580" cy="420" r="12" fill="#7C5BD6"/><rect x="90" y="140" width="320" height="26" rx="13" fill="#9B86CF"/><path d="M150 166v70M330 166v70" stroke="#9B86CF" stroke-width="14" stroke-linecap="round"/><path d="M128 236c-20 70-10 150 30 170h40c20-60 30-120 10-170z" fill="#E23A3F" opacity=".35"/>
+  <g id="st1">${stein('s1',350,430,.8)}<g><path d="M250 330h170v300c0 0 0 40 20 52l110 40c30 12 30 58 0 58H250z" fill="#F28C1B"/><rect x="236" y="310" width="198" height="46" rx="20" fill="#C2410C"/><rect x="250" y="740" width="320" height="40" rx="18" fill="#7a3510"/><path d="M290 420v180" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".35"/></g></g>`,
+  auf:(u,e)=>{const g=e.querySelector('#s1');g.setAttribute('transform',`translate(335 ${560-290*hopp(u)}) scale(.8) rotate(${-12*ease(u)})`);e.querySelector('#st1>g:last-child').setAttribute('transform',`rotate(${4*Math.sin(u*9)*(1-u)} 330 760)`);}},
+ {wort:'Kopfkissen',svg:`${boden}<rect x="60" y="560" width="740" height="260" rx="30" fill="#7C5BD6"/><rect x="60" y="520" width="740" height="90" rx="40" fill="#9B86CF"/><rect x="40" y="300" width="60" height="560" rx="24" fill="#5b3fb0"/>${stein('s2',330,470,.75)}<g id="kis"><path d="M150 380c0-50 40-70 90-70h300c50 0 90 20 90 70v100c0 50-40 70-90 70H240c-50 0-90-20-90-70z" fill="#fff" stroke="#d4c8ef" stroke-width="10"/><path d="M220 360c30 20 330 20 360 0" stroke="#e4dcf7" stroke-width="12" fill="none" stroke-linecap="round"/></g><rect x="420" y="560" width="380" height="200" rx="26" fill="#E23A3F" opacity=".75"/>`,
+  auf:(u,e)=>{e.querySelector('#kis').setAttribute('transform',`translate(${120*ease(u)} ${-170*ease(u)}) rotate(${10*ease(u)} 690 430)`);}},
+ {wort:'Brotdose',svg:`${boden}<rect y="720" width="860" height="240" fill="#D9CDEF"/><g transform="translate(130 360)"><rect x="0" y="120" width="600" height="300" rx="46" fill="#2B6FE0"/><rect x="34" y="140" width="532" height="250" rx="30" fill="#1d4fa8"/><rect x="60" y="230" width="230" height="150" rx="28" fill="#F5D08A"/><rect x="60" y="230" width="230" height="40" rx="18" fill="#C9963E"/>${stein('s3',430,290,.72)}<g id="deckel"><rect x="-10" y="70" width="620" height="90" rx="40" fill="#4F8BF0"/><rect x="250" y="56" width="100" height="40" rx="18" fill="#2B6FE0"/></g></g>`,
+  auf:(u,e)=>{e.querySelector('#deckel').setAttribute('transform',`rotate(${-62*ease(u)} -10 120) translate(0 ${-30*ease(u)})`);}},
+ {wort:'Duschvorhang',svg:`${boden}<rect x="80" y="610" width="700" height="210" rx="40" fill="#fff" stroke="#d4c8ef" stroke-width="10"/><rect x="110" y="820" width="40" height="70" rx="12" fill="#c9bfe0"/><rect x="710" y="820" width="40" height="70" rx="12" fill="#c9bfe0"/><path d="M640 300v-120h-80" stroke="#9B86CF" stroke-width="18" fill="none" stroke-linecap="round"/><circle cx="560" cy="200" r="30" fill="#9B86CF"/>${stein('s4',430,560,.7)}<rect x="60" y="110" width="740" height="18" rx="9" fill="#7C5BD6"/><g id="vh"><path d="M80 128h700v560c-40 20-70-14-100 0s-60-14-100 0-60-14-100 0-60-14-100 0-60-14-100 0-60-14-100 0-60-14-100 0z" fill="#2B9F8F"/><path d="M180 140v520M330 140v520M480 140v520M630 140v520" stroke="#1f7d70" stroke-width="10" opacity=".6"/><circle cx="250" cy="300" r="26" fill="#fff" opacity=".35"/><circle cx="560" cy="460" r="34" fill="#fff" opacity=".35"/><circle cx="400" cy="590" r="20" fill="#fff" opacity=".35"/></g>`,
+  auf:(u,e)=>{e.querySelector('#vh').setAttribute('transform',`translate(780 0) scale(${1-.8*ease(u)} 1) translate(-780 0)`);}},
+ {wort:'Gemüsefach',svg:`${boden}<rect x="130" y="40" width="600" height="900" rx="50" fill="#fff" stroke="#d4c8ef" stroke-width="10"/><rect x="170" y="120" width="520" height="14" rx="7" fill="#e4dcf7"/><rect x="170" y="330" width="520" height="14" rx="7" fill="#e4dcf7"/><rect x="230" y="190" width="120" height="130" rx="20" fill="#FDE68A"/><rect x="390" y="230" width="190" height="90" rx="20" fill="#E23A3F" opacity=".7"/>
+  <g id="fach"><rect x="160" y="520" width="540" height="380" rx="34" fill="#dff3e4" stroke="#9fd6ae" stroke-width="10"/><g id="inhalt"><path d="M250 560l40 230 40-230z" fill="#F28C1B"/><path d="M270 560c-10-50 10-70 20-80M290 560c0-40 20-60 40-60M290 560c-30-30-40-50-40-70" stroke="#22A04B" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M520 560l40 230 40-230z" fill="#F28C1B"/><path d="M540 560c-10-50 10-70 20-80M560 560c0-40 20-60 40-60" stroke="#22A04B" stroke-width="12" fill="none" stroke-linecap="round"/>${stein('s5',430,640,.62)}</g><rect x="160" y="760" width="540" height="140" rx="34" fill="#bfe6c9"/><rect x="360" y="800" width="140" height="26" rx="13" fill="#9fd6ae"/></g>`,
+  auf:(u,e)=>{e.querySelector('#fach').setAttribute('transform',`translate(430 ${700+40*ease(u)}) scale(${1+.32*ease(u)}) translate(-430 -700)`);}}
+];
+const RAEUME=[['Küche','<svg viewBox="0 0 100 100"><rect x="18" y="40" width="64" height="44" rx="10" fill="#7C5BD6"/><rect x="10" y="36" width="80" height="12" rx="6" fill="#5b3fb0"/><path d="M38 30c0-10 8-10 8-20M54 30c0-10 8-10 8-20" stroke="#cbbff0" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'],
+ ['Flur','<svg viewBox="0 0 100 100"><rect x="28" y="12" width="44" height="80" rx="6" fill="#7C5BD6"/><circle cx="62" cy="54" r="4" fill="#FACC15"/><path d="M14 92h72" stroke="#5b3fb0" stroke-width="6" stroke-linecap="round"/></svg>'],
+ ['Sofa','<svg viewBox="0 0 100 100"><rect x="22" y="34" width="56" height="30" rx="10" fill="#9B86CF"/><rect x="10" y="48" width="80" height="30" rx="12" fill="#7C5BD6"/><rect x="16" y="78" width="8" height="10" fill="#5b3fb0"/><rect x="76" y="78" width="8" height="10" fill="#5b3fb0"/></svg>']];
+function seek(t){
+ const z=n=>Z[n][0];
+ // Textkarte
+ let txt='Kein Garten?<br>5 Verstecke drinnen',nr=0;
+ for(let i=1;i<=5;i++)if(t>=z(''+i)-.05){nr=i;txt=`<em>${i}</em>${KARTEN[i-1].wort}`;}
+ if(t>=z('raeume'))txt='Stationen in euren Räumen';
+ if(t>=z('kfs')){const o=[.06,.62,1.1].filter(o=>t>=z('kfs')+o).length;txt=['Küche','Flur','Sofa'].slice(0,Math.max(1,o)).join(' · ');}
+ if(t>=z('ende'))txt='Speichern für den Geburtstag';
+ const c=$('karte1');if(c.dataset.t!==txt){c.innerHTML=txt;c.dataset.t=txt;}
+ const wechsel=[0,z('1'),z('2'),z('3'),z('4'),z('5'),z('raeume'),z('ende')].filter(a=>t>=a-.05).pop()||0;
+ c.style.transform=t<.05?'none':`scale(${.86+.14*hopp((t-wechsel+.05)/.22)})`;c.style.fontSize=t>=z('ende')?'84px':'96px';
+ // Karten
+ const kartenZeit=t<z('raeume');const B=[...document.querySelectorAll('.karte')];B.forEach(b=>b.style.display='none');
+ if(kartenZeit){
+  let j=nr; // 0 = Hook: Karte 1 im Bild, Stein fällt hinein
+  const e=B[Math.max(0,j-1)];e.style.display='block';
+  const a=j?z(''+j)-.05:0;let klapp=j>1?ease((t-a)/.42):1,auf=j>1?(t-a-.5)/.65:(t-a-.1)/.65;
+  if(j===0){auf=k((t-.6)/1.1);}
+  e.style.transform=`rotateX(${-88*(1-klapp)}deg)`;e.querySelector('.falz').style.opacity=1-klapp;
+  const K=KARTEN[Math.max(0,j-1)];
+  if(j===0){const g=e.querySelector('#s1');const f=k((t-.5)/.8);g.setAttribute('transform',`translate(335 ${-120+680*f*f}) scale(.8) rotate(${-40+28*f})`);const w=k((t-1.3)/.6);e.querySelector('#st1>g:last-child').setAttribute('transform',`rotate(${t>1.3?5*Math.sin(w*14)*(1-w):0} 330 760)`);}
+  else K.auf(k(auf),e);
+  const s=e.querySelector('[id^=s] .glanz')||e.querySelector('.glanz');const gl=(t-a-1.05);if(s){s.setAttribute('opacity',j&&gl>0?Math.max(0,1-gl/1.4):0);s.setAttribute('transform',`scale(${.6+.6*k(gl/.6)}) rotate(${gl*30})`);}
+  // Witz: nah ran ans Gemüsefach
+  if(t>=z('witz')){const u=ease((t-z('witz'))/.6);e.style.transform=`scale(${1+.18*u}) translateY(${-60*u}px)`;}
+ }
+ $('buehne').style.display=kartenZeit?'block':'none';
+ $('punkte').style.display=kartenZeit&&t>=z('1')-.05&&t<z('witz')?'flex':'none';[...$('punkte').children].forEach((d,i)=>d.className=i<nr?'an':'');
+ // App
+ const app=t>=z('raeume')&&t<z('kfs');$('tel').style.display=app?'block':'none';
+ if(app){const a=z('raeume'),tp=a+.9;$('a0').style.display=t<tp+.12?'block':'none';$('a1').style.display=t>=tp+.12?'block':'none';
+  $('tel').style.transform=`scale(${.94+.06*hopp((t-a)/.3)})`;const zo=ease((t-tp-.35)/.6);for(const i of['a0','a1']){$(i).style.transformOrigin='603px 700px';$(i).style.transform=`scale(${1+.55*zo})`;}
+  const q=(t-tp)/.45,e=$('tp');e.style.display=q>=-.2&&q<.8?'block':'none';e.style.left=280*840/390+'px';e.style.top=300*840/390+'px';e.style.transform=`scale(${1.25-.5*ease(q*2)+.3*ease(q*2-1)})`;e.style.opacity=q<0?1+q*5:1-ease(q*2-1);}
+ // Räume
+ const R=t>=z('kfs')&&t<z('ende');$('raeume').style.display=R?'flex':'none';
+ if(R)[...$('raeume').children].forEach((d,i)=>{const w=(t-z('kfs')-[.06,.62,1.1][i]+.08)/.28;d.style.visibility=w>0?'visible':'hidden';d.style.transform=`scale(${hopp(w)}) rotate(${(i-1)*4}deg)`;});
+ // Liste zum Speichern
+ const L=t>=z('ende');$('liste').style.display=L?'block':'none';$('merk').style.display=L?'block':'none';$('adresse').style.display=L?'block':'none';
+ if(L){[...$('liste').children].forEach((d,i)=>{const w=(t-z('ende')-i*.12)/.3;d.style.opacity=k(w*2);d.style.transform=`translateX(${-60*(1-ease(w))}px)`;});const m=(t-z('ende')-.9)/.3;$('merk').style.opacity=k(m*2);$('merk').style.transform=`scale(${m<0?.7:hopp(m)})`;$('adresse').style.opacity=k((t-z('ende')-1.4)/.4);}
+}
+(async()=>{Z=await(await fetch('zeiten.json')).json();
+ $('buehne').innerHTML=KARTEN.map(K=>`<div class="karte"><svg viewBox="0 0 860 960" xmlns="${NS}">${K.svg}</svg><div class="falz"></div></div>`).join('');
+ $('raeume').innerHTML=RAEUME.map(([n,s])=>`<div class="raum">${s}${n}</div>`).join('');
+ $('liste').innerHTML=KARTEN.map((K,i)=>`<div><b>${i+1}</b>${K.wort}</div>`).join('');
+ await document.fonts.load('800 50px B');await Promise.all([...document.images].map(b=>b.decode()));window.bereit=true;window.ENDE=Z.ende_video;})();
+</script>

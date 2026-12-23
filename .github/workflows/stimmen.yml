@@ -21,8 +21,10 @@ permissions:
   pages: write
   actions: write
 
+# Je Thema eine Warteschlange (UNICORN-384): Aufnahmen verschiedener Themen laufen gleichzeitig.
+# Vorher teilten sich alle eine Gruppe, und ein dritter Start verdrängte den wartenden zweiten.
 concurrency:
-  group: stimmen
+  group: stimmen-${{ inputs.thema || 'einhorn' }}
   cancel-in-progress: false
 
 jobs:
@@ -61,7 +63,12 @@ jobs:
           git add funkel-stimme.json stimmen/pakete
           git add app/themen/einhorn/namen-beispiel.mp3 app/themen/einhorn/namen-beispiel.json 2>/dev/null || true
           git commit -m "Stimmen neu erzeugt"
-          git push
+          # Andere Themen checken gleichzeitig ein: vor dem Push neu aufsetzen, bis zu dreimal (UNICORN-384)
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main; then git push && break; else git rebase --abort || true; fi
+            [ "$i" = 3 ] && { echo "::error title=Stimmen::Einchecken ging nach drei Versuchen nicht."; exit 1; }
+            sleep $((i * 10))
+          done
           # Pushes mit dem GitHub-Token starten keine anderen Workflows: Veröffentlichung (Cloudflare) und Pages ausdrücklich anstoßen
           gh workflow run cloudflare.yml --ref main -R "${{ github.repository }}" || echo "::warning::Veröffentlichung nicht angestoßen, sie kommt mit dem nächsten Push."
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages-Neubau nicht angestoßen."

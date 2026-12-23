@@ -39,7 +39,7 @@ function daten(thema){
       text:(wege.length+ohne.length)+' Wege zur Wahl', klein:'Material für '+k.kinder+' Kinder, aus dem Steckbrief'},
     {preis:k.app+' · ohne Konto ausprobieren', knopf:buch.hauptknopf, adresse:'schatzweg.de'},
   ].map((t,i)=>Object.assign({nr:i+1, name:NAMEN[i], sagt:buch.saetze[i]}, t));
-  return {thema, titel:eintrag.titel, held:eintrag.held, figur:buch.figur, stimme:buch.stimme, steckbrief:sb.zeilen, tafeln};
+  return {thema, titel:eintrag.titel, held:eintrag.held, figur:buch.figur, stimme:buch.stimme, bilder:buch.bilder, schmuck:tour.schmuck, steckbrief:sb.zeilen, tafeln};
 }
 
 module.exports={daten, NAMEN};
