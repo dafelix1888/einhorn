@@ -80,7 +80,8 @@ for(const t of mit){
       const x=await p.evaluate(()=>{ const cs=getComputedStyle(document.documentElement), pics=[...document.querySelectorAll('.pics [data-bild]')];
         return {thema:document.documentElement.getAttribute('data-thema'), akzent:cs.getPropertyValue('--akzent').trim(), bg:cs.getPropertyValue('--bg').trim(),
           bogen:document.querySelectorAll('.bogen').length, schmuck:document.querySelectorAll('.schmuckleiste').length, bilder:pics.map(d=>d.dataset.bild), voll:pics.every(d=>d.querySelector('svg')),
-          figur:[...document.images].every(i=>i.complete && i.naturalWidth>0)}; });
+          figur:[...document.images].every(i=>i.complete && i.naturalWidth>0),
+          durchsichtig:[document.documentElement, document.body].every(e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)')}; });
       await p.close(); return Object.assign(x, {geladen, fehler});
     }
     const e1=await tafel('einhorn', 1), e2=await tafel('einhorn', 2);
@@ -89,6 +90,7 @@ for(const t of mit){
       const t1=await tafel(id, 1), t2=await tafel(id, 2), t6=await tafel(id, 6), alle=[t1, t2, t6], buch=J('stimmen/trailer/'+id+'.json');
       ok(alle.every(x=>x.thema===id && x.akzent!==e1.akzent && x.bg!==e1.bg), id+': Farbwelt des Themas, kein Einhorn-Lila ('+t1.akzent+' auf '+t1.bg+')');
       ok(alle.every(x=>!x.bogen), id+': kein Regenbogen-Bogen');
+      ok(alle.every(x=>x.durchsichtig), id+': Seite ohne eigenen Grund, sonst deckt die Schicht „vorn“ Bild und Figur zu (UNICORN-403)');
       ok(t1.schmuck===1 && t6.schmuck===1, id+': Schmuckform in der Leiste auf Tafel 1 und 6');
       ok(JSON.stringify(t2.bilder)===JSON.stringify(buch.bilder) && t2.voll && !t2.bilder.some(x=>EINHORN_BILDER.includes(x)), id+': Tafel 2 mit eigenen Bildern ('+t2.bilder.join(', ')+')');
       ok(alle.every(x=>!x.geladen.some(u=>/themen\/einhorn\//.test(u)) && x.figur), id+': lädt nichts vom Einhorn, Figur ist da');
