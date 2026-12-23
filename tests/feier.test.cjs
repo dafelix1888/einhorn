@@ -75,17 +75,17 @@ const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i
   }
 
   // 4. Älteres Tablet (CPU vierfach gebremst): große Schluss-Feier (160 + 2 × 120 Teile), Bilder je Sekunde mit und ohne Feier.
-  // Das Einhorn hat eine 3D-Figur, die ohne Grafikkarte (wie hier) viel Zeit braucht: dort zählt, was die Feier dazu kostet.
+  // Das Einhorn hat eine 3D-Figur. Sie passt sich in den ersten Sekunden an ein langsames Gerät an (UNICORN-381), so lange wird gewartet.
   const messen=(p, mit)=>p.evaluate(mit=>new Promise(fertig=>{
     if(mit){ const F=window.__zs.feier; F.an(160,.5,.3); setTimeout(()=>{ F.an(120,.2,.35); F.an(120,.8,.35); }, 500); }
     const t=[]; const t0=performance.now(); (function z(n){ t.push(n); if(n-t0<2000) requestAnimationFrame(z); else { const d=t.slice(1).map((x,i)=>x-t[i]).sort((a,b)=>a-b); fertig({fps:Math.round(1000*(t.length-1)/(t[t.length-1]-t[0])), p95:Math.round(d[Math.floor(d.length*.95)])}); } })(t0);
   }), mit);
   for(const id of Object.keys(SOLL)){
     const {p, c}=await spiel(id, false);
-    const cdp=await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', {rate:4});
+    const cdp=await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', {rate:4}); if(id==='einhorn') await p.waitForTimeout(6000);
     const ohne=await messen(p, false), mit=await messen(p, true);
     console.log('info  '+id+' bei 4-fach gebremster CPU: '+mit.fps+' Bilder je Sekunde mit Feier (95 % unter '+mit.p95+' ms), ohne Feier '+ohne.fps);
-    if(id==='einhorn') ok(mit.fps>=ohne.fps*0.5, id+': die Feier kostet gebremst höchstens die Hälfte der Bilder ('+mit.fps+' von '+ohne.fps+')');
+    if(id==='einhorn') ok(mit.fps>=20, id+': Feier läuft auch gebremst flüssig ('+mit.fps+' Bilder je Sekunde, UNICORN-381)');
     else ok(mit.fps>=24, id+': Feier läuft auch gebremst flüssig ('+mit.fps+' Bilder je Sekunde)');
     await c.close();
   }

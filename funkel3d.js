@@ -128,11 +128,20 @@ const F = { teile: null, pegel: null, modus: 'still', freudeT: -9, laeuft: false
 
 function start(el) {
   if (F.teile || !el) return;
-  let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); }
+  // sparsam (UNICORN-381): Kommt das Gerät nicht mit, rechnet Funkel ohne Kantenglättung und seltener neu, siehe tempoPruefen
+  let renderer, sparsam = false;
+  function zeichner() {
+    const r = new THREE.WebGLRenderer({ antialias: !sparsam, alpha: true, powerPreference: 'low-power' });
+    r.setClearColor(0x000000, 0); return r;
+  }
+  try { renderer = zeichner(); }
   catch (e) { el.hidden = true; return; }    // kein WebGL: Funkel bleibt einfach weg
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));   // Canvas ist so groß wie der Spiegel, 1,5 reicht und schont das iPad
-  renderer.setClearColor(0x000000, 0);
+  // Canvas ist so groß wie der Spiegel, 1,5 reicht und schont das Tablet. Steht Funkel klein in der Ecke (per CSS auf 46 % verkleinert),
+  // reichen so viele Punkte, wie man dort sieht (UNICORN-381). Beim Größerwerden gilt sofort wieder die volle Zahl.
+  const dichte = window.devicePixelRatio || 1;
+  let klein = false;
+  function punkte(s) { return Math.min(1.5, dichte * (s < 0.6 ? s * (sparsam ? 1.5 : 1.15) : sparsam ? 1.25 : 1)); }   // ohne Kantenglättung etwas mehr Punkte, das glättet beim Verkleinern
+  renderer.setPixelRatio(punkte(1));
   el.appendChild(renderer.domElement);
 
   const szene = new THREE.Scene();
@@ -156,26 +165,60 @@ function start(el) {
   if (window.IntersectionObserver) new IntersectionObserver((e) => { sichtbar = e[0].isIntersecting; if (sichtbar) los(); }).observe(el);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) los(); });
 
+  // Größe, in der man Funkel gerade sieht (transform auf dem Element), höchstens viermal je Sekunde nachgemessen
+  let massT = -9, mass = 1;
+  function anpassen(z) {
+    if (z - massT < 0.25 && !klein) return;
+    if (z - massT < 0.05) return;
+    massT = z;
+    const s = el.clientWidth ? el.getBoundingClientRect().width / el.clientWidth : 1, war = klein;
+    if (klein ? s > mass * 1.04 || s >= 0.6 : false) klein = false;                       // wird größer: sofort scharf
+    else if (!klein && s < 0.6 && Math.abs(s - mass) < 0.01) klein = true;                // steht klein und still
+    mass = s;
+    if (klein !== war) { renderer.setPixelRatio(punkte(klein ? s : 1)); groesse(); }
+  }
+
   const uhr = new THREE.Clock();
+  // Bilder je Sekunde (UNICORN-381): 30 reichen für Atmen, Blinzeln und Mund. So bleibt auf älteren Tablets Zeit für alles andere.
+  let takt = 1 / 30, letztes = -9;
+  // Schafft das Gerät zwei Sekunden hintereinander keine 32 Bilder je Sekunde, schaltet Funkel einmal auf sparsam und bleibt dabei.
+  let fensterT = 0, fensterN = 0, langsam = 0;
+  function tempoPruefen(jetzt) {
+    if (sparsam) return;
+    if (!fensterT || jetzt - fensterT > 2500) { fensterT = jetzt; fensterN = 0; return; }   // Anfang oder Pause (Seite war nicht zu sehen)
+    fensterN++;
+    if (jetzt - fensterT < 1000) return;
+    langsam = fensterN * 1000 / (jetzt - fensterT) < 32 ? langsam + 1 : 0; fensterT = jetzt; fensterN = 0;
+    if (langsam < 2) return;
+    sparsam = true; takt = 1 / 20;
+    let neu; try { neu = zeichner(); } catch (e) { return; }
+    neu.setPixelRatio(punkte(klein ? mass : 1));
+    const alt = renderer; renderer = neu; groesse(); renderer.render(szene, kamera);
+    el.replaceChild(neu.domElement, alt.domElement); alt.dispose(); alt.forceContextLoss();
+    F.sparsam = true; window.dispatchEvent(new Event('funkel3d-sparsam'));
+  }
   let naechstesBlinzeln = 2, blinzelnBis = 0, kiefer = 0, blick = -0.38, nicken = 0, ohrZuck = 0, naechstesZucken = 4;
 
-  function bild() {
+  function bild(jetzt) {
     if (!sichtbar || document.hidden) { F.laeuft = false; return; }
-    requestAnimationFrame(bild);
-    const z = uhr.getElapsedTime();
+    requestAnimationFrame(bild); tempoPruefen(jetzt);
+    const z = uhr.getElapsedTime(), dt = z - letztes;
+    if (dt < (sparsam && F.modus === 'still' && z - F.freudeT > 1 && !F.freudeWunsch ? 1 / 15 : takt) * 0.75) return;   // 60-Hz-Anzeige: jedes zweite Bild, sparsam jedes dritte, ruhend jedes vierte
+    letztes = z; anpassen(z);
+    const schritte = Math.min(6, dt * 60), weich = (k) => 1 - Math.pow(1 - k, schritte);   // gleiche Geschwindigkeit bei jedem Takt
     if (F.freudeWunsch) { F.freudeWunsch = false; F.freudeT = z; }
     const spricht = F.modus === 'spricht', hoert = F.modus === 'hoert';
     let p = 0; if (spricht && F.pegel) { try { p = Math.max(0, Math.min(1, F.pegel() || 0)); } catch (e) { p = 0; } }
     F.letzterPegel = p; F.bilder = (F.bilder || 0) + 1;
 
     // Maul folgt der Lautstärke, schnell auf, etwas langsamer zu
-    kiefer += ((spricht ? p * 0.55 : 0) - kiefer) * (p * 0.55 > kiefer ? 0.6 : 0.3);
+    kiefer += ((spricht ? p * 0.55 : 0) - kiefer) * weich(p * 0.55 > kiefer ? 0.6 : 0.3);
     t.kiefer.rotation.x = kiefer;
 
     // Blick: beim Sprechen zu den Kindern, beim Zuhören zum Spiegel
     const blickZiel = spricht ? -0.12 : hoert ? -0.62 : -0.38;
-    blick += (blickZiel - blick) * 0.06;
-    nicken += ((spricht ? p * 0.09 : 0) - nicken) * 0.25;
+    blick += (blickZiel - blick) * weich(0.06);
+    nicken += ((spricht ? p * 0.09 : 0) - nicken) * weich(0.25);
     t.funkel.rotation.y = blick + Math.sin(z * 0.7) * 0.05;
     t.kopf.rotation.x = Math.sin(z * 0.9) * 0.035 + nicken - (hoert ? 0.06 : 0);
     t.kopf.rotation.z = Math.sin(z * 1.3) * 0.045 + (hoert ? 0.12 : 0);
@@ -191,7 +234,7 @@ function start(el) {
 
     // Ohren zucken ab und zu, Mähne wippt
     if (z > naechstesZucken) { ohrZuck = 1; naechstesZucken = z + 3 + Math.random() * 5; }
-    ohrZuck *= 0.9;
+    ohrZuck *= Math.pow(0.9, schritte);
     t.ohren.forEach((o, i) => { o.rotation.x = -0.15 + Math.sin(z * 30) * 0.12 * ohrZuck * (i ? 1 : 0.4); });
     for (const s of t.straehnen) {
       s.m.position.x = s.basis.x + Math.sin(z * 1.8 + s.phase) * 0.025;
@@ -209,6 +252,6 @@ window.Funkel3D = {
   hoeren() { F.modus = 'hoert'; F.pegel = null; },
   still() { F.modus = 'still'; F.pegel = null; },
   freude() { F.freudeWunsch = true; },
-  zustand() { return { modus: F.modus, pegel: F.letzterPegel || 0, bilder: F.bilder || 0, aktiv: !!F.teile }; }
+  zustand() { return { modus: F.modus, pegel: F.letzterPegel || 0, bilder: F.bilder || 0, aktiv: !!F.teile, sparsam: !!F.sparsam }; }
 };
 window.dispatchEvent(new Event('funkel3d-bereit'));
