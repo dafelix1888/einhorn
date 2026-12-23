@@ -1,16 +1,16 @@
 {
  "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357). Nicht von Hand ändern, neu bauen.",
  "thema": "einhorn",
- "sekunden": 43.4,
+ "sekunden": 43.89,
  "tafelSekunden": [
-  7.54,
-  5.89,
-  7.92,
-  7.61,
-  8.48,
-  5.96
+  8.18,
+  5.99,
+  8.11,
+  7.81,
+  8.16,
+  5.64
  ],
- "kb": 1641,
+ "kb": 1746,
  "tafeln": [
   {
    "nr": 1,
