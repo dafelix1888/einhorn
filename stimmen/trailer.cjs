@@ -35,7 +35,7 @@ const server=http.createServer((q,r)=>{ const f=W(decodeURIComponent(q.url.split
   await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
   await c.addInitScript(d=>{ window.TRAILER=d; }, D);
   for(let n=1;n<=6;n++) for(const s of ['grund','vorn','beide']){
-    const p=await c.newPage(); await p.goto(B+'/stimmen/trailer-tafel.html?tafel='+n+'&schicht='+s); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(150);
+    const p=await c.newPage(); await p.goto(B+'/stimmen/trailer-tafel.html?tafel='+n+'&schicht='+s); await p.evaluate(()=>document.fonts.ready); await p.waitForLoadState('networkidle'); await p.waitForTimeout(150);
     await p.screenshot({path:path.join(TMP, 't'+n+'-'+s+'.png'), omitBackground:s==='vorn'}); await p.close();
   }
   await c.close();
