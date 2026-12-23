@@ -155,7 +155,7 @@
     $('sek-material').hidden=!w.length; if(!w.length) return;
     // Gruppen „Mit Tablet“ und „Ohne Tablet“ (HPM-2 F3, UNICORN-349)
     $('material').innerHTML=Party.wegGruppen(w).map(function(g){ return (g.titel ? '<p class="mweg-gruppe">'+g.titel+'</p>' : '')+g.wege.map(function(x){
-      return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+x.name+'</b><span class="betrag">'+x.preis+'</span><small>'+String(x.kurz).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</small></button>';
+      return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+x.name+'</b><span class="betrag">'+x.preis+'</span><small>'+String(x.kurz).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</small>'+(x.zeit?'<small class="zeit">'+x.zeit+'</small>':'')+'</button>';
     }).join(''); }).join('');
     $('material-kurz').textContent='Preise für '+wahl.kinder+' Kinder, ohne Versand.'+(wahl.material==='gemischt' ? ' Je Station wählt ihr später in der Party unter „So spielt ihr“.' : wahl.material==='papier' ? ' Die Schatzkarte zeigt dann eure Route. Das könnt ihr später in der Party noch ändern.' : ' Das könnt ihr später in der Party noch ändern.');
   }

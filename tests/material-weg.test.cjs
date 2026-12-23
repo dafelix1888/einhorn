@@ -108,8 +108,9 @@ for(const id of mitWahl){
   okOderHinweis(id, !!(M.digital.liste && M.kauf.liste && Array.isArray(M.kauf.dinge)),
     id+': „digital“ und „kauf“ bringen eigene Packliste und Dinge mit');
   ok(M.kauf.utensilien.every(x=>alle.has(x)) && M.gemischt.stationen.every(g=>(g.kauf||[]).every(x=>M.kauf.utensilien.includes(x))), id+': Jeder Artikel der Wege ist bekannt, „gemischt“ nimmt nur Artikel aus „kauf“');
-  const w=Party.materialWege(party(id), t);
-  ok(ids(w)==='digital,gemischt,kauf' && w.map(x=>x.name).join('|')==='Ganz digital|Gemischt|Alles kaufen' && w.every(x=>!x.an), id+': drei Karten in fester Reihenfolge mit den Namen aus HPM-2 B3');
+  const w=Party.materialWege(party(id), t), mitS=!!(M.selbst && M.selbst.dinge && M.selbst.dinge.length);   // „Alles selbst machen“ an zweiter Stelle, sobald das Thema die Daten hat (UNICORN-359)
+  ok(ids(w)===(mitS?'digital,selbst,gemischt,kauf':'digital,gemischt,kauf') && w.map(x=>x.name).join('|')===(mitS?'Ganz digital|Alles selbst machen|Gemischt|Alles kaufen':'Ganz digital|Gemischt|Alles kaufen') && w.every(x=>!x.an), id+': '+w.length+' Karten in fester Reihenfolge mit den Namen aus HPM-2 B3 und F3');
+  ok(w.every(x=>/^ca\. \d+( bis \d+)? Min\. vorbereiten$/.test(x.zeit) && x.min.length===2), id+': jede Karte nennt die Zeit fürs Vorbereiten ('+w.map(x=>x.zeit.replace('ca. ','')).join(', ')+')');
   ok(w[0].preis==='0 €' && w.every(x=>x.preis && x.kurz) && !/voll digital|Mischung|Komplett-Kauf|\bkauf\b|\becht\b/.test(JSON.stringify(w.map(x=>[x.name,x.kurz,x.preis]))), id+': jede Karte hat Preis und Satz, keine Code-Namen');
   const ohne=party(id), dig=party(id,'digital'), kauf=party(id,'kauf'), jeVoll=Party.materialJeVoll(party(id), t);
   const sch=p=>Party.aufgaben(p,t,null).map(a=>a.id).join(',');
@@ -161,15 +162,16 @@ for(const id of mitWahl){
 {
   const t=tourVon('einhorn');
   const p=party('einhorn','gemischt'); p.materialJe=Party.materialJeVoll(p,t);
-  const w=Party.materialWege(p,t), st=Party.materialStationen(p,t), summe=st.filter(s=>s.wahl==='kauf').reduce((a,s)=>a+s.plus,0);
+  const W=(l,id)=>l.find(x=>x.id===id);
+  const w0=Party.materialWege(p,t), w=[W(w0,'digital'),W(w0,'gemischt'),W(w0,'kauf')], st=Party.materialStationen(p,t), summe=st.filter(s=>s.wahl==='kauf').reduce((a,s)=>a+s.plus,0);
   ok(Math.abs(summe-w[1].summe)<0.01 && w[1].summe>0 && w[1].an, 'Preis der Karte „Gemischt“ ist die Summe der gekauften Stationen ('+Math.round(w[1].summe)+' €)');
   // UNICORN-293: Steht jede Station auf „Kaufen“, zeigt „Gemischt“ die Spanne statt desselben Preises wie „Alles kaufen“
   ok(w[1].preis==='0 bis '+Math.round(w[2].summe)+' €' && w[1].preis!==w[2].preis && /^ab \d+ €$/.test(w[2].preis), 'Alle Stationen auf „Kaufen“: „Gemischt“ zeigt die Spanne ('+w[1].preis+'), „Alles kaufen“ den Preis ('+w[2].preis+')');
   const ek=Party.einkauf(p,t), eigen=ek.filter(x=>!x.zuHause).reduce((a,x)=>a+(x.summe!=null?x.summe:x.schaetz||0),0);
   ok(Math.abs(eigen-w[1].summe)<0.01, 'Preis der Karte kommt aus derselben Rechnung wie die Material-Liste');
-  p.materialJe[2]='digital'; const w2=Party.materialWege(p,t);
+  p.materialJe[2]='digital'; const w20=Party.materialWege(p,t), w2=[W(w20,'digital'),W(w20,'gemischt'),W(w20,'kauf')];
   ok(w2[1].summe<w[1].summe && w2[2].summe===w[2].summe && w2[0].summe===0 && /^ab \d+ €$/.test(w2[1].preis) && w2[1].preis!==w2[2].preis, 'Eine Station auf „Digital“ senkt nur den Preis von „Gemischt“, die Karte zeigt wieder den genauen Preis ('+w2[1].preis+')');
-  for(const id of mitWahl){ const tt=tourVon(id), pp=party(id,'gemischt'), ww=Party.materialWege(pp,tt);
+  for(const id of mitWahl){ const tt=tourVon(id), pp=party(id,'gemischt'), ww0=Party.materialWege(pp,tt), ww=[W(ww0,'digital'),W(ww0,'gemischt'),W(ww0,'kauf')];
     ok(ww[1].preis!==ww[2].preis || ww[2].summe===0, id+': „Gemischt“ ('+ww[1].preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+ww[2].preis+')'); }
   ok(Party.einkauf(party('einhorn','digital'),t).length===0 && Party.basteln(party('einhorn','kauf'),t).length===0, 'Einhorn-Entwurf: „Ganz digital“ ohne Material, „Alles kaufen“ ohne Basteln');
 }
@@ -185,7 +187,9 @@ for(const id of mitWahl){
   const gesp=()=>p.evaluate(t=>JSON.parse(localStorage.getItem('sj.party.'+t)), thema);
   await auf();
   const karten=await p.$$eval('.mweg [data-material]', l=>l.map(b=>({id:b.dataset.material, name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
-  ok(karten.map(k=>k.name).join('|')==='Ganz digital|Gemischt|Alles kaufen' && karten.every(k=>k.h>=44 && k.preis), 'Party: drei Karten „Ganz digital“, „Gemischt“, „Alles kaufen“ mit Preis, mindestens 44 px hoch');
+  const sollNamen=Party.materialWege(party(thema), Party.papierMerken(tourVon(thema), katalog.find(k=>k.id===thema))).map(x=>x.name).join('|');
+  ok(karten.map(k=>k.name).join('|')===sollNamen && /^Ganz digital\|(Alles selbst machen\|)?Gemischt\|Alles kaufen/.test(sollNamen) && karten.every(k=>k.h>=44 && k.preis), 'Party: Karten '+sollNamen+' mit Preis, mindestens 44 px hoch');
+  ok(await p.$$eval('.mweg [data-material]', l=>l.every(b=>/Min\. vorbereiten/.test((b.querySelector('.zeit')||{}).textContent||''))), 'Party: jede Karte nennt die Zeit fürs Vorbereiten (UNICORN-359)');
   ok(karten.every(k=>k.an==='false') && /Noch nicht gewählt/.test(await p.innerText('.mweg-satz')), 'Bestehende Party ohne Wahl: nichts vorgewählt, die Tour läuft wie bisher');
   await p.click('[data-material="digital"]'); await p.waitForTimeout(250);
   let g=await gesp();
@@ -197,7 +201,8 @@ for(const id of mitWahl){
   await p.click('[data-material="gemischt"]'); await p.waitForTimeout(250);
   const zeilen=await p.$$eval('.mweg-st li', l=>l.map(li=>({t:li.innerText, knoepfe:[...li.querySelectorAll('button')].map(b=>({w:b.textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height}))})));
   const nSt=tourVon(thema).stationen.length;
-  ok(zeilen.length===nSt && zeilen.filter(z=>z.knoepfe.length).every(z=>z.knoepfe.map(k=>k.w).join('|')==='Kaufen|Digital' && z.knoepfe.every(k=>k.h>=44) && z.knoepfe[0].an==='true'), '„Gemischt“: je Station „Kaufen“ oder „Digital“, „Kaufen“ vorgewählt, Knöpfe mindestens 44 px');
+  ok(zeilen.length===nSt && zeilen.filter(z=>z.knoepfe.length).every(z=>/^Kaufen.*\|(Selbst machen.*\|)?Digital/.test(z.knoepfe.map(k=>k.w).join('|')) && z.knoepfe.every(k=>k.h>=44) && z.knoepfe[0].an==='true'), '„Gemischt“: je Station „Kaufen“, „Selbst machen“ (wo es das gibt) oder „Digital“, mit Preis oder Minuten, „Kaufen“ vorgewählt, Knöpfe mindestens 44 px');
+  if(tourVon(thema).material.selbst) ok(zeilen.filter(z=>z.knoepfe.length).every(z=>z.knoepfe.length===3 && z.knoepfe.every(k=>/€|Min\.|schon dabei|von zu Hause/.test(k.w))), '„Gemischt“ mit „Alles selbst machen“: jede Station mit einem Ding hat drei Möglichkeiten, jede mit Preis oder Minuten (UNICORN-359)');
   const knopf=await p.$('.mweg-st [data-wahl="digital"]'), nr=await knopf.getAttribute('data-mstation');
   await knopf.click(); await p.waitForTimeout(250); g=await gesp();
   ok(g.material==='gemischt' && g.materialJe[nr]==='digital' && await p.getAttribute('.mweg-st [data-mstation="'+nr+'"][data-wahl="digital"]','aria-pressed')==='true', 'Station '+(+nr+1)+' auf „Digital“: gespeichert und markiert');
@@ -238,10 +243,11 @@ for(const id of mitWahl){
   ok(!(await r.isVisible('#sek-material')), 'Planer: vor „Wo spielt ihr?“ noch keine Auswahl');
   await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
   const pk=await r.$$eval('#material [data-material]', l=>l.map(b=>({name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
-  ok(pk.map(k=>k.name).join('|')==='Ganz digital|Gemischt|Alles kaufen' && pk[1].an==='true' && pk[0].preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Planer: drei Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');
+  const pg=pk.find(k=>k.name==='Gemischt'), pka=pk.find(k=>k.name==='Alles kaufen');
+  ok(pk.map(k=>k.name).join('|')===sollNamen && pg.an==='true' && pk[0].preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Planer: dieselben Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');
   ok(/Preise für \d+ Kinder/.test(await r.innerText('#material-kurz')) && await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Planer: Satz zur Kinderzahl, nichts ragt seitlich heraus');
   // UNICORN-293: „Gemischt“ zeigt nicht denselben Preis wie „Alles kaufen“, und „Dazu braucht ihr“ folgt dem Material-Weg
-  ok(pk[1].preis!==pk[2].preis && /^\d+ bis \d+ €$|^ab \d+ €$/.test(pk[1].preis), 'Planer: „Gemischt“ ('+pk[1].preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+pk[2].preis+')');
+  ok(pg.preis!==pka.preis && /^\d+ bis \d+ €$|^ab \d+ €$/.test(pg.preis), 'Planer: „Gemischt“ ('+pg.preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+pka.preis+')');
   const vt=tourVon(thema).varianten, brauchtText=()=>r.$$eval('#variante [data-spielart] small', l=>l.map(x=>x.textContent.replace(/\s+/g,' ').trim()));
   ok((await brauchtText()).join('|')==='Dazu braucht ihr: '+vt.a.braucht+'|Dazu braucht ihr: '+vt.c.braucht, 'Planer, „Gemischt“: „Dazu braucht ihr“ nennt die Dinge der Spielart');
   await r.click('#material [data-material="digital"]'); await r.waitForTimeout(200);
@@ -265,7 +271,7 @@ for(const id of mitWahl){
   // Einhorn (öffentlich, UNICORN-311): Der Planer zeigt allen die drei Karten, ohne „vorschau=material“
   await r.evaluate(()=>localStorage.clear());
   await r.goto(B+'planer.html?thema=einhorn'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
-  ok(await r.isVisible('#sek-material') && (await r.$$eval('#material [data-material]', l=>l.map(b=>b.dataset.material).join(',')))==='digital,gemischt,kauf,papier' && await r.getAttribute('#material [data-material="gemischt"]','aria-pressed')==='true', 'Planer Einhorn: drei Karten mit Tablet und „Auf Papier“ (UNICORN-349), „Gemischt“ ist vorgewählt');
+  ok(await r.isVisible('#sek-material') && (await r.$$eval('#material [data-material]', l=>l.map(b=>b.dataset.material).join(',')))==='digital,selbst,gemischt,kauf,papier' && await r.getAttribute('#material [data-material="gemischt"]','aria-pressed')==='true', 'Planer Einhorn: vier Karten mit Tablet und „Auf Papier“ (UNICORN-349, UNICORN-359), „Gemischt“ ist vorgewählt');
   await r.click('#material [data-material="digital"]'); await r.waitForTimeout(250);
   ok(/0 €/.test(await r.innerText('#material [data-material="digital"]')) && await r.getAttribute('#material [data-material="digital"]','aria-pressed')==='true' && !(await r.innerText('#variante [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Planer Einhorn: „Ganz digital“ für 0 €, „Dazu braucht ihr“ folgt der Wahl');
   // UNICORN-314: Assistent, Party und Startklar folgen dem Weg. UNICORN-315: Abenteuer-Seite nennt dieselben Preise wie der Planer.
@@ -330,7 +336,7 @@ for(const id of mitWahl){
     t=await mit('digital');
     ok(/Ihr braucht nur das Tablet\./.test(t) && !/[1-9]\d*(,\d\d)? €/.test(t) && !/Warenkorb|Haarreif mit Horn/.test(t), id+': Abenteuer-Seite mit „Ganz digital“: kein Betrag über 0 €, kein Warenkorb, keine gekauften Geschenke');
     t=await mit('kauf');
-    const k10=Party.materialWege(Object.assign(party(id,'kauf'),{kinder:10}),tourVon(id))[2].preis;
+    const k10=Party.materialWege(Object.assign(party(id,'kauf'),{kinder:10}),tourVon(id)).find(x=>x.id==='kauf').preis;
     ok(await lies3()==='Alles kaufen='+k10 && /party\.html\?thema=.*#s-bestellen/.test(await r.getAttribute('#material a','href')) && !/Warenkorb/.test(t), id+': Abenteuer-Seite mit „Alles kaufen“ für 10 Kinder: '+k10+' und Link „Material besorgen“');
     // UNICORN-342: „Material besorgen“ nennt bei „Alles kaufen“ dieselbe Summe wie die Abenteuer-Seite, auch mit Artikeln, die man selbst sucht
     t=await oeffne('party.html?thema='+id+'#s-bestellen','#seite .schritt-ansicht');

@@ -10,7 +10,7 @@
   8.48,
   5.96
  ],
- "kb": 1634,
+ "kb": 1648,
  "tafeln": [
   {
    "nr": 1,
@@ -50,7 +50,7 @@
      "was": "planen"
     },
     {
-     "zahl": "30 bis 40 Min.",
+     "zahl": "30 bis 155 Min.",
      "was": "vorbereiten"
     },
     {
@@ -77,9 +77,15 @@
        "preis": "0 €"
       },
       {
+       "id": "selbst",
+       "name": "Alles selbst machen",
+       "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
+       "preis": "0 €"
+      },
+      {
        "id": "gemischt",
        "name": "Gemischt",
-       "kurz": "Je Station wählen: Kaufen oder Digital.",
+       "kurz": "Je Station wählen: Kaufen, Selbst machen oder Digital.",
        "preis": "0 bis 163 €"
       },
       {
@@ -102,7 +108,7 @@
      ]
     }
    ],
-   "text": "4 Wege zur Wahl",
+   "text": "5 Wege zur Wahl",
    "klein": "Material für 12 Kinder, aus dem Steckbrief"
   },
   {

@@ -463,6 +463,7 @@
     {"id": "s4", "statt": ["u3"], "s": [6, 7], "art": "basteln", "vorlage": "ei", "x": "Großes Ei zum Aufklappen aus zwei Papptellern", "satz": "Das Blatt „Dino-Ei“ ausdrucken, das Ei ausschneiden und auf einen Pappteller kleben, dann einen zweiten Teller an einer Seite mit Klebeband dranmachen, so klappt das Ei auf.", "min": 15, "wofuer": "Station 6 und 7: Die Kinder finden es und wärmen es im Nest"},
     {"id": "s5", "statt": ["u4"], "s": [6, 7], "art": "druck", "vorlage": "dinos", "x": "{kinder} kleine Dinos aus Papier", "satz": "Das Blatt „Kleine Dinos“ ausdrucken und ausschneiden, dann legt ihr für jedes Kind einen ins Ei.", "min": 5, "minJeKind": 1, "wofuer": "Der Schatz: Sie liegen im Ei, jedes Kind nimmt einen mit"}
    ],
+   "ersetzen": {"Straßenkreide": "Kreide von zu Hause"},
    "woerter": {"kaufArtikel": ["Kindertattoo", "Klebetattoo", "Straßenkreide", "künstlich", "Palmenblätter", "Ausgrabung", "Befüllen", "Dino-Figuren", "bestell", "kaufen", "Amazon", "€"]}
   },
   "gemischt": {
