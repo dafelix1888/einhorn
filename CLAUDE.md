@@ -35,6 +35,7 @@ Ein Wort je Sache, in allen Bildschirmtexten der App (nicht in gesprochenen Sät
 | Der Erwachsene, der die Stationen vorher aufbaut | Vorausgeher | Helfer (für ihn) |
 | Wie viel gekauft wird (Karten in Party und Assistent) | Material-Weg: Gruppe „Mit Tablet“ mit „Ganz digital“, „Gemischt“, „Alles kaufen“; Gruppe „Ohne Tablet“ mit „Auf Papier“ (UNICORN-349); je Station „Kaufen“ oder „Digital“ | Komplett-Kauf, voll digital, Mischung, „echt“, „kauf“, „papier“, Papier-Variante (Namen im Code) |
 | Die Druckseite für den Weg ohne Tablet | „Schatzsuche auf Papier“ (die Druckliste bleibt „Zum Ausdrucken“) | Papier-Variante, Druckpaket |
+| Das Kaufprodukt: alle Blätter fertig gesetzt als PDF, gedruckt per Post (UNICORN-407, nur sichtbar bei Schalter `test`/`an`) | „Druckmappe“, „Druckmappe per Post“, Knopf „Druckmappe kaufen · <Preis>“ | Druckpaket |
 | Was die App kostet (Preis-Wort, je Abenteuer nur in `app/themen/index.json`, Feld `preis`; UNICORN-358, HPM-2 B1) | „Kostenlos“ (Einhorn, Wichtel), „Vorerst kostenlos“ (alle anderen Schatzsuchen); im Satz klein: „App vorerst kostenlos“ | Gratis; bei Piraten, Dino, Ritter nie nur „kostenlos“ |
 | Alles einmal aufs Gerät laden, damit es ohne Netz läuft | „Ohne Internet“, Knopf „Alles herunterladen“ | Download, Offline, Stimmen laden |
 

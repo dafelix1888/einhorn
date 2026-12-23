@@ -930,11 +930,22 @@
     var th=(new URLSearchParams(location.search).get('thema')||'').replace(/[^a-z0-9-]/gi,''); if(th) sync(th, true)['catch'](function(){});
   }, 1500); }, function(){});
 
+  // ---------- Kauf (UNICORN-407, docs/bezahlung.md Abschnitt 5) ----------
+  // Function `zahlung`: „stand“ geht ohne Anmeldung (mit Sitzung, falls da: der Testmodus gilt nur für Test-Konten),
+  // „kasse“ und „download“ nur angemeldet. Käufe liest die App aus `kaeufe` (Zugriffsregel: nur die eigenen).
+  function zahlung(body, mitAnmeldung){
+    var t=mitAnmeldung ? token() : sitzung() ? token()['catch'](function(){ return null; }) : Promise.resolve(null);
+    return t.then(function(tk){ return anfrage('/functions/v1/zahlung', {method:'POST', token:tk, body:body}); });
+  }
+  function kaeufe(partyId){
+    return token().then(function(t){ return anfrage('/rest/v1/kaeufe?select=id,produkt,status,party_id&party_id=eq.'+encodeURIComponent(partyId), {token:t}); });
+  }
+
   root.Konto={eigeneOeffnen:eigeneOeffnen, fremdHinweis:fremdHinweis, notweg:notweg, mkMelden:mkMelden, aktiv:aktiv, angemeldet:angemeldet, sitzung:sitzung, bereit:bereit, sync:sync, merken:merken, holen:holen, neuerLink:neuerLink,
     serverLoeschen:serverLoeschen, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
     feedbackGeben:feedbackGeben, feedbackLesen:feedbackLesen, bereich:bereich, meinung:meinung, wertGeben:wertGeben,
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
     linkRolle:linkRolle, linkStand:linkStand, aufbauMelden:aufbauMelden, aufbauLesen:aufbauLesen, aufbauBeobachten:aufbauBeobachten,
-    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, partyMailAbbestellen:partyMailAbbestellen, meinungGeben:meinungGeben, codePruefen:codePruefen, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
+    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, partyMailAbbestellen:partyMailAbbestellen, meinungGeben:meinungGeben, codePruefen:codePruefen, zahlung:zahlung, kaeufe:kaeufe, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
 })(this);

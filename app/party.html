@@ -219,6 +219,11 @@
 .bastel .min{grid-row:span 2;align-self:start;min-width:52px;text-align:center;font-weight:800;font-size:.9rem;padding:4px 8px;border-radius:10px;background:color-mix(in srgb,var(--akzent) 18%,transparent);color:var(--akzent)}
 .bastel b{line-height:1.3}.bastel .tag{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--leise);vertical-align:2px}.bastel .tag.n{background:rgba(74,222,128,.18);color:#86EFAC}
 .bastel span.o{color:var(--leise);font-size:.88rem;line-height:1.4}.bastel-summe{margin:0 0 10px;font-size:.95rem}
+/* Druckmappe (UNICORN-407): nur bei Schalter test/an, Farben nur aus basis.css (HPM-2 C1) */
+.kauf-satz{margin:0 2px 10px}.kauf-karte{display:grid;gap:8px;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:12px 14px;margin:0 0 12px}
+.kauf-name{font-size:1.05rem}.kauf-text{margin:0;color:var(--leise);font-size:.92rem;line-height:1.45}
+.kauf-haken{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:.9rem;font-weight:400;line-height:1.4;cursor:pointer}.kauf-haken input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--akzent)}
+.kauf-danke{display:grid;gap:2px}.kauf-danke b{color:var(--gut)}.kauf-danke span{color:var(--leise);font-size:.9rem}.kauf-fehler{margin:0 2px 12px;color:var(--fehler);font-weight:700}
 .tipp-karte{display:grid;gap:6px;background:linear-gradient(130deg,rgba(74,222,128,.14),var(--karte));border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:12px 14px;margin:10px 0}
 .tipp-karte b{color:#86EFAC}.tipp-karte span{color:var(--text);font-size:.92rem;line-height:1.45}.tipp-karte .knopf{justify-self:start;margin-top:4px}
 .probe-tablet{margin:-2px 2px 12px}
@@ -259,6 +264,7 @@
 <script src="bescheid.js"></script>
 <script src="kopf.js"></script>
 <script src="zum-drucken.js"></script>
+<script src="kauf.js"></script>
 <script src="namen-kern.js"></script>
 <script src="namen.js"></script>
 <script>
@@ -267,7 +273,7 @@
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
   var tour=null, info=null, party=null, entwurf=null, schritt=0, vgVonHand=false, voreinOffen=false;
   // offene Ansicht der Übersicht: '' = Überblick, sonst ein Schritt. Aus der Adresse: #einkauf, #einladung, #s-route …
-  function ausAnker(h){ h=String(h||'').replace(/^#/,''); return {einkauf:'bestellen', einladung:'einladen', namen:'namen', 'so-spielt-ihr':'spiel'}[h] || (/^s-[a-z]+$/.test(h)?h.slice(2):''); }
+  function ausAnker(h){ h=String(h||'').replace(/^#/,''); return {einkauf:'bestellen', einladung:'einladen', namen:'namen', 'so-spielt-ihr':'spiel', gekauft:'basteln'}[h] || (/^s-[a-z]+$/.test(h)?h.slice(2):''); }
   var offen=ausAnker(location.hash);
   // Assistent: vier kurze Schritte; „Wer liest vor?“ gibt es nur bei Themen mit mehreren Erzählern (UNICORN-54)
   var FOLGE=['wer','wo','erz','fertig'], SCHRITTE=FOLGE.length;
@@ -842,7 +848,7 @@
         '<p class="leise klein probe-tablet">Nehmt das Gerät, das bei der Party '+esc(Party.geraet(tour, 'der'))+' ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffnet dort euren Tablet-Link und tippt oben rechts „Erwachsene“ → „Generalprobe“.</p>' : '')+
       kachel({id:'einf-gps', symbol:'auge', titel:'So öffnen sich die Stationen', text:'Am Ziel von selbst. Die kurze Einführung zeigt, was ihr tut, wenn eine Station zu früh oder gar nicht öffnet.'}) :
       kachel({href:'spiel.html?thema='+thema+'#einrichten', haupt:true, symbol:'liste', titel:'Liste öffnen', text:'Zeigt, welche Station in welchen Raum kommt und was dort hingehört.'});
-    if(a.id==='basteln') return bastelListe(p)+(draussen && extraZeigen(p) ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+
+    if(a.id==='basteln') return bastelListe(p)+(draussen && extraZeigen(p) ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+(window.Kauf ? Kauf.html() : '')+   // Druckmappe, nur bei Schalter test/an (UNICORN-407)
       kachel({href:'spiel.html?thema='+thema+'#einrichten', symbol:'liste', titel:'Packliste öffnen', text:'Was in welche Station gehört. Dort hakt ihr ab, was fertig ist.'});
     if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:''+FIG()+' kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':''+FIG()+' sagt den Namen an drei Stellen. Hört euch an, wann und wie.'}) : '')+
       kachel({oeffne:'spiel', symbol:'liste', titel:'So spielt ihr: '+spielKurz(p), text:'Vor dem Laden prüfen. „Startklar“ lädt die Stimme eures Erzählers mit aufs Tablet.'})+
@@ -1199,6 +1205,8 @@
     else if(!party && !q.has('neu') && !Weg.plan(thema) && (Party.plan(thema)||{}).variante!=='c' && window.Konto && Konto.aktiv()) waehlen(false);   // drinnen hat keine Route: Der Plan aus dem Planer zählt trotzdem, sonst führt „Neue Party planen“ im Kreis
     else { neu(); var gm=entwurfLesen(); if(gm && !party){ entwurf=gm.e; schritt=Math.min(gm.s, SCHRITTE-1); assistent(); } }
     if(window.Konto){ if(!Konto.nachMailLink(thema) && party && !party.fremd) Konto.merken(thema); }
+    // Druckmappe (UNICORN-407): fragt den Schalter; bei „aus“ bleibt alles wie bisher
+    if(window.Kauf && party && !party.fremd) Kauf.start({thema:thema, party:function(){ return Party.lesen(thema); }, zeichnen:function(){ if(party && !party.fremd && !$('assistent')) uebersicht(); }});
   })['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Party lässt sich gerade nicht öffnen.', roh:e, wo:'party.html', weiter:{text:'Alle Abenteuer', href:'./'}}); });
 })();
 </script>
