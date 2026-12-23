@@ -30,6 +30,13 @@ const bilder=lies('app/themen/detektiv/bilder.js'), pics=tour.stationen.flatMap(
 ok(pics.length===10 && new Set(pics).size===10 && pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
 const wahlPics=tour.stationen.flatMap(s=>(s.optionen||[]).map(o=>o.id)), extraPics=['muetze','kruemelspur','beschlagen'];
 ok(wahlPics.length===7 && wahlPics.concat(extraPics).every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)) && /\bschloss:function\(n, m\)/.test(bilder), 'Bilder zum Antippen, Mütze, Krümel, beschlagene Lupe und Schloss stehen in bilder.js');
+{ // Figurenblatt (UNICORN-397): zwei Vorlagen, jedes Bild aus bilder.js steht in der Liste, die Spur zur Lösung ist beschrieben
+  const blatt=lies('app/themen/detektiv/figurenblatt.md'), namen=[...bilder.matchAll(/^  (\w+):(?:form\(|function)/gm)].map(m=>m[1]);
+  ok(['a','b'].every(n=>fs.existsSync(path.join(R,'app/themen/detektiv/bilder/vorlage-'+n+'.jpg'))) && /`vorlage-a`/.test(blatt) && /`vorlage-b`/.test(blatt), 'Figurenblatt: zwei Vorlage-Bilder sind da');
+  const fehlt=namen.filter(n=>!blatt.includes('`'+n+'`'));
+  ok(namen.length>=20 && !fehlt.length, 'Figurenblatt: jedes Bild aus bilder.js steht darin'+(fehlt.length?' (fehlt: '+fehlt.join(', ')+')':''));
+  ok(/Krümel am Kragen/.test(blatt) && /Blauer Schlafanzug/.test(blatt) && /Katalog-Bild/.test(blatt), 'Figurenblatt: Krümel am Kragen und blauer Schlafanzug auf jedem Bild der Kommissarin, auch im Katalog-Bild');
+}
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/detektiv/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
 ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen|Kringel|Pirat|Fernrohr|Spiegel|Zauberbuch|Knochenfeld|Dodo|Einkaufsliste|Bastelliste|Tablet oder Handy|\bHandy\b/.test(alles), 'Keine alten Wörter, nichts aus anderen Themen');
 ok(!/\b(dem|den|das|ein|einem|einen|mein|meinem|meinen|ihn|ihm) Lupe\b/.test(alles), '„Lupe“ ist weiblich: kein falscher Artikel im Text');
