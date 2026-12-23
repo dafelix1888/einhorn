@@ -10,7 +10,7 @@ im selben PR. Vorher wären sie falsch. Wortlaut von Legal (LEG-8), nicht umschr
    Solange das fehlt, lässt `tests/partner.test.cjs` keine ID durch.
 3. Absatz unten ans Ende von `app/impressum.html`.
 4. Text unten in `app/datenschutz.html`, Abschnitt 5: ersetzt die Sätze zu den Händler-Links.
-5. ID bei `TAG` in `app/partner.js` eintragen, Service-Worker-Version erhöhen.
+5. ID bei `TAG` in `app/partner.js` eintragen. Die Service-Worker-Version entsteht beim Veröffentlichen.
 6. Nach dem Merge: Ticket „Nachprüfung“ in LEG (ADR-31).
 
 ## Hinweis unter jeder Liste (steht schon in `app/partner.js`, erscheint mit der ID)
