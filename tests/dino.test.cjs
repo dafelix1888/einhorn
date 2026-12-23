@@ -18,7 +18,7 @@ const Party=box.Party;
 const tour=JSON.parse(lies('app/themen/dino/tour.json'));
 const katalog=JSON.parse(lies('app/themen/index.json'));
 const eintrag=katalog.themen.find(t=>t.id==='dino');
-ok(eintrag && eintrag.status==='verfuegbar' && eintrag.tour==='themen/dino/tour.json' && eintrag.hoerprobe==='themen/dino/hoerprobe.mp3' && eintrag.hoerprobeSek===21 && eintrag.preis==='Kostenlos', 'Dino ist freigeschaltet, mit Tour und Hörprobe (UNICORN-283)');
+ok(eintrag && eintrag.status==='verfuegbar' && eintrag.tour==='themen/dino/tour.json' && eintrag.hoerprobe==='themen/dino/hoerprobe.mp3' && eintrag.hoerprobeSek===21 && eintrag.preis==='Vorerst kostenlos', 'Dino ist freigeschaltet, mit Tour und Hörprobe (UNICORN-283)');
 ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 in Tour und Themenliste (Strategist, UNICORN-271)');
 ok(!/bevor es schlüpft/.test(eintrag.kurz) && /schlüpft/.test(eintrag.kurz), 'Themenliste: Das Schlüpfen ist das gute Ende');
 ok(tour.id==='dino' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.dino', 'tour.json: 7 Stationen, eigener Speicher');

@@ -34,6 +34,7 @@ Ein Wort je Sache, in allen Bildschirmtexten der App (nicht in gesprochenen Sät
 | Was am Partytag in welche Station kommt | Packliste (im Spiel „Packen“) | Bastelliste, Liste |
 | Der Erwachsene, der die Stationen vorher aufbaut | Vorausgeher | Helfer (für ihn) |
 | Wie viel gekauft wird (drei Karten in Party und Assistent) | Material-Weg: „Ganz digital“, „Gemischt“, „Alles kaufen“; je Station „Kaufen“ oder „Digital“ | Komplett-Kauf, voll digital, Mischung, „echt“, „kauf“ (Namen im Code) |
+| Was die App kostet (Preis-Wort, je Abenteuer nur in `app/themen/index.json`, Feld `preis`; UNICORN-358, HPM-2 B1) | „Kostenlos“ (Einhorn, Wichtel), „Vorerst kostenlos“ (alle anderen Schatzsuchen); im Satz klein: „App vorerst kostenlos“ | Gratis; bei Piraten, Dino, Ritter nie nur „kostenlos“ |
 | Alles einmal aufs Gerät laden, damit es ohne Netz läuft | „Ohne Internet“, Knopf „Alles herunterladen“ | Download, Offline, Stimmen laden |
 
 ## Zusammenarbeit
