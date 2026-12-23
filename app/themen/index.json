@@ -118,6 +118,7 @@
    "heldBild": "themen/dino/figuren/knochenfeld.webp",
    "dauer": "etwa 55 Minuten plus Heimweg",
    "preis": "Vorerst kostenlos",
+   "papier": true,
    "tour": "themen/dino/tour.json",
    "hoerprobe": "themen/dino/hoerprobe.mp3",
    "hoerprobeSek": 21

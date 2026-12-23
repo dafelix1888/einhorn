@@ -1,9 +1,827 @@
 {
- "hinweis": "Dino hat noch keine Schatzsuche auf Papier. Diese Datei hat nur die Druckvorlagen für „Alles selbst machen“ (UNICORN-370): papier.html?thema=dino&teil=selbst. Welches Ding sie ersetzen, steht in tour.json unter material.selbst.dinge („vorlage“).",
- "farben": {"--ink": "#1F2937"},
- "selbst": {"name": "Zum Selbermachen", "kurz": "Für „Alles selbst machen“: Farnblätter, Dino-Ei und kleine Dinos zum Ausdrucken.", "blaetter": [
-  {"id": "farn", "name": "Farnblätter", "titel": "Farnblätter fürs Nest", "unter": ["Schneidet die Blätter aus. An jede Station kommt eins, am Ende legen die Kinder daraus das Nest.", "Ihr braucht sieben, eins ist zum Üben."], "bilder": [{"pic": "farnblatt"}], "spalten": 2, "zeilen": 4},
-  {"id": "ei", "name": "Dino-Ei", "titel": "Das große Dino-Ei", "unter": ["Schneidet das Ei aus und klebt es auf einen Pappteller.", "Einen zweiten Teller an einer Seite mit Klebeband dranmachen, dann klappt das Ei auf."], "bilder": [{"pic": "dinoei"}], "spalten": 1, "zeilen": 1},
-  {"id": "dinos", "name": "Kleine Dinos", "titel": "Kleine Dinos", "unter": ["Schneidet die Dinos aus. Für jedes Kind kommt einer ins Ei.", "Ein Blatt reicht für 12 Kinder."], "bilder": [{"pic": "pieps"}, {"pic": "fips"}, {"pic": "flatter"}, {"pic": "rumms"}], "spalten": 3, "zeilen": 4}
- ]}
+ "format": 1,
+ "hinweis": "Schatzsuche auf Papier für Das verlorene Dino-Ei (UNICORN-361). Aufbau wie themen/piraten/papier.json: „@say“ holt das Feld der Station aus tour.json, „@/…“ ein Feld der ganzen Tour, {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß. Eigene Sätze stehen nur dort, wo das Spiel die Lupe braucht (antippen, in die Lupe schauen) oder etwas Gekauftes (Kreide, Dino-Ei). Die Lösung bleibt dieselbe. Fortschritt auf Papier: sieben Farnblätter und das Nest-Blatt mit dem Ei („sammeln“). „selbst“: Druckvorlagen für „Alles selbst machen“ (UNICORN-370), papier.html?thema=dino&teil=selbst.",
+ "name": "Schatzsuche auf Papier",
+ "titel": "Das verlorene Dino-Ei auf Papier",
+ "kurz": "Ohne Tablet: Ihr lest vor, die Kinder lösen dieselben Rätsel wie mit der Forscher-Lupe.",
+ "figur": "Professorin Knochenfeld",
+ "teile": [
+  "erwachsene",
+  "schatzkarte",
+  "stationen",
+  "bildkarten",
+  "sammeln"
+ ],
+ "zeichen": {
+  "vorlesen": {
+   "datei": "themen/dino/figuren/knochenfeld.webp",
+   "name": "Professorin Knochenfeld"
+  },
+  "aufgabe": {
+   "pic": "farnblatt"
+  }
+ },
+ "ton": "#4D7C0F",
+ "druckart": {
+  "farbe": "Die Farben sind gedruckt. Ihr schneidet nur noch aus.",
+  "sw": "Die Farnblätter kommen blass aufs Papier. Ihr malt sie vorher grün an."
+ },
+ "farben": {
+  "--ink": "#1F2937"
+ },
+ "karte": {
+  "name": "Schatzkarte",
+  "titel": "Knochenfelds Schatzkarte",
+  "unter": "Folgt den Riesen-Spuren von Station zu Station.",
+  "liste": "Eure Stationen",
+  "platz": "Euer Platz:",
+  "start": "Start",
+  "ziel": "Ziel",
+  "heimweg": "Gepunktet: der Heimweg",
+  "stil": {
+   "grund": {
+    "farbe": "#FBF3DC",
+    "sw": ""
+   },
+   "rahmen": "#A16207",
+   "weg": "#C9A46A",
+   "spur": "#4D7C0F",
+   "tritt": "rund"
+  }
+ },
+ "sammeln": {
+  "name": "Farnblätter und Nest-Blatt",
+  "marke": "Farnblatt",
+  "titel": "Sieben Farnblätter",
+  "unter": [
+   "Schneidet die Farnblätter an den gestrichelten Linien aus.",
+   "An jede Station kommt eins. Die Zahl sagt, an welche.",
+   {
+    "farbe": "",
+    "sw": "Malt sie vorher grün an."
+   }
+  ],
+  "bild": {
+   "pic": "farnblatt"
+  },
+  "anzahl": 7,
+  "mitte": {
+   "pic": "dinoei"
+  },
+  "legen": {
+   "titel": "Das Nest für das Ei",
+   "unter": [
+    "Legt jedes Farnblatt auf seine Zahl, rund um das Ei."
+   ]
+  }
+ },
+ "karten": [
+  {
+   "id": "vitrine",
+   "st": 1,
+   "name": "Leere Vitrine",
+   "bild": {
+    "pic": "vitrine"
+   }
+  },
+  {
+   "id": "zehen",
+   "st": 3,
+   "name": "Drei spitze Zehen",
+   "bild": {
+    "pic": "zehen"
+   }
+  },
+  {
+   "id": "winzig",
+   "st": 3,
+   "name": "Winzig klein",
+   "bild": {
+    "pic": "winzig"
+   }
+  },
+  {
+   "id": "riesig",
+   "st": 3,
+   "name": "Rund und riesig",
+   "bild": {
+    "pic": "riesig"
+   }
+  },
+  {
+   "id": "flatter",
+   "st": 4,
+   "name": "Flatter",
+   "bild": {
+    "pic": "flatter"
+   }
+  },
+  {
+   "id": "rumms",
+   "st": 4,
+   "name": "Rumms",
+   "bild": {
+    "pic": "rumms"
+   }
+  },
+  {
+   "id": "fips",
+   "st": 4,
+   "name": "Fips",
+   "bild": {
+    "pic": "fips"
+   }
+  },
+  {
+   "id": "langhals",
+   "st": 6,
+   "name": "Mama Langhals",
+   "bild": {
+    "datei": "themen/dino/figuren/langhals.webp",
+    "name": "Mama Langhals"
+   }
+  },
+  {
+   "id": "pieps",
+   "st": 7,
+   "name": "Pieps",
+   "bild": {
+    "pic": "pieps"
+   }
+  }
+ ],
+ "stationen": [
+  {
+   "wo": {
+    "a": "An der Haustür",
+    "c": "Wo sich alle treffen"
+   },
+   "bild": {
+    "pic": "vitrine"
+   },
+   "loesung": "",
+   "dazu": "Schatzkarte",
+   "bereit": [
+    [
+     "Karten",
+     "Schatzkarte und Bildkarte „Leere Vitrine“"
+    ],
+    [
+     "Farnblatt",
+     "1, an der Haustür"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Alle Kinder sammeln. Legt die Bildkarte „Leere Vitrine“ hin."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say2"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Macht die Prüfung vor. Wer stampft, brüllt und ein Fernglas macht, gehört zum Forscher-Team."
+      ],
+      [
+       "Wer mag",
+       "Malt jedem Kind mit Filzstift einen Dino-Fuß auf die Hand."
+      ]
+     ]
+    },
+    {
+     "art": "sammeln",
+     "nr": [
+      1
+     ],
+     "text": "Ein Kind findet Farnblatt 1. Ein anderes Kind trägt ab jetzt die Farnblätter im Umschlag."
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Weiter",
+       "Ein Kind bekommt die Schatzkarte."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.1.wo"
+   },
+   "bild": {
+    "pic": "schritte"
+   },
+   "loesung": "",
+   "weg": "Ihr seid jetzt mein Forscher-Team! Merkt euch: Die Spur ist rund und riesig. Wer so große Füße hat, macht auch große Schritte. Könnt ihr das auch? Weiter geht’s!",
+   "bereit": [
+    [
+     "Spuren",
+     {
+      "a": "Keine. Die Kinder machen die Riesen-Schritte selbst.",
+      "c": "Sieben Kissen im Flur"
+     }
+    ],
+    [
+     "Farnblatt",
+     {
+      "a": "2, am Ende des Wegs",
+      "c": "2, am Ende des Flurs"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": {
+      "a": "Macht Riesen-Schritte wie ein Dino! Sieben Stück, und alle zählen laut mit. Wer am längsten Schritt wackelt, macht ihn einfach noch mal.",
+      "c": "@say"
+     }
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       {
+        "a": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit.",
+        "c": "Alle springen von Kissen zu Kissen."
+       }
+      ]
+     ]
+    },
+    {
+     "art": "sammeln",
+     "nr": [
+      2
+     ],
+     "text": "Am Ende liegt Farnblatt 2.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn alle da sind."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.2.wo"
+   },
+   "bild": {
+    "pic": "riesig"
+   },
+   "loesung": "Rund und riesig",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karten",
+     "Drei spitze Zehen, Winzig klein, Rund und riesig"
+    ],
+    [
+     "Farnblatt",
+     {
+      "a": "3, steckt am Baum oder Zaun",
+      "c": "3, steckt an der Tür"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "Ich zeige euch unsere Spur, aber nur ganz kurz. Dann fegt der Wind Sand darüber! Schaut genau hin."
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Haltet die Karte „Rund und riesig“ hoch und zählt laut bis drei. Dann weg damit."
+      ],
+      [
+       "Dann",
+       "Mischt die drei Spur-Karten und legt alle hin."
+      ]
+     ]
+    },
+    {
+     "art": "aufgabe",
+     "text": "Der Sand ist da! Welche Spur habt ihr gesehen? Zeigt darauf!"
+    },
+    {
+     "art": "bilder",
+     "zeilen": [
+      {
+       "karte": "zehen",
+       "nein": "@optionen.0.nein"
+      },
+      {
+       "karte": "winzig",
+       "nein": "@optionen.1.nein"
+      },
+      {
+       "karte": "riesig",
+       "richtig": true
+      }
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@after"
+    },
+    {
+     "art": "sammeln",
+     "nr": [
+      3
+     ],
+     "text": {
+      "a": "Die Kinder suchen am Baum oder Zaun. Dort steckt Farnblatt 3.",
+      "c": "Die Kinder suchen an der Tür. Dort steckt Farnblatt 3."
+     },
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn Farnblatt 3 gefunden ist."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.3.wo"
+   },
+   "bild": {
+    "pic": "verdaechtige"
+   },
+   "loesung": "Keiner von denen",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karten",
+     "Flatter, Rumms und Fips"
+    ],
+    [
+     "Farnblatt",
+     {
+      "a": "4, an der nächsten Ecke",
+      "c": "4, im nächsten Zimmer"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Legt die drei Karten hin."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "Drei Verdächtige! Flatter, Rumms und Fips. Zeigt auf jeden einmal! Wer hat runde, riesige Füße?"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Dann",
+       "Zeigt ein Kind auf einen, lest vor, warum er es nicht war."
+      ]
+     ]
+    },
+    {
+     "art": "bilder",
+     "zeilen": [
+      {
+       "karte": "flatter",
+       "nein": "@optionen.0.nein"
+      },
+      {
+       "karte": "rumms",
+       "nein": "@optionen.1.nein"
+      },
+      {
+       "karte": "fips",
+       "nein": "@optionen.2.nein"
+      }
+     ]
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Lösung",
+       "Sind alle drei gezeigt, rufen alle: „Keiner von denen!“"
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@after"
+    },
+    {
+     "art": "sammeln",
+     "nr": [
+      4
+     ],
+     "text": {
+      "a": "An der nächsten Ecke liegt Farnblatt 4.",
+      "c": "Im nächsten Zimmer liegt Farnblatt 4."
+     },
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn alle mit langem Hals angekommen sind."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.4.wo"
+   },
+   "bild": {
+    "pic": "lava"
+   },
+   "loesung": "",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Steine",
+     {
+      "a": "Kissen oder Handtücher. Ohne Kissen: Pflastersteine, Fugen oder Schatten am Boden.",
+      "c": "Kissen oder Handtücher"
+     }
+    ],
+    [
+     "Farnblatt",
+     "5, auf dem letzten Stein"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Alle hüpfen hinüber und helfen einander."
+      ]
+     ]
+    },
+    {
+     "art": "sammeln",
+     "nr": [
+      5
+     ],
+     "text": "Auf dem letzten Stein liegt Farnblatt 5.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn alle drüben sind."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.5.wo"
+   },
+   "bild": {
+    "pic": "ei"
+   },
+   "loesung": "",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karte",
+     {
+      "a": "Mama Langhals, unter der Hecke",
+      "c": "Mama Langhals, unter dem Tisch"
+     }
+    ],
+    [
+     "Nest-Blatt",
+     "Daneben, mit dem Bild nach unten"
+    ],
+    [
+     "Farnblatt",
+     "6, neben dem Nest-Blatt"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "aufgabe",
+     "text": "Ganz leise jetzt! Schleicht auf Zehenspitzen. Wer findet das Ei?"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       {
+        "a": "Die Kinder schleichen und suchen unter der Hecke. Dort liegen Mama Langhals und das Nest-Blatt. Ein Kind dreht es um: Da ist das Ei!",
+        "c": "Die Kinder schleichen und suchen unter dem Tisch. Dort liegen Mama Langhals und das Nest-Blatt. Ein Kind dreht es um: Da ist das Ei!"
+       }
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "sammeln",
+     "nr": [
+      6
+     ],
+     "text": "Neben dem Nest-Blatt liegt Farnblatt 6.",
+     "zeilen": [
+      [
+       "Ei",
+       "Ein Kind trägt das Nest-Blatt mit, ganz vorsichtig."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say2"
+    }
+   ]
+  },
+  {
+   "titel": "@name",
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.6.wo"
+   },
+   "bild": {
+    "pic": "nest"
+   },
+   "loesung": "Das Nest aus sieben Farnblättern",
+   "dazu": "Nest-Blatt",
+   "weg": "Weiter geht’s, Forscher-Team! Am letzten Ort ist Platz für ein großes Nest.",
+   "bereit": [
+    [
+     "Farnblatt",
+     "7, am letzten Ort"
+    ],
+    [
+     "Karte",
+     "Pieps, bei euch in der Tasche"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "sammeln",
+     "nr": [
+      7
+     ],
+     "text": "Am letzten Ort liegt Farnblatt 7."
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Legt das Nest-Blatt hin, auf eine Bank oder auf den Boden."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.0.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Die Kinder legen alle sieben Farnblätter auf ihre Zahlen rund um das Ei."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.1.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Alle reiben die Hände, machen die Augen zu und halten die Hände über das Ei. Jetzt legt ihr die Karte „Pieps“ auf das Ei."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.2.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Rufen",
+       "Alle rufen: „Hallo, Pieps!“"
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@/texte.ende"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Schatz",
+       "Habt ihr einen Schatz von zu Hause dabei, kommt er jetzt neben das Nest."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "schluss": {
+  "titel": "Zum Schluss",
+  "wo": {
+   "a": "Auf dem Heimweg",
+   "c": "Zum Abschied"
+  },
+  "bild": {
+   "pic": "pieps"
+  },
+  "ablauf": [
+   {
+    "art": "vorlesen",
+    "nur": "a",
+    "text": "@/texte.heim"
+   },
+   {
+    "art": "euch",
+    "nur": "a",
+    "zeilen": [
+     [
+      "Zu Hause",
+      "Den letzten Satz lest ihr an der Haustür vor."
+     ]
+    ]
+   },
+   {
+    "art": "vorlesen",
+    "text": "@/texte.heim2"
+   }
+  ]
+ },
+ "erwachsene": {
+  "titel": "Blatt für Erwachsene",
+  "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer das Ei geholt hat.",
+  "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
+  "braucht": [
+   "Alle Blätter, gedruckt auf A4. Für Farnblätter und Nest-Blatt ist dickes Papier schöner.",
+   "Schere",
+   "Einen Umschlag oder eine kleine Tüte für die Farnblätter",
+   {
+    "a": "Eine Wäscheklammer oder Klebeband, um Farnblatt 3 an einen Baum oder Zaun zu stecken",
+    "c": "Klebeband, um Farnblatt 3 an eine Tür zu kleben"
+   },
+   {
+    "a": "Kissen oder Handtücher für die Lava. Ohne Kissen reichen Pflastersteine oder Schatten am Boden.",
+    "c": "Sieben Kissen für die Riesen-Spuren im Flur, dazu Kissen oder Handtücher für die Lava"
+   },
+   "Wer mag: einen Filzstift für den Dino-Fuß auf der Hand",
+   "Wer mag: einen Schatz von zu Hause, zum Beispiel Kekse",
+   {
+    "farbe": "",
+    "sw": "Grüne Buntstifte für die Farnblätter"
+   }
+  ],
+  "minuten": {
+   "farbe": "15",
+   "sw": "30"
+  },
+  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
+  "vorher": [
+   "Die sieben Farnblätter an den gestrichelten Linien ausschneiden. Die kleine Zahl sagt, welches es ist.",
+   "Die Bildkarten auseinanderschneiden.",
+   {
+    "farbe": "",
+    "sw": "Malt die Farnblätter grün an."
+   },
+   "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Farnblatt. Das Nest-Blatt kommt zu Station 6.",
+   {
+    "a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.",
+    "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."
+   }
+  ],
+  "amTagTitel": "So läuft es",
+  "amTag": [
+   "Einer liest vor: alles, was bei „Professorin Knochenfeld sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
+   {
+    "a": "Die Farnblätter liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt. Ein Stein hilft gegen Wind.",
+    "c": "Die Farnblätter liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
+   },
+   {
+    "a": "An Station 6 liegen unter der Hecke die Karte „Mama Langhals“ und das Nest-Blatt, mit dem Bild nach unten.",
+    "c": "An Station 6 liegen unter dem Tisch die Karte „Mama Langhals“ und das Nest-Blatt, mit dem Bild nach unten."
+   },
+   "Die Karte „Pieps“ habt ihr bis zum Schluss bei euch.",
+   "Dauer: {dauer}."
+  ],
+  "blick": "Die Stationen",
+  "spalteTeile": "Farnblätter"
+ },
+ "selbst": {
+  "name": "Zum Selbermachen",
+  "kurz": "Für „Alles selbst machen“: Farnblätter, Dino-Ei und kleine Dinos zum Ausdrucken.",
+  "blaetter": [
+   {
+    "id": "farn",
+    "name": "Farnblätter",
+    "titel": "Farnblätter fürs Nest",
+    "unter": [
+     "Schneidet die Blätter aus. An jede Station kommt eins, am Ende legen die Kinder daraus das Nest.",
+     "Ihr braucht sieben, eins ist zum Üben."
+    ],
+    "bilder": [
+     {
+      "pic": "farnblatt"
+     }
+    ],
+    "spalten": 2,
+    "zeilen": 4
+   },
+   {
+    "id": "ei",
+    "name": "Dino-Ei",
+    "titel": "Das große Dino-Ei",
+    "unter": [
+     "Schneidet das Ei aus und klebt es auf einen Pappteller.",
+     "Einen zweiten Teller an einer Seite mit Klebeband dranmachen, dann klappt das Ei auf."
+    ],
+    "bilder": [
+     {
+      "pic": "dinoei"
+     }
+    ],
+    "spalten": 1,
+    "zeilen": 1
+   },
+   {
+    "id": "dinos",
+    "name": "Kleine Dinos",
+    "titel": "Kleine Dinos",
+    "unter": [
+     "Schneidet die Dinos aus. Für jedes Kind kommt einer ins Ei.",
+     "Ein Blatt reicht für 12 Kinder."
+    ],
+    "bilder": [
+     {
+      "pic": "pieps"
+     },
+     {
+      "pic": "fips"
+     },
+     {
+      "pic": "flatter"
+     },
+     {
+      "pic": "rumms"
+     }
+    ],
+    "spalten": 3,
+    "zeilen": 4
+   }
+  ]
+ }
 }
