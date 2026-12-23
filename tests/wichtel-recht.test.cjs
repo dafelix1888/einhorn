@@ -44,7 +44,7 @@ ok(ds.includes('<b>Freiwilliger Beitrag:</b>') && ds.includes('Datenschutzerklä
 
 // 5) Impressum- und Datenschutz-Link
 const start=lies('index.html');
-ok(start.includes('href="app/impressum.html"') && start.includes('href="app/datenschutz.html"'), 'Startadresse: Impressum und Datenschutz (auch ohne JavaScript)');
+ok(/href="\/?app\/impressum\.html"/.test(start) && /href="\/?app\/datenschutz\.html"/.test(start), 'Startadresse: Impressum und Datenschutz (auch ohne JavaScript)');
 const w=lies('wichtel/index.html');
 ok(w.includes('href="/app/impressum.html"') && w.includes('href="/app/datenschutz.html"'), '/wichtel/: Impressum und Datenschutz');
 ok(lies('app/wichtel.html').includes('src="recht.js"'), 'wichtel.html: Fußzeile mit Impressum und Datenschutz');

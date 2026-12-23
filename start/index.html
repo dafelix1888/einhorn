@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de" data-thema="plattform">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141416">
+<title>Schatzsuche &amp; Schnitzeljagd zum Kindergeburtstag · Schatzweg</title>
+<meta name="description" content="Schatzsuchen und Schnitzeljagden zum Kindergeburtstag für Kinder von 3 bis 8: Einhorn, Piraten, Dino und Ritter. Eine Figur führt die Kinder per Tablet durch eure Straße. Einhorn kostenlos, die anderen vorerst kostenlos.">
+<link rel="canonical" href="https://schatzweg.de/">
+<link rel="icon" href="/app/themen/einhorn/figuren/funkel.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Schatzweg">
+<meta property="og:title" content="Schatzsuchen zum Kindergeburtstag in eurer Straße · Schatzweg">
+<meta property="og:description" content="Einhorn, Piraten, Dino und Ritter: Eine Figur führt die Kinder per Tablet von Station zu Station. Einhorn kostenlos, die anderen vorerst kostenlos.">
+<meta property="og:url" content="https://schatzweg.de/">
+<meta property="og:image" content="https://schatzweg.de/start/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Funkel, Käpt’n Kringel, Professorin Knochenfeld und Dodo nebeneinander">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/app/basis.css">
+<style>
+/* Hallmark · theme: Schatzweg-Plattform aus /app/basis.css, data-thema="plattform" (by request, HPM-2 C0) · nav: Kopfzeile der App · footer: Rechtliches · stand 04977e1 */
+/* critique: Neutraler Rahmen, Farbe nur an den Kacheln (data-welt). Die vier Figuren tragen die Seite, Text bleibt knapp. */
+/* waive 26b: keine Formular-Felder und nichts, das gesperrt werden kann. answered F4: die runden Knöpfe sind Anhören je Kachel, kein zweiter Hauptknopf; 3: das Dreieck im Knopf ist ein Symbol, kein Streifen. */
+/* waive 83: Die Bilder sind die gemalten Figuren aus dem Produkt, keine Fotos (design_marketer: keine Bild-Bibliotheken). */
+/* Startseite schatzweg.de für neue Besucher (MAR-155, HPM-2 A11, HPM-18). Farben, Schrift, Knopf, Karte und Kopfzeile aus
+   dem Grundstil der App, hier keine eigenen Farbwerte. Titel, Alter und Preis-Wort der Kacheln stehen genau so in
+   app/themen/index.json, die Zahlen im Steckbrief (app/steckbrief.js); test_startseite.py und startseite.test.cjs prüfen das. */
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:var(--schrift);font-size:16px;line-height:1.5}
+main{max-width:70rem;margin:0 auto}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance;overflow-wrap:break-word;min-width:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--akzent);outline-offset:2px;transition:none}
+
+/* Erster Bildschirm (A11): Überschrift, ein Satz, vier Kacheln. Am Handy 390 × 664 ohne Scrollen. */
+.held{display:grid;gap:16px;padding:16px 16px 12px}
+.held h1{font-size:25px;line-height:1.15;font-weight:800}
+.held p{font-size:16px;line-height:1.4;color:var(--leise);margin-top:4px}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.kachel{position:relative;border-radius:var(--ecke-karte);background:var(--karte);border:1px solid var(--linie);overflow:hidden}
+.k-link{display:grid;gap:2px;padding:0 0 12px;text-decoration:none;color:var(--text);min-height:44px}
+.k-link:hover b{text-decoration:underline}
+.k-bild{display:block;height:98px;margin-bottom:8px;background:linear-gradient(160deg,var(--akzent-tief),var(--karte))}
+.k-bild img{display:block;width:98px;height:98px;margin-left:8px;object-fit:contain;object-position:bottom}
+.kachel b{padding:0 12px;font-size:15.5px;line-height:1.2;text-wrap:balance;hyphens:manual}
+.k-meta{padding:0 12px;font-size:14px;color:var(--leise)}
+.k-preis{justify-self:start;margin:4px 12px 0;padding:0 8px;border-radius:var(--ecke-pille);font-size:13px;font-weight:700;background:var(--gut);color:var(--auf-gut)}
+.k-preis.vorerst{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--gut)}   /* „Vorerst kostenlos“: dieselbe Form ohne grüne Füllung (MAR-153, HPM-18, wie UNICORN-358) */
+.k-hoer{position:absolute;right:8px;top:46px;width:44px;height:44px;padding:0;border:0;border-radius:var(--ecke-pille);background:var(--text);color:var(--bg);display:grid;place-items:center;cursor:pointer}
+.k-hoer:after{content:"";border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.k-hoer[aria-pressed="true"]:after{border:0;width:12px;height:14px;margin:0;background:linear-gradient(90deg,currentColor 0 4px,transparent 4px 8px,currentColor 8px)}
+.k-hoer:active{transform:scale(.94)}
+
+section.block{padding:32px 16px 0}
+.block h2{font-size:21px;line-height:1.2;margin-bottom:12px}
+.schritte{display:grid;gap:12px;counter-reset:s;list-style:none;margin:0;padding:0}
+.schritte li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.schritte li:before{content:counter(s);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--rand);box-sizing:border-box}
+.schritte b{display:block;font-size:16.5px}.schritte span{font-size:15px;color:var(--leise)}
+.liste{border:1px solid var(--linie);border-radius:var(--ecke-karte);background:var(--karte);overflow:hidden}
+.liste div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--linie);font-size:15px}
+.liste div:first-child{border-top:0}
+.liste span{color:var(--leise)}
+.liste.preise div{grid-template-columns:minmax(0,1fr) auto}.liste.preise span{white-space:nowrap;text-align:right}
+.klein{font-size:15px;color:var(--leise);margin-top:12px}
+.bald{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.bald img{display:block;width:100%;aspect-ratio:1;box-sizing:border-box;padding:8px;border-radius:var(--ecke-karte);border:1px solid var(--linie);background:var(--karte);object-fit:contain}
+.bald b{display:block;font-size:14.5px;line-height:1.25;margin-top:8px;font-weight:700}.bald span{font-size:14px;color:var(--leise)}
+details{border-top:1px solid var(--linie)}details:last-of-type{border-bottom:1px solid var(--linie)}
+summary{display:flex;align-items:center;font-weight:700;font-size:16px;min-height:48px;cursor:pointer}
+details p{font-size:15px;color:var(--leise);margin:0 0 16px}
+.fuss{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;padding:32px 16px 24px;font-size:14px}
+.fuss a{display:inline-flex;align-items:center;min-height:44px;color:var(--leise)}
+@media (min-width:60rem){
+  .held{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:40px;align-items:center;padding:56px 32px 28px}
+  .held h1{font-size:38px;line-height:1.12}.held p{font-size:18px;margin-top:16px}
+  .kacheln{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .k-bild{height:150px}.k-bild img{width:150px;height:150px}
+  .k-hoer{top:98px}
+  section.block{padding:48px 32px 0}.block h2{font-size:26px}
+  .schritte{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+  .bald{max-width:34rem}
+  .fragen{max-width:44rem}
+}
+@media (prefers-reduced-motion:reduce){.k-hoer:active{transform:none}}
+</style>
+<script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
+</head>
+<body>
+<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/">Anmelden</a></nav></header>
+<script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App. Liest nur sj.konto aus dem Gerät, lädt kein Konto. */
+!function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
+  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Mein Konto'); }
+}catch(e){} }();</script>
+<main>
+<section class="held" data-abschnitt="oben">
+  <div><h1>Schatzsuchen zum Kindergeburtstag in eurer Straße</h1>
+  <p>Eine Figur führt die Kinder per Tablet von Station zu Station.</p></div>
+  <ul class="kacheln" data-kacheln>
+    <li class="kachel" data-welt="einhorn" data-thema="einhorn"><a class="k-link" href="/app/landing.html"><span class="k-bild"><img src="/app/themen/einhorn/figuren/funkel.svg" alt="" width="98" height="98"></span><b>Funkels Regenbogen</b><span class="k-meta">Einhorn, 3 bis 6 Jahre</span><span class="k-preis">Kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/einhorn/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Funkels Regenbogen anhören"></button></li>
+    <li class="kachel" data-welt="piraten" data-thema="piraten"><a class="k-link" href="/piraten/"><span class="k-bild"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="98" height="98"></span><b>Käpt’n Kringels Schatz</b><span class="k-meta">Piraten, 4 bis 8 Jahre</span><span class="k-preis vorerst">Vorerst kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/piraten/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Käpt’n Kringels Schatz anhören"></button></li>
+    <li class="kachel" data-welt="dino" data-thema="dino"><a class="k-link" href="/dino/"><span class="k-bild"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="98" height="98"></span><b>Das verlorene Dino-Ei</b><span class="k-meta">Dino, 4 bis 8 Jahre</span><span class="k-preis vorerst">Vorerst kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/dino/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Das verlorene Dino-Ei anhören"></button></li>
+    <li class="kachel" data-welt="ritter" data-thema="ritter"><a class="k-link" href="/ritter/"><span class="k-bild"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="98" height="98"></span><b>Der Drache ohne Feuer</b><span class="k-meta">Ritter, 4 bis 8 Jahre</span><span class="k-preis vorerst">Vorerst kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/ritter/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Der Drache ohne Feuer anhören"></button></li>
+  </ul>
+</section>
+
+<section class="block" data-abschnitt="ablauf"><h2>So läuft es</h2>
+  <ol class="schritte">
+    <li><span><b>Aussuchen</b><span>Hört rein und wählt eine Schatzsuche.</span></span></li>
+    <li><span><b>Planen</b><span>Datum, Kinderzahl, Start an eurer Haustür. Etwa 3 Minuten.</span></span></li>
+    <li><span><b>Feiern</b><span>Die Figur führt die Kinder, ihr geht mit. 7 Stationen, etwa 50 bis 60 Minuten.</span></span></li>
+  </ol>
+</section>
+
+<div class="zwei">
+<section class="block" data-abschnitt="wege"><h2>Ihr wählt den Material-Weg</h2>
+  <div class="liste">
+    <div><b>Ganz digital</b><span>Nur das Tablet. Nichts kaufen.</span></div>
+    <div><b>Gemischt</b><span>Je Station: Kaufen oder Digital.</span></div>
+    <div><b>Alles kaufen</b><span>Material für alle Stationen. Vieles behalten die Kinder.</span></div>
+  </div>
+  <p class="klein">Das gilt für jede Schatzsuche. Funkels Regenbogen geht auch auf Papier, ohne Tablet.</p>
+</section>
+
+<section class="block" data-abschnitt="kosten"><h2>Was es kostet</h2>
+  <div class="liste preise" data-kosten>
+    <div><b>App Funkels Regenbogen</b><span>Kostenlos</span></div>
+    <div><b>App Piraten, Dino, Ritter</b><span>Vorerst kostenlos</span></div>
+    <div data-thema="einhorn"><b>Funkels Regenbogen</b><span>Material 0 bis 163&nbsp;€</span></div>
+    <div data-thema="piraten"><b>Käpt’n Kringels Schatz</b><span>Material 0 bis 76&nbsp;€</span></div>
+    <div data-thema="dino"><b>Das verlorene Dino-Ei</b><span>Material 0 bis 53&nbsp;€</span></div>
+    <div data-thema="ritter"><b>Der Drache ohne Feuer</b><span>Material 0 bis 52&nbsp;€</span></div>
+  </div>
+  <p class="klein">„Ganz digital“ kostet 0&nbsp;€. Die höchste Zahl gilt für „Alles kaufen“, ohne Versand.</p>
+</section>
+</div>
+
+<section class="block" data-abschnitt="bald"><h2>Bald auf Schatzweg</h2>
+  <ul class="bald">
+    <li><img src="/app/themen/detektiv/figuren/kruemel.svg" alt="" width="160" height="160" loading="lazy"><b>Die Spur der Keksdiebe</b><span>4 bis 8 Jahre</span></li>
+    <li><img src="/app/themen/bald/figuren/robo.svg" alt="" width="160" height="160" loading="lazy"><b>Mission Mondkäse</b><span>6 bis 10 Jahre</span></li>
+    <li><img src="/app/themen/bald/figuren/fee.svg" alt="" width="160" height="160" loading="lazy"><b>Im Feenwald</b><span>3 bis 5 Jahre</span></li>
+  </ul>
+</section>
+
+<section class="block fragen" data-abschnitt="fragen"><h2>Häufige Fragen</h2>
+  <details><summary>Brauchen wir ein Konto?</summary><p>Zum Ausprobieren und Planen nicht. Zum Teilen und vor dem Start der Tour meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details>
+  <details><summary>Für welches Alter?</summary><p>Funkels Regenbogen für 3 bis 6 Jahre, die anderen für 4 bis 8 Jahre. Mit 3 bis 30 Kindern.</p></details>
+  <details><summary>Was brauchen wir am Partytag?</summary><p>Ein Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
+  <details><summary>Und wenn es regnet?</summary><p>Jede Schatzsuche geht auch drinnen, zu Hause.</p></details>
+</section>
+</main>
+<footer class="fuss"><a href="/app/">Alle Abenteuer</a><a href="/ideen/">Ideen für den Kindergeburtstag</a><a href="/app/impressum.html">Impressum</a><a href="/app/datenschutz.html">Datenschutz</a></footer>
+<script>
+(function(){
+  // Messung wie auf den Landingpages (MAR-155 Punkt 7): Besuch, Tipp auf eine Kachel mit dem Thema, Tipp auf „Anhören“.
+  function track(name,props){ if(window.marketer) window.marketer.track(name,Object.assign({variant:'a'},props||{})); }
+  window.addEventListener('DOMContentLoaded',function(){ track('visit',{page:'start'}); });
+  var laeuft=null;
+  document.addEventListener('click',function(e){
+    var k=e.target.closest('.k-link'); if(k){ track('cta_clicked',{ziel:'landing',thema:k.parentNode.dataset.thema,label:k.querySelector('b').textContent}); return; }
+    var h=e.target.closest('.k-hoer'); if(!h) return;
+    var au=h._a||(h._a=new Audio(h.dataset.src));
+    if(!au._an){ au._an=1; au.addEventListener('ended',function(){ h.setAttribute('aria-pressed','false'); }); }
+    if(au.paused){
+      if(laeuft&&laeuft!==h){ laeuft._a.pause(); laeuft._a.currentTime=0; laeuft.setAttribute('aria-pressed','false'); }
+      laeuft=h; au.play(); h.setAttribute('aria-pressed','true'); track('hoerprobe_played',{page:'start',thema:h.parentNode.dataset.thema});
+    } else { au.pause(); h.setAttribute('aria-pressed','false'); }
+  });
+})();
+</script>
+</body>
+</html>
