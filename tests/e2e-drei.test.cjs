@@ -81,8 +81,8 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST.map((s,i
   const t2=await p.locator('#seite').innerText(); const n2=(t2.match(/änderbar|später ändern/g)||[]).length;
   ok(n2===1, 'Assistent Schritt 2: „später änderbar“ genau einmal ('+n2+')');
 
-  // 55: Themenseiten von Marketer
-  const ideen=fs.readdirSync(path.join(__dirname,'..','ideen')).filter(f=>f.endsWith('.html') && f!=='index.html');
+  // 55: Themenseiten von Marketer (Einhorn-Seiten; Piraten, Dino, Ritter seit UNICORN-409 eigene Seiten ohne Erzähler-Wahl)
+  const ideen=fs.readdirSync(path.join(__dirname,'..','ideen')).filter(f=>f.endsWith('.html') && f!=='index.html' && !/^(piraten|dino|ritter)-/.test(f));
   ok(ideen.length===8 && ideen.every(f=>/Die Wahl trefft ihr gleich beim Planen/.test(fs.readFileSync(path.join(__dirname,'..','ideen',f),'utf8'))), 'Themenseiten: neuer Halbsatz zur Erzähler-Wahl ('+ideen.length+')');
   ok(!/iPad/.test(fs.readFileSync(path.join(__dirname,'..','app/landing.html'),'utf8')), 'Landingpage ohne „iPad“');
 

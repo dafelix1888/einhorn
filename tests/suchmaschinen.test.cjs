@@ -20,7 +20,7 @@ for(const s of ['spiel','party','einladung','danke','vorausgeher','bereit','papi
   ok(/<meta name="robots" content="noindex">/.test(fs.readFileSync(path.join(R,'app',s+'.html'),'utf8')), s+' mit noindex im Kopf (auch für GitHub Pages)');
 // Themenseiten von Marketer (UNICORN-24): alle Pfade auf eigene Dateien gibt es, nichts gesperrt
 const ideen=fs.readdirSync(path.join(R,'ideen')).filter(d=>d.endsWith('.html'));
-ok(ideen.length===9, '9 Themenseiten unter /ideen/');
+ok(ideen.length===12, '12 Themenseiten unter /ideen/ (UNICORN-409)');
 ok(!/Disallow:\s*\/ideen/.test(robots), 'robots.txt sperrt /ideen/ nicht');
 const fehlend=[];
 for(const d of ideen){ const h=fs.readFileSync(path.join(R,'ideen',d),'utf8');

@@ -9,7 +9,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   const c=await b.newContext({viewport:{width:390,height:844}});
   await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
   const ideen=require('fs').readdirSync(require('path').join(__dirname,'..','ideen')).filter(d=>d.endsWith('.html')).map(d=>'ideen/'+d);
-  ok(ideen.length===9, 'Themenseiten in ideen/: '+ideen.length+' (erwartet 9)');
+  ok(ideen.length===12, 'Themenseiten in ideen/: '+ideen.length+' (erwartet 12, UNICORN-409)');
   for(const s of ['wichtel/index.html','piraten/index.html','dino/index.html','ritter/index.html','app/landing.html',...ideen]){
     const p=await c.newPage();
     await p.goto(B+'/'+s, {waitUntil:'load'}); await p.waitForTimeout(400);
