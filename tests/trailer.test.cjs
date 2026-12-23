@@ -14,7 +14,7 @@ const S=require(W('app/steckbrief.js')), {daten, NAMEN}=require(W('stimmen/trail
 
 const katalog=J('app/themen/index.json').themen, mit=katalog.filter(t=>t.trailer);
 ok(mit.map(t=>t.id).join(',')==='einhorn', 'Trailer im Katalog: '+mit.map(t=>t.id).join(', '));
-const WEGE=['Ganz digital','Gemischt','Alles kaufen','Auf Papier'];
+const WEGE=['Ganz digital','Alles selbst machen','Gemischt','Alles kaufen','Auf Papier'];
 for(const t of mit){
   const id=t.id, mp4=W('app/'+t.trailer), info=J('app/themen/'+id+'/trailer.json'), d=daten(id);
   ok(fs.existsSync(mp4) && fs.existsSync(W('app/'+t.trailerBild)), id+': Trailer und Vorschaubild liegen da');
