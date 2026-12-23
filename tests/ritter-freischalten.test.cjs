@@ -35,7 +35,7 @@ Object.assign(eintrag, FREIGABE);
   ok(Math.floor(dauer)===FREIGABE.hoerprobeSek, 'Hörprobe lädt und ist '+FREIGABE.hoerprobeSek+' Sekunden lang ('+dauer.toFixed(1)+')');
 
   t=await seite('#/abenteuer/einhorn');
-  ok(/Das Tablet wird zum sprechenden Zauberspiegel: Er erzählt/.test(t) && /21 Sek\./.test(t) && /Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker für \d+ Kinder\./.test(t), 'Einhorn: Detailseite wie bisher');
+  ok(/Das Tablet wird zum sprechenden Zauberspiegel: Er erzählt/.test(t) && /Trailer: Funkel, das Einhorn stellt sich vor/.test(t) && /Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker für \d+ Kinder\./.test(t), 'Einhorn: Detailseite wie bisher');
 
   // Lautstärke je Aufnahme (Effektivwert der lauten Teile), ohne Netz und ohne Guthaben
   const clips=JSON.parse(fs.readFileSync(path.join(R,'stimmen/pakete/ritter-basis.json'),'utf8')).clips;

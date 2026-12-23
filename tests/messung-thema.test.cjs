@@ -33,7 +33,10 @@ const MJS=`(function(){ var s=document.currentScript;
     ok(einmal(await p.ev('party_created'),th), th+': party_created');
     await p.evaluate(()=>localStorage.clear()); await p.goto(B+'#/abenteuer/'+th); await p.waitForTimeout(800); await p.leer();
     await p.locator('#probe:visible,[data-probe]:visible').first().click(); await p.waitForTimeout(200);
-    ok(einmal(await p.ev('hoerprobe_played'),th), th+': hoerprobe_played mit dem Thema der gespielten Hörprobe');
+    // Mit Trailer (UNICORN-357) startet der Knopf den Trailer: trailer_started statt hoerprobe_played
+    const mitTrailer=!!JSON.parse(fs.readFileSync(path.join(__dirname,'..','app/themen/index.json'),'utf8')).themen.find(x=>x.id===th && x.trailer), probeEv=mitTrailer ? 'trailer_started' : 'hoerprobe_played';
+    if(mitTrailer) await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('ev')||'[]').some(x=>x[0]==='trailer_started'), null, {timeout:5000}).catch(()=>{});
+    ok(einmal(await p.ev(probeEv),th), th+': '+probeEv+' mit dem Thema');
     await p.goto(B+'spiel.html?thema='+th); await p.waitForTimeout(800);
     await p.evaluate(()=>document.getElementById('btn-main').click()); await p.waitForTimeout(400);
     const akt=p.direkt.filter(x=>x.name==='activated');

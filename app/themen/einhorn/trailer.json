@@ -1,0 +1,117 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357). Nicht von Hand ändern, neu bauen.",
+ "thema": "einhorn",
+ "sekunden": 43.4,
+ "tafelSekunden": [
+  7.54,
+  5.89,
+  7.92,
+  7.61,
+  8.48,
+  5.96
+ ],
+ "kb": 1634,
+ "tafeln": [
+  {
+   "nr": 1,
+   "name": "Geschichte",
+   "sagt": "Hallo, ich bin Funkel, das Einhorn! Über Nacht ist mein Regenbogen verschwunden, und alle Farben sind durcheinander.",
+   "titel": "Funkels Regenbogen",
+   "text": "Funkels Regenbogen ist verschwunden!"
+  },
+  {
+   "nr": 2,
+   "name": "Ziel",
+   "sagt": "Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück.",
+   "text": "Das Ziel: den Hufspuren folgen und den Regenbogen zurückholen",
+   "chips": [
+    "7 Stationen"
+   ]
+  },
+  {
+   "nr": 3,
+   "name": "So läuft es",
+   "sagt": "Das Tablet wird zum Zauberspiegel. Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht.",
+   "text": "Das Tablet wird zum Zauberspiegel",
+   "chips": [
+    "3 bis 6 Jahre",
+    "etwa 50 Minuten"
+   ],
+   "klein": "Funkel spricht und führt. Lesen müssen die Kinder nicht."
+  },
+  {
+   "nr": 4,
+   "name": "Aufwand",
+   "sagt": "Für euch Große: drei Minuten planen, eine gute halbe Stunde vorbereiten, und am Partytag baut ihr vorher auf.",
+   "kopf": "Für euch Große",
+   "reihen": [
+    {
+     "zahl": "3 Min.",
+     "was": "planen"
+    },
+    {
+     "zahl": "30 bis 40 Min.",
+     "was": "vorbereiten"
+    },
+    {
+     "zahl": "bis 90 Min.",
+     "was": "am Partytag aufbauen"
+    }
+   ],
+   "text": "Planen, vorbereiten, aufbauen",
+   "klein": "Bei „Ganz digital“ gibt es nichts aufzubauen."
+  },
+  {
+   "nr": 5,
+   "name": "Optionen",
+   "sagt": "Beim Material entscheidet ihr: ganz digital, gemischt oder alles kaufen. Es geht auch ganz ohne Tablet, auf Papier.",
+   "kopf": "Ihr entscheidet",
+   "gruppen": [
+    {
+     "name": "Mit Tablet",
+     "wege": [
+      {
+       "id": "digital",
+       "name": "Ganz digital",
+       "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+       "preis": "0 €"
+      },
+      {
+       "id": "gemischt",
+       "name": "Gemischt",
+       "kurz": "Je Station wählen: Kaufen oder Digital.",
+       "preis": "0 bis 163 €"
+      },
+      {
+       "id": "kauf",
+       "name": "Alles kaufen",
+       "kurz": "Alles bestellt. Nichts basteln.",
+       "preis": "163 €"
+      }
+     ]
+    },
+    {
+     "name": "Ohne Tablet",
+     "wege": [
+      {
+       "id": "papier",
+       "name": "Auf Papier",
+       "kurz": "Alles ausdrucken, ohne Tablet spielen.",
+       "preis": ""
+      }
+     ]
+    }
+   ],
+   "text": "4 Wege zur Wahl",
+   "klein": "Material für 12 Kinder, aus dem Steckbrief"
+  },
+  {
+   "nr": 6,
+   "name": "Start",
+   "sagt": "Probiert es aus, kostenlos und ohne Konto!",
+   "preis": "Kostenlos · ohne Konto ausprobieren",
+   "knopf": "Route für eure Straße planen",
+   "adresse": "schatzweg.de"
+  }
+ ]
+}
