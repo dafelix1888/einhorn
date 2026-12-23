@@ -1,4 +1,5 @@
-// Landingpage „Schatzweg“ von Marketer (UNICORN-22): Varianten, Screenshots, sechs Erzähler-Stimmen, Rechtslinks, Funkel.
+// Landingpage „Schatzweg“ von Marketer (UNICORN-22): Screenshots, sechs Erzähler-Stimmen, Rechtslinks, Funkel.
+// Seit MAR-145 nur noch eine Fassung (Überschriften-Test beendet) und der Steckbrief auf dem ersten Bildschirm (HPM-2 A8).
 const { chromium } = require('playwright');
 const B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
@@ -13,33 +14,30 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   ok(pfade.filter(x=>x.endsWith('.webp')).length===3 && pfade.filter(x=>x.endsWith('.mp3')).length===6, 'Seite verweist auf 3 Screenshots und 6 Stimmen');
   for(const x of pfade){ const r=await p.request.get(B+x); ok(r.status()===200 && (await r.body()).length>1000, x+' wird geliefert'); }
   { const r=await p.request.get(B+'landing/2-party.webp'); ok(require('crypto').createHash('sha256').update(await r.body()).digest('hex')==='6b3393391e57c65b2976cc5d045effe23183df8a84f614ed73a7eda8b80b004c', 'Party-Bild ist die Fassung von Marketer (UNICORN-55)'); }
-  for(const v of ['a','b']){
+  for(const v of ['a','b']){   // alte Links mit ?v=b zeigen dieselbe Seite
     await p.goto(B+'landing.html?v='+v); await p.waitForTimeout(500);
-    ok(await p.locator('main:not([hidden])').count()===1, 'Variante '+v+' sichtbar');
+    ok(await p.locator('main').count()===1 && await p.locator('main[data-variant="a"]:not([hidden])').count()===1, '?v='+v+' zeigt die eine Fassung');
   }
-  ok(await p.locator('main:not([hidden]) .funkel-buehne').count()===1, 'Funkel steht über der Hörprobe');
+  ok(await p.locator('main:not([hidden]) .funkel-buehne').count()===1 && await p.locator('.funkel-bild').isHidden(), 'Funkel steht oben, das gezeichnete Bild ist der Bühne gewichen');
   ok(await p.locator('footer a[href="impressum.html"]').count()===1 && await p.locator('footer a[href="datenschutz.html"]').count()===1, 'Impressum und Datenschutz unten');
   ok(/Schatzweg/.test(await p.title()+await p.locator('body').innerText()), 'Name Schatzweg auf der Seite');
   const st=p.locator('main:not([hidden]) [data-figur]').first();
   const figur=await st.getAttribute('data-figur'); await st.scrollIntoViewIfNeeded(); await st.click(); await p.waitForTimeout(200);
   ok((await p.evaluate(()=>__ev)).some(e=>e[0]==='hoerprobe_played' && e[1].figur), 'Erzähler-Stimme meldet hoerprobe_played mit Figur ('+figur+')');
-  // UNICORN-190 (MAR-84): Hinweis auf Wichtel Bommi, Test von Marketer
-  for(const v of ['a','b']){
-    await p.goto(B+'landing.html?v='+v); await p.waitForTimeout(300);
-    const h=p.locator('.neu a');
-    ok(await h.count()===1 && (await h.getAttribute('href')).startsWith('/wichtel/'), 'Variante '+v+': Hinweis auf Wichtel Bommi führt auf /wichtel/');
-    const bb=await h.boundingBox(); ok(bb && bb.y+bb.height<=852, 'Variante '+v+': Hinweis im ersten Bildschirm');
-    ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=393, 'Variante '+v+': kein Seitwärts-Scrollen');
-  }
-  await p.evaluate(()=>{ document.querySelector('.neu a').addEventListener('click',e=>e.preventDefault()); });
-  await p.click('.neu a');
-  ok((await p.evaluate(()=>__ev)).some(e=>e[0]==='cta_clicked' && e[1].ziel==='wichtel'), 'Hinweis meldet cta_clicked mit ziel wichtel');
-  // UNICORN-313 (MAR-121): drei Material-Wege in beiden Varianten, dieselben Namen wie in der App
-  for(const v of ['a','b']){
-    await p.goto(B+'landing.html?v='+v); await p.waitForTimeout(300);
-    const w=p.locator('main:not([hidden]) [data-abschnitt="material-wege"]');
-    ok(await w.count()===1 && (await w.locator('.weg b').allInnerTexts()).join()==='Ganz digital,Gemischt,Alles kaufen' && /je Kind/.test(await w.innerText()), 'Variante '+v+': „Material: drei Wege“ mit Preis je Kind');
-  }
+  // MAR-145 (HPM-2 A8): erster Bildschirm in fester Reihenfolge, kein Hinweis auf ein anderes Abenteuer darüber (MAR-149)
+  await p.goto(B+'landing.html'); await p.waitForTimeout(300);
+  ok(await p.locator('.neu').count()===0, 'kein Hinweis auf ein anderes Abenteuer über der Überschrift');
+  const oben=await p.evaluate(()=>['h1','.held .sub','[data-steckbrief]','[data-hauptknopf]','.held .hoer'].map(s=>{ const e=document.querySelector('main '+s); return e ? e.getBoundingClientRect().top : -1; }));
+  ok(oben.every((y,i)=>y>=0 && (i===0 || y>oben[i-1])), 'Reihenfolge oben: Überschrift, Geschichte, Steckbrief, Hauptknopf, Hörprobe');
+  ok((await p.locator('[data-steckbrief] dt').allInnerTexts()).join()==='Für,Dauer,Aufwand,Kosten', 'Steckbrief mit Für, Dauer, Aufwand, Kosten');
+  ok(/Kostenlos/.test(await p.locator('.held').innerText()), '„Kostenlos“ steht auf dem ersten Bildschirm');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=393, 'kein Seitwärts-Scrollen');
+  await p.evaluate(()=>{ __ev=[]; document.querySelector('[data-hauptknopf]').addEventListener('click',e=>e.preventDefault()); });
+  await p.click('[data-hauptknopf]');
+  ok((await p.evaluate(()=>__ev)).some(e=>e[0]==='cta_clicked' && e[1].ziel==='planer' && e[1].variant==='a'), 'Hauptknopf meldet cta_clicked mit ziel planer und variant a');
+  // UNICORN-313 (MAR-121): drei Material-Wege, dieselben Namen wie in der App
+  { const w=p.locator('main [data-abschnitt="material-wege"]');
+    ok(await w.count()===1 && (await w.locator('.weg b').allInnerTexts()).join()==='Ganz digital,Gemischt,Alles kaufen' && /je Kind/.test(await w.innerText()), '„Material: drei Wege“ mit Preis je Kind'); }
   for(const s of ['einhorn-schatzsuche','schatzsuche-kindergeburtstag']){
     const t=await (await p.request.get(B+'../ideen/'+s+'.html')).text();
     ok(['„Ganz digital“','„Gemischt“','„Alles kaufen“'].every(x=>t.split(x).length>=3), s+': Material-Wege in der Antwort und in den Daten für Google');

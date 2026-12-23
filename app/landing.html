@@ -26,13 +26,28 @@
    Hier keine eigenen Farbwerte, nur Aufbau der Landingpage. */
 body{line-height:1.55}
 main{max-width:720px;margin:0 auto;padding:0 var(--raum-4) 48px}
-.held{padding:56px 0 32px;text-align:center}
-h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 16px;text-wrap:balance}
+/* Erster Bildschirm (MAR-145, HPM-2 A8): Funkel klein, Überschrift, Geschichte in einem Satz, Steckbrief, Hauptknopf.
+   Am Handy (390 × 664) ohne Scrollen. Die Hörprobe ist Nebenknopf darunter. */
+.held{--fb:72px;position:relative;padding:calc(var(--fb) + 8px) 0 32px;text-align:center}
+/* funkel-buehne.js setzt die Bühne vor die Hörprobe. Sie steht hier fest oben, damit beim Laden nichts rückt (E3).
+   Bis das Skript da ist (und ohne Skript) steht an derselben Stelle das gezeichnete Bild. */
+.held .funkel-buehne{position:absolute;top:4px;left:50%;width:var(--fb);margin:0 0 0 calc(var(--fb) / -2)}
+.funkel-bild{position:absolute;top:calc(4px + var(--fb) * .14);left:50%;width:calc(var(--fb) * .72);height:calc(var(--fb) * .72);margin-left:calc(var(--fb) * -.36);object-fit:contain}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 var(--raum-3);text-wrap:balance}
 h2{font-size:22px;margin:40px 0 var(--raum-4)}
-.sub{color:var(--leise);font-size:19px;margin:0 auto var(--raum-5);max-width:36em}
+.sub{color:var(--leise);font-size:16px;line-height:1.5;margin:0 auto 14px;max-width:34em}
+.steck{max-width:460px;margin:0 auto 14px;padding:0 var(--raum-3);background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);text-align:left}
+.steck div{display:grid;grid-template-columns:62px 1fr;column-gap:10px;padding:7px 0;border-top:1px solid var(--linie)}
+.steck div:first-child{border-top:0}
+.steck dt{color:var(--leise);font-size:14px;line-height:1.4}
+.steck dd{margin:0;font-size:15px;line-height:1.4;font-weight:600}
+.steck dd small{display:block;font-weight:400;font-size:13px;line-height:1.4;color:var(--leise)}
 .knopf.cta{padding:12px 28px;line-height:1.45}   /* gleich hoch wie in der App (48 px) */
-.preis{color:var(--leise);font-size:15px;margin-top:var(--raum-3)}
-.probe{margin:0 0 20px}
+.preis{color:var(--leise);font-size:15px;margin:var(--raum-3) 0 0}
+.probe{margin:var(--raum-3) 0 0}
+.held .vorn{margin-top:var(--raum-3)}   /* MAR-150: Einstieg von vorn als Nebenknopf, nur für Begonnene */
+@media (min-width:860px){.held{--fb:112px}.sub{font-size:18px}}
+@media (max-width:379px){.held{--fb:60px}}   /* schmale Handys (360 px): Hauptknopf bleibt ohne Scrollen sichtbar */
 .schritte{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:var(--raum-3)}
 .schritte li{counter-increment:s;margin:0;padding-left:60px;position:relative}
 .schritte li::before{content:counter(s);position:absolute;left:var(--raum-4);top:var(--raum-4);width:30px;height:30px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font-weight:700}
@@ -105,10 +120,6 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 .fuss nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--raum-2) var(--raum-4)}
 .fuss nav a{display:inline-flex;align-items:center;min-height:44px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html.js .zeig,html.js .figur{opacity:1;transform:none}}
-.neu{max-width:720px;margin:12px auto 0;padding:0 16px}
-.neu a{display:flex;align-items:center;gap:10px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:10px 14px;min-height:48px;color:var(--text);text-decoration:none;font-size:15px;line-height:1.35}
-.neu a:hover,.neu a:focus-visible{border-color:var(--akzent)}
-.neu b{color:var(--akzent)}.neu .los{margin-left:auto;white-space:nowrap;font-weight:600}
 /* Material-Wege (MAR-121), Aufbau wie auf /wichtel/ */
 .wege{display:grid;gap:10px}
 .weg{margin:0;padding:14px var(--raum-4);display:flex;justify-content:space-between;gap:var(--raum-4);align-items:center}
@@ -122,19 +133,20 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 <body>
 <!-- Kopfzeile wie in der App (UNICORN-176); rechts statt Konto-Knopf „Meine Party“ (die Landingpage lädt kein Konto) -->
 <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><a class="kopf-konto" href="party.html?thema=einhorn" data-track="cta_clicked" data-ziel="meine_party">Meine Party</a></nav></header>
-<div class="neu"><a href="/wichtel/?utm_source=einhorn-landing&amp;utm_medium=hinweis&amp;utm_campaign=wichtel-start" data-track="cta_clicked" data-ziel="wichtel"><span><b>Neu zur Adventszeit:</b> Wichtel Bommi – 8 Wichtelgeschichten statt 24 Tage Stress</span><span class="los">Ansehen →</span></a></div>
 <main data-variant="a">
   <header class="held" data-abschnitt="oben">
+    <img class="funkel-bild" src="themen/einhorn/figuren/funkel.svg" alt="" width="60" height="60">
     <h1>Eine Schatzsuche, die in eurer Straße spielt</h1>
-    <p class="sub">Für Kinder von 3 bis 6: Funkel, das Einhorn, spricht aus dem Zauberspiegel und führt die Geburtstagsgäste von Station zu Station – mit wenigen Klicks für euer Kind und eure Umgebung eingerichtet, statt einer Box, die überall gleich ist.</p>
+    <p class="sub">Einhorn Funkel vermisst seinen Regenbogen. Die Kinder folgen Hufspuren, lösen Farbrätsel im Zauberspiegel und holen ihn zurück.</p>
+    <dl class="steck" data-steckbrief><div data-zeile="fuer"><dt>Für</dt><dd>3 bis 6 Jahre, 3 bis 30 Kinder<small>zum Kindergeburtstag</small></dd></div><div data-zeile="dauer"><dt>Dauer</dt><dd>etwa 50 Minuten, 7 Stationen</dd></div><div data-zeile="aufwand"><dt>Aufwand</dt><dd>etwa 3 Min. planen<br>30 bis 40 Min. vorbereiten<small>am Partytag bis 90 Min. aufbauen</small></dd></div><div data-zeile="kosten"><dt>Kosten</dt><dd>App kostenlos<br>Material 0 bis 163&nbsp;€<small>für 12 Kinder. Kaufen und basteln müsst ihr nichts.</small></dd></div></dl>
+    <a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked" data-hauptknopf>Route für eure Straße planen</a>
+    <p class="preis">Kostenlos · ohne Konto ausprobieren</p>
     <div class="probe"><button type="button" class="knopf leer mittel hoer" data-src="themen/einhorn/hoerprobe.mp3">▶ Hörprobe anhören</button></div>
-    <a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked">Route für eure Straße planen</a>
-    <p class="preis">Ohne Konto ausprobieren</p>
   </header>
   
   <section data-abschnitt="so-gehts" class="show" style="--n:3">
     <h2>So einfach geht&#x27;s</h2>
-    <div class="show-buehne"><div class="phone"><img src="landing/1-planer.webp" alt="Planer: Route mit sieben Stationen auf einer Karte" data-i="0" class="on" width="390" height="844" decoding="async"><img src="landing/2-party.webp" alt="Party-Übersicht: Regenbogen und sechs Schritte vom Bestellen bis zum Partytag" data-i="1" width="390" height="844" decoding="async" loading="lazy"><img src="landing/3-spiegel.webp" alt="Zauberspiegel mit Funkel dem Einhorn" data-i="2" width="390" height="844" decoding="async" loading="lazy"></div><div class="caps"><div class="cap on" data-i="0"><b>Eure Straße wird zur Schatzkarte</b><span>Adresse eingeben: Schatzweg legt 7 Stationen auf echte Orte in eurer Nähe, etwa Ecken, Bänke und Spielplätze. Jede Station lässt sich mit dem Finger verschieben.</span></div><div class="cap" data-i="1"><b>Party anlegen in einem Rutsch</b><span>Name, Alter, Datum: Daraus entsteht euer Plan in sechs Schritten, vom Bestellen bis zum Partytag. Die Einladung geht als Link raus, und ihr seht, wer kommt.</span></div><div class="cap" data-i="2"><b>Am Partytag führt der Zauberspiegel</b><span>Ein Handy oder Tablet reicht: Funkel spricht aus dem Spiegel und führt die Kinder per GPS von Station zu Station. Lesen müssen sie nicht.</span></div><div class="dots" role="group" aria-label="Bild auswählen"><button type="button" data-i="0" aria-label="Bild 1 von 3" class="on" aria-current="true"></button><button type="button" data-i="1" aria-label="Bild 2 von 3" aria-current="false"></button><button type="button" data-i="2" aria-label="Bild 3 von 3" aria-current="false"></button></div><p class="bild-hinweis">Bilder aus der App mit Beispieldaten</p></div></div>
+    <div class="show-buehne"><div class="phone"><img src="landing/1-planer.webp" alt="Planer: Route mit sieben Stationen auf einer Karte" data-i="0" class="on" width="390" height="844" decoding="async"><img src="landing/2-party.webp" alt="Party-Übersicht: Regenbogen und eure Schritte bis zum Partytag" data-i="1" width="390" height="844" decoding="async" loading="lazy"><img src="landing/3-spiegel.webp" alt="Zauberspiegel mit Funkel dem Einhorn" data-i="2" width="390" height="844" decoding="async" loading="lazy"></div><div class="caps"><div class="cap on" data-i="0"><b>Eure Straße wird zur Schatzkarte</b><span>Adresse eingeben: Schatzweg legt 7 Stationen auf echte Orte in eurer Nähe, etwa Ecken, Bänke und Spielplätze. Jede Station lässt sich mit dem Finger verschieben.</span></div><div class="cap" data-i="1"><b>Party anlegen in einem Rutsch</b><span>Name, Alter, Datum: Daraus entsteht euer Plan mit allen Schritten bis zum Partytag. Die Einladung geht als Link raus, und ihr seht, wer kommt.</span></div><div class="cap" data-i="2"><b>Am Partytag führt der Zauberspiegel</b><span>Ein Handy oder Tablet reicht: Funkel spricht aus dem Spiegel und führt die Kinder per GPS von Station zu Station. Lesen müssen sie nicht.</span></div><div class="dots" role="group" aria-label="Bild auswählen"><button type="button" data-i="0" aria-label="Bild 1 von 3" class="on" aria-current="true"></button><button type="button" data-i="1" aria-label="Bild 2 von 3" aria-current="false"></button><button type="button" data-i="2" aria-label="Bild 3 von 3" aria-current="false"></button></div><p class="bild-hinweis">Bilder aus der App mit Beispieldaten</p></div></div>
     <div class="steps" aria-hidden="true"><div class="step" data-i="0"></div><div class="step" data-i="1"></div><div class="step" data-i="2"></div></div>
   </section>
   
@@ -147,45 +159,38 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
   <section data-abschnitt="was-ihr-bekommt" class="zeig"><h2>Was ihr bekommt</h2><ul class="vorteile"><li>Die Geschichte spielt dort, wo ihr wohnt – nicht auf einer Karte aus der Schachtel.</li><li>Der Zauberspiegel spricht alle Texte. Die Kinder müssen nicht lesen können.</li><li>Bei Regen lässt sich die Geschichte auch zu Hause spielen.</li><li>Der Vorausgeher sieht auf der Karte genau, was wohin kommt.</li></ul></section>
   <section data-abschnitt="vergleich" class="zeig"><h2>Im Vergleich</h2><table><thead><tr><th></th><th>Schatzweg</th><th>Box oder selbst basteln</th></tr></thead><tbody><tr><th scope="row">Wo gespielt wird</th><td>In eurer Umgebung, auf echten Orten</td><td>Box: überall gleich · Selbst basteln: ihr sucht die Orte</td></tr><tr><th scope="row">Vorbereitung</th><td>Wenige Klicks. Material für 12 Kinder: 0 bis etwa 160 €, ihr wählt</td><td>2–3 Abende basteln oder eine Box für 30–50 €</td></tr><tr><th scope="row">Am Partytag</th><td>Der Zauberspiegel erzählt und führt</td><td>Ein Erwachsener liest Rätsel vor</td></tr><tr><th scope="row">Bei Regen</th><td>Auch zu Hause spielbar</td><td>Plan B selbst überlegen</td></tr></tbody></table></section>
   
-  <section data-abschnitt="fragen" class="zeig"><h2>Fragen von Eltern</h2><details class="karte"><summary>Brauche ich ein Konto?</summary><p>Zum Ausprobieren und Planen nicht. Zum Teilen und vor dem Start der Tour meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details><details class="karte"><summary>Brauche ich ein besonderes Gerät?</summary><p>Ein Handy oder Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details><details class="karte"><summary>Klappt das GPS wirklich?</summary><p>Stationen öffnen nur bei sicherem Signal. Sonst fragt der Spiegel, und ein Erwachsener tippt „Wir sind da“.</p></details><details class="karte"><summary>Unsere Kinder können noch nicht lesen.</summary><p>Müssen sie nicht: Der Zauberspiegel spricht alle Texte.</p></details><details class="karte"><summary>Was brauche ich an Material?</summary><p>Das entscheidet ihr. Bei „Ganz digital“ reicht das Tablet oder Handy. Bei „Gemischt“ und „Alles kaufen“ zeigt die App unter „Material besorgen“ alles mit Links. Vieles davon sind Mitgebsel, die ihr zum Geburtstag ohnehin kauft.</p></details><details class="karte"><summary>Muss vorher jemand die Stationen vorbereiten?</summary><p>Bei „Ganz digital“ nicht: Es gibt nichts hinzulegen. Sonst sind drei Erwachsene ideal: zwei bei den Kindern, einer geht als Vorausgeher vor und legt die Dinge hin. Mit weniger Erwachsenen baut ihr vorher selbst auf, die App zeigt euch auf der Karte, was wohin kommt.</p></details><details class="karte"><summary>Wie lange dauert die Schatzsuche?</summary><p>Etwa 50 Minuten plus Heimweg, mit 7 Stationen.</p></details></section>
-  <section data-abschnitt="schluss" class="schluss"><a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked">Route für eure Straße planen</a><p class="preis">Ohne Konto ausprobieren</p></section>
-</main>
-<main data-variant="b" hidden>
-  <header class="held" data-abschnitt="oben">
-    <h1>Fertig geplant statt drei Abende gebastelt</h1>
-    <p class="sub">Eine komplette Schatzsuche für den Kindergeburtstag in eurer Umgebung, in wenigen Klicks geplant. Am Partytag führt Funkel, das Einhorn, aus dem Zauberspiegel die Kinder von Station zu Station.</p>
-    <div class="probe"><button type="button" class="knopf leer mittel hoer" data-src="themen/einhorn/hoerprobe.mp3">▶ Hörprobe anhören</button></div>
-    <a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked">Route für eure Straße planen</a>
-    <p class="preis">Ohne Konto ausprobieren</p>
-  </header>
-  
-  <section data-abschnitt="so-gehts" class="show" style="--n:3">
-    <h2>So einfach geht&#x27;s</h2>
-    <div class="show-buehne"><div class="phone"><img src="landing/1-planer.webp" alt="Planer: Route mit sieben Stationen auf einer Karte" data-i="0" class="on" width="390" height="844" decoding="async"><img src="landing/2-party.webp" alt="Party-Übersicht: Regenbogen und sechs Schritte vom Bestellen bis zum Partytag" data-i="1" width="390" height="844" decoding="async" loading="lazy"><img src="landing/3-spiegel.webp" alt="Zauberspiegel mit Funkel dem Einhorn" data-i="2" width="390" height="844" decoding="async" loading="lazy"></div><div class="caps"><div class="cap on" data-i="0"><b>Eure Straße wird zur Schatzkarte</b><span>Adresse eingeben: Schatzweg legt 7 Stationen auf echte Orte in eurer Nähe, etwa Ecken, Bänke und Spielplätze. Jede Station lässt sich mit dem Finger verschieben.</span></div><div class="cap" data-i="1"><b>Party anlegen in einem Rutsch</b><span>Name, Alter, Datum: Daraus entsteht euer Plan in sechs Schritten, vom Bestellen bis zum Partytag. Die Einladung geht als Link raus, und ihr seht, wer kommt.</span></div><div class="cap" data-i="2"><b>Am Partytag führt der Zauberspiegel</b><span>Ein Handy oder Tablet reicht: Funkel spricht aus dem Spiegel und führt die Kinder per GPS von Station zu Station. Lesen müssen sie nicht.</span></div><div class="dots" role="group" aria-label="Bild auswählen"><button type="button" data-i="0" aria-label="Bild 1 von 3" class="on" aria-current="true"></button><button type="button" data-i="1" aria-label="Bild 2 von 3" aria-current="false"></button><button type="button" data-i="2" aria-label="Bild 3 von 3" aria-current="false"></button></div><p class="bild-hinweis">Bilder aus der App mit Beispieldaten</p></div></div>
-    <div class="steps" aria-hidden="true"><div class="step" data-i="0"></div><div class="step" data-i="1"></div><div class="step" data-i="2"></div></div>
-  </section>
-  
-  <section data-abschnitt="figuren" class="figuren">
-    <h2>Wählt euren Erzähler</h2>
-    <p class="leise">Funkel erzählt die Geschichte. Durch die Stationen begleitet euch eine von sechs Figuren. Hört rein und sucht aus: Die Wahl trefft ihr gleich beim Planen, direkt nach der Route.</p>
-    <ul class="reihe"><li class="figur"><img src="themen/einhorn/figuren/kakapups.svg" alt="" width="120" height="120" loading="lazy"><b>Professor Kakapups</b><span>Pupst und legt ein Häufchen.</span><button type="button" class="knopf leer klein stimme" data-src="landing/stimmen/kakapups.mp3" data-figur="kakapups" aria-label="Stimme von Professor Kakapups anhören">▶ Stimme hören</button></li><li class="figur"><img src="themen/einhorn/figuren/rudi.svg" alt="" width="120" height="120" loading="lazy"><b>Rudi, die ratlose Ratte</b><span>Total verplant, sucht ständig seinen Zettel.</span><button type="button" class="knopf leer klein stimme" data-src="landing/stimmen/rudi.mp3" data-figur="rudi" aria-label="Stimme von Rudi, die ratlose Ratte anhören">▶ Stimme hören</button></li><li class="figur"><img src="themen/einhorn/figuren/alfonso.svg" alt="" width="120" height="120" loading="lazy"><b>Alfonso, die alberne Ameise</b><span>Kichert und albert herum.</span><button type="button" class="knopf leer klein stimme" data-src="landing/stimmen/alfonso.mp3" data-figur="alfonso" aria-label="Stimme von Alfonso, die alberne Ameise anhören">▶ Stimme hören</button></li><li class="figur"><img src="themen/einhorn/figuren/bruno.svg" alt="" width="120" height="120" loading="lazy"><b>Bruno, der brummige Bär</b><span>Brummt, ist aber eigentlich lieb.</span><button type="button" class="knopf leer klein stimme" data-src="landing/stimmen/bruno.mp3" data-figur="bruno" aria-label="Stimme von Bruno, der brummige Bär anhören">▶ Stimme hören</button></li><li class="figur"><img src="themen/einhorn/figuren/charly.svg" alt="" width="120" height="120" loading="lazy"><b>Charly, der coole Clown</b><span>Supercool, hupt mit seiner Tröte.</span><button type="button" class="knopf leer klein stimme" data-src="landing/stimmen/charly.mp3" data-figur="charly" aria-label="Stimme von Charly, der coole Clown anhören">▶ Stimme hören</button></li><li class="figur"><img src="themen/einhorn/figuren/dagobert.svg" alt="" width="120" height="120" loading="lazy"><b>Dagobert, der dusslige Dachs</b><span>Stolpert und bringt alles durcheinander.</span><button type="button" class="knopf leer klein stimme" data-src="landing/stimmen/dagobert.mp3" data-figur="dagobert" aria-label="Stimme von Dagobert, der dusslige Dachs anhören">▶ Stimme hören</button></li></ul>
-  </section>
-  <section data-abschnitt="material-wege" class="zeig"><h2>Material: drei Wege</h2><p class="leise">Ihr entscheidet, wie viel ihr besorgt. Basteln müsst ihr bei keinem Weg.</p><div class="wege"><div class="karte weg"><div><b>Ganz digital</b><span>Nur das Tablet oder Handy. Nichts kaufen, nichts basteln.</span></div><strong><small>für 12 Kinder</small>0 €</strong></div><div class="karte weg"><div><b>Gemischt</b><span>Ihr wählt je Station: Kaufen oder Digital.</span></div><strong><small>für 12 Kinder</small>0 bis 160 €</strong></div><div class="karte weg"><div><b>Alles kaufen</b><span>Haarreifen, Glückssteine, Schatzkiste: fertig bestellt, nichts basteln. Vieles dürfen die Kinder behalten.</span></div><strong><small>für 12 Kinder</small>etwa 160 €<small>rund 14 € je Kind</small></strong></div></div><p class="wege-fuss">Preise ungefähr und ohne Versand, Stand Dezember 2026. „Alles kaufen“ kostet für weniger Kinder gleich viel, ab 13 Kindern mehr. Die App zeigt den Preis für eure Kinderzahl.</p></section>
-  <section data-abschnitt="was-ihr-bekommt" class="zeig"><h2>Was ihr bekommt</h2><ul class="vorteile"><li>Die Geschichte spielt dort, wo ihr wohnt – nicht auf einer Karte aus der Schachtel.</li><li>Der Zauberspiegel spricht alle Texte. Die Kinder müssen nicht lesen können.</li><li>Bei Regen lässt sich die Geschichte auch zu Hause spielen.</li><li>Der Vorausgeher sieht auf der Karte genau, was wohin kommt.</li></ul></section>
-  <section data-abschnitt="vergleich" class="zeig"><h2>Im Vergleich</h2><table><thead><tr><th></th><th>Schatzweg</th><th>Box oder selbst basteln</th></tr></thead><tbody><tr><th scope="row">Wo gespielt wird</th><td>In eurer Umgebung, auf echten Orten</td><td>Box: überall gleich · Selbst basteln: ihr sucht die Orte</td></tr><tr><th scope="row">Vorbereitung</th><td>Wenige Klicks. Material für 12 Kinder: 0 bis etwa 160 €, ihr wählt</td><td>2–3 Abende basteln oder eine Box für 30–50 €</td></tr><tr><th scope="row">Am Partytag</th><td>Der Zauberspiegel erzählt und führt</td><td>Ein Erwachsener liest Rätsel vor</td></tr><tr><th scope="row">Bei Regen</th><td>Auch zu Hause spielbar</td><td>Plan B selbst überlegen</td></tr></tbody></table></section>
-  
-  <section data-abschnitt="fragen" class="zeig"><h2>Fragen von Eltern</h2><details class="karte"><summary>Brauche ich ein Konto?</summary><p>Zum Ausprobieren und Planen nicht. Zum Teilen und vor dem Start der Tour meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details><details class="karte"><summary>Brauche ich ein besonderes Gerät?</summary><p>Ein Handy oder Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details><details class="karte"><summary>Klappt das GPS wirklich?</summary><p>Stationen öffnen nur bei sicherem Signal. Sonst fragt der Spiegel, und ein Erwachsener tippt „Wir sind da“.</p></details><details class="karte"><summary>Unsere Kinder können noch nicht lesen.</summary><p>Müssen sie nicht: Der Zauberspiegel spricht alle Texte.</p></details><details class="karte"><summary>Was brauche ich an Material?</summary><p>Das entscheidet ihr. Bei „Ganz digital“ reicht das Tablet oder Handy. Bei „Gemischt“ und „Alles kaufen“ zeigt die App unter „Material besorgen“ alles mit Links. Vieles davon sind Mitgebsel, die ihr zum Geburtstag ohnehin kauft.</p></details><details class="karte"><summary>Muss vorher jemand die Stationen vorbereiten?</summary><p>Bei „Ganz digital“ nicht: Es gibt nichts hinzulegen. Sonst sind drei Erwachsene ideal: zwei bei den Kindern, einer geht als Vorausgeher vor und legt die Dinge hin. Mit weniger Erwachsenen baut ihr vorher selbst auf, die App zeigt euch auf der Karte, was wohin kommt.</p></details><details class="karte"><summary>Wie lange dauert die Schatzsuche?</summary><p>Etwa 50 Minuten plus Heimweg, mit 7 Stationen.</p></details></section>
-  <section data-abschnitt="schluss" class="schluss"><a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked">Route für eure Straße planen</a><p class="preis">Ohne Konto ausprobieren</p></section>
+  <section data-abschnitt="fragen" class="zeig"><h2>Fragen von Eltern</h2><details class="karte" data-aus="steckbrief"><summary>Was kostet das?</summary><p>Die App ist kostenlos. Fürs Material wählt ihr einen von drei Wegen: „Ganz digital“ kostet 0 €, „Alles kaufen“ etwa 160 € für 12 Kinder, „Gemischt“ liegt dazwischen. Vieles davon sind Mitgebsel, die die Kinder behalten.</p></details><details class="karte" data-aus="steckbrief"><summary>Wie viel Vorbereitung ist das?</summary><p>Planen dauert etwa 3 Minuten. Danach kommen 30 bis 40 Minuten zusammen, verteilt auf die Tage vor der Party: Material besorgen (10 Min.), Gäste einladen (5 Min.), Generalprobe (15 Min.) und Tablet startklar machen (10 Min.). Am Partytag baut ihr vorher auf: draußen bis zu 90 Minuten, drinnen etwa 60. Bei „Ganz digital“ gibt es nichts aufzubauen.</p></details><details class="karte"><summary>Brauche ich ein Konto?</summary><p>Zum Ausprobieren und Planen nicht. Zum Teilen und vor dem Start der Tour meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details><details class="karte"><summary>Brauche ich ein besonderes Gerät?</summary><p>Ein Handy oder Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details><details class="karte"><summary>Klappt das GPS wirklich?</summary><p>Stationen öffnen nur bei sicherem Signal. Sonst fragt der Spiegel, und ein Erwachsener tippt „Wir sind da“.</p></details><details class="karte"><summary>Unsere Kinder können noch nicht lesen.</summary><p>Müssen sie nicht: Der Zauberspiegel spricht alle Texte.</p></details><details class="karte"><summary>Was brauche ich an Material?</summary><p>Das entscheidet ihr. Bei „Ganz digital“ reicht das Tablet oder Handy. Bei „Gemischt“ und „Alles kaufen“ zeigt die App unter „Material besorgen“ alles mit Links. Vieles davon sind Mitgebsel, die ihr zum Geburtstag ohnehin kauft.</p></details><details class="karte"><summary>Muss vorher jemand die Stationen vorbereiten?</summary><p>Bei „Ganz digital“ nicht: Es gibt nichts hinzulegen. Sonst sind drei Erwachsene ideal: zwei bei den Kindern, einer geht als Vorausgeher vor und legt die Dinge hin. Mit weniger Erwachsenen baut ihr vorher selbst auf, die App zeigt euch auf der Karte, was wohin kommt.</p></details><details class="karte"><summary>Wie lange dauert die Schatzsuche?</summary><p>Etwa 50 Minuten plus Heimweg, mit 7 Stationen.</p></details></section>
+  <section data-abschnitt="schluss" class="schluss"><a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked">Route für eure Straße planen</a><p class="preis">Kostenlos · ohne Konto ausprobieren</p></section>
 </main>
 <footer class="fuss"><nav aria-label="Rechtliches"><a href="/app/">Schatzweg</a><a href="/ideen/">Ideen für den Kindergeburtstag</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></footer>
+<script src="weitermachen.js"></script>
 <script>
 (function(){
-  var q=new URLSearchParams(location.search).get('v');
-  var v=(q==='a'||q==='b')?q:(Math.random()<0.5?'a':'b');
-  var main=document.querySelector('main[data-variant="'+v+'"]')||document.querySelector('main');
-  document.querySelectorAll('main').forEach(function(m){ m.hidden=(m!==main); }); v=main.dataset.variant;
+  // Überschriften-Test beendet (MAR-145): Es gibt nur noch Fassung a. „variant“ bleibt an jedem Ereignis, damit
+  // die Auswertung (landing_variants) weiterläuft; ?v= wird nicht mehr ausgewertet.
+  var main=document.querySelector('main'), v=main.dataset.variant||'a';
   function track(name,props){ if(window.marketer) window.marketer.track(name,Object.assign({variant:v},props||{})); }
-  window.addEventListener('DOMContentLoaded',function(){ track('visit',{page:'landing'}); });
+  window.addEventListener('DOMContentLoaded',function(){ track('visit',{page:'landing'});
+    var bild=main.querySelector('.funkel-bild'); if(bild&&main.querySelector('.funkel-buehne')) bild.hidden=true; });
+  /* weiter:anfang (MAR-150, gebaut mit docs/research/mar-150/weiter_bauen.py) */
+  // Weitermachen (HPM-2 A9 Punkt 5): Wer dieses Abenteuer auf diesem Gerät schon begonnen hat, bekommt als Hauptknopf
+  // „Weiter“ mit der Stelle, der Einstieg von vorn steht als Nebenknopf darunter. Ohne Stand bleibt alles, wie es ist.
+  // Die Stelle liefert /app/weitermachen.js (UNICORN-346): Weitermachen.liste() → [{id, text, adresse}], Adresse relativ zu /app/.
+  (function(){
+    var W=window.Weitermachen, knopf=main.querySelector('[data-hauptknopf]'); if(!W||!W.liste||!knopf) return;
+    var vorn=knopf.getAttribute('href'), thema=(/[?&]thema=([a-z0-9-]+)/.exec(vorn)||[])[1], app=vorn.replace(/planer\.html.*$/,''), stand=null;
+    try{ W.liste().forEach(function(x){ if(x.id===thema) stand=x; }); }catch(e){}
+    if(!stand||!stand.adresse) return;
+    var text=String(stand.text||''), stelle=/als Nächstes: Party/.test(text)?'Party anlegen':/^Party geplant/.test(text)?'eure Party':'';
+    var neben=document.createElement('a'); neben.className='knopf leer mittel vorn'; neben.href=vorn; neben.textContent=knopf.textContent;
+    neben.setAttribute('data-track','cta_clicked'); neben.setAttribute('data-ziel','von_vorn');
+    main.querySelectorAll('a.cta[href="'+vorn+'"]').forEach(function(k){   // oben und unten dieselbe Stelle
+      k.textContent='Weiter'+(stelle?': '+stelle:''); k.setAttribute('href',app+stand.adresse); k.setAttribute('data-ziel','weiter'); });
+    var zeile=main.querySelector('.held .preis');
+    if(zeile){ if(text) zeile.textContent=text; zeile.parentNode.insertBefore(neben, zeile.nextSibling); }
+    else knopf.parentNode.insertBefore(neben, knopf.nextSibling);
+  })();
+  /* weiter:ende */
   var laeuft=null;   // immer nur eine Figurenstimme
   main.addEventListener('click',function(e){
     var a=e.target.closest('[data-track]'); if(a) track(a.dataset.track,{label:a.textContent.trim(),ziel:a.dataset.ziel||'planer'});
@@ -201,8 +206,6 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
   });
   var kopf=document.querySelector('.kopfzeile [data-track]');
   if(kopf) kopf.addEventListener('click',function(){ track(kopf.dataset.track,{label:kopf.textContent.trim(),ziel:kopf.dataset.ziel||''}); });
-  var neu=document.querySelector('.neu [data-track]');
-  if(neu) neu.addEventListener('click',function(){ track(neu.dataset.track,{label:'Wichtel Bommi',ziel:neu.dataset.ziel}); });
   main.querySelectorAll('form.wl').forEach(function(f){
     f.addEventListener('submit',function(e){
       e.preventDefault(); var msg=f.querySelector('.wl-meldung'), btn=f.querySelector('button');
