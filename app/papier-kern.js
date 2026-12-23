@@ -4,6 +4,10 @@
 //   Mit {teil:'selbst'}: nur die Vorlagen für „Alles selbst machen“ (papier.json „selbst“, UNICORN-368), Teile aus PapierKern.selbstTeile(papier).
 //                                              sw: Schwarz-Weiß-Druck, Bögen und Bildkarten blass zum Anmalen
 //   PapierKern.teile(papier)                 → [{id, name}] in der Reihenfolge des Drucks
+// Jedes Thema nennt seine Teile in papier.json (UNICORN-366): „teile“ (Reihenfolge, Standard wie beim Einhorn),
+// „figurBild“ (Figur auf Karte und Blättern, sonst zeichen.vorlesen), „ton“ (Farbe der Karten ohne Bogen),
+// „fetzen“ (Schatzkarte in Fetzen und Blatt zum Zusammenlegen), „taler“ (Blatt mit Talern zum Ausschneiden),
+// „karte.stil“ (Grund, Rahmen, Weg und Spur der Schatzkarte), „druckart“ (Satz zur Wahl Farbe oder Schwarz-Weiß).
 //   PapierKern.text(wert, tour, station, ort, sw)  „@feld“ = Feld der Station in tour.json, „@/feld“ = Feld der Tour,
 //                                              {a:…, c:…} = draußen und drinnen, {farbe:…, sw:…} = je Druckart
 //   PapierKern.weg(plan, feld, n)            → Route aus dem Planer, aufs Blatt eingepasst (null: dann die Musterkarte)
@@ -59,6 +63,7 @@
     var B=k.bilder||{}, P=B.PIC||{}, S=B.SPUR||{}, f=k.papier.farben||{}, s='';
     if(anmalen) f=Object.keys(f).reduce(function(o, n){ o[n]=/^--(ink|gold)/.test(n) ? f[n] : blass(f[n], ANMALEN); return o; }, {});
     if(b.svg) s=b.svg;
+    else if(b.datei) s='<svg viewBox="0 0 200 200" role="img" aria-label="'+esc(b.name||'')+'"><image href="'+esc(b.datei)+'" x="0" y="0" width="200" height="200" preserveAspectRatio="xMidYMid meet"'+(anmalen ? ' opacity=".55"' : '')+'/></svg>';
     else if(b.regenbogen) s=regenbogenKlein(k.papier.boegen);
     else if(b.spur && S[b.spur]) s='<svg viewBox="0 0 200 200" role="img" aria-label="Spur">'+String(S[b.spur]).replace('<g>', '<g fill="'+(f['--ink']||INK)+'">')+'</svg>';
     else if(b.pic && typeof P[b.pic]==='function') s=P[b.pic].apply(null, b.arg || (b.farbe ? [b.farbe.indexOf('--')===0 ? 'var('+b.farbe+')' : anmalen ? blass(b.farbe, ANMALEN) : b.farbe] : []));
@@ -80,6 +85,8 @@
     return '#'+[(n>>16)&255, (n>>8)&255, n&255].map(function(c){ var v=Math.round(c+(255-c)*weiss).toString(16); return v.length<2 ? '0'+v : v; }).join('');
   }
 
+  function hauptfigur(k){ var p=k.papier; return bild(p.figurBild || (p.zeichen||{}).vorlesen || {pic:'einhorn'}, k); }   // Hauptfigur auf Karte und Blättern
+
   // Gezeichnete Zeichen (keine Schriftzeichen: Die sehen auf jedem Gerät anders aus)
   function schere(){ return '<g fill="none" stroke="'+LEISE+'" stroke-width="1.7" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 L8.2 15.8 M14.5 14.5 L20 20 M8.2 8.2 L12 12"/></g>'; }
   function schereSvg(klasse){ return '<svg class="pp-schere '+klasse+'" viewBox="0 0 24 24" aria-hidden="true">'+schere()+'</svg>'; }
@@ -95,6 +102,10 @@
   function chip(b){   // Bogen als kleines Bild mit Zahl und Farbwort: Die Farbe steht immer auch als Wort da (Schwarz-Weiß-Druck)
     return '<span class="pp-chip"><svg viewBox="0 0 24 13" aria-hidden="true"><path d="M1.5 12 A10.5 10.5 0 0 1 22.5 12 L17 12 A5 5 0 0 0 7 12Z" fill="'+b.farbe+'" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/></svg><b>'+b.nr+'</b> '+esc(b.wort)+'</span>';
   }
+  function fetzenChip(nr){   // Kartenfetzen als kleines Bild mit Zahl
+    return '<span class="pp-chip"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M1.5 2 L6 1 L9 2.4 L14.5 1.3 L13.6 6 L14.6 11.6 L9.5 11 L5 12 L1.2 11.2 L2 6.5Z" fill="#F3D99A" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/></svg><b>'+nr+'</b></span>';
+  }
+  function fetzenChips(nr){ return (nr||[]).map(fetzenChip).join(''); }
   function chips(nr, papier){ return (nr||[]).map(function(n){ var b=bogen(papier, n); return b ? chip(b) : ''; }).join(''); }
   function zeilen(l, k){
     return '<dl>'+(l||[]).map(function(z){ var t=T(z[1], k); return t ? '<dt>'+esc(z[0])+'</dt><dd>'+esc(t)+'</dd>' : ''; }).join('')+'</dl>';
@@ -116,13 +127,15 @@
     if(b.art==='aufgabe') return vorlesen('aufgabe', 'Aufgabe', t, k);
     if(b.art==='euch') return '<div class="pp-euch">'+marke('Für euch')+zeilen(b.zeilen, k)+'</div>';
     if(b.art==='boegen') return '<div class="pp-euch pp-bg">'+marke('Für euch · Bögen')+'<p><span class="pp-chips">'+chips(b.nr, k.papier)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
+    if(b.art==='fetzen') return '<div class="pp-euch pp-bg">'+marke('Für euch · '+(((k.papier.fetzen||{}).marke)||'Fetzen'))+'<p><span class="pp-chips">'+fetzenChips(b.nr)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
     if(b.art==='bilder') return bilderBlock(b, k);
     return '';
   }
   // Farbe einer Karte: die ihres ersten Bogens, sonst ruhig
   function ton(ps, papier){
+    if(ps.ton) return ps.ton;
     var b=(ps.ablauf||[]).filter(function(x){ return x.art==='boegen' && x.nr && x.nr.length; })[0], f=b ? bogen(papier, b.nr[0]) : null;
-    return f ? f.farbe : LEISE;
+    return f ? f.farbe : (papier.ton || LEISE);
   }
   function blatt(teil, format, partner, innen, o){
     o=o||{};
@@ -186,7 +199,7 @@
     return out;
   }
   function bogenBlaetter(k){
-    var bb=k.papier.bogenBlatt||{}, rb=k.papier.regenbogenBlatt||{}, f=bild({pic:'einhorn'}, k);
+    var bb=k.papier.bogenBlatt||{}, rb=k.papier.regenbogenBlatt||{}, f=hauptfigur(k);
     function figur(){ return f ? f.replace('<svg ', '<svg x="258" y="10" width="28" height="28" ') : ''; }
     function saetze(l){ return (l||[]).map(function(z){ return T(z, k, {}); }); }
     var a=svgBlatt(297, 210, bb.titel||'Bögen', kopfSvg(bb.titel, saetze(bb.unter), 12, 20)+figur()+bogenFlaeche(k, 'bg', k.sw ? 'anmalen' : 'voll')+
@@ -213,15 +226,15 @@
     var S=k.tour.stationen||[], PS=k.papier.stationen||[];
     function li(l){ return (l||[]).map(function(x){ var t=T(x, k, {}).replace('{dauer}', dauer(k.tour, k.ort)); return t ? '<li>'+esc(t)+'</li>' : ''; }).join(''); }
     var reihen=S.map(function(st, i){
-      var ps=PS[i]||{}, nr=[]; (ps.ablauf||[]).forEach(function(b){ if(b.art==='boegen') nr=nr.concat(b.nr||[]); });
+      var ps=PS[i]||{}, nr=[], fz=[]; (ps.ablauf||[]).forEach(function(b){ if(b.art==='boegen') nr=nr.concat(b.nr||[]); if(b.art==='fetzen') fz=fz.concat(b.nr||[]); });
       var ka=(k.papier.karten||[]).filter(function(x){ return x.st===i+1; }).map(function(x){ return x.liste||x.name; }).concat(ps.dazu ? [ps.dazu] : []);
-      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(T(ps.wo, k, st))+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length ? '<span class="pp-chips">'+chips(nr, k.papier)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
+      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(T(ps.wo, k, st))+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length || fz.length ? '<span class="pp-chips">'+chips(nr, k.papier)+fetzenChips(fz)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
     }).join('');
-    var innen='<div class="pp-rand"><header class="pp-kopf"><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div><div class="pp-bild">'+bild({pic:'einhorn'}, k)+'</div></header>'+
+    var innen='<div class="pp-rand"><header class="pp-kopf"><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div><div class="pp-bild">'+hauptfigur(k)+'</div></header>'+
       '<div class="pp-inhalt pp-erw"><p class="pp-gesch">'+esc(e.geschichte||'')+'</p>'+
-      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul><h3>'+esc(e.vorherTitel||'Vorbereiten')+'</h3><ol>'+li(e.vorher)+'</ol></div>'+
+      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul><h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})))+'</h3><ol>'+li(e.vorher)+'</ol></div>'+
       '<div><h3>'+esc(e.amTagTitel||'So läuft es')+'</h3><ul>'+li(e.amTag)+'</ul></div></div>'+
-      '<h3>'+esc(e.blick||'Die Stationen')+'</h3><table class="pp-tab"><thead><tr><th scope="col">Station</th><th scope="col">Wo</th><th scope="col">Karten und Blätter</th><th scope="col">Bögen</th><th scope="col">Lösung</th></tr></thead><tbody>'+reihen+'</tbody></table></div>'+
+      '<h3>'+esc(e.blick||'Die Stationen')+'</h3><table class="pp-tab"><thead><tr><th scope="col">Station</th><th scope="col">Wo</th><th scope="col">Karten und Blätter</th><th scope="col">'+esc(e.spalteTeile||'Bögen')+'</th><th scope="col">Lösung</th></tr></thead><tbody>'+reihen+'</tbody></table></div>'+
       fuss(k, e.titel)+'</div>';
     return [{teil:'erwachsene', quer:false, format:'A4', html:blatt('erwachsene', 'A4', 'A4', innen, {name:e.titel, stil:'--pp-ton:'+LEISE})}];
   }
@@ -299,21 +312,23 @@
     var ka=k.papier.karte; if(!ka) return [];
     var S=k.tour.stationen||[], PS=k.papier.stationen||[], n=S.length, f=FELD, li=LISTE;
     var w=(k.ort!=='c' && weg(k.plan, f, n)) || muster(f, n), frei=!!w.muster, ink=INK, out='';
+    var stil=ka.stil||{}, grund=T(stil.grund, k, {}), rahmen=stil.rahmen||ink, wegFarbe=stil.weg||LINIE, spurFarbe=stil.spur||ink;
     function farbe(i){ return ton(PS[i]||{}, k.papier); }
     // Rahmen und Kopf
-    out+='<rect x="8" y="8" width="281" height="194" rx="5" fill="none" stroke="'+ink+'" stroke-width="1.1"/><rect x="10.2" y="10.2" width="276.6" height="189.6" rx="3.6" fill="none" stroke="'+ink+'" stroke-width=".35"/>';   // 8 mm vom Rand: Das druckt jeder Drucker
+    out+='<rect x="8" y="8" width="281" height="194" rx="5" fill="'+(grund||'none')+'" stroke="'+rahmen+'" stroke-width="1.1"/><rect x="10.2" y="10.2" width="276.6" height="189.6" rx="3.6" fill="none" stroke="'+rahmen+'" stroke-width=".35"/>';   // 8 mm vom Rand: Das druckt jeder Drucker
     out+='<text x="'+f.x+'" y="25" font-family="'+SCHRIFT+'" font-size="12.5" font-weight="800" fill="'+ink+'">'+esc(ka.titel)+'</text>'+
       '<text x="'+f.x+'" y="33.5" font-family="'+SCHRIFT+'" font-size="4.2" fill="'+LEISE+'">'+esc(ka.unter||'')+'</text>';
-    var fig=bild({pic:'einhorn'}, k); if(fig) out+=fig.replace('<svg ', '<svg x="252" y="13" width="30" height="30" ');
+    var fig=hauptfigur(k); if(fig) out+=fig.replace('<svg ', '<svg x="252" y="13" width="30" height="30" ');
     // Heimweg, Wegspur, Hufe und kleine Pfoten
     if(w.heim) out+='<polyline points="'+w.heim.map(function(p){ return p[0]+','+p[1]; }).join(' ')+'" fill="none" stroke="'+LEISE+'" stroke-width=".7" stroke-dasharray=".1 2.4" stroke-linecap="round"/>';
-    out+='<polyline class="pp-wegspur" points="'+w.weg.map(function(p){ return p[0]+','+p[1]; }).join(' ')+'" fill="none" stroke="'+LINIE+'" stroke-width=".9" stroke-dasharray="2.2 2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    out+='<polyline class="pp-wegspur" points="'+w.weg.map(function(p){ return p[0]+','+p[1]; }).join(' ')+'" fill="none" stroke="'+wegFarbe+'" stroke-width=".9" stroke-dasharray="2.2 2.2" stroke-linecap="round" stroke-linejoin="round"/>';
     function nahHalt(p){ return w.stationen.some(function(s){ var dx=s[0]-p[0], dy=s[1]-p[1]; return dx*dx+dy*dy<8.6*8.6; }); }
     var neben=ka.nebenspur && ((k.bilder||{}).SPUR||{})[ka.nebenspur];
     entlang(w.weg, 7.5).forEach(function(p, i){
       if(nahHalt(p)) return;
       var seite=i%2 ? 1.7 : -1.7, q=(p[2]+90)*Math.PI/180, x=r1(p[0]+Math.cos(q)*seite), y=r1(p[1]+Math.sin(q)*seite);
-      out+='<path class="pp-huf" transform="translate('+x+' '+y+') rotate('+r1(p[2])+')" d="M-1.3 -1.2 C1.7 -1.7 1.7 1.7 -1.3 1.2" fill="none" stroke="'+ink+'" stroke-width=".85" stroke-linecap="round"/>';
+      if(stil.tritt==='fuss') out+='<path class="pp-fuss-spur" transform="translate('+x+' '+y+') rotate('+r1(p[2])+')" d="M1.9 0 C1.9 -1 .6 -1.15 -.5 -1.05 C-1.7 -.95 -2 -.45 -2 0 C-2 .45 -1.7 .95 -.5 1.05 C.6 1.15 1.9 1 1.9 0Z" fill="'+spurFarbe+'"/>';   // Fußspur
+      else out+='<path class="pp-huf" transform="translate('+x+' '+y+') rotate('+r1(p[2])+')" d="M-1.3 -1.2 C1.7 -1.7 1.7 1.7 -1.3 1.2" fill="none" stroke="'+ink+'" stroke-width=".85" stroke-linecap="round"/>';
       if(neben && i%3===1){ var px=r1(p[0]+Math.cos(q)*5.4), py=r1(p[1]+Math.sin(q)*5.4);
         out+='<g class="pp-pfote" transform="translate('+px+' '+py+') rotate('+r1(p[2]+90)+') scale(.025) translate(-100 -110)" fill="'+LEISE+'">'+String(neben).replace(/^<g>|<\/g>$/g, '')+'</g>'; }
     });
@@ -374,17 +389,63 @@
     return (s.blaetter||[]).map(function(v){ return {id:'selbst-'+v.id, name:v.name||v.titel}; }).concat((papier||{}).boegen ? [{id:'boegen', name:'Bögen und Regenbogen-Blatt'}] : []);
   }
 
+  // ---------- Kartenfetzen: die Schatzkarte zum Zerschneiden und ein Blatt zum Zusammenlegen (hochkant) ----------
+  // papier.json „fetzen“: {name, titel, unter, bild (A4 hochkant, viewBox 0 0 210 297), reihen: [2, 3, 2], zusammen: {titel, unter}}
+  // Die Fetzen sind von links oben nach rechts unten gezählt, die Zahl steht klein in der Ecke. Das X liegt im letzten Fetzen.
+  var RAHMEN={x:8, y:8, b:194, h:281};
+  function fetzenFelder(reihen){
+    var R=RAHMEN, out=[], nr=0;
+    reihen.forEach(function(sp, r){ var h=R.h/reihen.length; for(var c=0;c<sp;c++){ nr++; out.push({nr:nr, x:r1(R.x+c*R.b/sp), y:r1(R.y+r*h), b:r1(R.b/sp), h:r1(h)}); } });
+    return out;
+  }
+  function fetzenBlaetter(k){
+    var z=k.papier.fetzen; if(!z) return [];
+    var felder=fetzenFelder(z.reihen||[2, 3, 2]), R=RAHMEN, lin='', zahlen='', platz='';
+    felder.forEach(function(f){
+      if(f.x>R.x+0.5) lin+='<path d="M'+f.x+' '+f.y+' V'+r1(f.y+f.h)+'"/>';
+      if(f.y>R.y+0.5 && f.x<R.x+0.5) lin+='<path d="M'+R.x+' '+f.y+' H'+(R.x+R.b)+'"/>';
+      zahlen+='<g class="pp-fetzen" data-nr="'+f.nr+'"><circle cx="'+r1(f.x+6.5)+'" cy="'+r1(f.y+6.5)+'" r="3.8" fill="#fff" stroke="'+INK+'" stroke-width=".4"/><text x="'+r1(f.x+6.5)+'" y="'+r1(f.y+7.9)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="4" font-weight="800" fill="'+INK+'">'+f.nr+'</text></g>';
+      platz+='<g class="pp-platz-fetzen" data-nr="'+f.nr+'"><rect x="'+r1(f.x+1.5)+'" y="'+r1(f.y+1.5)+'" width="'+r1(f.b-3)+'" height="'+r1(f.h-3)+'" rx="2.5" fill="none" stroke="'+LEISE+'" stroke-width=".5" stroke-dasharray="1.6 1.4"/>'+
+        '<text x="'+r1(f.x+f.b/2)+'" y="'+r1(f.y+f.h/2+9)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="26" font-weight="800" fill="'+LINIE+'">'+f.nr+'</text></g>';
+    });
+    var karteBild=bild(z.bild, k, k.sw).replace('<svg ', '<svg x="0" y="0" width="210" height="297" ');
+    var a=svgBlatt(210, 297, z.titel||'Schatzkarte in Fetzen', karteBild+'<g fill="none" stroke="#6B6B6B" stroke-width=".6" stroke-dasharray="3 2.5">'+lin+'</g>'+zahlen+
+      '<g transform="translate(2.2 '+r1(R.y+R.h/(z.reihen||[2,3,2]).length-3.6)+') scale(.3)">'+schere()+'</g>');
+    var zs=z.zusammen||{}, fig=hauptfigur(k);
+    var c=svgBlatt(210, 297, zs.titel||'Blatt zum Zusammenlegen', '<rect x="'+R.x+'" y="'+R.y+'" width="'+R.b+'" height="'+R.h+'" rx="5" fill="none" stroke="'+INK+'" stroke-width=".8"/>'+platz+
+      kopfSvg(zs.titel, (zs.unter||[]).map(function(t){ return T(t, k, {}); }), 14, 22)+(fig ? fig.replace('<svg ', '<svg x="176" y="12" width="22" height="22" ') : ''));
+    return [{teil:'fetzen', quer:false, format:'A4', html:blatt('fetzen', 'A4', 'A4', a, {name:z.titel})}, {teil:'fetzen', quer:false, format:'A4', html:blatt('fetzen', 'A4', 'A4', c, {name:zs.titel})}];
+  }
+
+  // ---------- Taler zum Ausschneiden (hochkant): 6 × 6, genug für 30 Kinder und eine Figur ----------
+  // papier.json „taler“: {name, titel, unter, farbe, rand, zeichen (SVG-Pfad im Feld 0 0 20 20)}
+  function talerBlatt(k){
+    var t=k.papier.taler; if(!t) return [];
+    var farbe=k.sw ? '#fff' : (t.farbe||'#F2B90F'), rand=k.sw ? INK : (t.rand||'#B8862B'), zeichen=t.zeichen||'', out='', r=13.2, n=0;
+    for(var y=0;y<6;y++) for(var x=0;x<6;x++){ var cx=r1(20+x*34), cy=r1(64+y*35.5); n++;
+      out+='<g class="pp-taler"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+farbe+'" stroke="'+rand+'" stroke-width=".7"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r1(r-2.4)+'" fill="none" stroke="'+rand+'" stroke-width=".4" stroke-dasharray=".1 1.2" stroke-linecap="round"/>'+
+        (zeichen ? '<path transform="translate('+r1(cx-7)+' '+r1(cy-7)+') scale(.7)" d="'+zeichen+'" fill="none" stroke="'+rand+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' : '')+'</g>'; }
+    var fig=hauptfigur(k);
+    var innen=svgBlatt(210, 297, t.titel||'Taler', kopfSvg(t.titel, (t.unter||[]).map(function(z){ return T(z, k, {}); }), 14, 22)+(fig ? fig.replace('<svg ', '<svg x="176" y="12" width="22" height="22" ') : '')+out+
+      '<g transform="translate(5.5 '+r1(64-r-1)+') scale(.3)">'+schere()+'</g>');
+    return [{teil:'taler', quer:false, format:'A4', anzahl:n, html:blatt('taler', 'A4', 'A4', innen, {name:t.titel})}];
+  }
+
   // ---------- Alles zusammen ----------
+  var STANDARD=['erwachsene', 'schatzkarte', 'stationen', 'bildkarten', 'boegen', 'malblatt'];
+  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt};
   function teile(papier){
-    var m=(papier||{}).malblatt;
-    return [{id:'erwachsene', name:((papier||{}).erwachsene||{}).titel||'Blatt für Erwachsene'}, {id:'schatzkarte', name:'Schatzkarte'}, {id:'stationen', name:'Stationskarten'},
-      {id:'bildkarten', name:'Bildkarten'}, {id:'boegen', name:'Bögen und Regenbogen-Blatt'}].concat(m ? [{id:'malblatt', name:m.name||m.titel}] : []);
+    var p=papier||{}, m=p.malblatt;
+    var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:'Schatzkarte', stationen:'Stationskarten', bildkarten:'Bildkarten',
+      boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name};
+    return (p.teile||STANDARD).filter(function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler); })
+      .map(function(id){ return {id:id, name:name[id]||id}; });
   }
   function blaetter(tour, papier, opt){
     opt=opt||{};
     var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}};
     if(opt.teil==='selbst') return ((papier.selbst||{}).blaetter||[]).map(function(v){ return vorlageBlatt(v, k); }).concat(bogenBlaetter(k));   // „Zum Selbermachen“ (UNICORN-368)
-    return [].concat(erwachsene(k), schatzkarte(k), stationen(k), bildkarten(k), bogenBlaetter(k), malblatt(k));
+    return teile(papier).reduce(function(l, t){ return l.concat(BAU[t.id](k)); }, []);
   }
   // Gedruckter Text eines Blatts, ohne Auszeichnung (für die Prüfung: kein Tablet-Wort auf Papier)
   function klartext(html){ return String(html).replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }

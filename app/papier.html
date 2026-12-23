@@ -214,7 +214,8 @@
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-druck]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-druck')==='sw')===sw ? 'true' : 'false'); });
-    $('pp-druckart').textContent=sw ? 'Bögen und Bildkarten kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht immer dabei.' : 'Die Farben sind gedruckt. Ihr schneidet nur noch aus.';
+    var da=papier.druckart||{};   // Satz je Thema (papier.json „druckart“), sonst wie beim Einhorn
+    $('pp-druckart').textContent=sw ? (da.sw||'Bögen und Bildkarten kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht immer dabei.') : (da.farbe||'Die Farben sind gedruckt. Ihr schneidet nur noch aus.');
     var karte=blaetter.filter(function(b){ return b.teil==='schatzkarte'; })[0], route=!!karte && karte.art==='route';
     $('pp-route').textContent=ort==='c' ? 'Auf der Schatzkarte tragt ihr eure Räume selbst ein.'
       : route ? 'Die Schatzkarte zeigt eure Route aus dem Planer, ohne Straßennamen.'

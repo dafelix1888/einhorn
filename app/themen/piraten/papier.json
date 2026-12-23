@@ -1,0 +1,718 @@
+{
+ "format": 1,
+ "hinweis": "Schatzsuche auf Papier für Käpt’n Kringels Schatz (UNICORN-366). Aufbau wie themen/einhorn/papier.json: „@say“ holt das Feld der Station aus tour.json, „@/…“ ein Feld der ganzen Tour, {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß. Eigene Sätze stehen nur dort, wo das Spiel das Fernrohr braucht (antippen, ins Fernrohr schauen). Die Lösung bleibt dieselbe. Fortschritt auf Papier: die Schatzkarte in sieben Fetzen.",
+ "name": "Schatzsuche auf Papier",
+ "titel": "Käpt’n Kringels Schatz auf Papier",
+ "kurz": "Ohne Tablet: Ihr lest vor, die Kinder lösen dieselben Rätsel wie mit Kringels Fernrohr.",
+ "figur": "Käpt’n Kringel",
+ "teile": [
+  "erwachsene",
+  "schatzkarte",
+  "stationen",
+  "bildkarten",
+  "fetzen",
+  "taler"
+ ],
+ "zeichen": {
+  "vorlesen": {
+   "datei": "themen/piraten/figuren/kringel.webp",
+   "name": "Käpt’n Kringel"
+  },
+  "aufgabe": {
+   "pic": "anker"
+  }
+ },
+ "ton": "#0E7490",
+ "druckart": {
+  "farbe": "Die Farben sind gedruckt. Ihr schneidet nur noch aus.",
+  "sw": "Fetzen und Taler kommen blass aufs Papier. Die Taler malt ihr vorher gelb an."
+ },
+ "farben": {
+  "--ink": "#241A3D",
+  "--ink-x": "#DC2626",
+  "--pergament": "#FBF1D9",
+  "--rand": "#B4823F",
+  "--meer": "#7DB7D8",
+  "--sand": "#F3D99A",
+  "--holz": "#7A4B1E",
+  "--palme": "#3A9D4B",
+  "--fels": "#9AA5B1",
+  "--fels-rand": "#5C6773"
+ },
+ "karte": {
+  "titel": "Kringels Schatzkarte",
+  "unter": "Folgt den Fußspuren von Station zu Station. Am Kreuz liegt der Schatz.",
+  "liste": "Eure Stationen",
+  "platz": "Euer Platz:",
+  "start": "Start",
+  "ziel": "Ziel",
+  "heimweg": "Gepunktet: der Heimweg",
+  "stil": {
+   "grund": {
+    "farbe": "#FBF1D9",
+    "sw": ""
+   },
+   "rahmen": "#B4823F",
+   "weg": "#C9A46A",
+   "spur": "#7A4B1E",
+   "tritt": "fuss"
+  }
+ },
+ "fetzen": {
+  "name": "Karte in 7 Fetzen und Blatt zum Zusammenlegen",
+  "titel": "Kringels Karte in sieben Fetzen",
+  "marke": "Fetzen",
+  "reihen": [
+   2,
+   3,
+   2
+  ],
+  "bild": {
+   "svg": "<svg viewBox='0 0 210 297' role='img' aria-label='Schatzkarte mit Insel, Weg und X'><rect x='8' y='8' width='194' height='281' rx='6' fill='var(--pergament)' stroke='var(--rand)' stroke-width='1.6'/><g fill='none' stroke='var(--meer)' stroke-width='1.2' stroke-linecap='round'><path d='M18 30 q5 -4 10 0 t10 0'/><path d='M160 40 q5 -4 10 0 t10 0'/><path d='M20 240 q5 -4 10 0 t10 0'/><path d='M170 150 q5 -4 10 0 t10 0'/><path d='M150 270 q5 -4 10 0 t10 0'/><path d='M60 22 q5 -4 10 0 t10 0'/></g><path d='M40 60 C70 30 140 36 168 62 C192 86 184 130 176 160 C170 200 186 236 160 262 C130 286 70 280 44 256 C22 234 34 196 30 160 C26 120 18 86 40 60Z' fill='var(--sand)' stroke='var(--rand)' stroke-width='1.4'/><g stroke='var(--holz)' stroke-width='2.4' stroke-linecap='round' fill='none'><path d='M62 92 q-2 -16 4 -28'/><path d='M150 210 q2 -14 -2 -26'/></g><g fill='var(--palme)'><path d='M66 64 q-14 -4 -20 6 q10 -2 20 -6Z'/><path d='M66 64 q12 -8 20 0 q-10 0 -20 0Z'/><path d='M66 64 q-4 -12 4 -18 q0 10 -4 18Z'/><path d='M148 184 q-14 -4 -20 6 q10 -2 20 -6Z'/><path d='M148 184 q12 -8 20 0 q-10 0 -20 0Z'/><path d='M148 184 q-4 -12 4 -18 q0 10 -4 18Z'/></g><g fill='var(--fels)' stroke='var(--fels-rand)' stroke-width='1'><path d='M118 122 l8 -10 l8 4 l4 10 z'/><path d='M132 128 l6 -7 l7 3 l2 6 z'/></g><g fill='var(--palme)' opacity='.85'><circle cx='58' cy='170' r='7'/><circle cx='68' cy='176' r='6'/><circle cx='52' cy='180' r='5'/></g><path d='M44 40 C70 50 80 74 96 84 S140 70 150 96 S100 140 70 140 S40 176 60 200 S110 214 120 236 S150 262 166 252' fill='none' stroke='var(--holz)' stroke-width='2.2' stroke-dasharray='5 4' stroke-linecap='round'/><path d='M164 242 L180 258 M180 242 L164 258' stroke='var(--ink-x)' stroke-width='4.5' stroke-linecap='round'/><g transform='translate(176 32)'><circle r='12' fill='#fff' stroke='var(--rand)' stroke-width='1.2'/><path d='M0 -10 L3 0 L0 10 L-3 0Z' fill='var(--ink)'/><path d='M0 -10 L3 0 L-3 0Z' fill='var(--ink-x)'/></g></svg>"
+  },
+  "zusammen": {
+   "titel": "Hier wird die Karte wieder ganz",
+   "unter": [
+    "Legt jeden Fetzen auf seine Zahl."
+   ]
+  }
+ },
+ "taler": {
+  "name": "Goldtaler",
+  "titel": "Kringels Goldtaler",
+  "farbe": "#F2B90F",
+  "rand": "#B8862B",
+  "zeichen": "M8.6 3.2 A1.4 1.4 0 1 0 11.4 3.2 A1.4 1.4 0 1 0 8.6 3.2 M10 4.6 V17 M6.5 7.5 H13.5 M3.5 12 C4.5 15.5 7.3 17 10 17 C12.7 17 15.5 15.5 16.5 12",
+  "unter": [
+   "Schneidet die Taler aus: einer für jedes Kind und einer für Kniffel.",
+   "36 Taler reichen für bis zu 30 Kinder.",
+   {
+    "farbe": "",
+    "sw": "Malt die Taler vorher gelb an."
+   }
+  ]
+ },
+ "karten": [
+  {
+   "id": "flasche",
+   "st": 1,
+   "name": "Flaschenpost",
+   "bild": {
+    "pic": "flasche"
+   }
+  },
+  {
+   "id": "anker",
+   "st": 3,
+   "name": "Anker",
+   "bild": {
+    "pic": "anker"
+   }
+  },
+  {
+   "id": "fisch",
+   "st": 3,
+   "name": "Fisch",
+   "bild": {
+    "pic": "fisch"
+   }
+  },
+  {
+   "id": "krone",
+   "st": 3,
+   "name": "Krone",
+   "bild": {
+    "pic": "krone"
+   }
+  },
+  {
+   "id": "schild-krone",
+   "st": 3,
+   "name": "Schild",
+   "liste": "Schild mit Krone",
+   "bild": {
+    "pic": "krone"
+   }
+  },
+  {
+   "id": "spuren",
+   "st": 4,
+   "name": "Spuren",
+   "bild": {
+    "pic": "spuren"
+   }
+  },
+  {
+   "id": "moewe",
+   "st": 4,
+   "name": "Möwe",
+   "bild": {
+    "pic": "moewe"
+   }
+  },
+  {
+   "id": "papagei",
+   "st": 4,
+   "name": "Papagei",
+   "bild": {
+    "pic": "papagei"
+   }
+  },
+  {
+   "id": "flossi",
+   "st": 4,
+   "name": "Fisch Flossi",
+   "bild": {
+    "pic": "flossi"
+   }
+  },
+  {
+   "id": "kugel",
+   "st": 5,
+   "name": "Kanone",
+   "bild": {
+    "pic": "kugel"
+   }
+  },
+  {
+   "id": "krabbe",
+   "st": 6,
+   "name": "Krabbe",
+   "bild": {
+    "pic": "krabbe"
+   }
+  },
+  {
+   "id": "kniffel",
+   "st": 7,
+   "name": "Kniffel",
+   "bild": {
+    "pic": "kniffel"
+   }
+  }
+ ],
+ "stationen": [
+  {
+   "wo": {
+    "a": "An der Haustür",
+    "c": "Wo sich alle treffen"
+   },
+   "bild": {
+    "pic": "flasche"
+   },
+   "loesung": "",
+   "dazu": "Schatzkarte",
+   "bereit": [
+    [
+     "Karten",
+     "Schatzkarte und Bildkarte „Flaschenpost“"
+    ],
+    [
+     "Fetzen",
+     "1, zusammengerollt in der Flasche"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Alle Kinder sammeln. Legt die Flaschenpost hin, daneben die Bildkarte."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say2"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Macht die Prüfung vor. Wer „Arrr!“ ruft, hat bestanden."
+      ]
+     ]
+    },
+    {
+     "art": "fetzen",
+     "nr": [
+      1
+     ],
+     "text": "Ein Kind öffnet die Flaschenpost und rollt Fetzen 1 auf. Ein anderes Kind trägt ab jetzt die Fetzen.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Ein Kind bekommt die Schatzkarte."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "Ein Stück von meiner Schatzkarte! Sammelt alle sieben Fetzen, dann finden wir meinen Schatz."
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@digital.a.wo",
+    "c": "@/varianten.c.st.1.wo"
+   },
+   "bild": {
+    "pic": "planke"
+   },
+   "loesung": "",
+   "weg": "@digital.seek",
+   "bereit": [
+    [
+     "Fetzen",
+     "2, am Ende der Linie"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Planke",
+       {
+        "a": "Eine Linie, die es am Boden schon gibt: eine Fuge im Pflaster oder eine Kante am Weg.",
+        "c": "Eine Linie, die es am Boden schon gibt: eine Kante im Teppich oder ein Schal."
+       }
+      ],
+      [
+       "Tun",
+       "Alle balancieren nacheinander, die Arme zur Seite."
+      ]
+     ]
+    },
+    {
+     "art": "fetzen",
+     "nr": [
+      2
+     ],
+     "text": "Am Ende der Linie liegt Fetzen 2.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn alle drüben sind."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.2.wo"
+   },
+   "bild": {
+    "pic": "krone"
+   },
+   "loesung": "Die Krone",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karten",
+     "Anker, Fisch und Krone"
+    ],
+    [
+     "Schild",
+     {
+      "a": "Das Schild mit der Krone hängt an einem Baum in der Nähe, dahinter Fetzen 3.",
+      "c": "Das Schild mit der Krone hängt an einer Tür, dahinter Fetzen 3."
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "Ich zeige euch ein Zeichen, aber nur ganz kurz. Dann kommt der Nebel! Schaut genau hin und merkt es euch gut."
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Haltet die Karte „Krone“ hoch und zählt laut bis drei. Dann weg damit."
+      ],
+      [
+       "Dann",
+       "Mischt die Karten Anker, Fisch und Krone und legt alle drei hin."
+      ]
+     ]
+    },
+    {
+     "art": "aufgabe",
+     "text": "Der Nebel ist da! Welches Zeichen habt ihr gesehen? Zeigt darauf!"
+    },
+    {
+     "art": "bilder",
+     "zeilen": [
+      {
+       "karte": "anker",
+       "nein": "@optionen.0.nein"
+      },
+      {
+       "karte": "fisch",
+       "nein": "@optionen.1.nein"
+      },
+      {
+       "karte": "krone",
+       "richtig": true
+      }
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@after"
+    },
+    {
+     "art": "fetzen",
+     "nr": [
+      3
+     ],
+     "text": "Die Kinder suchen das Schild mit der Krone. Dahinter liegt Fetzen 3.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn Fetzen 3 gefunden ist."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.3.wo"
+   },
+   "bild": {
+    "pic": "spuren"
+   },
+   "loesung": "Keiner von denen",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karten",
+     "Spuren, Möwe, Papagei, Fisch Flossi"
+    ],
+    [
+     "Fetzen",
+     {
+      "a": "4, an der nächsten Ecke",
+      "c": "4, in der nächsten Ecke"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Zeigen",
+       "Legt die Karte „Spuren“ auf den Boden, bevor die Kinder da sind."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "Drei Verdächtige! Die Möwe, der Papagei, der Fisch. Wer hat Scheren, die schnipp-schnapp machen? Wer läuft seitwärts? Zeigt auf jeden einmal!"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Dann",
+       "Legt die drei Karten hin. Zeigt ein Kind auf eine, lest vor, warum sie es nicht war."
+      ]
+     ]
+    },
+    {
+     "art": "bilder",
+     "zeilen": [
+      {
+       "karte": "moewe",
+       "nein": "@optionen.0.nein"
+      },
+      {
+       "karte": "papagei",
+       "nein": "@optionen.1.nein"
+      },
+      {
+       "karte": "flossi",
+       "nein": "@optionen.2.nein"
+      }
+     ]
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Lösung",
+       "Sind alle drei gezeigt, rufen alle: „Keiner von denen!“"
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@after"
+    },
+    {
+     "art": "fetzen",
+     "nr": [
+      4
+     ],
+     "text": "An der nächsten Ecke liegt Fetzen 4.",
+     "zeilen": [
+      [
+       "Weiter",
+       "Wenn alle seitwärts angekommen sind."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.4.wo"
+   },
+   "bild": {
+    "pic": "kugel"
+   },
+   "loesung": "Sieben Treffer",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karte",
+     "Kanone, darunter Fetzen 5"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "@digital.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Alle werfen zusammen. Zählt laut mit: Bumm, eins! Bumm, zwei! Bis sieben."
+      ]
+     ]
+    },
+    {
+     "art": "fetzen",
+     "nr": [
+      5
+     ],
+     "text": "Nach dem siebten Bumm dreht ein Kind die Karte „Kanone“ um. Darunter liegt Fetzen 5."
+    }
+   ]
+  },
+  {
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.5.wo"
+   },
+   "bild": {
+    "pic": "krabbe"
+   },
+   "loesung": "",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karte",
+     "Krabbe, daneben Fetzen 6"
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "@say"
+    },
+    {
+     "art": "aufgabe",
+     "text": "Schleicht auf Zehenspitzen zur Krabbe. Psst! Wer holt den Fetzen, ohne sie zu wecken?"
+    },
+    {
+     "art": "fetzen",
+     "nr": [
+      6
+     ],
+     "text": "Ein Kind nimmt Fetzen 6 ganz leise. Danach dürfen alle laut sein."
+    },
+    {
+     "art": "vorlesen",
+     "text": "@say2"
+    }
+   ]
+  },
+  {
+   "titel": "@name",
+   "wo": {
+    "a": "@wo",
+    "c": "@/varianten.c.st.6.wo"
+   },
+   "bild": {
+    "pic": "kniffel"
+   },
+   "loesung": "Kniffel",
+   "weg": "@seek",
+   "bereit": [
+    [
+     "Karten",
+     "Kniffel, darunter Fetzen 7. Dazu das Blatt zum Zusammenlegen."
+    ],
+    [
+     "Schatz",
+     {
+      "a": "Die Goldtaler in einem Beutel oder einer Dose, im Laub oder unter einer Decke versteckt",
+      "c": "Die Goldtaler in einem Beutel oder einer Dose, unter einer Decke versteckt"
+     }
+    ]
+   ],
+   "ablauf": [
+    {
+     "art": "vorlesen",
+     "text": "Potz Kringel, da sitzt die Krabbe! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?"
+    },
+    {
+     "art": "fetzen",
+     "nr": [
+      7
+     ],
+     "text": "Rufen die Kinder „Ja!“, gibt Kniffel Fetzen 7 her."
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.1.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Legt das Blatt zum Zusammenlegen hin. Jeder Fetzen kommt auf seine Zahl."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.2.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Schatz",
+       "Die Kinder suchen und graben, bis sie die Goldtaler finden."
+      ]
+     ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@/texte.ende"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Taler",
+       "Jedes Kind bekommt einen Taler, einer ist für Kniffel."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "schluss": {
+  "titel": "Zum Schluss",
+  "wo": {
+   "a": "Auf dem Heimweg",
+   "c": "Zum Abschied"
+  },
+  "bild": {
+   "pic": "anker"
+  },
+  "ablauf": [
+   {
+    "art": "vorlesen",
+    "nur": "a",
+    "text": "@/texte.heim"
+   },
+   {
+    "art": "euch",
+    "nur": "a",
+    "zeilen": [
+     [
+      "Zu Hause",
+      "Den letzten Satz lest ihr an der Haustür vor."
+     ]
+    ]
+   },
+   {
+    "art": "vorlesen",
+    "text": "@/texte.heim2"
+   }
+  ]
+ },
+ "erwachsene": {
+  "titel": "Blatt für Erwachsene",
+  "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer die Karte zerschnippelt hat.",
+  "geschichte": "Käpt’n Kringel weiß nicht mehr, wo sein Schatz liegt, und seine Schatzkarte ist in sieben Fetzen zerschnippelt. Die Kinder folgen den Fußspuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln die Fetzen ein. Am Ende finden sie die kleine Krabbe Kniffel. Sie wollte nur mitspielen und darf in die Mannschaft. Die Karte ist wieder ganz, und das X zeigt auf die Goldtaler.",
+  "braucht": [
+   "Alle Blätter, gedruckt auf A4. Für Fetzen und Taler ist dickes Papier schöner.",
+   "Schere und ein Gummiband",
+   "Eine leere Plastikflasche für die Flaschenpost",
+   "Einen Beutel oder eine Dose für die Taler",
+   {
+    "farbe": "",
+    "sw": "Gelbe Buntstifte für die Taler"
+   }
+  ],
+  "minuten": {
+   "farbe": "25",
+   "sw": "40"
+  },
+  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
+  "vorher": [
+   "Die Karte in sieben Fetzen an den gestrichelten Linien schneiden. Die kleine Zahl sagt, welcher Fetzen es ist.",
+   "Die Bildkarten auseinanderschneiden, dann die Taler.",
+   {
+    "farbe": "",
+    "sw": "Malt die Taler gelb an. Wer mag, malt auch die Fetzen bunt."
+   },
+   "Fetzen 1 zusammenrollen, mit dem Gummiband umwickeln und in die Flasche stecken.",
+   "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Fetzen.",
+   {
+    "a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.",
+    "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."
+   }
+  ],
+  "amTagTitel": "So läuft es",
+  "amTag": [
+   "Einer liest vor: alles, was bei „Käpt’n Kringel sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
+   {
+    "a": "Die Fetzen liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt. Ein Stein hilft gegen Wind.",
+    "c": "Die Fetzen liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
+   },
+   "Das Schild mit der Krone hängt an Station 3. Die Karte „Kanone“ liegt an Station 5 auf Fetzen 5.",
+   "An der letzten Station sitzt Kniffel auf Fetzen 7. Die Taler sind in der Nähe versteckt.",
+   "Dauer: {dauer}."
+  ],
+  "blick": "Die Stationen",
+  "spalteTeile": "Fetzen"
+ }
+}
