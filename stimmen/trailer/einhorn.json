@@ -1,7 +1,12 @@
 {
- "hinweis": "Drehbuch Trailer Einhorn (UNICORN-357, HPM-16 Fassung 2). Sätze: Funkel, eine Aufnahme ElevenLabs (eleven_multilingual_v2), 23.12.2026, 295 Punkte. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/einhorn.mp3 (Wortzeiten von ElevenLabs).",
+ "hinweis": "Drehbuch Trailer Einhorn (UNICORN-357, HPM-16 Fassung 2). Sätze: Funkel, eine Aufnahme ElevenLabs mit Emilia (eleven_v4, Regie-Marken in „regie“, UNICORN-385), 23.12.2026, 355 Punkte. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/einhorn.mp3 (Wortzeiten von ElevenLabs, mit Pausen gemessen). Angezeigt werden nur die „saetze“, nie die Regie.",
  "figur": "themen/einhorn/figuren/funkel.svg",
- "stimme": {"datei": "stimmen/trailer/einhorn.mp3", "voice_id": "cgSgspJ2msm6clMCkdW9", "modell": "eleven_multilingual_v2"},
+ "stimme": {
+  "datei": "stimmen/trailer/einhorn.mp3",
+  "voice_id": "ghgFyr7gmpr57xyTgX9q",
+  "name": "Emilia",
+  "modell": "eleven_v4"
+ },
  "titel": "Funkels Regenbogen",
  "tafeln": [
   "Funkels Regenbogen ist verschwunden!",
@@ -17,5 +22,36 @@
   "Beim Material entscheidet ihr: ganz digital, gemischt oder alles kaufen. Es geht auch ganz ohne Tablet, auf Papier.",
   "Probiert es aus, kostenlos und ohne Konto!"
  ],
- "zeiten": [[0, 6.54], [6.92, 11.81], [12.25, 19.17], [19.68, 26.29], [26.67, 34.15], [34.42, 37.38]]
+ "zeiten": [
+  [
+   0.05,
+   7.58
+  ],
+  [
+   8.44,
+   13.78
+  ],
+  [
+   14.46,
+   21.92
+  ],
+  [
+   22.59,
+   29.75
+  ],
+  [
+   30.29,
+   37.8
+  ],
+  [
+   38.21,
+   41.4
+  ]
+ ],
+ "regie": "[warmly] Hallo, ich bin Funkel, das Einhorn! [sadly] Über Nacht ist mein Regenbogen verschwunden, und alle Farben sind durcheinander. [pause] [excited] Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück. [pause] [mysteriously] Das Tablet wird zum Zauberspiegel. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] Für euch Große: drei Minuten planen, eine gute halbe Stunde vorbereiten, und am Partytag baut ihr vorher auf. [pause] Beim Material entscheidet ihr: ganz digital, gemischt oder alles kaufen. Es geht auch ganz ohne Tablet, auf Papier. [pause] [cheerfully] Probiert es aus, kostenlos und ohne Konto!",
+ "pausen": {
+  "vor": 0.3,
+  "nach": 0.35,
+  "schluss": 1.8
+ }
 }

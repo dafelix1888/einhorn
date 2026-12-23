@@ -26,6 +26,10 @@ for(const t of mit){
     const p=execFileSync('ffprobe', ['-v','error','-show_entries','stream=width,height,codec_type:format=duration','-of','json', mp4]).toString(), x=JSON.parse(p), v=x.streams.find(s=>s.codec_type==='video');
     ok(v.width===720 && v.height===1280 && x.streams.some(s=>s.codec_type==='audio') && Math.abs(+x.format.duration-info.sekunden)<0.3, id+': 720 × 1280 mit Ton, Länge wie trailer.json');
   }catch(e){ console.log('—    ffprobe fehlt, Bildgröße nicht geprüft'); }
+  const buch=J('stimmen/trailer/'+id+'.json');   // UNICORN-385: Regie-Marken nur in der Aufnahme, nie im angezeigten Text
+  ok(!buch.regie || buch.regie.replace(/\[[^\]]*\]\s*/g,'').trim()===buch.saetze.join(' '), id+': Aufnahme-Text ohne Regie-Marken = Sätze');
+  ok(!buch.saetze.concat(info.tafeln.map(x=>x.sagt||'')).some(x=>/\[[^\]]*\]/.test(x)), id+': keine Regie-Marken im angezeigten Text');
+  ok(buch.zeiten.length===buch.saetze.length && buch.zeiten.every((z,i)=>z[0]<z[1] && (!i || buch.zeiten[i-1][1]<=z[0])), id+': eine Zeit je Satz, der Reihe nach');
   ok(JSON.stringify(info.tafeln)===JSON.stringify(d.tafeln), id+': Tafeln im Video = Rechnung aus den Daten (sonst neu bauen: node stimmen/trailer.cjs '+id+')');
   ok(d.tafeln.map(x=>x.name).join(',')===NAMEN.join(',') && NAMEN.join(',')==='Geschichte,Ziel,So läuft es,Aufwand,Optionen,Start', id+': sechs Tafeln in der Reihenfolge aus A10');
   ok(d.tafeln.every(x=>x.text||x.knopf) && d.tafeln.every(x=>x.sagt && x.sagt.length>10), id+': jede Tafel hat Text (ohne Ton verständlich) und einen Satz der Figur');

@@ -18,7 +18,7 @@ const thema=process.argv[2]||'einhorn';
 if(!/^[a-z0-9-]+$/.test(thema)) throw new Error('Thema fehlt, z. B.: node stimmen/trailer.cjs einhorn');
 const D=daten(thema), buch=JSON.parse(fs.readFileSync(W('stimmen/trailer/'+thema+'.json'),'utf8'));
 const ZIEL=W('app/themen/'+thema+'/'), TMP=fs.mkdtempSync(path.join(os.tmpdir(),'trailer-'));
-const VOR=0.4, NACH=0.6, SCHLUSS=2.0;   // Sekunden vor und nach jedem Satz, dazu am Ende Zeit für den Hauptknopf
+const PA=buch.pausen||{}, VOR=PA.vor??0.4, NACH=PA.nach??0.6, SCHLUSS=PA.schluss??2.0;   // Sekunden vor und nach jedem Satz, dazu am Ende Zeit für den Hauptknopf (je Drehbuch „pausen“, UNICORN-385)
 const SCHIRM={x:160, y:130, b:400, h:718};   // Bildschirm im Gerät auf Tafel 3 (siehe .geraet in trailer-tafel.html)
 const ff=args=>execFileSync('ffmpeg', ['-nostdin','-loglevel','error','-y'].concat(args), {stdio:'inherit'});
 
