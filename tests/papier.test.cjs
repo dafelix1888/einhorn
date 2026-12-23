@@ -190,6 +190,34 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
   ok(!s3.includes(ps[3].seek) && s4.includes(ps[3].seek) && s4.indexOf(ps[3].seek)>s4.indexOf('Karte „Spuren“'), 'Piraten Station 4: der Spuren-Satz wird beim Ankommen gelesen, nicht auf dem Weg');
 }
 
+// ---------- Funde aus der Generalprobe (UNICORN-377): alle vier Schatzsuchen ----------
+for(const id of ['einhorn','piraten','dino','ritter']){
+  const t=json('themen/'+id+'/tour.json'), pa=json('themen/'+id+'/papier.json'), w={}; new Function('window', lies('themen/'+id+'/bilder.js'))(w);
+  for(const ort of ['a','c']){
+    const l=PK.blaetter(t, pa, {bilder:w.THEMA_BILDER, ort}), erw=l.find(b=>b.teil==='erwachsene').html, karten=l.filter(b=>b.teil==='stationen').map(b=>b.html), wo=id+' '+(ort==='a'?'draußen':'drinnen');
+    ok(/<h3>Ihr braucht<\/h3><ul><li>[^<]*Bitte einseitig drucken\./.test(erw), wo+': „Bitte einseitig drucken.“ unter „Ihr braucht“');
+    const reihen=[...erw.matchAll(/<tr><th scope="row"><b>(\d+)<\/b>[\s\S]*?<\/tr>/g)].map(m=>m[0]), falsch=[];
+    for(const name of ['Nest-Blatt','Kessel-Blatt']){
+      const tab=reihen.findIndex(r=>r.includes(name)), kar=karten.findIndex(k=>((k.match(/<div class="pp-bereit">[\s\S]*?<\/dl>/)||[''])[0]).includes(name));
+      if(tab!==kar) falsch.push(name+': Tabelle '+(tab+1)+', Karte '+(kar+1));
+    }
+    ok(!falsch.length, wo+': Tabelle und Stationskarte nennen jedes Blatt an derselben Station'+(falsch.length?' – '+falsch.join(', '):''));
+    const krah=karten.join('').split('<div class="pp-vor').slice(1).filter(x=>/Krah/.test(x.split('</p>')[0]));
+    ok(krah.every(x=>/Rabe Rupert/.test(x.split('<p>')[0]) && !/Dodo sagt|sagt Dodo/.test(x.split('<p>')[0])) && krah.length===(id==='ritter'?3:0), wo+': Sätze mit „Krah“ sagt Rabe Rupert ('+krah.length+')');
+    if(id==='ritter'){
+      const k1=PK.klartext(karten[0]), k7=PK.klartext(karten[6]), glatt=x=>x.replace(/\s+/g,' ');
+      ok(!/sechs/.test(k1) && /sieben Zutaten/.test(k1), wo+': Station 1 nennt keine „sechs“ neben der „sieben“');
+      ok(k7.indexOf('zurück in den Topf')>0 && k7.indexOf('zurück in den Topf')<k7.indexOf('Sechs Zutaten sind im Kessel') && k7.includes(t.spiel.ende) && /Seifenblasen dabei/.test(k7), wo+': Station 7: erst zählen, dann in den Topf, dann rühren; der Schatz wird angesagt');
+      ok(/<li>Wer mag: Seifenblasen<\/li>/.test(erw), wo+': Seifenblasen stehen unter „Ihr braucht“');
+      // geteilte Sätze sind zusammen genau der Satz aus dem Spiel
+      const teile=(l)=>l.filter(b=>b.art==='vorlesen' && typeof b.text==='string' && !/^@/.test(b.text)).map(b=>b.text), alles=glatt(teile(pa.stationen[0].ablauf).concat(pa.stationen[2].weg.map(x=>x.text), teile(pa.stationen[6].ablauf)).join(' '));
+      ok([t.stationen[0].say2, t.stationen[2].seek, t.stationen[6].steps[2].say].every(x=>alles.includes(glatt(x))), wo+': Ruperts und Dodos Teile ergeben zusammen den Satz aus dem Spiel');
+    }
+  }
+}
+ok(!/Bildkarten/.test(json('themen/ritter/papier.json').druckart.sw), 'Ritter Schwarz-Weiß: der Satz nennt keine Bildkarten');
+ok(/id="pp-alles"[\s\S]{0,80}Bitte einseitig drucken\./.test(lies('papier.html')), '„Bitte einseitig drucken.“ steht bei „Alles drucken“');
+
 // ---------- Dino (UNICORN-361): sieben Farnblätter und das Nest-Blatt mit dem Ei ----------
 const dTour=json('themen/dino/tour.json'), dPapier=json('themen/dino/papier.json');
 const dFenster={}; new Function('window', lies('themen/dino/bilder.js'))(dFenster);
@@ -259,8 +287,8 @@ for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwa
   const leer=rv.filter(([v, st])=>!PK.text(v, rTour, st, 'a') || !PK.text(v, rTour, st, 'c'));
   ok(rv.length>=20 && !leer.length, 'Ritter: '+rv.length+' Verweise auf tour.json, alle gehen auf'+(leer.length?' – leer: '+leer.map(x=>x[2]+' '+x[0]).join(', '):'')); }
 const rDr=rBlaetter({ort:'a'}), rDi=rBlaetter({ort:'c'}), rSt=(l,i)=>PK.klartext(l.filter(b=>b.teil==='stationen')[i].html), rs=rTour.stationen;
-ok(rSt(rDr,0).includes(rs[0].say) && rSt(rDr,0).includes(rs[0].say2) && rSt(rDr,2).includes(rs[2].after) && rSt(rDr,5).includes(rs[5].say2) && rs[6].steps.every(x=>rSt(rDr,6).includes(x.say)) && rSt(rDr,6).includes(rTour.texte.ende),
-  'Ritter: Dodos Sätze kommen aus tour.json (Station 1, 3, 6 und alle fünf Schritte an Station 7)');
+ok(rSt(rDr,0).includes(rs[0].say) && rSt(rDr,0).includes('Also: Steht gerade') && rSt(rDr,2).includes(rs[2].after) && rSt(rDr,5).includes(rs[5].say2) && rs[6].steps.every((x,i)=>i===2 || rSt(rDr,6).includes(x.say)) && rSt(rDr,6).includes(rTour.texte.ende),
+  'Ritter: Dodos Sätze kommen aus tour.json (Station 1, 3, 6 und 7; wo Rupert spricht, ist der Satz geteilt, siehe UNICORN-377)');
 ok(rSt(rDr,0).includes(rs[1].seek) && rSt(rDr,2).includes(rs[3].seek) && rSt(rDr,5).includes(rs[6].seek), 'Ritter: Jede Karte endet mit dem Satz für den Weg');
 ok(!rSt(rDr,4).includes(rs[5].seek) && rSt(rDr,5).includes(rs[5].seek) && rSt(rDr,5).indexOf(rs[5].seek)>rSt(rDr,5).indexOf('Karte „Burg-Katze“'), 'Ritter Station 6: der Katzen-Satz wird dort gelesen, wo die Karte liegt, nicht auf dem Weg');
 ok(/Flur/.test(rSt(rDi,1)) && /Türschwelle/.test(rSt(rDi,1)) && !/Flur/.test(rSt(rDr,1)) && /Küche/.test(rSt(rDi,3)) && /an der Tür/.test(rSt(rDi,2)) && /Baum oder Zaun/.test(rSt(rDr,2)), 'Ritter: drinnen die Räume aus tour.json (Flur mit Türschwelle, Küche, Zutat 3 an der Tür)');

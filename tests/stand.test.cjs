@@ -89,7 +89,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   d={'sj.party.einhorn':party(tagIso(-24))};
   p=await uebersicht(HANDY, d); let g=await geschafftZeilen(p, '.handy');
   ok(!(await handyParty(p)), 'Vor 24 Tagen, Handy: kein Block „Eure Party“');
-  ok(g.length===1 && /Maxis Party/.test(g[0].text) && /Gefeiert am/.test(g[0].text) && g[0].href==='party.html?thema=einhorn' && g[0].h>=44, 'Vor 24 Tagen, Handy: eine Zeile unter „Geschafft“ (mind. 44 px), Tipp öffnet die Party');
+  ok(g.length===1 && /Maxis Einhorn-Party/.test(g[0].text) && /Gefeiert am/.test(g[0].text) && g[0].href==='party.html?thema=einhorn' && g[0].h>=44, 'Vor 24 Tagen, Handy: eine Zeile unter „Geschafft“ (mind. 44 px), Tipp öffnet die Party');
   ok(await p.evaluate(()=>{ const l=[...document.querySelectorAll('.handy .geschafft .m-bogen path')]; return l.length===6 && l.every(x=>x.getAttribute('opacity')==='1'); }), 'Vor 24 Tagen: Regenbogen der Zeile ganz gefüllt');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Vor 24 Tagen, Handy: nichts ragt seitlich heraus');
   ok(!(await p.locator('.handy .fahrplan[data-welt="einhorn"]').count()), 'Vor 24 Tagen: kein Fahrplan der Schatzsuche');

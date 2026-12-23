@@ -25,7 +25,7 @@
  "ton": "#9F1239",
  "druckart": {
   "farbe": "Die Farben sind gedruckt. Ihr schneidet nur noch aus.",
-  "sw": "Zutaten, Bildkarten und Taler kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht auf jeder Zutat."
+  "sw": "Zutaten und Taler kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht auf jeder Zutat."
  },
  "farben": {
   "--ink": "#241A3D",
@@ -103,8 +103,8 @@
   "kessel": {
    "titel": "Dodos Kessel",
    "unter": [
-    "An Station 7 legt ihr jede Zutat auf ihre Zahl.",
-    "Sind alle sechs da, wird der Feuer-Trank gerührt."
+    "An Station 7 legt ihr jede Zutat auf ihre Zahl. Sind alle sechs da?",
+    "Dann kommen alle zurück in den Topf, und der Feuer-Trank wird gerührt."
    ],
    "bild": {
     "datei": "themen/ritter/bilder/topf.webp",
@@ -266,7 +266,12 @@
     },
     {
      "art": "vorlesen",
-     "text": "@say2"
+     "wer": "Rabe Rupert",
+     "text": "Krah! Im Rezept steht: sieben Zutaten. Die erste ist ein Löwen-Gebrüll."
+    },
+    {
+     "art": "vorlesen",
+     "text": "Also: Steht gerade, Hand aufs Herz, und brüllt zusammen wie ein Löwe!"
     },
     {
      "art": "euch",
@@ -295,7 +300,7 @@
     },
     {
      "art": "vorlesen",
-     "text": "Das Löwen-Gebrüll ist im Kessel! Sammelt alle sechs Zutaten, dann kochen wir meinen Feuer-Trank."
+     "text": "Das Löwen-Gebrüll ist im Kessel! Sammelt alle Zutaten, dann kochen wir meinen Feuer-Trank."
     },
     {
      "art": "euch",
@@ -373,7 +378,15 @@
     "pic": "rezept"
    },
    "loesung": "Der Sternen-Krümel",
-   "weg": "@seek",
+   "weg": [
+    {
+     "text": "Rupert, was kommt jetzt?"
+    },
+    {
+     "wer": "Rabe Rupert",
+     "text": "Krah! Im Rezept steht … Moment, es ist so dunkel in der Burg."
+    }
+   ],
    "bereit": [
     [
      "Karten",
@@ -657,29 +670,28 @@
      "art": "euch",
      "zeilen": [
       [
-       "Kessel",
-       "Legt das Kessel-Blatt hin. Jede Zutat aus dem Kessel kommt auf ihre Zahl."
+       "Zählen",
+       "Legt das Kessel-Blatt hin. Jede Zutat aus dem Topf kommt auf ihre Zahl. Sind alle sechs da?"
       ],
       [
        "Dann",
-       "Jedes Kind rührt einmal mit dem Kochlöffel im Kessel."
+       "Alle Zutaten kommen zurück in den Topf. Jedes Kind rührt einmal mit dem Kochlöffel."
       ]
      ]
     },
     {
      "art": "vorlesen",
-     "text": "@steps.0.say"
-    },
-    {
-     "art": "vorlesen",
-     "text": "@steps.1.say"
+     "text": [
+      "@steps.0.say",
+      "@steps.1.say"
+     ]
     },
     {
      "art": "euch",
      "zeilen": [
       [
        "Zeigen",
-       "Karte „Seifenblasen“ hoch. Habt ihr Seifenblasen im Haus, pustet sie. Sonst fangen alle Blasen aus Luft."
+       "Karte „Seifenblasen“ hoch. Habt ihr Seifenblasen dabei, pustet sie. Sonst fangen alle Blasen aus Luft."
       ],
       [
        "Dann",
@@ -689,7 +701,12 @@
     },
     {
      "art": "vorlesen",
-     "text": "@steps.2.say"
+     "wer": "Rabe Rupert",
+     "text": "Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel!"
+    },
+    {
+     "art": "vorlesen",
+     "text": "Was fehlt denn? Ich war so lange allein in der Burg. Ich weiß gar nicht mehr, wie das geht: lachen."
     },
     {
      "art": "euch",
@@ -715,11 +732,11 @@
     },
     {
      "art": "vorlesen",
-     "text": "@steps.4.say"
-    },
-    {
-     "art": "vorlesen",
-     "text": "@/texte.ende"
+     "text": [
+      "@steps.4.say",
+      "@/texte.ende",
+      "@/spiel.ende"
+     ]
     },
     {
      "art": "euch",
@@ -769,7 +786,7 @@
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, was Dodo wirklich fehlt.",
   "geschichte": "Drache Dodo kann kein Feuer mehr spucken, es kommt nur noch „Pfff“. Rabe Rupert kennt ein Rezept für einen Feuer-Trank. Die Kinder werden Ritter, bestehen an sieben Stationen kleine Mutproben und sammeln sechs Zutaten im Kessel. Am Ende fehlt die siebte Zutat: ein Lachen. Dodo war so lange allein, dass er es vergessen hatte. Die Kinder bringen ihn zum Lachen, sein Feuer ist wieder da, und der Schatz liegt bereit.",
   "braucht": [
-   "Alle Blätter, gedruckt auf A4. Für Zutaten und Taler ist dickes Papier schöner.",
+   "Alle Blätter, gedruckt auf A4. Bitte einseitig drucken. Für Zutaten und Taler ist dickes Papier schöner.",
    "Eine Schere",
    "Einen Kochtopf als Kessel. Ein Eimer oder ein Beutel geht auch.",
    "Einen Kochlöffel für den Ritterschlag und zum Umrühren. Ein Stock geht auch.",
@@ -785,6 +802,7 @@
     "a": "Eine Decke oder Laub für den Schatz",
     "c": "Eine Decke für den Schatz"
    },
+   "Wer mag: Seifenblasen",
    "Einen Beutel oder eine Dose für die Taler",
    {
     "farbe": "",
@@ -810,7 +828,7 @@
   ],
   "amTagTitel": "So läuft es",
   "amTag": [
-   "Einer liest vor: alles, was bei „Dodo sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
+   "Einer liest vor: alles, was bei „Dodo sagt“, „Rabe Rupert sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
    {
     "a": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt.",
     "c": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
@@ -849,5 +867,11 @@
     "jeBlatt": 12
    }
   ]
+ },
+ "sprecher": {
+  "Rabe Rupert": {
+   "datei": "themen/ritter/figuren/rupert.webp",
+   "name": "Rabe Rupert"
+  }
  }
 }

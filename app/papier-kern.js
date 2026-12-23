@@ -97,9 +97,10 @@
   // ---------- Bausteine einer Karte ----------
   function marke(t){ return '<span class="pp-marke">'+esc(t)+'</span>'; }
   // Was vorgelesen wird, beginnt mit dem Bild dessen, der spricht (papier.json „zeichen“): So findet man es beim Vorlesen sofort.
-  function vorlesen(art, titel, t, k){
-    var z=(k.papier.zeichen||{})[art];
-    return '<div class="pp-vor pp-'+art+'"><span class="pp-zeichen" aria-hidden="true">'+(z ? bild(z, k) : '')+'</span><div>'+marke(titel)+'<p>'+esc(t)+'</p></div></div>';
+  // „wer“: eine zweite Figur spricht (papier.json „sprecher“: Name → Bild), z. B. „Rabe Rupert“ (UNICORN-377)
+  function vorlesen(art, titel, t, k, wer){
+    var z=wer ? (k.papier.sprecher||{})[wer] : (k.papier.zeichen||{})[art];
+    return '<div class="pp-vor pp-'+art+'"><span class="pp-zeichen" aria-hidden="true">'+(z ? bild(z, k) : '')+'</span><div>'+marke(titel)+[].concat(t).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'</div></div>';
   }
   function chip(b){   // Bogen als kleines Bild mit Zahl und Farbwort: Die Farbe steht immer auch als Wort da (Schwarz-Weiß-Druck)
     return '<span class="pp-chip"><svg viewBox="0 0 24 13" aria-hidden="true"><path d="M1.5 12 A10.5 10.5 0 0 1 22.5 12 L17 12 A5 5 0 0 0 7 12Z" fill="'+b.farbe+'" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/></svg><b>'+b.nr+'</b> '+esc(b.wort)+'</span>';
@@ -133,8 +134,8 @@
   }
   function block(b, k){
     if(b.nur && b.nur!==k.ort) return '';
-    var t=b.text!=null ? T(b.text, k) : '';
-    if(b.art==='vorlesen') return vorlesen('vorlesen', k.figur+' sagt', t, k);
+    var t=Array.isArray(b.text) ? b.text.map(function(x){ return T(x, k); }).filter(Boolean) : b.text!=null ? T(b.text, k) : '';   // mehrere Sätze derselben Figur in einem Block (UNICORN-377)
+    if(b.art==='vorlesen') return vorlesen('vorlesen', (b.wer||k.figur)+' sagt', t, k, b.wer);
     if(b.art==='aufgabe') return vorlesen('aufgabe', 'Aufgabe', t, k);
     if(b.art==='euch') return '<div class="pp-euch">'+marke('Für euch')+zeilen(b.zeilen, k)+'</div>';
     if(b.art==='boegen') return '<div class="pp-euch pp-bg">'+marke('Für euch · Bögen')+'<p><span class="pp-chips">'+chips(b.nr, k.papier)+'</span>'+esc(t)+'</p>'+(b.zeilen ? zeilen(b.zeilen, k) : '')+'</div>';
@@ -162,7 +163,7 @@
     var innen='<div class="pp-rand"><header class="pp-kopf"><div class="pp-nr">'+(o.nr==null ? STERN : esc(o.nr))+'</div><div class="pp-kopf-t"><h2>'+esc(o.titel)+'</h2>'+
       (o.wo ? '<p class="pp-wo">'+esc(o.wo)+'</p>' : '')+'</div><div class="pp-bild">'+bild(o.ps.bild, k)+'</div></header>'+
       '<div class="pp-inhalt">'+bereit+(o.ps.ablauf||[]).map(function(b){ return block(b, k); }).join('')+'</div>'+
-      (o.weg ? '<div class="pp-weg">'+vorlesen('vorlesen', 'Auf dem Weg zu Station '+o.wegZu+' sagt '+k.figur, o.weg, k)+'</div>' : '')+fuss(k, o.fuss)+'</div>';
+      (o.weg && o.weg.length ? '<div class="pp-weg">'+o.weg.map(function(w, i){ return vorlesen('vorlesen', i ? (w.wer||k.figur)+' sagt' : 'Auf dem Weg zu Station '+o.wegZu+' sagt '+(w.wer||k.figur), w.text, k, w.wer); }).join('')+'</div>' : '')+fuss(k, o.fuss)+'</div>';
     return {teil:'stationen', quer:false, format:k.partner?'A5':'A4', html:blatt('stationen', 'A4', 'A5', k.partner ? '<div class="pp-skala">'+innen+'</div>' : innen, {klasse:k.partner?'a5':'', name:o.fuss, stil:'--pp-ton:'+ton(o.ps, k.papier)})};
   }
   function stationen(k){
@@ -171,7 +172,7 @@
       var ps=PS[i]||{}, kk=Object.assign({}, k, {st:st}), next=PS[i+1], nst=S[i+1];
       out.push(stationsKarte(kk, {ps:ps, nr:i+1, fuss:'Station '+(i+1)+' von '+n,
         titel:T(ps.titel||'@title', k, st), wo:T(ps.wo, k, st),
-        weg:next && next.weg!==false ? T(next.weg||'@seek', k, nst) : '', wegZu:i+2}));
+        weg:next && next.weg!==false ? (Array.isArray(next.weg) ? next.weg : [{text:next.weg||'@seek'}]).map(function(w){ return {wer:w.wer, text:T(w.text, k, nst)}; }).filter(function(w){ return w.text; }) : [], wegZu:i+2}));
     });
     var sl=k.papier.schluss;
     if(sl) out.push(stationsKarte(Object.assign({}, k, {st:{}}), {ps:sl, nr:null, fuss:sl.titel, titel:sl.titel, wo:T(sl.wo, k, {})}));

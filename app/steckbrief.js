@@ -3,14 +3,15 @@
 //   Schatzsuche: Alter und Preis aus app/themen/index.json, Kinderzahl aus tour.kinder, Dauer aus tour.dauer und index.json,
 //     Vorbereiten = Summe der Minuten je Schritt aus Party.aufgaben() (a.min, dieselben Werte wie „ca. 10 Min.“ im Plan), über Party.wegZahlen für jeden Weg der Wahl,
 //     Aufbauen am Partytag aus Party.aufwand(), Material aus Party.materialWege(): niedrigster bis höchster Preis über alle
-//     Wege, drinnen und draußen, für die Kinderzahl, bis zu der „Alles kaufen“ gleich viel kostet (Einhorn 12), mindestens
-//     tour.kinder.standard. So nennt der Steckbrief dieselben Zahlen wie „Material: drei Wege“ auf der Landingpage (MAR-145).
+//     Wege, drinnen und draußen. Minuten und Material gelten in jeder Schatzsuche für dieselbe Kinderzahl KINDER (UNICORN-375),
+//     damit man zwei Schatzsuchen vergleichen kann. Die Karten der Wahl rechnen weiter mit der Kinderzahl der Party.
 //   Wichtel: Geschichten und Material aus geschichten.json und material.json über WichtelKern.wegWerte().
 //   Planen: Messwert im Block `steckbrief` der Daten (planenMin), sonst nirgends erfasst.
 // Im Browser: window.Steckbrief, in Node: require('./steckbrief.js'). Die Landingpage zeigt die vier Zeilen mit
 // data-steckbrief und data-zeile="fuer|dauer|aufwand|kosten"; tests/steckbrief.test.cjs vergleicht ihre Zahlen mit diesen.
 (function(wurzel){
   'use strict';
+  var KINDER=8;   // eine Kinderzahl für alle Schatzsuchen, nur hier (UNICORN-375, HPM-2 A8, A11)
   var WEGE=['digital','gemischt','kauf'], ORTE=['drinnen','draussen'];
   function euro(x){ return Math.round(x)+' €'; }
   function spanne(a, b, e){ return a===b ? a+e : a+' bis '+b+e; }
@@ -20,7 +21,7 @@
 
   // Party: window.Party; tour: tour.json; eintrag: der Eintrag aus app/themen/index.json
   function schatzsuche(Party, tour, eintrag){
-    var sb=tour.steckbrief||{}, k=tour.kinder||{}, kinder=k.standard||10, d=tour.dauer||{};
+    var sb=tour.steckbrief||{}, k=tour.kinder||{}, kinder=KINDER, d=tour.dauer||{};
     var vorbereiten={}, aufbauen={}, alle=[], aufbauAlle=[];
     // Vorbereiten je Weg aus Party.wegZahlen, derselben Stelle wie die Karten der Wahl (HPM-2 F6, UNICORN-359): alle Wege, auch „Alles selbst machen“ und „Auf Papier“
     ORTE.forEach(function(o){
@@ -33,10 +34,8 @@
         var auf=Party.aufwand(p, tour, null).vorlaufMin; aufbauen[o]=Math.max(aufbauen[o]||0, auf); aufbauAlle.push(auf);
       });
     });
-    function kauf(n){ return max(ORTE.map(function(o){ var w=Party.materialWege({thema:eintrag.id, ort:o, kinder:n}, tour).filter(function(x){ return x.id==='kauf'; })[0]; return w ? w.summe : 0; })); }
-    var fuerKinder=kinder; for(var n=(k.min||1)+1; n<=(k.max||kinder); n++){ if(kauf(n)!==kauf(k.min||1)){ fuerKinder=Math.max(kinder, n-1); break; } }
     var wege={}, summen=[];
-    ORTE.forEach(function(o){ Party.materialWege({thema:eintrag.id, ort:o, kinder:fuerKinder}, tour).forEach(function(w){ var x=Math.round(w.summe); summen.push(x); wege[w.id]=Math.max(wege[w.id]||0, x); }); });
+    ORTE.forEach(function(o){ Party.materialWege({thema:eintrag.id, ort:o, kinder:kinder}, tour).forEach(function(w){ var x=Math.round(w.summe); summen.push(x); wege[w.id]=Math.max(wege[w.id]||0, x); }); });
     var matVon=min(summen), matBis=max(summen);
     var alter=alterVon(eintrag.alter), planen=sb.planenMin||3, vVon=min(alle), vBis=max(alle), aBis=max(aufbauAlle);
     var minuten=d.minuten||eintrag.minuten, stationen=(tour.stationen||[]).length||eintrag.stationen;
@@ -44,12 +43,12 @@
       fuer:{alter:alter, kinder:[k.min, k.max]},
       dauer:{minuten:minuten, stationen:stationen},
       aufwand:{planenMin:planen, vorbereitenMin:vorbereiten, vorbereiten:[vVon, vBis], aufbauenMin:aufbauen, aufbauenBis:aBis},
-      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], kinder:fuerKinder}};
+      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], kinder:kinder}};
     s.zeilen={
       fuer:(alter ? alter[0]+' bis '+alter[1]+' Jahre' : eintrag.alter)+', '+k.min+' bis '+k.max+' Kinder',
       dauer:'etwa '+minuten+' Minuten, '+stationen+' Stationen',
       aufwand:'etwa '+planen+' Min. planen, '+spanne(vVon, vBis, ' Min.')+' vorbereiten'+(aBis ? ', am Partytag bis '+aBis+' Min. aufbauen' : ''),
-      kosten:'App '+imSatz(eintrag.preis)+', Material '+spanne(matVon, matBis, ' €')+' für '+fuerKinder+' Kinder: ausdrucken oder kaufen'};
+      kosten:'App '+imSatz(eintrag.preis)+', Material '+spanne(matVon, matBis, ' €')+' für '+kinder+' Kinder: ausdrucken oder kaufen'};
     return s;
   }
 
@@ -78,6 +77,6 @@
   // Zahlen aus einem Text, in Reihenfolge („3 bis 6 Jahre, 3 bis 30 Kinder“ → [3, 6, 3, 30])
   function zahlen(t){ return (String(t||'').replace(/(\d)\.(\d{3})/g, '$1$2').match(/\d+(?:,\d+)?/g)||[]).map(function(z){ return +z.replace(',', '.'); }); }
 
-  var S={schatzsuche:schatzsuche, wichtel:wichtel, zahlen:zahlen, euro:euro, ZEILEN:['fuer','dauer','aufwand','kosten']};
+  var S={KINDER:KINDER, schatzsuche:schatzsuche, wichtel:wichtel, zahlen:zahlen, euro:euro, ZEILEN:['fuer','dauer','aufwand','kosten']};
   if(typeof module!=='undefined' && module.exports) module.exports=S; else wurzel.Steckbrief=S;
 })(this);

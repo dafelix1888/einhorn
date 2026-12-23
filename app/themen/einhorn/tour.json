@@ -3231,6 +3231,7 @@
    "ersetzen": {"{kinder} Tattoos und ein feuchter Lappen": "Abwaschbarer Filzstift für Funkels Zeichen", "{kinder} Tattoos": "Filzstift für Funkels Zeichen", "Tattoos verteilen": "Funkels Zeichen auf die Hand malen", "{kinder} Haarreifen": "{kinder} Haarreifen aus Papier", "Haarreif mit Horn": "Haarreif aus Papier mit Horn", "Kindertattoo": "Funkels Zeichen", "Funkels Zeichen zum Ankommen.": "Mit Filzstift auf die Hand gemalt, zum Ankommen.", "Graue Box mit Fridolin": "Grauer Bau mit Fridolin", "Graue Box": "Grauer Bau aus Schuhkarton", "Sticker, je Kind einer": "Sticker aus Papier, je Kind einer"},
    "woerter": {"kaufArtikel": ["Einhorn-Horn", "Kindertattoo", "Tattoos", "Holz", "Stapelspielzeug", "Magnet", "Maltafel", "Kratzbild", "Zeichenschablone", "Kuscheltier", "Satinband", "Straßenkreide", "Geschenktüte", "Einhorn-Sticker", "Graue Box", "bestell", "kaufen", "Amazon", "€"]}
   },
+  "papier": { "hinweis": "Auf Papier: Minuten zum Drucken und Ausschneiden, [Farbe, Schwarz-Weiß], gleich papier.json erwachsene.minuten (UNICORN-375).", "min": [20, 45] },
   "gemischt": {
    "kurz": "Je Station wählen: Kaufen oder Digital.",
    "stationen": [

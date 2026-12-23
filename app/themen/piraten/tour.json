@@ -2466,6 +2466,7 @@
     "c": "Alles kommt fertig, ihr legt nur aus: Kopftücher, Malerband, Bälle, Krabbe und Schatzkiste. Von zu Hause: ein Wäschekorb und eine Decke. Dazu ein Vorausgeher"
    }
   },
+  "papier": { "hinweis": "Auf Papier: Minuten zum Drucken und Ausschneiden, [Farbe, Schwarz-Weiß], gleich papier.json erwachsene.minuten (UNICORN-375).", "min": [25, 40] },
   "gemischt": {
    "kurz": "Je Station wählen: Kaufen oder Digital.",
    "stationen": [
