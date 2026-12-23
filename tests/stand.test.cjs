@@ -126,6 +126,35 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   await p.close();
   ok(!/wichtel\.html/.test(await start(d)), 'Wichtel geschafft: schatzweg.de öffnet Wichtel nicht');
 
+  // Eigenes Zeichen je Schatzsuche (UNICORN-355, HPM-2 H2 bis H4): Schatzkarte, Nest, Kessel, Keksdose. Ein Teil je Schritt (6, „Ganz digital“ 5),
+  // gefüllt so viele wie erledigt, nach dem Ende alle. Gleich auf Party-Seite, Übersicht und unter „Geschafft“. Einhorn behält den Regenbogen.
+  const FORM={piraten:'schatzkarte', dino:'nest', ritter:'kessel', detektiv:'keksdose'};
+  const kopf=p=>p.evaluate(()=>{ const z=document.querySelector('.held .bogen'), s=z && z.querySelector('svg'), f=z && z.querySelector('.figur');
+    if(!s) return null; const r=f.getBoundingClientRect();
+    return {cls:s.getAttribute('class')||'', teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length, b:z.querySelectorAll('.b').length,
+      fig:[r.width, r.height], breit:document.documentElement.scrollWidth, satz:document.querySelector('.held .sprech').innerText}; });
+  for(const th in FORM){
+    const T=require('../app/themen/'+th+'/tour.json').fortschritt, mk=(datum, e, x)=>({['sj.party.'+th]:party(datum, '15:00', Object.assign({thema:th, erledigt:e}, x||{}))});
+    for(const [name, d, n, an] of [['0 Schritte', mk(tagIso(10), {}), 6, 0], ['2 Schritte', mk(tagIso(10), {bestellen:true, einladen:true}), 6, 2],
+        ['„Ganz digital“, 2 Schritte', mk(tagIso(10), {einladen:true, geraet:true}, {material:'digital'}), 5, 2], ['nach dem Ende', mk(tagIso(-1), {}), 6, 6], ['„Ganz digital“ nach dem Ende', mk(tagIso(-1), {}, {material:'digital'}), 5, 5]]){
+      let p=await seite(HANDY, d, B+'party.html?thema='+th), k=await kopf(p);
+      ok(k && k.cls.includes('form-'+FORM[th]) && !k.b && k.teile===n && k.an===an, 'H2 '+th+' '+name+', Party-Seite: '+FORM[th]+' mit '+an+' von '+n+' Teilen, keine Bögen'+(k?' ('+k.an+'/'+k.teile+')':''));
+      ok(k && k.breit<=390 && k.fig[0]>=44 && k.fig[1]>=44, th+' '+name+': bei 390 px ragt nichts heraus, Figur mindestens 44 × 44');
+      ok(k && (k.satz.includes(T.teil) || k.satz.includes(T.teile) || k.satz.includes(T.da)), 'H3 '+th+' '+name+': Satz nennt dasselbe wie das Bild ('+(k?k.satz.slice(0,60):'')+')');
+      await p.close();
+      if(name==='2 Schritte' && th!=='detektiv'){ p=await uebersicht(HANDY, d);   // Detektiv ist noch nicht freigeschaltet
+        const m=await p.evaluate(w=>{ const s=document.querySelector('.handy .wm[data-welt="'+w+'"] svg.m-bogen'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; }, th);
+        ok(m && m.cls.includes('form-'+FORM[th]) && m.teile===6 && m.an===2, 'H2 '+th+' Übersicht: dasselbe Zeichen, 2 von 6'); await p.close(); }
+    }
+    if(th==='detektiv') continue;   // Detektiv ist noch nicht freigeschaltet, steht nicht unter „Geschafft“
+    const p=await uebersicht(HANDY, mk(tagIso(-24), {}));
+    const g=await p.evaluate(w=>{ const s=document.querySelector('.handy .geschafft .g-zeile[data-welt="'+w+'"] svg'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; }, th);
+    ok(g && g.cls.includes('form-'+FORM[th]) && g.teile>=5 && g.an===g.teile, 'G2 '+th+' „Geschafft“: Zeichen ganz gefüllt'+(g?' ('+g.an+'/'+g.teile+')':''));
+    await p.close();
+  }
+  { const p=await seite(HANDY, {'sj.party.einhorn':party(tagIso(10), '15:00', {erledigt:{bestellen:true, einladen:true}})}, B+'party.html?thema=einhorn'), k=await kopf(p);
+    ok(k && !/form-/.test(k.cls) && k.b===6 && /Bögen/.test(k.satz), 'Einhorn bleibt beim Regenbogen mit 6 Bögen'); await p.close(); }
+
   ok(!fehler.length, 'Keine Seitenfehler'+(fehler.length?': '+fehler.slice(0,3).join(' | '):''));
   await br.close();
   console.log(f ? f+' FEHLER' : 'ALLES OK'); process.exit(f?1:0);

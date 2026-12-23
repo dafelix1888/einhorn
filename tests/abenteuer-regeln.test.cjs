@@ -208,9 +208,9 @@ for(const s of SEITEN){
         const w=document.createElement('i'); m.appendChild(w); const wert=v=>{ w.style.color=v; return getComputedStyle(w).color; };
         const grund=[wert('var(--karte)')], tief=hell(misch(grund));   // Grund der Karte
         const r=[...m.querySelectorAll('.wm-kopf b, .wm-kopf span span')].map(e=>(hell(misch([getComputedStyle(e).color]))+.05)/(tief+.05)); w.remove();
-        return {min:Math.min(...r), bogen:[...new Set([...m.querySelectorAll('.m-bogen path')].map(e=>getComputedStyle(e).stroke))].length}; });
+        return {min:Math.min(...r), zeichen:(m.querySelector('svg.m-zeichen')||{}).getAttribute ? m.querySelector('svg.m-zeichen').getAttribute('class') : '', boegen:m.querySelectorAll('.m-bogen:not(.m-zeichen) path').length}; });
       ok(k.min>=4.5, 'C2 '+id+' Übersicht: Nebentext auf der hellsten Stelle der Karte mindestens 4,5 : 1 ('+k.min.toFixed(1)+')');
-      ok(k.bogen===2, 'C1 '+id+' Übersicht: der kleine Bogen hat zwei Farben des Abenteuers, keinen Regenbogen');
+      ok(/form-/.test(k.zeichen) && !k.boegen, 'H4 '+id+' Übersicht: eigenes Zeichen ('+k.zeichen+'), keine Bögen (UNICORN-355)');
     }
     await cc.close();
   }
