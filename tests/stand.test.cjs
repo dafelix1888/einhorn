@@ -143,7 +143,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
       ok(k && (k.satz.includes(T.teil) || k.satz.includes(T.teile) || k.satz.includes(T.da)), 'H3 '+th+' '+name+': Satz nennt dasselbe wie das Bild ('+(k?k.satz.slice(0,60):'')+')');
       await p.close();
       if(name==='2 Schritte' && th!=='detektiv'){ p=await uebersicht(HANDY, d);   // Detektiv ist noch nicht freigeschaltet
-        const m=await p.evaluate(()=>{ const s=document.querySelector('.handy .meine svg.m-bogen'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; });
+        const m=await p.evaluate(w=>{ const s=document.querySelector('.handy .wm[data-welt="'+w+'"] svg.m-bogen'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; }, th);
         ok(m && m.cls.includes('form-'+FORM[th]) && m.teile===6 && m.an===2, 'H2 '+th+' Übersicht: dasselbe Zeichen, 2 von 6'); await p.close(); }
     }
     if(th==='detektiv') continue;   // Detektiv ist noch nicht freigeschaltet, steht nicht unter „Geschafft“
