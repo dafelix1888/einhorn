@@ -90,6 +90,7 @@ section.block{padding:32px 16px 0}
 .liste span{color:var(--leise)}
 .liste.preise div{grid-template-columns:minmax(0,1fr) auto}.liste.preise span{white-space:nowrap;text-align:right}
 .klein{font-size:15px;color:var(--leise);margin-top:12px}
+.gruppe{font-size:16.5px;line-height:1.25;margin:16px 0 8px}.block h2+.gruppe{margin-top:0}
 .bald{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
 .bald img{display:block;width:100%;aspect-ratio:1;box-sizing:border-box;padding:8px;border-radius:var(--ecke-karte);border:1px solid var(--linie);background:var(--karte);object-fit:contain}
 .bald b{display:block;font-size:14.5px;line-height:1.25;margin-top:8px;font-weight:700}.bald span{font-size:14px;color:var(--leise)}
@@ -142,16 +143,22 @@ details p{font-size:15px;color:var(--leise);margin:0 0 16px}
 
 <div class="zwei">
 <section class="block" data-abschnitt="wege"><h2>Ihr wählt den Material-Weg</h2>
-  <div class="liste">
-    <div><b>Ganz digital</b><span>Nur das Tablet. Nichts kaufen.</span></div>
-    <div><b>Gemischt</b><span>Je Station: Kaufen oder Digital.</span></div>
-    <div><b>Alles kaufen</b><span>Material für alle Stationen. Vieles behalten die Kinder.</span></div>
+  <h3 class="gruppe">Mit Tablet</h3>
+  <div class="liste" data-gruppe="mit">
+    <div data-weg="digital"><b>Ganz digital</b><span>Nur das Tablet. Nichts kaufen, nichts basteln.</span></div>
+    <div data-weg="selbst"><b>Alles selbst machen</b><span>Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.</span></div>
+    <div data-weg="gemischt"><b>Gemischt</b><span>Je Station wählen: Kaufen, Selbst machen oder Digital.</span></div>
+    <div data-weg="kauf"><b>Alles kaufen</b><span>Alles bestellt. Nichts basteln.</span></div>
   </div>
-  <p class="klein">Das gilt für jede Schatzsuche. Funkels Regenbogen geht auch auf Papier, ohne Tablet.</p>
+  <h3 class="gruppe">Ohne Tablet</h3>
+  <div class="liste" data-gruppe="ohne">
+    <div data-weg="papier"><b>Auf Papier</b><span>Ein Erwachsener liest vor, alle Blätter zum Ausdrucken.</span></div>
+  </div>
+  <p class="klein">Das gilt für jede Schatzsuche.</p>
 </section>
 
 <section class="block" data-abschnitt="kosten"><h2>Was es kostet</h2>
-  <div class="liste preise" data-kosten>
+  <div class="liste preise" data-kosten data-kinder="8">
     <div><b>App Funkels Regenbogen</b><span>Kostenlos</span></div>
     <div><b>App Piraten, Dino, Ritter</b><span>Vorerst kostenlos</span></div>
     <div data-thema="einhorn"><b>Funkels Regenbogen</b><span>Material 0 bis 163&nbsp;€</span></div>
@@ -159,7 +166,7 @@ details p{font-size:15px;color:var(--leise);margin:0 0 16px}
     <div data-thema="dino"><b>Das verlorene Dino-Ei</b><span>Material 0 bis 53&nbsp;€</span></div>
     <div data-thema="ritter"><b>Der Drache ohne Feuer</b><span>Material 0 bis 52&nbsp;€</span></div>
   </div>
-  <p class="klein">„Ganz digital“ kostet 0&nbsp;€. Die höchste Zahl gilt für „Alles kaufen“, ohne Versand.</p>
+  <p class="klein">Material für 8 Kinder. „Ganz digital“, „Alles selbst machen“ und „Auf Papier“ kosten 0&nbsp;€. Die höchste Zahl gilt für „Alles kaufen“, ohne Versand.</p>
 </section>
 </div>
 
