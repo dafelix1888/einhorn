@@ -560,11 +560,29 @@ async function codeHolen() {
 
   // Ort der Seiten (UNICORN-165, HPM-1): /einhorn und /einhorn/ leiten per _redirects (Cloudflare) auf die Einhorn-Landingpage.
   // Lokal (ohne Cloudflare) gibt es die Weiterleitung nicht, dann offen.
-  // Text der Landingpage nach der Veröffentlichung (UNICORN-313, UNICORN-319): nur lesen, zählt keinen Besuch. Variante A und B, darum je zweimal.
+  // Text der Landingpage nach der Veröffentlichung (UNICORN-313, UNICORN-319): nur lesen, zählt keinen Besuch.
+  // Seit UNICORN-352 eine Fassung. Keine festen Sätze zählen (UNICORN-372), sondern den Aufbau prüfen, damit Texte von Marketer
+  // den Schritt nicht rot machen: Abschnitt „material-wege“ genau einmal mit den drei Wegen aus der Wortliste, Preis je Kind
+  // passt zu „Alles kaufen“ für 12 Kinder, Steckbrief „Kosten“ mit dem Preis-Wort aus app/themen/index.json.
   await schritt('Einhorn-Landingpage: drei Material-Wege und Preis je Kind', async () => {
     const r = await p.request.get(BASIS + '/app/landing.html'); pruefe(r.ok(), 'HTTP ' + r.status());
-    const t = await r.text();
-    for (const w of ['Material: drei Wege', 'rund 14 € je Kind']) pruefe(t.split(w).length - 1 === 2, '„' + w + '“ steht ' + (t.split(w).length - 1) + '-mal da statt zweimal');
+    const t = (await r.text()).replace(/&nbsp;|\u00a0/g, ' ');
+    const teile = t.split('data-abschnitt="material-wege"');
+    pruefe(teile.length === 2, 'Abschnitt „material-wege“ steht ' + (teile.length - 1) + '-mal da statt einmal');
+    const ab = teile[1].split('</section>')[0];
+    const namen = [...ab.matchAll(/class="karte weg"><div><b>([^<]+)<\/b>/g)].map(m => m[1]);
+    pruefe(namen.join() === 'Ganz digital,Gemischt,Alles kaufen', 'Material-Wege: ' + (namen.join(', ') || 'keine'));
+    const kauf = ab.slice(ab.lastIndexOf('<b>Alles kaufen</b>'));
+    const summe = /(\d+) €/.exec((kauf.split('<strong>')[1] || '').replace(/<small>[^<]*<\/small>/g, '')), je = /(\d+(?:,\d+)?) € je Kind/.exec(kauf);
+    pruefe(summe && je, '„Alles kaufen“ ohne Preis für 12 Kinder oder je Kind');
+    const s = +summe[1], k = +je[1].replace(',', '.');
+    pruefe(Math.abs(s / 12 - k) <= 1, 'Preis je Kind ' + k + ' € passt nicht zu ' + s + ' € für 12 Kinder');
+    const ix = await p.request.get(BASIS + '/app/themen/index.json'); pruefe(ix.ok(), 'index.json HTTP ' + ix.status());
+    const th = (await ix.json()).themen.find(x => x.id === 'einhorn'), wort = th && th.preis;
+    pruefe(wort, 'Preis-Wort für einhorn fehlt in index.json');
+    const kosten = (/data-zeile="kosten">([\s\S]*?)<\/div>/.exec(t) || [])[1] || '';
+    pruefe(kosten.includes('App ' + wort.charAt(0).toLowerCase() + wort.slice(1)), 'Steckbrief „Kosten“ ohne „App ' + wort.toLowerCase() + '“');
+    return { info: 'drei Wege, „Alles kaufen“ ' + s + ' € für 12 Kinder, rund ' + k + ' € je Kind, Steckbrief „App ' + wort.toLowerCase() + '“' };
   });
 
   await schritt('Zurückfinden: /einhorn/ führt zur Einhorn-Landingpage', async () => {
