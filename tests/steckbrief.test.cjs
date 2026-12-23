@@ -40,7 +40,7 @@ for(const t of themen){
   const s=brief[t.id], daten=t.art==='geschichten' ? J('app/themen/'+t.id+'/geschichten.json') : J('app/themen/'+t.id+'/tour.json');
   ok(daten.steckbrief && daten.steckbrief.planenMin>0, t.id+': Block „steckbrief“ mit Planen-Minuten in den Daten');
   ok(S.ZEILEN.every(z=>S.zahlen(s.zeilen[z]).length>0), t.id+': jede Zeile nennt Zahlen');
-  ok(/Kostenlos|\d+,\d\d\s*€/.test(s.zeilen.kosten) && /bis|€/.test(s.zeilen.kosten), t.id+': Kosten nennen App-Preis und Material-Spanne');
+  ok(/kostenlos|\d+,\d\d\s*€/i.test(s.zeilen.kosten) && /bis|€/.test(s.zeilen.kosten), t.id+': Kosten nennen App-Preis und Material-Spanne');
   ok(/kaufen/.test(s.zeilen.kosten) && /drucken|basteln/.test(s.zeilen.kosten), t.id+': Kosten sagen, ob gekauft oder gebastelt/gedruckt wird');
   ok(/Min\./.test(s.zeilen.aufwand), t.id+': Aufwand nennt Minuten für die Eltern');
   if(t.art==='geschichten') continue;

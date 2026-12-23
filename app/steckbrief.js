@@ -48,11 +48,14 @@
       fuer:(alter ? alter[0]+' bis '+alter[1]+' Jahre' : eintrag.alter)+', '+k.min+' bis '+k.max+' Kinder',
       dauer:'etwa '+minuten+' Minuten, '+stationen+' Stationen',
       aufwand:'etwa '+planen+' Min. planen, '+spanne(vVon, vBis, ' Min.')+' vorbereiten'+(aBis ? ', am Partytag bis '+aBis+' Min. aufbauen' : ''),
-      kosten:'App '+(eintrag.preis||'')+', Material '+spanne(matVon, matBis, ' €')+' für '+fuerKinder+' Kinder: ausdrucken oder kaufen'};
+      kosten:'App '+imSatz(eintrag.preis)+', Material '+spanne(matVon, matBis, ' €')+' für '+fuerKinder+' Kinder: ausdrucken oder kaufen'};
     return s;
   }
 
   // WK: WichtelKern; material: material.json; geschichten: geschichten.json; eintrag: Eintrag aus index.json
+  // Preis-Wort aus index.json mitten im Satz klein: „App kostenlos“, „App vorerst kostenlos“ (UNICORN-358, HPM-2 B1)
+  function imSatz(p){ p=String(p||''); return p.charAt(0).toLowerCase()+p.slice(1); }
+
   function wichtel(WK, material, geschichten, eintrag){
     var sb=geschichten.steckbrief||{}, alle=WK.paket(material, 'ganz'), wenig=WK.paket(material, 'klein');
     var wege={}; Object.keys(material.szenarien).forEach(function(z){ wege[z]=Math.round(WK.wegWerte(material, geschichten, {nr:alle, szenario:z, erster:'2027-12-01', letzter:'2027-12-24'}, null).summe); });
@@ -67,7 +70,7 @@
       fuer:'Kinder von '+(alter ? alter[0]+' bis '+alter[1]+' Jahren' : eintrag.alter),
       dauer:wenig.length+' bis '+alle.length+' Geschichten, je etwa '+eintrag.minuten+' Minuten',
       aufwand:'etwa '+planen+' Min. planen, je Geschichte etwa '+jeG+' Min. aufbauen',
-      kosten:'App '+(eintrag.preis||'')+', Material '+spanne(matVon, matBis, ' €')+': selbst basteln oder kaufen'};
+      kosten:'App '+imSatz(eintrag.preis)+', Material '+spanne(matVon, matBis, ' €')+': selbst basteln oder kaufen'};
     return s;
   }
 

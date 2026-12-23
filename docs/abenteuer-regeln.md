@@ -1,6 +1,6 @@
 # Gemeinsame Regeln für alle Abenteuer
 
-Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 7** (23.12.2026: Abschnitt G „Stand eines Abenteuers“, übernommen mit [UNICORN-353](https://fepu.atlassian.net/browse/UNICORN-353); Fassung 6 vom 22.12.2026: A8 „Steckbrief“ und A9 „Weitermachen“, dazu A7 aus Fassung 5 und B2 „nie Tablet oder Handy“, übernommen mit [UNICORN-344](https://fepu.atlassian.net/browse/UNICORN-344); davor Fassung 4 vom 7.12.2026 mit UNICORN-276). C1 nennt hier zusätzlich die Farbwelten von Piraten, Dino und Ritter. Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
+Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 9** (23.12.2026: Preis-Wort in B1, fünf Wege für jede Schatzsuche in B3 und Abschnitt F, F6 neu, H2 erweitert, H6 neu, A8 und A10 ergänzt, übernommen mit [UNICORN-358](https://fepu.atlassian.net/browse/UNICORN-358); enthält Fassung 8 vom 23.12.2026: Abschnitt H „Eigene Handschrift je Abenteuer“, A10 „Trailer“, C8 ergänzt; Fassung 7 vom 23.12.2026: Abschnitt G, mit [UNICORN-353](https://fepu.atlassian.net/browse/UNICORN-353); Fassung 6 vom 22.12.2026: A8 und A9, mit [UNICORN-344](https://fepu.atlassian.net/browse/UNICORN-344); davor Fassung 4 vom 7.12.2026 mit UNICORN-276). Fassung 10 (A11 „Startseite“) kommt mit UNICORN-365. C1 nennt hier zusätzlich die Farbwelten von Piraten, Dino und Ritter. Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
 
 Gilt für jedes Abenteuer (Einhorn-Schatzsuche, Wichtel Bommi, jedes neue) und für die Landingpages von Marketer ([MAR-83](https://fepu.atlassian.net/browse/MAR-83)). Jede Regel ist mit Ja oder Nein prüfbar. Abweichung nur mit Kommentar in HPM-2.
 
@@ -18,16 +18,17 @@ Welcher Test welche Regel prüft, steht unten unter „Prüfungen im Repo“. `t
 | A5 | Von jeder Eltern-Seite und Landingpage gibt es einen Weg zurück: oben „Schatzweg“ (Link) und in jedem Schritt außer dem ersten „Zurück“. In der Kopfzeile stehen außerdem „Alle Abenteuer“ und das Konto (UNICORN-176). |
 | A6 | Jede Eltern-Seite und Landingpage hat unten Impressum und Datenschutz. |
 | A7 | Fahrplan: In der Übersicht steht unter jedem spielbaren Abenteuer eine Leiste mit seinen echten Schritten, in der Reihenfolge von A2, letzter Schritt „Abschluss“. Haken = erledigt, hervorgehoben = jetzt dran. Jeder Schritt, der schon geht, ist ein Direktlink (1 Tipp). Schritte, für die noch eine Wahl fehlt (keine Auswahl, keine Party), sind Vorschau und nicht tippbar. Gleich für angemeldet und abgemeldet. Am Handy steht „Schritt n von m“ dabei. Jedes spielbare Abenteuer hat dieselbe Karte (Bild, Titel, Stand, ein Hauptknopf). Neue Themen bringen ihren Fahrplan mit. |
-| A8 | Steckbrief: Auf dem ersten Bildschirm jeder Landingpage (Handy 390 × 664, ohne Scrollen) stehen in dieser Reihenfolge: Überschrift, die Geschichte in einem Satz mit dem Ziel der Kinder, der Steckbrief mit den vier Zeilen „Für“, „Dauer“, „Aufwand“ und „Kosten“, der Hauptknopf. „Aufwand“ nennt Minuten oder Stunden für die Eltern. „Kosten“ nennt den Preis der App und die Spanne fürs Material und sagt, ob gekauft oder gebastelt werden muss. Die Zahlen stehen an einer Stelle in den Daten des Abenteuers und sind auf der Landingpage und in der App gleich. Über der Überschrift steht kein Hinweis auf ein anderes Abenteuer. |
+| A8 | Steckbrief: Auf dem ersten Bildschirm jeder Landingpage (Handy 390 × 664, ohne Scrollen) stehen in dieser Reihenfolge: Überschrift, die Geschichte in einem Satz mit dem Ziel der Kinder, der Steckbrief mit den vier Zeilen „Für“, „Dauer“, „Aufwand“ und „Kosten“, der Hauptknopf. „Aufwand“ nennt Minuten oder Stunden für die Eltern, fürs Vorbereiten als Spanne über alle Wege (F6). „Kosten“ nennt das Preis-Wort der App (B1) und die Spanne fürs Material über alle Wege. Die Hauptfigur des Abenteuers ist auf dem ersten Bildschirm zu sehen. Die Zahlen stehen an einer Stelle in den Daten des Abenteuers und sind auf der Landingpage und in der App gleich. Über der Überschrift steht kein Hinweis auf ein anderes Abenteuer. |
 | A9 | Weitermachen: (1) Von jeder Eltern-Seite und Landingpage sind es höchstens 2 Tipps zurück an die letzte Stelle jedes begonnenen Abenteuers. (2) Jede Geschichte und jeder Schritt eines begonnenen Abenteuers ist von der Übersicht in höchstens 2 Tipps offen. (3) schatzweg.de öffnet für Begonnene das zuletzt benutzte Abenteuer an der letzten Stelle. (4) „Zurück“ führt dorthin, woher man kam, und nie von einer Seite der App auf eine Landingpage, von der man nicht kam. (5) Landingpages zeigen Begonnenen als Hauptknopf „Weiter“ mit der Stelle. (6) Stand-Zeile und „Weiter“ einer Karte meinen dieselbe Stelle. Gilt angemeldet und abgemeldet auf demselben Gerät, angemeldet auch auf einem zweiten Gerät. |
+| A10 | Trailer: Jede Schatzsuche hat einen Trailer für Eltern, hochkant (720 × 1280), 35 bis 45 Sekunden. Sechs Tafeln in fester Reihenfolge: Geschichte, Ziel der Kinder, So läuft es (Gerät, Alter, Dauer), Aufwand für die Eltern, Optionen (die Wege aus F1 in den Gruppen „Mit Tablet“ und „Ohne Tablet“; nur Wege, die es in dieser Schatzsuche schon gibt), Start (Preis-Wort aus B1, ohne Konto, Hauptknopf, schatzweg.de). Die Hauptfigur spricht. Jede Tafel sagt ihre Aussage auch als kurzen Text, damit der Trailer ohne Ton verständlich ist. Alle Zahlen kommen beim Bau aus dem Steckbrief (A8). Der Trailer steht auf der Landingpage als Nebenknopf „Trailer ansehen“ auf dem ersten Bildschirm und in der App am Abspiel-Knopf des Abenteuers (Übersicht und Seite des Abenteuers). Nach dem Trailer steht der Hauptknopf des Abenteuers. |
 
 ## B. Benennungen (feste Wörter)
 
 | Nr. | Regel |
 | --- | --- |
-| B1 | Feste Wörter: „Vorbereiten“, „Material besorgen“, „Plan ausdrucken“, „Alles herunterladen“, „Zurück“, „Erwachsene“ (Rückweg aus der Kinder-Ansicht), „Alle Abenteuer“, „Kostenlos“ (nie „Gratis“). Kein zweites Wort für dieselbe Sache. |
+| B1 | Feste Wörter: „Vorbereiten“, „Material besorgen“, „Plan ausdrucken“, „Alles herunterladen“, „Zurück“, „Erwachsene“ (Rückweg aus der Kinder-Ansicht), „Alle Abenteuer“, „Kostenlos“ (nie „Gratis“). Kein zweites Wort für dieselbe Sache. Preis-Wort: „Kostenlos“ beim Einhorn und bei Wichtel, „Vorerst kostenlos“ bei jeder anderen Schatzsuche, solange sie nichts kostet (Felix, 23.12.). Das Preis-Wort steht je Abenteuer an einer Stelle in den Daten (`app/themen/index.json`, Feld `preis`) und ist auf Kachel, Steckbrief, Landingpage, Trailer und in neuen Posts gleich. Wo eine Schatzsuche mit „Vorerst kostenlos“ gemeint ist, steht nie nur „kostenlos“. |
 | B2 | „Tablet“, nie „iPad“, nie „Tablet oder Handy“. Keine Fachwörter (App-Store-Deutsch, Englisch) in Eltern-Texten. |
-| B3 | Die Wahl heißt überall „Material-Weg“ (wie bei Wichtel). Kartennamen in jedem Abenteuer gleich: „Alles kaufen“, „Gemischt“, dazu bei Schnitzeljagden „Ganz digital“ (bei Wichtel „Alles selbst machen“). Bei „Gemischt“ je Station: „Kaufen“ oder „Digital“. Nicht auf dem Bildschirm: „Komplett-Kauf“, „voll digital“, „Mischung“, „echt“, „kauf“ (das sind Namen im Code). |
+| B3 | Die Wahl heißt überall „Material-Weg“. Namen der Wege in jedem Abenteuer gleich: „Ganz digital“, „Alles selbst machen“, „Gemischt“, „Alles kaufen“ und, ohne Tablet, „Auf Papier“ (Wichtel hat davon „Alles kaufen“, „Gemischt“ und „Alles selbst machen“). Die Gruppen heißen „Mit Tablet“ und „Ohne Tablet“. Bei „Gemischt“ je Station: „Kaufen“, „Selbst machen“ oder „Digital“. Die Druckseite heißt „Schatzsuche auf Papier“, die Druckliste bleibt „Zum Ausdrucken“. Nicht auf dem Bildschirm: „Komplett-Kauf“, „voll digital“, „Mischung“, „echt“, „kauf“, „selbst“, „Bastel-Weg“, „Papier-Variante“ (das sind Namen im Code und in Tickets). |
 
 Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
 
@@ -43,7 +44,7 @@ Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
 | C5 | In jeder Knopfleiste unten höchstens zwei Knöpfe: ein gefüllter Hauptknopf und „Zurück“. Nebenwege als Textknopf darüber. |
 | C6 | Karten mit 14 px Ecken und dünnem Rahmen. |
 | C7 | Handy 390 px breit: nichts ragt seitlich heraus, kein seitliches Scrollen. |
-| C8 | Bildsprache: eine gezeichnete Hauptfigur je Abenteuer, durchgehend gleich; Videos hochkant, ohne Untertitel. |
+| C8 | Bildsprache: eine gezeichnete Hauptfigur je Abenteuer, durchgehend gleich; Videos hochkant, ohne Untertitel. Der Trailer für Eltern (A10) hat statt Untertiteln kurze Texttafeln. |
 
 ## D. Tonfall
 
@@ -64,17 +65,20 @@ Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
 | E5 | Zwischen zwei Seiten steht nie ein Bild mit falscher Grundfarbe und nie länger als 300 ms ein leerer Bildschirm. Gilt auch für den Schritt Landingpage → App. |
 | E6 | Jede Seite hat einen Lade-, einen Leer- und einen Fehlerzustand. Der Fehler hat einen Satz ohne Fachwort und „Noch einmal versuchen“. |
 
-## F. Material-Wege (Vorgabe Felix, 7.12.)
+## F. Material-Wege (Vorgabe Felix, 7.12., neu gefasst nach Felix' Entscheidung vom 23.12.)
 
 | Nr. | Regel |
 | --- | --- |
-| F1 | Jede Schnitzeljagd hat drei Material-Wege: „Ganz digital“ (nichts kaufen, nichts basteln), „Gemischt“ (je Station kaufen oder digital), „Alles kaufen“ (alles mit gekauften Dingen, nichts basteln). Kreide-Kreise und Kreide-Striche gelten nicht als Basteln. Druckvorlagen höchstens als Extra. |
-| F2 | Geschichte, Aufgaben und Sprecher passen zum gewählten Weg: an digitalen Stationen kein Ding, das man anfassen müsste; bei „Ganz digital“ und „Alles kaufen“ keine Bastel-Anweisung. |
-| F3 | Die Wahl sieht in jedem Abenteuer gleich aus: drei Karten mit Preis für die eingestellte Kinderzahl, Reihenfolge „Ganz digital“, „Gemischt“, „Alles kaufen“; „Gemischt“ ist vorgewählt (wie bei Wichtel). Wechsel später: Hinweis, was dazukommt und wegfällt. |
-| F4 | Material, „Basteln und drucken“ und Packliste zeigen nur, was zum gewählten Weg gehört. Bei „Ganz digital“ gibt es keinen Schritt „Material besorgen“. |
-| F5 | Ein neues Thema geht erst öffentlich, wenn alle drei Wege durchspielbar sind. Head of Product prüft jeden Weg einmal in Handy-Größe. |
+| F1 | Jede Schatzsuche hat dieselben fünf Wege. Mit Tablet: „Ganz digital“ (nichts kaufen, nichts basteln), „Alles selbst machen“ (nichts kaufen: alles wird gedruckt, gebastelt oder kommt von zu Hause), „Gemischt“ (je Station „Kaufen“, „Selbst machen“ oder „Digital“), „Alles kaufen“ (alles bestellt, nichts basteln). Ohne Tablet: „Auf Papier“ (ein Erwachsener liest vor, alle Blätter zum Ausdrucken, gilt für das ganze Abenteuer). Kreide-Kreise und Kreide-Striche gelten nicht als Basteln. |
+| F2 | Geschichte, Aufgaben und Sprecher passen zum gewählten Weg: an digitalen Stationen kein Ding, das man anfassen müsste; bei „Ganz digital“ und „Alles kaufen“ keine Bastel-Anweisung; auf Papier kein Wort, das ein Tablet voraussetzt. „Selbst machen“ ändert nur, woher ein Ding kommt: Das selbst gemachte Ding hat im Spiel dieselbe Rolle wie das gekaufte, die Sprecher bleiben dieselben. |
+| F3 | Die Wahl sieht in jedem Abenteuer gleich aus und steht an denselben Stellen (Assistent und Party-Seite): eine Liste mit den Gruppen „Mit Tablet“ (Reihenfolge „Ganz digital“, „Alles selbst machen“, „Gemischt“, „Alles kaufen“) und „Ohne Tablet“ („Auf Papier“). Jede Karte nennt Name, einen Satz, die Kosten für die eingestellte Kinderzahl und die Zeit fürs Vorbereiten. „Gemischt“ ist vorgewählt (wie bei Wichtel). Wechsel später: Hinweis, was dazukommt und wegfällt. |
+| F4 | Material, „Basteln und drucken“, Packliste und Fahrplan (A7) zeigen nur, was zum gewählten Weg gehört. Bei „Ganz digital“ gibt es keinen Schritt „Material besorgen“, auf Papier keinen Schritt für das Tablet. |
+| F5 | Ein neues Thema geht erst öffentlich, wenn alle fünf Wege durchspielbar sind. Head of Product prüft jeden Weg einmal in Handy-Größe, „Auf Papier“ am gedruckten PDF. |
+| F6 | Kosten und Zeit je Weg stehen an einer Stelle in den Daten des Abenteuers und sind auf Karte, Steckbrief (A8), Landingpage und Trailer (A10) gleich. Bei „Auf Papier“ gibt es je eine Zeit für Farbdruck und für Schwarz-Weiß (mit Anmalen). |
 
-Geprüft von `tests/material-variante.test.cjs` (F1, F2) und `tests/material-weg.test.cjs` (B3, F3, F4).
+Hinweis zu F (23.12.): Felix hat am 22.12. den Weg ohne Tablet gewünscht (zuerst Einhorn, [UNICORN-349](https://fepu.atlassian.net/browse/UNICORN-349)) und am 23.12. entschieden: „Alles selbst machen“ kommt dazu, und alle Schatzsuchen bekommen dieselben Wege. Welcher Weg später Geld kostet, entscheidet Strategist in [STRAT-8](https://fepu.atlassian.net/browse/STRAT-8).
+
+Geprüft von `tests/material-variante.test.cjs` (F1, F2) und `tests/material-weg.test.cjs` (B3, F3, F4), bisher für die drei Wege „Ganz digital“, „Gemischt“, „Alles kaufen“. Stand im Repo (23.12.): „Auf Papier“ gibt es nur beim Einhorn als Druckseite, „Alles selbst machen“ noch bei keiner Schatzsuche, die Karten nennen Kosten, keine Zeit. Bau: UNICORN-349, [UNICORN-359](https://fepu.atlassian.net/browse/UNICORN-359), [UNICORN-360](https://fepu.atlassian.net/browse/UNICORN-360), [UNICORN-361](https://fepu.atlassian.net/browse/UNICORN-361).
 
 ## G. Stand eines Abenteuers (Auftrag Felix, 23.12.)
 
@@ -87,6 +91,19 @@ Geprüft von `tests/material-variante.test.cjs` (F1, F2) und `tests/material-weg
 | G5 | Angemeldet oder nicht: Auf demselben Gerät zeigt jede Seite denselben Stand (A7, A9). Angemeldet steht oben rechts auf jeder Seite mit Kopfzeile der Kreis mit dem Anfangsbuchstaben, auch auf Landingpages. | offen: Landingpages bei Marketer (MAR-152) |
 
 Im Repo (UNICORN-353): Schatzsuche „Abschluss offen“, bis „Danke-Link schicken“ getippt ist (`erledigt.danke` in der Party). Wichtel „Abschluss offen“ bis zum Feedback (`sj.wichtel.feedback`), höchstens 7 Tage nach dem Tag der letzten Geschichte (Finale). „wird am … gelöscht“ steht nur angemeldet, denn gelöscht wird auf dem Server.
+
+## H. Eigene Handschrift je Abenteuer (Auftrag Felix, 23.12.)
+
+| Nr. | Regel | Test |
+| --- | --- | --- |
+| H1 | Skelett: Aufbau, Schritte und Reihenfolge, Wörter, Schrift, Form und Größe der Knöpfe und die Kopfzeile sind in allen Abenteuern gleich (A, B, C3 bis C7, D, E, G). Kein Abenteuer bekommt eine eigene Schrift. | bestehende Tests zu A bis G |
+| H2 | Handschrift: Jedes Abenteuer füllt dieselben Bausteine eigen: Farbwelt (C1), Hauptfigur mit Stimme, Gerät im Spiel, Zeichen für den Fortschritt, Töne für Ankunft, Zauber und Schluss, Feier, eine Bewegung, Schmuckform, Farben der Schritte, Kopf der Landingpage. Die Bausteine stehen je Thema in `tour.json` (wie `spiel.skalaForm`), Farbwerte in `basis.css`. | offen: UNICORN-354, UNICORN-355, UNICORN-356, UNICORN-362, UNICORN-363 |
+| H3 | Was die Geschichte nennt, zeigen Bild und Ton. Heißt das Tablet Fernrohr, sieht es aus wie ein Fernrohr. Ist von Kartenfetzen die Rede, sieht man Kartenfetzen. | Sichtprüfung durch Head of Product je Thema vor dem Freischalten (wie F5) |
+| H4 | Kein Abenteuer leiht sich einen Baustein eines anderen. Regenbogen und Spiegel gibt es nur beim Einhorn. | offen (UNICORN-354, UNICORN-355) |
+| H5 | Töne laufen über denselben Weg wie die Stimme (auch bei Stummschalter zu hören, wenn die Stimme zu hören ist), sind auf dem Lautsprecher des Tablets zu hören und je Signal höchstens 3 Sekunden lang. Je Bildschirm bewegen sich höchstens zwei Dinge, „weniger Bewegung“ gilt weiter (E2). | offen (UNICORN-356) |
+| H6 | Maß: Die Feier ist in jedem Abenteuer gleich lang und hat gleich viele Teile, eigen sind nur Form, Farben und Flugbahn. Die eine Bewegung liegt auf der Figur oder dem Gerät, nie auf Text oder Knöpfen. Die Schmuckform steht nur als Trenner über Abschnitten, im Kopf der Landingpage und in der Leiste des Trailers, nie auf Knöpfen und nie hinter Fließtext. „Als Nächstes“ bleibt in der Akzentfarbe des Abenteuers. | offen (UNICORN-362, UNICORN-363) |
+
+Hinweis zu H (23.12.): Zum Bildstil, zu gemalten Rahmen und eingespielter Musik gibt es noch keine Entscheidung: Das kostet Geld oder neue Bilder.
 
 ## Prüfungen im Repo
 
@@ -104,7 +121,8 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | A7 | `tests/fahrplan.test.cjs` |
 | A8 | `tests/steckbrief.test.cjs` (Landingpages ohne Steckbrief in `AUSNAHMEN`: MAR-145, MAR-146, HPM-12) |
 | A9 | `tests/klickwege.test.cjs` (Punkt 1; offen: UNICORN-346, UNICORN-347, UNICORN-348, MAR-150) |
-| B1 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
+| A10 | offen: Trailer mit UNICORN-357 (Einhorn zuerst) |
+| B1 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs`, `tests/preis-wort.test.cjs` (Preis-Wort; Landingpages Piraten, Dino, Ritter: MAR-153) |
 | B2 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | C0 | `tests/basis.test.cjs` |
 | C1 | `tests/basis.test.cjs`, `tests/abenteuer-regeln.test.cjs` |

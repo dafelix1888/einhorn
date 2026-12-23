@@ -108,6 +108,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
 .kompakt .stand{color:var(--text)!important;font-weight:600}
 .marke-oben{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700}
 .marke-oben.frei{background:var(--gut);color:var(--auf-gut)}
+.marke-oben.vorerst{box-shadow:inset 0 0 0 1.5px var(--gut)}   /* „Vorerst kostenlos“: dieselbe Form ohne grüne Füllung (UNICORN-358, HPM-2 B1) */
 .spielknopf{position:absolute;right:10px;bottom:10px;width:52px;height:52px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);border:0;display:grid;place-items:center;box-shadow:0 8px 16px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:all var(--dauer-mittel)}
 .kachel:hover .spielknopf,.kachel:focus-visible .spielknopf{opacity:1;transform:none}
 @media (hover:none){ .spielknopf{opacity:1;transform:none;width:44px;height:44px} }
@@ -263,6 +264,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
 .buehne .b-unten{padding:12px 14px 14px}
 .start-k{font-size:1.15rem;margin:4px 0 -8px}.start-k span{color:var(--leise);font-size:.85rem;font-weight:400;margin-left:6px}
 .buehne .frei{background:var(--gut);color:var(--auf-gut);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}
+.buehne .frei.vorerst{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--gut)}
 .buehne h1{font-size:1.35rem;line-height:1.1;margin:6px 0 4px}
 .buehne p{margin:0;color:#E2DAF2;font-size:.92rem;line-height:1.35}
 .buehne .knoepfe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -316,6 +318,8 @@ a.fp:hover{background:var(--hover);color:var(--text)}
   var PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
   var PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   function $(id){ return document.getElementById(id); }
+  // Preis-Wort aus index.json (UNICORN-358, HPM-2 B1): „Kostenlos“ grün gefüllt, sonst („Vorerst kostenlos“) nur der Rand
+  function preisKlasse(t){ return !t.preis ? '' : t.preis==='Kostenlos' ? ' frei' : ' vorerst'; }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function j(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+': HTTP '+r.status); return r.json(); }); }
   function lies(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
@@ -504,7 +508,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     var frei=verfuegbar(t);
     var st=frei ? stand(t) : '';
     return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
-      '<span class="marke-oben'+(frei&&t.preis==='Kostenlos'?' frei':'')+'">'+(frei?esc(t.preis||'Verfügbar'):'Bald')+'</span>'+
+      '<span class="marke-oben'+(frei?preisKlasse(t):'')+'">'+(frei?esc(t.preis||'Verfügbar'):'Bald')+'</span>'+
       (frei?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
       '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+(frei?onStand(t):'')+'</a>';
   }
@@ -580,7 +584,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       var anzahl=THEMEN.filter(verfuegbar).filter(function(x){ return !inSaison(x); }).length;   // Saison-Abenteuer steht oben in der Saison-Kachel, zählt hier nicht (UNICORN-214)
       h+='<h2 class="start-k">Jetzt spielbar'+(anzahl>1?' <span>'+anzahl+' Abenteuer</span>':'')+'</h2>'+
         '<section class="buehne" data-welt="'+t.id+'" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
-        (t.preis?'<span class="frei">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
+        (t.preis?'<span class="frei'+(preisKlasse(t)===' vorerst'?' vorerst':'')+'">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
         '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+(pa2 && geschafft(t) ? '#/abenteuer/'+t.id : ziel(t.id))+'">'+(pa2 ? (geschafft(t) ? 'Mehr erfahren' : 'Zur Party') : 'Party planen')+'</a>'+
         (t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="Hörprobe abspielen">'+PLAY+'</button><span class="klein0">Hörprobe, '+(t.hoerprobeSek||21)+' Sek.</span>':'')+'</div></div></section>'+
         '<div class="fp-karte solo">'+fahrplan(t)+'</div>';
@@ -588,7 +592,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
     // Weitere spielbare Abenteuer (Wichtel, UNICORN-183) kompakt darunter, mit Stand; ein Tipp führt hinein.
     var weitere=THEMEN.filter(function(x){ return verfuegbar(x) && x!==t && !(tp && x===tp) && !inSaison(x); });
     if(weitere.length) h+='<section class="reihe-bald" aria-label="Weitere Abenteuer"><h2>Auch spielbar</h2>'+weitere.map(function(x){ var st=stand(x);
-      return '<div class="kompakt" style="margin-bottom:10px"><a href="'+esc(x.ziel||'#/abenteuer/'+x.id)+'"><img src="'+x.cover+'" alt=""><span style="min-width:0"><b>'+esc(x.titel)+'</b><span>'+esc(x.untertitel)+'</span><span class="'+(st?'stand':'')+'">'+esc(st||(x.alter+' · '+(x.preis||'')))+'</span>'+onStand(x)+'</span></a></div>'; }).join('')+'</section>';
+      return '<div class="kompakt" data-welt="'+x.id+'" style="margin-bottom:10px"><a href="'+esc(x.ziel||'#/abenteuer/'+x.id)+'"><img src="'+x.cover+'" alt=""><span style="min-width:0"><b>'+esc(x.titel)+'</b><span>'+esc(x.untertitel)+'</span><span class="'+(st?'stand':'')+'">'+esc(st||(x.alter+' · '+(x.preis||'')))+'</span>'+onStand(x)+'</span></a></div>'; }).join('')+'</section>';
     h+=geschafftHtml();
     var bald=THEMEN.filter(function(x){ return !verfuegbar(x); });
     var baldHtml=bald.length ? '<section class="reihe-bald"><h2>Bald auf Schatzweg</h2><p class="bald-unter">'+bald.length+' weitere Abenteuer sind in Arbeit. Tippt drauf und schaut, was kommt.</p><div class="band">'+bald.map(function(x){
@@ -657,7 +661,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       '</div>';
     h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
-      '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span><span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
+      '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
       (tour?(wegeDa && !ohneWahl?'':'<span class="fakt">ca. 90 min Vorbereitung</span>')+'<span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
       (t.hoerprobe?'<div class="probe"><img src="'+t.cover+'" alt=""><div><b>Hörprobe: '+esc(t.held)+' stellt sich vor</b><span>Der Anfang der Geschichte · '+(t.hoerprobeSek||21)+' Sek.</span></div><button class="gross klein" id="probe" aria-label="Hörprobe abspielen">'+PLAY+'</button></div>':'')+
       '</section>';

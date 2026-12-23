@@ -6,7 +6,7 @@ const fs=require('fs'), path=require('path');
 const R=path.join(__dirname,'..');
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
-const FREIGABE={status:'verfuegbar', preis:'Kostenlos', dauer:'etwa 55 Minuten plus Heimweg', tour:'themen/ritter/tour.json', hoerprobe:'themen/ritter/hoerprobe.mp3', hoerprobeSek:16};
+const FREIGABE={status:'verfuegbar', preis:'Vorerst kostenlos', dauer:'etwa 55 Minuten plus Heimweg', tour:'themen/ritter/tour.json', hoerprobe:'themen/ritter/hoerprobe.mp3', hoerprobeSek:16};
 const liste=JSON.parse(fs.readFileSync(path.join(R,'app/themen/index.json'),'utf8'));
 const eintrag=liste.themen.find(t=>t.id==='ritter');
 if(eintrag.status==='verfuegbar') for(const k of Object.keys(FREIGABE)) ok(eintrag[k]===FREIGABE[k], 'Freigeschaltet: „'+k+'“ steht wie geprobt in index.json');

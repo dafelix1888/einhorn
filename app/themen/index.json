@@ -87,7 +87,7 @@
    "farbe": "#0E7490",
    "heldBild": "themen/piraten/figuren/kringel.webp",
    "dauer": "etwa 60 Minuten plus Heimweg",
-   "preis": "Kostenlos",
+   "preis": "Vorerst kostenlos",
    "tour": "themen/piraten/tour.json",
    "hoerprobe": "themen/piraten/hoerprobe.mp3",
    "hoerprobeSek": 15
@@ -114,7 +114,7 @@
    "farbe": "#4D7C0F",
    "heldBild": "themen/dino/figuren/knochenfeld.webp",
    "dauer": "etwa 55 Minuten plus Heimweg",
-   "preis": "Kostenlos",
+   "preis": "Vorerst kostenlos",
    "tour": "themen/dino/tour.json",
    "hoerprobe": "themen/dino/hoerprobe.mp3",
    "hoerprobeSek": 21
@@ -204,7 +204,7 @@
    "farbe": "#9F1239",
    "heldBild": "themen/ritter/figuren/dodo.webp",
    "dauer": "etwa 55 Minuten plus Heimweg",
-   "preis": "Kostenlos",
+   "preis": "Vorerst kostenlos",
    "tour": "themen/ritter/tour.json",
    "hoerprobe": "themen/ritter/hoerprobe.mp3",
    "hoerprobeSek": 16
