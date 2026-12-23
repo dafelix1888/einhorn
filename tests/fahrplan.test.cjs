@@ -65,11 +65,12 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   const links=w.map((x,i)=>({l:x.link, t:x.t, n:i+1, von:w.length})).concat(e.map((x,i)=>({l:x.link, t:x.t, n:i+1, von:e.length}))).filter(x=>x.l);
   await p.close();
 
-  // 3b. Nach dem Partytag führt „Abschluss“ zur Party-Übersicht („Gefeiert“, Danke-Link)
+  // 3b. Nach dem Partytag führt „Abschluss“ zum Danke auf der Party-Seite (#nach-der-party, UNICORN-353)
   const gestern=new Date(Date.now()-3*86400000).toISOString().slice(0,10);
   p=await neu(HANDY, {'sj.party.einhorn':Object.assign({}, party, {datum:gestern}), 'sj.plan.einhorn':plan});
   e=await leiste(p, '.handy .meine', 'einhorn');
-  ok(e[8].link==='party.html?thema=einhorn' && e[8].dran && e.filter(x=>x.dran).length===1, 'Nach dem Partytag: „Abschluss“ ist dran und führt zur Party');
+  ok(e[8].link==='party.html?thema=einhorn#nach-der-party' && e[8].dran && e.filter(x=>x.dran).length===1, 'Nach dem Partytag: „Abschluss“ ist dran und führt zum Danke (UNICORN-353)');
+  ok(e.slice(0,8).every(x=>x.fertig), 'Nach dem Partytag: alle Schritte vor „Abschluss“ mit Haken (G2)');
   await p.close();
   // 3c. Wichtel begonnen (Schritt 2, noch kein Zeitplan): alle Schritte bis „Geschichten“ tippbar
   p=await neu(HANDY, {'sj.wichtel':{schritt:2}});

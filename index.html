@@ -23,7 +23,7 @@
   // Begonnen (Party, Route oder Wichtel): zuletzt Benutztes zuerst (UNICORN-346, HPM-2 A9). Ohne gemerkte Zeit wie bisher:
   // Party vor Route vor Wichtel (UNICORN-25, UNICORN-204).
   var h=location.hash, ziel=null;
-  try{ var e=window.Weitermachen && Weitermachen.erstes(); if(e && /^(party\.html\?thema=[a-z0-9-]+|wichtel\.html)$/.test(e.adresse)) ziel='app/'+e.adresse; }catch(x){}
+  try{ var e=window.Weitermachen && Weitermachen.erstes(); if(e && /^(party\.html\?thema=[a-z0-9-]+(#nach-der-party)?|wichtel\.html)$/.test(e.adresse)) ziel='app/'+e.adresse; }catch(x){}
   // Wichtel-Saison (MAR-92, UNICORN-212): neue Besucher ohne Parameter und nicht von der eigenen Seite → /wichtel/.
   // Endet von selbst am 27.12.2026, 0 Uhr (Felix, HPM-10, UNICORN-345). Gleiches Ende wie „bis“ der Saison-Kachel in app/themen/index.json.
   var saison = Date.now() < Date.parse('2026-12-27T00:00:00+01:00');
