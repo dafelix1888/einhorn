@@ -30,7 +30,10 @@ ok(V.stellen.every(s=>s.varianten.length>=2 && s.varianten.length<=3), 'Piraten:
 ok(V.stellen.every(s=>s.varianten.every(t=>!/\b(Held|Heldin|Helfer|Helferin|Junge|Mädchen|lieber|liebe|Einhorn|Regenbogen|Funkel|Pirat|Matrose)\b/.test(t))), 'Piraten: neutral, nichts vom Einhorn');
 ok(V.alter && V.alter.varianten.every(t=>t.includes('{alter}') && !t.includes('{name}')), 'Piraten: Alters-Satz ohne Namen');
 ok(/Kringel/.test(V.wer||''), 'Piraten: „wer“ beschreibt Käpt’n Kringel');
-ok(V.stimme===JSON.parse(lies('stimmen/rollen-piraten.json')).figuren.kringel.voice_id, 'Piraten: Namens-Sätze mit derselben Stimme wie Kringels Aufnahmen');
+// Ist die Stimme der Aufnahmen abgeschaltet, steht bei der Figur „ersatz“ mit Ticket. Dann nutzen die Namens-Sätze den Ersatz (PBIM-69).
+const stimmeSoll=f=>f.ersatz ? f.ersatz.voice_id : f.voice_id, ersatzOk=f=>!f.ersatz || (/^[A-Za-z0-9]{20}$/.test(f.ersatz.voice_id) && f.ersatz.voice_id!==f.voice_id && /^[A-Z]+-\d+$/.test(f.ersatz.ticket) && !!f.ersatz.seit);
+const kringel=JSON.parse(lies('stimmen/rollen-piraten.json')).figuren.kringel;
+ok(ersatzOk(kringel) && V.stimme===stimmeSoll(kringel), 'Piraten: Namens-Sätze mit Kringels Stimme'+(kringel.ersatz?' (Übergang, '+kringel.ersatz.ticket+')':''));
 const b=K.bilden(V,{name:'Emma',alter:6});
 ok(b.gruss.zeigen.includes('Emma') && b.alter.sprechen.includes('sechs'), 'Piraten: Sätze mit Name und Alter bilden');
 
@@ -67,7 +70,7 @@ for(const k of katalog){
   ok(stimmeDa(k.id, t) && ns(t), k.id+': App erkennt die Stimme (Karte und Schritt „… kennt …“)');
   if(k.id!=='einhorn'){
     const rollen=JSON.parse(lies(t.stimmen.rollen)), live=t.stimmen.live.rolle;
-    ok(v.stimme===rollen.figuren[live].voice_id, k.id+': Namens-Sätze mit derselben Stimme wie '+live+'s Aufnahmen');
+    ok(ersatzOk(rollen.figuren[live]) && v.stimme===stimmeSoll(rollen.figuren[live]), k.id+': Namens-Sätze mit der Stimme von '+live+(rollen.figuren[live].ersatz?' (Übergang, '+rollen.figuren[live].ersatz.ticket+')':''));
     const h=(t.figuren||[]).find(f=>f.rolle==='Hauptfigur')||{};
     ok(typeof v.wer==='string' && v.wer.includes(h.name.split(' ').pop()), k.id+': „wer“ beschreibt '+h.name);
   }
