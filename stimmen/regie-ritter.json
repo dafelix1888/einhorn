@@ -1,0 +1,39 @@
+{
+  "start": "[warmly] Tippt auf den Knopf. Dann wacht mein Zauberbuch auf und führt euch zu sieben Stationen.",
+  "s0.a": "[shyly] Hallo, tapfere Ritter! Ich bin’s, Dodo! Ich bin ein Drache. Aber ich habe ein Problem. Achtung, Feuer! … Pfff. [sighs] Wieder nichts. Mein Feuer ist weg! Rupert kennt ein Rezept. Aber dafür brauche ich mutige Ritter.",
+  "s0.b": [
+    "Krah! Im Rezept steht: sieben Zutaten. Die erste ist ein Löwen-Gebrüll.",
+    "[encouraging] Also: Steht gerade, Hand aufs Herz, und brüllt zusammen wie ein Löwe!"
+  ],
+  "s1.weg": "[warmly] Ihr seid jetzt meine Ritter! Vor meiner Burg ist ein Graben. Da wohnen Frösche. [chuckles] Kleine, höfliche Frösche, aber nass wird man trotzdem! Flügel hoch, Schwanz gerade, weiter geht’s!",
+  "s1.frage": "[warmly] Springt hinüber! Einer nach dem anderen, und die Großen helfen den Kleinen. [chuckles] Wer im Graben landet, quakt einmal und springt noch mal.",
+  "s2.weg": [
+    "[curious] Rupert, was kommt jetzt?",
+    "Krah! Im Rezept steht … Moment, es ist so dunkel in der Burg."
+  ],
+  "s2.frage": "[mysteriously] Rupert zeigt euch die nächste Zutat, aber nur ganz kurz. Dann klappt er das Buch zu! [softly] Schaut genau hin.",
+  "s2.vergleich": "[surprised] Das Buch ist zu! [curious] Welchen Krümel habt ihr gesehen? Tippt ihn in meinem Zauberbuch an.",
+  "s2.antwort": "[delighted] Richtig, der Sternen-Krümel! Der mit den Zacken. [warmly] Sucht ihn jetzt, er steckt ganz in der Nähe.",
+  "s3.weg": "[thoughtfully] Feuer ist rot. Vielleicht hilft uns etwas Rotes! Achtung, Feuer! … Pfff. [sighs] Wieder nichts.",
+  "s3.frage": "[excited] Sucht etwas Rotes! Eine Blume, ein Auto, eine Mütze. [warmly] Alles, was rot ist, hat ein kleines bisschen Glut.",
+  "s4.weg": "[curious] Jetzt brauchen wir Wind. Den gibt es nur ganz oben. Könnt ihr fliegen? Ich zeige es euch. [shyly] Meine Flügel sind klein, aber es geht!",
+  "s4.frage": "[warmly] Arme weit auseinander! Fliegt einen großen Kreis und landet ganz weich. [softly] Dann fangt den Wind mit beiden Händen.",
+  "s5.weg": "[whispers] Psst! Hier schläft meine Burg-Katze. Hört ihr sie schnurren? Sie ist lieb, aber sie schläft so gern.",
+  "s5.a": "[whispers] Die nächste Zutat ist ein Flüstern. Schleicht an der Katze vorbei und flüstert in den Kessel: Feuer, komm zurück. So leise, dass sie nicht aufwacht.",
+  "s5.b": "[whispers] Sie schläft noch. Ihr seid die leisesten Ritter der Welt. [happy] Jetzt dürft ihr wieder laut sein!",
+  "s6.weg": "[cheerfully] Flügel hoch, Schwanz gerade, weiter geht’s! [warmly] Am letzten Ort kochen wir den Feuer-Trank.",
+  "s6.f0": "[excited] Sechs Zutaten sind im Kessel! Jetzt wird gerührt. Reihum, immer im Kreis. [chuckles] Wer nicht rührt, ruft: Blubb!",
+  "s6.f1": "[nervous] Ich trinke. Achtung, Feuer! … [surprised] Oh. Seifenblasen! Fangt sie, schnell!",
+  "s6.f2": [
+    "Krah. Die letzte Seite fehlt. Eine Zutat ist noch gar nicht im Kessel!",
+    "[shyly] Was fehlt denn? Ich war so lange allein in der Burg. [softly] Ich weiß gar nicht mehr, wie das geht: lachen."
+  ],
+  "s6.f3": "[playfully] Bringt mich zum Lachen! Schneidet Grimassen, tanzt einen Quatsch-Tanz, macht Tiergeräusche. [laughs] Hihi. Hoho. Hahaha!",
+  "s6.f4": "[nervous] Achtung, Feuer! … Wusch! [delighted] Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.",
+  "ende.a": "[amazed] Mein Feuer! Es war gar nicht weg. Es hat nur auf euch gewartet. [warmly] Wer zusammen lacht, dem wird warm.",
+  "heim": "[warmly] Jetzt reiten wir nach Hause. [playfully] Hopp, hopp, wie die Ritter auf ihren Pferden!",
+  "heim.ende": "[shyly] Ihr seid die mutigsten Ritter, die ich kenne. Danke! [cheerfully] Flügel hoch, bis zum nächsten Abenteuer!",
+  "s2.antwort.digital": "[delighted] Richtig, der Sternen-Krümel! Der mit den Zacken. [playfully] Macht euch alle groß wie ein Stern: Arme und Beine weit auseinander! Dann fliegt er in den Kessel.",
+  "s2.nein.mondkruemel": "[thoughtfully] Der Mond-Krümel? Hmm, das glaube ich nicht. [warmly] Schaut noch mal genau!",
+  "s2.nein.sonnenkruemel": "[chuckles] Der Sonnen-Krümel? Nein, unserer hatte Zacken. [warmly] Schaut noch mal genau!"
+}

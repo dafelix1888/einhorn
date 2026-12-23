@@ -1,0 +1,44 @@
+{
+  "start": "[warmly] Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
+  "s0.a": "[cheerfully] Hallo, Forscher-Team! Hier ist Professorin Knochenfeld! Ich brauche eure Hilfe. Mein Dino-Ei ist weg! Die Vitrine ist leer. Und davor ist eine Spur. [amazed] Donnerknochen, seht euch das an: So groß wie eine Badewanne!",
+  "s0.b": "[excited] Aber zuerst die Forscher-Prüfung. [playfully] Alle stampfen wie ein Dino, brüllen einmal laut und machen mit den Händen ein Fernglas vor die Augen.",
+  "s1.weg": "[proudly] Ihr seid jetzt mein Forscher-Team! Merkt euch: Die Spur ist rund und riesig. Wer so große Füße hat, macht auch große Schritte. Könnt ihr das auch? [excited] Hut auf, Lupe hoch, weiter geht’s!",
+  "s1.frage": "[excited] Lauft in der Spur! Ein Riesen-Schritt, noch einer. [giggles] Wer am längsten Schritt wackelt, macht ihn einfach noch mal.",
+  "s2.weg": "[curious] Hier laufen viele Spuren durcheinander. Rechts lang! Nein, links. [laughs softly] Ach, ihr wisst es besser.",
+  "s2.frage": "[mysteriously] Meine Lupe zeigt euch unsere Spur, aber nur ganz kurz. Dann fegt der Wind Sand darüber! [softly] Schaut genau hin.",
+  "s2.vergleich": "[surprised] Der Sand ist da! [curious] Welche Spur habt ihr gesehen? Tippt sie in meiner Lupe an.",
+  "s2.antwort": "[delighted] Richtig, rund und riesig! Das ist unsere Spur. [excited] Sucht jetzt das Farnblatt. Es steckt ganz in der Nähe.",
+  "s3.weg": "[curious] Spürt ihr das? Es wird wärmer. [excited] Wir kommen näher!",
+  "s3.frage": "[dramatically] Drei Verdächtige! Flatter, Rumms und Fips. Tippt jeden einmal an. [curious] Wer hat runde, riesige Füße?",
+  "s3.antwort": "[surprised] Keiner von denen! Hmm. Ruft mal: Wer könnte so groß sein? [playfully] Und jetzt laufen alle mit langem Hals: einen Arm ganz nach oben! Bis zur nächsten Ecke.",
+  "s4.weg": "[dramatically] Achtung, Forscher-Team! Darum ist es so warm: Vor uns blubbert Lava. [giggles] Kleine, gemütliche Lava, aber trotzdem!",
+  "s4.frage": "[excited] Der Boden ist Lava! Nur auf den Steinen ist es sicher. Hüpft hinüber und helft einander. [giggles] Wer danebentritt, pustet einmal auf seinen Fuß und macht weiter.",
+  "s5.weg": [
+    "[whispers] Psst! Hört ihr das?",
+    "Pieps! Pieps!",
+    "[whispers] Da piepst etwas. Ganz leise jetzt, schleicht wie Forscher im Dschungel."
+  ],
+  "s5.a": "[whispers] Da schläft Mama Langhals. Und neben ihr liegt mein Ei! Sie hat es geholt, weil es im Museum so kalt war. [tenderly] Aber schaut: Ihr Nest ist ganz dünn. Das Ei friert ja immer noch.",
+  "s5.b": [
+    "Pieps!",
+    "[amazed] Donnerknochen, es piepst im Ei! [warmly] Kommt mit zum letzten Ort, dort bauen wir ein warmes Nest."
+  ],
+  "s6.weg": "[cheerfully] Hut auf, Lupe hoch, weiter geht’s! [warmly] Am letzten Ort ist Platz für ein großes Nest.",
+  "s6.f0": "[amazed] Donnerknochen, jetzt verstehe ich! Mama Langhals braucht ein dickes Nest. [excited] Und wir haben sieben Farnblätter! Die kommen rund um das Ei.",
+  "s6.f1": "[warmly] Jetzt wärmen wir das Ei. Reibt eure Hände, bis sie ganz warm sind. [softly] Und dann haltet sie ganz nah an das Ei!",
+  "s6.f2": [
+    "[excited] Es wackelt! Es knackt! Da ist Pieps! Und Pieps sagt:",
+    "Pieps! Ist das warm hier!",
+    "[warmly] Mama Langhals brummt ganz zufrieden."
+  ],
+  "ende.a": "[relieved] Mein Ei war nie gestohlen. Es hat nur gefroren. Und ihr habt es warm gemacht! [warmly] Zusammen ist es am wärmsten.",
+  "heim": "[playfully] Jetzt stampfen wir nach Hause, wie eine Dino-Herde. [warmly] Die Großen außen, die Kleinen in der Mitte!",
+  "heim.ende": "[proudly] Ihr seid das beste Forscher-Team der Urzeit. Danke! [cheerfully] Hut auf, bis zum nächsten Abenteuer!",
+  "s2.antwort.digital": "[delighted] Richtig, rund und riesig! Das ist unsere Spur. [playfully] Zeigt mit den Armen, wie groß sie ist! Dann kommt das nächste Farnblatt in meine Lupe.",
+  "s2.nein.zehen": "[thoughtfully] Drei spitze Zehen? Hmm, das glaube ich nicht. [warmly] Schaut noch mal genau!",
+  "s2.nein.winzig": "[giggles] So eine winzige Spur? Nein, unsere war viel größer. [warmly] Ich zeige sie euch noch mal!",
+  "s3.zuerst": "[playfully] Moment! Tippt erst alle drei Verdächtigen an.",
+  "s3.nein.flatter": "[giggles] Flatter trägt nur Fische. Ein Ei ist ihm viel zu schwer!",
+  "s3.nein.rumms": "[laughs softly] Rumms stößt alles um. Bei ihm wäre mein Ei längst zerbrochen!",
+  "s3.nein.fips": "[giggles] Fips ist viel zu klein für so ein großes Ei. Er war es nicht!"
+}
