@@ -8,6 +8,10 @@
 //   - Die volle Reihe läuft nur, wenn der Testrahmen (tests/alle.cjs, tests/package.json, Playwright-Einstellungen)
 //     oder .github/ geändert ist, oder die Liste der Dateien fehlt. Sonst nachts einmal (tests.yml).
 //   - app/sw.js zählt nicht, wenn nur die Versionsnummer (CACHE) hochgezählt wurde.
+//   - Touren je Thema (UNICORN-351, ADR-30): <thema>.test.cjs, wenn es app/themen/<thema>/ gibt (heute piraten, dino,
+//     ritter, detektiv; neue Schatzsuchen kommen von selbst dazu). Am Pull Request nur, wenn er ihr Thema berührt
+//     (eine Datei mit dem Thema im Pfad oder Namen, z. B. app/themen/piraten/…, oder der Test selbst), nicht schon,
+//     weil sie eine geänderte Seite nennt. Nachts und bei Testrahmen oder .github/ laufen alle Touren mit.
 // Sparhebel 6, aufteilen: die gewählten Tests nach gemessener Dauer (dauer.json) auf bis zu 4 Teile verteilen.
 //
 // Aufruf: node tests/auswahl.cjs <dateien.json>   (Liste wie von GET /pulls/{n}/files: [{filename, patch}])
@@ -18,7 +22,7 @@ const WURZEL=path.join(__dirname,'..');
 const GRUNDCHECK=['seiten.test.cjs','wichtel-laden.test.cjs','auswahl.test.cjs'];
 const VOLL=/^(\.github\/|tests\/alle\.cjs$|tests\/package(-lock)?\.json$|tests\/playwright\.config)/;
 const OHNE_BELANG=/^(docs\/|claude\/|.*\.md$|tests\/preis-pruefliste\.cjs$)/;
-const MAX_TEILE=4, ZIEL_SEK=300;   // Ziel ~5 Minuten Tests je Teil; die volle Reihe darf bis 11 Minuten je Teil brauchen (PBIM-49, UNICORN-285, UNICORN-350, ADR-30)
+const MAX_TEILE=4, ZIEL_SEK=300;   // Ziel ~5 Minuten Tests je Teil; die volle Reihe ohne Touren bis 10 Minuten je Teil (PBIM-49, UNICORN-285, UNICORN-351, ADR-30)
 
 function alleTests(){ return fs.readdirSync(__dirname).filter(n=>n.endsWith('.test.cjs')).sort(); }
 function dauern(){ try{ return JSON.parse(fs.readFileSync(path.join(__dirname,'dauer.json'),'utf8')); }catch(e){ return {}; } }
@@ -28,6 +32,12 @@ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const nennt=(text,name)=>new RegExp('(^|[^A-Za-z0-9_.-])'+esc(name)+'(?![A-Za-z0-9_-])').test(text);
 
 // Nur die Versionsnummer im Service Worker geändert?
+// Touren je Thema: <thema>.test.cjs zu einem Ordner app/themen/<thema>/ (UNICORN-351).
+function themenOrdner(){ try{ return fs.readdirSync(path.join(WURZEL,'app','themen'),{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name); }catch(e){ return []; } }
+function touren(tests=alleTests(), themen=themenOrdner()){ return tests.filter(t=>themen.includes(t.replace(/\.test\.cjs$/,''))); }
+// Berührt die Datei das Thema? Thema als eigenes Wort im Pfad: app/themen/piraten/x.json, app/piraten-karte.png, nicht „dinosaurier“.
+const beruehrt=(datei,thema)=>new RegExp('(^|[/._-])'+esc(thema)+'([/._-]|$)').test(datei);
+
 function nurVersion(patch){
   if(!patch) return false;
   const z=patch.split('\n').filter(l=>/^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l));
@@ -39,6 +49,7 @@ function auswaehlen(dateien, opt={}){
   const seiten=opt.seiten||fs.readdirSync(path.join(WURZEL,'app')).filter(n=>n.endsWith('.html'));
   const seitenText=opt.seitenText||(s=>lies(path.join(WURZEL,'app',s)));
   const voll=grund=>({tests, alle:true, grund});
+  const tour=new Set(touren(tests, opt.themen||themenOrdner())), thema=t=>t.replace(/\.test\.cjs$/,'');
   if(!Array.isArray(dateien)) return voll('keine Liste der geänderten Dateien');
   const geaendert=dateien.map(d=>typeof d==='string'?{filename:d}:d).filter(d=>d && d.filename);
   if(!geaendert.length) return voll('keine geänderten Dateien gefunden');
@@ -49,14 +60,15 @@ function auswaehlen(dateien, opt={}){
     if(f==='app/sw.js' && nurVersion(d.patch)) continue;
     if(/^tests\/[^/]+\.test\.cjs$/.test(f)){ if(tests.includes(name)) gewaehlt.add(name); continue; }
     if(OHNE_BELANG.test(f)) continue;
-    const direkt=tests.filter(t=>nennt(quelle(t),name));
+    tour.forEach(t=>{ if(beruehrt(f,thema(t))) gewaehlt.add(t); });
+    const direkt=tests.filter(t=>!tour.has(t) && nennt(quelle(t),name));
     direkt.forEach(t=>gewaehlt.add(t));
     // Skript oder Stil in app/: die Seiten, die es laden, zählen mit (ohne Obergrenze).
     // Andere Dateien in app/ (Daten, Bilder): die Seiten nur, wenn kein Test die Datei selbst nennt.
     const ueberSeiten=/^app\/[^/]+\.(js|mjs|css)$/.test(f) || (/^app\//.test(f) && !/^app\/[^/]+\.html$/.test(f) && !direkt.length);
     if(ueberSeiten){
       const einbinden=seiten.filter(s=>nennt(seitenText(s),name));
-      tests.filter(t=>einbinden.some(n=>nennt(quelle(t),n))).forEach(t=>gewaehlt.add(t));
+      tests.filter(t=>!tour.has(t) && einbinden.some(n=>nennt(quelle(t),n))).forEach(t=>gewaehlt.add(t));
     }
   }
   return {tests:tests.filter(t=>gewaehlt.has(t)), alle:false, grund:'betroffene Tests'};
@@ -79,7 +91,7 @@ function teileZahl(tests, d=dauern()){
   return Math.max(1, Math.min(MAX_TEILE, Math.ceil(summe/ZIEL_SEK)));
 }
 
-module.exports={auswaehlen, verteilen, teileZahl, nurVersion, nennt, GRUNDCHECK};
+module.exports={auswaehlen, verteilen, teileZahl, nurVersion, nennt, touren, GRUNDCHECK};
 
 if(require.main===module){
   const arg=process.argv[2];
