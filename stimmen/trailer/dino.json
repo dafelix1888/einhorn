@@ -1,6 +1,7 @@
 {
  "hinweis": "Drehbuch Trailer Dino (UNICORN-402, HPM-16 Fassung 2). Sätze: Professorin Knochenfeld, eine Aufnahme ElevenLabs mit Lisa (eleven_v4, Regie-Marken in „regie“), 23.12.2026, 385 Punkte. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/dino.mp3 (Wortzeiten von ElevenLabs, mit silencedetect nachgemessen). Die Aufnahme ist länger als beim Einhorn, darum kürzere Pausen, damit der Trailer unter 45 s bleibt. Angezeigt werden nur die „saetze“, nie die Regie.",
  "figur": "themen/dino/figuren/knochenfeld.webp",
+ "bilder": ["schritte", "farnblatt", "dinoei", "pieps"],
  "stimme": {
   "datei": "stimmen/trailer/dino.mp3",
   "voice_id": "p2Wol3C7j3rHbfOrbL18",

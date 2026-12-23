@@ -92,6 +92,9 @@ for(const t of mit){
       ok(t1.schmuck===1 && t6.schmuck===1, id+': Schmuckform in der Leiste auf Tafel 1 und 6');
       ok(JSON.stringify(t2.bilder)===JSON.stringify(buch.bilder) && t2.voll && !t2.bilder.some(x=>EINHORN_BILDER.includes(x)), id+': Tafel 2 mit eigenen Bildern ('+t2.bilder.join(', ')+')');
       ok(alle.every(x=>!x.geladen.some(u=>/themen\/einhorn\//.test(u)) && x.figur), id+': lädt nichts vom Einhorn, Figur ist da');
+      { const p=await c.newPage(); await p.addInitScript(d=>{ window.TRAILER=d; }, daten(id)); await p.goto(T+'?tafel=1&schicht=vorn'); await p.waitForLoadState('networkidle');
+        const hg=await p.evaluate(()=>[document.documentElement, document.body].map(e=>getComputedStyle(e).backgroundColor)); await p.close();
+        ok(hg.every(x=>x==='rgba(0, 0, 0, 0)'), id+': Schicht „vorn“ ist durchsichtig, verdeckt Titel und Bilder nicht ('+hg.join(', ')+')'); }
       ok(alle.every(x=>!x.fehler.length), id+': Tafeln ohne Skriptfehler'+(alle.find(x=>x.fehler.length)?' · '+alle.find(x=>x.fehler.length).fehler[0]:''));
     }
     await c.close();

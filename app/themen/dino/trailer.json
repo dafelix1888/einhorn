@@ -1,0 +1,123 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357). Nicht von Hand ändern, neu bauen.",
+ "thema": "dino",
+ "sekunden": 44.65,
+ "tafelSekunden": [
+  9.22,
+  6.48,
+  6.94,
+  7.46,
+  7.68,
+  6.87
+ ],
+ "kb": 1637,
+ "tafeln": [
+  {
+   "nr": 1,
+   "name": "Geschichte",
+   "sagt": "Guten Tag, ich bin Professorin Knochenfeld! Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen!",
+   "titel": "Das verlorene Dino-Ei",
+   "text": "Ein Dino-Ei ist verschwunden!"
+  },
+  {
+   "nr": 2,
+   "name": "Ziel",
+   "sagt": "Eure Kinder folgen den Spuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft.",
+   "text": "Das Ziel: den Spuren folgen und das Ei schlüpfen sehen",
+   "chips": [
+    "7 Stationen"
+   ]
+  },
+  {
+   "nr": 3,
+   "name": "So läuft es",
+   "sagt": "Das Tablet wird zur Lupe. Ich spreche daraus und führe das Forscher-Team durch eure Straße. Lesen muss niemand.",
+   "text": "Das Tablet wird zur Lupe",
+   "chips": [
+    "4 bis 8 Jahre",
+    "etwa 55 Minuten"
+   ],
+   "klein": "Die Professorin spricht und führt. Lesen muss niemand."
+  },
+  {
+   "nr": 4,
+   "name": "Aufwand",
+   "sagt": "Für euch Große: drei Minuten planen, eine gute halbe Stunde vorbereiten, und am Partytag baut ihr vorher auf.",
+   "kopf": "Für euch Große",
+   "reihen": [
+    {
+     "zahl": "3 Min.",
+     "was": "planen"
+    },
+    {
+     "zahl": "30 bis 80 Min.",
+     "was": "vorbereiten"
+    },
+    {
+     "zahl": "bis 90 Min.",
+     "was": "am Partytag aufbauen"
+    }
+   ],
+   "text": "Planen, vorbereiten, aufbauen",
+   "klein": "Bei „Ganz digital“ gibt es nichts aufzubauen."
+  },
+  {
+   "nr": 5,
+   "name": "Optionen",
+   "sagt": "Ihr entscheidet: mit Tablet oder auf Papier. Das Material ganz digital, selbst gemacht, gekauft oder gemischt.",
+   "kopf": "Ihr entscheidet",
+   "gruppen": [
+    {
+     "name": "Mit Tablet",
+     "wege": [
+      {
+       "id": "digital",
+       "name": "Ganz digital",
+       "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+       "preis": "0 €"
+      },
+      {
+       "id": "selbst",
+       "name": "Alles selbst machen",
+       "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
+       "preis": "0 €"
+      },
+      {
+       "id": "gemischt",
+       "name": "Gemischt",
+       "kurz": "Je Station wählen: Kaufen, Selbst machen oder Digital.",
+       "preis": "0 bis 53 €"
+      },
+      {
+       "id": "kauf",
+       "name": "Alles kaufen",
+       "kurz": "Alles bestellt. Nichts basteln.",
+       "preis": "53 €"
+      }
+     ]
+    },
+    {
+     "name": "Ohne Tablet",
+     "wege": [
+      {
+       "id": "papier",
+       "name": "Auf Papier",
+       "kurz": "Alles ausdrucken, ohne Tablet spielen.",
+       "preis": ""
+      }
+     ]
+    }
+   ],
+   "text": "5 Wege zur Wahl",
+   "klein": "Material für 8 Kinder, aus dem Steckbrief"
+  },
+  {
+   "nr": 6,
+   "name": "Start",
+   "sagt": "Probiert es aus, vorerst kostenlos und ohne Konto. Auf geht’s, Forscher-Team!",
+   "preis": "Vorerst kostenlos · ohne Konto ausprobieren",
+   "knopf": "Route für eure Straße planen",
+   "adresse": "schatzweg.de"
+  }
+ ]
+}
