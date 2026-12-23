@@ -140,7 +140,7 @@ function start(el) {
   // reichen so viele Punkte, wie man dort sieht (UNICORN-381). Beim Größerwerden gilt sofort wieder die volle Zahl.
   const dichte = window.devicePixelRatio || 1;
   let klein = false;
-  function punkte(s) { return Math.min(1.5, dichte * (s < 0.6 ? s * (sparsam ? 1.5 : 1.15) : sparsam ? 1.25 : 1)); }   // ohne Kantenglättung etwas mehr Punkte, das glättet beim Verkleinern
+  function punkte(s) { return Math.min(1.5, dichte * (s < 0.6 ? s * (sparsam ? 1.3 : 1.15) : sparsam ? 1.25 : 1)); }   // ohne Kantenglättung etwas mehr Punkte, das glättet beim Verkleinern
   renderer.setPixelRatio(punkte(1));
   el.appendChild(renderer.domElement);
 
@@ -203,7 +203,9 @@ function start(el) {
     if (!sichtbar || document.hidden) { F.laeuft = false; return; }
     requestAnimationFrame(bild); tempoPruefen(jetzt);
     const z = uhr.getElapsedTime(), dt = z - letztes;
-    if (dt < (sparsam && F.modus === 'still' && z - F.freudeT > 1 && !F.freudeWunsch ? 1 / 15 : takt) * 0.75) return;   // 60-Hz-Anzeige: jedes zweite Bild, sparsam jedes dritte, ruhend jedes vierte
+    // 60-Hz-Anzeige: jedes zweite Bild. Sparsam: 20-mal je Sekunde beim Sprechen und Hüpfen, sonst 12-mal, während einer Feier 10-mal
+    const ruht = F.modus === 'still' && z - F.freudeT > 1 && !F.freudeWunsch, feier = document.body.classList.contains('feier-laeuft');
+    if (dt < (!sparsam ? takt : feier ? 1 / 10 : ruht ? 1 / 12 : takt) * 0.75) return;
     letztes = z; anpassen(z);
     const schritte = Math.min(6, dt * 60), weich = (k) => 1 - Math.pow(1 - k, schritte);   // gleiche Geschwindigkeit bei jedem Takt
     if (F.freudeWunsch) { F.freudeWunsch = false; F.freudeT = z; }
