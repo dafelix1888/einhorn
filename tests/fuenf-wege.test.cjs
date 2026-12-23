@@ -65,6 +65,19 @@ for(const ort of ['draussen','drinnen']) for(const mehr of [{}, {ausdrucke:false
   ok(be && /nichts/.test(be.text) && ba && ba.link===S.druck && ba.knopf==='Vorlagen drucken', wo+': Fahrplan: „Material besorgen“ sagt „nichts kaufen“, „Basteln und drucken“ führt zu den Vorlagen');
 }
 
+// Jedes andere Thema mit Daten zum Selbermachen (Piraten, Dino, Ritter …): Karte da, Listen ohne seine Kauf-Artikel
+const themen=fs.readdirSync(path.join(R,'app/themen')).filter(d=>d!=='einhorn' && fs.existsSync(path.join(R,'app/themen',d,'tour.json')) && ((tourVon(d).material||{}).selbst||{}).dinge);
+for(const id of themen){
+  const t=geladen(id), sp=((t.material.selbst.woerter||{}).kaufArtikel||[]).map(w=>new RegExp('(^|[^A-Za-zÄÖÜäöüß])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'i'));
+  ok(Party.materialWege(party(null,{thema:id}), t).map(x=>x.id).slice(0,4).join(',')==='digital,selbst,gemischt,kauf', id+': Karte „Alles selbst machen“ an zweiter Stelle');
+  for(const ort of ['draussen','drinnen']){
+    const p=party('selbst',{thema:id, ort}), tx=[].concat(Party.einkauf(p, t).map(x=>x.name), Party.vonZuHause(p, t).map(x=>x.x+' '+x.wofuer), Party.basteln(p, t).map(x=>x.x+' '+x.wie),
+      Party.packStand(p, t).liste.gruppen.flatMap(g=>g.items.map(i=>i.x)), (t.vorbereitung.gemeinsam||[]).concat(...Object.values(t.vorbereitung.variante||{})).flatMap(g=>g.items), (t.gaben||[]).map(x=>x.was+' '+x.wie));
+    const tr=tx.filter(x=>sp.some(r=>r.test(x)));
+    ok(sp.length>0 && Party.einkauf(p, t).length===0 && !tr.length, id+' '+ort+': „Alles selbst machen“ ohne Artikel zum Kaufen, Listen ohne Kauf-Artikel'+(tr.length?' – '+tr.join(' | '):''));
+  }
+}
+
 // ---------- 4. Im Spiel dieselbe Fassung wie „Alles kaufen“ (F2) ----------
 {
   const t=geladen('einhorn'), ps=party('selbst'), pk=party('kauf');

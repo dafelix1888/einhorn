@@ -2646,6 +2646,7 @@
      "wofuer": "Station 7: der Schatz in der Kiste"
     }
    ],
+   "ersetzen": {"{kinder} Kopftücher oder Augenklappen": "{kinder} Augenklappen aus Papier", "Kopftücher oder Augenklappen": "Augenklappen aus Papier"},
    "woerter": {
     "kaufArtikel": [
      "Piraten-Kopft",
