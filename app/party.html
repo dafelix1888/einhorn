@@ -200,7 +200,8 @@
 /* Material-Weg (UNICORN-276): drei Karten untereinander, bei „Gemischt“ je Station ein Umschalter */
 .mweg{grid-template-columns:1fr;gap:8px;margin:0 0 4px}.mweg .weg-k{display:grid;grid-template-columns:1fr auto;align-items:baseline;text-align:left;gap:2px 10px;padding:10px 14px;min-height:56px;font-size:.95rem;border-radius:14px}.mweg .weg-k small{grid-column:1/-1;color:var(--leise);font-size:.82rem;line-height:1.35}.mweg .weg-k .betrag{font-size:.9rem;white-space:nowrap}.mweg-gruppe{grid-column:1/-1;margin:6px 2px 0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--leise)}.mweg-gruppe:first-child{margin-top:0}
 .mweg-satz{margin:-4px 0 10px}.mweg-st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.mweg-st li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:8px 8px 8px 14px}.mweg-st .t{min-width:0}.mweg-st .t b,.mweg-st .t small{display:block}.mweg-st .t small{color:var(--leise);font-size:.82rem;line-height:1.35}
-.mweg-um{display:flex;flex:none;border:2px solid var(--linie);border-radius:999px;overflow:hidden}.mweg-um button{min-height:44px;min-width:66px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.mweg-um button[aria-pressed="true"]{background:var(--akzent);color:var(--auf-akzent)}.mweg-um button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}.weg-k .betrag{font-size:.82rem;font-weight:700;color:var(--akzent)}
+.mweg-um{display:flex;flex:none;border:2px solid var(--linie);border-radius:999px;overflow:hidden}.mweg-um button{min-height:44px;min-width:66px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.mweg-um button small{display:block;font-size:.74rem;font-weight:600}.mweg-st li.drei{flex-wrap:wrap}.mweg-st li.drei .t{flex:1 1 100%}.mweg-um.drei{flex:1 1 100%}.mweg-um.drei button{flex:1 1 0;min-width:0;padding:4px 6px;line-height:1.2}.mweg .weg-k small.zeit{color:var(--text);font-weight:600}
+.mweg-um button[aria-pressed="true"]{background:var(--akzent);color:var(--auf-akzent)}.mweg-um button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}.weg-k .betrag{font-size:.82rem;font-weight:700;color:var(--akzent)}
 .ek-titel{font-size:1.15rem;margin:20px 0 2px}
 .ding .dh{display:block;transition:opacity var(--dauer-mittel)}.ding.aus .dh{opacity:.45}.ding.aus input{opacity:.7}
 .tag-extra{font-style:normal;font-size:.72rem;font-weight:700;color:var(--leise);border:1px solid var(--linie);border-radius:999px;padding:1px 7px;vertical-align:2px}
@@ -653,12 +654,14 @@
     var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
     return '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2><p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
       '<div class="wege mweg" role="group" aria-label="Material-Weg">'+Party.wegGruppen(w).map(function(g){ return (g.titel ? '<p class="mweg-gruppe">'+esc(g.titel)+'</p>' : '')+g.wege.map(function(x){   // „Mit Tablet“, „Ohne Tablet“ (HPM-2 F3)
-        return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+esc(x.name)+'</b><span class="betrag">'+esc(x.preis)+'</span><small>'+esc(x.kurz)+'</small></button>';
+        return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+esc(x.name)+'</b><span class="betrag">'+esc(x.preis)+'</span><small>'+esc(x.kurz)+'</small>'+(x.zeit?'<small class="zeit">'+esc(x.zeit)+'</small>':'')+'</button>';
       }).join(''); }).join('')+'</div>'+
       (st.length ? '<ul class="mweg-st" aria-label="Je Station">'+st.map(function(s){
-        var um=s.waehlbar ? '<span class="mweg-um" role="group" aria-label="Station '+s.s+'">'+[['kauf','Kaufen'],['digital','Digital']].map(function(o){
-          return '<button type="button" data-mstation="'+s.i+'" data-wahl="'+o[0]+'" aria-pressed="'+(s.wahl===o[0])+'">'+o[1]+'</button>'; }).join('')+'</span>' : '';
-        return '<li><span class="t"><b>Station '+s.s+(s.name?' · '+esc(s.name):'')+'</b><small>'+(s.waehlbar ? esc(s.dinge.join(', '))+' · '+esc(s.preis) : 'Nur mit dem Tablet. Hier gibt es nichts zu kaufen.')+'</small></span>'+um+'</li>';
+        // „Kaufen“, „Selbst machen“, „Digital“ mit Preis oder Minuten an jeder Möglichkeit (UNICORN-359, HPM-2 F3)
+        var wl=s.wahlen || [{id:'kauf', name:'Kaufen', wert:s.preis}, {id:'digital', name:'Digital', wert:'0 €'}];
+        var um=s.waehlbar ? '<span class="mweg-um'+(wl.length>2?' drei':'')+'" role="group" aria-label="Station '+s.s+'">'+wl.map(function(o){
+          return '<button type="button" data-mstation="'+s.i+'" data-wahl="'+o.id+'" aria-pressed="'+(s.wahl===o.id)+'">'+esc(o.name)+(o.wert?'<small>'+esc(o.wert)+'</small>':'')+'</button>'; }).join('')+'</span>' : '';
+        return '<li'+(wl.length>2 && s.waehlbar?' class="drei"':'')+'><span class="t"><b>Station '+s.s+(s.name?' · '+esc(s.name):'')+'</b><small>'+(s.waehlbar ? esc(s.dinge.join(', ')) : 'Nur mit dem Tablet. Hier gibt es nichts zu kaufen.')+'</small></span>'+um+'</li>';
       }).join('')+'</ul>' : '')+
       (inParty ? '<div id="material-wechsel">'+materialWechsel+'</div>' : m==='gemischt' ? '<p class="leise klein mweg-satz">Je Station wählt ihr später unter „So spielt ihr“.</p>' : '');
   }
@@ -730,7 +733,7 @@
   // Ein Schritt als eigene Ansicht: Leiste mit allen Schritten, wozu, Werkzeuge, Abschluss
   function schrittAnsicht(a, i, l, p, pl, tage){
     var vor=l[i-1], nach=l[i+1], z=a.fertig?'erledigt':zeit(a, tage), loesbar=a.teile.some(function(x){ return !x.erkannt && !x.nurAuto; });
-    var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : a.id==='basteln' && a.teile.length<2 ? 'Erledigt' : FERTIG_TEXT[a.id]||'Erledigt';
+    var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : a.id==='basteln' && a.teile.length<2 ? 'Erledigt' : a.id==='bestellen' && Party.material(p, tour)==='selbst' ? 'Alles da' : FERTIG_TEXT[a.id]||'Erledigt';   // „Alles selbst machen“: nichts bestellt (UNICORN-359)
     return '<nav class="leiste-oben" aria-label="Schritte"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button><ol class="punkte">'+
       l.map(function(b, j){ return '<li><button type="button" data-oeffne="'+b.id+'" class="'+(b.fertig?'fertig':'')+(b===a?' hier':'')+'" style="--f:'+FARBEN[j%FARBEN.length]+'"'+(b===a?' aria-current="step"':'')+' aria-label="Schritt '+(j+1+Party.VOR)+': '+esc(b.titel)+(b.fertig?', erledigt':'')+'">'+(b.fertig?HAKEN:symbol(b.id))+'</button></li>'; }).join('')+'</ol></nav>'+
       '<section class="schritt-ansicht" id="'+anker(a.id)+'" style="--f:'+FARBEN[i%FARBEN.length]+'">'+
@@ -782,6 +785,9 @@
     var vorlagen=tour && party && Party.material(party, tour) && !Party.basteln(party, tour).length ? [] : (tour && tour.druckvorlagen) || [];
     vorlagen.forEach(function(d){ if(d && d.name && d.datei && !/^[a-z]+:|^\/|\.\./i.test(d.datei)) l.push({ name:d.name, seitenText:d.seitenText||'', href:'themen/'+thema+'/'+d.datei, aktion:'oeffnen', neu:false }); });
     // Schatzsuche auf Papier (UNICORN-349): ohne Tablet spielen. Nur bei Abenteuern, die eine Fassung auf Papier haben („papier“ im Katalog).
+    // Vorlagen zum Selbermachen (UNICORN-359): nur, wenn der Material-Weg ein gedrucktes Ding braucht
+    var sdr=party && Party.selbstDruck ? Party.selbstDruck(party, tour) : '';
+    if(sdr) l.push({ id:'zd-selbst', name:'Zum Selbermachen', seitenText:'Vorlagen für die Dinge zum Selbermachen', href:sdr, aktion:'oeffnen', neu:false });
     if(info && info.papier) l.push({ id:'zd-papier', name:'Schatzsuche auf Papier', seitenText:'ohne Tablet spielen', href:'papier.html?thema='+thema, aktion:'oeffnen', neu:false });
     return window.ZumDrucken ? '<h2>Zum Ausdrucken</h2>'+ZumDrucken.html(l) : '';
   }
@@ -789,8 +795,12 @@
   function bastelListe(p){
     var l=Party.basteln ? Party.basteln(p, tour) : []; if(!l.length) return Party.material(p, tour) ? '<p class="bastel-summe"><b>Nichts zu basteln.</b> Bei eurem Material-Weg „'+esc(Party.materialName(Party.material(p, tour)))+'“ bastelt ihr nichts.</p>' : '<p class="bastel-summe"><b>Nichts zu basteln.</b> Bei dieser Schatzsuche bastelt ihr nichts.</p>';
     var alle=l.reduce(function(s, x){ return s+x.min; }, 0), noetig=l.filter(function(x){ return x.noetig; }).reduce(function(s, x){ return s+x.min; }, 0);
+    var sd=Party.selbstDruck ? Party.selbstDruck(p, tour) : '';   // „Alles selbst machen“ (UNICORN-359): alles ist nötig, die Vorlagen liegen auf einer Seite
+    if(sd && alle===noetig) return '<p class="bastel-summe"><b>Etwa '+alle+' Minuten</b> drucken und basteln. Die Vorlagen druckt ihr auf A4: <a href="'+esc(sd)+'">Vorlagen zum Selbermachen</a>.</p><ul class="bastel">'+l.map(function(x){
+      return '<li><span class="min">'+x.min+' Min.</span><b>'+esc(x.x)+(x.braucht?'<span class="tag">'+esc(x.braucht)+'</span>':'')+'</b><span class="o">'+esc(x.wie||x.ohne)+'</span></li>';
+    }).join('')+'</ul>';
     return '<p class="bastel-summe"><b>Etwa '+alle+' Minuten</b> für alles. Nötig sind nur '+noetig+' Minuten, alles andere ist Extra.</p><ul class="bastel">'+l.map(function(x){
-      return '<li><span class="min">'+x.min+' Min.</span><b>'+esc(x.x)+'<span class="tag'+(x.noetig?' n':'')+'">'+(x.noetig?'Nötig':'Extra')+'</span>'+(x.braucht?'<span class="tag">'+esc(x.braucht)+'</span>':'')+'</b><span class="o">'+(x.noetig?'Sonst: ':'Ohne: ')+esc(x.ohne)+'</span></li>';
+      return '<li><span class="min">'+x.min+' Min.</span><b>'+esc(x.x)+'<span class="tag'+(x.noetig?' n':'')+'">'+(x.noetig?'Nötig':'Extra')+'</span>'+(x.braucht?'<span class="tag">'+esc(x.braucht)+'</span>':'')+'</b><span class="o">'+(x.wie ? esc(x.wie) : (x.noetig?'Sonst: ':'Ohne: ')+esc(x.ohne))+'</span></li>';
     }).join('')+'</ul>';
   }
   function schrittInhalt(a, p, pl){
@@ -798,6 +808,7 @@
     if(a.id==='bestellen'){
       var ek=Party.einkauf(p, tour), fehlt=ek.filter(function(x){ return !x.fertig; }).length;
       // Reihenfolge wie die Tour, nach Stationen (UNICORN-124). Drei Wege klein direkt darüber.
+      if(Party.material(p, tour)==='selbst') return '<p class="leise klein ek-satz mweg-zeile">Material-Weg: <b>'+esc(Party.materialName('selbst'))+'</b> <button type="button" class="textknopf" data-oeffne="spiel">ändern</button></p><p class="ek-satz">Ihr kauft nichts. Was ihr druckt und bastelt, steht unter „Basteln und drucken“.</p>'+zuHauseBlock(p);
       return einkaufKopf(ek)+(fehlt?'<h2 class="ek-titel">Was die Tour braucht</h2><p class="leise klein ek-satz">In der Reihenfolge der Tour. „Extra“ ist schön, aber nicht nötig. Was schon da ist: „Hab ich schon“.</p>'+(Party.material(p, tour) ? '<p class="leise klein ek-satz mweg-zeile">Material-Weg: <b>'+esc(Party.materialName(Party.material(p, tour)))+'</b> <button type="button" class="textknopf" data-oeffne="spiel">ändern</button></p>' : wegeBox(ek)):'')+einkaufListe(ek)+partnerHinweis()+
         zuHauseBlock(p)+
         (ek.some(function(x){ return x.fertig; }) ? '<details class="erledigt-liste"'+(fehlt?'':' open')+'><summary>Schon da oder bestellt ('+ek.filter(function(x){ return x.fertig; }).length+')</summary>'+ek.filter(function(x){ return x.fertig; }).map(einkaufZeile).join('')+'</details>' : '');
@@ -846,7 +857,7 @@
   function zuHauseBlock(p){
     if(!Party.vonZuHause || !tour.vorbereitung) return '';
     var l=Party.vonZuHause(p, tour); if(!l.length) return '';
-    return '<h2 class="ek-gruppe" id="zu-hause">Von zu Hause <small>'+l.filter(function(x){ return !x.da; }).length+'</small></h2><p class="leise klein ek-satz">Nichts zu kaufen, aber am Partytag muss es da sein.</p>'+
+    return '<h2 class="ek-gruppe" id="zu-hause">Von zu Hause <small>'+l.filter(function(x){ return !x.da; }).length+'</small></h2><p class="leise klein ek-satz">'+(Party.material(p, tour)==='selbst' ? 'Am Partytag muss es da sein.' : 'Nichts zu kaufen, aber am Partytag muss es da sein.')+'</p>'+
       l.map(function(x){ return '<label class="pack-ding'+(x.extra?' extra':'')+'"><input type="checkbox" data-pack="'+esc(x.key)+'"'+(x.da?' checked':'')+'><span>'+esc(x.x)+(x.extra?' <em>Extra</em>':'')+(x.wofuer?'<small>'+esc(x.wofuer)+'</small>':'')+'</span></label>'; }).join('');
   }
   // Packliste direkt in der Party (UNICORN-109): gleiche Haken wie im Spiel unter „Vorbereitung“ → „Packen“

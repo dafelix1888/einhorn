@@ -19,6 +19,11 @@ const AUSNAHMEN=[
   {seite:'wichtel/index.html', ticket:'HPM-12'},
 ];
 
+// Zeilen, deren neue Zahlen bei Marketer bestellt sind (Ticket): Gilt nur, solange die Seite genau die alten Zahlen zeigt.
+// Hat Marketer die Seite geliefert und die Zahlen stimmen, die Zeile hier löschen.
+const WARTET=[
+  {seite:'app/landing.html', zeile:'aufwand', ticket:'MAR-156', alt:[3,30,40,90]},   // „Alles selbst machen“ (UNICORN-359)
+];
 const themen=J('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar');
 const brief={};
 for(const t of themen){
@@ -58,6 +63,7 @@ ok(JSON.stringify(S.zahlen('3 bis 6 Jahre, 3 bis 30 Kinder'))==='[3,6,3,30]', 'S
 ok(JSON.stringify(S.zahlen('Material 0 bis 1.163 € für 10 Kinder'))==='[0,1163,10]', 'Selbsttest: Tausender-Punkt zählt nicht als Trenner');
 
 // 2. Landingpages
+for(const a of WARTET) ok(/^MAR-\d+$/.test(a.ticket) && Object.values(LANDING).includes(a.seite) && S.ZEILEN.includes(a.zeile), 'Wartet: '+a.seite+' „'+a.zeile+'“ hat Ticket '+a.ticket);
 for(const a of AUSNAHMEN) ok(/^(UNICORN|MAR|HPM)-\d+$/.test(a.ticket) && Object.values(LANDING).includes(a.seite), 'Ausnahme '+a.seite+' hat Ticket '+a.ticket);
 (async()=>{
   const { chromium } = require('playwright');
@@ -79,7 +85,11 @@ for(const a of AUSNAHMEN) ok(/^(UNICORN|MAR|HPM)-\d+$/.test(a.ticket) && Object.
     else {
       ok(ganz(m.sb), seite+': Steckbrief ganz im sichtbaren Bereich (390 × 664)');
       ok(ganz(m.k), seite+': Hauptknopf ganz im sichtbaren Bereich (390 × 664)');
-      for(const z of S.ZEILEN) ok(JSON.stringify(S.zahlen(m.zeilen[z]))===JSON.stringify(S.zahlen(brief[id].zeilen[z])), seite+': Zeile „'+z+'“ hat die Zahlen der Daten ('+brief[id].zeilen[z]+')');
+      for(const z of S.ZEILEN){
+        const ist=JSON.stringify(S.zahlen(m.zeilen[z])), gleich=ist===JSON.stringify(S.zahlen(brief[id].zeilen[z])), w=WARTET.find(x=>x.seite===seite && x.zeile===z);
+        if(w && !gleich && ist===JSON.stringify(w.alt)){ console.log('wartet '+seite+': Zeile „'+z+'“ zeigt noch die alten Zahlen, neue bei Marketer bestellt ('+w.ticket+'): '+brief[id].zeilen[z]); continue; }
+        ok(gleich, seite+': Zeile „'+z+'“ hat die Zahlen der Daten ('+brief[id].zeilen[z]+')'+(w && gleich ? ' – erfüllt, Zeile in WARTET löschen ('+w.ticket+')' : ''));
+      }
     }
     await pg.close();
   }

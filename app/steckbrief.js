@@ -1,7 +1,7 @@
 // Steckbrief je Abenteuer (UNICORN-344, HPM-2 A8): für wen, wie lange, wie viel Arbeit für die Eltern, was es kostet.
 // Eine Quelle: Die Zahlen kommen aus denselben Daten und Rechnungen wie der Plan der App, nicht aus einer zweiten Liste.
 //   Schatzsuche: Alter und Preis aus app/themen/index.json, Kinderzahl aus tour.kinder, Dauer aus tour.dauer und index.json,
-//     Vorbereiten = Summe der Minuten je Schritt aus Party.aufgaben() (a.min, dieselben Werte wie „ca. 10 Min.“ im Plan),
+//     Vorbereiten = Summe der Minuten je Schritt aus Party.aufgaben() (a.min, dieselben Werte wie „ca. 10 Min.“ im Plan), über Party.wegZahlen für jeden Weg der Wahl,
 //     Aufbauen am Partytag aus Party.aufwand(), Material aus Party.materialWege(): niedrigster bis höchster Preis über alle
 //     Wege, drinnen und draußen, für die Kinderzahl, bis zu der „Alles kaufen“ gleich viel kostet (Einhorn 12), mindestens
 //     tour.kinder.standard. So nennt der Steckbrief dieselben Zahlen wie „Material: drei Wege“ auf der Landingpage (MAR-145).
@@ -22,13 +22,14 @@
   function schatzsuche(Party, tour, eintrag){
     var sb=tour.steckbrief||{}, k=tour.kinder||{}, kinder=k.standard||10, d=tour.dauer||{};
     var vorbereiten={}, aufbauen={}, alle=[], aufbauAlle=[];
+    // Vorbereiten je Weg aus Party.wegZahlen, derselben Stelle wie die Karten der Wahl (HPM-2 F6, UNICORN-359): alle Wege, auch „Alles selbst machen“ und „Auf Papier“
+    ORTE.forEach(function(o){
+      var z=Party.wegZahlen({thema:eintrag.id, ort:o, kinder:kinder, datum:'2027-06-12', uhrzeit:'15:00'}, tour);
+      Object.keys(z).forEach(function(w){ vorbereiten[w]=vorbereiten[w]||{}; vorbereiten[w][o]=z[w].min.slice(); alle.push(z[w].min[0], z[w].min[1]); });
+    });
     WEGE.forEach(function(w){
-      vorbereiten[w]={};
       ORTE.forEach(function(o){
         var p={thema:eintrag.id, ort:o, material:w, kinder:kinder, datum:'2027-06-12', uhrzeit:'15:00'};
-        var l=Party.aufgaben(p, tour, null), von=0, bis=0;
-        l.forEach(function(a){ if(a.min){ von+=a.min[0]; bis+=a.min[1]; } });
-        vorbereiten[w][o]=[von, bis]; alle.push(von, bis);
         var auf=Party.aufwand(p, tour, null).vorlaufMin; aufbauen[o]=Math.max(aufbauen[o]||0, auf); aufbauAlle.push(auf);
       });
     });

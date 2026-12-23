@@ -17,21 +17,23 @@ const geladen=id=>Party.papierMerken(tourVon(id), eintrag(id));
 const themen=fs.readdirSync(path.join(R,'app/themen')).filter(d=>fs.existsSync(path.join(R,'app/themen',d,'tour.json'))).filter(d=>Array.isArray(tourVon(d).stationen));
 const mitWahl=themen.filter(id=>Party.materialAn(tourVon(id)));
 const mitPapier=mitWahl.filter(id=>eintrag(id).papier), ohnePapier=mitWahl.filter(id=>!eintrag(id).papier);
+const MIT=t=>['digital'].concat(t.material && t.material.selbst && (t.material.selbst.dinge||[]).length ? ['selbst'] : [], ['gemischt','kauf']);
 const TABLET=/Tablet|Spiegel|Fernrohr|Lupe|Zauberbuch|GPS|Stimmen laden|tippen|Startklar/;
 
 ok(mitPapier.includes('einhorn'), 'Einhorn hat „papier“ im Katalog und Material-Wege');
 // 1. Die Karte: nur mit „papier“ im Katalog, als letzte, in der Gruppe „Ohne Tablet“
 for(const id of mitPapier){
   const w=Party.materialWege(party(id), geladen(id)), g=Party.wegGruppen(w);
-  ok(w.map(x=>x.id).join(',')==='digital,gemischt,kauf,papier' && w[3].name==='Auf Papier' && w[3].gruppe==='ohne' && w[3].preis==='0 €' && w[3].kurz && !w.some(x=>x.an),
-    id+': vier Karten, „Auf Papier“ zuletzt, ohne Kosten, nichts vorgewählt');
-  ok(g.map(x=>x.titel+':'+x.wege.map(y=>y.id).join('+')).join('|')==='Mit Tablet:digital+gemischt+kauf|Ohne Tablet:papier', id+': Gruppen „Mit Tablet“ und „Ohne Tablet“ (HPM-2 B3, F3)');
+  const mt=MIT(geladen(id)), z=w[w.length-1];   // „Alles selbst machen“ an zweiter Stelle, wo das Thema die Daten hat (UNICORN-359)
+  ok(w.map(x=>x.id).join(',')===mt.concat('papier').join(',') && z.name==='Auf Papier' && z.gruppe==='ohne' && z.preis==='0 €' && z.kurz && !w.some(x=>x.an),
+    id+': '+w.length+' Karten, „Auf Papier“ zuletzt, ohne Kosten, nichts vorgewählt');
+  ok(g.map(x=>x.titel+':'+x.wege.map(y=>y.id).join('+')).join('|')==='Mit Tablet:'+mt.join('+')+'|Ohne Tablet:papier', id+': Gruppen „Mit Tablet“ und „Ohne Tablet“ (HPM-2 B3, F3)');
 }
 for(const id of ohnePapier){
   const w=Party.materialWege(party(id), geladen(id));
-  ok(w.map(x=>x.id).join(',')==='digital,gemischt,kauf' && Party.wegGruppen(w).length===1 && !Party.wegGruppen(w)[0].titel, id+': ohne „papier“ im Katalog keine Karte „Auf Papier“, keine Gruppen-Titel');
+  ok(w.map(x=>x.id).join(',')===MIT(geladen(id)).join(',') && Party.wegGruppen(w).length===1 && !Party.wegGruppen(w)[0].titel, id+': ohne „papier“ im Katalog keine Karte „Auf Papier“, keine Gruppen-Titel');
 }
-{ const t=tourVon('einhorn'); ok(Party.materialWege(party('einhorn'), t).length===3 && Party.material(party('einhorn','papier'), t)==='papier' && Party.materialWege(party('einhorn','papier'), t).length===4,
+{ const t=tourVon('einhorn'); ok(Party.materialWege(party('einhorn'), t).length===MIT(t).length && Party.material(party('einhorn','papier'), t)==='papier' && Party.materialWege(party('einhorn','papier'), t).length===MIT(t).length+1,
     'Ohne Katalog bleibt es bei drei Karten; eine gespeicherte Wahl „Auf Papier“ gilt trotzdem'); }
 
 // 2. Schritte und Listen auf Papier (HPM-2 F4)
@@ -80,7 +82,7 @@ if(mitPapier.length){
     await setze(id, party(id,'papier'));
     await p.goto(B+'party.html?thema='+id+'#so-spielt-ihr'); await p.waitForSelector('.mweg [data-material]', {timeout:10000}).catch(()=>{}); await p.waitForTimeout(300);
     const reihe=await p.$$eval('.mweg > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material+(x.getAttribute('aria-pressed')==='true'?'*':'')));
-    ok(reihe.join(',')==='#Mit Tablet,digital,gemischt,kauf,#Ohne Tablet,papier*', id+' Party: „Mit Tablet“ mit drei Karten, „Ohne Tablet“ mit „Auf Papier“, gewählt ('+reihe.join(',')+')');
+    ok(reihe.join(',')==='#Mit Tablet,'+MIT(geladen(id)).join(',')+',#Ohne Tablet,papier*', id+' Party: „Mit Tablet“ mit allen Karten fürs Tablet, „Ohne Tablet“ mit „Auf Papier“, gewählt ('+reihe.join(',')+')');
     const h=await p.$$eval('.mweg [data-material]', l=>l.map(b=>b.getBoundingClientRect().height));
     ok(h.every(x=>x>=44), id+' Party: jede Karte mindestens 44 px hoch');
     const so=await p.innerText('#so-spielt-ihr');
@@ -98,7 +100,7 @@ if(mitPapier.length){
     await setze(id, null);
     await p.goto(B+'planer.html?thema='+id); await p.waitForSelector('[data-spielart]', {timeout:10000}); await p.click('[data-spielart="draussen"]'); await p.waitForTimeout(300);
     const pr=await p.$$eval('#material > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material));
-    ok(pr.join(',')==='#Mit Tablet,digital,gemischt,kauf,#Ohne Tablet,papier', id+' Planer: dieselben Gruppen und Karten ('+pr.join(',')+')');
+    ok(pr.join(',')==='#Mit Tablet,'+MIT(geladen(id)).join(',')+',#Ohne Tablet,papier', id+' Planer: dieselben Gruppen und Karten ('+pr.join(',')+')');
     await p.click('#material [data-material="papier"]'); await p.waitForTimeout(200);
     ok(/gedruckten Blätter/.test(await p.innerText('#variante')) && await breit(), id+' Planer: „Auf Papier“ gewählt, „Dazu braucht ihr“ nennt die Blätter');
   }

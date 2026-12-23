@@ -10,6 +10,7 @@ const lies=f=>fs.readFileSync(path.join(R,f),'utf8');
 const tourVon=id=>JSON.parse(lies('app/themen/'+id+'/tour.json'));
 const SCHL='sj.vorschau.material';
 const aus=()=>{ const t=tourVon('einhorn'); delete t.material.an; return t; };   // Thema mit drei Fassungen, Schalter noch aus
+const KARTEN=tourVon('einhorn').material.selbst ? 4 : 3;   // „Alles selbst machen“ (UNICORN-359); ohne Katalog keine Karte „Auf Papier“
 function laden(search, lager){
   const box={localStorage:{getItem:k=>(k in lager?lager[k]:null), setItem(k,v){ lager[k]=String(v); }, removeItem(k){ delete lager[k]; }}, location:{href:'http://x/app/planer.html'+search, search}, console, TextEncoder, btoa, atob};
   vm.runInNewContext(lies('app/party.js'), box); return box.Party;
@@ -23,7 +24,7 @@ const p=m=>({format:1, thema:'einhorn', kind:{name:'emma',alter:5}, kinder:8, he
   let lager={}, P=laden('', lager);
   ok(!P.materialAn(einhorn) && !P.materialVorschau() && P.materialWege(p('digital'), einhorn).length===0 && P.material(p('digital'), einhorn)==='', 'Ohne Vorschau: Einhorn wie bisher, keine Karten, eine Wahl in der Party zählt nicht');
   P=laden('?thema=einhorn&vorschau=material', lager);
-  ok(lager[SCHL]==='1' && P.materialAn(einhorn) && P.materialWege(p(''), einhorn).map(x=>x.id).join(',')==='digital,gemischt,kauf' && P.material(p('digital'), einhorn)==='digital', 'Mit „vorschau=material“: drei Karten beim Einhorn, die Wahl gilt');
+  ok(lager[SCHL]==='1' && P.materialAn(einhorn) && P.materialWege(p(''), einhorn).map(x=>x.id).join(',')===(einhorn.material.selbst ? 'digital,selbst,gemischt,kauf' : 'digital,gemischt,kauf') && P.material(p('digital'), einhorn)==='digital', 'Mit „vorschau=material“: drei Karten beim Einhorn, die Wahl gilt');
   P=laden('?thema=einhorn', lager);
   ok(P.materialAn(einhorn), 'Die Vorschau bleibt auf dem Gerät, auch ohne die Adresse (Planer, Party, Spiel)');
   P=laden('?vorschau=aus', lager);
@@ -51,9 +52,9 @@ const p=m=>({format:1, thema:'einhorn', kind:{name:'emma',alter:5}, kinder:8, he
   await c.close();
   ({c,s,f}=await seite());
   await s.goto(B+'planer.html?thema=einhorn&vorschau=material'); await s.waitForFunction(()=>window.Party);
-  r=await frage(s); ok(r.an && r.karten===3, 'Planer mit „vorschau=material“: drei Material-Wege beim Einhorn');
+  r=await frage(s); ok(r.an && r.karten===KARTEN, 'Planer mit „vorschau=material“: '+KARTEN+' Material-Wege beim Einhorn');
   await s.goto(B+'party.html?thema=einhorn'); await s.waitForFunction(()=>window.Party);
-  r=await frage(s); ok(r.an && r.karten===3, 'Party danach, ohne die Adresse: Vorschau gilt weiter');
+  r=await frage(s); ok(r.an && r.karten===KARTEN, 'Party danach, ohne die Adresse: Vorschau gilt weiter');
   await s.goto(B+'planer.html?thema=einhorn&vorschau=aus'); await s.waitForFunction(()=>window.Party);
   r=await frage(s); ok(!r.an && r.karten===0, '„vorschau=aus“: wieder aus');
   ok(!f.length, 'Keine Fehler auf den Seiten'+(f.length?': '+f.join(' | '):''));

@@ -1272,7 +1272,7 @@ var VARIANTEN=TOUR.varianten;
 function vorOrtFuer(st){ var p=null; try{ p=window.Party && Party.lesen(TOUR.id); }catch(e){} return window.Party && Party.vorOrt ? Party.vorOrt(p, st, STATIONS[state.idx], TOUR) : st.vorOrt; }
 // Material-Variante der Party (UNICORN-272): nur, wenn das Thema sie einschaltet. Sonst bleibt alles wie bisher.
 var MAT_P=null; try{ MAT_P=window.Party && Party.lesen(TOUR.id); }catch(e){}
-var MAT_GANZ=(window.Party && Party.material) ? Party.material(MAT_P, TOUR) : '';
+var MAT_GANZ=(window.Party && Party.spielMaterial) ? Party.spielMaterial(MAT_P, TOUR) : (window.Party && Party.material) ? Party.material(MAT_P, TOUR) : '';   // „Alles selbst machen“ spielt wie „Alles kaufen“ (UNICORN-359, HPM-2 F2)
 function matHier(i){ return MAT_GANZ ? Party.materialStation(MAT_P, TOUR, i) : ''; }
 // Knopf nach dem Farbrätsel: bei „Gemischt“ der Text der Fassung dieser Station (UNICORN-276)
 // Bild am Schluss aus dem Thema (spiel.endeBild, UNICORN-286), z. B. der Schatz. Nur ohne Material-Weg oder wenn die letzte Station gekauft ist: Sonst liegt dort kein Schatz.
