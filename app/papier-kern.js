@@ -1,6 +1,7 @@
 // Schatzsuche auf Papier (UNICORN-349): baut aus tour.json und themen/<thema>/papier.json die Blätter zum Ausdrucken.
 // Ohne Tablet: Ein Erwachsener liest vor, Geschichte und Rätsel sind dieselben wie im Spiel.
 //   PapierKern.blaetter(tour, papier, {ort:'a'|'c', sw, plan, bilder, partner}) → [{teil, quer, format, html}]
+//   Mit {teil:'selbst'}: nur die Vorlagen für „Alles selbst machen“ (papier.json „selbst“, UNICORN-368), Teile aus PapierKern.selbstTeile(papier).
 //                                              sw: Schwarz-Weiß-Druck, Bögen und Bildkarten blass zum Anmalen
 //   PapierKern.teile(papier)                 → [{id, name}] in der Reihenfolge des Drucks
 //   PapierKern.text(wert, tour, station, ort, sw)  „@feld“ = Feld der Station in tour.json, „@/feld“ = Feld der Tour,
@@ -350,6 +351,29 @@
       html:blatt('schatzkarte', 'A4', 'A3', k.partner ? '<div class="pp-skala">'+innen+'</div>' : '<div class="pp-dreh">'+innen+'</div>', {klasse:k.partner ? 'a3q' : 'quer', name:ka.titel})}];
   }
 
+  // ---------- Vorlagen für „Alles selbst machen“ (UNICORN-368) ----------
+  // papier.json „selbst.blaetter“: je Blatt Bilder im Raster zum Ausschneiden (spalten × zeilen), A4 hochkant.
+  // „knick“: unter dem Bild ein Streifen zum Knicken, damit die Figur steht. Schwarz-Weiß: Bilder blass zum Anmalen.
+  function vorlageBlatt(v, k){
+    var sp=Math.max(1, v.spalten||1), ze=Math.max(1, v.zeilen||1), unter=(v.unter||[]).filter(Boolean), oben=30+unter.length*5.2;
+    var x0=14, b=182, y0=oben, h=297-14-oben, w=r1(b/sp), hz=r1(h/ze), bilder=v.bilder||[], out='', n=0, i, j;
+    function setzen(svg, x, y, g){ return svg.replace('<svg ', '<svg x="'+r1(x)+'" y="'+r1(y)+'" width="'+r1(g)+'" height="'+r1(g)+'" '); }
+    for(j=0;j<ze;j++) for(i=0;i<sp;i++){
+      var x=x0+i*w, y=y0+j*hz, knick=!!v.knick, platz=knick ? hz-34 : hz, g=Math.min(w, platz)-8;
+      out+='<rect x="'+r1(x+1)+'" y="'+r1(y+1)+'" width="'+r1(w-2)+'" height="'+r1(hz-2)+'" rx="3" fill="none" stroke="'+LEISE+'" stroke-width=".5" stroke-dasharray="2.4 1.8"/>';
+      out+=setzen(bild(bilder[n%Math.max(1, bilder.length)], k, k.sw), x+(w-g)/2, y+(platz-g)/2, g); n++;
+      if(knick) out+='<path d="M'+r1(x+12)+' '+r1(y+hz-20)+' H'+r1(x+w-12)+'" stroke="'+INK+'" stroke-width=".5" stroke-dasharray="3 2"/>'+
+        '<text x="'+r1(x+w/2)+'" y="'+r1(y+hz-23)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="3.9" fill="'+LEISE+'">hier nach hinten knicken</text>';
+    }
+    var innen=svgBlatt(210, 297, v.titel||v.name, kopfSvg(v.titel||v.name, unter, x0, 22)+out+'<g transform="translate('+(x0+b-9)+' 14) scale(.36)">'+schere()+'</g>');
+    return {teil:'selbst-'+v.id, quer:false, format:'A4', html:blatt('selbst-'+v.id, 'A4', 'A4', innen, {name:v.name||v.titel})};
+  }
+  // Was „Alles selbst machen“ zum Ausdrucken braucht: die eigenen Vorlagen und die Bögen der Fassung auf Papier (wiederverwendet aus UNICORN-349)
+  function selbstTeile(papier){
+    var s=(papier||{}).selbst||{};
+    return (s.blaetter||[]).map(function(v){ return {id:'selbst-'+v.id, name:v.name||v.titel}; }).concat((papier||{}).boegen ? [{id:'boegen', name:'Bögen und Regenbogen-Blatt'}] : []);
+  }
+
   // ---------- Alles zusammen ----------
   function teile(papier){
     var m=(papier||{}).malblatt;
@@ -359,11 +383,12 @@
   function blaetter(tour, papier, opt){
     opt=opt||{};
     var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}};
+    if(opt.teil==='selbst') return ((papier.selbst||{}).blaetter||[]).map(function(v){ return vorlageBlatt(v, k); }).concat(bogenBlaetter(k));   // „Zum Selbermachen“ (UNICORN-368)
     return [].concat(erwachsene(k), schatzkarte(k), stationen(k), bildkarten(k), bogenBlaetter(k), malblatt(k));
   }
   // Gedruckter Text eines Blatts, ohne Auszeichnung (für die Prüfung: kein Tablet-Wort auf Papier)
   function klartext(html){ return String(html).replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
 
-  var PK={ blaetter:blaetter, teile:teile, text:text, weg:weg, muster:muster, klartext:klartext, bild:bild, FELD:FELD, A4:A4 };
+  var PK={ blaetter:blaetter, teile:teile, selbstTeile:selbstTeile, text:text, weg:weg, muster:muster, klartext:klartext, bild:bild, FELD:FELD, A4:A4 };
   if(typeof module!=='undefined' && module.exports) module.exports=PK; else wurzel.PapierKern=PK;
 })(this);
