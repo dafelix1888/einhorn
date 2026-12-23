@@ -1,6 +1,6 @@
 # Gemeinsame Regeln für alle Abenteuer
 
-Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 6** (22.12.2026: A8 „Steckbrief“ und A9 „Weitermachen“, dazu A7 aus Fassung 5 und B2 „nie Tablet oder Handy“, übernommen mit [UNICORN-344](https://fepu.atlassian.net/browse/UNICORN-344); davor Fassung 4 vom 7.12.2026 mit UNICORN-276). C1 nennt hier zusätzlich die Farbwelten von Piraten, Dino und Ritter. Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
+Kopie von [HPM-2](https://fepu.atlassian.net/browse/HPM-2), **Fassung 7** (23.12.2026: Abschnitt G „Stand eines Abenteuers“, übernommen mit [UNICORN-353](https://fepu.atlassian.net/browse/UNICORN-353); Fassung 6 vom 22.12.2026: A8 „Steckbrief“ und A9 „Weitermachen“, dazu A7 aus Fassung 5 und B2 „nie Tablet oder Handy“, übernommen mit [UNICORN-344](https://fepu.atlassian.net/browse/UNICORN-344); davor Fassung 4 vom 7.12.2026 mit UNICORN-276). C1 nennt hier zusätzlich die Farbwelten von Piraten, Dino und Ritter. Das Original steht in HPM-2, Änderungen nur dort. Unicorn zieht diese Datei nach ([UNICORN-166](https://fepu.atlassian.net/browse/UNICORN-166)).
 
 Gilt für jedes Abenteuer (Einhorn-Schatzsuche, Wichtel Bommi, jedes neue) und für die Landingpages von Marketer ([MAR-83](https://fepu.atlassian.net/browse/MAR-83)). Jede Regel ist mit Ja oder Nein prüfbar. Abweichung nur mit Kommentar in HPM-2.
 
@@ -75,6 +75,18 @@ Dazu gilt die Wortliste in `CLAUDE.md` (UNICORN-119).
 | F5 | Ein neues Thema geht erst öffentlich, wenn alle drei Wege durchspielbar sind. Head of Product prüft jeden Weg einmal in Handy-Größe. |
 
 Geprüft von `tests/material-variante.test.cjs` (F1, F2) und `tests/material-weg.test.cjs` (B3, F3, F4).
+
+## G. Stand eines Abenteuers (Auftrag Felix, 23.12.)
+
+| Nr. | Regel | Test |
+| --- | --- | --- |
+| G1 | Ein Stand, eine Quelle: Jedes Abenteuer ist in genau einer Stufe: „neu“, „läuft“, „Abschluss offen“ oder „geschafft“. Stufe, Stand-Zeile, Zählung („Schritt n von m“) und die Stelle von „Weiter“ rechnet je Abenteuer genau eine Funktion aus. Übersicht (Handy und Rechner), Eltern-Seite, Landingpage, die Startadresse schatzweg.de und Mails zeigen, was sie liefert. Dasselbe Abenteuer hat im selben Moment auf keiner Seite ein anderes Wort, eine andere Zahl oder einen anderen nächsten Schritt. | `tests/stand.test.cjs` (UNICORN-353). Im Repo: Stufe in `Stand` (`app/weitermachen.js`), ganzer Stand in `Party.stand` (`app/party.js`) und `WichtelKern.stand` (`app/wichtel-kern.js`) |
+| G2 | Ende: Eine Schatzsuche ist zu Ende, wenn die Tour auf dem Gerät zu Ende gespielt ist, sonst zwei Stunden nach Beginn der Party. Wichtel ist zu Ende, wenn alle gewählten Geschichten gesehen sind. Ab dann gelten alle Schritte vor „Abschluss“ als erledigt, das Zeichen für den Fortschritt (Regenbogen, Bommel-Kette, Balken) ist ganz gefüllt, und keine Seite zählt mehr offene Schritte der Vorbereitung. | `tests/stand.test.cjs`: Party gestern mit 0 Haken, alle Bögen leuchten, nirgends „0 von“ |
+| G3 | Nach dem Ende: Solange im „Abschluss“ etwas offen ist (Schatzsuche: das Danke an die Gäste), steht das Abenteuer bei den laufenden, mit „Schritt m von m · Abschluss“ und „Weiter: “ plus dem, was offen ist, höchstens 7 Tage. Danach ist es „geschafft“: eine Zeile unter „Geschafft“, unterhalb der Abenteuer, ohne Hauptknopf und ohne Fahrplan (A7 gilt für neue und laufende Abenteuer). Ein geschafftes Abenteuer gilt nicht als begonnen (A9): Es ist nie das Ziel von schatzweg.de, steht nie unter „Weitermachen“ und ändert keinen Knopf einer Landingpage. | `tests/stand.test.cjs`: Party vor 8 Tagen, Zeile unter „Geschafft“, Startadresse öffnet sie nicht, Landingpage mit normalem Hauptknopf |
+| G4 | Kein Tag aus der Vergangenheit als „als Nächstes“ oder „weiter am“. Ist der geplante Tag vorbei, steht die Sache ohne Datum da. Ein Termin, der vorbei ist, heißt nie „nächste“. | `tests/stand.test.cjs`: Wichtel mit alten Tagen |
+| G5 | Angemeldet oder nicht: Auf demselben Gerät zeigt jede Seite denselben Stand (A7, A9). Angemeldet steht oben rechts auf jeder Seite mit Kopfzeile der Kreis mit dem Anfangsbuchstaben, auch auf Landingpages. | offen: Landingpages bei Marketer (MAR-152) |
+
+Im Repo (UNICORN-353): Schatzsuche „Abschluss offen“, bis „Danke-Link schicken“ getippt ist (`erledigt.danke` in der Party). Wichtel „Abschluss offen“ bis zum Feedback (`sj.wichtel.feedback`), höchstens 7 Tage nach dem Tag der letzten Geschichte (Finale). „wird am … gelöscht“ steht nur angemeldet, denn gelöscht wird auf dem Server.
 
 ## Prüfungen im Repo
 

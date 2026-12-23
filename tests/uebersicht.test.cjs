@@ -22,7 +22,8 @@ const wahl={schritt:5,paket:'ganz',nr:[1,2,3,4,5,6,7,8],erster:'2026-12-01',letz
 ok(W.stand(null,[], '2026-12-01')===null, 'Stand neu: keiner');
 ok(W.stand(wahl,[], '2026-11-28').text==='Geplant · Geschichte 1 am Di 1.12.', 'Stand geplant');
 ok(W.stand(wahl,[1,2,3], '2026-12-08').text==='3 von 8 Bommeln · weiter mit Geschichte 4 am Fr 11.12.', 'Stand 3 gespielt');
-ok(W.stand(wahl,[1,2,3,4,5,6,7,8], '2026-12-24').text==='8 von 8 Bommeln · alle gespielt', 'Stand fertig');
+ok(W.stand(wahl,[1,2,3,4,5,6,7,8], '2026-12-24').text==='Schritt 7 von 7 · Abschluss', 'Stand fertig, Abschluss offen (UNICORN-353)');
+ok(W.stand(wahl,[1,2,3,4,5,6,7,8], '2026-12-24', true).text==='Alle 8 Bommel an der Kette', 'Stand fertig mit Feedback: geschafft');
 ok(W.stand({schritt:2},[], '2026-12-24').text==='Begonnen · weiter mit der Auswahl', 'Stand begonnen ohne Zeitplan');
 
 const d=new Date(Date.now()+10*86400000).toISOString().slice(0,10);

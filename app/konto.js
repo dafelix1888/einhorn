@@ -690,7 +690,7 @@
     var wahl=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[], st=null;
     if(!(wahl && (+wahl.schritt>0 || wahl.nr)) && !g.length) return null;
     var W=root.WichtelKern;
-    if(W && W.stand){ try{ st=W.stand(wahl, g, new Date().toISOString().slice(0,10)); }catch(e){ st=null; } }
+    if(W && W.stand){ try{ st=W.stand(wahl, g, new Date().toISOString().slice(0,10), !!lies('sj.wichtel.feedback')); }catch(e){ st=null; } }
     var n=g.filter(function(x){ return +x>=1 && +x<=8; }).length;
     var text=st ? st.text : n ? n+' von 8 Bommeln' : 'Begonnen';
     return { text:text, ziel: (wahl && wahl.nr) || n ? 'wichtel.html#vorbereiten' : 'wichtel.html' };

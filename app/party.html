@@ -596,9 +596,10 @@
     var held=(tour.figuren && tour.figuren[0])||{}, wessen=esc(genitiv(held.name||''+FIG()+'')), bild=held.bild||info.heldBild||info.cover;
     var h='';   // „Schatzweg“ und „Alle Abenteuer“ stehen in der Kopfzeile (UNICORN-176), „Ändern“ in der Datumszeile der Party
     var dat=Party.datum(p);
-    // Zustand „Gefeiert“ (UNICORN-75): sobald die Tour auf diesem Gerät zu Ende gespielt ist, sonst zwei Stunden nach Beginn
-    var vorbei=(dat && Date.now()>dat.getTime()+120*60000) || !!p.tourEnde;
-    if(vorbei){ n=null; cd=''; }
+    // Zustand „Gefeiert“ (UNICORN-75): sobald die Tour auf diesem Gerät zu Ende gespielt ist, sonst zwei Stunden nach Beginn.
+    // Dieselbe Regel gilt überall: Stand aus einer Quelle (UNICORN-353, HPM-2 G1, G2).
+    var vorbei=Party.stand ? Party.stand(p, tour, Party.plan(thema)).ende : (dat && Date.now()>dat.getTime()+120*60000) || !!p.tourEnde;
+    if(vorbei){ n=null; cd=''; l.forEach(function(a){ a.fertig=true; }); fertig=l.length; rest=0; }   // nach dem Ende alle Schritte mit Haken (G2)
     var loeschAm=dat && window.Konto && Konto.angemeldet && Konto.angemeldet() ? new Date(dat.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'}) : '';
     if(vorbei) h+='<section class="jetzt-karte" id="nach-der-party" aria-label="Nach der Party" style="margin-bottom:14px"><div class="marke">Nach der Party</div><h2>Danke an die Gäste</h2>'+
       '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
@@ -617,7 +618,7 @@
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
       (n || vorbei ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
-    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung · '+fertig+' von '+l.length+' Schritten erledigt</summary>':'')+spielZeile(p)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
+    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
       if(a.id==='einladen' && gt) z=gt;
       return '<li class="station'+(a.fertig?' fertig':'')+(a===n?' dran':'')+'" style="--f:'+FARBEN[i%FARBEN.length]+'"><button type="button" data-oeffne="'+a.id+'">'+
@@ -926,7 +927,8 @@
   }
   function schritt_(id){ return Party.aufgaben(party, tour, Party.plan(thema)).filter(function(a){ return a.id===id; })[0]; }
   function bereit(f){ if(window.Konto) Konto.bereit(thema, f); else f(); }      // mit Server: erst geschützt speichern, dann teilen
-  function dankeLink(){ bereit(function(){ teilen(Party.dankeLink(party, Party.plan(thema)), 'Danke fürs Mitfeiern', 'Danke-Link kopiert. In die Eltern-Gruppe schicken.'); }); }
+  // Danke verschickt (UNICORN-353, G3): in der Party gemerkt, dann hat „Abschluss“ seinen Haken und die Party steht unter „Geschafft“.
+  function dankeLink(){ party.erledigt=party.erledigt||{}; if(!party.erledigt.danke){ party.erledigt.danke=true; party=Party.speichern(party); } bereit(function(){ teilen(Party.dankeLink(party, Party.plan(thema)), 'Danke fürs Mitfeiern', 'Danke-Link kopiert. In die Eltern-Gruppe schicken.'); }); }
   function rueckmeldungZeigen(){                     // Rückmeldungen der Gast-Eltern (nur mit Server)
     if(!window.Konto || !$('rueckmeldung')) return;
     Konto.feedbackLesen(thema).then(function(l){

@@ -700,5 +700,32 @@
   function fahrplanName(a, p){ return FP_KURZ[a.id] || (a.id==='route' ? (p && p.ort==='drinnen' ? 'Räume' : 'Generalprobe') : a.titel); }
   // „Schritt n von m“ für einen Schritt aus aufgaben(), gezählt wie im Fahrplan
   function schrittZahl(l, a){ var i=l.indexOf(a); return i<0 ? null : {n:i+1+VOR, von:l.length+VOR+NACH}; }
-  root.Party={selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  // Stand einer Schatzsuche aus einer Quelle (UNICORN-353, HPM-2 G1 bis G3): Übersicht (Handy und Rechner), Party-Seite und
+  // Kachel zeigen nur, was hier steht. Die Stufe kommt aus stand.js (Stand.party), damit Startadresse und Landingpages sie auch kennen.
+  // Nach dem Ende haben alle Schritte vor „Abschluss“ einen Haken, offene Schritte der Vorbereitung zählen nicht mehr (G2).
+  function stand(p, tour, pl, jetzt){
+    var S=root.Stand || (typeof require==='function' ? require('./weitermachen.js').Stand : null);
+    var l=aufgaben(p, tour, pl), st=S ? S.party(p, jetzt) : {stufe:'laeuft', ende:false}, von=l.length+VOR+NACH, ziel='party.html?thema='+p.thema;
+    var r={stufe:st.stufe, ende:st.ende, aufgaben:l, naechste:null, boegen:l.length, von:von, voll:true};
+    if(!st.ende){
+      var n=naechste(l), f=l.filter(function(a){ return a.fertig; }).length, z=n ? schrittZahl(l, n) : null;
+      r.naechste=n; r.fertig=f; r.boegen=f; r.voll=!n; r.zahl=z || {n:von-NACH, von:von};
+      r.text=z ? 'Schritt '+z.n+' von '+z.von+' · als Nächstes: '+n.titel : 'Alles bereit für den Partytag';
+      r.weiter={text:f ? 'Weiter planen' : 'Los geht’s', ziel:ziel};
+      return r;
+    }
+    l.forEach(function(a){ a.fertig=true; });
+    r.fertig=l.length; r.zahl={n:von, von:von}; r.gefeiert=st.gefeiert;
+    if(st.stufe==='abschluss'){
+      r.text='Schritt '+von+' von '+von+' · Abschluss';
+      r.weiter={text:'Weiter: Danke an die Gäste', ziel:ziel+'#nach-der-party'};
+    } else {
+      // Gelöscht wird nur auf dem Server, also nur angemeldet (wie auf der Party-Seite)
+      var K=root.Konto, an=false; try{ an=!!(K && K.angemeldet && K.angemeldet()); }catch(e){}
+      r.text=st.gefeiert+(an ? ' · '+st.loeschen : '');
+      r.weiter={text:'Ansehen', ziel:ziel};
+    }
+    return r;
+  }
+  root.Party={stand:stand, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
 })(this);

@@ -235,21 +235,32 @@
     return { daten:daten, hochladen:!gleich, vomKonto:vomKonto };
   }
 
-  // Stand für die Kachel in der Übersicht „Alle Abenteuer“ (UNICORN-183). Braucht nur sj.wichtel und sj.wichtel.gespielt,
-  // keine Dateien, damit die Übersicht ihn sofort zeigt (ohne Springen). Noch nichts begonnen: null.
-  function stand(wahl, gespielt, heute){
+  // Stand für Übersicht, Kachel und Weitermachen (UNICORN-183, UNICORN-353 G1 bis G4). Braucht nur sj.wichtel, sj.wichtel.gespielt
+  // und sj.wichtel.feedback, keine Dateien, damit die Übersicht ihn sofort zeigt (ohne Springen). Noch nichts begonnen: null.
+  // stufe aus stand.js: „laeuft“, „abschluss“ (alle gesehen, Abschluss offen) oder „geschafft“. Kein Tag aus der Vergangenheit (G4).
+  function stand(wahl, gespielt, heute, feedback){
+    var S=wurzel.Stand || (typeof require==='function' ? require('./weitermachen.js').Stand : null);
     var g=(gespielt||[]).map(Number).filter(function(n){ return n>=1 && n<=8; });
     var hatWahl=!!(wahl && wahl.nr && gueltig(wahl.erster) && gueltig(wahl.letzter));
+    if(!hatWahl && !g.length && !(wahl && +wahl.schritt>0)) return null;
+    var st=S ? S.wichtel(hatWahl ? wahl : null, g, !!feedback, heute) : {stufe:'laeuft', ende:false};
+    var weiter={text:'Weiter', ziel:'wichtel.html'};
+    if(st.ende){
+      var r={ stufe:st.stufe, ende:true, gespielt:st.gesehen, von:st.von, naechste:null, voll:true };
+      if(st.stufe==='abschluss'){ r.text='Schritt 7 von 7 · Abschluss'; r.weiter={text:'Weiter: Abschluss', ziel:'wichtel.html#vorbereiten'}; }
+      else { r.text='Alle '+st.von+' Bommel an der Kette'; r.weiter={text:'Ansehen', ziel:'wichtel.html'}; }
+      return r;
+    }
     if(!hatWahl){
-      if(g.length) return { gespielt:g.length, von:8, text:g.length+' von 8 Bommeln' };
-      return wahl && +wahl.schritt>0 ? { gespielt:0, von:8, text:'Begonnen · weiter mit der Auswahl' } : null;
+      if(g.length) return { stufe:'laeuft', ende:false, gespielt:g.length, von:8, text:g.length+' von 8 Bommeln', weiter:weiter };
+      return { stufe:'laeuft', ende:false, gespielt:0, von:8, text:'Begonnen · weiter mit der Auswahl', weiter:weiter };
     }
     var nrs=auswahl(wahl.nr), auto=tage(nrs, { erster:wahl.erster, letzter:wahl.letzter, sonntage: wahl.paket==='advent' });
     var zeilen=nrs.map(function(nr){ var e=wahl.eigene && wahl.eigene[nr]; return { nr:nr, datum: gueltig(e)?e:auto[nr] }; });
-    var f=fortschritt(zeilen, g), n=naechste(zeilen, heute, g);
-    var text=!f.gespielt && n ? 'Geplant · Geschichte '+n.nr+' am '+kurz(n.datum)
-      : f.text+(n ? ' · weiter mit Geschichte '+n.nr+' am '+kurz(n.datum) : ' · alle gespielt');
-    return { gespielt:f.gespielt, von:f.von, text:text, naechste: n ? n.nr : null };
+    var f=fortschritt(zeilen, g), n=naechste(zeilen, heute, g), alt=n && gueltig(heute) && n.datum<heute;
+    var wann=n ? (alt ? 'als Nächstes Geschichte '+n.nr : 'weiter mit Geschichte '+n.nr+' am '+kurz(n.datum)) : '';
+    var text=!f.gespielt && n ? (alt ? 'Geplant · als Nächstes Geschichte '+n.nr : 'Geplant · Geschichte '+n.nr+' am '+kurz(n.datum)) : f.text+(wann ? ' · '+wann : '');
+    return { stufe:'laeuft', ende:false, gespielt:f.gespielt, von:f.von, text:text, naechste: n ? n.nr : null, weiter:weiter };
   }
 
   function euro(x){ return x.toFixed(2).replace('.',',').replace(',00','')+' €'; }

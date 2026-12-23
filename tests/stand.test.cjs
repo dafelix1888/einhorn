@@ -1,0 +1,131 @@
+// Stand eines Abenteuers aus einer Quelle (UNICORN-353, HPM-2 G1 bis G4). Gestellte Stände, Tage relativ zu heute.
+// Je Stand: Übersicht bei 390 und 1280, Party-Seite, Einhorn-Landingpage und Startadresse. Verglichen werden Stufe,
+// Stand-Zeile, Zählung, Ziel von „Weiter“ und die leuchtenden Bögen. Dazu: kein Datum vor heute hinter „weiter“ oder „als Nächstes“.
+const { chromium } = require('playwright');
+let f=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHLER ')+t); if(!b) f++; };
+const R='http://localhost:8765/', B=R+'app/';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const tagIso=n=>iso(new Date(Date.now()+n*864e5));
+const party=(datum, start, extra)=>Object.assign({format:1,thema:'einhorn',kind:{name:'maxi',alter:5},datum,start:start||'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}, extra||{});
+const HANDY={width:390,height:844}, RECHNER={width:1280,height:900};
+const vor3=new Date(Date.now()-3*36e5), start3=String(vor3.getHours()).padStart(2,'0')+':'+String(vor3.getMinutes()).padStart(2,'0');
+const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {schritt:6,paket:'ganz',nr:[1,2,3,4,5,6,7,8],erster:e[1],letzter:e[8],eigene:e}; };
+
+(async()=>{
+  const br=await chromium.launch(), fehler=[];
+  const kontext=async(vp, daten)=>{
+    const c=await br.newContext({viewport:vp});
+    await c.addInitScript(x=>{ if(sessionStorage.getItem('__i')) return; sessionStorage.setItem('__i','1'); localStorage.clear(); for(const k in x) localStorage.setItem(k, JSON.stringify(x[k])); }, daten||{});
+    await c.route(/supabase\.co|tile\.openstreetmap/, r=>r.abort());
+    return c;
+  };
+  const seite=async(vp, daten, url)=>{
+    const c=await kontext(vp, daten), p=await c.newPage(); p.on('pageerror', e=>fehler.push(url+': '+e.message));
+    await p.goto(url); await p.waitForTimeout(700); return p;
+  };
+  const uebersicht=async(vp, daten)=>{ const p=await seite(vp, daten, B+'index.html#/'); await p.waitForSelector('.handy, .desk', {state:'attached'}); await p.waitForTimeout(300); return p; };
+  // Was die Übersicht zur Einhorn-Party zeigt
+  const handyParty=p=>p.evaluate(()=>{ const m=document.querySelector('.handy .meine'); if(!m) return null;
+    const fp=[...m.querySelectorAll('.fahrplan .fp')];
+    return { status:m.querySelector('.m-status').textContent, chips:[...m.querySelectorAll('.m-chips span')].map(x=>x.textContent),
+      weiter:m.querySelector('.m-weiter').textContent, ziel:m.querySelector('.m-weiter').getAttribute('href'),
+      boegen:[...m.querySelectorAll('.m-bogen path')].filter(x=>x.getAttribute('opacity')==='1').length, alleBoegen:m.querySelectorAll('.m-bogen path').length,
+      fertig:fp.filter(x=>x.classList.contains('fertig')).length, dran:fp.map(x=>x.classList.contains('dran')).indexOf(true), fp:fp.length }; });
+  const text=p=>p.evaluate(()=>document.body.innerText);
+  const geschafftZeilen=(p, wo)=>p.evaluate(w=>[...document.querySelectorAll(w+' .geschafft .g-zeile')].map(a=>({welt:a.dataset.welt, text:a.innerText, href:a.getAttribute('href'), h:a.getBoundingClientRect().height})), wo);
+  const liste=p=>p.evaluate(()=>window.Weitermachen ? Weitermachen.liste() : null);
+  const landing=async daten=>{ const p=await seite(HANDY, daten, B+'landing.html'); const k=await p.evaluate(()=>{ const a=document.querySelector('[data-hauptknopf]'); return a ? {text:a.textContent.trim(), href:a.getAttribute('href')} : null; }); await p.close(); return k; };
+  const start=async daten=>{ const c=await kontext(HANDY, daten), p=await c.newPage(); await p.goto(R+'index.html?x=1'); await p.waitForTimeout(700); const u=p.url(); await c.close(); return u; };
+  const keinAltesDatum=(t, name)=>{
+    const heute=iso(new Date()), j=new Date().getFullYear(), alt=[];
+    const re=/(weiter|als Nächstes|nächste)[^\n·]{0,60}?(\d{1,2})\.(\d{1,2})\./gi; let m;
+    while((m=re.exec(t))){ const d=String(j)+'-'+m[3].padStart(2,'0')+'-'+m[2].padStart(2,'0'); if(d<heute && !(new Date().getMonth()===0 && +m[3]===12)) alt.push(m[0]); }
+    ok(!alt.length, name+': kein Datum vor heute hinter „weiter“ oder „als Nächstes“'+(alt.length?' ('+alt.join(' | ')+')':''));
+  };
+
+  // 1. Party in 10 Tagen, nichts erledigt: läuft, Schritt 3 von 9
+  let d={'sj.party.einhorn':party(tagIso(10))}, p=await uebersicht(HANDY, d), h=await handyParty(p);
+  ok(h && h.chips.includes('Schritt 3 von 9') && h.status==='In Planung' && h.dran===2, 'In 10 Tagen: Handy „Schritt 3 von 9“, Schritt 3 dran');
+  ok(!/\b0 von \d/.test(await text(p)), 'In 10 Tagen: nirgends „0 von“');
+  await p.close(); p=await uebersicht(RECHNER, d);
+  ok(/Schritt 3 von 9 · als Nächstes: Material besorgen/.test(await text(p)) && /Eure nächste Party/.test(await text(p)), 'In 10 Tagen: Rechner mit derselben Stand-Zeile, rechts „Eure nächste Party“');
+  ok((await liste(p))[0].text==='Party geplant', 'In 10 Tagen: Weitermachen „Party geplant“');
+  await p.close();
+
+  // 2. Party heute, Beginn vor 3 Stunden: Übersicht und Party-Seite sagen beide „Gefeiert“
+  d={'sj.party.einhorn':party(iso(vor3), start3)};
+  p=await uebersicht(HANDY, d); h=await handyParty(p);
+  ok(h && h.status==='Gefeiert' && h.chips.includes('Schritt 9 von 9 · Abschluss'), 'Heute vor 3 Stunden: Übersicht „Gefeiert“, „Schritt 9 von 9 · Abschluss“');
+  await p.close(); p=await seite(HANDY, d, B+'party.html?thema=einhorn');
+  ok(/Gefeiert/.test(await text(p)) && await p.locator('#nach-der-party').count()===1, 'Heute vor 3 Stunden: Party-Seite „Gefeiert“ mit Danke');
+  await p.close();
+
+  // 3. Party gestern, 0 Haken, Danke offen: Abschluss offen
+  d={'sj.party.einhorn':party(tagIso(-1))};
+  for(const [name, vp] of [['Handy', HANDY], ['Rechner', RECHNER]]){
+    p=await uebersicht(vp, d); const t=await text(p);
+    ok(!/\b0 von \d/.test(t) && !/Eure nächste Party/.test(t), 'Gestern, '+name+': nirgends „0 von“, nie „Eure nächste Party“');
+    if(name==='Handy'){ h=await handyParty(p);
+      ok(h.chips.includes('Schritt 9 von 9 · Abschluss') && h.weiter==='Weiter: Danke an die Gäste' && h.ziel==='party.html?thema=einhorn#nach-der-party', 'Gestern, Handy: „Schritt 9 von 9 · Abschluss“, „Weiter: Danke an die Gäste“ zum Danke');
+      ok(h.boegen===h.alleBoegen && h.alleBoegen===6, 'Gestern, Handy: alle 6 Bögen leuchten');
+      ok(h.fertig===8 && h.dran===8 && h.fp===9, 'Gestern, Handy: Fahrplan mit acht Haken, „Abschluss“ dran');
+      ok(!(await geschafftZeilen(p, '.handy')).length, 'Gestern: noch nichts unter „Geschafft“');
+    } else ok(/Jetzt dran\s*Danke an die Gäste/.test(t) && /Weiter: Danke an die Gäste/.test(t), 'Gestern, Rechner: rechts „Jetzt dran: Danke an die Gäste“');
+    await p.close();
+  }
+  p=await seite(HANDY, d, B+'party.html?thema=einhorn'); let t=await text(p);
+  ok(!/\b0 von \d/.test(t) && await p.locator('summary', {hasText:'Vorbereitung ansehen'}).count()===1, 'Gestern, Party-Seite: „Vorbereitung ansehen“, nirgends „0 von“');
+  ok(await p.evaluate(()=>{ const l=[...document.querySelectorAll('.held .bogen path')]; return l.length===6 && l.every(x=>x.classList.contains('an')); }), 'Gestern, Party-Seite: voller Regenbogen wie in der Übersicht');
+  await p.evaluate(()=>{ try{ Object.defineProperty(navigator, 'share', {value:()=>Promise.resolve(), configurable:true}); }catch(e){} });
+  await p.click('#danke-link'); await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>!!(JSON.parse(localStorage.getItem('sj.party.einhorn')).erledigt||{}).danke), 'Tipp auf „Danke-Link schicken“ wird in der Party gemerkt');
+  const nachDanke=await p.evaluate(()=>({'sj.party.einhorn':JSON.parse(localStorage.getItem('sj.party.einhorn'))}));
+  await p.close(); p=await uebersicht(HANDY, nachDanke);
+  ok(!(await handyParty(p)) && (await geschafftZeilen(p, '.handy')).some(x=>x.welt==='einhorn'), 'Nach dem Danke: kein Block „Eure Party“, Zeile unter „Geschafft“');
+  await p.close();
+
+  // 4. Party vor 24 Tagen, 0 Haken: geschafft
+  d={'sj.party.einhorn':party(tagIso(-24))};
+  p=await uebersicht(HANDY, d); let g=await geschafftZeilen(p, '.handy');
+  ok(!(await handyParty(p)), 'Vor 24 Tagen, Handy: kein Block „Eure Party“');
+  ok(g.length===1 && /Maxis Party/.test(g[0].text) && /Gefeiert am/.test(g[0].text) && g[0].href==='party.html?thema=einhorn' && g[0].h>=44, 'Vor 24 Tagen, Handy: eine Zeile unter „Geschafft“ (mind. 44 px), Tipp öffnet die Party');
+  ok(await p.evaluate(()=>{ const l=[...document.querySelectorAll('.handy .geschafft .m-bogen path')]; return l.length===6 && l.every(x=>x.getAttribute('opacity')==='1'); }), 'Vor 24 Tagen: Regenbogen der Zeile ganz gefüllt');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Vor 24 Tagen, Handy: nichts ragt seitlich heraus');
+  ok(!(await p.locator('.handy .fahrplan[data-welt="einhorn"]').count()), 'Vor 24 Tagen: kein Fahrplan der Schatzsuche');
+  ok((await liste(p)).length===0, 'Vor 24 Tagen: Weitermachen nennt die Party nicht');
+  await p.close(); p=await uebersicht(RECHNER, d); t=await p.evaluate(()=>document.querySelector('#jetzt').innerText);
+  ok(!/Eure nächste Party/.test(t) && !/Jetzt dran/.test(t), 'Vor 24 Tagen, Rechner: rechts kein „Eure nächste Party“, kein „Jetzt dran“');
+  ok((await geschafftZeilen(p, '.desk')).length===1, 'Vor 24 Tagen, Rechner: Zeile unter „Geschafft“');
+  await p.close();
+  ok(!/party\.html/.test(await start(d)), 'Vor 24 Tagen: schatzweg.de öffnet die Party nicht');
+  const lk=await landing(d);
+  ok(lk && !/^Weiter/.test(lk.text) && /planer\.html/.test(lk.href), 'Vor 24 Tagen: Einhorn-Landingpage mit normalem Hauptknopf ('+(lk&&lk.text)+')');
+  // Gestern, Danke offen: schatzweg.de führt zum Danke
+  ok(/party\.html\?thema=einhorn#nach-der-party$/.test(await start({'sj.party.einhorn':party(tagIso(-1))})), 'Gestern: schatzweg.de öffnet das Danke');
+
+  // 5. Wichtel 6 von 8, Tage der offenen Geschichten vorbei (G4)
+  const w=wahl([-24,-20,-16,-13,-10,-7,-4,-1]);
+  d={'sj.wichtel':w, 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
+  for(const [name, vp] of [['Handy', HANDY], ['Rechner', RECHNER]]){
+    p=await uebersicht(vp, d); t=await text(p);
+    ok(/6 von 8 Bommeln · als Nächstes Geschichte 3/.test(t), 'Wichtel 6 von 8, '+name+': „als Nächstes Geschichte 3“ ohne Datum');
+    keinAltesDatum(t, 'Wichtel 6 von 8, '+name);
+    await p.close();
+  }
+  // 6. Wichtel alle gesehen: ohne Feedback Abschluss offen, mit Feedback geschafft
+  d={'sj.wichtel':w, 'sj.wichtel.gespielt':[1,2,3,4,5,6,7,8]};
+  p=await uebersicht(HANDY, d); t=await text(p);
+  ok(/Schritt 7 von 7 · Abschluss/.test(t) && !(await geschafftZeilen(p, '.handy')).length, 'Wichtel 8 von 8, gestern das Finale: „Schritt 7 von 7 · Abschluss“');
+  ok((await liste(p)).some(x=>x.id==='wichtel'), 'Wichtel, Abschluss offen: steht in Weitermachen');
+  await p.close();
+  d['sj.wichtel.feedback']=1;
+  p=await uebersicht(HANDY, d); g=await geschafftZeilen(p, '.handy');
+  ok(g.some(x=>x.welt==='wichtel' && /Alle 8 Bommel an der Kette/.test(x.text) && x.h>=44), 'Wichtel mit Feedback: Zeile unter „Geschafft“ mit „Alle 8 Bommel an der Kette“');
+  ok(!(await liste(p)).some(x=>x.id==='wichtel') && !(await p.locator('.handy .fahrplan[data-welt="wichtel"]').count()), 'Wichtel geschafft: nicht in Weitermachen, kein Fahrplan');
+  await p.close();
+  ok(!/wichtel\.html/.test(await start(d)), 'Wichtel geschafft: schatzweg.de öffnet Wichtel nicht');
+
+  ok(!fehler.length, 'Keine Seitenfehler'+(fehler.length?': '+fehler.slice(0,3).join(' | '):''));
+  await br.close();
+  console.log(f ? f+' FEHLER' : 'ALLES OK'); process.exit(f?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });
