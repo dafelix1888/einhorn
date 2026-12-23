@@ -1,0 +1,57 @@
+{
+ "hinweis": "Drehbuch Trailer Dino (UNICORN-402, HPM-16 Fassung 2). Sätze: Professorin Knochenfeld, eine Aufnahme ElevenLabs mit Lisa (eleven_v4, Regie-Marken in „regie“), 23.12.2026, 385 Punkte. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/dino.mp3 (Wortzeiten von ElevenLabs, mit silencedetect nachgemessen). Die Aufnahme ist länger als beim Einhorn, darum kürzere Pausen, damit der Trailer unter 45 s bleibt. Angezeigt werden nur die „saetze“, nie die Regie.",
+ "figur": "themen/dino/figuren/knochenfeld.webp",
+ "stimme": {
+  "datei": "stimmen/trailer/dino.mp3",
+  "voice_id": "p2Wol3C7j3rHbfOrbL18",
+  "name": "Lisa",
+  "modell": "eleven_v4"
+ },
+ "titel": "Das verlorene Dino-Ei",
+ "tafeln": [
+  "Ein Dino-Ei ist verschwunden!",
+  "Das Ziel: den Spuren folgen und das Ei schlüpfen sehen",
+  "Die Professorin spricht und führt. Lesen muss niemand."
+ ],
+ "hauptknopf": "Route für eure Straße planen",
+ "saetze": [
+  "Guten Tag, ich bin Professorin Knochenfeld! Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen!",
+  "Eure Kinder folgen den Spuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft.",
+  "Das Tablet wird zur Lupe. Ich spreche daraus und führe das Forscher-Team durch eure Straße. Lesen muss niemand.",
+  "Für euch Große: drei Minuten planen, eine gute halbe Stunde vorbereiten, und am Partytag baut ihr vorher auf.",
+  "Ihr entscheidet: mit Tablet oder auf Papier. Das Material ganz digital, selbst gemacht, gekauft oder gemischt.",
+  "Probiert es aus, vorerst kostenlos und ohne Konto. Auf geht’s, Forscher-Team!"
+ ],
+ "zeiten": [
+  [
+   0.07,
+   8.84
+  ],
+  [
+   9.45,
+   15.48
+  ],
+  [
+   16.08,
+   22.57
+  ],
+  [
+   23.05,
+   30.06
+  ],
+  [
+   30.49,
+   37.72
+  ],
+  [
+   38.08,
+   43.0
+  ]
+ ],
+ "regie": "[warmly] Guten Tag, ich bin Professorin Knochenfeld! [mysteriously] Aus dem Museum ist ein Dino-Ei verschwunden. [excited] Riesige Fußspuren führen nach draußen! [pause] [curious] Eure Kinder folgen den Spuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft. [pause] [warmly] Das Tablet wird zur Lupe. Ich spreche daraus und führe das Forscher-Team durch eure Straße. Lesen muss niemand. [pause] [friendly, calm] Für euch Große: drei Minuten planen, eine gute halbe Stunde vorbereiten, und am Partytag baut ihr vorher auf. [pause] Ihr entscheidet: mit Tablet oder auf Papier. Das Material ganz digital, selbst gemacht, gekauft oder gemischt. [pause] [cheerfully] Probiert es aus, vorerst kostenlos und ohne Konto. Auf geht’s, Forscher-Team!",
+ "pausen": {
+  "vor": 0.2,
+  "nach": 0.25,
+  "schluss": 1.5
+ }
+}
