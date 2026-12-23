@@ -14,7 +14,8 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 // einladung), Vorausgeher, Druck und Weiterleitungen (wichtel-beitrag).
 const SEITEN=['app/index.html','app/landing.html','app/planer.html','app/party.html','app/bereit.html',
   'piraten/index.html','dino/index.html','ritter/index.html','wichtel/index.html','app/wichtel.html','app/wichtel-feedback.html',
-  'app/impressum.html','app/datenschutz.html','app/abbestellen.html','app/bescheid.html'];   // bescheid: UNICORN-114
+  'app/impressum.html','app/datenschutz.html','app/abbestellen.html','app/bescheid.html',   // bescheid: UNICORN-114
+  'start/index.html'];   // Startseite (A11, UNICORN-365); / ist dieselbe Seite mit Weiche davor
 // A1: je Abenteuer Landingpage, Eltern-Bereich, Kinder-Ansicht
 const ABENTEUER={
   einhorn:{landing:'app/landing.html', eltern:'app/planer.html', kinder:'app/spiel.html'},
@@ -41,11 +42,11 @@ ok(regelnDa, 'docs/abenteuer-regeln.md liegt im Repo');
 const doc=regelnDa ? R('docs/abenteuer-regeln.md') : '';
 ok(/HPM-2/.test(doc.split('\n').slice(0,4).join('\n')), 'oben steht der Verweis auf HPM-2');
 ok(/docs\/abenteuer-regeln\.md/.test(R('CLAUDE.md')) && /HPM-2/.test(R('CLAUDE.md')), 'CLAUDE.md verlinkt die Regeln (mit HPM-2)');
-const ALLE=['A0','A1','A2','A3','A4','A5','A6','A7','A8','A9','B1','B2','C0','C1','C2','C3','C4','C5','C6','C7','C8','D1','D2','D3','E1','E2','E3','E4','E5','E6','A10','H1','H2','H3','H4','H5','H6'];
+const ALLE=['A0','A1','A2','A3','A4','A5','A6','A7','A8','A9','B1','B2','C0','C1','C2','C3','C4','C5','C6','C7','C8','D1','D2','D3','E1','E2','E3','E4','E5','E6','A10','A11','H1','H2','H3','H4','H5','H6'];
 const teile=doc.split('## Prüfungen im Repo'), regelTeil=teile[0], pruefTeil=(teile[1]||'').split('\n## ')[0];
 const regelZeilen=new Set([...regelTeil.matchAll(/^\| ([A-EH]\d+) \|/gm)].map(m=>m[1]));
 const pruefZeilen=new Map([...pruefTeil.matchAll(/^\| ([A-EH]\d+) \| (.+) \|$/gm)].map(m=>[m[1],m[2]]));
-ok(ALLE.every(n=>regelZeilen.has(n)), 'alle Regeln A0 bis E6, A10 und H1 bis H6 stehen im Text'+(ALLE.filter(n=>!regelZeilen.has(n)).length?' – fehlt '+ALLE.filter(n=>!regelZeilen.has(n)).join(' '):''));
+ok(ALLE.every(n=>regelZeilen.has(n)), 'alle Regeln A0 bis E6, A10, A11 und H1 bis H6 stehen im Text'+(ALLE.filter(n=>!regelZeilen.has(n)).length?' – fehlt '+ALLE.filter(n=>!regelZeilen.has(n)).join(' '):''));
 ok(ALLE.every(n=>pruefZeilen.has(n)), 'jede Regel hat eine Zeile unter „Prüfungen im Repo“'+(ALLE.filter(n=>!pruefZeilen.has(n)).length?' – fehlt '+ALLE.filter(n=>!pruefZeilen.has(n)).join(' '):''));
 const fehlend=[];
 for(const [n,z] of pruefZeilen){

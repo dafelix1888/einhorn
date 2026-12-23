@@ -78,11 +78,14 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   await p.goto(B+'planer.html?thema=einhorn'); await klick(p,'#zurueck-karte');
   ok(pfad(p.url()).startsWith('party.html'), 'Planer Zurück mit Party → Party');
 
-  // 6) Startadresse: nur Route → Assistent; nichts → Landingpage (Parameter bleiben); #tour → Spiel
+  // 6) Startadresse: nur Route → Assistent; nichts → Startseite (Parameter bleiben, UNICORN-365); #tour → Spiel
   p=await neu({'sj.plan.einhorn':PLAN}); await p.goto(W); await p.waitForURL(/party\.html/);
   ok(true, 'Startadresse mit Route → Party-Assistent');
-  p=await neu(); await p.goto(W+'?utm_source=test'); await p.waitForURL(/landing\.html/);
-  ok(/utm_source=test/.test(p.url()), 'Startadresse neu → Landingpage mit Parametern');
+  p=await neu(); await p.goto(W+'?utm_source=test'); await p.waitForSelector('.kachel');
+  ok(/utm_source=test/.test(p.url()) && /\/(index\.html)?$/.test(new URL(p.url()).pathname), 'Startadresse neu → Startseite mit Parametern');
+  // A11/A3: Tipp auf die Einhorn-Kachel → Landingpage, von dort ein Tipp zur Auswahl
+  await klick(p,'.kachel[data-thema="einhorn"] .k-link'); await p.waitForURL(/landing\.html/);
+  ok(pfad(p.url()).startsWith('landing.html'), 'Startseite: Kachel Einhorn → Landingpage');
   p=await neu(); await p.goto(W+'#tour', {waitUntil:'commit'}); await p.waitForURL(/spiel\.html/, {waitUntil:'commit'});
   ok(true, 'alter #tour-Link → Spiel');
 
@@ -91,8 +94,8 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.wichtel':WICHTEL}); await p.goto(W); await p.waitForURL(/wichtel\.html/);
   ok(pfad(p.url())==='wichtel.html', 'Startadresse mit Wichtel-Stand → Wichtel-Seite');
   ok(await p.evaluate(()=>{ const s=document.createElement('script'); s.src='weg.js'; document.head.appendChild(s); return new Promise(r=>{ s.onload=()=>r(Weg.heim()); }); })==='wichtel.html', 'Zuhause mit Wichtel-Stand, ohne Party → Wichtel-Seite');
-  p=await neu({'sj.wichtel':Object.assign({}, WICHTEL, {schritt:0})}); await p.goto(W, {referer:W+'ideen/'}); await p.waitForURL(/landing\.html/);   // von der eigenen Seite: auch in der Wichtel-Saison Landingpage (UNICORN-212)
-  ok(true, 'Startadresse mit Wichtel nur angesehen (Schritt 0) → Landingpage');
+  p=await neu({'sj.wichtel':Object.assign({}, WICHTEL, {schritt:0})}); await p.goto(W, {referer:W+'ideen/'}); await p.waitForSelector('.kachel');   // von der eigenen Seite: auch in der Wichtel-Saison Startseite (UNICORN-212, UNICORN-365)
+  ok(/\/(index\.html)?$/.test(new URL(p.url()).pathname), 'Startadresse mit Wichtel nur angesehen (Schritt 0) → Startseite');
   p=await neu({'sj.wichtel':WICHTEL, 'sj.party.einhorn':PARTY}); await p.goto(W); await p.waitForURL(/party\.html/);
   ok(pfad(p.url()).startsWith('party.html?thema=einhorn'), 'Startadresse mit Wichtel und Einhorn-Party → Party (wie bisher)');
   ok(await p.evaluate(()=>Weg.heim())==='party.html?thema=einhorn', 'Zuhause mit Party bleibt Party');
