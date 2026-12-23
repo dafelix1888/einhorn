@@ -41,11 +41,11 @@ ok(regelnDa, 'docs/abenteuer-regeln.md liegt im Repo');
 const doc=regelnDa ? R('docs/abenteuer-regeln.md') : '';
 ok(/HPM-2/.test(doc.split('\n').slice(0,4).join('\n')), 'oben steht der Verweis auf HPM-2');
 ok(/docs\/abenteuer-regeln\.md/.test(R('CLAUDE.md')) && /HPM-2/.test(R('CLAUDE.md')), 'CLAUDE.md verlinkt die Regeln (mit HPM-2)');
-const ALLE=['A0','A1','A2','A3','A4','A5','A6','A7','A8','A9','B1','B2','C0','C1','C2','C3','C4','C5','C6','C7','C8','D1','D2','D3','E1','E2','E3','E4','E5','E6'];
+const ALLE=['A0','A1','A2','A3','A4','A5','A6','A7','A8','A9','B1','B2','C0','C1','C2','C3','C4','C5','C6','C7','C8','D1','D2','D3','E1','E2','E3','E4','E5','E6','A10','H1','H2','H3','H4','H5','H6'];
 const teile=doc.split('## Prüfungen im Repo'), regelTeil=teile[0], pruefTeil=(teile[1]||'').split('\n## ')[0];
-const regelZeilen=new Set([...regelTeil.matchAll(/^\| ([A-E]\d) \|/gm)].map(m=>m[1]));
-const pruefZeilen=new Map([...pruefTeil.matchAll(/^\| ([A-E]\d) \| (.+) \|$/gm)].map(m=>[m[1],m[2]]));
-ok(ALLE.every(n=>regelZeilen.has(n)), 'alle Regeln A0 bis E6 stehen im Text'+(ALLE.filter(n=>!regelZeilen.has(n)).length?' – fehlt '+ALLE.filter(n=>!regelZeilen.has(n)).join(' '):''));
+const regelZeilen=new Set([...regelTeil.matchAll(/^\| ([A-EH]\d+) \|/gm)].map(m=>m[1]));
+const pruefZeilen=new Map([...pruefTeil.matchAll(/^\| ([A-EH]\d+) \| (.+) \|$/gm)].map(m=>[m[1],m[2]]));
+ok(ALLE.every(n=>regelZeilen.has(n)), 'alle Regeln A0 bis E6, A10 und H1 bis H6 stehen im Text'+(ALLE.filter(n=>!regelZeilen.has(n)).length?' – fehlt '+ALLE.filter(n=>!regelZeilen.has(n)).join(' '):''));
 ok(ALLE.every(n=>pruefZeilen.has(n)), 'jede Regel hat eine Zeile unter „Prüfungen im Repo“'+(ALLE.filter(n=>!pruefZeilen.has(n)).length?' – fehlt '+ALLE.filter(n=>!pruefZeilen.has(n)).join(' '):''));
 const fehlend=[];
 for(const [n,z] of pruefZeilen){
@@ -55,6 +55,18 @@ for(const [n,z] of pruefZeilen){
 }
 ok(fehlend.length===0, 'alle genannten Testdateien gibt es'+(fehlend.length?' – '+fehlend.join(', '):''));
 for(const a of AUSNAHMEN) ok(/^UNICORN-\d+$|^MAR-\d+$/.test(a.ticket) && ALLE.includes(a.regel) && SEITEN.includes(a.seite), 'Ausnahme '+a.seite+' '+a.regel+' hat Ticket '+a.ticket);
+
+// H2, H4 (UNICORN-354): jedes spielbare Thema außer Einhorn nennt in tour.json sein eigenes Gerät (`spiel.geraetForm`),
+// keine zwei Themen teilen sich eine Form, und das Einhorn behält den Spiegel (keine Angabe). Gezeichnet in app/spiel.html (GERAET_FORMEN).
+{
+  const spielHtml=R('app/spiel.html'), formen=new Map();
+  for(const [id,a] of Object.entries(ABENTEUER).filter(([,a])=>a.thema)){
+    const f=((JSON.parse(R('app/themen/'+id+'/tour.json')).spiel)||{}).geraetForm;
+    ok(!!f && new RegExp('\\n  '+f+':function\\(').test(spielHtml), 'H2 '+id+': eigenes Gerät im Spiel ('+(f||'fehlt')+'), in app/spiel.html gezeichnet');
+    if(f){ ok(!formen.has(f), 'H4 '+id+': Gerät „'+f+'“ gehört keinem anderen Thema'+(formen.has(f)?' (auch '+formen.get(f)+')':'')); formen.set(f,id); }
+  }
+  ok(!((JSON.parse(R('app/themen/einhorn/tour.json')).spiel)||{}).geraetForm, 'H4 Einhorn: ohne geraetForm, der Zauberspiegel bleibt');
+}
 
 // 2. A1: jedes freigeschaltete Abenteuer hat seine drei Teile
 const themen=JSON.parse(R('app/themen/index.json')).themen.filter(t=>t.status==='verfuegbar');

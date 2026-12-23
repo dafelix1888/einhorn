@@ -44,6 +44,7 @@
   "probe": "Ahoi, ich bin Käpt’n Kringel! Ich prüfe mein Fernrohr.",
   "stimmeHoch": "Kringel-hoch",
   "geraet": "Fernrohr",
+  "geraetForm": "fernrohr",
   "geraetDer": "Das Fernrohr",
   "heim": {
    "titel": "Segelt nach Hause!",
