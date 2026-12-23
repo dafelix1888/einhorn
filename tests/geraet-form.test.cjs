@@ -52,13 +52,24 @@ const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i
     await c.close();
   }
 
-  // 2. Beim Ankommen: „Weiter“ mindestens 44 × 44 px, auch im kleineren Glas
-  for(const id of ['piraten','dino','ritter']){
-    const {p, c}=await spiel(id, 390, 844, {idx:1, phase:'seek'});
-    await p.evaluate(()=>{ document.getElementById('pop').hidden=false; }); await p.waitForTimeout(800);   // nach dem Aufploppen (.55 s)
-    const k=await p.evaluate(()=>{ const r=document.getElementById('btn-pop').getBoundingClientRect(); return [r.width, r.height]; });
-    ok(k[0]>=44 && k[1]>=44, id+': „Weiter“ beim Ankommen '+k.map(Math.round).join(' × ')+' px');
-    await c.close();
+  // 2. Beim Ankommen: „Weiter“ mindestens 44 × 44 px, auch im kleineren Glas und neben der Skala (UNICORN-374, auch beim Einhorn).
+  //    Die Schrift darauf ist in Lupe und Buch nicht kleiner als in Spiegel und Fernrohr. Jede Skala hat ihre Form, das Horn nur beim Einhorn.
+  const SKALA={einhorn:'horn', piraten:'taler', dino:'spuren', ritter:'flammen'};
+  for(const [w,h] of [[390,844],[820,1180]]){
+    const schrift={};
+    for(const id of Object.keys(SOLL)){
+      const {p, c}=await spiel(id, w, h, {idx:1, phase:'seek'});
+      await p.evaluate(()=>{ document.getElementById('pop').hidden=false; }); await p.waitForTimeout(800);   // nach dem Aufploppen (.55 s)
+      const k=await p.evaluate(()=>{ const b=document.getElementById('btn-pop'), r=b.getBoundingClientRect(), sk=document.getElementById('skala'), sv=sk.querySelector('svg'), q=sk.getBoundingClientRect();
+        return {w:r.width, h:r.height, fs:parseFloat(getComputedStyle(b).fontSize), skala:!sk.hidden && q.height>100, form:sv.getAttribute('data-form')||'horn', horn:!!sv.querySelector('#hornform'), regen:!!sv.querySelector('#regen'), teile:sv.querySelectorAll('clipPath > *').length}; });
+      ok(k.w>=44 && k.h>=44, w+' px, '+id+': „Weiter“ beim Ankommen '+Math.round(k.w)+' × '+Math.round(k.h)+' px');
+      ok(k.skala && k.form===SKALA[id] && (id==='einhorn' ? k.horn : !k.horn && !k.regen), w+' px, '+id+': eigene Skala „'+k.form+'“'+(id==='einhorn'?' (Horn)':', kein Horn'));
+      if(id==='dino') ok(k.teile===24, w+' px, Dino: sechs Fußspuren mit je drei Zehen ('+k.teile+' Teile)');
+      if(id==='ritter') ok(k.teile===6, w+' px, Ritter: sechs Flammen ('+k.teile+')');
+      schrift[id]=k.fs; await c.close();
+    }
+    const klein=Math.min(schrift.einhorn, schrift.piraten);
+    ok(schrift.dino>=klein-0.5 && schrift.ritter>=klein-0.5, w+' px: Schrift auf „Weiter“ in Lupe und Buch nicht kleiner als in Spiegel und Fernrohr ('+JSON.stringify(schrift)+')');
   }
 
   // 3. Zauberbuch: neues Bild = Umblättern (500 ms), mit „weniger Bewegung“ ohne (E1, E2)

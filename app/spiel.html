@@ -479,7 +479,7 @@ h1{letter-spacing:-.01em}
 .spiegel-ecke[data-geraet="buch"] .mirror-pic.neu svg{transform-origin:0 50%;animation:umblaettern 500ms cubic-bezier(.16,1,.3,1)}
 @keyframes umblaettern{0%{transform:perspective(900px) rotateY(-78deg);opacity:.35}60%{opacity:1}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){ .spiegel-ecke[data-geraet="buch"] .mirror-pic.neu svg{animation:none} }
-.spiegel-ecke[data-geraet] .pop-karte .btn{min-height:44px;min-width:88px}   /* Tippfläche ab 44 × 44 px, auch wenn das Glas kleiner ist als der Spiegel */
+.pop-karte .btn{min-height:44px;min-width:88px}   /* Tippfläche ab 44 × 44 px in jedem Gerät, auch neben der Skala (UNICORN-354, UNICORN-374) */
 .mirror-read .big{color:var(--magic-deep)}
 
 .story.neu>h2,.story.neu>.say{animation:rein2 .5s cubic-bezier(.2,1,.3,1) both}
@@ -523,6 +523,14 @@ h2{color:var(--magic-deep)}
 @keyframes popRein{from{opacity:0;transform:scale(.6)}}
 @keyframes sternFunkeln{50%{transform:scale(1.18) rotate(12deg);filter:drop-shadow(0 0 4cqi rgba(242,185,15,.9))}}
 @media (prefers-reduced-motion:reduce){ .pop-karte:not([hidden]),.pop-karte:not([hidden]) .pop-stern{animation:none} }
+/* „Weiter“ auf „Angekommen!“ (UNICORN-374, HPM-2 C4): Schrift nach der Bildschirmbreite, nicht nach der Karte. So ist sie in Lupe und Buch so groß wie in Spiegel und Fernrohr. */
+.pop-karte .btn{font-size:clamp(15px,4vw,24px);min-height:44px;min-width:88px}
+/* Himmel je Thema (UNICORN-374, HPM-2 H6): die Sterne nehmen die Farben der Feier, beim Einhorn bleibt der Regenbogen */
+html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+1) path{fill:var(--feier-1)}
+html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+2) path{fill:var(--feier-2)}
+html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+3) path{fill:var(--feier-3)}
+html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+4) path{fill:var(--feier-4)}
+html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+5) path{fill:var(--feier-5)}
 .skala.voll svg{animation:skalaGlanz 1.2s ease-in-out infinite}
 @keyframes skalaGlanz{50%{filter:brightness(1.18)}}
 #konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
@@ -1224,6 +1232,8 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el)
 if(SPIEL.skala) document.getElementById('skala').setAttribute('aria-label', SPIEL.skala+': wie nah das Ziel ist');
 // Form und Farbe der Skala je Thema (UNICORN-305): tour.json „spiel.skalaForm“. Ohne Angabe bleibt das Horn mit Regenbogen (Einhorn).
 // „taler“: sechs Goldtaler übereinander, die sich von unten mit Gold füllen (Piraten). Die Füllung bleibt #skala-fuell von y 252 bis 8.
+// Farben der sechs Zutaten des Feuer-Tranks (Ritter), in der Reihenfolge von papier.json „zutaten.liste“; dieselben im Zeichen (party.js).
+var ZUTAT_FARBEN=['#F2B90F','#2563EB','#9333EA','#DC2626','#16A34A','#F97316'];
 var SKALA_FORMEN={
   taler:function(){
     var ys=[232,192,152,112,72,32], kreise=function(r,extra){ return ys.map(function(y){ return '<circle cx="30" cy="'+y+'" r="'+r+'"'+(extra||'')+'/>'; }).join(''); };
@@ -1231,6 +1241,27 @@ var SKALA_FORMEN={
       '<linearGradient id="skalafarbe" gradientUnits="userSpaceOnUse" x1="0" y1="252" x2="0" y2="8"><stop offset="0" style="stop-color:var(--gold-b)"/><stop offset=".5" style="stop-color:var(--gold-a)"/><stop offset="1" style="stop-color:var(--gelb)"/></linearGradient></defs>'+
       '<g clip-path="url(#skalaform)"><rect x="0" y="0" width="60" height="262" style="fill:var(--surface)"/><rect id="skala-fuell" x="0" y="252" width="60" height="0" fill="url(#skalafarbe)"/></g>'+
       '<g fill="none" style="stroke:var(--gold-b)">'+kreise(19,' stroke-width="3.5"')+kreise(12,' stroke-width="2" opacity=".55"')+'</g>';
+  },
+  // „spuren“: sechs Dino-Fußspuren, abwechselnd links und rechts, die sich von unten grün bis warm-orange füllen (Dino, UNICORN-374).
+  spuren:function(){
+    var ys=[232,192,152,112,72,32], spur=function(y, i){ var x=i%2 ? 37 : 23;
+      return '<ellipse cx="'+x+'" cy="'+(y+6)+'" rx="10.5" ry="11.5"/><ellipse cx="'+(x-9)+'" cy="'+(y-9)+'" rx="3.6" ry="7.5" transform="rotate(-24 '+(x-9)+' '+(y-9)+')"/>'+
+        '<ellipse cx="'+x+'" cy="'+(y-12)+'" rx="3.9" ry="8"/><ellipse cx="'+(x+9)+'" cy="'+(y-9)+'" rx="3.6" ry="7.5" transform="rotate(24 '+(x+9)+' '+(y-9)+')"/>'; };
+    var alle=ys.map(spur).join('');
+    return '<defs><clipPath id="skalaform">'+alle+'</clipPath>'+
+      '<linearGradient id="skalafarbe" gradientUnits="userSpaceOnUse" x1="0" y1="252" x2="0" y2="8"><stop offset="0" style="stop-color:var(--feier-1)"/><stop offset=".6" style="stop-color:var(--feier-3)"/><stop offset="1" style="stop-color:var(--feier-5)"/></linearGradient></defs>'+
+      '<g clip-path="url(#skalaform)"><rect x="0" y="0" width="60" height="262" style="fill:var(--surface)"/><rect id="skala-fuell" x="0" y="252" width="60" height="0" fill="url(#skalafarbe)"/></g>'+
+      '<g fill="none" style="stroke:var(--messing-hell)" stroke-width="2.2" opacity=".85">'+alle+'</g>';
+  },
+  // „flammen“: sechs Flammen für Dodos Feuer übereinander. Jede hat die Farbe ihrer Zutat, unten Zutat 1 (wie im Kessel und auf Papier, UNICORN-374).
+  flammen:function(){
+    var ys=[232,192,152,112,72,32], F=ZUTAT_FARBEN, flamme=function(y){ var P=function(a, b){ return a+' '+(y+b); };
+      return '<path d="M'+P(33,-20)+'C'+P(44,-8)+' '+P(47,2)+' '+P(44,10)+'C'+P(41,17)+' '+P(36,19)+' '+P(30,19)+'C'+P(23,19)+' '+P(16,15)+' '+P(15,8)+'C'+P(14,1)+' '+P(17,-5)+' '+P(20,-10)+'C'+P(20,-3)+' '+P(23,1)+' '+P(26,2)+'C'+P(23,-6)+' '+P(27,-13)+' '+P(33,-20)+'Z"/>'; };
+    var alle=ys.map(flamme).join(''), stops=ys.map(function(y, i){ var a=(252-(y+20))/244, b=(252-(y-20))/244; return '<stop offset="'+a.toFixed(3)+'" stop-color="'+F[i]+'"/><stop offset="'+b.toFixed(3)+'" stop-color="'+F[i]+'"/>'; }).join('');
+    return '<defs><clipPath id="skalaform">'+alle+'</clipPath>'+
+      '<linearGradient id="skalafarbe" gradientUnits="userSpaceOnUse" x1="0" y1="252" x2="0" y2="8">'+stops+'</linearGradient></defs>'+
+      '<g clip-path="url(#skalaform)"><rect x="0" y="0" width="60" height="262" style="fill:var(--surface)"/><rect id="skala-fuell" x="0" y="252" width="60" height="0" fill="url(#skalafarbe)"/></g>'+
+      '<g fill="none" style="stroke:var(--beschlag)" stroke-width="2.4" stroke-linejoin="round">'+alle+'</g>';
   }
 };
 if(SKALA_FORMEN[SPIEL.skalaForm]){ var skSvg=document.querySelector('#skala svg'); skSvg.innerHTML=SKALA_FORMEN[SPIEL.skalaForm](); skSvg.setAttribute('data-form', SPIEL.skalaForm); }
