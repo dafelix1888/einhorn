@@ -69,6 +69,7 @@
 .lauf .punkt{width:26px;height:26px;margin-top:1px;background:var(--f);color:#160C2B}
 .lauf b{display:block;line-height:1.25}.lauf span.x{display:block;color:var(--leise);font-size:.9rem;line-height:1.35;margin-top:2px}
 .weg-titel{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--leise);margin:14px 2px 2px}
+.schmuck{height:22px;margin:10px 0 0}.schmuck+.weg-titel{margin-top:4px}   /* knapp, damit alle sechs Schritte auf einen Bildschirm passen */
 .weg{list-style:none;margin:0;padding:0}
 .station{position:relative}
 .station::before{content:"";position:absolute;left:21px;top:0;bottom:0;border-left:2px dotted var(--punkt,#43385A)}
@@ -295,7 +296,7 @@
     if(Party.aufbau(e, tour).noetig) l.push(e.helfer<2?'Alles wird vorher aufgebaut':e.vorausgeher?'Ein Erwachsener geht voraus':'Kein Vorausgeher');
     return l.join(' · ');
   }
-  // Übergabe vom Planer: kleine Regenbogen-Karte der geplanten Route
+  // Übergabe vom Planer: kleine Karte der geplanten Route, Punkte im Regenbogen (Einhorn) oder in den Farben der Schritte (UNICORN-363)
   var REGENBOGEN=['#E5484D','#F59E0B','#F2C94C','#3FB950','#3B82F6','#6366F1','#8B5CF6'];
   function routeGeschafft(pl){
     var st=pl.stationen, k=Math.cos(st[0].lat*Math.PI/180), xs=st.map(function(p){ return p.lng*k; }), ys=st.map(function(p){ return -p.lat; });
@@ -303,8 +304,8 @@
     var f=Math.min((W-2*r)/Math.max(1e-9,x1-x0), (H-2*r)/Math.max(1e-9,y1-y0));
     var px=st.map(function(p,i){ return [r+(xs[i]-x0)*f+((W-2*r)-(x1-x0)*f)/2, r+(ys[i]-y0)*f+((H-2*r)-(y1-y0)*f)/2]; });
     var weg=px.map(function(q,i){ return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1); }).join(' ')+(pl.rundkurs===true?' Z':'');
-    var punkte=px.map(function(q,i){ return i===0 ? '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7" fill="#fff"/><path d="M'+(q[0]-3.5).toFixed(1)+' '+(q[1]+3).toFixed(1)+'v-3.6l3.5-3 3.5 3v3.6z" fill="#7C5BD6"/>' :
-      '<circle class="rg-p" style="animation-delay:'+(0.25+i*0.12).toFixed(2)+'s" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" fill="'+REGENBOGEN[(i-1)%7]+'" stroke="#17121F" stroke-width="2"/>'; }).join('');
+    var punkte=px.map(function(q,i){ return i===0 ? '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7" fill="#fff"/><path d="M'+(q[0]-3.5).toFixed(1)+' '+(q[1]+3).toFixed(1)+'v-3.6l3.5-3 3.5 3v3.6z" style="fill:var(--akzent-tief)"/>' :
+      '<circle class="rg-p" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" style="animation-delay:'+(0.25+i*0.12).toFixed(2)+'s;fill:'+(thema==='einhorn' ? REGENBOGEN[(i-1)%7] : FARBEN[(i-1)%6])+'" stroke="#17121F" stroke-width="2"/>'; }).join('');
     var km=pl.strecke ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : '';
     return '<div class="route-geschafft"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><path class="rg-weg" d="'+weg+'" pathLength="1"/>'+punkte+'</svg>'+
       '<div><span class="rg-marke">✓ Route gespeichert</span><b>Eure Tour steht</b><span class="leise">'+st.length+' Stationen'+(km?' · '+km:'')+'</span><span class="leise">Jetzt noch kurz zur Party.</span></div></div>';
@@ -539,7 +540,7 @@
   // Überblick: Regenbogen mit einem Bogen je Schritt, ein Satz dazu, die Schritte als Weg. Ein Schritt öffnet als eigene
   // Ansicht über die volle Breite; oben bleibt eine Leiste mit allen Schritten stehen. Browser-Zurück führt aus dem
   // Schritt zum Überblick (ADR-26). Die Reihenfolge ist ein Vorschlag, nichts ist gesperrt.
-  var FARBEN=['#EF5A6F','#F59E0B','#F2C94C','#3FB950','#3B82F6','#8B5CF6'], FARBNAMEN=['Rot','Orange','Gelb','Grün','Blau','Lila'];
+  var FARBEN=[1,2,3,4,5,6].map(function(n){ return 'var(--schritt-'+n+')'; }), FARBNAMEN=['Rot','Orange','Gelb','Grün','Blau','Lila'];
   var SYMBOL={
     ton:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
     bestellen:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',
@@ -598,7 +599,7 @@
     var form=Party.zeichenForm ? Party.zeichenForm(tour) : '';
     if(form) return Party.zeichen(form, l.map(function(a, i){ return {an:!!(a.fertig||alle), neu:i===gefeiert}; }));
     return '<svg viewBox="0 0 160 88" aria-hidden="true">'+l.map(function(a, i){
-      var r=78-i*8; return '<path class="b'+(a.fertig||alle?' an':'')+(i===gefeiert?' neu':'')+'" pathLength="1" d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" stroke="'+FARBEN[i%FARBEN.length]+'"/>';
+      var r=78-i*8; return '<path class="b'+(a.fertig||alle?' an':'')+(i===gefeiert?' neu':'')+'" pathLength="1" d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" style="stroke:'+FARBEN[i%FARBEN.length]+'"/>';
     }).join('')+'</svg>';
   }
   function ueberblick(l, n, tage, p){
@@ -629,7 +630,7 @@
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
       (n || vorbei ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
-    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
+    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+Party.schmuck(tour)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
       if(a.id==='einladen' && gt) z=gt;
       return '<li class="station'+(a.fertig?' fertig':'')+(a===n?' dran':'')+'" style="--f:'+FARBEN[i%FARBEN.length]+'"><button type="button" data-oeffne="'+a.id+'">'+

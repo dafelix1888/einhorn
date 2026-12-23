@@ -197,7 +197,7 @@ for(const s of SEITEN){
     }
   }
   // C1 mit geplanter Party (UNICORN-328): kein Einhorn-Lila auf Übersicht und Party-Seite anderer Abenteuer, Nebentext dort ab 4,5 : 1 (C2).
-  // Die bunten Schritt-Kreise bleiben, sie sind in jedem Abenteuer gleich. Themen im Bau gelten hier als spielbar, damit sie vor dem Freischalten geprüft sind.
+  // Auch die Kreise der Schritte zählen mit: Seit UNICORN-363 hat jedes Abenteuer eigene Farben. Themen im Bau gelten hier als spielbar, damit sie vor dem Freischalten geprüft sind.
   const lilaIn=()=>{
     const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
     const rgb=v=>{ cv.clearRect(0,0,1,1); cv.fillStyle='#000'; cv.fillStyle=v; cv.fillRect(0,0,1,1); return [...cv.getImageData(0,0,1,1).data]; };
@@ -205,7 +205,7 @@ for(const s of SEITEN){
     const ist=v=>{ const c=rgb(v); return c[3]>0 && LILA.some(l=>l.every((x,i)=>Math.abs(x-c[i])<=3)); };
     const funde=new Set(), FARBEN=/rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]{6}/gi;
     for(const e of document.querySelectorAll('body *')){
-      if(e.closest('.kopfzeile, .kreis, .punkte, .station, .schritt-ansicht:not(#so-spielt-ihr) [style*="--f"], .produkt, .kachel, .saison, .neu')) continue;   // .neu: Zeile eines anderen Abenteuers in seiner Farbwelt (UNICORN-347)
+      if(e.closest('.kopfzeile, .produkt, .kachel, .saison, .neu')) continue;   // .neu: Zeile eines anderen Abenteuers in seiner Farbwelt (UNICORN-347)
       const r=e.getBoundingClientRect(), st=getComputedStyle(e); if(!r.width || !r.height || st.visibility==='hidden') continue;
       const werte=[['color',st.color],['background',st.backgroundColor],['bild',st.backgroundImage.replace(/url\([^)]*\)/g,'')],['schatten',st.boxShadow]];
       if(parseFloat(st.borderTopWidth)) werte.push(['rand',st.borderTopColor]);

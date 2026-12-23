@@ -36,7 +36,7 @@ Grund und Akzent gibt es in keinem anderen Abenteuer, Kontrast mindestens 4,5 : 
 
 Vorlage: `app/themen/probe/tour.json` (klein) oder `app/themen/einhorn/tour.json` (voll).
 
-- `id`, `titel`, `untertitel`, `kurz`, `alter`, `appName` (Name des Spiegels), `partyName` (z. B. „Einhorn-Party“, sonst „Party“)
+- `id`, `titel`, `untertitel`, `kurz`, `alter`, `appName` (Name des Spiegels), `partyName` (z. B. „Einhorn-Party“, sonst „Party“), `schmuck` (Schmuckform als Trenner, `themen/<id>/schmuck.svg`, 358 × 26, nur weiß gezeichnet; die sechs Farben der Schritte stehen als `--schritt-1` bis `--schritt-6` in `basis.css`, UNICORN-363)
 - `speicher`: eigener Schlüssel, z. B. `sj.<id>`
 - `kinder` (`min`, `max`, `standard`), `dauer` (`minuten`, `text`, `stationenMinuten`, `meterProMinute`), `strecke` (`standard`, `min`, `max`, `text`)
 - `stationenAnzahl` und `stationen[]`: je Station `name`, `wo`, `kind` (`plain` geht immer), `pic` (Name aus `PIC`), `arc`, `title`, `say`, `task`, `go`, `ort` (erste: `{"typ":"start"}`, letzte mit `"ende":true`), `planer` (`was`, `ort`), ab Station 2 `seek` und `ansage`

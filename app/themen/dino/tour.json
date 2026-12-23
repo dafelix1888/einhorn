@@ -13,6 +13,7 @@
  "stationenAnzahl": 7,
  "appName": "Knochenfelds Lupe",
  "partyName": "Dino-Party",
+ "schmuck": "themen/dino/schmuck.svg",
  "partytag": { "kreidespur": false, "start": "Alle da? Dann die Lupe aufwecken." },
  "speicher": "sj.dino",
  "spiel": {

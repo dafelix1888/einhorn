@@ -1066,9 +1066,9 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     </details>
 
     <details class="karte" id="k-gaben">
-      <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/></svg></span><span class="tt"><b>Wer bekommt was wo</b><span>Unterwegs nur der Glücksstein, die Geschenke am Ende</span></span><span class="pf"></span></summary>
+      <summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/></svg></span><span class="tt"><b>Wer bekommt was wo</b><span id="sum-gaben"></span></span><span class="pf"></span></summary>
       <div class="inhalt">
-        <p class="lead">Was die Kinder an welcher Station in die Hand bekommen, für die gewählte Variante. Tattoo und Haarreif sind Verkleidung und gehören in die Geschichte, deshalb kommen sie am Anfang.</p>
+        <p class="lead" id="gaben-satz"></p>
         <ol class="points gaben" id="gaben"></ol>
       </div>
     </details>
@@ -1354,6 +1354,10 @@ function renderGaben(){
     h+='<li><span class="nr">'+nr+'</span><div class="txt"><div class="nm">'+esc(g.was)+' <span class="art'+(g.art==='Schatz'?' schatz':'')+'">'+esc(g.art)+'</span></div><div class="wo">'+esc(ort)+'</div><div class="st">'+esc(g.wie)+'</div></div></li>';
   });
   $('gaben').innerHTML=h;
+  // Zusammenfassung aus tour.json „gaben“, je Thema und Material-Weg (UNICORN-363, HPM-2 H4). Geliehenes und was an der Station bleibt, zählt nicht mit.
+  var weg=GABEN.filter(function(g){ return g.i!=='ende' && !/^(Nur ausleihen|Bleibt dort)$/.test(g.art); }).map(function(g){ return g.was; }), ende=GABEN.filter(function(g){ return g.i==='ende'; }).map(function(g){ return g.was; });
+  $('sum-gaben').textContent=[weg.length ? 'Unterwegs: '+weg.join(', ') : '', ende.length ? 'Am Ende: '+ende.join(', ') : ''].filter(Boolean).join(' · ');
+  $('gaben-satz').textContent='Was die Kinder an welcher Station in die Hand bekommen, für die gewählte Variante.'+(GABEN.some(function(g){ return g.art==='Verkleidung'; }) ? ' Verkleidung gehört zur Geschichte, deshalb kommt sie am Anfang.' : '');
 }
 // Vorbereitung: zuerst nur, was die Tour wirklich braucht (mit Notlösung), Extras und Packliste aufklappbar
 function fuerVariante(l){ return (l||[]).filter(function(x){ return !x.nur || x.nur.indexOf(state.variante)>=0; }); }
