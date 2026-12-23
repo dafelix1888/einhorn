@@ -98,11 +98,11 @@ Im Repo (UNICORN-353): Schatzsuche „Abschluss offen“, bis „Danke-Link schi
 | Nr. | Regel | Test |
 | --- | --- | --- |
 | H1 | Skelett: Aufbau, Schritte und Reihenfolge, Wörter, Schrift, Form und Größe der Knöpfe und die Kopfzeile sind in allen Abenteuern gleich (A, B, C3 bis C7, D, E, G). Kein Abenteuer bekommt eine eigene Schrift. | bestehende Tests zu A bis G |
-| H2 | Handschrift: Jedes Abenteuer füllt dieselben Bausteine eigen: Farbwelt (C1), Hauptfigur mit Stimme, Gerät im Spiel, Zeichen für den Fortschritt, Töne für Ankunft, Zauber und Schluss, Feier, eine Bewegung, Schmuckform, Farben der Schritte, Kopf der Landingpage. Die Bausteine stehen je Thema in `tour.json` (wie `spiel.skalaForm`), Farbwerte in `basis.css`. | offen: UNICORN-354, UNICORN-355, UNICORN-356, UNICORN-362, UNICORN-363 |
+| H2 | Handschrift: Jedes Abenteuer füllt dieselben Bausteine eigen: Farbwelt (C1), Hauptfigur mit Stimme, Gerät im Spiel, Zeichen für den Fortschritt, Töne für Ankunft, Zauber und Schluss, Feier, eine Bewegung, Schmuckform, Farben der Schritte, Kopf der Landingpage. Die Bausteine stehen je Thema in `tour.json` (wie `spiel.skalaForm`), Farbwerte in `basis.css`. | umgesetzt: UNICORN-354, UNICORN-355, UNICORN-356, UNICORN-362, UNICORN-363 |
 | H3 | Was die Geschichte nennt, zeigen Bild und Ton. Heißt das Tablet Fernrohr, sieht es aus wie ein Fernrohr. Ist von Kartenfetzen die Rede, sieht man Kartenfetzen. | Sichtprüfung durch Head of Product je Thema vor dem Freischalten (wie F5) |
 | H4 | Kein Abenteuer leiht sich einen Baustein eines anderen. Regenbogen und Spiegel gibt es nur beim Einhorn. | Playwright: bei keinem Thema außer Einhorn stehen Bögen oder der Spiegel auf der Seite (Spiegel: UNICORN-354; Bögen: UNICORN-355) |
 | H5 | Töne laufen über denselben Weg wie die Stimme (auch bei Stummschalter zu hören, wenn die Stimme zu hören ist), sind auf dem Lautsprecher des Tablets zu hören und je Signal höchstens 3 Sekunden lang. Je Bildschirm bewegen sich höchstens zwei Dinge, „weniger Bewegung“ gilt weiter (E2). | offen (UNICORN-356) |
-| H6 | Maß: Die Feier ist in jedem Abenteuer gleich lang und hat gleich viele Teile, eigen sind nur Form, Farben und Flugbahn. Die eine Bewegung liegt auf der Figur oder dem Gerät, nie auf Text oder Knöpfen. Die Schmuckform steht nur als Trenner über Abschnitten, im Kopf der Landingpage und in der Leiste des Trailers, nie auf Knöpfen und nie hinter Fließtext. „Als Nächstes“ bleibt in der Akzentfarbe des Abenteuers. | offen (UNICORN-362, UNICORN-363) |
+| H6 | Maß: Die Feier ist in jedem Abenteuer gleich lang und hat gleich viele Teile, eigen sind nur Form, Farben und Flugbahn. Die eine Bewegung liegt auf der Figur oder dem Gerät, nie auf Text oder Knöpfen. Die Schmuckform steht nur als Trenner über Abschnitten, im Kopf der Landingpage und in der Leiste des Trailers, nie auf Knöpfen und nie hinter Fließtext. „Als Nächstes“ bleibt in der Akzentfarbe des Abenteuers. | umgesetzt (UNICORN-362, UNICORN-363) |
 
 Hinweis zu H (23.12.): Zum Bildstil, zu gemalten Rahmen und eingespielter Musik gibt es noch keine Entscheidung: Das kostet Geld oder neue Bilder.
 
@@ -151,7 +151,7 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | H3 | Sichtprüfung |
 | H4 | `tests/geraet-form.test.cjs`, `tests/abenteuer-regeln.test.cjs` (Spiegel; Bögen kommen mit UNICORN-355) |
 | H5 | Sichtprüfung, bis die Töne gebaut sind (UNICORN-356) |
-| H6 | `tests/feier.test.cjs` (Feier gleich lang, gleich viele Teile, Bewegung auf dem Gerät; UNICORN-362), Schmuckform und Farben der Schritte: Sichtprüfung |
+| H6 | `tests/feier.test.cjs` (Feier gleich lang, gleich viele Teile, Bewegung auf dem Gerät; UNICORN-362), `tests/schmuck.test.cjs` (Schmuckform und Farben der Schritte; UNICORN-363) |
 
 ## Seiten, für die die Regeln gelten
 

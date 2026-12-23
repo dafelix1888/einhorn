@@ -13,6 +13,7 @@
  "stationenAnzahl": 7,
  "appName": "Dodos Zauberbuch",
  "partyName": "Ritter-Party",
+ "schmuck": "themen/ritter/schmuck.svg",
  "partytag": { "kreidespur": false, "start": "Alle da? Dann das Zauberbuch aufwecken." },
  "speicher": "sj.ritter",
  "spiel": {

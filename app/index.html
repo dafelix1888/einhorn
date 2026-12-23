@@ -640,13 +640,13 @@ a.fp:hover{background:var(--hover);color:var(--text)}
   }
   // Handy-Start (UNICORN-28). Mit Party: „Eure Party“ als Hauptblock (Status, Regenbogen, Gäste, weiter planen),
   // das Abenteuer kompakt darunter, dann „Bald auf Schatzweg“. Ohne Party ist das spielbare Abenteuer groß der Einstieg.
-  var BOGENFARBEN=['#EF5A6F','#F59E0B','#F2C94C','#3FB950','#3B82F6','#8B5CF6'];   // wie auf der Party-Seite
+  var BOGENFARBEN=[1,2,3,4,5,6].map(function(n){ return 'var(--schritt-'+n+')'; });   // wie auf der Party-Seite
   // Andere Schatzsuchen zeigen ihr eigenes Zeichen (UNICORN-355): dieselbe Zeichnung wie auf der Party-Seite.
   function miniBogen(l, id){
     var form=window.Party && Party.zeichenForm ? Party.zeichenForm(TOUR[id]) : '';
     if(form) return Party.zeichen(form, l.map(function(a){ return {an:!!a.fertig}; }), 'm-bogen m-zeichen');
     return '<svg class="m-bogen'+(id==='einhorn'?'':' eigen')+'" viewBox="0 0 160 88" aria-hidden="true">'+l.map(function(a, i){ var r=78-i*8;
-      return '<path d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" fill="none" stroke-width="6.5" stroke-linecap="round" stroke="'+BOGENFARBEN[i%6]+'" opacity="'+(a.fertig?1:.18)+'"/>'; }).join('')+'</svg>';
+      return '<path d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" fill="none" stroke-width="6.5" stroke-linecap="round" style="stroke:'+BOGENFARBEN[i%6]+'" opacity="'+(a.fertig?1:.18)+'"/>'; }).join('')+'</svg>';
   }
   function schrittAnker(id){ return {einladen:'einladung', bestellen:'einkauf'}[id] || 's-'+id; }
   function gaesteStand(id){ var g=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(id) : null; return g ? Konto.gaesteKurz(g) : ''; }
@@ -695,7 +695,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       var st=standVon(t), pa=t.id==='wichtel' ? null : party(t.id), zeichen;
       if(pa) zeichen=miniBogen(st.aufgaben, t.id);
       else { zeichen='<svg class="m-bogen" viewBox="0 0 160 88" aria-hidden="true"><path d="M8 20Q80 70 152 20" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>';
-        for(var i=0;i<st.von;i++){ var x=16+i*(128/Math.max(1,st.von-1)), y=20+25*(1-Math.pow((x-80)/72,2)); zeichen+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="11" fill="'+BOGENFARBEN[i%6]+'"/>'; }
+        for(var i=0;i<st.von;i++){ var x=16+i*(128/Math.max(1,st.von-1)), y=20+25*(1-Math.pow((x-80)/72,2)); zeichen+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="11" style="fill:'+BOGENFARBEN[i%6]+'"/>'; }
         zeichen+='</svg>'; }
       return '<a class="g-zeile" data-welt="'+t.id+'" href="'+esc(st.weiter.ziel)+'">'+zeichen+'<span style="min-width:0"><b>'+esc(pa ? partyName(pa) : t.titel)+'</b><span>'+esc(st.text)+'</span></span></a>';
     }).join('')+'</section>';
@@ -754,7 +754,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       '</section>';
     if(tour){
       var plan0=tour.zeitplan.stationen;
-      h+='<section class="abschnitt-d"><h2>Stationen</h2><ol class="folgen">'+tour.stationen.map(function(s,i){
+      h+='<section class="abschnitt-d">'+Party.schmuck(tour)+'<h2>Stationen</h2><ol class="folgen">'+tour.stationen.map(function(s,i){
         var titel=s.title||(s.steps?s.steps.map(function(x){ return x.title; }).join(' · '):'');
         var ort=p && p.stationen && p.stationen[i] && p.stationen[i].name ? p.stationen[i].name : (i===0?'An der Haustür':s.wo);
         return '<li><span class="nr" style="background:'+FIG_FARBEN[i%FIG_FARBEN.length]+'">'+(i+1)+'</span><div><b>'+esc(titel)+'</b><span>'+esc(ort)+'</span></div><span class="zeit">ab Min. '+plan0[i]+'</span></li>';
