@@ -881,5 +881,74 @@
     }
     return r;
   }
-  root.Party={selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  // ---------- Zeichen für den Fortschritt je Schatzsuche (UNICORN-355, HPM-2 H2 bis H4, Muster HPM-15) ----------
+  // tour.fortschritt.form wählt die Form: schatzkarte, nest, kessel, keksdose. Ohne Angabe bleibt der Regenbogen (Einhorn).
+  // teile: je Schritt {an, neu}; so viele Teile wie Schritte (6, bei „Ganz digital“ 5). Zeichenfläche 236 × 132.
+  // Jeder Teil ist ein <g class="t"> (an: gefunden, neu: gerade dazugekommen); die Bewegung macht die Seite per CSS.
+  var ZEICHEN_FORMEN=['schatzkarte','nest','kessel','keksdose'], zeichenNr=0;
+  function zeichenForm(tour){ var f=tour && tour.fortschritt && tour.fortschritt.form; return ZEICHEN_FORMEN.indexOf(f)>=0 ? f : ''; }
+  function zf(x){ return (Math.round(x*10)/10).toString(); }
+  function tg(t, i, innen){ return '<g class="t'+(t.an?' an':'')+(t.neu?' neu':'')+'" data-teil="'+i+'">'+innen+'</g>'; }
+  // Schatzkarte: Fetzen in einer oder zwei Reihen, gezackte Kanten. Gefundene liegen an ihrem Platz, fehlende nur als Umriss.
+  function karteFetzen(n){
+    var reihen=n<=3 ? [n] : [Math.ceil(n/2), Math.floor(n/2)], L=12, R=224;
+    var oben=function(x){ return 9+1.2*Math.sin(x/9); }, mitte=function(x){ return 66+4*Math.sin(x/11); }, unten=function(x){ return 123+1.2*Math.sin(x/8); };
+    var kanten=reihen.length===1 ? [oben, unten] : [oben, mitte, unten], l=[];
+    var kante=function(f, x0, x1){ var p=[], s=x1>x0?1:-1, x=x0; p.push([x0, f(x0)]); for(x=x0+s*22; s>0?x<x1-6:x>x1+6; x+=s*22) p.push([x, f(x)]); p.push([x1, f(x1)]); return p; };
+    reihen.forEach(function(c, r){
+      var fo=kanten[r], fu=kanten[r+1], xs=[];
+      for(var k=0;k<=c;k++) xs.push(k===0?L:k===c?R:L+(R-L)*k/c+(r?7:-5));
+      var trenner=function(k){ var x=xs[k], ya=fo(x), yb=fu(x), z=(k+r)%2?6:-6; return k===0||k===c ? [] : [[x+z, ya+(yb-ya)*.34], [x-z*.7, ya+(yb-ya)*.68]]; };
+      for(var j=0;j<c;j++){
+        var p=kante(fo, xs[j], xs[j+1]).concat(trenner(j+1), kante(fu, xs[j+1], xs[j]), trenner(j).reverse());
+        l.push(p.map(function(q){ return zf(q[0])+','+zf(q[1]); }).join(' '));
+      }
+    });
+    return l;
+  }
+  var ZEICHEN={
+    schatzkarte:function(teile, id){
+      var P=karteFetzen(teile.length), h='<defs><clipPath id="'+id+'">'+P.filter(function(p, i){ return teile[i].an; }).map(function(p){ return '<polygon points="'+p+'"/>'; }).join('')+'</clipPath></defs>';
+      h+=teile.map(function(t, i){ return tg(t, i, t.an ? '<polygon points="'+P[i]+'" fill="#EAD7A8" stroke="#A9864A" stroke-width="1.6" stroke-linejoin="round"/>'
+        : '<polygon points="'+P[i]+'" style="fill:color-mix(in srgb,var(--akzent) 7%,transparent);stroke:var(--leise)" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round"/>'); }).join('');
+      return h+'<g clip-path="url(#'+id+')"><path d="M26 104C44 84 40 52 70 44S120 60 140 40 190 44 206 96" fill="none" stroke="#8A5A2B" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>'+
+        '<path d="M40 30q4 -8 10 -4M40 30q-2 -9 -9 -7M40 30q-9 -2 -12 4M40 30q2 12 1 18" fill="none" stroke="#3F7D4E" stroke-width="2.4" stroke-linecap="round"/>'+
+        '<path d="M96 30q6 -5 12 0t12 0M102 46q6 -5 12 0t12 0" fill="none" stroke="#3E8FA3" stroke-width="2.2" stroke-linecap="round"/>'+
+        '<path d="M200 90l12 12m0 -12l-12 12" stroke="#C0392B" stroke-width="4" stroke-linecap="round"/></g>';
+    },
+    // Nest: Farnblätter als Fächer, in der Mitte das Ei. Gelegte Blätter sind grün, fehlende blass.
+    nest:function(teile){
+      var n=teile.length, h=teile.map(function(t, i){ var w=n>1 ? -72+144*i/(n-1) : 0;
+        return tg(t, i, '<image href="themen/dino/bilder/farnblatt.webp" x="58" y="-8" width="120" height="126" preserveAspectRatio="xMidYMax meet" transform="rotate('+zf(w)+' 118 118)" style="opacity:'+(t.an?1:.22)+(t.an?'':';filter:grayscale(1) brightness(1.6)')+'"/>'); }).join('');
+      return h+'<path d="M50 104q68 44 136 0" fill="none" stroke="#6E4A26" stroke-width="15" stroke-linecap="round"/><path d="M54 110q64 34 128 -3M60 100q58 38 116 3M72 119q46 16 92 0M66 114q20 14 50 15" fill="none" stroke="#B08355" stroke-width="2.4" stroke-linecap="round"/>'+
+        '<ellipse cx="118" cy="92" rx="19" ry="24" fill="#F4ECD6" stroke="#C9B98F" stroke-width="1.5"/><circle cx="110" cy="84" r="4.4" fill="#86A957"/><circle cx="125" cy="94" r="5.2" fill="#86A957"/><circle cx="114" cy="104" r="3.4" fill="#86A957"/><circle cx="126" cy="80" r="3" fill="#86A957"/>';
+    },
+    // Kessel: die Zutaten im Bogen darüber. Was drin ist, leuchtet, die Flamme wächst mit.
+    kessel:function(teile, id){
+      var n=teile.length, an=teile.filter(function(t){ return t.an; }).length, s=.45+.55*an/Math.max(1,n);
+      var h='<defs><radialGradient id="'+id+'" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#FFD98A"/><stop offset="1" stop-color="#FF8A5B"/></radialGradient></defs>';
+      h+=teile.map(function(t, i){ var a=(n>1 ? -66+132*i/(n-1) : 0)*Math.PI/180, x=118+92*Math.sin(a), y=66-52*Math.cos(a);
+        return tg(t, i, t.an ? '<circle cx="'+zf(x)+'" cy="'+zf(y)+'" r="11.5" fill="url(#'+id+')" stroke="#FFE7B0" stroke-width="1.6"/><circle cx="'+zf(x-3.6)+'" cy="'+zf(y-3.6)+'" r="2.8" fill="#FFFFFF" fill-opacity=".8"/>'
+          : '<circle cx="'+zf(x)+'" cy="'+zf(y)+'" r="11" fill="none" style="stroke:var(--leise)" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="4 4"/>'); }).join('');
+      return h+'<g class="flamme" transform="translate(118 133) scale('+zf(s*100)/100+') translate(-118 -133)"><path d="M118 133c-12 0-17-8-13-16 3-5 7-7 7-13 5 4 7 8 6 12 3-4 3-8 2-12 8 5 13 12 12 18-1 7-7 11-14 11z" fill="#FF8A5B"/><path d="M118 133c-5 0-8-4-6-8 1-4 4-4 5-8 4 4 7 7 7 11 0 3-3 5-6 5z" fill="#FFD98A"/></g>'+
+        '<path d="M72 62c-6 34 10 58 46 58s52-24 46-58z" fill="#26222D"/><path d="M82 72c-1 18 6 33 18 41" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="5" stroke-linecap="round"/>'+
+        '<ellipse cx="118" cy="62" rx="49" ry="11" fill="#3A3442"/><ellipse cx="118" cy="63" rx="41" ry="7.5" style="fill:color-mix(in srgb,#FF8A5B '+Math.round(20+40*an/Math.max(1,n))+'%,#26222D)"/>'+
+        '<path d="M70 68c-12-1-15 12-5 15M166 68c12-1 15 12 5 15" fill="none" stroke="#3A3442" stroke-width="5" stroke-linecap="round"/>';
+    },
+    // Keksdose (Detektiv): ein Glas mit Deckel, die Kekse liegen darin. Was zurück ist, ist ein Keks, sonst nur ein Umriss.
+    keksdose:function(teile){
+      var n=teile.length, oben=Math.ceil(n/2), h='<rect x="68" y="30" width="100" height="96" rx="16" style="fill:color-mix(in srgb,var(--akzent) 8%,transparent);stroke:var(--leise)" stroke-opacity=".8" stroke-width="2"/>'+
+        '<rect x="74" y="16" width="88" height="16" rx="6" fill="#3B5B9A" stroke="#2A4275" stroke-width="1.5"/><path d="M78 40c-2 22-2 52 2 76" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>';
+      return h+teile.map(function(t, i){ var r=i<oben?1:0, c=r?oben:n-oben, k=r?i:i-oben, x=118+(k-(c-1)/2)*29, y=r?101:66;
+        return tg(t, i, t.an ? '<circle cx="'+zf(x)+'" cy="'+y+'" r="13" fill="#C98A4B" stroke="#8E5A2A" stroke-width="1.5"/><circle cx="'+zf(x-4)+'" cy="'+(y-3)+'" r="2.2" fill="#4A2C17"/><circle cx="'+zf(x+4)+'" cy="'+(y+2)+'" r="2" fill="#4A2C17"/><circle cx="'+zf(x-1)+'" cy="'+(y+6)+'" r="1.6" fill="#4A2C17"/>'
+          : '<circle cx="'+zf(x)+'" cy="'+y+'" r="12.5" fill="none" style="stroke:var(--leise)" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="4 4"/>'); }).join('');
+    }
+  };
+  // Das ganze Zeichen als SVG; klasse für die Größe an der Stelle (Party-Kopf, Übersicht, „Geschafft“).
+  function zeichen(form, teile, klasse){
+    if(!ZEICHEN[form] || !teile || !teile.length) return '';
+    var id='z'+form.charAt(0)+(++zeichenNr);
+    return '<svg class="zeichen form-'+form+(klasse?' '+klasse:'')+'" viewBox="0 0 236 132" aria-hidden="true" data-teile="'+teile.length+'" data-an="'+teile.filter(function(t){ return t.an; }).length+'">'+ZEICHEN[form](teile, id)+'</svg>';
+  }
+  root.Party={zeichen:zeichen, zeichenForm:zeichenForm, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
 })(this);

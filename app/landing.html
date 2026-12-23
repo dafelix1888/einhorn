@@ -127,6 +127,27 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 .weg strong{font-size:20px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .weg strong small{display:block;font-size:13px;font-weight:400;color:var(--leise)}
 .wege-fuss{color:var(--leise);font-size:14px}
+/* kopf:anfang (MAR-154, HPM-2 A8, H1, H2; gebaut mit docs/research/mar-154/kopf_bauen.py, in allen vier Landingpages gleich)
+   Erster Bildschirm: Überschrift links, Figur rechts im Rund mit dem Knopf zum Anhören, darunter Geschichte,
+   Steckbrief, Hauptknopf und Preis-Wort. Am Handy (390 × 664) ohne Scrollen, Knöpfe mindestens 44 px (C4). */
+.held{position:relative;padding:10px 0 30px;text-align:left}
+.held-kopf{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;margin:0 0 12px}
+.held-kopf h1{font-size:clamp(27px,6vw,42px);line-height:1.14;margin:0;text-wrap:balance;hyphens:manual}
+.kopf-figur{position:relative;width:124px;height:124px;margin-bottom:14px}
+.kopf-figur .rund{position:absolute;inset:4px;border-radius:50%;background:var(--hover);border:3px solid var(--akzent)}
+.kopf-figur>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px var(--bg))}
+.held .kopf-figur .funkel-buehne{position:absolute;inset:0;width:auto;margin:0}
+.held .kopf-figur .probe{position:absolute;z-index:2;left:50%;bottom:-16px;transform:translateX(-50%);margin:0}
+.held .kopf-figur .probe .knopf{min-width:0;min-height:44px;padding:0 16px;white-space:nowrap;font-size:15px;background:var(--bg);border:2px solid var(--akzent);color:var(--text)}
+.held .kopf-figur .probe .knopf.spielt{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}
+.held .sub{margin:0 0 14px;max-width:34em;color:var(--text-weich,var(--text))}
+.held .steck{margin-left:0}
+.held .steck div{padding:6px 0}
+.held [data-hauptknopf],.held .vorn{display:flex;width:fit-content;margin-left:auto;margin-right:auto}
+.held .preis{text-align:center}
+@media (min-width:640px){.held-kopf{grid-template-columns:minmax(0,1fr) 200px;gap:24px}.kopf-figur{width:200px;height:200px}.held [data-hauptknopf],.held .vorn{margin-left:0}.held .preis{text-align:left}}
+@media (max-width:379px){.held{padding-top:6px}.held .sub{font-size:15px;margin-bottom:10px}.held-kopf{grid-template-columns:minmax(0,1fr) 104px}.kopf-figur{width:104px;height:104px}.held-kopf h1{font-size:25px}}
+/* kopf:ende */
 </style>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
 </head>
@@ -139,13 +160,11 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 }catch(e){} }();</script>
 <main data-variant="a">
   <header class="held" data-abschnitt="oben">
-    <img class="funkel-bild" src="themen/einhorn/figuren/funkel.svg" alt="" width="60" height="60">
-    <h1>Eine Schatzsuche, die in eurer Straße spielt</h1>
+    <div class="held-kopf"><h1>Die Einhorn-Schatzsuche für eure Straße</h1><div class="kopf-figur"><span class="rund" aria-hidden="true"></span><img class="funkel-bild" src="themen/einhorn/figuren/funkel.svg" alt="Funkel" width="124" height="124"><div class="probe"><button type="button" class="knopf leer mittel hoer" data-src="themen/einhorn/hoerprobe.mp3" aria-label="Funkel anhören">▶ Anhören</button></div></div></div>
     <p class="sub">Einhorn Funkel vermisst seinen Regenbogen. Die Kinder folgen Hufspuren, lösen Farbrätsel im Zauberspiegel und holen ihn zurück.</p>
     <dl class="steck" data-steckbrief><div data-zeile="fuer"><dt>Für</dt><dd>3 bis 6 Jahre, 3 bis 30 Kinder<small>zum Kindergeburtstag</small></dd></div><div data-zeile="dauer"><dt>Dauer</dt><dd>etwa 50 Minuten, 7 Stationen</dd></div><div data-zeile="aufwand"><dt>Aufwand</dt><dd>etwa 3 Min. planen<br>30 bis 40 Min. vorbereiten<small>am Partytag bis 90 Min. aufbauen</small></dd></div><div data-zeile="kosten"><dt>Kosten</dt><dd>App kostenlos<br>Material 0 bis 163&nbsp;€<small>für 12 Kinder. Kaufen und basteln müsst ihr nichts.</small></dd></div></dl>
     <a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked" data-hauptknopf>Route für eure Straße planen</a>
     <p class="preis">Kostenlos · ohne Konto ausprobieren</p>
-    <div class="probe"><button type="button" class="knopf leer mittel hoer" data-src="themen/einhorn/hoerprobe.mp3">▶ Hörprobe anhören</button></div>
   </header>
   
   <section data-abschnitt="so-gehts" class="show" style="--n:3">

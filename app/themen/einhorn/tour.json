@@ -29,6 +29,8 @@
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm (UNICORN-249). Der Name der Hauptfigur kommt aus „figuren“.",
   "skala": "Einhornskala",
+  "feier": "sterne",
+  "bewegung": "funkeln",
   "kompass": "Dreht euch, bis Funkels Horn nach oben zeigt, und lauft los.",
   "foto": "Alle mit Horn, der Regenbogen ist komplett, Fridolin ist dabei.",
   "fotoName": "Einhorn-Helfer",

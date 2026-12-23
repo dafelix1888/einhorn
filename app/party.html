@@ -26,6 +26,13 @@
 /* Andere Abenteuer als das Einhorn (UNICORN-246): kein Regenbogen, die Bögen wechseln zwischen zwei Farben des Abenteuers */
 .bogen.eigen .b{stroke:var(--akzent)}
 .bogen.eigen .b:nth-child(even){stroke:var(--bogen-2,color-mix(in srgb,var(--akzent) 50%,var(--text)))}
+/* Eigenes Zeichen je Schatzsuche (UNICORN-355, HPM-2 H2 bis H4): Schatzkarte, Nest, Kessel, Keksdose statt Bögen.
+   Die Figur steht rechts unten, damit die Mitte des Zeichens frei bleibt. Ein neuer Teil erscheint wie ein neuer Bogen. */
+.bogen.form{width:min(236px,64%)}
+.bogen.form .figur{left:auto;right:-9%;bottom:-7%;width:23%;transform:none}
+.bogen.form button.figur:active{transform:scale(.92)}
+.bogen .t.neu{transform-box:fill-box;transform-origin:center;animation:teil-an 1s .25s cubic-bezier(.3,.9,.3,1) both}
+@keyframes teil-an{from{opacity:0;transform:scale(.35)}}
 .bogen .b.neu{stroke-dasharray:1;stroke-dashoffset:1;animation:bogen-an 1s .25s cubic-bezier(.3,.9,.3,1) forwards}
 @keyframes bogen-an{to{stroke-dashoffset:0}}
 .bogen .figur{position:absolute;left:50%;bottom:3%;width:27%;transform:translateX(-50%);border:0;background:none;padding:0;display:block;cursor:pointer;transition:transform var(--dauer-kurz)}
@@ -138,7 +145,7 @@
 .geschafft .textknopf{margin-left:auto;padding:0}
 .blaettern{display:flex;justify-content:space-between;gap:14px;margin-top:8px;font-size:.92rem}
 .blaettern .textknopf{text-align:left}.blaettern .weiter{text-align:right;margin-left:auto}
-@media (prefers-reduced-motion:reduce){ .ansicht.neu,.station.dran .kreis,.bogen .figur,.funke{animation:none} .bogen .b.neu{animation:none;stroke-dashoffset:0} }
+@media (prefers-reduced-motion:reduce){ .ansicht.neu,.station.dran .kreis,.bogen .figur,.funke{animation:none} .bogen .b.neu{animation:none;stroke-dashoffset:0} .bogen .t.neu{animation:none} }
 .g-stand{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .g-stand span{background:var(--karte);border-radius:999px;padding:6px 12px;font-size:.9rem;color:var(--leise)}
 .g-stand b{color:var(--text)}.g-stand .g-ja b{color:var(--gut)}
@@ -586,7 +593,10 @@
     return '<b>'+t(F.alle)+'</b> Am Partytag öffnet ihr nur noch „Startklar“.';
   }
   // Regenbogen: außen der erste Schritt, innen der Partytag. Erledigte Bögen leuchten, der neueste zeichnet sich ein.
+  // Andere Schatzsuchen (UNICORN-355): eigenes Zeichen aus tour.fortschritt.form, ein Teil je Schritt.
   function bogen(l, alle){
+    var form=Party.zeichenForm ? Party.zeichenForm(tour) : '';
+    if(form) return Party.zeichen(form, l.map(function(a, i){ return {an:!!(a.fertig||alle), neu:i===gefeiert}; }));
     return '<svg viewBox="0 0 160 88" aria-hidden="true">'+l.map(function(a, i){
       var r=78-i*8; return '<path class="b'+(a.fertig||alle?' an':'')+(i===gefeiert?' neu':'')+'" pathLength="1" d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" stroke="'+FARBEN[i%FARBEN.length]+'"/>';
     }).join('')+'</svg>';
@@ -613,7 +623,7 @@
       : '<b>Alle Bögen leuchten!</b> Am Partytag öffnet ihr nur noch „Startklar“.';
     h+='<section class="held" aria-label="'+fertig+' von '+l.length+' Schritten erledigt">'+
       (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise held-zeile"><span>'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</span><a class="textknopf" href="#" id="aendern">Ändern</a></div>'+
-      '<div class="bogen'+(FS?' eigen':'')+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
+      '<div class="bogen'+(Party.zeichenForm && Party.zeichenForm(tour) ? ' form' : FS?' eigen':'')+(gefeiert>=0?' feier':'')+'">'+bogen(l, vorbei)+
         (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||''+FIG()+'')+' anhören"><img src="'+esc(bild)+'" alt="" data-eintauchen></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt="" data-eintauchen></span>')+
         (gefeiert>=0?FUNKEN:'')+'</div>'+
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+

@@ -27,8 +27,8 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   // MAR-145 (HPM-2 A8): erster Bildschirm in fester Reihenfolge, kein Hinweis auf ein anderes Abenteuer darüber (MAR-149)
   await p.goto(B+'landing.html'); await p.waitForTimeout(300);
   ok(await p.locator('.neu').count()===0, 'kein Hinweis auf ein anderes Abenteuer über der Überschrift');
-  const oben=await p.evaluate(()=>['h1','.held .sub','[data-steckbrief]','[data-hauptknopf]','.held .hoer'].map(s=>{ const e=document.querySelector('main '+s); return e ? e.getBoundingClientRect().top : -1; }));
-  ok(oben.every((y,i)=>y>=0 && (i===0 || y>oben[i-1])), 'Reihenfolge oben: Überschrift, Geschichte, Steckbrief, Hauptknopf, Hörprobe');
+  const oben=await p.evaluate(()=>['h1','.held .sub','[data-steckbrief]','[data-hauptknopf]','.held .kopf-figur .hoer'].map(s=>{ const e=document.querySelector('main '+s); return e ? e.getBoundingClientRect().top : -1; }));
+  ok(oben.slice(0,4).every((y,i)=>y>=0 && (i===0 || y>oben[i-1])) && oben[4]>=0 && oben[4]<oben[1], 'Reihenfolge oben: Überschrift mit Figur und Knopf zum Anhören, Geschichte, Steckbrief, Hauptknopf (MAR-154)');
   ok((await p.locator('[data-steckbrief] dt').allInnerTexts()).join()==='Für,Dauer,Aufwand,Kosten', 'Steckbrief mit Für, Dauer, Aufwand, Kosten');
   ok(/Kostenlos/.test(await p.locator('.held').innerText()), '„Kostenlos“ steht auf dem ersten Bildschirm');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=393, 'kein Seitwärts-Scrollen');

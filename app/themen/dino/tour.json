@@ -18,6 +18,8 @@
  "spiel": {
   "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“. Das Tablet heißt in der Geschichte „Lupe“ (weiblich).",
   "skala": "Forscherskala",
+  "feier": "farn",
+  "bewegung": "stampfen",
   "kompass": "Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.",
   "foto": "Alle machen mit den Händen ein Fernglas vor die Augen.",
   "fotoName": "Forscher",
@@ -289,7 +291,7 @@
   { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "asin": "B0H9V88DHC", "preis": 13.99, "link": "https://www.amazon.de/dp/B0H9V88DHC", "hinweis": "Für jedes Kind einer. Vor dem Bestellen schauen, ob eine Packung reicht." }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
- "fortschritt": {"wegFett": "Das Nest ist noch leer!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
+ "fortschritt": {"form": "nest", "wegFett": "Das Nest ist noch leer!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
   "ende": "Mein Ei war nie gestohlen. Es hat nur gefroren. Und ihr habt es warm gemacht! Zusammen ist es am wärmsten.",

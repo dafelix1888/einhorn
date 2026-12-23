@@ -14,6 +14,7 @@ const DATEIEN=[...SEITEN,'basis.css','dunkel.css','stil.css','buch.css','bewegun
 // Ausnahmen mit Ticket: Schmuck (Schleifen und Zeichnungen der Figuren) und Zeit-Anzeigen. Bei „weniger Bewegung“ aus oder ≤ 120 ms.
 const SCHMUCK={
   'bogen-an':'UNICORN-174: Regenbogen zeichnet sich (Schmuck, party.html)',
+  'teil-an':'UNICORN-355: neuer Teil des Zeichens für den Fortschritt erscheint (Schmuck wie bogen-an, party.html)',
   'wippen':'UNICORN-174: Figur wippt (Schmuck, party.html)',
   'funke':'UNICORN-174: Funken (Schmuck, party.html)',
   'puls':'UNICORN-174: „Als Nächstes“ pulsiert (Schmuck, party.html)',
