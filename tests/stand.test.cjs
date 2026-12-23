@@ -25,9 +25,10 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   };
   const uebersicht=async(vp, daten)=>{ const p=await seite(vp, daten, B+'index.html#/'); await p.waitForSelector('.handy, .desk', {state:'attached'}); await p.waitForTimeout(300); return p; };
   // Was die Übersicht zur Einhorn-Party zeigt
-  const handyParty=p=>p.evaluate(()=>{ const m=document.querySelector('.handy .meine'); if(!m) return null;
+  // Karte unter „Weitermachen“ (UNICORN-347): Kopf mit Datum und Countdown, Stand-Zeile, „Weiter“, Fahrplan
+  const handyParty=p=>p.evaluate(()=>{ const m=document.querySelector('.handy .wm[data-welt="einhorn"]'); if(!m) return null;
     const fp=[...m.querySelectorAll('.fahrplan .fp')];
-    return { status:m.querySelector('.m-status').textContent, chips:[...m.querySelectorAll('.m-chips span')].map(x=>x.textContent),
+    return { kopf:m.querySelector('.wm-kopf').textContent, stand:m.querySelector('.wm-stand').textContent,
       weiter:m.querySelector('.m-weiter').textContent, ziel:m.querySelector('.m-weiter').getAttribute('href'),
       boegen:[...m.querySelectorAll('.m-bogen path')].filter(x=>x.getAttribute('opacity')==='1').length, alleBoegen:m.querySelectorAll('.m-bogen path').length,
       fertig:fp.filter(x=>x.classList.contains('fertig')).length, dran:fp.map(x=>x.classList.contains('dran')).indexOf(true), fp:fp.length }; });
@@ -45,7 +46,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
 
   // 1. Party in 10 Tagen, nichts erledigt: läuft, Schritt 3 von 9
   let d={'sj.party.einhorn':party(tagIso(10))}, p=await uebersicht(HANDY, d), h=await handyParty(p);
-  ok(h && h.chips.includes('Schritt 3 von 9') && h.status==='In Planung' && h.dran===2, 'In 10 Tagen: Handy „Schritt 3 von 9“, Schritt 3 dran');
+  ok(h && h.stand.startsWith('Schritt 3 von 9 · ') && /in 10 Tagen/.test(h.kopf) && h.dran===2 && h.weiter==='Weiter: Material besorgen' && h.ziel==='party.html?thema=einhorn#einkauf', 'In 10 Tagen: Handy „Schritt 3 von 9“, Schritt 3 dran');
   ok(!/\b0 von \d/.test(await text(p)), 'In 10 Tagen: nirgends „0 von“');
   await p.close(); p=await uebersicht(RECHNER, d);
   ok(/Schritt 3 von 9 · als Nächstes: Material besorgen/.test(await text(p)) && /Eure nächste Party/.test(await text(p)), 'In 10 Tagen: Rechner mit derselben Stand-Zeile, rechts „Eure nächste Party“');
@@ -55,7 +56,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   // 2. Party heute, Beginn vor 3 Stunden: Übersicht und Party-Seite sagen beide „Gefeiert“
   d={'sj.party.einhorn':party(iso(vor3), start3)};
   p=await uebersicht(HANDY, d); h=await handyParty(p);
-  ok(h && h.status==='Gefeiert' && h.chips.includes('Schritt 9 von 9 · Abschluss'), 'Heute vor 3 Stunden: Übersicht „Gefeiert“, „Schritt 9 von 9 · Abschluss“');
+  ok(h && /gefeiert/.test(h.kopf) && h.stand==='Schritt 9 von 9 · Abschluss', 'Heute vor 3 Stunden: Übersicht „Gefeiert“, „Schritt 9 von 9 · Abschluss“');
   await p.close(); p=await seite(HANDY, d, B+'party.html?thema=einhorn');
   ok(/Gefeiert/.test(await text(p)) && await p.locator('#nach-der-party').count()===1, 'Heute vor 3 Stunden: Party-Seite „Gefeiert“ mit Danke');
   await p.close();
@@ -66,7 +67,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
     p=await uebersicht(vp, d); const t=await text(p);
     ok(!/\b0 von \d/.test(t) && !/Eure nächste Party/.test(t), 'Gestern, '+name+': nirgends „0 von“, nie „Eure nächste Party“');
     if(name==='Handy'){ h=await handyParty(p);
-      ok(h.chips.includes('Schritt 9 von 9 · Abschluss') && h.weiter==='Weiter: Danke an die Gäste' && h.ziel==='party.html?thema=einhorn#nach-der-party', 'Gestern, Handy: „Schritt 9 von 9 · Abschluss“, „Weiter: Danke an die Gäste“ zum Danke');
+      ok(h.stand==='Schritt 9 von 9 · Abschluss' && h.weiter==='Weiter: Danke an die Gäste' && h.ziel==='party.html?thema=einhorn#nach-der-party', 'Gestern, Handy: „Schritt 9 von 9 · Abschluss“, „Weiter: Danke an die Gäste“ zum Danke');
       ok(h.boegen===h.alleBoegen && h.alleBoegen===6, 'Gestern, Handy: alle 6 Bögen leuchten');
       ok(h.fertig===8 && h.dran===8 && h.fp===9, 'Gestern, Handy: Fahrplan mit acht Haken, „Abschluss“ dran');
       ok(!(await geschafftZeilen(p, '.handy')).length, 'Gestern: noch nichts unter „Geschafft“');

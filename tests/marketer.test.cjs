@@ -15,7 +15,8 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   await p.waitForTimeout(400); ok(await p.locator('main:not([hidden]) .funkel-buehne').count()===1, 'Funkel steht oben auf der Seite');
   await p.goto(B+'landing.html?v=a'); await p.waitForTimeout(400); await p.evaluate(()=>{ __ev=[]; }); await p.locator('main:not([hidden]) .funkel-buehne').click(); await p.waitForTimeout(200);
   ok((await p.evaluate(()=>__ev)).includes('hoerprobe_played'), 'Tipp auf Funkel startet die Hörprobe');
-  await p.goto(B+'#/abenteuer/einhorn'); await p.waitForTimeout(800);
+  // Einhorn zeigt seit UNICORN-357 den Trailer (eigene Ereignisse trailer_*); die Hörprobe auf der Startseite prüft ein Thema ohne Trailer
+  await p.evaluate(()=>{ __ev=[]; }); await p.goto(B+'#/abenteuer/piraten'); await p.waitForTimeout(800);
   await p.locator('#probe:visible,[data-probe]:visible').first().click(); await p.waitForTimeout(500);
   ok((await p.evaluate(()=>__ev)).includes('hoerprobe_played'), 'Startseite meldet hoerprobe_played');
   await p.evaluate(()=>{ localStorage.removeItem('sj.party.einhorn'); __ev=[]; Party.speichern({format:1,thema:'einhorn',kind:{name:'X',alter:5}}); Party.speichern(Party.lesen('einhorn')); });

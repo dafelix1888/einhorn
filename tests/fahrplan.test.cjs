@@ -45,7 +45,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   let w=await leiste(p, '.desk', 'wichtel'), e=await leiste(p, '.desk', 'einhorn');
   ok(w.slice(0,6).every(x=>x.fertig) && w[6].dran && w[6].link==='wichtel.html#vorbereiten', 'Alle Geschichten gespielt: sechs Haken, „Abschluss“ ist dran und führt zur Schluss-Karte');
   ok(e[0].fertig && e[1].dran && e[1].link==='party.html?thema=einhorn' && e.slice(2).every(x=>!x.link), 'Route geplant: „Route“ erledigt, „Party“ ist dran und tippbar');
-  ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .produkt'); return !!k && /Weiter zur Party/.test(k.textContent) && /Route geplant/.test(k.textContent); }), 'Rechner: Karte der Schatzsuche mit Stand und Hauptknopf „Weiter zur Party“');
+  ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .weitermachen .wm[data-welt="einhorn"]'); return !!k && /Weiter: Party anlegen/.test(k.textContent) && /Route geplant/.test(k.textContent); }), 'Rechner: Karte unter „Weitermachen“ mit Stand und Hauptknopf „Weiter: Party anlegen“ (UNICORN-347)');
   ok(await p.evaluate(()=>{ const h=[...document.querySelectorAll('.desk h2.abschnitt')].map(x=>x.textContent); return h.indexOf('Alle Abenteuer')>=0 && h.indexOf('Alle Abenteuer')<h.indexOf('Charaktere'); }), 'Rechner: „Alle Abenteuer“ steht vor „Charaktere“');
   ok(await p.evaluate(()=>{ const c=document.querySelector('.desk .chips'), k=document.querySelector('.desk .kacheln'); return !!c && !!k && c.nextElementSibling===k; }), 'Rechner: Filter stehen direkt über den Kacheln');
   await p.close();
@@ -53,13 +53,13 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // 3. Mitten drin: Party angelegt, drei Geschichten gespielt
   const mitte={'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3], 'sj.party.einhorn':party, 'sj.plan.einhorn':plan};
   p=await neu(HANDY, mitte);
-  w=await leiste(p, '.handy', 'wichtel'); e=await leiste(p, '.handy .meine', 'einhorn');
+  w=await leiste(p, '.handy', 'wichtel'); e=await leiste(p, '.handy .wm[data-welt="einhorn"]', 'einhorn');
   ok(w.slice(0,4).every(x=>x.fertig) && w[4].dran && w[5].link==='wichtel.html#geschichte-4', 'Wichtel mitten drin: vier Haken, „Vorbereiten“ dran, „Geschichten“ führt zur nächsten (4)');
   ok(e && e.length===9 && e.map(x=>x.t).join(',')==='Route,Party,Material,Einladung,Generalprobe,Basteln,Tablet,Partytag,Abschluss' && e.slice(2,8).every(x=>/^party\.html\?thema=einhorn#/.test(x.link)) && !e[8].link, 'Mit Party: dieselben neun Schritte wie vorher, sechs Party-Schritte als Link, „Abschluss“ vor dem Partytag nur Vorschau');
   ok(e[0].fertig && e[1].fertig && e[0].link==='planer.html?thema=einhorn' && e[1].link==='party.html?thema=einhorn' && e[2].dran, 'Mit Party: „Route“ und „Party“ zählen als erledigt mit, dran ist Schritt 3 (die Zählung sinkt nicht, UNICORN-290)');
-  ok(/Schritt 3 von 9/.test(await p.locator('.handy .meine .m-chips').innerText()), 'Mit Party: „Eure Party“ nennt „Schritt 3 von 9“ wie der Fahrplan');
+  ok(/Schritt 3 von 9/.test(await p.locator('.handy .wm[data-welt="einhorn"] .wm-stand').innerText()), 'Mit Party: Karte unter „Weitermachen“ nennt „Schritt 3 von 9“ wie der Fahrplan');
   ok(w[6].t==='Abschluss' && !w[6].link, 'Wichtel mitten drin: „Abschluss“ ist Vorschau, bis alles gespielt ist');
-  ok(e.filter(x=>x.dran).length===1 && await p.locator('.handy .meine .fahrplan [aria-current="step"]').count()===1, 'Mit Party: genau ein Schritt ist dran (aria-current)');
+  ok(e.filter(x=>x.dran).length===1 && await p.locator('.handy .wm[data-welt="einhorn"] .fahrplan [aria-current="step"]').count()===1, 'Mit Party: genau ein Schritt ist dran (aria-current)');
   ok(await p.evaluate(()=>{ const ol=document.querySelector('.handy .fahrplan[data-welt="wichtel"] ol'), dr=ol.querySelector('.dran').getBoundingClientRect(), r=ol.getBoundingClientRect(); return dr.left>=r.left-1 && dr.right<=r.right+1; }), 'Handy: Der Schritt, der dran ist, steht im Bild');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy, mitten drin: kein seitliches Scrollen der Seite');
   const links=w.map((x,i)=>({l:x.link, t:x.t, n:i+1, von:w.length})).concat(e.map((x,i)=>({l:x.link, t:x.t, n:i+1, von:e.length}))).filter(x=>x.l);
@@ -68,7 +68,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // 3b. Nach dem Partytag führt „Abschluss“ zum Danke auf der Party-Seite (#nach-der-party, UNICORN-353)
   const gestern=new Date(Date.now()-3*86400000).toISOString().slice(0,10);
   p=await neu(HANDY, {'sj.party.einhorn':Object.assign({}, party, {datum:gestern}), 'sj.plan.einhorn':plan});
-  e=await leiste(p, '.handy .meine', 'einhorn');
+  e=await leiste(p, '.handy .wm[data-welt="einhorn"]', 'einhorn');
   ok(e[8].link==='party.html?thema=einhorn#nach-der-party' && e[8].dran && e.filter(x=>x.dran).length===1, 'Nach dem Partytag: „Abschluss“ ist dran und führt zum Danke (UNICORN-353)');
   ok(e.slice(0,8).every(x=>x.fertig), 'Nach dem Partytag: alle Schritte vor „Abschluss“ mit Haken (G2)');
   await p.close();

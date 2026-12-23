@@ -544,10 +544,12 @@ async function codeHolen() {
         await G.p.goto(BASIS + '/'); await G.p.waitForURL(start, { timeout: 15000 }).catch(() => {});
         pruefe(start.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
         await G.p.goto(BASIS + '/app/#/'); await G.p.waitForSelector('#haupt .inhalt', { timeout: 15000 });
-        const k = G.p.locator('.handy a.saison');
+        // Begonnenes steht unter „Weitermachen“, Nicht-Begonnenes neben einer Party unter „Noch mehr Abenteuer“ (UNICORN-347)
+        const k = G.p.locator('.handy a.saison, .handy .weitermachen .wm[data-welt="wichtel"] a.wm-kopf, .handy .noch-mehr .neu[data-welt="wichtel"] a.knopf').first();
         if (!(await k.count())) { ohne = true; continue; }
         pruefe((await k.getAttribute('href')) === ziel, name + ': Kachel führt auf ' + (await k.getAttribute('href')));
-        pruefe(/Kostenlos/.test(await k.innerText()), name + ': Kachel ohne „Kostenlos“');
+        const box = k.locator('xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " neu ") or contains(concat(" ", @class, " "), " saison ") or contains(concat(" ", @class, " "), " wm ")][1]');
+        if (!/\bwm\b/.test(await box.getAttribute('class'))) pruefe(/Kostenlos/.test(await box.innerText()), name + ': Kachel ohne „Kostenlos“');   // begonnen: Karte ohne Preis
         kachel++;
       } finally { await G.c.close(); }
     }

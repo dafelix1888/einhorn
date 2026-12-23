@@ -118,10 +118,13 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('a[href="./"]', {timeout:10000}).catch(()=>{});
     await p.evaluate(()=>{ const a=[...document.querySelectorAll('a[href="./"]')].find(x=>/Alle Abenteuer/.test(x.textContent+(x.getAttribute('aria-label')||''))); if(a) a.click(); });
     await p.waitForURL(u=>u.pathname==='/app/', {timeout:8000}).catch(()=>{});
-    await p.waitForSelector('a.saison[href="wichtel.html"]', {timeout:10000}).catch(()=>{});
-    const weiter=await p.locator('a.saison[href="wichtel.html"]').first().innerText().catch(()=>'');
-    await klick(p,'a.saison[href="wichtel.html"]');
-    ok(pfad(p.url()).startsWith('wichtel.html') && /Weiter/.test(weiter) && /3 von 8/.test(weiter), '2 Tipps zurück an die Wichtel-Stelle: „Alle Abenteuer“, „Weiter“'+wo+' ('+pfad(p.url())+')');
+    // Karte unter „Weitermachen“ (UNICORN-347): „Weiter“ öffnet die Geschichte, die die Stand-Zeile nennt
+    const WK='.handy .weitermachen .wm[data-welt="wichtel"]';
+    await p.waitForSelector(WK+' a.knopf', {timeout:10000}).catch(()=>{});
+    const karte=await p.locator(WK).first().innerText().catch(()=>''), weiter=await p.locator(WK+' a.knopf').first().innerText().catch(()=>'');
+    const nr=(/Geschichte (\d)/.exec(await p.locator(WK+' .wm-stand').innerText().catch(()=>''))||[])[1];
+    await klick(p, WK+' a.knopf');
+    ok(nr && pfad(p.url())==='wichtel-kind.html?nr='+nr && weiter==='Weiter: Geschichte '+nr+' ansehen' && /3 von 8/.test(karte), '2 Tipps zurück an die Wichtel-Stelle: „Alle Abenteuer“, „Weiter: Geschichte '+nr+' ansehen“'+wo+' ('+pfad(p.url())+')');
   }
 
   // 6c) Wichtel abgeschlossen (UNICORN-220): alles gespielt → Schluss-Karte oben in „Vorbereiten“ → 1 Tipp zu „Alle Abenteuer“

@@ -123,7 +123,7 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | A6 | `tests/wichtel-recht.test.cjs`, `tests/abenteuer-regeln.test.cjs` |
 | A7 | `tests/fahrplan.test.cjs` |
 | A8 | `tests/steckbrief.test.cjs` (Landingpages ohne Steckbrief in `AUSNAHMEN`: MAR-145, MAR-146, HPM-12) |
-| A9 | `tests/klickwege.test.cjs` (Punkt 1; offen: UNICORN-346, UNICORN-347, UNICORN-348, MAR-150) |
+| A9 | `tests/klickwege.test.cjs` (Punkt 1, 3, 4), `tests/weitermachen-uebersicht.test.cjs` (Punkt 2 und 6, UNICORN-347; offen: UNICORN-348, MAR-150) |
 | A10 | Sichtprüfung, bis der Trailer gebaut ist (UNICORN-357, Einhorn zuerst) |
 | A11 | `tests/startseite.test.cjs` (Kacheln gleich `index.json` und Steckbrief, 390 × 664), `tests/startseite-saison.test.cjs` (Startadresse ohne Stand, mit Stand, mit geschaffter Party; Seite von Marketer unverändert), `tests/klickwege.test.cjs` (Kachel → Landingpage) |
 | B1 | `tests/text-regeln.test.cjs`, `tests/abenteuer-regeln.test.cjs`, `tests/preis-wort.test.cjs` (Preis-Wort; Landingpages Piraten, Dino, Ritter: MAR-153) |

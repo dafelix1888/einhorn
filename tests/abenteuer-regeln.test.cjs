@@ -155,7 +155,7 @@ for(const s of SEITEN){
     const ist=v=>{ const c=rgb(v); return c[3]>0 && LILA.some(l=>l.every((x,i)=>Math.abs(x-c[i])<=3)); };
     const funde=new Set(), FARBEN=/rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]{6}/gi;
     for(const e of document.querySelectorAll('body *')){
-      if(e.closest('.kopfzeile, .kreis, .punkte, .station, .schritt-ansicht:not(#so-spielt-ihr) [style*="--f"], .produkt, .kachel, .saison')) continue;
+      if(e.closest('.kopfzeile, .kreis, .punkte, .station, .schritt-ansicht:not(#so-spielt-ihr) [style*="--f"], .produkt, .kachel, .saison, .neu')) continue;   // .neu: Zeile eines anderen Abenteuers in seiner Farbwelt (UNICORN-347)
       const r=e.getBoundingClientRect(), st=getComputedStyle(e); if(!r.width || !r.height || st.visibility==='hidden') continue;
       const werte=[['color',st.color],['background',st.backgroundColor],['bild',st.backgroundImage.replace(/url\([^)]*\)/g,'')],['schatten',st.boxShadow]];
       if(parseFloat(st.borderTopWidth)) werte.push(['rand',st.borderTopColor]);
@@ -176,24 +176,24 @@ for(const s of SEITEN){
   };
   const eigene=alleThemen.filter(t=>t.id!=='einhorn' && t.id!=='wichtel' && fs.existsSync(W('app/themen/'+t.id+'/tour.json'))).map(t=>t.id).filter(id=>id!=='probe');
   ok(['piraten','dino','ritter'].every(x=>eigene.includes(x)), 'C1 mit Party: Piraten, Dino und Ritter sind dabei ('+eigene.join(', ')+')');
-  for(const id of eigene) for(const [name, seite, da] of [['Übersicht','','.meine'],['Überblick','party.html?thema='+id,'.held'],['„Material besorgen“','party.html?thema='+id+'#einkauf','.schritt-ansicht'],['„So spielt ihr“','party.html?thema='+id+'#so-spielt-ihr','#so-spielt-ihr'],['„Generalprobe“','party.html?thema='+id+'#s-route','.route-karte']]){
+  for(const id of eigene) for(const [name, seite, da] of [['Übersicht','','.handy .wm'],['Überblick','party.html?thema='+id,'.held'],['„Material besorgen“','party.html?thema='+id+'#einkauf','.schritt-ansicht'],['„So spielt ihr“','party.html?thema='+id+'#so-spielt-ihr','#so-spielt-ihr'],['„Generalprobe“','party.html?thema='+id+'#s-route','.route-karte']]){
     const {p, cc}=await stand(id, seite), sicht=await p.isVisible(da), l=await p.evaluate(lilaIn);
     ok(sicht && !l.length, 'C1 '+id+' '+name+': kein Einhorn-Lila'+(sicht?'':' – '+da+' fehlt')+(l.length?' – '+l.slice(0,5).join(', '):''));
     if(!seite){
       const k=await p.evaluate(()=>{
-        const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}), m=document.querySelector('.meine'), st=getComputedStyle(m);
+        const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}), m=document.querySelector('.handy .wm'), st=getComputedStyle(m);   // Karte unter „Weitermachen“ (UNICORN-347)
         const misch=l=>{ cv.clearRect(0,0,1,1); l.forEach(v=>{ cv.fillStyle=v; cv.fillRect(0,0,1,1); }); return [...cv.getImageData(0,0,1,1).data].slice(0,3); };
         const hell=c=>{ const a=c.map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*a[0]+.7152*a[1]+.0722*a[2]; };
         const w=document.createElement('i'); m.appendChild(w); const wert=v=>{ w.style.color=v; return getComputedStyle(w).color; };
-        const grund=[wert('var(--schein)'), wert('color-mix(in srgb,var(--akzent) 28%,transparent)')], tief=hell(misch(grund));   // hellste Stelle der Karte
-        const r=[...m.querySelectorAll('h2, .unter0')].map(e=>(hell(misch([getComputedStyle(e).color]))+.05)/(tief+.05)); w.remove();
+        const grund=[wert('var(--karte)')], tief=hell(misch(grund));   // Grund der Karte
+        const r=[...m.querySelectorAll('.wm-kopf b, .wm-kopf span span')].map(e=>(hell(misch([getComputedStyle(e).color]))+.05)/(tief+.05)); w.remove();
         return {min:Math.min(...r), bogen:[...new Set([...m.querySelectorAll('.m-bogen path')].map(e=>getComputedStyle(e).stroke))].length}; });
       ok(k.min>=4.5, 'C2 '+id+' Übersicht: Nebentext auf der hellsten Stelle der Karte mindestens 4,5 : 1 ('+k.min.toFixed(1)+')');
       ok(k.bogen===2, 'C1 '+id+' Übersicht: der kleine Bogen hat zwei Farben des Abenteuers, keinen Regenbogen');
     }
     await cc.close();
   }
-  { const {p, cc}=await stand('einhorn',''), n=await p.evaluate(()=>new Set([...document.querySelectorAll('.meine .m-bogen path')].map(e=>getComputedStyle(e).stroke)).size);
+  { const {p, cc}=await stand('einhorn',''), n=await p.evaluate(()=>new Set([...document.querySelectorAll('.handy .wm .m-bogen path')].map(e=>getComputedStyle(e).stroke)).size);
     ok(n===6 && (await p.evaluate(lilaIn)).length>0, 'C1 Einhorn: Regenbogen und Lila bleiben (die Prüfung findet Lila, wenn es da ist)'); await cc.close(); }
   await b.close();
   if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');
