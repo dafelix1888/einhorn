@@ -189,6 +189,7 @@
   {
    "id": "ritter",
    "status": "verfuegbar",
+   "papier": true,
    "titel": "Der Drache ohne Feuer",
    "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
    "held": "Drache Dodo",
