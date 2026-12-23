@@ -47,3 +47,12 @@ Adresse und Schlüssel im Worker sind die öffentlichen aus `app/konto.js`; `tes
 ## Edge Function `pruef-anmeldung` (UNICORN-151)
 
 Gibt dem Workflow „Generalprobe“ einen Anmelde-Code für das feste Testkonto `generalprobe@schatzweg.de`, ohne Postfach und ohne Schlüssel: Der Lauf zeigt einen Ausweis von GitHub (OIDC, nur `generalprobe.yml` auf `main`), die Funktion prüft ihn und erzeugt den Code mit dem eingebauten Service-Schlüssel. Es geht keine Mail raus. Einspielen mit JWT-Prüfung aus (`verify_jwt=false`), die Funktion prüft selbst.
+
+## Edge Function `zahlung` (UNICORN-406)
+
+Bezahlung nach dem Bauplan `docs/bezahlung.md`. Aufrufe `stand`, `kasse`, `download` und der Webhook des Anbieters (`?von=stripe`). Die Regeln stehen in `zahlung-kern.js`, `tests/zahlung.test.cjs` prüft sie mit nachgestellten Meldungen des Anbieters, ohne Konto.
+
+- Einspielen mit JWT-Prüfung aus (`verify_jwt=false`), die Funktion prüft selbst.
+- Tabellen `produkte`, `einstellungen`, `kaeufe` und der private Speicher `druck` stehen im Abschnitt „Bezahlung“ von `supabase.sql`.
+- Der Schalter `einstellungen.bezahlung` steht auf `aus`. Beträge in `produkte` trägt Felix erst nach STRAT-8 ein. Auf `an` schaltet nur Felix.
+- Secrets (nie im Repo): `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `MARKETER_SERVER_KEY`. Ohne sie antwortet `stand` trotzdem; `kasse` gibt 503, der Webhook 400.
