@@ -43,6 +43,9 @@ var PIC={
     '<circle cx="104" cy="148" r="9" fill="'+TINTE+'"/>'; }),
   // Station 6 in „digital“ (UNICORN-282): die Hecke, bevor das Ei in der Lupe auftaucht
   hecke:form('Hecke, aus der es piepst', foto('hecke')),
+  // Druckvorlagen für „Alles selbst machen“ (UNICORN-370): ein Farnblatt und das Ei einzeln
+  farnblatt:form('Farnblatt', foto('farnblatt')),
+  dinoei:form('Dino-Ei', foto('dinoei')),
   // Pieps zuwinken am Schluss der Fassung „digital“ (UNICORN-274, Baustein „bunt“): n von m Tipps sind getan.
   // Mit jedem Tipp kommt ein warmes Herz zu Pieps ins Nest, beim letzten leuchtet das Nest warm.
   winken:function(n, m){ n=Math.max(0, n||0); m=m||5; if(n>m) n=m;

@@ -1,0 +1,9 @@
+{
+ "hinweis": "Dino hat noch keine Schatzsuche auf Papier. Diese Datei hat nur die Druckvorlagen für „Alles selbst machen“ (UNICORN-370): papier.html?thema=dino&teil=selbst. Welches Ding sie ersetzen, steht in tour.json unter material.selbst.dinge („vorlage“).",
+ "farben": {"--ink": "#1F2937"},
+ "selbst": {"name": "Zum Selbermachen", "kurz": "Für „Alles selbst machen“: Farnblätter, Dino-Ei und kleine Dinos zum Ausdrucken.", "blaetter": [
+  {"id": "farn", "name": "Farnblätter", "titel": "Farnblätter fürs Nest", "unter": ["Schneidet die Blätter aus. An jede Station kommt eins, am Ende legen die Kinder daraus das Nest.", "Ihr braucht sieben, eins ist zum Üben."], "bilder": [{"pic": "farnblatt"}], "spalten": 2, "zeilen": 4},
+  {"id": "ei", "name": "Dino-Ei", "titel": "Das große Dino-Ei", "unter": ["Schneidet das Ei aus und klebt es auf einen Pappteller.", "Einen zweiten Teller an einer Seite mit Klebeband dranmachen, dann klappt das Ei auf."], "bilder": [{"pic": "dinoei"}], "spalten": 1, "zeilen": 1},
+  {"id": "dinos", "name": "Kleine Dinos", "titel": "Kleine Dinos", "unter": ["Schneidet die Dinos aus. Für jedes Kind kommt einer ins Ei.", "Ein Blatt reicht für 12 Kinder."], "bilder": [{"pic": "pieps"}, {"pic": "fips"}, {"pic": "flatter"}, {"pic": "rumms"}], "spalten": 3, "zeilen": 4}
+ ]}
+}

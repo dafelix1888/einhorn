@@ -254,6 +254,7 @@
     Promise.all([json('themen/'+thema+'/papier.json', true), json('themen/'+thema+'/tour.json', true), bilder()]).then(function(r){
       papier=r[0]; tour=r[1];
       if(papier && selbst && !papier.selbst) papier=null;
+      if(papier && !selbst && !papier.erwachsene) papier=null;   // nur Vorlagen zum Selbermachen, noch keine Schatzsuche auf Papier (Dino, UNICORN-370)
       if(!papier || !tour){
         if(window.Zustand) Zustand.leer(z, {satz:'Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.', text:'Auf Papier spielt ihr bisher Funkels Regenbogen.', knopf:{text:'Funkels Regenbogen öffnen', href:'papier.html?thema=einhorn'}});
         else z.textContent='Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.';

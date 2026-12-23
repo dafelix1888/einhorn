@@ -448,6 +448,20 @@
     "c": "Alles kommt fertig, ihr legt nur aus: Forscher-Tattoos, sieben Farnblätter, ein großes Dino-Ei und kleine Dinos. Von zu Hause: Kissen oder Handtücher. Dazu ein Vorausgeher"
    }
   },
+  "selbst": {
+   "hinweis": "„Alles selbst machen“ (UNICORN-370, HPM-2 F1, F2, F6; Form aus UNICORN-368): nichts kaufen, jedes Ding von „Alles kaufen“ wird gedruckt, gebastelt oder kommt von zu Hause. Texte, Aufgaben und Sprecher der Fassung „kauf“ („fassung“). Druckvorlagen in papier.json „selbst.blaetter“. Gewählt werden kann der Weg erst mit UNICORN-359.",
+   "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
+   "fassung": "kauf",
+   "druck": "papier.html?thema=dino&teil=selbst",
+   "dinge": [
+    {"id": "s1", "statt": ["u0"], "s": [1], "art": "haus", "x": "{kinder} Forscher-Tattoos mit Filzstift", "satz": "Nach der Prüfung malt ihr jedem Kind mit abwaschbarem Filzstift oder Kinderschminke eine kleine Dino-Spur auf die Hand.", "min": 0, "wofuer": "Station 1: Nach der Forscher-Prüfung bekommt jedes Kind eins auf die Hand"},
+    {"id": "s2", "statt": ["u1"], "s": [2], "nur": ["a", "b"], "art": "haus", "x": "Kreide von zu Hause", "satz": "Mit Kreide malt ihr sieben große runde Spuren auf den Weg, ohne Kreide legt ihr sieben Zeitungsblätter aus und beschwert sie mit Steinen.", "min": 0, "wofuer": "Station 2: sieben große runde Spuren auf dem Weg"},
+    {"id": "s3", "statt": ["u2"], "s": [1, 2, 3, 4, 5, 6, 7], "art": "druck", "vorlage": "farn", "x": "7 Farnblätter aus Papier", "satz": "Das Blatt „Farnblätter“ ausdrucken und die Blätter ausschneiden, in Schwarz-Weiß malt ihr sie vorher grün an.", "min": 10, "wofuer": "An jeder Station eins, am Ende wird daraus das Nest"},
+    {"id": "s4", "statt": ["u3"], "s": [6, 7], "art": "basteln", "vorlage": "ei", "x": "Großes Ei zum Aufklappen aus zwei Papptellern", "satz": "Das Blatt „Dino-Ei“ ausdrucken, das Ei ausschneiden und auf einen Pappteller kleben, dann einen zweiten Teller an einer Seite mit Klebeband dranmachen, so klappt das Ei auf.", "min": 15, "wofuer": "Station 6 und 7: Die Kinder finden es und wärmen es im Nest"},
+    {"id": "s5", "statt": ["u4"], "s": [6, 7], "art": "druck", "vorlage": "dinos", "x": "{kinder} kleine Dinos aus Papier", "satz": "Das Blatt „Kleine Dinos“ ausdrucken und ausschneiden, dann legt ihr für jedes Kind einen ins Ei.", "min": 5, "minJeKind": 1, "wofuer": "Der Schatz: Sie liegen im Ei, jedes Kind nimmt einen mit"}
+   ],
+   "woerter": {"kaufArtikel": ["Kindertattoo", "Klebetattoo", "Straßenkreide", "künstlich", "Palmenblätter", "Ausgrabung", "Befüllen", "Dino-Figuren", "bestell", "kaufen", "Amazon", "€"]}
+  },
   "gemischt": {
    "kurz": "Je Station wählen: Kaufen oder Digital.",
    "stationen": [
