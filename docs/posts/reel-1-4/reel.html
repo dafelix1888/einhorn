@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo2.woff);font-weight:400 800}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0F0B17;font-family:B;color:#F5F2FA}
+#w{position:absolute;inset:0;background:radial-gradient(900px 700px at 50% 34%,#3a2670,#0F0B17 100%)}
+.abs{position:absolute}
+#karte1{left:70px;right:70px;top:236px;height:240px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:92px;line-height:1.02;letter-spacing:-.5px;text-wrap:balance}
+#uhr{left:50%;top:478px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;background:#F5F2FA;color:#160C2B;border-radius:60px;padding:4px 34px 0 26px;font-weight:800;font-size:66px;line-height:1.35;z-index:5;font-variant-numeric:tabular-nums;white-space:nowrap}
+#uhr svg{width:56px;height:56px;margin-top:-8px}#uhr b{display:inline-block;width:134px;text-align:center}
+#tel{left:110px;top:606px;width:860px;height:1400px;border-radius:64px;border:10px solid #3b3150;background:#0F0B17;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#schirm{position:absolute;left:0;top:0;width:390px;height:720px;transform-origin:0 0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:0 0}#cam img{position:absolute;left:0;top:0;width:390px;display:none}
+.pin{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;border:2.5px solid #fff;display:none;align-items:center;justify-content:center;font:800 17px B;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+#ring,.tipp{position:absolute;border-radius:50%;display:none}
+#ring{width:58px;height:58px;margin:-29px;border:4px solid #FACC15}
+.tipp{width:46px;height:46px;margin:-23px;background:rgba(255,255,255,.55);border:2px solid #fff}
+#kal{left:90px;top:540px;width:900px;background:#F5F2FA;color:#160C2B;border-radius:48px;padding:44px 40px 40px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#kal .g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-weight:700;font-size:58px;row-gap:14px}#kal .g i{font-style:normal;height:118px;line-height:126px}#kal .k{color:#7b6f90;font-size:36px;height:56px!important;line-height:56px!important}
+#kal .we{color:#7C5BD6}#kal .h{background:#e4dcf7;border-radius:24px}#kal .p{position:relative;color:#fff;z-index:1}#kal .p:before{content:"";position:absolute;left:50%;top:50%;width:124px;height:124px;margin:-62px;border-radius:50%;background:#E23A3F;z-index:-1;transform:scale(var(--s,0))}
+#kt{width:120px;height:120px;margin:-60px;background:rgba(124,91,214,.4);border:4px solid #7C5BD6}
+#gross{left:0;right:0;top:760px;text-align:center;display:none;z-index:6}#gross b{display:inline-block;background:#FACC15;color:#160C2B;border-radius:60px;font-size:270px;line-height:1.12;padding:26px 70px 0;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+</style><div id="w"></div><div id="karte1" class="abs"></div>
+<div id="uhr" class="abs"><svg viewBox="0 0 24 24" fill="none" stroke="#7C5BD6" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13.5" r="8"/><path d="M9.5 2.5h5M12 5.5v-3"/><path id="zeiger" d="M12 13.5V8.5"/></svg><b id="zeit">0:00</b><small id="zr" style="font-size:36px;font-weight:700;color:#6b5a90">Zeitraffer</small></div>
+<div id="tel" class="abs"><div id="schirm"><div id="cam"><div id="pins"></div></div></div></div>
+<div id="kal" class="abs"><div class="g" id="kg"></div><div id="kt" class="tipp"></div></div><div id="gross" class="abs"><b id="gz"></b></div>
+<script>
+const Q=new URLSearchParams(location.search),F=+Q.get('f')||1;let M;const $=i=>document.getElementById(i);
+const V=t=>3+(t-8.32)/1.1; // Zeit in der Stimme -> Zeit im Video
+const bilder={};const lade=n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.src='bild/'+n+'.png';bilder[n]=i;$('cam').insertBefore(i,$('pins'));});
+const FARBE=['#9050C8','#E23A3F','#F28C1B','#111','#C2410C','#111','#2B6FE0'];
+const k=(x)=>x<0?0:x>1?1:x,ease=x=>{x=k(x);return x*x*(3-2*x);},hopp=x=>{x=k(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);};
+// echte Zeiten aus der Messung (messung2.txt): Videozeit -> Sekunden auf der Stoppuhr
+const UHR=[[3,0],[5.5,29.6],[6.1,47.2],[12.4,52.9],[14.3,65.5],[17.1,127.6],[18.7,136.1]];
+const uhr=t=>{if(t<=3)return 0;for(let i=1;i<UHR.length;i++)if(t<=UHR[i][0]){const[a,b]=UHR[i-1],[c,d]=UHR[i];return b+(d-b)*(t-a)/(c-a);}return 136.1;};
+const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const ENDE=()=>24.4;
+const karten=()=>[[0,F===1?'In 2 Wochen Geburtstag. Kein Plan?':'7 Stationen · 3 Minuten'],[3,'Stoppuhr läuft'],[V(11.92),'7 Stationen in eurer Nähe'],[V(15.5),'Bank'],[V(16.3),'Bank · Spielplatz'],[V(17.4),'Bank · Spielplatz · Ecke'],[V(18.75),'Name'],[V(19.4),'Name, Alter'],[V(20.05),'Name, Alter, Datum'],[V(20.95),'Euer Plan in 6 Schritten'],[V(23.95),'Einladung als Link'],[V(25.6),'Geplant in 3 Minuten'],[V(27.55),'schatzweg.de'],[21.75,'Link in der Bio']];
+let cam=[195,300,1];
+function kamera(x,y,z){const c=$('cam');const tx=195-x*z,ty=215-y*z;c.style.transform=`translate(${Math.min(0,Math.max(390-390*z,tx))}px,${Math.min(0,ty)}px) scale(${z})`;}
+function tipp(t,ab,x,y){const e=window['T'+ab]||(window['T'+ab]=(()=>{const d=document.createElement('div');d.className='tipp';$('cam').appendChild(d);return d;})());const u=(t-ab)/.45;e.style.display=u>=0&&u<1?'block':'none';e.style.left=x+'px';e.style.top=y+'px';e.style.transform=`scale(${1.25-.5*ease(u*2)+.3*ease(u*2-1)})`;e.style.opacity=1-ease(u*2-1);}
+function seek(t){document.querySelectorAll('#cam .tipp').forEach(d=>d.style.display='none');let bild=null,y0=0;const P=M.pins;
+ // Textkarte
+ const L=karten();let i=0;while(i+1<L.length&&t>=L[i+1][0])i++;const c=$('karte1');c.textContent=L[i][1];const u=(t-L[i][0])/.22,weich=/^(Bank ·|Name,)/.test(L[i][1])||t<.01||i===0;c.style.transform=weich?'none':`scale(${.86+.14*hopp(u)})`;c.style.color=t>=V(25.6)&&t<V(27.55)?'#FACC15':'#F5F2FA';
+ // Kalender (nur Fassung 1, bis Sekunde 3)
+ const kal=F===1&&t<3;$('kal').style.display=kal?'block':'none';$('tel').style.display=kal?'none':'block';$('uhr').style.display=t<3||t>=21.75?'none':'flex';
+ if(kal){const s=hopp((t-.75)/.3);document.querySelector('#kg .p').style.setProperty('--s',t<.75?0:s);document.querySelector('#kg .p').style.color=t<.75?'#7C5BD6':'#fff';$('kal').style.transform=`scale(${1+.03*t})`;const e=$('kt'),q=(t-.45)/.7,r=document.querySelector('#kg .p');e.style.display=q>=0&&q<1?'block':'none';e.style.left=r.offsetLeft+r.offsetWidth/2+'px';e.style.top=r.offsetTop+r.offsetHeight/2+'px';e.style.transform=`scale(${1.4-.6*ease(q*2)+.3*ease(q*2-1)})`;e.style.opacity=1-ease(q*2-1);}
+ // Uhr
+ const s=uhr(t);$('zeit').textContent=mm(s);$('zeiger').setAttribute('transform',`rotate(${s*6} 12 13.5)`);
+ $('zr').style.display=t<V(25.6)?'':'none';$('uhr').style.background=t>=V(25.6)?'#FACC15':'#F5F2FA';
+ // Bildschirm
+ const D=[...document.querySelectorAll('.pin')];let n=0,fall=null;D.forEach(d=>d.style.display='none');$('ring').style.display='none';
+ const punkte=(ab,takt)=>{bild='karte0';D.forEach((d,j)=>{const w=(t-ab-j*takt)/.32;if(w<0)return;d.style.display='flex';d.style.left=P[j][0]+'px';const f=k(w);d.style.top=P[j][1]-(1-f*f)*320+'px';d.style.transform=f<1?'none':`scale(${1+.25*Math.sin(Math.min(1,(w-1)/.6)*Math.PI)*.8})`;d.style.opacity=k(w*3);});if(t>ab+6*takt+.45){bild='karte7';D.forEach(d=>d.style.display='none');}};
+ if(t<3){if(F===2){punkte(.12,.26);kamera(190,330,1.22+.02*t);}}
+ else if(t<6.1){const T=(t-3.15)/1.35;let m=Math.round(k(T)*11);bild='adr'+String(m).padStart(2,'0');if(t>4.6)bild='adr12';if(t>5.0)bild='adr13';if(t>5.35)bild='adr14';kamera(195,t<5.35?215:215+215*ease((t-5.35)/.2),1);tipp(t,4.7,M.vorschlag[0],M.vorschlag[1]);tipp(t,5.6,M.planen[0],M.planen[1]);}
+ else if(t<V(15.42)){punkte(6.15,.3);const e=ease((t-6.1)/2.8);kamera(195,300+20*e,1.05+.13*e);}
+ else if(t<V(18.7)){bild='karte7';const S=[[V(15.42),6],[V(16.3),5],[V(17.4),4]];let j=0;while(j<2&&t>=S[j+1][0])j++;const a=j?P[S[j-1][1]]:[195,300],b=P[S[j][1]],e=ease((t-S[j][0])/.35),z=j?2.3:1.18+1.12*e;kamera(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,z);const r=$('ring');r.style.display='block';r.style.left=b[0]+'px';r.style.top=b[1]+'px';r.style.opacity=ease((t-S[j][0]-.15)/.2);r.style.transform=`scale(${1+.08*Math.sin(t*9)})`;}
+ else if(t<V(20.95)){const a=V(18.75);let m=Math.min(4,Math.floor((t-a)/.12)+1);if(t>V(19.4)+.1)m=5;if(t>V(20.05)+.1)m=6;if(t<a)m=0;bild='dat'+m;kamera(195,240,1);tipp(t,V(19.4)-.1,...M.alter);tipp(t,V(20.05)-.1,...M.datum);}
+ else if(t<V(23.95)){bild='plan';y0=330*ease((t-V(21.4))/1.7);kamera(195,215,1);}
+ else if(t<V(25.6)){const x=V(24.6);bild=t<x?'ein0':'ein1';kamera(195,t<x?313:215,1);if(t<x+.2)tipp(t,V(24.05),...M.teilen);}
+ else{bild='plan';y0=330*(1-ease((t-V(27.4))/1.2));kamera(195,215,1);}
+ for(const b in bilder){bilder[b].style.display=b===bild?'block':'none';}if(bild)bilder[bild].style.top=-y0+'px';
+ // Zahl groß
+ const g=t>=V(25.6)&&t<V(27.5);$('gross').style.display=g?'block':'none';if(g){$('gz').textContent=mm(136.1);$('gross').style.transform=`scale(${.7+.3*hopp((t-V(25.6))/.3)})`;$('tel').style.opacity=.35;}else $('tel').style.opacity=1;
+ if(t>=V(27.55))$('tel').style.top='606px';
+}
+(async()=>{M=await(await fetch('mass.json')).json();const N=[];for(let i=0;i<=14;i++)N.push('adr'+String(i).padStart(2,'0'));for(let i=0;i<=6;i++)N.push('dat'+i);N.push('karte0','karte7','plan','ein0','ein1');await Promise.all(N.map(lade));
+$('pins').innerHTML=M.pins.map((p,i)=>`<div class="pin" style="background:${FARBE[i]};${i===3||i===5?'border:3px dashed #FACC15;color:#FACC15':''}">${i?i+1:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M4 11 12 4l8 7v9H4z"/></svg>'}</div>`).join('')+'<div id="ring"></div>';
+$('schirm').style.transform='scale('+840/390+')';
+let h='';for(const d of['Mo','Di','Mi','Do','Fr','Sa','So'])h+=`<i class="k">${d}</i>`;for(let i=0;i<4;i++)h+='<i></i>';for(let d=1;d<=31;d++){const w=(d+3)%7;h+=`<i class="${w>4?'we ':''}${d===2?'h ':''}${d===16?'p':''}">${d}</i>`;}$('kg').innerHTML=h;
+await document.fonts.load('800 50px B');await Promise.all(Object.values(bilder).map(b=>b.decode()));window.bereit=true;})();
+</script>
