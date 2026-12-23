@@ -5,6 +5,7 @@
 // Mit Browser (Handy und Tablet quer): 16 Blätter, nichts läuft über, Schrift beim Vorlesen mindestens 12 pt,
 // „Drucken“ je Teil, Wahl draußen/drinnen und Farbe/Schwarz-Weiß, Regeln C4 und C7, alles auf A4 hochkant im PDF,
 // Größen für einen Druckpartner (A3, A5, A6) mit ?format=partner.
+// Piraten (UNICORN-366): derselbe Druck-Baustein mit eigenen Teilen (Kartenfetzen, Blatt zum Zusammenlegen, Goldtaler).
 const fs=require('fs'), path=require('path');
 const W=path.join(__dirname,'..'), APP=path.join(W,'app');
 const PK=require('../app/papier-kern.js');
@@ -118,13 +119,57 @@ ok(!/<img src=x|<script>alert/.test(bh) && bh.includes('&lt;img src=x onerror=al
 
 // ---------- Einbau in die App ----------
 const katalog=json('themen/index.json').themen, mitPapier=katalog.filter(t=>t.papier).map(t=>t.id);
-ok(mitPapier.join(',')==='einhorn' && mitPapier.every(id=>fs.existsSync(path.join(APP,'themen',id,'papier.json'))), 'Katalog: „papier“ nur bei Abenteuern mit papier.json ('+mitPapier.join(', ')+')');
+ok(mitPapier.join(',')==='einhorn,piraten' && mitPapier.every(id=>fs.existsSync(path.join(APP,'themen',id,'papier.json'))), 'Katalog: „papier“ nur bei Abenteuern mit papier.json ('+mitPapier.join(', ')+')');
 const party=lies('party.html'), seite=lies('papier.html'), sw=lies('sw.js');
 ok(/info && info\.papier/.test(party) && /papier\.html\?thema=/.test(party) && /name:'Schatzsuche auf Papier'/.test(party), 'Party, „Basteln und drucken“: Zeile „Schatzsuche auf Papier“ nur mit Fassung auf Papier');
-ok(["'./papier.html'", "'./papier-kern.js'", "'./themen/einhorn/papier.json'"].every(d=>sw.includes(d)), 'Service Worker hält Seite, Baustein und Texte vor');
+ok(["'./papier.html'", "'./papier-kern.js'", "'./themen/einhorn/papier.json'", "'./themen/piraten/papier.json'"].every(d=>sw.includes(d)), 'Service Worker hält Seite, Baustein und Texte vor');
 ok(/<meta name="robots" content="noindex">/.test(seite) && fs.readFileSync(path.join(W,'robots.txt'),'utf8').includes('Disallow: /app/papier.html'), 'Seite nicht für Suchmaschinen (verrät die Lösung)');
 ok(seite.split('</head>')[0].indexOf('<link rel="stylesheet" href="basis.css">')<seite.indexOf('<style') && /class="kopfzeile"/.test(seite) && /<script src="recht\.js">/.test(seite), 'Seite: basis.css zuerst, Kopfzeile, Impressum und Datenschutz');
 ok(!/Atkinson|googleapis/.test(seite) && /schrift\/baloo2\.woff/.test(seite), 'Schrift aus dem Repo (Baloo 2), keine fremden Server');
+
+// ---------- Piraten (UNICORN-366): Druck-Baustein mit eigenen Teilen ----------
+const pTour=json('themen/piraten/tour.json'), pPapier=json('themen/piraten/papier.json');
+const pFenster={}; new Function('window', lies('themen/piraten/bilder.js'))(pFenster);
+const pBlaetter=opt=>PK.blaetter(pTour, pPapier, Object.assign({bilder:pFenster.THEMA_BILDER}, opt));
+const PN=pTour.stationen.length;
+ok(PK.teile(pPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,stationen,bildkarten,fetzen,taler', 'Piraten: Teile aus papier.json (ohne Bögen, mit Fetzen und Talern)');
+for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
+  const l=pBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
+  ok(l.length===16 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===PN+1 && z.bildkarten===3 && z.fetzen===2 && z.taler===1, 'Piraten '+name+': 16 Blätter (Erwachsene, Schatzkarte, '+(PN+1)+' Stationskarten, 3 Bildkarten, Fetzen und Zusammenlegen, Taler)');
+  const PTAB=/tipp|Tablet|Fernrohr|Spiegel|Bildschirm|Handy|\bApp\b|\bKnopf|GPS|antippen|herunterladen/i, PDING=/Kopftu|Augenklappe|Kreide|Malerband|Schoko|Eimer|Socke|Wäschekorb|Kiste|Truhe/i;
+  const tab=t.map((x,i)=>[i, (x.match(PTAB)||[])[0]]).filter(x=>x[1]), ding=t.map((x,i)=>[i, (x.match(PDING)||[])[0]]).filter(x=>x[1]);
+  ok(!tab.length, 'Piraten '+name+': kein Tablet- oder Fernrohr-Wort auf den Blättern'+(tab.length?' – '+tab.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
+  ok(!ding.length, 'Piraten '+name+': kein gekauftes Ding auf den Blättern'+(ding.length?' – '+ding.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
+  ok(t.every(x=>!/undefined|NaN|\[object|@[a-z\/]/.test(x)), 'Piraten '+name+': kein „undefined“, kein offener Verweis');
+  ok(l.filter(b=>b.teil==='stationen').every(b=>/<h2>[^<]+<\/h2>/.test(b.html)), 'Piraten '+name+': jede Stationskarte hat einen Titel');
+}
+{ const pv=[]; const sam=(v, st, wo)=>{ if(typeof v==='string'){ if(v.charAt(0)==='@') pv.push([v, st, wo]); } else if(Array.isArray(v)) v.forEach((x,i)=>sam(x, st, wo+'['+i+']')); else if(v && typeof v==='object') for(const k of Object.keys(v)) sam(v[k], st, wo+'.'+k); };
+  pPapier.stationen.forEach((s,i)=>{ const {weg, ...rest}=s; sam(rest, pTour.stationen[i], 'stationen['+i+']'); if(weg) sam(weg, pTour.stationen[i], 'stationen['+i+'].weg'); });
+  sam(pPapier.schluss, {}, 'schluss'); sam(pPapier.erwachsene, {}, 'erwachsene');
+  const leer=pv.filter(([v, st])=>!PK.text(v, pTour, st, 'a') || !PK.text(v, pTour, st, 'c'));
+  ok(pv.length>=20 && !leer.length, 'Piraten: '+pv.length+' Verweise auf tour.json, alle gehen auf'+(leer.length?' – leer: '+leer.map(x=>x[2]+' '+x[0]).join(', '):'')); }
+const pDr=pBlaetter({ort:'a'}), pDi=pBlaetter({ort:'c'}), pSt=(l,i)=>PK.klartext(l.filter(b=>b.teil==='stationen')[i].html), ps=pTour.stationen;
+ok(pSt(pDr,0).includes(ps[0].say) && pSt(pDr,0).includes(ps[0].say2) && pSt(pDr,2).includes(ps[2].after) && pSt(pDr,3).includes(ps[3].after) && pSt(pDr,5).includes(ps[5].say2) && pSt(pDr,6).includes(ps[6].steps[1].say) && pSt(pDr,6).includes(pTour.texte.ende),
+  'Piraten: Kringels Sätze kommen aus tour.json (Station 1, 3, 4, 6, 7)');
+ok(pSt(pDr,0).includes(ps[1].digital.seek) && pSt(pDr,1).includes(ps[2].seek) && pSt(pDr,5).includes(ps[6].seek), 'Piraten: Jede Karte endet mit dem Satz für den Weg (Station 2 ohne Kreide-Linie)');
+ok(/Flur/.test(pSt(pDi,1)) && !/Flur/.test(pSt(pDr,1)) && /Küche/.test(pSt(pDi,3)), 'Piraten: drinnen die Räume aus tour.json (Flur, Küche)');
+ok(/Anker, Fisch und Krone/.test(pSt(pDr,2)) && /an einer Tür/.test(pSt(pDi,2)) && /an einem Baum/.test(pSt(pDr,2)), 'Piraten Station 3: Schild mit der Krone draußen am Baum, drinnen an einer Tür');
+{ const z=i=>pPapier.stationen[i].ablauf.find(b=>b.art==='bilder').zeilen;
+  ok(ps[2].optionen.filter(o=>o.id!=='keiner').every(o=>{ const r=z(2).find(x=>x.karte===o.id); return r && !!r.richtig===!!o.ja; }) && pPapier.stationen[2].loesung==='Die Krone', 'Piraten Station 3: dieselbe Lösung wie im Spiel (Krone)');
+  ok(ps[3].optionen.filter(o=>o.id!=='keiner').every(o=>{ const r=z(3).find(x=>x.karte===o.id); return r && !r.richtig; }) && ps[3].optionen.find(o=>o.ja).id==='keiner' && /Keiner von denen/.test(pSt(pDr,3)), 'Piraten Station 4: alle drei Verdächtigen falsch, Lösung „Keiner von denen“ wie im Spiel'); }
+ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='function') && pPapier.karten.length===12, 'Piraten: 12 Bildkarten aus den vorhandenen Bildern');
+{ const nr=pPapier.stationen.map(s=>s.ablauf.filter(b=>b.art==='fetzen').flatMap(b=>b.nr)).map(x=>x.join('+')).join('|');
+  ok(nr==='1|2|3|4|5|6|7', 'Piraten: an jeder Station genau ein Kartenfetzen, 1 bis 7 der Reihe nach'); }
+{ const fz=pDr.filter(b=>b.teil==='fetzen');
+  ok((fz[0].html.match(/class="pp-fetzen"/g)||[]).length===7 && (fz[1].html.match(/class="pp-platz-fetzen"/g)||[]).length===7, 'Piraten: Karte in 7 Fetzen mit Zahl, Blatt zum Zusammenlegen mit 7 Plätzen');
+  const t=pDr.find(b=>b.teil==='taler'), tsw=pBlaetter({ort:'a', sw:true}).find(b=>b.teil==='taler');
+  ok(t.anzahl>=31 && (t.html.match(/class="pp-taler"/g)||[]).length===t.anzahl && /30 Kinder/.test(PK.klartext(t.html)), 'Piraten: '+t.anzahl+' Goldtaler, genug für 30 Kinder und Kniffel');
+  ok(!tsw.html.includes(pPapier.taler.farbe) && /gelb an/.test(PK.klartext(tsw.html)) && !/gelb an/.test(PK.klartext(t.html)), 'Piraten Schwarz-Weiß: Taler weiß zum Anmalen, mit Hinweis'); }
+{ const e=PK.klartext(pDr[0].html), esw=PK.klartext(pBlaetter({ort:'a', sw:true})[0].html), m=pPapier.erwachsene.minuten;
+  ok(m && +m.sw>+m.farbe && e.includes('etwa '+m.farbe+' Minuten') && esw.includes('etwa '+m.sw+' Minuten'), 'Piraten: Zeit fürs Vorbereiten je Druckart (F6: '+(m&&m.farbe)+' und '+(m&&m.sw)+' Minuten)'); }
+{ const k=pDr.find(b=>b.teil==='schatzkarte'), kr=pBlaetter({ort:'a', plan:plan(breit)}).find(b=>b.teil==='schatzkarte');
+  ok(k.art==='muster' && (k.html.match(/class="pp-fuss-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && k.html.includes(pPapier.karte.stil.rahmen), 'Piraten: Schatzkarte mit Fußspuren und Rahmen in Piraten-Farben');
+  ok(kr.art==='route' && (kr.html.match(/class="pp-halt"/g)||[]).length===PN && !/Geheimweg/.test(kr.html), 'Piraten: Schatzkarte aus der Route, ohne Namen aus dem Planer'); }
 
 (async()=>{
   let chromium; try{ ({chromium}=require('playwright')); }catch(e){ console.log('ohne Playwright: Browser-Teil übersprungen'); return ende(); }
@@ -186,14 +231,14 @@ ok(!/Atkinson|googleapis/.test(seite) && /schrift\/baloo2\.woff/.test(seite), 'S
     const da=await p.waitForSelector('#zd-papier', {timeout:8000}).then(()=>true, ()=>false);
     ok(da && await p.locator('#zd-papier').getAttribute('href')==='papier.html?thema=einhorn', name+': Party, „Basteln und drucken“ führt zur Schatzsuche auf Papier');
     if(da){ await p.click('#zd-papier'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); ok(/papier\.html\?thema=einhorn/.test(p.url()), name+': ein Tipp, selbe Seite'); }
-    await p.goto(B+'/app/party.html?thema=piraten'); await p.waitForTimeout(600);
+    await p.goto(B+'/app/party.html?thema=dino'); await p.waitForTimeout(600);
     ok(await p.locator('#zd-papier').count()===0, name+': Abenteuer ohne Fassung auf Papier zeigen die Zeile nicht');
     await c.close();
   }
 
   // Abenteuer ohne papier.json: klare Meldung statt leerer Seite
   { const [c, p]=await neu({width:390,height:844});
-    await p.goto(B+'/app/papier.html?thema=piraten'); await p.waitForSelector('#pp-zustand .zustand-leer', {timeout:8000}).catch(()=>{});
+    await p.goto(B+'/app/papier.html?thema=dino'); await p.waitForSelector('#pp-zustand .zustand-leer', {timeout:8000}).catch(()=>{});
     ok(/noch keine Schatzsuche auf Papier/.test(await p.locator('#pp-zustand').innerText()) && await p.locator('#pp-zustand a.knopf').getAttribute('href')==='papier.html?thema=einhorn' && await p.locator('#vorschau .pp-blatt').count()===0 && !(await p.locator('#pp-da').isVisible()), 'Abenteuer ohne Fassung auf Papier: klarer Satz und der Weg zu Funkels Regenbogen statt leerer Blätter');
     await c.close(); }
 
@@ -217,6 +262,36 @@ ok(!/Atkinson|googleapis/.test(seite) && /schrift\/baloo2\.woff/.test(seite), 'S
     ok(pa.length===9 && pa.every(x=>x[0]==='ja' && x[1]>=0.86 && x[2]<=0), 'Druckpartner: Auch verkleinert auf A5 läuft keine Karte über');
     try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){ pdf=null; }
     if(pdf){ const s=z(boxen(pdf)); ok(s['1191x842']===1 && s['420x595']===8 && s['298x421']===12 && s['842x595']===3 && s['595x842']===1, 'Druckpartner-PDF: A3 quer 1, A5 8, A6 12, A4 quer 3, A4 hoch 1 ('+JSON.stringify(s)+')'); }
+    await c.close(); }
+
+  // Piraten auf Papier (UNICORN-366)
+  for(const [name, vp] of [['Handy',{width:390,height:844}],['Tablet quer',{width:1180,height:820}]]){
+    const [c, p]=await neu(vp);
+    await p.goto(B+'/app/papier.html?thema=piraten'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(250);
+    ok(await p.locator('#vorschau .pp-blatt').count()===16 && /Käpt’n Kringels Schatz/.test(await p.locator('#pp-kurz').innerText()), 'Piraten '+name+': Seite zeigt 16 Blätter');
+    let m=await masse(p);
+    ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Piraten '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
+    const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
+    ok(zeilen.length===6 && /Karte in 7 Fetzen/.test(zeilen[4]) && /Goldtaler/.test(zeilen[5]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[3]), 'Piraten '+name+': „Zum Ausdrucken“ mit sechs Teilen, darunter Fetzen und Goldtaler');
+    const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
+    ok(bild.sw<=bild.iw, 'Piraten '+name+': nichts ragt seitlich heraus (C7)');
+    await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/gelb an/.test(document.querySelector('#vorschau').textContent));
+    ok(/Taler/.test(await p.locator('#pp-druckart').innerText()), 'Piraten '+name+': Satz zur Druckart nennt Fetzen und Taler');
+    await p.click('[data-ort="c"]'); await p.waitForFunction(()=>/Küche/.test(document.querySelector('#vorschau').textContent));
+    m=await masse(p);
+    ok(m.every(x=>x.passt==='ja'), 'Piraten '+name+': Drinnen in Schwarz-Weiß passt jede Karte');
+    await p.evaluate(()=>localStorage.setItem('sj.party.piraten', JSON.stringify({format:1,thema:'piraten',kind:{name:'Mia',alter:5},datum:'2030-06-15',start:'15:00',kinder:6,helfer:2,ort:'draussen',erledigt:{},einkauf:{}})));
+    await p.goto(B+'/app/party.html?thema=piraten'); await p.click('[data-oeffne="basteln"]');
+    const da=await p.waitForSelector('#zd-papier', {timeout:8000}).then(()=>true, ()=>false);
+    ok(da && await p.locator('#zd-papier').getAttribute('href')==='papier.html?thema=piraten', 'Piraten '+name+': Party, „Basteln und drucken“ führt zur Schatzsuche auf Papier');
+    await c.close();
+  }
+  { const [c, p]=await neu({width:1200,height:900});
+    await p.goto(B+'/app/papier.html?thema=piraten'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.emulateMedia({media:'print'});
+    const d=await p.evaluate(()=>{ const mm=96/25.4; return [...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>{ const r=x.getBoundingClientRect(), i=x.querySelector('.pp-inhalt'), l=i && i.lastElementChild; return {b:Math.round(r.width/mm), h:Math.round(r.height/mm), ueber:l ? Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom) : 0}; }); });
+    ok(d.length===16 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Piraten Druck: 16 Blätter A4 hochkant, kein Text läuft über');
+    let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){}
+    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===16 && s.every(x=>x==='595x842'), 'Piraten PDF: 16 Seiten, alle A4 hochkant'); }
     await c.close(); }
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?' ('+errs.slice(0,3).join(' | ')+')':''));

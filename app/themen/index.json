@@ -67,6 +67,7 @@
   {
    "id": "piraten",
    "status": "verfuegbar",
+   "papier": true,
    "titel": "Käpt’n Kringels Schatz",
    "untertitel": "Eine Piraten-Schatzsuche mit Flaschenpost",
    "held": "Käpt’n Kringel",
