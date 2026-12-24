@@ -971,6 +971,7 @@ create table if not exists public.einstellungen (
 insert into public.einstellungen (name, wert) values ('bezahlung', 'aus') on conflict do nothing;
 alter table public.einstellungen enable row level security;
 revoke all on public.einstellungen from anon, authenticated;
+comment on table public.einstellungen is 'Schalter der App (UNICORN-406). „bezahlung“ stellt nur Felix auf „an“.';
 
 create table if not exists public.kaeufe (
   id          uuid primary key default gen_random_uuid(),

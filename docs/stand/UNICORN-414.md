@@ -11,3 +11,6 @@
 - **Bremse:** `tests/datenbank.test.cjs` läuft bei jedem PR (Grundcheck). Regeln in `tests/sql-pruefen.cjs`, gleich wie MAR-167
   im Repo Marketer, dazu: neue Tabelle nur mit Zeilen-Schutz.
 - **Probe nach dem Verbinden:** Die Function `namen` wird einmal neu eingespielt (Version 12), weil sich der Kommentar geändert hat.
+
+**24. Dezember, 12:54 Uhr.** Felix hat das Projekt mit dem Repo verbunden. Probe: `supabase/migrations/*_unicorn_414_probe.sql`
+setzt nur eine Beschreibung an der Tabelle `einstellungen`.
