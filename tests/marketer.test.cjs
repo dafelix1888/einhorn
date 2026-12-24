@@ -10,11 +10,14 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   await p.goto(B+'landing.html?v=b'); await p.waitForTimeout(300);
   ok(await p.locator('main').count()===1 && await p.locator('main[data-variant="a"]').isVisible(), 'Landing: nur noch Fassung a, auch mit ?v=b (MAR-145)');
   ok((await p.request.get(B+'themen/einhorn/hoerprobe.mp3')).ok() && (await p.request.get(B+'planer.html?thema=einhorn')).ok(), 'Hörprobe und Planer erreichbar');
-  await p.locator('main:not([hidden]) .hoer').click(); await p.waitForTimeout(200);
-  ok((await p.evaluate(()=>__ev)).includes('hoerprobe_played'), 'Landing meldet Hörprobe');
+  // UNICORN-411 (MAR-164): der Knopf an Funkel öffnet jetzt den Trailer; ein Tipp schließt das Fenster
+  await p.locator('main:not([hidden]) .hoer').click(); await p.waitForFunction(()=>__ev.includes('trailer_started'),null,{timeout:5000}).catch(()=>{});
+  ok((await p.evaluate(()=>__ev)).includes('trailer_started'), 'Landing meldet trailer_started');
+  await p.locator('.trailer-fenster').click(); await p.waitForTimeout(200); ok(await p.locator('.trailer-fenster').isHidden(), 'Ein Tipp schließt den Trailer');
   await p.waitForTimeout(400); ok(await p.locator('main:not([hidden]) .funkel-buehne').count()===1, 'Funkel steht oben auf der Seite');
-  await p.goto(B+'landing.html?v=a'); await p.waitForTimeout(400); await p.evaluate(()=>{ __ev=[]; }); await p.locator('main:not([hidden]) .funkel-buehne').click(); await p.waitForTimeout(200);
-  ok((await p.evaluate(()=>__ev)).includes('hoerprobe_played'), 'Tipp auf Funkel startet die Hörprobe');
+  await p.goto(B+'landing.html?v=a'); await p.waitForTimeout(400); await p.evaluate(()=>{ __ev=[]; }); await p.locator('main:not([hidden]) .funkel-buehne').click(); await p.waitForFunction(()=>__ev.includes('trailer_started'),null,{timeout:5000}).catch(()=>{});
+  ok((await p.evaluate(()=>__ev)).includes('trailer_started'), 'Tipp auf Funkel startet den Trailer');
+  await p.locator('.trailer-fenster').click(); await p.waitForTimeout(200);
   // Einhorn zeigt seit UNICORN-357 den Trailer (eigene Ereignisse trailer_*); die Hörprobe auf der Startseite prüft ein Thema ohne Trailer
   await p.evaluate(()=>{ __ev=[]; }); const ohne=require('fs').readFileSync(require('path').join(__dirname,'..','app/themen/index.json'),'utf8'), ohneId=JSON.parse(ohne).themen.find(t=>!t.trailer && t.hoerprobe && t.status==='verfuegbar').id;   // UNICORN-401: Piraten hat jetzt einen Trailer
   await p.goto(B+'#/abenteuer/'+ohneId); await p.waitForTimeout(800);

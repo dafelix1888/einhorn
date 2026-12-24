@@ -45,6 +45,13 @@ h2{font-size:22px;margin:40px 0 var(--raum-4)}
 .knopf.cta{padding:12px 28px;line-height:1.45}   /* gleich hoch wie in der App (48 px) */
 .preis{color:var(--leise);font-size:15px;margin:var(--raum-3) 0 0}
 .probe{margin:var(--raum-3) 0 0}
+/* MAR-164: Trailer hochkant über allem (HPM-2 A10), wie in der App */
+.held .kopf-figur .probe .knopf.trailer{white-space:normal;width:max-content;max-width:116px;padding:4px 14px;font-size:14px;line-height:1.15}   /* zwei Zeilen, damit nichts über die Figur ragt */
+@media (max-width:379px){.held .kopf-figur .probe .knopf.trailer{max-width:104px;padding:4px 10px}}
+.trailer-fenster{position:fixed;inset:0;z-index:60;background:var(--buehne);display:grid;place-items:center;cursor:pointer}
+.trailer-fenster[hidden]{display:none}
+.trailer-fenster video{display:block;height:100%;max-height:100dvh;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:var(--buehne)}
+.trailer-fenster .zu-hinweis{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));min-height:44px;padding:0 16px;border-radius:var(--ecke-pille);display:flex;align-items:center;font:600 15px/1 var(--schrift);color:var(--text);background:var(--karte);pointer-events:none}
 .held .vorn{margin-top:var(--raum-3)}   /* MAR-150: Einstieg von vorn als Nebenknopf, nur für Begonnene */
 @media (min-width:860px){.held{--fb:112px}.sub{font-size:18px}}
 @media (max-width:379px){.held{--fb:60px}}   /* schmale Handys (360 px): Hauptknopf bleibt ohne Scrollen sichtbar */
@@ -161,7 +168,7 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 }catch(e){} }();</script>
 <main data-variant="a">
   <header class="held" data-abschnitt="oben">
-    <div class="held-kopf"><h1>Die Einhorn-Schatzsuche für eure Straße</h1><div class="kopf-figur"><span class="rund" aria-hidden="true"></span><img class="funkel-bild" src="themen/einhorn/figuren/funkel.svg" alt="Funkel" width="124" height="124"><div class="probe"><button type="button" class="knopf leer mittel hoer" data-src="themen/einhorn/hoerprobe.mp3" aria-label="Funkel anhören">▶ Anhören</button></div></div></div>
+    <div class="held-kopf"><h1>Die Einhorn-Schatzsuche für eure Straße</h1><div class="kopf-figur"><span class="rund" aria-hidden="true"></span><img class="funkel-bild" src="themen/einhorn/figuren/funkel.svg" alt="Funkel" width="124" height="124"><div class="probe"><button type="button" class="knopf leer mittel hoer trailer" data-trailer="themen/einhorn/trailer.mp4" data-bild="themen/einhorn/trailer.jpg" data-src="themen/einhorn/hoerprobe.mp3" aria-label="Trailer ansehen: Funkel, das Einhorn stellt sich vor, 44 Sekunden">▶ Trailer ansehen</button></div></div></div>
     <p class="sub">Einhorn Funkel vermisst seinen Regenbogen. Die Kinder folgen Hufspuren, lösen Farbrätsel im Zauberspiegel und holen ihn zurück.</p>
     <dl class="steck" data-steckbrief><div data-zeile="fuer"><dt>Für</dt><dd>3 bis 6 Jahre, 3 bis 30 Kinder<small>zum Kindergeburtstag</small></dd></div><div data-zeile="dauer"><dt>Dauer</dt><dd>etwa 50 Minuten, 7 Stationen</dd></div><div data-zeile="aufwand"><dt>Aufwand</dt><dd>etwa 3 Min. planen<br>30 bis 145 Min. vorbereiten<small>am Partytag bis 90 Min. aufbauen</small></dd></div><div data-zeile="kosten"><dt>Kosten</dt><dd>App kostenlos<br>Material 0 bis 163&nbsp;€<small>für 8 Kinder. Kaufen und basteln müsst ihr nichts.</small></dd></div></dl>
     <a class="knopf cta" href="planer.html?thema=einhorn" data-track="cta_clicked" data-hauptknopf>Route für eure Straße planen</a>
@@ -216,10 +223,57 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
     var unten=main.querySelector('.schluss .preis'); if(unten&&text) unten.textContent=text;   // MAR-157: unten dieselbe Zeile wie oben
   })();
   /* weiter:ende */
+  /* trailer:anfang (MAR-164, gebaut mit docs/research/mar-164/trailer_bauen.py) */
+  // Trailer (HPM-2 A10): Nebenknopf „Trailer ansehen“ an der Figur. Hochkant über allem, ein Tipp oder das Ende schließt
+  // ihn, danach hat der Hauptknopf den Fokus. Messen wie in der App (gestartet, 25/50/75 %, zu Ende), mit thema und ort.
+  // Fehlt die Datei, spielt die Hörprobe. Steht noch die Hörprobe, sieht der Schnipsel im Katalog der App nach.
+  (function(){
+    var knopf=main.querySelector('[data-hauptknopf]'); if(!knopf) return;
+    var vorn=knopf.getAttribute('href'), thema=(/[?&]thema=([a-z0-9-]+)/.exec(vorn)||[])[1], app=vorn.replace(/planer\.html.*$/,'');
+    var f=null, v=null, b=null, gemeldet={}, gestartet=false;
+    function melden(n,p){ p=p||{}; p.thema=thema; p.ort='landing'; track(n,p); }
+    function zu(still){
+      if(!f||f.hidden) return; v.pause(); f.hidden=true; document.documentElement.style.overflow='';
+      if(still===true) return;
+      try{ knopf.scrollIntoView({block:'center'}); knopf.focus({preventScroll:true}); }catch(e){}
+    }
+    function bauen(){
+      f=document.createElement('div'); f.className='trailer-fenster'; f.hidden=true; f.tabIndex=-1;
+      f.setAttribute('role','dialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-label','Trailer');
+      f.innerHTML='<video playsinline preload="none"></video><span class="zu-hinweis">Tippen zum Schließen</span>';
+      document.body.appendChild(f); v=f.querySelector('video');
+      f.addEventListener('click',function(){ zu(); });
+      document.addEventListener('keydown',function(e){ if(!f.hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){ e.preventDefault(); zu(); } });
+      v.addEventListener('playing',function(){ if(!gestartet){ gestartet=true; gemeldet={}; melden('trailer_started'); } });   // erst, wenn Bild läuft
+      v.addEventListener('timeupdate',function(){ var d=v.duration; if(!d||!isFinite(d)) return;
+        [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s&&!gemeldet[s]){ gemeldet[s]=true; melden('trailer_progress',{prozent:s}); } }); });
+      v.addEventListener('ended',function(){ melden('trailer_completed'); zu(); });
+      v.addEventListener('error',function(){ zu(true); var h=b&&b.dataset.src; if(h){ var au=b._a||(b._a=new Audio(h)); au.play(); track('hoerprobe_played'); } });
+    }
+    main.addEventListener('click',function(e){
+      var k=e.target.closest('.trailer'); if(!k) return; b=k; gestartet=false; if(!f) bauen();
+      v.setAttribute('aria-label',k.getAttribute('aria-label')||'Trailer'); if(k.dataset.bild) v.poster=k.dataset.bild;
+      if(v.getAttribute('src')!==k.dataset.trailer) v.setAttribute('src',k.dataset.trailer); else v.currentTime=0;
+      f.hidden=false; document.documentElement.style.overflow='hidden';
+      var p=v.play(); if(p&&p['catch']) p['catch'](function(){});
+      try{ f.focus(); }catch(x){}
+    });
+    window.addEventListener('DOMContentLoaded',function(){   // Einhorn: funkel-buehne.js führt den Tipp auf Funkel zum Knopf
+      var bu=main.querySelector('.funkel-buehne'); if(bu&&main.querySelector('.held .trailer')) bu.setAttribute('aria-label','Trailer ansehen'); });
+    var probe=main.querySelector('.held .probe'); if(!probe||probe.querySelector('.trailer')||!window.fetch) return;
+    fetch(app+'themen/index.json').then(function(r){ return r.ok?r.json():null; }).then(function(k){
+      var t=((k&&k.themen)||[]).filter(function(x){ return x.id===thema; })[0], alt=probe.querySelector('button'); if(!t||!t.trailer) return;
+      var n=document.createElement('button'); n.type='button'; n.className='knopf leer mittel hoer trailer'; n.textContent='▶ Trailer ansehen';
+      n.dataset.trailer=app+t.trailer; if(t.trailerBild) n.dataset.bild=app+t.trailerBild; if(t.hoerprobe) n.dataset.src=app+t.hoerprobe;
+      n.setAttribute('aria-label','Trailer ansehen: '+t.held+' stellt sich vor, '+(t.trailerSek||40)+' Sekunden');
+      if(alt) probe.replaceChild(n,alt); else probe.appendChild(n);
+    })['catch'](function(){});
+  })();
+  /* trailer:ende */
   var laeuft=null;   // immer nur eine Figurenstimme
   main.addEventListener('click',function(e){
     var a=e.target.closest('[data-track]'); if(a) track(a.dataset.track,{label:a.textContent.trim(),ziel:a.dataset.ziel||'planer'});
-    var h=e.target.closest('.hoer'); if(h){ var au=h._a||(h._a=new Audio(h.dataset.src)); if(au.paused){au.play();track('hoerprobe_played');} else au.pause(); }
+    var h=e.target.closest('.hoer:not(.trailer)'); if(h){ var au=h._a||(h._a=new Audio(h.dataset.src)); if(au.paused){au.play();track('hoerprobe_played');} else au.pause(); }
     var s=e.target.closest('.stimme'); if(s){
       var st=s._a||(s._a=new Audio(s.dataset.src));
       if(!s._init){ s._init=1; var t=s.textContent;
