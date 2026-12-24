@@ -79,7 +79,7 @@ const seiten=fs.readdirSync(A).filter(f=>f.endsWith('.html'));
 const mit=seiten.filter(f=>/partner\.js/.test(lies(f)));
 ok(mit.sort().join()===eltern.slice().sort().join(), 'partner.js laden nur die Eltern-Seiten Einkauf, Detailseite und Wichtel (nicht: '+seiten.filter(f=>!eltern.includes(f)).length+' andere Seiten wie Spiel, Wichtel-Kinder-Ansicht und Druck)');
 const dateien=d=>fs.existsSync(d) ? fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory() ? dateien(path.join(d,e.name)) : [path.join(d,e.name)]) : [];
-const server=dateien(path.join(A,'..','server')).filter(f=>/\.(ts|js|sql|html|json)$/.test(f));
+const server=['server','supabase'].flatMap(o=>dateien(path.join(A,'..',o))).filter(f=>/\.(ts|js|sql|html|json)$/.test(f));
 ok(server.length>0 && server.every(f=>!/[?&](tag|AssociateTag)=|partner\.js/.test(fs.readFileSync(f,'utf8'))), 'Mails und Server ('+server.length+' Dateien) kennen keine Partner-ID');
 ok(/@media print\{\[data-partner-hinweis\]\{display:none/.test(lies('partner.js')), 'Der Hinweis wird nicht mitgedruckt');
 console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);

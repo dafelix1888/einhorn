@@ -4,7 +4,7 @@
 const fs=require('fs'), path=require('path');
 let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehler++; };
 const ds=fs.readFileSync(path.join(__dirname,'..','app','datenschutz.html'),'utf8');
-const fn=fs.readFileSync(path.join(__dirname,'..','server','functions','namen','index.ts'),'utf8');
+const fn=fs.readFileSync(path.join(__dirname,'..','supabase','functions','namen','index.ts'),'utf8');
 const eleven=(ds.match(/<li><b>ElevenLabs<\/b>[\s\S]*?<\/li>/)||[''])[0];
 ok(/stimm_cache/.test(fn), 'Funktion „namen“ nutzt den gemeinsamen Speicher (sonst diesen Test anpassen)');
 ok(/dauerhaft/.test(eleven) && /gemeinsamen Speicher/.test(eleven), 'Abschnitt ElevenLabs: Aufnahme bleibt dauerhaft im gemeinsamen Speicher');
