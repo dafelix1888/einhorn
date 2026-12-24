@@ -14,3 +14,7 @@ veröffentlicht von `.github/workflows/cloudflare.yml`. Läuft ohne Claude, kost
   mit dem öffentlichen Schlüssel. Gibt nur diese Zahlen heraus.
 - **Zustand:** KV-Speicher `schatzweg-waechter` (Bindung `WAECHTER`, Schlüssel `stand`).
 - **Test:** `tests/waechter.test.cjs` (jeder Fall einmal rot, genau eine Mail, keine zweite, eine bei „wieder gut“).
+
+**24. Dezember, nachmittags (Felix-Chat).** Kein neuer Schlüssel nötig: Den vorhandenen Brevo-Schlüssel gibt der Ablauf
+„Schlüssel weitergeben“ im Repo Marketer an den Worker (MAR-167). Empfänger ist die Adresse aus dem Impressum
+(`IMPRESSUM_EMAIL`), solange es kein eigenes Secret `WAECHTER_MAIL_AN` gibt.
