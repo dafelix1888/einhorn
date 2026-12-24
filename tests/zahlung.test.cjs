@@ -3,10 +3,10 @@
 const fs=require('fs'), path=require('path'), crypto=require('crypto');
 let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehler++; };
 const wurzel=path.join(__dirname,'..');
-const K=require(path.join(wurzel,'server/functions/zahlung/zahlung-kern.js'));
+const K=require(path.join(wurzel,'supabase/functions/zahlung/zahlung-kern.js'));
 const sql=fs.readFileSync(path.join(wurzel,'server/supabase.sql'),'utf8');
-const idx=fs.readFileSync(path.join(wurzel,'server/functions/zahlung/index.ts'),'utf8');
-const kern=fs.readFileSync(path.join(wurzel,'server/functions/zahlung/zahlung-kern.js'),'utf8');
+const idx=fs.readFileSync(path.join(wurzel,'supabase/functions/zahlung/index.ts'),'utf8');
+const kern=fs.readFileSync(path.join(wurzel,'supabase/functions/zahlung/zahlung-kern.js'),'utf8');
 const uuid=()=>crypto.randomUUID();
 const GEHEIM='whsec_nur_fuer_den_test';
 const ELTERN=uuid(), FREMD=uuid(), FELIX=uuid(), PARTY=uuid(), FREMDE_PARTY=uuid();

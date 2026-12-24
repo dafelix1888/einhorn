@@ -38,7 +38,7 @@ if(m){
   // Diese Pfade zählen als „Abläufe“: Merge mit MERGE_TOKEN_EINHORN und Vermerk (ADR-32). Alles andere mergt wie bisher.
   const geschuetzt=['.github/workflows/tests.yml','.github/workflows/neu.yml','.github/CODEOWNERS',
     'tests/alle.cjs','tests/package.json','tests/package-lock.json','tests/playwright.config.cjs'];
-  const frei=['server/supabase.sql','server/functions/pruef-anmeldung/index.ts','app/konto.js','app/wichtel-konto.js','app/datenschutz.html','app/impressum.html',
+  const frei=['server/supabase.sql','supabase/functions/pruef-anmeldung/index.ts','app/konto.js','app/wichtel-konto.js','app/datenschutz.html','app/impressum.html',
     'app/wichtel.html','app/index.html','app/sw.js','tests/wichtel-buch.test.cjs','STATUS.md','app/themen/wichtel/material.json',
     'app/konto.json','xapp/konto.js','docs/.github/x'];
   for(const p of geschuetzt) ok(re.test(p), 'Abläufe (eigener Schlüssel, Vermerk): '+p);

@@ -1,0 +1,20 @@
+# Supabase-Projekt zauberspiegel (UNICORN-414). Supabase liest diesen Ordner nach jedem Merge auf main direkt aus GitHub:
+# neue Dateien aus migrations/ und geänderte Functions von unten. Alles andere (Anmeldung, API) stellt weiter das Dashboard ein,
+# darum steht es hier nicht. Neue Function: Ordner unter functions/ und Abschnitt hier; ohne Abschnitt wird sie nicht eingespielt.
+# verify_jwt = false: Die Functions prüfen selbst, wer fragt (siehe Kopf der jeweiligen index.ts).
+project_id = "zauberspiegel"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[functions.namen]
+verify_jwt = false
+
+[functions.pruef-anmeldung]
+verify_jwt = false
+
+[functions.zahlung]
+verify_jwt = false

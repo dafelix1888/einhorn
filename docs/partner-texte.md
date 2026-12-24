@@ -33,5 +33,5 @@ Einige Links zu Amazon sind Partnerlinks (Amazon-Partnerprogramm der Amazon Euro
 
 ## Wo keine Partnerlinks stehen dürfen
 
-Kinder-Ansichten (`spiel.html`, `wichtel-kind.html`), Druck (`druck.html`, Druckvorlagen, PDFs) und Mails (`server/functions`).
+Kinder-Ansichten (`spiel.html`, `wichtel-kind.html`), Druck (`druck.html`, Druckvorlagen, PDFs) und Mails (`supabase/functions`).
 Diese Seiten laden `partner.js` nicht, ihre Amazon-Links bleiben ohne ID. Der Test prüft das.

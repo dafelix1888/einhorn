@@ -4,7 +4,7 @@ const fs=require('fs'), path=require('path'), { execFileSync }=require('child_pr
 const R=path.join(__dirname,'..');
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const wf=fs.readFileSync(path.join(R,'.github/workflows/generalprobe.yml'),'utf8');
-const fn=fs.readFileSync(path.join(R,'server/functions/pruef-anmeldung/index.ts'),'utf8');
+const fn=fs.readFileSync(path.join(R,'supabase/functions/pruef-anmeldung/index.ts'),'utf8');
 const sk=fs.readFileSync(path.join(__dirname,'generalprobe/wichtel.cjs'),'utf8');
 ok(/id-token:\s*write/.test(wf), 'Workflow darf einen Ausweis holen (id-token: write)');
 ok(fn.includes("'/.github/workflows/generalprobe.yml@refs/heads/main'"), 'Edge Function nimmt nur diesen Workflow auf main');

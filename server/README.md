@@ -1,5 +1,17 @@
 # Server: Supabase einrichten
 
+> **Seit UNICORN-414:** Datenbank-Änderungen und Functions spielt Supabase nach dem Merge selbst ein, aus `supabase/migrations/` und `supabase/functions/`. Die Schritte unten braucht nur, wer ein neues, leeres Projekt anlegt. Regeln: gleich unter „Ändern“.
+
+## Ändern (UNICORN-414)
+
+- Datenbank-Änderung: neue Datei `supabase/migrations/<JJJJMMTTHHMMSS>_<name>.sql` (Zeit in UTC, neuer als die letzte). Dieselben Zeilen auch in `server/supabase.sql` nachtragen: Das ist der Gesamtstand, Tests lesen ihn. Vorhandene Dateien in `supabase/migrations` nie ändern oder löschen.
+- Function: Ordner in `supabase/functions/` und Abschnitt in `supabase/config.toml`.
+- Nach dem Merge spielt Supabase beides selbst ein, sobald Felix das Projekt `zauberspiegel` einmal mit dem Repo verbunden hat (UNICORN-414). Danach kein Handgriff mehr. Nachsehen: `select version, name from supabase_migrations.schema_migrations order by 1 desc limit 3`. Fehlt die Datei, fehlt die Verbindung noch oder das Einspielen ist gescheitert; der Haken von Supabase am Commit auf main zeigt es.
+- Vorher prüfen: `node tests/sql-pruefen.cjs <datei>`. „hält an“ (löscht Daten, schaltet Schutz ab, Tabelle ohne Zeilen-Schutz): erst anders lösen. Geht das nicht, Felix im Ticket fragen. Die Zeile `-- Ja von Felix: UNICORN-<n>` kommt erst in die Datei, wenn sein Ja im Ticket steht.
+- Schlüssel nur bei einem neuen Dienst erbitten, sonst den vorhandenen weitergeben (MAR-167).
+
+## Neu einrichten
+
 Stand: Projekt `zauberspiegel` (Frankfurt, `fsqnzmwuojngopffcxso`) ist angelegt, Schritte 1, 2 und 5 sind erledigt. Offen sind nur die Schritte 3 und 4 im Dashboard.
 
 Damit Eltern ihre Party geschützt speichern und teilen können. Ohne diese Schritte läuft die App wie bisher (Daten stecken im Link).
