@@ -1,6 +1,6 @@
 # Die Spur der Keksdiebe: Figurenblatt (UNICORN-397)
 
-Vorlage für alle Bilder der Detektiv-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/detektiv/drehbuch-skizze.md`. Stand 23. Dezember: Figurenblatt und zwei Vorlagen sind erzeugt und warten auf die Abnahme. Im Spiel stehen weiter die gezeichneten Platzhalter, Detektiv steht auf „bald“.
+Vorlage für alle Bilder der Detektiv-Schatzsuche. Jedes Bild setzt diesen Stil und diese Figuren voraus. Quelle der Figuren: `docs/detektiv/drehbuch-skizze.md`. Stand 24. Dezember: Alle 21 Bilder sind erzeugt und im Spiel eingebaut, Detektiv steht weiter auf „bald“.
 
 ## Stil für alle Bilder
 
@@ -123,6 +123,15 @@ Bleiben gezeichnet: `muetze` (Team-Foto, ohne Grund, das Gesicht bleibt frei), `
 **Beschreibung Vorlage B (so an das Modell):**
 
 > Character sheet for a children's picture book, three original animal characters in a row on a plain warm cream background, all three look friendly, innocent and a little surprised. Left: a plump soft grey cat with a white chest, round green eyes and long whiskers, sitting upright and happily holding a small silver fish in its paws. Middle: a black and white magpie with a long tail and a shiny blue-black sheen on its wings, proudly holding a sparkling golden button in its beak. Right: a small round light-green snail with two short feelers, kind dark eyes and a gentle smile, carrying a round light-brown shell with one clear dark-brown spiral line. The snail is much smaller than the cat. Warm watercolour with coloured pencil, soft edges, thin brown outlines, simple round shapes, warm light, gentle and funny. Full bodies visible, evenly spaced, large in the centre, square 1:1 composition. Plain picture without any writing.
+
+### Stand 24. Dezember, Lauf 12:43-3302d7: 21 Bilder erzeugt und eingebaut
+
+- **Abnahme:** Strategist (24.12., Lauf 09:28-7fcf4b): keine Abnahme nötig (Handbuch `abnahme`), Rahmen 10.500 Punkte.
+- **Kosten:** 15 Bilder mit Vorlage zu 609 und 6 ohne zu 406 Punkten, zusammen 11.571. Diesmal wurde der volle Schätzpreis abgebucht, nicht die Hälfte wie bei Dino und Piraten. Damit liegt der Lauf 1.071 Punkte über dem Rahmen. Keine Korrektur.
+- **Vorlagen:** Vorlage A für Kommissarin und Schnuffel, Vorlage B für die Verdächtigen, `abdruck` für `schnecke`, `welle` und `herz` (alle drei gleich groß zugeschnitten).
+- **Freigestellt:** `keks` für die Dose, dazu die Figuren. Weil `tour.json` auf `figuren/kruemel.svg` und `figuren/schnuffel.svg` zeigt, steckt das freigestellte Bild als WebP in diesen SVG-Dateien.
+- **Gezeichnet bleiben:** `muetze`, `schloss` und das rote Kreuz in `keiner`. `drinnen.svg` ist ein eigenes Zimmer mit Keksdose. `cover.webp` ist Vorlage A, verkleinert.
+- **Kleine Abweichungen:** Neben Samtpfote liegen ein paar goldene Münzen. Der Faden liegt in zwei Bögen. Im freigestellten Bild der Kommissarin ist das Glas der Lupe durchsichtig.
 
 ## Was es nicht gibt
 
