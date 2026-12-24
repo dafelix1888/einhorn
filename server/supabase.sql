@@ -1,6 +1,7 @@
 -- Zauberspiegel: Datenbank für gespeicherte Partys und geschützte Links.
--- Einmal im Supabase-Projekt ausführen: Dashboard → SQL Editor → einfügen → Run.
--- Kann gefahrlos noch einmal ausgeführt werden.
+-- Gesamtstand zum Nachlesen und für die Tests. Eingespielt wird nicht mehr diese Datei: Jede Änderung kommt als neue Datei in
+-- supabase/migrations/ und geht nach dem Merge von selbst in die Datenbank (UNICORN-414). Dieselben Zeilen hier nachtragen.
+-- Nur für ein neues, leeres Projekt: Dashboard → SQL Editor → einfügen → Run. Kann gefahrlos noch einmal ausgeführt werden.
 --
 -- Prinzip:
 --  * Eltern, die feiern, melden sich per E-Mail-Code an. Nur sie sehen und ändern ihre Partys (Row Level Security).

@@ -90,9 +90,9 @@ const G = { voice_id: 'cgSgspJ2msm6clMCkdW9', modell: 'eleven_multilingual_v2', 
   ok(K.stimme({ modell: 'kaputt!' }, G) === null && K.stimme({ einstellungen: { stability: 9 } }, G) === null && K.stimme({}, { ...G, voice_id: 'x' }) === null, 'Namen: kaputte Angaben = keine Stimme (keine Credits)');
   const st = K.stilleMp3(300);
   ok(st.length === 208 * 12 && st[0] === 0xFF && st[1] === 0xFB && st[208] === 0xFF, 'Namen: Stille als MP3-Rahmen (12 × 26 ms)');
-  const srv = lies('server/functions/namen/index.ts');
+  const srv = lies('supabase/functions/namen/index.ts');
   ok(/K\.stimme\(v, grund\)/.test(srv) && /K\.stilleMp3\(stimme\.stille\)/.test(srv), 'Function: Stimme aus den Daten, Stille vorweg');
-  ok(lies('app/namen-kern.js') === lies('server/functions/namen/namen-kern.js'), 'Kern für App und Function gleich');
+  ok(lies('app/namen-kern.js') === lies('supabase/functions/namen/namen-kern.js'), 'Kern für App und Function gleich');
   for (const t of ['einhorn', 'piraten', 'dino', 'ritter']) {
     const v = JSON.parse(lies('app/themen/' + t + '/tour.json')).namenSaetze;
     const s = K.stimme(v, v.stimme ? { ...G, voice_id: v.stimme } : G);

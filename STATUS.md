@@ -23,7 +23,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Spiel auf dem Tablet | `app/spiel.html` (`GERAET_FORMEN`), `bewegung.js`, `erzaehler.js`, `ohne-netz.js` |
 | Auf Papier, Drucken | `app/papier.html`, `papier-kern.js`, `druck.html`, `zum-drucken.js` |
 | Wichtel | `app/wichtel*.html`, `wichtel-kern.js`, `wichtel-konto.js`, `wichtel-laden.js` |
-| Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (von Hand einspielen), `server/functions` |
+| Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
 | Recht | `app/datenschutz.html`, `app/impressum.html`, `recht.js` (Änderung: LEG-Ticket) |
 | Stimmen und Klänge | `stimmen/` (ElevenLabs, `erzeugen.mjs`, `regie-*.json`, `rollen-*.json`, `toene.py`), Pakete in `stimmen/pakete` |
 | Worker und Hosting | `worker/`, `wrangler.jsonc`, `_headers`, `_redirects` |

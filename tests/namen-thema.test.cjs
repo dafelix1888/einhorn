@@ -12,13 +12,13 @@ const K=globalThis.NamenKern;
 const ein=JSON.parse(lies('app/themen/einhorn/tour.json')), pir=JSON.parse(lies('app/themen/piraten/tour.json'));
 
 // 1. Server
-const srv=lies('server/functions/namen/index.ts');
+const srv=lies('supabase/functions/namen/index.ts');
 ok(/function stimmeFuer\(/.test(srv), 'Server: Stimme je Thema (stimmeFuer)');
 ok(!/K\.schluessel\(STIMME/.test(srv) && /K\.schluessel\(stimme,/.test(srv), 'Server: Speicher-Schlüssel mit der Stimme des Themas');
 ok(/sprechen\(x\.sprechen, key, stimme\)/.test(srv) && /\$\{stimme\.voice_id\}/.test(srv), 'Server: ElevenLabs mit der Stimme des Themas');
 ok(/thema === 'einhorn' \? STIMME : null/.test(srv), 'Server: Einhorn ohne Angabe bleibt Funkel, andere Themen ohne Stimme: keine Sätze');
 ok(/nicht eingerichtet/.test(srv.split('stimmeFuer(p.thema')[1]||''), 'Server: ohne Stimme Antwort „nicht eingerichtet“');
-ok(lies('app/namen-kern.js')===lies('server/functions/namen/namen-kern.js'), 'Kern für App und Server gleich');
+ok(lies('app/namen-kern.js')===lies('supabase/functions/namen/namen-kern.js'), 'Kern für App und Server gleich');
 
 // 2. Vorlagen beider Themen
 ok(K.vorlagenOk(ein.namenSaetze) && typeof ein.namenSaetze.wer==='string' && /Funkel/.test(ein.namenSaetze.wer), 'Einhorn: Vorlagen gültig, „wer“ beschreibt Funkel');

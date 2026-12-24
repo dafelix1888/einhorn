@@ -6,6 +6,7 @@
 wrangler.jsonc
 *.md
 server
+/supabase
 worker
 stimmen/*.mjs
 stimmen/rollen.json

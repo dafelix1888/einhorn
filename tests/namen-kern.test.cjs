@@ -8,7 +8,7 @@ const tour=JSON.parse(fs.readFileSync(path.join(wurzel,'app/themen/einhorn/tour.
 const STIMME={voice_id:'v', modell:'m', einstellungen:{a:1}, vorweg:'<p> '};
 
 (async()=>{
-  ok(fs.readFileSync(path.join(wurzel,'app/namen-kern.js'),'utf8')===fs.readFileSync(path.join(wurzel,'server/functions/namen/namen-kern.js'),'utf8'), 'Kopie für die Edge Function ist gleich');
+  ok(fs.readFileSync(path.join(wurzel,'app/namen-kern.js'),'utf8')===fs.readFileSync(path.join(wurzel,'supabase/functions/namen/namen-kern.js'),'utf8'), 'Kopie für die Edge Function ist gleich');
 
   // Vorlagen (UNICORN-50)
   ok(K.vorlagenOk(V), 'tour.json: namenSaetze gültig');

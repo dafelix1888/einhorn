@@ -1,5 +1,5 @@
 // Namens-Sätze: gemeinsamer Kern für die App (namen.js) und die Edge Function „namen“ (UNICORN-49/50/51, ADR-28).
-// Kopie liegt in server/functions/namen/namen-kern.js und muss gleich bleiben (Test namen-kern.test.cjs).
+// Kopie liegt in supabase/functions/namen/namen-kern.js und muss gleich bleiben (Test namen-kern.test.cjs).
 //
 //  * Vorlagen kommen aus tour.json (namenSaetze): je Stelle 2–3 Varianten, nur {name} als Variable,
 //    das Alter als eigener Satz mit {alter}. So hängt der Ton eines Namens-Satzes nur am Namen.

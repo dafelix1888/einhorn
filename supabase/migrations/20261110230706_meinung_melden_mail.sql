@@ -1,0 +1,2 @@
+-- Schon in der Datenbank, wird nie wieder ausgeführt. Der Inhalt steht in server/supabase.sql.
+-- Die Datei muss bleiben: Fehlt sie, bricht Supabase das Einspielen ab (UNICORN-414).
