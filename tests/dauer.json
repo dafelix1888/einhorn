@@ -56,6 +56,7 @@
   "hinweise-probe.test.cjs": 22,
   "ideen-kopf.test.cjs": 1,
   "karte-worker.test.cjs": 36,
+  "kauf.test.cjs": 25,
   "kinder-30.test.cjs": 1,
   "klickwege.test.cjs": 69,
   "konto-held.test.cjs": 8,
@@ -179,6 +180,7 @@
   "wichtel-vorlesen.test.cjs": 74,
   "wichtel-weg.test.cjs": 3,
   "wolke.test.cjs": 5,
+  "zahlung.test.cjs": 1,
   "zum-drucken.test.cjs": 2,
   "zustand.test.cjs": 7
 }

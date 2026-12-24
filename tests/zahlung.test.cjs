@@ -1,0 +1,173 @@
+// Bezahlung Server (UNICORN-406, Bauplan docs/bezahlung.md): Function `zahlung` mit nachgestellten Meldungen des
+// Anbieters und eigenem Prüfschlüssel. Kein Konto beim Anbieter, keine Kosten, läuft ohne Browser.
+const fs=require('fs'), path=require('path'), crypto=require('crypto');
+let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehler++; };
+const wurzel=path.join(__dirname,'..');
+const K=require(path.join(wurzel,'server/functions/zahlung/zahlung-kern.js'));
+const sql=fs.readFileSync(path.join(wurzel,'server/supabase.sql'),'utf8');
+const idx=fs.readFileSync(path.join(wurzel,'server/functions/zahlung/index.ts'),'utf8');
+const kern=fs.readFileSync(path.join(wurzel,'server/functions/zahlung/zahlung-kern.js'),'utf8');
+const uuid=()=>crypto.randomUUID();
+const GEHEIM='whsec_nur_fuer_den_test';
+const ELTERN=uuid(), FREMD=uuid(), FELIX=uuid(), PARTY=uuid(), FREMDE_PARTY=uuid();
+
+// Nachgebaute Umgebung: Datenbank im Speicher, Kasse und Marketer zeichnen nur auf
+function welt(o={}){
+  const db={
+    einstellung:{wert:o.schalter||'aus', test_konten:o.test_konten||[]},
+    produkte:{druck_pdf:{id:'druck_pdf', betrag:o.betrag===undefined?990:o.betrag, waehrung:'eur', aktiv:o.aktiv!==false},
+              paket_post:{id:'paket_post', betrag:null, waehrung:'eur', aktiv:false}},
+    parties:{[PARTY]:{id:PARTY, owner:ELTERN, thema:'piraten'}, [FREMDE_PARTY]:{id:FREMDE_PARTY, owner:FREMD, thema:'einhorn'}},
+    kaeufe:{},
+  };
+  const log={kasse:[], track:[], fehler:[]};
+  const u={
+    webhookGeheim:GEHEIM, anbieterTest:o.anbieterTest!==false,
+    async nutzer(jwt){ return {eltern:ELTERN, fremd:FREMD, felix:FELIX}[jwt]||null; },
+    async einstellung(){ return db.einstellung; },
+    async produkte(){ return Object.values(db.produkte); },
+    async produkt(id){ return db.produkte[id]||null; },
+    async party(id){ return db.parties[id]||null; },
+    async kauf(id){ return db.kaeufe[id]||null; },
+    async kaufNachBeleg(b){ return Object.values(db.kaeufe).find(k=>k.beleg===b)||null; },
+    async kaufBezahlt(p,pr){ return Object.values(db.kaeufe).find(k=>k.party_id===p&&k.produkt===pr&&k.status==='bezahlt')||null; },
+    async kaufAnlegen(z){ const k={id:uuid(), ...z}; db.kaeufe[k.id]=k; return k; },
+    async kaufAendern(id,f){ Object.assign(db.kaeufe[id],f); },
+    async kasse(k){ if(o.kasseKaputt) throw new Error('weg'); log.kasse.push(k); return {id:'cs_test_'+log.kasse.length, url:'https://checkout.example/'+log.kasse.length}; },
+    async track(name,p){ log.track.push({name,p}); return o.track||200; },
+    async download(pfad){ return 'https://speicher.example/'+pfad+'?gilt=600'; },
+    async fehler(m){ log.fehler.push(m); },
+  };
+  return {db, log, u};
+}
+const anfrage=(body, jwt)=>({roh:JSON.stringify(body), kopf:n=>n==='authorization'&&jwt?'Bearer '+jwt:null});
+const JETZT=Date.parse('2027-03-01T10:00:00Z');
+async function meldung(u, ev, o={}){
+  const roh=JSON.stringify(ev);
+  const sig=o.sig!==undefined ? o.sig : await K.signieren(roh, o.geheim||GEHEIM, o.zeit||JETZT);
+  return K.bearbeiten({von:'stripe', roh, kopf:n=>n==='stripe-signature'?sig:null, jetzt:JETZT}, u);
+}
+const bezahlt=(kauf, o={})=>({type:'checkout.session.completed', livemode:!!o.live,
+  data:{object:{id:'cs_'+(o.n||1), payment_status:'paid', payment_intent:o.pi||'pi_1', amount_total:kauf.betrag, metadata:{kauf_id:kauf.id}}}});
+const erstattet=(pi, o={})=>({type:'charge.refunded', livemode:!!o.live, data:{object:{id:'ch_1', payment_intent:pi, amount_refunded:990, refunds:{data:[{id:'re_1'}]}}}});
+const kaufe=(u, body={}, jwt='eltern')=>K.bearbeiten(anfrage({aktion:'kasse', produkt:'druck_pdf', party_id:PARTY, checkout_id:uuid(), widerruf_ok:true, ...body}, jwt), u);
+
+(async()=>{
+  // SQL: Tabellen und Regeln wie im Bauplan, Schalter aus, kein Preis
+  ok(/create table if not exists public\.produkte/.test(sql) && /create table if not exists public\.einstellungen/.test(sql) && /create table if not exists public\.kaeufe/.test(sql), 'SQL: Tabellen produkte, einstellungen, kaeufe');
+  ok(/insert into public\.einstellungen \(name, wert\) values \('bezahlung', 'aus'\)/.test(sql), 'SQL: Schalter bezahlung steht auf aus');
+  ok(/insert into public\.produkte \(id\) values \('druck_pdf'\), \('paket_post'\)/.test(sql), 'SQL: Produkte ohne Betrag angelegt');
+  ok(/alter table public\.kaeufe enable row level security/.test(sql) && /for select to authenticated using \(owner = auth\.uid\(\)\)/.test(sql), 'SQL: Käufe nur für den Besitzer lesbar');
+  ok(/revoke all on public\.kaeufe from anon, authenticated;\s*grant select on public\.kaeufe to authenticated;/.test(sql), 'SQL: Nutzer dürfen Käufe nicht schreiben');
+  ok(/revoke all on public\.einstellungen from anon, authenticated;/.test(sql), 'SQL: Einstellungen (Testkonten) nicht öffentlich');
+  ok(/beleg\s+text unique/.test(sql), 'SQL: beleg eindeutig (doppelte Meldungen)');
+  ok(!/\b(990|1999|2490)\b/.test(kern+idx) && !/insert into public\.produkte[^;]*\d{3,}/.test(sql), 'Kein Preis im Code');
+  ok(!/sk_(test|live)_[A-Za-z0-9]{6,}|whsec_[A-Za-z0-9]{6,}/.test(idx+kern+sql), 'Keine Schlüssel im Repo');
+  ok(/Deno\.env\.get\('STRIPE_WEBHOOK_SECRET'\)/.test(idx) && /Deno\.env\.get\('MARKETER_SERVER_KEY'\)/.test(idx), 'Function: Secrets nur aus der Umgebung');
+  ok(/'x-marketer-server-key': key/.test(idx) && !/Origin['"]?\s*:/.test(idx.split('async track')[1].split('async download')[0]), 'Function: Marketer mit server_key, ohne Origin');
+
+  // Schalter aus (Vorgabe): stand sagt aus, Kasse 403, auch für Felix
+  let w=welt();
+  let a=await K.bearbeiten(anfrage({aktion:'stand'}), w.u);
+  ok(a.status===200 && JSON.stringify(a.daten)==='{"bezahlung":"aus"}', 'Schalter aus: stand → {"bezahlung":"aus"}');
+  a=await kaufe(w.u);
+  ok(a.status===403 && w.log.kasse.length===0 && Object.keys(w.db.kaeufe).length===0, 'Schalter aus: Kasse 403, nichts angelegt');
+  a=await kaufe(w.u, {}, 'felix');
+  ok(a.status===403, 'Schalter aus: auch Felix kann nicht kaufen');
+
+  // Schalter test: nur Testkonten
+  w=welt({schalter:'test', test_konten:[FELIX]});
+  a=await K.bearbeiten(anfrage({aktion:'stand'}, 'eltern'), w.u);
+  ok(JSON.stringify(a.daten)==='{"bezahlung":"aus"}', 'Schalter test: andere Eltern sehen aus');
+  a=await K.bearbeiten(anfrage({aktion:'stand'}, 'felix'), w.u);
+  ok(a.daten.bezahlung==='test' && a.daten.produkte.length===1 && a.daten.produkte[0].id==='druck_pdf', 'Schalter test: Felix sieht nur verkäufliche Produkte');
+  ok((await kaufe(w.u)).status===403, 'Schalter test: andere Eltern 403');
+
+  // Schalter an
+  w=welt({schalter:'an'});
+  ok((await kaufe(w.u, {}, null)).status===401, 'Kasse ohne Anmeldung: 401');
+  ok((await kaufe(w.u, {party_id:FREMDE_PARTY})).status===404 && w.log.kasse.length===0, 'Fremde Party: 404, keine Kasse');
+  ok((await kaufe(w.u, {party_id:uuid()})).status===404, 'Unbekannte Party: 404');
+  ok((await kaufe(w.u, {widerruf_ok:false})).status===400, 'Druck-PDF ohne Häkchen zum Widerruf: 400');
+  ok((await kaufe(w.u, {produkt:'paket_post'})).status===403, 'Produkt nicht aktiv: 403');
+  ok((await kaufe(w.u, {checkout_id:'abc'})).status===400, 'checkout_id keine UUID: 400');
+  a=await kaufe(w.u, {betrag:1, waehrung:'usd'});
+  const kauf=Object.values(w.db.kaeufe)[0];
+  ok(a.status===200 && a.daten.url && w.log.kasse.length===1, 'Kasse geöffnet: Link zum Anbieter');
+  ok(kauf.betrag===990 && w.log.kasse[0].betrag===990 && w.log.kasse[0].waehrung==='eur', 'Betrag nie aus dem Browser (1 Cent und usd ignoriert)');
+  ok(kauf.status==='offen' && kauf.owner===ELTERN && kauf.thema==='piraten' && kauf.sitzung==='cs_test_1' && kauf.testmodus===true, 'Kauf offen angelegt, Sitzung gemerkt');
+  ok(!('name' in kauf) && !('email' in kauf) && !('adresse' in kauf), 'Keine Namen, Mail oder Adresse im Kauf');
+
+  // Webhook: Signatur
+  a=await meldung(w.u, bezahlt(kauf), {geheim:'whsec_falsch'});
+  ok(a.status===400 && kauf.status==='offen', 'Signatur mit falschem Schlüssel: 400, nichts geändert');
+  a=await meldung(w.u, bezahlt(kauf), {sig:''});
+  ok(a.status===400, 'Ohne Signatur: 400');
+  a=await meldung(w.u, bezahlt(kauf), {zeit:JETZT-10*60*1000});
+  ok(a.status===400, 'Alte Meldung (10 Minuten): 400');
+  { const roh=JSON.stringify(bezahlt(kauf)), sig=await K.signieren(roh, GEHEIM, JETZT);
+    a=await K.bearbeiten({von:'stripe', roh:roh.replace('"paid"','"paid" '), kopf:()=>sig, jetzt:JETZT}, w.u);
+    ok(a.status===400, 'Veränderte Meldung: 400'); }
+  ok((await K.bearbeiten({von:'stripe', roh:'{}', kopf:()=>'t=1,v1=00', jetzt:JETZT}, {...w.u, webhookGeheim:''})).status===400, 'Ohne Webhook-Schlüssel: 400');
+
+  // Webhook: Testmodus bezahlt → frei, nichts an Marketer
+  a=await meldung(w.u, bezahlt(kauf));
+  ok(a.status===200 && kauf.status==='bezahlt' && kauf.beleg==='pi_1' && kauf.bezahlt && kauf.testmodus===true, 'Signatur richtig: bezahlt, beleg gesetzt');
+  ok(w.log.track.length===0, 'Testmodus: kein purchase an Marketer');
+  a=await meldung(w.u, bezahlt(kauf));
+  ok(a.status===200 && a.daten.doppelt && kauf.status==='bezahlt', 'Gleiche Meldung zweimal: 200, nichts doppelt');
+  ok((await kaufe(w.u)).status===409, 'Schon gekauft: 409');
+
+  // Download
+  a=await K.bearbeiten(anfrage({aktion:'download', kauf_id:kauf.id}, 'eltern'), w.u);
+  ok(a.status===200 && /piraten\.pdf/.test(a.daten.url), 'Download nach dem Kauf: Link auf das PDF der Schatzsuche');
+  ok((await K.bearbeiten(anfrage({aktion:'download', kauf_id:kauf.id}, 'fremd'), w.u)).status===404, 'Download fremder Kauf: 404');
+  ok((await K.bearbeiten(anfrage({aktion:'download', kauf_id:kauf.id}), w.u)).status===401, 'Download ohne Anmeldung: 401');
+
+  // Erstattung
+  a=await meldung(w.u, erstattet('pi_1'));
+  ok(a.status===200 && kauf.status==='erstattet' && kauf.erstattet, 'Erstattung: Kauf erstattet');
+  ok((await K.bearbeiten(anfrage({aktion:'download', kauf_id:kauf.id}, 'eltern'), w.u)).status===403, 'Nach Erstattung: Download gesperrt');
+  a=await meldung(w.u, erstattet('pi_1'));
+  ok(a.status===200 && a.daten.doppelt, 'Erstattung zweimal: 200, nichts doppelt');
+  ok(w.log.track.length===0, 'Testmodus: kein refund an Marketer');
+  ok((await meldung(w.u, {type:'customer.created', data:{object:{}}})).status===200, 'Andere Meldung: 200, nichts tun');
+
+  // Echter Kauf (livemode): purchase und refund an Marketer
+  w=welt({schalter:'an', anbieterTest:false});
+  await kaufe(w.u); const k2=Object.values(w.db.kaeufe)[0];
+  ok(k2.testmodus===false, 'Schalter an mit echtem Schlüssel: kein Testmodus');
+  a=await meldung(w.u, bezahlt(k2, {live:true, pi:'pi_9'}));
+  const p=w.log.track[0];
+  ok(a.status===200 && p && p.name==='purchase' && p.p.betrag===990 && p.p.waehrung==='EUR' && p.p.anbieter==='stripe' && p.p.beleg==='pi_9' && p.p.checkout_id===k2.checkout_id && p.p.produkt==='druck_pdf', 'Echter Kauf: purchase mit Feldern aus MAR-61');
+  ok(Object.keys(p.p).sort().join()==='anbieter,beleg,betrag,checkout_id,produkt,waehrung', 'purchase ohne Mail, Namen, Party-Daten');
+  await meldung(w.u, bezahlt(k2, {live:true, pi:'pi_9'}));
+  ok(w.log.track.length===1, 'Doppelte Meldung: purchase nur einmal');
+  a=await meldung(w.u, erstattet('pi_9', {live:true}));
+  ok(a.status===200 && w.log.track[1] && w.log.track[1].name==='refund' && w.log.track[1].p.beleg==='re_1' && w.log.track[1].p.betrag===990, 'Echte Erstattung: refund an Marketer');
+
+  // Marketer nicht erreichbar: 500, Kauf bleibt offen, Anbieter wiederholt
+  w=welt({schalter:'an', anbieterTest:false, track:503});
+  await kaufe(w.u); const k3=Object.values(w.db.kaeufe)[0];
+  a=await meldung(w.u, bezahlt(k3, {live:true}));
+  ok(a.status===500 && k3.status==='offen', 'Marketer weg: 500, Kauf bleibt offen (Anbieter wiederholt)');
+  // Marketer lehnt ab (400): Fehler melden, Kauf trotzdem frei
+  w=welt({schalter:'an', anbieterTest:false, track:400});
+  await kaufe(w.u); const k4=Object.values(w.db.kaeufe)[0];
+  a=await meldung(w.u, bezahlt(k4, {live:true}));
+  ok(a.status===200 && k4.status==='bezahlt' && w.log.fehler.length===1, 'Marketer 400: Kauf frei, Fehler gemeldet');
+
+  // Kasse abgebrochen und Kasse nicht erreichbar
+  w=welt({schalter:'an'});
+  await kaufe(w.u); const k5=Object.values(w.db.kaeufe)[0];
+  await meldung(w.u, {type:'checkout.session.expired', data:{object:{id:'cs_x', metadata:{kauf_id:k5.id}}}});
+  ok(k5.status==='abgebrochen', 'Kasse abgelaufen: abgebrochen');
+  w=welt({schalter:'an', kasseKaputt:true});
+  a=await kaufe(w.u);
+  ok(a.status===503 && Object.values(w.db.kaeufe)[0].status==='abgebrochen', 'Kasse nicht erreichbar: 503, Kauf abgebrochen');
+  w=welt({schalter:'an', betrag:null});
+  ok((await kaufe(w.u)).status===403, 'Produkt ohne Betrag: 403 (Preis erst nach STRAT-8)');
+
+  console.log(fehler ? '\n'+fehler+' Fehler' : '\nAlles grün');
+  process.exit(fehler?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });

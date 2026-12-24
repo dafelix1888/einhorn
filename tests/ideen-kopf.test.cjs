@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const B=(process.env.BASIS||'http://localhost:8765');
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const seiten=fs.readdirSync(path.join(__dirname,'..','ideen')).filter(n=>n.endsWith('.html')).sort();
-ok(seiten.length===9, seiten.length+' Ideen-Seiten');
+ok(seiten.length===12, seiten.length+' Ideen-Seiten (UNICORN-409)');
 (async()=>{
   const b=await chromium.launch();
   const c=await b.newContext({viewport:{width:320,height:700}});

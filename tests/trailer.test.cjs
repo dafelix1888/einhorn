@@ -25,6 +25,8 @@ for(const id of buecher){
   const da=bilderVon(id), b=buch.bilder||[];
   ok(b.length===4 && b.every(x=>da.includes(x)), id+': Tafel 2 hat vier Bilder aus themen/'+id+'/bilder.js ('+b.join(', ')+')');
 }
+// „vorn“ bleibt durchsichtig, auch wenn basis.css html[data-thema] einfärbt; sonst deckt die Leiste Bild und Figur zu (UNICORN-401)
+ok(/html,body,html\[data-thema\]\{[^}]*background:transparent/.test(R('stimmen/trailer-tafel.html')), 'Tafel: Schicht „vorn“ ist bei jedem Thema durchsichtig');
 const WEGE=['Ganz digital','Alles selbst machen','Gemischt','Alles kaufen','Auf Papier'];
 for(const t of mit){
   const id=t.id, mp4=W('app/'+t.trailer), info=J('app/themen/'+id+'/trailer.json'), d=daten(id);
@@ -80,8 +82,7 @@ for(const t of mit){
       const x=await p.evaluate(()=>{ const cs=getComputedStyle(document.documentElement), pics=[...document.querySelectorAll('.pics [data-bild]')];
         return {thema:document.documentElement.getAttribute('data-thema'), akzent:cs.getPropertyValue('--akzent').trim(), bg:cs.getPropertyValue('--bg').trim(),
           bogen:document.querySelectorAll('.bogen').length, schmuck:document.querySelectorAll('.schmuckleiste').length, bilder:pics.map(d=>d.dataset.bild), voll:pics.every(d=>d.querySelector('svg')),
-          figur:[...document.images].every(i=>i.complete && i.naturalWidth>0),
-          durchsichtig:[document.documentElement, document.body].every(e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)')}; });
+          figur:[...document.images].every(i=>i.complete && i.naturalWidth>0)}; });
       await p.close(); return Object.assign(x, {geladen, fehler});
     }
     const e1=await tafel('einhorn', 1), e2=await tafel('einhorn', 2);
@@ -90,10 +91,12 @@ for(const t of mit){
       const t1=await tafel(id, 1), t2=await tafel(id, 2), t6=await tafel(id, 6), alle=[t1, t2, t6], buch=J('stimmen/trailer/'+id+'.json');
       ok(alle.every(x=>x.thema===id && x.akzent!==e1.akzent && x.bg!==e1.bg), id+': Farbwelt des Themas, kein Einhorn-Lila ('+t1.akzent+' auf '+t1.bg+')');
       ok(alle.every(x=>!x.bogen), id+': kein Regenbogen-Bogen');
-      ok(alle.every(x=>x.durchsichtig), id+': Seite ohne eigenen Grund, sonst deckt die Schicht „vorn“ Bild und Figur zu (UNICORN-403)');
       ok(t1.schmuck===1 && t6.schmuck===1, id+': Schmuckform in der Leiste auf Tafel 1 und 6');
       ok(JSON.stringify(t2.bilder)===JSON.stringify(buch.bilder) && t2.voll && !t2.bilder.some(x=>EINHORN_BILDER.includes(x)), id+': Tafel 2 mit eigenen Bildern ('+t2.bilder.join(', ')+')');
       ok(alle.every(x=>!x.geladen.some(u=>/themen\/einhorn\//.test(u)) && x.figur), id+': lädt nichts vom Einhorn, Figur ist da');
+      { const p=await c.newPage(); await p.addInitScript(d=>{ window.TRAILER=d; }, daten(id)); await p.goto(T+'?tafel=1&schicht=vorn'); await p.waitForLoadState('networkidle');
+        const hg=await p.evaluate(()=>[document.documentElement, document.body].map(e=>getComputedStyle(e).backgroundColor)); await p.close();
+        ok(hg.every(x=>x==='rgba(0, 0, 0, 0)'), id+': Schicht „vorn“ ist durchsichtig, verdeckt Titel und Bilder nicht ('+hg.join(', ')+')'); }
       ok(alle.every(x=>!x.fehler.length), id+': Tafeln ohne Skriptfehler'+(alle.find(x=>x.fehler.length)?' · '+alle.find(x=>x.fehler.length).fehler[0]:''));
     }
     await c.close();
@@ -142,9 +145,10 @@ for(const t of mit){
     const fokus=await p.evaluate(()=>{ const a=document.activeElement; return a && a.matches('.aktion a.gross'); });
     ok(fokus, 'Nach dem Schließen hat der Hauptknopf des Abenteuers den Fokus');
     // Thema ohne Trailer behält die Hörprobe
-    await p.goto(B+'#/abenteuer/piraten'); await p.waitForTimeout(500);
-    const pir=await p.locator('#probe').getAttribute('aria-label').catch(()=>null);
-    ok(pir==='Hörprobe abspielen', 'Piraten (ohne Trailer): Hörprobe bleibt');
+    const ohne=katalog.find(t=>!t.trailer && t.hoerprobe && t.status==='verfuegbar');   // UNICORN-401: Piraten hat jetzt einen Trailer
+    if(ohne){ await p.goto(B+'#/abenteuer/'+ohne.id); await p.waitForTimeout(500);
+      const pir=await p.locator('#probe').getAttribute('aria-label').catch(()=>null);
+      ok(pir==='Hörprobe abspielen', ohne.id+' (ohne Trailer): Hörprobe bleibt'); }
     ok(!fehler.length, 'Seite des Abenteuers ohne Skriptfehler'+(fehler.length?' · '+fehler[0]:''));
     await c.close();
   }

@@ -943,3 +943,59 @@ begin
 end $$;
 
 -- =====================================================================================================
+-- Bezahlung (UNICORN-406, Bauplan docs/bezahlung.md). Schalter steht auf „aus“: Familien sehen nichts.
+-- Kein Preis im Repo: Beträge trägt Felix nach STRAT-8 in `produkte` ein. Auf „an“ schaltet nur Felix.
+-- Geschrieben wird nur von der Edge Function `zahlung` (service_role).
+
+create table if not exists public.produkte (
+  id        text primary key check (id ~ '^[a-z0-9_]{1,40}$'),
+  betrag    integer check (betrag is null or betrag >= 299),  -- Cent, Mindestpreis 2,99 € (STRAT-8)
+  waehrung  text not null default 'eur',
+  aktiv     boolean not null default false,                   -- Schalter je Produkt
+  anbieter_preis text                                         -- Preis-Kennung beim Anbieter (price_…), kein Geheimnis
+);
+insert into public.produkte (id) values ('druck_pdf'), ('paket_post') on conflict do nothing;
+alter table public.produkte enable row level security;
+drop policy if exists "Produkte lesen" on public.produkte;
+create policy "Produkte lesen" on public.produkte for select to anon, authenticated using (true);
+revoke all on public.produkte from anon, authenticated;
+grant select on public.produkte to anon, authenticated;
+
+create table if not exists public.einstellungen (
+  name        text primary key,
+  wert        text not null,
+  test_konten uuid[] not null default '{}',                   -- bei wert = 'test': nur diese Konten sehen den Kauf
+  constraint einstellungen_bezahlung check (name <> 'bezahlung' or wert in ('aus','test','an'))
+);
+insert into public.einstellungen (name, wert) values ('bezahlung', 'aus') on conflict do nothing;
+alter table public.einstellungen enable row level security;
+revoke all on public.einstellungen from anon, authenticated;
+
+create table if not exists public.kaeufe (
+  id          uuid primary key default gen_random_uuid(),
+  party_id    uuid references public.parties(id) on delete set null,   -- Belege bleiben 10 Jahre (§ 147 AO, LEG-16)
+  owner       uuid not null references auth.users(id) on delete cascade,
+  produkt     text not null references public.produkte(id),
+  thema       text check (thema is null or thema ~ '^[a-z0-9-]{1,40}$'),  -- für das feste PDF je Schatzsuche
+  betrag      integer not null,          -- Cent, vom Server aus produkte übernommen
+  waehrung    text not null default 'eur',
+  anbieter    text not null default 'stripe',
+  checkout_id uuid not null,             -- vom Browser (MAR-61), auch an den Anbieter
+  sitzung     text unique,               -- Kennung der Kasse beim Anbieter (cs_…)
+  beleg       text unique,               -- Kennung der Zahlung beim Anbieter (pi_…), Schutz gegen doppelte Webhooks
+  status      text not null default 'offen' check (status in ('offen','bezahlt','erstattet','abgebrochen')),
+  testmodus   boolean not null default true,
+  erstellt    timestamptz not null default now(),
+  bezahlt     timestamptz,
+  erstattet   timestamptz
+);
+create index if not exists kaeufe_owner on public.kaeufe(owner);
+create index if not exists kaeufe_party on public.kaeufe(party_id, produkt);
+alter table public.kaeufe enable row level security;
+drop policy if exists "eigene Käufe" on public.kaeufe;
+create policy "eigene Käufe" on public.kaeufe for select to authenticated using (owner = auth.uid());
+revoke all on public.kaeufe from anon, authenticated;
+grant select on public.kaeufe to authenticated;
+
+-- Druckpaket als PDF: privater Speicher, Links nur über die Function (10 Minuten gültig)
+insert into storage.buckets (id, name, public) values ('druck', 'druck', false) on conflict (id) do nothing;
