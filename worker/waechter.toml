@@ -1,0 +1,23 @@
+# Wächter (UNICORN-413): prüft jede Stunde Seite, Rollen, Posts und Verbrauch, ohne Claude (siehe waechter.js).
+# Bereitgestellt von .github/workflows/cloudflare.yml. Kostenlos: Zeitplan und KV-Speicher im bestehenden Konto.
+# Secrets (nur über GitHub-Secrets, nie hier): BREVO_API_KEY, WAECHTER_MAIL_AN.
+name = "schatzweg-waechter"
+main = "waechter.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+# Zeiten in UTC. :07 alles prüfen, :12 nur die Seiten noch einmal, wenn um :07 etwas nicht antwortete (PBIM-65).
+[triggers]
+crons = ["7 * * * *", "12 * * * *"]
+
+[observability]
+enabled = true
+
+[[kv_namespaces]]
+binding = "WAECHTER"
+id = "d07a5c7b1820404b940b344139a90134"
+
+[vars]
+# Supabase-Projekt marketer, öffentlicher Schlüssel (kein Secret). Er darf nur public.waechter_stand() lesen (server/waechter.sql).
+SUPABASE_URL = "https://efdjomgubucdnvgtuqmp.supabase.co"
+SUPABASE_KEY = "sb_publishable_yXeOAQx8hXIGUmIcXntY9A_zIDGSMmw"
