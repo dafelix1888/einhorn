@@ -1,0 +1,63 @@
+{
+ "hinweis": "Drehbuch Trailer Ritter (UNICORN-403, HPM-16 Fassung 2). Sätze: Drache Dodo, eine Aufnahme ElevenLabs mit Mortimer (eleven_v4, Regie-Marken in „regie“), 23.12.2026, 383 Punkte. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/ritter.mp3 (Wortzeiten von ElevenLabs, mit Pausen gemessen). Angezeigt werden nur die „saetze“, nie die Regie. Pausen etwas kürzer als beim Einhorn, damit der Trailer unter 45 s bleibt (Aufnahme 43,4 s).",
+ "figur": "themen/ritter/figuren/dodo.webp",
+ "bilder": [
+  "graben",
+  "kruemel",
+  "kessel",
+  "feuer"
+ ],
+ "stimme": {
+  "datei": "stimmen/trailer/ritter.mp3",
+  "voice_id": "oxnbzdXqVokeUrUyaExS",
+  "name": "Mortimer",
+  "modell": "eleven_v4"
+ },
+ "titel": "Der Drache ohne Feuer",
+ "tafeln": [
+  "Dodo kann kein Feuer mehr spucken!",
+  "Das Ziel: Mutproben bestehen und den Feuer-Trank brauen",
+  "Dodo spricht und führt. Lesen müssen die Kinder nicht."
+ ],
+ "hauptknopf": "Route für eure Straße planen",
+ "saetze": [
+  "Hallo, ich bin Dodo, der Drache! Ich kann kein Feuer mehr spucken. Es kommt nur noch: Pfff.",
+  "Eure Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für meinen Feuer-Trank und finden heraus, was mir wirklich fehlt.",
+  "Das Tablet wird zum Zauberbuch. Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht.",
+  "Für euch Große: drei Minuten planen, eine gute halbe Stunde vorbereiten, und am Partytag baut ihr vorher auf.",
+  "Ihr entscheidet: mit Tablet oder auf Papier. Das Material ganz digital, selbst gemacht, gekauft oder gemischt.",
+  "Probiert es aus, vorerst kostenlos und ohne Konto. Auf zur Burg!"
+ ],
+ "zeiten": [
+  [
+   0.05,
+   7.45
+  ],
+  [
+   8.3,
+   15.5
+  ],
+  [
+   16.4,
+   23.75
+  ],
+  [
+   24.35,
+   31.2
+  ],
+  [
+   31.72,
+   38.42
+  ],
+  [
+   38.78,
+   43.36
+  ]
+ ],
+ "regie": "[cheerfully] Hallo, ich bin Dodo, der Drache! [sadly] Ich kann kein Feuer mehr spucken. [sighs] Es kommt nur noch: Pfff. [pause] [excited] Eure Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für meinen Feuer-Trank und finden heraus, was mir wirklich fehlt. [pause] [mysteriously] Das Tablet wird zum Zauberbuch. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] Für euch Große: drei Minuten planen, eine gute halbe Stunde vorbereiten, und am Partytag baut ihr vorher auf. [pause] Ihr entscheidet: mit Tablet oder auf Papier. Das Material ganz digital, selbst gemacht, gekauft oder gemischt. [pause] [cheerfully] Probiert es aus, vorerst kostenlos und ohne Konto. [shouts] Auf zur Burg!",
+ "pausen": {
+  "vor": 0.2,
+  "nach": 0.3,
+  "schluss": 1.6
+ }
+}

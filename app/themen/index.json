@@ -218,7 +218,10 @@
    "preis": "Vorerst kostenlos",
    "tour": "themen/ritter/tour.json",
    "hoerprobe": "themen/ritter/hoerprobe.mp3",
-   "hoerprobeSek": 16
+   "hoerprobeSek": 16,
+   "trailer": "themen/ritter/trailer.mp4",
+   "trailerBild": "themen/ritter/trailer.jpg",
+   "trailerSek": 45
   }
  ]
 }

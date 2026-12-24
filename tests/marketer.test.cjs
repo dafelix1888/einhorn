@@ -19,10 +19,15 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   ok((await p.evaluate(()=>__ev)).includes('trailer_started'), 'Tipp auf Funkel startet den Trailer');
   await p.locator('.trailer-fenster').click(); await p.waitForTimeout(200);
   // Einhorn zeigt seit UNICORN-357 den Trailer (eigene Ereignisse trailer_*); die Hörprobe auf der Startseite prüft ein Thema ohne Trailer
-  await p.evaluate(()=>{ __ev=[]; }); const ohne=require('fs').readFileSync(require('path').join(__dirname,'..','app/themen/index.json'),'utf8'), ohneId=JSON.parse(ohne).themen.find(t=>!t.trailer && t.hoerprobe && t.status==='verfuegbar').id;   // UNICORN-401: Piraten hat jetzt einen Trailer
+  // UNICORN-403: Seit dem Ritter hat jedes verfügbare Thema mit Hörprobe einen Trailer. Der Test nimmt einem davon im Katalog den Trailer weg, damit die Hörprobe weiter geprüft wird.
+  const kat=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'..','app/themen/index.json'),'utf8')), ohneT=kat.themen.find(t=>t.hoerprobe && t.status==='verfuegbar' && t.id!=='einhorn');
+  ['trailer','trailerBild','trailerSek'].forEach(k=>delete ohneT[k]); const ohneId=ohneT.id;
+  await p.route(/\/themen\/index\.json(\?.*)?$/, r=>r.fulfill({contentType:'application/json', body:JSON.stringify(kat)}));
+  await p.evaluate(()=>{ __ev=[]; });
   await p.goto(B+'#/abenteuer/'+ohneId); await p.waitForTimeout(800);
   await p.locator('#probe:visible,[data-probe]:visible').first().click(); await p.waitForTimeout(500);
-  ok((await p.evaluate(()=>__ev)).includes('hoerprobe_played'), 'Startseite meldet hoerprobe_played');
+  ok((await p.evaluate(()=>__ev)).includes('hoerprobe_played'), 'Startseite meldet hoerprobe_played ('+ohneId+' ohne Trailer)');
+  await p.unroute(/\/themen\/index\.json(\?.*)?$/);
   await p.evaluate(()=>{ localStorage.removeItem('sj.party.einhorn'); __ev=[]; Party.speichern({format:1,thema:'einhorn',kind:{name:'X',alter:5}}); Party.speichern(Party.lesen('einhorn')); });
   ok((await p.evaluate(()=>__ev)).filter(x=>x==='party_created').length===1, 'party_created genau einmal');
   const qc=await b.newContext(); await qc.route('https://efdjomgubucdnvgtuqmp.supabase.co/**', r=>r.abort()); const q=await qc.newPage(); const e2=[]; q.on('pageerror',e=>e2.push(e.message));
