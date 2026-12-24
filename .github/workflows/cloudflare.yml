@@ -85,7 +85,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          WAECHTER_MAIL_AN: ${{ secrets.WAECHTER_MAIL_AN }}
+          WAECHTER_MAIL_AN: ${{ secrets.WAECHTER_MAIL_AN || secrets.IMPRESSUM_EMAIL }}   # ohne eigenes Secret an die Adresse aus dem Impressum
         run: |
           W="npx --yes wrangler@4.158.0"
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || export CLOUDFLARE_ACCOUNT_ID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
@@ -93,6 +93,7 @@ jobs:
           $W deploy --config worker/karte.toml
           $W deploy --config worker/umleitung.toml
           # Wächter (UNICORN-413): Mail-Schlüssel und Empfänger nur aus GitHub-Secrets
+          # Den Mail-Schlüssel setzt sonst der Ablauf „Schlüssel weitergeben“ im Repo Marketer (MAR-167), kein zweiter Schlüssel nötig.
           $W deploy --config worker/waechter.toml
           if [ -n "$BREVO_API_KEY" ]; then printf '%s' "$BREVO_API_KEY" | $W secret put BREVO_API_KEY --config worker/waechter.toml; fi
           if [ -n "$WAECHTER_MAIL_AN" ]; then printf '%s' "$WAECHTER_MAIL_AN" | $W secret put WAECHTER_MAIL_AN --config worker/waechter.toml; fi

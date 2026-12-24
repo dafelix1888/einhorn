@@ -2,7 +2,7 @@
 # Läuft nach jeder Veröffentlichung, einmal am Tag und von Hand (Actions → Generalprobe → Run workflow).
 # Ergebnis je Schritt (grün/rot/offen) steht in der Zusammenfassung des Laufs und im Anhang „generalprobe“.
 # Anmeldung ohne Postfach und ohne Schlüssel: GitHub stellt dem Lauf einen Ausweis aus (id-token), die
-# Edge Function „pruef-anmeldung“ gibt dafür einen Code für das feste Testkonto (server/functions/pruef-anmeldung).
+# Edge Function „pruef-anmeldung“ gibt dafür einen Code für das feste Testkonto (supabase/functions/pruef-anmeldung).
 name: Generalprobe
 on:
   workflow_dispatch:
