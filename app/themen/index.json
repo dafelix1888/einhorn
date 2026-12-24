@@ -168,7 +168,7 @@
    ],
    "minuten": 55,
    "stationen": 7,
-   "cover": "themen/bald/detektiv.svg",
+   "cover": "themen/detektiv/cover.webp",
    "farbe": "#B45309",
    "heldBild": "themen/detektiv/figuren/kruemel.svg"
   },
