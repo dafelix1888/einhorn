@@ -23,3 +23,5 @@
   noch so und führt nur noch zur Seite. Das Feedback bleibt ein Fenster (`meinung`, `wo: 'bereich'` unverändert, Server-Wert).
 - Tests: `gaeste.test.cjs` (zwei Partys, „Link teilen“, „⋯“, 390 px), `konto.test.cjs`, `abmelden.test.cjs`, `entwurf.test.cjs`,
   `fremde-party.test.cjs`, `kopf.test.cjs`, `meinung.test.cjs`, `erinnerung-nach-party.test.cjs`.
+
+- Datenschutz, Absatz „Mail am Morgen nach der Party“: „Mein Bereich“ durch „Einstellungen“ ersetzt (Lauf 21:13-ddeb24).
