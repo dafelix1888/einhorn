@@ -4,8 +4,8 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 (async()=>{
   const speicher=new Map();
   globalThis.caches={default:{
-    match:async k=>{ const v=speicher.get(k.url); return v ? new Response(v.text, {headers:v.headers}) : undefined; },
-    put:async (k,r)=>{ speicher.set(k.url, {text:await r.text(), headers:Object.fromEntries(r.headers)}); } }};
+    match:async k=>{ const v=speicher.get(k.url); return v ? new Response(v.roh, {headers:v.headers}) : undefined; },
+    put:async (k,r)=>{ const roh=Buffer.from(await r.arrayBuffer()); speicher.set(k.url, {text:roh.toString('utf8'), roh, headers:Object.fromEntries(r.headers)}); } }};
   let aufrufe=[], dienst='gut', abgebrochen=0, overpassZaehler=0, pp='aus', ofm='aus';
   // Postpass-Antwort: zwei Wege mit gemeinsamem Punkt, eine Bank, ein Zebrastreifen, ein Park
   const PP={type:'FeatureCollection', features:[
@@ -109,6 +109,16 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   const g=wege[0].geometry[0]; ok(Math.abs(g.lat-53.55)<0.05 && Math.abs(g.lon-9.99)<0.05, 'Kachel-Koordinaten landen am richtigen Ort ('+g.lat.toFixed(4)+', '+g.lon.toFixed(4)+')');
   let alt=[...speicher.values()].find(v=>v.headers['x-quelle']==='openfreemap');
   ok(alt && alt.headers['x-frisch']==='86400', 'OpenFreeMap-Antwort gilt nur 1 Tag');
+
+  // Kachel für die gedruckte Schatzkarte (UNICORN-434): unverändert durchreichen, 30 Tage merken, nur Zoom 14 und nur für die App
+  ofm='gut'; speicher.clear(); aufrufe=[]; ARGS.ofm=0;
+  r=await anfrage('/kachel/14/8646/5294'); let kb=Buffer.from(await r.arrayBuffer()); await Promise.all(warten);
+  ok(r.status===200 && kb.equals(MVT) && r.headers.get('X-Karte')==='dienst' && r.headers.get('Access-Control-Allow-Origin')==='https://dafelix1888.github.io' && aufrufe.some(a=>/planet\/x\/14\/8646\/5294\.pbf Schatzweg/.test(a)), 'Kachel: kommt unverändert von OpenFreeMap, mit eigenem Namen angemeldet');
+  r=await anfrage('/kachel/14/8646/5294'); kb=Buffer.from(await r.arrayBuffer());
+  ok(kb.equals(MVT) && r.headers.get('X-Karte')==='cache' && ARGS.ofm===1, 'Kachel: beim zweiten Mal aus dem Speicher, Byte für Byte gleich');
+  ok((await anfrage('/kachel/14/8646/5294', {}, 'https://fremd.example')).status===403, 'Kachel: fremde Herkunft 403');
+  ok([400,404].includes((await anfrage('/kachel/15/1/1')).status) && [400,404].includes((await anfrage('/kachel/14/99999/1')).status), 'Kachel: andere Zoomstufe oder Nummer wird abgelehnt');
+  ofm='aus'; speicher.clear(); ok((await anfrage('/kachel/14/8646/5295')).status===502, 'Kachel: Dienst weg, klare Fehlermeldung statt leerer Kachel');
 
   // alles aus: Fehler, der Planer fragt dann selbst
   ofm='aus'; speicher.clear();

@@ -51,16 +51,10 @@
   "start": "Start",
   "ziel": "Ziel",
   "heimweg": "Gepunktet: der Heimweg",
-  "stil": {
-   "grund": {
-    "farbe": "#FBF1D9",
-    "sw": ""
-   },
-   "rahmen": "#B4823F",
-   "weg": "#C9A46A",
-   "spur": "#7A4B1E",
-   "tritt": "fuss"
-  }
+  "welt": "see",
+  "figur": {"datei": "themen/piraten/figuren/kringel.webp", "b": 64, "h": 66, "buendig": true},
+  "begleiter": [{"datei": "themen/piraten/karte/papagei.webp", "b": 15, "h": 25}, {"datei": "themen/piraten/karte/moewe.webp", "b": 20, "h": 21.5}],
+  "stationen": {"6": {"titel": "Psst, ganz leise!", "geheim": true}, "7": {"titel": "Der letzte Ort", "geheim": true}}
  },
  "fetzen": {
   "name": "Karte in 7 Fetzen und Blatt zum Zusammenlegen",
@@ -72,7 +66,7 @@
    2
   ],
   "bild": {
-   "svg": "<svg viewBox='0 0 210 297' role='img' aria-label='Schatzkarte mit Insel, Weg und X'><rect x='8' y='8' width='194' height='281' rx='6' fill='var(--pergament)' stroke='var(--rand)' stroke-width='1.6'/><g fill='none' stroke='var(--meer)' stroke-width='1.2' stroke-linecap='round'><path d='M18 30 q5 -4 10 0 t10 0'/><path d='M160 40 q5 -4 10 0 t10 0'/><path d='M20 240 q5 -4 10 0 t10 0'/><path d='M170 150 q5 -4 10 0 t10 0'/><path d='M150 270 q5 -4 10 0 t10 0'/><path d='M60 22 q5 -4 10 0 t10 0'/></g><path d='M40 60 C70 30 140 36 168 62 C192 86 184 130 176 160 C170 200 186 236 160 262 C130 286 70 280 44 256 C22 234 34 196 30 160 C26 120 18 86 40 60Z' fill='var(--sand)' stroke='var(--rand)' stroke-width='1.4'/><g stroke='var(--holz)' stroke-width='2.4' stroke-linecap='round' fill='none'><path d='M62 92 q-2 -16 4 -28'/><path d='M150 210 q2 -14 -2 -26'/></g><g fill='var(--palme)'><path d='M66 64 q-14 -4 -20 6 q10 -2 20 -6Z'/><path d='M66 64 q12 -8 20 0 q-10 0 -20 0Z'/><path d='M66 64 q-4 -12 4 -18 q0 10 -4 18Z'/><path d='M148 184 q-14 -4 -20 6 q10 -2 20 -6Z'/><path d='M148 184 q12 -8 20 0 q-10 0 -20 0Z'/><path d='M148 184 q-4 -12 4 -18 q0 10 -4 18Z'/></g><g fill='var(--fels)' stroke='var(--fels-rand)' stroke-width='1'><path d='M118 122 l8 -10 l8 4 l4 10 z'/><path d='M132 128 l6 -7 l7 3 l2 6 z'/></g><g fill='var(--palme)' opacity='.85'><circle cx='58' cy='170' r='7'/><circle cx='68' cy='176' r='6'/><circle cx='52' cy='180' r='5'/></g><path d='M44 40 C70 50 80 74 96 84 S140 70 150 96 S100 140 70 140 S40 176 60 200 S110 214 120 236 S150 262 166 252' fill='none' stroke='var(--holz)' stroke-width='2.2' stroke-dasharray='5 4' stroke-linecap='round'/><path d='M164 242 L180 258 M180 242 L164 258' stroke='var(--ink-x)' stroke-width='4.5' stroke-linecap='round'/><g transform='translate(176 32)'><circle r='12' fill='#fff' stroke='var(--rand)' stroke-width='1.2'/><path d='M0 -10 L3 0 L0 10 L-3 0Z' fill='var(--ink)'/><path d='M0 -10 L3 0 L-3 0Z' fill='var(--ink-x)'/></g></svg>"
+   "insel": true
   },
   "zusammen": {
    "titel": "Hier wird die Karte wieder ganz",

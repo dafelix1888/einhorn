@@ -1,7 +1,7 @@
 // Schatzsuche auf Papier (UNICORN-349): die Einhorn-Schatzsuche ohne Tablet, alles zum Ausdrucken.
 // Ohne Browser: jede Station hat eine Papier-Fassung, alle Verweise auf tour.json gehen auf, auf Papier steht kein
 // Tablet-Wort und kein gekauftes Ding, Bilder und Lösungen sind dieselben wie im Spiel, jeder Bogen kommt genau einmal vor,
-// die Schatzkarte passt aufs Blatt und nennt keine Straßen.
+// die Schatzkarte passt aufs Blatt. Schatzkarte in A3 mit der echten Umgebung: tests/schatzkarte.test.cjs (UNICORN-434).
 // Mit Browser (Handy und Tablet quer): 16 Blätter, nichts läuft über, Schrift beim Vorlesen mindestens 12 pt,
 // „Drucken“ je Teil, Wahl draußen/drinnen und Farbe/Schwarz-Weiß, Regeln C4 und C7, alles auf A4 hochkant im PDF,
 // Größen für einen Druckpartner (A3, A5, A6) mit ?format=partner.
@@ -9,7 +9,7 @@
 // Ritter (UNICORN-367): sechs Zutaten zum Ausschneiden, Kessel-Blatt zum Auflegen, Goldtaler.
 const fs=require('fs'), path=require('path');
 const W=path.join(__dirname,'..'), APP=path.join(W,'app');
-const PK=require('../app/papier-kern.js');
+const PK=require('../app/papier-kern.js'), SK=require('../app/schatzkarte-kern.js'), SW=require('../app/schatzkarte-welten.js');
 const B=(process.env.BASIS||'http://localhost:8765');
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const lies=n=>fs.readFileSync(path.join(APP,n),'utf8'), json=n=>JSON.parse(lies(n));
@@ -88,27 +88,29 @@ const alles=draussen.map(b=>b.html).join(''), ids=[...alles.matchAll(/\sid="([\w
 ok(new Set(ids).size===ids.length && [...alles.matchAll(/url\(#([\w-]+)\)/g)].every(m=>ids.includes(m[1])), 'Namen in den Bildern (Muster der Kuh, Schrift am Bogen) sind auf der Seite eindeutig');
 
 // ---------- Schatzkarte ----------
-const F=PK.FELD;
+const F=SK.FELD;
 const plan=(pkt, mehr)=>Object.assign({format:1, thema:'einhorn', variante:'a', stationen:pkt.map((p,i)=>({lat:p[0], lng:p[1], name:'Geheimweg '+(i+1)}))}, mehr||{});
 const breit=[[53.5500,10.0000],[53.5502,10.0015],[53.5506,10.0031],[53.5501,10.0046],[53.5507,10.0060],[53.5503,10.0075],[53.5508,10.0090]];
 const hoch=breit.map(p=>[53.55+(p[1]-10)*0.6, 10+(p[0]-53.55)*1.6]);
-const imFeld=w=>w.stationen.concat(w.weg).every(p=>p[0]>=F.x && p[0]<=F.x+F.b && p[1]>=F.y && p[1]<=F.y+F.h);
-const abstand=w=>Math.min(...w.stationen.flatMap((a,i)=>w.stationen.slice(i+1).map(b=>Math.hypot(a[0]-b[0], a[1]-b[1]))));
-const wb=PK.weg(plan(breit), F, N), wh=PK.weg(plan(hoch), F, N);
+const imFeld=w=>w.stationen.concat(w.weg).every(p=>p[0]>=F.x-.1 && p[0]<=F.x+F.b+.1 && p[1]>=F.y-.1 && p[1]<=F.y+F.h+.1);
+const wb=SK.lage(plan(breit), N), wh=SK.lage(plan(hoch), N);
 ok(wb && wb.stationen.length===N && imFeld(wb) && wb.nord===0, 'Route quer: '+N+' Stationen im Feld, Norden oben');
-ok(wh && imFeld(wh) && wh.nord===-90 && wh.gedreht, 'Route hochkant: gedreht, damit sie größer aufs Blatt passt (Norden links)');
-const eng=PK.weg(plan(breit.map((p,i)=>i<3 ? [53.55, 10+i*0.00002] : p)), F, N);
-ok(eng && abstand(eng)>=12 && imFeld(eng), 'Stationen dicht beieinander: die Zahlen decken sich nicht ('+(eng?Math.round(abstand(eng)*10)/10:'-')+' mm)');
-ok(PK.weg(null, F, N)===null && PK.weg(plan(breit.slice(0,3)), F, N)===null && PK.weg(plan(breit.map(()=>[53.55,10])), F, N)===null && PK.weg(plan(breit.map((p,i)=>i===2?[NaN,10]:p)), F, N)===null,
+ok(wh && imFeld(wh) && wh.nord===-90 && wh.s>wb.s*.6, 'Route hochkant: gedreht, damit sie größer aufs Blatt passt (Norden links)');
+// Mitte der Zahlen auf der fertigen Karte (Medaillons), in Millimetern
+const halte=h=>[...h.matchAll(/<g class="pp-halt" data-nr="\d+"><ellipse cx="([\d.]+)" cy="([\d.]+)"/g)].map(m=>[+m[1]-1.4, +m[2]-2]);
+const abstand=w=>Math.min(...w.flatMap((a,i)=>w.slice(i+1).map(b=>Math.hypot(a[0]-b[0], a[1]-b[1]))));
+const eng=halte(blaetter({ort:'a', plan:plan(breit.map((p,i)=>i<3 ? [53.55, 10+i*0.00002] : p))}).find(b=>b.teil==='schatzkarte').html);
+ok(eng.length===N && abstand(eng)>=14, 'Stationen dicht beieinander: die Zahlen decken sich nicht ('+Math.round(abstand(eng)*10)/10+' mm auf A3)');
+ok(SK.lage(null, N)===null && SK.lage(plan(breit.slice(0,3)), N)===null && SK.lage(plan(breit.map(()=>[53.55,10])), N)===null && SK.lage(plan(breit.map((p,i)=>i===2?[NaN,10]:p)), N)===null,
   'Keine Route, zu wenige Stationen, alles auf einem Fleck oder kaputte Koordinate: Musterkarte');
-const mu=PK.muster(F, N);
-ok(mu.stationen.length===N && imFeld(mu) && abstand(mu)>=20, 'Musterkarte: '+N+' Halte im Feld, mit Abstand');
+const mu=halte(draussen.find(b=>b.teil==='schatzkarte').html);
+ok(mu.length===N && abstand(mu)>=20, 'Musterkarte: '+N+' Halte im Feld, mit Abstand');
 const mitRoute=blaetter({ort:'a', plan:plan(breit, {route:breit.flatMap((p,i)=>i ? [[breit[i-1][0], p[1]], p] : [p])})}).find(b=>b.teil==='schatzkarte');
 const ohneRoute=draussen.find(b=>b.teil==='schatzkarte'), innen=blaetter({ort:'c', plan:plan(breit)}).find(b=>b.teil==='schatzkarte');
 ok(mitRoute.art==='route' && (mitRoute.html.match(/class="pp-halt"/g)||[]).length===N && /class="pp-nord"/.test(mitRoute.html) && /class="pp-massstab"/.test(mitRoute.html) && !/class="pp-zeile"/.test(mitRoute.html), 'Karte mit Route: '+N+' Halte, Norden, Maßstab, keine freien Zeilen');
 ok(!/Geheimweg/.test(mitRoute.html), 'Karte mit Route nennt keine Namen aus dem Planer (keine Straßen)');
-{ const nord=(mitRoute.html.match(/class="pp-nord" transform="translate\(([\d.]+) ([\d.]+)\)/)||[]).slice(1).map(Number), halte=[...mitRoute.html.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="6\.2"/g)].map(m=>[+m[1], +m[2]]);
-  ok(nord.length===2 && halte.length===N && halte.every(h=>Math.hypot(h[0]-nord[0], h[1]-nord[1])>=14), 'Karte mit Route: Der Nordpfeil steht in einer freien Ecke, nicht auf einer Station'); }
+{ const nord=(mitRoute.html.match(/class="pp-nord" transform="translate\(([\d.]+) ([\d.]+)\)/)||[]).slice(1).map(Number), h=halte(mitRoute.html);
+  ok(nord.length===2 && h.length===N && h.every(x=>Math.hypot(x[0]-nord[0], x[1]-nord[1])>=30), 'Karte mit Route: Der Kompass steht frei, nicht auf einer Station'); }
 ok(ohneRoute.art==='muster' && (ohneRoute.html.match(/class="pp-zeile"/g)||[]).length===N && !/class="pp-nord"/.test(ohneRoute.html), 'Ohne Route: Musterkarte mit '+N+' Zeilen zum Eintragen');
 ok(innen.art==='muster' && /Küche/.test(innen.html), 'Drinnen: Musterkarte mit Räumen, auch wenn eine Route gespeichert ist');
 ok((ohneRoute.html.match(/class="pp-huf"/g)||[]).length>20 && (ohneRoute.html.match(/class="pp-pfote"/g)||[]).length>5, 'Auf der Karte: Hufspuren und daneben kleine Pfoten');
@@ -170,10 +172,10 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
 { const e=PK.klartext(pDr[0].html), esw=PK.klartext(pBlaetter({ort:'a', sw:true})[0].html), m=pPapier.erwachsene.minuten;
   ok(m && +m.sw>+m.farbe && e.includes('etwa '+m.farbe+' Minuten') && esw.includes('etwa '+m.sw+' Minuten'), 'Piraten: Zeit fürs Vorbereiten je Druckart (F6: '+(m&&m.farbe)+' und '+(m&&m.sw)+' Minuten)'); }
 { const k=pDr.find(b=>b.teil==='schatzkarte'), kr=pBlaetter({ort:'a', plan:plan(breit)}).find(b=>b.teil==='schatzkarte');
-  ok(k.art==='muster' && (k.html.match(/class="pp-fuss-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && k.html.includes(pPapier.karte.stil.rahmen), 'Piraten: Schatzkarte mit Fußspuren und Rahmen in Piraten-Farben');
+  ok(k.art==='muster' && (k.html.match(/class="pp-fuss-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && pPapier.karte.welt==='see' && k.html.includes(SW.holen('see').banner), 'Piraten: Seekarte mit Fußspuren, Tau und Band in Piraten-Farben');
   ok(kr.art==='route' && (kr.html.match(/class="pp-halt"/g)||[]).length===PN && !/Geheimweg/.test(kr.html), 'Piraten: Schatzkarte aus der Route, ohne Namen aus dem Planer'); }
 // Generalprobe (UNICORN-366, F5): Das Blatt mit dem Weg heißt bei den Piraten „Seekarte“ und hat kein Kreuz. „Schatzkarte“ meint nur die Karte in sieben Fetzen.
-{ const KREUZ='stroke="#E23A3F"', kn=pPapier.karte.name;
+{ const KREUZ='class="sk-kreuz"', kn=pPapier.karte.name;
   ok(kn==='Seekarte' && PK.teile(pPapier).find(t=>t.id==='schatzkarte').name===kn && PK.teile(papier).find(t=>t.id==='schatzkarte').name==='Schatzkarte', 'Piraten: das Blatt mit dem Weg heißt „Seekarte“ (Einhorn weiter „Schatzkarte“)');
   for(const [name, l] of [['draußen', pDr], ['drinnen', pDi], ['mit Route', pBlaetter({ort:'a', plan:plan(breit)})]]){
     const k=l.find(b=>b.teil==='schatzkarte'), kt=PK.klartext(k.html);
@@ -259,7 +261,7 @@ ok(dPapier.karten.every(k=>k.bild.datei ? fs.existsSync(path.join(APP, k.bild.da
   ok(/Wäscheklammer oder Klebeband/.test(e) && /Klebeband/.test(ei) && /Kissen/.test(ei), 'Dino: „Ihr braucht“ nennt alles zum Aufhängen und Auslegen (Farnblatt 3, Kissen)');
   ok(/Mama Langhals/.test(e) && /Pieps/.test(e), 'Dino: Blatt für Erwachsene sagt, wo Mama Langhals und Pieps liegen'); }
 { const k=dDr.find(b=>b.teil==='schatzkarte'), kt=PK.klartext(k.html);
-  ok(k.art==='muster' && (k.html.match(/class="pp-rund-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && k.html.includes(dPapier.karte.stil.rahmen) && /Knochenfelds Schatzkarte/.test(kt) && !/Nest/.test(kt), 'Dino: Schatzkarte mit runden Riesen-Spuren, verrät das Nest nicht');
+  ok(k.art==='muster' && (k.html.match(/class="pp-rund-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && dPapier.karte.welt==='urzeit' && k.html.includes(SW.holen('urzeit').banner) && /Knochenfelds Schatzkarte/.test(kt) && !/Nest/.test(kt), 'Dino: Schatzkarte mit runden Riesen-Spuren, verrät das Nest nicht');
   const kr=dBlaetter({ort:'a', plan:plan(breit)}).find(b=>b.teil==='schatzkarte');
   ok(kr.art==='route' && (kr.html.match(/class="pp-halt"/g)||[]).length===DN && !/Geheimweg/.test(kr.html), 'Dino: Schatzkarte aus der Route, ohne Namen aus dem Planer'); }
 // Funde aus den Generalproben (UNICORN-349, UNICORN-366): Bildkarten heißen wie ihr Bild, Sätze über etwas am Boden dort, wo es liegt
@@ -306,7 +308,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
   ok(m && +m.sw>+m.farbe && e.includes('etwa '+m.farbe+' Minuten') && esw.includes('etwa '+m.sw+' Minuten'), 'Ritter: Zeit fürs Vorbereiten je Druckart (F6: '+(m&&m.farbe)+' und '+(m&&m.sw)+' Minuten)');
   ok(/Kochtopf/.test(e) && /Kochlöffel/.test(e) && /Klebeband/.test(e) && /Wäscheklammer/.test(e) && /Klebeband/.test(ei) && !/Steine/.test(ei), 'Ritter: „Ihr braucht“ nennt Kessel, Kochlöffel und etwas, um Zutat 3 anzustecken'); }
 { const k=rDr.find(b=>b.teil==='schatzkarte');
-  ok(k.art==='muster' && (k.html.match(/class="pp-huf"/g)||[]).length>20 && k.html.includes(rPapier.karte.stil.rahmen) && /Dodos Schatzkarte/.test(PK.klartext(k.html)), 'Ritter: Schatzkarte mit Hufspuren und Rahmen in Ritter-Farbe');
+  ok(k.art==='muster' && (k.html.match(/class="pp-huf"/g)||[]).length>20 && rPapier.karte.welt==='ritter' && k.html.includes(SW.holen('ritter').banner) && /Dodos Schatzkarte/.test(PK.klartext(k.html)), 'Ritter: Schatzkarte mit Hufspuren und Rahmen in Ritter-Farbe');
   const t=rDr.find(b=>b.teil==='taler'); ok(t.anzahl===36 && /36 Taler/.test(PK.klartext(t.html)), 'Ritter: 36 Goldtaler'); }
 
 (async()=>{
@@ -330,7 +332,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     ok(bild.kn.length>=9 && bild.kn.every(k=>k[0]>=44 && k[1]>=44), name+': '+bild.kn.length+' Knöpfe mindestens 44 × 44 px (C4)');
     ok(bild.kopf && bild.recht===2, name+': Kopfzeile, Impressum und Datenschutz (A5, A6)');
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===6 && /Blatt für Erwachsene\s*1 Seite/.test(zeilen[0]) && /Stationskarten\s*8 Seiten/.test(zeilen[2]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[3]) && /Fridolins Bau/.test(zeilen[5]) && zeilen.every(z=>/Drucken/.test(z)), name+': „Zum Ausdrucken“ mit sechs Teilen und Seitenzahl');
+    ok(zeilen.length===7 && /Blatt für Erwachsene\s*1 Seite/.test(zeilen[0]) && /Schatzkarte in A3/.test(zeilen[2]) && /Öffnen/.test(zeilen[2]) && /Stationskarten\s*8 Seiten/.test(zeilen[3]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]) && /Fridolins Bau/.test(zeilen[6]) && zeilen.every((z,i)=>i===2 || /Drucken/.test(z)), name+': „Zum Ausdrucken“ mit sechs Teilen, Seitenzahl und der Schatzkarte in A3');
     ok(/Alles drucken \(16 Seiten\)/.test(await p.locator('#pp-alles').innerText()) && await p.locator('#pp-planen').isVisible(), name+': „Alles drucken (16 Seiten)“, ohne Route der Weg zum Planer');
 
     // Drucken: ein Teil, dann alles
@@ -410,7 +412,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Piraten '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===6 && /Karte in 7 Fetzen/.test(zeilen[4]) && /Goldtaler/.test(zeilen[5]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[3]), 'Piraten '+name+': „Zum Ausdrucken“ mit sechs Teilen, darunter Fetzen und Goldtaler');
+    ok(zeilen.length===7 && /Seekarte in A3/.test(zeilen[2]) && /Karte in 7 Fetzen/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]), 'Piraten '+name+': „Zum Ausdrucken“ mit sechs Teilen, darunter Fetzen und Goldtaler');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Piraten '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/gelb an/.test(document.querySelector('#vorschau').textContent));
@@ -432,7 +434,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Ritter '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===6 && /Zutaten und Kessel-Blatt/.test(zeilen[4]) && /Goldtaler/.test(zeilen[5]), 'Ritter '+name+': „Zum Ausdrucken“ mit sechs Teilen, darunter Zutaten und Goldtaler');
+    ok(zeilen.length===7 && /Zutaten und Kessel-Blatt/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]), 'Ritter '+name+': „Zum Ausdrucken“ mit sechs Teilen, darunter Zutaten und Goldtaler');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Ritter '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.click('[data-ort="c"]'); await p.waitForFunction(()=>/Küche/.test(document.querySelector('#vorschau').textContent));
@@ -461,7 +463,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Dino '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===5 && /Farnblätter und Nest-Blatt\s*2 Seiten/.test(zeilen[4]) && /Bildkarten\s*3 Seiten, 9 Karten/.test(zeilen[3]), 'Dino '+name+': „Zum Ausdrucken“ mit fünf Teilen, darunter Farnblätter und Nest-Blatt');
+    ok(zeilen.length===6 && /Farnblätter und Nest-Blatt\s*2 Seiten/.test(zeilen[5]) && /Bildkarten\s*3 Seiten, 9 Karten/.test(zeilen[4]), 'Dino '+name+': „Zum Ausdrucken“ mit fünf Teilen, darunter Farnblätter und Nest-Blatt');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Dino '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/grün an/.test(document.querySelector('#vorschau').textContent));

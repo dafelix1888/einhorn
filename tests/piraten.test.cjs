@@ -195,10 +195,13 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   ok(/Kringel/.test(dt) && /Mannschaft/.test(dt) && !/Funkel|Einhorn|Regenbogen/.test(dt), 'Druck: Einladung und Urkunde mit Kringel');
   // Farben des Abenteuers auf dem Gedruckten (UNICORN-246): Meerblau und Gold statt Regenbogen und Lila
   const df=await p.evaluate(()=>{ const u=document.querySelector('.urkunde'), e=document.querySelector('.einladung'), rgb=x=>getComputedStyle(x).color;
-    return {rand:getComputedStyle(u).borderImageSource, urk:rgb(u.querySelector('h2')), ein:rgb(e.querySelector('h2')), dt:rgb(e.querySelector('dt')), hinweis:document.querySelector('.steuer .leise').textContent, farben:Party.druckFarben(null)}; });
+    return {rahmen:u.querySelector('svg.dw-voll').innerHTML, band:u.querySelector('svg.dw-band').innerHTML, szenen:document.querySelectorAll('.einladung svg.dw-szene').length, figur:u.querySelector('img.dw-figur').getAttribute('src'), urk:rgb(u.querySelector('h2')), ein:rgb(e.querySelector('h2')), dt:rgb(e.querySelector('dt')), hinweis:document.querySelector('.steuer .leise').textContent, farben:Party.druckFarben(null)}; });
   ok(df.urk==='rgb(11, 94, 117)' && df.ein===df.urk && df.dt===df.urk, 'Druck Piraten: Überschriften in Meerblau '+df.urk);
-  ok(/rgb\(14, 116, 144\)/.test(df.rand) && /rgb\(217, 164, 65\)/.test(df.rand) && !/226, 58, 63|144, 80, 200/.test(df.rand), 'Druck Piraten: Rand der Urkunde Meerblau und Gold, kein Regenbogen');
-  ok(/farbige Rand/.test(df.hinweis) && !/Regenbogen/.test(df.hinweis), 'Druck Piraten: Hinweis nennt keinen Regenbogenrand');
+  // UNICORN-434: Tau-Rahmen, Band und Meer aus schatzkarte-welten.js statt eines einfachen Rands
+  { const W=require('../app/schatzkarte-welten.js').holen('see');
+    ok(/rx="7"/.test(df.rahmen) && df.rahmen.length>2000, 'Druck Piraten: Tau als Rahmen der Urkunde');
+    ok(df.band.includes(W.banner) && df.szenen===2 && /kringel\.webp$/.test(df.figur) && !/#E23A3F|#9050C8/i.test(df.rahmen), 'Druck Piraten: rotes Band, Meer auf beiden Einladungen, Kringel auf der Urkunde, kein Regenbogen'); }
+  ok(/Farben und Rahmen/.test(df.hinweis) && !/Regenbogen/.test(df.hinweis), 'Druck Piraten: Hinweis nennt keinen Regenbogenrand');
   ok(df.farben.titel==='#6B35C9' && df.farben.rand.length===6 && !df.farben.eigen, 'Ohne Angabe im Thema: Farben wie beim Einhorn');
   const kontrast=h=>{ const l=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return 1.05/(.2126*l[0]+.7152*l[1]+.0722*l[2]+.05); };
   ok(tour.druck && kontrast(tour.druck.titel)>=4.5, 'Druck Piraten: Schrift auf Weiß mindestens 4,5 : 1 (HPM-2 C2), ist '+kontrast(tour.druck.titel).toFixed(1));
@@ -413,16 +416,23 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     ok(s.da && s.src==='themen/einhorn/cover.svg' && s.zoom!=='none' && s.gruss, 'Einladung Einhorn bleibt: Cover mit Zoom und Gruß '+JSON.stringify(s));
     // 10. Urkunde als Bild für Gäste (danke.html) und Druck beim Einhorn: Rand und Schrift je Abenteuer (UNICORN-246)
     const farbe=(x,y)=>q.evaluate(a=>{ const d=document.getElementById('urkunde').getContext('2d').getImageData(a[0],a[1],1,1).data; return d[0]+','+d[1]+','+d[2]; }, [x,y]);
-    await q.goto(B+link(gast('piraten')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde'); await q.waitForTimeout(600);
+    // UNICORN-434: Urkunde im Kleid der Geschichte (druckschmuck.js); Tau, Band und Meer bei den Piraten, Regenbogen beim Einhorn
+    const enthaelt=(rgb)=>q.evaluate(z=>{ const d=document.getElementById('urkunde').getContext('2d').getImageData(0,0,1200,1600).data; let n=0; for(let i=0;i<d.length;i+=16) if(Math.abs(d[i]-z[0])<14 && Math.abs(d[i+1]-z[1])<14 && Math.abs(d[i+2]-z[2])<14) n++; return n; }, rgb);
+    await q.goto(B+link(gast('piraten')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde[data-schmuck="fertig"]', {timeout:15000}).catch(()=>{});
+    const rot=await enthaelt([179,38,30]), meer=await enthaelt([159,208,214]), lila=await enthaelt([142,68,194]);
+    ok(await q.locator('#urkunde').getAttribute('data-schmuck')==='fertig' && rot>2000 && meer>2000 && lila<200, 'Danke Piraten: Urkunde mit rotem Band und Meer, ohne Einhorn-Lila ('+[rot,meer,lila].join(' | ')+')');
+    await q.goto('about:blank'); await q.goto(B+link(gast('einhorn')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde[data-schmuck="fertig"]', {timeout:15000}).catch(()=>{});
+    ok(await enthaelt([142,68,194])>2000 && await farbe(600,2)!=='0,0,0', 'Danke Einhorn: Urkunde mit lila Band');
+    // Ohne Schmuck (Dateien fehlen): einfacher Rand in den Farben des Abenteuers (UNICORN-246)
+    await q.route('**/druckschmuck.js', r=>r.abort());
+    await q.goto('about:blank'); await q.goto(B+link(gast('piraten')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde'); await q.waitForTimeout(900);
     const aussen=await farbe(36,700), mitte=await farbe(60,700), innen=await farbe(84,700);
-    ok(aussen==='14,116,144' && mitte==='217,164,65' && innen==='14,116,144', 'Danke Piraten: Rand der Urkunde Meerblau, Gold, Meerblau ('+[aussen,mitte,innen].join(' | ')+')');
-    ok(await farbe(110,700)==='255,253,248', 'Danke Piraten: innen am Rand beginnt das Papier');
-    await q.goto('about:blank'); await q.goto(B+link(gast('einhorn')).replace('einladung.html','danke.html')); await q.waitForSelector('#urkunde'); await q.waitForTimeout(600);
-    ok(await farbe(30,700)==='226,58,63' && await farbe(90,700)==='144,80,200', 'Danke Einhorn bleibt: Regenbogenrand von Rot bis Lila');
+    ok(aussen==='14,116,144' && mitte==='217,164,65' && innen==='14,116,144' && await farbe(110,700)==='255,253,248', 'Danke Piraten ohne Schmuck: Rand Meerblau, Gold, Meerblau ('+[aussen,mitte,innen].join(' | ')+')');
+    await q.unroute('**/druckschmuck.js');
     await q.evaluate(()=>localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:6},datum:'2027-03-06',start:'15:00',kinder:6,ort:'draussen'})));
     await q.goto(B+'druck.html?thema=einhorn'); await q.waitForSelector('.urkunde', {timeout:8000}).catch(()=>{});
-    const de=await q.evaluate(()=>{ const u=document.querySelector('.urkunde'); return u ? {rand:getComputedStyle(u).borderImageSource, urk:getComputedStyle(u.querySelector('h2')).color, hinweis:document.querySelector('.steuer .leise').textContent} : null; });
-    ok(de && de.urk==='rgb(107, 53, 201)' && /226, 58, 63/.test(de.rand) && /144, 80, 200/.test(de.rand) && /Regenbogenrand/.test(de.hinweis), 'Druck Einhorn bleibt: Lila und Regenbogenrand '+JSON.stringify(de));
+    const de=await q.evaluate(()=>{ const u=document.querySelector('.urkunde'); return u ? {rahmen:u.querySelector('svg.dw-voll').innerHTML, band:u.querySelector('svg.dw-band').innerHTML} : null; }), WE=require('../app/schatzkarte-welten.js');
+    ok(de && WE.teile.FARBIG.every(f=>de.rahmen.includes(f)) && de.band.includes(WE.holen('zauberwald').banner), 'Druck Einhorn: Regenbogen als Rahmen, lila Band');
     // 11. Schein und weiche Schrift der Eltern-Seiten (UNICORN-246): bei den Piraten kein Einhorn-Lila mehr, Einhorn bleibt
     const LILA=/59, ?42, ?100|167, ?139, ?250|139, ?92, ?246/;                    // #3B2A64, #A78BFA, #8B5CF6
     const zahl=c=>{ const m=String(c).match(/-?\d*\.?\d+/g).map(Number); return /^color\(/.test(c) ? m.slice(0,3).map(x=>x*255) : m.slice(0,3); };

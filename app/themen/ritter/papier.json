@@ -41,15 +41,9 @@
   "start": "Start",
   "ziel": "Ziel",
   "heimweg": "Gepunktet: der Heimweg",
-  "stil": {
-   "grund": {
-    "farbe": "#FBF1D9",
-    "sw": ""
-   },
-   "rahmen": "#9F1239",
-   "weg": "#C9A46A",
-   "spur": "#7C4A21"
-  }
+  "welt": "ritter",
+  "figur": {"datei": "themen/ritter/figuren/dodo.webp", "b": 66, "h": 66},
+  "begleiter": [{"datei": "themen/ritter/figuren/rupert.webp", "b": 24, "h": 24}, {"datei": "themen/ritter/karte/topf.webp", "b": 20, "h": 18}]
  },
  "zutaten": {
   "name": "Sechs Zutaten und Kessel-Blatt",
@@ -107,7 +101,7 @@
     "Dann kommen alle zurück in den Topf, und der Feuer-Trank wird gerührt."
    ],
    "bild": {
-    "datei": "themen/ritter/bilder/topf.webp",
+    "datei": "themen/ritter/karte/topf.webp",
     "name": "Dodos Kessel"
    }
   }

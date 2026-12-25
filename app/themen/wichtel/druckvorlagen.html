@@ -4,56 +4,64 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <title>Wichtel Bommi · Druckvorlagen</title>
-<!-- UNICORN-137: Quelle für druckvorlagen.pdf. Neu erzeugen: node stimmen/wichtel-druck.cjs (braucht einen Server auf Port 8765). -->
+<!-- UNICORN-137: Quelle für druckvorlagen.pdf. Neu erzeugen: node stimmen/wichtel-druck.cjs (braucht einen Server auf Port 8765), danach node stimmen/wichtel-dateien.cjs.
+     UNICORN-434: Rahmen, Band und Winterwald kommen aus schatzkarte-welten.js („wichtel“), Tür, Etiketten, Schilder und Kugel zeichnet das Skript unten. -->
 <style>
   @page { size:A4; margin:0; }
+  @font-face{font-family:"Baloo 2";src:url(../../schrift/baloo2.woff) format("woff");font-weight:400 800}
+  @font-face{font-family:"SW Berkshire";src:url(../../pergament/schrift/berkshire.woff2) format("woff2");font-weight:400 800}
+  @font-face{font-family:"SW Ranchers";src:url(../../pergament/schrift/ranchers.woff2) format("woff2");font-weight:400 800}
+  @font-face{font-family:"SW Fondamento";src:url(../../pergament/schrift/fondamento.woff2) format("woff2");font-weight:400 800}
   * { box-sizing:border-box; }
-  body { margin:0; font:11pt/1.4 Georgia, "Times New Roman", serif; color:#3b2f25; background:#fff; }
-  .seite { width:210mm; height:297mm; padding:14mm 14mm 12mm; position:relative; overflow:hidden; page-break-after:always; break-after:page; }
+  body { margin:0; font:11.5pt/1.4 "Baloo 2","Trebuchet MS",Arial,sans-serif; color:#3b2f25; background:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .seite { width:210mm; height:297mm; padding:38mm 16mm 16mm; position:relative; overflow:hidden; page-break-after:always; break-after:page; }
   .seite:last-child { page-break-after:auto; break-after:auto; }
-  h1 { font-size:20pt; margin:0 0 3mm; }
-  h2 { font-size:15pt; margin:0 0 2mm; }
-  .zeile { color:#7a6a5a; font-size:10pt; margin:0 0 5mm; }
-  .fuss { position:absolute; left:14mm; right:14mm; bottom:8mm; font-size:8pt; color:#7a6a5a; display:flex; justify-content:space-between; }
-  .schneiden { border:.4mm dashed #9a8a7a; }
-  .hinweis { background:#f3e3b5; border-radius:3mm; padding:3mm 4mm; margin:4mm 0; }
-  ol.inhalt { padding-left:6mm; } ol.inhalt li { margin:1.5mm 0; }
-  .mitte { display:flex; justify-content:center; align-items:flex-start; gap:8mm; flex-wrap:wrap; }
+  .seite > * { position:relative; }
+  .grund { position:absolute; left:0; top:0; width:210mm; height:297mm; }
+  h1, .seite > h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0; }
+  .zeile { color:#6a5a4a; font-size:11pt; line-height:1.35; margin:0 0 4mm; text-align:center; }
+  .fuss { position:absolute; left:17mm; right:17mm; bottom:9.6mm; font-size:8.5pt; color:#6a5a4a; display:flex; justify-content:space-between; }
+  .schneiden { outline:.4mm dashed #8a7a6a; }
+  .hinweis { background:#FBEBC4; border:.4mm solid #D9A441; border-radius:3mm; padding:2.6mm 4mm; margin:3mm 0; }
   .raster { display:grid; gap:6mm; }
   .zwei { grid-template-columns:1fr 1fr; }
   .drei { grid-template-columns:1fr 1fr 1fr; }
-  /* Willkommensschild */
-  .schild { height:110mm; border-radius:6mm; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6mm; }
-  .hohl { font:bold 40pt/1.05 Georgia, serif; color:#fff; -webkit-text-stroke:.6mm #3b2f25; }
-  /* Etikett */
-  .etikett { height:52mm; border-radius:3mm; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:3mm; }
-  .etikett b { font-size:15pt; color:#b8322a; display:block; }
-  .etikett span { font-size:9pt; }
+  .mitte { display:flex; justify-content:center; }
+  svg { display:block; }
+  /* Übersicht */
+  ol.inhalt { list-style:none; margin:4mm 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:3.5mm; }
+  ol.inhalt li { display:flex; gap:3mm; align-items:center; min-height:29mm; background:rgba(255,255,255,.88); border:.4mm solid #D8CBB8; border-radius:4mm; padding:2.5mm 3.5mm 2.5mm 2.5mm; font-size:10.5pt; line-height:1.32; }
+  ol.inhalt svg { flex:none; width:22mm; height:23mm; }
+  ol.inhalt b { display:block; font-size:12pt; line-height:1.2; color:#A32A22; }
+  /* Baustelle */
+  .schildchen { text-align:center; }
+  .schildchen svg { width:52mm; height:48mm; margin:0 auto; }
+  .schildchen small { font-size:9.5pt; color:#6a5a4a; }
+  h3 { font:400 19pt/1.2 "SW Berkshire","Baloo 2",serif; color:#A32A22; text-align:center; margin:5mm 0 1mm; }
   /* Briefe */
-  .brief { height:116mm; padding:9mm 9mm 7mm; display:flex; flex-direction:column; background:#fffdf8; }
-  .brief .an { font-size:9pt; color:#7a6a5a; border-bottom:.3mm solid #e8dfcf; padding-bottom:1.5mm; margin-bottom:4mm; display:flex; justify-content:space-between; }
-  .brief p { font:italic 12.5pt/1.5 Georgia, serif; margin:0 0 2mm; }
-  .brief .gruss { margin-top:auto; text-align:right; font-style:italic; }
-  .brief .bommel { display:inline-block; width:4mm; height:4mm; border-radius:50%; border:.3mm solid #3b2f25; vertical-align:-.6mm; margin-right:1.5mm; }
-  /* Schilder */
-  .schildchen { display:flex; flex-direction:column; align-items:center; }
-  .schildchen small { font-size:8pt; color:#7a6a5a; text-align:center; margin-top:1mm; }
+  .brief { height:113mm; padding:7mm 7.5mm 6mm; display:flex; flex-direction:column; position:relative; overflow:hidden; background:#FFFCF3; }
+  .brief .papier { position:absolute; left:0; top:0; width:100%; height:100%; }
+  .brief > *:not(.papier) { position:relative; }
+  .brief .an { font:400 15pt/1.2 "SW Fondamento",Georgia,serif; color:#A32A22; margin:2mm 24mm 0 13mm; }
+  .brief .titel { font-size:8.5pt; line-height:1.25; color:#6a5a4a; margin:.6mm 31mm 8mm 13mm; min-height:7.5mm; }
+  .brief p { font:400 14pt/1.36 "SW Fondamento",Georgia,serif; margin:0 0 1.6mm; }
+  .brief .gruss { margin-top:auto; text-align:right; font:400 15pt/1.2 "SW Fondamento",Georgia,serif; color:#A32A22; }
 </style>
 </head>
 <body>
 
 <!-- Seite 1: Übersicht -->
-<section class="seite">
+<section class="seite" data-band="Wichtel Bommi" data-szene="0">
   <h1>Wichtel Bommi: Druckvorlagen</h1>
   <p class="zeile">Alles zum Ausdrucken für die 8 Wichtelgeschichten. Druckt nur, was ihr braucht.</p>
   <div class="hinweis"><b>Tipp:</b> Auf festeres Papier drucken (160 g, A4). Normales Papier geht auch, dann auf Karton kleben.</div>
   <ol class="inhalt">
-    <li><b>Wichteltür</b> (Seite 2): für Geschichte 1, bleibt bis zum Schluss stehen.</li>
-    <li><b>Willkommensschild zum Ausmalen</b> (Seite 3): Mitmachen bei Geschichte 1.</li>
-    <li><b>Waschmittel-Etiketten</b> (Seite 4): für Geschichte 4, um eine kleine Flasche kleben.</li>
-    <li><b>Baustellenschilder und Bauhelm</b> (Seite 5): für Geschichte 5.</li>
-    <li><b>Weihnachtskugel aus Papier</b> (Seite 6): für Geschichte 6. Bitte keine echte Glaskugel.</li>
-    <li><b>Briefe von Oma Mooswinkel</b> (Seite 7 und 8): je Geschichte ein Brief.</li>
+    <li data-bild="tuer"><span><b>Wichteltür</b>Seite 2: für Geschichte 1, bleibt bis zum Schluss stehen.</span></li>
+    <li data-bild="schild"><span><b>Willkommensschild zum Ausmalen</b>Seite 3: Mitmachen bei Geschichte 1.</span></li>
+    <li data-bild="flasche"><span><b>Waschmittel-Etiketten</b>Seite 4: für Geschichte 4, um eine kleine Flasche kleben.</span></li>
+    <li data-bild="helm"><span><b>Baustellenschilder und Bauhelm</b>Seite 5: für Geschichte 5.</span></li>
+    <li data-bild="kugel"><span><b>Weihnachtskugel aus Papier</b>Seite 6: für Geschichte 6. Bitte keine echte Glaskugel.</span></li>
+    <li data-bild="brief"><span><b>Briefe von Oma Mooswinkel</b>Seite 7 und 8: je Geschichte ein Brief.</span></li>
   </ol>
   <div class="hinweis"><b>Achtung:</b> Kleinteile wie Bommel, Nüsse oder Kastanien sind nichts für Kinder unter drei Jahren.</div>
   <p class="zeile">Mit der Schere an den gestrichelten Linien ausschneiden. Die Briefe einmal falten.</p>
@@ -64,24 +72,7 @@
 <section class="seite">
   <h2>Wichteltür</h2>
   <p class="zeile">Ausschneiden, unten an der Linie nach hinten knicken, an die Wand stellen oder mit Klebeband festkleben.</p>
-  <div class="mitte">
-    <svg width="120mm" height="215mm" viewBox="0 0 120 215" aria-label="Wichteltür">
-      <path d="M8 200 V60 A52 52 0 0 1 112 60 V200 Z" fill="#fff" stroke="#9a8a7a" stroke-width=".5" stroke-dasharray="2 1.5"/>
-      <path d="M14 196 V62 A46 46 0 0 1 106 62 V196 Z" fill="#c98b4f" stroke="#3b2f25" stroke-width="1.2"/>
-      <g stroke="#8a5a2e" stroke-width=".8">
-        <line x1="32" y1="24" x2="32" y2="196"/><line x1="50" y1="17" x2="50" y2="196"/><line x1="70" y1="17" x2="70" y2="196"/><line x1="88" y1="24" x2="88" y2="196"/>
-      </g>
-      <rect x="14" y="88" width="92" height="7" fill="#5b4636"/><rect x="14" y="160" width="92" height="7" fill="#5b4636"/>
-      <circle cx="60" cy="52" r="14" fill="#f3e3b5" stroke="#3b2f25" stroke-width="1.2"/>
-      <line x1="60" y1="38" x2="60" y2="66" stroke="#3b2f25" stroke-width=".9"/><line x1="46" y1="52" x2="74" y2="52" stroke="#3b2f25" stroke-width=".9"/>
-      <circle cx="92" cy="128" r="4.5" fill="#e0b84a" stroke="#3b2f25" stroke-width=".9"/>
-      <rect x="35" y="108" width="50" height="16" rx="3" fill="#fffdf8" stroke="#3b2f25" stroke-width=".9"/>
-      <text x="60" y="119.5" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#b8322a" font-weight="bold">Bommi</text>
-      <line x1="8" y1="200" x2="112" y2="200" stroke="#3b2f25" stroke-width=".5"/>
-      <rect x="8" y="200" width="104" height="14" fill="#efe6d6" stroke="#9a8a7a" stroke-width=".5" stroke-dasharray="2 1.5"/>
-      <text x="60" y="209" text-anchor="middle" font-family="Georgia, serif" font-size="4.2" fill="#7a6a5a">hier nach hinten knicken</text>
-    </svg>
-  </div>
+  <div class="mitte" data-zeichnung="tuer"></div>
   <div class="fuss"><span>Geschichte 1 · Bommi zieht ein</span><span>2</span></div>
 </section>
 
@@ -89,24 +80,21 @@
 <section class="seite">
   <h2>Willkommensschild zum Ausmalen</h2>
   <p class="zeile">Die Kinder malen das Schild aus und stellen es vor Bommis Tür. Zwei Schilder, eins zum Üben.</p>
-  <div class="raster" style="gap:10mm">
-    <div class="schild schneiden"><div class="hohl">Willkommen,<br>Bommi!</div><p class="zeile" style="margin-top:6mm">Hier wohnt jetzt: ______________________</p></div>
-    <div class="schild schneiden"><div class="hohl">Schön, dass<br>du da bist!</div><p class="zeile" style="margin-top:6mm">Von: ______________________</p></div>
+  <div class="raster" style="gap:7mm">
+    <div class="schneiden" data-zeichnung="ausmalen" data-a="Willkommen," data-b="Bommi!" data-c="Hier wohnt jetzt:"></div>
+    <div class="schneiden" data-zeichnung="ausmalen" data-a="Schön, dass" data-b="du da bist!" data-c="Von:"></div>
   </div>
   <div class="fuss"><span>Geschichte 1 · Mitmachen</span><span>3</span></div>
 </section>
 
 <!-- Seite 4: Waschmittel-Etiketten -->
-<section class="seite">
+<section class="seite" data-szene="2" data-ohne="bommi">
   <h2>Waschmittel-Etiketten</h2>
   <p class="zeile">Ein Etikett ausschneiden und um eine kleine Flasche aus dem Kinderzimmer kleben, zum Beispiel ein leeres Seifenblasen-Fläschchen.</p>
-  <div class="raster drei">
-    <div class="etikett schneiden"><b>Bommis Blitzblank</b><span>Wichtel-Waschmittel<br>für Socken aller Größen</span></div>
-    <div class="etikett schneiden"><b>Schaumwunder</b><span>wäscht weiß wie Schnee<br>nur 1 Tropfen!</span></div>
-    <div class="etikett schneiden"><b>Sockenfrisch</b><span>mit Duft von<br>Tannen und Keksen</span></div>
-    <div class="etikett schneiden"><b>Bommis Blitzblank</b><span>Wichtel-Waschmittel<br>für Socken aller Größen</span></div>
-    <div class="etikett schneiden"><b>Schaumwunder</b><span>wäscht weiß wie Schnee<br>nur 1 Tropfen!</span></div>
-    <div class="etikett schneiden"><b>Sockenfrisch</b><span>mit Duft von<br>Tannen und Keksen</span></div>
+  <div class="raster drei" style="gap:5mm">
+    <div class="schneiden" data-zeichnung="etikett" data-art="0"></div><div class="schneiden" data-zeichnung="etikett" data-art="1"></div><div class="schneiden" data-zeichnung="etikett" data-art="2"></div>
+    <div class="schneiden" data-zeichnung="etikett" data-art="0"></div><div class="schneiden" data-zeichnung="etikett" data-art="1"></div><div class="schneiden" data-zeichnung="etikett" data-art="2"></div>
+    <div class="schneiden" data-zeichnung="etikett" data-art="0"></div><div class="schneiden" data-zeichnung="etikett" data-art="1"></div><div class="schneiden" data-zeichnung="etikett" data-art="2"></div>
   </div>
   <div class="fuss"><span>Geschichte 4 · Der große Waschtag</span><span>4</span></div>
 </section>
@@ -115,19 +103,17 @@
 <section class="seite">
   <h2>Baustellenschilder und Bauhelm</h2>
   <p class="zeile">Schilder ausschneiden und mit Klebeband an einen Zahnstocher kleben. Den Zahnstocher in Knete oder einen Korken stecken.</p>
-  <div class="raster drei" style="gap:8mm">
-    <div class="schildchen"><svg width="50mm" height="46mm" viewBox="0 0 50 46"><path d="M25 3 L47 42 H3 Z" fill="#fff" stroke="#b8322a" stroke-width="3.4" stroke-linejoin="round"/><text x="25" y="31" text-anchor="middle" font-size="16" font-weight="bold" fill="#3b2f25">!</text></svg><small>Achtung, Baustelle</small></div>
-    <div class="schildchen"><svg width="50mm" height="46mm" viewBox="0 0 50 46"><circle cx="25" cy="23" r="20" fill="#fff" stroke="#b8322a" stroke-width="3.4"/><text x="25" y="21" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#3b2f25">Psst!</text><text x="25" y="29" text-anchor="middle" font-size="4.6" fill="#3b2f25">Brummel schläft</text></svg><small>Leise sein</small></div>
-    <div class="schildchen"><svg width="50mm" height="46mm" viewBox="0 0 50 46"><rect x="3" y="8" width="44" height="30" rx="2" fill="#e0b84a" stroke="#3b2f25" stroke-width="1"/><text x="25" y="21" text-anchor="middle" font-size="6.2" font-weight="bold" fill="#3b2f25">Wichtel</text><text x="25" y="29" text-anchor="middle" font-size="6.2" font-weight="bold" fill="#3b2f25">bei der Arbeit</text></svg><small>Bauschild</small></div>
-    <div class="schildchen"><svg width="50mm" height="46mm" viewBox="0 0 50 46"><path d="M25 3 L47 42 H3 Z" fill="#fff" stroke="#b8322a" stroke-width="3.4" stroke-linejoin="round"/><text x="25" y="31" text-anchor="middle" font-size="16" font-weight="bold" fill="#3b2f25">!</text></svg><small>Achtung, Baustelle</small></div>
-    <div class="schildchen"><svg width="50mm" height="46mm" viewBox="0 0 50 46"><circle cx="25" cy="23" r="20" fill="#fff" stroke="#b8322a" stroke-width="3.4"/><text x="25" y="21" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#3b2f25">Psst!</text><text x="25" y="29" text-anchor="middle" font-size="4.6" fill="#3b2f25">Brummel schläft</text></svg><small>Leise sein</small></div>
-    <div class="schildchen"><svg width="50mm" height="46mm" viewBox="0 0 50 46"><g><rect x="2" y="16" width="46" height="12" fill="#fff" stroke="#3b2f25" stroke-width=".6"/><path d="M6 16 L14 16 L8 28 L2 28 Z M20 16 L28 16 L22 28 L14 28 Z M34 16 L42 16 L36 28 L28 28 Z M48 16 L48 28 L42 28 Z" fill="#b8322a"/></g></svg><small>Absperrband</small></div>
+  <div class="raster drei" style="gap:3mm 5mm">
+    <div class="schildchen" data-schild="achtung"><small>Achtung, Baustelle</small></div>
+    <div class="schildchen" data-schild="leise"><small>Leise sein</small></div>
+    <div class="schildchen" data-schild="arbeit"><small>Bauschild</small></div>
+    <div class="schildchen" data-schild="achtung"><small>Achtung, Baustelle</small></div>
+    <div class="schildchen" data-schild="leise"><small>Leise sein</small></div>
+    <div class="schildchen" data-schild="band"><small>Absperrband</small></div>
   </div>
-  <h2 style="margin-top:8mm">Bauhelm für Bommi</h2>
-  <div class="mitte">
-    <svg width="70mm" height="44mm" viewBox="0 0 70 44" aria-label="Bauhelm"><path d="M8 34 A27 27 0 0 1 62 34 Z" fill="#e0b84a" stroke="#3b2f25" stroke-width="1"/><rect x="3" y="34" width="64" height="5" rx="2.5" fill="#e0b84a" stroke="#3b2f25" stroke-width="1"/><rect x="32" y="9" width="6" height="25" fill="#f0cf6a" stroke="#3b2f25" stroke-width=".6"/></svg>
-  </div>
-  <p class="zeile" style="text-align:center">Ausschneiden und an Bommis Platz legen.</p>
+  <h3>Bauhelm für Bommi</h3>
+  <div class="mitte" data-zeichnung="helm"></div>
+  <p class="zeile" style="margin-top:2mm">Ausschneiden und an Bommis Platz legen.</p>
   <div class="fuss"><span>Geschichte 5 · Die Nachtbaustelle</span><span>5</span></div>
 </section>
 
@@ -135,18 +121,8 @@
 <section class="seite">
   <h2>Weihnachtskugel aus Papier</h2>
   <p class="zeile">Kugel ausmalen, ausschneiden und an den Linien in drei Stücke reißen. Unter ein Tuch legen, so sieht sie zerbrochen aus. Bitte keine echte Glaskugel nehmen.</p>
-  <div class="mitte">
-    <svg width="140mm" height="160mm" viewBox="0 0 140 160" aria-label="Weihnachtskugel">
-      <rect x="60" y="6" width="20" height="12" rx="2" fill="#e0b84a" stroke="#3b2f25" stroke-width="1"/>
-      <path d="M66 6 A4 4 0 0 1 74 6" fill="none" stroke="#3b2f25" stroke-width="1"/>
-      <circle cx="70" cy="86" r="66" fill="#fff" stroke="#3b2f25" stroke-width="1.4"/>
-      <path d="M8 70 Q70 52 132 70" fill="none" stroke="#3b2f25" stroke-width=".8"/>
-      <path d="M8 104 Q70 122 132 104" fill="none" stroke="#3b2f25" stroke-width=".8"/>
-      <g fill="none" stroke="#3b2f25" stroke-width=".7"><path d="M30 86 l6 -8 l6 8 l-6 8 Z"/><path d="M64 86 l6 -8 l6 8 l-6 8 Z"/><path d="M98 86 l6 -8 l6 8 l-6 8 Z"/></g>
-      <g stroke="#9a8a7a" stroke-width=".7" stroke-dasharray="2.4 1.6" fill="none"><path d="M70 20 L62 60 L78 92 L66 152"/><path d="M78 92 L135 104"/></g>
-    </svg>
-  </div>
-  <p class="zeile" style="text-align:center">Gestrichelt = hier reißen.</p>
+  <div class="mitte" data-zeichnung="kugel"></div>
+  <p class="zeile" style="margin-top:4mm">Gestrichelt = hier reißen.</p>
   <div class="fuss"><span>Geschichte 6 · Die Mehlschnee-Panne</span><span>6</span></div>
 </section>
 
@@ -154,23 +130,165 @@
 <section class="seite" id="briefe-1"><h2>Briefe von Oma Mooswinkel</h2><p class="zeile">Je Geschichte ein Brief. Ausschneiden, einmal falten und zum Bommel legen.</p><div class="raster zwei" data-briefe="1,2,3,4"></div><div class="fuss"><span>Geschichte 1 bis 4</span><span>7</span></div></section>
 <section class="seite" id="briefe-2"><h2>Briefe von Oma Mooswinkel</h2><p class="zeile">Je Geschichte ein Brief. Ausschneiden, einmal falten und zum Bommel legen.</p><div class="raster zwei" data-briefe="5,6,7,8"></div><div class="fuss"><span>Geschichte 5 bis 8</span><span>8</span></div></section>
 
+<script src="../../schatzkarte-welten.js"></script>
+<script src="../../schatzkarte-kern.js"></script>
 <script>
 (function(){
-  var FARBE={ 'rot':'#c8332b', 'hellbraun':'#c89a6a', 'grün':'#5d9a3a', 'hellblau':'#8cc4e8', 'gelb':'#f1cf3a', 'weiß':'#ffffff', 'violett':'#8a5bb8', 'golden':'#d8a93a' };
+  var W=SchatzWelten.holen('wichtel'), T=SchatzWelten.teile, INK=W.ink, F=function(c){ return c; }, WEISS=function(){ return '#fff'; }, k={F:F, W:W, ink:INK, bild:function(b){ return 'karte/'+b+'.webp'; }}, nr=0;
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function r(z){ return Math.round(z*100)/100; }
+  function alle(sel, tun){ [].forEach.call(document.querySelectorAll(sel), tun); }
+  function pol(cx, cy, R, w){ w*=Math.PI/180; return r(cx+R*Math.cos(w))+' '+r(cy+R*Math.sin(w)); }
+  function text(x, y, gr, t, o){ o=o||{}; return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="\''+(o.s||'Baloo 2')+'\',\'Baloo 2\',Arial,sans-serif" font-size="'+gr+'" font-weight="'+(o.w||400)+'" fill="'+(o.f||INK)+'"'+(o.st ? ' stroke="'+o.st+'" stroke-width="'+(o.sb||.5)+'" stroke-linejoin="round" paint-order="stroke"' : '')+'>'+esc(t)+'</text>'; }
+
+  // Rahmen, Band und Winterwald auf jeder Seite
+  alle('.seite', function(s){
+    var t=s.getAttribute('data-band')||s.querySelector('h1,h2').textContent, gr=Math.min(11.5, 126/(t.length*W.titelBreite)), b=Math.max(70, t.length*gr*W.titelBreite+14), id='b'+(++nr), h=14, q=h/21, sz=s.getAttribute('data-szene');
+    var o='<rect width="210" height="297" fill="#FFFCF3"/><g transform="translate(210 0) rotate(90)"><image data-papier=".22" width="297" height="210" preserveAspectRatio="none"/></g>';
+    if(sz!==null) o+='<svg x="8.1" y="222.2" width="193.8" height="66.7" viewBox="0 0 180 62">'+SchatzWelten.szene('wichtel', Object.assign({}, k, {ohne:s.getAttribute('data-ohne')}), +sz)+'</svg>';
+    o+='<g transform="scale(.7071)">'+W.rahmen(297, 420, F, INK)+'</g><g transform="translate(105 16.5) scale('+r(q)+')">'+SchatzKarte.band(0, 0, b/q, h/q, k)+'</g>';
+    var y=16.5+h/2+gr*.33; o+='<path id="'+id+'" d="M'+r(105-b/2)+' '+r(y)+' Q105 '+r(y-6*q)+' '+r(105+b/2)+' '+r(y)+'" fill="none"/><text font-family="\'SW Berkshire\',\'Baloo 2\'" font-size="'+r(gr)+'" fill="'+W.bannerSchrift+'" stroke="'+W.bannerRand+'" stroke-width=".5" stroke-linejoin="round" paint-order="stroke"><textPath href="#'+id+'" startOffset="50%" text-anchor="middle">'+esc(t)+'</textPath></text>';
+    s.insertAdjacentHTML('afterbegin', '<svg class="grund" viewBox="0 0 210 297" aria-hidden="true">'+o+'</svg>');
+    // <h2> bleibt das erste Kind im Quelltext; der Schmuck kommt erst hier davor
+  });
+
+  // ---------- Wichteltür: Steinbogen, rote Bretter, Fenster mit Licht, Kranz ----------
+  function kranz(cx, cy, R){ var o='', w; for(w=0;w<360;w+=20) o+='<g transform="translate('+pol(cx, cy, R, w)+') rotate('+(w+68)+') scale(.95)">'+T.zweig(9, F, w%60===0)+'</g>'; return o; }
+  function schleife(x, y, s){ return '<g transform="translate('+x+' '+y+') scale('+s+')" stroke="'+INK+'" stroke-width=".5" stroke-linejoin="round"><path d="M-1 1 L-5.5 11 L-2.4 9.6 L-.6 12 L1 2 L3 12 L4.6 9.4 L7.4 10.6 L1.6 .6Z" fill="#B8322A"/><path d="M0 0 C-3 -5 -9.5 -5.5 -9.5 -.5 C-9.5 4 -3 3.5 0 0Z M0 0 C3 -5 9.5 -5.5 9.5 -.5 C9.5 4 3 3.5 0 0Z" fill="#D9463C"/><circle r="2" fill="#B8322A"/></g>'; }
+  function tuer(){
+    var o='', i, w, cx=60, cy=60, Ra=51, Ri=41, stein=['#CFC6B8','#BDB2A2','#DAD2C5','#C6BBAA','#B5AA9B'];
+    // Steine: Bogen und Pfosten
+    for(i=0;i<11;i++){ var a=180+i*180/11, b=180+(i+1)*180/11; o+='<path d="M'+pol(cx, cy, Ra, a)+' A'+Ra+' '+Ra+' 0 0 1 '+pol(cx, cy, Ra, b)+' L'+pol(cx, cy, Ri, b)+' A'+Ri+' '+Ri+' 0 0 0 '+pol(cx, cy, Ri, a)+'Z" fill="'+stein[(i*3)%5]+'"/>'; }
+    for(i=0;i<9;i++){ var h=[17,14,16,13,17,15,14,17,17][i], y=60; for(var j=0;j<i;j++) y+=[17,14,16,13,17,15,14,17,17][j]; o+='<rect x="9" y="'+y+'" width="10" height="'+h+'" fill="'+stein[(i*2+1)%5]+'"/><rect x="101" y="'+y+'" width="10" height="'+h+'" fill="'+stein[(i*2+3)%5]+'"/>'; }
+    o='<g stroke="'+INK+'" stroke-width=".8" stroke-linejoin="round">'+o+'</g>';
+    // Tür
+    o+='<path d="M19 198 V60 A41 41 0 0 1 101 60 V198Z" fill="#B8322A" stroke="'+INK+'" stroke-width="1.3"/><path d="M22.5 196 V60 A37.5 37.5 0 0 1 97.5 60 V196Z" fill="#C8433A" stroke="#7C1D17" stroke-width=".6"/>';
+    [[34.5,33],[47.2,25],[60,22.5],[72.8,25],[85.5,33]].forEach(function(p){ o+='<path d="M'+p[0]+' '+p[1]+' V196" stroke="#7C1D17" stroke-width=".9"/><path d="M'+(p[0]+.9)+' '+p[1]+' V196" stroke="#E27A6F" stroke-width=".5"/>'; });
+    [[28,120],[40,140],[53,176],[66,130],[79,170],[91,118],[41,182],[80,142],[28,168],[66,150]].forEach(function(p){ o+='<path d="M'+p[0]+' '+p[1]+' q-1.5 4 0 8 t0 7" stroke="#9A2A22" stroke-width=".5" fill="none" opacity=".8"/>'; });
+    // Bänder aus Eisen
+    [104,172].forEach(function(y){ o+='<path d="M20 '+(y-3)+' H74 C79 '+(y-3)+' 80 '+(y-8)+' 84 '+(y-7)+' C81.5 '+(y-4)+' 84 '+(y-1.5)+' 88 '+y+' C84 '+(y+1.5)+' 81.5 '+(y+4)+' 84 '+(y+7)+' C80 '+(y+8)+' 79 '+(y+3)+' 74 '+(y+3)+' H20Z" fill="#4B4540" stroke="#1F1B18" stroke-width=".7" stroke-linejoin="round"/><path d="M22 '+(y-1.6)+' H74" stroke="#8D857C" stroke-width=".5"/>'; [28,46,64].forEach(function(x){ o+='<circle cx="'+x+'" cy="'+y+'" r="1.5" fill="#8D857C" stroke="#1F1B18" stroke-width=".4"/>'; }); });
+    // Fenster mit warmem Licht und Kranz
+    o+='<defs><radialGradient id="licht" cx=".5" cy=".6" r=".7"><stop offset="0" stop-color="#FFF6CF"/><stop offset=".6" stop-color="#FFD766"/><stop offset="1" stop-color="#F2A83B"/></radialGradient></defs>'+
+      '<circle cx="60" cy="62" r="17" fill="#8A5A2E" stroke="'+INK+'" stroke-width="1"/><circle cx="60" cy="62" r="13.5" fill="url(#licht)" stroke="'+INK+'" stroke-width=".8"/><path d="M46.9 59 C52 58 54 53 53.5 50.2 A13.5 13.5 0 0 0 46.9 59Z M73.1 59 C68 58 66 53 66.5 50.2 A13.5 13.5 0 0 1 73.1 59Z" fill="#fff" opacity=".85" stroke="'+INK+'" stroke-width=".4"/><path d="M60 48.5 V75.5 M46.5 62 H73.5" stroke="#8A5A2E" stroke-width="2"/><path d="M60 48.5 V75.5 M46.5 62 H73.5" stroke="#B98A62" stroke-width=".7"/>'+
+      kranz(60, 62, 19)+schleife(60, 82, .95);
+    // Namensschild, Knauf, Briefschlitz
+    o+='<path d="M42 121 L60 112.5 L78 121" fill="none" stroke="#5B3A17" stroke-width=".8"/><circle cx="60" cy="112.5" r="1.3" fill="#F2CF6B" stroke="'+INK+'" stroke-width=".4"/><rect x="35" y="120" width="50" height="19" rx="4" fill="#FFF7E6" stroke="'+INK+'" stroke-width="1"/><rect x="37" y="122" width="46" height="15" rx="2.5" fill="none" stroke="#D9A441" stroke-width=".7"/>'+text(60, 134.2, 13.5, 'Bommi', {s:'SW Berkshire', f:'#A32A22'})+
+      '<circle cx="91" cy="136" r="5" fill="#D9A441" stroke="'+INK+'" stroke-width=".9"/><path d="M88 134.5 A3.6 3.6 0 0 1 92 132.9" stroke="#FFF1C2" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="49" y="150" width="22" height="7" rx="1.5" fill="#D9A441" stroke="'+INK+'" stroke-width=".8"/><rect x="51.5" y="152.3" width="17" height="2.4" rx="1.2" fill="#3B2A14"/>';
+    // Laterne am Pfosten, Schnee und Fußmatte
+    o+='<g transform="translate(108 92)"><path d="M0 -13 H-9.5 V-9" fill="none" stroke="#1F1B18" stroke-width="1.2"/><path d="M-13 -7 L-9.5 -10 L-6 -7Z" fill="#4B4540" stroke="#1F1B18" stroke-width=".5"/><rect x="-12.6" y="-7" width="6.2" height="9" fill="url(#licht)" stroke="#1F1B18" stroke-width=".7"/><rect x="-13.3" y="2" width="7.6" height="1.7" fill="#4B4540" stroke="#1F1B18" stroke-width=".5"/></g>';
+    o+='<path d="M9 200 V190 C14 185.5 20 187 25 191 C31 187.5 38 189 43 193 C52 190 68 190 77 193 C83 188.5 90 187.5 96 191 C101 186.5 107 186 111 190 V200Z" fill="#fff" stroke="'+INK+'" stroke-width=".7"/><path d="M38 199.6 L41 194.5 H79 L82 199.6Z" fill="#5B9A63" stroke="'+INK+'" stroke-width=".6"/><path d="M43 197 H77" stroke="#DDEBC4" stroke-width=".9" stroke-dasharray="1.8 1.4"/>'+
+      '<path d="M23 23.5 C28 14 42 8.2 60 8.2 C78 8.2 92 14 97 23.5 C92.5 21.5 91 26.5 86 21.5 C81 25 77 16.5 71 20 C66 23 62 14.5 56 18.5 C50 22 46 15.5 41 20.5 C36 25 33 19.5 29.5 24 C27 26.5 25.5 22.5 23 23.5Z" fill="#fff" stroke="'+INK+'" stroke-width=".7"/>';
+    return '<svg width="124mm" height="222mm" viewBox="0 0 120 215" role="img" aria-label="Wichteltür"><path d="M5.5 200 V60 A54.5 54.5 0 0 1 114.5 60 V200 L112 214.5 H8Z" fill="#fff" stroke="#8a7a6a" stroke-width=".5" stroke-dasharray="2.4 1.6"/>'+o+
+      '<rect x="8.5" y="200.4" width="103" height="13" fill="#F4ECDD"/><path d="M5.5 200.2 H114.5" stroke="'+INK+'" stroke-width=".5"/>'+text(60, 208.6, 4.5, 'hier nach hinten knicken', {f:'#6a5a4a'})+'</svg>';
+  }
+
+  // ---------- Schild zum Ausmalen: nur Linien ----------
+  function ausmalen(e){
+    var a=e.getAttribute('data-a'), b=e.getAttribute('data-b'), c=e.getAttribute('data-c'), o='', L=' fill="#fff" stroke="'+INK+'" stroke-width=".8" stroke-linejoin="round"';
+    o+='<path d="M22 14 C60 9 118 9 156 14 L162 20 C164 38 163.5 62 161 78 L155 83 C118 87 60 87 23 83 L17 78 C14.5 62 14 38 16 20Z"'+L+'/><path d="M26 18.5 C62 14 116 14 152 18.5 L157.5 23.5 C159 40 158.7 60 156.5 74.5 L151.5 79 C116 82.5 62 82.5 27 79 L21.5 74.5 C19.3 60 19 40 20.5 23.5Z" fill="none" stroke="'+INK+'" stroke-width=".45"/>';
+    [[24,21.5],[154,21.5],[24,76],[154,76]].forEach(function(p){ o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.7"'+L+'/>'; });
+    o+='<path d="M28 30 q7 -2.5 13 0 M136 28 q6 -2 13 1 M27 66 q5 2 11 0 M140 69 q6 1.5 11 -.5" stroke="'+INK+'" stroke-width=".4" fill="none"/>';
+    var g1=Math.min(20, 118/(a.length*.47)), g2=Math.min(20, 118/(b.length*.47));
+    o+=text(89, 42, r(g1), a, {s:'SW Ranchers', f:'#fff', st:INK, sb:1.3})+text(89, 64, r(g2), b, {s:'SW Ranchers', f:'#fff', st:INK, sb:1.3});
+    o+='<text x="46" y="75.5" font-family="\'Baloo 2\',Arial" font-size="5" fill="'+INK+'">'+esc(c)+'</text><path d="M'+(46+c.length*2.5+2)+' 76 H132" stroke="'+INK+'" stroke-width=".4"/>';
+    // rundherum etwas zum Ausmalen
+    o+=T.g(16, 106, 3.3, T.schneetanne(INK, WEISS))+T.g(31, 107, 2.3, T.schneetanne(INK, WEISS))+T.g(57, 107, 1.05, T.wichtelhaus(INK, WEISS, '#fff'))+T.g(162, 106, 3.3, T.schneetanne(INK, WEISS))+T.g(147, 107, 2.3, T.schneetanne(INK, WEISS))+T.g(121, 107, 1.05, T.wichtelhaus(INK, WEISS, '#fff'));
+    o+='<g'+L+'><rect x="78" y="95" width="21" height="13"/><path d="M85.5 95 h6 v13 h-6Z"/><path d="M76.5 91.5 h24 v4 h-24Z"/><path d="M85.5 91.5 h6 v4 h-6Z"/><path d="M88.5 91.5 C82 90 79.5 84.5 84 84.5 C87 84.5 88.5 88.5 88.5 91.5 C88.5 88.5 90 84.5 93 84.5 C97.5 84.5 95 90 88.5 91.5Z"/></g>';
+    [[8,10,3],[170,10,3],[8,60,2.2],[171,58,2.2],[72,99,2],[105,98,2],[9,34,1.8],[170,34,1.8]].forEach(function(p){ o+=T.stern(p[0], p[1], p[2], '#fff', INK, 0); });
+    o+='<path d="M3 108 C40 105 138 105 175 108" fill="none" stroke="'+INK+'" stroke-width=".5"/>';
+    e.innerHTML='<svg width="178mm" height="112mm" viewBox="0 0 178 112" role="img" aria-label="'+esc(a+' '+b)+'"><rect width="178" height="112" fill="#fff"/>'+o.replace(/fill="#(?!fff)[0-9A-Fa-f]{6}"/g, function(m){ return m.toUpperCase().indexOf(INK.toUpperCase())>=0 ? m : 'fill="#fff"'; })+'</svg>';
+  }
+
+  // ---------- Etiketten ----------
+  function socke(x, y, s, f, ring){ return '<g transform="translate('+x+' '+y+') scale('+s+')" stroke="'+INK+'" stroke-linejoin="round"><path d="M-3.5 0 H3.5 V8.5 C3.5 10 5 11 7.5 12 C10.5 13.3 9.5 17 6 17 H0 C-3 17 -4 14.5 -3.5 11.5Z" fill="'+f+'" stroke-width=".7"/><path d="M-3.5 3.5 H3.5 V5.7 H-3.5Z M-3.5 8 H3.5 V8.5 L3.9 10 H-3.6Z" fill="'+ring+'" stroke="none"/><path d="M-4 -1.8 H4 V1 H-4Z" fill="#fff" stroke-width=".6"/><path d="M-1 -4.2 h2 v4.2 h-2Z" fill="#D9A441" stroke-width=".45"/></g>'; }
+  function blase(x, y, R){ return '<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="#fff" fill-opacity=".6" stroke="#5E9CB5" stroke-width=".35"/><path d="M'+r(x-R*.55)+' '+r(y-R*.1)+' A'+r(R*.6)+' '+r(R*.6)+' 0 0 1 '+r(x-R*.05)+' '+r(y-R*.6)+'" stroke="#fff" stroke-width="'+r(R*.22)+'" fill="none" stroke-linecap="round"/>'; }
+  var ETIKETT=[{n:'Bommis Blitzblank', z:['Wichtel-Waschmittel','für Socken aller Größen'], a:'#2F7FA8', h:'#D7ECF5', s:['#C8332B','#fff']}, {n:'Schaumwunder', z:['wäscht weiß wie Schnee','nur 1 Tropfen!'], a:'#A8447C', h:'#F8DEEA', s:['#F1CF3A','#A8447C']}, {n:'Sockenfrisch', z:['mit Duft von','Tannen und Keksen'], a:'#3F7A4C', h:'#DDEBCB', s:['#5B9A63','#fff']}];
+  function etikett(e){ var t=ETIKETT[+e.getAttribute('data-art')], gr=Math.min(8.2, 46/(t.n.length*.5)), o='';
+    o+='<rect width="56" height="62" fill="'+t.h+'"/><rect x="2" y="2" width="52" height="58" rx="3.5" fill="#fff" stroke="'+t.a+'" stroke-width="1.4"/><rect x="3.8" y="3.8" width="48.4" height="54.4" rx="2.4" fill="'+t.h+'" stroke="'+t.a+'" stroke-width=".35" stroke-dasharray="1.2 .9"/>';
+    o+='<path d="M7 9 Q28 14.5 49 9" fill="none" stroke="'+INK+'" stroke-width=".5"/>'+socke(16, 13.5, .78, t.s[0], t.s[1])+socke(28, 14.7, .78, t.s[1]==='#fff' ? '#F6E2A6' : '#fff', t.s[0])+socke(39.5, 13.5, .78, t.s[0], t.s[1]);
+    o+=blase(8.5, 22, 2.2)+blase(48.5, 24, 2.6)+blase(10, 29, 1.3)+blase(46, 18.5, 1.1)+blase(25, 31.5, 1.2)+blase(35, 31, 1.7);
+    o+='<path d="M1 33 H55 L52.5 39 L55 45 H1 L3.5 39Z" fill="'+t.a+'" stroke="'+INK+'" stroke-width=".5" stroke-linejoin="round"/>'+text(28, r(39+gr*.34), r(gr), t.n, {s:'SW Berkshire', f:'#FFFDF3'})+text(28, 50.5, 3.9, t.z[0], {w:600})+text(28, 55.3, 3.9, t.z[1], {w:600});
+    e.innerHTML='<svg width="100%" viewBox="0 0 56 62" role="img" aria-label="'+esc(t.n+', '+t.z.join(' '))+'">'+o+'</svg>'; }
+
+  // ---------- Baustelle ----------
+  var pfahl='<path d="M23.3 40 H26.7 V48 H23.3Z" fill="#B98A62" stroke="'+INK+'" stroke-width=".5"/>';
+  var SCHILD={
+    achtung:pfahl+'<path d="M25 2.5 L47.5 41 H2.5Z" fill="#C8332B" stroke="#C8332B" stroke-width="4" stroke-linejoin="round"/><path d="M25 2.5 L47.5 41 H2.5Z" fill="none" stroke="'+INK+'" stroke-width=".5" stroke-linejoin="round" transform="translate(25 27) scale(1.09) translate(-25 -27)"/><path d="M25 9.5 L41.5 37.5 H8.5Z" fill="#FFF7E6" stroke="'+INK+'" stroke-width=".4" stroke-linejoin="round"/><path d="M22.8 17 Q25 15.5 27.2 17 L26.3 28 H23.7Z" fill="'+INK+'"/><circle cx="25" cy="32" r="2.1" fill="'+INK+'"/>',
+    leise:pfahl+'<circle cx="25" cy="22" r="20.5" fill="#2F5F8A" stroke="'+INK+'" stroke-width=".6"/><circle cx="25" cy="22" r="17.8" fill="#FFF7E6" stroke="'+INK+'" stroke-width=".4"/><path transform="translate(1.6 .6) scale(.96)" d="M33.5 8.5 A6 6 0 1 0 38.5 16.5 A5 5 0 0 1 33.5 8.5Z" fill="#F2CF6B" stroke="'+INK+'" stroke-width=".4"/>'+text(19.5, 20.8, 8.6, 'Psst!', {s:'SW Ranchers', f:'#A32A22'})+text(25, 28, 4.5, 'Brummel schläft', {w:700})+text(19, 34.5, 5, 'z', {s:'SW Berkshire', f:'#2F5F8A'})+text(25, 35.5, 6.5, 'z', {s:'SW Berkshire', f:'#2F5F8A'})+text(32, 36.5, 8, 'z', {s:'SW Berkshire', f:'#2F5F8A'}),
+    arbeit:'<path d="M9 34 H12 V48 H9Z M38 34 H41 V48 H38Z" fill="#B98A62" stroke="'+INK+'" stroke-width=".5"/><rect x="2" y="4" width="46" height="33" rx="2.5" fill="#F2B632" stroke="'+INK+'" stroke-width=".8"/><path d="M2.5 9 V6.5 Q2.5 4.5 4.5 4.5 H7Z M11 4.5 H16 L11.5 9.5 H6.5Z M20 4.5 H25 L20.5 9.5 H15.5Z M29 4.5 H34 L29.5 9.5 H24.5Z M38 4.5 H43 L38.5 9.5 H33.5Z M46.5 4.9 Q47.5 5.5 47.5 7 L45.2 9.5 H42.5Z" fill="'+INK+'"/><path d="M2.5 9.5 H47.5" stroke="'+INK+'" stroke-width=".6"/>'+text(25, 19.5, 8, 'Wichtel', {s:'SW Ranchers'})+text(25, 27, 6, 'bei der Arbeit', {s:'SW Ranchers'})+'<g transform="translate(25 32) rotate(-20)"><path d="M-7 -.7 H4 V.7 H-7Z" fill="#B98A62" stroke="'+INK+'" stroke-width=".35"/><path d="M3.5 -2.6 H7 V2.6 H3.5Z" fill="#9AA0A6" stroke="'+INK+'" stroke-width=".35"/></g>',
+    band:'<g>'+[7,24.5,42].map(function(x){ return '<path d="M'+(x-1.4)+' 11 H'+(x+1.4)+' V46 H'+(x-1.4)+'Z" fill="#B98A62" stroke="'+INK+'" stroke-width=".5"/><circle cx="'+x+'" cy="9.5" r="2.3" fill="#F2B632" stroke="'+INK+'" stroke-width=".5"/>'; }).join('')+'<rect x="1" y="17" width="48" height="10" fill="#fff" stroke="'+INK+'" stroke-width=".6"/><path d="M1.3 17.3 H5.5 L1.3 23Z M12 17.3 H18 L10.5 26.7 H4.5Z M24.5 17.3 H30.5 L23 26.7 H17Z M37 17.3 H43 L35.5 26.7 H29.5Z M48.7 18.8 V26.7 H42.5Z" fill="#C8332B"/></g>'
+  };
+  function helm(){ return '<svg width="104mm" height="62mm" viewBox="0 0 104 62" role="img" aria-label="Bauhelm"><path d="M3 51 C3 47.5 7 46 12 45.5 C12 20 30 5 52 5 C74 5 92 20 92 45.5 C97 46 101 47.5 101 51 C101 56 78 59 52 59 C26 59 3 56 3 51Z" fill="none" stroke="#8a7a6a" stroke-width=".5" stroke-dasharray="2.4 1.6" transform="translate(52 32) scale(1.03 1.05) translate(-52 -32)"/>'+
+    '<path d="M12 48 C12 21 30 6.5 52 6.5 C74 6.5 92 21 92 48Z" fill="#F2B632" stroke="'+INK+'" stroke-width="1.1"/><path d="M80 48 C80 26 70 10.5 57 7 C78 8 91.5 23 91.5 48Z" fill="#D9982A"/><path d="M20 42 C20.5 28 28 17.5 37 13.5" fill="none" stroke="#FFE9A8" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M44.5 48 C43 30 44 14 46.5 5.5 Q52 3.5 57.5 5.5 C60 14 61 30 59.5 48Z" fill="#F8CE63" stroke="'+INK+'" stroke-width=".9"/><path d="M30.5 48 C29.5 33 32.5 19 37 11.5 M73.5 48 C74.5 33 71.5 19 67 11.5" fill="none" stroke="'+INK+'" stroke-width=".8"/>'+
+    '<path d="M4 51 C4 47 24 45.5 52 45.5 C80 45.5 100 47 100 51 C100 55.5 78 58 52 58 C26 58 4 55.5 4 51Z" fill="#F2B632" stroke="'+INK+'" stroke-width="1.1"/><path d="M8 51 C14 48.7 32 47.8 52 47.8" fill="none" stroke="#FFE9A8" stroke-width="1.4" stroke-linecap="round"/>'+
+    '<circle cx="52" cy="31" r="8" fill="#FFF7E6" stroke="'+INK+'" stroke-width=".8"/>'+T.g(52, 31, 1, T.bommel(5.2, F, INK))+'</svg>'; }
+
+  // ---------- Weihnachtskugel zum Ausmalen ----------
+  function kugel(){
+    var o='', i, w, L=' fill="#fff" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"', cx=80, cy=100, R=74;
+    o+='<path d="M75.5 13 A4.5 4.5 0 1 1 84.5 13" fill="none" stroke="'+INK+'" stroke-width="1.6"/><path d="M67 14 H93 L95 27.5 H65Z"'+L.replace('.7', '1.1')+'/><path d="M71 14.5 L70 27 M76.5 14.5 L76.2 27 M83.5 14.5 L83.8 27 M89 14.5 L90 27" stroke="'+INK+'" stroke-width=".6"/>';
+    o+='<clipPath id="rund"><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'"/></clipPath><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#fff"/><g clip-path="url(#rund)">';
+    // Bänder: Zacken, Sterne, Wichteldorf, Zacken
+    function bogen(y, t){ return 'M0 '+y+' Q80 '+(y+t)+' 160 '+y; }
+    o+='<path d="'+[bogen(50, 16), bogen(54, 16), bogen(72, 20), bogen(76, 20), bogen(124, 24), bogen(128, 24), bogen(146, 18), bogen(150, 18)].join(' ')+'" fill="none" stroke="'+INK+'" stroke-width=".8"/>';
+    function yb(y, t, x){ var q=x/160; return y+2*q*(1-q)*t; }
+    for(i=0;i<13;i++){ var x=14+i*11, y=yb(63, 18, x); o+=i%2 ? '<circle cx="'+x+'" cy="'+r(y)+'" r="2.6"'+L+'/>' : T.stern(x, y, 5, '#fff', INK, 0); }
+    for(i=0;i<14;i++){ var u=10+i*10.8, v=yb(137, 21, u); o+='<path d="M'+r(u-4)+' '+r(v)+' L'+u+' '+r(v-5)+' L'+r(u+4)+' '+r(v)+' L'+u+' '+r(v+5)+'Z"'+L+'/><circle cx="'+u+'" cy="'+r(v)+'" r="1.3"'+L+'/>'; }
+    o+=T.g(26, 127, 3.6, T.schneetanne(INK, WEISS))+T.g(54, 132, 1.45, T.wichtelhaus(INK, WEISS, '#fff'))+T.g(82, 134, 3.8, T.schneetanne(INK, WEISS))+T.g(108, 132, 1.25, T.wichtelhaus(INK, WEISS, '#fff'))+T.g(133, 127, 3.6, T.schneetanne(INK, WEISS));
+    [[14,96],[40,97],[66,100],[96,104],[121,97],[146,96]].forEach(function(p){ for(w=0;w<3;w++) o+='<path transform="translate('+p[0]+' '+p[1]+') rotate('+w*60+')" d="M0 -3.5 V3.5 M-1 -2.6 L0 -1.7 L1 -2.6 M-1 2.6 L0 1.7 L1 2.6" stroke="'+INK+'" stroke-width=".45" fill="none"/>'; });
+    // oben Strahlen, unten Blütenstern
+    for(i=0;i<9;i++) o+='<path d="M'+(80+(i-4)*4.2)+' 27 Q'+(80+(i-4)*9)+' 38 '+(80+(i-4)*15.5)+' '+r(yb(50, 16, 80+(i-4)*15.5))+'" stroke="'+INK+'" stroke-width=".7" fill="none"/>';
+    for(i=-2;i<=2;i++) o+='<path transform="translate(80 178) rotate('+i*32+')" d="M0 0 C-5 -5 -5 -12 0 -17 C5 -12 5 -5 0 0Z"'+L+'/>';
+    o+='</g><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+INK+'" stroke-width="1.7"/>';
+    var riss='M82 26 L70 58 L90 88 L73 120 L84 147 L76 174 M90 88 L122 96 L154 90';
+    o+='<path d="'+riss+'" fill="none" stroke="#fff" stroke-width="2.6"/><path d="'+riss+'" fill="none" stroke="#A32A22" stroke-width=".9" stroke-dasharray="2.8 1.8"/>';
+    o=o.replace(/fill="#(?!fff)[0-9A-Fa-f]{6}"/g, function(m){ return m.toUpperCase().indexOf(INK.toUpperCase())>=0 ? m : 'fill="#fff"'; });
+    return '<svg width="172mm" height="190mm" viewBox="0 0 160 177" role="img" aria-label="Weihnachtskugel">'+o+'</svg>';
+  }
+
+  alle('[data-zeichnung]', function(e){ var a=e.getAttribute('data-zeichnung'); if(a==='tuer') e.innerHTML=tuer(); else if(a==='helm') e.innerHTML=helm(); else if(a==='kugel') e.innerHTML=kugel(); else if(a==='ausmalen') ausmalen(e); else if(a==='etikett') etikett(e); });
+  alle('[data-schild]', function(e){ e.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 50 49" role="img" aria-label="'+esc(e.textContent)+'">'+SCHILD[e.getAttribute('data-schild')]+'</svg>'); });
+  // Kleine Bilder in der Übersicht
+  var KLEIN={ tuer:'<g transform="translate(1 0) scale(.11)">'+tuer().replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/licht/g, 'licht2')+'</g>',
+    schild:'<g transform="translate(-.4 5) scale(.082)"><g transform="translate(0 0)">'+'<path d="M22 14 C80 5 200 5 258 14 L262 130 C200 138 80 138 20 130Z" fill="#E4C48E" stroke="'+INK+'" stroke-width="7" stroke-linejoin="round"/></g></g>'+text(11.2, 10, 3.7, 'Willkommen,', {s:'SW Ranchers', f:'#A32A22'})+text(11.2, 14, 3.7, 'Bommi!', {s:'SW Ranchers', f:'#3F7A4C'})+T.g(4, 22.5, .8, T.schneetanne(INK, F))+T.g(18, 22.5, .8, T.schneetanne(INK, F)),
+    flasche:'<path d="M8.5 1 H13.5 V5 C17 6 18 8.5 18 11 V21 C18 22.3 17.3 23 16 23 H6 C4.7 23 4 22.3 4 21 V11 C4 8.5 5 6 8.5 5Z" fill="#8CC4E8" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/><rect x="8" y=".5" width="6" height="3" rx=".8" fill="#C8332B" stroke="'+INK+'" stroke-width=".5"/><rect x="5" y="10.5" width="12" height="9" rx="1" fill="#fff" stroke="'+INK+'" stroke-width=".5"/>'+socke(10.3, 12.5, .36, '#C8332B', '#fff')+blase(19.5, 5, 1.5)+blase(2.6, 8, 1),
+    helm:'<g transform="translate(.4 5) scale(.205)">'+helm().replace(/^<svg[^>]*>|<\/svg>$/g, '')+'</g>',
+    kugel:'<circle cx="11" cy="13" r="9.3" fill="#C8332B" stroke="'+INK+'" stroke-width=".7"/><path d="M2 10.5 Q11 14 20 10.5 M2.2 16 Q11 19.5 19.8 16" stroke="#F6E2A6" stroke-width="1" fill="none"/>'+T.stern(11, 14.8, 2, '#F6E2A6', INK, 0)+T.stern(5.4, 13.8, 1.5, '#F6E2A6', INK, 0)+T.stern(16.6, 13.8, 1.5, '#F6E2A6', INK, 0)+'<path d="M8.7 1.7 H13.3 L13.8 4.2 H8.2Z" fill="#D9A441" stroke="'+INK+'" stroke-width=".5"/><path d="M5 8 A7.5 7.5 0 0 1 8.5 5.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/>',
+    brief:'<path d="M1.5 5 H20.5 V19 H1.5Z" fill="#FBF1D9" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/><path d="M1.5 5 L11 13.5 L20.5 5" fill="#F4E4BE" stroke="'+INK+'" stroke-width=".7" stroke-linejoin="round"/><path d="M1.5 19 L8.7 11.5 M20.5 19 L13.3 11.5" stroke="'+INK+'" stroke-width=".5"/>'+T.g(11, 13, 1, T.bommel(3, F, INK)) };
+  alle('[data-bild]', function(e){ e.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 22 24" aria-hidden="true">'+KLEIN[e.getAttribute('data-bild')]+'</svg>'); });
+
+  // Papier mit der Seitenfarbe verrechnet als JPEG: sonst wird das PDF zehnmal so groß
+  function papier(){ return new Promise(function(fertig){ var b=new Image(); b.onerror=fertig; b.onload=function(){ var fass={};
+    alle('[data-papier]', function(e){ var a=e.getAttribute('data-papier'); if(!fass[a]){ var c=document.createElement('canvas'), x=c.getContext('2d'); c.width=1400; c.height=990; x.fillStyle='#FFFCF3'; x.fillRect(0, 0, 1400, 990); x.globalAlpha=+a; x.drawImage(b, 0, 0, 1400, 990); fass[a]=c.toDataURL('image/jpeg', .72); } e.setAttribute('href', fass[a]); });
+    setTimeout(fertig, 60); }; b.src='../../pergament/papier.webp'; }); }
+
+  // ---------- Briefe aus geschichten.json ----------
+  var FARBE={ 'rot':'#c8332b', 'hellbraun':'#c89a6a', 'grün':'#5d9a3a', 'hellblau':'#8cc4e8', 'gelb':'#f1cf3a', 'weiß':'#ffffff', 'violett':'#8a5bb8', 'golden':'#d8a93a' };
+  function briefpapier(n, farbe){   // Zweige, Briefmarke mit Stempel, Bommel mit Faden
+    var i, z='', o='<rect width="86" height="113" fill="#FFFCF3"/><image data-papier=".4" width="113" height="86" preserveAspectRatio="none" transform="translate(86 0) rotate(90)"/><path d="M0 56.5 H5 M81 56.5 H86" stroke="#8A7A6A" stroke-width=".25" stroke-dasharray=".8 1.4"/>';
+    o+=T.g(7, 7.5, .8, T.zweig(19, F), 74)+T.g(7, 7.5, .8, '<g transform="scale(1 -1)">'+T.zweig(19, F)+'</g>', 8)+T.g(8, 8.5, .8, T.zweig(12, F, true), 42);
+    for(i=0;i<8;i++) z+='<circle cx="'+(1+i*2.29).toFixed(2)+'" cy="0" r=".62"/><circle cx="'+(1+i*2.29).toFixed(2)+'" cy="21" r=".62"/>'; for(i=0;i<9;i++) z+='<circle cx="0" cy="'+(1.2+i*2.33).toFixed(2)+'" r=".62"/><circle cx="18" cy="'+(1.2+i*2.33).toFixed(2)+'" r=".62"/>';
+    o+='<g transform="translate(62.5 5) rotate(3)"><rect width="18" height="21" fill="#fff" stroke="#C9BBA4" stroke-width=".3"/><g fill="#F3EBDA">'+z+'</g><rect x="1.8" y="1.8" width="14.4" height="14" fill="#CFE3F1" stroke="'+INK+'" stroke-width=".3"/><path d="M1.8 13 Q9 10.5 16.2 13 V15.8 H1.8Z" fill="#fff"/>'+T.g(9, 14.3, .52, T.wichtelhaus(INK, F, ['#C8332B','#D98A2B','#4F8A5B','#2F7FA8'][n%4]))+text(9, 19.3, 2.5, 'Wichtelpost', {w:700, f:'#A32A22'})+'</g>';
+    o+='<g transform="translate(60 21) rotate(-14)" fill="none" stroke="#5E5146" stroke-width=".45" opacity=".6"><circle r="7.2"/><circle r="5.2"/><path d="M7.5 -3.5 q2.2 -1.5 4.4 0 t4.4 0 M7.8 -1 q2.2 -1.5 4.4 0 t4.4 0 M7.8 1.5 q2.2 -1.5 4.4 0 t4.4 0"/></g><g transform="translate(60 21) rotate(-14)" opacity=".7">'+text(0, 1.6, 4.6, n+'', {w:800, f:'#5E5146'})+'</g>';
+    // Bommel der Geschichte
+    o+='<path d="M0 104 C8 99 10 108 16 101" fill="none" stroke="#A32A22" stroke-width=".6"/><g transform="translate(17 99)">'+T.bommel(6.5, F, INK).replace('fill="#fff"', 'fill="'+farbe+'"').replace(/#D5CFC6/g, farbe==='#ffffff' ? '#D5CFC6' : 'rgba(255,255,255,.65)')+'</g>';
+    return '<svg class="papier" viewBox="0 0 86 113" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>'; }
   fetch('geschichten.json').then(function(r){ return r.json(); }).then(function(G){
     var nach={}; G.geschichten.forEach(function(g){ nach[g.nr]=g; });
-    [].forEach.call(document.querySelectorAll('[data-briefe]'), function(feld){
+    alle('[data-briefe]', function(feld){
       feld.innerHTML=feld.getAttribute('data-briefe').split(',').map(function(n){
-        var g=nach[+n], t=g.brief.replace(/^Lieber Bommi,\s*/, ''), gruss='Deine Oma Mooswinkel';
+        var g=nach[+n], t=g.brief.replace(/^Lieber Bommi,\s*/, ''), b=(g.bommel||'').split(' ')[0];
         t=t.replace(/\s*Deine Oma Mooswinkel\s*$/, '');
-        var b=(g.bommel||'').split(' ')[0];
-        return '<div class="brief schneiden" data-nr="'+g.nr+'"><div class="an"><span>An Bommi</span><span><i class="bommel" style="background:'+(FARBE[b]||'#fff')+'"></i>'+g.nr+'. '+esc(g.titel)+'</span></div>'+
-          '<p>Lieber Bommi,</p><p>'+esc(t)+'</p><div class="gruss">'+gruss+'</div></div>';
+        return '<div class="brief schneiden" data-nr="'+g.nr+'">'+briefpapier(g.nr, FARBE[b]||'#ffffff')+'<div class="an">An Bommi</div><div class="titel">'+g.nr+'. '+esc(g.titel)+'</div>'+
+          '<p>Lieber Bommi,</p><p>'+esc(t)+'</p><div class="gruss">Deine<br>Oma Mooswinkel</div></div>';
       }).join('');
     });
-    document.body.setAttribute('data-fertig','1');
-  });
+    // Für wichtel-druck.cjs: Hintergründe für den Zeitplan und den einzelnen Brief aus wichtel.html
+    window.Druckgrund={ plan:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"><rect width="210" height="297" fill="#FFFCF3"/><svg x="8.1" y="222.2" width="193.8" height="66.7" viewBox="0 0 180 62">'+SchatzWelten.szene('wichtel', Object.assign({}, k, {ohne:'bommi'}), 0)+'</svg><g transform="scale(.7071)">'+W.rahmen(297, 420, F, INK)+'</g><g transform="translate(105 16.5) scale(.6667)">'+SchatzKarte.band(0, 0, 195, 21, k)+'</g></svg>',
+      brief:briefpapier(0, '#c8332b').replace('<svg class="papier"', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/<image[^>]*\/>/g, '').replace(' aria-hidden="true"', '').replace(/(<text[^>]*font-size="4.6"[^>]*>)0(<\/text>)/, '$1W$2') };
+    return papier();
+  }).then(function(){ return document.fonts ? document.fonts.ready : null; }).then(function(){ document.body.setAttribute('data-fertig','1'); });
 })();
 </script>
 </body>

@@ -31,7 +31,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   const g=await geraet(); await g.goto(link); await g.waitForTimeout(1200);
   ok(/Danke fürs Mitfeiern/.test(await g.locator('#seite').innerText()), 'Gast sieht Danke-Seite');
   await g.fill('#kind','Lotta'); await g.waitForTimeout(200);
-  const hell=await g.evaluate(()=>{ const c=document.getElementById('urkunde').getContext('2d').getImageData(600,920,200,40).data; let n=0; for(let i=0;i<c.length;i+=4) if(c[i]<100) n++; return n; });
+  const hell=await g.evaluate(()=>{ const c=document.getElementById('urkunde').getContext('2d').getImageData(480,690,240,60).data; let n=0; for(let i=0;i<c.length;i+=4) if(c[i+1]<130) n++; return n; });
   ok(hell>50, 'Urkunde zeigt den Namen');
   await g.locator('[data-wert="3"]').click(); await g.waitForTimeout(500);
   ok(db.feedback.length===1 && db.feedback[0].wert===3, 'Rückmeldung angekommen');

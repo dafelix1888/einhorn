@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "hinweis": "Bisher nur die Schatzkarte zum Ausdrucken (UNICORN-434): papier.html?thema=detektiv&teil=karte. Die Fassung auf Papier kommt mit der Schatzsuche.",
+ "name": "Schatzsuche auf Papier",
+ "titel": "Die Spur der Keksdiebe",
+ "figur": "Kommissarin Krümel",
+ "teile": ["schatzkarte"],
+ "ton": "#1F5FA8",
+ "farben": {"--ink": "#33261D"},
+ "karte": {
+  "name": "Stadtplan",
+  "titel": "Krümels Stadtplan",
+  "unter": "Folgt den Krümeln von Station zu Station.",
+  "liste": "Eure Stationen",
+  "platz": "Euer Platz:",
+  "heimweg": "Gepunktet: der Heimweg",
+  "welt": "stadtplan",
+  "figur": {"datei": "themen/detektiv/karte/kruemel.webp", "b": 62, "h": 68},
+  "begleiter": [{"datei": "themen/detektiv/karte/schnuffel.webp", "b": 20, "h": 22.6}, {"datei": "themen/detektiv/karte/schleich.webp", "b": 18, "h": 15}],
+  "stationen": {"6": {"geheim": true}, "7": {"titel": "Der letzte Ort", "geheim": true}}
+ },
+ "stationen": [{"wo": "An der Haustür", "bild": {"pic": "leer"}}, {"bild": {"pic": "muetze"}}, {"bild": {"pic": "abdruck"}}, {"bild": {"pic": "glitzi"}}, {"bild": {"pic": "code"}}, {}, {}]
+}
