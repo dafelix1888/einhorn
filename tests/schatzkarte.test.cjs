@@ -21,7 +21,7 @@ const kasten=(x,y,b,h)=>[[x,y],[x+b,y],[x+b,y+h],[x,y+h]];
 const haeuser=[]; for(let i=0;i<24;i++) for(let j=0;j<24;j++) haeuser.push([3,{class:'x'},[kasten(40+i*170, 60+j*170, 34, 26)]]);
 const boeser='<img src=x onerror=alert(1)>';
 const strassen=[]; for(let i=0;i<12;i++){ strassen.push([2,{class:i%3?'minor':'secondary', name:i===5?boeser:'Musterweg '+i},[[[0,130+i*340],[2048,130+i*340],[4096,130+i*340]]]]); strassen.push([2,{class:'minor', name:'Probeallee '+i},[[[130+i*340,0],[130+i*340,2048],[130+i*340,4096]]]]); }
-const KACHEL=Buffer.from([...ebene('water',[[3,{class:'lake'},[kasten(1500,1500,500,340)]]]), ...ebene('landcover',[[3,{class:'wood'},[kasten(2300,900,900,800)]],[3,{class:'grass'},[kasten(400,2500,700,700)]]]), ...ebene('building',haeuser), ...ebene('transportation',strassen.map(s=>[2,{class:s[1].class},s[2]])), ...ebene('transportation_name',strassen),
+const KACHEL=Buffer.from([...ebene('water',[[3,{class:'lake'},[kasten(1500,1500,500,340)]]]), ...ebene('landcover',[[3,{class:'wood'},[kasten(2300,900,900,800)]],[3,{class:'grass'},[kasten(-80,-80,4256,4256)]]]), ...ebene('building',haeuser), ...ebene('transportation',strassen.map(s=>[2,{class:s[1].class},s[2]])), ...ebene('transportation_name',strassen),
   ...ebene('poi',[600,1700,2800,3900].flatMap(x=>[600,1700,2800,3900].map(y=>(x+y)%3 ? [1,{class:'playground',subclass:'playground',name:'Spielplatz '+x},[[[x,y]]]] : [1,{class:'place_of_worship',subclass:'christian',name:'Musterkirche '+x},[[[x,y]]]])))]);
 const pk=[[53.5500,10.0000],[53.5502,10.0015],[53.5506,10.0031],[53.5501,10.0046],[53.5507,10.0060],[53.5503,10.0075],[53.5508,10.0090]];   // erfunden, gleiche Punkte wie in papier.test.cjs
 const plan=t=>({format:1, thema:t, variante:'a', kinder:6, stationen:pk.map((s,i)=>({lat:s[0], lng:s[1], name:'Geheimweg '+(i+1)})), route:pk, strecke:700});
@@ -47,6 +47,13 @@ ok(kl.length>=1 && kl.length<=12 && u.haus.length>50 && u.wasser.length>=1 && u.
   'Kacheln gelesen: '+u.haus.length+' Häuser, '+u.wege.length+' Wege, Wasser, Wald, Spielplatz und Kirche ('+kl.length+' Kacheln)');
 { const h=u.haus[0][0], lat=b.s+h[0]/1e6, lng=b.w+h[1]/1e6; ok(Math.abs(lat-53.55)<.02 && Math.abs(lng-10.005)<.03, 'Häuser liegen am richtigen Ort ('+lat.toFixed(3)+', '+lng.toFixed(3)+')'); }
 
+// Kacheln überlappen sich am Rand (wie bei OpenFreeMap): Nichts darf dort doppelt stehen oder sich auslöschen
+{ const n=Math.pow(2,14), rand=(buf)=>UM.ausKacheln([{x:8647,y:5294,buf},{x:8648,y:5294,buf}], (()=>{ const g=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI; return {s:g(5294.8), n:g(5294.2), w:8647.6/n*360-180, o:8648.4/n*360-180}; })());
+  const zwei=rand(new Uint8Array(Buffer.from([...ebene('building',[[3,{class:'x'},[kasten(4090,2000,40,30)]],[3,{class:'x'},[kasten(-6,2000,40,30)]]]), ...ebene('landcover',[[3,{class:'grass'},[kasten(-80,-80,4256,4256)]]]), ...ebene('transportation',[[2,{class:'minor'},[[[-80,2100],[4176,2100]]]]])])));
+  const naht=(8648/n*360-180-zwei.b[1])*1e6, enden=zwei.wege.map(w=>[Math.min(w.p[1],w.p[w.p.length-1]), Math.max(w.p[1],w.p[w.p.length-1])]).sort((a,b)=>a[0]-b[0]);
+  ok(zwei.haus.length===1, 'Haus auf der Kachelnaht steht nur einmal da ('+zwei.haus.length+')');
+  ok(zwei.gruen.length===2 && enden.length===2 && Math.abs(enden[0][1]-naht)<=2 && Math.abs(enden[1][0]-naht)<=2, 'Weg über die Kachelnaht: zwei Stücke, die sich genau treffen'); }
+
 // ---------- Karte zeichnen ----------
 const VERRAT={einhorn:/Fuchs|Fridolin/i, piraten:/Krabbe|Kniffel/i, dino:/Mama Langhals|\bNest/i, ritter:/Lachen/i, detektiv:/Schlaf|selbst/i};
 for(const t of mitKarte){
@@ -55,6 +62,7 @@ for(const t of mitKarte){
   const a3=m('a3'), h=a3[0].html, text=PK.klartext(h);
   ok(a3.length===1 && a3[0].format==='A3' && a3[0].art==='route' && a3[0].umgebung && (h.match(/class="pp-halt"/g)||[]).length===7 && /class="sk-weg"/.test(h) && /class="pp-nord"/.test(h) && /class="pp-massstab"/.test(h), t.id+': A3-Karte mit 7 Stationen, Weg, Kompass und Maßstab');
   ok(/Musterweg/.test(text) && /Kartendaten © OpenStreetMap/.test(text) && /OpenMapTiles/.test(text) && (h.match(/<path/g)||[]).length>300, t.id+': echte Umgebung mit Straßennamen und Quelle');
+  { const W=SW.holen(pa.karte.welt), g=(h.match(new RegExp('<g fill="'+W.gruen+'" fill-rule="evenodd">([\\s\\S]*?)</g>'))||[])[1]||''; ok((g.match(/<path/g)||[]).length===u.gruen.length && u.gruen.length>=2, t.id+': jede Wiese ein eigener Pfad, kein heller Streifen an der Kachelnaht'); }
   ok(!/<img src=x/.test(h) && !/undefined|NaN|\[object/.test(h) && !/Geheimweg/.test(text), t.id+': Namen aus der Karte sind nur Text, kein „undefined“');
   ok(!VERRAT[t.id].test(text), t.id+': Die Karte verrät die Auflösung nicht');
   ok(!/Musterweg/.test(PK.klartext(m('a3',{strassen:false})[0].html)), t.id+': ohne Straßennamen, wenn gewünscht');

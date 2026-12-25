@@ -61,6 +61,22 @@
   function nr(lat, lng){ var n=Math.pow(2, Z), r=lat*Math.PI/180; return {x:Math.floor((lng+180)/360*n), y:Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)}; }
   function kacheln(b){ var a=nr(b.n, b.w), e=nr(b.s, b.o), l=[], x, y; for(x=a.x;x<=e.x;x++) for(y=a.y;y<=e.y;y++) l.push({x:x, y:y}); return l; }
 
+  // Linie auf die eigene Kachel kürzen: Kacheln enthalten einen Rand der Nachbarn, sonst lägen Wege dort doppelt
+  function stutzen(t, a){
+    var aus=[], akt=[], i;
+    for(i=1;i<t.length;i++){
+      var p=t[i-1], q=t[i], dx=q[0]-p[0], dy=q[1]-p[1], s=0, e=1, weg=false;
+      [[-dx,p[0]],[dx,a-p[0]],[-dy,p[1]],[dy,a-p[1]]].forEach(function(g){ if(g[0]===0){ if(g[1]<0) weg=true; } else { var r=g[1]/g[0]; if(g[0]<0) s=Math.max(s, r); else e=Math.min(e, r); } });
+      if(weg || s>e){ if(akt.length>1) aus.push(akt); akt=[]; continue; }
+      var v=s>0 ? [p[0]+dx*s, p[1]+dy*s] : p, z=e<1 ? [p[0]+dx*e, p[1]+dy*e] : q;
+      if(!akt.length || s>0){ if(akt.length>1) aus.push(akt); akt=[v]; }
+      akt.push(z);
+      if(e<1){ aus.push(akt); akt=[]; }
+    }
+    if(akt.length>1) aus.push(akt);
+    return aus;
+  }
+
   function ausKacheln(liste, b){
     var u={v:1, b:[b.s, b.w, b.n, b.o], haus:[], wasser:[], ufer:[], bach:[], wald:[], gruen:[], acker:[], sand:[], spiel:[], sport:[], wege:[], bahn:[], orte:[], namen:[]}, gesehen={};
     var hoch=(b.n-b.s)*1e6, breit=(b.o-b.w)*1e6, rand=300;
@@ -71,15 +87,16 @@
       function flach(P, a){ var o=[], i, g; for(i=0;i<P.length;i++){ g=grad(P[i], a); o.push(g[0], g[1]); } return o; }
       function trifft(F){ var y0=Infinity, y1=-Infinity, x0=Infinity, x1=-Infinity, i; for(i=0;i<F.length;i+=2){ y0=Math.min(y0,F[i]); y1=Math.max(y1,F[i]); x0=Math.min(x0,F[i+1]); x1=Math.max(x1,F[i+1]); } return y1>-rand && y0<hoch+rand && x1>-rand && x0<breit+rand; }
       function flaeche(art, f){ if(f.typ!==3) return; var R=f.teile.filter(function(t){ return t.length>2; }).map(function(t){ return flach(t, f.a); }); if(R.length && R.some(trifft)) u[art].push(R); }
-      function strich(f, tun){ if(f.typ!==2) return; f.teile.forEach(function(t){ if(t.length<2) return; var F=flach(t, f.a); if(trifft(F)) tun(F); }); }
+      function strich(f, tun){ if(f.typ!==2) return; f.teile.forEach(function(t){ stutzen(t, f.a).forEach(function(q){ var F=flach(q, f.a); if(trifft(F)) tun(F); }); }); }
       (e.building||[]).forEach(function(f){   // jeder Außenring ein Haus (mehrere Häuser können in einem Merkmal stecken), Innenhöfe gehören zum Ring davor
         if(f.typ!==3) return; var R=[], last=null;
         f.teile.forEach(function(t){ if(t.length<3) return; var A=0, i; for(i=0;i<t.length;i++){ var p=t[i], q=t[(i+1)%t.length]; A+=p[0]*q[1]-q[0]*p[1]; } if(A>0 || !last){ last=[t]; R.push(last); } else last.push(t); });
-        R.forEach(function(h){ var F=h.map(function(t){ return flach(t, f.a); }); if(trifft(F[0])) u.haus.push(F); });
+        R.forEach(function(h){ var mx=0, my=0; h[0].forEach(function(p){ mx+=p[0]/h[0].length; my+=p[1]/h[0].length; }); if(mx<0 || my<0 || mx>=f.a || my>=f.a) return;   // steht in der Nachbarkachel
+          var F=h.map(function(t){ return flach(t, f.a); }); if(trifft(F[0])) u.haus.push(F); });
       });
       (e.water||[]).forEach(function(f){ if(f.p.brunnel==='tunnel') return; flaeche('wasser', f);
         // Uferlinie ohne die Schnittkanten am Kachelrand
-        f.teile.forEach(function(t){ var akt=[], i; function ab(){ if(akt.length>1){ var F=flach(akt, f.a); if(trifft(F)) u.ufer.push(F); } akt=[]; }
+        f.teile.forEach(function(t){ var akt=[], i; function ab(){ stutzen(akt, f.a).forEach(function(q){ var F=flach(q, f.a); if(trifft(F)) u.ufer.push(F); }); akt=[]; }
           for(i=0;i<=t.length;i++){ var p=t[i%t.length], q=t[(i+1)%t.length]; if(!akt.length) akt.push(p); if(i===t.length) break;
             var kante=(p[0]===q[0] && (p[0]<=0 || p[0]>=f.a)) || (p[1]===q[1] && (p[1]<=0 || p[1]>=f.a)); if(kante){ ab(); } else akt.push(q); }
           ab(); }); });
