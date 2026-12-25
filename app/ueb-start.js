@@ -113,7 +113,7 @@
     '.sn-held .h-als{margin:0;max-width:460px}.sn-held .h-als b{display:block;font-size:1.2rem;font-weight:800}.sn-held .h-als span{color:var(--leise)}\n'+
     '.sn-held .wm-stand{display:block;font-size:.9rem;color:var(--leise)}\n'+
     '.sn-held .h-gaeste{display:block;font-size:.9rem;color:var(--leise)}\n'+
-    '.sn-held .wm-kopf{display:block;min-width:0;text-decoration:none}\n'+
+    '.sn-held .wm-kopf{display:block;min-width:0;text-decoration:none}.start-neu .on-stand{display:block}\n'+
     '.sn-held .h-knoepfe{display:flex;flex-wrap:wrap;gap:10px}\n'+
     '.sn-held .h-knoepfe .knopf{min-height:52px;padding:0 26px}\n'+
     '.sn-held .h-knoepfe .h-party{background:none;color:var(--text);border:1.5px solid var(--rand)}\n'+
@@ -310,14 +310,15 @@
     var pa=party(t.id), st=standVon(t), la=lage(t), gt=U.gaesteStand ? U.gaesteStand(t.id) : '';
     var wann=Party.datumText(Party.datum(pa))+' um '+pa.start+' Uhr · '+U.countdown(pa);   // nach der Party: „· gefeiert“
     return '<section class="weitermachen held-reihe" aria-label="Eure nächste Party"><div class="wm sn-held" data-welt="'+t.id+'" data-lage="'+la.art+'"><div class="h-oben"><div class="h-text">'+
-      '<div class="wm-kopf"><h2>'+esc(U.partyName(pa))+'</h2><p class="h-wann">'+esc(wann)+'</p><span class="wm-stand">'+esc(st.text)+'</span><span class="h-gaeste"'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
+      '<div class="wm-kopf"><h2>'+esc(U.partyName(pa))+'</h2><p class="h-wann">'+esc(wann)+'</p><span class="wm-stand">'+esc(st.text)+'</span>'+onStand(t)+'<span class="h-gaeste"'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
       '<p class="h-als"><b>Als Nächstes: '+esc(la.titel)+'</b>'+(la.text?'<span>'+esc(la.text)+'</span>':'')+'</p>'+
       '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a><a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a></div>'+
       '</div>'+(t.heldBild?'<img class="h-fig" src="'+esc(t.heldBild)+'" alt="'+esc(t.held||'')+'">':'')+'</div>'+weg(t, st, la)+'</div></section>';
   }
   function auchHtml(l){
     var k=window.Karte && Karte.klein; if(!l.length || !k) return '';
-    return '<section class="auch" aria-label="Auch angefangen"><h2 class="sn-titel">Auch angefangen</h2><div class="kk-liste">'+l.map(function(t){ return k(t); }).join('')+'</div></section>';
+    // „Ohne Internet bereit“ (UNICORN-181) unter der Stand-Zeile, wie früher auf der Karte unter „Weitermachen“
+    return '<section class="auch" aria-label="Auch angefangen"><h2 class="sn-titel">Auch angefangen</h2><div class="kk-liste">'+l.map(function(t){ var o=onStand(t), h=k(t); return o ? h.replace(/(<span class="kk-stand">[^<]*<\/span>)/, function(x){ return x+o; }) : h; }).join('')+'</div></section>';
   }
   function passtWahl(t){ return (!WAHL.ort || t.orte.indexOf(WAHL.ort)>=0) && (!WAHL.alter || t.altersgruppen.indexOf(WAHL.alter)>=0); }
   // Kacheln der Abenteuer, die noch nicht begonnen sind: spielbare zuerst, dann „Bald“.
