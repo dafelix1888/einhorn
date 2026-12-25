@@ -144,7 +144,7 @@ module.exports = async function kontoWege(o) {
       await p.goto(mit(basis + '/app/wichtel.html'));
       await p.waitForSelector('section[data-schritt]:not([hidden])', { timeout: 15000 });
       await w.tipp(p, '#kopf-konto, .kopfzeile .kopf-konto');
-      await w.tipp(p, 'dialog[open] [data-konto="abmelden"]');
+      await w.tipp(p, '#einst [data-konto="abmelden"], dialog[open] [data-konto="abmelden"]');   // Seite „Einstellungen“ (UNICORN-433)
       await p.waitForFunction(() => !Konto.angemeldet(), null, { timeout: 15000 });
       const nachAbmelden = await p.evaluate(() => ((JSON.parse(localStorage.getItem('sj.wichtel') || 'null') || {}).nr || []).length);
       await p.keyboard.press('Escape').catch(() => {});

@@ -1,5 +1,5 @@
 // Party löschen räumt die Route mit weg, außer mit Häkchen „Route als Entwurf behalten“ (UNICORN-427).
-// Rückfrage gleich in „Mein Bereich“ und auf der Party-Seite; klappt der Server nicht, bleibt alles stehen.
+// Rückfrage gleich in „Einstellungen“ und auf der Party-Seite; klappt der Server nicht, bleibt alles stehen.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
 const S='https://test.supabase.co', B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
@@ -72,14 +72,15 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
     await p.context().close();
   }
 
-  // 3. Mein Bereich: mit Häkchen bleibt die Route als Entwurf
+  // 3. Einstellungen (UNICORN-433): mit Häkchen bleibt die Route als Entwurf
   {
     const p=await geraet(); await vorbereiten(p, true);
-    await p.goto(B); await p.waitForTimeout(400);
-    await p.evaluate(()=>Konto.bereich('einhorn')); await p.waitForSelector('dialog.konto-dlg .mb');
+    await p.goto(B+'einstellungen.html'); await p.waitForSelector('#einst [data-es="einhorn"] [data-mb="loeschen"]');
     await p.click('[data-mb="loeschen"]');
-    pruefe(/Emmas Party wirklich löschen\? Die Links der Gäste gehen dann nicht mehr\./.test(await p.locator('.mb-frage').innerText()), 'Mein Bereich: dieselbe Rückfrage');
+    pruefe(/Emmas Party wirklich löschen\? Die Links der Gäste gehen dann nicht mehr\./.test(await p.locator('.mb-frage').innerText()), 'Einstellungen: dieselbe Rückfrage');
     await p.locator('.mb-frage [data-mb-entwurf]').check(); await p.click('[data-mb="weg"]'); await p.waitForTimeout(600);
+    pruefe(/Emmas Party gelöscht/.test(await p.locator('#einst').innerText()) && await p.locator('[data-es="einhorn"]').count()===0, 'Einstellungen: Karte weg, Satz „gelöscht“');
+    await p.goto(B); await p.waitForTimeout(400);
     const s=await stand(p);
     pruefe(!s.party && !!s.plan && Object.keys(db.parties).length===0, 'Mit Häkchen: nur die Party weg, Route bleibt');
     pruefe((s.weiter||[]).some(x=>/^einhorn: Route geplant/.test(x)), 'Karte „Route geplant“ bleibt unter „Weitermachen“');
@@ -94,12 +95,12 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
     let s=await stand(p);
     pruefe(!!s.party && !!s.plan && !!s.liste && Object.keys(db.parties).length===1, 'Party-Seite, Serverfehler: nichts verschwindet');
     pruefe(/Hat gerade nicht geklappt\. Bitte gleich noch einmal\./.test(await p.locator('#loesch-frage').innerText()) && await p.locator('#loesch-frage [data-mb="weg"]').isEnabled(), 'Party-Seite: Satz erscheint, Knöpfe gehen wieder');
-    await p.evaluate(()=>Konto.bereich('einhorn')); await p.waitForSelector('dialog.konto-dlg .mb');
-    await p.click('dialog.konto-dlg [data-mb="loeschen"]'); await p.click('dialog.konto-dlg [data-mb="weg"]'); await p.waitForTimeout(600);
+    await p.goto(B+'einstellungen.html'); await p.waitForSelector('#einst [data-es="einhorn"] [data-mb="loeschen"]');
+    await p.click('#einst [data-mb="loeschen"]'); await p.click('#einst [data-mb="weg"]'); await p.waitForTimeout(600);
     s=await stand(p);
-    pruefe(!!s.party && !!s.plan && /Hat gerade nicht geklappt\. Bitte gleich noch einmal\./.test(await p.locator('dialog.konto-dlg .mb-frage').innerText()), 'Mein Bereich, Serverfehler: nichts verschwindet, Satz erscheint');
+    pruefe(!!s.party && !!s.plan && /Hat gerade nicht geklappt\. Bitte gleich noch einmal\./.test(await p.locator('#einst .mb-frage').innerText()), 'Einstellungen, Serverfehler: nichts verschwindet, Satz erscheint');
     serverKaputt=false;
-    await p.click('dialog.konto-dlg [data-mb="weg"]'); await p.waitForTimeout(800);
+    await p.click('#einst [data-mb="weg"]'); await p.waitForTimeout(800);
     pruefe(Object.keys(db.parties).length===0, 'Noch einmal tippen: klappt');
     await p.context().close();
   }

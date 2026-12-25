@@ -1094,7 +1094,7 @@
     if(t.closest('#korb-stopp')){ party.korbReihe=null; einkaufNeu(); return; }
     if(t.closest('#korb-ja')){ party.einkauf=party.einkauf||{}; party.korbGeoeffnet.forEach(function(id){ party.einkauf[id]=true; }); party.korbGeoeffnet=null; einkaufNeu(); toast('Abgehakt. Die Artikel stehen unter „Schon da oder bestellt“.'); return; }
     if(t.closest('#korb-nein')){ party.korbGeoeffnet=null; party.korbReihe=null; einkaufNeu(); return; }
-    // Party löschen (UNICORN-427): dieselbe Rückfrage wie in „Mein Bereich“, mit Häkchen „Route als Entwurf behalten“
+    // Party löschen (UNICORN-427): dieselbe Rückfrage wie in „Einstellungen“, mit Häkchen „Route als Entwurf behalten“
     var lf=document.getElementById('loesch-frage');
     if(t.closest('#loeschen') && lf){ lf.innerHTML=Konto.loeschFrageHtml(Konto.parteiName(party)); t.closest('#loeschen').hidden=true; lf.querySelector('[data-mb="behalten"]').focus(); return; }
     if(lf && t.closest('#loesch-frage [data-mb="behalten"]')){ lf.innerHTML=''; var lb=document.getElementById('loeschen'); if(lb){ lb.hidden=false; lb.focus(); } return; }

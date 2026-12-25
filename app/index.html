@@ -335,7 +335,7 @@ a{color:inherit}
   document.addEventListener('click', function(e){
     var wa=e.target.closest && e.target.closest('a[href]'); if(wa) weiterGetippt(wa);
     var b=e.target.closest('[data-f]'); if(b){ filter=b.getAttribute('data-f'); if(menueSeite()==='alle') alleZeigen(); else startZeigen(); return; }
-    if(e.target.closest('[data-einstellungen]')){ if(window.Kopf && Kopf.oeffnen) Kopf.oeffnen(); return; }   // bis es „Einstellungen“ gibt: „Mein Bereich“ (UNICORN-429)
+    if(e.target.closest('[data-einstellungen]')){ location.href='einstellungen.html'; return; }   // eigene Seite (UNICORN-433)
     b=e.target.closest('[data-leer] [data-zustand="los"]'); if(b){ var w=b.closest('[data-leer]').getAttribute('data-leer');
       if(w==='suche-weg'){ suche=''; filter='alle'; [].forEach.call(document.querySelectorAll('[data-suche]'), function(x){ x.value=''; }); if(menueSeite()==='alle'){ alleZeigen(); return; } startZeigen(); }
       if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/';
@@ -399,7 +399,7 @@ a{color:inherit}
     suche=el.value.trim().toLowerCase(); [].forEach.call(document.querySelectorAll('[data-suche]'), function(x){ if(x!==el) x.value=el.value; });
     if(menueSeite()!=='alle') location.hash='#/alle'; else alleKacheln(); });
   window.addEventListener('hashchange', function(){ $('ton').pause(); Trailer.zu(true); zeigen(); });
-  // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). „Mein Bereich“ (UNICORN-28) öffnet hier mit dem Thema der eigenen Party.
+  // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). Anmelden öffnet hier mit dem Thema der eigenen Party, angemeldet geht es zu „Einstellungen“ (UNICORN-433).
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
   if(window.Kopf) Kopf.thema=meinThema;
   window.addEventListener('konto', function(){ if(!/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });

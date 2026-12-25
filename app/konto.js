@@ -286,7 +286,7 @@
     return token().then(function(t){ return anfrage('/rest/v1/parties?id=eq.'+p.server.id, {method:'DELETE', token:t}); })
       .then(function(){ schreib('sj.konto.stand.'+thema, null); schreib('sj.gaeste.'+thema, null); });
   }
-  // Party löschen, gleich in „Mein Bereich“ und auf der Party-Seite (UNICORN-427). Ohne Häkchen geht die Route mit.
+  // Party löschen, gleich in „Einstellungen“ und auf der Party-Seite (UNICORN-427). Ohne Häkchen geht die Route mit.
   // Erst der Server, dann das Gerät: Klappt der Server nicht, bleibt alles stehen.
   function partyLoeschen(thema, routeBehalten, tour){
     var p=root.Party && Party.lesen(thema); if(!p || p.fremd) return Promise.reject(new Error('keine eigene Party'));
@@ -669,44 +669,20 @@
       .then(function(n){ zeichnen(thema); melden({art:'angemeldet', thema:thema, geholt:n}); });
   }
 
-  // ---------- Mein Bereich (UNICORN-28): das Profil für ein Konto auf Zeit ----------
-  // Kein Platz für Einstellungen, denn es gibt nichts einzustellen. Gezeigt wird, was Eltern an einer Stelle sehen wollen:
-  // Bin ich angemeldet? Meine Party. Wer kommt? Wer hat welchen Link? Was ist gespeichert und wie lange?
+  // ---------- Einstellungen (UNICORN-433, vorher das Fenster „Mein Bereich“, UNICORN-28) ----------
+  // Eigene Seite einstellungen.html: eine Karte je Party in ihrer Farbwelt (die nächste zuerst), eine Karte „Euer Konto“.
+  // „Link teilen“ gibt den bestehenden Link weiter und macht nie einen neuen. „Neuer Link“ liegt hinter „⋯“.
   var bereichOffen=false, meinungOffen=false;
-  // Blatt für „Mein Bereich“ und das Feedback: schließt mit ×, mit Tipp daneben und (im Bereich) beim Folgen eines Links
+  // Blatt für das Feedback: schließt mit ×, mit Tipp daneben
   function blatt(){
     stilEinmal();
     if(!dlg){ dlg=document.createElement('dialog'); dlg.className='konto-dlg'; document.body.appendChild(dlg); }
     if(!dlg.__mb){ dlg.__mb=true;
       dlg.addEventListener('close', function(){ bereichOffen=false; meinungOffen=false; });
-      dlg.addEventListener('change', function(ev){                // Häkchen „Mail am Morgen nach der Party“ (UNICORN-254, LEG-3)
-        var cb=ev.target; if(!bereichOffen || cb.id!=='mb-nachher') return;
-        var f=dlg.querySelector('#mb-nachher-f'), th=aktuellesThema, p=root.Party && Party.lesen(th); if(f) f.textContent='';
-        if(!p || p.fremd) return;
-        var vorher=p.nachherMail||null;
-        p.nachherMail=cb.checked ? new Date().toISOString() : null; schreib('sj.party.'+th, p);
-        sync(th, true)['catch'](function(){
-          var q=Party.lesen(th); if(q){ q.nachherMail=vorher; schreib('sj.party.'+th, q); }
-          cb.checked=!!vorher; if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
-        });
-      });
-      dlg.addEventListener('change', function(ev){                // Schalter „Bommi darf mich per Mail erinnern“ (UNICORN-211)
-        var cb=ev.target; if(!bereichOffen || cb.id!=='mb-erinnern') return;
-        var f=dlg.querySelector('#mb-erinnern-f'); if(f) f.textContent='';
-        Promise.resolve(wichtelErinnern(cb.checked)).then(function(ok){
-          if(ok!==false) return;
-          cb.checked=!cb.checked; try{ localStorage.setItem('sj.wichtel.erinnern', JSON.stringify(cb.checked)); }catch(e){}
-          if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
-        });
-      });
       dlg.addEventListener('click', function(ev){
-        if(!bereichOffen && !meinungOffen) return;
+        if(!meinungOffen) return;
         var r=dlg.getBoundingClientRect(), draussen=ev.target===dlg && (ev.clientX<r.left || ev.clientX>r.right || ev.clientY<r.top || ev.clientY>r.bottom);
-        if(draussen || ev.target.closest('[data-mb="zu"]') || (bereichOffen && ev.target.closest('a'))){ dlg.close(); return; }
-        if(ev.target.closest('[data-mb="meinung"]')){ meinung({wo:'bereich', thema:aktuellesThema}); return; }
-        if(bereichOffen && ev.target.closest('[data-mb="loeschen"]')){ loeschFrage(true); return; }
-        if(bereichOffen && ev.target.closest('[data-mb="behalten"]')){ loeschFrage(false); return; }
-        if(bereichOffen && ev.target.closest('[data-mb="weg"]')){ partyWeg(aktuellesThema); return; }
+        if(draussen || ev.target.closest('[data-mb="zu"]')){ dlg.close(); return; }
         meinungKlick(ev);
       });
       dlg.addEventListener('keydown', function(ev){             // Sterne mit den Pfeiltasten
@@ -716,16 +692,8 @@
     }
     return dlg;
   }
-  // Wichtel im Bereich (UNICORN-211): nur, wenn auf diesem Gerät begonnen. Stand wie auf der Kachel der Übersicht.
-  function wichtelZeile(){
-    var wahl=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[], st=null;
-    if(!(wahl && (+wahl.schritt>0 || wahl.nr)) && !g.length) return null;
-    var W=root.WichtelKern;
-    if(W && W.stand){ try{ st=W.stand(wahl, g, new Date().toISOString().slice(0,10), !!lies('sj.wichtel.feedback')); }catch(e){ st=null; } }
-    var n=g.filter(function(x){ return +x>=1 && +x<=8; }).length;
-    var text=st ? st.text : n ? n+' von 8 Bommeln' : 'Begonnen';
-    return { text:text, ziel: (wahl && wahl.nr) || n ? 'wichtel.html#vorbereiten' : 'wichtel.html' };
-  }
+  // Wichtel (UNICORN-211): nur, wenn auf diesem Gerät begonnen
+  function wichtelDaFuerKonto(){ var wahl=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[]; return !!((wahl && (+wahl.schritt>0 || wahl.nr)) || g.length); }
   function wichtelErinnern(an){
     try{ localStorage.setItem('sj.wichtel.erinnern', JSON.stringify(!!an)); }catch(e){}
     if(root.WichtelKonto && WichtelKonto.erinnern) return WichtelKonto.erinnern(!!an);   // auf der Wichtel-Seite: mit dem ganzen Plan
@@ -733,78 +701,158 @@
     var body={erinnern:!!an, erinnern_seit: an ? new Date().toISOString() : null};
     return token().then(function(t){ return anfrage('/rest/v1/wichtel?owner=eq.'+encodeURIComponent(s.id), {method:'PATCH', token:t, prefer:'return=minimal', body:body}); }).then(function(){ return true; }, function(){ return false; });
   }
-  var partyName='';
-  function loeschFrage(an){
-    var e=dlg && dlg.querySelector('#mb-loeschen'); if(!e) return;
-    e.innerHTML=an ? loeschFrageHtml(partyName) : '<button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Party löschen</button>';
-    var f=e.querySelector(an ? '[data-mb="behalten"]' : '[data-mb="loeschen"]'); if(f) f.focus();
+  // Alter Name (kopf.js, Übersicht): führt jetzt zur Seite „Einstellungen“
+  function bereich(){
+    if(/\/einstellungen\.html$/.test(location.pathname)){ var e=document.getElementById('einst-titel'); if(e) try{ e.focus(); }catch(x){} return; }
+    location.href=(/\/app\//.test(location.pathname) ? '' : '/app/')+'einstellungen.html';
   }
-  function partyWeg(thema){
-    var p=root.Party && Party.lesen(thema), e=dlg && dlg.querySelector('#mb-loeschen'); if(!p || p.fremd || !e) return;
-    loeschAusFrage(e, thema).then(function(ok){
-      if(!ok) return;
-      if(/\/(party|planer|bereit|druck)(\.html)?$/.test(location.pathname)){ location.replace('./'); return; }
-      bereich(thema);
-      var k=dlg.querySelector('.mb h2'); if(k) k.insertAdjacentHTML('afterend', '<p class="mb-ok" role="status">Party gelöscht.</p>');
-      if(/\/app\/(index\.html)?$/.test(location.pathname)) dlg.addEventListener('close', function(){ location.reload(); }, {once:true});
-    });
+  var einst={el:null, themen:{}, offen:{}, frage:null, meldung:''};
+  var LINKS=[['gast','Gast-Eltern','Sehen Zeit und Ort und sagen zu. Die Route bleibt geheim.','Einladung teilen'],
+    ['vorausgeher','Vorausgeher','Sieht Route und Stationen zum Aufbauen.','Link teilen'],
+    ['spiel','Tablet','Öffnet die ganze Tour für den Partytag.','Link teilen']];
+  var PUNKTE='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+  var PFEIL='<svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
+  // Alle Partys auf diesem Gerät, die nächste zuerst, gefeierte danach (die jüngste zuerst)
+  function allePartys(){
+    var l=[];
+    try{ for(var i=0;i<localStorage.length;i++){ var m=/^sj\.party\.([a-z0-9-]+)$/.exec(localStorage.key(i)||''); if(!m) continue;
+      var p=root.Party && Party.lesen(m[1]); if(p && Party.datum(p) && !isNaN(Party.datum(p).getTime())) l.push(p); } }catch(e){}
+    function vorbei(p){ var t=Party.tageBis(p); return t!=null && t<0; }
+    return l.sort(function(a, b){ var va=vorbei(a), vb=vorbei(b), da=Party.datum(a).getTime(), db=Party.datum(b).getTime();
+      return va!==vb ? (va ? 1 : -1) : va ? db-da : da-db; });
   }
-  function bereich(thema){
-    blatt(); aktuellesThema=thema; meinungOffen=false; partyName='';
-    var s=sitzung(), p=root.Party&&Party.lesen(thema), fp=null;
-    if(p && p.fremd){ fp=p; p=null; }                                  // fremde Party: nicht als „eure“ zeigen (PBIM-24)
-    var gesichert=!!(s && p && p.server && p.server.id), g=gesichert ? gaesteGemerkt(thema) : null;
-    var h='<div class="mb"><button class="kd-zu" type="button" data-mb="zu" aria-label="Schließen">×</button><h2>Mein Bereich</h2>';
+  function kopfHtml(p, unter){
+    var t=einst.themen[p.thema]||{};
+    return '<div class="es-kopf">'+(t.cover ? '<img src="'+esc(t.cover)+'" alt="">' : '')+'<p><b>'+esc(parteiName(p))+'</b><span>'+esc(unter)+'</span></p></div>';
+  }
+  function wann(p){ return Party.datumText(Party.datum(p))+', '+p.start+' Uhr'; }
+  function partyKarte(p, s){
+    var th=p.thema, name=parteiName(p), gesichert=!!(s && p.server && p.server.id), g=gesichert ? gaesteGemerkt(th) : null, t=einst.themen[th]||{};
+    var h='<section class="es-karte" data-welt="'+esc(th)+'" data-es="'+esc(th)+'" aria-label="'+esc(name)+'">'+kopfHtml(p, wann(p)+(t.titel ? ' · '+t.titel : ''))+
+      '<a class="es-zeile" href="party.html?thema='+esc(th)+'"><span><b>Party öffnen</b><small>Schritte, Material, Packliste</small></span>'+PFEIL+'</a>';
+    if(gesichert) h+='<a class="es-zeile" href="party.html?thema='+esc(th)+'#einladung"><span><b>Gäste</b><small id="es-gaeste-'+esc(th)+'">'+esc(gaesteZeile(g))+'</small></span>'+PFEIL+'</a>';
+    if(gesichert || !aktiv()){
+      h+='<h3>Wer bekommt welchen Link?</h3>'+LINKS.map(function(z, i){
+        var auf=gesichert && !!einst.offen[th+'.'+z[0]];
+        return '<div class="es-link"><div class="es-link-zeile"><p><b>'+z[1]+'</b><span>'+z[2]+'</span></p>'+
+          '<button type="button" class="knopf klein'+(i ? ' leer' : '')+'" data-es-teilen="'+z[0]+'">'+z[3]+'</button>'+
+          (gesichert ? '<button type="button" class="es-mehr" data-es-mehr="'+z[0]+'" aria-expanded="'+auf+'" aria-label="Mehr zum Link für '+z[1]+'">'+PUNKTE+'</button>' : '')+'</div>'+
+          (auf ? '<div class="es-neu"><span>Link in falsche Hände geraten? Ein neuer Link sperrt den alten.</span><button type="button" class="knopf klein leer" data-konto-neu="'+z[0]+'">Neuer Link</button></div>' : '')+'</div>';
+      }).join('')+'<p class="es-ok" role="status" data-es-ok></p>';
+    } else {
+      h+='<p>'+(s ? 'Eure Party liegt noch nur auf diesem Gerät. Gesichert könnt ihr Einladung und Links teilen.'
+                  : 'Ihr seid nicht angemeldet, eure Party liegt nur auf diesem Gerät. Mit Anmeldung ist sie gesichert, und ihr könnt Einladung und Links teilen.')+'</p>'+
+        '<button class="knopf" type="button" data-konto="anmelden">'+(s ? 'Party sichern' : 'Anmelden und sichern')+'</button>';
+    }
+    // Eigenes Häkchen für die Mail nach der Party (UNICORN-254, LEG-3): nie vorausgewählt, ohne Häkchen keine Mail
+    if(gesichert) h+='<label class="es-zeile es-schalter"><span><b>Mail am Morgen nach der Party</b><small>Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.</small></span>'+
+      '<input type="checkbox" role="switch" data-es-nachher id="mb-nachher-'+esc(th)+'"'+(p.nachherMail ? ' checked' : '')+'></label><p class="fehler" role="status" data-es-f></p>';
+    var weg=new Date(Party.datum(p).getTime()+30*864e5).toLocaleDateString('de-DE', {day:'numeric', month:'long'});
+    h+='<div class="es-loeschen" id="mb-loeschen-'+esc(th)+'">'+(einst.frage===th ? loeschFrageHtml(name) :
+      '<p>'+(gesichert ? 'Am '+esc(weg)+' löschen wir diese Party von selbst.' : 'Die Party liegt nur auf diesem Gerät.')+'</p><button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Jetzt löschen</button>')+'</div>';
+    return h+'</section>';
+  }
+  function fremdKarte(p, s){        // fremde Party (PBIM-24): nicht als „eure“ zeigen
+    return '<section class="es-karte" data-welt="'+esc(p.thema)+'" data-es="'+esc(p.thema)+'" aria-label="'+esc(parteiName(p))+'">'+kopfHtml(p, wann(p)+' · gehört jemand anderem')+
+      '<h3>Über einen Link geöffnet</h3><p>Ansehen und spielen geht. Speichern und Links teilen kann nur, wer die Party angelegt hat.</p>'+
+      ((Party.eigeneGesichert(p.thema) || s) ? '<button class="knopf leer" type="button" data-konto="eigene">Meine eigene Party öffnen</button>' : '')+'</section>';
+  }
+  function kontoKarte(s, eigene){
+    var w=wichtelDaFuerKonto(), h='<section class="es-karte es-konto" aria-labelledby="es-konto-t"><h2 id="es-konto-t">Euer Konto</h2>';
     if(!aktiv()) h+='<p>Hier läuft Schatzweg ohne Anmeldung. Alles bleibt auf diesem Gerät.</p>';
-    else if(s) h+='<p>Angemeldet als <span class="mail">'+esc(s.email)+'</span></p>'+(p && !gesichert ? '<p>Eure Party liegt noch nur auf diesem Gerät.</p><button class="los" type="button" data-konto="anmelden">Party sichern</button>' : '');
-    else h+='<p>'+(p ? 'Ihr seid nicht angemeldet, eure Party liegt nur auf diesem Gerät. Mit Anmeldung ist sie gesichert, und ihr könnt Einladung und Links teilen.'
-                    : 'Zum Ausprobieren braucht ihr kein Konto. Schon eine Party auf einem anderen Gerät? Meldet euch an, dann holen wir sie hierher.')+'</p>'+
-      '<button class="los" type="button" data-konto="anmelden">'+(p?'Anmelden und sichern':'Anmelden')+'</button>';
-    if(fp){
-      var fd=Party.datum(fp);
-      h+='<h3>Über einen Link geöffnet</h3><div class="mb-zeile"><span><b>'+esc(parteiName(fp))+'</b><small>'+esc(Party.datumText(fd))+', '+esc(fp.start)+' Uhr · gehört jemand anderem</small></span></div>'+
-        '<p>Ansehen und spielen geht. Speichern und Links teilen kann nur, wer die Party angelegt hat.</p>'+
-        ((Party.eigeneGesichert(thema) || s) ? '<button class="los" type="button" data-konto="eigene">Meine eigene Party öffnen</button>' : '');
+    else if(s) h+='<div class="es-zeile"><span><small>Angemeldet als</small><b class="mail">'+esc(s.email)+'</b></span><button type="button" class="knopf klein leer" data-konto="abmelden">Abmelden</button></div>';
+    else h+='<p>'+(eigene.length ? 'Ihr seid nicht angemeldet. Was ihr plant, liegt nur auf diesem Gerät.'
+                                 : 'Zum Ausprobieren braucht ihr kein Konto. Schon eine Party auf einem anderen Gerät? Meldet euch an, dann holen wir sie hierher.')+'</p>'+
+      '<button class="knopf" type="button" data-konto="anmelden">Anmelden</button>';
+    if(w && s) h+='<label class="es-zeile es-schalter"><span><b>Bommi erinnert euch</b><small>Eine Mail am Vorabend jeder Geschichte. Abbestellen geht jederzeit.</small></span>'+
+      '<input type="checkbox" role="switch" id="mb-erinnern"'+(lies('sj.wichtel.erinnern') ? ' checked' : '')+'></label><p class="fehler" role="status" id="mb-erinnern-f"></p>';
+    if(aktiv()) h+='<button type="button" class="es-zeile" data-mb="meinung"><span><b>Feedback geben</b><small>Sterne und ein paar Worte</small></span>'+PFEIL+'</button>';
+    var satz=[];
+    if(eigene.some(function(p){ return s && p.server && p.server.id; })) satz.push('Alles zu einer Party löschen wir 30 Tage nach dem Fest.');
+    else if(eigene.length) satz.push('Ohne Anmeldung bleibt eure Party nur auf diesem Gerät.');
+    if(w) satz.push(s ? 'Euer Wichtel-Plan liegt im Konto, am 31. Januar löschen wir ihn von selbst.' : 'Euer Wichtel-Plan liegt nur auf diesem Gerät.');
+    return h+(satz.length ? '<p class="es-klein">'+satz.join(' ')+'</p>' : '')+'</section>';
+  }
+  function einstZeichnen(){
+    var el=einst.el; if(!el) return;
+    var s=sitzung(), l=allePartys(), eigene=l.filter(function(p){ return !p.fremd; }), fremde=l.filter(function(p){ return p.fremd; });
+    if(!aktuellesThema) aktuellesThema=(l[0] && l[0].thema) || 'einhorn';
+    var fokus=document.activeElement && el.contains(document.activeElement) ? fokusPfad(document.activeElement) : null;
+    el.innerHTML=(einst.meldung ? '<p class="es-ok es-meldung" role="status">'+esc(einst.meldung)+'</p>' : '')+
+      '<div class="es-zwei"><div class="es-partys">'+eigene.map(function(p){ return partyKarte(p, s); }).join('')+fremde.map(function(p){ return fremdKarte(p, s); }).join('')+
+      (l.length ? '' : '<section class="es-karte es-leer"><h2>Noch keine Party</h2><p>Sobald ihr eine Party anlegt, steht sie hier mit ihren Links.</p><a class="knopf" href="./#/alle">Abenteuer aussuchen</a></section>')+
+      '</div>'+kontoKarte(s, eigene)+'</div>';
+    if(fokus){ var f=el.querySelector(fokus); if(f) try{ f.focus({preventScroll:true}); }catch(x){} }
+    eigene.forEach(function(p){ if(s && p.server && p.server.id) gaeste(p.thema).then(function(neu){ var e=document.getElementById('es-gaeste-'+p.thema); if(e && neu) e.textContent=gaesteZeile(neu); }, function(){}); });
+  }
+  function fokusPfad(e){        // Knopf nach dem Neuzeichnen wiederfinden
+    var k=e.closest('[data-es]'), vor=k ? '[data-es="'+k.getAttribute('data-es')+'"] ' : '';
+    var a=['data-es-mehr','data-es-teilen','data-konto-neu','data-mb','data-konto'].filter(function(x){ return e.hasAttribute(x); })[0];
+    return a ? vor+'['+a+'="'+e.getAttribute(a)+'"]' : null;
+  }
+  function linkTeilen(th, rolle, box){
+    var p=root.Party && Party.lesen(th); if(!p || p.fremd) return;
+    var pl=Party.plan(th), ok=box && box.querySelector('[data-es-ok]');
+    var link=rolle==='gast' ? Party.einladungsLink(p, pl) : rolle==='vorausgeher' ? Party.vorausgeherLink(p, pl) : Party.spielLink(p, pl);   // nur lesen, nie erzeugen
+    if(!link){ if(ok) ok.textContent='Der Link fehlt noch. Bitte die Seite neu laden.'; return; }
+    var titel=(rolle==='gast' ? 'Einladung: ' : rolle==='vorausgeher' ? 'Aufbau: ' : 'Tour: ')+parteiName(p);
+    if(navigator.share){ navigator.share({title:titel, url:link})['catch'](function(){}); return; }
+    function fertig(){ if(ok) ok.textContent=rolle==='gast' ? 'Einladungslink kopiert. In die Eltern-Gruppe schicken.' : 'Link kopiert. Jetzt weiterschicken.'; }
+    try{ navigator.clipboard.writeText(link).then(fertig, function(){ prompt('Link kopieren:', link); }); }catch(x){ prompt('Link kopieren:', link); }
+  }
+  function einstKlick(ev){
+    var t=ev.target, k=t.closest && t.closest('[data-es]'), th=k ? k.getAttribute('data-es') : null, b;
+    aktuellesThema=th || aktuellesThema;
+    if(th && (b=t.closest('[data-es-teilen]'))){ linkTeilen(th, b.getAttribute('data-es-teilen'), k); return; }
+    if(th && (b=t.closest('[data-es-mehr]'))){ var sl=th+'.'+b.getAttribute('data-es-mehr'); einst.offen[sl]=!einst.offen[sl]; einstZeichnen(); return; }
+    if(t.closest('[data-mb="meinung"]')){ meinung({wo:'bereich', thema:aktuellesThema}); return; }
+    if(th && t.closest('[data-mb="loeschen"]')){ einst.frage=th; einstZeichnen(); var fb=einst.el.querySelector('[data-es="'+th+'"] [data-mb="behalten"]'); if(fb) fb.focus(); return; }
+    if(th && t.closest('[data-mb="behalten"]')){ einst.frage=null; einstZeichnen(); return; }
+    if(th && t.closest('[data-mb="weg"]')){
+      var p=root.Party && Party.lesen(th), box=document.getElementById('mb-loeschen-'+th), name=parteiName(p); if(!p || p.fremd || !box) return;
+      loeschAusFrage(box, th).then(function(ok){ if(!ok) return; einst.frage=null; einst.meldung=name+' gelöscht.'; einstZeichnen(); });
     }
-    if(p){
-      var d=Party.datum(p), n=p.kind&&p.kind.name ? Party.genitiv(p.kind.name)+' Party' : 'Eure Party';
-      h+='<h3>Eure Party</h3><a class="mb-zeile" href="party.html?thema='+thema+'"><span><b>'+esc(n)+'</b><small>'+esc(Party.datumText(d))+', '+esc(p.start)+' Uhr</small></span><span class="pf"></span></a>';
-      partyName=n;
-      if(gesichert){
-        h+='<a class="mb-zeile" href="party.html?thema='+thema+'#einladung"><span><b>Gäste</b><small id="mb-gaeste">'+esc(gaesteZeile(g))+'</small></span><span class="pf"></span></a>'+
-          '<h3>Links</h3><p>Jeder Link zeigt nur, was er braucht. Ein neuer Link sperrt den alten.</p>'+
-          [['gast','Einladung','für die Gast-Eltern, ohne Route'],['vorausgeher','Vorausgeher','Route und Stationen'],['spiel','Tablet','die ganze Tour']].map(function(z){
-            return '<div class="mb-zeile"><span><b>'+z[1]+'</b><small>'+z[2]+'</small></span><button type="button" class="leer mb-klein" data-konto-neu="'+z[0]+'">Neuer Link</button></div>'; }).join('')+
-          // Eigenes Häkchen für die Mail nach der Party (UNICORN-254, LEG-3): nie vorausgewählt, ohne Häkchen keine Mail
-          '<h3>Nach der Party</h3><label class="mb-zeile mb-schalter"><span><b>Schickt mir am Morgen nach der Party eine Mail</b><small>Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.</small></span>'+
-          '<input type="checkbox" role="switch" id="mb-nachher"'+(p.nachherMail?' checked':'')+'></label><p class="fehler" id="mb-nachher-f" role="status"></p>';
-      }
-      var weg=new Date(d.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'});
-      // Party löschen (UNICORN-211): kein X auf der Karte, sondern hier mit Rückfrage, die die Party beim Namen nennt.
-      h+='<div id="mb-loeschen"><button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Party löschen</button></div>';
+  }
+  function einstAenderung(ev){
+    var cb=ev.target, k=cb.closest && cb.closest('[data-es]'), th=k && k.getAttribute('data-es');
+    if(th && cb.hasAttribute('data-es-nachher')){        // Häkchen „Mail am Morgen nach der Party“ (UNICORN-254, LEG-3)
+      var f=k.querySelector('[data-es-f]'), p=root.Party && Party.lesen(th); if(f) f.textContent='';
+      if(!p || p.fremd) return;
+      var vorher=p.nachherMail||null;
+      p.nachherMail=cb.checked ? new Date().toISOString() : null; schreib('sj.party.'+th, p);
+      sync(th, true)['catch'](function(){
+        var q=Party.lesen(th); if(q){ q.nachherMail=vorher; schreib('sj.party.'+th, q); }
+        cb.checked=!!vorher; if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
+      });
+      return;
     }
-    var w=wichtelZeile();
-    if(w){
-      h+='<h3>Euer Wichtel</h3><a class="mb-zeile" href="'+w.ziel+'" data-mb-wichtel><span><b>Bommi</b><small>'+esc(w.text)+'</small></span><span class="pf"></span></a>';
-      if(s) h+='<label class="mb-zeile mb-schalter"><span><b>Bommi darf mich per Mail erinnern</b><small>Eine Mail am Vorabend jeder Geschichte. Abbestellen geht jederzeit.</small></span>'+
-        '<input type="checkbox" role="switch" id="mb-erinnern"'+(lies('sj.wichtel.erinnern')?' checked':'')+'></label><p class="fehler" id="mb-erinnern-f" role="status"></p>';
+    if(cb.id==='mb-erinnern'){                          // Schalter „Bommi erinnert euch“ (UNICORN-211)
+      var fe=document.getElementById('mb-erinnern-f'); if(fe) fe.textContent='';
+      Promise.resolve(wichtelErinnern(cb.checked)).then(function(ok){
+        if(ok!==false) return;
+        cb.checked=!cb.checked; try{ localStorage.setItem('sj.wichtel.erinnern', JSON.stringify(cb.checked)); }catch(e){}
+        if(fe) fe.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
+      });
     }
-    if(p){
-      h+='<h3>Eure Daten</h3><p>'+(gesichert ? 'Ein Konto auf Zeit: Am '+esc(weg)+', 30 Tage nach der Party, löschen wir alles von selbst. Früher geht es oben mit „Party löschen“.'
-                                           : 'Ohne Anmeldung bleibt eure Party nur auf diesem Gerät.')+'</p>';
-    }
-    if(w) h+=(p?'':'<h3>Eure Daten</h3>')+'<p>'+(s ? 'Euer Wichtel-Plan liegt im Konto. Am 31. Januar löschen wir ihn von selbst.' : 'Euer Wichtel-Plan liegt nur auf diesem Gerät.')+'</p>';
-    if(aktiv()) h+='<h3>Feedback</h3><button type="button" class="mb-zeile" data-mb="meinung"><span><b>Feedback geben</b><small>Sterne und ein paar Worte</small></span><span class="pf"></span></button>';
-    h+=(s?'<button type="button" class="leer" data-konto="abmelden">Abmelden</button>':'')+
-      '<p class="mb-fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p></div>';
-    dlg.innerHTML=h; bereichOffen=true;
-    if(!dlg.open) dlg.showModal();
-    if(gesichert) gaeste(thema).then(function(neu){ var e=document.getElementById('mb-gaeste'); if(e && neu) e.textContent=gaesteZeile(neu); }, function(){});
+  }
+  // Seite einstellungen.html: el ist der Platz für die Karten. Titel und Cover kommen aus themen/index.json.
+  function einstellungen(el){
+    if(!el) return; einst.el=el; stilEinmal();
+    el.addEventListener('click', einstKlick); el.addEventListener('change', einstAenderung);
+    einstZeichnen();
+    try{ fetch('themen/index.json').then(function(r){ return r.json(); }).then(function(j){
+      ((j && j.themen)||[]).forEach(function(t){ if(t && t.id) einst.themen[t.id]={titel:t.titel, cover:t.cover}; });
+      if(j && j.saison && j.saison.welt) einst.themen[j.saison.welt]=einst.themen[j.saison.welt]||{titel:j.saison.titel};
+      einstZeichnen();
+    })['catch'](function(){}); }catch(e){}
   }
   root.addEventListener('konto', function(ev){
-    if(bereichOffen && dlg && dlg.open && ev.detail && /^(angemeldet|abgemeldet|neuer-link)$/.test(ev.detail.art||'')) bereich(ev.detail.thema||aktuellesThema);
+    var a=ev.detail && ev.detail.art || '';
+    if(einst.el && /^(angemeldet|abgemeldet|neuer-link|party-geloescht|geholt|eigene)$/.test(a)){
+      if(a==='neuer-link') einst.meldung='Neuer Link gemacht. Der alte geht nicht mehr.';
+      einstZeichnen();
+    }
   });
-
   // ---------- Feedback zur App (UNICORN-30): 1 bis 5 Sterne und freier Text, ohne Namen ----------
   // Geht auch ohne Anmeldung. Gespeichert werden Sterne, Text, von wo es kam und der Stand der Party, sonst nichts.
   var STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
@@ -932,11 +980,8 @@
       if(b.disabled || !confirm('Abmelden? Was im Konto gesichert ist, verschwindet von diesem Gerät. Nach dem Anmelden ist es wieder da.')) return;
       b.disabled=true; b.textContent='Wird abgemeldet …';
       abmeldenAufraeumen().then(function(erg){
+        if(einst.el) einst.meldung=erg.bleibt.length ? 'Abgemeldet. Was noch nicht im Konto lag, bleibt auf diesem Gerät.' : 'Abgemeldet.';   // Seite „Einstellungen“
         zeichnen(th); melden({art:'abgemeldet', thema:th, weg:erg.weg, bleibt:erg.bleibt});
-        if(bereichOffen && dlg && dlg.open){
-          var k=dlg.querySelector('.mb h2');
-          if(k) k.insertAdjacentHTML('afterend', '<p class="mb-ok" role="status">'+(erg.bleibt.length ? 'Abgemeldet. Was noch nicht im Konto lag, bleibt auf diesem Gerät.' : 'Abgemeldet.')+'</p>');
-        }
       });
       return;
     }
@@ -972,7 +1017,7 @@
 
   root.Konto={eigeneOeffnen:eigeneOeffnen, fremdHinweis:fremdHinweis, notweg:notweg, mkMelden:mkMelden, aktiv:aktiv, angemeldet:angemeldet, sitzung:sitzung, bereit:bereit, sync:sync, merken:merken, holen:holen, neuerLink:neuerLink,
     serverLoeschen:serverLoeschen, partyLoeschen:partyLoeschen, loeschFrageHtml:loeschFrageHtml, loeschAusFrage:loeschAusFrage, parteiName:parteiName, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
-    feedbackGeben:feedbackGeben, feedbackLesen:feedbackLesen, bereich:bereich, meinung:meinung, wertGeben:wertGeben,
+    feedbackGeben:feedbackGeben, feedbackLesen:feedbackLesen, bereich:bereich, einstellungen:einstellungen, meinung:meinung, wertGeben:wertGeben,
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
     linkRolle:linkRolle, linkStand:linkStand, aufbauMelden:aufbauMelden, aufbauLesen:aufbauLesen, aufbauBeobachten:aufbauBeobachten,

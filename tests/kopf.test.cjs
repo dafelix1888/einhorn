@@ -97,26 +97,26 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   await Promise.all([p.waitForURL(u=>/^\/app\/(index\.html)?$/.test(new URL(u).pathname)), p.click('.kopfzeile .kopf-link')]);
   ok(true, 'Bommi: „Alle Abenteuer“ führt zur Übersicht');
 
-  // Nicht angemeldet: derselbe Bereich wie in der Übersicht; auf Bommis Seite Bommis Anmelde-Fenster
+  // Nicht angemeldet: „Anmelden“ öffnet gleich das Anmelde-Fenster (UNICORN-433); auf Bommis Seite Bommis Anmelde-Fenster
   await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held');
-  await p.click('.kopfzeile .kopf-konto'); await p.waitForSelector('dialog.konto-dlg[open] .mb');
-  ok(await p.locator('dialog.konto-dlg[open] [data-konto="anmelden"]').count()===1, 'Party: „Anmelden“ öffnet „Mein Bereich“ mit Anmelden');
+  await p.click('.kopfzeile .kopf-konto'); await p.waitForSelector('dialog.konto-dlg[open] #kd-mail');
+  ok(await p.locator('dialog.konto-dlg[open] #kd-mail').count()===1, 'Party: „Anmelden“ öffnet das Anmelde-Fenster');
   await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los');
   await p.click('.kopfzeile .kopf-konto'); await p.waitForSelector('dialog.konto-dlg[open] #kd-mail');
   ok(/Bommi/.test(await p.locator('dialog.konto-dlg[open] h2').innerText()), 'Bommi: „Anmelden“ öffnet Bommis Anmelde-Fenster');
 
-  // Angemeldet: Kreis mit Anfangsbuchstaben, öffnet „Mein Bereich“
+  // Angemeldet: Kreis mit Anfangsbuchstaben, führt zur Seite „Einstellungen“ (UNICORN-433)
   await p.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'})));
   for(const [s, url, warte] of [SEITEN[0], SEITEN[3], SEITEN[5]]){
     await p.goto(B+url); await p.waitForSelector(warte, {state:'attached'}).catch(()=>{});
     const t=await p.locator('.kopfzeile .kopf-konto').evaluate(e=>({t:e.textContent.trim(), an:e.classList.contains('an'), l:e.getAttribute('aria-label'), h:e.getBoundingClientRect().height}));
-    ok(t.t==='E' && t.an && t.l==='Mein Bereich' && t.h>=44, s+': angemeldet Kreis „E“ („Mein Bereich“)');
-    await p.click('.kopfzeile .kopf-konto'); await p.waitForSelector('dialog.konto-dlg[open] .mb');
-    ok(/eva@example\.org/.test(await p.locator('dialog.konto-dlg[open] .mb').innerText()), s+': öffnet „Mein Bereich“');
+    ok(t.t==='E' && t.an && t.l==='Einstellungen' && t.h>=44, s+': angemeldet Kreis „E“ („Einstellungen“)');
+    await Promise.all([p.waitForURL(/\/app\/einstellungen\.html$/), p.click('.kopfzeile .kopf-konto')]); await p.waitForSelector('#einst .es-konto');
+    ok(/eva@example\.org/.test(await p.locator('#einst .es-konto').innerText()), s+': führt zu „Einstellungen“');
   }
-  // Abmelden im Bereich: Knopf zeigt wieder „Anmelden“
+  // Abmelden in den Einstellungen: Knopf zeigt wieder „Anmelden“
   p.once('dialog', d=>d.accept());
-  await p.click('dialog.konto-dlg[open] [data-konto="abmelden"]'); await p.waitForTimeout(300);
+  await p.click('#einst [data-konto="abmelden"]'); await p.waitForTimeout(300);
   ok(await p.locator('.kopfzeile .kopf-konto').innerText()==='Anmelden', 'nach dem Abmelden wieder „Anmelden“');
 
   // Druck: keine Kopfzeile
