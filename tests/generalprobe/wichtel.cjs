@@ -570,8 +570,9 @@ async function codeHolen() {
   // Text der Landingpage nach der Veröffentlichung (UNICORN-313, UNICORN-319): nur lesen, zählt keinen Besuch.
   // Seit UNICORN-352 eine Fassung. Keine festen Sätze zählen (UNICORN-372), sondern den Aufbau prüfen, damit Texte von Marketer
   // den Schritt nicht rot machen: Abschnitt „material-wege“ genau einmal mit den fünf Wegen aus der Wortliste (UNICORN-404,
-  // UNICORN-410), Preis je Kind passt zu „Alles kaufen“ für 8 Kinder, Steckbrief „Kosten“ mit dem Preis-Wort aus app/themen/index.json.
-  await schritt('Einhorn-Landingpage: fünf Material-Wege und Preis je Kind', async () => {
+  // UNICORN-410), „Alles kaufen“ mit grobem Betrag für 8 Kinder (seit UNICORN-439 ohne Preis je Kind; steht er doch da, muss er
+  // zum Betrag passen, PBIM-72), Steckbrief „Kosten“ mit dem Preis-Wort aus app/themen/index.json.
+  await schritt('Einhorn-Landingpage: fünf Material-Wege und Betrag für 8 Kinder', async () => {
     const r = await p.request.get(BASIS + '/einhorn/'); pruefe(r.ok(), 'HTTP ' + r.status());
     const t = (await r.text()).replace(/&nbsp;|\u00a0/g, ' ');
     const teile = t.split('data-abschnitt="material-wege"');
@@ -582,15 +583,15 @@ async function codeHolen() {
     const kauf = ab.slice(ab.lastIndexOf('<b>Alles kaufen</b>')), preis = (kauf.split('<strong>')[1] || '').split('</strong>')[0];
     const kinder = /für (\d+) Kinder/.exec(preis), summe = /(\d+) €/.exec(preis.replace(/<small>[^<]*<\/small>/g, '')), je = /(\d+(?:,\d+)?) € je Kind/.exec(preis);
     pruefe(kinder && +kinder[1] === 8, '„Alles kaufen“ nennt ' + (kinder ? kinder[1] : 'keine') + ' statt 8 Kinder');
-    pruefe(summe && je, '„Alles kaufen“ ohne Preis für 8 Kinder oder je Kind');
-    const s = +summe[1], k = +je[1].replace(',', '.');
-    pruefe(Math.abs(s / 8 - k) <= 1, 'Preis je Kind ' + k + ' € passt nicht zu ' + s + ' € für 8 Kinder');
+    pruefe(summe, '„Alles kaufen“ ohne Betrag für 8 Kinder');
+    const s = +summe[1], k = je ? +je[1].replace(',', '.') : null;
+    pruefe(k === null || Math.abs(s / 8 - k) <= 1, 'Preis je Kind ' + k + ' € passt nicht zu ' + s + ' € für 8 Kinder');
     const ix = await p.request.get(BASIS + '/app/themen/index.json'); pruefe(ix.ok(), 'index.json HTTP ' + ix.status());
     const th = (await ix.json()).themen.find(x => x.id === 'einhorn'), wort = th && th.preis;
     pruefe(wort, 'Preis-Wort für einhorn fehlt in index.json');
     const kosten = (/data-zeile="kosten">([\s\S]*?)<\/div>/.exec(t) || [])[1] || '';
     pruefe(kosten.includes('App ' + wort.charAt(0).toLowerCase() + wort.slice(1)), 'Steckbrief „Kosten“ ohne „App ' + wort.toLowerCase() + '“');
-    return { info: 'fünf Wege, „Alles kaufen“ ' + s + ' € für 8 Kinder, rund ' + k + ' € je Kind, Steckbrief „App ' + wort.toLowerCase() + '“' };
+    return { info: 'fünf Wege, „Alles kaufen“ ' + s + ' € für 8 Kinder' + (k === null ? '' : ', rund ' + k + ' € je Kind') + ', Steckbrief „App ' + wort.toLowerCase() + '“' };
   });
 
   await schritt('Zurückfinden: /einhorn/ und die alte Adresse führen zur Einhorn-Landingpage', async () => {
