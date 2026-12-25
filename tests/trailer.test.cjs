@@ -52,7 +52,10 @@ for(const t of mit){
   ok(JSON.stringify(zahl(T[1].chips.join(' ')))===JSON.stringify(zahl(sb.dauer).slice(1)), id+': Tafel 2 = Stationen aus dem Steckbrief');
   ok(JSON.stringify(zahl(T[3].reihen.map(r=>r.zahl).join(' ')))===JSON.stringify(zahl(sb.aufwand)), id+': Tafel 4 = Aufwand aus dem Steckbrief ('+sb.aufwand+')');
   const preise=T[4].gruppen.flatMap(g=>g.wege).map(w=>w.preis).join(' '), kosten=zahl(sb.kosten);
-  ok(Math.max(...zahl(preise))===kosten[1] && Math.min(...zahl(preise))===kosten[0] && T[4].klein.includes(kosten[2]+' Kinder'), id+': Tafel 5 = Material-Spanne aus dem Steckbrief ('+preise+')');
+  // Steckbrief nennt seit UNICORN-439 nur die grobe Spanne (volle 10 €); die fertigen Trailer zeigen noch die Beträge der Daten,
+  // die in dieser Spanne liegen müssen. Ein neu gebauter Trailer nennt nur die grobe Spanne (HPM-2 A10).
+  const hoch=Math.max(...zahl(preise)), tief=Math.min(...zahl(preise));
+  ok(hoch<=kosten[1] && kosten[1]-hoch<10 && tief>=kosten[0] && tief-kosten[0]<10 && T[4].klein.includes(kosten[2]+' Kinder'), id+': Tafel 5 = Material-Spanne in der groben Spanne des Steckbriefs ('+preise+' · '+kosten[0]+' bis '+kosten[1]+' €)');
   const namen=T[4].gruppen.flatMap(g=>g.wege).map(w=>w.name);
   ok(namen.every(n=>WEGE.includes(n)) && T[4].gruppen.map(g=>g.name).every(n=>/^(Mit|Ohne) Tablet$/.test(n)), id+': Tafel 5 nur feste Wörter ('+namen.join(', ')+')');
   ok(namen.includes('Auf Papier')===!!t.papier, id+': „Auf Papier“ genau dann, wenn es die Schatzsuche auf Papier gibt');

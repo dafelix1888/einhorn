@@ -102,7 +102,7 @@
   // ---------- Steckbrief (UNICORN-431) ----------
   // Rechte Spalte: beim Laden zu. Klick auf eine Kachel öffnet sie, „Trailer“ öffnet sie und spielt sofort. ×, Esc und die
   // Zurück-Taste schließen sie; sie bleibt zu, bis die nächste Kachel geklickt wird, auch beim Wechsel der Seite (#/…).
-  // Zahlen aus app/steckbrief.js wie auf der Landingpage; Material nur als grobe Spanne (HPM-2 A8, Fassung 12).
+  // Zahlen und Kosten-Zeile aus app/steckbrief.js wie auf der Landingpage; Material nur als grobe Spanne (HPM-2 A8, Fassung 12).
   // Das Video entsteht erst beim Tippen (vorher kein Laden). Messen: trailer_started, _progress, _completed mit ort kachel|steckbrief.
   var esc2=esc, SB={offen:false, id:null, eintrag:false, von:null, video:null, gemeldet:{}, ort:null}, ZEILEN={}, geladen={};
   var X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true" width="20" height="20"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -113,12 +113,6 @@
     return geladen[src]=new Promise(function(ja, nein){ var s=document.createElement('script'); s.src=src; s.onload=ja; s.onerror=nein; document.head.appendChild(s); });
   }
   function imSatz(p){ p=String(p||''); return p.charAt(0).toLowerCase()+p.slice(1); }
-  // Grobe Spanne (HPM-2 A8): unten auf volle 10 € ab, oben auf volle 10 € auf; deckt die Zahlen aus den Daten ab
-  function grob(sp){ return [Math.floor(sp[0]/10)*10, Math.ceil(sp[1]/10)*10]; }
-  function kostenZeile(s, preis, wichtel){
-    var g=grob(s.kosten.spanne);
-    return 'App '+imSatz(preis)+'. Material ab '+g[0]+' €, wer wirklich alles kaufen will, bis rund '+g[1]+' €'+(wichtel?'':' für '+s.kosten.kinder+' Kinder')+'. Vieles lässt sich leicht selbst '+(wichtel?'basteln':'machen')+'.';
-  }
   function zeilenHolen(t){
     if(ZEILEN[t.id]) return Promise.resolve(ZEILEN[t.id]);
     if(!U.verfuegbar(t)) return Promise.resolve(ZEILEN[t.id]={fuer:esc2(t.alter), dauer:'etwa '+t.minuten+' Minuten'+(t.stationen?', '+t.stationen+' Stationen':''), aufwand:'', kosten:'Kommt bald'});
@@ -126,10 +120,10 @@
       if(t.art==='geschichten'){
         var basis='themen/'+t.id+'/';
         return Promise.all([U.j(basis+'material.json'), U.j(basis+'geschichten.json')]).then(function(x){
-          var s=Steckbrief.wichtel(window.WichtelKern, x[0], x[1], t); s.zeilen.kosten=kostenZeile(s, t.preis, true); return ZEILEN[t.id]=s.zeilen; });
+          var s=Steckbrief.wichtel(window.WichtelKern, x[0], x[1], t); return ZEILEN[t.id]=s.zeilen; });
       }
       var tour=U.TOUR[t.id]; if(!tour) return null;
-      var s=Steckbrief.schatzsuche(Party, tour, t); s.zeilen.kosten=kostenZeile(s, t.preis, false); return ZEILEN[t.id]=s.zeilen;
+      var s=Steckbrief.schatzsuche(Party, tour, t); return ZEILEN[t.id]=s.zeilen;
     });
   }
   function hauptknopf(t){
@@ -221,6 +215,6 @@
     addEventListener('hashchange', function(){ SB.eintrag=false; });
     skript('bescheid.js')['catch'](function(){});
   })();
-  window.UebSpalte={oeffnen:oeffnen, schliessen:schliessen, zeichnen:zeichnen, offen:function(){ return SB.offen ? SB.id : null; }, grob:grob};
+  window.UebSpalte={oeffnen:oeffnen, schliessen:schliessen, zeichnen:zeichnen, offen:function(){ return SB.offen ? SB.id : null; }};
   return {vorbereitung:vorbereitung, jetztHtml:jetztHtml, steckbriefZeichnen:zeichnen};
 });

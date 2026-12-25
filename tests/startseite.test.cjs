@@ -1,6 +1,7 @@
 // Startseite schatzweg.de (MAR-176, ersetzt den Test aus MAR-155): für das Einhorn-Repo, als tests/startseite.test.cjs.
 // 1. Daten: Titel, Alter, Preis-Wort, Figur und Trailer jedes Hauses sind gleich app/themen/index.json. Die weichen
-//    Kosten („rund 50 bis 80 €“, „beim Einhorn bis etwa 160 €“) passen zum Steckbrief (app/steckbrief.js); ändern sich
+//    Kosten („rund 50 bis 80 €“, „beim Einhorn bis rund 170 €“) passen zur groben Spanne des Steckbriefs (app/steckbrief.js,
+//    Steckbrief.grob: auf volle 10 €, unten ab, oben auf; HPM-2 A8, UNICORN-439); ändern sich
 //    die Beträge so, dass der Satz nicht mehr stimmt, schlägt der Test an, und Marketer zieht den Satz nach (MAR-Ticket).
 // 2. Browser: 390 × 664 Überschrift und Hauptknopf auf dem ersten Bildschirm; 320 und 390 px ragt nichts heraus,
 //    die Straße wischt seitlich; Knöpfe ≥ 44 px; jeder Trailer startet im Haus und lässt sich schließen;
@@ -28,11 +29,13 @@ for(const id of Object.keys(WELT)){
   const sek=t.trailerSek||0;
   ok(!!t.trailer && k.includes('data-trailer="/app/'+t.trailer+'"') && k.includes('Trailer 0:'+String(sek).padStart(2,'0')), id+': Trailer '+t.trailer+' (0:'+sek+')');
   hoechst[id]=S.schatzsuche(box.Party, J('app/themen/'+id+'/tour.json'), t).kosten.spanne[1];
+  ok(S.schatzsuche(box.Party, J('app/themen/'+id+'/tour.json'), t).kosten.grob[1]===Math.ceil(hoechst[id]/10)*10, id+': grobe Spanne oben auf volle 10 € ('+hoechst[id]+' → '+Math.ceil(hoechst[id]/10)*10+' €)');
 }
 ok(Object.keys(WELT).every(id=>html.includes('href="'+WELT[id][1]+'"')) && html.includes('href="/wichtel/"'), 'Fuß nennt alle Seiten');
 const andere=['piraten','dino','ritter'].map(id=>hoechst[id]);
-ok(html.includes('rund 50 bis 80&nbsp;€') && andere.every(x=>x>=45 && x<=85), 'Kosten „rund 50 bis 80 €“ passen (Piraten, Dino, Ritter: '+andere.join(', ')+' €)');
-ok(html.includes('Beim Einhorn bis etwa 160&nbsp;€') && hoechst.einhorn>=145 && hoechst.einhorn<=175, 'Kosten „beim Einhorn bis etwa 160 €“ passen ('+hoechst.einhorn+' €)');
+{ const u=Math.floor(Math.min(...andere)/10)*10, o=Math.ceil(Math.max(...andere)/10)*10, e=Math.ceil(hoechst.einhorn/10)*10;
+  ok(html.includes('rund '+u+' bis '+o+'&nbsp;€'), 'Kosten „rund '+u+' bis '+o+' €“ (Piraten, Dino, Ritter: '+andere.join(', ')+' €, auf volle 10 €)');
+  ok(html.includes('Beim Einhorn bis rund '+e+'&nbsp;€'), 'Kosten „beim Einhorn bis rund '+e+' €“ ('+hoechst.einhorn+' €, auf volle 10 € aufgerundet)'); }
 ok(!/Material \d+ bis \d+/.test(html), 'keine genauen Beträge je Abenteuer (Felix, 25.12.)');
 ok(!/fonts\.googleapis|fonts\.gstatic/.test(html), 'keine Schrift von Google');
 ok(/<script src="\/app\/weitermachen\.js"/.test(html), '„Weiter“ liest /app/weitermachen.js');
