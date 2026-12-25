@@ -9,7 +9,7 @@ for(const s of ['spiel','party','einladung','danke','vorausgeher','bereit','druc
   ok(new RegExp('/app/'+s+'\\.html\\n  X-Robots-Tag: noindex').test(kopf), s+' mit noindex-Header');
 }
 ok(!/^\/\*\n(?:  .*\n)*  X-Robots-Tag/m.test(kopf), 'kein noindex für alle Seiten');
-ok(/Sitemap: https:\/\/schatzweg\.de\/sitemap\.xml/.test(robots) && sitemap.includes('https://schatzweg.de/app/landing.html'), 'Sitemap mit Landingpage');
+ok(/Sitemap: https:\/\/schatzweg\.de\/sitemap\.xml/.test(robots) && sitemap.includes('https://schatzweg.de/einhorn/'), 'Sitemap mit Einhorn-Seite /einhorn/ (UNICORN-440)');
 const ss=[...sitemap.matchAll(/<loc>https:\/\/schatzweg\.de\/(.*?)<\/loc>/g)].map(m=>m[1]);
 ok(ss.every(u=>fs.existsSync(path.join(R,u.endsWith('/')?u+'index.html':u))), 'alle Sitemap-Seiten gibt es');
 const start=fs.readFileSync(path.join(R,'index.html'),'utf8');

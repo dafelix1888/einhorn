@@ -152,6 +152,15 @@
   --text:#F4F4F5; --leise:#A1A1A6; --akzent:#F4F4F5; --akzent-tief:#D4D4D8; --auf-akzent:#141416;
   --hinweis-bg:#232326; --gewaehlt-bg:#232326; --rand:#A1A1A6; --buehne:#141416;
 }
+/* ---------- Startseite schatzweg.de (MAR-176): Nacht über der Straße, Papier für Bommi ----------
+   Für app/basis.css, direkt nach dem Block [data-thema="plattform"]{…}. Farbwerte nur hier (HPM-2 C1, MAR-85).
+   Die Häuser der Straße sind gezeichnete Bilder (SVG in der Seite) und tragen ihre Farben selbst. */
+[data-thema="plattform"]{
+  --nacht:#1D2038; --nacht-text:#D3D5E6; --nacht-rand:#9CA2CC; --stern:#8F96C4;   /* Himmel über der Straße */
+  --text-weich:#C9C9CE; --rand-tief:#34343A; --weg:#F3E3BC; --licht-an:#FFF3C4;     /* Fließtext, Rahmen der Handys, gestrichelter Weg, Fenster beim Zeigen */
+  --weiter-bg:#1D3828; --weiter-leise:#C5D6C9;                                       /* Zeile „Weiter“ für Begonnene */
+  --papier:#FBF7EB; --papier-text:#2A1C05; --papier-leise:#5B4A2B;                   /* Bommi im Advent */
+}
 [data-thema="plattform"] [data-welt="einhorn"]{ --akzent:#A78BFA; --akzent-tief:#7C5BD6; --auf-akzent:#160C2B; }
 [data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05; }
 [data-thema="plattform"] [data-welt="piraten"]{ --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A; }
