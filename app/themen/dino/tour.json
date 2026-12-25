@@ -62,8 +62,8 @@
   { "id": "pieps", "name": "Pieps", "rolle": "Das Dino-Baby", "text": "Piepst aus dem Ei und schlüpft am Ende.", "bild": "themen/dino/figuren/pieps.webp" }
  ],
  "varianten": {
-  "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, Kissen oder Handtücher und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
-  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Kissen oder Handtücher und ein Vorausgeher", "bild": "drinnen", "st": {
+  "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, Kissen oder Handtücher und einen Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
+  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Kissen oder Handtücher und einen Vorausgeher", "bild": "drinnen", "st": {
    "1": { "wo": "Flur", "task": "Im Flur liegen Kissen als Spuren. Alle springen von Kissen zu Kissen. Am Ende liegt Farnblatt 2. Sind alle da, „Alle sind da“ tippen." },
    "2": { "wo": "Kinderzimmer", "dann": "Die Kinder suchen an der Tür. Dort steckt Farnblatt 3. Dann „Gefunden!“ tippen." },
    "3": { "wo": "Küche", "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis ins nächste Zimmer. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen." },

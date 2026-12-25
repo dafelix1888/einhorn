@@ -226,69 +226,55 @@ for(const id of mitWahl){
   const q=await c2.newPage();
   await q.goto(B+'party.html?thema='+thema+'&probe=1'); await q.waitForTimeout(700);
   let da=false;
-  for(let i=0;i<6 && !da;i++){ da=!!(await q.$('.mweg [data-material]')); if(!da){ const w=await q.$('#weiter'); if(!w) break;
-    for(const e of await q.$$('#seite input[type="text"]')) if(!(await e.inputValue())) await e.fill('Emma');
-    for(const e of await q.$$('#seite input[type="number"]')) if(!(await e.inputValue())) await e.fill('6');
-    for(const e of await q.$$('#seite input[type="date"]')) if(!(await e.inputValue())) await e.fill(tag);
-    await w.click(); await q.waitForTimeout(350); } }
-  ok(da && await q.getAttribute('[data-material="gemischt"]','aria-pressed')==='true', 'Neue Party: Die Auswahl steht im Assistenten, „Gemischt“ ist vorgewählt');
+  await q.waitForSelector('#z-material'); const mz=await q.innerText('#z-material summary');
+  ok(/Material\s+Gemischt · /.test(mz) && await q.locator('#z-material[open]').count()===0, 'Party anlegen: Zeile „Material“ nennt den Weg mit Preis ('+mz.replace(/\s+/g,' ')+')');
+  await q.click('#z-material summary'); da=!!(await q.$('.mweg [data-material]'));
+  ok(da && await q.getAttribute('[data-material="gemischt"]','aria-pressed')==='true', 'Neue Party: Die Auswahl steht beim Anlegen, „Gemischt“ ist vorgewählt');
   if(da && process.env.BILD) await q.screenshot({path:process.env.BILD.replace('.png','-assistent.png'), fullPage:true});
-  if(da){ await q.click('[data-material="kauf"]'); await q.waitForTimeout(250); ok(await q.getAttribute('[data-material="kauf"]','aria-pressed')==='true', 'Assistent: Wahl lässt sich ändern'); }
+  if(da){ await q.click('[data-material="kauf"]'); await q.waitForTimeout(250); ok(await q.getAttribute('[data-material="kauf"]','aria-pressed')==='true', 'Party anlegen: Wahl lässt sich ändern'); ok(/Alles kaufen · /.test(await q.innerText('#z-material summary')), 'Die Zeile nennt die neue Wahl'); }
   await c2.close();
 
-  // Planer (zweiter Teil): Die Auswahl steht schon dort, die Party übernimmt sie und fragt nicht noch einmal
+  // UNICORN-446: Der Planer fragt nicht nach dem Material, die Auswahl steht nur noch beim Anlegen der Party. Vier Dinge gelten weiter:
+  // dieselben Karten in jedem Abenteuer, zwei verschiedene Preise, „Dazu braucht ihr“ folgt dem Weg, alte Routen bringen ihre Wahl mit.
   const c3=await br.newContext({viewport:{width:390,height:844}});
   const r=await c3.newPage(); const fehlerPlaner=[]; r.on('pageerror', e=>fehlerPlaner.push(String(e)));
   await r.goto(B+'planer.html?thema='+thema+'&probe=1'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.waitForTimeout(300);
-  ok(!(await r.isVisible('#sek-material')), 'Planer: vor „Wo spielt ihr?“ noch keine Auswahl');
   await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
-  const pk=await r.$$eval('#material [data-material]', l=>l.map(b=>({name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
+  ok(!(await r.$('[data-material]')) && !/Material-Weg/.test(await r.innerText('#eingabe')), 'Planer: keine Frage nach dem Material');
+  await r.click('#planen'); await r.waitForSelector('#z-material'); await r.click('#z-material summary');
+  const pk=await r.$$eval('#z-material [data-material]', l=>l.map(b=>({name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
   const pg=pk.find(k=>k.name==='Gemischt'), pka=pk.find(k=>k.name==='Alles kaufen');
-  ok(pk.map(k=>k.name).join('|')===sollNamen && pg.an==='true' && pk[0].preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Planer: dieselben Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');
-  ok(/Preise für \d+ Kinder/.test(await r.innerText('#material-kurz')) && await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Planer: Satz zur Kinderzahl, nichts ragt seitlich heraus');
+  ok(pk.map(k=>k.name).join('|')===sollNamen && pg.an==='true' && pk[0].preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Party anlegen: dieselben Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');
+  ok(/Preise für \d+ Kinder/.test(await r.innerText('#z-material')) && await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Party anlegen: Satz zur Kinderzahl, nichts ragt seitlich heraus');
   // UNICORN-293: „Gemischt“ zeigt nicht denselben Preis wie „Alles kaufen“, und „Dazu braucht ihr“ folgt dem Material-Weg
-  ok(pg.preis!==pka.preis && /^\d+ bis \d+ €$|^ab \d+ €$/.test(pg.preis), 'Planer: „Gemischt“ ('+pg.preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+pka.preis+')');
-  const vt=tourVon(thema).varianten, brauchtText=()=>r.$$eval('#variante [data-spielart] small', l=>l.map(x=>x.textContent.replace(/\s+/g,' ').trim()));
-  ok((await brauchtText()).join('|')==='Dazu braucht ihr: '+vt.a.braucht+'|Dazu braucht ihr: '+vt.c.braucht, 'Planer, „Gemischt“: „Dazu braucht ihr“ nennt die Dinge der Spielart');
-  await r.click('#material [data-material="digital"]'); await r.waitForTimeout(200);
-  ok((await brauchtText()).join('|')==='Dazu braucht ihr: das Tablet|Dazu braucht ihr: das Tablet' && await r.getAttribute('#variante [data-spielart="drinnen"]','aria-pressed')==='true', 'Planer, „Ganz digital“: „Dazu braucht ihr“ nennt nur das Tablet, die Spielart bleibt gewählt');
-  ok(await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Planer, „Ganz digital“: nichts ragt seitlich heraus');
-  if(process.env.BILD) await r.screenshot({path:process.env.BILD.replace('.png','-planer.png'), fullPage:true});
-  await r.click('#material [data-material="kauf"]'); await r.waitForTimeout(200);
-  ok(await r.getAttribute('#material [data-material="kauf"]','aria-pressed')==='true', 'Planer: Wahl lässt sich ändern');
-  await r.click('#planen'); await r.waitForTimeout(900);
-  const pl=await r.evaluate(t=>JSON.parse(localStorage.getItem('sj.plan.'+t)||'null'), thema);
-  ok(pl && pl.material==='kauf', 'Planer: Die Wahl steht im gespeicherten Plan');
-  await r.goto(B+'party.html?thema='+thema+'&probe=1'); await r.waitForTimeout(700);
-  let zeile=false;
-  for(let i=0;i<6 && !zeile;i++){ zeile=!!(await r.$('#material-aendern')); if(!zeile){ const w=await r.$('#weiter'); if(!w) break;
-    for(const e of await r.$$('#seite input[type="text"]')) if(!(await e.inputValue())) await e.fill('Emma');
-    for(const e of await r.$$('#seite input[type="number"]')) if(!(await e.inputValue())) await e.fill('6');
-    for(const e of await r.$$('#seite input[type="date"]')) if(!(await e.inputValue())) await e.fill(tag);
-    await w.click(); await r.waitForTimeout(350); } }
-  ok(zeile && /Alles kaufen/.test(await r.innerText('.spielart-zeile:has(#material-aendern)')) && !(await r.$('.mweg [data-material]')), 'Assistent: Material-Weg kommt aus dem Planer, eine Zeile mit „ändern“ statt der Karten');
-  if(zeile){ await r.click('#material-aendern'); await r.waitForTimeout(250); ok(await r.getAttribute('.mweg [data-material="kauf"]','aria-pressed')==='true', 'Assistent: „ändern“ zeigt die drei Karten, die Wahl aus dem Planer ist markiert'); }
-  // Einhorn (öffentlich, UNICORN-311): Der Planer zeigt allen die drei Karten, ohne „vorschau=material“
-  await r.evaluate(()=>localStorage.clear());
-  await r.goto(B+'planer.html?thema=einhorn'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
-  ok(await r.isVisible('#sek-material') && (await r.$$eval('#material [data-material]', l=>l.map(b=>b.dataset.material).join(',')))==='digital,selbst,gemischt,kauf,papier' && await r.getAttribute('#material [data-material="gemischt"]','aria-pressed')==='true', 'Planer Einhorn: vier Karten mit Tablet und „Auf Papier“ (UNICORN-349, UNICORN-359), „Gemischt“ ist vorgewählt');
-  await r.click('#material [data-material="digital"]'); await r.waitForTimeout(250);
-  ok(/0 €/.test(await r.innerText('#material [data-material="digital"]')) && await r.getAttribute('#material [data-material="digital"]','aria-pressed')==='true' && !(await r.innerText('#variante [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Planer Einhorn: „Ganz digital“ für 0 €, „Dazu braucht ihr“ folgt der Wahl');
+  ok(pg.preis!==pka.preis && /^\d+ bis \d+ €$|^ab \d+ €$/.test(pg.preis), 'Party anlegen: „Gemischt“ ('+pg.preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+pka.preis+')');
+  const vt=tourVon(thema).varianten, brauchtText=()=>r.$$eval('#z-spielart [data-spielart] small', l=>l.map(x=>x.textContent.replace(/\s+/g,' ').trim()));
+  ok((await brauchtText()).join('|')==='Dazu braucht ihr: '+vt.a.braucht+'|Dazu braucht ihr: '+vt.c.braucht, 'Party anlegen, „Gemischt“: „Dazu braucht ihr“ nennt die Dinge der Spielart');
+  await r.click('#z-material [data-material="digital"]'); await r.waitForTimeout(200);
+  ok((await brauchtText()).join('|')==='Dazu braucht ihr: das Tablet|Dazu braucht ihr: das Tablet' && await r.getAttribute('#z-spielart [data-spielart="drinnen"]','aria-pressed')==='true', 'Party anlegen, „Ganz digital“: „Dazu braucht ihr“ nennt nur das Tablet, die Spielart bleibt gewählt');
+  ok(await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Party anlegen, „Ganz digital“: nichts ragt seitlich heraus');
+  await r.evaluate(t=>{ sessionStorage.clear(); const x=JSON.parse(localStorage.getItem('sj.plan.'+t)); x.material='kauf'; localStorage.setItem('sj.plan.'+t, JSON.stringify(x)); }, thema);
+  await r.goto(B+'party.html?thema='+thema+'&probe=1'); await r.waitForSelector('#z-material');
+  ok(/Alles kaufen/.test(await r.innerText('#z-material summary')) && await r.getAttribute('.mweg [data-material="kauf"]','aria-pressed')==='true', 'Route von vorher mit Material-Weg: Die Party übernimmt ihn');
+  // Einhorn (öffentlich, UNICORN-311): alle Karten, ohne „vorschau=material“
+  await r.evaluate(()=>{ localStorage.clear(); sessionStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'c',stationen:[],strecke:0})); });
+  await r.goto(B+'party.html?thema=einhorn'); await r.waitForSelector('#z-material'); await r.click('#z-material summary');
+  ok((await r.$$eval('#z-material [data-material]', l=>l.map(b=>b.dataset.material).join(',')))==='digital,selbst,gemischt,kauf,papier' && await r.getAttribute('#z-material [data-material="gemischt"]','aria-pressed')==='true', 'Einhorn: vier Karten mit Tablet und „Auf Papier“ (UNICORN-349, UNICORN-359), „Gemischt“ ist vorgewählt');
+  await r.click('#z-material [data-material="digital"]'); await r.waitForTimeout(250);
+  ok(/Ganz digital · 0 €/.test(await r.innerText('#z-material summary')) && !(await r.textContent('#z-spielart [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Einhorn: „Ganz digital“ für 0 €, „Dazu braucht ihr“ folgt der Wahl');
   // UNICORN-314: Assistent, Party und Startklar folgen dem Weg. UNICORN-315: Abenteuer-Seite nennt dieselben Preise wie der Planer.
   const VERB=/Kreide|Tattoo|Vorausgeher|geht voraus|aufbau|aufgebaut|baut ihr|alles liegt|alles bereit/i, jeAlle=Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,'kauf']));
   const treffer=t=>{ const q=VERB.exec(t); return q?' („'+q[0]+'“)':''; };
   const setze=async(schluessel,wert,wo)=>r.evaluate(([k,v,w])=>{ localStorage.clear(); sessionStorage.clear(); window[w].setItem(k, JSON.stringify(v)); }, [schluessel,wert,wo]);
-  const oeffne=async(adresse,warte)=>{ await r.goto('about:blank'); await r.goto(B+adresse); await r.waitForSelector(warte,{timeout:8000}); await r.waitForTimeout(300); return r.evaluate(()=>(document.querySelector('#seite')||document.querySelector('main')||document.body).innerText); };
+  const oeffne=async(adresse,warte)=>{ await r.goto('about:blank'); await r.goto(B+adresse); await r.waitForSelector(warte,{timeout:8000, state:warte==='.aufwand'?'attached':'visible'}); await r.waitForTimeout(300); return r.evaluate(()=>(document.querySelector('#seite')||document.querySelector('main')||document.body).innerText); };
   for(const [m,preis] of [['digital','0 €'],['gemischt',null],['kauf',null]]) for(const ort of ['draussen','drinnen']){
     const e=Object.assign(party('einhorn',m,m==='gemischt'?jeAlle:null),{ort}), soll=preis||Party.materialWege(e,tourVon('einhorn')).find(w=>w.an).preis, name=Party.materialName(m), wo='Assistent „'+name+'“ '+ort;
-    await r.goto(B+'index.html'); await setze('sj.entwurf.einhorn',{e, s:3},'sessionStorage');
-    const t=await oeffne('party.html?thema=einhorn&neu=1#schritt-4','.aufwand'), k=await r.innerText('.aufwand');
-    ok(k.includes(name+' · '+soll) && !/drei Wege|0,00|0 bis 0 Min|Alles bestellen/.test(k), wo+': Teil 4 nennt den Weg mit Preis ('+soll+')');
+    await r.goto(B+'index.html'); await setze('sj.entwurf.einhorn',{e},'sessionStorage');
+    const t=await oeffne('party.html?thema=einhorn&neu=1','.aufwand'), k=await r.textContent('.aufwand');
+    ok(k.includes(name+' · '+soll) && !/drei Wege|0,00|0 bis 0 Min|Alles bestellen/.test(k), wo+': „Aufwand“ nennt den Weg mit Preis ('+soll+')');
     if(m==='digital'){
-      ok(!VERB.test(t) && /Euer Plan: 5 Schritte/.test(t), wo+': Teil 4 ohne Aufbau, 5 Schritte'+treffer(t));
-      await r.goto(B+'index.html'); await setze('sj.entwurf.einhorn',{e, s:1},'sessionStorage');
-      const t2=await oeffne('party.html?thema=einhorn&neu=1#schritt-2','[data-material]'), v=await r.evaluate(()=>{ const d=document.getElementById('vorein'); if(d) d.open=true; return d?d.innerText:''; });
-      ok(!VERB.test(v) && !/geht voraus|Mit Vorausgeher/.test(t2) && !(await r.$('#vorausgeher')), wo+': Teil 2 fragt nicht nach dem Vorausgeher'+treffer(v));
+      const v=await r.evaluate(()=>{ document.querySelectorAll('.vorein').forEach(d=>{ d.open=true; }); return document.getElementById('seite').innerText; });
+      ok(!VERB.test(t) && !VERB.test(v) && !(await r.$('#vorausgeher')), wo+': kein Aufbau und keine Frage nach dem Vorausgeher'+treffer(v));
     }
   }
   // UNICORN-321: Die Aufbau-Liste nennt je Station dasselbe wie die Packliste der Party

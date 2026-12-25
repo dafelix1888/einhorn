@@ -53,21 +53,24 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     }
   }
 
-  // 3) Route da, keine Party: Party-Assistent Schritt 1 Zurück → Planer; Eingaben bleiben
+  // 3) Route da, keine Party: Party anlegen: Zurück → Planer; Eingaben bleiben
   p=await neu({'sj.plan.einhorn':PLAN});
   await p.goto(B+'planer.html?thema=einhorn'); await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
   await p.fill('#name','Mia');
   await klick(p,'a[data-zurueck]');
-  ok(pfad(p.url()).startsWith('planer.html'), 'Assistent Schritt 1 Zurück → Planer');
+  ok(pfad(p.url()).startsWith('planer.html'), 'Party anlegen: Zurück → Planer');
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
   ok(await p.inputValue('#name')==='Mia', 'Eingabe im Assistenten bleibt erhalten');
 
-  // 4) Browser-Zurück im Assistenten geht einen Schritt zurück
+  // 4) Party anlegen ist eine Seite (UNICORN-446): Browser-Zurück führt davor, Eingaben überleben; „Party ändern“ ist ein Schritt im Verlauf
   await p.fill('#alter','5'); await p.fill('#datum','2030-06-01');
-  await p.click('#weiter'); await p.waitForFunction(()=>/schritt-2/.test(location.hash));
-  ok(/Teil 2 von/.test(await p.locator('#seite').innerText()), 'Weiter → Schritt 2 im Verlauf');
-  await p.goBack(); await p.waitForFunction(()=>/Teil 1 von/.test(document.getElementById('seite').innerText));
-  ok(pfad(p.url()).startsWith('party.html') && await p.inputValue('#name')==='Mia', 'Browser-Zurück → Schritt 1, Eingaben noch da');
+  await p.goBack(); await p.waitForURL(u=>!/party\.html/.test(u.href), {timeout:8000}).catch(()=>{}); await p.goForward(); await p.waitForSelector('#name');
+  ok(await p.inputValue('#name')==='Mia' && await p.inputValue('#alter')==='5' && await p.inputValue('#datum')==='2030-06-01', 'Browser-Zurück und wieder vor: Eingaben noch da');
+  await p.click('#weiter'); await p.waitForSelector('.held');
+  await p.click('#aendern'); await p.waitForSelector('#name'); await p.fill('#name','Ben'); await p.goBack(); await p.waitForSelector('.held');
+  ok(pfad(p.url()).startsWith('party.html') && /Mias/.test(await p.innerText('.held h1')), 'Party ändern, Browser-Zurück → Übersicht, nichts geändert');
+  await p.click('#aendern'); await p.waitForSelector('#name'); await p.fill('#name','Ben'); await p.click('#weiter'); await p.waitForSelector('.held');
+  ok(/Bens/.test(await p.innerText('.held h1')) && !/#aendern/.test(p.url()), 'Party ändern, Speichern → Übersicht mit neuem Namen');
 
   // Startadresse (HPM-2 A9 Punkt 3, A11, UNICORN-440): zeigt immer die Startseite; wer etwas begonnen hat, sieht oben „Weiter“,
   // ein Tipp führt genau dorthin. startWeiter(p) öffnet die Startadresse, prüft die Startseite und tippt auf „Weiter“.

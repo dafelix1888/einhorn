@@ -35,7 +35,12 @@
     var k=konto(); if(!k) return;
     try{
       if(!k.angemeldet() && typeof K.anmelden==='function'){ K.anmelden(); return; }
-      if(!k.angemeldet()){ k.bereit(thema()); return; }
+      if(!k.angemeldet()){
+        var th=thema(), pa=root.Party && root.Party.lesen ? root.Party.lesen(th) : null;
+        if(pa) k.bereit(th);                      // Party auf dem Gerät: gleich mit sichern
+        else k.fenster(th, {titel:'Anmelden', vorteile:false, text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, dann sind eure Partys auch auf diesem Gerät.', wer:'<b>Eure</b> E-Mail-Adresse', fertig:'Angemeldet.'});
+        return;
+      }
       k.bereich();
     }catch(e){ try{ if(root.FehlerMelden) root.FehlerMelden('Kopfzeile: '+(e && e.message), 'kopf.js'); }catch(x){} }
   }

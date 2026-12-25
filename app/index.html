@@ -402,6 +402,12 @@ a{color:inherit}
   // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). Anmelden öffnet hier mit dem Thema der eigenen Party, angemeldet geht es zu „Einstellungen“ (UNICORN-433).
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
   if(window.Kopf) Kopf.thema=meinThema;
+  // „Anmelden“ auf der Startseite (UNICORN-446): führt mit #anmelden hierher, das Fenster ist gleich offen
+  function gleichAnmelden(){
+    if(location.hash!=='#anmelden') return;
+    try{ history.replaceState(history.state, '', location.pathname+location.search); }catch(e){}
+    var b=document.querySelector('.kopfzeile .kopf-konto'); if(b && window.Konto && Konto.aktiv() && !Konto.angemeldet()) b.click();
+  }
   window.addEventListener('konto', function(){ if(!/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });
   // Gäste-Stand der eigenen Party auffrischen (UNICORN-29)
   function gaesteHolen(){
@@ -419,7 +425,7 @@ a{color:inherit}
       // „bis“ (UNICORN-345): ab diesem Tag keine Saison-Kachel mehr, das Abenteuer steht wieder in der Liste, mit Stand.
       SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) && !(ix.saison.ab && heuteIso()<ix.saison.ab) ? ix.saison : null;   // ab (Beginn) optional (UNICORN-440)
       return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; if(Party.papierMerken) Party.papierMerken(x, t); }); }));   // „Auf Papier“ (UNICORN-349)
-    }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); })['catch'](function(e){
+    }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); gleichAnmelden(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
       else $('haupt').innerHTML='<p class="leer" style="margin:24px">Die Abenteuer lassen sich gerade nicht laden. Bitte neu laden.</p>';
     });

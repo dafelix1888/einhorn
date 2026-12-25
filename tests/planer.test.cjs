@@ -57,9 +57,8 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
     await p.click('[data-spielart="draussen"]');   // UNICORN-47: zuerst die Spielart
     await p.fill('#adresse','Musterweg 1'); await p.waitForTimeout(700);
     const vorschlag=await p.locator('#vorschlaege li[data-i]').count();
-    if(vorschlagNehmen){ await p.click('#vorschlaege li[data-i="0"]'); await p.waitForTimeout(300); }
-    log.push('klick');
-    await p.click('#planen');
+    if(vorschlagNehmen) await p.click('#vorschlaege li[data-i="0"]');   // plant gleich (UNICORN-446)
+    else await p.click('#planen');
     await p.waitForFunction(()=>{ try{ const pl=JSON.parse(localStorage.getItem('sj.plan.einhorn')||'null'); return !!(document.querySelector('#speichern') && document.querySelector('#speichern').offsetParent); }catch(e){ return false; } }, null, {timeout:30000}).catch(()=>{});
     const status=await p.locator('#status').innerText().catch(()=>'');
     const sichtbar=await p.locator('#speichern').isVisible().catch(()=>false);
@@ -94,12 +93,11 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
   ok(a.zurueck && a.zurueck.z2.karte, '„Zur Route“ → wieder die Karte');
   ok(a.log.includes('karte/overpass') && !a.log.includes('overpass') && !a.log.includes('nominatim'), 'Karten-Worker wird zuerst gefragt ('+[...new Set(a.log)].join(', ')+')');
 
-  // Vorschlag gewählt: Kartendaten laden schon vor „Route planen“ und werden nur einmal geholt (UNICORN-7)
+  // Vorschlag gewählt: Die Route wird ohne weiteren Tipp geplant (UNICORN-446), Kartendaten nur einmal geholt (UNICORN-7)
   const v=await lauf(true, true);
-  ok(v.sichtbar && v.stationen===7, 'mit gewähltem Vorschlag: Route mit 7 Stationen');
+  ok(v.sichtbar && v.stationen===7, 'Tipp auf den Vorschlag plant gleich: Route mit 7 Stationen, ohne „Route planen“');
   ok(v.info && /^Station \d/.test(v.info.titel) && v.info.was.length>20 && /^Passt gut: /.test(v.info.ort), 'Station antippen: was dort passiert und welcher Ort passt (UNICORN-64)');
   ok(v.info && v.info.tippZu && v.info.liste===14, 'Tipp zugeklappt hinter dem Info-Knopf, Liste je Station mit „was“ und „Passt gut“, bei „Gemischt“ ohne „Versteckt“ (UNICORN-316)');
-  ok(v.log.indexOf('karte/overpass')>-1 && v.log.indexOf('karte/overpass')<v.log.indexOf('klick'), 'Kartendaten werden beim Wählen der Adresse vorgeladen');
   ok(v.log.filter(x=>x==='karte/overpass').length===1, 'Kartendaten nur einmal geholt ('+v.log.filter(x=>x==='karte/overpass').length+')');
 
   // Worker antwortet nicht: nach der Geduld fragt der Planer zusätzlich direkt, die erste Antwort gewinnt

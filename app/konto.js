@@ -357,6 +357,7 @@
       // Der Link entscheidet über die Seite, nicht die Adresse (UNICORN-36): Vorausgeher-Schlüssel auf der Spiel-Seite
       // (oder umgekehrt) führt zur passenden Seite. Sonst sähe der Vorausgeher nur den Tour-Start ohne Aufbau-Liste.
       var datei=location.pathname.replace(/^.*\//,''), soll=r.rolle==='vorausgeher' ? 'vorausgeher.html' : 'spiel.html';
+      if(soll==='spiel.html' && datei==='spiel.html' && !q.has('probe') && Party.tabletZiel) soll=Party.tabletZiel(thema);   // Tablet-Link: zuerst „Startklar“ (UNICORN-446)
       var pfad=(datei==='spiel.html' || datei==='vorausgeher.html') && datei!==soll ? location.pathname.replace(/[^/]*$/, soll) : location.pathname;
       location.replace(pfad+'?'+q.toString()+(pfad===location.pathname ? location.hash : ''));
     }, function(){ meldung('Kein Netz', 'Zum ersten Öffnen braucht der Link Internet. Danach geht die Tour auch ohne.'); });

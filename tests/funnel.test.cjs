@@ -47,14 +47,15 @@ async function mock(route){
   await a.waitForTimeout(1600);
   ok(await a.evaluate(()=>Konto.angemeldet()), 'Spiel: angemeldet');
   ok((await a.evaluate(()=>__ev)).includes('signup'), 'Marketer bekommt signup');
-  await a.evaluate(()=>document.getElementById('btn-main').click()); await a.waitForTimeout(300);
-  ok((await a.evaluate(()=>__zs.state().phase))!=='start', 'Nach der Anmeldung startet die Tour');
+  await a.waitForFunction(()=>__zs.state().phase!=='start', null, {timeout:5000}).catch(()=>{});
+  ok((await a.evaluate(()=>__zs.state().phase))!=='start', 'Nach der Anmeldung startet die Tour von selbst, ohne zweiten Tipp (UNICORN-446)');
   ok((await a.evaluate(()=>__ev)).filter(x=>x==='activated').length===1, 'Marketer bekommt activated (einmal)');
 
   // 3. Tablet mit geheimem Link: kein Konto nötig
   links['SPIELTOKENSPIELTOKEN1234']={rolle:'spiel', daten:Object.assign({}, plan, {party:{thema:'einhorn', kind:{name:'Emma',alter:5}, ort:'draussen'}})};
   const i=await geraet();
-  await i.goto(B+'spiel.html?thema=einhorn&k=SPIELTOKENSPIELTOKEN1234'); await i.waitForURL(u=>!/k=/.test(String(u))); await i.waitForTimeout(1200);
+  await i.goto(B+'spiel.html?thema=einhorn&k=SPIELTOKENSPIELTOKEN1234'); await i.waitForURL(/bereit\.html/); await i.waitForTimeout(600);   // zuerst „Startklar“ (UNICORN-446)
+  await i.click('#los'); await i.waitForURL(/spiel\.html/); await i.waitForTimeout(1200);
   await i.evaluate(()=>document.getElementById('btn-main').click()); await i.waitForTimeout(300);
   ok(!(await i.locator('dialog.konto-dlg[open]').count()) && (await i.evaluate(()=>__zs.state().phase))!=='start', 'Tablet mit geheimem Link startet ohne Anmeldung');
 
@@ -64,7 +65,7 @@ async function mock(route){
   await c4.route(S+'/**', mock);
   await c4.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co', key:'anon'}; window.MK_TEST=true; });
   const n=await c4.newPage(); n.on('pageerror',e=>errs.push(e.message));
-  await n.goto(B+'spiel.html?thema=einhorn&k=SPIELTOKENSPIELTOKEN1234'); await n.waitForURL(u=>!/k=/.test(String(u))); await n.waitForTimeout(1000);
+  await n.goto(B+'spiel.html?thema=einhorn&k=SPIELTOKENSPIELTOKEN1234'); await n.waitForURL(/bereit\.html/); await n.goto(B+'spiel.html?thema=einhorn'); await n.waitForTimeout(1000);
   await n.evaluate(()=>document.getElementById('btn-main').click()); await n.waitForTimeout(500);
   ok(gesendet.some(e=>e.name==='activated' && e.properties && e.properties.rolle==='spiel' && !e.email), 'Spiel meldet activated direkt, ohne persönliche Daten');
   ok(gesendet.some(e=>e.name==='activated' && typeof e.properties.route==='boolean'), 'activated trägt route (UNICORN-79)');
@@ -83,7 +84,7 @@ async function mock(route){
 
   // 5. Übergabe vom Planer: Routen-Karte
   await a.evaluate(()=>localStorage.removeItem('sj.party.einhorn')); await a.goto(B+'party.html?thema=einhorn'); await a.waitForTimeout(600);
-  ok(await a.locator('.route-geschafft svg .rg-p').count()===1 && /1 Stationen|Eure Tour steht/.test(await a.locator('.route-geschafft').innerText()), 'Assistent zeigt die Routen-Karte');
+  ok(await a.locator('.route-geschafft svg .rg-p').count()===1 && /Route gespeichert/.test(await a.locator('.route-geschafft').innerText()), 'Assistent zeigt die Routen-Karte');
 
   // 6. Mailversand gesperrt (Supabase ohne eigenen Mailserver): Notweg ohne Anmeldung
   const c6=await b.newContext({viewport:{width:393,height:852}});

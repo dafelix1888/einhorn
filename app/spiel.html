@@ -2677,9 +2677,7 @@ function startPruefen(weiter){
   var los=function(){ weiter(); if(K && K.mkMelden && !startGemeldet){ startGemeldet=true; var rolle=(K.linkRolle&&K.linkRolle(th))||'eltern';
     if(state.probe) K.mkMelden('probe_started', {rolle:rolle}); else K.mkMelden('activated', {rolle:rolle, route:!!(indoor() || gesetzt())}); } };
   if(!K || !K.aktiv() || K.linkRolle(th) || K.angemeldet()){ los(); return; }
-  var f=function(e){ if(e.detail && e.detail.art==='angemeldet'){ window.removeEventListener('konto', f); toast('Angemeldet. Jetzt „'+GER+' aufwecken“ tippen.'); } };
-  window.addEventListener('konto', f);
-  K.fenster(th, {titel:'Bevor '+FIG+' loslegt', text:'Einmal kurz anmelden, dann geht eure Tour los. Schon angemeldet, aber in einem anderen Browser? Dann hier einfach noch einmal mit Code.', fertig:'Jetzt „'+GER+' aufwecken“ tippen. '+FIG+' wartet schon.', weiter:los});
+  K.fenster(th, {titel:'Bevor '+FIG+' loslegt', text:'Einmal kurz anmelden, dann geht eure Tour los. Schon angemeldet, aber in einem anderen Browser? Dann hier einfach noch einmal mit Code.', fertig:FIG+' wacht jetzt auf.', weiter:los, danach:function(){ if(K.angemeldet() && state.phase==='start') los(); }});   // nach dem Code geht es ohne zweiten Tipp los (UNICORN-446)
 }
 function haupt(){
   tonAn();

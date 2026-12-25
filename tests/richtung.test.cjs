@@ -93,6 +93,8 @@ function schwerpunkt(r){ const pk=r.route.concat(r.heimRoute||[]); let a=0,b=0; 
 
   await p.click('[data-spielart="draussen"]');   // UNICORN-47: zuerst die Spielart
   await p.fill('#adresse','Musterweg 1');
+  ok(await p.locator('#form').isHidden() && /Hin und zurück · 500 m · Richtung egal/.test(await p.innerText('#sek-strecke summary')), 'Form, Richtung und Länge sind voreingestellt und eingeklappt (UNICORN-446)');
+  await p.click('#sek-strecke summary');
   await p.click('#form button[data-f="true"]');                       // Rundkurs
   await p.click('#richtung button[data-r="S"]');
   let pl=await planeImBrowser();

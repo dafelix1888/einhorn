@@ -96,18 +96,18 @@ if(mitPapier.length){
     await p.click('.mweg [data-material="gemischt"]'); await p.waitForTimeout(300);
     const neu=await p.evaluate(x=>JSON.parse(localStorage.getItem('sj.party.'+x)).material, id);
     ok(neu==='gemischt' && /„Tablet startklar machen“ kommt dazu/.test(await p.innerText('#material-wechsel')), id+' Party: Wechsel zu „Gemischt“ gespeichert, Hinweis nennt den Schritt fürs Tablet');
-    // Planer: dieselben Gruppen
-    await setze(id, null);
-    await p.goto(B+'planer.html?thema='+id); await p.waitForSelector('[data-spielart]', {timeout:10000}); await p.click('[data-spielart="draussen"]'); await p.waitForTimeout(300);
-    const pr=await p.$$eval('#material > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material));
-    ok(pr.join(',')==='#Mit Tablet,'+MIT(geladen(id)).join(',')+',#Ohne Tablet,papier', id+' Planer: dieselben Gruppen und Karten ('+pr.join(',')+')');
-    await p.click('#material [data-material="papier"]'); await p.waitForTimeout(200);
-    ok(/gedruckten Blätter/.test(await p.innerText('#variante')) && await breit(), id+' Planer: „Auf Papier“ gewählt, „Dazu braucht ihr“ nennt die Blätter');
+    // Party anlegen: dieselben Gruppen (bis UNICORN-446 im Planer)
+    await setze(id, null); await p.evaluate(x=>{ sessionStorage.clear(); localStorage.setItem('sj.plan.'+x, JSON.stringify({format:1, thema:x, variante:'a', stationen:[{lat:53.55,lng:9.95},{lat:53.551,lng:9.95}], strecke:500})); }, id);
+    await p.goto(B+'party.html?thema='+id); await p.waitForSelector('#z-material', {timeout:10000}); await p.click('#z-material summary');
+    const pr=await p.$$eval('#z-material .mweg > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material));
+    ok(pr.join(',')==='#Mit Tablet,'+MIT(geladen(id)).join(',')+',#Ohne Tablet,papier', id+' Party anlegen: dieselben Gruppen und Karten ('+pr.join(',')+')');
+    await p.click('#z-material [data-material="papier"]'); await p.click('#z-spielart summary'); await p.waitForTimeout(200);
+    ok(/gedruckten Blätter/.test(await p.innerText('#z-spielart')) && await breit(), id+' Party anlegen: „Auf Papier“ gewählt, „Dazu braucht ihr“ nennt die Blätter');
   }
   for(const id of ohnePapier.filter(x=>eintrag(x).status==='verfuegbar').slice(0,1)){
     await setze(id, null);
-    await p.goto(B+'planer.html?thema='+id); await p.waitForSelector('[data-spielart]', {timeout:10000}); await p.click('[data-spielart="draussen"]'); await p.waitForTimeout(300);
-    ok(!(await p.$('#material [data-material="papier"]')) && !(await p.$('#material .mweg-gruppe')), id+' Planer: ohne „papier“ im Katalog keine Karte „Auf Papier“');
+    await p.goto(B+'party.html?thema='+id+'&neu=1'); await p.waitForSelector('#z-material', {timeout:10000});
+    ok(!(await p.$('#z-material [data-material="papier"]')) && !(await p.$('#z-material .mweg-gruppe')), id+' Party anlegen: ohne „papier“ im Katalog keine Karte „Auf Papier“');
   }
   // Druckseite: Zeit je Druckart (HPM-2 F6)
   const pj=JSON.parse(lies('app/themen/einhorn/papier.json')).erwachsene.minuten;

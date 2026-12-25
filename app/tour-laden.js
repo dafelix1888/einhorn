@@ -5,7 +5,7 @@
   'use strict';
   var q=new URLSearchParams(location.search);
   var thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
-  var PLAN_KEY='sj.plan.'+thema;
+  var PLAN_KEY='sj.plan.'+thema, weiterZu='';
   if(window.Konto && Konto.einloesen(thema)) return;      // ?k=… (geschützter Link): erst holen, dann neu laden
 
   function planAusCode(code){                // base64url → JSON (siehe planer.js: planCode)
@@ -20,7 +20,8 @@
         p=planAusCode(q.get('plan'));
         if(p.party && p.party.thema===thema){ var alt=null; try{ alt=JSON.parse(localStorage.getItem('sj.party.'+thema)||'null'); }catch(e){}   // Party-Angaben mitnehmen, Haken des Geräts behalten
           p.party.erledigt=(alt&&alt.erledigt)||{}; p.party.einkauf=(alt&&alt.einkauf)||{}; p.party.aufgebaut=(alt&&alt.aufgebaut)||{}; if(alt&&alt.server) p.party.server=alt.server; localStorage.setItem('sj.party.'+thema, JSON.stringify(p.party)); }
-        delete p.party; localStorage.setItem(PLAN_KEY, JSON.stringify(p));
+        var mitParty=!!p.party; delete p.party; localStorage.setItem(PLAN_KEY, JSON.stringify(p));
+        if(mitParty && !q.has('probe') && window.Party && Party.tabletZiel && Party.tabletZiel(thema)==='bereit.html') weiterZu='bereit.html?thema='+thema;   // Tablet-Link ohne Server: zuerst „Startklar“ (UNICORN-446)
       }catch(e){ p=null; }
       try{ q.delete('plan'); history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash); }catch(e){}
     }
@@ -80,7 +81,7 @@
     json('config.json')['catch'](function(){ return {}; }),
     bilder()
   ]).then(function(r){
-    var tour=r[0], plan=planLesen();
+    var tour=r[0], plan=planLesen(); if(weiterZu){ location.replace(weiterZu); return; }
     var tp=anwenden(tour, plan, r[1]||{});
     window.__TOUR=tour; window.__TPLAN=tp;
     window.__START(tour, tp);

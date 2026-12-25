@@ -21,7 +21,6 @@ const SCHMUCK={
   'rg-zeichnen':'UNICORN-174: Route zeichnet sich (Schmuck, party.html)',
   'kd-schweb':'UNICORN-174: Funkel schwebt im Anmeldefenster (Schmuck, konto.js)',
   'einf-puls':'UNICORN-174: Ring pulsiert in der Einführung (Schmuck, einfuehrung.js)',
-  'zt-wackel':'UNICORN-174: Hand wackelt im Planer-Tipp (Schmuck, stil.css)',
   'zustand-puls':'UNICORN-182: Platzhalter pulsiert leise, solange etwas lädt (aus bei weniger Bewegung, basis.css)',
   'sw-markiert':'UNICORN-179: Zeile „Statt … zu kaufen“ leuchtet nach dem Sprung kurz auf (Hervorhebung, wichtel.html)',
 };

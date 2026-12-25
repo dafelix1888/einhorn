@@ -72,12 +72,11 @@ module.exports = async function kontoWege(o) {
       D2 = await neu(); const p = D2.p;
       await p.goto(mit(basis + '/app/planer.html?thema=einhorn'));
       await w.tipp(p, 'button:has-text("Drinnen")');
-      await w.tipp(p, 'button:has-text("Ganz digital")');
       await w.tipp(p, '#planen');
       await p.waitForSelector('#name', { timeout: 15000 });
       await p.fill('#name', 'Mia'); await p.fill('#alter', '6');
       await p.fill('#datum', new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 10));
-      for (let i = 0; i < 4; i++) { await w.tipp(p, '#weiter'); await p.waitForTimeout(300); }
+      await w.tipp(p, '#weiter');   // eine Seite (UNICORN-446)
       await p.waitForSelector('button:has-text("Speichern und teilen")', { timeout: 15000 });
       partyDa = true;
       const vorher = new URL(p.url());
