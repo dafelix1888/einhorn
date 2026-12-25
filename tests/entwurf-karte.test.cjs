@@ -19,15 +19,15 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
     const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
     await p.goto(B); await p.waitForSelector('#haupt .inhalt', {timeout:10000}); await p.waitForTimeout(400); return p;
   }
-  const muell='.handy .wm[data-welt="einhorn"] [data-entwurf-weg]';
+  const muell='.handy .klein-karte[data-welt="einhorn"] [data-entwurf-weg]';   // seit UNICORN-430 unter „Auch angefangen“
   const jetzt=Date.now();
   const ENTWURF={'sj.plan.einhorn':PLAN, 'sj.einhorn.liste':LISTE, 'sj.zuletzt':{einhorn:jetzt}};
 
   // 1. Entwurf: Karte, Papierkorb, sofort weg, auch nach dem Neuladen
   let p=await seite(ENTWURF);
-  const karte=await p.evaluate(()=>{ const k=document.querySelector('.handy .wm[data-welt="einhorn"]'); if(!k) return null;
+  const karte=await p.evaluate(()=>{ const k=document.querySelector('.handy .klein-karte[data-welt="einhorn"]'); if(!k) return null;
     const m=k.querySelector('[data-entwurf-weg]'), r=m&&m.getBoundingClientRect();
-    return {stand:k.querySelector('.wm-stand').textContent, knopf:k.querySelector('a.knopf').textContent, label:m&&m.getAttribute('aria-label'), w:r&&r.width, h:r&&r.height, rechts:r&&r.right}; });
+    return {stand:k.querySelector('.kk-stand').textContent, knopf:k.querySelector('a.knopf').textContent, label:m&&m.getAttribute('aria-label'), w:r&&r.width, h:r&&r.height, rechts:r&&r.right}; });
   ok(karte && karte.stand==='Entwurf, Route 947 m', 'Karte heißt „Entwurf, Route 947 m“ ('+(karte&&karte.stand)+')');
   ok(karte && karte.knopf==='Party anlegen', 'Knopf „Party anlegen“');
   ok(karte && karte.label==='Entwurf löschen: Einhorn-Schatzsuche' || (karte && /^Entwurf löschen: \S/.test(karte.label||'')), 'Papierkorb wird vorgelesen als „Entwurf löschen: <Titel>“ ('+(karte&&karte.label)+')');
@@ -36,7 +36,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   // Tastatur: Papierkorb fokussieren und mit Enter auslösen
   await p.focus(muell); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   let s=await p.evaluate(()=>({plan:localStorage.getItem('sj.plan.einhorn'), liste:localStorage.getItem('sj.einhorn.liste'), z:JSON.parse(localStorage.getItem('sj.zuletzt')||'{}'),
-    karte:!!document.querySelector('.wm[data-welt="einhorn"]'), weiter:(window.Weitermachen?Weitermachen.liste():[]).map(x=>x.id),
+    karte:!!document.querySelector('.klein-karte[data-welt="einhorn"]'), weiter:(window.Weitermachen?Weitermachen.liste():[]).map(x=>x.id),
     toast:(()=>{ const t=document.getElementById('entwurf-toast'); return t && !t.hidden ? {text:t.textContent, role:t.getAttribute('role'), live:t.getAttribute('aria-live'), fokus:document.activeElement===t.querySelector('button')} : null; })(),
     mehr:!!document.querySelector('.handy .buehne[data-welt="einhorn"], .handy .noch-mehr [data-welt="einhorn"]')}));
   ok(!s.plan && !s.liste && !s.karte, 'Ein Tipp (Enter) löscht Route und Checkliste, ohne Rückfrage, die Karte ist weg');
@@ -45,7 +45,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   ok(s.toast && s.toast.fokus, 'Tastatur: Fokus steht auf „Rückgängig“');
   ok(s.mehr, 'Nichts mehr begonnen: Einhorn steht wieder als Angebot auf der Startseite');
   await p.reload(); await p.waitForSelector('#haupt .inhalt'); await p.waitForTimeout(300);
-  ok(await p.locator('.wm[data-welt="einhorn"]').count()===0 && !(await p.evaluate(()=>localStorage.getItem('sj.plan.einhorn'))), 'Nach dem Neuladen bleibt der Entwurf weg');
+  ok(await p.locator('.klein-karte[data-welt="einhorn"]').count()===0 && !(await p.evaluate(()=>localStorage.getItem('sj.plan.einhorn'))), 'Nach dem Neuladen bleibt der Entwurf weg');
   await p.close();
 
   // 2. Rückgängig: Route, Kinderzahl und Haken genau wie vorher
@@ -54,7 +54,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   await p.click(muell); await p.waitForTimeout(200);
   await p.click('#entwurf-toast [data-entwurf-zurueck]'); await p.waitForTimeout(300);
   s=await p.evaluate(()=>({plan:localStorage.getItem('sj.plan.einhorn'), liste:localStorage.getItem('sj.einhorn.liste'), z:JSON.parse(localStorage.getItem('sj.zuletzt')||'{}'),
-    stand:(document.querySelector('.handy .wm[data-welt="einhorn"] .wm-stand')||{}).textContent, toast:document.getElementById('entwurf-toast').hidden}));
+    stand:(document.querySelector('.handy .klein-karte[data-welt="einhorn"] .kk-stand')||{}).textContent, toast:document.getElementById('entwurf-toast').hidden}));
   ok(s.plan===vorher[0] && JSON.parse(s.plan).kinder===8 && s.liste===vorher[1], '„Rückgängig“ legt Route, Kinderzahl und Haken genau so zurück');
   ok(s.z.einhorn===jetzt && s.stand==='Entwurf, Route 947 m' && s.toast, 'Karte ist wieder da, sj.zuletzt wie vorher, Meldung weg');
   // Meldung verschwindet nach 8 Sekunden von selbst
@@ -65,13 +65,13 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   // 2b. Wichtel läuft weiter: Einhorn steht nach dem Löschen unter „Noch mehr Abenteuer“
   p=await seite(Object.assign({'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1]}, ENTWURF));
   await p.click(muell); await p.waitForTimeout(300);
-  ok(await p.locator('.handy .noch-mehr [data-welt="einhorn"]').count()>0 && await p.locator('.handy .wm[data-welt="wichtel"]').count()===1, 'Mit Wichtel: Einhorn steht wieder unter „Noch mehr Abenteuer“, Wichtel bleibt');
+  ok(await p.locator('.handy .noch-mehr-neu [data-welt="einhorn"]').count()>0 && await p.locator('.handy .klein-karte[data-welt="wichtel"]').count()===1, 'Mit Wichtel: Einhorn steht wieder unter „Noch mehr Abenteuer“, Wichtel bleibt');
   await p.close();
 
   // 3. Kein Papierkorb bei Party, fremder Party und Wichtel
   p=await seite({'sj.plan.einhorn':PLAN, 'sj.party.einhorn':PARTY, 'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1]});
   ok(await p.locator('[data-entwurf-weg]').count()===0 && await p.locator('.wm[data-welt="einhorn"]').count()>0, 'Party: kein Papierkorb');
-  ok(await p.locator('.wm[data-welt="wichtel"] [data-entwurf-weg]').count()===0 && await p.locator('.wm[data-welt="wichtel"]').count()>0, 'Wichtel: kein Papierkorb');
+  ok(await p.locator('.klein-karte[data-welt="wichtel"] [data-entwurf-weg]').count()===0 && await p.locator('.klein-karte[data-welt="wichtel"]').count()>0, 'Wichtel: kein Papierkorb');
   await p.close();
   p=await seite({'sj.plan.einhorn':PLAN, 'sj.party.einhorn':Object.assign({}, PARTY, {fremd:true})});
   ok(await p.locator('[data-entwurf-weg]').count()===0, 'Fremde Party: kein Papierkorb');
@@ -88,7 +88,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
 
   // Rechner: Papierkorb auch dort
   p=await seite(ENTWURF, {width:1280,height:900});
-  ok(await p.locator('.desk .wm[data-welt="einhorn"] [data-entwurf-weg]').count()===1, 'Rechner: Papierkorb auf der Entwurfs-Karte');
+  ok(await p.locator('.desk .klein-karte[data-welt="einhorn"] [data-entwurf-weg]').count()===1, 'Rechner: Papierkorb auf der Entwurfs-Karte');
   await p.close();
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
