@@ -92,7 +92,7 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
     await p.context().close(); }
 
   // A9: jedes begonnene Abenteuer ist von jeder Seite in höchstens 2 Tipps offen
-  for(const [hash, wege] of [['#/', ['.desk .wm[data-welt="einhorn"] a.m-weiter']], ['#/meine', ['.ma .wm[data-welt="einhorn"] a.m-weiter']], ['#/alle', ['#alle-kacheln .kachel[data-welt="einhorn"]', '.aktion a.voll']]]){
+  for(const [hash, wege] of [['#/', ['.desk .wm[data-welt="einhorn"] a.m-weiter']], ['#/meine', ['.ma .wm[data-welt="einhorn"] a.m-weiter']], ['#/alle', ['#alle-kacheln .kachel[data-welt="einhorn"]', '#jetzt .sb-fuss a.voll']]]){   // Kachel öffnet den Steckbrief, sein Hauptknopf die Party (UNICORN-431)
     const p=await seite(RECHNER, DATEN, hash);
     for(const sel of wege){ await p.waitForSelector(sel); await Promise.all([p.waitForURL(()=>true).catch(()=>{}), p.locator(sel).first().click()]); await p.waitForTimeout(300); }
     ok(/party\.html\?thema=einhorn/.test(p.url()), hash+': Party in '+wege.length+' Tipp'+(wege.length>1?'s':'')+' offen ('+p.url().split('/').pop()+')');

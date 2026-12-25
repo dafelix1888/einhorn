@@ -62,7 +62,10 @@ const BEOBACHTEN=()=>{
   ok(!!kachel, 'Übersicht: Wichtel-Kachel gefunden');
   if(kachel){
     await kachel.evaluate(a=>a.scrollIntoView({block:'center'}));
+    // Seit UNICORN-431 öffnet die Kachel den Steckbrief; dessen Hauptknopf führt ins Abenteuer und nimmt das Bild mit
     await kachel.click({position:{x:20,y:20}});
+    await p.waitForSelector('#jetzt .sb-fuss a.voll', {state:'visible'});
+    await p.click('#jetzt .sb-fuss a.voll');
     await p.waitForURL(/wichtel\.html/); await p.waitForTimeout(800);
     const v=await p.evaluate(()=>window.__vt);
     const x=v[v.length-1]||{};

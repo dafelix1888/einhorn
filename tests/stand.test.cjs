@@ -53,7 +53,9 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   ok(h && h.stand.startsWith('Schritt 3 von 9 · ') && /in 10 Tagen/.test(h.kopf) && h.dran===2 && h.weiter==='Weiter: Material besorgen' && h.ziel==='party.html?thema=einhorn#einkauf', 'In 10 Tagen: Handy „Schritt 3 von 9“, Schritt 3 dran');
   ok(!/\b0 von \d/.test(await text(p)), 'In 10 Tagen: nirgends „0 von“');
   await p.close(); p=await uebersicht(RECHNER, d);
-  ok(/Schritt 3 von 9 · als Nächstes: Material besorgen/.test(await text(p)) && /Eure nächste Party/.test(await rechts(p)), 'In 10 Tagen: Rechner mit derselben Stand-Zeile, rechte Spalte „Eure nächste Party“');
+  // Rechts steht seit UNICORN-431 der Steckbrief; „Eure nächste Party“ steht nur noch unter der Mitte (.mobil-jetzt, bis 1180 px sichtbar)
+  const unten=pp=>pp.evaluate(()=>[...document.querySelectorAll('.mobil-jetzt')].map(x=>x.textContent).join(' '));
+  ok(/Schritt 3 von 9 · als Nächstes: Material besorgen/.test(await text(p)) && /Eure nächste Party/.test(await unten(p)) && !/Eure nächste Party/.test(await p.evaluate(()=>document.querySelector('#jetzt').textContent)), 'In 10 Tagen: Rechner mit derselben Stand-Zeile, „Eure nächste Party“ unter der Mitte, rechts nicht (UNICORN-431)');
   ok((await liste(p))[0].text==='Party geplant', 'In 10 Tagen: Weitermachen „Party geplant“');
   await p.close();
 
@@ -75,7 +77,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
       ok(h.boegen===h.alleBoegen && h.alleBoegen===6, 'Gestern, Handy: alle 6 Bögen leuchten');
       ok(h.fertig===8 && h.dran===8 && h.fp===9, 'Gestern, Handy: Fahrplan mit acht Haken, „Abschluss“ dran');
       ok(!(await geschafftZeilen(p, '.handy')).length, 'Gestern: noch nichts unter „Geschafft“');
-    } else { const r=await rechts(p); ok(/Jetzt dran\s*Danke an die Gäste/.test(r) && /Weiter: Danke an die Gäste/.test(r) && /Weiter: Danke an die Gäste/.test(t), 'Gestern, Rechner: rechte Spalte „Jetzt dran: Danke an die Gäste“'); }
+    } else ok(/Jetzt dran\s*Danke an die Gäste/.test(await unten(p)) && /Weiter: Danke an die Gäste/.test(t), 'Gestern, Rechner: „Jetzt dran: Danke an die Gäste“ unter der Mitte (UNICORN-431)');
     await p.close();
   }
   p=await seite(HANDY, d, B+'party.html?thema=einhorn'); let t=await text(p);

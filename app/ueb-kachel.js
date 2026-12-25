@@ -1,13 +1,17 @@
 // Übersicht, Baustein „kachel“: Kachel eines Abenteuers und das Raster („Alle Abenteuer“) (UNICORN-428).
 // Stile und Code dieses Bausteins stehen nur hier. app/index.html lädt die Datei im Kopf und ruft den Baustein auf,
 // sobald alle Helfer da sind. Zustand der Übersicht (THEMEN, TOUR, SAISON, suche, filter, bibFilter) liest er über U.
+// UNICORN-431: Maus darüber oder mit Tab ausgewählt zeigt die Kachel den Kurztext (`satz` in themen/index.json), „Trailer“
+// und das Herz, über dem Bild, damit sich nichts verschiebt. In Ruhe steht unten links „▶ 0:44“ (Länge des Trailers) oder „Bald“,
+// darunter „4 bis 8 Jahre, vorerst kostenlos“. Ein Klick öffnet rechts den Steckbrief (app/ueb-spalte.js), „Trailer“ öffnet ihn
+// und spielt sofort. Die Kachel bleibt ein Link (href), damit sie ohne Skript und für Suchmaschinen ein Ziel hat.
 (function(css){ for(var k in css){ var s=document.querySelector('style[data-teil="'+k+'"]'); if(s) s.textContent=css[k]; } })({
   'kachel-1':
     '.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px}\n'+
     '@media (max-width:520px){ .kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px} .inhalt{padding:16px} }',
   'kachel-2':
     '.kachel{position:relative;text-decoration:none;display:block;padding:10px;margin:-10px;border-radius:10px;min-width:0}\n'+
-    '.kachel:hover{background:var(--karte)}\n'+
+    '.kachel:hover,.kachel.gewaehlt{background:var(--karte)}\n'+
     '.kachel .bild{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}\n'+
     '.kachel img{width:100%;height:100%;display:block}\n'+
     '.kachel.bald img{filter:saturate(.55) brightness(.7)}\n'+
@@ -16,17 +20,34 @@
     '/* Stand je Abenteuer (UNICORN-183): kommt sofort aus dem Gerät, deshalb springt nichts */\n'+
     '.kachel p.stand{color:var(--text);font-weight:600;margin-top:4px}\n'+
     '.kompakt .stand{color:var(--text)!important;font-weight:600}\n'+
-    '.marke-oben{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700}\n'+
-    '.marke-oben.frei{background:var(--gut);color:var(--auf-gut)}\n'+
-    '.marke-oben.vorerst{box-shadow:inset 0 0 0 1.5px var(--gut)}   /* „Vorerst kostenlos“: dieselbe Form ohne grüne Füllung (UNICORN-358, HPM-2 B1) */\n'+
-    '.spielknopf{position:absolute;right:10px;bottom:10px;width:52px;height:52px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);border:0;display:grid;place-items:center;box-shadow:0 8px 16px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:all var(--dauer-mittel)}\n'+
-    '.kachel:hover .spielknopf,.kachel:focus-visible .spielknopf{opacity:1;transform:none}\n'+
-    '@media (hover:none){ .spielknopf{opacity:1;transform:none;width:44px;height:44px} }\n'+
-    '.spielknopf svg{width:22px;height:22px}'
+    '/* In Ruhe (UNICORN-431): unten links „▶ 0:44“ oder „Bald“ */\n'+
+    '.k-dauer{position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:700 .78rem/1.2 var(--schrift);transition:opacity var(--dauer-mittel)}\n'+
+    'button.k-dauer{cursor:pointer}\n'+
+    '.k-dauer svg{width:12px;height:12px}\n'+
+    '/* Maus darüber oder Tab: Kurztext, „Trailer“, Herz. Liegt über dem Bild, nichts verschiebt sich. */\n'+
+    '.k-mehr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:12px;background:linear-gradient(to top,rgba(0,0,0,.88) 0,rgba(0,0,0,.7) 55%,rgba(0,0,0,0) 100%);color:#fff;opacity:0;pointer-events:none;transition:opacity var(--dauer-mittel)}\n'+
+    '.k-mehr .k-satz{color:#fff;font-size:.9rem;line-height:1.35;-webkit-line-clamp:4}\n'+
+    '.k-knoepfe{display:flex;gap:8px;align-items:center}\n'+
+    '.k-trailer{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--akzent);color:var(--auf-akzent);font:700 .92rem/1 var(--schrift);cursor:pointer}\n'+
+    '.k-trailer svg{width:14px;height:14px}\n'+
+    '.k-herz{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;margin-left:auto}\n'+
+    '.k-herz svg{width:22px;height:22px}\n'+
+    '.k-herz[aria-pressed="true"] svg{fill:currentColor}\n'+
+    '@media (hover:hover){ .kachel:hover .k-mehr,.kachel:focus-visible .k-mehr,.kachel:focus-within .k-mehr{opacity:1;pointer-events:auto} .kachel:hover .k-dauer,.kachel:focus-visible .k-dauer,.kachel:focus-within .k-dauer{opacity:0} }\n'+
+    '/* Handy ohne Maus: „▶ 0:44“ ist der Knopf für den Trailer, mindestens 44 px */\n'+
+    '@media (hover:none){ .k-mehr{display:none} button.k-dauer{min-height:44px;min-width:44px;padding:0 14px;bottom:6px;left:6px;font-size:.88rem} }\n'+
+    '@media (prefers-reduced-motion:reduce){ .k-mehr,.k-dauer{transition:none} }'
 });
 (window.UebTeile=window.UebTeile||[]).push(function(U){
   'use strict';
-  var PLAY=U.PLAY, esc=U.esc, figuren=U.figuren, onStand=U.onStand, ortText=U.ortText, preisKlasse=U.preisKlasse, stand=U.stand, verfuegbar=U.verfuegbar, ziel=U.ziel;
+  var PLAY=U.PLAY, esc=U.esc, merkliste=U.merkliste, onStand=U.onStand, stand=U.stand, verfuegbar=U.verfuegbar;
+  var HERZ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+  // „0:44“ aus trailerSek in index.json
+  function laenge(t){ var s=Math.round(+t.trailerSek||0); return s>0 ? Math.floor(s/60)+':'+('0'+(s%60)).slice(-2) : ''; }
+  // Preis-Wort aus index.json mitten im Satz klein (HPM-2 B1): „4 bis 8 Jahre, vorerst kostenlos“
+  function imSatz(p){ p=String(p||''); return p.charAt(0).toLowerCase()+p.slice(1); }
+  function gemerkt(id){ return merkliste().indexOf(id)>=0; }
+  function herz(t){ var an=gemerkt(t.id); return '<button type="button" class="k-herz" data-merken="'+t.id+'" aria-pressed="'+an+'" aria-label="'+(an?'Gemerkt: ':'Merken: ')+esc(t.titel)+'">'+HERZ+'</button>'; }
   // ---------- Startseite ----------
   function passt(t){
     if(U.filter==='draussen' || U.filter==='drinnen'){ if(t.orte.indexOf(U.filter)<0) return false; }
@@ -35,12 +56,14 @@
     return true;
   }
   function kachel(t){
-    var frei=verfuegbar(t);
-    var st=frei ? stand(t) : '';
-    return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+
-      '<span class="marke-oben'+(frei?preisKlasse(t):'')+'">'+(frei?esc(t.preis||'Verfügbar'):'Bald')+'</span>'+
-      (frei?'<button class="spielknopf" data-los="'+t.id+'" aria-label="'+esc(t.titel)+' starten">'+PLAY+'</button>':'')+
-      '</div><h3>'+esc(t.titel)+'</h3><p>'+esc(t.alter)+' · '+esc(ortText(t))+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+(frei?onStand(t):'')+'</a>';
+    var frei=verfuegbar(t), st=frei ? stand(t) : '', l=frei && t.trailer ? laenge(t) : '';
+    var ruhe=!frei ? '<span class="k-dauer bald">Bald</span>' :
+      t.trailer ? '<button type="button" class="k-dauer" data-k-trailer="'+t.id+'" tabindex="-1" aria-label="Trailer ansehen: '+esc(t.titel)+(l?', '+l:'')+'">'+PLAY+(l?'<span>'+l+'</span>':'')+'</button>' : '';
+    var mehr='<div class="k-mehr">'+(t.satz?'<p class="k-satz">'+esc(t.satz)+'</p>':'')+'<div class="k-knoepfe">'+
+      (frei && t.trailer ? '<button type="button" class="k-trailer" data-k-trailer="'+t.id+'">'+PLAY+'<span>Trailer</span></button>' : '')+herz(t)+'</div></div>';
+    var zeile=esc(t.alter)+(frei && t.preis ? ', '+esc(imSatz(t.preis)) : '');
+    return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" data-kachel="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'" aria-haspopup="dialog"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+ruhe+mehr+
+      '</div><h3>'+esc(t.titel)+'</h3><p>'+zeile+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+(frei?onStand(t):'')+'</a>';
   }
-  return {passt:passt, kachel:kachel};
+  return {passt:passt, kachel:kachel, trailerLaenge:laenge, HERZ:HERZ};
 });

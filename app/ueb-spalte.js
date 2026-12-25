@@ -1,4 +1,5 @@
-// Übersicht, Baustein „spalte“: Rechte Spalte („Eure nächste Tour“, „Eure Party“) (UNICORN-428).
+// Übersicht, Baustein „spalte“: Rechte Spalte = Steckbrief (UNICORN-431). jetztHtml („Eure nächste Tour“, „Eure Party“) steht nur noch
+// unter der Mitte (.mobil-jetzt), nicht mehr rechts (UNICORN-428, UNICORN-431).
 // Stile und Code dieses Bausteins stehen nur hier. app/index.html lädt die Datei im Kopf und ruft den Baustein auf,
 // sobald alle Helfer da sind. Zustand der Übersicht (THEMEN, TOUR, SAISON, suche, filter, bibFilter) liest er über U.
 (function(css){ for(var k in css){ var s=document.querySelector('style[data-teil="'+k+'"]'); if(s) s.textContent=css[k]; } })({
@@ -21,7 +22,41 @@
     '.mobil-jetzt{display:none}\n'+
     '@media (max-width:1180px){ .mobil-jetzt{display:block} }\n'+
     '.jetzt .dran b{display:block;font-size:1.05rem}\n'+
-    '.jetzt .dran a{color:var(--akzent);font-weight:800;text-decoration:none}'
+    '.jetzt .dran a{color:var(--akzent);font-weight:800;text-decoration:none}\n'+
+    '/* Steckbrief (UNICORN-431): rechte Spalte, beim Laden zu; die Mitte nutzt den Platz. Am Handy ein Blatt von unten. */\n'+
+    '/* zu = .raster.ohne-jetzt (Stil in index.html, UNICORN-429), offen = .mit-steckbrief */\n'+
+    '.jetzt.sb{padding:0;display:flex;flex-direction:column;overflow:hidden;position:relative}\n'+
+    '.sb-inhalt{flex:1;min-height:0;overflow:auto;padding:16px 16px 8px}\n'+
+    '.sb-zu{position:absolute;top:24px;right:24px;z-index:2;width:44px;height:44px;border-radius:999px;border:0;background:rgba(0,0,0,.6);color:#fff;font:700 22px/1 var(--schrift);display:grid;place-items:center;cursor:pointer}\n'+
+    '.sb-medien{position:relative;border-radius:8px;overflow:hidden;background:#000}\n'+
+    '.sb-medien img{width:100%;aspect-ratio:1;display:block;object-fit:cover}\n'+
+    '.sb-medien video{width:100%;aspect-ratio:9/16;display:block;object-fit:contain;background:#000}\n'+
+    '.sb-spielen{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--akzent);color:var(--auf-akzent);font:700 1rem/1 var(--schrift);cursor:pointer;box-shadow:0 8px 16px rgba(0,0,0,.4)}\n'+
+    '.sb-spielen svg{width:16px;height:16px}\n'+
+    '.jetzt .sb-titel{font-size:1.5rem;margin:14px 0 6px;outline:none}\n'+
+    '.sb-geschichte{margin:0 0 12px;color:var(--leise);line-height:1.45}\n'+
+    '.sb-zeilen{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;background:var(--karte);border-radius:10px;padding:12px 14px}\n'+
+    '.sb-zeilen dt{font-weight:700}\n'+
+    '.sb-zeilen dd{margin:0;color:var(--text);min-height:1.4em}\n'+
+    '.sb-figuren h4{margin:4px 0 8px;font-size:1rem}\n'+
+    '.sb-figuren .figurreihe{display:flex;flex-wrap:wrap;gap:10px}\n'+
+    '.sb-mehr{display:inline-flex;align-items:center;min-height:44px;color:var(--akzent);font-weight:700;text-decoration:none}\n'+
+    '.sb-fuss{display:flex;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linie);background:var(--panel)}\n'+
+    '.sb-fuss .voll{flex:1;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}\n'+
+    '.sb-herz{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:999px;border:1.5px solid var(--linie);background:transparent;color:var(--text);cursor:pointer}\n'+
+    '.sb-herz svg{width:22px;height:22px}\n'+
+    '.sb-herz[aria-pressed="true"] svg{fill:currentColor}\n'+
+    '.sb-schleier{display:none}\n'+
+    '@media (max-width:1180px){\n'+
+    '  .raster.mit-steckbrief .jetzt{display:flex;position:fixed;z-index:51;top:8px;right:8px;bottom:8px;width:min(380px,calc(100vw - 16px));box-shadow:0 12px 40px rgba(0,0,0,.6)}\n'+
+    '  .raster.mit-steckbrief~.sb-schleier,.mit-steckbrief .sb-schleier{display:block;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55)}\n'+
+    '}\n'+
+    '@media (max-width:820px){\n'+
+    '  .raster.mit-steckbrief .jetzt{top:auto;left:0;right:0;bottom:0;width:auto;max-height:92dvh;border-radius:16px 16px 0 0;animation:sb-hoch var(--dauer-mittel) ease-out}\n'+
+    '  .sb-medien img{aspect-ratio:16/10}\n'+
+    '}\n'+
+    '@keyframes sb-hoch{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}\n'+
+    '@media (prefers-reduced-motion:reduce){ .raster.mit-steckbrief .jetzt{animation:none} }'
 });
 (window.UebTeile=window.UebTeile||[]).push(function(U){
   'use strict';
@@ -64,5 +99,128 @@
       (vb?'<div class="box"><h4>Vorbereitung</h4><div class="balken"><i style="width:'+Math.round(vb.fertig/Math.max(1,vb.n)*100)+'%"></i></div><p class="unter" style="margin:0">'+vb.fertig+' von '+vb.n+' nötigen Dingen erledigt</p><div class="knopfreihe"><a class="pille" href="spiel.html?thema='+t.id+'#einrichten">Checkliste</a></div></div>':'')+
       '<div class="knopfreihe"><a class="voll" href="party.html?thema='+t.id+'">Weiter zur Party</a><a class="pille" href="planer.html?thema='+t.id+'">Route ändern</a></div>';
   }
-  return {vorbereitung:vorbereitung, jetztHtml:jetztHtml};
+  // ---------- Steckbrief (UNICORN-431) ----------
+  // Rechte Spalte: beim Laden zu. Klick auf eine Kachel öffnet sie, „Trailer“ öffnet sie und spielt sofort. ×, Esc und die
+  // Zurück-Taste schließen sie; sie bleibt zu, bis die nächste Kachel geklickt wird, auch beim Wechsel der Seite (#/…).
+  // Zahlen aus app/steckbrief.js wie auf der Landingpage; Material nur als grobe Spanne (HPM-2 A8, Fassung 12).
+  // Das Video entsteht erst beim Tippen (vorher kein Laden). Messen: trailer_started, _progress, _completed mit ort kachel|steckbrief.
+  var esc2=esc, SB={offen:false, id:null, eintrag:false, von:null, video:null, gemeldet:{}, ort:null}, ZEILEN={}, geladen={};
+  var X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true" width="20" height="20"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function raster(){ return document.querySelector('.raster'); }
+  function feld(){ return U['$']('jetzt'); }
+  function skript(src){
+    if(geladen[src]) return geladen[src];
+    return geladen[src]=new Promise(function(ja, nein){ var s=document.createElement('script'); s.src=src; s.onload=ja; s.onerror=nein; document.head.appendChild(s); });
+  }
+  function imSatz(p){ p=String(p||''); return p.charAt(0).toLowerCase()+p.slice(1); }
+  // Grobe Spanne (HPM-2 A8): unten auf volle 10 € ab, oben auf volle 10 € auf; deckt die Zahlen aus den Daten ab
+  function grob(sp){ return [Math.floor(sp[0]/10)*10, Math.ceil(sp[1]/10)*10]; }
+  function kostenZeile(s, preis, wichtel){
+    var g=grob(s.kosten.spanne);
+    return 'App '+imSatz(preis)+'. Material ab '+g[0]+' €, wer wirklich alles kaufen will, bis rund '+g[1]+' €'+(wichtel?'':' für '+s.kosten.kinder+' Kinder')+'. Vieles lässt sich leicht selbst '+(wichtel?'basteln':'machen')+'.';
+  }
+  function zeilenHolen(t){
+    if(ZEILEN[t.id]) return Promise.resolve(ZEILEN[t.id]);
+    if(!U.verfuegbar(t)) return Promise.resolve(ZEILEN[t.id]={fuer:esc2(t.alter), dauer:'etwa '+t.minuten+' Minuten'+(t.stationen?', '+t.stationen+' Stationen':''), aufwand:'', kosten:'Kommt bald'});
+    return skript('steckbrief.js').then(function(){
+      if(t.art==='geschichten'){
+        var basis='themen/'+t.id+'/';
+        return Promise.all([U.j(basis+'material.json'), U.j(basis+'geschichten.json')]).then(function(x){
+          var s=Steckbrief.wichtel(window.WichtelKern, x[0], x[1], t); s.zeilen.kosten=kostenZeile(s, t.preis, true); return ZEILEN[t.id]=s.zeilen; });
+      }
+      var tour=U.TOUR[t.id]; if(!tour) return null;
+      var s=Steckbrief.schatzsuche(Party, tour, t); s.zeilen.kosten=kostenZeile(s, t.preis, false); return ZEILEN[t.id]=s.zeilen;
+    });
+  }
+  function hauptknopf(t){
+    if(!U.verfuegbar(t)) return window.Bescheid && Bescheid.an() ? '<button type="button" class="voll" data-sb-bescheid>Bescheid geben</button>' : '';
+    var st=U.standVon(t);
+    if(st && st.weiter && st.stufe!=='geschafft') return '<a class="voll" data-welt="'+t.id+'" href="'+esc2(st.weiter.ziel)+'">'+esc2(st.weiter.text)+'</a>';
+    if(t.art==='geschichten') return '<a class="voll" href="'+esc2(U.zielLink(t))+'">Los geht’s</a>';
+    return '<a class="voll" href="'+esc2(U.ziel(t.id))+'">'+(U.plan(t.id)||U.party(t.id)?'Weiter zur Party':'Party planen')+'</a>';
+  }
+  function herz(t){ var an=U.merkliste().indexOf(t.id)>=0; return '<button type="button" class="sb-herz" data-merken="'+t.id+'" aria-pressed="'+an+'" aria-label="'+(an?'Gemerkt':'Merken')+'">'+(U.HERZ||'♥')+'</button>'; }
+  function html(t){
+    var figs=U.figuren().filter(function(f){ return f.themen.indexOf(t)>=0; }), frei=U.verfuegbar(t);
+    var namen={fuer:'Für', dauer:'Dauer', aufwand:'Aufwand', kosten:'Kosten'};
+    return '<button type="button" class="sb-zu" data-sb-zu aria-label="Steckbrief schließen">'+X+'</button>'+
+      '<div class="sb-inhalt" data-welt="'+t.id+'"><div class="sb-medien" data-sb-medien><img src="'+esc2(t.cover)+'" alt="">'+
+        (frei && t.trailer ? '<button type="button" class="sb-spielen" data-sb-trailer>'+U.PLAY+'<span>Trailer ansehen</span></button>' : '')+'</div>'+
+      '<h2 class="sb-titel" tabindex="-1">'+esc2(t.titel)+'</h2><p class="sb-geschichte">'+esc2(t.kurz)+'</p>'+
+      '<dl class="sb-zeilen" data-steckbrief>'+['fuer','dauer','aufwand','kosten'].map(function(z){ return '<dt>'+namen[z]+'</dt><dd data-zeile="'+z+'"></dd>'; }).join('')+'</dl>'+
+      (figs.length ? '<div class="sb-figuren"><h4>Figuren</h4>'+U.figurReihe(figs)+'</div>' : '')+
+      '<a class="sb-mehr" href="#/abenteuer/'+t.id+'">Mehr zur Geschichte</a><div data-sb-bescheid-hier></div></div>'+
+      '<div class="sb-fuss">'+hauptknopf(t)+herz(t)+'</div>';
+  }
+  function track(n, p){ p.thema=SB.id; p.ort=SB.ort||'steckbrief'; if(window.marketer && window.marketer.track){ try{ window.marketer.track(n, p); }catch(e){} } }
+  function spielen(ort){
+    var t=U.thema(SB.id), m=feld().querySelector('[data-sb-medien]'); if(!t || !t.trailer || !m) return;
+    SB.ort=ort;
+    if(!SB.video){
+      var v=document.createElement('video'); v.setAttribute('playsinline',''); v.controls=true; v.preload='auto';
+      v.setAttribute('aria-label', 'Trailer: '+t.held+' stellt sich vor'); if(t.trailerBild) v.poster=t.trailerBild;
+      v.addEventListener('play', function(){ if(v.currentTime<0.5){ SB.gemeldet={}; track('trailer_started', {}); } });
+      v.addEventListener('timeupdate', function(){ var d=v.duration; if(!d || !isFinite(d)) return; [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s && !SB.gemeldet[s]){ SB.gemeldet[s]=true; track('trailer_progress', {prozent:s}); } }); });
+      v.addEventListener('ended', function(){ track('trailer_completed', {}); var k=feld().querySelector('.sb-fuss .voll'); if(k) try{ k.focus(); }catch(e){} });
+      v.src=t.trailer; m.innerHTML=''; m.appendChild(v); SB.video=v;
+    }
+    var p=SB.video.play(); if(p && p['catch']) p['catch'](function(){});
+  }
+  function anhalten(){ if(SB.video){ try{ SB.video.pause(); }catch(e){} } SB.video=null; }
+  function zeilenFuellen(t){
+    zeilenHolen(t).then(function(z){ if(!z || !SB.offen || SB.id!==t.id) return;
+      [].forEach.call(feld().querySelectorAll('[data-zeile]'), function(d){ var w=z[d.getAttribute('data-zeile')]; d.textContent=w||''; d.previousSibling.hidden=d.hidden=!w; });
+    })['catch'](function(){});
+  }
+  function oeffnen(id, o){
+    var t=U.thema(id); if(!t) return; o=o||{};
+    if(SB.id!==id || !SB.offen){ anhalten(); SB.id=id; var f=feld(); f.className='flaeche jetzt sb'; f.setAttribute('aria-label', 'Steckbrief: '+t.titel); f.innerHTML=html(t); zeilenFuellen(t); }
+    SB.von=o.von||null;
+    if(!SB.offen){ SB.offen=true; raster().classList.add('mit-steckbrief'); raster().classList.remove('ohne-jetzt'); SB.adresse=location.href; try{ history.pushState({steckbrief:id}, ''); SB.eintrag=true; }catch(e){} }
+    [].forEach.call(document.querySelectorAll('.kachel.gewaehlt'), function(k){ k.classList.remove('gewaehlt'); });
+    [].forEach.call(document.querySelectorAll('.kachel[data-kachel="'+id+'"]'), function(k){ k.classList.add('gewaehlt'); });
+    if(o.spielen) spielen(o.spielen);
+    else { var h=feld().querySelector('.sb-titel'); if(h) try{ h.focus({preventScroll:true}); }catch(e){} }
+  }
+  // still: nur zumachen (Zurück-Taste); sonst auch den Eintrag im Verlauf zurücknehmen
+  function schliessen(still){
+    if(!SB.offen) return;
+    var id=SB.id; anhalten(); SB.offen=false; raster().classList.remove('mit-steckbrief'); raster().classList.add('ohne-jetzt'); feld().innerHTML=''; SB.id=null;
+    [].forEach.call(document.querySelectorAll('.kachel.gewaehlt'), function(k){ k.classList.remove('gewaehlt'); });
+    if(!still && SB.eintrag && history.state && history.state.steckbrief){ SB.eintrag=false; SB.zurueck=true; history.back(); }
+    SB.eintrag=false;
+    var k=document.querySelector('#haupt .kachel[data-kachel="'+id+'"]') || SB.von; if(k && k.isConnected) try{ k.focus({preventScroll:true}); }catch(e){}
+  }
+  // Nach jedem Zeichnen der Übersicht (index.html, zeigen): Herz und Hauptknopf auffrischen, ein laufendes Video bleibt
+  function zeichnen(){
+    if(!SB.offen) return;
+    var t=U.thema(SB.id), fuss=feld().querySelector('.sb-fuss'); if(!t || !fuss) return;
+    fuss.innerHTML=hauptknopf(t)+herz(t);
+    [].forEach.call(document.querySelectorAll('.kachel[data-kachel="'+SB.id+'"]'), function(k){ k.classList.add('gewaehlt'); });
+  }
+  (function(){
+    var r=raster(), f=feld(); if(!r || !f) return;
+    f.innerHTML=''; f.setAttribute('aria-label', 'Steckbrief');
+    var s=document.createElement('div'); s.className='sb-schleier'; s.setAttribute('data-sb-zu',''); r.appendChild(s);
+    document.addEventListener('click', function(e){
+      var el=e.target; if(!el || !el.closest) return;
+      var b=el.closest('[data-k-trailer]'); if(b){ e.preventDefault(); e.stopPropagation(); oeffnen(b.getAttribute('data-k-trailer'), {von:b.closest('.kachel'), spielen:'kachel'}); return; }
+      var k=el.closest('a.kachel[data-kachel]');
+      if(k){
+        if(el.closest('[data-merken]')){ e.preventDefault(); return; }   // Herz: merkt index.html (Klick-Weiche), die Kachel bleibt stehen
+        if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // neuer Tab: Link wie bisher
+        e.preventDefault(); e.stopPropagation(); oeffnen(k.getAttribute('data-kachel'), {von:k}); return;
+      }
+      if(el.closest('[data-sb-zu]')){ e.preventDefault(); schliessen(); return; }
+      if(el.closest('[data-sb-trailer]')){ e.preventDefault(); spielen('steckbrief'); return; }
+      if(el.closest('[data-sb-bescheid]')){ var h=feld().querySelector('[data-sb-bescheid-hier]'); if(h && window.Bescheid) h.innerHTML=Bescheid.karte('steckbrief'); return; }
+    }, true);
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && SB.offen){ var tf=document.getElementById('trailer-fenster'); if(tf && !tf.hidden) return; e.preventDefault(); schliessen(); } });
+    // Zurück-Taste: derselbe Ort, nur der Eintrag des Steckbriefs fällt weg. Ein Wechsel der Adresse (#/…) feuert auch popstate, schließt aber nicht.
+    addEventListener('popstate', function(){ if(SB.zurueck){ SB.zurueck=false; return; } if(!SB.offen) return; SB.eintrag=false; if(location.href===SB.adresse && !(history.state && history.state.steckbrief)) schliessen(true); });
+    addEventListener('hashchange', function(){ SB.eintrag=false; });
+    skript('bescheid.js')['catch'](function(){});
+  })();
+  window.UebSpalte={oeffnen:oeffnen, schliessen:schliessen, zeichnen:zeichnen, offen:function(){ return SB.offen ? SB.id : null; }, grob:grob};
+  return {vorbereitung:vorbereitung, jetztHtml:jetztHtml, steckbriefZeichnen:zeichnen};
 });
