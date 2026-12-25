@@ -172,7 +172,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   const hrefs=await p.$$eval('a', as=>as.filter(a=>/Party planen/.test(a.textContent+a.getAttribute('aria-label'))).map(a=>a.getAttribute('href')));
   ok(hrefs.length>0 && hrefs.every(h=>/^planer\.html/.test(h)), 'Katalog „Party planen“ → Planer ('+hrefs.length+')');
   p=await neu({'sj.plan.einhorn':PLAN}); await p.goto(B); await p.waitForTimeout(400);
-  const mitRoute=await p.$$eval('a', as=>as.filter(a=>/Party planen|Weiter zur Party|Spiel öffnen/.test(a.textContent+(a.getAttribute('aria-label')||''))).map(a=>a.getAttribute('href')));
+  const mitRoute=await p.$$eval('a', as=>as.filter(a=>/Party planen|Party anlegen|Weiter zur Party|Spiel öffnen/.test(a.textContent+(a.getAttribute('aria-label')||''))).map(a=>a.getAttribute('href')));
   ok(mitRoute.some(h=>/^party\.html/.test(h)) && mitRoute.every(h=>/^party\.html/.test(h) || !/thema=einhorn/.test(h) && /^planer\.html/.test(h)), 'Katalog mit Einhorn-Route: Einhorn → Party, andere Abenteuer → Planer, kein „Spiel öffnen“ ('+mitRoute.join(', ')+')');
 
   // 7b) Landingpage „Meine Party“ (MAR-58): ohne Party → Auswahl Anmelden/Neue Party; mit Party → Übersicht

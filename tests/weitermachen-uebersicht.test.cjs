@@ -88,7 +88,8 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
     p=await seite(daten, {width:1280,height:900});
     const r=await p.evaluate(()=>{ const k=document.querySelector('.desk .wm[data-welt="einhorn"]');
       return {haken:k.querySelectorAll('.fp.fertig').length, dran:[...k.querySelectorAll('.fp.dran')].map(x=>x.lastChild.textContent), dranZiel:(k.querySelector('.fp.dran')||{getAttribute(){}}).getAttribute('href'), stand:k.querySelector('.wm-stand').textContent, knopf:k.querySelector('a.knopf').textContent, ziel:k.querySelector('a.knopf').getAttribute('href'), jetzt:[...document.querySelectorAll('.desk .mobil-jetzt')].map(x=>x.textContent).join(' ')}; });   // rechts steht seit UNICORN-431 der Steckbrief
-    const zahl=+(/(\d+) von 9 Schritten erledigt/.exec(r.jetzt)||[])[1];
+    // Zählung aus der einen Quelle (G1); die Spalte „Jetzt dran“ steht seit UNICORN-430 nicht mehr auf der Startseite mit Party
+    const zahl=await p.evaluate(async()=>{ const tour=await (await fetch('themen/einhorn/tour.json')).json(); return Party.stand(Party.lesen('einhorn'), tour, Party.plan('einhorn')).erledigt; });
     ok(zahl===r.haken, name+': '+zahl+' Schritte erledigt = '+r.haken+' Häkchen');
     ok(r.dran.length===1 && r.ziel===r.dranZiel && r.stand.split('als Nächstes: ')[1]===r.knopf.replace('Weiter: ',''), name+': Stand-Zeile, Knopf und Ziel meinen dieselbe Stelle ('+r.stand+' → '+r.ziel+')');
     if(name==='draußen ohne Route') ok(r.knopf==='Weiter: Route planen' && r.ziel==='planer.html?thema=einhorn' && /^Schritt 1 von 9/.test(r.stand), 'Ohne Route: „Route planen“ führt in den Planer');

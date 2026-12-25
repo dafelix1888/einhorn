@@ -127,7 +127,7 @@ module.exports = async function kontoWege(o) {
       };
       // Karten unter „Weitermachen“ (UNICORN-347): „Weiter“ nennt die Stelle und führt hin
       const zielE = await ziel('.handy .wm[data-welt="einhorn"] a.m-weiter');
-      const zielW = await ziel('.handy .wm[data-welt="wichtel"] a.knopf');
+      const zielW = await ziel('.handy .wm[data-welt="wichtel"] a.knopf, .handy .klein-karte[data-welt="wichtel"] a.knopf');   // seit UNICORN-430 klein unter „Auch angefangen“
       await p.waitForTimeout(800); const kind = /wichtel-kind\.html\?nr=\d/.test(zielW), st = kind ? { ok: true, text: 'Geschichte ' + zielW.slice(-1) } : await wichtelStelle(p), vorb = st.ok;
       await bild(p, 'a9-3-weiter-wichtel');
       w.ergebnis += '; „Weiter“ Einhorn → ' + zielE + '; „Weiter“ → ' + zielW + ' („' + st.text + '“)';
@@ -180,7 +180,7 @@ module.exports = async function kontoWege(o) {
       await w.tipp(p, 'main a[href*="wichtel"]');
       await p.waitForLoadState('domcontentloaded');
       await p.waitForSelector('section[data-schritt]:not([hidden])', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800);
-      const st = await wichtelStelle(p);
+      const st = /wichtel-kind\.html/.test(p.url()) ? { ok: true, text: 'Geschichte ' + new URL(p.url()).searchParams.get('nr') } : await wichtelStelle(p);   // kleine Karte führt direkt in die Geschichte (UNICORN-430)
       const zurueck = await p.evaluate(() => ({ url: location.pathname, an: !!(window.Konto && Konto.angemeldet()) }));
       zurueck.vorb = st.ok; zurueck.text = st.text;
       await bild(p, 'a9-5-zurueck');
