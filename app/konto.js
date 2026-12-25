@@ -77,7 +77,7 @@
     if(lies('sj.konto.signup')===u.id) return;
     schreib('sj.konto.signup', u.id); mkMelden('signup', /wichtel/.test(location.pathname) ? (root.WichtelMessung ? root.WichtelMessung.signup() : {herkunft:'wichtel'}) : undefined);   // Wichtel-Bereich (UNICORN-144, UNICORN-140)
   }
-  // Ereignis an Marketer (gleiche Schnittstelle wie m.js, ohne Cookies, nichts auf dem Gerät).
+  // Ereignis an Marketer (gleiche Schnittstelle wie m.js, ohne Cookies, nichts auf dem Gerät; ohne Netz wartet es im Speicher der Seite, UNICORN-426).
   // Seiten mit m.js nutzen dessen track(); das Spiel lädt m.js bewusst nicht und schickt nur seine wenigen Ereignisse direkt.
   var MK_URL='https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track', MK_KEY='45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07';
   // Welches Abenteuer (UNICORN-323)? Steht in der Adresse; ohne Angabe ist es auf diesen Seiten das Einhorn. Sonst unbekannt. Wichtel zählt eigen.
@@ -99,9 +99,28 @@
     if(angemeldet() && !(props && props.familie)){ var fam=mkFamilie(); if(fam) props=Object.assign({}, props||{}, {familie:fam}); }
     if(root.marketer && root.marketer.track){ try{ root.marketer.track(name, props); }catch(e){} return; }
     if(!root.fetch || /^(localhost|127\.)/.test(location.hostname) && !root.MK_TEST) return;
-    try{ fetch(MK_URL, {method:'POST', keepalive:true, credentials:'omit', headers:{'content-type':'application/json', authorization:'Bearer '+MK_KEY},
-      body:JSON.stringify({name:name, properties:Object.assign({path:location.pathname}, props||{})})})['catch'](function(){}); }catch(e){}
+    mkSenden({name:name, properties:Object.assign({path:location.pathname}, props||{})});
   }
+  // Ohne Netz nachreichen (UNICORN-426): Das Tablet ist am Ende der Tour oft draußen ohne Internet, dann ging `tour_beendet`
+  // verloren und „Abgeschlossen“ blieb bei 0. Klappt das Senden nicht, wartet das Ereignis im Speicher der offenen Seite
+  // (nie im Gerät, Datenschutz Abschnitt 6) und geht raus, sobald wieder Netz da ist, mit `nachgereicht` und dem echten Zeitpunkt `erlebt`.
+  var mkOffen=[], MK_MAX=20;
+  function mkMerken(body, zeit){ mkOffen.push({t:zeit||Date.now(), body:body}); if(mkOffen.length>MK_MAX) mkOffen.shift(); }
+  function mkSenden(body, zeit){
+    if(root.navigator && navigator.onLine===false){ mkMerken(body, zeit); return; }
+    var b=zeit ? {name:body.name, properties:Object.assign({}, body.properties, {nachgereicht:true, erlebt:new Date(zeit).toISOString()})} : body;
+    try{ fetch(MK_URL, {method:'POST', keepalive:true, credentials:'omit', headers:{'content-type':'application/json', authorization:'Bearer '+MK_KEY},
+      body:JSON.stringify(b)}).then(function(r){ if(r && r.status>=500) mkMerken(body, zeit); }, function(){ mkMerken(body, zeit); }); }
+    catch(e){ mkMerken(body, zeit); }
+  }
+  function mkNachreichen(){
+    if(!mkOffen.length || (root.navigator && navigator.onLine===false)) return;
+    var l=mkOffen; mkOffen=[];
+    l.forEach(function(x){ mkSenden(x.body, x.t); });
+  }
+  root.addEventListener('online', mkNachreichen);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') mkNachreichen(); });
+  setInterval(mkNachreichen, 60000);
   function abmelden(){
     var s=sitzung(); schreib(SITZUNG, null); gaesteVergessen();
     if(s) anfrage('/auth/v1/logout', {method:'POST', token:s.access_token})['catch'](function(){});
