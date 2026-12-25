@@ -78,8 +78,9 @@
     '.wm-weg{flex:0 0 52px;min-width:52px;min-height:52px;border-radius:999px;border:1.5px solid var(--linie);background:none;color:var(--leise);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}\n'+
     '.wm-weg:hover{background:var(--hover);color:var(--text)}\n'+
     '.wm-weg svg{width:20px;height:20px}\n'+
-    '.klein-karte{display:flex;gap:12px;align-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:10px;margin:0 0 10px;min-width:0}\n'+
-    '.klein-karte>a.kk-kopf{display:flex;gap:12px;align-items:center;flex:1;min-width:0;min-height:44px;text-decoration:none;color:inherit}\n'+
+    // Am Handy rutschen Knopf und Papierkorb in eine zweite Zeile, sobald neben dem Titel keine 200 px frei sind (UNICORN-443): nichts überdeckt den Titel
+    '.klein-karte{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:10px;margin:0 0 10px;min-width:0}\n'+
+    '.klein-karte>a.kk-kopf{display:flex;gap:12px;align-items:center;flex:1 1 200px;min-width:0;min-height:44px;text-decoration:none;color:inherit}\n'+
     '.klein-karte img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto}\n'+
     '.klein-karte b{display:block;line-height:1.2}\n'+
     '.klein-karte .kk-stand{display:block;color:var(--leise);font-size:.88rem}\n'+
