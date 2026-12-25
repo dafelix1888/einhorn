@@ -10,6 +10,7 @@
 //   GET  /suche?q=…&lat=…&lon=…      Vorschläge beim Tippen (Photon)
 //   GET  /adresse?q=…                 Adresse → Koordinaten (Nominatim)
 //   GET  /hoehe?latitude=…&longitude=…  Höhen (Open-Meteo), bis 100 Punkte
+//   GET  /kachel/14/x/y               Vektorkachel von OpenFreeMap, unverändert, für die gedruckte Schatzkarte (app/umgebung.js, UNICORN-434)
 //   POST /overpass   body: data=…      Wege und Orte (Overpass, ersatzweise Postpass, dann OpenFreeMap); ?nur=… erzwingt eine Quelle
 import { wachhalten } from './wach.js';
 
@@ -243,6 +244,18 @@ function wegeUndOrte(daten, m, nur) {
     timer.push(setTimeout(() => starte('postpass'), POSTPASS_NACH), setTimeout(() => starte('openfreemap'), OFM_SPAETESTENS), setTimeout(() => ende(nein, letzter), GESAMT));
   });
 }
+// ---------- Kachel für die gedruckte Schatzkarte: nur durchreichen und merken, gelesen wird sie im Browser (spart Rechenzeit im Worker) ----------
+async function kachel(ctx, x, y) {
+  const cache = caches.default, key = new Request('https://karte.cache/kachel/14/' + x + '/' + y), alt = await cache.match(key);
+  if (alt) return { buf: await alt.arrayBuffer(), quelle: 'cache' };
+  const tj = JSON.parse((await gemerkt(ctx, 'ofm-liste', TAG, () => holeJson(OFM, {}, 8000))).text), vorlage = tj.tiles && tj.tiles[0];
+  if (!vorlage || !vorlage.startsWith('https://tiles.openfreemap.org/')) throw new Error('OpenFreeMap: keine Kacheln');
+  const r = await mitZeit(fetch(vorlage.replace('{z}', OFM_Z).replace('{x}', x).replace('{y}', y), { headers: { 'User-Agent': AGENT } }), OFM_ZEIT);
+  if (!r.ok && r.status !== 204 && r.status !== 404) throw new Error('HTTP ' + r.status);
+  const buf = r.status === 200 ? await r.arrayBuffer() : new ArrayBuffer(0);
+  ctx.waitUntil(cache.put(key, new Response(buf, { headers: { 'Cache-Control': 'public, max-age=' + 30 * TAG } })));
+  return { buf, quelle: 'dienst' };
+}
 const zahl = (v, a, b) => { const n = Number(v); return Number.isFinite(n) && n >= a && n <= b; };
 
 export default {
@@ -275,6 +288,12 @@ export default {
         const ziel = 'https://api.open-meteo.com/v1/elevation?latitude=' + la.join(',') + '&longitude=' + lo.join(',');
         const r = await gemerkt(ctx, 'hoehe/' + await hash(ziel), 365 * TAG, () => holeJson(ziel, {}, 10000));
         return antwort(r.text, 200, h, r.quelle, 86400);
+      }
+      const kp = req.method === 'GET' && url.pathname.match(/^\/kachel\/14\/(\d{1,5})\/(\d{1,5})$/);
+      if (kp) {
+        if (+kp[1] > 16383 || +kp[2] > 16383) return fehler(400, 'Kachel ungültig', h);
+        const r = await kachel(ctx, +kp[1], +kp[2]), { ok, ...kopf } = h;
+        return new Response(r.buf, { status: 200, headers: { ...kopf, 'Content-Type': 'application/x-protobuf', 'X-Karte': r.quelle, 'Cache-Control': 'public, max-age=' + 7 * TAG } });
       }
       if (req.method === 'POST' && url.pathname === '/overpass') {
         const form = await req.text(), daten = new URLSearchParams(form).get('data') || '';

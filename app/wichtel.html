@@ -204,19 +204,30 @@
     ul.bast .statt.gezeigt { animation:none; background:var(--hinweis-bg); }
   }
 
+  /* Gedrucktes (UNICORN-434): Ringelband, Titelband und Winterdorf aus karte/plan.svg, Briefpapier aus karte/brief.svg (stimmen/wichtel-druck.cjs) */
+  @font-face { font-family:"SW Berkshire"; src:url(pergament/schrift/berkshire.woff2) format("woff2"); font-display:swap; }
+  @font-face { font-family:"SW Fondamento"; src:url(pergament/schrift/fondamento.woff2) format("woff2"); font-display:swap; }
   @media print {
-    @page { size:A4; margin:12mm; }
-    body { background:#fff; font-size:10.5pt; }
-    main { max-width:none; padding:0; }
+    @page { size:A4; margin:0; }
+    html { background:#fff; }
+    body { background:#fff; font-size:11pt; color:#3b2f25; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    main { max-width:none; padding:0; margin:0; position:relative; isolation:isolate; background:none; }
     section, #recht-fuss, .kopfzeile, #fortschritt { display:none !important; }
     .druck-kopf, .druck-tabelle { display:block; }
-    .druck-kopf h1 { font-size:16pt; margin:0 0 2mm; }
-    .druck-tabelle table { width:100%; border-collapse:collapse; }
-    .druck-tabelle th, .druck-tabelle td { border-bottom:.3mm solid #ccc; padding:1.6mm 1.5mm; text-align:left; vertical-align:top; }
-    .druck-tabelle th { font-size:9pt; color:#555; }
-    .druck-tabelle td small { display:block; color:#555; font-size:8.5pt; }
+    .druck-kopf { width:210mm; min-height:46mm; padding-top:18.6mm; box-sizing:border-box; text-align:center; }
+    .druck-kopf::before { content:""; position:absolute; left:0; top:0; width:210mm; height:296.8mm; background:url(themen/wichtel/karte/plan.svg) 0 0/210mm 297mm no-repeat; z-index:-1; }
+    .druck-kopf h1 { font:400 22pt/1 "SW Berkshire","Baloo 2",serif; color:#FFF7E6; margin:0 0 9mm; }
+    .druck-kopf p { margin:0 auto; width:174mm; font-size:10.5pt; line-height:1.35; color:#6a5a4a; }
+    .druck-tabelle td:nth-child(1), .druck-tabelle td:nth-child(n+3), .druck-tabelle th { white-space:nowrap; }
+    .druck-tabelle { width:174mm; margin:0 auto; }
+    .druck-tabelle table { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:.4mm solid #D8CBB8; border-radius:4mm; overflow:hidden; }
+    .druck-tabelle th, .druck-tabelle td { border-bottom:.3mm solid #E8DFCF; padding:2.6mm 3mm; text-align:left; vertical-align:top; color:#3b2f25; }
+    .druck-tabelle tbody tr:nth-child(even) td { background:#FBF3E4; }
+    .druck-tabelle tbody tr:last-child td { border-bottom:0; }
+    .druck-tabelle th { font-size:10pt; color:#A32A22; background:#F8E4DC; }
+    .druck-tabelle td small { display:block; color:#6a5a4a; font-size:9pt; }
     body.brief-druck .druck-kopf, body.brief-druck .druck-tabelle { display:none !important; }
-    body.brief-druck .druck-brief { display:block; border:.4mm dashed #999; padding:8mm; width:95mm; font-size:12pt; font-style:italic; }
+    body.brief-druck .druck-brief { display:flex; align-items:center; position:relative; margin:14mm; width:103.2mm; min-height:135.6mm; padding:32mm 10mm 32mm; box-sizing:border-box; outline:.4mm dashed #8a7a6a; background:url(themen/wichtel/karte/brief.svg) 0 0/100% 100% no-repeat; font-family:"SW Fondamento", var(--schrift-geschichte, serif); font-size:16pt; line-height:1.4; color:#3b2f25; white-space:pre-line; }
   }
 </style>
 </head>
@@ -635,7 +646,7 @@
     var name=wahl.paket ? M.pakete[wahl.paket].name : 'Eigene Auswahl';
     // Zwei Zeilen statt Punkte-Kette, glatter Betrag (UNICORN-217)
     var zeile=esc(name)+': '+r.zeilen.length+' Geschichten<br>Material: '+esc(M.szenarien[r.szenario].name)+', '+(r.summe>0 ? WK.etwa(r.summe) : '0 €');
-    $('plan-zeile').innerHTML=zeile; $('druck-zeile').innerHTML=zeile;
+    $('plan-zeile').innerHTML=zeile; $('druck-zeile').innerHTML=zeile.replace(/<br ?\/?>/g, ' · ');
     var knapp=r.zeilen.filter(function(z){ return z.knapp; });
     $('knapp').hidden=!knapp.length;
     if(knapp.length) $('knapp').textContent='Bestellen wird knapp: Für '+knapp.map(function(z){ return z.titel; }).join(', ')+' ist der Bestelltag schon vorbei. Bestellt schnell oder bastelt den Ersatz.';
@@ -864,7 +875,7 @@
                        : '<li data-id="'+m.id+'"><b>'+esc(m.selbst)+'</b><small>Selbst gemacht'+(m.extra?', Extra':'')+'. Statt: '+esc(m.name)+'</small></li>';
     }).join('') : '<li>Nichts Besonderes, nur der Brief und der Bommel.</li>';
     $('vg-mitmachen').textContent=v.mitmachen;
-    $('vg-brief').textContent=v.brief; $('druck-brief').textContent=v.brief;
+    $('vg-brief').textContent=v.brief; $('druck-brief').textContent=v.brief.replace(/^(Lieber Bommi,)\s*/, '$1\n').replace(/\s*(\S+ Oma Mooswinkel)\s*$/, '\n\n$1');
     $('vg-kinder').href='wichtel-kind.html?nr='+v.nr; $('vg-kinder-bild').src=WK.medien(v.nr).bilder[0].bild;
   }
 
@@ -944,6 +955,7 @@
       $('vg-drucken').onclick=function(){ messen('wichtel_template_downloaded', {geschichte:+wahl.vorbNr||undefined}, 'brief-'+wahl.vorbNr); document.body.classList.add('brief-druck'); window.print(); };
       $('drucken-plan').onclick=function(){ $('drucken').onclick(); };
       $('vorlagen').addEventListener('click', function(){ messen('wichtel_template_downloaded', {}, 'vorlagen'); });
+      setTimeout(function(){ ['plan','brief'].forEach(function(n){ new Image().src='themen/wichtel/karte/'+n+'.svg'; }); }, 2500);   // damit der Schmuck beim Drucken schon da ist
       window.addEventListener('afterprint', function(){ document.body.classList.remove('brief-druck'); });
       $('drucken').onclick=function(){ messen('wichtel_schedule_created', {anzahl:wahl.nr.length}, 'plan'); document.body.classList.remove('brief-druck'); planZeichnen(); window.print(); };
       // Aus der Kinder-Ansicht über „Fertig“ (UNICORN-186): die nächste Geschichte in „Vorbereiten“ markieren.

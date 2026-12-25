@@ -82,30 +82,48 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fff;m
     $('seite').innerHTML=h;
     if(k){ var alt=null; try{ alt=localStorage.getItem('sj.danke.'+k); }catch(x){} if(alt) markieren(alt, true); }
     bild=new Image(); bild.onload=malen; bild.onerror=malen; if(heldBild) bild.src=heldBild; else malen();
+    schmuecken();
     $('kind').addEventListener('input', malen);
   }
 
-  // Urkunde als Bild: Rand in den Farben des Abenteuers (Einhorn: Regenbogen), Bild der Figur, Name, Satz, Datum, Unterschrift der Figur
+  // Urkunde als Bild (UNICORN-434): Rahmen, Band, Landschaft und Figur der Geschichte wie auf der gedruckten Urkunde (druckschmuck.js),
+  // dazu Name, Satz, Datum, Unterschrift der Figur. Bis der Schmuck geladen ist (oder ohne Netz): einfacher Rand in den Farben des Abenteuers.
+  var grund=null, schrift='', akzent='';
   function umbrechen(c, text, x, y, breite, zeile){
     var w=text.split(' '), z='';
     w.forEach(function(wort){ var t=z?z+' '+wort:wort; if(c.measureText(t).width>breite && z){ c.fillText(z, x, y); y+=zeile; z=wort; } else z=t; });
     if(z) c.fillText(z, x, y); return y;
   }
+  function holen(datei){ return new Promise(function(ja, nein){ var s=document.createElement('script'); s.src=datei; s.onload=ja; s.onerror=nein; document.head.appendChild(s); }); }
+  function schmuecken(){
+    if(!tour || !info || !window.Promise) return;
+    ['schatzkarte-welten.js','schatzkarte-kern.js','druckschmuck.js','karte-pdf.js'].reduce(function(p, d){ return p.then(function(){ return holen(d); }); }, Promise.resolve()).then(function(){
+      return info.druckkarte ? fetch('themen/'+info.id+'/papier.json').then(function(r){ return r.ok ? r.json() : null; })['catch'](function(){ return null; }) : null;
+    }).then(function(pj){
+      var s=Druckschmuck(info.id, (pj && pj.karte)||null, info), W=s.welt, f=new FontFace(W.schrift, 'url('+KartePdf.FONTS[W.schrift]+')'), b=new FontFace('Baloo 2', 'url('+KartePdf.FONTS['Baloo 2']+')', {weight:'400 800'});
+      return Promise.all([KartePdf.zeichnen(s.urkunde(), 1200, 1600), f.load(), b.load()]).then(function(r){ document.fonts.add(r[1]); document.fonts.add(r[2]); grund=r[0]; schrift='"'+W.schrift+'"'; akzent=W.akzent; malen(); });
+    })['catch'](function(){});   // dann bleibt es beim einfachen Rand
+  }
   function malen(){
-    var cv=$('urkunde'); if(!cv) return; var c=cv.getContext('2d'), W=cv.width, H=cv.height;
-    c.fillStyle='#FFFDF8'; c.fillRect(0,0,W,H);
-    var df=Party.druckFarben(tour), farben=df.rand, b=72/farben.length;   // Rand in den Farben des Abenteuers (UNICORN-246), zusammen immer gleich breit
-    farben.forEach(function(f,i){ c.strokeStyle=f; c.lineWidth=b; c.strokeRect(24+b/2+i*b, 24+b/2+i*b, W-48-b-i*2*b, H-48-b-i*2*b); });
-    if(bild && bild.complete && bild.naturalWidth){ c.save(); c.beginPath(); c.arc(W/2, 400, 220, 0, Math.PI*2); c.clip(); c.drawImage(bild, W/2-220, 180, 440, 440); c.restore(); }
-    c.textAlign='center'; c.fillStyle=df.titel; c.font='800 120px system-ui,-apple-system,sans-serif'; c.fillText('URKUNDE', W/2, 780);
-    var n=(($('kind')||{}).value||'').trim();
-    c.fillStyle='#241A3D'; c.font='italic 700 '+(n.length>14?84:104)+'px system-ui,-apple-system,sans-serif'; c.fillText(n||' ', W/2, 940);
-    c.strokeStyle='#241A3D'; c.lineWidth=3; c.beginPath(); c.moveTo(220, 975); c.lineTo(W-220, 975); c.stroke();
-    c.font='44px system-ui,-apple-system,sans-serif'; c.fillStyle='#241A3D';
-    umbrechen(c, Party.themaText(tour,'urkunde'), W/2, 1070, W-300, 60);
+    var cv=$('urkunde'); if(!cv) return; var c=cv.getContext('2d'), W=cv.width, H=cv.height, df=Party.druckFarben(tour), farbe=df.eigen ? df.titel : (akzent||df.titel), normal='"Baloo 2",system-ui,-apple-system,sans-serif';
+    c.textAlign='center';
+    if(grund) c.drawImage(grund, 0, 0, W, H);
+    else {
+      c.fillStyle='#FFFDF8'; c.fillRect(0,0,W,H);
+      var farben=df.rand, b=72/farben.length;   // Rand in den Farben des Abenteuers (UNICORN-246), zusammen immer gleich breit
+      farben.forEach(function(f,i){ c.strokeStyle=f; c.lineWidth=b; c.strokeRect(24+b/2+i*b, 24+b/2+i*b, W-48-b-i*2*b, H-48-b-i*2*b); });
+      if(bild && bild.complete && bild.naturalWidth){ c.save(); c.beginPath(); c.arc(W/2, 465, 170, 0, Math.PI*2); c.clip(); c.drawImage(bild, W/2-170, 295, 340, 340); c.restore(); }
+      c.fillStyle=df.titel; c.font='800 120px system-ui,-apple-system,sans-serif'; c.fillText('URKUNDE', W/2, 240);
+    }
+    cv.setAttribute('data-schmuck', grund ? 'fertig' : 'einfach');
+    var n=(($('kind')||{}).value||'').trim(), gr=n.length>14?84:108;
+    c.fillStyle=farbe; c.font=(schrift ? '400 '+gr+'px '+schrift+',' : 'italic 700 '+gr+'px ')+normal; c.fillText(n||' ', W/2, 742);
+    c.strokeStyle=farbe; c.lineWidth=4; c.beginPath(); c.moveTo(220, 772); c.lineTo(W-220, 772); c.stroke();
+    c.fillStyle='#33281C'; var satz=Party.themaText(tour,'urkunde'), sg=48; do{ sg-=2; c.font=sg+'px '+normal; } while(sg>34 && c.measureText(satz).width>(W-240)*1.78);   // höchstens zwei Zeilen
+    umbrechen(c, satz, W/2, 848, W-240, 60);
     var d=e.d ? new Date(e.d+'T12:00:00') : new Date();
-    c.font='36px system-ui,-apple-system,sans-serif'; c.fillStyle='#5A5073'; c.fillText(d.toLocaleDateString('de-DE',{day:'numeric', month:'long', year:'numeric'}), W/2, 1340);
-    c.font='italic 700 72px system-ui,-apple-system,sans-serif'; c.fillStyle='#241A3D'; if(tour) c.fillText(Party.figur(tour), W/2, 1460);
+    c.font='36px '+normal; c.fillStyle='#5A4A38'; c.fillText(d.toLocaleDateString('de-DE',{day:'numeric', month:'long', year:'numeric'}), W/2, 1002);
+    if(tour){ var x=grund ? 470 : W/2, g=76, fig=Party.figur(tour); do{ c.font=(schrift ? '400 '+g+'px '+schrift+',' : 'italic 700 '+g+'px ')+normal; g-=4; } while(g>40 && c.measureText(fig).width>640); c.fillStyle=farbe; c.fillText(fig, x, 1104); }
   }
   function speichern(){
     var cv=$('urkunde'), n=(($('kind')||{}).value||'').trim();

@@ -14,27 +14,46 @@
 .blatt.quer{width:297mm;height:210mm}
 @media screen and (max-width:900px){ .blatt{zoom:.45} }
 @media screen and (min-width:901px){ .blatt{zoom:.75} }
+/* Schriften und Farben je Geschichte (UNICORN-434): --dw-akzent, --dw-hell, --dw-titel setzt zeichnen() aus schatzkarte-welten.js */
+@font-face{font-family:"Baloo 2";src:url(schrift/baloo2.woff) format("woff");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Pirata";src:url(pergament/schrift/pirata.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Almendra";src:url(pergament/schrift/almendra.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Ranchers";src:url(pergament/schrift/ranchers.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Berkshire";src:url(pergament/schrift/berkshire.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Elite";src:url(pergament/schrift/elite.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Fondamento";src:url(pergament/schrift/fondamento.woff2) format("woff2");font-weight:400 800;font-display:swap}
+.blatt{font-family:"Baloo 2","Trebuchet MS","Avenir Next",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.blatt h2,.blatt h3,.blatt p{color:inherit}
+.dw-voll{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 /* Einladung: zwei A5 untereinander */
-.einladung{height:148.5mm;padding:12mm 16mm;display:grid;grid-template-columns:52mm 1fr;gap:10mm;align-items:center;border-bottom:1px dashed #C9C2DA}
-.einladung:last-child{border-bottom:0}
-.einladung img{width:52mm;height:52mm;border-radius:4mm}
-.einladung h2{font-size:30pt;margin:0 0 2mm;color:var(--druck-titel,#6B35C9);line-height:1.05}
-.einladung .unter{font-size:13pt;margin:0 0 6mm}
-.einladung dl{display:grid;grid-template-columns:28mm 1fr;gap:2mm 4mm;font-size:12pt;margin:0}
-.einladung dt{font-weight:700;color:var(--druck-titel,#6B35C9)}
+.einladung{position:relative;height:148.5mm;overflow:hidden}
+.einladung:first-child::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:.3mm dashed #8D8577}
+.einladung .dw-szene{position:absolute;left:8.4mm;bottom:8.2mm;width:193.2mm;height:66.5mm}
+.einladung .dw-figur{position:absolute;left:13mm;bottom:9.6mm;width:66mm;height:72mm;object-fit:contain;object-position:50% 100%}
+.einladung img.dw-cover{position:absolute;left:18mm;bottom:22mm;width:52mm;height:52mm;border-radius:4mm;border:1mm solid #fff}
+.einladung .dw-band{position:absolute;left:0;top:0;width:100%;height:42mm}
+.einladung .unter{position:absolute;left:14mm;top:37mm;width:67mm;margin:0;font-size:12.5pt;line-height:1.32;color:#3D342A;text-align:center}
+.einladung .dw-zettel{position:absolute;right:13mm;top:38mm;width:108mm;max-height:99mm;padding:4.5mm 6mm 4mm;background:rgba(255,253,246,.95);border:.5mm solid var(--dw-akzent,#6B35C9);border-radius:4mm;box-shadow:0 0 0 1mm rgba(255,255,255,.7)}
+.einladung dl{display:grid;grid-template-columns:20mm 1fr;gap:1.6mm 4mm;font-size:12pt;line-height:1.3;margin:0}
+.einladung dt{font-weight:800;color:var(--druck-titel,var(--dw-akzent,#6B35C9))}
 .einladung dd{margin:0}
-.einladung .klein{font-size:10pt;color:#5A5073;margin-top:5mm}
-.einladung .qr{display:flex;gap:4mm;align-items:center;margin-top:3mm;font-size:10pt;color:#5A5073}.einladung .qr svg{width:24mm;height:24mm;flex:none}
+.einladung .klein{font-size:10.5pt;color:#5A5073;margin:3mm 0 0}
+.einladung .qr{display:flex;gap:4mm;align-items:center;margin-top:2.5mm;font-size:10pt;line-height:1.3;color:#5A5073}.einladung .qr svg{width:22mm;height:22mm;flex:none}
 /* Urkunde */
-.urkunde{padding:22mm 20mm;text-align:center;height:100%;display:flex;flex-direction:column;align-items:center;border:6mm solid transparent;border-image:var(--druck-rand,linear-gradient(90deg,#E23A3F,#F28C1B,#F2B90F,#3A9D4B,#2B6FE0,#9050C8)) 1}
-.urkunde img{width:70mm;height:70mm;border-radius:6mm;margin-bottom:8mm}
-.urkunde h2{font-size:46pt;margin:0;color:var(--druck-titel,#6B35C9);letter-spacing:.04em}
-.urkunde .linie{border-bottom:1.5pt solid #241A3D;width:130mm;height:20mm;margin:12mm 0 3mm;display:flex;align-items:flex-end;justify-content:center}
-.urkunde .linie span{font-size:30pt;font-weight:800;color:#241A3D;line-height:1.1}
+.urkunde{position:relative;height:100%;overflow:hidden;text-align:center;color:#33281C}
+.urkunde .dw-szene{position:absolute;left:9mm;bottom:9mm;width:192mm;height:66.2mm}
+.urkunde .dw-band{position:absolute;left:0;top:0;width:100%;height:62mm}
+.urkunde .dw-figur{position:absolute;left:65mm;top:58mm;width:80mm;height:64mm;object-fit:contain;object-position:50% 100%}
+.urkunde img.dw-cover{position:absolute;left:77mm;top:60mm;width:56mm;height:56mm;border-radius:6mm}
+.einladung h2,.urkunde h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;color:var(--druck-titel,var(--dw-akzent,#6B35C9))}
+.urkunde .linie{position:absolute;left:35mm;top:124mm;width:140mm;height:20mm;border-bottom:.7mm solid var(--dw-akzent,#241A3D);display:flex;align-items:flex-end;justify-content:center}
+.urkunde .linie span{font:400 38pt/1.05 var(--dw-titel,"Baloo 2"),"Baloo 2","Trebuchet MS",Arial,sans-serif;color:var(--druck-titel,var(--dw-akzent,#241A3D));padding-bottom:1.5mm}
+.urkunde .dw-text{position:absolute;left:26mm;right:26mm;top:149mm;margin:0;font-size:17pt;line-height:1.35}
+.urkunde .dw-tag{position:absolute;left:26mm;right:26mm;top:172mm;margin:0;font-size:12.5pt;color:#6A5B49}
+.urkunde .unterschrift{position:absolute;left:28mm;top:186mm;width:104mm;font-size:12pt;color:#6A5B49;text-align:center}
+.urkunde .unterschrift b{display:block;font:400 25pt/1.15 var(--dw-titel,"Baloo 2"),"Baloo 2",Arial,sans-serif;color:var(--druck-titel,var(--dw-akzent,#241A3D));padding-bottom:1mm;margin-bottom:1mm;border-bottom:.3mm solid #B9AF9F}
+.urkunde .dw-siegel{position:absolute;right:24mm;top:181mm;width:36mm;height:44mm}
 .urk-namen{margin:12px 0}.urk-namen .wahl{display:flex;gap:8px;align-items:center;margin:6px 0}.urk-namen textarea{margin-top:4px}
-.urkunde p{font-size:16pt;margin:3mm 0;max-width:150mm}
-.urkunde .unterschrift{margin-top:auto;font-size:13pt;color:#5A5073}
-.urkunde .unterschrift b{display:block;font-size:26pt;color:#241A3D;font-style:italic}
 @page{size:A4;margin:0}
 @media print{
   body{background:#fff}
@@ -52,7 +71,7 @@
 <div class="steuer">
   <div class="oben"><a href="#" id="zurueck">← Zur Party</a><span style="display:flex;gap:10px;align-items:center"><button class="knopf" id="drucken">Drucken oder als PDF sichern</button><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></span></div>
   <h1>Druckvorlagen</h1>
-  <p class="leise">Mit Namen, Datum und Kinderzahl aus eurer Party. Beim Drucken „Hintergrundgrafiken“ einschalten, damit der <span id="rand-wort">Regenbogenrand</span> mitkommt.</p>
+  <p class="leise">Mit Namen, Datum und Kinderzahl aus eurer Party. Beim Drucken „Hintergrundgrafiken“ einschalten, damit Farben und Rahmen mitkommen.</p>
   <div class="zwei">
     <div><label for="treff">Treffpunkt</label><input id="treff" type="text"></div>
     <div><label for="abholen">Abholen um</label><input id="abholen" type="time" step="900"></div>
@@ -75,6 +94,9 @@
 <script src="weg.js"></script>
 <script src="party.js"></script>
 <script src="qr.js"></script>
+<script src="schatzkarte-welten.js"></script>
+<script src="schatzkarte-kern.js"></script>
+<script src="druckschmuck.js"></script>
 <script src="konto.js"></script>
 <script src="kopf.js"></script>
 <script>
@@ -102,15 +124,15 @@
     if(!window.QR || !l || !/[?&]k=/.test(l)) return '';
     return '<div class="qr">'+QR.svg(l)+'<span>Mit dem Handy scannen und hier zu- oder absagen.</span></div>';
   }
-  // Bild aus dem Katalog; Themen ohne Katalog-Eintrag (Prüf-Abenteuer) drucken ohne Bild
-  function bildTag(){ return info && info.cover ? '<img src="'+esc(info.cover)+'" alt="">' : ''; }
+  // Schmuck der Geschichte (UNICORN-434): Rahmen, Band, Landschaft, Figur und Siegel aus druckschmuck.js
+  var schmuck=null, rahmen=function(b, h){ return schmuck.rahmen(b, h); }, szene=function(i){ return schmuck.szene(i); }, band=function(t, b, h, cy, gr, max){ return schmuck.band(t, b, h, cy, gr, max); }, figurTag=function(){ return schmuck.figurTag(); }, siegel=function(){ return schmuck.siegel(); };
   function einladung(){
     var draussen=party.ort!=='drinnen';
-    var karte='<div class="einladung">'+bildTag()+'<div><h2>'+esc(name)+' wird '+esc(alter)+'!</h2><p class="unter">'+esc(Party.themaText(tour,'einladungDruck'))+'</p>'+
+    function zettel(i){ return '<div class="einladung">'+rahmen(210, 148.5)+szene(i)+figurTag()+'<h2>'+esc(name)+' wird '+esc(alter)+'!</h2>'+band(name+' wird '+alter+'!', 210, 42, 22, 17, 132)+'<p class="unter">'+esc(Party.themaText(tour,'einladungDruck'))+'</p><div class="dw-zettel">'+
       '<dl><dt>Wann</dt><dd>'+esc(datumLang)+', '+esc(party.start)+' Uhr</dd><dt>Wo</dt><dd>'+esc($('treff').value)+'</dd><dt>Abholen</dt><dd>'+esc($('abholen').value)+' Uhr</dd>'+
       (Party.gaesteHinweis(party)?'<dt>Bitte</dt><dd>'+esc(Party.gaesteHinweis(party))+'</dd>':'')+'</dl>'+
-      '<p class="klein">'+(antwortBis?'Bitte sagt bis '+antwortBis.toLocaleDateString('de-DE',{day:'numeric', month:'long'})+' Bescheid, ob ihr kommt.':'Bitte sagt kurz Bescheid, ob ihr kommt.')+'</p>'+qrBlock()+'</div></div>';
-    return '<section class="blatt" id="einladung">'+karte+karte+'</section>';
+      '<p class="klein">'+(antwortBis?'Bitte sagt bis '+antwortBis.toLocaleDateString('de-DE',{day:'numeric', month:'long'})+' Bescheid, ob ihr kommt.':'Bitte sagt kurz Bescheid, ob ihr kommt.')+'</p>'+qrBlock()+'</div></div>'; }
+    return '<section class="blatt" id="einladung">'+zettel(0)+zettel(1)+'</section>';
   }
   // Namen auf den Urkunden (UNICORN-102): aus der Gästeliste vorbelegt, oder ohne Namen zum Reinschreiben
   function gastNamen(){ var g=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null; return g && g.liste ? g.liste.filter(function(x){ return x.kommt && x.name; }).map(function(x){ return String(x.name).trim(); }) : []; }
@@ -129,9 +151,9 @@
   }
   function urkunden(){
     var mit=urkMitNamen(), namen=mit?urkNamen():[], h='', n=Math.max(party.kinder, namen.length);
-    for(var i=0;i<n;i++) h+='<section class="blatt'+(i>0?' kopie':'')+'"><div class="urkunde">'+bildTag()+'<h2>URKUNDE</h2><div class="linie">'+(namen[i]?'<span>'+esc(namen[i])+'</span>':'')+'</div><p>'+esc(Party.themaText(tour,'urkunde'))+'</p>'+
-      '<p style="font-size:13pt;color:#5A5073">Auf '+esc(Party.genitiv(name))+' '+esc(alter)+'. Geburtstag am '+d.toLocaleDateString('de-DE',{day:'numeric', month:'long', year:'numeric'})+'</p>'+
-      '<div class="unterschrift"><b>'+esc(Party.figur(tour))+'</b>'+esc(Party.themaText(tour,'figurZusatz'))+'</div></div></section>';
+    for(var i=0;i<n;i++) h+='<section class="blatt'+(i>0?' kopie':'')+'"><div class="urkunde">'+rahmen(210, 297)+szene(1)+band('Urkunde', 210, 62, 34, 28, 128)+figurTag()+'<h2>URKUNDE</h2><div class="linie">'+(namen[i]?'<span>'+esc(namen[i])+'</span>':'')+'</div><p class="dw-text">'+esc(Party.themaText(tour,'urkunde'))+'</p>'+
+      '<p class="dw-tag">Auf '+esc(Party.genitiv(name))+' '+esc(alter)+'. Geburtstag am '+d.toLocaleDateString('de-DE',{day:'numeric', month:'long', year:'numeric'})+'</p>'+
+      '<div class="unterschrift"><b>'+esc(Party.figur(tour))+'</b>'+esc(Party.themaText(tour,'figurZusatz'))+'</div>'+siegel()+'</div></section>';
     return h;
   }
 
@@ -172,8 +194,12 @@
   });
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
     tour=r[0]; info=r[1].themen.filter(function(t){ return t.id===thema; })[0];
+    return info && info.druckkarte ? fetch('themen/'+thema+'/papier.json').then(function(x){ return x.ok ? x.json() : null; })['catch'](function(){ return null; }) : null;
+  }).then(function(pj){
+    schmuck=Druckschmuck(thema, (pj && pj.karte)||null, info);
+    var W=schmuck.welt, st=$('vorschau').style; st.setProperty('--dw-akzent', W.akzent); st.setProperty('--dw-hell', W.akzentHell); st.setProperty('--dw-titel', "'"+W.schrift+"'");
     var df=Party.druckFarben(tour);   // Farben des Abenteuers auf Einladung und Urkunde (UNICORN-246); ohne Angabe wie beim Einhorn
-    if(df.eigen){ var vs=$('vorschau').style; vs.setProperty('--druck-titel', df.titel); vs.setProperty('--druck-rand', 'linear-gradient(90deg,'+df.rand.concat(df.rand.length<2?df.rand:[]).join(',')+')'); $('rand-wort').textContent='farbige Rand'; }
+    if(df.eigen) st.setProperty('--druck-titel', df.titel);
     zeichnen();
     if(location.hash==='#einladung'){ an.urkunde=false; zeichnen(); }
     if(location.hash==='#urkunden'){ an.einladung=false; zeichnen(); }   // aus „Basteln und drucken“ nur die Urkunden (UNICORN-101)

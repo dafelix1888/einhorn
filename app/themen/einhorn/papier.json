@@ -39,7 +39,10 @@
   "start": "Start",
   "ziel": "Ziel",
   "heimweg": "Gepunktet: der Heimweg",
-  "nebenspur": "fuchs"
+  "nebenspur": "fuchs",
+  "welt": "zauberwald",
+  "figur": {"datei": "themen/einhorn/figuren/funkel.svg", "b": 54, "h": 54, "wolke": true},
+  "stationen": {"5": {"geheim": true}}
  },
  "karten": [
   {"id": "funkel", "st": 1, "name": "Funkel", "bild": {"pic": "einhorn"}},

@@ -9,6 +9,13 @@
 /* Schatzsuche auf Papier (UNICORN-349): oben die Auswahl am Bildschirm, darunter die Blätter. Die Blätter baut papier-kern.js.
    Maße in Millimetern auf A4. Schrift wie im Spiel (liegt schon im Repo), damit jedes Gerät gleich umbricht. */
 @font-face{font-family:"Baloo 2";src:url(schrift/baloo2.woff) format("woff");font-weight:400 800;font-display:swap}
+/* Titel und Beschriftung je Geschichte (UNICORN-434), Lizenzen in pergament/schrift/ */
+@font-face{font-family:"SW Pirata";src:url(pergament/schrift/pirata.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Almendra";src:url(pergament/schrift/almendra.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Ranchers";src:url(pergament/schrift/ranchers.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Berkshire";src:url(pergament/schrift/berkshire.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Elite";src:url(pergament/schrift/elite.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"SW Fondamento";src:url(pergament/schrift/fondamento.woff2) format("woff2");font-weight:400 800;font-display:swap}
 
 /* ---------- Bildschirm: Auswahl ---------- */
 .pp-steuer{max-width:44rem;margin:0 auto;padding:16px 18px 4px}
@@ -28,7 +35,13 @@
   box-shadow:0 8px 30px rgba(0,0,0,.5);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pp-blatt.quer{width:297mm;height:210mm}
 .pp-blatt.aus{display:none}
-@media screen{ .pp-blatt{zoom:var(--pp-zoom,.45)} .pp-blatt.quer{zoom:calc(var(--pp-zoom,.45)*.7071)} }
+.pp-blatt.a3k{width:420mm;height:297mm}
+@media screen{ .pp-blatt{zoom:var(--pp-zoom,.45)} .pp-blatt.quer{zoom:calc(var(--pp-zoom,.45)*.7071)} .pp-blatt.a3k{zoom:calc(var(--pp-zoom,.45)*.5)} }
+/* Umgebung der Schatzkarte lädt noch oder kam nicht */
+.pp-umg{margin:10px 0 0}
+.pp-umg[data-stand=laedt]::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--akzent);border-right-color:transparent;border-radius:50%;animation:pp-dreht .9s linear infinite}
+@keyframes pp-dreht{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pp-umg[data-stand=laedt]::before{animation:none}}
 .pp-blatt p,.pp-blatt h2,.pp-blatt h3{color:inherit}
 .pp-dreh{position:absolute;left:0;top:0;right:0;bottom:0}
 .pp-voll{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
@@ -74,6 +87,54 @@
 .pp-weg .pp-vor{margin-top:2.6mm}
 .pp-fuss{flex:none;display:flex;justify-content:space-between;gap:4mm;margin-top:3mm;padding-top:1.8mm;border-top:.3mm solid #D8D2E6;font-size:7.5pt;color:#5A5073}
 
+/* Karten im Stil der Geschichte (UNICORN-434): Rahmen aus schatzkarte-welten.js, Bild im Medaillon, Sprechblasen, unten eine kleine
+   Landschaft, wenn Platz ist (Klasse „hat-platz“ setzt passen()). Farben kommen je Blatt aus --pp-akzent, --pp-hell und --pp-titel. */
+.pp-karte .pp-rand{left:15mm;right:15mm;top:13.5mm;bottom:12mm}
+.pp-karte .pp-kopf{position:relative;gap:6mm;padding:0 0 3mm;border-bottom:.6mm solid var(--pp-akzent)}
+.pp-karte .pp-kopf .pp-bild{width:25mm;height:25mm;border:1mm solid var(--pp-akzent);border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 .3mm #fff inset}
+.pp-karte .pp-kopf .pp-bild svg{width:100%;height:100%}
+.pp-karte .pp-kopf .pp-bild svg:not(:has(image)){width:78%;height:78%}
+.pp-karte .pp-kopf .pp-figur{overflow:visible;border:0;background:none;box-shadow:none}
+.pp-karte .pp-nr{position:absolute;left:18.5mm;top:-1.5mm;width:10.5mm;height:10.5mm;padding-top:.6mm;border:.9mm solid var(--pp-akzent);background:var(--pp-hell);font-size:15pt}
+.pp-karte .pp-nr svg{width:6mm;height:6mm}
+.pp-karte .pp-kopf-t{padding-left:2mm}
+.pp-karte .pp-kopf h2{font:400 27pt/1.02 var(--pp-titel),"Baloo 2","Trebuchet MS",Arial,sans-serif;color:var(--pp-akzent)}
+.pp-karte .pp-wo{margin-top:1.4mm;font-size:11pt}
+.pp-karte .pp-inhalt{position:relative}
+.pp-karte .pp-vor{grid-template-columns:11mm 1fr;column-gap:4.2mm;margin-top:calc(3.6mm*var(--pp-s))}
+.pp-karte .pp-zeichen{align-self:start;width:11mm;height:11mm;border:.5mm solid var(--pp-akzent);border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center}
+.pp-karte .pp-zeichen svg{width:9.6mm;height:9.6mm}
+.pp-karte .pp-vor>div{position:relative;padding:calc(1.5mm*var(--pp-s)) 3.4mm calc(1.8mm*var(--pp-s));border:.35mm solid var(--pp-akzent);border-radius:3.5mm;background:var(--pp-hell)}
+.pp-karte .pp-vor>div::before{content:"";position:absolute;left:-1.75mm;top:3.6mm;width:3mm;height:3mm;border-left:.35mm solid var(--pp-akzent);border-bottom:.35mm solid var(--pp-akzent);background:var(--pp-hell);transform:rotate(45deg)}
+.pp-karte .pp-vor .pp-marke{margin-bottom:0;color:var(--pp-akzent)}
+.pp-karte .pp-vor p{line-height:1.33}
+.pp-karte .pp-aufgabe>div{border-style:dashed;border-width:.5mm;background:#fff}
+.pp-karte .pp-aufgabe>div::before{display:none}
+.pp-karte .pp-aufgabe p{font-weight:600}
+.pp-karte .pp-euch,.pp-karte .pp-bereit{margin-top:calc(3.6mm*var(--pp-s));padding:1.7mm 3.4mm 2mm;border:.25mm solid #CFC8BC;border-left:1.3mm solid #B9AF9F;border-radius:1.2mm 2.5mm 2.5mm 1.2mm;background:#fff}
+.pp-karte .pp-bereit{border-style:dashed;border-left-style:solid;border-left-color:var(--pp-akzent)}
+.pp-karte .pp-weg{border-top:.4mm dashed var(--pp-akzent)}
+.pp-karte .pp-weg .pp-vor{margin-top:2.4mm}
+.pp-karte .pp-fuss{margin-top:2.4mm;padding:1.2mm 3.5mm 0;border-top:0;color:#6A6256}
+.pp-karte.eng .pp-kopf{padding-bottom:1.6mm}
+.pp-karte.eng .pp-kopf .pp-bild{width:20mm;height:20mm}
+.pp-karte.eng .pp-nr{left:14.5mm;width:9mm;height:9mm;font-size:13pt}
+.pp-karte.eng .pp-euch,.pp-karte.eng .pp-bereit{margin-top:2.1mm;padding-top:1mm;padding-bottom:1.2mm;line-height:1.3}
+.pp-karte.eng .pp-vor{margin-top:2.1mm}
+.pp-karte.eng .pp-vor>div{padding-top:.9mm;padding-bottom:1.1mm}
+.pp-karte.eng .pp-vor p{line-height:1.27}
+.pp-szene{display:none;position:absolute;left:0;right:0;bottom:0;width:100%;height:min(62mm,calc(var(--pp-rest,0px) - 3mm));z-index:0}
+.hat-platz .pp-szene{display:block}
+.pp-karte .pp-erw h3{color:var(--pp-akzent);font:400 calc(16pt*var(--pp-s))/1.1 var(--pp-titel),"Baloo 2",Arial,sans-serif}
+.pp-karte .pp-tab thead th{border-bottom-color:var(--pp-akzent)}
+.pp-karte .pp-tab tbody tr:nth-child(odd){background:var(--pp-hell)}
+.pp-bk{position:relative}
+.pp-bk .pp-bk-bild{position:relative}
+.pp-bk .pp-bk-bild:not(:has(image)){background:radial-gradient(circle at 50% 50%,var(--pp-hell,transparent) 0 39.4mm,var(--pp-akzent,transparent) 39.5mm 39.9mm,transparent 40mm)}
+.pp-bk .pp-bk-bild svg{position:relative}
+.pp-bk .pp-bk-bild:not(:has(image)) svg{width:64mm;height:64mm}
+.pp-bk .pp-bk-fuss{position:relative;padding:0 3mm;background:#FFFDF6}
+
 /* Blatt für Erwachsene */
 .pp-erw{font-size:calc(10pt*var(--pp-s));line-height:1.38}
 .pp-gesch{margin:3.5mm 0 0;font-size:calc(11pt*var(--pp-s))}
@@ -95,7 +156,7 @@
 .pp-vier .pp-bk:nth-child(odd){border-right:.3mm dashed #5A5073}
 .pp-vier .pp-bk:nth-child(-n+2){border-bottom:.3mm dashed #5A5073}
 .pp-bk-bild{flex:1 1 auto;display:grid;place-items:center;width:100%;min-height:0}
-.pp-bk-bild svg{width:78mm;height:78mm;max-width:100%;max-height:100%}
+.pp-bk-bild svg{width:80mm;height:80mm;max-width:100%;max-height:100%}
 .pp-bk-fuss{flex:none;margin:2mm 0 0;font-size:8pt;letter-spacing:.02em;color:#5A5073}
 .pp-schere{position:absolute;width:5mm;height:5mm;background:#fff}
 .pp-schere-a{left:105mm;top:6mm;transform:translateX(-50%) rotate(90deg)}
@@ -112,6 +173,7 @@
 @page{size:A4;margin:0}
 @page pp-quer{size:A4 landscape;margin:0}
 @page pp-a3q{size:A3 landscape;margin:0}
+@page pp-a3k{size:A3 landscape;margin:0}
 @page pp-a5{size:A5;margin:0}
 @page pp-a6{size:105mm 148.5mm;margin:0}
 @media print{
@@ -125,6 +187,7 @@
   .pp-partner .pp-blatt.quer{width:297mm;height:210mm;page:pp-quer}
   .pp-partner .pp-blatt.quer>.pp-dreh{right:0;bottom:0;width:auto;height:auto;transform:none}
   .pp-blatt.a3q{page:pp-a3q}
+  .pp-blatt.a3k{page:pp-a3k}
   .pp-blatt.a5{page:pp-a5}
   .pp-blatt.a6{page:pp-a6}
 }
@@ -143,6 +206,22 @@
     </div>
     <p class="leise pp-satz" id="pp-route"></p>
     <a class="textknopf" id="pp-planen" href="planer.html" hidden>Route planen</a>
+    <p class="leise pp-umg" id="pp-umg" role="status" hidden></p>
+    <button type="button" class="textknopf" id="pp-umg-nochmal" hidden>Noch einmal versuchen</button>
+    <div id="pp-karte-wahl" hidden>
+      <p class="pp-frage" id="pp-frage-groesse">Wie groß?</p>
+      <div class="pp-wahl" role="group" aria-labelledby="pp-frage-groesse">
+        <button type="button" class="knopf leer klein" data-groesse="a3" aria-pressed="false">A3</button>
+        <button type="button" class="knopf leer klein" data-groesse="2a4" aria-pressed="false">Zwei Blätter A4</button>
+        <button type="button" class="knopf leer klein" data-groesse="a4" aria-pressed="false">Ein Blatt A4</button>
+      </div>
+      <p class="leise pp-satz" id="pp-groesse"></p>
+      <p class="pp-frage" id="pp-frage-namen">Straßennamen?</p>
+      <div class="pp-wahl" role="group" aria-labelledby="pp-frage-namen">
+        <button type="button" class="knopf leer klein" data-namen="mit" aria-pressed="false">Mit</button>
+        <button type="button" class="knopf leer klein" data-namen="ohne" aria-pressed="false">Ohne</button>
+      </div>
+    </div>
     <p class="pp-frage" id="pp-frage-druck">Wie druckt ihr?</p>
     <div class="pp-wahl" role="group" aria-labelledby="pp-frage-druck">
       <button type="button" class="knopf leer klein" data-druck="farbe" aria-pressed="false">In Farbe</button>
@@ -150,9 +229,10 @@
     </div>
     <p class="leise pp-satz" id="pp-druckart"></p>
     <div class="pp-haupt"><button type="button" class="knopf" id="pp-alles">Alles drucken</button><p class="leise">Bitte einseitig drucken. Im Druckfenster geht auch „Als PDF sichern“.</p></div>
-    <h2>Zum Ausdrucken</h2>
+    <div class="pp-haupt" id="pp-pdf-reihe" hidden><button type="button" class="knopf leer" id="pp-pdf">Als PDF sichern</button><p class="leise" id="pp-pdf-text" role="status">Für den Copyshop oder zum Verschicken.</p></div>
+    <h2 id="pp-h-liste">Zum Ausdrucken</h2>
     <div id="pp-liste"></div>
-    <h2>So sehen die Blätter aus</h2>
+    <h2 id="pp-h-vorschau">So sehen die Blätter aus</h2>
   </div>
   <div id="pp-zustand"></div>
 </main>
@@ -163,6 +243,10 @@
 <script src="kopf.js"></script>
 <script src="zustand.js"></script>
 <script src="zum-drucken.js"></script>
+<script src="schatzkarte-welten.js"></script>
+<script src="schatzkarte-kern.js"></script>
+<script src="umgebung.js"></script>
+<script src="karte-pdf.js"></script>
 <script src="papier-kern.js"></script>
 <script src="recht.js"></script>
 <script>
@@ -171,6 +255,8 @@
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'').toLowerCase();
   var partner=q.get('format')==='partner';
   var selbst=q.get('teil')==='selbst';   // „Zum Selbermachen“ (UNICORN-368): nur die Vorlagen für „Alles selbst machen“, ohne Schatzkarte und Stationskarten   // Größen für einen Druckpartner: Karte A3, Stationskarten A5, Bildkarten A6
+  var nurKarte=q.get('teil')==='karte';   // „Schatzkarte in A3“ (UNICORN-434): nur die Karte, mit Wahl der Größe
+  var umgebung=null, umgStand='', kartenUrl='';
   var tour=null, papier=null, party=Party.lesen(thema), plan=Party.plan(thema), blaetter=[];
   var MERK='sj.papier.'+thema;
   function $(id){ return document.getElementById(id); }
@@ -185,6 +271,26 @@
   })();
   // In Farbe oder Schwarz-Weiß: In Schwarz-Weiß kommen Bögen und Bildkarten blass aufs Papier, zum Anmalen
   var sw=(function(){ var w=q.get('druck'), g=gemerkt().druck; return w==='sw' ? true : w==='farbe' ? false : g==='sw'; })();
+  // Schatzkarte: Größe und Straßennamen, gemerkt wie Ort und Druckart
+  var groesse=(function(){ var w=q.get('groesse')||gemerkt().groesse; return /^(a3|2a4|a4)$/.test(w) ? w : 'a3'; })(), namen=gemerkt().namen!=='ohne';
+  function wahlMerken(){ merken({ort:ort, druck:sw ? 'sw' : 'farbe', groesse:groesse, namen:namen ? 'mit' : 'ohne'}); }
+  // Umgebung der Route für die Schatzkarte: Häuser, Straßen, Wasser und Wald über den Karten-Worker. Ohne sie zeigt die Karte nur den Weg.
+  function umgebungHolen(){
+    var b=ort==='a' && plan && tour && papier && papier.karte ? SchatzKarte.ausschnitt(plan, (tour.stationen||[]).length) : null;
+    if(!b || umgebung || umgStand==='laedt') return;
+    umgStand='laedt'; umgZeigen();
+    fetch('config.json').then(function(r){ return r.json(); }).then(function(c){ kartenUrl=(c && c.kartenUrl)||''; return Umgebung.laden(b, kartenUrl); })
+      .then(function(u){ umgebung=u; umgStand='da'; zeichnen(); }, function(){ umgStand='fehlt'; umgZeigen(); });
+  }
+  function umgZeigen(){
+    var p=$('pp-umg'), an=ort==='a' && !selbst && (umgStand==='laedt' || umgStand==='fehlt'); p.hidden=!an; $('pp-umg-nochmal').hidden=!(an && umgStand==='fehlt'); p.setAttribute('data-stand', umgStand);
+    p.textContent=umgStand==='laedt' ? 'Häuser und Straßen eurer Gegend werden geladen …' : umgStand==='fehlt' ? 'Häuser und Straßen ließen sich gerade nicht laden. Die Karte zeigt nur den Weg.' : '';
+  }
+  function fuerWen(){
+    if(!party || !party.kind || !party.kind.name || !window.Party || !Party.genitiv) return '';
+    var d=Party.datum ? Party.datum(party) : null, am=d && !isNaN(d) ? ', '+d.toLocaleDateString('de-DE', {day:'numeric', month:'long', year:'numeric'}) : '';
+    return Party.genitiv(party.kind.name)+' '+(party.kind.alter ? party.kind.alter+'. ' : '')+'Geburtstag'+am;
+  }
   if(partner) document.body.classList.add('pp-partner');
 
   // Zurück: einen Schritt zurück, wenn man aus der App kam, sonst zur Party oder zum Abenteuer in der Übersicht
@@ -200,10 +306,15 @@
     var v=$('vorschau'); v.style.setProperty('--pp-zoom', '1');
     Array.prototype.forEach.call(v.querySelectorAll('.pp-blatt'), function(b){
       var i=b.querySelector('.pp-inhalt'); if(!i) return;
-      var s=1.14; b.style.setProperty('--pp-s', s);
+      var s=1.14; b.classList.remove('eng'); b.style.setProperty('--pp-s', s);
       while(hoehe(i)>platz(i)*0.995 && s>0.865){ s=Math.round((s-0.02)*100)/100; b.style.setProperty('--pp-s', s); }
+      if(hoehe(i)>platz(i)*0.995){   // sehr volle Karte: weniger Luft statt kleinerer Schrift
+        b.classList.add('eng'); s=1; b.style.setProperty('--pp-s', s);
+        while(hoehe(i)>platz(i)*0.995 && s>0.865){ s=Math.round((s-0.02)*100)/100; b.style.setProperty('--pp-s', s); }
+      }
       b.setAttribute('data-skala', s);
       b.setAttribute('data-passt', hoehe(i)<=platz(i) ? 'ja' : 'nein');
+      var rest=platz(i)-hoehe(i); b.style.setProperty('--pp-rest', Math.round(rest)+'px'); b.classList.toggle('hat-platz', rest>150 && !!i.querySelector('.pp-szene'));   // ab 4 cm kommt unten eine kleine Landschaft dazu
     });
     zoomen();
   }
@@ -211,7 +322,7 @@
 
   function zahl(teil){ return blaetter.filter(function(b){ return b.teil===teil; }).length; }
   function zeichnen(){
-    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst, teil:selbst ? 'selbst' : ''});
+    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : nurKarte ? 'karte' : '', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : ''});
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-druck]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-druck')==='sw')===sw ? 'true' : 'false'); });
@@ -220,18 +331,39 @@
     var karte=blaetter.filter(function(b){ return b.teil==='schatzkarte'; })[0], route=!!karte && karte.art==='route';
     var kn=(papier.karte||{}).name||'Schatzkarte';   // Name des Blatts mit dem Weg je Thema (Piraten: Seekarte, UNICORN-366)
     $('pp-route').textContent=ort==='c' ? 'Auf der '+kn+' tragt ihr eure Räume selbst ein.'
-      : route ? 'Die '+kn+' zeigt eure Route aus dem Planer, ohne Straßennamen.'
+      : route ? 'Die '+kn+' zeigt eure Route mit den echten Häusern und Straßen.'
       : 'Noch keine Route geplant: Auf der '+kn+' tragt ihr eure Plätze selbst ein.';
     $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema); $('pp-planen').hidden=ort==='c' || route || selbst;
     if(selbst){ $('pp-route').textContent=''; $('pp-druckart').textContent=sw ? 'Die Bilder kommen blass aufs Papier. Ihr malt sie vorher an.' : 'Die Farben sind gedruckt. Ihr schneidet nur noch aus.'; }
+    if(nurKarte){ karteZeigen(kn); umgZeigen(); passen(); return; }
     var zeilen=(selbst ? PapierKern.selbstTeile(papier) : PapierKern.teile(papier)).filter(function(t){ return zahl(t.id); }).map(function(t){
       var n=zahl(t.id), karten=(papier.karten||[]).length;
       return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:t.id==='bildkarten' && !partner ? n+' Seiten, '+karten+' Karten' : '', aktion:'drucken'};
     });
+    if(!selbst) zeilen.splice(2, 0, {id:'pp-a3', name:kn+' in A3', seitenText:'groß, zum Aufhängen', href:'papier.html?thema='+encodeURIComponent(thema)+'&teil=karte', aktion:'oeffnen', neu:false});
     if(party && !selbst) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});
     $('pp-liste').innerHTML=window.ZumDrucken ? ZumDrucken.html(zeilen) : '';
     $('pp-alles').textContent='Alles drucken ('+blaetter.length+' Seiten)';
-    passen();
+    umgZeigen(); passen();
+  }
+  // Nur die Schatzkarte: Größe, Straßennamen, Druckart. Die Seite im Druckfenster bekommt gleich das richtige Format.
+  function karteZeigen(kn){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-groesse]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-groesse')===groesse ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-namen]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-namen')==='mit')===namen ? 'true' : 'false'); });
+    $('pp-groesse').textContent={a3:'Braucht einen Drucker mit A3. Sonst das PDF im Copyshop drucken lassen.', '2a4':'Für jeden Drucker: zwei Blätter drucken, am Strich schneiden, zusammenkleben.', a4:'Dieselbe Karte, halb so groß.'}[groesse];
+    $('pp-druckart').textContent=sw ? 'Nur Umrisse, zum Ausmalen. Spart Farbe.' : 'Farbig auf Pergament.';
+    $('pp-alles').textContent=kn+' drucken'; $('pp-h-liste').hidden=true; $('pp-liste').hidden=true; $('pp-h-vorschau').textContent='So sieht sie aus';
+    $('pp-karte-wahl').hidden=false; $('pp-pdf-reihe').hidden=false;
+    var s=$('pp-seite')||document.head.appendChild(Object.assign(document.createElement('style'), {id:'pp-seite'}));
+    s.textContent='@page{size:'+(groesse==='a3' ? 'A3 landscape' : 'A4')+';margin:0}';
+  }
+  function pdfSichern(){
+    var k=$('pp-pdf'), t=$('pp-pdf-text'), kn=(papier.karte||{}).name||'Schatzkarte'; if(k.disabled) return;
+    k.disabled=true; t.textContent='Das PDF wird gebaut. Einen Moment …';
+    var S=Array.prototype.map.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ return b.querySelector('svg').outerHTML; });   // so wie in der Vorschau
+    var hoch=groesse==='2a4', b=hoch ? 210 : groesse==='a3' ? 420 : 297, h=hoch ? 297 : groesse==='a3' ? 297 : 210;
+    KartePdf.machen(S.map(function(s){ return {svg:s, b:b, h:h}; }), {titel:(papier.karte||{}).titel||kn}).then(function(f){ KartePdf.sichern(f, kn+'-'+({a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf'); t.textContent='Fertig. Das PDF ist gespeichert.'; },
+      function(e){ if(window.Zustand && Zustand.melden) Zustand.melden(e, 'karte-pdf.js'); t.textContent='Das hat nicht geklappt. Tippt auf „'+kn+' drucken“ und dort auf „Als PDF sichern“.'; }).then(function(){ k.disabled=false; });
   }
 
   // Drucken: alles oder nur ein Teil. Was nicht gedruckt wird, ist solange ausgeblendet.
@@ -242,9 +374,13 @@
   document.addEventListener('click', function(e){
     var t=e.target.closest ? e.target.closest('button') : null; if(!t) return;
     if(t.id==='pp-alles') drucken(null);
+    else if(t.id==='pp-pdf') pdfSichern();
+    else if(t.id==='pp-umg-nochmal'){ umgStand=''; umgebungHolen(); }
     else if(t.id && t.id.indexOf('pp-d-')===0) drucken(t.id.slice(5));
-    else if(t.hasAttribute('data-ort') && t.getAttribute('data-ort')!==ort){ ort=t.getAttribute('data-ort'); merken({ort:ort, druck:sw ? 'sw' : 'farbe'}); zeichnen(); }
-    else if(t.hasAttribute('data-druck') && (t.getAttribute('data-druck')==='sw')!==sw){ sw=!sw; merken({ort:ort, druck:sw ? 'sw' : 'farbe'}); zeichnen(); }
+    else if(t.hasAttribute('data-ort') && t.getAttribute('data-ort')!==ort){ ort=t.getAttribute('data-ort'); wahlMerken(); zeichnen(); umgebungHolen(); }
+    else if(t.hasAttribute('data-druck') && (t.getAttribute('data-druck')==='sw')!==sw){ sw=!sw; wahlMerken(); zeichnen(); }
+    else if(t.hasAttribute('data-groesse') && t.getAttribute('data-groesse')!==groesse){ groesse=t.getAttribute('data-groesse'); wahlMerken(); zeichnen(); }
+    else if(t.hasAttribute('data-namen') && (t.getAttribute('data-namen')==='mit')!==namen){ namen=!namen; wahlMerken(); zeichnen(); }
   });
 
   // Laden: Platzhalter, dann die Blätter. Gibt es für das Abenteuer keine Fassung auf Papier (404), steht das da; sonst ein Fehler mit „Noch einmal“.
@@ -256,20 +392,22 @@
     Promise.all([json('themen/'+thema+'/papier.json', true), json('themen/'+thema+'/tour.json', true), bilder()]).then(function(r){
       papier=r[0]; tour=r[1];
       if(papier && selbst && !papier.selbst) papier=null;
-      if(papier && !selbst && !papier.erwachsene) papier=null;   // nur Vorlagen zum Selbermachen, noch keine Schatzsuche auf Papier (Dino, UNICORN-370)
+      if(papier && nurKarte && !papier.karte) papier=null;
+      if(papier && !selbst && !nurKarte && !papier.erwachsene) papier=null;   // nur Vorlagen zum Selbermachen, noch keine Schatzsuche auf Papier (Dino, UNICORN-370)
       if(!papier || !tour){
         if(window.Zustand) Zustand.leer(z, {satz:'Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.', text:'Auf Papier spielt ihr bisher Funkels Regenbogen.', knopf:{text:'Funkels Regenbogen öffnen', href:'papier.html?thema=einhorn'}});
         else z.textContent='Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.';
         return;
       }
       z.innerHTML='';
-      var kopf=selbst ? papier.selbst : papier;
+      var kopf=selbst ? papier.selbst : nurKarte ? {name:'Eure '+((papier.karte||{}).name||'Schatzkarte'), kurz:'Mit eurer Route, allen Stationen und der echten Gegend, zum Ausdrucken.'} : papier;
+      if(nurKarte && kopf.name==='Eure Stadtplan') kopf.name='Euer Stadtplan';
       document.title=(kopf.name||'Schatzsuche auf Papier')+': '+(tour.titel||'')+' · Schatzweg';
       $('pp-titel').textContent=kopf.name||'Schatzsuche auf Papier';
       $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+(kopf.kurz||'');
       if(selbst){ $('pp-frage').style.display='none'; $('pp-frage').nextElementSibling.style.display='none'; }   // Draußen oder drinnen ändert an den Vorlagen nichts
       $('pp-da').hidden=false;
-      zeichnen();
+      zeichnen(); umgebungHolen();
       if(document.fonts && document.fonts.ready) document.fonts.ready.then(passen);   // mit der richtigen Schrift noch einmal messen
     })['catch'](function(e){
       if(window.Zustand) Zustand.fehler(z, {satz:'Die Blätter lassen sich gerade nicht öffnen.', roh:e, wo:'papier.html', nochmal:laden, weiter:{text:'Alle Abenteuer', href:'./'}});

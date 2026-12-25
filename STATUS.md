@@ -21,7 +21,8 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
 | Party (Schritte, Material, Gäste) | `app/party.html`, `party.js` (`MIN` je Schritt), `steckbrief.js` |
 | Spiel auf dem Tablet | `app/spiel.html` (`GERAET_FORMEN`), `bewegung.js`, `erzaehler.js`, `ohne-netz.js` |
-| Auf Papier, Drucken | `app/papier.html`, `papier-kern.js`, `druck.html`, `zum-drucken.js` |
+| Auf Papier, Drucken | `app/papier.html`, `papier-kern.js`, `druck.html`, `druckschmuck.js`, `zum-drucken.js` |
+| Schatzkarte in A3 | `app/schatzkarte-kern.js`, `schatzkarte-welten.js` (Aussehen je Geschichte), `umgebung.js`, `karte-pdf.js`, `pergament/` (UNICORN-434) |
 | Wichtel | `app/wichtel*.html`, `wichtel-kern.js`, `wichtel-konto.js`, `wichtel-laden.js` |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
 | Recht | `app/datenschutz.html`, `app/impressum.html`, `recht.js` (Änderung: LEG-Ticket) |

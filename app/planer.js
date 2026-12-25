@@ -612,6 +612,7 @@
       rechnen().then(function(){ b.disabled=false; b.textContent='Andere Route'; });
     });
     $('speichern').addEventListener('click', function(){ speichern(); if(window.marketer) window.marketer.track('route_planned', {thema:thema}); location.href='party.html?thema='+encodeURIComponent(thema); });
+    $('schatzkarte').addEventListener('click', function(){ speichern(); location.href='papier.html?thema='+encodeURIComponent(thema)+'&teil=karte&ort=draussen'; });
     if(window.Konto && Konto.aktiv()) $('teilen').hidden=true;   // geteilt wird geschützt über die Party-Seite
     $('teilen').addEventListener('click', function(){
       speichern(); var link=spielLink(plan);
@@ -623,7 +624,8 @@
   // Katalog dazu (UNICORN-349): „Auf Papier“ gibt es nur bei Themen mit „papier“ im Katalog. Fehlt er, bleibt es bei den Wegen mit Tablet.
   var katalog=fetch('themen/index.json').then(function(r){ return r.ok ? r.json() : null; })['catch'](function(){ return null; });
   fetch('themen/'+thema+'/tour.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(t){
-    return katalog.then(function(k){ if(window.Party && Party.papierMerken) Party.papierMerken(t, ((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]); return t; });
+    return katalog.then(function(k){ var e=((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]; if(e && e.druckkarte){ $('schatzkarte').hidden=false; $('schatzkarte').textContent=e.druckkarte+' in A3 drucken'; }
+    if(window.Party && Party.papierMerken) Party.papierMerken(t, ((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]); return t; });
   }).then(function(t){
     tour=t; document.title='Route planen · '+t.titel;
     // Gerät des Themas statt „Spiegel“ (UNICORN-289): „im Fernrohr“, „in der Lupe“, „das Zauberbuch“

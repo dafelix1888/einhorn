@@ -38,16 +38,10 @@
   "start": "Start",
   "ziel": "Ziel",
   "heimweg": "Gepunktet: der Heimweg",
-  "stil": {
-   "grund": {
-    "farbe": "#FBF3DC",
-    "sw": ""
-   },
-   "rahmen": "#A16207",
-   "weg": "#C9A46A",
-   "spur": "#4D7C0F",
-   "tritt": "rund"
-  }
+  "welt": "urzeit",
+  "figur": {"datei": "themen/dino/karte/forscherin.webp", "b": 66, "h": 68},
+  "begleiter": [{"datei": "themen/dino/karte/rumms.webp", "b": 29, "h": 26.6}, {"datei": "themen/dino/karte/fips.webp", "b": 22, "h": 21.5}],
+  "stationen": {"6": {"geheim": true}, "7": {"titel": "Der letzte Ort", "geheim": true}}
  },
  "sammeln": {
   "name": "Farnblätter und Nest-Blatt",

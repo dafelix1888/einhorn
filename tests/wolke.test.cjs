@@ -8,7 +8,8 @@ const PARTY={format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:'2030-06-0
 
 (async()=>{
   ok(!/\bA3\b|Wolke/.test(lies('druck.html')), 'Druckseite: keine Wolke, kein A3 im Quelltext');
-  ok(!/\bA3\b/.test(lies('party.html')+lies('party.js')), 'Einrichtung und Checkliste: kein A3');
+  // UNICORN-434, Auftrag Felix: Die gedruckte Schatzkarte gibt es in A3 (auch als zwei Blätter A4). Sonst bleibt es dabei: Nichts, was man braucht, verlangt A3.
+  ok(!/\bA3\b/.test((lies('party.html')+lies('party.js')).replace(/druckkarte\)?\+' in A3/g,'')), 'Einrichtung und Checkliste: kein A3 außer bei der Schatzkarte zum Aufhängen');
   const tour=JSON.parse(lies('themen/einhorn/tour.json'));
   ok(!/\bA3\b|Wolken-Ausdruck/.test(JSON.stringify(tour)), 'Tour-Datei: kein Wolken-Ausdruck in den Listen');
 
