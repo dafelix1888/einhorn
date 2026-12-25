@@ -25,7 +25,7 @@ for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['drau�
   const z=zaehlen(blaetter(opt));
   ok(z.erwachsene===1 && z.schatzkarte===1 && z.stationen===N+1 && z.bildkarten===3 && z.boegen===2 && z.malblatt===1, name+': 16 Blätter (Erwachsene 1, Schatzkarte 1, Stationskarten '+(N+1)+', Bildkarten 3, Bögen 2, Fridolins Bau 1)');
 }
-ok(PK.teile(papier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,stationen,bildkarten,boegen,malblatt', 'Teile in der Reihenfolge des Drucks');
+ok(PK.teile(papier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,boegen,malblatt', 'Teile in der Reihenfolge des Drucks');
 ok(papier.stationen.length===N && papier.stationen.every(s=>(s.ablauf||[]).some(b=>b.art==='vorlesen')), 'Jede der '+N+' Stationen hat eine Papier-Fassung mit Vorlesetext');
 ok(papier.stationen.every(s=>s.wo && s.bild), 'Jede Station nennt ihren Platz und hat ein Bild');
 
@@ -136,7 +136,7 @@ const pTour=json('themen/piraten/tour.json'), pPapier=json('themen/piraten/papie
 const pFenster={}; new Function('window', lies('themen/piraten/bilder.js'))(pFenster);
 const pBlaetter=opt=>PK.blaetter(pTour, pPapier, Object.assign({bilder:pFenster.THEMA_BILDER}, opt));
 const PN=pTour.stationen.length;
-ok(PK.teile(pPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,stationen,bildkarten,fetzen,taler', 'Piraten: Teile aus papier.json (ohne Bögen, mit Fetzen und Talern)');
+ok(PK.teile(pPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,fetzen,taler', 'Piraten: Teile aus papier.json (ohne Bögen, mit Fetzen und Talern)');
 for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
   const l=pBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
   ok(l.length===16 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===PN+1 && z.bildkarten===3 && z.fetzen===2 && z.taler===1, 'Piraten '+name+': 16 Blätter (Erwachsene, Schatzkarte, '+(PN+1)+' Stationskarten, 3 Bildkarten, Fetzen und Zusammenlegen, Taler)');
@@ -225,7 +225,7 @@ const dTour=json('themen/dino/tour.json'), dPapier=json('themen/dino/papier.json
 const dFenster={}; new Function('window', lies('themen/dino/bilder.js'))(dFenster);
 const dBlaetter=opt=>PK.blaetter(dTour, dPapier, Object.assign({bilder:dFenster.THEMA_BILDER}, opt));
 const DN=dTour.stationen.length, ds=dTour.stationen;
-ok(PK.teile(dPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,stationen,bildkarten,sammeln', 'Dino: Teile aus papier.json (mit Farnblättern und Nest-Blatt)');
+ok(PK.teile(dPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,sammeln', 'Dino: Teile aus papier.json (mit Farnblättern und Nest-Blatt)');
 for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
   const l=dBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
   ok(l.length===15 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===DN+1 && z.bildkarten===3 && z.sammeln===2, 'Dino '+name+': 15 Blätter (Erwachsene, Schatzkarte, '+(DN+1)+' Stationskarten, 3 Bildkarten, Farnblätter und Nest-Blatt)');
@@ -273,7 +273,7 @@ const rTour=json('themen/ritter/tour.json'), rPapier=json('themen/ritter/papier.
 const rFenster={}; new Function('window', lies('themen/ritter/bilder.js'))(rFenster);
 const rBlaetter=opt=>PK.blaetter(rTour, rPapier, Object.assign({bilder:rFenster.THEMA_BILDER}, opt));
 const RN=rTour.stationen.length;
-ok(PK.teile(rPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,stationen,bildkarten,zutaten,taler', 'Ritter: Teile aus papier.json (mit Zutaten und Talern)');
+ok(PK.teile(rPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,zutaten,taler', 'Ritter: Teile aus papier.json (mit Zutaten und Talern)');
 for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
   const l=rBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
   ok(l.length===16 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===RN+1 && z.bildkarten===3 && z.zutaten===2 && z.taler===1, 'Ritter '+name+': 16 Blätter (Erwachsene, Schatzkarte, '+(RN+1)+' Stationskarten, 3 Bildkarten, Zutaten und Kessel-Blatt, Taler)');
@@ -362,7 +362,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
       localStorage.removeItem('sj.papier.einhorn');
     });
     await offen(p);
-    ok(await p.locator('#vorschau .pp-halt').count()===7 && await p.locator('#vorschau .pp-nord').count()===1 && /eure Route/.test(await p.locator('#pp-route').innerText()) && !(await p.locator('#pp-planen').isVisible()) && !/Geheimweg/.test(await p.locator('#vorschau').innerHTML()),
+    ok(await p.locator('#vorschau [data-teil="schatzkarte"] .pp-halt').count()===7 && await p.locator('#vorschau [data-teil="schatzkarte"] .pp-nord').count()===1 && await p.locator('#vorschau [data-teil="wege"] .sk-karte').count()===6 && /eure Route/.test(await p.locator('#pp-route').innerText()) && !(await p.locator('#pp-planen').isVisible()) && !/Geheimweg/.test(await p.locator('#vorschau').innerHTML()),
       name+': Mit Route zeigt die Schatzkarte den Weg, ohne Namen aus dem Planer');
     ok(await p.locator('#pp-urkunden').getAttribute('href')==='druck.html?thema=einhorn' && /party\.html\?thema=einhorn/.test(await p.locator('#zurueck').getAttribute('href')), name+': Mit Party: Urkunden und Einladung als Zeile, „Zurück“ führt zur Party');
 

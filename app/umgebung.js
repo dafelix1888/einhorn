@@ -46,7 +46,8 @@
   function ortArt(p){
     var c=p.class||'', s=p.subclass||'';
     if(c==='place_of_worship') return 'kirche';
-    if(c==='school' || c==='college' || s==='kindergarten' || s==='school') return 'schule';
+    if(s==='kindergarten') return 'kita';
+    if(c==='school' || c==='college' || s==='school') return 'schule';
     if(s==='playground' || c==='playground') return 'spielplatz';
     if(c==='ice_cream' || s==='ice_cream') return 'eis';
     if(s==='fountain') return 'brunnen';

@@ -42,6 +42,21 @@
   "--gold-a": "#E8B53A"
  },
  "karte": {
+  "wege": {"schritt": "Piraten-Schritte", "sagt": "Käpt’n Kringel ruft:", "saetze": [
+   "Segel setzen! Schaukelt beim Gehen wie ein Schiff.",
+   "Hand über die Augen: Wer hält am besten Ausschau?",
+   "Rudert aus dem Nebel: Hau ruck, hau ruck!",
+   "Stapft wie alte Seebären: rumms, rumms, rumms!",
+   "Schleicht wie Piraten in der Nacht. Psst!",
+   "Ruft alle laut: Arrr! Und dann ab zum letzten Ort."
+  ], "suche": [
+   {"datei": "themen/piraten/karte/papagei.webp", "b": 15, "h": 25, "wen": "den Papagei"},
+   {"datei": "themen/piraten/karte/flasche.webp", "b": 24, "h": 15.6, "wen": "die Flaschenpost"},
+   {"datei": "themen/piraten/karte/moewe.webp", "b": 19, "h": 22.4, "wen": "die Möwe"},
+   {"datei": "themen/piraten/karte/papagei.webp", "b": 15, "h": 25, "wen": "den Papagei"},
+   {"datei": "themen/piraten/karte/flasche.webp", "b": 24, "h": 15.6, "wen": "die Flaschenpost"},
+   {"datei": "themen/piraten/karte/moewe.webp", "b": 19, "h": 22.4, "wen": "die Möwe"}
+  ]},
   "name": "Seekarte",
   "titel": "Kringels Seekarte",
   "unter": "Folgt den Fußspuren von Station zu Station.",
