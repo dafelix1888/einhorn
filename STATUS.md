@@ -14,7 +14,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 
 | Bereich | Dateien |
 |---|---|
-| Übersicht, Weitermachen | `/index.html`, `app/index.html` (Rahmen, Seite des Abenteuers, Figurenseite), Bausteine `app/ueb-menue.js`, `ueb-start.js`, `ueb-karte.js`, `ueb-kachel.js`, `ueb-spalte.js` (UNICORN-428), `app/weitermachen.js` (`sj.zuletzt`) |
+| Übersicht, Weitermachen | `/index.html`, `app/index.html` (Rahmen, Seite des Abenteuers, Figurenseite), Bausteine `app/ueb-menue.js`, `ueb-start.js`, `ueb-karte.js`, `ueb-kachel.js`, `ueb-spalte.js` (UNICORN-428), `ueb-meine.js`; Adressen `#/`, `#/alle`, `#/meine` (UNICORN-429), `app/weitermachen.js` (`sj.zuletzt`) |
 | Abenteuer-Liste, Preis-Wort | `app/themen/index.json` (Feld `preis`) |
 | Ein Abenteuer als Daten | `app/themen/<thema>/tour.json` (Stationen, Texte, `spiel.geraetForm`, `spiel.klang`, `steckbrief`), Wichtel: `geschichten.json`, `material.json` |
 | Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440) |

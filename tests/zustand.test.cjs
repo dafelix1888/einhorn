@@ -138,15 +138,9 @@ const ROH=/HTTP|Error|undefined|Failed|fetch|JSON|tour\.json/;
     ok(/Nichts gefunden/.test(t) && /zzqx<b>/.test(t), 'Suche ohne Treffer: Satz mit dem Suchwort (sicher) ('+t.replace(/\s+/g,' ')+')');
     await p.click('#haupt [data-leer="suche-weg"] [data-zustand="los"]');
     ok((await p.inputValue('#suche'))==='' && !!(await p.$('#haupt .kachel')), 'Knopf „Alle Abenteuer zeigen“: Suche leer, Kacheln wieder da');
-    await p.click('[data-bf="gemerkt"]');
-    const leer=await p.waitForSelector('#bib-liste [data-leer="bib-alle"] [data-zustand="los"]', {timeout:5000}).then(()=>true, ()=>false);
-    ok(leer, 'Meine Abenteuer, „Gemerkt“ leer: Satz und Knopf');
-    if(leer){
-      const h=(await p.locator('#bib-liste [data-zustand="los"]').boundingBox()).height;
-      ok(h>=44, 'Knopf im leeren Zustand mindestens 44 px hoch ('+h+')');
-      await p.click('#bib-liste [data-zustand="los"]');
-      ok(await p.evaluate(()=>document.querySelector('[data-bf="alle"]').getAttribute('aria-pressed')==='true' && !!document.querySelector('#bib-liste a.zeile')), 'Knopf „Alle zeigen“: Liste wieder voll');
-    }
+    // „Meine Abenteuer“ (UNICORN-429): mit Party kein leerer Zustand, die Party steht unter „Läuft“ (leer: tests/menue.test.cjs)
+    await p.click('.menue [data-m="meine"]'); await p.waitForSelector('#haupt .ma');
+    ok(/Läuft/.test(await p.locator('#haupt .ma').innerText()) && !(await p.$('#haupt .ma .m-nichts')), 'Meine Abenteuer mit Party: „Läuft“, kein leerer Satz');
     await c.close(); }
   // ---------- Wichtel: Fehler nach dem Muster ----------
   for(const art of ['500','weg']){
