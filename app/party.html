@@ -650,7 +650,7 @@
     if(kk && !sichernGemeldet && /data-konto="anmelden"/.test(kk)){ sichernGemeldet=true; mk('sichern_angeboten'); }   // Marketer: einmal je Seitenaufruf (UNICORN-350)
     return h+(kk?'<h2>Party sichern</h2>'+kk:'')+
       (meinungDa()?'<p class="leise klein" style="margin:22px 2px 0">Wie gefällt euch Schatzweg? <button type="button" class="textknopf klein" data-meinung-auf="party" style="min-height:44px;padding:0 0 0 4px">Feedback geben</button></p>':'')+
-      '<div class="reihe" style="margin-top:14px"><button type="button" class="knopf leer mittel" id="loeschen">Party löschen</button></div>';
+      '<div class="reihe" style="margin-top:14px"><button type="button" class="knopf leer mittel" id="loeschen">Party löschen</button></div><div id="loesch-frage" style="margin-top:14px"></div>';
   }
   // „So spielt ihr“ (UNICORN-54): das Wichtige zur Tour früh und an einer Stelle. Die Zeile steht im Überblick,
   // die Ansicht dahinter bündelt Spielart mit Extra, Erzähler, „Funkel kennt …“ und den Ablauf der Tour.
@@ -1094,7 +1094,11 @@
     if(t.closest('#korb-stopp')){ party.korbReihe=null; einkaufNeu(); return; }
     if(t.closest('#korb-ja')){ party.einkauf=party.einkauf||{}; party.korbGeoeffnet.forEach(function(id){ party.einkauf[id]=true; }); party.korbGeoeffnet=null; einkaufNeu(); toast('Abgehakt. Die Artikel stehen unter „Schon da oder bestellt“.'); return; }
     if(t.closest('#korb-nein')){ party.korbGeoeffnet=null; party.korbReihe=null; einkaufNeu(); return; }
-    if(t.closest('#loeschen')){ if(confirm('Party wirklich löschen? Route und Checkliste bleiben erhalten.')){ if(window.Konto) Konto.serverLoeschen(thema, party); Party.loeschen(thema); party=null; neu(); } return; }
+    // Party löschen (UNICORN-427): dieselbe Rückfrage wie in „Mein Bereich“, mit Häkchen „Route als Entwurf behalten“
+    var lf=document.getElementById('loesch-frage');
+    if(t.closest('#loeschen') && lf){ lf.innerHTML=Konto.loeschFrageHtml(Konto.parteiName(party)); t.closest('#loeschen').hidden=true; lf.querySelector('[data-mb="behalten"]').focus(); return; }
+    if(lf && t.closest('#loesch-frage [data-mb="behalten"]')){ lf.innerHTML=''; var lb=document.getElementById('loeschen'); if(lb){ lb.hidden=false; lb.focus(); } return; }
+    if(lf && t.closest('#loesch-frage [data-mb="weg"]')){ Konto.loeschAusFrage(lf, thema, tour).then(function(ok){ if(ok){ party=null; neu(); } }); return; }
   });
   document.addEventListener('input', function(ev){ if(ev.target.id==='gh') feldPassen(); });
   // zurück aus WhatsApp oder vom anderen Tab: Gästeliste auffrischen

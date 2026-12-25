@@ -217,7 +217,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
 
   // Löschen räumt den Server auf
   await a.click('#zum-ueberblick');
-  await a.evaluate(()=>{ window.confirm=()=>true; }); await a.locator('#loeschen').click(); await a.waitForTimeout(800);
+  await a.locator('#loeschen').click(); await a.click('#loesch-frage [data-mb="weg"]'); await a.waitForTimeout(800);
   pruefe(Object.keys(db.parties).length===0 && Object.keys(db.links).length===0, 'Party löschen löscht auch auf dem Server');
 
   // „Mein Bereich“ je Abenteuer (UNICORN-211): Party und Wichtel getrennt, Party löschen mit Rückfrage
@@ -238,7 +238,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
     await m.screenshot({path:'konto-bereich.png'});
     // Party löschen: fragt nach, „Behalten“ ändert nichts
     await m.click('[data-mb="loeschen"]');
-    pruefe(/Emmas Party wirklich löschen\? Gäste-Links gehen dann nicht mehr\./.test(await m.locator('.mb-frage').innerText()), 'Party löschen fragt mit Namen nach');
+    pruefe(/Emmas Party wirklich löschen\? Die Links der Gäste gehen dann nicht mehr\.[\s\S]*Route als Entwurf behalten/.test(await m.locator('.mb-frage').innerText()), 'Party löschen fragt mit Namen nach');
     await m.click('[data-mb="behalten"]');
     pruefe(await m.locator('.mb-frage').count()===0 && await m.evaluate(()=>!!Party.lesen('einhorn')) && Object.keys(db.parties).length===1, '„Behalten“ ändert nichts');
     await m.click('[data-mb="loeschen"]'); await m.click('[data-mb="weg"]'); await m.waitForTimeout(800);

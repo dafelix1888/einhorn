@@ -282,8 +282,35 @@
   }
   function serverLoeschen(thema, p){
     if(!angemeldet() || !p || !p.server) return Promise.resolve();
-    schreib('sj.konto.stand.'+thema, null); schreib('sj.gaeste.'+thema, null);
-    return token().then(function(t){ return anfrage('/rest/v1/parties?id=eq.'+p.server.id, {method:'DELETE', token:t}); })['catch'](function(){});
+    // Fehler gehen an den Aufrufer (UNICORN-427): sonst holt holen() die Party beim nächsten Anmelden zurück
+    return token().then(function(t){ return anfrage('/rest/v1/parties?id=eq.'+p.server.id, {method:'DELETE', token:t}); })
+      .then(function(){ schreib('sj.konto.stand.'+thema, null); schreib('sj.gaeste.'+thema, null); });
+  }
+  // Party löschen, gleich in „Mein Bereich“ und auf der Party-Seite (UNICORN-427). Ohne Häkchen geht die Route mit.
+  // Erst der Server, dann das Gerät: Klappt der Server nicht, bleibt alles stehen.
+  function partyLoeschen(thema, routeBehalten, tour){
+    var p=root.Party && Party.lesen(thema); if(!p || p.fremd) return Promise.reject(new Error('keine eigene Party'));
+    var srv=p.server && p.server.id && sitzung() ? serverLoeschen(thema, p) : Promise.resolve();
+    return srv.then(function(){
+      Party.loeschen(thema); if(!routeBehalten) Party.planLoeschen(thema, tour);
+      try{ root.dispatchEvent(new CustomEvent('konto', {detail:{art:'party-geloescht', thema:thema}})); }catch(e){}
+    });
+  }
+  var LOESCH_FEHLER='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
+  function loeschFrageHtml(name){
+    stilEinmal();
+    return '<div class="mb-frage" role="alertdialog" aria-labelledby="mb-frage-t"><p id="mb-frage-t"><b>'+esc(name||'Eure Party')+' wirklich löschen?</b> Die Links der Gäste gehen dann nicht mehr.</p>'+
+      '<label class="mb-haken"><input type="checkbox" data-mb-entwurf><span>Route als Entwurf behalten</span></label>'+
+      '<p class="fehler mb-frage-f" role="status"></p>'+
+      '<div class="mb-frage-knoepfe"><button type="button" class="mb-behalten" data-mb="behalten">Party behalten</button><button type="button" class="mb-weg" data-mb="weg">Löschen</button></div></div>';
+  }
+  // Tipp auf „Löschen“ in einer Rückfrage: Knöpfe sperren, löschen, bei Fehler den Satz zeigen. Promise: true = gelöscht.
+  function loeschAusFrage(box, thema, tour){
+    var cb=box.querySelector('[data-mb-entwurf]'), f=box.querySelector('.mb-frage-f'), kn=box.querySelectorAll('.mb-frage button');
+    for(var i=0;i<kn.length;i++) kn[i].disabled=true; if(f) f.textContent='';
+    return partyLoeschen(thema, !!(cb && cb.checked), tour).then(function(){ return true; }, function(){
+      for(var i=0;i<kn.length;i++) kn[i].disabled=false; if(f) f.textContent=LOESCH_FEHLER; return false;
+    });
   }
 
   // ---------- Links einlösen (Gäste, Vorausgeher, Tablet: ohne Konto) ----------
@@ -470,7 +497,11 @@
     '.konto-dlg .textknopf.mb-loeschen{display:block;min-height:44px;margin:0 0 4px;padding:10px 4px;background:none;border:0;color:var(--fehler,#F87171);font:inherit;font-weight:600;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}'+
     '.mb-frage{padding:12px 14px;border-radius:14px;border:1px solid var(--fehler,#F87171);background:rgba(255,255,255,.04)}.mb-frage p{color:var(--text,#F5F2FA)}'+
     '.mb-frage-knoepfe{display:flex;gap:10px}.konto-dlg .mb-frage-knoepfe button{flex:1;min-height:44px;font-weight:700}'+
-    '.konto-dlg .mb-weg{background:var(--fehler,#F87171);color:#1a0808;border:0}'+
+    '.mb-frage button{font:inherit;font-weight:700;border-radius:999px;padding:11px 18px;min-height:44px;cursor:pointer;border:0;background:var(--akzent,#A78BFA);color:var(--auf-akzent,#160C2B)}.mb-frage button:disabled{opacity:.6}'+
+    '.mb-frage-knoepfe button{flex:1;padding:11px 12px;white-space:nowrap}'+
+    '.mb-frage .mb-weg{background:var(--fehler,#F87171);color:#1a0808;border:0}'+
+    '.mb-frage .mb-haken{display:flex;gap:10px;align-items:center;min-height:44px;margin:0 0 6px;cursor:pointer;color:var(--text,#F5F2FA)}.mb-frage .mb-haken input{flex:0 0 auto;width:24px;height:24px;margin:0;padding:0;accent-color:var(--akzent,#A78BFA)}'+
+    '.mb-frage .fehler{color:var(--fehler,#F87171);margin:0 0 8px;font-size:.92rem}.mb-frage .fehler:empty{display:none}'+
     '.mb .mb-ok{color:var(--gut,#4ADE80);font-weight:600}'+
     '.mb #mb-erinnern-f:empty,.mb #mb-nachher-f:empty{display:none}.mb-schalter{cursor:pointer}.konto-dlg input#mb-erinnern,.konto-dlg input#mb-nachher{flex:0 0 auto;width:24px;height:24px;margin:0;padding:0;accent-color:var(--akzent,#A78BFA)}'+
     '.konto-dlg button.mb-zeile{width:100%;text-align:left;font-weight:400;border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.04);border:1px solid var(--linie,#2F2740);color:inherit}'+
@@ -705,20 +736,18 @@
   var partyName='';
   function loeschFrage(an){
     var e=dlg && dlg.querySelector('#mb-loeschen'); if(!e) return;
-    e.innerHTML=an ? '<div class="mb-frage" role="alertdialog" aria-labelledby="mb-frage-t"><p id="mb-frage-t"><b>'+esc(partyName||'Eure Party')+' wirklich löschen?</b> Gäste-Links gehen dann nicht mehr.</p>'+
-        '<div class="mb-frage-knoepfe"><button type="button" class="leer" data-mb="behalten">Behalten</button><button type="button" class="mb-weg" data-mb="weg">Löschen</button></div></div>'
-      : '<button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Party löschen</button>';
+    e.innerHTML=an ? loeschFrageHtml(partyName) : '<button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Party löschen</button>';
     var f=e.querySelector(an ? '[data-mb="behalten"]' : '[data-mb="loeschen"]'); if(f) f.focus();
   }
   function partyWeg(thema){
-    var p=root.Party && Party.lesen(thema); if(!p || p.fremd) return;
-    if(p.server && p.server.id && sitzung()) serverLoeschen(thema, p);
-    Party.loeschen(thema);
-    try{ root.dispatchEvent(new CustomEvent('konto', {detail:{art:'party-geloescht', thema:thema}})); }catch(e){}
-    if(/\/(party|planer|bereit|druck)(\.html)?$/.test(location.pathname)){ location.replace('./'); return; }
-    bereich(thema);
-    var k=dlg.querySelector('.mb h2'); if(k) k.insertAdjacentHTML('afterend', '<p class="mb-ok" role="status">Party gelöscht.</p>');
-    if(/\/app\/(index\.html)?$/.test(location.pathname)) dlg.addEventListener('close', function(){ location.reload(); }, {once:true});
+    var p=root.Party && Party.lesen(thema), e=dlg && dlg.querySelector('#mb-loeschen'); if(!p || p.fremd || !e) return;
+    loeschAusFrage(e, thema).then(function(ok){
+      if(!ok) return;
+      if(/\/(party|planer|bereit|druck)(\.html)?$/.test(location.pathname)){ location.replace('./'); return; }
+      bereich(thema);
+      var k=dlg.querySelector('.mb h2'); if(k) k.insertAdjacentHTML('afterend', '<p class="mb-ok" role="status">Party gelöscht.</p>');
+      if(/\/app\/(index\.html)?$/.test(location.pathname)) dlg.addEventListener('close', function(){ location.reload(); }, {once:true});
+    });
   }
   function bereich(thema){
     blatt(); aktuellesThema=thema; meinungOffen=false; partyName='';
@@ -942,7 +971,7 @@
   }
 
   root.Konto={eigeneOeffnen:eigeneOeffnen, fremdHinweis:fremdHinweis, notweg:notweg, mkMelden:mkMelden, aktiv:aktiv, angemeldet:angemeldet, sitzung:sitzung, bereit:bereit, sync:sync, merken:merken, holen:holen, neuerLink:neuerLink,
-    serverLoeschen:serverLoeschen, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
+    serverLoeschen:serverLoeschen, partyLoeschen:partyLoeschen, loeschFrageHtml:loeschFrageHtml, loeschAusFrage:loeschAusFrage, parteiName:parteiName, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
     feedbackGeben:feedbackGeben, feedbackLesen:feedbackLesen, bereich:bereich, meinung:meinung, wertGeben:wertGeben,
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
