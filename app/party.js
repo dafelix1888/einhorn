@@ -129,6 +129,8 @@
     var draussen=p.ort!=='drinnen', v=variante(p), route=!!(pl && pl.stationen && pl.stationen.length), t=p.thema;
     var erledigt=Object.assign({}, p.erledigt||{}), probe=probeStand(p, pl), bau=aufbau(p, tour), vg=bau.vorausgeher, selbstAufbau=bau.selbst, spur=draussen && v!=='c' && !!kreidespur(tour) && bau.gekauft(2), vs=tourVersatz(p), tourDauer=dauer(p, pl, tour), pack=tour && tour.vorbereitung ? packStand(p, tour) : null;
     var aufPapier=!!tour && material(p, tour)==='papier';
+    // Minuten außerhalb der Schritte (UNICORN-419): Packen am Vortag, Dinge von zu Hause mit Minuten (z. B. Geschenke), auf Papier das Auslegen
+    var zt=zusatzZeiten(p, tour), packMin=zt.packen, packJeKind=zt.packenJeKind;
     if(draussen && !aufPapier) erledigt.probelauf=probe.gelaufen;   // auf Papier hakt ihr die Generalprobe selbst ab (UNICORN-349)   // alter Haken „Generalprobe am Vortag“ zählt, geänderte Route nicht (UNICORN-76)
     // Namens-Sätze gibt es nur mit Server (Konto) und Vornamen
     var name=p.kind && p.kind.name ? String(p.kind.name) : '', mitNamen=!!(name && root.Konto && root.Konto.aktiv && root.Konto.aktiv() && namenStimme(tour));
@@ -165,7 +167,7 @@
         knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         teile:[
           draussen ? null : {id:'generalprobe', titel:'Generalprobe', text:'Einmal durchspielen, Räume prüfen', vortag:true, extra:true},
-          pack && pack.noetig ? {id:'packen', titel:bau.frei?'Tasche packen':'Taschen packen', text:'Nach der Packliste unten'+(bau.frei?'. ':', Station für Station. ')+pack.gepackt+' von '+pack.noetig+' nötigen gepackt.', vortag:true, erkannt:pack.gepackt>=pack.noetig} : null,
+          pack && pack.noetig ? {id:'packen', titel:bau.frei?'Tasche packen':'Taschen packen', text:'Nach der Packliste unten'+(bau.frei?'. ':', Station für Station. ')+pack.gepackt+' von '+pack.noetig+' nötigen gepackt.'+(packMin ? ' Etwa '+packMin+' Minuten'+(packJeKind ? ', mit je einer Geschenktüte für jedes Kind' : '')+'.' : ''), vortag:true, erkannt:pack.gepackt>=pack.noetig, min:packMin ? [packMin, packMin] : null} : null,
           {id:'gaeste', minuten:0, titel:'Gäste kommen', text:'Ankommen, Geschenke, kurz spielen.', extra:true, info:true},
           spur ? {id:'kreide', minuten:vs+(selbstAufbau?-90:-60), titel:'Kreidespur malen', text:kreideText(pl, tour)} : null,
           vg ? {id:'vorausgeher', minuten:vs-20, titel:'Vorausgeher startet', text:'Mit der Tasche vorgehen und '+bau.text+' aufbauen.'} : null,
@@ -183,11 +185,12 @@
         if(a.id==='bestellen'){ a.kurz='Material-Weg „'+WEG_NAMEN[mw]+'“: bestellen oder von zu Hause nehmen'; a.text='Euer Material-Weg ist „'+WEG_NAMEN[mw]+'“. '+mengenSatz(p, ek)+' Was schon da ist, hakt ihr ab.'; }
         // „Alles selbst machen“ (UNICORN-359, HPM-2 F4): nichts bestellen, nur zusammensuchen. Drucken und Basteln steht im eigenen Schritt.
         if(a.id==='bestellen' && mw==='selbst'){ a.kurz='Material-Weg „'+WEG_NAMEN[mw]+'“: von zu Hause nehmen'; a.text='Euer Material-Weg ist „'+WEG_NAMEN[mw]+'“. Ihr kauft nichts. Was von zu Hause kommt, hakt ihr ab. Was ihr druckt und bastelt, steht unter „Basteln und drucken“.'; a.knopf='Zur Liste'; a.teile=[{id:'bestellen', titel:'Alles von zu Hause da'}]; }
+        if(a.id==='bestellen' && zt.hausDinge.length) a.text+=' Etwas Zeit brauchen: '+zt.hausDinge.join(', ')+'.';
         if(a.id==='basteln' && selbstDruck(p, tour)){ a.knopf='Vorlagen drucken'; a.link=selbstDruck(p, tour); a.neben={text:'Urkunden drucken', link:'druck.html?thema='+t+'#urkunden'}; }
       });
     }
     // „Auf Papier“ (UNICORN-349, HPM-2 F4): kein Schritt für das Tablet und keiner zum Kaufen. Drucken führt zur „Schatzsuche auf Papier“.
-    if(mw==='papier') l=papierSchritte(l, p, tour, {draussen:draussen, route:route, km:km, t:t});
+    if(mw==='papier') l=papierSchritte(l, p, tour, {draussen:draussen, route:route, km:km, t:t, vs:vs, auslegen:zt.auslegen});
     // Ohne Bastel-Aufgaben bleibt nur das Drucken, mit oder ohne Material-Weg (UNICORN-284: Drache und Dino haben nichts zu basteln)
     if(tour && !aufPapier && !basteln(p, tour).length) l.forEach(function(a){ if(a.id==='basteln') a.teile=[{id:'drucken', titel:'Gedruckt oder weggelassen'}]; });
     // Ungefähre Dauer je Schritt (UNICORN-91), aus Route und Bastelliste gerechnet
@@ -195,7 +198,7 @@
     // „Auf Papier“: Drucken und Ausschneiden, [Farbe, Schwarz-Weiß], wie auf dem Blatt für Erwachsene (material.papier.min = papier.json erwachsene.minuten, UNICORN-375)
     var papierMin=aufPapier && ((tour.material||{}).papier||{}).min || null;
     // Minuten je Schritt als Zahlen [von, bis] (UNICORN-344): daraus der Text im Plan und der Aufwand im Steckbrief (app/steckbrief.js, HPM-2 A8)
-    var MIN={bestellen:[10, 10], einladen:[5, 5], route:draussen && route ? [laufen, laufen] : [15, 15], basteln:papierMin ? papierMin.slice() : bl.length ? [m5(bastelMin(bl, true)), m5(bastelMin(bl))] : null, geraet:[10, 10]};
+    var MIN={bestellen:[10+zt.haus, 10+zt.haus], einladen:[5, 5], route:draussen && route ? [laufen, laufen] : [15, 15], basteln:papierMin ? papierMin.slice() : bl.length ? [m5(bastelMin(bl, true)), m5(bastelMin(bl))] : null, geraet:[10, 10]};
     var DAUER={bestellen:'ca. '+MIN.bestellen[0]+' Min.', einladen:'ca. '+MIN.einladen[0]+' Min.', route:'ca. '+MIN.route[0]+' Min.'+(draussen && route ? ' zu Fuß' : ''),
       basteln:MIN.basteln ? 'ca. '+minText(MIN.basteln)+' Min.' : '', geraet:'ca. '+MIN.geraet[0]+' Min.',
       partytag:'ca. '+String(Math.round((tourVersatz(p)+tourDauer.tour+tourDauer.heim+45+(draussen?(selbstAufbau?90:bau.frei?30:60):30))/30)/2).replace('.',',')+' Std.'};
@@ -232,16 +235,20 @@
         a.teile=a.teile.map(function(x){ if(x.id!=='probelauf') return x; var c=kopie(x); delete c.ungueltig; c.text=''; return c; });
       }
       if(a.id==='partytag'){
-        a.kurz=o.draussen ? 'Karten einpacken, vorlesen' : 'Generalprobe am Vortag, vorlesen';
+        a.kurz=o.draussen ? 'Blätter auslegen, vorlesen' : 'Generalprobe am Vortag, Blätter verstecken, vorlesen';
         a.text=[o.draussen ? '' : 'Am Tag oder Abend davor: Generalprobe. Ihr legt in jedem Raum bereit, was das Blatt für Erwachsene nennt.', 'Am Partytag:',
+          o.auslegen ? (o.draussen ? 'Vor dem Tourstart legt ihr die Blätter an die Stationen, etwa '+o.auslegen+' Minuten.' : 'Bevor die Gäste kommen, versteckt ihr die Blätter in den Räumen, etwa '+o.auslegen+' Minuten.') : '',
           'Um '+tourUhr(p, 0)+' Uhr startet die Tour: '+(o.draussen ? 'alle an die Haustür.' : 'alle zusammenholen.')+' Einer liest von den Stationskarten vor, die Kinder lösen die Rätsel.'].filter(Boolean).join(' ');
         a.knopf='Blätter öffnen'; a.link=druck;
+        // Auslegen (UNICORN-419): draußen bis zum Tourstart, drinnen bis die Gäste kommen, wie das Blatt für Erwachsene sagt
+        if(o.auslegen) a.teile.push({id:'auslegen', minuten:(o.draussen ? o.vs : 0)-o.auslegen, titel:o.draussen ? 'Blätter auslegen' : 'Blätter verstecken',
+          text:(o.draussen ? 'Die Blätter an die Plätze der Stationen legen. Zu zweit macht das der Vorausgeher kurz vorher.' : 'Die Blätter in den Räumen verstecken, wie das Blatt für Erwachsene sagt.')+' Etwa '+o.auslegen+' Minuten.'});
         a.teile=a.teile.filter(function(x){ return x.id!=='kreide' && x.id!=='vorausgeher' && x.id!=='aufbau'; }).map(function(x){
           var c=kopie(x);
           if(c.id==='start') c.text='Einer liest die erste Stationskarte vor. Ein Kind trägt die Schatzkarte.';
           if(c.id==='urkunden'){ c.titel='Schatz und Urkunden'; c.text='Zu Hause: Jedes Kind bekommt seine Urkunde. Wer mag, verteilt einen kleinen Schatz.'; }
           return c;
-        });
+        }).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); });
       }
       return a;
     });
@@ -328,7 +335,22 @@
     // Mitgebsel (UNICORN-72, Entscheidung B): was je Kind gekauft wird und die Kinder behalten
     var jeKind={}; ((tour && tour.utensilien) || []).forEach(function(u){ if(u.menge==='je Kind') jeKind[u.id]=1; });
     return {alles:sum(kauf), noetig:sum(kauf.filter(function(x){ return x.noetig; })), mitgebsel:sum(kauf.filter(function(x){ return jeKind[x.id]; })), bastelAlle:bastelMin(b), bastelNoetig:bastelMin(b, true),
-      tourMin:tourMin, heimMin:heimMin, vorlaufMin:aufbau(p, tour).selbst ? 90 : aufbau(p, tour).frei ? 0 : 60};
+      tourMin:tourMin, heimMin:heimMin, vorlaufMin:tour && material(p, tour)==='papier' ? zusatzZeiten(p, tour).auslegen : aufbau(p, tour).selbst ? 90 : aufbau(p, tour).frei ? 0 : 60};
+  }
+  // Minuten außerhalb der Schritte (UNICORN-419, Daten in tour.zeiten): packen je Material-Weg, plus je Kind eine Geschenktüte, wenn der Weg etwas
+  // je Kind kauft; haus = Minuten der Dinge von zu Hause beim Selbermachen (material.selbst.dinge mit art „haus“); auslegen = auf Papier am Partytag.
+  function zusatzZeiten(p, tour){
+    var r={packen:0, packenJeKind:false, haus:0, hausDinge:[], auslegen:0};
+    if(!tour || !tour.material) return r;
+    var m=material(p, tour), Z=tour.zeiten||{}, pk=(Z.packen||{})[m||'kauf'], n=Math.max(1, +(p && p.kinder) || (tour.kinder && tour.kinder.standard) || 10);
+    if(pk){ r.packenJeKind=!!pk.minJeKind && (tour.utensilien ? einkauf(p, tour) : []).some(function(x){ return x.jeKind && !x.zuHause; }); r.packen=(pk.min||0)+(r.packenJeKind ? pk.minJeKind*n : 0); if(r.packen) r.packen=Math.max(5, Math.round(r.packen/5)*5); }
+    var sid=selbstIds(p, tour);
+    if(selbstDa(tour)) selbstDinge(p, tour).forEach(function(d){ if(sid[d.id] && d.art==='haus' && d.minuten>0){ r.haus+=d.minuten; r.hausDinge.push(kurzName(d.x)+' ('+d.minuten+' Min.)'); } });
+    if(m==='papier') r.auslegen=(Z.auslegen||{})[p && p.ort==='drinnen' ? 'drinnen' : 'draussen']||0;
+    materialListen(p, tour);
+    return r;
+  }
+  function kurzName(x){ return String(x||'').replace(/^\d+\s+/, '').replace(/:.*$/, '').replace(/\s*\(.*\)$/, '');
   }
   // Basteln und drucken (UNICORN-60): Aufwand je Aufgabe, was nötig ist und was ohne passiert
   function basteln(p, tour){
@@ -775,7 +797,7 @@
   function wegMinuten(p, tour, w){
     var q=mitWahl(p, w, w==='gemischt' ? materialJeVoll(p, tour) : null), von=0, bis=0;
     if(!q.datum) q.datum='2027-06-12'; if(!q.erledigt) q.erledigt={}; if(!q.einkauf) q.einkauf={};   // Minuten hängen nicht vom Tag ab
-    try{ aufgaben(q, tour, null).forEach(function(a){ if(a.min){ von+=a.min[0]; bis+=a.min[1]; } }); }catch(e){ return null; }   // ohne Browser-Umgebung (z. B. Preis-Prüfliste): keine Minuten
+    try{ aufgaben(q, tour, null).forEach(function(a){ if(a.min){ von+=a.min[0]; bis+=a.min[1]; } (a.teile||[]).forEach(function(x){ if(x.min){ von+=x.min[0]; bis+=x.min[1]; } }); }); }catch(e){ return null; }   // ohne Browser-Umgebung (z. B. Preis-Prüfliste): keine Minuten. Teile mit Minuten zählen mit: Packen (UNICORN-419)
     return [von, bis];
   }
   function minText(m){ return m[0]===m[1] ? String(m[0]) : m[0]+' bis '+m[1]; }   // nie „70 bis 70“ (UNICORN-375)
@@ -980,5 +1002,5 @@
     var id='z'+form.charAt(0)+(++zeichenNr);
     return '<svg class="zeichen form-'+form+(klasse?' '+klasse:'')+'" viewBox="0 0 236 132" aria-hidden="true" data-teile="'+teile.length+'" data-an="'+teile.filter(function(t){ return t.an; }).length+'">'+ZEICHEN[form](teile, id)+'</svg>';
   }
-  root.Party={schmuck:schmuck, partyTitel:partyTitel, zeichen:zeichen, zeichenForm:zeichenForm, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, planLoeschen:planLoeschen, planZurueck:planZurueck, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand};
+  root.Party={schmuck:schmuck, partyTitel:partyTitel, zeichen:zeichen, zeichenForm:zeichenForm, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, planLoeschen:planLoeschen, planZurueck:planZurueck, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand, zusatzZeiten:zusatzZeiten};
 })(this);

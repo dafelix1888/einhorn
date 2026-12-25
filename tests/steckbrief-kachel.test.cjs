@@ -59,7 +59,13 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     // 3. Zahlen wie auf der Landingpage
     const lp=await c.newPage(); await lp.goto(B+'/app/landing.html'); await lp.waitForTimeout(300);
     const land=await lp.evaluate(()=>Object.fromEntries([...document.querySelectorAll('[data-steckbrief] [data-zeile]')].map(d=>[d.dataset.zeile, d.textContent]))); await lp.close();
-    for(const n of ['fuer','dauer','aufwand']) ok(land[n] && JSON.stringify(S.zahlen(zeilen[n]))===JSON.stringify(S.zahlen(land[n])), 'Steckbrief „'+n+'“ = Landingpage ('+zeilen[n]+')');
+    // Neue Zahlen bei Marketer bestellt (wie WARTET in tests/steckbrief.test.cjs): gilt nur, solange die Landingpage genau die alten zeigt
+    const WARTET={aufwand:{ticket:'MAR-178', alt:[3,30,145,90]}};   // UNICORN-419
+    for(const n of ['fuer','dauer','aufwand']){
+      const w=WARTET[n], ist=JSON.stringify(S.zahlen(land[n]));
+      if(w && land[n] && ist===JSON.stringify(w.alt) && JSON.stringify(S.zahlen(zeilen[n]))!==ist){ console.log('wartet Steckbrief „'+n+'“: Landingpage zeigt noch die alten Zahlen ('+w.ticket+'), App: '+zeilen[n]); continue; }
+      ok(land[n] && JSON.stringify(S.zahlen(zeilen[n]))===JSON.stringify(S.zahlen(land[n])), 'Steckbrief „'+n+'“ = Landingpage ('+zeilen[n]+')'+(w ? ' – erfüllt, WARTET löschen ('+w.ticket+')' : ''));
+    }
     const sb=S.schatzsuche(box.Party, J('app/themen/einhorn/tour.json'), katalog.find(t=>t.id==='einhorn')), sp=sb.kosten.spanne;
     const g=S.zahlen(zeilen.kosten), lz=S.zahlen(land.kosten);
     ok(g.length>=2 && g[0]%10===0 && g[1]%10===0 && g[0]<=sp[0] && g[1]>=sp[1] && g[1]-sp[1]<10 && sp[0]-g[0]<10, 'Kosten: grobe Spanne auf volle 10 € ('+g[0]+' bis '+g[1]+' €, Daten '+sp[0]+' bis '+sp[1]+' €)');
