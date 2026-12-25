@@ -69,7 +69,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   const g=gesendet[gesendet.length-1]||{};
   ok(g.app==='schatzweg' && g.email==='eltern@test.de' && g.quelle==='nach-party' && g.einwilligung==='ja' && g.website==='', 'an die Schnittstelle gesendet: '+JSON.stringify(g));
   ok(/Bitte bestätigt den Link in der Mail/.test(await box.locator('.bescheid-text').innerText()), 'Hinweis auf die Bestätigungs-Mail');
-  await a.screenshot({path:'bescheid-party.png'});
+  await a.screenshot({path:require('path').join(require('os').tmpdir(),'bescheid-party.png')});
   await a.reload(); await a.waitForSelector('#nach-der-party');
   ok(/Ihr bekommt Bescheid/.test(await a.locator('#nach-der-party .bescheid').innerText()), 'nach dem Neuladen: schon eingetragen');
 
@@ -80,7 +80,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   await db2.locator('.haken').click(); await db2.locator('input[type=email]').fill('gast@test.de');
   await db2.locator('button[type=submit]').click(); await d.waitForTimeout(400);
   ok((gesendet[gesendet.length-1]||{}).quelle==='danke', 'Danke-Seite sendet mit Quelle „danke“');
-  await d.screenshot({path:'bescheid-danke.png', fullPage:true});
+  await d.screenshot({path:require('path').join(require('os').tmpdir(),'bescheid-danke.png'), fullPage:true});
 
   // 4. app/bescheid.html: Links aus der Mail, gesendet wird erst nach dem Klick
   const n0=gesendet.length;
@@ -93,7 +93,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   const hb=gesendet[gesendet.length-1]||{};
   ok(hb.app==='schatzweg' && hb.aktion==='bestaetigen' && hb.token==='tok12345678', 'Bestätigen gesendet: '+JSON.stringify(hb));
   ok(/Danke, wir sagen euch Bescheid/.test(await h.locator('.karte').innerText()) && await h.locator('#knopf').isHidden(), 'Bestätigt: Danke-Text');
-  await h.screenshot({path:'bescheid-bestaetigen.png'});
+  await h.screenshot({path:require('path').join(require('os').tmpdir(),'bescheid-bestaetigen.png')});
   await h.goto(B+'bescheid.html?abmelden=tok12345678'); await h.waitForSelector('#knopf:not([hidden])');
   ok(/Abmelden/.test(await h.locator('#knopf').innerText()), 'Knopf „Abmelden“');
   antwort=400; await h.locator('#knopf').click(); await h.waitForTimeout(400);
