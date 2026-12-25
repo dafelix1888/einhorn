@@ -741,7 +741,7 @@ a.fp:hover{background:var(--hover);color:var(--text)}
       '<div class="aktion">'+
         // UNICORN-417: Hauptknopf gefüllt, daneben „▶ Trailer ansehen“ (ohne Trailer „▶ Hörprobe“); „Merken“ leiser
         (verfuegbar(t)?'<a class="pille voll" href="'+ziel(id)+'">'+(party(id)?'Zur Party':'Party planen')+'</a>'+(party(id)?'<a class="pille" href="spiel.html?thema='+id+'">Spiel öffnen</a>':''):'<button class="pille" disabled>Kommt bald</button>')+
-        (t.trailer||t.hoerprobe?'<button type="button" class="pille abspielen" id="probe" aria-label="'+probeName(t)+'">'+PLAY+'<span>'+(t.trailer?'Trailer ansehen':'Hörprobe')+'</span></button>':'')+
+        (t.trailer||t.hoerprobe?'<button type="button" class="pille abspielen" id="probe" aria-label="'+probeName(t)+'" title="'+esc((t.trailer?'Trailer: ':'Hörprobe: ')+t.held+' stellt sich vor · '+(t.trailer?(t.trailerSek||40):(t.hoerprobeSek||21))+' Sek.')+'">'+PLAY+'<span>'+(t.trailer?'Trailer ansehen':'Hörprobe')+'</span></button>':'')+
         (party(id)?'':'<button class="pille leise'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>')+   // UNICORN-252: wer eine Party plant, braucht kein Merken
 
       '</div>';

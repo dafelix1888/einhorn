@@ -29,13 +29,13 @@ Object.assign(eintrag, FREIGABE);
   ok(!fremd, 'Detailseite: nichts vom Einhorn'+(fremd ? ' („'+fremd[0]+'“)' : ''));
   ok(/Eure nächste Tour\s+Der Drache ohne Feuer/.test(t), 'Detailseite: „Eure nächste Tour“ bietet den Drachen an, nicht das Einhorn');
   ok(!/Alles in einer Box/.test(t), 'Detailseite: keine Box, solange es für den Drachen keine gibt');
-  ok(/Trailer: Drache Dodo stellt sich vor/.test(t) && /45 Sek\./.test(t), 'Detailseite: Trailer von Dodo mit seiner Länge (UNICORN-403, statt Hörprobe)');
+  { const ti=await p.getAttribute('#probe','title'); ok(/Trailer: Drache Dodo stellt sich vor/.test(ti) && /45 Sek\./.test(ti) && /Trailer ansehen/.test(t), 'Detailseite: „Trailer ansehen“ oben, Hinweis mit Dodo und seiner Länge (UNICORN-403, UNICORN-417)'); }
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Detailseite: nichts ragt am Handy seitlich heraus');
   const dauer=await p.evaluate(u=>new Promise(r=>{ const a=new Audio(u); a.onloadedmetadata=()=>r(a.duration); a.onerror=()=>r(0); }), FREIGABE.hoerprobe);
   ok(Math.floor(dauer)===FREIGABE.hoerprobeSek, 'Hörprobe lädt und ist '+FREIGABE.hoerprobeSek+' Sekunden lang ('+dauer.toFixed(1)+')');
 
   t=await seite('#/abenteuer/einhorn');
-  ok(/Das Tablet wird zum sprechenden Zauberspiegel: Er erzählt/.test(t) && /Trailer: Funkel, das Einhorn stellt sich vor/.test(t) && /Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker für \d+ Kinder\./.test(t), 'Einhorn: Detailseite wie bisher');
+  ok(/Das Tablet wird zum sprechenden Zauberspiegel: Er erzählt/.test(t) && /Trailer: Funkel, das Einhorn stellt sich vor/.test(await p.getAttribute('#probe','title')) && /Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker für \d+ Kinder\./.test(t), 'Einhorn: Detailseite wie bisher');
 
   // Lautstärke je Aufnahme (Effektivwert der lauten Teile), ohne Netz und ohne Guthaben
   const clips=JSON.parse(fs.readFileSync(path.join(R,'stimmen/pakete/ritter-basis.json'),'utf8')).clips;
