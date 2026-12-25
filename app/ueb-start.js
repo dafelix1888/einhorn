@@ -113,6 +113,7 @@
     '.sn-held .h-als{margin:0;max-width:460px}.sn-held .h-als b{display:block;font-size:1.2rem;font-weight:800}.sn-held .h-als span{color:var(--leise)}\n'+
     '.sn-held .wm-stand{display:block;font-size:.9rem;color:var(--leise)}\n'+
     '.sn-held .h-gaeste{display:block;font-size:.9rem;color:var(--leise)}\n'+
+    '.sn-held .wm-kopf{display:block;min-width:0;text-decoration:none}\n'+
     '.sn-held .h-knoepfe{display:flex;flex-wrap:wrap;gap:10px}\n'+
     '.sn-held .h-knoepfe .knopf{min-height:52px;padding:0 26px}\n'+
     '.sn-held .h-knoepfe .h-party{background:none;color:var(--text);border:1.5px solid var(--rand)}\n'+
