@@ -32,6 +32,21 @@
   "unter": ["Jeder Bogen hat seinen Platz.", "Legt ihn auf seine Zahl."]
  },
  "karte": {
+  "wege": {"schritt": "Einhorn-Schritte", "sagt": "Funkel ruft:", "saetze": [
+   "Trabt wie ein Einhorn: klipp, klapp, klipp, klapp!",
+   "Macht eine Einhorn-Kette. Alle halten sich an den Händen!",
+   "Hüpft wie Einhörner über die Wiese. Hopp, hopp, hopp!",
+   "Seht ihr die kleinen Pfoten auf der Karte? Wer war das bloß?",
+   "Geht auf Zehenspitzen, als würdet ihr auf Wolken laufen. Psst!",
+   "Schüttelt die Mähnen und trabt zum letzten Ort!"
+  ], "suche": [
+   {"datei": "themen/einhorn/karte/stern.svg", "b": 13, "h": 13, "wen": "den goldenen Stern"},
+   {"datei": "themen/einhorn/karte/falter.svg", "b": 14, "h": 14, "wen": "den Schmetterling"},
+   {"datei": "themen/einhorn/karte/pilz.svg", "b": 13, "h": 13, "wen": "den Zauberpilz"},
+   {"datei": "themen/einhorn/karte/stern.svg", "b": 13, "h": 13, "wen": "den goldenen Stern"},
+   {"datei": "themen/einhorn/karte/falter.svg", "b": 14, "h": 14, "wen": "den Schmetterling"},
+   {"datei": "themen/einhorn/karte/pilz.svg", "b": 13, "h": 13, "wen": "den Zauberpilz"}
+  ]},
   "titel": "Funkels Schatzkarte",
   "unter": "Folgt den Hufspuren von Station zu Station. Am Kreuz wartet das letzte Rätsel.",
   "liste": "Eure Stationen",

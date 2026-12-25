@@ -794,7 +794,8 @@
   // Zum Ausdrucken (UNICORN-181): gleiche Zeilen wie bei Wichtel, Wörter aus zum-drucken.js. Öffnet die Druckseite im selben Tab.
   function zumDrucken(){
     var pl=Party.plan(thema), mitRoute=party && party.ort!=='drinnen' && pl && pl.stationen && pl.stationen.length>1;
-    var l=(info && info.druckkarte && mitRoute ? [{ id:'zd-karte', name:info.druckkarte+' in A3', seitenText:'eure Route mit der echten Gegend', href:'papier.html?thema='+thema+'&teil=karte', aktion:'oeffnen', neu:false }] : []).concat([
+    var l=(info && info.druckkarte && mitRoute ? [{ id:'zd-karte', name:info.druckkarte+' in A3', seitenText:'eure Route mit der echten Gegend', href:'papier.html?thema='+thema+'&teil=karte', aktion:'oeffnen', neu:false },
+      { id:'zd-wege', name:'Wegkarten', seitenText:'an jeder Station eine neue Karte zur nächsten', href:'papier.html?thema='+thema+'&teil=karte&art=wege', aktion:'oeffnen', neu:false }] : []).concat([
       { name:'Urkunden', seitenText:'1 Seite je Kind, mit oder ohne Namen', href:'druck.html?thema='+thema+'#urkunden', aktion:'oeffnen', neu:false },
       { name:'Einladung', seitenText:'1 Seite, zwei Karten', href:'druck.html?thema='+thema+'#einladung', aktion:'oeffnen', neu:false }
     ]);

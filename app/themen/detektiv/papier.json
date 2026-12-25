@@ -8,6 +8,21 @@
  "ton": "#1F5FA8",
  "farben": {"--ink": "#33261D"},
  "karte": {
+  "wege": {"schritt": "Detektiv-Schritte", "sagt": "Kommissarin Krümel flüstert:", "saetze": [
+   "Geht ganz leise, damit euch keiner hört.",
+   "Augen auf den Boden! Detektive sehen jede Kleinigkeit.",
+   "Tretet genau in die Fußstapfen vom Kind vor euch.",
+   "Dreht euch um: Folgt euch jemand? Dann leise weiter!",
+   "Wer sieht unterwegs etwas Blaues?",
+   "Bleibt dicht zusammen. Es geht zum letzten Ort!"
+  ], "suche": [
+   {"datei": "themen/detektiv/karte/schnuffel.webp", "b": 20, "h": 22.6, "wen": "den Dackel"},
+   {"datei": "themen/detektiv/karte/dose.webp", "b": 22, "h": 14.7, "wen": "die Keksdose"},
+   {"datei": "themen/detektiv/karte/schnuffel.webp", "b": 20, "h": 22.6, "wen": "den Dackel"},
+   {"datei": "themen/detektiv/karte/schleich.webp", "b": 22, "h": 18.1, "wen": "die Schnecke"},
+   {"datei": "themen/detektiv/karte/glitzi.webp", "b": 22, "h": 21.2, "wen": "die Elster"},
+   {"datei": "themen/detektiv/karte/schnuffel.webp", "b": 20, "h": 22.6, "wen": "den Dackel"}
+  ]},
   "name": "Stadtplan",
   "titel": "Krümels Stadtplan",
   "unter": "Folgt den Krümeln von Station zu Station.",

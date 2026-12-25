@@ -17,6 +17,10 @@
   var INSEL={x:166, y:164, a:147, b:113, n:4.4};           // Land: weiche Form, darin die echte Umgebung
   var FELD={x:44, y:78, b:244, h:176};                     // hier liegen alle Stationen
   var LISTE={x:321, y:67, b:76};
+  // Zwei Zeichnungen, ein Zeichner: die große Karte (A3 quer) und die Wegkarte je Station (UNICORN-438, A4 hochkant, wegkarte-kern.js).
+  // g: um wie viel Wege, Spuren, Bäume und Schilder größer sind;  smax: höchstens so viele Millimeter je Meter;  grenze: hier stehen die Stationsbilder
+  var GROSS={B:B, H:H, insel:INSEL, feld:FELD, g:1, smax:.62, grenze:[30, 58, 306, 270]}, TEIL={B:210, H:297, insel:{x:105, y:121, a:88, b:76, n:4.4}, feld:{x:40, y:74, b:130, h:100}, g:1.3, smax:1.15, grenze:[33, 64, 177, 184]}, M=GROSS;
+  function mitMassen(m, tun){ var alt=M; function setze(q){ M=q; B=q.B; H=q.H; INSEL=q.insel; FELD=q.feld; } setze(m); try{ return tun(); } finally{ setze(alt); } }
   var SCHRIFT="'SW Fondamento','Trebuchet MS',Georgia,serif", ZAHL="'Baloo 2','Trebuchet MS',Arial,sans-serif";
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -47,7 +51,7 @@
     var gedreht=passt(bh, bw)>passt(bw, bh)*1.25;                                         // hochkant: Norden zeigt nach links, dafür wird alles größer
     function drehen(p){ return gedreht ? [p[1], -p[0]] : p; }
     g=grenzen(alles.map(drehen)); bw=g[2]-g[0]; bh=g[3]-g[1];
-    var s=Math.min(passt(bw, bh), 0.62);                                                  // höchstens etwa 1:1600, sonst sieht man zu wenig Umgebung
+    var s=Math.min(passt(bw, bh), M.smax);                                                  // höchstens etwa 1:1600, sonst sieht man zu wenig Umgebung
     var ox=FELD.x+FELD.b/2-(g[0]+g[2])/2*s, oy=FELD.y+FELD.h/2-(g[1]+g[3])/2*s;
     function mm(lat, lng){ var p=drehen(meter([lat, lng])); return [ox+p[0]*s, oy+p[1]*s]; }
     function zurueck(x, y){ var p=[(x-ox)/s, (y-oy)/s]; if(gedreht) p=[-p[1], p[0]]; return [lat0-p[1]/ky, lng0+p[0]/kx]; }
@@ -55,9 +59,41 @@
     var W=l(route), S=l(st); if(abst(W[0], S[0])>.6) W.unshift(S[0]); if(abst(W[W.length-1], S[n-1])>.6) W.push(S[n-1]);
     return {mm:mm, zurueck:zurueck, s:s, nord:gedreht ? -90 : 0, weg:W, stationen:S, heim:heim.length>1 ? l(heim) : null};
   }
+  // ---------- Etappe von Station i zu i+1 (i ab 0): der Teil der Route dazwischen, in Gehrichtung gedreht (oben ist vorn) ----------
+  // Ergebnis wie lage(), dazu meter: [[x, y]] in Metern (gedreht), laenge und genau (false: nur Luftlinie, keine Abzweige nennen)
+  function etappe(plan, n, i){
+    if(!plan || !Array.isArray(plan.stationen) || plan.stationen.length<n || i<0 || i+1>=n) return null;
+    var st=plan.stationen.slice(0, n); if(!st.every(function(q){ return q && gut([q.lat, q.lng]); })) return null;
+    var lat0=+st[i].lat, lng0=+st[i].lng, kx=111320*Math.cos(lat0*RAD), ky=110540;
+    function meter(p){ return [(p[1]-lng0)*kx, -(p[0]-lat0)*ky]; }
+    var S=st.map(function(q){ return meter([+q.lat, +q.lng]); }), R=(Array.isArray(plan.route) ? plan.route.filter(gut) : []).map(function(p){ return meter([+p[0], +p[1]]); }), genau=R.length>1 && !plan.luft;
+    if(!genau) R=S.slice();
+    // Wo auf der Route liegt welche Station? Der Reihe nach, bei mehreren Stellen (Hin- und Rückweg) die mit der passenden Strecke („nachMeter“)
+    var L=[0], j; for(j=1;j<R.length;j++) L.push(L[j-1]+abst(R[j-1], R[j]));
+    function stelle(p, ab, soll){ var K=[], min=Infinity; for(var j=1;j<R.length;j++){ if(L[j]<ab-.01) continue; var a=R[j-1], b=R[j], l=L[j]-L[j-1], t=l ? klemm(((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/(l*l), 0, 1) : 0, z=Math.max(ab, L[j-1]+t*l); t=l ? (z-L[j-1])/l : 0;
+        var q=[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t], d=abst(q, p); K.push({z:z, d:d}); min=Math.min(min, d); }
+      K=K.filter(function(x){ return x.d<=min+8; }); if(!K.length) return ab; return K.reduce(function(m, x){ return soll==null ? m : Math.abs(x.z-soll)<Math.abs(m.z-soll) ? x : m; }).z; }
+    var pos=[], ab=0; for(j=0;j<=i+1;j++){ ab=genau ? stelle(S[j], ab, st[j].nachMeter) : L[j]; pos.push(ab); }
+    function punkt(z){ for(var j=1;j<R.length;j++) if(L[j]>=z){ var l=L[j]-L[j-1], t=l ? (z-L[j-1])/l : 0; return [R[j-1][0]+(R[j][0]-R[j-1][0])*t, R[j-1][1]+(R[j][1]-R[j-1][1])*t]; } return R[R.length-1]; }
+    var P=[S[i], punkt(pos[i])]; for(j=0;j<R.length;j++) if(L[j]>pos[i]+.5 && L[j]<pos[i+1]-.5) P.push(R[j]); P.push(punkt(pos[i+1]), S[i+1]);
+    P=P.filter(function(p, j){ return !j || j===P.length-1 || abst(p, P[j-1])>1; }); if(P.length>2 && abst(P[P.length-1], P[P.length-2])<=1) P.splice(P.length-2, 1);
+    var laenge=0; for(j=1;j<P.length;j++) laenge+=abst(P[j-1], P[j]); var nah=laenge<8; if(P.length<2) P=[S[i], S[i+1]];   // nah: zwei Stationen am selben Fleck
+    // Oben ist, wohin die ersten Schritte gehen
+    var vor=P[P.length-1], weit=Math.min(18, laenge*.4), lauf=0; for(j=1;j<P.length;j++){ var st1=abst(P[j-1], P[j]); if(lauf+st1>=weit){ var an=st1 ? (weit-lauf)/st1 : 0; vor=[P[j-1][0]+(P[j][0]-P[j-1][0])*an, P[j-1][1]+(P[j][1]-P[j-1][1])*an]; break; } lauf+=st1; }
+    var w=nah ? 0 : -Math.PI/2-Math.atan2(vor[1]-P[0][1], vor[0]-P[0][0]), c=Math.cos(w), si=Math.sin(w);
+    function drehen(p){ return [p[0]*c-p[1]*si, p[0]*si+p[1]*c]; }
+    var Q=P.map(drehen), x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity; Q.forEach(function(p){ x0=Math.min(x0, p[0]); x1=Math.max(x1, p[0]); y0=Math.min(y0, p[1]); y1=Math.max(y1, p[1]); });
+    return mitMassen(TEIL, function(){
+      var s=Math.min(FELD.b/Math.max(1, x1-x0), FELD.h/Math.max(1, y1-y0), M.smax), ox=FELD.x+FELD.b/2-(x0+x1)/2*s, oy=FELD.y+FELD.h/2-(y0+y1)/2*s;
+      function auf(p){ return [ox+p[0]*s, oy+p[1]*s]; }
+      return {mm:function(lat, lng){ return auf(drehen(meter([lat, lng]))); }, zurueck:function(x, y){ var a=(x-ox)/s, b=(y-oy)/s, mx=a*c+b*si, my=-a*si+b*c; return [lat0-my/ky, lng0+mx/kx]; },
+        s:s, nord:w/RAD, weg:Q.map(auf), stationen:[auf(Q[0]), auf(Q[Q.length-1])], heim:null, meter:Q, laenge:laenge, genau:genau, nah:nah, nr:i+1};
+    });
+  }
   function ausschnitt(plan, n){
     var L=lage(plan, n); if(!L) return null;
     var e=[[INSEL.x-INSEL.a-6, INSEL.y-INSEL.b-6], [INSEL.x+INSEL.a+6, INSEL.y-INSEL.b-6], [INSEL.x-INSEL.a-6, INSEL.y+INSEL.b+6], [INSEL.x+INSEL.a+6, INSEL.y+INSEL.b+6]].map(function(p){ return L.zurueck(p[0], p[1]); });
+    for(var t=0;t<n-1;t++){ var E=etappe(plan, n, t); if(E) [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){ e.push(E.zurueck(TEIL.insel.x+q[0]*(TEIL.insel.a+4), TEIL.insel.y+q[1]*(TEIL.insel.b+4))); }); }   // die Wegkarten brauchen am Rand etwas mehr Gegend
     function m(i, f){ return Math[f].apply(null, e.map(function(p){ return p[i]; })); }
     function rund(z, f){ return Math[f](z*2000)/2000; }                                   // auf 0,0005 Grad gerundet: gleiche Gegend, gleiche Antwort aus dem Speicher
     return {s:rund(m(0,'min'),'floor'), w:rund(m(1,'min'),'floor'), n:rund(m(0,'max'),'ceil'), o:rund(m(1,'max'),'ceil')};
@@ -167,7 +203,7 @@
   function ortZeichen(k, F, ink){
     var st=' stroke="'+ink+'" stroke-width=".28" stroke-linejoin="round" stroke-linecap="round"';
     if(k==='kirche') return '<path d="M-1 0 V-4.2 L2.8 -5.6 L6.4 -4.2 V0Z" fill="'+F('#F3E4C6')+'"'+st+'/><path d="M-1.4 -4 L2.8 -6.8 L6.8 -4Z" fill="'+F('#A9482F')+'"'+st+'/><path d="M-4 0 V-7.5 H-.4 V0Z" fill="'+F('#FBF0D8')+'"'+st+'/><path d="M-4.6 -7.5 L-2.2 -13 L.2 -7.500Z" fill="'+F('#5C6F86')+'"'+st+'/><path d="M-2.2 -13 V-15.2 M-3.1 -14.4 H-1.3" fill="none"'+st+'/><circle cx="-2.2" cy="-5.8" r=".85" fill="#fff"'+st+'/><path d="M-3 0 V-1.6 A.8 .8 0 0 1 -1.4 -1.6 V0Z M2.3 -1.5 V-2.8 M4.2 -1.5 V-2.8" fill="'+ink+'"'+st+'/>';
-    if(k==='schule') return '<path d="M-5 0 V-4.5 H5 V0Z" fill="'+F('#F3D9A8')+'"'+st+'/><path d="M-5.6 -4.5 L-4 -6.8 H4 L5.6 -4.500Z" fill="'+F('#B4532F')+'"'+st+'/><path d="M-1.3 -6.8 V-8.6 H1.3 V-6.800Z" fill="'+F('#F3D9A8')+'"'+st+'/><path d="M-1.7 -8.6 L0 -10.3 L1.7 -8.600Z" fill="'+F('#B4532F')+'"'+st+'/><circle cy="-7.7" r=".5" fill="#fff"'+st+'/><path d="M-.7 0 V-2 H.7 V0 M-3.8 -1.6 V-3 M-2.4 -1.6 V-3 M2.4 -1.6 V-3 M3.8 -1.6 V-3" fill="none" stroke="'+ink+'" stroke-width=".5"/>';
+    if(k==='schule' || k==='kita') return '<path d="M-5 0 V-4.5 H5 V0Z" fill="'+F('#F3D9A8')+'"'+st+'/><path d="M-5.6 -4.5 L-4 -6.8 H4 L5.6 -4.500Z" fill="'+F('#B4532F')+'"'+st+'/><path d="M-1.3 -6.8 V-8.6 H1.3 V-6.800Z" fill="'+F('#F3D9A8')+'"'+st+'/><path d="M-1.7 -8.6 L0 -10.3 L1.7 -8.600Z" fill="'+F('#B4532F')+'"'+st+'/><circle cy="-7.7" r=".5" fill="#fff"'+st+'/><path d="M-.7 0 V-2 H.7 V0 M-3.8 -1.6 V-3 M-2.4 -1.6 V-3 M2.4 -1.6 V-3 M3.8 -1.6 V-3" fill="none" stroke="'+ink+'" stroke-width=".5"/>';
     if(k==='spielplatz') return '<path d="M-5 0 L-3 -6 L-1 0 M3 0 L5 -6 L7 0 M-3 -6 H5" fill="none" stroke="'+F('#C0392B')+'" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -6 L-.9 -1.8 M2.2 -6 L1.3 -1.8" stroke="'+ink+'" stroke-width=".25"/><path d="M-1.2 -1.7 H1.6" stroke="'+F('#2B6FE0')+'" stroke-width=".8" stroke-linecap="round"/>';
     if(k==='eis') return '<path d="M-1.9 -4 L0 0 L1.9 -4Z" fill="'+F('#E0A458')+'"'+st+'/><circle cx="-1" cy="-4.9" r="1.5" fill="'+F('#F5A3B7')+'"'+st+'/><circle cx="1.1" cy="-4.9" r="1.5" fill="'+F('#FFF3C9')+'"'+st+'/><circle cx=".1" cy="-6.6" r="1.5" fill="'+F('#A7DDBF')+'"'+st+'/>';
     if(k==='gasthaus') return '<path d="M-4 0 V-3.8 H4 V0Z" fill="'+F('#F6E3BF')+'"'+st+'/><path d="M-4.6 -3.8 L0 -7.3 L4.6 -3.800Z" fill="'+F('#8A5A33')+'"'+st+'/><path d="M-.7 0 V-2.2 H.7 V0Z" fill="'+ink+'"/><path d="M4.2 -4 h2.3 M5.7 -4 v.8" fill="none"'+st+'/><rect x="4.7" y="-3.2" width="2" height="1.7" rx=".3" fill="'+F('#F2B90F')+'"'+st+'/>';
@@ -209,11 +245,12 @@
   // ---------- Stationen: Bild im Kreis, die Spitze zeigt auf den genauen Ort ----------
   var BLASE=10.2, STIEL=17.5;
   function blasenSetzen(S, weg, k){
+    var G=M.grenze.map(function(z){ return z/M.g; });
     var ort=S.map(function(){ return null; }), i, a, lauf, Wp=teilen(weg, 3);
     function kosten(i, c){ var w=0; Wp.forEach(function(p){ var d=abst(p, c); if(d<BLASE+2.5) w+=1.6*(1-d/(BLASE+3))+.35; });
       S.forEach(function(p, j){ var d=abst(p, c); if(j!==i && d<BLASE+3.5) w+=16; });
       ort.forEach(function(q, j){ if(q && j!==i){ var d=abst(q, c); if(d<BLASE*2+2.5) w+=(BLASE*2+4-d)*3; } });
-      if(!k.imLand(c[0], c[1], BLASE*.55)) w+=14; if(c[1]<58) w+=(58-c[1])*1.5; if(c[0]>306) w+=(c[0]-306)*2; if(c[0]<30) w+=(30-c[0])*2; if(c[1]>270) w+=(c[1]-270)*2;
+      if(!k.imLand(c[0], c[1], BLASE*.55)) w+=14; if(c[1]<G[1]) w+=(G[1]-c[1])*1.5; if(c[0]>G[2]) w+=(c[0]-G[2])*2; if(c[0]<G[0]) w+=(G[0]-c[0])*2; if(c[1]>G[3]) w+=(c[1]-G[3])*2;
       return w; }
     for(lauf=0;lauf<4;lauf++) for(i=0;i<S.length;i++){ var best=null; for(a=0;a<24;a++) [STIEL, STIEL+6].forEach(function(st, q){ var w=a*15*RAD, c=[S[i][0]+Math.cos(w)*st, S[i][1]+Math.sin(w)*st], ko=kosten(i, c)+(1+Math.sin(w))*.55+q*1.2; if(!best || ko<best.k) best={k:ko, c:c}; }); ort[i]=best.c; }
     return ort;
@@ -223,11 +260,12 @@
     var a1=[c[0]+Math.cos(w-q)*R*.98, c[1]+Math.sin(w-q)*R*.98], a2=[c[0]+Math.cos(w+q)*R*.98, c[1]+Math.sin(w+q)*R*.98], sp=[p[0]-Math.cos(w)*1.2, p[1]-Math.sin(w)*1.2];
     var ring=k.F(k.W.akzent), nx=c[0]-R*.76, ny=c[1]-R*.72;
     if(Math.cos(w)<-.3 && Math.sin(w)<-.2) nx=c[0]+R*.76;                                 // Zahl nie auf dem Stiel
-    o+='<g class="pp-halt" data-nr="'+(i+1)+'"><ellipse cx="'+r(c[0]+1.4)+'" cy="'+r(c[1]+2)+'" rx="'+(R+1.2)+'" ry="'+(R+1.2)+'" fill="#3B2A14" opacity=".18"/>';
-    o+='<path d="'+poly([a1, sp, a2])+'" fill="'+ring+'" stroke="'+k.ink+'" stroke-width=".55" stroke-linejoin="round"/><circle cx="'+r(c[0])+'" cy="'+r(c[1])+'" r="'+(R+1.15)+'" fill="'+ring+'" stroke="'+k.ink+'" stroke-width=".55"/><circle cx="'+r(c[0])+'" cy="'+r(c[1])+'" r="'+(R-.350)+'" fill="'+(k.sw ? '#fff' : '#FFFBF0')+'" stroke="'+k.ink+'" stroke-width=".35"/>';
+    o+='<g class="pp-halt" data-nr="'+(st.nr||i+1)+'"><ellipse cx="'+r(c[0]+1.4)+'" cy="'+r(c[1]+2)+'" rx="'+(R+1.2)+'" ry="'+(R+1.2)+'" fill="#3B2A14" opacity=".18"/>';
+    o+='<path d="'+poly([a1, sp, a2])+'" fill="'+ring+'" stroke="'+k.ink+'" stroke-width=".55" stroke-linejoin="round"/><circle cx="'+r(c[0])+'" cy="'+r(c[1])+'" r="'+(R+1.15)+'" fill="'+ring+'" stroke="'+k.ink+'" stroke-width=".55"/><circle cx="'+r(c[0])+'" cy="'+r(c[1])+'" r="'+(R-.35)+'" fill="'+(k.sw ? '#fff' : '#FFFBF0')+'" stroke="'+k.ink+'" stroke-width=".35"/>';
     if(st.geheim) o+='<text x="'+r(c[0])+'" y="'+r(c[1]+5.6)+'" text-anchor="middle" font-family="\''+k.W.schrift+'\','+SCHRIFT+'" font-size="17" fill="'+(k.sw ? '#fff' : k.W.akzent)+'" stroke="'+k.ink+'" stroke-width=".45">?</text>';
-    else if(st.bild){ var gr=(R-.6)*2*(st.voll ? 1 : .78); o+='<clipPath id="'+id+'"><circle cx="'+r(c[0])+'" cy="'+r(c[1])+'" r="'+(R-.550)+'"/></clipPath><g clip-path="url(#'+id+')"'+(k.sw ? ' opacity=".5"' : '')+'>'+st.bild.replace('<svg ', '<svg x="'+r(c[0]-gr/2)+'" y="'+r(c[1]-gr/2)+'" width="'+r(gr)+'" height="'+r(gr)+'" ')+'</g>'; }
-    o+='<circle cx="'+r(nx)+'" cy="'+r(ny)+'" r="4.5" fill="'+(k.sw ? '#fff' : k.W.akzentHell)+'" stroke="'+k.ink+'" stroke-width=".6"/><text x="'+r(nx)+'" y="'+r(ny+2.15)+'" text-anchor="middle" font-family="'+ZAHL+'" font-size="6.2" font-weight="800" fill="'+k.ink+'">'+(i+1)+'</text></g>';
+    else if(st.haken) o+='<path d="M'+r(c[0]-5)+' '+r(c[1]+.3)+' l3.6 4 l6.8 -8.5" fill="none" stroke="'+k.ink+'" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M'+r(c[0]-5)+' '+r(c[1]+.3)+' l3.6 4 l6.8 -8.5" fill="none" stroke="'+(k.sw ? '#fff' : k.W.akzent)+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if(st.bild){ var gr=(R-.6)*2*(st.voll ? 1 : .78); o+='<clipPath id="'+id+'"><circle cx="'+r(c[0])+'" cy="'+r(c[1])+'" r="'+(R-.55)+'"/></clipPath><g clip-path="url(#'+id+')"'+(k.sw ? ' opacity=".5"' : '')+'>'+st.bild.replace('<svg ', '<svg x="'+r(c[0]-gr/2)+'" y="'+r(c[1]-gr/2)+'" width="'+r(gr)+'" height="'+r(gr)+'" ')+'</g>'; }
+    o+='<circle cx="'+r(nx)+'" cy="'+r(ny)+'" r="4.5" fill="'+(k.sw ? '#fff' : k.W.akzentHell)+'" stroke="'+k.ink+'" stroke-width=".6"/><text x="'+r(nx)+'" y="'+r(ny+2.15)+'" text-anchor="middle" font-family="'+ZAHL+'" font-size="6.2" font-weight="800" fill="'+k.ink+'">'+(st.nr||i+1)+'</text></g>';
     return o;
   }
 
@@ -285,10 +323,13 @@
   function figurSvg(f, x, y, b, h, blassIn){ if(!f) return ''; if(blassIn) return '<g opacity=".45">'+figurSvg(f, x, y, b, h)+'</g>'; if(f.svg) return f.svg.replace('<svg ', '<svg x="'+r(x)+'" y="'+r(y)+'" width="'+r(b)+'" height="'+r(h)+'" '); return '<image href="'+esc(f.datei)+'" x="'+r(x)+'" y="'+r(y)+'" width="'+r(b)+'" height="'+r(h)+'" preserveAspectRatio="xMidYMax meet"/>'; }
 
   // ---------- Alles zusammen ----------
-  function svg(o){
+  // o.etappe (Ergebnis von etappe()): nur dieses Stück, hochkant, ohne Titel und Liste; o.schmuck(k, L, u) zeichnet, was dazugehört (wegkarte-kern.js)
+  function svg(o){ return o.etappe ? mitMassen(TEIL, function(){ return zeichnen(o); }) : zeichnen(o); }
+  function zeichnen(o){
+    var teil=!!o.etappe, G=M.g, X0=teil ? INSEL.x-INSEL.a-2 : 16, X1=teil ? INSEL.x+INSEL.a+2 : 318, Y0=teil ? INSEL.y-INSEL.b-2 : 52, Y1=teil ? INSEL.y+INSEL.b+3 : 282;
     var W=Welten.holen(o.welt), sw=!!o.sw, kennung=o.kennung||'sk', n=(o.stationen||[]).length;
     function F(c){ return sw ? '#FFFFFF' : c; }
-    var ink=sw ? '#2B2B2B' : W.ink, L=o.plan ? lage(o.plan, n) : null, u, seed=7+Math.round((L ? (Math.abs(o.plan.stationen[0].lat)*1e4)%997 : 3)), z=zufall(seed);
+    var ink=sw ? '#2B2B2B' : W.ink, L=teil ? o.etappe : o.plan ? lage(o.plan, n) : null, u, seed=7+Math.round((teil ? L.nr*31+(L.laenge*10)%997 : L ? (Math.abs(o.plan.stationen[0].lat)*1e4)%997 : 3)), z=zufall(seed);
     if(L) u=o.umgebung && o.umgebung.b ? inMm(o.umgebung, L) : null;
     else { var e=erfunden(n, z); L=e.lage; u=e.u; }
     var echt=!L.muster, s=u ? u.s : (L.s||.5);
@@ -296,7 +337,7 @@
     // Abstand zum Rand: aus der Formel, schnell genug für tausende Bäume; pad > 0 = weiter innen
     function imLand(x, y, pad){ var a=INSEL.a-(pad||0), b=INSEL.b-(pad||0), dx=(x-INSEL.x), dy=(y-INSEL.y), w=Math.atan2(dy/b, dx/a), q=form[((Math.round(Math.atan2(dy/INSEL.b, dx/INSEL.a)/(2*Math.PI)*form.length))%form.length+form.length)%form.length], R=abst(q, [INSEL.x, INSEL.y]), d=Math.sqrt(dx*dx+dy*dy); return d<=R-(pad||0)*1.05 || w!==w; }
     var k={F:F, W:W, ink:ink, sw:sw, kennung:kennung, zufall:z, raster:raster, schilder:[], imLand:imLand, inselPfad:function(){ return pfadLand; }, inselRand:function(d){ return teilen(form.concat([form[0]]), d).slice(0, -1); }, bild:function(name){ return (o.ordner||'')+'karte/'+name+'.webp'; }};
-    k.frei=function(x, y, R){ return !imLand(x, y, R) && !(x>LISTE.x-10-R && y>LISTE.y-10-R) && !(Math.abs(x-361)<25+R && y<64+R) && !(x>52-R && x<282+R && y<46+R); };
+    k.frei=teil ? function(x, y, R){ return !imLand(x, y, R) && x>14+R && x<B-14-R && y>40+R && y<203-R; } : function(x, y, R){ return !imLand(x, y, R) && !(x>LISTE.x-10-R && y>LISTE.y-10-R) && !(Math.abs(x-361)<25+R && y<64+R) && !(x>52-R && x<282+R && y<46+R); };
     function hell(t){ return sw ? t.replace(/fill="#[0-9A-Fa-f]{3,6}"/g, function(m){ return m.toLowerCase()==='fill="'+ink.toLowerCase()+'"' ? m : 'fill="#fff"'; }).replace(/stroke="(#[0-9A-Fa-f]{6})"/g, 'stroke="'+ink+'"').replace(/<image /g, '<image opacity=".45" ') : t; }
     var out='', defs='', sym=W.symbole(F, ink);
 
@@ -307,7 +348,8 @@
 
     // Grund, Umland und Küste
     out+='<rect width="'+B+'" height="'+H+'" fill="'+(sw ? '#fff' : 'url(#'+kennung+'-grund)')+'"/>'+(sw ? '' : '<rect width="'+B+'" height="'+H+'" fill="url(#'+kennung+'-aqua)" opacity=".55"/>');
-    out+=hell(W.umland(k))+W.kueste(k);
+    if(teil){ defs+='<clipPath id="'+kennung+'-innen"><rect x="10.5" y="10.5" width="189" height="276"/></clipPath>'; out+=(sw ? '' : '<g clip-path="url(#'+kennung+'-innen)">'+W.umland(k)+'</g>')+(sw ? W.kueste(k).replace(/(fill|stroke)="(#[0-9A-Fa-f]{3,6})"/g, function(m, art, f){ return f.toLowerCase()===ink.toLowerCase() ? m : art+'="'+(art==='fill' ? '#fff' : '#E6E6E6')+'"'; }) : W.kueste(k)); }   // zum Ausmalen bleibt das Umland frei
+    else out+=hell(W.umland(k))+W.kueste(k);
     out+='<path d="'+pfadLand+'" fill="'+F(W.land)+'"/>';
 
     // Flächen, Wasser, Wege
@@ -315,7 +357,7 @@
     // jede Fläche als eigener Pfad: Kacheln überlappen sich am Rand, in einem gemeinsamen Pfad würden sich doppelte Flächen dort auslöschen
     function flaechen(l, farbe, extra){ if(!l || !l.length) return ''; return '<g fill="'+farbe+'" fill-rule="evenodd"'+(extra||'')+'>'+l.map(function(R){ return '<path d="'+R.map(poly).join('')+'"/>'; }).join('')+'</g>'; }
     var BREITE={gross:[11,2.7,6], strasse:[7.5,2.1,4.6], klein:[4.5,1.25,2.8], feld:[3,.85,1.5], fuss:[2.4,.75,1.35], treppe:[2.4,.9,1.4]};
-    function breite(a){ var b=BREITE[a]||BREITE.fuss; return klemm(b[0]*s, b[1], b[2]); }
+    function breite(a){ var b=BREITE[a]||BREITE.fuss; return klemm(b[0]*s, b[1], b[2]*G); }
     if(u){
       land+=flaechen(u.acker, F(W.acker))+flaechen(u.acker, 'url(#'+kennung+'-furche)')+flaechen(u.gruen, F(W.gruen))+flaechen(u.gruen, 'url(#'+kennung+'-halm)')+flaechen(u.sand, F(W.sand))+flaechen(u.wald, F(W.wald))+flaechen(u.sport, F(W.sport), ' stroke="'+ink+'" stroke-width=".25" stroke-dasharray="1.2 .8"')+flaechen(u.spiel, F(W.spiel), ' stroke="'+ink+'" stroke-width=".25" stroke-dasharray=".4 .8" stroke-linecap="round"');
       if(!sw) land+='<rect width="'+B+'" height="'+H+'" fill="url(#'+kennung+'-aqua)" opacity=".8"/>';
@@ -328,7 +370,7 @@
         land+=flaechen(u.wasser, F(W.wasser))+'<g clip-path="url(#'+kennung+'-wasser)" fill="none" stroke-linejoin="round"><path d="'+ufer+'" stroke="'+F(W.wasserTief)+'" stroke-width="4.2" opacity=".5"/><path d="'+ufer+'" stroke="'+F(W.wasserTief)+'" stroke-width="2" opacity=".7"/></g><path d="'+ufer+'" fill="none" stroke="'+ink+'" stroke-width=".4" stroke-linejoin="round"/>'; }
       raster.kreis(0, 0, 0, 0);
       u.wasser.forEach(function(R){ raster.flaeche(R, WASSER); }); u.wald.forEach(function(R){ raster.flaeche(R, WALD); }); u.gruen.concat(u.spiel).forEach(function(R){ raster.flaeche(R, GRUEN); }); u.acker.concat(u.sport).forEach(function(R){ raster.flaeche(R, FREI); });
-      for(i=0;i<240;i++){ var wx=20+z()*294, wy=52+z()*226; if(raster.zahl(wx, wy, 3.4, WASSER)>.97 && imLand(wx, wy, 4)){ land+='<path d="M'+r(wx-2)+' '+r(wy)+' q1 -1.1 2 0 q1 -1.1 2 0" fill="none" stroke="'+(sw ? ink : mischen(W.wasserTief, .25, '1F4A5A'))+'" stroke-width=".35" stroke-linecap="round"/>'; } }
+      for(i=0;i<240;i++){ var wx=X0+4+z()*(X1-X0-8), wy=Y0+z()*(Y1-Y0-4); if(raster.zahl(wx, wy, 3.4, WASSER)>.97 && imLand(wx, wy, 4)){ land+='<path d="M'+r(wx-2)+' '+r(wy)+' q1 -1.1 2 0 q1 -1.1 2 0" fill="none" stroke="'+(sw ? ink : mischen(W.wasserTief, .25, '1F4A5A'))+'" stroke-width=".35" stroke-linecap="round"/>'; } }
       // Wege: erst alle Ränder, dann alle Flächen, so laufen Kreuzungen ineinander
       var nach={}; u.wege.forEach(function(x){ (nach[x.k]=nach[x.k]||[]).push(x.p); raster.strich(x.p, breite(x.k)/2+.9, WEG); });
       ['fuss','treppe','feld'].forEach(function(a){ if(!nach[a]) return; var d=nach[a].map(linie).join(''), b=breite(a); land+='<path d="'+d+'" fill="none" stroke="'+F(W.strasse)+'" stroke-width="'+r(b)+'" stroke-linejoin="round" stroke-linecap="round"'+(sw ? '' : ' opacity=".9"')+'/><path d="'+d+'" fill="none" stroke="'+(sw ? '#777' : W.strassenRand)+'" stroke-width="'+(a==='treppe' ? r(b) : a==='feld' ? .5 : .42)+'" stroke-dasharray="'+(a==='treppe' ? '.35 .55' : a==='feld' ? '2.6 1.2' : '.1 1.3')+'" stroke-linecap="'+(a==='treppe' ? 'butt' : 'round')+'" stroke-linejoin="round"/>'; });
@@ -339,22 +381,23 @@
     out+='<g clip-path="url(#'+kennung+'-land)">'+land+'</g>';
 
     // Stationen zuerst setzen, damit Bäume und Namen ihnen ausweichen
-    var ort=blasenSetzen(L.stationen, L.weg, k);
-    ort.forEach(function(c, i){ raster.kreis(c[0], c[1], BLASE+2, OBEN); raster.strich([c, L.stationen[i]], 1.5, OBEN); raster.kreis(L.stationen[i][0], L.stationen[i][1], 3.5, OBEN); });
-    raster.strich(L.weg, 2.6, ROUTE); if(L.heim) raster.strich(L.heim, 1.4, ROUTE);
-    [[60, 18, 272, 52]].forEach(function(q){ for(var y=q[1];y<q[3];y++) for(var x=q[0];x<q[2];x++) raster.setze(x, y, OBEN); });
+    function kleiner(p){ return [p[0]/G, p[1]/G]; }
+    var ort=blasenSetzen(L.stationen.map(kleiner), L.weg.map(kleiner), {imLand:function(x, y, pad){ return imLand(x*G, y*G, (pad||0)*G); }}).map(function(p){ return [p[0]*G, p[1]*G]; });
+    ort.forEach(function(c, i){ raster.kreis(c[0], c[1], (BLASE+2)*G, OBEN); raster.strich([c, L.stationen[i]], 1.5, OBEN); raster.kreis(L.stationen[i][0], L.stationen[i][1], 3.5*G, OBEN); });
+    raster.strich(L.weg, 2.6*G, ROUTE); if(L.heim) raster.strich(L.heim, 1.4, ROUTE);
+    (teil ? [] : [[60, 18, 272, 52]]).forEach(function(q){ for(var y=q[1];y<q[3];y++) for(var x=q[0];x<q[2];x++) raster.setze(x, y, OBEN); });
 
     // Häuser und Bäume von hinten nach vorn
     var dinge=[], heim=L.stationen[0];
     if(u){
-      u.haus.forEach(function(R){ var p=R[0] && R[0][0]; if(!p || p[0]<10 || p[0]>320 || p[1]<40 || p[1]>286) return; var hh=haus(R, s, W, F, ink); if(!hh || !imLand(hh.x, hh.y-1.5, 6)) return; raster.flaeche(R, HAUS); dinge.push(hh); });
+      u.haus.forEach(function(R){ var p=R[0] && R[0][0]; if(!p || p[0]<X0-8 || p[0]>X1+8 || p[1]<Y0-12 || p[1]>Y1+6) return; var hh=haus(R, s, W, F, ink); if(!hh || !imLand(hh.x, hh.y-1.5, 6)) return; raster.flaeche(R, HAUS); dinge.push(hh); });
       u.orte.sort(function(a, b){ return (a.k==='kirche' ? 0 : a.k==='spielplatz' ? 1 : 2)-(b.k==='kirche' ? 0 : b.k==='spielplatz' ? 1 : 2); });
-      var ortN=0, gesetzt=[]; u.orte.forEach(function(p){ if(!p.p || ortN>22 || !imLand(p.p[0], p.p[1], 7)) return; var z2=ortZeichen(p.k, F, ink); if(!z2 || raster.zahl(p.p[0], p.p[1]-3, 4, OBEN)>.05 || gesetzt.some(function(q){ return abst(q, p.p)<13; })) return; ortN++; gesetzt.push(p.p);
-        dinge.push({x:p.p[0], y:p.p[1]+3, svg:'<g class="sk-ortzeichen" data-ort="'+p.k+'" transform="translate('+r(p.p[0])+' '+r(p.p[1]+2.5)+') scale(1.08)">'+z2+'</g>', ortName:o.strassen!==false && p.n && p.n.length<=30 ? p : null}); raster.kreis(p.p[0], p.p[1]-2, 5.5, FREI|HAUS); k.schilder.push([p.p[0], p.p[1]-2]); });
+      var ortN=0, gesetzt=[]; k.zeigt=[]; (teil ? u.orte.filter(function(p){ return p.p; }).map(function(p){ return {p:p, d:L.weg.reduce(function(m, q){ return Math.min(m, abst(q, p.p)); }, 1e9)}; }).sort(function(a, b){ return a.d-b.d; }).map(function(x){ return x.p; }) : u.orte).forEach(function(p){ if(!p.p || ortN>22 || !imLand(p.p[0], p.p[1], 7)) return; var z2=ortZeichen(p.k, F, ink); if(!z2 || raster.zahl(p.p[0], p.p[1]-3, 4, OBEN)>.05 || gesetzt.some(function(q){ return abst(q, p.p)<13*G; })) return; ortN++; gesetzt.push(p.p); k.zeigt.push(p);
+        dinge.push({x:p.p[0], y:p.p[1]+3, svg:'<g class="sk-ortzeichen" data-ort="'+p.k+'" transform="translate('+r(p.p[0])+' '+r(p.p[1]+2.5)+') scale('+r(1.08*G)+')">'+z2+'</g>', ortName:o.strassen!==false && p.n && p.n.length<=30 ? p : null}); raster.kreis(p.p[0], p.p[1]-2, 5.5*G, FREI|HAUS); k.schilder.push([p.p[0], p.p[1]-2]); });
       // Bäume: dicht im Wald, locker in Parks, einzelne Büsche in Gärten
       var DICHT=HAUS|WEG|WASSER|FREI|OBEN|ROUTE, sn=0;
-      function baum(x, y, namen, gr){ var nm=namen[Math.floor(z()*namen.length)%namen.length]; dinge.push({x:x, y:y, svg:'<use href="#'+kennung+'-'+nm+'" transform="translate('+r(x)+' '+r(y)+') scale('+r(gr)+')"/>'}); sn++; }
-      var zeile=0; for(var y=52;y<282;y+=4.1){ zeile++; for(var x=16+(zeile%2)*2.4;x<318;x+=4.8){ var bx=x+(z()-.5)*2.6, by=y+(z()-.5)*2; if(!imLand(bx, by, 3)) continue;
+      function baum(x, y, namen, gr){ var nm=namen[Math.floor(z()*namen.length)%namen.length]; dinge.push({x:x, y:y, svg:'<use href="#'+kennung+'-'+nm+'" transform="translate('+r(x)+' '+r(y)+') scale('+r(gr*G)+')"/>'}); sn++; }
+      var zeile=0; for(var y=Y0;y<Y1;y+=4.1*G){ zeile++; for(var x=X0+(zeile%2)*2.4*G;x<X1;x+=4.8*G){ var bx=x+(z()-.5)*2.6, by=y+(z()-.5)*2; if(!imLand(bx, by, 3)) continue;
         if(raster.ist(bx, by, WALD)){ if(raster.zahl(bx, by-.5, 1.3, DICHT)>.02) continue; baum(bx, by, W.baeume, .8+z()*.35); }
         else if(raster.ist(bx, by, GRUEN)){ if(z()<.2 && raster.zahl(bx, by-.5, 1.8, DICHT)<.02) baum(bx, by, z()<.6 ? W.baeume : W.buesche, .75+z()*.35); }
         else if(z()<.17 && raster.zahl(bx, by-.5, 1.9, DICHT)<.02) baum(bx, by, z()<.35 ? W.baeume : W.buesche, .62+z()*.35); } }
@@ -365,34 +408,44 @@
     // Der Weg: heller Pfad mit Rand, darauf die Spuren; gepunktet der Heimweg
     var wd2=linie(L.weg);
     if(L.heim) out+='<path class="sk-heimweg" d="'+linie(L.heim)+'" fill="none" stroke="'+(sw ? '#fff' : W.wegFarbe)+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="'+linie(L.heim)+'" fill="none" stroke="'+ink+'" stroke-width="1" stroke-dasharray=".1 2.7" stroke-linecap="round"/>';
-    out+='<path d="'+wd2+'" fill="none" stroke="'+(sw ? ink : W.wegRand)+'" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"'+(W.wegStrich ? ' stroke-dasharray="'+W.wegStrich+'" stroke-linecap="butt"' : ' opacity=".9"')+'/><path class="sk-weg" d="'+wd2+'" fill="none" stroke="'+(sw ? '#fff' : W.wegFarbe)+'" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>';
+    out+='<path d="'+wd2+'" fill="none" stroke="'+(sw ? ink : W.wegRand)+'" stroke-width="'+r(5.4*G)+'" stroke-linecap="round" stroke-linejoin="round"'+(W.wegStrich ? ' stroke-dasharray="'+W.wegStrich+'" stroke-linecap="butt"' : ' opacity=".9"')+'/><path class="sk-weg" d="'+wd2+'" fill="none" stroke="'+(sw ? '#fff' : W.wegFarbe)+'" stroke-width="'+r(4.3*G)+'" stroke-linecap="round" stroke-linejoin="round"/>';
     var spur=Welten.SPUR[W.spur]||Welten.SPUR.stiefel, spurName={huf:'pp-huf', stiefel:'pp-fuss-spur', dino:'pp-rund-spur'}[W.spur]||'pp-spur', sp='';
-    teilen(L.weg, W.spurAbstand/2).forEach(function(p, i, A){ if(i%2===0 || i>=A.length-1) return; var q=A[i+1]||A[i], v=A[i-1], ww=Math.atan2(q[1]-v[1], q[0]-v[0]), nr=(i-1)/2, seite=nr%2 ? .85 : -.85; if(L.stationen.some(function(t){ return abst(t, p)<2.4; })) return;
-      sp+='<g class="'+spurName+'" transform="translate('+r(p[0]-Math.sin(ww)*seite)+' '+r(p[1]+Math.cos(ww)*seite)+') rotate('+r1(ww/RAD)+') scale(.88)">'+spur(sw ? ink : W.spurFarben[nr%W.spurFarben.length])+'</g>';
-      if(o.nebenspur && nr%4===1){ var nb=[p[0]-Math.sin(ww)*4.4, p[1]+Math.cos(ww)*4.4]; sp+='<g class="pp-pfote" transform="translate('+r(nb[0])+' '+r(nb[1])+') rotate('+r1(ww/RAD+90)+') scale(.021) translate(-100 -110)" fill="'+ink+'" opacity=".8">'+o.nebenspur+'</g>'; } });
+    teilen(L.weg, W.spurAbstand*G/2).forEach(function(p, i, A){ if(i%2===0 || i>=A.length-1) return; var q=A[i+1]||A[i], v=A[i-1], ww=Math.atan2(q[1]-v[1], q[0]-v[0]), nr=(i-1)/2, seite=(nr%2 ? .85 : -.85)*G; if(L.stationen.some(function(t){ return abst(t, p)<2.4*G; })) return;
+      sp+='<g class="'+spurName+'" transform="translate('+r(p[0]-Math.sin(ww)*seite)+' '+r(p[1]+Math.cos(ww)*seite)+') rotate('+r1(ww/RAD)+') scale('+r(.88*G)+')">'+spur(sw ? ink : W.spurFarben[nr%W.spurFarben.length])+'</g>';
+      if(o.nebenspur && nr%4===1){ var nb=[p[0]-Math.sin(ww)*4.4*G, p[1]+Math.cos(ww)*4.4*G]; sp+='<g class="pp-pfote" transform="translate('+r(nb[0])+' '+r(nb[1])+') rotate('+r1(ww/RAD+90)+') scale(.021) translate(-100 -110)" fill="'+ink+'" opacity=".8">'+o.nebenspur+'</g>'; } });
     out+=sp;
 
     // Straßennamen und Namen der Orte
-    if(u && o.strassen!==false) out+='<g class="sk-strassen">'+namenSetzen(u, k)+'</g>'+dinge.filter(function(d){ return d.ortName; }).map(function(d){ var p=d.ortName, bb=p.n.length*2.9*.47, x=klemm(p.p[0], 24+bb/2, 306-bb/2), y=p.p[1]+6.6; for(var q=x-bb/2;q<x+bb/2;q+=2) if(raster.ist(q, y-1, OBEN) || k.schilder.some(function(b){ return Math.abs(b[0]-q)<2 && Math.abs(b[1]-(y-1))<2.6; })) return ''; for(q=x-bb/2;q<x+bb/2;q+=2) k.schilder.push([q, y-1]); return '<text class="sk-ortname" x="'+r(x)+'" y="'+r(y)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="2.9" fill="'+ink+'" stroke="'+(sw ? '#fff' : W.strasse)+'" stroke-width="1" stroke-linejoin="round" paint-order="stroke">'+esc(p.n)+'</text>'; }).join('');
+    if(u && o.strassen!==false) out+='<g class="sk-strassen">'+namenSetzen(u, k)+'</g>'+dinge.filter(function(d){ return d.ortName; }).map(function(d){ var p=d.ortName, bb=p.n.length*2.9*.47, x=klemm(p.p[0], X0+8+bb/2, X1-12-bb/2), y=p.p[1]+2.5+4.1*G; for(var q=x-bb/2;q<x+bb/2;q+=2) if(raster.ist(q, y-1, OBEN) || k.schilder.some(function(b){ return Math.abs(b[0]-q)<2 && Math.abs(b[1]-(y-1))<2.6; })) return ''; for(q=x-bb/2;q<x+bb/2;q+=2) k.schilder.push([q, y-1]); return '<text class="sk-ortname" x="'+r(x)+'" y="'+r(y)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="2.9" fill="'+ink+'" stroke="'+(sw ? '#fff' : W.strasse)+'" stroke-width="1" stroke-linejoin="round" paint-order="stroke">'+esc(p.n)+'</text>'; }).join('');
 
     // Begleiter der Geschichte dort, wo Platz ist
-    (o.begleiter||[]).slice(0, 3).forEach(function(f, nr){ var hb=f.b*.5, hh=f.h*.5, R=Math.max(hb, hh)*.92, best=null; for(var y=62+f.h;y<270;y+=4) for(var x=34;x<298;x+=4){ var cy=y-hh; if(!imLand(x, cy, R*.75) || !imLand(x, y, 4)) continue; if(raster.zahl(x, cy, R+1.5, OBEN|ROUTE)>.001) continue; var ko=raster.zahl(x, cy, R, HAUS)*2.2+raster.zahl(x, cy, R, WEG)*1.1+raster.zahl(x, cy, R, FREI)*.1; if(ko>.75) continue; if(!best || ko<best.k) best={k:ko, x:x, y:y}; }
-      if(!best) return; raster.kreis(best.x, best.y-hh, R+8, OBEN); out+='<g class="sk-begleiter">'+(sw ? '' : '<ellipse cx="'+best.x+'" cy="'+(best.y-hh)+'" rx="'+r(hb*1.08)+'" ry="'+r(hh*1.06)+'" fill="'+W.land+'" opacity=".62"/>')+figurSvg(f, best.x-hb, best.y-f.h, f.b, f.h, sw)+'</g>'; });
+    k.dabei=[]; (o.begleiter||[]).slice(0, 3).forEach(function(f, nr){ var hb=f.b*.5, hh=f.h*.5, R=Math.max(hb, hh)*.92, best=null, gute=[]; for(var y=Y0+10+f.h;y<Y1-12;y+=4) for(var x=X0+18;x<X1-20;x+=4){ var cy=y-hh; if(!imLand(x, cy, R*.75) || !imLand(x, y, 4)) continue; if(raster.zahl(x, cy, R+1.5, OBEN|ROUTE)>.001) continue; var ko=raster.zahl(x, cy, R, HAUS)*2.2+raster.zahl(x, cy, R, WEG)*1.1+raster.zahl(x, cy, R, FREI)*.1; if(ko>.75) continue; var q={k:ko, x:x, y:y}; if(teil && L.weg.every(function(w){ return abst(w, [x, cy])>R+14; })) gute.push(q); if(!best || ko<best.k) best=q; }
+      if(gute.length){ var min=Math.min.apply(null, gute.map(function(q){ return q.k; })); gute=gute.filter(function(q){ return q.k<=min+.1; }); best=gute[Math.floor(z()*gute.length)]; }   // Suchspiel: jedes Mal woanders versteckt
+      if(!best) return; k.dabei.push(f); raster.kreis(best.x, best.y-hh, R+8, OBEN); out+='<g class="sk-begleiter">'+(sw ? '' : '<ellipse cx="'+best.x+'" cy="'+(best.y-hh)+'" rx="'+r(hb*1.08)+'" ry="'+r(hh*1.06)+'" fill="'+W.land+'" opacity=".62"/>')+figurSvg(f, best.x-hb, best.y-f.h, f.b, f.h, sw)+'</g>'; });
 
     // Ziel mit Kreuz, Start mit Fahne, dann die Stationen
     var zl=L.stationen[n-1];
     if(o.kreuz!==false) out+='<g class="sk-kreuz" transform="translate('+r(zl[0])+' '+r(zl[1])+')" fill="none" stroke-linecap="round"><path d="M-4.8 -4.3 C-1.5 -1.5 2 1.5 5 4.6 M4.9 -4.7 C1.5 -1.5 -1.8 1.8 -4.7 4.6" stroke="#fff" stroke-width="4"/><path d="M-4.8 -4.3 C-1.5 -1.5 2 1.5 5 4.6 M4.9 -4.7 C1.5 -1.5 -1.8 1.8 -4.7 4.6" stroke="'+(sw ? ink : '#E23A3F')+'" stroke-width="2.5"/></g>';
-    else out+='<circle cx="'+r(zl[0])+'" cy="'+r(zl[1])+'" r="2.3" fill="'+F(W.akzent)+'" stroke="'+ink+'" stroke-width=".5"/>';
+    else out+='<circle cx="'+r(zl[0])+'" cy="'+r(zl[1])+'" r="'+r(2.3*G)+'" fill="'+F(W.akzent)+'" stroke="'+ink+'" stroke-width=".5"/>';
     L.stationen.forEach(function(p, i){ if(i && i<n-1) out+='<circle cx="'+r(p[0])+'" cy="'+r(p[1])+'" r="2.1" fill="'+F(W.akzent)+'" stroke="'+(sw ? ink : '#fff')+'" stroke-width=".7"/>'; });
-    out+='<g class="sk-start" transform="translate('+r(heim[0])+' '+r(heim[1])+')"><circle r="3.3" fill="'+(sw ? '#fff' : '#FFF8E4')+'" stroke="'+ink+'" stroke-width=".55"/><path d="M-1.9 .1 L0 -1.8 L1.9 .1 M-1.3 -.2 V1.7 H1.3 V-.2" fill="none" stroke="'+F(W.akzent)+'" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/></g>';
-    L.stationen.map(function(p, i){ return i; }).sort(function(a, b){ return ort[a][1]-ort[b][1]; }).forEach(function(i){ out+=blase(i, L.stationen, ort[i], o.stationen[i], k); });
+    if(teil && L.nr>1) out+='<circle cx="'+r(heim[0])+'" cy="'+r(heim[1])+'" r="'+r(2.3*G)+'" fill="'+F(W.akzent)+'" stroke="'+(sw ? ink : '#fff')+'" stroke-width=".8"/>';
+    else out+='<g class="sk-start" transform="translate('+r(heim[0])+' '+r(heim[1])+')"><circle r="3.3" fill="'+(sw ? '#fff' : '#FFF8E4')+'" stroke="'+ink+'" stroke-width=".55"/><path d="M-1.9 .1 L0 -1.8 L1.9 .1 M-1.3 -.2 V1.7 H1.3 V-.2" fill="none" stroke="'+F(W.akzent)+'" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    if(G!==1) out+='<g transform="scale('+G+')">';
+    var klein=L.stationen.map(kleiner), ortK=ort.map(kleiner); L.stationen.map(function(p, i){ return i; }).sort(function(a, b){ return ort[a][1]-ort[b][1]; }).forEach(function(i){ out+=blase(i, klein, ortK[i], o.stationen[i], k); });
+    if(G!==1) out+='</g>';
 
-    if(W.vorn) out+=hell(W.vorn(k));
+    if(W.vorn && !teil) out+=hell(W.vorn(k));
 
     // Papier darüber: Flecken, Falten, dunkle Ränder
-    if(!sw) out+='<image class="sk-papier" href="pergament/papier.webp" width="'+B+'" height="'+H+'" preserveAspectRatio="none" opacity="'+(W.papier||.9)+'"/>';
+    if(!sw && teil) out+='<g transform="translate('+B+' 0) rotate(90)"><image class="sk-papier" href="pergament/papier.webp" width="'+H+'" height="'+B+'" preserveAspectRatio="none" opacity="'+(W.papier||.9)+'"/></g>';
+    else if(!sw) out+='<image class="sk-papier" href="pergament/papier.webp" width="'+B+'" height="'+H+'" preserveAspectRatio="none" opacity="'+(W.papier||.9)+'"/>';
 
     // Rahmen und Schilder
+    if(teil){
+      out+='<g transform="scale(.7071)">'+W.rahmen(297, 420, F, ink)+'</g>'+(o.schmuck ? o.schmuck(k, L, u) : '');
+      if(u) out+='<text class="sk-quelle" x="105" y="286.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="2.4" fill="'+ink+'" stroke="'+(sw ? '#fff' : W.grund)+'" stroke-width=".7" paint-order="stroke">Kartendaten © OpenStreetMap-Mitwirkende · OpenMapTiles · schatzweg.de</text>';
+      return {svg:'<svg class="sk-karte" viewBox="0 0 '+B+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(o.titel||'Wegkarte')+'"><defs>'+defs+'</defs>'+out+'</svg>', art:'route', umgebung:!!u, haeuser:u ? dinge.length : 0};
+    }
     out+=W.rahmen(B, H, F, ink)+titel(o, k);
     var li=liste(o, k, L); out+=li.svg;
     out+=kompass(359, 38, 13.5, L.nord, k);   // ohne Route nur Schmuck, ohne Himmelsrichtungen
@@ -431,6 +484,6 @@
     return '<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schatzkarte mit Insel, Weg und X"><defs><radialGradient id="'+id+'-g" cx=".45" cy=".45" r=".8"><stop offset="0" stop-color="'+F(W.grund)+'"/><stop offset="1" stop-color="'+F(W.grund2)+'"/></radialGradient>'+(sw ? '' : '<pattern id="'+id+'-a" width="96" height="96" patternUnits="userSpaceOnUse"><image href="'+(o.pfad||'')+'pergament/aquarell.webp" width="96.2" height="96.2" preserveAspectRatio="none"/></pattern>')+'</defs>'+out+'</svg>';
   }
 
-  var API={schatzinsel:schatzinsel, band:band, rolle:rolle, poly:poly, svg:svg, ausschnitt:ausschnitt, lage:lage, B:B, H:H, FELD:FELD};
+  var API={etappe:etappe, kompass:kompass, umbrechen:umbrechen, streifen:streifen, figurSvg:figurSvg, ortZeichen:ortZeichen, esc:esc, SCHRIFT:SCHRIFT, ZAHL:ZAHL, schatzinsel:schatzinsel, band:band, rolle:rolle, poly:poly, svg:svg, ausschnitt:ausschnitt, lage:lage, B:B, H:H, FELD:FELD};
   if(typeof module!=='undefined' && module.exports) module.exports=API; else wurzel.SchatzKarte=API;
 })(this);

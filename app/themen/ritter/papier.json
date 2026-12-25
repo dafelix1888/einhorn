@@ -33,6 +33,21 @@
   "--flamme": "#F97316"
  },
  "karte": {
+  "wege": {"schritt": "Ritter-Schritte", "sagt": "Dodo ruft:", "saetze": [
+   "Steigt auf eure Pferde und reitet los: hopp, hopp, hopp!",
+   "Schilde hoch! Ritter gehen dicht hintereinander.",
+   "Wer sieht unterwegs etwas Rotes? Rot wie Feuer!",
+   "Flügel hoch! Flattert so wie ich.",
+   "Schleicht wie eine Katze auf weichen Pfoten. Psst!",
+   "Rücken gerade! So gehen Ritter zum letzten Ort."
+  ], "suche": [
+   {"datei": "themen/ritter/figuren/rupert.webp", "b": 23, "h": 23, "wen": "den Raben"},
+   {"datei": "themen/ritter/karte/topf.webp", "b": 20, "h": 18, "wen": "den Kochtopf"},
+   {"datei": "themen/ritter/figuren/rupert.webp", "b": 23, "h": 23, "wen": "den Raben"},
+   {"datei": "themen/ritter/karte/topf.webp", "b": 20, "h": 18, "wen": "den Kochtopf"},
+   {"datei": "themen/ritter/figuren/rupert.webp", "b": 23, "h": 23, "wen": "den Raben"},
+   {"datei": "themen/ritter/figuren/katze.webp", "b": 23, "h": 23, "wen": "die Burg-Katze"}
+  ]},
   "name": "Schatzkarte",
   "titel": "Dodos Schatzkarte",
   "unter": "Reitet den Hufspuren nach, von Station zu Station.",

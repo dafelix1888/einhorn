@@ -14,6 +14,8 @@
 //                                              {a:…, c:…} = draußen und drinnen, {farbe:…, sw:…} = je Druckart
 //   Schatzkarte: gezeichnet von schatzkarte-kern.js (Welt, Umgebung, Stationen), A3 quer. opt.karteFormat 'a4' | 'a3' | '2a4',
 //   opt.umgebung (Antwort des Karten-Workers, /umgebung), opt.strassen (Straßennamen), opt.fuer („Emmas 6. Geburtstag“). {teil:'karte'}: nur die Karte.
+//   Wegkarten (UNICORN-438): je Station eine Karte mit dem Weg zur nächsten, wegkarte-kern.js, Texte in papier.json „karte.wege“. opt.wegeFormat 'a5' | 'a4'.
+//   {teil:'wege'}: nur sie. Ohne Route, drinnen und für den Druckpartner gibt es keine.
 // Alle Maße in Millimetern auf A4. Bilder sind SVG mit festen Farben (papier.json „farben“): So steht jedes Blatt für
 // sich und lässt sich ohne Verlust größer oder kleiner drucken (A3, A5, A6 haben dieselbe Seitenform, „partner“).
 // Stil: .pp-… in papier.html. Läuft im Browser (window.PapierKern) und in Node (tests/papier.test.cjs).
@@ -21,6 +23,7 @@
   'use strict';
   var SchatzKarte=typeof module!=='undefined' && module.exports ? require('./schatzkarte-kern.js') : wurzel.SchatzKarte;
   var Welten=typeof module!=='undefined' && module.exports ? require('./schatzkarte-welten.js') : wurzel.SchatzWelten;
+  var Wk=typeof module!=='undefined' && module.exports ? require('./wegkarte-kern.js') : wurzel.WegKarte;
   var INK='#241A3D', LEISE='#5A5073', LINIE='#B9B2CC';
   var SCHRIFT="'Baloo 2','Trebuchet MS','Avenir Next',Arial,sans-serif";
   var A4={b:210, h:297}, ANMALEN=0.74;   // Anteil Weiß in den Bildern zum Anmalen
@@ -182,13 +185,14 @@
     var innen=rahmen(k, 210, 297)+'<div class="pp-rand"><header class="pp-kopf"><div class="pp-bild">'+bild(o.ps.bild, k)+'</div><div class="pp-nr">'+(o.nr==null ? STERN : esc(o.nr))+'</div><div class="pp-kopf-t"><h2>'+esc(o.titel)+'</h2>'+
       (o.wo ? '<p class="pp-wo">'+esc(o.wo)+'</p>' : '')+'</div></header>'+
       '<div class="pp-inhalt">'+szene(k, (o.nr||3)-1)+bereit+(o.ps.ablauf||[]).map(function(b){ return block(b, k); }).join('')+'</div>'+
-      (o.weg && o.weg.length ? '<div class="pp-weg">'+o.weg.map(function(w, i){ return vorlesen('vorlesen', i ? (w.wer||k.figur)+' sagt' : 'Auf dem Weg zu Station '+o.wegZu+' sagt '+(w.wer||k.figur), w.text, k, w.wer); }).join('')+'</div>' : '')+fuss(k, o.fuss)+'</div>';
+      (k.wegkarte || (o.weg && o.weg.length) ? '<div class="pp-weg">'+(o.weg||[]).map(function(w, i){ return vorlesen('vorlesen', i ? (w.wer||k.figur)+' sagt' : 'Auf dem Weg zu Station '+o.wegZu+' sagt '+(w.wer||k.figur), w.text, k, w.wer); }).join('')+
+        (k.wegkarte ? '<p class="pp-wegkarte">Jetzt bekommen die Kinder <b>Wegkarte '+k.wegkarte+'</b>. Sie zeigt den Weg zu Station '+(k.wegkarte+1)+'.</p>' : '')+'</div>' : '')+fuss(k, o.fuss)+'</div>';
     return {teil:'stationen', quer:false, format:k.partner?'A5':'A4', html:blatt('stationen', 'A4', 'A5', k.partner ? '<div class="pp-skala">'+innen+'</div>' : innen, {klasse:(k.partner?'a5 ':'')+'pp-karte', name:o.fuss, stil:stil(k, ton(o.ps, k.papier))})};
   }
   function stationen(k){
     var S=k.tour.stationen||[], PS=k.papier.stationen||[], n=S.length, out=[];
     S.forEach(function(st, i){
-      var ps=PS[i]||{}, kk=Object.assign({}, k, {st:st}), next=PS[i+1], nst=S[i+1];
+      var ps=PS[i]||{}, kk=Object.assign({}, k, {st:st, wegkarte:i<n-1 && mitWegen(k) ? i+1 : 0}), next=PS[i+1], nst=S[i+1];
       out.push(stationsKarte(kk, {ps:ps, nr:i+1, fuss:'Station '+(i+1)+' von '+n,
         titel:T(ps.titel||'@title', k, st), wo:T(ps.wo, k, st),
         weg:next && next.weg!==false ? (Array.isArray(next.weg) ? next.weg : [{text:next.weg||'@seek'}]).map(function(w){ return {wer:w.wer, text:T(w.text, k, nst)}; }).filter(function(w){ return w.text; }) : [], wegZu:i+2}));
@@ -264,7 +268,7 @@
     }).join('');
     var innen=rahmen(k, 210, 297)+'<div class="pp-rand"><header class="pp-kopf"><div class="pp-bild pp-figur">'+hauptfigur(k)+'</div><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div></header>'+
       '<div class="pp-inhalt pp-erw"><p class="pp-gesch">'+esc(e.geschichte||'')+'</p>'+
-      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul><h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})))+'</h3><ol>'+li(e.vorher)+'</ol></div>'+
+      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul><h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})))+'</h3><ol>'+li((e.vorher||[]).concat(mitWegen(k) ? ['Die Wegkarten auseinanderschneiden. Karte 1 kommt zu Station 1, Karte 2 zu Station 2 und so weiter.'] : []))+'</ol></div>'+
       '<div><h3>'+esc(e.amTagTitel||'So läuft es')+'</h3><ul>'+li(e.amTag)+'</ul></div></div>'+
       '<h3>'+esc(e.blick||'Die Stationen')+'</h3><table class="pp-tab"><thead><tr><th scope="col">Station</th><th scope="col">Wo</th><th scope="col">Karten und Blätter</th><th scope="col">'+esc(e.spalteTeile||'Bögen')+'</th><th scope="col">Lösung</th></tr></thead><tbody>'+reihen+'</tbody></table></div>'+
       fuss(k, e.titel)+'</div>';
@@ -310,6 +314,24 @@
       });
     }
     return [Object.assign({teil:'schatzkarte', quer:true, format:'A4', html:blatt('schatzkarte', 'A4', 'A3', '<div class="pp-dreh">'+voll(w.svg)+'</div>', {klasse:'quer', name:ka.titel})}, mehr)];
+  }
+
+  // ---------- Wegkarten (UNICORN-438): an jeder Station eine neue Karte mit dem Weg zur nächsten, gezeichnet in wegkarte-kern.js ----------
+  // Nur draußen und mit Route. Texte in papier.json „karte.wege“: {schritt, sagt, saetze: [je Weg einer], suche: [je Weg ein verstecktes Ding {datei, b, h, wen}]}
+  function mitWegen(k){ var w=(k.papier.karte||{}).wege, n=(k.tour.stationen||[]).length; return !!(w && k.ort!=='c' && !k.partner && k.plan && Wk && Wk.moeglich(k.plan, n)); }
+  // Formate: 'a5' (zwei Karten je Blatt A4, dazwischen schneiden) oder 'a4' (eine je Blatt)
+  function wegkarten(k){
+    if(!mitWegen(k)) return [];
+    var w=k.papier.karte.wege, d=kartenDaten(k), n=(k.tour.stationen||[]).length, l=[], out=[], i;
+    for(i=0;i<n-1;i++){ var x=Wk.svg(Object.assign({}, d, {n:n, i:i, kennung:'wk'+(i+1), schritt:w.schritt, sagt:w.sagt, satz:(w.saetze||[])[i]||'', begleiter:w.suche && w.suche[i] ? [w.suche[i]] : []})); if(x) l.push(x); }
+    function mehr(x){ return {art:'route', umgebung:x.umgebung, karten:x}; }
+    if(k.wegeFormat==='a4') return l.map(function(x){ return Object.assign({teil:'wege', quer:false, format:'A4', html:blatt('wege', 'A4', 'A4', x.svg.replace('<svg class="sk-karte"', '<svg class="pp-voll sk-karte"'), {name:'Wegkarte '+x.nr})}, mehr([x])); });
+    for(i=0;i<l.length;i+=2){
+      var paar=l.slice(i, i+2), innen=paar.map(function(x, j){ return x.svg.replace('<svg ', '<svg x="'+(j ? 153.3 : 4.7)+'" y="6.7" width="139" height="196.6" '); }).join('');
+      out.push(Object.assign({teil:'wege', quer:true, format:'A4', html:blatt('wege', 'A4', 'A4', '<div class="pp-dreh"><svg class="pp-voll" viewBox="0 0 297 210" xmlns="http://www.w3.org/2000/svg">'+innen+
+        '<path d="M148.5 3 V207" stroke="'+LEISE+'" stroke-width=".4" stroke-dasharray="3 2"/><g transform="translate(145.1 3.2) scale(.28)">'+schere()+'</g></svg></div>', {klasse:'quer', name:'Wegkarte '+paar.map(function(x){ return x.nr; }).join(' und ')})}, mehr(paar)));
+    }
+    return out;
   }
 
   // ---------- Vorlagen für „Alles selbst machen“ (UNICORN-368) ----------
@@ -441,24 +463,26 @@
 
   // ---------- Alles zusammen ----------
   var STANDARD=['erwachsene', 'schatzkarte', 'stationen', 'bildkarten', 'boegen', 'malblatt'];
-  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt, sammeln:sammelBlaetter, zutaten:zutatenBlaetter};
+  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, wege:wegkarten, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt, sammeln:sammelBlaetter, zutaten:zutatenBlaetter};
   function teile(papier){
     var p=papier||{}, m=p.malblatt;
-    var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:(p.karte||{}).name||'Schatzkarte', stationen:'Stationskarten', bildkarten:'Bildkarten',
+    var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:(p.karte||{}).name||'Schatzkarte', wege:'Wegkarten', stationen:'Stationskarten', bildkarten:'Bildkarten',
       boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name, sammeln:(p.sammeln||{}).name, zutaten:(p.zutaten||{}).name};
-    return (p.teile||STANDARD).filter(function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln) && (id!=='zutaten' || p.zutaten); })
+    return (p.teile||STANDARD).reduce(function(l, id){ return l.concat(id==='schatzkarte' && (p.karte||{}).wege ? [id, 'wege'] : [id]); }, []).filter(   // Wegkarten gehören zur Schatzkarte
+      function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln) && (id!=='zutaten' || p.zutaten); })
       .map(function(id){ return {id:id, name:name[id]||id}; });
   }
   function blaetter(tour, papier, opt){
     opt=opt||{};
-    var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}, thema:opt.thema||tour.id||'', umgebung:opt.umgebung||null, strassen:!!opt.strassen, fuer:opt.fuer||'', karteFormat:opt.karteFormat||''};
+    var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}, thema:opt.thema||tour.id||'', umgebung:opt.umgebung||null, strassen:!!opt.strassen, fuer:opt.fuer||'', karteFormat:opt.karteFormat||'', wegeFormat:opt.wegeFormat||'a5'};
     if(opt.teil==='karte') return schatzkarte(k);
+    if(opt.teil==='wege') return wegkarten(k);
     if(opt.teil==='selbst') return ((papier.selbst||{}).blaetter||[]).map(function(v){ return vorlageBlatt(v, k); }).concat(selbstWieder(papier).reduce(function(l, id){ return l.concat(BAU[id](k)); }, []));   // „Zum Selbermachen“ (UNICORN-368), dazu Teile aus „selbst.wieder“, sonst Bögen, wo es sie gibt (UNICORN-369, UNICORN-370)
     return teile(papier).reduce(function(l, t){ return l.concat(BAU[t.id](k)); }, []);
   }
   // Gedruckter Text eines Blatts, ohne Auszeichnung (für die Prüfung: kein Tablet-Wort auf Papier)
   function klartext(html){ return String(html).replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
 
-  var PK={ blaetter:blaetter, teile:teile, selbstTeile:selbstTeile, text:text, klartext:klartext, bild:bild, kartenDaten:kartenDaten, A4:A4 };
+  var PK={ blaetter:blaetter, teile:teile, selbstTeile:selbstTeile, text:text, klartext:klartext, bild:bild, kartenDaten:kartenDaten, mitWegen:mitWegen, A4:A4 };
   if(typeof module!=='undefined' && module.exports) module.exports=PK; else wurzel.PapierKern=PK;
 })(this);

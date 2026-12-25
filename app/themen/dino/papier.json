@@ -30,6 +30,21 @@
   "--ink": "#1F2937"
  },
  "karte": {
+  "wege": {"schritt": "Riesen-Schritte", "sagt": "Professorin Knochenfeld ruft:", "saetze": [
+   "Große Füße, große Schritte! Lauft wie ein riesiger Dino.",
+   "Augen auf den Boden! Wer findet einen Stein, der aussieht wie ein Zahn?",
+   "Arme weit auseinander! Fliegt wie die Flugsaurier.",
+   "Stampft, bis der Boden wackelt: bumm, bumm, bumm!",
+   "Schleicht wie durch den Dschungel. Kein Zweig darf knacken!",
+   "Lauft als Herde: die Kleinen in der Mitte, die Großen außen."
+  ], "suche": [
+   {"datei": "themen/dino/karte/fips.webp", "b": 22, "h": 21.5, "wen": "den kleinen Dino"},
+   {"datei": "themen/dino/karte/rumms.webp", "b": 26, "h": 23.9, "wen": "den großen Dino"},
+   {"datei": "themen/dino/karte/flatter.webp", "b": 26, "h": 20.7, "wen": "den Flugsaurier"},
+   {"datei": "themen/dino/karte/fips.webp", "b": 22, "h": 21.5, "wen": "den kleinen Dino"},
+   {"datei": "themen/dino/karte/rumms.webp", "b": 26, "h": 23.9, "wen": "den großen Dino"},
+   {"datei": "themen/dino/karte/flatter.webp", "b": 26, "h": 20.7, "wen": "den Flugsaurier"}
+  ]},
   "name": "Schatzkarte",
   "titel": "Knochenfelds Schatzkarte",
   "unter": "Folgt den Riesen-Spuren von Station zu Station.",

@@ -115,6 +115,7 @@
 .pp-karte .pp-bereit{border-style:dashed;border-left-style:solid;border-left-color:var(--pp-akzent)}
 .pp-karte .pp-weg{border-top:.4mm dashed var(--pp-akzent)}
 .pp-karte .pp-weg .pp-vor{margin-top:2.4mm}
+.pp-wegkarte{margin:2.4mm 0 0;padding:1.2mm 3.4mm 1.3mm;border:.35mm solid var(--pp-akzent,#B9B2CC);border-radius:2.5mm;background:#fff;font-size:10.5pt;line-height:1.3;text-align:center}
 .pp-karte .pp-fuss{margin-top:2.4mm;padding:1.2mm 3.5mm 0;border-top:0;color:#6A6256}
 .pp-karte.eng .pp-kopf{padding-bottom:1.6mm}
 .pp-karte.eng .pp-kopf .pp-bild{width:20mm;height:20mm}
@@ -209,8 +210,20 @@
     <p class="leise pp-umg" id="pp-umg" role="status" hidden></p>
     <button type="button" class="textknopf" id="pp-umg-nochmal" hidden>Noch einmal versuchen</button>
     <div id="pp-karte-wahl" hidden>
+      <div id="pp-art-wahl" hidden>
+        <p class="pp-frage" id="pp-frage-art">Welche Karte?</p>
+        <div class="pp-wahl" role="group" aria-labelledby="pp-frage-art">
+          <button type="button" class="knopf leer klein" data-art="ganz" aria-pressed="false">Ganze Route</button>
+          <button type="button" class="knopf leer klein" data-art="wege" aria-pressed="false">Je Station eine</button>
+        </div>
+        <p class="leise pp-satz" id="pp-art"></p>
+      </div>
       <p class="pp-frage" id="pp-frage-groesse">Wie groß?</p>
-      <div class="pp-wahl" role="group" aria-labelledby="pp-frage-groesse">
+      <div class="pp-wahl" id="pp-wahl-wege" role="group" aria-labelledby="pp-frage-groesse" hidden>
+        <button type="button" class="knopf leer klein" data-wegmass="a5" aria-pressed="false">Zwei je Blatt</button>
+        <button type="button" class="knopf leer klein" data-wegmass="a4" aria-pressed="false">Eine je Blatt</button>
+      </div>
+      <div class="pp-wahl" id="pp-wahl-ganz" role="group" aria-labelledby="pp-frage-groesse">
         <button type="button" class="knopf leer klein" data-groesse="a3" aria-pressed="false">A3</button>
         <button type="button" class="knopf leer klein" data-groesse="2a4" aria-pressed="false">Zwei Blätter A4</button>
         <button type="button" class="knopf leer klein" data-groesse="a4" aria-pressed="false">Ein Blatt A4</button>
@@ -245,6 +258,7 @@
 <script src="zum-drucken.js"></script>
 <script src="schatzkarte-welten.js"></script>
 <script src="schatzkarte-kern.js"></script>
+<script src="wegkarte-kern.js"></script>
 <script src="umgebung.js"></script>
 <script src="karte-pdf.js"></script>
 <script src="papier-kern.js"></script>
@@ -273,7 +287,10 @@
   var sw=(function(){ var w=q.get('druck'), g=gemerkt().druck; return w==='sw' ? true : w==='farbe' ? false : g==='sw'; })();
   // Schatzkarte: Größe und Straßennamen, gemerkt wie Ort und Druckart
   var groesse=(function(){ var w=q.get('groesse')||gemerkt().groesse; return /^(a3|2a4|a4)$/.test(w) ? w : 'a3'; })(), namen=gemerkt().namen!=='ohne';
-  function wahlMerken(){ merken({ort:ort, druck:sw ? 'sw' : 'farbe', groesse:groesse, namen:namen ? 'mit' : 'ohne'}); }
+  // Wegkarten (UNICORN-438): je Station eine Karte mit dem Weg zur nächsten, ?teil=karte&art=wege
+  var art=q.get('art')==='wege' ? 'wege' : 'ganz', wegmass=gemerkt().wegmass==='a4' ? 'a4' : 'a5';
+  function wegeAn(){ return nurKarte && art==='wege' && !!(papier && papier.karte && papier.karte.wege); }
+  function wahlMerken(){ merken({wegmass:wegmass, ort:ort, druck:sw ? 'sw' : 'farbe', groesse:groesse, namen:namen ? 'mit' : 'ohne'}); }
   // Umgebung der Route für die Schatzkarte: Häuser, Straßen, Wasser und Wald über den Karten-Worker. Ohne sie zeigt die Karte nur den Weg.
   function umgebungHolen(){
     var b=ort==='a' && plan && tour && papier && papier.karte ? SchatzKarte.ausschnitt(plan, (tour.stationen||[]).length) : null;
@@ -322,13 +339,13 @@
 
   function zahl(teil){ return blaetter.filter(function(b){ return b.teil===teil; }).length; }
   function zeichnen(){
-    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : nurKarte ? 'karte' : '', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : ''});
+    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : '', wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : ''});
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-druck]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-druck')==='sw')===sw ? 'true' : 'false'); });
     var da=papier.druckart||{};   // Satz je Thema (papier.json „druckart“), sonst wie beim Einhorn
     $('pp-druckart').textContent=sw ? (da.sw||'Bögen und Bildkarten kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht immer dabei.') : (da.farbe||'Die Farben sind gedruckt. Ihr schneidet nur noch aus.');
-    var karte=blaetter.filter(function(b){ return b.teil==='schatzkarte'; })[0], route=!!karte && karte.art==='route';
+    var karte=blaetter.filter(function(b){ return b.teil==='schatzkarte' || b.teil==='wege'; })[0], route=!!karte && karte.art==='route';
     var kn=(papier.karte||{}).name||'Schatzkarte';   // Name des Blatts mit dem Weg je Thema (Piraten: Seekarte, UNICORN-366)
     $('pp-route').textContent=ort==='c' ? 'Auf der '+kn+' tragt ihr eure Räume selbst ein.'
       : route ? 'Die '+kn+' zeigt eure Route mit den echten Häusern und Straßen.'
@@ -347,22 +364,31 @@
     umgZeigen(); passen();
   }
   // Nur die Schatzkarte: Größe, Straßennamen, Druckart. Die Seite im Druckfenster bekommt gleich das richtige Format.
+  function kopfZeigen(o){ document.title=o.name+': '+(tour.titel||'')+' · Schatzweg'; $('pp-titel').textContent=o.name; $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+o.kurz; }
   function karteZeigen(kn){
+    var wege=wegeAn(), leer=!blaetter.length;
+    kopfZeigen(wege ? {name:'Eure Wegkarten', kurz:'An jeder Station eine neue Karte. Sie zeigt den Kindern den Weg zur nächsten.'} : {name:(kn==='Stadtplan' ? 'Euer ' : 'Eure ')+kn, kurz:'Mit eurer Route, allen Stationen und der echten Gegend, zum Ausdrucken.'});
+    $('pp-art-wahl').hidden=!(papier.karte && papier.karte.wege); $('pp-wahl-wege').hidden=!wege; $('pp-wahl-ganz').hidden=wege;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-art]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-art')===(wege ? 'wege' : 'ganz') ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wegmass]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-wegmass')===wegmass ? 'true' : 'false'); });
+    $('pp-art').textContent=wege ? 'Karte 1 bekommen die Kinder an der Haustür. Jede weitere legt ihr zu ihrer Station.' : '';
+    if(wege) $('pp-route').textContent=!leer ? 'Aus eurer Route, mit den echten Häusern und Straßen.' : ort==='c' ? 'Wegkarten gibt es nur für draußen: Sie zeigen den Weg auf der Straße.' : 'Wegkarten entstehen aus eurer Route. Plant sie zuerst, dann sind die Karten fertig.';
+    $('pp-alles').parentNode.hidden=leer; $('pp-h-vorschau').hidden=leer;
     Array.prototype.forEach.call(document.querySelectorAll('[data-groesse]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-groesse')===groesse ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-namen]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-namen')==='mit')===namen ? 'true' : 'false'); });
-    $('pp-groesse').textContent={a3:'Braucht einen Drucker mit A3. Sonst das PDF im Copyshop drucken lassen.', '2a4':'Für jeden Drucker: zwei Blätter drucken, am Strich schneiden, zusammenkleben.', a4:'Dieselbe Karte, halb so groß.'}[groesse];
+    $('pp-groesse').textContent=wege ? {a5:'Handlich für Kinder. Drucken und in der Mitte durchschneiden.', a4:'Schön groß, sechs Blätter.'}[wegmass] : {a3:'Braucht einen Drucker mit A3. Sonst das PDF im Copyshop drucken lassen.', '2a4':'Für jeden Drucker: zwei Blätter drucken, am Strich schneiden, zusammenkleben.', a4:'Dieselbe Karte, halb so groß.'}[groesse];
     $('pp-druckart').textContent=sw ? 'Nur Umrisse, zum Ausmalen. Spart Farbe.' : 'Farbig auf Pergament.';
-    $('pp-alles').textContent=kn+' drucken'; $('pp-h-liste').hidden=true; $('pp-liste').hidden=true; $('pp-h-vorschau').textContent='So sieht sie aus';
-    $('pp-karte-wahl').hidden=false; $('pp-pdf-reihe').hidden=false;
+    $('pp-alles').textContent=(wege ? 'Wegkarten' : kn)+' drucken'; $('pp-h-liste').hidden=true; $('pp-liste').hidden=true; $('pp-h-vorschau').textContent=wege ? 'So sehen sie aus' : 'So sieht sie aus';
+    $('pp-karte-wahl').hidden=false; $('pp-pdf-reihe').hidden=leer;
     var s=$('pp-seite')||document.head.appendChild(Object.assign(document.createElement('style'), {id:'pp-seite'}));
-    s.textContent='@page{size:'+(groesse==='a3' ? 'A3 landscape' : 'A4')+';margin:0}';
+    s.textContent='@page{size:'+(!wege && groesse==='a3' ? 'A3 landscape' : 'A4')+';margin:0}';
   }
   function pdfSichern(){
-    var k=$('pp-pdf'), t=$('pp-pdf-text'), kn=(papier.karte||{}).name||'Schatzkarte'; if(k.disabled) return;
+    var k=$('pp-pdf'), t=$('pp-pdf-text'), wege=wegeAn(), kn=wege ? 'Wegkarten' : (papier.karte||{}).name||'Schatzkarte'; if(k.disabled) return;
     k.disabled=true; t.textContent='Das PDF wird gebaut. Einen Moment …';
     var S=Array.prototype.map.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ return b.querySelector('svg').outerHTML; });   // so wie in der Vorschau
-    var hoch=groesse==='2a4', b=hoch ? 210 : groesse==='a3' ? 420 : 297, h=hoch ? 297 : groesse==='a3' ? 297 : 210;
-    KartePdf.machen(S.map(function(s){ return {svg:s, b:b, h:h}; }), {titel:(papier.karte||{}).titel||kn}).then(function(f){ KartePdf.sichern(f, kn+'-'+({a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf'); t.textContent='Fertig. Das PDF ist gespeichert.'; },
+    var hoch=wege ? wegmass==='a4' : groesse==='2a4', a3=!wege && groesse==='a3', b=hoch ? 210 : a3 ? 420 : 297, h=hoch ? 297 : a3 ? 297 : 210;
+    KartePdf.machen(S.map(function(s){ return {svg:s, b:b, h:h}; }), {titel:wege ? kn : (papier.karte||{}).titel||kn}).then(function(f){ KartePdf.sichern(f, kn+'-'+(wege ? wegmass.toUpperCase() : {a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf'); t.textContent='Fertig. Das PDF ist gespeichert.'; },
       function(e){ if(window.Zustand && Zustand.melden) Zustand.melden(e, 'karte-pdf.js'); t.textContent='Das hat nicht geklappt. Tippt auf „'+kn+' drucken“ und dort auf „Als PDF sichern“.'; }).then(function(){ k.disabled=false; });
   }
 
@@ -380,6 +406,8 @@
     else if(t.hasAttribute('data-ort') && t.getAttribute('data-ort')!==ort){ ort=t.getAttribute('data-ort'); wahlMerken(); zeichnen(); umgebungHolen(); }
     else if(t.hasAttribute('data-druck') && (t.getAttribute('data-druck')==='sw')!==sw){ sw=!sw; wahlMerken(); zeichnen(); }
     else if(t.hasAttribute('data-groesse') && t.getAttribute('data-groesse')!==groesse){ groesse=t.getAttribute('data-groesse'); wahlMerken(); zeichnen(); }
+    else if(t.hasAttribute('data-wegmass') && t.getAttribute('data-wegmass')!==wegmass){ wegmass=t.getAttribute('data-wegmass'); wahlMerken(); zeichnen(); }
+    else if(t.hasAttribute('data-art') && t.getAttribute('data-art')!==art){ art=t.getAttribute('data-art'); zeichnen(); }
     else if(t.hasAttribute('data-namen') && (t.getAttribute('data-namen')==='mit')!==namen){ namen=!namen; wahlMerken(); zeichnen(); }
   });
 
@@ -400,8 +428,7 @@
         return;
       }
       z.innerHTML='';
-      var kopf=selbst ? papier.selbst : nurKarte ? {name:'Eure '+((papier.karte||{}).name||'Schatzkarte'), kurz:'Mit eurer Route, allen Stationen und der echten Gegend, zum Ausdrucken.'} : papier;
-      if(nurKarte && kopf.name==='Eure Stadtplan') kopf.name='Euer Stadtplan';
+      var kopf=selbst ? papier.selbst : papier;   // die Karten nennt karteZeigen()
       document.title=(kopf.name||'Schatzsuche auf Papier')+': '+(tour.titel||'')+' · Schatzweg';
       $('pp-titel').textContent=kopf.name||'Schatzsuche auf Papier';
       $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+(kopf.kurz||'');
