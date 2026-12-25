@@ -215,15 +215,22 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.party.einhorn':PARTY}); await p.goto(B+'spiel.html?thema=einhorn', {waitUntil:'domcontentloaded'}); await p.waitForTimeout(800);
   ok(/party\.html\?thema=einhorn/.test(await p.getAttribute('#erw-portal','href',{timeout:90000})), 'Spiel mit Party: „Zur Party“ → Party');
 
-  // 12) Abenteuer-Seite auf dem Handy (UNICORN-252): Knopfzeile mit und ohne Party sauber, Play-Knopf rund, kein Umbruch
-  for(const [name,daten] of [['ohne Party',{}],['mit Party',{'sj.party.einhorn':PARTY}]]){
-    const c=await b.newContext({viewport:{width:390,height:844}}); await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+  // 12) Abenteuer-Seite auf dem Handy (UNICORN-252, UNICORN-417): Knopfzeile mit und ohne Party sauber, kein Umbruch.
+  // Oben Hauptknopf gefüllt und „▶ Trailer ansehen“, ohne Scrollen bei 390 × 664; genau ein Knopf startet den Trailer, kein ▶ führt woanders hin.
+  const thx=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'..','app/themen/index.json'),'utf8')).themen;
+  for(const [name,daten,thId] of [['ohne Party',{},'einhorn'],['mit Party',{'sj.party.einhorn':PARTY},'einhorn'],['Piraten',{},'piraten'],['Dino',{},'dino'],['Ritter',{},'ritter']]){
+    const th=thx.find(x=>x.id===thId); if(!th || th.status!=='verfuegbar'){ continue; }
+    const c=await b.newContext({viewport:{width:390,height:664}}); await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
     await c.addInitScript(d=>{ if(sessionStorage.getItem('__init')) return; sessionStorage.setItem('__init','1'); localStorage.clear(); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); }, daten);
-    const q=await c.newPage(); await q.goto(B+'index.html#/abenteuer/einhorn'); await q.waitForSelector('.aktion .gross',{timeout:15000});
-    const m=await q.evaluate(()=>{ const g=document.querySelector('.aktion .gross').getBoundingClientRect(), z=document.querySelector('.aktion').getBoundingClientRect();
+    const q=await c.newPage(); await q.goto(B+'index.html#/abenteuer/'+thId); await q.waitForSelector('.aktion .voll',{timeout:15000});
+    const m=await q.evaluate(()=>{ const z=document.querySelector('.aktion').getBoundingClientRect(), H=innerHeight, sicht=e=>{ const r=e && e.getBoundingClientRect(); return !!r && r.top>=0 && r.bottom<=H; };
       const pl=[...document.querySelectorAll('.aktion .pille')].map(e=>{ const r=e.getBoundingClientRect(), lh=parseFloat(getComputedStyle(e).lineHeight)||parseFloat(getComputedStyle(e).fontSize)*1.4; return {h:r.height, zeilen:e.scrollHeight>e.clientHeight+1 || (r.height-2-parseFloat(getComputedStyle(e).paddingTop)-parseFloat(getComputedStyle(e).paddingBottom))>lh*1.5, rechts:r.right}; });
-      return {gb:g.width, gh:g.height, pl, rand:z.right, merken:!!document.querySelector('.aktion [data-merken]')}; });
-    ok(Math.abs(m.gb-m.gh)<1 && m.gb>=44, 'Abenteuer-Seite '+name+': Play-Knopf rund ('+Math.round(m.gb)+'×'+Math.round(m.gh)+')');
+      const haupt=document.querySelector('.aktion a.voll'), probe=document.querySelectorAll('#haupt #probe, #haupt [data-probe]');
+      const play=[...document.querySelectorAll('#haupt svg path[d="M7 4v16l13-8z"]')].map(x=>x.closest('a,button'));
+      return {pl, rand:z.right, merken:!!document.querySelector('.aktion [data-merken]'), haupt:haupt && haupt.textContent.trim(), hauptSicht:sicht(haupt),
+        probe:probe.length, probeText:probe[0] && probe[0].textContent.trim(), probeSicht:sicht(probe[0]), playFalsch:play.filter(k=>!k || k.tagName==='A' || k.id!=='probe').length, runde:document.querySelectorAll('#haupt .gross').length}; });
+    ok(m.haupt===(name==='mit Party'?'Zur Party':'Party planen') && m.hauptSicht && m.probe===1 && /^(Trailer ansehen|Hörprobe)$/.test(m.probeText||'') && m.probeSicht, 'Abenteuer-Seite '+name+': „'+m.haupt+'“ und „▶ '+m.probeText+'“ ohne Scrollen bei 390 × 664');
+    ok(m.playFalsch===0 && m.runde===0, 'Abenteuer-Seite '+name+': ▶ nur am Knopf, der abspielt, kein runder Knopf mehr');
     ok(m.pl.every(x=>x.h>=44 && !x.zeilen && x.rechts<=m.rand), 'Abenteuer-Seite '+name+': Knöpfe einzeilig, mind. 44 px hoch, nichts ragt heraus ('+m.pl.map(x=>Math.round(x.h)).join('/')+')');
     ok(name==='mit Party' ? !m.merken : m.merken, 'Abenteuer-Seite '+name+': „Merken“ '+(name==='mit Party'?'ausgeblendet':'da'));
     await c.close();
