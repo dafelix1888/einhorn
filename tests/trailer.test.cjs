@@ -136,13 +136,13 @@ for(const t of mit){
   {
     const {c, p, fehler}=await seite();
     await p.goto(B+'#/abenteuer/einhorn'); await p.waitForSelector('#probe');
-    ok(await p.locator('#probe').getAttribute('aria-label')==='Trailer ansehen' && /Trailer/.test(await p.locator('.probe').innerText()), 'Seite des Abenteuers: „Trailer“ statt „Hörprobe“');
+    ok(await p.locator('#probe').getAttribute('aria-label')==='Trailer ansehen' && /Trailer ansehen/.test(await p.locator('#probe').innerText()) && await p.locator('.aktion #probe').count()===1, 'Seite des Abenteuers: „Trailer“ statt „Hörprobe“');
     const vorher=await lage(p, '#probe');
     await p.click('#probe'); await p.waitForTimeout(300);
     ok(await p.evaluate(()=>!document.getElementById('trailer-fenster').hidden), 'Seite des Abenteuers: Tipp öffnet den Trailer');
     ok(JSON.stringify(await lage(p, '#probe'))===JSON.stringify(vorher), 'Seite des Abenteuers: nichts verschiebt sich (E3)');
     await p.mouse.click(200, 400); await p.waitForTimeout(200);
-    const fokus=await p.evaluate(()=>{ const a=document.activeElement; return a && a.matches('.aktion a.gross'); });
+    const fokus=await p.evaluate(()=>{ const a=document.activeElement; return a && a.matches('.aktion a.voll'); });
     ok(fokus, 'Nach dem Schließen hat der Hauptknopf des Abenteuers den Fokus');
     // Thema ohne Trailer behält die Hörprobe
     const ohne=katalog.find(t=>!t.trailer && t.hoerprobe && t.status==='verfuegbar');   // UNICORN-401: Piraten hat jetzt einen Trailer
