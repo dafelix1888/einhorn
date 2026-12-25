@@ -17,7 +17,8 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Übersicht, Weitermachen | `/index.html`, `app/index.html`, `app/weitermachen.js` (`sj.zuletzt`) |
 | Abenteuer-Liste, Preis-Wort | `app/themen/index.json` (Feld `preis`) |
 | Ein Abenteuer als Daten | `app/themen/<thema>/tour.json` (Stationen, Texte, `spiel.geraetForm`, `spiel.klang`, `steckbrief`), Wichtel: `geschichten.json`, `material.json` |
-| Landingpages | `app/landing.html` (Einhorn, nicht umbenennen), `app/landing/` |
+| Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440) |
+| Landingpages | `einhorn/index.html` (Einhorn, seit UNICORN-440), `app/landing.html` (alte Adresse, leitet live per `_redirects` auf `/einhorn/`, Datei bleibt für Tests), `app/landing/`, `<abenteuer>/index.html` |
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
 | Party (Schritte, Material, Gäste) | `app/party.html`, `party.js` (`MIN` je Schritt), `steckbrief.js` |
 | Spiel auf dem Tablet | `app/spiel.html` (`GERAET_FORMEN`), `bewegung.js`, `erzaehler.js`, `ohne-netz.js` |

@@ -11,7 +11,7 @@ ok(L.seiten.includes('/wichtel/'), 'Wichtel-Landingpage aus der Sitemap wird gep
 ok(L.seiten.length>=25, L.seiten.length+' Seiten in der Prüfliste');
 const fehlt=L.seiten.filter(s=>!da(s));
 ok(!fehlt.length, 'alle geprüften Seiten gibt es im Repo'+(fehlt.length?': '+fehlt.join(', '):''));
-ok(L.weiter.length>=2 && L.weiter.some(w=>w.von==='/einhorn'), L.weiter.length+' Weiterleitungen aus _redirects');
+ok(L.weiter.length>=2 && L.weiter.some(w=>w.von==='/app/landing.html' && w.nach==='/einhorn/'), L.weiter.length+' Weiterleitungen aus _redirects');
 const falsch=L.weiter.filter(w=>!da(w.nach));
 ok(!falsch.length, 'alle Weiterleitungen zeigen auf eine Datei im Repo'+(falsch.length?': '+falsch.map(w=>w.nach).join(', '):''));
 ok(L.bilder.some(b=>b.bild==='/app/landing/teilen.jpg') && L.bilder.some(b=>b.bild==='/wichtel/teilen.jpg'), 'Vorschaubilder von Landingpage und Wichtel dabei');

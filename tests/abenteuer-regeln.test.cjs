@@ -12,7 +12,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 
 // Eltern-Seiten, Landingpages und Plattform-Seiten. Nicht dabei: Kinder-Ansichten (spiel, wichtel-kind), Gäste (danke,
 // einladung), Vorausgeher, Druck und Weiterleitungen (wichtel-beitrag).
-const SEITEN=['app/index.html','app/landing.html','app/planer.html','app/party.html','app/bereit.html',
+const SEITEN=['app/index.html','app/landing.html','einhorn/index.html','app/planer.html','app/party.html','app/bereit.html',
   'piraten/index.html','dino/index.html','ritter/index.html','wichtel/index.html','app/wichtel.html','app/wichtel-feedback.html',
   'app/impressum.html','app/datenschutz.html','app/abbestellen.html','app/bescheid.html',   // bescheid: UNICORN-114
   'start/index.html'];   // Startseite (A11, UNICORN-365); / ist dieselbe Seite mit Weiche davor

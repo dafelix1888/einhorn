@@ -1,12 +1,12 @@
-// Startseite schatzweg.de (MAR-155, HPM-2 A11): für das Einhorn-Repo, als tests/startseite.test.cjs (Übergabe UNICORN-365).
-// 1. Daten: Titel, Alter, Preis-Wort, Bild und Hörprobe jeder Kachel sind gleich app/themen/index.json, die Material-
-//    Spanne gleich app/steckbrief.js. Ändert sich dort etwas, schlägt der Test an, und die Seite wird nachgezogen.
-//    Wege (MAR-158, HPM-2 F1): jeder Weg der Karten der Wahl (Party.materialWege, „Auf Papier“ nach `papier` im Katalog)
-//    steht mit Namen auf der Seite und keiner mehr; die Kinderzahl der Kosten steht dabei. Neu bauen: abschnitte.cjs im Marketer-Repo.
-// 2. Browser bei 390 × 664: Überschrift, Satz und alle vier Kacheln ganz sichtbar; bei 320 und 390 px ragt nichts heraus;
-//    kein Ziel kleiner als 44 × 44 px (A11, C4, C7).
-// SEITE: Pfad der Startseite im Repo. Liegt sie woanders (Entscheidung in UNICORN-365), nur diese Zeile ändern.
+// Startseite schatzweg.de (MAR-176, ersetzt den Test aus MAR-155): für das Einhorn-Repo, als tests/startseite.test.cjs.
+// 1. Daten: Titel, Alter, Preis-Wort, Figur und Trailer jedes Hauses sind gleich app/themen/index.json. Die weichen
+//    Kosten („rund 50 bis 80 €“, „beim Einhorn bis etwa 160 €“) passen zum Steckbrief (app/steckbrief.js); ändern sich
+//    die Beträge so, dass der Satz nicht mehr stimmt, schlägt der Test an, und Marketer zieht den Satz nach (MAR-Ticket).
+// 2. Browser: 390 × 664 Überschrift und Hauptknopf auf dem ersten Bildschirm; 320 und 390 px ragt nichts heraus,
+//    die Straße wischt seitlich; Knöpfe ≥ 44 px; jeder Trailer startet im Haus und lässt sich schließen;
+//    Advent-Fläche nur in der Saison (saison in index.json); „Weiter“ nur mit begonnener Party; keine Schrift von außen.
 const fs=require('fs'), path=require('path'), vm=require('vm');
+const { chromium } = require('playwright');
 const SEITE='start/index.html', ADRESSE='/start/';
 const W=p=>path.join(__dirname,'..',p), R=p=>fs.readFileSync(W(p),'utf8'), J=p=>JSON.parse(R(p));
 const B=(process.env.BASIS||'http://localhost:8765');
@@ -16,40 +16,83 @@ const box={TextEncoder, TextDecoder, btoa, atob, localStorage:{getItem:()=>null,
 vm.runInNewContext(R('app/party.js'), box);
 
 const html=R(SEITE), idx=J('app/themen/index.json').themen;
-const WELT={einhorn:'Einhorn', piraten:'Piraten', dino:'Dino', ritter:'Ritter'};
-const wegeSeite=new Set([...html.matchAll(/data-weg="([a-z]+)"><b>([^<]+)<\/b>/g)].map(m=>m[1]+'='+m[2])), wegeApp=new Set();
+const WELT={einhorn:['Einhorn','/einhorn/'], piraten:['Piraten','/piraten/'], dino:['Dino','/dino/'], ritter:['Ritter','/ritter/']};
+const hoechst={};
 for(const id of Object.keys(WELT)){
-  const t=idx.find(x=>x.id===id), s=S.schatzsuche(box.Party, J('app/themen/'+id+'/tour.json'), t);
-  const m=html.match(new RegExp('<li class="kachel" data-welt="'+id+'" data-thema="'+id+'">([\\s\\S]*?)</li>')), k=m?m[1]:'';
+  const t=idx.find(x=>x.id===id), m=html.match(new RegExp('<article class="haus" data-welt="'+id+'" data-thema="'+id+'">([\\s\\S]*?)</article>')), k=m?m[1]:'';
   ok(t.status==='verfuegbar', id+': spielbar');
-  ok(k.includes('<b>'+t.titel+'</b>'), id+': Titel „'+t.titel+'“');
-  ok(k.includes('<span class="k-meta">'+WELT[id]+', '+t.alter+'</span>'), id+': Alter „'+t.alter+'“');
-  ok(k.includes('<span class="k-preis'+(t.preis==='Kostenlos'?'':' vorerst')+'">'+t.preis+'</span>'), id+': Preis-Wort „'+t.preis+'“');   // MAR-153: „Vorerst kostenlos“ ohne Füllung
-  ok(k.includes('src="/app/'+t.heldBild+'"') && k.includes('data-src="/app/'+t.hoerprobe+'"'), id+': Figur und Hörprobe');
-  const [von,bis]=s.kosten.spanne;
-  ok(html.includes('<div data-thema="'+id+'"><b>'+t.titel+'</b><span>Material '+von+' bis '+bis+'&nbsp;€</span></div>'), id+': Material '+von+' bis '+bis+' €');
-  ok(html.includes('Material für '+s.kosten.kinder+' Kinder.'), id+': Kosten für '+s.kosten.kinder+' Kinder');
-  const tour=J('app/themen/'+id+'/tour.json'); tour.__papier=!!t.papier;
-  for(const w of box.Party.materialWege({thema:id, ort:'drinnen', kinder:s.kosten.kinder}, tour)){ wegeApp.add(w.id+'='+w.name); ok(wegeSeite.has(w.id+'='+w.name), id+': Weg „'+w.name+'“'); }
+  ok(k.includes('<a class="ganz" href="'+WELT[id][1]+'">'+t.titel+'</a>'), id+': Titel „'+t.titel+'“, Link '+WELT[id][1]);
+  ok(k.includes('<p class="meta">'+WELT[id][0]+', '+t.alter+'</p>'), id+': Alter „'+t.alter+'“');
+  ok(k.includes('<span class="preis">'+t.preis+'</span>'), id+': Preis-Wort „'+t.preis+'“');
+  ok(k.includes('src="/app/'+t.heldBild+'"'), id+': Figur');
+  const sek=t.trailerSek||0;
+  ok(!!t.trailer && k.includes('data-trailer="/app/'+t.trailer+'"') && k.includes('Trailer 0:'+String(sek).padStart(2,'0')), id+': Trailer '+t.trailer+' (0:'+sek+')');
+  hoechst[id]=S.schatzsuche(box.Party, J('app/themen/'+id+'/tour.json'), t).kosten.spanne[1];
 }
-ok([...wegeSeite].every(w=>wegeApp.has(w)), 'nur Wege, die es gibt: '+[...wegeSeite].join(', '));
-for(const t of idx.filter(x=>x.status==='bald')) ok(html.includes('<b>'+t.titel+'</b><span>'+t.alter+'</span>'), 'bald: '+t.titel);
+ok(Object.keys(WELT).every(id=>html.includes('href="'+WELT[id][1]+'"')) && html.includes('href="/wichtel/"'), 'Fuß nennt alle Seiten');
+const andere=['piraten','dino','ritter'].map(id=>hoechst[id]);
+ok(html.includes('rund 50 bis 80&nbsp;€') && andere.every(x=>x>=45 && x<=85), 'Kosten „rund 50 bis 80 €“ passen (Piraten, Dino, Ritter: '+andere.join(', ')+' €)');
+ok(html.includes('Beim Einhorn bis etwa 160&nbsp;€') && hoechst.einhorn>=145 && hoechst.einhorn<=175, 'Kosten „beim Einhorn bis etwa 160 €“ passen ('+hoechst.einhorn+' €)');
+ok(!/Material \d+ bis \d+/.test(html), 'keine genauen Beträge je Abenteuer (Felix, 25.12.)');
+ok(!/fonts\.googleapis|fonts\.gstatic/.test(html), 'keine Schrift von Google');
+ok(/<script src="\/app\/weitermachen\.js"/.test(html), '„Weiter“ liest /app/weitermachen.js');
+// Bilder unterhalb der Straße laden erst beim Scrollen
+const unten=html.slice(html.indexOf('data-abschnitt="was"'));
+const bilder=[...unten.matchAll(/<img [^>]*>/g)].map(m=>m[0]);
+ok(bilder.length>=8 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterhalb der Straße mit loading="lazy" ('+bilder.length+')');
 
 (async()=>{
-  let chromium; try{ ({chromium}=require('playwright')); }catch(e){ console.log('Playwright fehlt, Browser-Teil übersprungen'); process.exit(f?1:0); }
   const b=await chromium.launch();
-  for(const [w,h] of [[390,664],[320,640]]){
-    const p=await b.newPage({viewport:{width:w,height:h}});
-    await p.goto(B+ADRESSE,{waitUntil:'load'});
-    const r=await p.evaluate(()=>{ const H=innerHeight, W=document.documentElement.clientWidth;
-      const unten=[...document.querySelectorAll('.held h1,.held p,.kachel')].map(e=>e.getBoundingClientRect().bottom);
-      const klein=[...document.querySelectorAll('a,button,summary')].filter(e=>{ const q=e.getBoundingClientRect(); return q.width>0 && (q.width<44||q.height<44); }).length;
-      return {H, max:Math.max(...unten), breit:document.documentElement.scrollWidth>W, klein}; });
-    if(w===390) ok(r.max<=r.H, '390 × 664: Überschrift, Satz und vier Kacheln ohne Scrollen ('+Math.round(r.max)+' px)');
-    ok(!r.breit, w+' px: nichts ragt heraus');
-    ok(r.klein===0, w+' px: kein Ziel kleiner als 44 × 44 px');
-    await p.close();
+  async function seite(breite, hoehe, {advent=false, party=false}={}){
+    const c=await b.newContext({viewport:{width:breite,height:hoehe}});
+    await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+    await c.route('**/themen/index.json*', r=>{ const j=J('app/themen/index.json'); j.saison=Object.assign({}, j.saison||{}, advent?{ab:'2000-01-01',bis:'2999-01-01'}:{ab:'2000-01-01',bis:'2000-01-02'}); return r.fulfill({json:j}); });
+    const p=await c.newPage();
+    if(party){ await p.goto(B+'/app/recht.js'); await p.evaluate(()=>localStorage.setItem('sj.party.dino', JSON.stringify({format:1,thema:'dino',kind:{name:'Hannah',alter:6},kinder:6,datum:'2999-01-01',start:'15:00',ort:'draussen',material:'kauf',erledigt:{},einkauf:{}}))); }
+    await p.goto(B+ADRESSE, {waitUntil:'load'}); await p.waitForTimeout(500);
+    return {p, c};
+  }
+  // Erster Bildschirm am Handy
+  { const {p,c}=await seite(390,664);
+    const r=await p.evaluate(()=>{ const u=s=>{ const e=document.querySelector(s); return e?e.getBoundingClientRect().bottom:9999; };
+      return {h1:u('h1'), knopf:u('[data-hauptknopf]'), saison:document.querySelector('.saison').getClientRects().length, weiter:document.querySelector('[data-weiter]').hidden}; });
+    ok(r.h1<=664 && r.knopf<=664, '390 × 664: Überschrift und „Abenteuer aussuchen“ ohne Scrollen ('+Math.round(r.knopf)+' px)');
+    ok(r.saison===0, 'außerhalb der Saison keine Advent-Fläche');
+    ok(r.weiter===true, 'ohne Begonnenes keine Zeile „Weiter“');
+    // Trailer in jedem Haus
+    for(const id of Object.keys(WELT)){
+      await p.evaluate(id=>document.querySelector('.haus[data-thema="'+id+'"]').scrollIntoView({inline:'start',block:'center'}), id);
+      await p.click('.haus[data-thema="'+id+'"] .trailer');
+      const an=await p.evaluate(id=>{ const v=document.querySelector('.haus[data-thema="'+id+'"] .film video'); return !!v && /trailer\.mp4$/.test(v.getAttribute('src')); }, id);
+      await p.click('.haus[data-thema="'+id+'"] .film .zu');
+      const zu=await p.evaluate(()=>!document.querySelector('.film') && document.activeElement.classList.contains('trailer'));
+      ok(an && zu, id+': Trailer startet im Haus und schließt, Fokus zurück auf den Knopf');
+    }
+    await c.close(); }
+  // Breite, Wischen, Tippflächen
+  for(const w of [320,390]){
+    const {p,c}=await seite(w,700);
+    const r=await p.evaluate(()=>{ const s=document.querySelector('.strasse');
+      const sichtbar=e=>{ const q=e.getBoundingClientRect(), st=getComputedStyle(e); return q.width>0 && q.height>0 && st.visibility!=='hidden' && st.display!=='none'; };
+      return {breit:document.documentElement.scrollWidth, wischen:s.scrollWidth>s.clientWidth && /auto|scroll/.test(getComputedStyle(s).overflowX),
+        klein:[...document.querySelectorAll('button, .pille, .kopf-konto, .fuss ul a')].filter(sichtbar).filter(e=>e.getBoundingClientRect().height<44).map(e=>e.textContent.trim().slice(0,20)),
+        haeuser:[...document.querySelectorAll('.ganz')].every(a=>{ const q=a.closest('.haus').getBoundingClientRect(); return q.height>=44; }) }; });
+    ok(r.breit<=w, w+' px: nichts ragt heraus ('+r.breit+' px)');
+    ok(r.wischen, w+' px: die Straße wischt seitlich');
+    ok(!r.klein.length && r.haeuser, w+' px: kein Ziel kleiner als 44 px'+(r.klein.length?' – '+r.klein.join(', '):''));
+    await c.close();
+  }
+  // Saison und begonnene Party, auch am Rechner
+  for(const [w,h] of [[390,664],[1440,900]]){
+    const {p,c}=await seite(w,h,{advent:true, party:true});
+    const r=await p.evaluate(()=>({advent:document.documentElement.classList.contains('advent'), saison:document.querySelector('.saison').getClientRects().length>0,
+      schnee:document.querySelector('.schnee').getClientRects().length>0, weiter:!document.querySelector('[data-weiter]').hidden,
+      ziel:(document.querySelector('[data-weiter] a')||{}).getAttribute('href'), text:document.querySelector('[data-weiter] b').textContent, breit:document.documentElement.scrollWidth}));
+    ok(r.advent && r.saison && r.schnee, w+' px Saison: Advent-Fläche und Schnee auf den Dächern');
+    ok(r.weiter && r.ziel==='/app/party.html?thema=dino' && /Hannahs Party/.test(r.text), w+' px begonnene Party: „Weiter“ zur Party ('+r.text+')');
+    ok(r.breit<=w, w+' px Saison: nichts ragt heraus');
+    await c.close();
   }
   await b.close();
-  process.exit(f?1:0);
-})();
+  console.log(f?f+' Fehler':'alles ok'); process.exit(f?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });

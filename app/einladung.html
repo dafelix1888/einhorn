@@ -62,7 +62,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
   function $(id){ return document.getElementById(id); }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3000); }
-  function nichtDa(t){ $('seite').innerHTML='<h1>Einladung nicht gefunden</h1><p class="leise">'+t+'</p><div class="fuss"><a href="landing.html?utm_source=einladung">Was ist Schatzweg?</a></div>'; }
+  function nichtDa(t){ $('seite').innerHTML='<h1>Einladung nicht gefunden</h1><p class="leise">'+t+'</p><div class="fuss"><a href="/einhorn/?utm_source=einladung">Was ist Schatzweg?</a></div>'; }
   var q=new URLSearchParams(location.search), k=q.get('k');
   if(k){                                              // geschützter Link: Daten vom Server, zuletzt gesehene als Ersatz ohne Netz
     var gemerkt=null; try{ gemerkt=JSON.parse(localStorage.getItem('sj.einladung.'+k)||'null'); }catch(x){}

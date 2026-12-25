@@ -563,14 +563,14 @@ async function codeHolen() {
     return { info: 'schatzweg.de und Kachel in allen drei Zuständen richtig' };
   });
 
-  // Ort der Seiten (UNICORN-165, HPM-1): /einhorn und /einhorn/ leiten per _redirects (Cloudflare) auf die Einhorn-Landingpage.
-  // Lokal (ohne Cloudflare) gibt es die Weiterleitung nicht, dann offen.
+  // Ort der Seiten (UNICORN-165, HPM-2 A12, UNICORN-440): Einhorn liegt unter /einhorn/, die alte Adresse /app/landing.html leitet per
+  // _redirects (Cloudflare) dorthin, samt Anhang. Lokal (ohne Cloudflare) gibt es die Weiterleitung nicht, dann offen.
   // Text der Landingpage nach der Veröffentlichung (UNICORN-313, UNICORN-319): nur lesen, zählt keinen Besuch.
   // Seit UNICORN-352 eine Fassung. Keine festen Sätze zählen (UNICORN-372), sondern den Aufbau prüfen, damit Texte von Marketer
   // den Schritt nicht rot machen: Abschnitt „material-wege“ genau einmal mit den fünf Wegen aus der Wortliste (UNICORN-404,
   // UNICORN-410), Preis je Kind passt zu „Alles kaufen“ für 8 Kinder, Steckbrief „Kosten“ mit dem Preis-Wort aus app/themen/index.json.
   await schritt('Einhorn-Landingpage: fünf Material-Wege und Preis je Kind', async () => {
-    const r = await p.request.get(BASIS + '/app/landing.html'); pruefe(r.ok(), 'HTTP ' + r.status());
+    const r = await p.request.get(BASIS + '/einhorn/'); pruefe(r.ok(), 'HTTP ' + r.status());
     const t = (await r.text()).replace(/&nbsp;|\u00a0/g, ' ');
     const teile = t.split('data-abschnitt="material-wege"');
     pruefe(teile.length === 2, 'Abschnitt „material-wege“ steht ' + (teile.length - 1) + '-mal da statt einmal');
@@ -591,19 +591,20 @@ async function codeHolen() {
     return { info: 'fünf Wege, „Alles kaufen“ ' + s + ' € für 8 Kinder, rund ' + k + ' € je Kind, Steckbrief „App ' + wort.toLowerCase() + '“' };
   });
 
-  await schritt('Zurückfinden: /einhorn/ führt zur Einhorn-Landingpage', async () => {
+  await schritt('Zurückfinden: /einhorn/ und die alte Adresse führen zur Einhorn-Landingpage', async () => {
     const G = await geraet();
     try {
       let mit = 0;
-      for (const q of ['/einhorn/', '/einhorn']) {
+      for (const q of ['/einhorn/', '/einhorn', '/app/landing.html']) {
+        if (q === '/app/landing.html' && !/^https:\/\/schatzweg\.de$/.test(BASIS)) continue;   // Weiterleitung gibt es nur bei Cloudflare
         const r = await G.p.goto(BASIS + q + PRAXIS);
         if (r && r.status() === 404 && !/^https:\/\/schatzweg\.de$/.test(BASIS)) return { offen: 'lokal ohne Cloudflare-Weiterleitung (_redirects)' };
         pruefe(r && r.ok(), q + ' HTTP ' + (r && r.status()));
-        pruefe(/\/app\/landing(\.html)?(\?|#|$)/.test(G.p.url()), q + ' führt auf ' + G.p.url().replace(BASIS, ''));
-        pruefe(await G.p.locator('link[rel="canonical"][href="https://schatzweg.de/app/landing"]').count() === 1, q + ': Seite ist nicht die Einhorn-Landingpage');
+        pruefe(/\/einhorn\/(\?|#|$)/.test(G.p.url()), q + ' führt auf ' + G.p.url().replace(BASIS, ''));
+        pruefe(await G.p.locator('link[rel="canonical"][href="https://schatzweg.de/einhorn/"]').count() === 1, q + ': Seite ist nicht die Einhorn-Landingpage');
         if (/pruefung=praxis/.test(G.p.url())) mit++;
       }
-      return { info: '/einhorn und /einhorn/ landen auf /app/landing, ?pruefung=praxis kommt ' + mit + '/2 mit an' };
+      return { info: '/einhorn, /einhorn/ und /app/landing.html landen auf /einhorn/, ?pruefung=praxis kommt ' + mit + '/3 mit an' };
     } finally { await G.c.close(); }
   });
 

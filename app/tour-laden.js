@@ -62,7 +62,7 @@
     var text=weg ? 'Öffnet sie einmal mit Internet, danach geht sie auch ohne.' : 'Versucht es bitte noch einmal.';
     document.body.innerHTML='<main class="zustand-fehler" role="alert" style="font:19px/1.45 system-ui,sans-serif;padding:32px;max-width:32rem;margin:auto"><h1>'+satz+'</h1><p>'+text+'</p>'+
       '<p><button type="button" id="nochmal" style="font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer">Noch einmal versuchen</button></p>'+
-      '<p><a href="'+(window.Weg?Weg.heim():'landing.html')+'">Zurück</a></p></main>';
+      '<p><a href="'+(window.Weg?Weg.heim():'/einhorn/')+'">Zurück</a></p></main>';
     var b=document.getElementById('nochmal'); if(b) b.onclick=function(){ location.reload(); };
   }
   function json(u){ return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+': HTTP '+r.status); return r.json(); }); }
