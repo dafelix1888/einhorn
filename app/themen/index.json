@@ -21,6 +21,7 @@
    "untertitel": "Eine Einhorn-Schatzsuche mit Zauberspiegel",
    "held": "Funkel, das Einhorn",
    "kurz": "Über Nacht ist Funkels Regenbogen verschwunden, und alle Farben sind durcheinander. Die Kinder folgen Hufspuren, lösen Farbrätsel im Zauberspiegel, sammeln die Bögen ein und finden heraus, wer sie gemopst hat.",
+   "satz": "Funkels Regenbogen ist weg! Die Kinder folgen den Hufspuren und holen ihn zurück.",
    "alter": "3 bis 6 Jahre",
    "altersgruppen": [
     "3-6"
@@ -54,6 +55,7 @@
    "untertitel": "8 Wichtelgeschichten im Advent",
    "held": "Bommi, der Wichtel",
    "kurz": "Ein Wichtel zieht bei euch ein. An den Tagen, die ihr aussucht, hat Bommi etwas angestellt: Die Kinder sehen die Geschichte als kurzes Video oder Bilderbuch und finden am Morgen, was er hinterlassen hat.",
+   "satz": "Bommi zieht bei euch ein und stellt nachts etwas an. Morgens finden es die Kinder.",
    "alter": "3 bis 8 Jahre",
    "altersgruppen": [
     "3-6",
@@ -78,6 +80,7 @@
    "untertitel": "Eine Piraten-Schatzsuche mit Flaschenpost",
    "held": "Käpt’n Kringel",
    "kurz": "Die Schatzkarte ist in sieben Fetzen zerrissen. Wer alle findet, entdeckt die Kiste des vergesslichsten Piraten der sieben Meere.",
+   "satz": "Die Schatzkarte ist in sieben Fetzen. Wer alle findet, hebt Kringels Kiste.",
    "alter": "4 bis 8 Jahre",
    "altersgruppen": [
     "3-6",
@@ -109,6 +112,7 @@
    "untertitel": "Eine Urzeit-Schatzsuche mit Forscher-Lupe",
    "held": "Professorin Knochenfeld",
    "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Die Kinder folgen riesigen Fußspuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft.",
+   "satz": "Ein Dino-Ei ist verschwunden. Riesige Spuren führen die Kinder bis zum warmen Nest.",
    "alter": "4 bis 8 Jahre",
    "altersgruppen": [
     "3-6",
@@ -140,6 +144,7 @@
    "untertitel": "Ein Weltraum-Abenteuer",
    "held": "Robo Rakete",
    "kurz": "Der Mond ist aus Käse, und jemand knabbert daran! Die Raumfahrer-Crew löst Rätsel auf fünf Planeten.",
+   "satz": "Der Mond ist aus Käse, und jemand knabbert daran!",
    "alter": "6 bis 10 Jahre",
    "altersgruppen": [
     "6-10"
@@ -162,6 +167,7 @@
    "untertitel": "Ein Detektiv-Fall mit Lupe",
    "held": "Kommissarin Krümel",
    "kurz": "Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdruck und Geheimcode lösen die Spürnasen den Fall.",
+   "satz": "Aus der Keksdose fehlt alles. Die Spürnasen lösen den Fall mit der Lupe.",
    "alter": "4 bis 8 Jahre",
    "altersgruppen": [
     "3-6",
@@ -184,6 +190,7 @@
    "untertitel": "Eine leise Glitzer-Suche",
    "held": "Fee Flimmer",
    "kurz": "Fee Flimmer hat ihren Glitzerstaub verloren. Ohne ihn kann sie nicht fliegen. Die Kinder sammeln ihn Station für Station.",
+   "satz": "Fee Flimmer sucht ihren Glitzerstaub. Ohne ihn kann sie nicht fliegen.",
    "alter": "3 bis 5 Jahre",
    "altersgruppen": [
     "3-6"
@@ -206,6 +213,7 @@
    "untertitel": "Eine Ritter-Schatzsuche mit Zauberbuch",
    "held": "Drache Dodo",
    "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für den Feuer-Trank und finden heraus, was Dodo wirklich fehlt.",
+   "satz": "Drache Dodo macht nur noch „Pfff“. Die Kinder brauen ihm einen Feuer-Trank.",
    "alter": "4 bis 8 Jahre",
    "altersgruppen": [
     "3-6",

@@ -64,7 +64,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
     p=await seite({'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1], 'sj.party.einhorn':alt}, vp);
     const r=await p.evaluate(()=>{ const v=document.querySelector(innerWidth<641 ? '.handy' : '.desk');
       return { wm:[...v.querySelectorAll('.weitermachen .wm')].map(x=>x.dataset.welt), neu:[...v.querySelectorAll('.noch-mehr .neu')].map(x=>x.dataset.welt),
-        geschafft:[...v.querySelectorAll('.geschafft .g-zeile')].map(x=>x.dataset.welt), jetzt:(document.getElementById('jetzt')||{}).innerText||'' }; });
+        geschafft:[...v.querySelectorAll('.geschafft .g-zeile')].map(x=>x.dataset.welt), jetzt:[...v.querySelectorAll('.mobil-jetzt')].map(x=>x.textContent).join(' ') }; });   // „Eure nächste Tour“ steht seit UNICORN-431 unter der Mitte
     ok(r.wm.join()==='wichtel' && r.geschafft.includes('einhorn') && !r.neu.includes('einhorn'), vp.width+' px: geschaffte Party nur unter „Geschafft“ ('+JSON.stringify(r.wm)+', '+JSON.stringify(r.geschafft)+')');
     if(vp.width>641) ok(!/Funkels Regenbogen/.test(r.jetzt), 'Rechner: „Eure nächste Tour“ nennt nicht die geschaffte Schatzsuche');
     await p.close();
@@ -85,8 +85,8 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   for(const [name, mehr, plan] of [['draußen ohne Route',{},null],['draußen mit Route',{},ROUTE],['drinnen',{ort:'drinnen'},null]]){
     const daten={'sj.party.einhorn':Object.assign({}, PARTY, {erledigt:fertig}, mehr)}; if(plan) daten['sj.plan.einhorn']=plan;
     p=await seite(daten, {width:1280,height:900});
-    const r=await p.evaluate(()=>{ const k=document.querySelector('.desk .wm[data-welt="einhorn"]'), j=document.getElementById('jetzt');
-      return {haken:k.querySelectorAll('.fp.fertig').length, dran:[...k.querySelectorAll('.fp.dran')].map(x=>x.lastChild.textContent), dranZiel:(k.querySelector('.fp.dran')||{getAttribute(){}}).getAttribute('href'), stand:k.querySelector('.wm-stand').textContent, knopf:k.querySelector('a.knopf').textContent, ziel:k.querySelector('a.knopf').getAttribute('href'), jetzt:j.innerText}; });
+    const r=await p.evaluate(()=>{ const k=document.querySelector('.desk .wm[data-welt="einhorn"]');
+      return {haken:k.querySelectorAll('.fp.fertig').length, dran:[...k.querySelectorAll('.fp.dran')].map(x=>x.lastChild.textContent), dranZiel:(k.querySelector('.fp.dran')||{getAttribute(){}}).getAttribute('href'), stand:k.querySelector('.wm-stand').textContent, knopf:k.querySelector('a.knopf').textContent, ziel:k.querySelector('a.knopf').getAttribute('href'), jetzt:[...document.querySelectorAll('.desk .mobil-jetzt')].map(x=>x.textContent).join(' ')}; });   // rechts steht seit UNICORN-431 der Steckbrief
     const zahl=+(/(\d+) von 9 Schritten erledigt/.exec(r.jetzt)||[])[1];
     ok(zahl===r.haken, name+': '+zahl+' Schritte erledigt = '+r.haken+' Häkchen');
     ok(r.dran.length===1 && r.ziel===r.dranZiel && r.stand.split('als Nächstes: ')[1]===r.knopf.replace('Weiter: ',''), name+': Stand-Zeile, Knopf und Ziel meinen dieselbe Stelle ('+r.stand+' → '+r.ziel+')');

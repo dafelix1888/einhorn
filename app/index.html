@@ -13,7 +13,7 @@ a{color:inherit}
 <style>
 /* Raster */
 .raster{display:grid;grid-template-columns:232px 1fr 320px;gap:8px;padding:8px;height:calc(100% - 56px)}
-.raster.ohne-jetzt{grid-template-columns:232px 1fr} .raster.ohne-jetzt .jetzt{display:none}   /* Start, Alle, Meine: jede Tour nur in der Mitte (UNICORN-429) */
+.raster.ohne-jetzt{grid-template-columns:232px 1fr} .raster.ohne-jetzt .jetzt{display:none}   /* Steckbrief zu: die Mitte nutzt den Platz (UNICORN-429, UNICORN-431) */
 .flaeche{background:var(--panel);border-radius:10px;overflow:auto;min-height:0}
 @media (max-width:1180px){ .raster,.raster.ohne-jetzt{grid-template-columns:220px 1fr} .jetzt{display:none} }
 @media (max-width:820px){ .raster,.raster.ohne-jetzt{grid-template-columns:1fr} body{overflow:auto} .raster{height:auto} }
@@ -141,7 +141,7 @@ a{color:inherit}
     <p class="mn-recht"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
   </nav>
   <main class="flaeche" id="haupt" tabindex="-1"></main>
-  <aside class="flaeche jetzt" id="jetzt" aria-label="Eure nächste Tour"></aside>
+  <aside class="flaeche jetzt" id="jetzt" aria-label="Steckbrief"></aside>
 </div>
 <audio id="ton" preload="none"></audio>
 <script src="weitermachen.js"></script>
@@ -320,10 +320,9 @@ a{color:inherit}
   // ---------- Steuerung ----------
   function zeigen(){
     var m=location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/), fm=location.hash.match(/^#\/figur\/([a-z0-9-]+)/);
-    var s=menueSeite();   // Adressen (UNICORN-429): #/ Start, #/alle, #/meine; rechts nur auf der Seite des Abenteuers und der Figurenseite
+    var s=menueSeite();   // Adressen (UNICORN-429): #/ Start, #/alle, #/meine; rechts der Steckbrief (UNICORN-431)
     if(m) detailZeigen(m[1]); else if(fm){ figurZeigen(fm[1]); } else if(s==='alle') alleZeigen(); else if(s==='meine') meineZeigen(); else startZeigen();
-    document.querySelector('.raster').classList.toggle('ohne-jetzt', !(m||fm));
-    bibZeichnen(); $('jetzt').innerHTML=jetztHtml();
+    bibZeichnen(); if(window.UebSpalte) UebSpalte.zeichnen();   // rechte Spalte = Steckbrief, zu bis zum Klick auf eine Kachel (UNICORN-431, app/ueb-spalte.js)
   }
   // Marketer (UNICORN-350): Tipp auf den Knopf zum nächsten Schritt in der Übersicht („Weiter“, „Los geht’s“, „Weiter planen“). schritt = Seite, auf die es geht (party, planer, wichtel …).
   function weiterGetippt(a){
