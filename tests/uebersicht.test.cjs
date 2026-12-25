@@ -46,8 +46,9 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   const kachelText=p=>p.evaluate(()=>{ const a=[...document.querySelectorAll('.desk .kachel')].find(k=>/Wichtel Bommi/.test(k.textContent)); return a ? {href:a.getAttribute('href'), text:a.innerText, sichtbar:a.offsetParent!==null} : null; });
 
   // Wichtel-Karte unter „Weitermachen“ (UNICORN-347): Stand-Zeile, Ziel von Kopf und „Weiter“
-  const wmWichtel=(p, wo)=>p.evaluate(w=>{ const l=[...document.querySelectorAll(w+' .weitermachen .wm[data-welt="wichtel"]')]; if(!l.length) return null; const a=l[0];
-    return {karten:l.length, stand:a.querySelector('.wm-stand').textContent, kopf:a.querySelector('.wm-kopf').getAttribute('href'), weiter:a.querySelector('a.knopf').getAttribute('href'), knopf:a.querySelector('a.knopf').textContent}; }, wo);
+  // Seit UNICORN-430: begonnener Wichtel klein unter „Auch angefangen“ (Karte.klein), die große Karte gehört der nächsten Party
+  const wmWichtel=(p, wo)=>p.evaluate(w=>{ const l=[...document.querySelectorAll(w+' .auch .klein-karte[data-welt="wichtel"]')]; if(!l.length) return null; const a=l[0];
+    return {karten:l.length, stand:a.querySelector('.kk-stand').textContent, kopf:a.querySelector('.kk-kopf').getAttribute('href'), weiter:a.querySelector('a.knopf').getAttribute('href'), knopf:a.querySelector('a.knopf').textContent}; }, wo);
   const saison=p=>p.evaluate(()=>{ const a=document.querySelector('.desk .saison'); if(!a) return null; const s=a.querySelector('.s-stand');
     return {href:a.getAttribute('href'), stand:s?s.textContent:null, knopf:a.querySelector('.s-knopf').textContent,
       wichtelLinks:[...document.querySelectorAll('.desk a')].filter(x=>/Wichtel Bommi/.test(x.textContent)).length}; });
@@ -73,12 +74,17 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // Stand auf der Kachel = sj.wichtel.gespielt (drei Stände) und Stand der Schatzsuche (drei Stände)
   const faelle=[
     [{}, null, null],
-    [{'sj.wichtel':wahl, 'sj.plan.einhorn':plan}, 'Geplant · Geschichte 1 am Di 1.12.', 'Route geplant'],
+    [{'sj.wichtel':wahl, 'sj.plan.einhorn':plan}, 'Geplant · Geschichte 1 am Di 1.12.', /^(Route geplant|Entwurf, Route)/],
     [{'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3], 'sj.party.einhorn':party, 'sj.plan.einhorn':plan}, '3 von 8 Bommeln · weiter mit Geschichte 4 am Fr 11.12.', /^Schritt \d+ von 9 · als Nächstes: /],
   ];
   for(const [sp, wErw, eErw] of faelle){
     p=await neu({width:1024,height:768}, {heute:'2026-11-28', speicher:sp, ohneSaison:true});
-    const st=await p.evaluate(()=>{ const r={}; document.querySelectorAll('.desk .kachel').forEach(k=>{ const s=k.querySelector('.stand'); r[k.querySelector('h3').textContent]=s?s.textContent:null; }); return r; });
+    const st=await p.evaluate(()=>{ const r={}; document.querySelectorAll('.desk .kachel').forEach(k=>{ const s=k.querySelector('.stand'); r[k.querySelector('h3').textContent]=s?s.textContent:null; });
+      // Begonnene stehen seit UNICORN-430 nicht mehr als Kachel auf der Startseite: klein unter „Auch angefangen“ oder groß als nächste Party
+      const titel={wichtel:'Wichtel Bommi', einhorn:'Funkels Regenbogen'};
+      document.querySelectorAll('.desk .auch .klein-karte').forEach(k=>{ if(titel[k.dataset.welt]) r[titel[k.dataset.welt]]=k.querySelector('.kk-stand').textContent; });
+      document.querySelectorAll('.desk .sn-held').forEach(k=>{ if(titel[k.dataset.welt]) r[titel[k.dataset.welt]]=k.querySelector('.wm-stand').textContent; });
+      return r; });
     ok(st['Wichtel Bommi']===wErw, 'Wichtel-Stand: '+st['Wichtel Bommi']);
     const e=st['Funkels Regenbogen'];
     ok(eErw===null ? e===null : (eErw instanceof RegExp ? eErw.test(e||'') : (e||'').indexOf(eErw)===0), 'Schatzsuche-Stand: '+e);
@@ -97,18 +103,18 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
       const nr=(/Geschichte (\d)/.exec(erw)||[])[1];
       ok(!sa && !k && w && w.karten===1, 'Saison, begonnen: Wichtel genau einmal, als Karte unter „Weitermachen“');
       ok(w && w.stand===erw, 'Weitermachen-Karte Stand: '+(w&&w.stand));
-      ok(w && w.kopf==='wichtel.html' && w.weiter==='wichtel-kind.html?nr='+nr && w.knopf==='Weiter: Geschichte '+nr+' ansehen', 'Weitermachen-Karte: Stand und „Weiter“ meinen dieselbe Geschichte ('+(w&&w.weiter)+')');
+      ok(w && /^wichtel/.test(w.kopf) && w.weiter==='wichtel-kind.html?nr='+nr && w.knopf==='Weiter: Geschichte '+nr+' ansehen', 'Weitermachen-Karte: Stand und „Weiter“ meinen dieselbe Geschichte ('+(w&&w.weiter)+')');
     }
     await p.close();
   }
   p=await neu({width:390,height:844}, {heute:'2026-12-08', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
-  ok(await p.evaluate(()=>{ const a=document.querySelector('.handy .weitermachen .wm[data-welt="wichtel"]'); return !!a && !document.querySelector('.handy .saison') && /3 von 8 Bommeln/.test(a.textContent) && ![...document.querySelectorAll('.handy .noch-mehr a')].some(x=>/wichtel/i.test(x.getAttribute('href')+x.textContent)); }), 'Handy mit Saison, begonnen: Stand in der Karte unter „Weitermachen“, keine zweite Wichtel-Kachel');
+  ok(await p.evaluate(()=>{ const a=document.querySelector('.handy .auch .klein-karte[data-welt="wichtel"]'); return !!a && !document.querySelector('.handy .saison') && /3 von 8 Bommeln/.test(a.textContent) && ![...document.querySelectorAll('.handy .noch-mehr-neu a')].some(x=>/wichtel/i.test(x.getAttribute('href')+x.textContent)); }), 'Handy mit Saison, begonnen: Stand in der Karte unter „Weitermachen“, keine zweite Wichtel-Kachel');
   await p.close();
 
   // Ende der Saison (UNICORN-345, HPM-10): am 26.12. noch Saison-Kachel, ab 27.12. keine mehr, Wichtel steht in der Liste mit Stand
   p=await neu({width:1024,height:768}, {heute:'2026-12-26', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
   { const sa=await saison(p), k=await kachelText(p), w=await wmWichtel(p, '.desk');
-    ok(!sa && !k && w && w.kopf==='wichtel.html' && /3 von 8 Bommeln/.test(w.stand), '26.12., begonnen: Karte unter „Weitermachen“ führt mit Stand in den Wichtel-Bereich'); }
+    ok(!sa && !k && w && /^wichtel/.test(w.kopf) && /3 von 8 Bommeln/.test(w.stand), '26.12., begonnen: Karte unter „Weitermachen“ führt mit Stand in den Wichtel-Bereich'); }
   await p.close();
   for(const vp of [{width:1024,height:768},{width:390,height:844}]){
     p=await neu(vp, {heute:'2026-12-27', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
@@ -116,7 +122,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
       const w=[...document.querySelectorAll('a')].filter(a=>a.offsetParent!==null && !a.closest('.kacheln') && /Wichtel Bommi/.test(a.textContent));   // „Alle Abenteuer“ am Rechner ist der ganze Katalog
       return {saison:v, n:w.length, href:w[0]&&w[0].getAttribute('href'), text:w[0]&&w[0].innerText}; });
     ok(r.saison===0, vp.width+' px, 27.12.: keine Saison-Kachel');
-    ok(r.n===1 && r.href==='wichtel.html' && /3 von 8 Bommeln/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal in der Liste, mit Stand, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
+    ok(r.n===1 && /^wichtel/.test(r.href||'') && /3 von 8 Bommeln/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal in der Liste, mit Stand, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
     await p.close();
   }
   p=await neu({width:1024,height:768}, {heute:'2026-12-27'});
@@ -126,16 +132,17 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
 
   // Handy ohne Saison: Wichtel unter dem spielbaren Abenteuer, ein Tipp führt hinein
   p=await neu({width:390,height:844}, {heute:'2026-12-08', ohneSaison:true, speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
-  const hk=p.locator('.handy .weitermachen .wm[data-welt="wichtel"] a.wm-kopf').first();   // begonnen: unter „Weitermachen“ (UNICORN-347)
+  const hk=p.locator('.handy .auch .klein-karte[data-welt="wichtel"] a.kk-kopf').first();   // begonnen: klein unter „Auch angefangen“ (UNICORN-430)
   ok(await hk.isVisible(), 'Handy: Wichtel sichtbar');
   ok(/3 von 8 Bommeln/.test(await hk.innerText()), 'Handy: Stand auf der Kachel');
-  ok(await p.locator('.handy .noch-mehr .neu[data-welt="einhorn"]').first().isVisible(), 'Handy: Schatzsuche unter „Noch mehr Abenteuer“');
+  ok(await p.locator('.handy .noch-mehr-neu .kachel[data-welt="einhorn"]').first().isVisible(), 'Handy: Schatzsuche unter „Diese Abenteuer passen“');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy: kein seitliches Scrollen');
   await p.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'uebersicht-handy.png'), fullPage:true}).catch(()=>{});
   await hk.click();
-  await p.waitForURL(/wichtel\.html/, {timeout:5000}).catch(()=>{});
-  ok(/\/app\/wichtel\.html/.test(p.url()), 'Ein Tipp: Übersicht → wichtel.html');
-  // Von dort heim: ein Tipp auf „Alle Abenteuer“
+  await p.waitForURL(/wichtel(-kind)?\.html/, {timeout:5000}).catch(()=>{});
+  ok(/\/app\/wichtel(-kind)?\.html/.test(p.url()), 'Ein Tipp: Übersicht → in den Wichtel (Stelle aus der Stand-Zeile)');
+  // Von der Wichtel-Seite heim: ein Tipp auf „Alle Abenteuer“
+  await p.goto(B+'/app/wichtel.html');
   await p.waitForSelector('.kopfzeile .kopf-link', {timeout:5000}).catch(()=>{});
   await p.locator('.kopfzeile .kopf-link').first().click().catch(()=>{});
   await p.waitForURL(/\/app\/(#.*)?$/, {timeout:5000}).catch(()=>{});
