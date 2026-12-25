@@ -22,6 +22,10 @@ const AUSNAHMEN=[
 // Zeilen, deren neue Zahlen bei Marketer bestellt sind (Ticket): Gilt nur, solange die Seite genau die alten Zahlen zeigt.
 // Hat Marketer die Seite geliefert und die Zahlen stimmen, die Zeile hier löschen.
 const WARTET=[
+  {seite:'einhorn/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,145,90]},   // UNICORN-419: Packen und Dinge von zu Hause zählen mit
+  {seite:'piraten/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,110,90]},
+  {seite:'dino/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,80,90]},
+  {seite:'ritter/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,80,90]},
 ];
 const themen=J('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar');
 const brief={};
@@ -52,8 +56,9 @@ for(const t of themen){
   const tour=J('app/themen/'+t.id+'/tour.json');
   // Vorbereiten = Summe der Schritte im Plan, geprüft gegen die Texte „ca. N Min.“ (keine zweite Liste)
   const p={thema:t.id, ort:'drinnen', material:'gemischt', kinder:S.KINDER, datum:'2027-06-12', uhrzeit:'15:00'};
-  const l=Party.aufgaben(p, tour, null), ausText=l.filter(a=>a.id!=='partytag' && a.dauer).reduce((x,a)=>x+S.zahlen(a.dauer)[0],0);
-  ok(s.aufwand.vorbereitenMin.gemischt.drinnen[0]===ausText, t.id+': Vorbereiten (drinnen, Gemischt) '+s.aufwand.vorbereitenMin.gemischt.drinnen[0]+' Min. = Summe der Schritte im Plan '+ausText+' Min.');
+  const l=Party.aufgaben(Object.assign({}, p, {materialJe:Party.materialJeVoll(p, tour)}), tour, null), ausText=l.filter(a=>a.id!=='partytag' && a.dauer).reduce((x,a)=>x+S.zahlen(a.dauer)[0],0)
+    +l.reduce((x,a)=>x+(a.teile||[]).reduce((y,t)=>y+(t.min?t.min[0]:0),0),0);   // dazu Teilschritte mit Minuten, z. B. Packen am Vortag (UNICORN-419)
+  ok(s.aufwand.vorbereitenMin.gemischt.drinnen[0]===ausText, t.id+': Vorbereiten (drinnen, Gemischt) '+s.aufwand.vorbereitenMin.gemischt.drinnen[0]+' Min. = Summe der Schritte und Teilschritte im Plan '+ausText+' Min.');
   ok(l.every(a=>a.id==='partytag' || !a.dauer || (a.min && S.zahlen(a.dauer)[0]===a.min[0])), t.id+': Minuten je Schritt und Text im Plan stimmen überein');
   // Material bis … € = teuerste Karte „Alles kaufen“ (drinnen oder draußen) für die Kinderzahl im Steckbrief (MAR-145)
   const kauf=Math.max(...['drinnen','draussen'].map(o=>Math.round(Party.materialWege(Object.assign({}, p, {ort:o, kinder:s.kosten.kinder}), tour).find(w=>w.id==='kauf').summe)));

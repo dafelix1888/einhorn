@@ -46,7 +46,7 @@ function daten(){
     const t=json('app/themen/'+id+'/tour.json'), alle=(t.utensilien||[]).concat(((t.material||{}).kauf||{}).neu||[]).filter(u=>u.suche||u.asin);
     if(!alle.length) return null;
     const weg=(Party.materialWege({kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}, thema:id}, t)||[]).find(w=>w.id==='kauf');
-    return { id, titel:t.titel, live:status[id]==='verfuegbar', stand:t.preisStand||null, artikel:alle.map(u=>({ thema:id, id:u.id, name:u.name, preis:u.preis??null, packung:u.packung??null,
+    return { id, titel:t.titel, live:status[id]==='verfuegbar', stand:t.preisStand||null, artikel:alle.map(u=>({ thema:id, id:u.id, name:u.name, preis:u.preis??null, packung:u.packung??null, jeKind:u.menge==='je Kind',
         link:u.asin?'https://www.amazon.de/dp/'+u.asin:'https://www.amazon.de/s?k='+encodeURIComponent(u.suche).replace(/%20/g,'+'), suche:!u.asin, geschaetzt:!!u.geschaetzt, verfuegbar:u.verfuegbar!==false })),
       summe: weg ? { kinder:10, summe:Math.round(weg.summe*100)/100, ohnePreis:weg.ohnePreis } : null };
   }).filter(Boolean);
@@ -56,13 +56,13 @@ function daten(){
 
 function markdown(d){
   const z=[], zeile=(i,x)=>{
-    const hinweis=[!x.verfuegbar&&'als nicht lieferbar markiert', x.geschaetzt&&'Preis geschätzt', x.preis==null&&'noch kein Preis', x.suche&&'nur Suche, bitte einen Artikel wählen'].filter(Boolean).join(', ');
+    const hinweis=[!x.verfuegbar&&'als nicht lieferbar markiert', x.geschaetzt&&'Preis geschätzt', x.preis==null&&'noch kein Preis', x.suche&&'nur Suche, bitte einen Artikel wählen', x.jeKind&&!x.packung&&'je Kind: wie viel Stück sind in einer Packung? (UNICORN-419)'].filter(Boolean).join(', ');
     return '| '+i+' | '+x.name+(x.packung?' ('+x.packung+' Stück)':'')+' | '+euro(x.preis)+' | '+(hinweis||'')+' | '+(x.link?'[Amazon]('+x.link+')':'nicht bei Amazon')+' |';
   };
   let i=0;
   z.push('**Preis-Prüfliste '+new Date().toISOString().slice(0,7)+'** (UNICORN-93, von Hand nach PBIM-33)');
   z.push('');
-  z.push('So geht es: Link öffnen, Preis und Lieferbarkeit ansehen. Antwort im Ticket UNICORN-93, nur Abweichungen: „Nr. 4: 12,49 €“ oder „Nr. 7: weg“. Passt alles: „Preise passen“.');
+  z.push('So geht es: Link öffnen, Preis und Lieferbarkeit ansehen. Antwort im Ticket UNICORN-93, nur Abweichungen: „Nr. 4: 12,49 €“ oder „Nr. 7: weg“. Passt alles: „Preise passen“. Fehlt die Stückzahl, bitte so: „Nr. 9: 10 Stück“.');
   z.push('');
   z.push('Einhorn-Schatzsuche (Stand '+(d.stand.einhorn||'unbekannt')+'):');
   z.push(''); z.push('| Nr. | Artikel | Preis in der App | Hinweis | Link |'); z.push('|---|---|---|---|---|');

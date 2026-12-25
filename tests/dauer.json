@@ -153,6 +153,7 @@
   "wach-worker.test.cjs": 1,
   "waechter.test.cjs": 1,
   "wegkarte.test.cjs": 28,
+  "wegkarten-druck.test.cjs": 20,
   "weitermachen-uebersicht.test.cjs": 6,
   "wert-frage.test.cjs": 1,
   "wichtel-alle-geschichten.test.cjs": 12,
@@ -193,6 +194,7 @@
   "wichtel-weg.test.cjs": 3,
   "wolke.test.cjs": 5,
   "zahlung.test.cjs": 1,
+  "zeiten-je-weg.test.cjs": 2,
   "zum-drucken.test.cjs": 2,
   "zustand.test.cjs": 7
 }

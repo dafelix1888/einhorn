@@ -24,7 +24,7 @@ const konto=lies('app/konto.js');
 ok(/p\.nachher_mail_seit is not null and p\.nachher_abbestellt is null/.test(teil), 'Mail nur an Partys mit Häkchen, nicht nach dem Abbestellen');
 ok(/abbestellen\.html\?p=' \|\| r\.abmelde/.test(teil) && /Keine Mails mehr/.test(teil), 'Link „Keine Mails mehr“ in der Mail');
 ok(/grant execute on function public\.party_abbestellen\(uuid\) to anon, authenticated/.test(sql), 'Abbestellen geht ohne Anmeldung');
-ok(/id="mb-nachher"'\+\(p\.nachherMail\?' checked':''\)/.test(konto), 'Häkchen in „Mein Bereich“, nur gesetzt, wenn Eltern es gesetzt haben');
+ok(/id="mb-nachher-'\+esc\(th\)\+'"'\+\(p\.nachherMail \? ' checked' : ''\)/.test(konto), 'Häkchen in „Einstellungen“ (UNICORN-433), nur gesetzt, wenn Eltern es gesetzt haben');
 ok(/nachher_mail_seit:p\.nachherMail\|\|null/.test(konto), 'Ob und seit wann gesetzt, geht mit der Party auf den Server');
 ok(/p\.nachherMail=cb\.checked \? new Date\(\)\.toISOString\(\) : null/.test(konto), 'Seit wann: Zeitpunkt beim Setzen');
 ok(!/Nach der Party kommt einmal eine Erinnerung/.test(konto), 'Anmeldefenster verspricht keine Mail ohne Häkchen');

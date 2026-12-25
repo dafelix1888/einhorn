@@ -1,5 +1,6 @@
 // Feinschliff App-Start (UNICORN-441): Kreise auf dem Weg sind rund, die zwei Knöpfe der großen Karte sind gleich hoch und
 // stehen auf einer Linie, und unter „Meine Abenteuer“ lässt sich ein Entwurf mit einem Tipp löschen und mit „Rückgängig“ zurückholen.
+// Am Handy (360 bis 430 px) überdeckt in der kleinen Karte kein Knopf den Titel, „Alle ansehen“ ist einzeilig (UNICORN-443).
 const { chromium } = require('playwright');
 let f=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHLER ')+t); if(!b) f++; };
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
@@ -54,6 +55,28 @@ const HANDY={width:390,height:844}, RECHNER={width:1440,height:900};
     await zur.click(); await p.waitForTimeout(300);
     ok(!!(await p.evaluate(()=>localStorage.getItem('sj.plan.dino'))) && await p.locator(sek+' [data-entwurf-weg="dino"]').count()===1, name+': „Rückgängig“ holt den Entwurf zurück');
     await p.context().close();
+  }
+  // 4. Handy-Breiten (UNICORN-443): in der kleinen Karte überdeckt kein Knopf den Titel, auf Start und „Meine Abenteuer“; „Alle ansehen“ ist einzeilig
+  for(const breite of [360, 375, 390, 430]){
+    for(const [wo, hash] of [['Start','/'], ['Meine Abenteuer','/meine']]){
+      const p=await seite({width:breite, height:844}, Object.assign({'sj.plan.piraten':plan('piraten', 1100)}, daten), hash);   // Fund Felix: „Käpt’n Kringels Schatz“
+      const r=await p.evaluate(()=>{
+        const box=e=>{ const b=e.getBoundingClientRect(); return {l:b.left, r:b.right, o:b.top, u:b.bottom, w:b.width, h:b.height}; };
+        const sicht=e=>{ const b=e.getBoundingClientRect(); return b.width>0 && b.height>0; };
+        const karten=[...document.querySelectorAll('#haupt .klein-karte')].filter(sicht).map(k=>{
+          const t=k.querySelector('.kk-kopf b'), tb=t ? (()=>{ const g=document.createRange(); g.selectNodeContents(t); return [...g.getClientRects()].map(x=>({l:x.left, r:x.right, o:x.top, u:x.bottom})); })() : [];
+          const kn=[...k.querySelectorAll('.knopf, [data-entwurf-weg]')].filter(sicht).map(box);
+          const deckt=kn.some(n=>tb.some(z=>n.l<z.r && n.r>z.l && n.o<z.u && n.u>z.o));
+          return {titel:t ? t.textContent : '', deckt, raus:kn.some(n=>n.r>innerWidth+0.5) || box(k).r>innerWidth+0.5};
+        });
+        const alle=document.querySelector('.start-neu .sn-alle');
+        const zeilen=alle && sicht(alle) ? (()=>{ const g=document.createRange(); g.selectNodeContents(alle); return new Set([...g.getClientRects()].map(x=>Math.round(x.top))).size; })() : null;
+        return {karten, zeilen};
+      });
+      ok(r.karten.length>0 && r.karten.every(k=>!k.deckt && !k.raus), wo+' bei '+breite+' px: kein Knopf überdeckt einen Titel, nichts ragt heraus ('+r.karten.map(k=>k.titel+(k.deckt?' ÜBERDECKT':'')).join(', ')+')');
+      if(wo==='Start') ok(r.zeilen===1, wo+' bei '+breite+' px: „Alle ansehen“ steht in einer Zeile ('+r.zeilen+')');
+      await p.context().close();
+    }
   }
   ok(!fehler.length, 'keine Fehler im Browser'+(fehler.length?': '+fehler.join(' | '):''));
   await br.close(); console.log(f ? f+' Fehler' : 'Alles ok'); process.exit(f?1:0);
