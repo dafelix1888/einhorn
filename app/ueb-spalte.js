@@ -75,9 +75,9 @@
     if(tp){
       var pa=party(tp.id), st=standVon(tp), n=st.naechste, ab=st.stufe==='abschluss', erl=st.erledigt;
       return '<h2>'+(st.ende?'Eure Party':'Eure nächste Party')+'</h2><a href="party.html?thema='+tp.id+'"><img class="cover" src="'+tp.cover+'" alt=""></a><h3>'+esc(partyName(pa))+'</h3><p class="unter">'+esc(Party.datumText(Party.datum(pa)))+', '+esc(pa.start)+' Uhr · '+esc(countdown(pa))+'</p>'+
-        '<div class="box dran"><h4>'+(n||ab?'Jetzt dran':'Alles vorbereitet')+'</h4>'+(ab?'<b>Danke an die Gäste</b><p class="unter" style="margin:4px 0 0">'+esc(st.text)+'</p>':n?'<b>'+esc(st.titel)+'</b><p class="unter" style="margin:4px 0 0">'+esc(n.kurz||n.text||'')+'</p>':'<p class="unter" style="margin:0">Am Partytag nur noch „Startklar“ öffnen.</p>')+
+        '<div class="box dran"><h4>'+(n||ab||st.heute?'Jetzt dran':'Alles vorbereitet')+'</h4>'+(ab?'<b>Danke an die Gäste</b><p class="unter" style="margin:4px 0 0">'+esc(st.text)+'</p>':st.heute?'<b>'+esc(st.titel)+'</b><p class="unter" style="margin:4px 0 0">'+esc(st.text)+'</p>':n?'<b>'+esc(st.titel)+'</b><p class="unter" style="margin:4px 0 0">'+esc(n.kurz||n.text||'')+'</p>':'<p class="unter" style="margin:0">Am Partytag nur noch „Startklar“ öffnen.</p>')+
           (ab?'':'<div class="balken"><i style="width:'+Math.round(erl/st.von*100)+'%"></i></div><p class="unter" style="margin:0">'+erl+' von '+st.von+' Schritten erledigt</p>')+'</div>'+
-        '<div class="knopfreihe"><a class="voll" href="'+esc(ab?st.weiter.ziel:'party.html?thema='+tp.id)+'">'+esc(ab?st.weiter.text:'Zur Party')+'</a>'+(st.ende?'':'<a class="pille" href="bereit.html?thema='+tp.id+'">Startklar</a>')+'</div>';
+        '<div class="knopfreihe"><a class="voll" href="'+esc(ab||st.heute?st.weiter.ziel:'party.html?thema='+tp.id)+'">'+esc(ab||st.heute?st.weiter.text:'Zur Party')+'</a>'+(st.ende?'':st.heute?'<a class="pille" href="party.html?thema='+tp.id+'">Zur Party</a>':'<a class="pille" href="bereit.html?thema='+tp.id+'">Startklar</a>')+'</div>';
     }
     var t=U.THEMEN.filter(function(x){ return plan(x.id) && !party(x.id); })[0];
     if(!t){

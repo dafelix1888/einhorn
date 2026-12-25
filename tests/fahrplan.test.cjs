@@ -104,7 +104,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     await q.evaluate(x=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(x)), plan);
     await q.goto(B+'party.html?thema=einhorn'); await q.waitForSelector('.wegweiser');
     const t=await q.locator('#seite').innerText();
-    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 2 von 9 · Party' && /Teil 1 von \d/.test(t) && (t.match(/Schritt \d+ von/g)||[]).length===1, 'Party anlegen: „Schritt 2 von 9 · Party“, die Fragen zählen als „Teil 1 von 4“ (nur ein Schrittzähler)');
+    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 2 von 9 · Party' && !/Teil \d von/.test(t) && (t.match(/Schritt \d+ von/g)||[]).length===1, 'Party anlegen: „Schritt 2 von 9 · Party“, eine Seite ohne eigene Teile (nur ein Schrittzähler, UNICORN-446)');
     await c.close();
   }
   // 6. Schritt ohne Route: heißt trotzdem „Generalprobe“ (ein Name je Schritt)

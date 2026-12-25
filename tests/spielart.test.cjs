@@ -16,9 +16,10 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok(await p.locator('[data-spielart] img').count()===2 && /Dazu braucht ihr/.test(await p.locator('.spielarten').innerText()), 'Jede Karte mit Bild und „Dazu braucht ihr“');
   ok(await p.locator('#adresse').isHidden() && await p.locator('#planen').isHidden(), 'Ohne Wahl geht es nicht weiter (keine Adresse, kein Knopf)');
   await p.click('[data-spielart="drinnen"]');
-  ok(await p.locator('#drinnen').isVisible() && /Speichern und spielen/.test(await p.locator('#planen').innerText()), 'Drinnen: keine Route, „Speichern und spielen“');
+  ok(await p.locator('#drinnen').isVisible() && /Weiter zur Party/.test(await p.locator('#planen').innerText()), 'Drinnen: keine Route, „Weiter zur Party“');
+  ok(/Spielart\s*Drinnen/.test(await p.innerText('.wahl-zeile')), 'Gewählt: nur noch eine Zeile (UNICORN-446)'); await p.click('#spielart-aendern');
   await p.click('[data-spielart="draussen"]');
-  ok(await p.locator('#adresse').isVisible() && /Route planen/.test(await p.locator('#planen').innerText()), 'Draußen: Adresse und „Route planen“');
+  ok(await p.locator('#adresse').isVisible() && /Route planen/.test(await p.locator('#planen').innerText()) && await p.evaluate(()=>document.activeElement.id==='adresse'), 'Draußen: Adresse und „Route planen“, gleich bereit zum Tippen');
   const text1=await p.locator('#eingabe').innerText();
   ok(!/Outdoor|Indoor|Variante/.test(text1), 'Planer ohne „Outdoor“, „Indoor“, „Variante“');
 
@@ -26,14 +27,12 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await p.evaluate(()=>{ localStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'c',kinder:7,stationen:[],strecke:0})); });
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
   await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum', new Date(Date.now()+10*864e5).toISOString().slice(0,10));
-  await p.click('#weiter'); await p.waitForSelector('.spielart-zeile');
-  ok(/Spielart\s*Drinnen/.test(await p.locator('.spielart-zeile').innerText()), 'Party: zeigt „Spielart: Drinnen“ statt neu zu fragen');
+  ok(/Spielart\s*Drinnen/.test(await p.innerText('#z-spielart summary')) && await p.locator('#z-spielart[open]').count()===0, 'Party: zeigt „Spielart: Drinnen“ statt neu zu fragen');
   ok(await p.locator('#ausdrucke').count()===0, 'Schalter „Wenig Aufbau“ ist weg');
-  await p.click('#spielart-aendern');
-  ok(await p.locator('[data-spielart="drinnen"][aria-pressed="true"]').count()===1, '„ändern“ zeigt die Karten, Drinnen gewählt');
-  await p.click('#weiter'); await p.waitForSelector('.erz-liste');          // UNICORN-54: dazwischen „Wer liest die Aufgaben vor?“
-  await p.click('#weiter'); await p.waitForSelector('.zusammen');
-  ok(/Spielart\s*Drinnen/.test(await p.locator('.summe').first().innerText()), 'Zusammenfassung nennt die Spielart');
+  await p.click('#z-spielart summary');
+  ok(await p.locator('[data-spielart="drinnen"][aria-pressed="true"]').isVisible(), '„ändern“ zeigt die Karten, Drinnen gewählt');
+  await p.click('#weiter'); await p.waitForSelector('.held');
+  ok(/Drinnen/.test(await p.innerText('.spiel-zeile')) && (await party()).ort==='drinnen', 'Plan nennt die Spielart');
 
   // --- 3. Bestehende Party draußen: Wechsel zeigt, was sich ändert; Extra im Schritt „Basteln“ ---
   const d=new Date(Date.now()+12*864e5).toISOString().slice(0,10);
@@ -46,7 +45,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok((await party()).ausdrucke===false && (await plan()).variante==='b', 'Extra an: Party und Plan auf „Draußen + Hinweise am Weg“');
   ok(await p.locator('#extra-hinweise').isChecked(), 'Schalter bleibt an');
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('.held');
-  await p.click('#aendern'); await p.waitForSelector('#weiter'); await p.click('#weiter'); await p.waitForSelector('[data-spielart]');
+  await p.click('#aendern'); await p.waitForSelector('#weiter'); await p.click('#z-spielart summary');
   await p.click('[data-spielart="drinnen"]'); await p.waitForSelector('.sa-wechsel');
   const w=await p.locator('.sa-wechsel').innerText();
   ok(/Wechsel zu „Drinnen“/.test(w) && /Drinnen braucht keine Route/.test(w) && /Kommt dazu/.test(w), 'Wechsel zeigt vorher, was sich ändert: '+w.replace(/\n/g,' · ').slice(0,140));

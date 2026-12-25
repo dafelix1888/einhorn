@@ -48,14 +48,14 @@
   "a": {
    "name": "Draußen",
    "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.",
-   "braucht": "Kreide, eine Keksdose, ein blauer Wollfaden und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+   "braucht": "Kreide, eine Keksdose, einen blauen Wollfaden und einen Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
    "bild": "draussen",
    "draussen": true
   },
   "c": {
    "name": "Drinnen",
    "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.",
-   "braucht": "Eine Keksdose, ein paar Kissen, ein blauer Wollfaden",
+   "braucht": "Eine Keksdose, ein paar Kissen, einen blauen Wollfaden",
    "bild": "drinnen",
    "st": {
     "1": {

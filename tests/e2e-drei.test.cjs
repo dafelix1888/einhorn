@@ -77,9 +77,9 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST.map((s,i
   // 90: „Später änderbar“ einmal je Bildschirm
   await setze(null, PLAN);
   await p.goto(S+'/app/party.html?thema=einhorn'); await p.waitForSelector('#name');
-  await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.click('#weiter'); await p.waitForSelector('.spielart-jederzeit, [data-spielart]');
+  await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.waitForSelector('.spielart-jederzeit');
   const t2=await p.locator('#seite').innerText(); const n2=(t2.match(/änderbar|später ändern/g)||[]).length;
-  ok(n2===1, 'Assistent Schritt 2: „später änderbar“ genau einmal ('+n2+')');
+  ok(n2===1, 'Party anlegen: „später änderbar“ genau einmal ('+n2+')');
 
   // 55: Themenseiten von Marketer (Einhorn-Seiten; Piraten, Dino, Ritter seit UNICORN-409 eigene Seiten ohne Erzähler-Wahl)
   const ideen=fs.readdirSync(path.join(__dirname,'..','ideen')).filter(f=>f.endsWith('.html') && f!=='index.html' && !/^(piraten|dino|ritter)-/.test(f));

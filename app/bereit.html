@@ -20,7 +20,7 @@
 .termin > b{color:var(--akzent)}
 .termin div b{display:block}
 .termin div span{color:var(--leise);font-size:.88rem}
-.start{margin-top:22px}
+.start{position:sticky;bottom:0;z-index:5;margin:14px -18px 0;padding:18px 18px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 16px)}   /* immer im Blick (UNICORN-446) */
 .fazit{text-align:center;margin:10px 0 0;font-size:.92rem}
 /* So spielt ihr (UNICORN-54): Spielart und Erzähler, bevor die Stimmen geladen werden */
 .so-spielt{display:flex;align-items:center;gap:12px;background:var(--karte);border-radius:16px;padding:8px 14px 8px 8px;margin-top:14px;color:inherit;text-decoration:none}
@@ -35,6 +35,7 @@
   <h1>Startklar</h1>
   <p class="leise" id="intro">Das Tablet prüft sich selbst, ihr bestätigt nur ein paar Dinge.</p>
   <a class="so-spielt" id="so-spielt" href="#" hidden></a>
+  <a class="textknopf" id="probe" href="#" hidden>Vorher üben: Generalprobe starten</a>
   <div class="checks" id="liste" style="margin-top:16px"></div>
   <section id="ablauf" hidden><h2 id="ablauf-titel">Heute</h2><div class="heute" id="heute"></div></section>
   <div class="start"><a class="knopf breit still" id="los" href="#">Zauberspiegel starten</a><p id="fazit" class="fazit leise" aria-live="polite"></p></div>
@@ -58,12 +59,13 @@
   function $(id){ return document.getElementById(id); }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3200); }
-  $('zurueck').href='party.html?thema='+thema; $('los').href='spiel.html?thema='+thema;
+  $('zurueck').href='party.html?thema='+thema; $('los').href='spiel.html?thema='+thema; $('probe').href='spiel.html?thema='+thema+'&probe=1';
   var party=Party.lesen(thema), plan=Party.plan(thema);
   // Gerät des Themas (UNICORN-289): Wort mit Artikel aus dem Thema, 'den' für den vierten Fall
   function ger(fall){ var d=Party.geraet(tour, fall==='den'?'der':fall); return fall==='den' ? d.replace(/^der /,'den ') : d; }
   var draussen=party ? party.ort!=='drinnen' : !(plan && plan.variante==='c');
   var gemeldet=false;
+  $('probe').hidden=!party || !(Party.tageBis(party)>0);   // vor dem Partytag: auch die Generalprobe von hier (UNICORN-446)
 
   // „Party gesichert“ (UNICORN-104): am Vortag anmelden, damit an der Haustür niemand nach einem Code fragt
   var K=window.Konto, mitKonto=!!(K && K.aktiv && K.aktiv() && !(K.linkRolle && K.linkRolle(thema)));
@@ -71,6 +73,7 @@
   window.addEventListener('konto', function(e){ if(mitKonto && e.detail && e.detail.art==='angemeldet'){ zustand.gesichert=true; zeichnen(); } });
   // Stand der Party auf dem Tablet (UNICORN-105): nur mit Tablet-Link
   var mitStand=!!(K && K.linkStand && K.linkRolle && K.linkRolle(thema)==='spiel'), standHolen=null;
+  if(mitStand) $('zurueck').hidden=true;   // Tablet mit Link: die Party gehört aufs Handy der Eltern
   if(mitStand){ zustand.stand=null; details.standText='Wird geprüft …'; }
   function standPruefen(){
     if(!mitStand) return;
@@ -113,7 +116,7 @@
       zustand.stoeren===true ? '' : '<button type="button" class="knopf klein mittel" id="stoeren">Ist an</button>');
     $('liste').innerHTML=h;
     var offen=Object.keys(zustand).filter(function(k){ return aktiv(k) && zustand[k]!==true; }).length;
-    $('los').className='knopf breit'+(offen?' still':'');
+    $('los').className='knopf breit'+(offen && !(party && Party.tageBis(party)===0)?' still':'');   // am Partytag nie grau: Starten geht immer (UNICORN-446)
     $('fazit').textContent=offen ? 'Noch '+offen+' Punkt'+(offen>1?'e':'')+' offen. Spielen geht trotzdem, aber besser alles grün.' : 'Alles bereit. Viel Spaß!';
     if(!offen && party && !gemeldet){                       // Schritt „Tablet startklar machen“ in der Party abhaken
       gemeldet=true; var p=Party.lesen(thema)||party; p.erledigt=p.erledigt||{};
@@ -238,6 +241,19 @@
     });
   }
 
+  // Namens-Sätze gleich mitholen (UNICORN-446): Der Tablet-Link landet hier, unterwegs braucht das Spiel sie ohne Internet. Ablage wie namenHolen in spiel.html.
+  function namenHolen(){
+    if(!K || !K.namenHolen) return;
+    var hk='sj.namen.'+thema, alt=null; try{ alt=localStorage.getItem(hk); }catch(e){}
+    K.namenHolen(thema, alt).then(function(r){
+      if(!r || r.gleich) return;
+      db(function(d){
+        if(!d) return; var tx=d.transaction('clips','readwrite'), st=tx.objectStore('clips');
+        ['gruss','schatz','alter','abschied'].forEach(function(k){ var s=r.saetze && r.saetze[k]; if(s && s.b64) st.put({type:'audio/mpeg', buf:b64zu(s.b64), h:s.text, rate:1}, 'n.'+k); else st['delete']('n.'+k); });
+        tx.oncomplete=function(){ try{ if(r.hash) localStorage.setItem(hk, r.hash); else localStorage.removeItem(hk); }catch(e){} };
+      });
+    }, function(){});
+  }
   function akkuPruefen(){
     if(!navigator.getBattery) return;
     navigator.getBattery().then(function(b){ details.akkuAuto=true; zustand.akku=b.level>=0.5||b.charging; details.akkuText=Math.round(b.level*100)+' %'+(b.charging?', lädt':'')+(zustand.akku?', reicht für die Tour.':'. Bitte vorher laden.'); zeichnen(); })['catch'](function(){});
@@ -283,7 +299,7 @@
   ablauf();
   if(window.Einfuehrung) Einfuehrung.anbieten({ziel:document.querySelector('.start'), wo:'bereit', ort:draussen?'draussen':'drinnen'});   // UNICORN-39: einmal anbieten, leicht zu überspringen; das Spiel bietet sie danach noch einmal an
   fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }).then(function(t){
-    tour=t; $('los').textContent=Party.geraet(t)+' starten'; if(window.Einfuehrung) Einfuehrung.thema(t); soSpielt(); ablauf(); zeichnen(); standPruefen(); ohneNetzPruefen(); akkuPruefen(); if(draussen) gps();
+    tour=t; $('los').textContent=Party.geraet(t)+' starten'; if(window.Einfuehrung) Einfuehrung.thema(t); soSpielt(); ablauf(); zeichnen(); standPruefen(); namenHolen(); ohneNetzPruefen(); akkuPruefen(); if(draussen) gps();
   })['catch'](function(){ $('liste').innerHTML='<p style="padding:12px 0">Thema lässt sich nicht laden. Einmal mit Netz öffnen.</p>'; });
 })();
 </script>

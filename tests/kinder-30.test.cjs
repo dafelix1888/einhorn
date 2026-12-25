@@ -25,7 +25,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   // Assistent: bis 30 hochzählen, Hinweis zu Erwachsenen
   await p.evaluate(()=>{ localStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:10,stationen:[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*0.001,lng:10,name:'Ort '+i}))})); });
   await p.goto(S+'/app/party.html?thema=einhorn'); await p.waitForSelector('#name');
-  await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.click('#weiter'); await p.waitForSelector('[data-z="kinder"]');
+  await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.waitForSelector('[data-z="kinder"]');
   for(let i=0;i<25;i++) await p.click('[data-z="kinder"][data-d="1"]');
   const zahl=await p.locator('.zaehlzeile').first().innerText();
   ok(/\b30\b/.test(zahl) && !/\b31\b/.test(zahl), 'Assistent zählt bis 30, nicht weiter');
@@ -40,7 +40,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','app/party.js'),'utf8'), box);
   for(const [d,t] of alle.filter(([d])=>d!=='einhorn' && (katalog.find(k=>k.id===d)||{}).status==='verfuegbar')){
     await p.goto(S+'/app/party.html?thema='+d+'&neu=1'); await p.waitForSelector('#name');
-    await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.click('#weiter'); await p.waitForSelector('[data-z="kinder"]');
+    await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.waitForSelector('[data-z="kinder"]');
     for(let i=0;i<30;i++) await p.click('[data-z="kinder"][data-d="1"]');
     const z=await p.locator('.zaehlzeile').first().innerText();
     ok(/\b30\b/.test(z) && !/\b31\b/.test(z), d+': Assistent zählt bis 30');

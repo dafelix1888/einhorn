@@ -30,10 +30,11 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST,strecke:
 
   // 108 im Assistenten: zwei Felder, „Tour startet“ zieht mit
   await setze(null, PLAN);
-  await p.goto(S+'/app/party.html?thema=einhorn'); await p.waitForSelector('#tourstart');
+  await p.goto(S+'/app/party.html?thema=einhorn'); await p.waitForSelector('#z-zeit');
+  ok(/Gäste 15:00, Tour 15:20/.test(await p.innerText('#z-zeit summary')), 'Party anlegen: Zeile „Uhrzeit“ nennt beide Zeiten'); await p.click('#z-zeit summary');
   ok(await p.inputValue('#tourstart')==='15:20' && /Gäste kommen/.test(await p.locator('label:has(#start)').innerText()), 'Assistent: „Gäste kommen“ 15:00, „Tour startet“ 15:20');
   await p.fill('#start','14:00'); await p.dispatchEvent('#start','input');
-  ok(await p.inputValue('#tourstart')==='14:20', '„Tour startet“ zieht mit, solange nicht von Hand gesetzt');
+  ok(await p.inputValue('#tourstart')==='14:20', '„Tour startet“ zieht mit, solange nicht von Hand gesetzt'); ok(/Gäste 14:00, Tour 14:20/.test(await p.innerText('#z-zeit summary')), 'Die Zeile zieht mit');
   ok(/etwa 60 Minuten, dazu 10 Minuten Heimweg \(aus eurer Route\)/.test(await p.locator('#seite').innerText()), 'Assistent: Dauer aus der Route statt fest 50 Minuten');
 
   // 89: Hinweis bei zwei Erwachsenen mit Vorausgeher

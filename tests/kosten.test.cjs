@@ -14,8 +14,9 @@ const zahl=t=>{ const m=String(t).match(/(\d+),(\d\d)\s*€/); return m ? +(m[1]
   // Ortsdatum statt UTC: Die Tests laufen mit TZ=Europe/Berlin, zwischen 0 und 1 Uhr (Winter) wäre das UTC-Datum einen Tag zurück.
   const inTagen=n=>{ const d=new Date(Date.now()+n*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
   const entwurf=(d,vg)=>({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:d,start:'15:00',kinder:8,helfer:2,vorausgeher:vg,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{},erstellt:new Date().toISOString()});
-  const zumEnde=async(e)=>{ await p.evaluate(([e,pl])=>{ localStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)); sessionStorage.setItem('sj.entwurf.einhorn', JSON.stringify({e:e, s:3})); }, [e,plan]);
-    await p.goto('about:blank'); await p.goto(B+'party.html?thema=einhorn#schritt-4'); await p.waitForSelector('.aufwand'); return p.locator('.aufwand').innerText(); };
+  // „Aufwand“ steht beim Anlegen und Ändern der Party als Zeile (UNICORN-446). Partys ohne Material-Weg (von früher) zeigen dort die drei Wege.
+  const zumEnde=async(e)=>{ await p.evaluate(([e,pl])=>{ localStorage.clear(); sessionStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)); localStorage.setItem('sj.party.einhorn', JSON.stringify(e)); }, [e,plan]);
+    await p.goto('about:blank'); await p.goto(B+'party.html?thema=einhorn'); await p.click('#aendern'); await p.click('#z-aufwand summary'); return p.locator('.aufwand').innerText(); };
 
   const a=await p.evaluate(async([pl])=>{ const t=await (await fetch('themen/einhorn/tour.json')).json(); return Party.aufwand({kinder:8,ort:'draussen',vorausgeher:true,einkauf:{},thema:'einhorn'}, t, pl); }, [plan]);
   ok(a.alles>a.noetig && a.noetig>0, 'Aufwand: alles > nur das Nötige > 0');
@@ -24,15 +25,15 @@ const zahl=t=>{ const m=String(t).match(/(\d+),(\d\d)\s*€/); return m ? +(m[1]
   ok(a.mitgebsel>60 && a.mitgebsel<a.alles, 'Mitgebsel (je Kind) als Teil von allem ('+a.mitgebsel.toFixed(2)+' €)');
 
   let t=await zumEnde(entwurf(inTagen(20), true));
-  ok(/Das kommt auf euch zu/.test(t) && /drei Wege/.test(t) && /Mit Dingen von zu Hause\s*0 €/.test(t), 'Assistent: „Das kommt auf euch zu“ mit 0 € von zu Hause');
+  ok(/Generalprobe 75 Min\./.test(await p.innerText('#z-aufwand summary')) && /drei Wege/.test(t) && /Mit Dingen von zu Hause\s*0 €/.test(t), 'Zeile „Aufwand“ mit Dauer, aufgeklappt mit 0 € von zu Hause');
   ok(/Davon ca\. [\d,]+ € Mitgebsel, die die Kinder behalten/.test(t), 'Assistent: Mitgebsel als Info (Entscheidung B)');
   ok(/Generalprobe ca\. 75 Min/.test(t) && /Tour dauert ca\. 75 Min\. plus 10 Min\. Heimweg/.test(t) && /Eine Stunde vorher/.test(t), 'Assistent: Generalprobe, Dauer und Heimweg aus dem Plan');
-  ok(/Euer Plan: 6 Schritte in 3 Wochen/.test(await p.locator('#seite').innerText()), 'Plan-Zeitraum aus dem Datum (20 Tage → 3 Wochen)');
+  ok(await p.locator('#knapp').isHidden(), 'In 20 Tagen: kein Hinweis zum Bestellen');
 
   t=await zumEnde(entwurf(inTagen(2), false));
   ok(/Eineinhalb Stunden vorher/.test(t), 'Ohne Vorausgeher: eineinhalb Stunden vorher');
   ok((t.match(/ca\. \d+ Min\./g)||[]).every(function(x){ return +x.match(/\d+/)[0]%5===0; }) && (t.match(/plus \d+ Min/g)||[]).every(function(x){ return +x.match(/\d+/)[0]%5===0; }), 'Minuten auf 5 gerundet');
-  ok(/in 2 Tagen/.test(await p.locator('#seite').innerText()) && /Bestellen wird knapp/.test(await p.locator('#seite').innerText()), 'Kurz vor der Party: „Bestellen wird knapp“');
+  ok(/Bestellen wird knapp/.test(await p.locator('#seite').innerText()), 'Kurz vor der Party: „Bestellen wird knapp“');
 
   // Gleiche Beträge im Assistenten und im Schritt „Material besorgen“
   t=await zumEnde(entwurf(inTagen(20), true));

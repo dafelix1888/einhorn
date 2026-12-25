@@ -1,4 +1,4 @@
-// „Funkel kennt …“ als eigener Moment (UNICORN-56): Vorschau im Assistenten, Ansicht #namen ohne Anmeldung,
+// „Funkel kennt …“ als eigener Moment (UNICORN-56): Hinweis im Überblick, Ansicht #namen ohne Anmeldung,
 // Zeitstrahl mit den drei Namens-Stellen, ganzer Text, Anmeldung erst beim Einsprechen.
 const { chromium } = require('playwright');
 const B=process.env.BASIS||'http://localhost:8765/app/';
@@ -10,14 +10,11 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   const p=await c.newPage(); const pf=[]; p.on('pageerror', e=>pf.push(e.message));
   const datum=new Date(Date.now()+10*864e5).toISOString().slice(0,10);
 
-  // 1. Assistent: im Schritt „Fertig“ steht schon, was Funkel sagt
+  // 1. Gleich nach dem Anlegen steht im Überblick, dass Funkel den Namen sagt
   await p.goto(B+'party.html?thema=einhorn');
   await p.evaluate(()=>{ localStorage.clear(); sessionStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'c',kinder:7,stationen:[],strecke:0})); });
   await p.goto(B+'party.html?thema=einhorn&neu=1'); await p.waitForSelector('#name');
   await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum',datum);
-  for(let i=0;i<4 && !(await p.locator('.zusammen').count());i++){ await p.click('#weiter'); await p.waitForTimeout(250); }
-  const v=p.locator('.nm-vorschau');
-  ok(await v.count()===1 && /Funkel kennt Mia/.test(await v.innerText()) && await v.locator('mark').first().innerText()==='Mia', 'Fertig-Schritt: Vorschau „Funkel kennt Mia“ mit Satz, Name hervorgehoben');
   await p.click('#weiter'); await p.waitForSelector('.namen-pille', {timeout:5000});
   ok(/Funkel sagt „Mia“/.test(await p.locator('.namen-pille').innerText()), 'Nach „Plan erstellen“: Hinweis „Funkel sagt „Mia““ im Überblick');
 

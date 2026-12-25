@@ -25,14 +25,14 @@ const SITZUNG={access_token:'a', refresh_token:'r', ablauf:Date.now()+36e5, emai
     return p;
   }
 
-  // 1. Ohne Anmeldung: Party anlegen sendet die vier Teile, Übersicht bietet „Party sichern“ an, Material und Druck
+  // 1. Ohne Anmeldung: Party anlegen (eine Seite, UNICORN-446) sendet „wer“ und „fertig“, Übersicht bietet „Party sichern“ an, Material und Druck
   {
     const p=await seite({'sj.plan.einhorn':{format:1,thema:'einhorn',variante:'c',kinder:7,stationen:[],strecke:0}});
     await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
     await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum','2027-03-01');
     for(let i=0;i<4;i++){ const w=p.locator('#weiter'); if(!(await w.count())) break; await w.click(); await p.waitForTimeout(250); }
     const teile=await p.ev('party_teil_fertig');
-    ok(teile.length===4 && teile.map(x=>x.teil).join()==='1,2,3,4' && teile.every(x=>x.thema==='einhorn' && typeof x.name==='string'), 'party_teil_fertig: Teil 1 bis 4 mit thema und Name ('+JSON.stringify(teile.map(x=>x.teil))+')');
+    ok(teile.map(x=>x.name).join()==='wer,fertig' && teile.every(x=>x.thema==='einhorn'), 'party_teil_fertig: je einmal „wer“ (alles ausgefüllt) und „fertig“, mit thema ('+JSON.stringify(teile.map(x=>x.name))+')');
     ok(JSON.stringify(teile).indexOf('Mia')<0, 'party_teil_fertig: kein Kindername');
     ok((await p.ev('party_created')).length===1, 'party_created bleibt');
     ok((await p.ev('sichern_angeboten')).length===1, 'sichern_angeboten einmal in der Übersicht');

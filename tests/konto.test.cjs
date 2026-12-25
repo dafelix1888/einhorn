@@ -162,7 +162,9 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await v.locator('[data-weiter]').first().click(); await v.waitForTimeout(800);
   pruefe(Object.values(db.aufbau)[0] && Object.keys(Object.values(db.aufbau)[0].stationen).length===1, 'Haken landet auf dem Server');
   // Tablet
-  const s=await geraet(); await s.goto(links.s); await s.waitForURL(u=>!/k=/.test(u.toString()), {timeout:8000}); await s.waitForTimeout(1500);
+  const s=await geraet(); await s.goto(links.s); await s.waitForURL(/bereit\.html/, {timeout:8000});
+  pruefe(await s.waitForFunction(()=>!!localStorage.getItem('sj.namen.einhorn'), null, {timeout:8000}).then(()=>true, ()=>false), 'Tablet-Link öffnet „Startklar“, die Namens-Sätze sind dort schon geholt (UNICORN-446)');
+  await s.click('#los'); await s.waitForFunction(()=>!!window.__zs, null, {timeout:8000}); await s.waitForTimeout(1500);
   pruefe(await s.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.einhorn')).stationen[1].name==='Ecke'), 'Tablet hat die Tour');
   await s.waitForTimeout(1000);
   const live=await s.locator('#aufbau-live').innerText().catch(()=> '');

@@ -18,23 +18,17 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   // --- UNICORN-58: Planer zeigt einmal, dass man Stationen verschieben kann ---
   let p=await neu();
   await p.goto(B+'impressum.html'); await p.evaluate(pl=>{ localStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)); }, PLAN);
-  await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('#zieh-tipp:not([hidden])', {timeout:15000});
-  ok(/verschieben/.test(await p.textContent('#zieh-tipp')) && /gedrückt/.test(await p.textContent('#zieh-tipp')), 'Planer: Tipp „Stationen verschieben“ beim ersten Blick auf die Karte');
-  await p.click('#zieh-tipp-ok');
-  ok(await p.locator('#zieh-tipp').isHidden(), '„Verstanden“ schließt den Tipp');
-  await p.reload(); await p.waitForTimeout(2500);
-  ok(await p.locator('#zieh-tipp').isHidden(), 'Tipp kommt nur einmal je Gerät');
+  await p.goto(B+'planer.html?thema=einhorn'); await p.locator('#zieh-tipp').waitFor({state:'visible', timeout:15000});
+  ok(/verschieben/.test(await p.textContent('#zieh-tipp')) && /gedrückt/.test(await p.textContent('#zieh-tipp')), 'Planer: Tipp „Station verschieben“ steht beim ersten Blick auf die Karte da');
+  ok(await p.evaluate(()=>!!document.getElementById('zieh-tipp').closest('#sheet')), 'Der Tipp steht im Blatt und verdeckt keine Station (UNICORN-446)');
 
   // --- UNICORN-58: Assistent ---
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
   ok(/30 Tage nach der Feier/.test(await p.textContent('.hinweis-loeschen')), 'Schritt 1: Hinweis, dass die Party 30 Tage nach der Feier gelöscht wird');
   await p.fill('#name','Tilda'); await p.fill('#alter','6'); await p.fill('#datum','2030-06-01');
   ok(/am 1\. Juli, 30 Tage nach der Feier/.test(await p.textContent('.hinweis-loeschen')), 'Mit Datum steht der Tag der Löschung da');
-  await p.click('#weiter'); await p.waitForSelector('.spielart-jederzeit');
-  ok(/auch noch am Partytag/.test(await p.textContent('.spielart-jederzeit')), 'Schritt 2: Spielart jederzeit änderbar, auch am Partytag');
-  await p.click('#weiter'); await p.waitForSelector('.erz-liste');
-  const vorher=await p.evaluate(()=>{ const h=document.querySelector('#seite .spielart-jederzeit'), l=document.querySelector('.erz-liste'); return !!(h && l && (h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)); });
-  ok(vorher, 'Erzähler: Hinweis „jederzeit änderbar“ steht über der Auswahl');
+  ok(/auch noch am Partytag/.test(await p.textContent('.spielart-jederzeit')), 'Alles jederzeit änderbar, auch am Partytag');
+  await p.click('#z-erz summary'); await p.waitForSelector('.erz-liste');
 
   // --- UNICORN-59: Hörprobe fächert auf, Figur spricht ---
   await p.click('[data-erz-hoer="bruno"]'); await p.waitForSelector('.erz-buehne[data-buehne="bruno"] svg[data-figur="bruno"]', {timeout:8000});
@@ -47,10 +41,6 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await p.click('[data-erz-hoer="charly"]'); await p.waitForTimeout(450);
   ok(await p.locator('.erz-buehne').count()===0 && await p.locator('.erz-zeile.offen').count()===0, 'Zweiter Tipp: klappt wieder zu');
 
-  // --- UNICORN-58: „Fertig“ erklärt, wer Funkel ist (nur mit Server sichtbar: Konto aktiv) ---
-  await p.click('#weiter'); await p.waitForSelector('.zusammen');
-  const nm=await p.locator('.nm-vorschau').count();
-  ok(nm===0 || /Einhorn im Zauberspiegel/.test(await p.textContent('.nm-vorschau')), 'Fertig: „Funkel kennt …“ erklärt, wer Funkel ist');
   await p.context().close();
 
   // --- UNICORN-60: zwei Wege, nötig vs. Extra, Notlösung ---
