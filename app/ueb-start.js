@@ -128,7 +128,7 @@
     '.weg .fp.fertig{color:var(--text)}.weg .fp.fertig i{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}\n'+
     '.weg .fp.dran{color:var(--akzent);font-weight:800}.weg .fp.dran i{width:44px;height:44px;margin-top:0;background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent);box-shadow:0 0 0 5px color-mix(in srgb,var(--akzent) 28%,transparent)}\n'+
     '.weg .fp.ziel i{width:100%;max-width:52px;height:44px;margin-top:0;border:0;background:none;border-radius:0}\n'+
-    '.weg .fp.ziel i svg{width:100%;height:30px}.weg .fp.ziel.grau i svg{filter:grayscale(1);opacity:.6}\n'+
+    '.weg .fp.ziel i svg{width:100%;height:30px}.weg .fp.ziel.grau i svg{filter:grayscale(1) brightness(1.3);opacity:.85}\n'+
     '.weg .fp-stand{display:none}\n'+
     '.weg .wl{display:block;max-width:100%;overflow-wrap:anywhere;line-height:1.15}\n'+
     '.weg .sr,.start-neu .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n'+
@@ -300,16 +300,16 @@
     var wo=dr>=0 ? 'Schritt '+(dr+1)+' von '+l.length : 'Alle '+l.length+' Schritte erledigt';
     return '<nav class="fahrplan weg" data-welt="'+t.id+'" aria-label="Schritte bis zur Party"><p class="fp-stand">'+wo+'</p><ol style="--n:'+l.length+';--bis:'+(l.length>1 ? (bis/(l.length-1)).toFixed(3) : 0)+'">'+l.map(function(x, i){
       var letzt=i===l.length-1, kl='fp'+(x.fertig?' fertig':'')+(x.dran?' dran':'')+(letzt?' ziel'+(farbig?'':' grau'):'');
-      var punkt=letzt ? U.miniBogen((st.aufgaben||[]).map(function(){ return {fertig:true}; }), t.id) : x.fertig ? U.HAKEN : (i+1);
+      var punkt=letzt ? U.miniBogen(st.aufgaben||[], t.id) : x.fertig ? U.HAKEN : (i+1);
       var innen='<i>'+punkt+'</i><span class="wl">'+esc(x.titel)+'</span>', sr='<span class="sr">, Schritt '+(i+1)+' von '+l.length+(x.fertig?', erledigt':x.dran?', jetzt dran':'')+'</span>';
       return '<li>'+(x.link ? '<a class="'+kl+'" href="'+esc(x.link)+'"'+(x.dran?' aria-current="step"':'')+'>'+innen+sr+'</a>' : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>';
     }).join('')+'</ol></nav>';
   }
   function heldHtml(t, handy){
     var pa=party(t.id), st=standVon(t), la=lage(t), gt=U.gaesteStand ? U.gaesteStand(t.id) : '';
-    var wann=la.art==='abschluss' ? (st.gefeiert || 'Gefeiert') : Party.datumText(Party.datum(pa))+' um '+pa.start+' Uhr · '+U.countdown(pa);
+    var wann=Party.datumText(Party.datum(pa))+' um '+pa.start+' Uhr · '+U.countdown(pa);   // nach der Party: „· gefeiert“
     return '<section class="weitermachen held-reihe" aria-label="Eure nächste Party"><div class="wm sn-held" data-welt="'+t.id+'" data-lage="'+la.art+'"><div class="h-oben"><div class="h-text">'+
-      '<div><h2>'+esc(U.partyName(pa))+'</h2><p class="h-wann">'+esc(wann)+'</p><span class="wm-stand">'+esc(st.text)+'</span><span class="h-gaeste"'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
+      '<div class="wm-kopf"><h2>'+esc(U.partyName(pa))+'</h2><p class="h-wann">'+esc(wann)+'</p><span class="wm-stand">'+esc(st.text)+'</span><span class="h-gaeste"'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
       '<p class="h-als"><b>Als Nächstes: '+esc(la.titel)+'</b>'+(la.text?'<span>'+esc(la.text)+'</span>':'')+'</p>'+
       '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a><a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a></div>'+
       '</div>'+(t.heldBild?'<img class="h-fig" src="'+esc(t.heldBild)+'" alt="'+esc(t.held||'')+'">':'')+'</div>'+weg(t, st, la)+'</div></section>';

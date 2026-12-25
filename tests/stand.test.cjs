@@ -73,7 +73,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
     p=await uebersicht(vp, d); const t=await text(p);
     ok(!/\b0 von \d/.test(t) && !/Eure nächste Party/.test(t), 'Gestern, '+name+': nirgends „0 von“, nie „Eure nächste Party“');
     if(name==='Handy'){ h=await handyParty(p);
-      ok(h.stand==='Schritt 9 von 9 · Abschluss' && h.weiter==='Weiter: Danke an die Gäste' && h.ziel==='party.html?thema=einhorn#nach-der-party', 'Gestern, Handy: „Schritt 9 von 9 · Abschluss“, „Weiter: Danke an die Gäste“ zum Danke');
+      ok(h.stand==='Schritt 9 von 9 · Abschluss' && h.weiter==='Danke-Link schicken' && h.ziel==='party.html?thema=einhorn#nach-der-party', 'Gestern, Handy: „Schritt 9 von 9 · Abschluss“, Hauptknopf „Danke-Link schicken“ zum Danke (UNICORN-430, wie der Knopf der Party-Seite)');
       ok(h.boegen===h.alleBoegen && h.alleBoegen===6, 'Gestern, Handy: alle 6 Bögen leuchten');
       ok(h.fertig===8 && h.dran===8 && h.fp===9, 'Gestern, Handy: Fahrplan mit acht Haken, „Abschluss“ dran');
       ok(!(await geschafftZeilen(p, '.handy')).length, 'Gestern: noch nichts unter „Geschafft“');
