@@ -38,7 +38,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   await g.screenshot({path:'danke-gast.png', fullPage:true});
   await g.reload(); await g.waitForTimeout(1200);
   ok(await g.locator('[data-wert="3"]').getAttribute('aria-pressed')==='true', 'nur einmal abstimmen');
-  ok(/landing\.html\?utm_source=danke/.test(await g.locator('.selbst a').getAttribute('href')), 'Weg zur eigenen Party');
+  ok(/\/einhorn\/\?utm_source=danke/.test(await g.locator('.selbst a').getAttribute('href')), 'Weg zur eigenen Party');
   // UNICORN-116: Name aus der Zusage auf demselben Gerät vorbelegen, änderbar; nach einer Absage nichts vorbelegen
   const kl=new URL(link).searchParams.get('k');
   const z=await geraet(); await z.goto(B+'impressum.html');

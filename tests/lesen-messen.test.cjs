@@ -9,7 +9,7 @@ function pruefe(ok, text){ console.log((ok?'ok   ':'FEHLER ')+text); if(!ok) feh
 
 const seiten={
   'app/landing.html':['oben','so-gehts','figuren','material-wege','was-ihr-bekommt','vergleich','fragen','schluss'],
-  'wichtel/index.html':['oben','so-gehts','geschichten','material','kostenlos','fragen','schluss']
+  'wichtel/index.html':['oben','wieder','so-gehts','geschichten','material','kostenlos','fragen','schluss','bis-dahin']
 };
 for(const [datei, soll] of Object.entries(seiten)){
   const s=fs.readFileSync(path.join(wurzel,datei),'utf8');

@@ -2,39 +2,24 @@
 <html lang="de" data-thema="plattform">
 <head>
 <meta charset="utf-8">
-<!-- Weiche (UNICORN-365, HPM-2 A9 und A11): entscheidet vor dem ersten Bild. Alte Spiel-Links ins Spiel, Begonnene zum
-     zuletzt benutzten Abenteuer, in der Wichtel-Saison neue Besucher zu Bommi. Alle anderen bleiben hier auf der Startseite.
-     Sonst ist diese Datei die Startseite von Marketer unverändert (start/index.html, MAR-155); tests/startseite-saison.test.cjs vergleicht beide. -->
+<!-- Weiche (UNICORN-365, UNICORN-440): nur noch alte Spiel-Links (#tour, #einrichten) ins Spiel. Keine Umleitung zur Saison
+     oder ins letzte Abenteuer mehr: Die Zeile „Weiter“ macht die Seite selbst (Weitermachen.erstes()).
+     Sonst ist diese Datei die Startseite von Marketer unverändert (start/index.html, MAR-176); tests/startseite-saison.test.cjs vergleicht beide. -->
 <meta name="p:domain_verify" content="5900d82e8c30209b6434239af7b2c5e2"/>
-<script src="/app/weitermachen.js"></script>
 <script>
-(function(){
-  // Begonnen (Party, Route oder Wichtel): zuletzt Benutztes zuerst (UNICORN-346, HPM-2 A9). Geschafft zählt nicht (G3, weitermachen.js).
-  var h=location.hash, ziel=null;
-  try{ var e=window.Weitermachen && Weitermachen.erstes(); if(e && /^(party\.html\?thema=[a-z0-9-]+(#nach-der-party)?|wichtel\.html)$/.test(e.adresse)) ziel='/app/'+e.adresse; }catch(x){}
-  // Wichtel-Saison (MAR-92, UNICORN-212): neue Besucher ohne Parameter und nicht von der eigenen Seite → /wichtel/.
-  // Endet von selbst am 27.12.2026, 0 Uhr (Felix, HPM-10, UNICORN-345). Gleiches Ende wie „bis“ der Saison-Kachel in app/themen/index.json.
-  var saison = Date.now() < Date.parse('2026-12-27T00:00:00+01:00');
-  var eigen=false; try{ eigen = !!document.referrer && new URL(document.referrer).hostname === location.hostname; }catch(e){}
-  var neu = saison && !location.search && !h && !eigen;
-  var nach = /^#(tour|einrichten)$/.test(h) ? '/app/spiel.html?thema=einhorn'+h
-    : ziel ? ziel
-    : neu ? '/wichtel/?utm_source=schatzweg&utm_medium=startseite'
-    : null;
-  if(nach) location.replace(nach);
-})();
+(function(){ var h=location.hash; if(/^#(tour|einrichten)$/.test(h)) location.replace('/app/spiel.html?thema=einhorn'+h); })();
 </script>
 <!-- /Weiche -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#141416">
+<meta name="theme-color" content="#1D2038">
 <title>Schatzsuche &amp; Schnitzeljagd zum Kindergeburtstag · Schatzweg</title>
-<meta name="description" content="Schatzsuchen und Schnitzeljagden zum Kindergeburtstag für Kinder von 3 bis 8: Einhorn, Piraten, Dino und Ritter. Eine Figur führt die Kinder per Tablet durch eure Straße. Einhorn kostenlos, die anderen vorerst kostenlos.">
+<meta name="description" content="Fertige Schatzsuchen und Schnitzeljagden zum Kindergeburtstag für Kinder von 3 bis 8: Einhorn, Piraten, Dino und Ritter. Eine Figur führt die Kinder per Tablet durch eure Straße. Im Advent zieht Wichtel Bommi bei euch ein.">
 <link rel="canonical" href="https://schatzweg.de/">
 <link rel="icon" href="/app/themen/einhorn/figuren/funkel.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Schatzweg">
-<meta property="og:title" content="Schatzsuchen zum Kindergeburtstag in eurer Straße · Schatzweg">
-<meta property="og:description" content="Einhorn, Piraten, Dino und Ritter: Eine Figur führt die Kinder per Tablet von Station zu Station. Einhorn kostenlos, die anderen vorerst kostenlos.">
+<meta property="og:title" content="Fertige Schatzsuchen zum Kindergeburtstag, in eurer Straße · Schatzweg">
+<meta property="og:description" content="Einhorn, Piraten, Dino und Ritter: Eine Figur führt die Kinder per Tablet von Station zu Station. Und im Advent zieht ein Wichtel bei euch ein.">
 <meta property="og:url" content="https://schatzweg.de/">
 <meta property="og:image" content="https://schatzweg.de/start/teilen.jpg">
 <meta property="og:image:width" content="1200">
@@ -44,163 +29,363 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/app/basis.css">
 <style>
-/* Hallmark · theme: Schatzweg-Plattform aus /app/basis.css, data-thema="plattform" (by request, HPM-2 C0) · nav: Kopfzeile der App · footer: Rechtliches · stand 04977e1 */
-/* critique: Neutraler Rahmen, Farbe nur an den Kacheln (data-welt). Die vier Figuren tragen die Seite, Text bleibt knapp. */
-/* waive 26b: keine Formular-Felder und nichts, das gesperrt werden kann. answered F4: die runden Knöpfe sind Anhören je Kachel, kein zweiter Hauptknopf; 3: das Dreieck im Knopf ist ein Symbol, kein Streifen. */
-/* waive 83: Die Bilder sind die gemalten Figuren aus dem Produkt, keine Fotos (design_marketer: keine Bild-Bibliotheken). */
-/* Startseite schatzweg.de für neue Besucher (MAR-155, HPM-2 A11, HPM-18). Farben, Schrift, Knopf, Karte und Kopfzeile aus
-   dem Grundstil der App, hier keine eigenen Farbwerte. Titel, Alter und Preis-Wort der Kacheln stehen genau so in
-   app/themen/index.json, die Zahlen im Steckbrief (app/steckbrief.js); test_startseite.py und startseite.test.cjs prüfen das. */
+/* Hallmark · theme: Schatzweg-Plattform aus /app/basis.css, data-thema="plattform" (by request: Entwurf Felix 25.12., HPM-2 C0) · nav: Kopfzeile der App · footer: Abenteuer und Rechtliches · stand 04977e1 */
+/* waive 24b: Abstände genau wie im abgenommenen Entwurf. waive 58: Textmenge wie im Entwurf (Felix, 25.12.). answered F15, 3, 11: Raster und Figuren-Zoom aus dem Entwurf; die Figur wächst nur beim Zeigen auf das Haus. */
+/* Startseite schatzweg.de (MAR-176, Entwurf „Öffentliche Startseite“ vom 25.12.2026, Ja von Felix 9:07).
+   Farben nur aus /app/basis.css (HPM-2 C1): Plattform-Rahmen plus die Werte der Startseite (docs/research/mar-176/farben.css).
+   Die Häuser sind gezeichnete Bilder (SVG) und tragen ihre Farben selbst. Schrift wie die App, nichts von Google. */
 html,body{margin:0;overflow-x:clip}
-body{background:var(--bg);color:var(--text);font-family:var(--schrift);font-size:16px;line-height:1.5}
-main{max-width:70rem;margin:0 auto}
-h1,h2,h3,p{margin:0}
-h1,h2{text-wrap:balance;overflow-wrap:break-word;min-width:0}
+body{background:var(--bg);color:var(--text);font-family:var(--schrift);font-size:17px;line-height:1.5}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,h3{overflow-wrap:break-word;min-width:0}
+ul,ol{list-style:none;margin:0;padding:0}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--akzent);outline-offset:2px;transition:none}
+:focus-visible{outline:3px solid var(--text);outline-offset:3px;border-radius:6px}
+.rand{padding-left:48px;padding-right:48px}
+.innen{max-width:1344px;margin:0 auto}
+.pille{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 28px;border:0;border-radius:var(--ecke-pille);font:inherit;font-weight:800;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.pille.hell{background:var(--text);color:var(--bg)}
+.pille.papier{background:var(--papier-text);color:var(--papier)}
+.pille:hover{filter:brightness(1.08)}
+.pille:active,.trailer:active{transform:scale(.97)}
 
-/* Erster Bildschirm (A11): Überschrift, ein Satz, vier Kacheln. Am Handy 390 × 664 ohne Scrollen. */
-.held{display:grid;gap:16px;padding:16px 16px 12px}
-.held h1{font-size:25px;line-height:1.15;font-weight:800}
-.held p{font-size:16px;line-height:1.4;color:var(--leise);margin-top:4px}
-.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.kachel{position:relative;border-radius:var(--ecke-karte);background:var(--karte);border:1px solid var(--linie);overflow:hidden}
-.k-link{display:grid;gap:2px;padding:0 0 12px;text-decoration:none;color:var(--text);min-height:44px}
-.k-link:hover b{text-decoration:underline}
-.k-bild{display:block;height:98px;margin-bottom:8px;background:linear-gradient(160deg,var(--akzent-tief),var(--karte))}
-.k-bild img{display:block;width:98px;height:98px;margin-left:8px;object-fit:contain;object-position:bottom}
-.kachel b{padding:0 12px;font-size:15.5px;line-height:1.2;text-wrap:balance;hyphens:manual}
-.k-meta{padding:0 12px;font-size:14px;color:var(--leise)}
-.k-preis{justify-self:start;margin:4px 12px 0;padding:0 8px;border-radius:var(--ecke-pille);font-size:13px;font-weight:700;background:var(--gut);color:var(--auf-gut)}
-.k-preis.vorerst{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--gut)}   /* „Vorerst kostenlos“: dieselbe Form ohne grüne Füllung (MAR-153, HPM-18, wie UNICORN-358) */
-.k-hoer{position:absolute;right:8px;top:46px;width:44px;height:44px;padding:0;border:0;border-radius:var(--ecke-pille);background:var(--text);color:var(--bg);display:grid;place-items:center;cursor:pointer}
-.k-hoer:after{content:"";border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
-.k-hoer[aria-pressed="true"]:after{border:0;width:12px;height:14px;margin:0;background:linear-gradient(90deg,currentColor 0 4px,transparent 4px 8px,currentColor 8px)}
-.k-hoer:active{transform:scale(.94)}
+/* Himmel, Kopfzeile, Überschrift */
+.nacht{position:relative;background:var(--nacht)}
+.sterne{position:absolute;inset:0 0 auto;width:100%;height:420px;pointer-events:none;fill:var(--stern)}
+.nacht .kopfzeile{position:relative;height:72px;padding:0 48px;background:transparent;border-bottom:0;font-size:16px}
+.nacht .kopf-marke{font-size:20px}
+.nacht .kopf-link{color:var(--nacht-text)}
+.nacht .kopf-link:hover{color:var(--text)}
+.nacht .kopf-konto:not(.an){border-color:var(--nacht-rand)}
+.weiter-zeile{position:relative;padding-top:4px}
+.weiter{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 14px 12px 12px;border-radius:16px;background:var(--weiter-bg)}
+.weiter img{width:60px;height:60px;border-radius:10px;display:block;object-fit:contain;background:var(--nacht)}
+.weiter p{flex:1 1 180px;min-width:0;line-height:1.35}
+.weiter b{display:block;font-size:19px}.weiter span{color:var(--weiter-leise)}
+.weiter .pille{flex:none;min-height:50px;background:var(--akzent);color:var(--auf-akzent)}
+.kopf-teil{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:24px 40px;align-items:end;padding-top:40px;padding-bottom:26px}
+.kopf-teil h1{font-size:57px;line-height:1.05;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.kopf-teil .seite{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.kopf-teil .unter{font-size:18px;color:var(--nacht-text);text-wrap:pretty}
+.saison-zeile{position:relative;padding-top:6px;padding-bottom:20px}
+.saison{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:0 22px;border-radius:18px;overflow:hidden;background:var(--papier);color:var(--papier-text)}
+.saison img{align-self:end;display:block;width:158px;height:auto;mix-blend-mode:multiply}
+.saison .text{padding:16px 16px 16px 0}
+.saison h2{font-size:25px;line-height:1.15;font-weight:900;text-wrap:balance}
+.saison p{margin-top:6px;color:var(--papier-leise);line-height:1.4}
+.saison .pille{margin-right:26px;min-height:52px;padding:0 24px}
+html:not(.advent) .nur-advent,html.advent .nur-ruhe{display:none!important}
 
-section.block{padding:32px 16px 0}
-.block h2{font-size:21px;line-height:1.2;margin-bottom:12px}
-.schritte{display:grid;gap:12px;counter-reset:s;list-style:none;margin:0;padding:0}
-.schritte li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
-.schritte li:before{content:counter(s);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--rand);box-sizing:border-box}
-.schritte b{display:block;font-size:16.5px}.schritte span{font-size:15px;color:var(--leise)}
-.liste{border:1px solid var(--linie);border-radius:var(--ecke-karte);background:var(--karte);overflow:hidden}
-.liste div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--linie);font-size:15px}
-.liste div:first-child{border-top:0}
-.liste span{color:var(--leise)}
-.liste.preise div{grid-template-columns:minmax(0,1fr) auto}.liste.preise span{white-space:nowrap;text-align:right}
-.klein{font-size:15px;color:var(--leise);margin-top:12px}
-.gruppe{font-size:16.5px;line-height:1.25;margin:16px 0 8px}.block h2+.gruppe{margin-top:0}
-.bald{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.bald img{display:block;width:100%;aspect-ratio:1;box-sizing:border-box;padding:8px;border-radius:var(--ecke-karte);border:1px solid var(--linie);background:var(--karte);object-fit:contain}
-.bald b{display:block;font-size:14.5px;line-height:1.25;margin-top:8px;font-weight:700}.bald span{font-size:14px;color:var(--leise)}
-details{border-top:1px solid var(--linie)}details:last-of-type{border-bottom:1px solid var(--linie)}
-summary{display:flex;align-items:center;font-weight:700;font-size:16px;min-height:48px;cursor:pointer}
-details p{font-size:15px;color:var(--leise);margin:0 0 16px}
-.fuss{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;padding:32px 16px 24px;font-size:14px}
-.fuss a{display:inline-flex;align-items:center;min-height:44px;color:var(--leise)}
-@media (min-width:60rem){
-  .held{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:40px;align-items:center;padding:56px 32px 28px}
-  .held h1{font-size:38px;line-height:1.12}.held p{font-size:18px;margin-top:16px}
-  .kacheln{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .k-bild{height:150px}.k-bild img{width:150px;height:150px}
-  .k-hoer{top:98px}
-  section.block{padding:48px 32px 0}.block h2{font-size:26px}
-  .schritte{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-  .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
-  .bald{max-width:34rem}
-  .fragen{max-width:44rem}
+/* Die Straße: vier Häuser, am Handy zum Wischen */
+.strasse{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.haus{position:relative;min-width:0;display:flex;flex-direction:column}
+.haus-flaeche{position:relative;aspect-ratio:360/412}
+.haus-bild{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.figur{position:absolute;pointer-events:none}
+.figur img{display:block;width:100%;height:auto;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.schnee{display:none}html.advent .schnee{display:inline}
+.licht{transition:fill .2s}
+.haus:hover .figur img,.haus:focus-within .figur img{transform:scale(1.07)}
+.haus:hover .licht{fill:var(--licht-an)}
+.schild{flex:1;padding:20px 20px 34px 48px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.schild h3{font-size:21px;line-height:1.2;font-weight:800}
+.ganz{text-decoration:none}
+.ganz::after{content:"";position:absolute;inset:0;z-index:1}
+.haus:hover .ganz{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.schild .meta{color:var(--leise);font-size:15px}
+.schild .kurz{margin:4px 0 10px;font-size:16px;line-height:1.42;text-wrap:pretty}
+.schild .unten{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.trailer{position:relative;z-index:2;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 15px;border:1.5px solid var(--akzent);border-radius:var(--ecke-pille);background:none;color:var(--akzent);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.trailer:hover{background:var(--akzent);color:var(--auf-akzent)}
+.trailer svg{width:12px;height:12px;fill:currentColor}
+.preis{font-size:15px;font-weight:700}
+.film{position:absolute;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center}
+.film video{width:100%;height:100%;object-fit:contain;display:block;background:var(--bg)}
+.film .zu{position:absolute;right:12px;top:12px;width:48px;height:48px;border:0;border-radius:50%;background:var(--bg);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.film .zu svg{width:20px;height:20px}
+
+/* Abschnitte */
+.abs{padding-top:84px;padding-bottom:84px}
+.h2{font-size:36px;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+.zwei{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:72px;align-items:start}
+.satz{margin-top:18px;font-size:26px;line-height:1.42;font-weight:500;text-wrap:pretty}
+.steck{display:grid;grid-template-columns:82px minmax(0,1fr);gap:14px 20px}
+.steck dt{color:var(--leise)}.steck dd{font-weight:700}
+.ablauf{padding-bottom:0}
+.ablauf .h2{margin-bottom:32px}
+.schritte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.schritt{min-width:0;display:flex;flex-direction:column}
+.nr{display:flex;align-items:center;margin-bottom:18px}
+.nr b{flex:none;width:44px;height:44px;border-radius:50%;color:var(--bg);display:grid;place-items:center;font-size:20px;font-weight:900}
+.linie{flex:1;height:4px;margin-left:14px;background:repeating-linear-gradient(90deg,var(--weg) 0 12px,transparent 12px 22px)}
+.linie.ende{flex:1;display:flex;align-items:center;gap:12px;height:auto;background:none}
+.linie.ende span{width:120px;height:4px;background:repeating-linear-gradient(90deg,var(--weg) 0 12px,transparent 12px 22px)}
+.linie.ende svg{width:26px;height:26px;stroke:var(--fehler)}
+.st{padding-right:48px}
+.st h3{margin-bottom:6px;font-size:24px;font-weight:800}
+.st p{color:var(--text-weich);text-wrap:pretty}
+.schirm{margin-top:24px;width:260px;height:400px;box-sizing:border-box;border:7px solid var(--rand-tief);border-bottom:0;border-radius:34px 34px 0 0;overflow:hidden;background:var(--bg)}
+.schirm img{display:block;width:100%;height:auto}
+.advent-teil{background:var(--papier);color:var(--papier-text)}
+.advent-teil .zwei{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.bilder{height:440px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bilder figure{min-height:0;display:flex;flex-direction:column;gap:10px}
+.bilder img{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:14px;display:block}
+.bilder figcaption{font-weight:700}
+.advent-text{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.advent-text .h2{font-size:42px;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.advent-text p{font-size:19px;color:var(--papier-leise);text-wrap:pretty}
+.advent-text p.fest{font-size:17px;font-weight:700;color:var(--papier-text)}
+.ruhe{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}.ruhe span{color:var(--papier-leise)}
+.bald-teil{padding-top:64px;padding-bottom:0}
+.bald-teil .innen{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px 64px;align-items:center}
+.bald-teil h2{font-size:24px;font-weight:800}
+.bald{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+.bald li{display:flex;align-items:center;gap:14px;min-width:0}
+.bald img{width:72px;height:72px;box-sizing:border-box;padding:6px;border-radius:12px;display:block;flex:none;background:var(--karte);object-fit:contain}
+.bald b{display:block;font-size:17px;line-height:1.25}.bald span span{color:var(--leise);font-size:15px}
+.kosten .zwei{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:96px}
+.kosten-teil{display:flex;flex-direction:column;gap:24px}
+.kosten-teil .h2{margin-bottom:12px}
+.kosten-teil .lead{font-size:20px;line-height:1.45;text-wrap:pretty}
+.wege li{position:relative;padding:0 0 26px 40px}
+.wege li:last-child{padding-bottom:0}
+.wege li::before{content:"";position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:50%;background:var(--p)}
+.wege li:not(:last-child)::after{content:"";position:absolute;left:9px;top:32px;bottom:0;width:4px;background:repeating-linear-gradient(180deg,var(--weg) 0 9px,transparent 9px 17px)}
+.wege .zeile{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;font-size:19px}
+.wege .zeile b{font-weight:800}.wege .zeile span{color:var(--weg);font-weight:700}
+.wege p{margin-top:4px;color:var(--text-weich);text-wrap:pretty}
+.klein{color:var(--leise);font-size:15px}
+.fragen .h2{margin-bottom:10px}
+details{border-bottom:1px solid var(--rand-tief)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;font-size:18px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{flex:none;width:20px;height:20px;stroke:var(--leise);transition:transform .2s}
+details[open] summary svg{transform:rotate(180deg)}
+details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
+.fuss{border-top:1px solid var(--linie);padding-top:40px;padding-bottom:44px}
+.fuss .innen{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px 48px}
+.fuss .marke{display:flex;align-items:center;gap:11px;align-self:flex-start;min-height:44px;font-weight:800;font-size:20px;text-decoration:none}
+.fuss .kopf-logo{width:28px;height:28px}
+.fuss b{display:block;margin-bottom:4px}
+.fuss ul a{display:flex;align-items:center;min-height:44px;color:var(--text-weich);text-decoration:none}
+.fuss ul a:hover{color:var(--text);text-decoration:underline}
+
+@media (max-width:1180px){.kopf-teil h1{font-size:46px}.nav-lang{display:none!important}.schild{padding-left:24px}.rand{padding-left:24px;padding-right:24px}.nacht .kopfzeile{padding:0 24px}.sterne{display:none}}
+@media (max-width:1000px){
+  .strasse{grid-template-columns:repeat(4,264px);overflow-x:auto;scroll-snap-type:x proximity;padding-top:10px;scrollbar-width:none}
+  .strasse::-webkit-scrollbar{display:none}
+  .haus{scroll-snap-align:start}
+  .kopf-teil{grid-template-columns:minmax(0,1fr)}
+  .zwei,.advent-teil .zwei,.kosten .zwei{grid-template-columns:minmax(0,1fr);gap:44px}
 }
-@media (prefers-reduced-motion:reduce){.k-hoer:active{transform:none}}
+@media (max-width:719px){
+  .rand{padding-left:18px;padding-right:18px}.nacht .kopfzeile{height:56px;padding:0 16px;font-size:14px}.nacht .kopf-marke{font-size:17px}
+  .kopf-teil h1{font-size:33px;line-height:1.08}.kopf-teil .unter{font-size:17px}.kopf-teil{gap:16px;padding-top:18px;padding-bottom:8px}
+  .strasse{grid-template-columns:repeat(4,238px)}
+  .schild{padding:16px 14px 28px 18px}.schild h3{font-size:19px}.schild .kurz{font-size:15px}
+  .abs{padding-top:52px;padding-bottom:52px}.ablauf{padding-bottom:52px}.satz{font-size:21px}.h2{font-size:28px}.advent-text .h2{font-size:30px}
+  .schritte{grid-template-columns:minmax(0,1fr);gap:30px}
+  .schritt{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 18px}
+  .schritt .schirm{grid-column:1;grid-row:1/3;margin:0;width:112px;height:196px;border-width:4px;border-radius:18px;border-bottom:4px solid var(--rand-tief)}
+  .schritt .nr{grid-column:2;margin-bottom:10px}.schritt .st{grid-column:2;padding:0}.linie{display:none!important}
+  .bilder{height:290px}
+  .saison{grid-template-columns:96px minmax(0,1fr);gap:0 14px}.saison .pille{grid-column:1/-1;margin:12px 14px 14px}.saison img{width:104px}
+  .weiter .pille{flex:1 1 100%}
+  .bald-teil .innen,.bald{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
+<script src="/app/weitermachen.js" defer></script>
 </head>
 <body>
-<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/">Anmelden</a></nav></header>
+<div class="nacht">
+<svg aria-hidden="true" focusable="false" class="sterne" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMin slice"><circle cx="300" cy="36" r="1.8"/><circle cx="520" cy="60" r="1.5"/><circle cx="690" cy="26" r="1.7"/><circle cx="110" cy="104" r="2"/><circle cx="432" cy="96" r="1.5"/><circle cx="742" cy="112" r="2"/><circle cx="912" cy="92" r="1.6"/><circle cx="1236" cy="96" r="1.5"/><circle cx="1412" cy="120" r="2"/><circle cx="16" cy="300" r="1.6"/><circle cx="346" cy="296" r="2"/><circle cx="512" cy="302" r="1.5"/><circle cx="1004" cy="296" r="1.8"/><circle cx="1322" cy="296" r="1.6"/></svg>
+<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><span class="nav-lang"><a class="kopf-link" href="#ablauf">So läuft es</a><a class="kopf-link" href="#advent">Adventszeit</a><a class="kopf-link" href="#kosten">Kosten</a></span><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/">Anmelden</a></nav></header>
 <script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App. Liest nur sj.konto aus dem Gerät, lädt kein Konto. */
 !function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
-  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Mein Konto'); }
+  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Abenteuer'); }
 }catch(e){} }();</script>
-<main>
-<section class="held" data-abschnitt="oben">
-  <div><h1>Schatzsuchen zum Kindergeburtstag in eurer Straße</h1>
-  <p>Eine Figur führt die Kinder per Tablet von Station zu Station.</p></div>
-  <ul class="kacheln" data-kacheln>
-    <li class="kachel" data-welt="einhorn" data-thema="einhorn"><a class="k-link" href="/app/landing.html"><span class="k-bild"><img src="/app/themen/einhorn/figuren/funkel.svg" alt="" width="98" height="98"></span><b>Funkels Regenbogen</b><span class="k-meta">Einhorn, 3 bis 6 Jahre</span><span class="k-preis">Kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/einhorn/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Funkels Regenbogen anhören"></button></li>
-    <li class="kachel" data-welt="piraten" data-thema="piraten"><a class="k-link" href="/piraten/"><span class="k-bild"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="98" height="98"></span><b>Käpt’n Kringels Schatz</b><span class="k-meta">Piraten, 4 bis 8 Jahre</span><span class="k-preis vorerst">Vorerst kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/piraten/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Käpt’n Kringels Schatz anhören"></button></li>
-    <li class="kachel" data-welt="dino" data-thema="dino"><a class="k-link" href="/dino/"><span class="k-bild"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="98" height="98"></span><b>Das verlorene Dino-Ei</b><span class="k-meta">Dino, 4 bis 8 Jahre</span><span class="k-preis vorerst">Vorerst kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/dino/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Das verlorene Dino-Ei anhören"></button></li>
-    <li class="kachel" data-welt="ritter" data-thema="ritter"><a class="k-link" href="/ritter/"><span class="k-bild"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="98" height="98"></span><b>Der Drache ohne Feuer</b><span class="k-meta">Ritter, 4 bis 8 Jahre</span><span class="k-preis vorerst">Vorerst kostenlos</span></a><button type="button" class="k-hoer" data-src="/app/themen/ritter/hoerprobe.mp3" aria-pressed="false" aria-label="Hörprobe Der Drache ohne Feuer anhören"></button></li>
-  </ul>
-</section>
 
-<section class="block" data-abschnitt="ablauf"><h2>So läuft es</h2>
-  <ol class="schritte">
-    <li><span><b>Aussuchen</b><span>Hört rein und wählt eine Schatzsuche.</span></span></li>
-    <li><span><b>Planen</b><span>Datum, Kinderzahl, Start an eurer Haustür. Etwa 3 Minuten.</span></span></li>
-    <li><span><b>Feiern</b><span>Die Figur führt die Kinder, ihr geht mit. 7 Stationen, etwa 50 bis 60 Minuten.</span></span></li>
-  </ol>
-</section>
+<div class="rand weiter-zeile" data-weiter hidden><section class="weiter" aria-label="Weitermachen"><p><b></b><span></span></p><a class="pille" href="/app/" data-ziel="weiter">Weiter</a></section></div>
 
-<div class="zwei">
-<section class="block" data-abschnitt="wege"><h2>Ihr wählt den Material-Weg</h2>
-  <h3 class="gruppe">Mit Tablet</h3>
-  <div class="liste" data-gruppe="mit">
-    <div data-weg="digital"><b>Ganz digital</b><span>Nur das Tablet. Nichts kaufen, nichts basteln.</span></div>
-    <div data-weg="selbst"><b>Alles selbst machen</b><span>Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.</span></div>
-    <div data-weg="gemischt"><b>Gemischt</b><span>Je Station wählen: Kaufen, Selbst machen oder Digital.</span></div>
-    <div data-weg="kauf"><b>Alles kaufen</b><span>Alles bestellt. Nichts basteln.</span></div>
-  </div>
-  <h3 class="gruppe">Ohne Tablet</h3>
-  <div class="liste" data-gruppe="ohne">
-    <div data-weg="papier"><b>Auf Papier</b><span>Ein Erwachsener liest vor, alle Blätter zum Ausdrucken.</span></div>
-  </div>
-  <p class="klein">Das gilt für jede Schatzsuche.</p>
-</section>
-
-<section class="block" data-abschnitt="kosten"><h2>Was es kostet</h2>
-  <div class="liste preise" data-kosten data-kinder="8">
-    <div><b>App Funkels Regenbogen</b><span>Kostenlos</span></div>
-    <div><b>App Piraten, Dino, Ritter</b><span>Vorerst kostenlos</span></div>
-    <div data-thema="einhorn"><b>Funkels Regenbogen</b><span>Material 0 bis 163&nbsp;€</span></div>
-    <div data-thema="piraten"><b>Käpt’n Kringels Schatz</b><span>Material 0 bis 76&nbsp;€</span></div>
-    <div data-thema="dino"><b>Das verlorene Dino-Ei</b><span>Material 0 bis 53&nbsp;€</span></div>
-    <div data-thema="ritter"><b>Der Drache ohne Feuer</b><span>Material 0 bis 52&nbsp;€</span></div>
-  </div>
-  <p class="klein">Material für 8 Kinder. „Ganz digital“, „Alles selbst machen“ und „Auf Papier“ kosten 0&nbsp;€. Die höchste Zahl gilt für „Alles kaufen“, ohne Versand.</p>
-</section>
+<div class="rand kopf-teil" data-abschnitt="oben">
+<h1>Fertige Schatzsuchen zum Kindergeburtstag, in eurer Straße</h1>
+<div class="seite"><p class="unter">Eine Figur führt die Kinder mit dem Tablet von Station zu Station. Und im Advent zieht ein Wichtel bei euch ein.</p><a class="pille hell" href="/app/" data-ziel="alle" data-hauptknopf>Abenteuer aussuchen</a></div>
 </div>
 
-<section class="block" data-abschnitt="bald"><h2>Bald auf Schatzweg</h2>
-  <ul class="bald">
-    <li><img src="/app/themen/detektiv/figuren/kruemel.svg" alt="" width="160" height="160" loading="lazy"><b>Die Spur der Keksdiebe</b><span>4 bis 8 Jahre</span></li>
-    <li><img src="/app/themen/bald/figuren/robo.svg" alt="" width="160" height="160" loading="lazy"><b>Mission Mondkäse</b><span>6 bis 10 Jahre</span></li>
-    <li><img src="/app/themen/bald/figuren/fee.svg" alt="" width="160" height="160" loading="lazy"><b>Im Feenwald</b><span>3 bis 5 Jahre</span></li>
-  </ul>
-</section>
+<div class="rand saison-zeile nur-advent" data-welt="wichtel"><section class="saison" aria-label="Gerade im Advent"><img src="/start/bommi.webp" alt="Wichtel Bommi mit roter Mütze, den Finger am Mund" width="320" height="305"><div class="text"><h2>Jetzt im Advent: Wichtel Bommi zieht ein</h2><p>8 Wichtelgeschichten statt 24 Tage Stress. Kostenlos, für 3 bis 8 Jahre.</p></div><a class="pille papier" href="/wichtel/" data-ziel="wichtel" data-thema="wichtel">Geschichte 1 ansehen</a></section></div>
 
-<section class="block fragen" data-abschnitt="fragen"><h2>Häufige Fragen</h2>
-  <details><summary>Brauchen wir ein Konto?</summary><p>Zum Ausprobieren und Planen nicht. Zum Teilen und vor dem Start der Tour meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details>
-  <details><summary>Für welches Alter?</summary><p>Funkels Regenbogen für 3 bis 6 Jahre, die anderen für 4 bis 8 Jahre. Mit 3 bis 30 Kindern.</p></details>
-  <details><summary>Was brauchen wir am Partytag?</summary><p>Ein Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
-  <details><summary>Und wenn es regnet?</summary><p>Jede Schatzsuche geht auch drinnen, zu Hause.</p></details>
-</section>
-</main>
-<footer class="fuss"><a href="/app/">Alle Abenteuer</a><a href="/ideen/">Ideen für den Kindergeburtstag</a><a href="/app/impressum.html">Impressum</a><a href="/app/datenschutz.html">Datenschutz</a></footer>
+<h2 id="abenteuer" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">Abenteuer zum Kindergeburtstag</h2>
+<div class="strasse" data-kacheln>
+<article class="haus" data-welt="einhorn" data-thema="einhorn">
+<div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path d="M-1 332V214h26v-30l20-16 20 16v24h230v-34h28v40h38v118z" fill="#2A2F54"></path><path d="M8 226h7v9H8zM346 218h7v9h-7zM346 240h7v9h-7z" fill="#8C7A4C"></path><g class="schnee"><g fill="#E9EEFF"><circle cx="14" cy="60" r="3"></circle><circle cx="44" cy="22" r="2.2"></circle><circle cx="70" cy="88" r="2.6"></circle><circle cx="110" cy="40" r="2"></circle><circle cx="136" cy="12" r="2.8"></circle><circle cx="232" cy="20" r="2.4"></circle><circle cx="276" cy="34" r="3"></circle><circle cx="306" cy="84" r="2.2"></circle><circle cx="334" cy="46" r="2.8"></circle><circle cx="350" cy="120" r="2.2"></circle><circle cx="10" cy="150" r="2.2"></circle><circle cx="28" cy="196" r="2.6"></circle><circle cx="346" cy="190" r="2.6"></circle><circle cx="8" cy="290" r="2.4"></circle><circle cx="350" cy="300" r="2.6"></circle><circle cx="30" cy="250" r="2"></circle></g></g><rect x="250" y="52" width="26" height="60" fill="#5A44A6"></rect><rect x="40" y="146" width="280" height="186" fill="#6B52BC"></rect><path d="M20 158 180 24 340 158z" fill="#45318A"></path>
+<circle class="licht" cx="180" cy="92" r="17" fill="#FFE08A"></circle><path d="M163 92h34M180 75v34" stroke="#45318A" stroke-width="3"></path>
+<path d="M110 318V232a70 70 0 0 1 140 0v86z" fill="#2A1B4D"></path><g fill="none" stroke-width="6.5"><path d="M83 316V232a97 97 0 0 1 194 0V316" stroke="#F0605A"></path><path d="M89 316V232a91 91 0 0 1 182 0V316" stroke="#F59E42"></path><path d="M95 316V232a85 85 0 0 1 170 0V316" stroke="#FACC15"></path><path d="M101 316V232a79 79 0 0 1 158 0V316" stroke="#45C274"></path><path d="M107 316V232a73 73 0 0 1 146 0V316" stroke="#5B9BF5"></path></g>
+<rect x="74" y="315" width="212" height="15" rx="3" fill="#D9CDF8"></rect><g class="schnee"><g fill="none" stroke="#F4F7FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"><path d="M26 150 180 22l154 128M252 50h22M82 312h196"></path></g></g><rect x="-1" y="330" width="362" height="84" fill="#33385A"></rect><rect x="-1" y="330" width="362" height="5" fill="#4A5080"></rect>
+<path d="M0 373C30 363 60 358 90 358S150 363 180 373 240 388 270 388 330 383 360 373" fill="none" stroke="#F3E3BC" stroke-width="4" stroke-linecap="round" stroke-dasharray="11 10"></path><circle cx="90" cy="358" r="14" fill="#F0605A"></circle><text x="90" y="363.5" text-anchor="middle" font-size="16" font-weight="800" fill="#141416">1</text><circle cx="270" cy="388" r="14" fill="#F59E42"></circle><text x="270" y="393.5" text-anchor="middle" font-size="16" font-weight="800" fill="#141416">2</text></svg>
+<div class="figur" style="left:23.33%;top:31.80%;width:60.00%;height:44.90%; clip-path:inset(-80% -80% 0 -80%);"><img src="/app/themen/einhorn/figuren/funkel.svg" alt="Funkel das Einhorn schaut aus dem Regenbogen-Fenster" width="224" height="216"></div>
+</div>
+<div class="schild"><h3><a class="ganz" href="/einhorn/">Funkels Regenbogen</a></h3><p class="meta">Einhorn, 3 bis 6 Jahre</p><p class="kurz">Funkels Regenbogen ist weg! Die Kinder folgen den Hufspuren und holen ihn zurück.</p>
+<div class="unten"><button type="button" class="trailer" data-trailer="/app/themen/einhorn/trailer.mp4" data-bild="/app/themen/einhorn/trailer.jpg" aria-label="Trailer ansehen: Funkels Regenbogen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:44</button><span class="preis">Kostenlos</span></div></div>
+</article>
+<article class="haus" data-welt="piraten" data-thema="piraten">
+<div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path d="M-1 332V214h26v-30l20-16 20 16v24h230v-34h28v40h38v118z" fill="#2A2F54"></path><path d="M8 226h7v9H8zM346 218h7v9h-7zM346 240h7v9h-7z" fill="#8C7A4C"></path><g class="schnee"><g fill="#E9EEFF"><circle cx="14" cy="60" r="3"></circle><circle cx="44" cy="22" r="2.2"></circle><circle cx="70" cy="88" r="2.6"></circle><circle cx="110" cy="40" r="2"></circle><circle cx="136" cy="12" r="2.8"></circle><circle cx="232" cy="20" r="2.4"></circle><circle cx="276" cy="34" r="3"></circle><circle cx="306" cy="84" r="2.2"></circle><circle cx="334" cy="46" r="2.8"></circle><circle cx="350" cy="120" r="2.2"></circle><circle cx="10" cy="150" r="2.2"></circle><circle cx="28" cy="196" r="2.6"></circle><circle cx="346" cy="190" r="2.6"></circle><circle cx="8" cy="290" r="2.4"></circle><circle cx="350" cy="300" r="2.6"></circle><circle cx="30" cy="250" r="2"></circle></g></g><path d="M180 46V6" stroke="#E9D9B4" stroke-width="4" stroke-linecap="round"></path><path d="M182 8c16-7 26 8 46 1v24c-20 7-30-8-46-1z" fill="#0B1D24"></path><path d="m199 14 13 13m0-13-13 13" stroke="#F3E3BC" stroke-width="3.5" stroke-linecap="round"></path>
+<path d="M36 332V130h36v-30h36V70h36V44h72v26h36v30h36v30h36v202z" fill="#1F7D92"></path>
+<g class="licht" fill="#FFE08A" stroke="#0C4252" stroke-width="5"><circle cx="180" cy="92" r="16"></circle><circle cx="108" cy="130" r="11"></circle><circle cx="252" cy="130" r="11"></circle></g>
+<path d="M92 318v-98a88 88 0 0 1 176 0v98z" fill="#0A3441"></path><path d="M92 316v-96a88 88 0 0 1 176 0v96" fill="none" stroke="#BFE9EF" stroke-width="6"></path>
+<rect x="78" y="315" width="204" height="15" rx="3" fill="#BFE9EF"></rect><g class="schnee"><g fill="none" stroke="#F4F7FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"><path d="M40 127h28M76 97h28M112 67h28M148 41h64M220 67h28M256 97h28M292 127h28M86 312h188"></path></g></g><rect x="-1" y="330" width="362" height="84" fill="#33385A"></rect><rect x="-1" y="330" width="362" height="5" fill="#4A5080"></rect>
+<path d="M0 373C30 363 60 358 90 358S150 363 180 373 240 388 270 388 330 383 360 373" fill="none" stroke="#F3E3BC" stroke-width="4" stroke-linecap="round" stroke-dasharray="11 10"></path><circle cx="90" cy="358" r="14" fill="#FACC15"></circle><text x="90" y="363.5" text-anchor="middle" font-size="16" font-weight="800" fill="#141416">3</text><circle cx="270" cy="388" r="14" fill="#45C274"></circle><text x="270" y="393.5" text-anchor="middle" font-size="16" font-weight="800" fill="#141416">4</text></svg>
+<div class="figur" style="left:26.39%;top:34.22%;width:47.22%;height:42.48%; clip-path:inset(-80% -80% 0 -80%);"><img src="/app/themen/piraten/figuren/kringel.webp" alt="Käpt’n Kringel lehnt im Fenster des Piratenhauses" width="291" height="300"></div>
+</div>
+<div class="schild"><h3><a class="ganz" href="/piraten/">Käpt’n Kringels Schatz</a></h3><p class="meta">Piraten, 4 bis 8 Jahre</p><p class="kurz">Die Schatzkarte ist in sieben Fetzen. Wer alle findet, hebt Kringels Kiste.</p>
+<div class="unten"><button type="button" class="trailer" data-trailer="/app/themen/piraten/trailer.mp4" data-bild="/app/themen/piraten/trailer.jpg" aria-label="Trailer ansehen: Käpt’n Kringels Schatz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:44</button><span class="preis">Vorerst kostenlos</span></div></div>
+</article>
+<article class="haus" data-welt="dino" data-thema="dino">
+<div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path d="M-1 332V214h26v-30l20-16 20 16v24h230v-34h28v40h38v118z" fill="#2A2F54"></path><path d="M8 226h7v9H8zM346 218h7v9h-7zM346 240h7v9h-7z" fill="#8C7A4C"></path><g class="schnee"><g fill="#E9EEFF"><circle cx="14" cy="60" r="3"></circle><circle cx="44" cy="22" r="2.2"></circle><circle cx="70" cy="88" r="2.6"></circle><circle cx="110" cy="40" r="2"></circle><circle cx="136" cy="12" r="2.8"></circle><circle cx="232" cy="20" r="2.4"></circle><circle cx="276" cy="34" r="3"></circle><circle cx="306" cy="84" r="2.2"></circle><circle cx="334" cy="46" r="2.8"></circle><circle cx="350" cy="120" r="2.2"></circle><circle cx="10" cy="150" r="2.2"></circle><circle cx="28" cy="196" r="2.6"></circle><circle cx="346" cy="190" r="2.6"></circle><circle cx="8" cy="290" r="2.4"></circle><circle cx="350" cy="300" r="2.6"></circle><circle cx="30" cy="250" r="2"></circle></g></g><rect x="30" y="140" width="300" height="192" fill="#8C5C22"></rect><path d="M8 124 180 42l172 82z" fill="#C98A35"></path>
+<g fill="#FBEBC4"><ellipse cx="180" cy="109" rx="13" ry="9"></ellipse><path transform="translate(180 97)" d="M0 0C9-10 9-22 0-37-9-22-9-10 0 0Z"></path><path transform="translate(168 101) rotate(-44)" d="M0 0C9-10 9-22 0-37-9-22-9-10 0 0Z"></path><path transform="translate(192 101) rotate(44)" d="M0 0C9-10 9-22 0-37-9-22-9-10 0 0Z"></path></g>
+<rect x="16" y="122" width="328" height="24" fill="#EBCF98"></rect><path d="M92 146h176v172H92z" fill="#1B3829"></path><g fill="#EBCF98"><rect x="40" y="146" width="28" height="172"></rect><rect x="292" y="146" width="28" height="172"></rect></g><g stroke="#C9A565" stroke-width="3"><path d="M49 154v156M59 154v156M301 154v156M311 154v156"></path></g>
+<rect x="16" y="314" width="328" height="16" fill="#EBCF98"></rect><g class="schnee"><g fill="none" stroke="#F4F7FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"><path d="M14 118 180 38l166 80"></path></g></g><rect x="-1" y="330" width="362" height="84" fill="#33385A"></rect><rect x="-1" y="330" width="362" height="5" fill="#4A5080"></rect>
+<path d="M0 373C30 363 60 358 90 358S150 363 180 373 240 388 270 388 330 383 360 373" fill="none" stroke="#F3E3BC" stroke-width="4" stroke-linecap="round" stroke-dasharray="11 10"></path><circle cx="90" cy="358" r="14" fill="#4CC9D6"></circle><text x="90" y="363.5" text-anchor="middle" font-size="16" font-weight="800" fill="#141416">5</text><circle cx="270" cy="388" r="14" fill="#6FA8FF"></circle><text x="270" y="393.5" text-anchor="middle" font-size="16" font-weight="800" fill="#141416">6</text></svg>
+<div class="figur" style="left:24.72%;top:35.44%;width:50.56%;height:41.02%; clip-path:inset(-80% -80% 0 -80%);"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="Professorin Knochenfeld steht mit Lupe im Museum" width="300" height="300"></div>
+</div>
+<div class="schild"><h3><a class="ganz" href="/dino/">Das verlorene Dino-Ei</a></h3><p class="meta">Dino, 4 bis 8 Jahre</p><p class="kurz">Ein Dino-Ei ist verschwunden. Riesige Spuren führen die Kinder bis zum warmen Nest.</p>
+<div class="unten"><button type="button" class="trailer" data-trailer="/app/themen/dino/trailer.mp4" data-bild="/app/themen/dino/trailer.jpg" aria-label="Trailer ansehen: Das verlorene Dino-Ei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:45</button><span class="preis">Vorerst kostenlos</span></div></div>
+</article>
+<article class="haus" data-welt="ritter" data-thema="ritter">
+<div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path d="M-1 332V214h26v-30l20-16 20 16v24h230v-34h28v40h38v118z" fill="#2A2F54"></path><path d="M8 226h7v9H8zM346 218h7v9h-7zM346 240h7v9h-7z" fill="#8C7A4C"></path><g class="schnee"><g fill="#E9EEFF"><circle cx="14" cy="60" r="3"></circle><circle cx="44" cy="22" r="2.2"></circle><circle cx="70" cy="88" r="2.6"></circle><circle cx="110" cy="40" r="2"></circle><circle cx="136" cy="12" r="2.8"></circle><circle cx="232" cy="20" r="2.4"></circle><circle cx="276" cy="34" r="3"></circle><circle cx="306" cy="84" r="2.2"></circle><circle cx="334" cy="46" r="2.8"></circle><circle cx="350" cy="120" r="2.2"></circle><circle cx="10" cy="150" r="2.2"></circle><circle cx="28" cy="196" r="2.6"></circle><circle cx="346" cy="190" r="2.6"></circle><circle cx="8" cy="290" r="2.4"></circle><circle cx="350" cy="300" r="2.6"></circle><circle cx="30" cy="250" r="2"></circle></g></g><path d="M72 332V100h28v14h30v-14h28v14h30v-14h28v14h30v-14h28v14h30v-14h28v232z" fill="#A5314F"></path><rect x="24" y="82" width="74" height="250" fill="#7E2340"></rect><rect x="16" y="70" width="90" height="22" fill="#912B4A"></rect><path d="M10 72 61 4l51 68z" fill="#4F1527"></path>
+<path class="licht" d="M50 152v-26a11 11 0 0 1 22 0v26z" fill="#FFE08A"></path><path d="M116 136h26v58l-13-12-13 12z" fill="#F2B84B"></path>
+<path d="M150 332V222a66 66 0 0 1 132 0v110z" fill="#3A0D1C"></path><path d="M150 330V222a66 66 0 0 1 132 0v108" fill="none" stroke="#FFC4CF" stroke-width="6"></path><path d="M186 166v34M216 158v38M246 166v34" stroke="#C97A8C" stroke-width="5" stroke-linecap="round"></path>
+<g fill="#F7ECEC"><circle cx="117" cy="222" r="8"></circle><circle cx="100" cy="212" r="11"></circle><circle cx="80" cy="198" r="14"></circle></g><g class="schnee"><g fill="none" stroke="#F4F7FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"><path d="M14 68 61 2l47 66M107 111h16M136 96h16M165 111h16M194 96h16M223 111h16M252 96h16M281 111h16M310 96h16"></path></g></g><rect x="-1" y="330" width="362" height="84" fill="#33385A"></rect><rect x="-1" y="330" width="362" height="5" fill="#4A5080"></rect>
+<path d="M0 373C30 363 60 358 90 358S150 363 180 373 240 388 270 388" fill="none" stroke="#F3E3BC" stroke-width="4" stroke-linecap="round" stroke-dasharray="11 10"></path><circle cx="90" cy="358" r="14" fill="#A78BFA"></circle><text x="90" y="363.5" text-anchor="middle" font-size="16" font-weight="800" fill="#141416">7</text><path d="M259 377l22 22M281 377l-22 22" stroke="#FF6B5E" stroke-width="7" stroke-linecap="round"></path></svg>
+<div class="figur" style="left:30.00%;top:32.28%;width:60.00%;height:52.43%;"><img src="/app/themen/ritter/figuren/dodo.webp" alt="Drache Dodo steht vor der Burg" width="300" height="300"></div>
+</div>
+<div class="schild"><h3><a class="ganz" href="/ritter/">Der Drache ohne Feuer</a></h3><p class="meta">Ritter, 4 bis 8 Jahre</p><p class="kurz">Drache Dodo macht nur noch „Pfff“. Die Kinder brauen ihm einen Feuer-Trank.</p>
+<div class="unten"><button type="button" class="trailer" data-trailer="/app/themen/ritter/trailer.mp4" data-bild="/app/themen/ritter/trailer.jpg" aria-label="Trailer ansehen: Der Drache ohne Feuer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:45</button><span class="preis">Vorerst kostenlos</span></div></div>
+</article>
+</div>
+</div>
+
+<section class="rand abs" data-abschnitt="was"><div class="innen zwei">
+<div><h2 class="h2">Was ist Schatzweg?</h2>
+<p class="satz">Schatzweg macht aus eurem Zuhause den Ort einer Geschichte. Ihr sucht ein Abenteuer aus und sagt, wo es losgeht. Route, Rätsel, Einladungen und Bastelvorlagen sind dann fertig. Und wenn es so weit ist, erzählt die Figur den Kindern selbst, was zu tun ist.</p></div>
+<dl class="steck"><dt>Für wen</dt><dd>Kinder von 3 bis 8 Jahren, bei Partys 3 bis 30 zusammen</dd><dt>Wo</dt><dd>Ab eurer Haustür, bei Regen auch drinnen</dd><dt>Womit</dt><dd>Ein Tablet mit Mobilfunk, oder alles auf Papier</dd><dt>Konto</dt><dd>Zum Ausprobieren und Planen braucht ihr keins</dd></dl>
+</div></section>
+
+<section id="ablauf" class="rand ablauf" data-abschnitt="ablauf"><div class="innen">
+<h2 class="h2">So läuft eine Schatzsuche</h2>
+<ol class="schritte">
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Planen</h3><p>Datum, Kinderzahl, Start an eurer Haustür. Der Planer legt die Route, das dauert etwa 3 Minuten.</p></div><div class="schirm"><img src="/app/landing/1-planer.webp" alt="Der Planer zeigt eine Route mit sieben Stationen" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Vorbereiten</h3><p>Einladung, Generalprobe und Bastelvorlagen liegen bereit. Ihr seht immer, was als Nächstes dran ist.</p></div><div class="schirm"><img src="/app/landing/2-party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b><span aria-hidden="true" class="linie ende"><span></span><svg viewBox="0 0 26 26" fill="none"><path d="M4 4l18 18M22 4 4 22" stroke-width="6" stroke-linecap="round"/></svg></span></div><div class="st"><h3>Feiern</h3><p>Die Figur führt die Kinder, ihr geht mit. 7 Stationen, etwa 50 bis 60 Minuten.</p></div><div class="schirm"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Einhorn Funkel am Partytag" width="390" height="844" loading="lazy" decoding="async"></div></li>
+</ol></div></section>
+
+<section id="advent" class="rand abs advent-teil" data-abschnitt="advent" data-welt="wichtel"><div class="innen zwei">
+<div class="bilder"><figure><img src="/start/nachts.webp" alt="Bommi steht nachts neben der umgekippten Keksdose" width="600" height="1075" loading="lazy" decoding="async" style="object-position:50% 62%"><figcaption>Nachts</figcaption></figure><figure><img src="/start/morgen.webp" alt="Am Morgen liegen Krümel und ein Brief auf dem Boden" width="600" height="1075" loading="lazy" decoding="async" style="object-position:50% 72%"><figcaption>Am Morgen</figcaption></figure></div>
+<div class="advent-text"><h2 class="h2">Im Advent zieht Wichtel Bommi bei euch ein</h2>
+<p>8 Wichtelgeschichten statt 24 Tage Stress. Ihr stellt abends in zwei Minuten eine kleine Szene hin. Am Morgen finden sie die Kinder, und Bommi erzählt, was passiert ist.</p>
+<p class="fest">Kostenlos, für Kinder von 3 bis 8 Jahren</p>
+<a class="pille papier nur-advent" href="/wichtel/" data-ziel="wichtel" data-thema="wichtel">Geschichte 1 ansehen</a>
+<div class="ruhe nur-ruhe"><a class="pille papier" href="/wichtel/" data-ziel="wichtel" data-thema="wichtel">Bommi kennenlernen</a><span>Er kommt im Advent wieder.</span></div>
+</div></div></section>
+
+<section class="rand abs bald-teil" data-abschnitt="bald"><div class="innen"><h2>Bald auf Schatzweg</h2><ul class="bald">
+<li><img src="/app/themen/detektiv/figuren/kruemel.svg" alt="" width="72" height="72" loading="lazy"><span><b>Die Spur der Keksdiebe</b><span>4 bis 8 Jahre</span></span></li>
+<li><img src="/app/themen/bald/figuren/robo.svg" alt="" width="72" height="72" loading="lazy"><span><b>Mission Mondkäse</b><span>6 bis 10 Jahre</span></span></li>
+<li><img src="/app/themen/bald/figuren/fee.svg" alt="" width="72" height="72" loading="lazy"><span><b>Im Feenwald</b><span>3 bis 5 Jahre</span></span></li>
+</ul></div></section>
+
+<section id="kosten" class="rand abs kosten" data-abschnitt="kosten"><div class="innen zwei">
+<div class="kosten-teil"><div><h2 class="h2">Was es kostet</h2>
+<p class="lead">Ihr müsst nichts kaufen. Auch die App ist kostenlos, bei Piraten, Dino und Ritter vorerst.</p></div>
+<ul class="wege">
+<li style="--p:var(--schritt-4)"><div class="zeile"><b>Alles selbst gemacht</b><span>0&nbsp;€</span></div><p>Basteln, drucken oder nehmen, was zu Hause liegt. Schatzsuchen gehen auch ganz auf dem Tablet.</p></li>
+<li style="--p:var(--schritt-3)"><div class="zeile"><b>Ein paar Dinge dazu</b><span>so viel ihr mögt</span></div><p>Kauft nur, was euch Arbeit spart oder Freude macht.</p></li>
+<li style="--p:var(--schritt-2)"><div class="zeile"><b>Wenn ihr wirklich alles kaufen wollt</b><span>rund 50 bis 80&nbsp;€</span></div><p>Beim Einhorn bis etwa 160&nbsp;€. Viel davon ist optional und lässt sich leicht selbst machen oder anders lösen.</p></li>
+</ul>
+<p class="klein">Grobe Richtwerte fürs Material, ohne Versand: für 8 Kinder, bei Bommi für alle 8 Geschichten.</p></div>
+<div class="fragen" data-abschnitt="fragen"><h2 class="h2">Häufige Fragen</h2>
+<details open><summary>Brauchen wir ein Konto?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Zum Ausprobieren und Planen nicht. Zum Teilen und vor dem Start der Tour meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details>
+<details><summary>Für welches Alter?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Funkels Regenbogen für 3 bis 6 Jahre, Piraten, Dino und Ritter für 4 bis 8 Jahre, Wichtel Bommi für 3 bis 8 Jahre.</p></details>
+<details><summary>Was brauchen wir am Partytag?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ein Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
+<details><summary>Und wenn es regnet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Jede Schatzsuche geht auch drinnen, zu Hause.</p></details>
+<details><summary>Geht es ohne Tablet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ja. Ein Erwachsener liest vor, alle Blätter gibt es zum Ausdrucken.</p></details>
+</div>
+</div></section>
+
+<footer class="rand fuss"><div class="innen">
+<a class="marke" href="/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
+<nav aria-label="Kindergeburtstag"><b>Kindergeburtstag</b><ul><li><a href="/einhorn/">Einhorn-Schatzsuche</a></li><li><a href="/piraten/">Piraten-Schatzsuche</a></li><li><a href="/dino/">Dino-Schatzsuche</a></li><li><a href="/ritter/">Ritter-Schatzsuche</a></li></ul></nav>
+<nav aria-label="Adventszeit"><b>Adventszeit</b><ul><li><a href="/wichtel/">Wichtel Bommi</a></li></ul></nav>
+<nav aria-label="Mehr"><b>Mehr</b><ul><li><a href="/app/">Alle Abenteuer</a></li><li><a href="/ideen/">Ideen für den Kindergeburtstag</a></li><li><a href="/app/impressum.html">Impressum</a></li><li><a href="/app/datenschutz.html">Datenschutz</a></li></ul></nav>
+</div></footer>
 <script>
 (function(){
-  // Messung wie auf den Landingpages (MAR-155 Punkt 7): Besuch, Tipp auf eine Kachel mit dem Thema, Tipp auf „Anhören“.
+  'use strict';
+  // Messung wie bisher (MAR-155 Punkt 7, Ereignisnamen bleiben): Besuch, Tipp auf ein Haus oder einen Knopf mit Ziel und Thema,
+  // Trailer wie auf den Landingpages (trailer_started erst, wenn das Bild läuft, 25/50/75 %, zu Ende), hier mit ort 'start'.
   function track(name,props){ if(window.marketer) window.marketer.track(name,Object.assign({variant:'a'},props||{})); }
   window.addEventListener('DOMContentLoaded',function(){ track('visit',{page:'start'}); });
-  var laeuft=null;
+  var html=document.documentElement;
+
+  // Saison (Advent): Fläche oben, Schnee auf den Dächern, Knopf bei Bommi. Beginn und Ende aus app/themen/index.json,
+  // Feld saison: ab (Beginn, wenn da) bis bis (Ende, der Tag selbst gehört nicht mehr dazu).
+  function heute(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function saison(s){ var h=heute(); return !!(s && s.bis && h<s.bis && (!s.ab || h>=s.ab)); }
+  window.SchatzwegSaison=saison;
+  if(window.fetch) fetch('/app/themen/index.json').then(function(r){ return r.ok?r.json():null; }).then(function(k){
+    html.classList.toggle('advent', saison(k&&k.saison));
+  })['catch'](function(){});
+
+  // Weiter (HPM-2 A9): Wer auf diesem Gerät schon etwas begonnen hat, sieht oben die Zeile „Weiter“ mit der Stelle.
+  // Stelle aus /app/weitermachen.js: Weitermachen.erstes() → {id, text, adresse}, Adresse relativ zu /app/.
+  var BILD={einhorn:'/app/themen/einhorn/figuren/funkel.svg',piraten:'/app/themen/piraten/figuren/kringel.webp',dino:'/app/themen/dino/figuren/knochenfeld.webp',ritter:'/app/themen/ritter/figuren/dodo.webp',wichtel:'/start/bommi.webp'};
+  function lies(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  window.addEventListener('DOMContentLoaded',function(){
+    var W=window.Weitermachen, z=document.querySelector('[data-weiter]'), x=null; if(!W||!W.erstes||!z) return;
+    try{ x=W.erstes(); }catch(e){}
+    if(!x||!x.adresse) return;
+    var haus=document.querySelector('.haus[data-thema="'+x.id+'"]'), titel=x.titel||(haus?haus.querySelector('h3').textContent:'Euer Abenteuer');
+    var p=lies('sj.party.'+x.id), name=p&&p.kind&&p.kind.name?String(p.kind.name).trim():'';
+    if(name && x.id!=='wichtel') titel=name+(/[sxzß]$/i.test(name)?'’':'s')+' Party: '+titel;
+    z.querySelector('b').textContent=titel; z.querySelector('p span').textContent=x.text||'';
+    if(BILD[x.id]){ var bild=new Image(60,60); bild.alt=''; bild.src=BILD[x.id]; z.querySelector('section').insertBefore(bild, z.querySelector('p')); }
+    var a=z.querySelector('a'); a.href='/app/'+x.adresse; a.setAttribute('data-thema',x.id); a.setAttribute('aria-label','Weiter: '+titel);
+    z.setAttribute('data-welt',x.id); z.hidden=false;
+    var kk=document.getElementById('kopf-konto'); if(kk&&!kk.classList.contains('an')&&window.matchMedia&&matchMedia('(min-width:720px)').matches) kk.textContent='Meine Abenteuer';   // am Handy passt nur „Anmelden“
+  });
+
+  // Klicks messen: Haus, Knopf oder Link mit Ziel
   document.addEventListener('click',function(e){
-    var k=e.target.closest('.k-link'); if(k){ track('cta_clicked',{ziel:'landing',thema:k.parentNode.dataset.thema,label:k.querySelector('b').textContent}); return; }
-    var h=e.target.closest('.k-hoer'); if(!h) return;
-    var au=h._a||(h._a=new Audio(h.dataset.src));
-    if(!au._an){ au._an=1; au.addEventListener('ended',function(){ h.setAttribute('aria-pressed','false'); }); }
-    if(au.paused){
-      if(laeuft&&laeuft!==h){ laeuft._a.pause(); laeuft._a.currentTime=0; laeuft.setAttribute('aria-pressed','false'); }
-      laeuft=h; au.play(); h.setAttribute('aria-pressed','true'); track('hoerprobe_played',{page:'start',thema:h.parentNode.dataset.thema});
-    } else { au.pause(); h.setAttribute('aria-pressed','false'); }
+    var h=e.target.closest('.ganz'); if(h){ track('cta_clicked',{ziel:'landing',thema:h.closest('.haus').dataset.thema,label:h.textContent}); return; }
+    var a=e.target.closest('a[data-ziel]'); if(a) track('cta_clicked',{ziel:a.dataset.ziel,thema:a.dataset.thema||'',label:a.textContent.trim()});
+  });
+
+  // Trailer im Haus: spielt im Haus, ein Knopf oder Escape schließt, danach hat der Trailer-Knopf wieder den Fokus. Immer nur einer.
+  var offen=null;
+  function zu(){
+    if(!offen) return; var o=offen; offen=null;
+    o.film.querySelector('video').pause(); o.film.remove(); try{ o.knopf.focus({preventScroll:true}); }catch(e){}
+  }
+  document.addEventListener('keydown',function(e){ if(offen&&e.key==='Escape') zu(); });
+  document.querySelectorAll('.haus .trailer').forEach(function(k){
+    k.addEventListener('click',function(){
+      zu();
+      var haus=k.closest('.haus'), thema=haus.dataset.thema, flaeche=haus, gemeldet={}, gestartet=false;
+      var f=document.createElement('div'); f.className='film'; f.setAttribute('role','dialog'); f.setAttribute('aria-label',k.getAttribute('aria-label'));
+      f.innerHTML='<video playsinline controls preload="auto"></video><button type="button" class="zu" aria-label="Trailer schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+      var v=f.querySelector('video'); v.poster=k.dataset.bild; v.src=k.dataset.trailer;
+      function melden(n,p){ p=p||{}; p.thema=thema; p.ort='start'; track(n,p); }
+      v.addEventListener('playing',function(){ if(!gestartet){ gestartet=true; melden('trailer_started'); } });
+      v.addEventListener('timeupdate',function(){ var d=v.duration; if(!d||!isFinite(d)) return;
+        [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s&&!gemeldet[s]){ gemeldet[s]=true; melden('trailer_progress',{prozent:s}); } }); });
+      v.addEventListener('ended',function(){ melden('trailer_completed'); zu(); });
+      f.querySelector('.zu').addEventListener('click',zu);
+      flaeche.appendChild(f); offen={film:f,knopf:k};
+      var p=v.play(); if(p&&p['catch']) p['catch'](function(){});
+      try{ f.querySelector('.zu').focus({preventScroll:true}); }catch(e){}
+    });
   });
 })();
 </script>

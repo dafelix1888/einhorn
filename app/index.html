@@ -418,7 +418,7 @@ a{color:inherit}
     j('themen/index.json').then(function(ix){
       THEMEN=ix.themen.filter(sichtbar);
       // „bis“ (UNICORN-345): ab diesem Tag keine Saison-Kachel mehr, das Abenteuer steht wieder in der Liste, mit Stand.
-      SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) ? ix.saison : null;
+      SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) && !(ix.saison.ab && heuteIso()<ix.saison.ab) ? ix.saison : null;   // ab (Beginn) optional (UNICORN-440)
       return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; if(Party.papierMerken) Party.papierMerken(x, t); }); }));   // „Auf Papier“ (UNICORN-349)
     }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});

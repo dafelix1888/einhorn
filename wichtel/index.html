@@ -86,6 +86,14 @@ html,body{overflow-x:clip}
 html.js .zeig{opacity:0;transform:translateY(10px);transition:opacity var(--dauer-seite) var(--kurve-rein),transform var(--dauer-seite) var(--kurve-rein)}
 html.js .zeig.sichtbar{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html.js .zeig{opacity:1;transform:none;transition:none}}
+/* Nach dem Advent (MAR-176): Kasten oben und Streifen zur Startseite, nur außerhalb der Saison. Farben aus basis.css:
+   Papier wie das Buch (--blatt…), der Streifen im Plattform-Rahmen. */
+html:not(.ruhe) .nur-ruhe{display:none!important}
+.wieder{margin:var(--raum-4) 0 0;padding:20px 22px;border-radius:var(--ecke-karte);background:var(--blatt);color:var(--blatt-text)}
+.wieder h2{margin:0;font-size:1.5rem;line-height:1.15}
+.wieder p{margin:6px 0 0;color:var(--blatt-leise)}
+.bis-dahin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin:40px 0 0;padding:24px;border-radius:var(--ecke-karte);background:var(--bg);color:var(--text)}
+.bis-dahin>div{flex:1 1 240px}.bis-dahin h2{margin:0;font-size:1.3rem}.bis-dahin p{margin:4px 0 0;color:var(--leise)}
 </style>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
 </head>
@@ -99,6 +107,9 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
       <h1>Wichtel Bommi zieht bei euch ein</h1>
       <p class="sub"><b>8 Wichtelgeschichten statt 24 Tage Stress.</b></p>
       <p class="nach">Bommi erzählt selbst. Ihr baut nur auf.</p>
+      <!-- Nach dem Advent (MAR-176): Bommi kommt wieder. Zeigt sich nur außerhalb der Saison (saison in app/themen/index.json).
+           „Bescheid sagen“ mit Feld folgt eigenem Ticket, die Schnittstelle aus MAR-71 nimmt die Seite noch nicht an. -->
+      <section class="wieder nur-ruhe" data-abschnitt="wieder" aria-labelledby="wieder-titel"><h2 id="wieder-titel">Bommi kommt im Advent wieder</h2><p>Bis dahin könnt ihr ihn schon kennenlernen: Geschichte 1 geht auch jetzt, ohne Konto.</p></section>
       <!-- Ein erster Schritt (MAR-105): Geschichte 1 ansehen. Planen kommt danach. Abweichung von A3 in HPM-2 vermerkt. -->
       <a class="knopf cta" href="/app/wichtel-kind.html?nr=1" data-track="cta_clicked" data-ziel="geschichte_1" data-ort="oben">Geschichte 1 ansehen</a>
       <p class="ohne">Ohne Konto · etwa 2 Minuten</p>
@@ -166,6 +177,7 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     <a class="knopf leer zweit" href="/app/wichtel.html?von=landing" data-track="cta_clicked" data-ziel="wichtel" data-ort="unten">Alle 8 Geschichten planen</a>
     <p class="preis">Kostenlos für Kinder von 3 bis 8.</p>
   </section>
+  <section class="bis-dahin nur-ruhe" data-abschnitt="bis-dahin" data-thema="plattform"><div><h2>Bis dahin: Schatzsuchen zum Kindergeburtstag</h2><p>Mit Funkel, Käpt’n Kringel, Professorin Knochenfeld und Dodo.</p></div><a class="knopf" href="/" data-track="cta_clicked" data-ziel="start" data-ort="bis-dahin">Zur Startseite</a></section>
 </main>
 <footer class="fuss">
   <nav aria-label="Rechtliches"><a href="/app/">Schatzweg</a><a href="/app/impressum.html">Impressum</a><a href="/app/datenschutz.html">Datenschutz</a></nav>
@@ -229,6 +241,17 @@ html.js .zeig.sichtbar{opacity:1;transform:none}
     var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('sichtbar'); io.unobserve(x.target); } }); },{threshold:.12});
     document.querySelectorAll('.zeig').forEach(function(el){ io.observe(el); });
   } else document.querySelectorAll('.zeig').forEach(function(el){ el.classList.add('sichtbar'); });
+})();
+</script>
+<script>
+/* Saison (MAR-176): außerhalb von saison.ab bis saison.bis (app/themen/index.json) bekommt <html> die Klasse „ruhe“.
+   Der Tag in „bis“ gehört nicht mehr zur Saison. */
+(function(){
+  function heute(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  if(window.fetch) fetch('/app/themen/index.json').then(function(r){ return r.ok?r.json():null; }).then(function(k){
+    var s=k&&k.saison, h=heute(), an=!!(s && s.bis && h<s.bis && (!s.ab || h>=s.ab));
+    document.documentElement.classList.toggle('ruhe', !an);
+  })['catch'](function(){});
 })();
 </script>
 </body>

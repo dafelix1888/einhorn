@@ -81,7 +81,8 @@ const SITZUNG={access_token:'a', refresh_token:'r', ablauf:Date.now()+36e5, emai
   const sp=lies('spiel.html');
   ok(/state\.idx>=N-1 && !state\.probe[^\n]*mkMelden\('tour_beendet', \{stationen:N\}\)/.test(sp), 'tour_beendet am Ende der letzten Station, nicht in der Generalprobe');
   ok(/if\(erstesMal\) mkMelden\('party_gesichert'/.test(lies('konto.js')), 'party_gesichert beim ersten Speichern auf dem Server');
-  ok(/\/wichtel\/\?utm_source=schatzweg&utm_medium=startseite/.test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')), 'Startseite → Wichtel mit utm_source=schatzweg');
+  // Seit UNICORN-440 leitet die Startseite nicht mehr zur Saison um: Der Weg zu Bommi ist ein Knopf mit data-ziel (zählt als cta_clicked).
+  ok(/href="\/wichtel\/" data-ziel="wichtel"/.test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')), 'Startseite → Wichtel als Knopf mit data-ziel="wichtel"');
   ok(errs.length===0, 'keine Seitenfehler '+errs.join());
   console.log(f?f+' FEHLER':'ALLES OK'); await b.close(); process.exit(f?1:0);
 })();

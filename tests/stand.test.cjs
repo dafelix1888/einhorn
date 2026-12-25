@@ -38,7 +38,9 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   const geschafftZeilen=(p, wo)=>p.evaluate(w=>[...document.querySelectorAll(w+' .geschafft .g-zeile')].map(a=>({welt:a.dataset.welt, text:a.innerText, href:a.getAttribute('href'), h:a.getBoundingClientRect().height})), wo);
   const liste=p=>p.evaluate(()=>window.Weitermachen ? Weitermachen.liste() : null);
   const landing=async daten=>{ const p=await seite(HANDY, daten, B+'landing.html'); const k=await p.evaluate(()=>{ const a=document.querySelector('[data-hauptknopf]'); return a ? {text:a.textContent.trim(), href:a.getAttribute('href')} : null; }); await p.close(); return k; };
-  const start=async daten=>{ const c=await kontext(HANDY, daten), p=await c.newPage(); await p.goto(R+'index.html?x=1'); await p.waitForTimeout(700); const u=p.url(); await c.close(); return u; };
+  const start=async daten=>{ const c=await kontext(HANDY, daten), p=await c.newPage(); await p.goto(R+'index.html?x=1'); await p.waitForTimeout(700);
+    // Seit UNICORN-440 (HPM-2 A9 Punkt 3) bleibt schatzweg.de die Startseite; die Stelle steht in der Zeile „Weiter“ oben.
+    const u=await p.evaluate(()=>{ const a=document.querySelector('[data-weiter]:not([hidden]) a'); return a ? a.href : location.href; }); await c.close(); return u; };
   const keinAltesDatum=(t, name)=>{
     const heute=iso(new Date()), j=new Date().getFullYear(), alt=[];
     const re=/(weiter|als Nächstes|nächste)[^\n·]{0,60}?(\d{1,2})\.(\d{1,2})\./gi; let m;

@@ -105,13 +105,14 @@ async function mock(route){
   await g.goto(B+'party.html?thema=einhorn'); await g.waitForTimeout(600);
   ok(await g.evaluate(()=>/einladung\.html\?e=/.test(Party.einladungsLink(Party.lesen('einhorn'), Party.plan('einhorn'))||'')), 'Notweg: Einladungslink mit Daten wie früher');
 
-  // 7. Startadresse: neu mit utm → bleibt auf der Startseite (seit UNICORN-365, A11), mit Party → Party-Übersicht, alter #tour-Link → Spiel
+  // 7. Startadresse: neu mit utm → bleibt auf der Startseite (seit UNICORN-365, A11), mit Party → Zeile „Weiter“ zur Party-Übersicht, alter #tour-Link → Spiel
   const r=await geraet(); await r.goto(B.replace(/app\/$/,'')); await r.evaluate(()=>localStorage.clear());
   await r.goto(B.replace(/app\/$/,'')+'?utm_source=test'); await r.waitForTimeout(600);
   ok(new URL(r.url()).pathname==='/' && /utm_source=test/.test(r.url()), 'Startadresse: neue Besucher mit utm bleiben auf der Startseite, utm bleibt (UNICORN-365)');
   await r.evaluate(p=>localStorage.setItem('sj.party.einhorn', JSON.stringify(p)), party);
-  await r.goto(B.replace(/app\/$/,'')); await r.waitForURL(/party\.html\?thema=einhorn/);
-  ok(true, 'Startadresse: mit Party direkt zur eigenen Party (UNICORN-25)');
+  // Seit UNICORN-440 (HPM-2 A9 Punkt 3) bleibt die Startseite; oben die Zeile „Weiter“, ein Tipp führt zur eigenen Party.
+  await r.goto(B.replace(/app\/$/,'')); await r.locator('[data-weiter]:not([hidden]) a').click({timeout:10000}); await r.waitForURL(/party\.html\?thema=einhorn/);
+  ok(true, 'Startadresse: mit Party „Weiter“ zur eigenen Party (UNICORN-25, UNICORN-440)');
   await r.goto(B.replace(/app\/$/,'')+'#tour'); await r.waitForURL(/spiel\.html/);
   ok(/spiel\.html\?thema=einhorn#tour/.test(r.url()), 'Startadresse: alter #tour-Link ins Spiel');
 
