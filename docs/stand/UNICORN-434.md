@@ -14,6 +14,8 @@
 - **Umgebung:** `app/umgebung.js` liest Vektorkacheln von OpenFreeMap (Daten © OpenStreetMap) im Browser, immer über den eigenen
   Karten-Worker (`GET /kachel/14/x/y`, 30 Tage gemerkt). Gelesen wird im Browser, weil der Worker im kostenlosen Tarif kaum Rechenzeit hat.
   Ohne Karten-Dienst: Die Karte zeigt nur den Weg, mit Satz und „Noch einmal versuchen“.
+- **Kachelnaht** (gefunden bei der Live-Prüfung am 25.12.): Kacheln überlappen sich am Rand. Deshalb ist jede Fläche ein eigener Pfad,
+  Linien werden auf die eigene Kachel gekürzt, und ein Haus gehört zu der Kachel, in der seine Mitte liegt.
 - **Kein Verrat:** `karte.stationen.<nr>.geheim` zeigt ein Fragezeichen statt des Bilds, `titel` ersetzt den Namen.
 - **PDF:** `app/karte-pdf.js`, ohne Bibliothek (Bild je Seite, A3 mit 225 dpi, etwa 2 MB).
 

@@ -312,18 +312,20 @@
 
     // Flächen, Wasser, Wege
     var land='', w, i;
-    function flaechen(l, farbe, extra){ if(!l || !l.length) return ''; var d=l.map(function(R){ return R.map(poly).join(''); }).join(''); return '<path d="'+d+'" fill="'+farbe+'" fill-rule="evenodd"'+(extra||'')+'/>'; }
+    // jede Fläche als eigener Pfad: Kacheln überlappen sich am Rand, in einem gemeinsamen Pfad würden sich doppelte Flächen dort auslöschen
+    function flaechen(l, farbe, extra){ if(!l || !l.length) return ''; return '<g fill="'+farbe+'" fill-rule="evenodd"'+(extra||'')+'>'+l.map(function(R){ return '<path d="'+R.map(poly).join('')+'"/>'; }).join('')+'</g>'; }
     var BREITE={gross:[11,2.7,6], strasse:[7.5,2.1,4.6], klein:[4.5,1.25,2.8], feld:[3,.85,1.5], fuss:[2.4,.75,1.35], treppe:[2.4,.9,1.4]};
     function breite(a){ var b=BREITE[a]||BREITE.fuss; return klemm(b[0]*s, b[1], b[2]); }
     if(u){
       land+=flaechen(u.acker, F(W.acker))+flaechen(u.acker, 'url(#'+kennung+'-furche)')+flaechen(u.gruen, F(W.gruen))+flaechen(u.gruen, 'url(#'+kennung+'-halm)')+flaechen(u.sand, F(W.sand))+flaechen(u.wald, F(W.wald))+flaechen(u.sport, F(W.sport), ' stroke="'+ink+'" stroke-width=".25" stroke-dasharray="1.2 .8"')+flaechen(u.spiel, F(W.spiel), ' stroke="'+ink+'" stroke-width=".25" stroke-dasharray=".4 .8" stroke-linecap="round"');
       if(!sw) land+='<rect width="'+B+'" height="'+H+'" fill="url(#'+kennung+'-aqua)" opacity=".8"/>';
       // Wasser: dunkler Rand, nach innen heller, kleine Wellen
-      var ufer=u.ufer.map(linie).join(''), wd=u.wasser.map(function(R){ return R.map(poly).join(''); }).join('');
-      if(wd){ defs+='<clipPath id="'+kennung+'-wasser"><path d="'+wd+'" clip-rule="evenodd"/></clipPath>';
-        land+='<path d="'+wd+'" fill="'+F(W.wasser)+'" fill-rule="evenodd"/><g clip-path="url(#'+kennung+'-wasser)" fill="none" stroke-linejoin="round"><path d="'+ufer+'" stroke="'+F(W.wasserTief)+'" stroke-width="4.2" opacity=".5"/><path d="'+ufer+'" stroke="'+F(W.wasserTief)+'" stroke-width="2" opacity=".7"/></g><path d="'+ufer+'" fill="none" stroke="'+ink+'" stroke-width=".4" stroke-linejoin="round"/>'; }
+      var ufer=u.ufer.map(linie).join(''), wd=u.wasser.length>0;
+      // Bäche zuerst: Die Mittellinie eines Flusses verschwindet unter seiner Wasserfläche
       var bach={}; u.bach.forEach(function(b){ var q=b.k==='river' ? klemm(9*s, 2.2, 7) : b.k==='canal' ? klemm(7*s, 1.8, 5) : klemm(2.6*s, .8, 1.9); q=r(q); (bach[q]=bach[q]||[]).push(b.p); raster.strich(b.p, q/2+.6, WASSER); });
       Object.keys(bach).forEach(function(q){ var d=bach[q].map(linie).join(''); land+='<path d="'+d+'" fill="none" stroke="'+ink+'" stroke-width="'+r(+q+.5)+'" stroke-linejoin="round" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+F(W.wasser)+'" stroke-width="'+q+'" stroke-linejoin="round" stroke-linecap="round"/>'; });
+      if(wd){ defs+='<clipPath id="'+kennung+'-wasser">'+u.wasser.map(function(R){ return '<path d="'+R.map(poly).join('')+'" clip-rule="evenodd"/>'; }).join('')+'</clipPath>';
+        land+=flaechen(u.wasser, F(W.wasser))+'<g clip-path="url(#'+kennung+'-wasser)" fill="none" stroke-linejoin="round"><path d="'+ufer+'" stroke="'+F(W.wasserTief)+'" stroke-width="4.2" opacity=".5"/><path d="'+ufer+'" stroke="'+F(W.wasserTief)+'" stroke-width="2" opacity=".7"/></g><path d="'+ufer+'" fill="none" stroke="'+ink+'" stroke-width=".4" stroke-linejoin="round"/>'; }
       raster.kreis(0, 0, 0, 0);
       u.wasser.forEach(function(R){ raster.flaeche(R, WASSER); }); u.wald.forEach(function(R){ raster.flaeche(R, WALD); }); u.gruen.concat(u.spiel).forEach(function(R){ raster.flaeche(R, GRUEN); }); u.acker.concat(u.sport).forEach(function(R){ raster.flaeche(R, FREI); });
       for(i=0;i<240;i++){ var wx=20+z()*294, wy=52+z()*226; if(raster.zahl(wx, wy, 3.4, WASSER)>.97 && imLand(wx, wy, 4)){ land+='<path d="M'+r(wx-2)+' '+r(wy)+' q1 -1.1 2 0 q1 -1.1 2 0" fill="none" stroke="'+(sw ? ink : mischen(W.wasserTief, .25, '1F4A5A'))+'" stroke-width=".35" stroke-linecap="round"/>'; } }
