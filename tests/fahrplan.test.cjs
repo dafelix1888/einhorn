@@ -45,7 +45,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   let w=await leiste(p, '.desk', 'wichtel'), e=await leiste(p, '.desk', 'einhorn');
   ok(w.slice(0,6).every(x=>x.fertig) && w[6].dran && w[6].link==='wichtel.html#vorbereiten', 'Alle Geschichten gespielt: sechs Haken, „Abschluss“ ist dran und führt zur Schluss-Karte');
   ok(e[0].fertig && e[1].dran && e[1].link==='party.html?thema=einhorn' && e.slice(2).every(x=>!x.link), 'Route geplant: „Route“ erledigt, „Party“ ist dran und tippbar');
-  ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .weitermachen .wm[data-welt="einhorn"]'); return !!k && /Weiter: Party anlegen/.test(k.textContent) && /Route geplant/.test(k.textContent); }), 'Rechner: Karte unter „Weitermachen“ mit Stand und Hauptknopf „Weiter: Party anlegen“ (UNICORN-347)');
+  ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .weitermachen .wm[data-welt="einhorn"]'); return !!k && /Party anlegen/.test(k.textContent) && /Entwurf, Route/.test(k.textContent); }), 'Rechner: Karte unter „Weitermachen“ mit Stand „Entwurf, Route …“ und Hauptknopf „Party anlegen“ (UNICORN-347, UNICORN-432)');
   ok(await p.evaluate(()=>{ const h=[...document.querySelectorAll('.desk h2.abschnitt')].map(x=>x.textContent); return h.indexOf('Alle Abenteuer')>=0 && h.indexOf('Alle Abenteuer')<h.indexOf('Charaktere'); }), 'Rechner: „Alle Abenteuer“ steht vor „Charaktere“');
   ok(await p.evaluate(()=>{ const c=document.querySelector('.desk .chips'), k=document.querySelector('.desk .kacheln'); return !!c && !!k && c.nextElementSibling===k; }), 'Rechner: Filter stehen direkt über den Kacheln');
   await p.close();
