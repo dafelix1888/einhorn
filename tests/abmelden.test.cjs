@@ -28,12 +28,12 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:[],strecke:
 const WAHL={nr:[1,2,3,4,5,6,7,8], schritt:3};
 const an=(p, wer)=>p.evaluate(w=>{ localStorage.setItem('sj.konto', JSON.stringify({access_token:'AT-'+w, refresh_token:'RT-'+w, ablauf:Date.now()+3600e3, email:w, id:'U-'+w})); }, wer);
 const da=(p, k)=>p.evaluate(k=>localStorage.getItem(k)!==null, k);
-// Kopf-Knopf → „Mein Bereich“ → „Abmelden“, mit Ja auf die Rückfrage
+// Kopf-Knopf → Seite „Einstellungen“ (UNICORN-433) → „Abmelden“, mit Ja auf die Rückfrage
 async function abmelden(p){
   p.once('dialog', d=>d.accept());
   await p.click('.kopfzeile .kopf-konto'); await p.click('[data-konto="abmelden"]');
   await p.waitForFunction(()=>!localStorage.getItem('sj.konto'));
-  await p.waitForSelector('.mb .mb-ok');
+  await p.waitForSelector('.es-meldung');
 }
 
 (async()=>{
@@ -69,8 +69,8 @@ async function abmelden(p){
   ok(!(await da(p,'sj.wichtel')) && !(await da(p,'sj.wichtel.gespielt')), 'Nach dem Abmelden: Wichtel-Stand ist vom Gerät weg');
   ok(db.parties[id].party.kinder===9, 'Vor dem Entfernen wurde der letzte Stand der Party gesichert');
   const w=db.wichtel['U-a@x.de']; ok(w && w.daten.gespielt.join()==='1,2' && w.daten.wahl.schritt===3, 'Vor dem Entfernen wurde der Wichtel-Stand gesichert');
-  ok(/^Abgemeldet\.$/.test((await p.locator('.mb .mb-ok').innerText()).trim()), 'Meldung „Abgemeldet.“');
-  await p.keyboard.press('Escape'); await p.reload(); await p.waitForSelector('#haupt .gruss');
+  ok(/^Abgemeldet\.$/.test((await p.locator('.es-meldung').innerText()).trim()), 'Meldung „Abgemeldet.“');
+  await p.goto(B); await p.waitForSelector('#haupt .gruss');
   ok(await p.locator('.nur-hier').count()===0, 'Abgemeldet und alles gesichert: kein Hinweis, nichts Eigenes mehr');
   await p.click('.menue [data-m="meine"]'); await p.waitForSelector('#haupt .ma');   // Seite „Meine Abenteuer“ (UNICORN-429)
   ok(/Noch nichts angefangen/.test(await p.locator('#haupt .ma').innerText()), '„Meine Abenteuer“ ist leer');
@@ -90,8 +90,8 @@ async function abmelden(p){
   await p.reload(); await p.waitForFunction(()=>window.Konto && Konto.angemeldet());
   await abmelden(p);
   ok(await da(p,'sj.party.einhorn') && await da(p,'sj.plan.einhorn') && await da(p,'sj.wichtel'), 'Server klemmt: Party, Route und Wichtel bleiben auf dem Gerät');
-  ok(/bleibt auf diesem Gerät/.test(await p.locator('.mb .mb-ok').innerText()), 'Meldung sagt, dass etwas auf dem Gerät bleibt');
-  await p.keyboard.press('Escape'); await p.reload(); await p.waitForSelector('#haupt .gruss');
+  ok(/bleibt auf diesem Gerät/.test(await p.locator('.es-meldung').innerText()), 'Meldung sagt, dass etwas auf dem Gerät bleibt');
+  await p.goto(B); await p.waitForSelector('#haupt .gruss');
   ok(await p.locator('.desk .nur-hier').isVisible(), 'Danach abgemeldet: Hinweis „Nur auf diesem Gerät“');
   klemmt=false;
 

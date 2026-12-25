@@ -1,7 +1,7 @@
 // Kopfzeile für alle Eltern-Seiten (UNICORN-176): links „Schatzweg“, rechts „Alle Abenteuer“ und der Konto-Knopf.
 // Die Zeile steht statisch im HTML (Stil: .kopfzeile in basis.css), dieses Skript verdrahtet nur den Konto-Knopf:
-//   angemeldet       Kreis mit dem Anfangsbuchstaben der E-Mail, öffnet „Mein Bereich“ (Konto.bereich)
-//   nicht angemeldet „Anmelden“, öffnet denselben Bereich wie in der Übersicht (oder Kopf.anmelden, wenn die Seite das setzt)
+//   angemeldet       Kreis mit dem Anfangsbuchstaben der E-Mail, führt zur Seite „Einstellungen“ (UNICORN-433)
+//   nicht angemeldet „Anmelden“, öffnet das Anmelde-Fenster (oder Kopf.anmelden, wenn die Seite das setzt)
 //   ohne Server      Knopf ausgeblendet
 // Läuft ohne Konto, ohne Server und ohne window.Bewegung und wirft nie eine Ausnahme. Einbinden nach konto.js.
 // Seiten dürfen setzen: Kopf.thema (Text oder Funktion, sonst data-thema am <html>, ?thema=… oder einhorn)
@@ -25,7 +25,7 @@
       b.hidden=false;
       if(s){
         var span=document.createElement('span'); span.textContent=String(s.email||'?').charAt(0).toUpperCase();
-        b.classList.add('an'); b.setAttribute('aria-label','Mein Bereich'); b.textContent=''; b.appendChild(span);
+        b.classList.add('an'); b.setAttribute('aria-label','Einstellungen'); b.textContent=''; b.appendChild(span);
       } else {
         b.classList.remove('an'); b.removeAttribute('aria-label'); b.textContent='Anmelden';
       }
@@ -35,7 +35,8 @@
     var k=konto(); if(!k) return;
     try{
       if(!k.angemeldet() && typeof K.anmelden==='function'){ K.anmelden(); return; }
-      k.bereich(thema());
+      if(!k.angemeldet()){ k.bereit(thema()); return; }
+      k.bereich();
     }catch(e){ try{ if(root.FehlerMelden) root.FehlerMelden('Kopfzeile: '+(e && e.message), 'kopf.js'); }catch(x){} }
   }
   // Heimkehren (UNICORN-187): „Schatzweg“ und „Alle Abenteuer“ springen zurück zur Übersicht, aus der man gekommen ist

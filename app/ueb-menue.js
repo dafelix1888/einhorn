@@ -2,7 +2,7 @@
 // (UNICORN-428, UNICORN-429). Stile und Code dieses Bausteins stehen nur hier. app/index.html lädt die Datei im Kopf und ruft
 // den Baustein auf, sobald alle Helfer da sind. Zustand der Übersicht (THEMEN, TOUR, SAISON, suche, filter) liest er über U.
 // Das Menü steht statisch in app/index.html (nav.menue): „Start“ (#/), „Alle Abenteuer“ (#/alle), „Meine Abenteuer“ (#/meine),
-// „Einstellungen“ (heute „Mein Bereich“ über kopf.js). Eine offene Tour steht nie im Menü, nur in der Mitte (UNICORN-429).
+// „Einstellungen“ (eigene Seite einstellungen.html, UNICORN-433). Eine offene Tour steht nie im Menü, nur in der Mitte (UNICORN-429).
 (function(css){ for(var k in css){ var s=document.querySelector('style[data-teil="'+k+'"]'); if(s) s.textContent=css[k]; } })({
   'menue-1':
     '/* Kopfzeile (Schatzweg, Suche, Alle Abenteuer, Konto): basis.css und kopf.js (UNICORN-176). Die Suche steht nur hier mit in der Zeile (UNICORN-429). */\n'+
