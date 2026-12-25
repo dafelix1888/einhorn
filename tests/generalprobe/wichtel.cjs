@@ -533,21 +533,21 @@ async function codeHolen() {
   await schritt('Zurückfinden: schatzweg.de und Saison-Kachel', async () => {
     const W = JSON.stringify({ schritt: 5, paket: 'ganz', nr: [1, 2, 3, 4, 5, 6, 7, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-24', eigene: {}, vorbNr: null });
     const P = JSON.stringify({ format: 1, thema: 'einhorn', kind: { name: 'Mia', alter: 5 }, datum: '2030-06-01', start: '15:00', kinder: 6, erledigt: {}, einkauf: {} });
-    // Abgemeldet: in der Wichtel-Saison bis 26.12.2026 auf /wichtel/ (UNICORN-212, MAR-92, UNICORN-345), danach bleibt die Adresse / mit der Startseite (UNICORN-365, A11).
-    const saison = Date.now() < Date.parse('2026-12-27T00:00:00+01:00');
-    const faelle = [['abgemeldet', {}, saison ? /\/wichtel\/\?utm_source=schatzweg&utm_medium=startseite/ : /^https?:\/\/[^/]+\/(\?[^#]*)?(#.*)?$/, '/wichtel/'], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, '/wichtel/'], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, 'wichtel.html']];   // Cloudflare kürzt .html weg (UNICORN-206)
+    // Seit UNICORN-440 (HPM-2 A9 Punkt 3, A11): schatzweg.de zeigt allen die Startseite, auch in der Saison. Wer etwas begonnen hat,
+    // sieht oben die Zeile „Weiter“; ihr Ziel ist die Stelle (start). Abgemeldet ohne Stand: keine Zeile.
+    const faelle = [['abgemeldet', {}, null, '/wichtel/'], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, '/wichtel/'], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, 'wichtel.html']];   // Cloudflare kürzt .html weg (UNICORN-206)
     let kachel = 0, ohne = false;
     for (const [name, daten, start, ziel] of faelle) {
       const G = await geraet(daten);
       await G.c.route('https://' + MESSUNG + '/functions/v1/track**', r => r.abort());   // schatzweg.de muss ohne Parameter starten, also hier gar nicht messen (UNICORN-239)
       try {
-        await G.p.goto(BASIS + '/'); await G.p.waitForURL(start, { timeout: 15000 }).catch(() => {});
-        pruefe(start.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
-        if (name === 'abgemeldet' && !saison) {   // Startseite zu sehen: Überschrift und vier Kacheln (wie tests/funnel.test.cjs, Schritt 7)
-          await G.p.waitForSelector('ul.kacheln li.kachel', { timeout: 15000 }).catch(() => {});
-          pruefe(await G.p.locator('h1').first().isVisible(), name + ': Startseite ohne Überschrift');
-          pruefe(await G.p.locator('ul.kacheln li.kachel').count() === 4, name + ': Startseite zeigt nicht vier Kacheln');
-        }
+        await G.p.goto(BASIS + '/'); await G.p.waitForSelector('.haus', { timeout: 15000 }).catch(() => {});
+        pruefe(/^https?:\/\/[^/]+\/(\?[^#]*)?(#.*)?$/.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
+        pruefe(await G.p.locator('h1').first().isVisible(), name + ': Startseite ohne Überschrift');
+        pruefe(await G.p.locator('.haus').count() >= 4, name + ': Startseite zeigt keine vier Häuser');
+        await G.p.waitForTimeout(500);
+        const wz = await G.p.locator('[data-weiter]:not([hidden]) a').first().getAttribute('href').catch(() => null);
+        pruefe(start ? wz && start.test(wz) : !wz, name + ': Zeile „Weiter“ ' + (wz || 'fehlt'));
         await G.p.goto(BASIS + '/app/#/'); await G.p.waitForSelector('#haupt .inhalt', { timeout: 15000 });
         // Begonnenes steht unter „Weitermachen“, Nicht-Begonnenes neben einer Party unter „Noch mehr Abenteuer“ (UNICORN-347)
         const k = G.p.locator('.handy a.saison, .handy .weitermachen .wm[data-welt="wichtel"] a.wm-kopf, .handy .noch-mehr .neu[data-welt="wichtel"] a.knopf').first();
