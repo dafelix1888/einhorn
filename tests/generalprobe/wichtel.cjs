@@ -537,8 +537,9 @@ async function codeHolen() {
     // sieht oben die Zeile „Weiter“; ihr Ziel ist die Stelle (start). Abgemeldet ohne Stand: keine Zeile.
     // Seit UNICORN-430: mit Party steht Bommi als Kachel unter „Wer feiert als Nächstes?“ (Ziel Landingpage oder App), begonnen als kleine Karte
     // unter „Auch angefangen“, deren Knopf zur nächsten Geschichte oder zu „Vorbereiten“ führt.
-    const faelle = [['abgemeldet', {}, null, /^\/wichtel\/$/], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, /^(\/wichtel\/|wichtel\.html)$/], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, /^wichtel(-kind)?\.html([?#]|$)/]];   // Cloudflare kürzt .html weg (UNICORN-206)
-    let kachel = 0, ohne = false;
+    // Seit 25.12.2026 („nurBegonnen“ im Katalog): Bommi steht in der Übersicht nur, wenn er begonnen ist (Ziel null = keine Kachel).
+    const faelle = [['abgemeldet', {}, null, null], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, null], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, /^wichtel(-kind)?\.html([?#]|$)/]];   // Cloudflare kürzt .html weg (UNICORN-206)
+    let kachel = 0;
     for (const [name, daten, start, ziel] of faelle) {
       const G = await geraet(daten);
       await G.c.route('https://' + MESSUNG + '/functions/v1/track**', r => r.abort());   // schatzweg.de muss ohne Parameter starten, also hier gar nicht messen (UNICORN-239)
@@ -553,16 +554,16 @@ async function codeHolen() {
         await G.p.goto(BASIS + '/app/#/'); await G.p.waitForSelector('#haupt .inhalt', { timeout: 15000 });
         // Begonnenes steht unter „Weitermachen“, Nicht-Begonnenes neben einer Party unter „Noch mehr Abenteuer“ (UNICORN-347)
         const k = G.p.locator('.handy a.saison, .handy .weitermachen .wm[data-welt="wichtel"] a.wm-kopf, .handy .noch-mehr .neu[data-welt="wichtel"] a.knopf, .handy a.kachel[data-welt="wichtel"], .handy .klein-karte[data-welt="wichtel"] a.knopf').first();
-        if (!(await k.count())) { ohne = true; continue; }
+        if (!ziel) { pruefe(!(await k.count()), name + ': Wichtel steht in der Übersicht, obwohl nicht begonnen'); continue; }
+        pruefe(await k.count(), name + ': begonnener Wichtel fehlt in der Übersicht');
         pruefe(ziel.test(await k.getAttribute('href')), name + ': Kachel führt auf ' + (await k.getAttribute('href')));
         const box = k.locator('xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " neu ") or contains(concat(" ", @class, " "), " saison ") or contains(concat(" ", @class, " "), " wm ") or contains(concat(" ", @class, " "), " kachel ") or contains(concat(" ", @class, " "), " klein-karte ")][1]');
         if (/\b(neu|saison)\b/.test(await box.getAttribute('class'))) pruefe(/Kostenlos/.test(await box.innerText()), name + ': Kachel ohne „Kostenlos“');   // begonnen und Kachel (Kurztext, UNICORN-431): ohne Preis
         kachel++;
       } finally { await G.c.close(); }
     }
-    if (ohne && !kachel) return { offen: 'schatzweg.de in allen drei Zuständen richtig; Saison-Kachel kommt erst mit dem Start (UNICORN-146)' };
-    pruefe(!ohne, 'Saison-Kachel fehlt in einem Zustand');
-    return { info: 'schatzweg.de und Kachel in allen drei Zuständen richtig' };
+    pruefe(kachel === 1, 'begonnener Wichtel nicht geprüft');
+    return { info: 'schatzweg.de in allen drei Zuständen richtig, Wichtel in der Übersicht nur begonnen' };
   });
 
   // Ort der Seiten (UNICORN-165, HPM-2 A12, UNICORN-440): Einhorn liegt unter /einhorn/, die alte Adresse /app/landing.html leitet per

@@ -26,8 +26,8 @@ ok(/Wie gefällt euch Schatzweg\?/.test(konto) && !/gefällt dir/.test(konto), '
   ok(await p.getAttribute('#suche','placeholder')==='Welches Abenteuer sucht ihr?', 'Suche: „Welches Abenteuer sucht ihr?“');
   const saison=await p.locator('.handy .saison').count();
   const sk=(await p.textContent('.start-k')).trim();
-  ok(saison===1 && /Jetzt spielbar/.test(sk) && /(^|\D)4 Abenteuer/.test(sk), 'Wichtel in der Saison-Kachel, „Jetzt spielbar“ zählt nur Einhorn, Piraten, Dino und Drache: „4 Abenteuer“ ('+sk+')');
+  ok(saison===0 && /Jetzt spielbar/.test(sk) && /(^|\D)4 Abenteuer/.test(sk), 'Keine Saison-Kachel (Wichtel nur begonnen), „Jetzt spielbar“ zählt nur Einhorn, Piraten, Dino und Drache: „4 Abenteuer“ ('+sk+')');
   const figuren=await p.locator('.handy .figurreihe .fig-link b').allTextContents();
-  ok(figuren.indexOf('Bommi')>=0 && figuren.indexOf('Bommi')<3, 'Bommi bei „Charaktere“ vorn ('+figuren.slice(0,3).join(', ')+')');
+  ok(figuren.length>=4 && figuren.indexOf('Bommi')<0, 'Bommi nicht bei „Charaktere“ ('+figuren.slice(0,3).join(', ')+')');
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+pf.join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0); })();

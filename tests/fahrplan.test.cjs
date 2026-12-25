@@ -17,6 +17,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   const br=await chromium.launch(), fehler=[];
   const neu=async(vp, daten)=>{
     const c=await br.newContext({viewport:vp});
+    await c.route(/themen\/index\.json/, async r=>{ const a=await r.fetch(), x=await a.json(); x.themen.forEach(t=>{ delete t.nurBegonnen; }); r.fulfill({response:a, json:x}); });   // Wichtel auch unbegonnen prüfen, im echten Katalog steht er nur begonnen
     await c.addInitScript(x=>{ if(sessionStorage.getItem('__i')) return; sessionStorage.setItem('__i','1'); localStorage.clear(); for(const k in x) localStorage.setItem(k, JSON.stringify(x[k])); }, daten||{});
     const p=await c.newPage(); p.on('pageerror', e=>fehler.push(e.message));
     await p.goto(B+'index.html#/'); await p.waitForSelector('#haupt .inhalt', {state:'attached'}); await p.waitForTimeout(400);
