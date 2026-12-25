@@ -325,11 +325,12 @@
     var w=k.papier.karte.wege, d=kartenDaten(k), n=(k.tour.stationen||[]).length, l=[], out=[], i;
     for(i=0;i<n-1;i++){ var x=Wk.svg(Object.assign({}, d, {n:n, i:i, kennung:'wk'+(i+1), schritt:w.schritt, sagt:w.sagt, satz:(w.saetze||[])[i]||'', begleiter:w.suche && w.suche[i] ? [w.suche[i]] : []})); if(x) l.push(x); }
     function mehr(x){ return {art:'route', umgebung:x.umgebung, karten:x}; }
-    if(k.wegeFormat==='a4') return l.map(function(x){ return Object.assign({teil:'wege', quer:false, format:'A4', html:blatt('wege', 'A4', 'A4', x.svg.replace('<svg class="sk-karte"', '<svg class="pp-voll sk-karte"'), {name:'Wegkarte '+x.nr})}, mehr([x])); });
+    // Klasse „wk“ (UNICORN-442): Im Druck passt sich das Blatt der bedruckbaren Fläche an, auch wenn der Browser einen eigenen Rand lässt (papier.html)
+    if(k.wegeFormat==='a4') return l.map(function(x){ return Object.assign({teil:'wege', quer:false, format:'A4', html:blatt('wege', 'A4', 'A4', x.svg.replace('<svg class="sk-karte"', '<svg class="pp-voll sk-karte"'), {name:'Wegkarte '+x.nr, klasse:'wk'})}, mehr([x])); });
     for(i=0;i<l.length;i+=2){
       var paar=l.slice(i, i+2), innen=paar.map(function(x, j){ return x.svg.replace('<svg ', '<svg x="'+(j ? 153.3 : 4.7)+'" y="6.7" width="139" height="196.6" '); }).join('');
       out.push(Object.assign({teil:'wege', quer:true, format:'A4', html:blatt('wege', 'A4', 'A4', '<div class="pp-dreh"><svg class="pp-voll" viewBox="0 0 297 210" xmlns="http://www.w3.org/2000/svg">'+innen+
-        '<path d="M148.5 3 V207" stroke="'+LEISE+'" stroke-width=".4" stroke-dasharray="3 2"/><g transform="translate(145.1 3.2) scale(.28)">'+schere()+'</g></svg></div>', {klasse:'quer', name:'Wegkarte '+paar.map(function(x){ return x.nr; }).join(' und ')})}, mehr(paar)));
+        '<path d="M148.5 3 V207" stroke="'+LEISE+'" stroke-width=".4" stroke-dasharray="3 2"/><g transform="translate(145.1 3.2) scale(.28)">'+schere()+'</g></svg></div>', {klasse:'quer wk', name:'Wegkarte '+paar.map(function(x){ return x.nr; }).join(' und ')})}, mehr(paar)));
     }
     return out;
   }

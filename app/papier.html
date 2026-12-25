@@ -191,6 +191,10 @@
   .pp-blatt.a3k{page:pp-a3k}
   .pp-blatt.a5{page:pp-a5}
   .pp-blatt.a6{page:pp-a6}
+  /* Wegkarten (UNICORN-442): Das Blatt füllt die bedruckbare Fläche und behält die Form von A4. Lässt der Browser einen eigenen Rand
+     (iPhone, Edge), wird die Karte kleiner statt abgeschnitten oder auf eine zweite Seite geschoben. Querformat dreht sich mit. */
+  .pp-blatt.wk,.pp-blatt.wk.quer{width:100%;height:auto;aspect-ratio:210/297;max-height:100vh;margin:0 auto;break-inside:avoid;container-type:size}
+  .pp-blatt.wk.quer>.pp-dreh{width:100cqh;height:100cqw;transform:translateX(100cqw) rotate(90deg)}
 }
 </style></head><body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
