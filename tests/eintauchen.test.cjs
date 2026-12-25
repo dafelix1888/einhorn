@@ -55,7 +55,8 @@ const BEOBACHTEN=()=>{
   const vt=await p.evaluate(()=>typeof document.startViewTransition==='function' && 'onpagereveal' in window);
   ok(vt, 'Browser kann Seitenwechsel mit Bewegung');
   await p.waitForSelector('.kachel, .saison');
-  await p.fill('.handy .suche input, .suche input', 'Bommi').catch(()=>{});
+  if(!(await p.locator('#suche').isVisible())){ await p.goto(B+'/app/index.html#/alle'); await p.waitForSelector('.kachel'); }   // Handy: Suche oben auf „Alle Abenteuer“ (UNICORN-429)
+  await p.fill('[data-suche] >> visible=true', 'Bommi').catch(()=>{});
   await p.waitForTimeout(300);
   const kachel=await p.$('a.kachel[data-welt="wichtel"]');
   ok(!!kachel, 'Übersicht: Wichtel-Kachel gefunden');

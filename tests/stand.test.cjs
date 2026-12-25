@@ -33,6 +33,8 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
       boegen:[...m.querySelectorAll('.m-bogen path')].filter(x=>x.getAttribute('opacity')==='1').length, alleBoegen:m.querySelectorAll('.m-bogen path').length,
       fertig:fp.filter(x=>x.classList.contains('fertig')).length, dran:fp.map(x=>x.classList.contains('dran')).indexOf(true), fp:fp.length }; });
   const text=p=>p.evaluate(()=>document.body.innerText);
+  // Rechte Spalte: auf der Startseite ausgeblendet (UNICORN-429, jede Tour nur in der Mitte), gefüllt wird sie weiter aus derselben Quelle
+  const rechts=p=>p.evaluate(()=>document.getElementById('jetzt').textContent);
   const geschafftZeilen=(p, wo)=>p.evaluate(w=>[...document.querySelectorAll(w+' .geschafft .g-zeile')].map(a=>({welt:a.dataset.welt, text:a.innerText, href:a.getAttribute('href'), h:a.getBoundingClientRect().height})), wo);
   const liste=p=>p.evaluate(()=>window.Weitermachen ? Weitermachen.liste() : null);
   const landing=async daten=>{ const p=await seite(HANDY, daten, B+'landing.html'); const k=await p.evaluate(()=>{ const a=document.querySelector('[data-hauptknopf]'); return a ? {text:a.textContent.trim(), href:a.getAttribute('href')} : null; }); await p.close(); return k; };
@@ -49,7 +51,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   ok(h && h.stand.startsWith('Schritt 3 von 9 · ') && /in 10 Tagen/.test(h.kopf) && h.dran===2 && h.weiter==='Weiter: Material besorgen' && h.ziel==='party.html?thema=einhorn#einkauf', 'In 10 Tagen: Handy „Schritt 3 von 9“, Schritt 3 dran');
   ok(!/\b0 von \d/.test(await text(p)), 'In 10 Tagen: nirgends „0 von“');
   await p.close(); p=await uebersicht(RECHNER, d);
-  ok(/Schritt 3 von 9 · als Nächstes: Material besorgen/.test(await text(p)) && /Eure nächste Party/.test(await text(p)), 'In 10 Tagen: Rechner mit derselben Stand-Zeile, rechts „Eure nächste Party“');
+  ok(/Schritt 3 von 9 · als Nächstes: Material besorgen/.test(await text(p)) && /Eure nächste Party/.test(await rechts(p)), 'In 10 Tagen: Rechner mit derselben Stand-Zeile, rechte Spalte „Eure nächste Party“');
   ok((await liste(p))[0].text==='Party geplant', 'In 10 Tagen: Weitermachen „Party geplant“');
   await p.close();
 
@@ -71,7 +73,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
       ok(h.boegen===h.alleBoegen && h.alleBoegen===6, 'Gestern, Handy: alle 6 Bögen leuchten');
       ok(h.fertig===8 && h.dran===8 && h.fp===9, 'Gestern, Handy: Fahrplan mit acht Haken, „Abschluss“ dran');
       ok(!(await geschafftZeilen(p, '.handy')).length, 'Gestern: noch nichts unter „Geschafft“');
-    } else ok(/Jetzt dran\s*Danke an die Gäste/.test(t) && /Weiter: Danke an die Gäste/.test(t), 'Gestern, Rechner: rechts „Jetzt dran: Danke an die Gäste“');
+    } else { const r=await rechts(p); ok(/Jetzt dran\s*Danke an die Gäste/.test(r) && /Weiter: Danke an die Gäste/.test(r) && /Weiter: Danke an die Gäste/.test(t), 'Gestern, Rechner: rechte Spalte „Jetzt dran: Danke an die Gäste“'); }
     await p.close();
   }
   p=await seite(HANDY, d, B+'party.html?thema=einhorn'); let t=await text(p);

@@ -72,7 +72,9 @@ async function abmelden(p){
   ok(/^Abgemeldet\.$/.test((await p.locator('.mb .mb-ok').innerText()).trim()), 'Meldung „Abgemeldet.“');
   await p.keyboard.press('Escape'); await p.reload(); await p.waitForSelector('#haupt .gruss');
   ok(await p.locator('.nur-hier').count()===0, 'Abgemeldet und alles gesichert: kein Hinweis, nichts Eigenes mehr');
-  ok(/Noch nichts hier/.test(await p.locator('#bib-liste').innerText()), '„Meine Abenteuer“ ist leer');
+  await p.click('.menue [data-m="meine"]'); await p.waitForSelector('#haupt .ma');   // Seite „Meine Abenteuer“ (UNICORN-429)
+  ok(/Noch nichts angefangen/.test(await p.locator('#haupt .ma').innerText()), '„Meine Abenteuer“ ist leer');
+  await p.click('.menue [data-m="start"]'); await p.waitForSelector('#haupt .gruss');
   ok(!/Bommeln|Schritt \d/.test(await p.locator('#haupt').innerText()), 'Kein Stand mehr auf den Karten');
 
   // 4) Wieder anmelden: alles ist zurück
