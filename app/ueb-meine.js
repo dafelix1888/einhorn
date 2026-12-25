@@ -1,6 +1,6 @@
 // Übersicht, Baustein „meine“: Seite „Meine Abenteuer“ (#/meine, UNICORN-429).
 // Vier Abschnitte in dieser Reihenfolge: „Läuft“ (Party oder Wichtel, mit Fortschritt und einem Hauptknopf), „Entwürfe“
-// (Route ohne Party), „Gemerkt“, „Geschafft“. Leere Abschnitte fehlen, gibt es gar nichts: ein Satz.
+// (Route ohne Party, kleine Karte mit Papierkorb, UNICORN-441), „Gemerkt“, „Geschafft“. Leere Abschnitte fehlen, gibt es gar nichts: ein Satz.
 // Jedes Abenteuer steht hier genau einmal. Stand, Zählung und „Weiter“ kommen aus Party.stand und WichtelKern.stand (G1):
 // „Läuft“ nimmt dieselben Karten wie „Weitermachen“ (wmSchatzsuche, wmWichtel aus ueb-karte.js).
 // Stile und Code dieses Bausteins stehen nur hier. app/index.html lädt die Datei nach ueb-start.js.
@@ -35,8 +35,9 @@
   function meineZeigen(){
     var g=gruppen(), h='';
     h+=g.laeuft.length ? '<section class="m-laeuft" aria-label="Läuft"><h2>Läuft</h2>'+g.laeuft.map(function(t){ return t.id==='wichtel' ? U.wmWichtel(t) : U.wmSchatzsuche(t); }).join('')+'</section>' : '';
-    h+=abschnitt('Entwürfe', g.entwuerfe.map(function(t){ var p=plan(t.id);
-      return zeile(t, (p.strecke ? 'Route '+km(p.strecke) : 'Drinnen')+', noch keine Party', 'Party anlegen', 'party.html?thema='+t.id, 'planer.html?thema='+t.id); }).join(''));
+    // Entwürfe als kleine Karte aus ueb-karte.js (UNICORN-441): Stand-Zeile „Entwurf, Route …“, „Party anlegen“ und Papierkorb wie überall
+    h+=abschnitt('Entwürfe', g.entwuerfe.map(function(t){ return window.Karte && Karte.klein && Karte.entwurf(t) ? Karte.klein(t) :
+      zeile(t, (plan(t.id).strecke ? 'Route '+km(plan(t.id).strecke) : 'Drinnen')+', noch keine Party', 'Party anlegen', 'party.html?thema='+t.id, 'planer.html?thema='+t.id); }).join(''));
     h+=abschnitt('Gemerkt', g.gemerkt.map(function(t){
       return zeile(t, t.alter+(verfuegbar(t) ? (t.preis ? ' · '+t.preis : '') : ' · bald verfügbar'), '', '', '#/abenteuer/'+t.id); }).join(''));
     h+=abschnitt('Geschafft', g.geschafft.map(function(t){ var pa=party(t.id), z=t.ziel || 'party.html?thema='+t.id;

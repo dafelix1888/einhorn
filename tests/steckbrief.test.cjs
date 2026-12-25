@@ -14,7 +14,7 @@ const box={TextEncoder, TextDecoder, btoa, atob, localStorage:{getItem:()=>null,
 vm.runInNewContext(R('app/party.js'), box);
 const Party=box.Party;
 
-const LANDING={einhorn:'app/landing.html', piraten:'piraten/index.html', dino:'dino/index.html', ritter:'ritter/index.html', wichtel:'wichtel/index.html'};
+const LANDING={einhorn:'einhorn/index.html', piraten:'piraten/index.html', dino:'dino/index.html', ritter:'ritter/index.html', wichtel:'wichtel/index.html'};
 const AUSNAHMEN=[
   {seite:'wichtel/index.html', ticket:'HPM-12'},
 ];
@@ -41,8 +41,12 @@ for(const t of themen){
   const s=brief[t.id], daten=t.art==='geschichten' ? J('app/themen/'+t.id+'/geschichten.json') : J('app/themen/'+t.id+'/tour.json');
   ok(daten.steckbrief && daten.steckbrief.planenMin>0, t.id+': Block „steckbrief“ mit Planen-Minuten in den Daten');
   ok(S.ZEILEN.every(z=>S.zahlen(s.zeilen[z]).length>0), t.id+': jede Zeile nennt Zahlen');
-  ok(/kostenlos|\d+,\d\d\s*€/i.test(s.zeilen.kosten) && /bis|€/.test(s.zeilen.kosten), t.id+': Kosten nennen App-Preis und Material-Spanne');
-  ok(/kaufen/.test(s.zeilen.kosten) && /drucken|basteln/.test(s.zeilen.kosten), t.id+': Kosten sagen, ob gekauft oder gebastelt/gedruckt wird');
+  ok(s.zeilen.kosten.indexOf('App '+t.preis.charAt(0).toLowerCase()+t.preis.slice(1)+'.')===0 && /ab \d+ €.*bis rund \d+ €/.test(s.zeilen.kosten), t.id+': Kosten nennen App-Preis und Material-Spanne');
+  ok(/alles kaufen/.test(s.zeilen.kosten) && /optional/.test(s.zeilen.kosten) && /selbst (machen|basteln)/.test(s.zeilen.kosten), t.id+': Kosten weich: alles kaufen ist optional, vieles lässt sich selbst machen');
+  // Grobe Spanne (HPM-2 A8, UNICORN-439): volle 10 €, unten ab, oben auf, deckt die Daten ab; die Zeile nennt nur sie
+  const g=s.kosten.grob, sp=s.kosten.spanne, zz=S.zahlen(s.zeilen.kosten);
+  ok(g[0]%10===0 && g[1]%10===0 && g[0]<=sp[0] && sp[0]-g[0]<10 && g[1]>=sp[1] && g[1]-sp[1]<10, t.id+': grobe Spanne '+g[0]+' bis '+g[1]+' € deckt die Daten '+sp[0]+' bis '+sp[1]+' € ab');
+  ok(zz[0]===g[0] && zz[1]===g[1] && zz.slice(0,2).every(x=>x%10===0), t.id+': Kosten-Zeile nennt nur die grobe Spanne ('+s.zeilen.kosten+')');
   ok(/Min\./.test(s.zeilen.aufwand), t.id+': Aufwand nennt Minuten für die Eltern');
   if(t.art==='geschichten') continue;
   const tour=J('app/themen/'+t.id+'/tour.json');
@@ -67,6 +71,15 @@ ok(JSON.stringify(S.zahlen('3 bis 6 Jahre, 3 bis 30 Kinder'))==='[3,6,3,30]', 'S
 ok(JSON.stringify(S.zahlen('Material 0 bis 1.163 € für 10 Kinder'))==='[0,1163,10]', 'Selbsttest: Tausender-Punkt zählt nicht als Trenner');
 
 // 2. Landingpages
+// Kein krummer Material-Betrag (UNICORN-439, HPM-2 A8, F6): Steckbrief, Karten der Wege und „Was kostet das?“ nennen nur volle 10 €
+for(const [id,seite] of Object.entries(LANDING)){
+  const h=R(seite), teile=[];
+  const sb=h.match(/<dl class="steck"[\s\S]*?<\/dl>/); if(sb) teile.push(sb[0]);
+  const mw=h.match(/<section[^>]*data-abschnitt="(material-wege|material)"[\s\S]*?<\/section>/); if(mw) teile.push(mw[0]);
+  const fr=h.match(/Was kostet das\?<\/summary><p>[^<]*/); if(fr) teile.push(fr[0]);
+  const krumm=teile.join(' ').replace(/&nbsp;/g,' ').match(/\d+(,\d+)? €/g)||[];
+  ok(teile.length>=1 && krumm.every(x=>/^\d*0 €$/.test(x)), seite+': Material-Beträge nur auf volle 10 € ('+[...new Set(krumm)].join(', ')+')');
+}
 for(const a of WARTET) ok(/^MAR-\d+$/.test(a.ticket) && Object.values(LANDING).includes(a.seite) && S.ZEILEN.includes(a.zeile), 'Wartet: '+a.seite+' „'+a.zeile+'“ hat Ticket '+a.ticket);
 for(const a of AUSNAHMEN) ok(/^(UNICORN|MAR|HPM)-\d+$/.test(a.ticket) && Object.values(LANDING).includes(a.seite), 'Ausnahme '+a.seite+' hat Ticket '+a.ticket);
 (async()=>{

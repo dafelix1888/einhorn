@@ -43,18 +43,25 @@
       fuer:{alter:alter, kinder:[k.min, k.max]},
       dauer:{minuten:minuten, stationen:stationen},
       aufwand:{planenMin:planen, vorbereitenMin:vorbereiten, vorbereiten:[vVon, vBis], aufbauenMin:aufbauen, aufbauenBis:aBis},
-      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], kinder:kinder}};
+      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], grob:grob([matVon, matBis]), kinder:kinder}};
     s.zeilen={
       fuer:(alter ? alter[0]+' bis '+alter[1]+' Jahre' : eintrag.alter)+', '+k.min+' bis '+k.max+' Kinder',
       dauer:'etwa '+minuten+' Minuten, '+stationen+' Stationen',
       aufwand:'etwa '+planen+' Min. planen, '+spanne(vVon, vBis, ' Min.')+' vorbereiten'+(aBis ? ', am Partytag bis '+aBis+' Min. aufbauen' : ''),
-      kosten:'App '+imSatz(eintrag.preis)+', Material '+spanne(matVon, matBis, ' €')+' für '+kinder+' Kinder: ausdrucken oder kaufen'};
+      kosten:kostenZeile(eintrag.preis, [matVon, matBis], kinder, 'machen')};
     return s;
   }
 
   // WK: WichtelKern; material: material.json; geschichten: geschichten.json; eintrag: Eintrag aus index.json
   // Preis-Wort aus index.json mitten im Satz klein: „App kostenlos“, „App vorerst kostenlos“ (UNICORN-358, HPM-2 B1)
   function imSatz(p){ p=String(p||''); return p.charAt(0).toLowerCase()+p.slice(1); }
+  // Material nur als grobe, weiche Spanne (HPM-2 A8, F6, Fassung 12; UNICORN-439): unten auf volle 10 € ab, oben auf volle
+  // 10 € auf, damit die Spanne die Zahlen aus den Daten abdeckt. Genaue Beträge je Weg nur beim Planen (Karte der Wege).
+  function grob(sp){ return [Math.floor(sp[0]/10)*10, Math.ceil(sp[1]/10)*10]; }
+  function kostenZeile(preis, sp, kinder, wie){
+    var g=grob(sp);
+    return 'App '+imSatz(preis)+'. Material ab '+g[0]+' €, wer wirklich alles kaufen will, bis rund '+g[1]+' €'+(kinder ? ' für '+kinder+' Kinder' : '')+'. Vieles ist optional und lässt sich leicht selbst '+wie+'.';
+  }
 
   function wichtel(WK, material, geschichten, eintrag){
     var sb=geschichten.steckbrief||{}, alle=WK.paket(material, 'ganz'), wenig=WK.paket(material, 'klein');
@@ -65,18 +72,18 @@
       fuer:{alter:alter, kinder:null},
       dauer:{geschichten:[wenig.length, alle.length], minutenJeGeschichte:eintrag.minuten},
       aufwand:{planenMin:planen, aufbauMinJeGeschichte:jeG},
-      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis]}};
+      kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], grob:grob([matVon, matBis])}};
     s.zeilen={
       fuer:'Kinder von '+(alter ? alter[0]+' bis '+alter[1]+' Jahren' : eintrag.alter),
       dauer:wenig.length+' bis '+alle.length+' Geschichten, je etwa '+eintrag.minuten+' Minuten',
       aufwand:'etwa '+planen+' Min. planen, je Geschichte etwa '+jeG+' Min. aufbauen',
-      kosten:'App '+imSatz(eintrag.preis)+', Material '+spanne(matVon, matBis, ' €')+': selbst basteln oder kaufen'};
+      kosten:kostenZeile(eintrag.preis, [matVon, matBis], null, 'basteln')};
     return s;
   }
 
   // Zahlen aus einem Text, in Reihenfolge („3 bis 6 Jahre, 3 bis 30 Kinder“ → [3, 6, 3, 30])
   function zahlen(t){ return (String(t||'').replace(/(\d)\.(\d{3})/g, '$1$2').match(/\d+(?:,\d+)?/g)||[]).map(function(z){ return +z.replace(',', '.'); }); }
 
-  var S={KINDER:KINDER, schatzsuche:schatzsuche, wichtel:wichtel, zahlen:zahlen, euro:euro, ZEILEN:['fuer','dauer','aufwand','kosten']};
+  var S={KINDER:KINDER, schatzsuche:schatzsuche, wichtel:wichtel, zahlen:zahlen, euro:euro, grob:grob, ZEILEN:['fuer','dauer','aufwand','kosten']};
   if(typeof module!=='undefined' && module.exports) module.exports=S; else wurzel.Steckbrief=S;
 })(this);

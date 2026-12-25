@@ -32,8 +32,8 @@ const box={TextEncoder, TextDecoder, btoa, atob, localStorage:{getItem:()=>null,
 vm.runInNewContext(R('app/party.js'), box);
 for(const t of frei){
   const s=t.art==='geschichten' ? S.wichtel(WK, J('app/themen/'+t.id+'/material.json'), J('app/themen/'+t.id+'/geschichten.json'), t) : S.schatzsuche(box.Party, J('app/themen/'+t.id+'/tour.json'), t);
-  const soll='App '+t.preis.charAt(0).toLowerCase()+t.preis.slice(1)+',';
-  ok(s.zeilen.kosten.startsWith(soll) && s.kosten.app===t.preis, t.id+': Steckbrief „'+s.zeilen.kosten.split(',')[0]+'“ (klein im Satz)');
+  const soll='App '+t.preis.charAt(0).toLowerCase()+t.preis.slice(1)+'.';   // seit UNICORN-439: „App kostenlos. Material ab 0 €, …“
+  ok(s.zeilen.kosten.startsWith(soll) && s.kosten.app===t.preis, t.id+': Steckbrief „'+s.zeilen.kosten.split('.')[0]+'“ (klein im Satz)');
 }
 
 // 4. Landingpages (statisch)
