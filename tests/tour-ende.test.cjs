@@ -9,7 +9,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   const p=await c.newPage(); const pf=[]; p.on('pageerror', e=>pf.push(e.message));
   await p.goto(B);
   const st=[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*0.001, lng:10.0+i*0.001, name:'Ort '+i}));
-  const morgen=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  const morgen=new Date(Date.now()+864e5).toLocaleDateString('sv');   // Ortsdatum, nicht UTC: zwischen 0 und 1 Uhr wäre „morgen“ sonst heute, also Partytag
   await p.evaluate(([st,d])=>{ localStorage.clear();
     localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:d,start:'15:00',kinder:6,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}));
     localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,stationen:st,strecke:900})); }, [st, morgen]);

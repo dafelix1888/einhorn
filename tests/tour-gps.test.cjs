@@ -18,7 +18,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // 1. Party und Route anlegen (wie nach Assistent und Planer)
   await p.goto(B);
-  const morgen=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  const morgen=new Date(Date.now()+864e5).toLocaleDateString('sv');
   await p.evaluate(([st,d])=>{ localStorage.clear();
     localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:d,start:'15:00',kinder:6,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}));
     localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,adresse:'Teststraße 1',strecke:360,stand:'2026-12-02T10:00:00Z',stationen:st})); }, [STATIONEN, morgen]);
