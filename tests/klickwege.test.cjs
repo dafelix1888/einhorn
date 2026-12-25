@@ -127,10 +127,10 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     await p.evaluate(()=>{ const a=[...document.querySelectorAll('a[href="./"]')].find(x=>/Alle Abenteuer/.test(x.textContent+(x.getAttribute('aria-label')||''))); if(a) a.click(); });
     await p.waitForURL(u=>u.pathname==='/app/', {timeout:8000}).catch(()=>{});
     // Karte unter „Weitermachen“ (UNICORN-347): „Weiter“ öffnet die Geschichte, die die Stand-Zeile nennt
-    const WK='.handy .weitermachen .wm[data-welt="wichtel"]';
+    const WK='.handy .auch .klein-karte[data-welt="wichtel"]';   // seit UNICORN-430 klein unter „Auch angefangen“ (die große Karte gehört der nächsten Party)
     await p.waitForSelector(WK+' a.knopf', {timeout:10000}).catch(()=>{});
     const karte=await p.locator(WK).first().innerText().catch(()=>''), weiter=await p.locator(WK+' a.knopf').first().innerText().catch(()=>'');
-    const nr=(/Geschichte (\d)/.exec(await p.locator(WK+' .wm-stand').innerText().catch(()=>''))||[])[1];
+    const nr=(/Geschichte (\d)/.exec(await p.locator(WK+' .kk-stand').innerText().catch(()=>''))||[])[1];
     await klick(p, WK+' a.knopf');
     ok(nr && pfad(p.url())==='wichtel-kind.html?nr='+nr && weiter==='Weiter: Geschichte '+nr+' ansehen' && /3 von 8/.test(karte), '2 Tipps zurück an die Wichtel-Stelle: „Alle Abenteuer“, „Weiter: Geschichte '+nr+' ansehen“'+wo+' ('+pfad(p.url())+')');
   }

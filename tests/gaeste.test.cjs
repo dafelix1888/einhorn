@@ -103,12 +103,12 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   // Hauptbereich: Party als Hauptblock, Abenteuer kompakt, Kreis = Mein Bereich
   await a.goto(B+'index.html'); await a.waitForSelector('.handy .wm[data-welt="einhorn"]');
   const karte=await a.locator('.handy .wm[data-welt="einhorn"]').innerText();
-  pruefe(/Weitermachen/.test(await a.locator('.handy .weitermachen').innerText()) && /Emmas Einhorn-Party/.test(karte) && /als Nächstes:\s*Material besorgen/.test(karte) && /Weiter: Material besorgen/.test(karte), 'Hauptbereich: Party-Karte unter „Weitermachen“ mit Stand und nächstem Schritt (UNICORN-347)');
+  pruefe(/Emmas Einhorn-Party/.test(karte) && /als Nächstes:\s*Material besorgen/.test(karte) && /Weiter: Material besorgen/.test(karte), 'Hauptbereich: große Karte der nächsten Party mit Stand und nächstem Schritt (UNICORN-347, UNICORN-430)');
   pruefe(await a.locator('.handy .m-bogen path').count()===6 && await a.locator('.handy .m-weiter').isVisible(), 'Regenbogen und Hauptknopf in der Party-Karte');
   await a.waitForFunction(()=>/1 Zusage/.test((document.getElementById('m-gaeste')||{}).textContent||''), null, {timeout:8000}).catch(()=>{});
   pruefe(/1 Zusage/.test(await a.locator('#m-gaeste').innerText()), 'Party-Karte zeigt den Gäste-Stand');
   pruefe(await a.locator('.buehne').count()===0 && await a.locator('.neu[data-welt="einhorn"]').count()===0 && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer nicht noch einmal groß oder unter „Noch mehr Abenteuer“');
-  pruefe(await a.locator('.handy .wm[data-welt="einhorn"]').evaluate(e=>e.getBoundingClientRect().bottom<window.innerHeight*0.6), 'Party-Karte steht ganz oben');
+  pruefe(await a.locator('.handy .wm[data-welt="einhorn"]').evaluate(e=>e.getBoundingClientRect().top<window.innerHeight*0.25), 'Party-Karte steht ganz oben');   // seit UNICORN-430 groß, mit Weg: es zählt, wo sie anfängt
   pruefe((await a.locator('.kopfzeile .kopf-konto').innerText()).trim()==='E', 'Kreis zeigt den Anfangsbuchstaben der E-Mail');   // Konto-Knopf in der Kopfzeile (UNICORN-176)
   await a.click('.kopfzeile .kopf-konto'); await a.waitForSelector('dialog.konto-dlg[open] .mb');
   const mb=await a.locator('.mb').innerText();
