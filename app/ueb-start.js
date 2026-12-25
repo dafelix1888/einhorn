@@ -114,8 +114,8 @@
     '.sn-held .wm-stand{display:block;font-size:.9rem;color:var(--leise)}\n'+
     '.sn-held .h-gaeste{display:block;font-size:.9rem;color:var(--leise)}\n'+
     '.sn-held .wm-kopf{display:block;min-width:0;text-decoration:none}.start-neu .on-stand{display:block}\n'+
-    '.sn-held .h-knoepfe{display:flex;flex-wrap:wrap;gap:10px}\n'+
-    '.sn-held .h-knoepfe .knopf{min-height:52px;padding:0 26px}\n'+
+    '.sn-held .h-knoepfe{display:flex;flex-wrap:wrap;gap:10px;align-items:center}\n'+
+    '.sn-held .h-knoepfe .knopf{box-sizing:border-box;min-height:52px;margin:0;padding:0 26px}   /* .m-weiter bringt sonst 14 px Abstand oben mit (UNICORN-441) */\n'+
     '.sn-held .h-knoepfe .h-party{background:none;color:var(--text);border:1.5px solid var(--rand)}\n'+
     '.sn-held .h-fig{width:clamp(120px,22vw,260px);align-self:end;display:block;margin-bottom:-6px;object-fit:contain}\n'+
     '.sn-held .weg{background:color-mix(in srgb,var(--bg) 70%,transparent);padding:16px 14px 12px}\n'+
@@ -124,7 +124,7 @@
     '.weg ol::after{border-top:4px solid var(--akzent);right:auto;width:calc((100% - 100% / var(--n)) * var(--bis))}\n'+
     '.weg li{position:relative;z-index:1;min-width:0;display:flex;justify-content:center}\n'+
     '.weg .fp{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;min-width:44px;max-width:100%;hyphens:auto;text-decoration:none;color:var(--leise);font-size:.82rem;font-weight:600;text-align:center}\n'+
-    '.weg .fp i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;margin-top:4px;box-sizing:border-box;border-radius:50%;background:var(--karte);border:2px solid var(--rand);color:var(--text);font-weight:800}\n'+
+    '.weg .fp i{font-style:normal;flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:4px;box-sizing:border-box;border-radius:50%;background:var(--karte);border:2px solid var(--rand);color:var(--text);font-weight:800}\n'+
     '.weg .fp i svg{width:18px;height:18px}\n'+
     '.weg .fp.fertig{color:var(--text)}.weg .fp.fertig i{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}\n'+
     '.weg .fp.dran{color:var(--akzent);font-weight:800}.weg .fp.dran i{width:44px;height:44px;margin-top:0;background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent);box-shadow:0 0 0 5px color-mix(in srgb,var(--akzent) 28%,transparent)}\n'+

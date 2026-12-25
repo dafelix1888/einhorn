@@ -25,7 +25,7 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
     const alle=[...document.querySelectorAll('body *')].filter(sicht);
     const name=alle.filter(e=>[...e.childNodes].some(n=>n.nodeType===3 && /Mias Einhorn-Party/.test(n.textContent))).length;
     const weiter=w=>alle.filter(e=>e.matches('a') && e.getAttribute('data-welt')===w && /^Weiter/.test(e.textContent.trim())).length;
-    const entwurf=alle.filter(e=>e.matches('.wm[data-welt="piraten"], .m-zeile[data-welt="piraten"]')).length;
+    const entwurf=alle.filter(e=>e.matches('.wm[data-welt="piraten"], .m-zeile[data-welt="piraten"], .klein-karte[data-welt="piraten"]')).length;
     const menue=document.querySelector('.menue');
     return {name, weiterE:weiter('einhorn'), weiterP:weiter('piraten'), entwurf, menue:menue ? menue.innerText : '', menuePunkte:[...document.querySelectorAll('.menue .mn-punkt')].filter(sicht).map(e=>e.textContent.trim()),
       menueLinks:[...document.querySelectorAll('.menue a')].map(a=>a.getAttribute('href')), aktiv:(document.querySelector('.menue [aria-current=page]')||{textContent:''}).textContent.trim(),
@@ -99,7 +99,7 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
     await p.context().close();
   }
   { const p=await seite(RECHNER, DATEN, '#/meine');
-    await Promise.all([p.waitForURL(/party\.html/).catch(()=>{}), p.click('.ma .m-zeile[data-welt="piraten"] a.knopf')]);
+    await Promise.all([p.waitForURL(/party\.html/).catch(()=>{}), p.click('.ma .klein-karte[data-welt="piraten"] a.knopf')]);
     ok(/party\.html\?thema=piraten/.test(p.url()), 'Meine: Entwurf in 1 Tipp zur Party ('+p.url().split('/').pop()+')');
     await p.context().close(); }
 
