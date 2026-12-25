@@ -103,7 +103,7 @@
     '.start-neu{display:flex;flex-direction:column;gap:28px}\n'+
     '.start-neu a:focus-visible,.start-neu button:focus-visible{outline:3px solid var(--text);outline-offset:2px;border-radius:12px}\n'+
     '.start-neu .weitermachen{margin:0}.wm.sn-held{padding:0;margin:0;border:0}\n'+
-    '.start-neu .auch .klein-karte{flex-wrap:wrap;margin:0}.start-neu .auch .kk-kopf{flex:1 1 200px}\n'+
+    '.start-neu .auch .klein-karte{margin:0}\n'+   // Umbruch am Handy steht im Baustein (app/ueb-karte.js, UNICORN-443)
     '.start-neu .auch .klein-karte .knopf{background:none;color:var(--akzent);border:1.5px solid var(--akzent);padding:0 18px}\n'+
     '.sn-held{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(90% 140% at 85% 0%,color-mix(in srgb,var(--akzent-tief) 55%,var(--karte)) 0%,var(--karte) 62%)}\n'+
     '.sn-held .h-oben{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;padding:26px 32px 0}\n'+
@@ -135,7 +135,7 @@
     '.weg .sr,.start-neu .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n'+
     '.start-neu h2.sn-titel{margin:0 0 12px;font-size:1.35rem;font-weight:800}\n'+
     '.start-neu .sn-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}.start-neu .sn-kopf h2{margin:0}\n'+
-    '.start-neu .sn-alle{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:var(--text)}\n'+
+    '.start-neu .sn-alle{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:var(--text);white-space:nowrap;flex:none}\n'+   // einzeilig (UNICORN-443)
     '.start-neu .auch .kk-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px}\n'+
     '.sn-wer{position:relative;border-radius:18px;overflow:hidden;background:var(--karte);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 20px;padding:0 24px 0 32px}\n'+
     '.sn-wer .w-text{padding:30px 0}.sn-wer h2{margin:0;font-size:clamp(1.7rem,4.4vw,2.7rem);line-height:1.06;font-weight:900}\n'+
