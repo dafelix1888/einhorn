@@ -301,8 +301,8 @@
     return '<nav class="fahrplan weg" data-welt="'+t.id+'" aria-label="Schritte bis zur Party"><p class="fp-stand">'+wo+'</p><ol style="--n:'+l.length+';--bis:'+(l.length>1 ? (bis/(l.length-1)).toFixed(3) : 0)+'">'+l.map(function(x, i){
       var letzt=i===l.length-1, kl='fp'+(x.fertig?' fertig':'')+(x.dran?' dran':'')+(letzt?' ziel'+(farbig?'':' grau'):'');
       var punkt=letzt ? U.miniBogen(st.aufgaben||[], t.id) : x.fertig ? U.HAKEN : (i+1);
-      var innen='<i>'+punkt+'</i><span class="wl">'+esc(x.titel)+'</span>', sr='<span class="sr">, Schritt '+(i+1)+' von '+l.length+(x.fertig?', erledigt':x.dran?', jetzt dran':'')+'</span>';
-      return '<li>'+(x.link ? '<a class="'+kl+'" href="'+esc(x.link)+'"'+(x.dran?' aria-current="step"':'')+'>'+innen+sr+'</a>' : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>';
+      var innen='<i>'+punkt+'</i><span class="wl">'+esc(x.titel)+'</span>', ansage=x.titel+', Schritt '+(i+1)+' von '+l.length+(x.fertig?', erledigt':x.dran?', jetzt dran':'');
+      return '<li>'+(x.link ? '<a class="'+kl+'" href="'+esc(x.link)+'" aria-label="'+esc(ansage)+'"'+(x.dran?' aria-current="step"':'')+'>'+innen+'</a>' : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>';
     }).join('')+'</ol></nav>';
   }
   function heldHtml(t, handy){
