@@ -1,0 +1,294 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
+ "thema": "einhorn",
+ "fassung": "a",
+ "sekunden": 71.86,
+ "tafelSekunden": [
+  8.08,
+  6.05,
+  8.25,
+  7.83,
+  12.89,
+  4.64,
+  8.82,
+  9.75,
+  5.55
+ ],
+ "kb": 2350,
+ "tafeln": [
+  {
+   "nr": 1,
+   "art": "geschichte",
+   "name": "Geschichte",
+   "sagt": "Hallo, ich bin Funkel, das Einhorn! Über Nacht ist mein Regenbogen verschwunden, und alle Farben sind durcheinander.",
+   "zeiten": [
+    [
+     0.05,
+     7.48
+    ]
+   ],
+   "titel": "Funkels Regenbogen",
+   "text": "Funkels Regenbogen ist verschwunden!"
+  },
+  {
+   "nr": 2,
+   "art": "ziel",
+   "name": "Ziel",
+   "sagt": "Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück.",
+   "zeiten": [
+    [
+     8.1,
+     13.5
+    ]
+   ],
+   "text": "Das Ziel: den Hufspuren folgen und den Regenbogen zurückholen",
+   "chips": [
+    "7 Stationen"
+   ]
+  },
+  {
+   "nr": 3,
+   "art": "geraet",
+   "name": "So läuft es",
+   "sagt": "Das Tablet wird zum Zauberspiegel. Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht.",
+   "zeiten": [
+    [
+     13.99,
+     21.59
+    ]
+   ],
+   "text": "Das Tablet wird zum Zauberspiegel",
+   "chips": [
+    "3 bis 6 Jahre",
+    "etwa 50 Minuten"
+   ],
+   "klein": "Funkel spricht und führt. Lesen müssen die Kinder nicht."
+  },
+  {
+   "nr": 4,
+   "art": "ort",
+   "name": "Wo?",
+   "sagt": "So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen.",
+   "zeiten": [
+    [
+     22.09,
+     29.27
+    ]
+   ],
+   "kopf": "Zuerst der Ort",
+   "karten": [
+    {
+     "name": "Draußen",
+     "kurz": "Die App legt eine Route durch eure Straße."
+    },
+    {
+     "name": "Drinnen",
+     "kurz": "Ihr spielt in euren Räumen."
+    }
+   ],
+   "text": "So plant ihr",
+   "chips": [
+    "etwa 3 Min. planen"
+   ]
+  },
+  {
+   "nr": 5,
+   "art": "material",
+   "name": "Womit?",
+   "sagt": "Dann das Material: Ganz digital kauft und bastelt ihr nichts. Alles selbst machen kostet nichts, braucht aber Zeit. Alles kaufen ist am bequemsten, aber am teuersten. Oder ihr mischt.",
+   "zeiten": [
+    [
+     29.66,
+     41.9
+    ]
+   ],
+   "kopf": "Dann das Material",
+   "gruppen": [
+    {
+     "name": "Mit Tablet",
+     "wege": [
+      {
+       "id": "digital",
+       "name": "Ganz digital",
+       "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
+       "preis": "0 €",
+       "zeit": "30 Min.",
+       "dazu": ""
+      },
+      {
+       "id": "selbst",
+       "name": "Alles selbst machen",
+       "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
+       "preis": "0 €",
+       "zeit": "170 Min.",
+       "dazu": "Drucker und Bastelsachen von zu Hause"
+      },
+      {
+       "id": "gemischt",
+       "name": "Gemischt",
+       "kurz": "Je Station wählen: Kaufen, Selbst machen oder Digital.",
+       "preis": "0 bis rund 170 €",
+       "zeit": "60 Min.",
+       "dazu": ""
+      },
+      {
+       "id": "kauf",
+       "name": "Alles kaufen",
+       "kurz": "Alles bestellt. Nichts basteln.",
+       "preis": "rund 170 €",
+       "zeit": "65 Min.",
+       "dazu": ""
+      }
+     ]
+    }
+   ],
+   "text": "Nur Material, ohne Versand.",
+   "klein": "Die Tour in der App: kostenlos. Für 8 Kinder."
+  },
+  {
+   "nr": 6,
+   "art": "papier",
+   "name": "Ohne Tablet",
+   "sagt": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen.",
+   "zeiten": [
+    [
+     42.29,
+     46.28
+    ]
+   ],
+   "kopf": "Ohne Tablet",
+   "gruppen": [
+    {
+     "name": "Ohne Tablet",
+     "wege": [
+      {
+       "id": "papier",
+       "name": "Auf Papier",
+       "kurz": "Dieselbe Geschichte, dieselben Rätsel. Ihr lest vor.",
+       "preis": "0 €",
+       "zeit": "40 bis 65 Min.",
+       "dazu": "Drucker von zu Hause"
+      }
+     ]
+    }
+   ],
+   "text": "Blätter ausdrucken und selbst vorlesen",
+   "klein": "Ohne die kleinen Dinge zum Anfassen und Mitnehmen: Glücksstein, Zaubertafel, Tattoo, Haarreif. Statt der Zaubertafel zeigen die Kinder auf Spuren-Karten."
+  },
+  {
+   "nr": 7,
+   "art": "vorher",
+   "name": "Vorher",
+   "sagt": "Vorher sind es kleine Schritte: einladen, Generalprobe, Tablet startklar machen. Nur wer selbst bastelt, braucht einen Nachmittag.",
+   "zeiten": [
+    [
+     46.59,
+     54.76
+    ]
+   ],
+   "kopf": "Vorher",
+   "spalten": [
+    {
+     "name": "2 Wochen vorher",
+     "schritte": [
+      "Material besorgen · 10 Min.",
+      "Gäste einladen · 5 Min."
+     ]
+    },
+    {
+     "name": "1 Woche vorher",
+     "schritte": [
+      "Generalprobe · 15 Min.",
+      "Basteln und drucken"
+     ]
+    },
+    {
+     "name": "Am Tag davor",
+     "schritte": [
+      "Tablet startklar machen · 10 Min.",
+      "Taschen packen · 25 Min."
+     ]
+    },
+    {
+     "name": "Partytag",
+     "schritte": [
+      "Stationen aufbauen"
+     ]
+    }
+   ],
+   "summe": "Vorbereiten insgesamt",
+   "text": "Kleine Schritte über zwei Wochen",
+   "jeWeg": [
+    {
+     "name": "Ganz digital",
+     "zeit": "30 Min."
+    },
+    {
+     "name": "Alles selbst machen",
+     "zeit": "170 Min."
+    },
+    {
+     "name": "Gemischt",
+     "zeit": "60 Min."
+    },
+    {
+     "name": "Alles kaufen",
+     "zeit": "65 Min."
+    },
+    {
+     "name": "Auf Papier",
+     "zeit": "40 bis 65 Min."
+    }
+   ],
+   "klein": "Minuten für 8 Kinder. Basteln nur bei „Alles selbst machen“."
+  },
+  {
+   "nr": 8,
+   "art": "partytag",
+   "name": "Am Partytag",
+   "sagt": "Am Partytag? Ganz digital baut ihr nichts auf. Auf Papier legt ihr ein paar Blätter aus. Sonst geht ein Erwachsener voraus und baut die Stationen auf.",
+   "zeiten": [
+    [
+     55.17,
+     64.27
+    ]
+   ],
+   "kopf": "Am Partytag",
+   "reihen": [
+    {
+     "zahl": "0 Min.",
+     "was": "Ganz digital: nichts aufbauen"
+    },
+    {
+     "zahl": "15 bis 20 Min.",
+     "was": "Auf Papier: Blätter auslegen"
+    },
+    {
+     "zahl": "20 Min.",
+     "was": "vor der Tour startet der Vorausgeher und baut auf"
+    },
+    {
+     "zahl": "75 Min.",
+     "was": "vor der Tour baut ihr ohne Vorausgeher auf"
+    }
+   ],
+   "text": "Aufbauen nur, wo etwas zum Anfassen ist",
+   "klein": "Drinnen legt ihr alles schon am Vortag bereit."
+  },
+  {
+   "nr": 9,
+   "art": "start",
+   "name": "Start",
+   "sagt": "Probiert es aus, kostenlos und ohne Konto!",
+   "zeiten": [
+    [
+     73.85,
+     76.95
+    ]
+   ],
+   "preis": "Kostenlos · ohne Konto ausprobieren",
+   "knopf": "Route für eure Straße planen",
+   "adresse": "schatzweg.de"
+  }
+ ]
+}
