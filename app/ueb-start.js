@@ -343,7 +343,8 @@
   }
   function neuHtml(art, handy){
     var wm=begonnen(), t=art==='party' ? naechste(wm) : null, rest=wm.filter(function(x){ return x!==t; });
-    return '<div class="start-neu" data-start="'+art+'">'+(t ? heldHtml(t, handy) : werHtml())+auchHtml(rest)+mehrHtml(wm, art)+geschafftHtml()+meinungKarte()+'</div>';
+    var sa=!t && U.SAISON && !wm.some(function(x){ return x.id===U.SAISON.welt; }) ? saisonKarte() : '';   // Saison-Kachel bleibt für alle (A0), solange ihr Abenteuer nicht begonnen ist
+    return '<div class="start-neu" data-start="'+art+'">'+(t ? heldHtml(t, handy) : werHtml()+sa)+auchHtml(rest)+mehrHtml(wm, art)+geschafftHtml()+meinungKarte()+'</div>';
   }
   // Auswahl nach Alter und Ort: die Kacheln darunter filtern sofort mit, ohne die Seite neu zu zeichnen.
   if(!window.__werWahl){ window.__werWahl=true;

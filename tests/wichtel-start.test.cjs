@@ -67,10 +67,10 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   await w.goto(B+'/app/#/');
   await w.evaluate(()=>localStorage.setItem('sj.wichtel', JSON.stringify({schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2026-12-01', letzter:'2026-12-24', eigene:{}, vorbNr:null})));
   await w.reload(); await w.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
-  const kw=w.locator('.handy .weitermachen .wm[data-welt="wichtel"] a.wm-kopf');   // begonnen: Karte unter „Weitermachen“ statt Saison-Kachel (UNICORN-347)
-  ok(await kw.getAttribute('href')==='wichtel.html' && await w.locator('.handy a.saison').count()===0, 'Wichtel begonnen: Karte unter „Weitermachen“ führt zur eigenen Wichtel-Seite');
-  await kw.click(); await w.waitForURL(/\/app\/wichtel\.html/, {timeout:5000}).catch(()=>{});
-  ok(/\/app\/wichtel\.html/.test(w.url()), 'Wichtel begonnen: ein Tipp öffnet die Wichtel-Seite');
+  const kw=w.locator('.handy .auch .klein-karte[data-welt="wichtel"] a.kk-kopf');   // begonnen: kleine Karte unter „Auch angefangen“ statt Saison-Kachel (UNICORN-347, UNICORN-430)
+  ok(/^wichtel(-kind)?\.html/.test(await kw.getAttribute('href')||'') && await w.locator('.handy a.saison').count()===0, 'Wichtel begonnen: kleine Karte führt in den eigenen Wichtel');
+  await kw.click(); await w.waitForURL(/\/app\/wichtel(-kind)?\.html/, {timeout:5000}).catch(()=>{});
+  ok(/\/app\/wichtel(-kind)?\.html/.test(w.url()), 'Wichtel begonnen: ein Tipp öffnet den Wichtel an der Stelle aus der Stand-Zeile');
   await w.evaluate(()=>localStorage.setItem('sj.wichtel', JSON.stringify({schritt:0})));
   await w.goto(B+'/app/#/'); await w.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
   ok(await w.locator('.handy a.saison').getAttribute('href')==='/wichtel/', 'Nur angesehen (Schritt 0): Kachel wie bisher auf /wichtel/');
