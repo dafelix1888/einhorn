@@ -53,6 +53,18 @@ a=auswaehlen([{filename:'app/themen/dinosaurier/x.json'}],{themen:['dino']});
 ok(!a.tests.includes('dino.test.cjs'), 'Thema nur als ganzes Wort im Pfad');
 ok(tour.every(t=>auswaehlen([{filename:'.github/workflows/tests.yml'}]).tests.includes(t)) && auswaehlen(null).tests.length===alle.length, 'Testrahmen, .github/ und nachts: alle Touren dabei');
 
+// UNICORN-450 (PBIM-68, PBIM-72): Die Generalprobe besucht Seiten über ihre Hilfsdatei tests/generalprobe/wichtel.cjs
+// und ruft Landingpages ohne Dateinamen auf (/einhorn/, /wichtel/). Diese Dateien wählen sie trotzdem.
+for(const f2 of ['app/ueb-start.js','app/index.html','app/landing.html','index.html','einhorn/index.html','wichtel/index.html']){
+  a=auswaehlen([{filename:f2}]);
+  ok(!a.alle && a.tests.includes('wichtel-generalprobe.test.cjs'), 'Generalprobe in der Auswahl bei '+f2+' ('+a.tests.length+' Tests)');
+}
+a=auswaehlen([{filename:'STATUS.md'},{filename:'docs/stand/UNICORN-450.md'}]);
+ok(!a.alle && a.tests.slice().sort().join()===GRUNDCHECK.filter(t=>alle.includes(t)).sort().join(), 'Nur Text (STATUS.md, docs/): nur Grundcheck');
+a=auswaehlen([{filename:'einhorn/index.html'}],{tests:['seiten.test.cjs','a.test.cjs','b.test.cjs'],
+  quelle:t=>({'a.test.cjs':"goto(B+'/einhorn/'+Q)",'b.test.cjs':"x.split('/'); goto(B+'/einhornfest/')"}[t]||'')});
+ok(a.tests.includes('a.test.cjs') && !a.tests.includes('b.test.cjs'), 'Landingpage: nur Tests, die ihre Adresse /einhorn/ aufrufen ('+a.tests.join(', ')+')');
+
 ok(alle.every(t=>d[t]>0), 'Jeder Test hat eine gemessene Dauer in dauer.json');
 const teile=verteilen(alle,4,d), sek=teile.map(x=>x.sek);
 ok(teile.flatMap(x=>x.tests).sort().join()===alle.join(), 'Vier Teile enthalten jeden Test genau einmal');
