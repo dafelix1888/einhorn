@@ -16,19 +16,37 @@
 # Zurück zum alten Schutz geht es jederzeit ohne Code: das Secret MERGE_TOKEN_EINHORN löschen
 # (Settings → Secrets and variables → Actions). Dann mergt wieder nur Felix solche Pull Requests.
 # Probe am 14.12.2026 (UNICORN-253): Ein Pull Request nur unter .github/ mergt mit MERGE_TOKEN_EINHORN von selbst.
+#
+# Zweitblick (UNICORN-451, COO-82): Fasst ein Pull Request Bezahlung oder Datenbank an (supabase/migrations/,
+# supabase/functions/, server/**.sql, app/kauf.js, dieser Ablauf und .github/scripts/zweitblick.cjs), mergt er auch bei
+# grünen Tests erst, wenn ein ANDERER Lauf zugestimmt hat: Kommentar vom Konto des Besitzers
+# „Zweitblick: ok · Stand <SHA> · Lauf <Kennung>“ (Prüfliste docs/zweitblick.md). Die Entscheidung trifft
+# .github/scripts/zweitblick.cjs, immer in der Fassung von main. Ein solcher Kommentar stößt diesen Ablauf neu an
+# (issue_comment, läuft ebenfalls in der Fassung von main); dann wird nur gemergt, wenn „Tests“ für genau diesen
+# Stand grün ist.
 name: Mergen
 on:
   workflow_run:
     workflows: [Tests]
     types: [completed]
+  issue_comment:
+    types: [created]
 permissions: {}
+concurrency:
+  group: mergen-${{ github.event.workflow_run.head_sha || github.event.issue.number }}
+  cancel-in-progress: false
 jobs:
   mergen:
     name: Von selbst mergen
     if: >-
-      github.event.workflow_run.event == 'pull_request'
-      && github.event.workflow_run.conclusion == 'success'
-      && github.event.workflow_run.head_repository.full_name == github.repository
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.event == 'pull_request'
+        && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'issue_comment'
+        && github.event.issue.pull_request
+        && github.event.comment.user.login == github.repository_owner
+        && contains(github.event.comment.body, 'Zweitblick: ok'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -40,9 +58,18 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       BESITZER: ${{ github.repository_owner }}
+      # Nach einem Kommentar (issue_comment) gibt es keinen getesteten Stand aus dem Ereignis: SHA bleibt leer und
+      # wird unten aus dem Pull Request genommen, aber nur, wenn „Tests“ für genau diesen Stand grün ist.
       SHA: ${{ github.event.workflow_run.head_sha }}
-      PR_AUS_LAUF: ${{ github.event.workflow_run.pull_requests[0].number }}
+      PR_AUS_LAUF: ${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}
+      EREIGNIS: ${{ github.event_name }}
     steps:
+      # Nur die Zweitblick-Entscheidung, immer aus main (nie aus dem Pull Request), ohne Schlüssel im Checkout.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
       - name: Pull Request prüfen
         id: pruefen
         env:
@@ -59,6 +86,14 @@ jobs:
 
           STAND=$(gh api "repos/$REPO/pulls/$PR" --jq '"\(.state) \(.merged) \(.draft) \(.user.login) \(.head.repo.full_name) \(.head.sha)"')
           read -r ZUSTAND GEMERGT ENTWURF AUTOR QUELLE KOPF <<< "$STAND"
+          if [ "$EREIGNIS" = "issue_comment" ]; then
+            # Zustimmung per Kommentar: Der letzte Lauf von „Tests“ für genau diesen Stand muss grün sein.
+            LETZTER=$(gh api "repos/$REPO/actions/workflows/tests.yml/runs?head_sha=$KOPF&event=pull_request&per_page=1" \
+              --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"')
+            if [ "$LETZTER" != "completed success" ]; then echo "Tests für $KOPF noch nicht grün ($LETZTER). Der Testlauf entscheidet."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+            SHA="$KOPF"
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           if [ "$ZUSTAND $GEMERGT" != "open false" ]; then echo "Schon gemergt oder geschlossen. Nichts zu tun."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$ENTWURF" != "false" ]; then echo "Entwurf (Draft): bleibt liegen."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$AUTOR" != "$BESITZER" ] || [ "$QUELLE" != "$REPO" ]; then echo "Nicht vom Besitzer oder aus einem Fork: wird nie von selbst gemergt."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -70,6 +105,19 @@ jobs:
           GESCHUETZT='^(\.github/|tests/alle\.cjs$|tests/package(-lock)?\.json$|tests/playwright\.config)'
           DATEIEN=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
           echo "$DATEIEN" > "$RUNNER_TEMP/dateien.txt"
+
+          # Zweitblick (UNICORN-451): Bezahlung und Datenbank erst mit Zustimmung eines anderen Laufs.
+          gh api "repos/$REPO/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          gh api "repos/$REPO/issues/$PR/comments?per_page=100" --paginate --slurp > "$RUNNER_TEMP/kommentare.json"
+          node .github/scripts/zweitblick.cjs "$RUNNER_TEMP/dateien.txt" "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/kommentare.json" "$SHA" "$BESITZER" > "$RUNNER_TEMP/zweitblick.txt"
+          cat "$RUNNER_TEMP/zweitblick.txt"
+          ZWEITBLICK=$(sed -n 's/^zweitblick=//p' "$RUNNER_TEMP/zweitblick.txt")
+          if [ "$ZWEITBLICK" = "wartet" ]; then
+            { echo "zweitblick<<ENDE"; sed -n '/^treffer<<ENDE$/,/^ENDE$/p' "$RUNNER_TEMP/zweitblick.txt" | sed '1d;$d'; echo "ENDE"; } >> "$GITHUB_OUTPUT"
+            echo "weiter=zweitblick" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$ZWEITBLICK" != "ok" ] && [ "$ZWEITBLICK" != "frei" ]; then echo "Zweitblick ohne Antwort: kein Merge."; exit 1; fi
+          if [ "$EREIGNIS" = "issue_comment" ] && [ "$ZWEITBLICK" != "ok" ]; then echo "Kommentar, aber kein Zweitblick nötig: der Testlauf entscheidet."; echo "weiter=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
           TREFFER=$(echo "$DATEIEN" | grep -E "$GESCHUETZT" || true)
           if [ -n "$TREFFER" ]; then
             echo "Abläufe oder Test-Einstellungen geändert:"; echo "$TREFFER"
@@ -89,6 +137,7 @@ jobs:
         if: steps.pruefen.outputs.weiter == 'ja'
         env:
           PR: ${{ steps.pruefen.outputs.pr }}
+          SHA: ${{ steps.pruefen.outputs.sha }}
           ABLAEUFE: ${{ steps.pruefen.outputs.ablaeufe }}
           # Der eigene Schlüssel wird nur genommen, wenn Abläufe oder Test-Einstellungen geändert sind.
           GH_TOKEN: ${{ steps.pruefen.outputs.ablaeufe == 'ja' && secrets.MERGE_TOKEN_EINHORN || github.token }}
@@ -122,6 +171,34 @@ jobs:
           } > "$RUNNER_TEMP/ablaeufe.md"
           gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/ablaeufe.md" >/dev/null
           echo "### Geänderte Abläufe in #$PR von selbst gemergt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Auf Zweitblick warten
+        if: steps.pruefen.outputs.weiter == 'zweitblick'
+        env:
+          PR: ${{ steps.pruefen.outputs.pr }}
+          SHA: ${{ steps.pruefen.outputs.sha }}
+          TREFFER: ${{ steps.pruefen.outputs.zweitblick }}
+        run: |
+          set -euo pipefail
+          # Ein Hinweis je Stand, nicht bei jedem Lauf neu.
+          MARKE="<!-- mergen:zweitblick $SHA -->"
+          SCHON=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[].body' | grep -cF "$MARKE" || true)
+          if [ "${SCHON:-0}" = "0" ]; then
+            {
+              echo "$MARKE"
+              echo "**Wartet auf Zweitblick** (UNICORN-451). Die Tests sind grün, aber dieser Pull Request fasst Bezahlung oder Datenbank an:"
+              echo
+              echo "$TREFFER" | sed 's/^/- `/; s/$/`/'
+              echo
+              echo "Ein anderer Lauf prüft nach \`docs/zweitblick.md\` und schreibt hier, vom Konto des Besitzers:"
+              echo
+              echo "\`Zweitblick: ok · Stand $SHA · Lauf <Kennung>\`"
+              echo
+              echo "Danach mergt „Mergen“ von selbst. Ein neuer Push braucht eine neue Zustimmung."
+            } > "$RUNNER_TEMP/zweitblick.md"
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/zweitblick.md" >/dev/null
+          fi
+          echo "### Wartet auf Zweitblick (#$PR, Stand $SHA)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: An Felix übergeben
         if: steps.pruefen.outputs.weiter == 'felix' || steps.merge.outputs.getan == 'felix'
