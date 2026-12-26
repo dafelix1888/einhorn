@@ -8,6 +8,8 @@
 //     Tests. Andere Dateien in app/ (Daten) nur, wenn kein Test sie selbst nennt. Mehrere geänderte Seiten: die Tests aller dieser Seiten.
 //   - Die volle Reihe läuft nur, wenn der Testrahmen (tests/alle.cjs, tests/package.json, Playwright-Einstellungen)
 //     oder .github/ geändert ist, oder die Liste der Dateien fehlt. Sonst nachts einmal (tests.yml).
+//   - Ein Test zählt mit dem Text seiner Hilfsdateien in tests/ (z. B. generalprobe/wichtel.cjs), und eine Seite index.html
+//     auch über ihre Adresse ohne Dateinamen ('/einhorn/', '/app/#/', BASIS + '/'), UNICORN-450 (PBIM-68, PBIM-72).
 //   - app/sw.js zählt nicht, wenn nur die Versionsnummer (CACHE) hochgezählt wurde.
 //   - Touren je Thema (UNICORN-351, ADR-30): <thema>.test.cjs, wenn es app/themen/<thema>/ gibt (heute piraten, dino,
 //     ritter, detektiv; neue Schatzsuchen kommen von selbst dazu). Am Pull Request nur, wenn er ihr Thema berührt
@@ -32,6 +34,35 @@ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // Nennt der Text den Dateinamen? „kind.html“ soll nicht in „wichtel-kind.html“ zählen.
 const nennt=(text,name)=>new RegExp('(^|[^A-Za-z0-9_.-])'+esc(name)+'(?![A-Za-z0-9_-])').test(text);
 
+// Text eines Tests mit seinen Hilfsdateien in tests/ (UNICORN-450): 'generalprobe/wichtel.cjs', './x.cjs', '../haenger.cjs'.
+function quelleMitHilfen(t){
+  const gesehen=new Set(), teile=[];
+  (function lese(datei){
+    const voll=path.resolve(datei);
+    if(gesehen.has(voll) || !voll.startsWith(__dirname+path.sep) || gesehen.size>30) return;
+    gesehen.add(voll); const text=lies(voll); teile.push(text);
+    for(const m of text.matchAll(/['"`]((?:\.{1,2}\/)?[\w./-]+\.cjs)['"`]/g)){
+      const n=m[1].replace(/^tests\//,'');
+      lese(path.join(__dirname,n));
+      if(n.startsWith('../')) lese(path.join(path.dirname(voll),n));
+    }
+  })(path.join(__dirname,t));
+  return teile.join('\n');
+}
+// Nennt der Text die Seite? Bei index.html auch ihre Adresse: einhorn/index.html → '/einhorn/', index.html → BASIS + '/'.
+function nenntSeite(text,datei){
+  const name=path.basename(datei);
+  if(nennt(text,name)) return true;
+  if(name!=='index.html') return false;
+  const ordner=path.dirname(datei).replace(/\\/g,'/');
+  if(ordner==='.') return /(goto\(|\+\s*)['"`]\/['"`#?]/.test(text);
+  // Liegen im Ordner weitere Seiten (app/), zählt nur der Aufruf der Adresse selbst ('/app/#/', '/app/?x', goto(S+'/app/')), nicht B='/app/' als Anfang anderer Seiten.
+  const mehr=seitenIn(ordner)>1;
+  return new RegExp('[\'"`]\\/'+esc(ordner)+'\\/'+(mehr?'([#?]|[\'"`]\\s*\\))':'[\'"`#?]')).test(text);
+}
+const seitenZahl={};
+function seitenIn(ordner){ if(!(ordner in seitenZahl)){ try{ seitenZahl[ordner]=fs.readdirSync(path.join(WURZEL,ordner)).filter(n=>n.endsWith('.html')).length; }catch(e){ seitenZahl[ordner]=0; } } return seitenZahl[ordner]; }
+
 // Nur die Versionsnummer im Service Worker geändert?
 // Touren je Thema: <thema>.test.cjs zu einem Ordner app/themen/<thema>/ (UNICORN-351).
 function themenOrdner(){ try{ return fs.readdirSync(path.join(WURZEL,'app','themen'),{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name); }catch(e){ return []; } }
@@ -46,7 +77,7 @@ function nurVersion(patch){
 }
 
 function auswaehlen(dateien, opt={}){
-  const tests=opt.tests||alleTests(), quelle=opt.quelle||(t=>lies(path.join(__dirname,t)));
+  const tests=opt.tests||alleTests(), quelle=opt.quelle||quelleMitHilfen;
   const seiten=opt.seiten||fs.readdirSync(path.join(WURZEL,'app')).filter(n=>n.endsWith('.html'));
   const seitenText=opt.seitenText||(s=>lies(path.join(WURZEL,'app',s)));
   const voll=grund=>({tests, alle:true, grund});
@@ -62,14 +93,14 @@ function auswaehlen(dateien, opt={}){
     if(/^tests\/[^/]+\.test\.cjs$/.test(f)){ if(tests.includes(name)) gewaehlt.add(name); continue; }
     if(OHNE_BELANG.test(f)) continue;
     tour.forEach(t=>{ if(beruehrt(f,thema(t))) gewaehlt.add(t); });
-    const direkt=tests.filter(t=>!tour.has(t) && nennt(quelle(t),name));
+    const direkt=tests.filter(t=>!tour.has(t) && nenntSeite(quelle(t),f));
     direkt.forEach(t=>gewaehlt.add(t));
     // Skript oder Stil in app/: die Seiten, die es laden, zählen mit (ohne Obergrenze).
     // Andere Dateien in app/ (Daten, Bilder): die Seiten nur, wenn kein Test die Datei selbst nennt.
     const ueberSeiten=/^app\/[^/]+\.(js|mjs|css)$/.test(f) || (/^app\//.test(f) && !/^app\/[^/]+\.html$/.test(f) && !direkt.length);
     if(ueberSeiten){
       const einbinden=seiten.filter(s=>nennt(seitenText(s),name));
-      tests.filter(t=>!tour.has(t) && einbinden.some(n=>nennt(quelle(t),n))).forEach(t=>gewaehlt.add(t));
+      tests.filter(t=>!tour.has(t) && einbinden.some(n=>nenntSeite(quelle(t),'app/'+n))).forEach(t=>gewaehlt.add(t));
     }
   }
   return {tests:tests.filter(t=>gewaehlt.has(t)), alle:false, grund:'betroffene Tests'};
