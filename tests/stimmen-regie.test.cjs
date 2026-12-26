@@ -71,10 +71,12 @@ try {
   ok(echt.status === 1 && /ELEVENLABS_API_KEY fehlt/.test(echt.stderr), 'Ohne Schlüssel kein Erzeugen');
 } finally { fs.rmSync(T, { recursive: true, force: true }); }
 
-// 1d. Im Repo: keine Figur umgeschaltet, alle Regie-Dateien passen (Umschalten erst in den Teilen je Thema)
+// 1d. Im Repo: alle Regie-Dateien passen. Umgeschaltet ist bisher nur Funkel im Einhorn (UNICORN-389, Prüfung in funkel-emilia.test.cjs),
+// die anderen Themen folgen in ihren Teilen von UNICORN-382.
 for (const t of ['einhorn', 'piraten', 'dino', 'ritter']) {
   const r = spawnSync('node', ['stimmen/erzeugen.mjs', '--thema', t, '--neu'], { cwd: R, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: '', GITHUB_ACTIONS: '' }) });
-  ok(r.status === 0 && /\n0 Sätze neu/.test(r.stdout), t + ': 0 Sätze neu');
+  if (t === 'einhorn') ok(r.status === 0 && !r.stdout.split('\n').some((z) => /^neu:/.test(z) && !/^neu:\s+\S+\s+funkel\s/.test(z)), t + ': neu höchstens Sätze von Funkel');
+  else ok(r.status === 0 && /\n0 Sätze neu/.test(r.stdout), t + ': 0 Sätze neu');
 }
 
 // 2. Namens-Sätze
@@ -96,7 +98,8 @@ const G = { voice_id: 'cgSgspJ2msm6clMCkdW9', modell: 'eleven_multilingual_v2', 
   for (const t of ['einhorn', 'piraten', 'dino', 'ritter']) {
     const v = JSON.parse(lies('app/themen/' + t + '/tour.json')).namenSaetze;
     const s = K.stimme(v, v.stimme ? { ...G, voice_id: v.stimme } : G);
-    ok(s && s.modell === G.modell && !s.stille, t + ': Namens-Sätze noch mit dem bisherigen Modell (umgeschaltet wird in den Teilen je Thema)');
+    if (t === 'einhorn') ok(s && s.voice_id === 'ghgFyr7gmpr57xyTgX9q' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Emilia und eleven_v4 (UNICORN-389)');
+    else ok(s && s.modell === G.modell && !s.stille, t + ': Namens-Sätze noch mit dem bisherigen Modell (umgeschaltet wird in den Teilen je Thema)');
   }
 
   // 3. Ortsansagen-Worker, ohne Netz
@@ -118,7 +121,7 @@ const G = { voice_id: 'cgSgspJ2msm6clMCkdW9', modell: 'eleven_multilingual_v2', 
   rufe = [];
   const e = await frag({ thema: 'einhorn', rolle: 'funkel', text: 'Die Bilder warten am Gartentor.' });
   const e1 = tts()[0] || {};
-  ok(e.status === 200 && e1.voice === 'cgSgspJ2msm6clMCkdW9' && e1.model_id === 'eleven_multilingual_v2' && e1.voice_settings.stability === 0.6, 'Worker: Einhorn spricht mit Funkel wie bisher');
+  ok(e.status === 200 && e1.voice === 'ghgFyr7gmpr57xyTgX9q' && e1.model_id === 'eleven_v4' && e1.voice_settings.stability === 0.5, 'Worker: Einhorn spricht mit Funkels neuer Stimme (Emilia, UNICORN-389)');
   ok((await frag({ thema: 'einhorn', rolle: 'spiegel', text: 'Der Zaun beginnt am Gartentor.' })).status === 200, 'Worker: alte Geräte (Rolle „spiegel“, alte Ansage) gehen weiter');
   rufe = [];
   const p = await frag({ thema: 'piraten', rolle: touren.piraten.stimmen.live.rolle, text: touren.piraten.stationen.find((s) => s.ansage).ansage.replace(/\{(an|zu)\}/, 'am Gartentor') });

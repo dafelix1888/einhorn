@@ -4,13 +4,12 @@
   "digital": ["funkel", "kakapups"],
   "figuren": {
     "funkel": {
-      "beschreibung": "Funkel, das Einhorn: hell, fröhlich, verspielt",
-      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "beschreibung": "Funkel, das Einhorn: hell, fröhlich, verspielt. Stimme Emilia mit eleven_v4 und Regie (UNICORN-389)",
+      "voice_id": "ghgFyr7gmpr57xyTgX9q",
+      "modell": "eleven_v4",
+      "regie": true,
       "einstellungen": {
-        "stability": 0.6,
-        "similarity_boost": 0.8,
-        "style": 0.2,
-        "use_speaker_boost": true
+        "stability": 0.5
       },
       "tempo": 1
     },
