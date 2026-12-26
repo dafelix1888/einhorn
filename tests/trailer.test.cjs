@@ -28,7 +28,7 @@ for(const id of buecher){
 // „vorn“ bleibt durchsichtig, auch wenn basis.css html[data-thema] einfärbt; sonst deckt die Leiste Bild und Figur zu (UNICORN-401)
 ok(/html,body,html\[data-thema\]\{[^}]*background:transparent/.test(R('stimmen/trailer-tafel.html')), 'Tafel: Schicht „vorn“ ist bei jedem Thema durchsichtig');
 const WEGE=['Ganz digital','Alles selbst machen','Gemischt','Alles kaufen','Auf Papier'];
-for(const t of mit){
+for(const t of mit.filter(t=>!/trailer-3a\.mp4$/.test(t.trailer))){   // Fassung 3 im Katalog: geprüft unten (UNICORN-415)
   const id=t.id, mp4=W('app/'+t.trailer), info=J('app/themen/'+id+'/trailer.json'), d=daten(id);
   ok(fs.existsSync(mp4) && fs.existsSync(W('app/'+t.trailerBild)), id+': Trailer und Vorschaubild liegen da');
   const kb=fs.statSync(mp4).size/1024;
@@ -66,7 +66,7 @@ for(const t of mit){
 }
 
 // Fassung 3 (UNICORN-415): Planung Schritt für Schritt. Fassung A ohne, Fassung B mit Druckmappe. Beide liegen fertig da, im Katalog steht
-// weiter der heutige Trailer, bis Felix „passt“ sagt; Fassung B ist nirgends verlinkt, bis verkauft wird (UNICORN-416).
+// Fassung A, seit Felix am 26.12. „A passt“ sagte (Einhorn; andere Themen erst nach ihrem „passt“); Fassung B ist nirgends verlinkt, bis verkauft wird (UNICORN-416).
 const F3=fs.existsSync(W('stimmen/trailer/fassung3')) ? fs.readdirSync(W('stimmen/trailer/fassung3')).filter(x=>/^[a-z0-9-]+\.json$/.test(x)).map(x=>x.replace('.json','')) : [];
 const ART3=['geschichte','ziel','geraet','ort','material','papier','vorher','partytag','druckmappe','start'];
 function alleDateien(d, l=[]){ for(const x of fs.readdirSync(W(d), {withFileTypes:true})){ const p=d+'/'+x.name; if(x.isDirectory()){ if(!/node_modules|^\./.test(x.name)) alleDateien(p, l); } else if(/\.(html|js|cjs|mjs|json|css|webmanifest|xml|txt)$/.test(x.name)) l.push(p); } return l; }
@@ -105,8 +105,13 @@ for(const id of F3){
     ok(!/iPad|Gratis|Download|Offline|Druckpaket|Einkaufsliste|Bestellliste|Helfer/i.test(JSON.stringify(T)), id+' '+f.toUpperCase()+': keine Wörter der Sperrliste');
     ok(T[T.length-1].knopf===(R(id==='einhorn' ? 'app/landing.html' : id+'/index.html').match(/data-hauptknopf>([^<]+)</)||[])[1], id+' '+f.toUpperCase()+': Hauptknopf wie auf der Landingpage');
   }
-  // Nicht im Katalog und nirgends verlinkt: Familien sehen weiter den heutigen Trailer (Fassung A erst nach Felix' „passt“)
-  ok(!/trailer-3/.test(JSON.stringify(eintrag)), id+' Fassung 3: Katalog nennt weiter den heutigen Trailer');
+  // Ein Satz einzeln neu aufgenommen (Feld „aufnahme“, UNICORN-415 26.12.): eigene Datei, Regie = Satz, Zeit in der Datei
+  buch.saetze.filter(x=>x.aufnahme).forEach(x=>{ const n=x.aufnahme;
+    ok(fs.existsSync(W(n.datei)) && n.zeit[0]<n.zeit[1] && n.regie.replace(/\[[^\]]*\]\s*/g,'').trim()===x.text, id+' Fassung 3: Satz „'+x.id+'“ neu aufgenommen, Datei da, Regie = Satz'); });
+  // Katalog: Fassung A erst nach Felix' „passt“ (Einhorn: 26.12.), dann mit ihrer Länge; Fassung B nie, bis verkauft wird
+  const a3=W('app/themen/'+id+'/trailer-3a.json');
+  ok(!/trailer-3b/.test(JSON.stringify(eintrag)) && (!/trailer-3/.test(JSON.stringify(eintrag)) || (eintrag.trailer==='themen/'+id+'/trailer-3a.mp4' && fs.existsSync(a3) && eintrag.trailerSek===Math.round(J('app/themen/'+id+'/trailer-3a.json').sekunden))), id+' Fassung 3: Katalog nennt höchstens Fassung A, mit ihrer Länge ('+eintrag.trailer+', '+eintrag.trailerSek+' s)');
+  if(id==='einhorn') ok(eintrag.trailer==='themen/einhorn/trailer-3a.mp4', 'einhorn: Fassung A steht im Katalog (Felix „A passt“, 26.12.)');
   const links=alleDateien('app').concat(fs.readdirSync(W('.')).filter(x=>/\.html$/.test(x))).filter(p=>!/\/trailer-3[ab]\.json$/.test(p)).filter(p=>/trailer-3b/.test(R(p)));
   ok(!links.length, id+' Fassung B ist nirgends verlinkt'+(links.length?' · '+links.join(', '):''));
 }
@@ -117,7 +122,7 @@ for(const id of F3){
   async function seite(fehlt){
     const c=await b.newContext({viewport:{width:390, height:844}});
     await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
-    if(fehlt) await c.route(/trailer\.mp4/, r=>r.fulfill({status:404, body:''}));
+    if(fehlt) await c.route(/trailer(-3a)?\.mp4/, r=>r.fulfill({status:404, body:''}));
     await c.addInitScript(()=>{ window.gemessen=[]; window.marketer={track:(n,p)=>window.gemessen.push([n,p])}; });
     const p=await c.newPage(), fehler=[]; p.on('pageerror', e=>fehler.push(e.message)); return {c, p, fehler};
   }
@@ -162,7 +167,7 @@ for(const id of F3){
     await k.click(); await p.waitForTimeout(300);
     const fe=await p.evaluate(()=>{ const f=document.getElementById('trailer-fenster'), v=f && f.querySelector('video'), r=f && f.getBoundingClientRect();
       return f && {offen:!f.hidden, voll:r.width>=innerWidth && r.height>=innerHeight, src:v.getAttribute('src'), hoch:v.getBoundingClientRect().height>=v.getBoundingClientRect().width}; });
-    ok(fe && fe.offen && fe.voll && /themen\/einhorn\/trailer\.mp4$/.test(fe.src), 'Übersicht: Tipp öffnet den Trailer über dem ganzen Bildschirm');
+    ok(fe && fe.offen && fe.voll && /themen\/einhorn\/trailer(-3a)?\.mp4$/.test(fe.src), 'Übersicht: Tipp öffnet den Trailer über dem ganzen Bildschirm');
     ok(fe && fe.hoch, 'Trailer läuft hochkant');
     ok(JSON.stringify(await lage(p, '[data-probe="einhorn"]'))===JSON.stringify(vorher), 'Beim Öffnen verschiebt sich nichts (E3)');
     // Messen: Ereignisse wie beim Wichtel-Trailer, hier mit nachgestelltem Abspielen

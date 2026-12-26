@@ -7,7 +7,7 @@
 //  1. Text der Tafeln aus stimmen/trailer-daten.cjs (Steckbrief, Material-Wege, Katalog), Sätze und Zeiten aus stimmen/trailer/<thema>.json.
 //  2. Jede Tafel zweimal mit Playwright zeichnen (stimmen/trailer-tafel.html): „grund“ bekommt eine langsame Fahrt, „vorn“ steht still.
 //  3. Tafel 3: kurze Aufnahme des Spiels (app/spiel.html, Startbild mit dem Gerät, Figur spricht), im Rahmen des Geräts.
-//  4. Ton: jeder Satz der Figur aus der einen Aufnahme ausgeschnitten und auf seine Tafel gelegt (0,4 s nach Beginn der Tafel).
+//  4. Ton: jeder Satz der Figur aus der einen Aufnahme ausgeschnitten (ein neu aufgenommener Satz aus seiner eigenen Datei, Feld „aufnahme“ im Drehbuch) und auf seine Tafel gelegt (0,4 s nach Beginn der Tafel).
 // Erst jede Tafel einzeln, dann zusammensetzen (wie beim Wichtel-Trailer: mit allen Quellen in einem Aufruf blieb ffmpeg hängen).
 // Ändert sich der Steckbrief oder ein Weg (z. B. „Alles selbst machen“, UNICORN-359), einfach neu bauen; tests/trailer.test.cjs merkt es.
 'use strict';
@@ -21,7 +21,8 @@ if(!/^[a-z0-9-]+$/.test(thema)) throw new Error('Thema fehlt, z. B.: node stimme
 const F3=process.argv[3]==='3';
 const buch=F3 ? buch3(thema) : JSON.parse(fs.readFileSync(W('stimmen/trailer/'+thema+'.json'),'utf8'));
 // Je Fassung: Daten, Ziel-Name. Ohne Fassung 3 wie bisher eine Fassung mit sechs Tafeln (ein Satz je Tafel aus buch.zeiten).
-const FASS=F3 ? Object.keys(buch.fassungen).map(f=>({D:daten3(thema, f), name:'trailer-3'+f})) : [{D:daten(thema), name:'trailer'}];
+const NUR=process.argv[4]||'';   // node stimmen/trailer.cjs einhorn 3 b: nur Fassung B neu bauen (UNICORN-415, A bleibt wie abgenommen)
+const FASS=F3 ? Object.keys(buch.fassungen).filter(f=>!NUR || f===NUR).map(f=>({D:daten3(thema, f), name:'trailer-3'+f})) : [{D:daten(thema), name:'trailer'}];
 FASS.forEach(x=>x.D.tafeln.forEach((t, i)=>{ if(!x.D.tafeln[i].zeiten) Object.defineProperty(t, 'zeiten', {value:[buch.zeiten[i]], enumerable:false}); }));
 const D=FASS[FASS.length-1].D;   // die längste Fassung: Spielaufnahme und Vorschaubild
 const ZIEL=W('app/themen/'+thema+'/'), TMP=fs.mkdtempSync(path.join(os.tmpdir(),'trailer-'));
@@ -55,7 +56,7 @@ function bauen(x, vid, ab){
   // Ton: Sätze einzeln aus der Aufnahme schneiden und an den Anfang ihrer Tafel (+VOR) legen, mehrere Sätze einer Tafel mit kurzer Pause dazwischen
   const gesamt=+laengen.reduce((a,y)=>a+y,0).toFixed(2), M='aresample=44100,aformat=channel_layouts=mono';
   let anfang=0, filt=[], ein=[], k=0;
-  T.forEach((t, i)=>{ let an=anfang+VOR; t.zeiten.forEach(z=>{ ein.push('-i', W(buch.stimme.datei)); const von=Math.max(0,z[0]-0.05), bis=z[1]+0.15;
+  T.forEach((t, i)=>{ let an=anfang+VOR; t.zeiten.forEach(z=>{ ein.push('-i', W(z[2]||buch.stimme.datei)); const von=Math.max(0,z[0]-0.05), bis=z[1]+0.15;
     filt.push('['+k+':a]'+M+',atrim='+von.toFixed(2)+':'+bis.toFixed(2)+',asetpts=PTS-STARTPTS,adelay='+Math.round(an*1000)+'[a'+k+']'); an+=(z[1]-z[0])+ZW; k++; }); anfang+=laengen[i]; });
   ff(ein.concat(['-filter_complex', filt.join(';')+';'+filt.map((f, j)=>'[a'+j+']').join('')+'amix=inputs='+k+':normalize=0:duration=longest,apad=whole_dur='+gesamt+',atrim=0:'+gesamt+'[a]','-map','[a]',path.join(dir,'ton.wav')]));
 

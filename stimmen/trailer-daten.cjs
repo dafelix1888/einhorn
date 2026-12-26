@@ -57,7 +57,7 @@ function daten3(thema, fassung){
   const tour=J('app/themen/'+thema+'/tour.json'), buch=buch3(thema), T=buch.texte||{};
   const liste=(buch.fassungen||{})[fassung]; if(!liste) throw new Error('Fassung „'+fassung+'“ fehlt im Drehbuch');
   const sb=S.schatzsuche(Party, tour, eintrag), a=sb.aufwand, k=sb.kosten, kinder=k.kinder;
-  const satz=id=>{ const i=buch.saetze.findIndex(x=>x.id===id); if(i<0) throw new Error('Satz „'+id+'“ fehlt'); return {text:buch.saetze[i].text, zeit:buch.zeiten[i]}; };
+  const satz=id=>{ const i=buch.saetze.findIndex(x=>x.id===id); if(i<0) throw new Error('Satz „'+id+'“ fehlt'); const x=buch.saetze[i], n=x.aufnahme; return {text:x.text, zeit:n ? n.zeit.concat(n.datei) : buch.zeiten[i]}; };   // „aufnahme“: Satz einzeln neu aufgenommen (UNICORN-415, 26.12.)
   const P=o=>({thema, ort:o, kinder, datum:'2027-06-12', uhrzeit:'15:00', erledigt:{}, einkauf:{}});
   // Zeit je Weg: der höhere Wert von drinnen und draußen, wie im Steckbrief; „Auf Papier“ mit derselben Rechnung (Party.wegZahlen)
   const papierTour=Object.assign({}, tour, {__papier:!!eintrag.papier});
@@ -92,7 +92,7 @@ function daten3(thema, fassung){
         {zahl:vorStart('kauf', true, 'vorausgeher')+' Min.', was:'vor der Tour startet der Vorausgeher und baut auf'},
         {zahl:vorStart('kauf', false, 'aufbau')+' Min.', was:'vor der Tour baut ihr ohne Vorausgeher auf'}].filter(Boolean),
       text:'Aufbauen nur, wo etwas zum Anfassen ist', klein:'Drinnen legt ihr alles schon am Vortag bereit.'}),
-    druckmappe:post=>({kopf:'Neu: die Druckmappe', wegkarte:true, text:'Alle Blätter fertig gesetzt, mit Wegkarten und Pfeilen', klein:post ? 'Auch als Druckmappe per Post' : ''}),
+    druckmappe:post=>({kopf:'Neu: die Druckmappe', wegkarte:true, text:'Alle Blätter fertig gesetzt, dazu Wegkarten von Station zu Station', klein:post ? 'Auch als Druckmappe per Post' : ''}),
     start:()=>({preis:k.app+' · ohne Konto ausprobieren', knopf:buch.hauptknopf, adresse:'schatzweg.de'}),
   };
   const tafeln=[];

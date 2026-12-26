@@ -40,7 +40,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     const lage=()=>k.evaluate(a=>{ const r=a.querySelector('h3').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), a.getBoundingClientRect().height]; });
     const vorher=await lage();
     const ruhe=await k.evaluate(a=>({dauer:(a.querySelector('.k-dauer')||{}).textContent, zeile:a.querySelector('h3+p').textContent}));
-    ok(ruhe.dauer==='0:44' && ruhe.zeile==='3 bis 6 Jahre, kostenlos', 'In Ruhe: „▶ 0:44“ unten links, darunter „3 bis 6 Jahre, kostenlos“ ('+ruhe.dauer+' · '+ruhe.zeile+')');
+    ok(ruhe.dauer==='1:12' && ruhe.zeile==='3 bis 6 Jahre, kostenlos', 'In Ruhe: „▶ 1:12“ (Trailer Fassung 3, UNICORN-415) unten links, darunter „3 bis 6 Jahre, kostenlos“ ('+ruhe.dauer+' · '+ruhe.zeile+')');
     const piraten=await p.locator('.desk .kachel[data-kachel="piraten"] h3+p').first().textContent();
     ok(piraten==='4 bis 8 Jahre, vorerst kostenlos', 'Piraten: „4 bis 8 Jahre, vorerst kostenlos“');
     await k.hover(); await p.waitForTimeout(400);
@@ -96,7 +96,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     // 4. Trailer aus der Kachel und aus dem Steckbrief, Messen
     await k.hover(); await k.locator('.k-trailer').click(); await p.waitForTimeout(400);
     z=await zustand(p);
-    ok(z.offen==='einhorn' && z.video===1 && await p.evaluate(()=>/themen\/einhorn\/trailer\.mp4$/.test(document.querySelector('#jetzt video').getAttribute('src'))), '„Trailer“ öffnet den Steckbrief und spielt dort den Trailer');
+    ok(z.offen==='einhorn' && z.video===1 && await p.evaluate(()=>/themen\/einhorn\/trailer(-3a)?\.mp4$/.test(document.querySelector('#jetzt video').getAttribute('src'))), '„Trailer“ öffnet den Steckbrief und spielt dort den Trailer');
     ok(await p.evaluate(()=>{ const v=document.querySelector('#jetzt video'), r=v.getBoundingClientRect(), j=document.querySelector('#jetzt .sb-inhalt').getBoundingClientRect(); return r.height>r.width && r.width>=j.width-40; }), 'Trailer hochkant, volle Breite der Spalte');
     const spiel=()=>p.evaluate(()=>{ const v=document.querySelector('#jetzt video'); v.pause(); window.gemessen=[];
       Object.defineProperty(v, 'duration', {configurable:true, get:()=>40}); let z=0; Object.defineProperty(v, 'currentTime', {configurable:true, get:()=>z, set:x=>{ z=x; }});
