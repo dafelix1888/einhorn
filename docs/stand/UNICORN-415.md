@@ -9,3 +9,11 @@
 - Für Piraten, Dino, Ritter: nur `stimmen/trailer/fassung3/<thema>.json` und Aufnahme anlegen, dann `node stimmen/trailer.cjs <thema> 3`.
 - Nicht im Katalog: Familien sehen weiter den heutigen Trailer. Nach Felix' „passt“ Fassung A in `app/themen/index.json` eintragen (`trailer`, `trailerSek`) und A10 in HPM-2 anpassen (HPM-16).
 - Test: `tests/trailer.test.cjs` (Fassung 3: Länge, 8 MB, Zahlen je Weg wie Steckbrief, „Nur Material“, Druckmappe ohne Preis, Fassung B nirgends verlinkt).
+
+26. Dezember 2026, Lauf 07:58-26ee7c (Felix: „A passt“, bei B Karten, die von Station zu Station führen)
+
+- Fassung A im Katalog: `app/themen/index.json` nennt beim Einhorn `themen/einhorn/trailer-3a.mp4`, `trailerSek` 72; ebenso das Haus auf der Startseite (`index.html`, `start/index.html`, „Trailer 1:12“). Vorschaubild bleibt `trailer.jpg`.
+- Noch der alte Trailer: `app/landing.html` und `einhorn/index.html` haben den Knopf fest im Text (Marketer-Seiten, Schnittstelle). Umstellen per MAR-Ticket.
+- Fassung B: Satz „druckmappe“ einzeln neu aufgenommen (`stimmen/trailer/fassung3/einhorn-druckmappe.mp3`, Emilia, 64 Punkte): „… und für eure Kinder Wegkarten, die sie von Station zu Station führen.“ Tafel: „Alle Blätter fertig gesetzt, dazu Wegkarten von Station zu Station“. Neu 83,1 s.
+- Drehbuch: Feld `aufnahme` je Satz (`datei`, `zeit`, `regie`) für einzeln neu aufgenommene Sätze; `node stimmen/trailer.cjs einhorn 3 b` baut nur Fassung B (A bleibt wie abgenommen).
+- Tests: `trailer.test.cjs` (Katalog höchstens A mit ihrer Länge, nie B; neu aufgenommener Satz), Länge als m:ss in `startseite.test.cjs`, `steckbrief-kachel.test.cjs` „1:12“.

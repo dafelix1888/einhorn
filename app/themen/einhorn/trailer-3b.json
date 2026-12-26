@@ -2,7 +2,7 @@
  "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
  "thema": "einhorn",
  "fassung": "b",
- "sekunden": 81.48,
+ "sekunden": 83.09,
  "tafelSekunden": [
   8.08,
   6.05,
@@ -12,10 +12,10 @@
   4.64,
   8.82,
   9.75,
-  9.62,
+  11.23,
   5.55
  ],
- "kb": 2678,
+ "kb": 2717,
  "tafeln": [
   {
    "nr": 1,
@@ -280,11 +280,12 @@
    "nr": 9,
    "art": "druckmappe",
    "name": "Druckmappe",
-   "sagt": "Neu: die Druckmappe. Alle Blätter fertig gesetzt, mit kleinen Wegkarten und Pfeilen für eure Kinder. Oder ihr bestellt sie fertig gedruckt nach Hause.",
+   "sagt": "Neu: die Druckmappe. Alle Blätter fertig gesetzt, und für eure Kinder Wegkarten, die sie von Station zu Station führen. Oder ihr bestellt sie fertig gedruckt nach Hause.",
    "zeiten": [
     [
-     64.64,
-     70.85
+     0.05,
+     7.87,
+     "stimmen/trailer/fassung3/einhorn-druckmappe.mp3"
     ],
     [
      71.1,
@@ -293,7 +294,7 @@
    ],
    "kopf": "Neu: die Druckmappe",
    "wegkarte": true,
-   "text": "Alle Blätter fertig gesetzt, mit Wegkarten und Pfeilen",
+   "text": "Alle Blätter fertig gesetzt, dazu Wegkarten von Station zu Station",
    "klein": "Auch als Druckmappe per Post"
   },
   {
