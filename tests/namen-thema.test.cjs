@@ -22,7 +22,7 @@ ok(lies('app/namen-kern.js')===lies('supabase/functions/namen/namen-kern.js'), '
 
 // 2. Vorlagen beider Themen
 ok(K.vorlagenOk(ein.namenSaetze) && typeof ein.namenSaetze.wer==='string' && /Funkel/.test(ein.namenSaetze.wer), 'Einhorn: Vorlagen gültig, „wer“ beschreibt Funkel');
-ok(ein.namenSaetze.stimme===undefined, 'Einhorn: keine eigene Stimme eingetragen (bleibt Funkel, Speicher gültig)');
+ok(ein.namenSaetze.stimme==='ghgFyr7gmpr57xyTgX9q' && ein.namenSaetze.modell==='eleven_v4', 'Einhorn: Funkels Stimme Emilia mit eleven_v4 eingetragen (UNICORN-389)');
 const V=pir.namenSaetze;
 ok(K.vorlagenOk(V), 'Piraten: Vorlagen gültig');
 ok(V.stellen.map(s=>s.id).join()==='gruss,schatz,abschied', 'Piraten: dieselben drei Stellen wie im Spiel (n.gruss, n.schatz, n.abschied)');
