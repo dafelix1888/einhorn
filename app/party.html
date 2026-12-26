@@ -230,6 +230,7 @@
 .kauf-satz{margin:0 2px 10px}.kauf-karte{display:grid;gap:8px;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:12px 14px;margin:0 0 12px}
 .kauf-name{font-size:1.05rem}.kauf-text{margin:0;color:var(--leise);font-size:.92rem;line-height:1.45}
 .kauf-haken{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:.9rem;font-weight:400;line-height:1.4;cursor:pointer}.kauf-haken input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--akzent)}
+.kauf-tour{margin:14px 0 4px}.kauf-tour h2{margin:0 2px 8px}.kauf-tour .kauf-text b{color:var(--text)}
 .kauf-danke{display:grid;gap:2px}.kauf-danke b{color:var(--gut)}.kauf-danke span{color:var(--leise);font-size:.9rem}.kauf-fehler{margin:0 2px 12px;color:var(--fehler);font-weight:700}
 .tipp-karte{display:grid;gap:6px;background:linear-gradient(130deg,rgba(74,222,128,.14),var(--karte));border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:12px 14px;margin:10px 0}
 .tipp-karte b{color:#86EFAC}.tipp-karte span{color:var(--text);font-size:.92rem;line-height:1.45}.tipp-karte .knopf{justify-self:start;margin-top:4px}
@@ -639,6 +640,7 @@
         (gefeiert>=0?FUNKEN:'')+'</div>'+
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
       (n || vorbei || heuteK ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
+    if(window.Kauf && !vorbei) h+=Kauf.tourHtml();   // Tour freischalten (UNICORN-436): nur Piraten, Dino, Ritter ab dem Stichtag, bei Schalter test/an
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
     h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+Party.schmuck(tour)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
@@ -1076,7 +1078,7 @@
     if(t.closest('#vg-link')){ bereit(function(){ teilen(Party.vorausgeherLink(party, Party.plan(thema)), 'Vorausgeher: '+partyTitel(party), 'Link kopiert. An den Vorausgeher schicken.'); }); return; }
     if(t.closest('#gast-link')){ var gh2=$('gh'); if(gh2 && gh2.value.trim().slice(0,200)!==Party.gaesteHinweis(party)){ party.gaesteHinweis=gh2.value.trim().slice(0,200); party=Party.speichern(party); } gastLink(); return; }
     if((b=t.closest('[data-zum-ding]'))){ var zd=$('ding-'+b.getAttribute('data-zum-ding')); if(zd){ zd.scrollIntoView({block:'center'}); zd.focus({preventScroll:true}); } return; }
-    var k=t.closest('[data-kauf],[data-kauf-zurueck]');
+    var k=t.closest('[data-kauf]:not(.kauf-knopf),[data-kauf-zurueck]');   // Knöpfe aus kauf.js (Druckmappe, Tour) sind kein Material
     if(k){ party.einkauf=party.einkauf||{}; party.einkaufWie=party.einkaufWie||{};
       if(k.hasAttribute('data-kauf')){ var kid=k.getAttribute('data-kauf'); party.einkauf[kid]=true; if(k.getAttribute('data-wie')) party.einkaufWie[kid]=k.getAttribute('data-wie'); else delete party.einkaufWie[kid]; }
       else { delete party.einkauf[k.getAttribute('data-kauf-zurueck')]; delete party.einkaufWie[k.getAttribute('data-kauf-zurueck')]; }
@@ -1215,8 +1217,8 @@
     else if(!party && !q.has('neu') && !Weg.plan(thema) && (Party.plan(thema)||{}).variante!=='c' && window.Konto && Konto.aktiv()) waehlen(false);   // drinnen hat keine Route: Der Plan aus dem Planer zählt trotzdem, sonst führt „Neue Party planen“ im Kreis
     else neu();
     if(window.Konto){ if(!Konto.nachMailLink(thema) && party && !party.fremd) Konto.merken(thema); }
-    // Druckmappe (UNICORN-407): fragt den Schalter; bei „aus“ bleibt alles wie bisher
-    if(window.Kauf && party && !party.fremd) Kauf.start({thema:thema, party:function(){ return Party.lesen(thema); }, zeichnen:function(){ if(party && !party.fremd && !$('assistent')) uebersicht(); }});
+    // Druckmappe (UNICORN-407) und Tour (UNICORN-436): fragt den Schalter; bei „aus“ bleibt alles wie bisher
+    if(window.Kauf && party && !party.fremd) Kauf.start({thema:thema, party:function(){ return Party.lesen(thema); }, zeichnen:function(){ if(party && !party.fremd && !$('assistent')){ party=Party.lesen(thema)||party; uebersicht(); } }});   // neu lesen: kauf.js merkt „tourFrei“ in der Party
   })['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Party lässt sich gerade nicht öffnen.', roh:e, wo:'party.html', weiter:{text:'Alle Abenteuer', href:'./'}}); });
 })();
 </script>

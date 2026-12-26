@@ -141,7 +141,7 @@ a{color:inherit}
 <script src="weitermachen.js"></script>
 <script src="partner.js"></script>
 <script src="party.js"></script>
-<script src="konto.js"></script>
+<script src="konto.js"></script><script src="kauf.js"></script>
 <script src="kopf.js"></script>
 <script src="wichtel-kern.js"></script>
 <script src="ohne-netz.js"></script>
@@ -272,7 +272,7 @@ a{color:inherit}
         (verfuegbar(t)&&tour&&!party(id)&&!p?'<a class="pille" href="spiel.html?thema='+id+'&amp;test=1" id="station-testen">Station 1 testen</a>':'')+   // ohne Adresse ausprobieren (UNICORN-447)
         (party(id)?'':'<button class="pille leise'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>')+   // UNICORN-252: wer eine Party plant, braucht kein Merken
 
-      '</div>';
+      '</div>'+(verfuegbar(t)&&tour ? '<p class="tour-preis" data-tourpreis role="note" hidden></p>' : '');   // Preis vor dem Planen (UNICORN-436)
     h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
       '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
@@ -312,6 +312,7 @@ a{color:inherit}
     }
     h+='<div class="mobil-jetzt abschnitt-d" style="padding-bottom:30px">'+jetztHtml()+'</div></div>';
     $('haupt').innerHTML=h; $('haupt').scrollTop=0;
+    if(window.Kauf) Kauf.preisZeigen(document.querySelector('[data-tourpreis]'), id, document.querySelector('[data-preis]'));
   }
 
   // ---------- Steuerung ----------

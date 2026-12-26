@@ -175,6 +175,8 @@ Den `server_key` vergibt Marketer über ein UNICORN-Ticket mit Label `marketer`,
 - Nach dem Kauf: zurück zur Party, „Danke, ist freigeschaltet“ und der Download. Die App liest nur `kaeufe`, vertraut
   nie dem Browser oder dem `#gekauft` in der Adresse.
 - Neue Seiten in `tests/abenteuer-regeln.test.cjs` eintragen.
+- **Tour (UNICORN-436):** Preis vor dem Planen auf der Seite des Abenteuers und am Anfang des Planers, Kauf in der
+  Party-Übersicht (Karte „Tour freischalten“), im Spiel ab Station 2 gesperrt. Stand: `docs/stand/UNICORN-436.md`.
 
 ## 8. Recht und Seiten (vor dem Schalter „an“)
 

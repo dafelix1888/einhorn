@@ -5,6 +5,9 @@ html:not(.entwickler) .nur-entwickler{display:none!important}
 .probe-orte{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.probe-orte label{display:flex;gap:8px;align-items:center;min-height:36px}.probe-orte input{width:22px;height:22px}
 .probe-geraet{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0 10px}.probe-geraet p{margin:4px 0}.probe-gps.gut{color:#7EE2A8}.probe-gps.mies{color:#FFB4A8}
 .foto-jetzt{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;margin:10px 0}.foto-jetzt p{margin:0 0 8px}
+.tour-sperre{border:0;border-radius:20px;background:var(--surface);color:var(--ink);padding:22px 20px;width:min(92vw,420px);font-size:1.05rem;line-height:1.45}
+.tour-sperre::backdrop{background:rgba(0,0,0,.6)}.tour-sperre h2{margin:0 0 8px;font-family:var(--font-display)}.tour-sperre p{margin:0 0 16px;color:var(--ink-soft)}
+.tour-sperre-knoepfe{display:grid;gap:10px}.tour-sperre-knoepfe .btn{min-height:48px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 </style><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body>
 <style>
 /* Layout: oben Fortschritt und der Knopf für Erwachsene, in der Mitte der runde Spiegel,
@@ -2661,9 +2664,25 @@ function stationOeffnen(){               // „Weiter“ im Pop: jetzt liest Fun
   state.phase='scene'; state.step=0; state.spur=''; trackTaps={}; galN=0; trackMsg=''; save(); render();
 }
 function ankunftAbbrechen(){ if(ankunftT){ clearTimeout(ankunftT); ankunftT=null; } ankunft=false; wartet=false; popAus(); $('pop-tipp').hidden=true; }
+// Tour freischalten (UNICORN-436): Station 1 ist frei, ab Station 2 nur mit gekaufter Tour (Piraten, Dino, Ritter ab dem Stichtag).
+// Bei Schalter „aus“, beim Einhorn und für Partys vor dem Stichtag sagt Kauf.tourGesperrt immer false.
+function tourZu(){ if(TEST || !window.Kauf || !Kauf.tourGesperrt) return false; try{ return Kauf.tourGesperrt(TOUR.id); }catch(e){ return false; } }
+function sperreZeigen(){
+  var d=$('tour-sperre');
+  if(!d){
+    d=document.createElement('dialog'); d.id='tour-sperre'; d.className='tour-sperre'; d.setAttribute('aria-labelledby', 'tour-sperre-t');
+    d.innerHTML='<h2 id="tour-sperre-t">Station 1 geschafft!</h2><p>Ab Station 2 ist die Tour noch nicht freigeschaltet. Das macht ihr in der Party-Übersicht, danach geht es hier weiter.</p>'+
+      '<div class="tour-sperre-knoepfe"><a class="btn primary" href="party.html?thema='+encodeURIComponent(TOUR.id)+'#tour">Zur Party-Übersicht</a><button type="button" class="btn ghost" data-sperre-zu>Zurück</button></div>';
+    d.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-sperre-zu]')) d.close(); });
+    document.body.appendChild(d);
+  }
+  if(d.open) return;
+  if(d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
 function weiter(){
   still(); state.tipp='';
   if(TEST){ testSchluss(); return; }
+  if(state.idx===0 && N>1 && tourZu()){ sperreZeigen(); return; }
   if(state.idx>=N-1 && !state.probe && state.phase!=='end' && window.Konto && Konto.mkMelden) try{ Konto.mkMelden('tour_beendet', {stationen:N}); }catch(e){}   // Marketer: letzte Station geschafft, ohne Generalprobe (UNICORN-350)
   if(state.idx>=N-1){ state.phase='end'; state.step=0; state.bunt=0; signal('ende'); konfetti(160, .5, .3); setTimeout(function(){ konfetti(120, .2, .35); konfetti(120, .8, .35); }, 500); }
   else { state.idx+=1; state.phase='seek'; state.step=0; state.spur=''; naeheIst=0; naeheZiel=0; seekSeit=jetztMs(); verlassen=false; minD=Infinity; hinweis=null; hinweisKlang=false; imRadiusSeit=0; }
@@ -2739,6 +2758,7 @@ function heimAngekommen(){
 }
 function gehZu(n){                      // Sprung aus dem Ablauf-Faden zu einem beliebigen Schritt
   var t=TEXTE[n]; if(!t) return;
+  if(t.i>=1 && tourZu()){ sperreZeigen(); return; }   // UNICORN-436
   tonAn(); still(); ankunftAbbrechen(); trackTaps={}; galN=0; trackMsg=''; naeheIst=0; naeheZiel=0; heimMarke=Infinity;
   state.idx=t.i; state.phase=t.phase; state.step=t.step; state.spur=t.spur||''; seekSeit=jetztMs(); verlassen=false; minD=Infinity; hinweis=null; hinweisKlang=false; imRadiusSeit=0;
   if(t.phase!=='start'){ wachBleiben(); gpsStart(); }
@@ -3743,13 +3763,13 @@ $('btn-einf').addEventListener('click', function(){ if(window.Einfuehrung) Einfu
 // Erster Bildschirm: Die Karte „Zum ersten Mal hier?“ schwebt unten, so ist sie auf Handy und Tablet ohne Scrollen zu sehen (UNICORN-54); zeige() bietet sie an
 
 /* Für den Selbsttest: reine Funktionen */
-window.__zs={signale:function(){ return {da:!!sigRoh.da, zauber:!!sigRoh.zauber, ende:!!sigRoh.ende, farbe:SIG.farbe||'', gespielt:sigGespielt.slice()}; }, boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang(), antippen:antippen() ? antZahl() : -1}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, feier:{an:konfetti, teile:function(){ return konf; }, art:FEIER, bewegung:BEWEGUNG, jetzt:bewegungJetzt, twinkeln:twinkeln, sterne:sterne, raf:function(){ return raf; }}, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
+window.__zs={weiter:function(){ weiter(); }, gehZu:function(n){ gehZu(n); }, texte:function(){ return TEXTE.map(function(t){ return {i:t.i, phase:t.phase}; }); }, signale:function(){ return {da:!!sigRoh.da, zauber:!!sigRoh.zauber, ende:!!sigRoh.ende, farbe:SIG.farbe||'', gespielt:sigGespielt.slice()}; }, boegen:function(){ return arcsFound(); }, erzaehler:function(){ var t=kakaSatz(); return t ? {key:t.key, text:t.text, fig:t.fig} : null; }, erzDigital:erzDigital, clipDa:function(k){ clips[k]={type:'audio/mpeg', buf:new ArrayBuffer(8)}; }, clipsImport:function(o){ var n=clipsImport(o); return [n, Object.keys(o.clips).filter(function(k){ return !!clips[k]; })]; }, fangAnteil:fangAnteil, fangAb:function(v){ FANG_AB=v; }, teamfoto:function(){ return {baustein:!!teamfoto(), offen:teamfotoOffen(), da:!!teamfotoBild(), stand:state.teamfoto||0, neu:!!tfNeu}; }, spiegel:function(){ return {tippen:!!tippSchritt(), fliegen:flugHier(), spuren:!!wegSpuren(), bunt:!!bunt(), urkunde:urkundeDa(), finden:!!findSchritt(), fangen:!!fang(), antippen:antippen() ? antZahl() : -1}; }, zeigen:function(){ render(); }, probeFragen:function(i){ return probeFragen(i); }, probeOrtHtml:function(i){ return probeOrtHtml(i); }, probeOrtOffen:function(i){ return probeOrtOffen(i); }, proto:function(){ return proto; }, heim:function(){ return state.heim; }, fotoRahmenSVG:fotoRahmenSVG, fixAlter:fixAlter, verlassen:function(){ return verlassen; }, tempo:function(k){ return tempo(clips[k]); }, umfaerben:umfaerben, kamera:function(){ return {an:!!kamStrom, bild:kamImBild(), linse:linseAn(), bilder:linseBilder}; }, peilung:peilung, kurs:function(v){ kurs=v; kursVomKompass=true; }, kompass:function(){ return {naehe:naeheIst, ziel:naeheZiel, winkel:winkelIst, da:ankunft, wartet:wartet}; }, pos:pos, jetzt:jetzt, hauptText:hauptText, meter:meter, sollOeffnen:sollOeffnen, waerme:waerme, codeAus:codeAus, codeEin:codeEin, stimmWert:stimmWert, texte:texte, akt:akt, clips:function(){ return Object.keys(clips); }, feier:{an:konfetti, teile:function(){ return konf; }, art:FEIER, bewegung:BEWEGUNG, jetzt:bewegungJetzt, twinkeln:twinkeln, sterne:sterne, raf:function(){ return raf; }}, state:function(){ return state; }, gespielt:function(){ return gespielt; }, gesagt:function(){ return gesagt; }};
 };
 </script>
 
 <script src="einfuehrung.js"></script>
 <script src="party.js"></script>
 <script src="spielart.js"></script>
-<script src="konto.js"></script>
+<script src="konto.js"></script><script src="kauf.js"></script><script>if(window.Kauf && new URLSearchParams(location.search).get('test')!=='1') Kauf.standLaden();   /* Tour (UNICORN-436): Stand merken, damit die Sperre auch ohne Netz gilt */</script>
 <script src="tour-laden.js"></script>
 </body></html>

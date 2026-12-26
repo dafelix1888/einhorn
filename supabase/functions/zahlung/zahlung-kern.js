@@ -113,7 +113,7 @@
     var k;
     try{
       k=await u.kasse({kauf_id:kauf.id, produkt:p.id, betrag:p.betrag, waehrung:p.waehrung||'eur', anbieter_preis:p.anbieter_preis||null,
-        party_id:party.id, checkout_id:b.checkout_id, post:p.id==='paket_post'});
+        party_id:party.id, thema:party.thema||null, checkout_id:b.checkout_id, post:p.id==='paket_post'});
     }catch(err){
       await u.kaufAendern(kauf.id, {status:'abgebrochen'});
       return antwort(503, {fehler:'Kasse gerade nicht erreichbar'});
