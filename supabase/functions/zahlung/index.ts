@@ -32,9 +32,10 @@ const umgebung = {
   anbieterTest: !STRIPE.startsWith('sk_live_'),
   async nutzer(jwt: string) { const { data } = await admin.auth.getUser(jwt); return data?.user?.id || null; },
   async einstellung() { return await eins(admin.from('einstellungen').select('wert, test_konten').eq('name', 'bezahlung').maybeSingle()); },
-  async produkte() { return (await eins(admin.from('produkte').select('id, betrag, waehrung, aktiv'))) || []; },
-  async produkt(id: string) { return await eins(admin.from('produkte').select('id, betrag, waehrung, aktiv, anbieter_preis').eq('id', id).maybeSingle()); },
-  async party(id: string) { return await eins(admin.from('parties').select('id, owner, thema').eq('id', id).maybeSingle()); },
+  async produkte() { return (await eins(admin.from('produkte').select('id, betrag, waehrung, aktiv, themen, ab, enthaelt'))) || []; },
+  async produkt(id: string) { return await eins(admin.from('produkte').select('id, betrag, waehrung, aktiv, anbieter_preis, themen, ab, enthaelt').eq('id', id).maybeSingle()); },
+  // party_erstellt: Feld „erstellt“ aus dem Party-JSON (UNICORN-435, Stichtag der Tour), ohne die ganze Party zu laden
+  async party(id: string) { return await eins(admin.from('parties').select('id, owner, thema, erstellt, party_erstellt:party->>erstellt').eq('id', id).maybeSingle()); },
   async kauf(id: string) { return await eins(admin.from('kaeufe').select('*').eq('id', id).maybeSingle()); },
   async kaufNachBeleg(beleg: string) { return beleg ? await eins(admin.from('kaeufe').select('*').eq('beleg', beleg).maybeSingle()) : null; },
   async kaufBezahlt(party: string, produkt: string) {

@@ -3,7 +3,7 @@
 // tests/zahlung.test.cjs jeden Weg mit nachgestellten Meldungen des Anbieters, ohne Konto beim Anbieter.
 //
 //   POST {aktion:'stand'}                                        → {bezahlung:'aus'} oder {bezahlung:'test'|'an', produkte:[…]}
-//   POST {aktion:'kasse', produkt, party_id, checkout_id, widerruf_ok?}   (angemeldet) → {url}
+//   POST {aktion:'kasse', produkt, party_id, checkout_id, widerruf_ok?}   (angemeldet) → {url} oder {kostenlos:true}
 //   POST {aktion:'download', kauf_id}                            (angemeldet) → {url} (10 Minuten gültig)
 //   POST ?von=stripe  (rohe Meldung, Kopfzeile Stripe-Signature)  → 200 / 400 / 500
 //
@@ -14,7 +14,9 @@
   var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var PRODUKT=/^[a-z0-9_]{1,40}$/;
   var TOLERANZ=300;            // Sekunden, wie alt eine Meldung des Anbieters sein darf
-  var WIDERRUF=['druck_pdf'];  // digitale Inhalte: Häkchen zum Widerruf nötig (§ 356 Abs. 5 BGB)
+  var WIDERRUF=['druck_pdf','tour'];  // digitale Inhalte: Häkchen zum Widerruf nötig (§ 356 Abs. 5 BGB)
+  // Tour je Party (UNICORN-435): gilt nur für die Schatzsuchen in produkte.themen und nur für Partys, die ab dem
+  // Stichtag produkte.ab angelegt wurden. Beides steht nur in der Datenbank, nie im Code.
   var SCHALTER=['aus','test','an'];
 
   function antwort(status, daten){ return {status:status, daten:daten}; }
@@ -50,8 +52,33 @@
     if(w==='test') return !!nutzer && Array.isArray(e.test_konten) && e.test_konten.indexOf(nutzer)>=0;
     return false;
   }
-  function verkaeuflich(p){ return !!p && p.aktiv===true && Number.isInteger(p.betrag) && p.betrag>=299; }
-  function oeffentlich(p){ return {id:p.id, betrag:p.betrag, waehrung:p.waehrung||'eur'}; }
+  function liste(x){ return Array.isArray(x) ? x.filter(function(t){ return typeof t==='string' && t; }) : []; }
+  function verkaeuflich(p){
+    if(!p || p.aktiv!==true || !Number.isInteger(p.betrag) || p.betrag<299) return false;
+    return p.id!=='tour' || liste(p.themen).length>0;   // Tour ohne Schatzsuchen: nie verkaufen
+  }
+  function oeffentlich(p){
+    var o={id:p.id, betrag:p.betrag, waehrung:p.waehrung||'eur'};
+    if(liste(p.themen).length) o.themen=liste(p.themen);
+    if(p.ab) o.ab=String(p.ab).slice(0,10);
+    if(liste(p.enthaelt).length) o.enthaelt=liste(p.enthaelt);
+    return o;
+  }
+  // Frühestes Anlegedatum einer Party: Spalte parties.erstellt oder Feld party.erstellt (vom Gerät), das frühere zählt.
+  function angelegt(party){
+    var z=[party.erstellt, party.party_erstellt].map(function(x){ return x ? Date.parse(x) : NaN; }).filter(isFinite);
+    return z.length ? Math.min.apply(null, z) : NaN;
+  }
+  // true = diese Party bekommt das Produkt ohne Kauf (andere Schatzsuche oder vor dem Stichtag angelegt)
+  function kostenlos(p, party){
+    var th=liste(p.themen);
+    if(th.length && th.indexOf(party.thema)<0) return true;
+    if(p.ab){ var ab=Date.parse(String(p.ab).slice(0,10)+'T00:00:00+01:00'), an=angelegt(party);
+      if(isFinite(ab) && (!isFinite(an) || an<ab)) return true; }
+    return false;
+  }
+  // Name des Produkts für Marketer (docs/integration.md im Repo Marketer, „Käufe“): die Tour als abenteuer:<thema>
+  function markName(kauf){ return kauf.produkt==='tour' ? 'abenteuer:'+(kauf.thema||'unbekannt') : kauf.produkt; }
 
   async function stand(u, nutzer){
     var e=await u.einstellung();
@@ -68,11 +95,16 @@
     if(!darfKaufen(e, nutzer)) return antwort(403, {fehler:'Kauf ist noch nicht offen'});
     var p=await u.produkt(b.produkt);
     if(!verkaeuflich(p)) return antwort(403, {fehler:'Kauf ist noch nicht offen'});
-    if(WIDERRUF.indexOf(p.id)>=0 && b.widerruf_ok!==true) return antwort(400, {fehler:'Bitte das Häkchen zum Widerruf setzen'});
     var party=await u.party(b.party_id);
     if(!party || party.owner!==nutzer) return antwort(404, {fehler:'Party nicht gefunden'});
+    if(kostenlos(p, party)) return antwort(200, {kostenlos:true});
+    if(WIDERRUF.indexOf(p.id)>=0 && b.widerruf_ok!==true) return antwort(400, {fehler:'Bitte das Häkchen zum Widerruf setzen'});
     var alt=await u.kaufBezahlt(party.id, p.id);
     if(alt) return antwort(409, {fehler:'Schon gekauft', kauf_id:alt.id});
+    if(p.id!=='tour'){   // Druckmappe schon in der gekauften Tour enthalten? (Entscheidung offen in STRAT-8, beides geht)
+      var t=await u.produkt('tour'), tk=t && liste(t.enthaelt).indexOf(p.id)>=0 ? await u.kaufBezahlt(party.id, 'tour') : null;
+      if(tk) return antwort(409, {fehler:'Schon in der Tour enthalten', kauf_id:tk.id});
+    }
     var kauf=await u.kaufAnlegen({
       party_id:party.id, owner:nutzer, produkt:p.id, thema:party.thema||null,
       betrag:p.betrag, waehrung:p.waehrung||'eur', anbieter:'stripe', checkout_id:b.checkout_id,
@@ -97,7 +129,10 @@
     var kauf=await u.kauf(b.kauf_id);
     if(!kauf || kauf.owner!==nutzer) return antwort(404, {fehler:'Kauf nicht gefunden'});
     if(kauf.status!=='bezahlt') return antwort(403, {fehler:'Nicht freigeschaltet'});
-    if(kauf.produkt!=='druck_pdf') return antwort(400, {fehler:'Kein Download'});
+    if(kauf.produkt!=='druck_pdf'){
+      var t=kauf.produkt==='tour' ? await u.produkt('tour') : null;
+      if(!t || liste(t.enthaelt).indexOf('druck_pdf')<0) return antwort(400, {fehler:'Kein Download'});
+    }
     var url=await u.download((kauf.thema||'einhorn')+'.pdf');
     return url ? antwort(200, {url:url}) : antwort(404, {fehler:'Datei noch nicht da'});
   }
@@ -124,7 +159,7 @@
       if(anderer && anderer.id!==kauf.id) return antwort(200, {ok:true, doppelt:true});
       var test=ev.livemode!==true;
       var betrag=Number.isInteger(o.amount_total) ? o.amount_total : kauf.betrag;
-      if(!test && !(await melden(u, 'purchase', {produkt:kauf.produkt, betrag:betrag, waehrung:String(kauf.waehrung||'eur').toUpperCase(),
+      if(!test && !(await melden(u, 'purchase', {produkt:markName(kauf), betrag:betrag, waehrung:String(kauf.waehrung||'eur').toUpperCase(),
         anbieter:kauf.anbieter||'stripe', checkout_id:kauf.checkout_id, beleg:beleg})))
         return antwort(500, {fehler:'Marketer nicht erreichbar'});
       await u.kaufAendern(kauf.id, {status:'bezahlt', beleg:beleg, sitzung:o.id||kauf.sitzung||null, bezahlt:new Date(jetzt).toISOString(), testmodus:test});
@@ -142,7 +177,7 @@
       var r=o.refunds && o.refunds.data && o.refunds.data[0];
       var rbeleg=String((r && r.id) || o.id || '');
       var rbetrag=Number.isInteger(o.amount_refunded) ? o.amount_refunded : k3.betrag;
-      if(!k3.testmodus && ev.livemode===true && !(await melden(u, 'refund', {produkt:k3.produkt, betrag:rbetrag, waehrung:String(k3.waehrung||'eur').toUpperCase(),
+      if(!k3.testmodus && ev.livemode===true && !(await melden(u, 'refund', {produkt:markName(k3), betrag:rbetrag, waehrung:String(k3.waehrung||'eur').toUpperCase(),
         anbieter:k3.anbieter||'stripe', checkout_id:k3.checkout_id, beleg:rbeleg})))
         return antwort(500, {fehler:'Marketer nicht erreichbar'});
       await u.kaufAendern(k3.id, {status:'erstattet', erstattet:new Date(jetzt).toISOString()});
