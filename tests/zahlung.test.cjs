@@ -9,15 +9,21 @@ const idx=fs.readFileSync(path.join(wurzel,'supabase/functions/zahlung/index.ts'
 const kern=fs.readFileSync(path.join(wurzel,'supabase/functions/zahlung/zahlung-kern.js'),'utf8');
 const uuid=()=>crypto.randomUUID();
 const GEHEIM='whsec_nur_fuer_den_test';
-const ELTERN=uuid(), FREMD=uuid(), FELIX=uuid(), PARTY=uuid(), FREMDE_PARTY=uuid();
+const ELTERN=uuid(), FREMD=uuid(), FELIX=uuid(), PARTY=uuid(), FREMDE_PARTY=uuid(), EINHORN=uuid(), WICHTEL=uuid(), ALT=uuid();
 
 // Nachgebaute Umgebung: Datenbank im Speicher, Kasse und Marketer zeichnen nur auf
 function welt(o={}){
   const db={
     einstellung:{wert:o.schalter||'aus', test_konten:o.test_konten||[]},
     produkte:{druck_pdf:{id:'druck_pdf', betrag:o.betrag===undefined?990:o.betrag, waehrung:'eur', aktiv:o.aktiv!==false},
-              paket_post:{id:'paket_post', betrag:null, waehrung:'eur', aktiv:false}},
-    parties:{[PARTY]:{id:PARTY, owner:ELTERN, thema:'piraten'}, [FREMDE_PARTY]:{id:FREMDE_PARTY, owner:FREMD, thema:'einhorn'}},
+              paket_post:{id:'paket_post', betrag:null, waehrung:'eur', aktiv:false},
+              tour:{id:'tour', betrag:o.tourBetrag===undefined?null:o.tourBetrag, waehrung:'eur', aktiv:!!o.tourAktiv,
+                themen:o.themen===undefined?['piraten','dino','ritter']:o.themen, ab:o.ab===undefined?'2027-03-01':o.ab, enthaelt:o.enthaelt||[]}},
+    parties:{[PARTY]:{id:PARTY, owner:ELTERN, thema:'piraten', erstellt:'2027-03-02T09:00:00Z', party_erstellt:'2027-03-02T08:00:00.000Z'},
+             [FREMDE_PARTY]:{id:FREMDE_PARTY, owner:FREMD, thema:'einhorn', erstellt:'2027-03-02T09:00:00Z'},
+             [EINHORN]:{id:EINHORN, owner:ELTERN, thema:'einhorn', erstellt:'2027-03-02T09:00:00Z'},
+             [WICHTEL]:{id:WICHTEL, owner:ELTERN, thema:'wichtel', erstellt:'2027-03-02T09:00:00Z'},
+             [ALT]:{id:ALT, owner:ELTERN, thema:'dino', erstellt:'2027-03-05T09:00:00Z', party_erstellt:'2027-02-20T18:00:00.000Z'}},
     kaeufe:{},
   };
   const log={kasse:[], track:[], fehler:[]};
@@ -167,6 +173,62 @@ const kaufe=(u, body={}, jwt='eltern')=>K.bearbeiten(anfrage({aktion:'kasse', pr
   ok(a.status===503 && Object.values(w.db.kaeufe)[0].status==='abgebrochen', 'Kasse nicht erreichbar: 503, Kauf abgebrochen');
   w=welt({schalter:'an', betrag:null});
   ok((await kaufe(w.u)).status===403, 'Produkt ohne Betrag: 403 (Preis erst nach STRAT-8)');
+
+  // Tour je Party (UNICORN-435): nur Piraten, Dino, Ritter, nur Partys ab dem Stichtag, Betrag nur aus produkte
+  ok(/alter table public\.produkte add column if not exists themen text\[\]/.test(sql) && /add column if not exists ab date/.test(sql) && /add column if not exists enthaelt text\[\]/.test(sql), 'SQL: produkte mit themen, ab, enthaelt');
+  ok(/insert into public\.produkte \(id\) values \('tour'\) on conflict do nothing/.test(sql) && !/update public\.produkte set[^;]*(betrag|aktiv)/.test(sql), 'SQL: tour ohne Betrag, nicht aktiv');
+  ok(/array\['piraten','dino','ritter'\]/.test(sql) && !/piraten|dino|ritter/.test(kern) && !/20\d\d-\d\d-\d\d/.test(kern+idx), 'Schatzsuchen und Stichtag nur in der Datenbank, nicht im Code');
+  ok(/party_erstellt:party->>erstellt/.test(idx) && /themen, ab, enthaelt/.test(idx), 'Function: liest Stichtag, Schatzsuchen und party.erstellt');
+  const tour=(u, body={}, jwt='eltern')=>kaufe(u, {produkt:'tour', ...body}, jwt);
+  w=welt({schalter:'an'});
+  ok(JSON.stringify((await K.bearbeiten(anfrage({aktion:'stand'}), welt().u)).daten)==='{"bezahlung":"aus"}', 'Tour, Schalter aus: stand weiter nur {"bezahlung":"aus"}');
+  ok((await tour(w.u)).status===403 && w.log.kasse.length===0, 'Tour ohne Betrag und nicht aktiv: 403');
+  a=await K.bearbeiten(anfrage({aktion:'stand'}, 'eltern'), w.u);
+  ok(!a.daten.produkte.some(p=>p.id==='tour'), 'Tour ohne Betrag: nicht im stand');
+  w=welt({schalter:'test', test_konten:[ELTERN], tourBetrag:1990, tourAktiv:true});
+  a=await K.bearbeiten(anfrage({aktion:'stand'}, 'eltern'), w.u);
+  const st=a.daten.produkte.find(p=>p.id==='tour');
+  ok(st && st.betrag===1990 && st.themen.join()==='piraten,dino,ritter' && st.ab==='2027-03-01' && !st.enthaelt, 'stand bei test: Tour mit Betrag, Schatzsuchen und Stichtag');
+  for(const [id,name] of [[EINHORN,'Einhorn'],[WICHTEL,'Wichtel'],[ALT,'Dino, vor dem Stichtag angelegt (party.erstellt früher)']]){
+    a=await tour(w.u, {party_id:id});
+    ok(a.status===200 && a.daten.kostenlos===true && !a.daten.url, 'Tour '+name+': kostenlos, keine Kasse');
+  }
+  ok(w.log.kasse.length===0 && Object.keys(w.db.kaeufe).length===0, 'Tour kostenlos: nie eine Zahlung eröffnet, kein Kauf angelegt');
+  { const w2=welt({schalter:'an', tourBetrag:1990, tourAktiv:true, ab:'2027-03-10'});
+    ok((await tour(w2.u)).daten.kostenlos===true && w2.log.kasse.length===0, 'Tour: Party vor anderem Stichtag aus der Datenbank kostenlos');
+    const w3=welt({schalter:'an', tourBetrag:1990, tourAktiv:true, themen:[]});
+    ok((await tour(w3.u)).status===403 && w3.log.kasse.length===0, 'Tour ohne Schatzsuchen in der Datenbank: 403, nie verkaufen'); }
+  ok((await tour(w.u, {widerruf_ok:false})).status===400, 'Tour ohne Häkchen zum Widerruf: 400');
+  ok((await tour(w.u, {party_id:FREMDE_PARTY})).status===404, 'Tour fremde Party: 404');
+  a=await tour(w.u, {betrag:1});
+  const kt=Object.values(w.db.kaeufe)[0];
+  ok(a.status===200 && a.daten.url && kt.produkt==='tour' && kt.betrag===1990 && kt.thema==='piraten', 'Tour Piraten ab Stichtag: Kasse mit Betrag aus produkte');
+  a=await meldung(w.u, bezahlt(kt, {pi:'pi_t'}));
+  ok(a.status===200 && kt.status==='bezahlt' && w.log.track.length===0, 'Tour bezahlt (Testmodus): frei, nichts an Marketer');
+  ok((await meldung(w.u, bezahlt(kt, {pi:'pi_t'}))).daten.doppelt===true, 'Tour doppelte Meldung: nichts doppelt');
+  ok((await tour(w.u)).status===409, 'Tour schon gekauft: 409');
+  ok((await kaufe(w.u)).status===200, 'Druckmappe nicht in der Tour enthalten: weiter einzeln kaufbar');
+  ok((await K.bearbeiten(anfrage({aktion:'download', kauf_id:kt.id}, 'eltern'), w.u)).status===400, 'Tour ohne Druckmappe: kein Download');
+  a=await meldung(w.u, erstattet('pi_t'));
+  ok(a.status===200 && kt.status==='erstattet', 'Tour erstattet');
+  ok(!(await w.u.kaufBezahlt(PARTY,'tour')) && (await tour(w.u)).status===200, 'Nach Erstattung: Tour wieder gesperrt (neuer Kauf nötig)');
+
+  // Druckmappe in der Tour enthalten (STRAT-8 offen): Download geht, einzeln kaufen nicht
+  w=welt({schalter:'an', tourBetrag:1990, tourAktiv:true, enthaelt:['druck_pdf']});
+  await tour(w.u); const ke=Object.values(w.db.kaeufe)[0];
+  await meldung(w.u, bezahlt(ke, {pi:'pi_e'}));
+  a=await K.bearbeiten(anfrage({aktion:'download', kauf_id:ke.id}, 'eltern'), w.u);
+  ok(a.status===200 && /piraten\.pdf/.test(a.daten.url), 'Tour mit Druckmappe: Download der Schatzsuche');
+  a=await kaufe(w.u);
+  ok(a.status===409 && a.daten.kauf_id===ke.id, 'Tour mit Druckmappe: Druckmappe nicht noch einmal verkauft');
+
+  // Echter Kauf der Tour: Marketer bekommt abenteuer:<thema>
+  w=welt({schalter:'an', anbieterTest:false, tourBetrag:1990, tourAktiv:true});
+  await tour(w.u); const kl=Object.values(w.db.kaeufe)[0];
+  await meldung(w.u, bezahlt(kl, {live:true, pi:'pi_l'}));
+  ok(w.log.track[0] && w.log.track[0].name==='purchase' && w.log.track[0].p.produkt==='abenteuer:piraten' && w.log.track[0].p.betrag===1990, 'Tour echt: purchase mit produkt abenteuer:piraten');
+  await meldung(w.u, erstattet('pi_l', {live:true}));
+  ok(w.log.track[1] && w.log.track[1].name==='refund' && w.log.track[1].p.produkt==='abenteuer:piraten', 'Tour echt erstattet: refund mit abenteuer:piraten');
 
   console.log(fehler ? '\n'+fehler+' Fehler' : '\nAlles grün');
   process.exit(fehler?1:0);

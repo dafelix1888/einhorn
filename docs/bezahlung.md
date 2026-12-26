@@ -5,7 +5,8 @@ Stand 23. Dezember 2026. Grundlage: Konzept vom 9. November und Entscheidungen v
 [STRAT-8](https://fepu.atlassian.net/browse/STRAT-8), Messung in
 [MAR-61](https://fepu.atlassian.net/browse/MAR-61) und `docs/integration.md` im Repo Marketer, Abschnitt „Käufe“.
 
-Ziel: gebaut und mit Probe-Käufen geprüft bis **15.3.2027**, live am **1.4.2027**. Bis dahin ist der Schalter aus,
+Ziel: gebaut bis **31.1.2027**, mit Probe-Käufen geprüft bis **15.2.2027**, Verkauf ab **1.3.2027** (Felix, 25.12., STRAT-8,
+UNICORN-435). Bis dahin ist der Schalter aus,
 Familien sehen nichts.
 
 ## 1. Was verkauft wird
@@ -14,12 +15,20 @@ Familien sehen nichts.
 |---|---|---|---|---|
 | `druck_pdf` | fertig gesetztes Druckpaket als PDF (Bilder, Rätsel, Schilder, Urkunde, Skizze der eigenen Route) | Download der PDF-Datei | eine Party | sofort, digital |
 | `paket_post` | dasselbe gedruckt und als Paket per Post | Bestellung an die Druckerei (HPM-10) | eine Party | Post, Lieferadresse beim Anbieter |
+| `tour` | die Tour einer Schatzsuche (UNICORN-435) | die Party in der App (Sperre in der App, UNICORN-436) | eine Party, nur Schatzsuchen in `produkte.themen` (Piraten, Dino, Ritter), nur Partys ab dem Stichtag `produkte.ab` (1.3.2027) | sofort, digital |
 
-- **Kostenlos bleibt:** die ganze Tour, „Funkel kennt …“ (Name des Kindes), „Schatzsuche auf Papier“ und
+- **Kostenlos bleibt:** die ganze Tour beim Einhorn (und Wichtel), bei allen Schatzsuchen die Partys, die vor dem
+  Stichtag angelegt wurden (früheres Datum aus `parties.erstellt` und `party.erstellt`), „Funkel kennt …“ (Name des Kindes), „Schatzsuche auf Papier“ und
   „Basteln und drucken“ zum Selbstdrucken (`app/papier.html`, `app/druck.html`). Das Druckpaket ist nur der bequeme Weg
   daneben, nichts wird hinter die Schranke gezogen.
-- **Einhorn und Wichtel** bleiben „Kostenlos“ (Felix, 23.12.). Ob Piraten, Dino und Ritter später für die Tour etwas
-  kosten, entscheidet STRAT-8; dieser Bauplan verkauft zum Start nur die beiden Produkte oben, in allen Schatzsuchen.
+- **Einhorn und Wichtel** bleiben „Kostenlos“ (Felix, 23.12.). Piraten, Dino und Ritter kosten ab dem Stichtag für die
+  Tour etwas (Felix, 24. und 25.12., STRAT-8). Betrag, Schatzsuchen und Stichtag stehen nur in `produkte` (`betrag`,
+  `themen`, `ab`), nie im Code. Für eine Party, die nicht dazugehört, antwortet `kasse` mit `{kostenlos:true}` und
+  eröffnet keine Zahlung. `stand` nennt bei `test` und `an` Betrag, `themen` und `ab` der Tour.
+- **Druckmappe in der Tour?** Entscheidet Felix bis 15.2. in STRAT-8. Beides geht ohne Code: `produkte.enthaelt` der
+  Tour leer = Druckmappe einzeln; `{druck_pdf}` = mit der Tour freigeschaltet (Download geht, einzeln kaufen nicht).
+- **An Marketer** geht die Tour als `produkt = abenteuer:<thema>` (z. B. `abenteuer:piraten`), die Druckmappe als
+  `druck_pdf`. Nach einer Erstattung ist die Tour wieder gesperrt.
 - **Wort auf der Seite:** „Druckpaket“ steht in der Wortliste heute in der Spalte „Nicht“ (für die kostenlose Seite
   „Schatzsuche auf Papier“). Vor dem Sichtbarmachen braucht das Kaufprodukt ein eigenes Wort in der Wortliste und in
   HPM-2; bis dahin heißt es nur im Code `druck_pdf`.
