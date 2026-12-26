@@ -33,7 +33,9 @@
     '  .mn-punkt span{max-width:100%;overflow:hidden;text-overflow:ellipsis}\n'+
     '  .mn-punkt[aria-current=page]{background:none;color:var(--text)}\n'+
     '  .mn-luft,.mn-recht{display:none}\n'+
-    '}\n'+
+    '}',
+  'menue-4':
+    '/* Ab hier nur die Übersicht (index.html), nicht die Seite „Einstellungen“ (UNICORN-445) */\n'+
     '/* Filter-Knöpfe (Start, Alle Abenteuer) */\n'+
     '.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 8px 14px}\n'+
     '.chip{border:0;background:var(--karte);border-radius:999px;padding:7px 14px;font-size:.92rem;min-height:44px}\n'+
@@ -55,6 +57,22 @@
     '.seite-m .chips{margin:0 0 18px}\n'+
     '@media (max-width:520px){ .seite-m{padding:16px} }'
 });
+// Das Menü selbst (UNICORN-445): eine Quelle für die Übersicht (app/index.html) und die Seite „Einstellungen“.
+// Aufruf direkt hinter <nav class="menue" data-menue></nav>: UebMenue.fuellen(). Außerhalb der Übersicht führen die Punkte zu ihr.
+window.UebMenue={
+  html:function(){
+    var hier=/\/einstellungen\.html$/.test(location.pathname), v=hier ? './' : '';
+    return [
+      '<a class="mn-punkt" data-m="start" href="'+v+'#/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg><span>Start</span></a>',
+      '<a class="mn-punkt" data-m="alle" href="'+v+'#/alle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Alle Abenteuer</span></a>',
+      '<a class="mn-punkt" data-m="meine" href="'+v+'#/meine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Meine Abenteuer</span></a>',
+      '<span class="mn-luft"></span>',
+      '<a class="mn-punkt" data-m="einstellungen" href="einstellungen.html"'+(hier ? ' aria-current="page"' : '')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Einstellungen</span></a>',
+      '<p class="mn-recht"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>'
+    ].join('');
+  },
+  fuellen:function(){ var n=document.querySelector('nav.menue[data-menue]'); if(n && !n.firstChild) n.innerHTML=UebMenue.html(); }
+};
 (window.UebTeile=window.UebTeile||[]).push(function(U){
   'use strict';
   var $=U['$'], esc=U.esc, kachel=U.kachel, passt=U.passt, leerHtml=U.leerHtml, verfuegbar=U.verfuegbar;
