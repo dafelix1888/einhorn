@@ -150,19 +150,19 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   ok(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && !ohne.filter(m=>/kopf|Kopf/.test(m)).length, 'ohne konto.js: Knopf weg, kein Fehler aus der Kopfzeile');
 
   // Landingpages (MAR-152, HPM-2 G5, UNICORN-364): angemeldet der Buchstabe im Kreis (Klasse „an“), abgemeldet wie bisher; 44 × 44, nichts ragt bei 390 px heraus
-  const LANDING=[['einhorn','/app/landing.html','Meine Party'],['piraten','/piraten/','Meine Party'],['dino','/dino/','Meine Party'],['ritter','/ritter/','Meine Party'],['wichtel','/wichtel/','Meine Wichtel']];
+  const LANDING=[['einhorn','/einhorn/','Meine Party','Anmelden'],['piraten','/piraten/','Meine Party','Anmelden'],['dino','/dino/','Meine Party','Anmelden'],['ritter','/ritter/','Meine Party','Anmelden'],['wichtel','/wichtel/','Meine Wichtel','Meine Wichtel']];
   const konto={access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'};
   for(const angemeldet of [false, true]){
     const cl=await b.newContext({viewport:{width:390,height:844}});
     if(angemeldet) await cl.addInitScript(k=>{ try{ localStorage.setItem('sj.konto', k); }catch(e){} }, JSON.stringify(konto));
     await cl.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
     const lp=await cl.newPage(); lp.on('pageerror', e=>fehler.push('Landingpage '+lp.url()+': '+e.message));
-    for(const [t, url, wort] of LANDING){
+    for(const [t, url, wort, fremd] of LANDING){
       await lp.goto(B+url, {waitUntil:'domcontentloaded'}); await lp.waitForSelector('.kopfzeile .kopf-konto'); await lp.waitForTimeout(200);
       const r=await lp.evaluate(()=>{ const k=document.querySelector('.kopfzeile .kopf-konto'), g=k.getBoundingClientRect();
         return {t:k.textContent.trim(), an:k.classList.contains('an'), l:k.getAttribute('aria-label'), w:Math.round(g.width), h:Math.round(g.height), rechts:g.right, breite:document.documentElement.scrollWidth}; });
       if(angemeldet) ok(r.t==='E' && r.an && r.l===wort && r.w===44 && r.h===44, 'Landingpage '+t+' angemeldet: Buchstabe „'+r.t+'“, Klasse an, '+r.w+' × '+r.h+', „'+r.l+'“');
-      else ok(r.t===wort && !r.an && r.h>=44, 'Landingpage '+t+' abgemeldet: „'+r.t+'“ wie bisher ('+r.w+' × '+r.h+')');
+      else ok(r.t===fremd && !r.an && r.h>=44, 'Landingpage '+t+' abgemeldet: „'+r.t+'“ ('+r.w+' × '+r.h+')');
       ok(r.rechts<=390 && r.breite<=390, 'Landingpage '+t+(angemeldet?' angemeldet':' abgemeldet')+': nichts ragt heraus (Seitenbreite '+r.breite+')');
     }
     await cl.close();

@@ -36,11 +36,11 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await p.goto(S+'/app/vorausgeher.html?thema=einhorn'); await p.waitForTimeout(800);
   ok(/Jonas’ Party/.test(await p.locator('body').innerText()), 'Vorausgeher-Kopf: „Jonas’ Party“');
 
-  // 104 + 107: Startklar ohne „iPad“, mit „Party gesichert“, wenn ein Konto möglich ist
+  // 104 + 107: Startklar ohne „iPad“; Anmelden ist zum Spielen freiwillig, also kein Punkt „Party gesichert“ (UNICORN-447)
   await party();
   await p.goto(S+'/app/bereit.html?thema=einhorn'); await p.waitForSelector('.check');
   const be=await p.locator('body').innerText();
-  ok(!/iPad/.test(be) && /Apple:/.test(be), 'Startklar: „Apple“ statt „iPad“');
+  ok(!/iPad/.test(be) && /Apple:/.test(await p.locator('#selbst').textContent()), 'Startklar: „Apple“ statt „iPad“');
   ok(!/Party gesichert/.test(be), 'Startklar ohne Konto-Dienst: kein Punkt „Party gesichert“');
   const k=await b.newContext({viewport:{width:393,height:852}});
   await k.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co',key:'anon'}; });
@@ -48,11 +48,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   const q=await k.newPage(); q.on('pageerror', e=>pf.push(e.message));
   await q.goto(S+'/app/'); await q.evaluate(()=>{ localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:'2030-06-01',start:'15:00',kinder:6,helfer:2,ort:'draussen',erledigt:{},einkauf:{}})); });
   await q.goto(S+'/app/bereit.html?thema=einhorn'); await q.waitForSelector('.check');
-  ok(/Party gesichert/.test(await q.locator('#liste').innerText()) && await q.locator('#sichern').isVisible(), 'Startklar mit Konto-Dienst: „Party gesichert“ mit „Jetzt sichern“');
-  await q.click('#sichern'); ok(await q.locator('dialog.konto-dlg #kd-mail').isVisible(), '„Jetzt sichern“ öffnet die Anmeldung');
-  await q.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({access_token:'a',refresh_token:'r',ablauf:Date.now()+3e6,email:'x@example.org'})));
-  await q.reload(); await q.waitForSelector('.check');
-  ok(/Party gesichert/.test(await q.locator('#liste').innerText()) && await q.locator('#sichern').count()===0, 'Angemeldet: „Party gesichert“ ist grün');
+  ok(!/gesichert|anmelden/i.test(await q.locator('main').innerText()) && await q.locator('#sichern').count()===0, 'Startklar mit Konto-Dienst, nicht angemeldet: niemand muss sich anmelden');
 
   // 118: Entwickler-Teile nur mit ?entwickler=1
   await party();

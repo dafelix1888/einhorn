@@ -61,8 +61,9 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST.map((s,i
 
   // 106: Nicht stören
   await setze(PARTY, PLAN);
-  await p.goto(S+'/app/bereit.html?thema=einhorn'); await p.waitForSelector('#stoeren');
-  await p.click('#stoeren'); ok(/Nicht stören ist an/.test(await p.locator('#liste').innerText()) && await p.locator('#stoeren').count()===0, 'Startklar: „Nicht stören ist an“ zum Bestätigen');
+  await p.goto(S+'/app/bereit.html?thema=einhorn'); await p.waitForSelector('#alles:visible');
+  ok(/Nicht stören ist an/.test(await p.locator('#selbst').innerText()), 'Startklar: „Nicht stören“ steht bei „Kurz selbst prüfen“');
+  await p.click('#alles'); ok(await p.locator('#alles').isHidden() && await p.locator('#selbst-punkt.ok').count()===1, 'Startklar: ein Knopf „Alles erledigt“ für alles, was nur ihr seht (UNICORN-447)');
 
   // 86: Versteck im Planer
   await p.goto(S+'/app/planer.html?thema=einhorn'); await p.waitForTimeout(1200);

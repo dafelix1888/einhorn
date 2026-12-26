@@ -1,12 +1,13 @@
 // Lädt das Thema (tour.json) und den Tourplan aus dem Planer, dann startet das Spiel.
 //   spiel.html?thema=einhorn            Plan aus diesem Gerät (vom Planer gespeichert)
 //   spiel.html?thema=einhorn&plan=…     Plan als geteilter Link, wird auf dem Gerät gespeichert
+//   spiel.html?thema=einhorn&test=1     Station 1 ausprobieren: ohne Plan, Party, GPS, Kamera, nichts wird gespeichert (UNICORN-447)
 (function(){
   'use strict';
   var q=new URLSearchParams(location.search);
   var thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
-  var PLAN_KEY='sj.plan.'+thema, weiterZu='';
-  if(window.Konto && Konto.einloesen(thema)) return;      // ?k=… (geschützter Link): erst holen, dann neu laden
+  var PLAN_KEY='sj.plan.'+thema, weiterZu='', TEST=q.get('test')==='1';
+  if(!TEST && window.Konto && Konto.einloesen(thema)) return;      // ?k=… (geschützter Link): erst holen, dann neu laden
 
   function planAusCode(code){                // base64url → JSON (siehe planer.js: planCode)
     var b=code.replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4) b+='=';
@@ -14,7 +15,7 @@
     return JSON.parse(new TextDecoder().decode(a));
   }
   function planLesen(){
-    var p=null;
+    var p=null; if(TEST) return p;
     if(q.get('plan')){
       try{
         p=planAusCode(q.get('plan'));
@@ -32,7 +33,8 @@
 
   function anwenden(tour, plan, config){
     var tp={stand:'', punkteCode:null, variante:null, erz:null, erzStand:'', liveUrl:config.liveUrl||''};
-    if(window.Party && Party.materialFest){ var pa=Party.lesen(thema); tp.material=Party.spielMaterial ? Party.spielMaterial(pa, tour) : Party.material(pa, tour); tp.matFest=Party.materialFest(pa, tour); }   // Material-Variante (UNICORN-272): feste Texte der Variante
+    if(TEST) testVorbereiten(tour, tp);
+    if(window.Party && Party.materialFest){ var pa=TEST ? tp.testParty : Party.lesen(thema); tp.material=Party.spielMaterial ? Party.spielMaterial(pa, tour) : Party.material(pa, tour); tp.matFest=Party.materialFest(pa, tour); }   // Material-Variante (UNICORN-272): feste Texte der Variante
     var kinder=(plan && plan.kinder) || tour.kinder.standard;
     function liste(l){ return l.map(function(g){ return {t:g.t, items:g.items.map(function(x){ return fuellen(x,{kinder:kinder}); })}; }); }
     tour.vorbereitung.gemeinsam=liste(tour.vorbereitung.gemeinsam);
@@ -55,6 +57,13 @@
       if(code.some(Boolean)) tp.punkteCode=JSON.stringify(code);
     }
     return tp;
+  }
+  // Ausprobieren: „Ganz digital“, damit niemand etwas in der Hand haben muss. Das Team-Foto fällt weg, sonst fragt der Browser nach der Kamera.
+  function testVorbereiten(tour, tp){
+    tp.test=true; tp.testParty={format:1, thema:thema, material:'digital', ort:'draussen', ausdrucke:true, kinder:tour.kinder.standard, erledigt:{}, einkauf:{}};
+    var d=tour.stationen[0].digital; if(!d || !d.teamfoto) return;
+    var t=String(d.task||''), i=t.indexOf('„'+d.teamfoto.go+'“'); delete d.teamfoto;
+    if(i>=0){ var von=t.lastIndexOf('. ', i)+2, bis=t.indexOf('. ', i); d.task=t.slice(0, von<2 ? 0 : von)+(bis<0 ? '' : t.slice(bis+2)); }   // den Satz zum Team-Foto auch
   }
   function fehler(e){                          // ein Satz ohne Fachwort und „Noch einmal versuchen“, rohe Meldung nur an fehler.js (UNICORN-182)
     var m=String(e && (e.message||e) || ''), weg=navigator.onLine===false || /Failed to fetch|NetworkError|Load failed/i.test(m);

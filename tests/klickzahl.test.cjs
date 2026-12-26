@@ -1,10 +1,10 @@
-// Kurzer Weg (UNICORN-446, Felix, 25. Dezember): von der Startseite bis zum Start der Tour höchstens 10 Tipps, in jeder Schatzsuche gleich.
+// Kurzer Weg (UNICORN-446, UNICORN-447, Felix, 25. und 26. Dezember): von der Startseite bis zum Start der Tour höchstens 8 Tipps, in jeder Schatzsuche gleich.
 // Spielt den Weg eines neuen Besuchers am Handy ganz durch (Karte und Konto nachgestellt) und zählt jeden Tipp mit.
 // Dazu die Bausteine: Planer plant beim Tipp auf die Adresse, Party auf einer Seite, Partytag zuerst „starten“,
-// Tablet-Link zuerst „Startklar“, „Anmelden“ öffnet gleich das Fenster, nach dem Code startet die Tour von selbst.
+// Tablet-Link zuerst „Startklar“, „Anmelden“ öffnet gleich das Fenster, die Tour startet ohne Anmeldung.
 const fs=require('fs'), path=require('path');
 const { chromium }=require('playwright');
-const W=''+(process.env.BASIS||'http://localhost:8765')+'/', B=W+'app/', S='https://test.supabase.co', HOECHSTENS=10;
+const W=''+(process.env.BASIS||'http://localhost:8765')+'/', B=W+'app/', S='https://test.supabase.co', HOECHSTENS=8;
 const R=path.join(__dirname,'..'), jl=f=>JSON.parse(fs.readFileSync(path.join(R,f),'utf8'));
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 const iso=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv', {timeZone:'Europe/Berlin'});   // JJJJ-MM-TT, wie der Browser unten
@@ -45,7 +45,7 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
   const themen=jl('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar' && t.tour && fs.existsSync(path.join(R,t.id,'index.html'))).map(t=>t.id), zahlen={};
   ok(['einhorn','piraten','dino','ritter'].every(t=>themen.includes(t)), 'Geprüft werden alle Schatzsuchen: '+themen.join(', '));
 
-  // 1. Der ganze Weg: Startseite → Schatzsuche → Route → Party → Spiel → Code → Tour läuft
+  // 1. Der ganze Weg: Startseite → Schatzsuche → Route → Party → Spiel → Tour läuft, ohne Konto
   await Promise.all(themen.map(async th=>{
     const p=await geraet(), T=jl('app/themen/'+th+'/tour.json'); let n=0; const weg=[];
     const tipp=async(sel,was)=>{ const l=p.locator(sel).first(); await l.waitFor({state:'visible', timeout:15000}); await l.click(); n++; weg.push(was); await p.waitForTimeout(250); };
@@ -64,9 +64,8 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
       ok((await p.innerText('#heute-start'))===start+' starten' && await p.evaluate(()=>document.getElementById('heute-start').getBoundingClientRect().bottom<innerHeight), th+': Partytag, „'+start+' starten“ steht oben, auch wenn noch etwas offen ist');
       await tipp('#heute-start', start+' starten'); await p.waitForURL('**/spiel.html**'); await p.waitForFunction(()=>window.__zs && document.getElementById('btn-main') && !document.getElementById('btn-main').hidden);
       await tipp('#btn-main', start+' aufwecken');
-      await p.fill('#kd-mail','eltern@example.org'); await tipp('#kd-los','Code schicken'); await p.waitForSelector('#kd-code'); await p.fill('#kd-code','123456');
       await p.waitForFunction(()=>__zs.state().phase!=='start', null, {timeout:15000}).catch(()=>{});
-      ok(await p.evaluate(()=>__zs.state().phase!=='start' && !document.querySelector('dialog[open]')), th+': Nach dem Code startet die Tour ohne zweiten Tipp');
+      ok(await p.evaluate(()=>__zs.state().phase!=='start' && !document.querySelector('dialog[open]')), th+': Die Tour startet sofort, ohne Anmeldung');
     }catch(e){ ok(false, th+': Weg bricht ab nach „'+weg[weg.length-1]+'“: '+String(e.message).split('\n')[0]); }
     zahlen[th]=n; const ev=JSON.parse(await p.evaluate(()=>localStorage.getItem('__ev')||'[]'));
     ok(n<=HOECHSTENS, th+': '+n+' Tipps von der Startseite bis zum Start ('+weg.join(' → ')+')');

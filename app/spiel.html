@@ -645,6 +645,12 @@ body.schluss .top{position:relative;z-index:7}
 #abschluss-party span:not(.fill){position:relative}
 .ab-halte{position:absolute;right:0;bottom:calc(100% + 6px);background:var(--ink);color:var(--ground);font-weight:600;font-size:.82rem;padding:7px 11px;border-radius:9px;white-space:nowrap}
 .abschluss .leise{color:var(--ink-soft);margin:0}
+/* Station 1 ausprobieren (UNICORN-447) */
+body.test .foot,body.test .pillen{display:none}
+.test-bild{width:min(56vw,240px);height:min(56vw,240px)}.test-bild>*{display:block;width:100%;height:100%;object-fit:contain}
+.test-zu{text-decoration:none}.test-zu[hidden]{display:none}
+.test-wege{display:grid;gap:8px;justify-items:center;width:100%;max-width:420px}.test-wege .btn.primary{width:100%;text-decoration:none;text-align:center}
+#test-titel{outline:0}
 @media (prefers-reduced-motion:reduce){ .ab-bogen .arc.plopp{animation:none} }
 .probe-chip{font-family:var(--font-display);font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:999px;background:#4ADE80;color:#062B12}
 .probe-kopf .wert{font-weight:700;font-variant-numeric:tabular-nums}
@@ -762,6 +768,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
     </div>
     <div class="erw-wrap">
       <button type="button" class="zur-tour" id="tab-tour" aria-pressed="true">Zurück zur Tour</button>
+      <a class="erw-btn test-zu" id="test-zu" href="./" hidden>Beenden</a>
       <button type="button" class="erw-btn" id="btn-erw" aria-expanded="false" aria-controls="erw-menu" aria-label="Menü für Erwachsene">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <span class="t">Erwachsene</span>
@@ -1211,7 +1218,8 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
 <script>
 window.__START=function(TOUR, TPLAN){
 'use strict';
-var KEY=TOUR.speicher+'.v1';
+var TEST=!!TPLAN.test;                   // Station 1 ausprobieren (UNICORN-447): nichts speichern, kein GPS, keine Kamera, keine Party
+var KEY=TOUR.speicher+(TEST?'.test':'')+'.v1';
 /* Fortschritt (was gesammelt wird, Farben, Bild, Texte) liefert das Thema: themen/<thema>/bilder.js (UNICORN-248) */
 var FORTSCHRITT=(window.THEMA_BILDER||{}).FORTSCHRITT||{funde:[], farbe:{}, svg:function(){ return ''; }, wort:/^$/, text:{kopf:function(){ return ''; }, schweben:function(){ return ''; }, ganz:'', zahl:function(){ return ''; }}};
 var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;
@@ -1320,9 +1328,9 @@ var N=STATIONS.length;
 /* ---------- Varianten ---------- */
 var VARIANTEN=TOUR.varianten;
 // „Vor Ort“ passend zur Zahl der Erwachsenen (UNICORN-89)
-function vorOrtFuer(st){ var p=null; try{ p=window.Party && Party.lesen(TOUR.id); }catch(e){} return window.Party && Party.vorOrt ? Party.vorOrt(p, st, STATIONS[state.idx], TOUR) : st.vorOrt; }
+function vorOrtFuer(st){ var p=null; try{ p=TEST ? TPLAN.testParty : window.Party && Party.lesen(TOUR.id); }catch(e){} return window.Party && Party.vorOrt ? Party.vorOrt(p, st, STATIONS[state.idx], TOUR) : st.vorOrt; }
 // Material-Variante der Party (UNICORN-272): nur, wenn das Thema sie einschaltet. Sonst bleibt alles wie bisher.
-var MAT_P=null; try{ MAT_P=window.Party && Party.lesen(TOUR.id); }catch(e){}
+var MAT_P=null; try{ MAT_P=TEST ? TPLAN.testParty : window.Party && Party.lesen(TOUR.id); }catch(e){}
 var MAT_GANZ=(window.Party && Party.spielMaterial) ? Party.spielMaterial(MAT_P, TOUR) : (window.Party && Party.material) ? Party.material(MAT_P, TOUR) : '';   // „Alles selbst machen“ spielt wie „Alles kaufen“ (UNICORN-359, HPM-2 F2)
 function matHier(i){ return MAT_GANZ ? Party.materialStation(MAT_P, TOUR, i) : ''; }
 // Knopf nach dem Farbrätsel: bei „Gemischt“ der Text der Fassung dieser Station (UNICORN-276)
@@ -1466,7 +1474,7 @@ function okPoint(p){
   if(!(Math.abs(p.lat)<=90) || !(Math.abs(p.lng)<=180)) return null;
   return {lat:p.lat, lng:p.lng, acc:typeof p.acc==='number'?p.acc:null};
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function save(){ if(TEST) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 var state=load();
 var view='tour';
 var mehrAn=false, letzterModus='';
@@ -2214,7 +2222,7 @@ document.addEventListener('visibilitychange', function(){ if(document.visibility
 /* ---------- GPS ---------- */
 var gps='aus', fix=null, watchId=null;
 function gpsStart(){
-  if(watchId!==null || indoor()) return;
+  if(watchId!==null || indoor() || TEST) return;
   if(!('geolocation' in navigator)){ gps='keins'; live(); return; }
   gps='sucht'; live();
   try{
@@ -2283,7 +2291,7 @@ function pruefeAnkunft(){
 
 /* ---------- Live-Ortsansagen (ElevenLabs über den eigenen Worker) ---------- */
 function liveVorbereiten(){               // erzeugt fehlende Ortsansagen einmal und legt sie wie Aufnahmen ab, danach offline nutzbar
-  var url=TPLAN.liveUrl || (TOUR.stimmen.live && TOUR.stimmen.live.url); if(!url || !window.fetch || !navigator.onLine) return;
+  var url=TPLAN.liveUrl || (TOUR.stimmen.live && TOUR.stimmen.live.url); if(TEST || !url || !window.fetch || !navigator.onLine) return;
   var rolle=(TOUR.stimmen.live && TOUR.stimmen.live.rolle) || 'spiegel';
   TEXTE.forEach(function(t){
     if(!t.live || !t.liveText) return;
@@ -2298,7 +2306,7 @@ function liveVorbereiten(){               // erzeugt fehlende Ortsansagen einmal
 var kamStrom=null, kamStartet=false, kamGesperrt=false, linseRaf=null, lctx=null, linseBilder=0;
 var LINSE={blau:{a:190,b:262,m:222}, gruen:{a:70,b:170,m:125}, lila:{a:255,b:325,m:280}};   // Farbton-Bereiche der falschen Farben
 var ZIELTON={rot:356, gelb:48, gruen:128}, HELLER={rot:1.1, gelb:1.5, gruen:1};
-function kannKamera(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function kannKamera(){ return !TEST && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 function kameraSoll(){ return state.kamera && !kamGesperrt && view==='tour' && state.phase!=='start' && state.phase!=='end' && document.visibilityState!=='hidden'; }
 function kameraAn(){
   if(kamStrom || kamStartet || !kannKamera()) return;
@@ -2376,7 +2384,7 @@ function bildschirmWinkel(){
   return 0;
 }
 function kompassStart(){                // braucht auf dem iPad eine Berührung und die Erlaubnis für Bewegungsdaten
-  if(kompassAn) return; kompassAn=true;
+  if(kompassAn || TEST) return; kompassAn=true;
   function hoer(){
     window.addEventListener('deviceorientation', function(e){
       var h=null;
@@ -2436,7 +2444,7 @@ function uhrZeigen(){
 /* ---------- Generalprobe-Protokoll ---------- */
 var PROTO_KEY=TOUR.speicher+'.protokoll', proto=[];
 try{ proto=JSON.parse(localStorage.getItem(PROTO_KEY)||'[]')||[]; }catch(e){ proto=[]; }
-function protoSave(){ try{ localStorage.setItem(PROTO_KEY, JSON.stringify(proto.slice(-5))); }catch(e){} }
+function protoSave(){ if(TEST) return; try{ localStorage.setItem(PROTO_KEY, JSON.stringify(proto.slice(-5))); }catch(e){} }
 function protoNeu(){ proto.push({start:jetztMs(), variante:state.variante, eintraege:[]}); protoSave(); }
 function protoEintrag(e){ if(!proto.length) protoNeu(); proto[proto.length-1].eintraege.push(e); protoSave(); renderProtokoll(); }
 function protoWarte(sek){ var l=proto.length && proto[proto.length-1].eintraege; if(l && l.length){ l[l.length-1].warte=sek; protoSave(); renderProtokoll(); } }
@@ -2629,7 +2637,7 @@ var feiertT=null;
 function geraetFeiert(){ var e=$('spiegel-ecke'); if(!e || ruhig) return; e.classList.remove('feiert'); void e.offsetWidth; e.classList.add('feiert'); clearTimeout(feiertT); feiertT=setTimeout(function(){ e.classList.remove('feiert'); }, 650); }
 
 /* ---------- Ablauf ---------- */
-function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); signal('da'); save(); render(); toast('Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung) Einfuehrung.hinweis(); }
+function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); signal('da'); save(); render(); toast(TEST ? 'Nichts zu hören? Stummschalter und Lautstärke prüfen.' : 'Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung && !TEST) Einfuehrung.hinweis(); }
 var ankunft=false, ankunftT=null, wartet=false, wartetSeit=0, popTimer=null, ankunftPerGps=false;
 function popAus(){ if(popTimer){ clearInterval(popTimer); popTimer=null; } $('pop-seit').textContent=''; }   // wartet: angekommen, Kinder sammeln sich, Station öffnet erst auf „Weiter“
 function ankommen(modus){               // drei Sekunden blinken, dann das Pop mit „Weiter“
@@ -2655,6 +2663,7 @@ function stationOeffnen(){               // „Weiter“ im Pop: jetzt liest Fun
 function ankunftAbbrechen(){ if(ankunftT){ clearTimeout(ankunftT); ankunftT=null; } ankunft=false; wartet=false; popAus(); $('pop-tipp').hidden=true; }
 function weiter(){
   still(); state.tipp='';
+  if(TEST){ testSchluss(); return; }
   if(state.idx>=N-1 && !state.probe && state.phase!=='end' && window.Konto && Konto.mkMelden) try{ Konto.mkMelden('tour_beendet', {stationen:N}); }catch(e){}   // Marketer: letzte Station geschafft, ohne Generalprobe (UNICORN-350)
   if(state.idx>=N-1){ state.phase='end'; state.step=0; state.bunt=0; signal('ende'); konfetti(160, .5, .3); setTimeout(function(){ konfetti(120, .2, .35); konfetti(120, .8, .35); }, 500); }
   else { state.idx+=1; state.phase='seek'; state.step=0; state.spur=''; naeheIst=0; naeheZiel=0; seekSeit=jetztMs(); verlassen=false; minD=Infinity; hinweis=null; hinweisKlang=false; imRadiusSeit=0; }
@@ -2668,20 +2677,19 @@ function verzaubern(){
   if(svg){ var m=svg.querySelector('.main'); if(m) m.style.fill=css(st.richtig); svg.classList.add('pop'); }
   render(true); konfetti(50, .5, .4);
 }
-// Vor dem ersten Aufwecken: Eltern melden sich einmal an (Tour gesichert, Tablet-Link möglich).
-// Mit geheimem Link (Tablet, Vorausgeher) oder ohne Server geht es sofort los.
+// Aufwecken geht immer sofort, ohne Anmeldung (UNICORN-447). Anmelden braucht nur, wer Einladung oder Links teilt.
 var startGemeldet=false;
-function startPruefen(weiter){
+function tourStart(weiter){
   var K=window.Konto, th=(new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
   // Marketer (UNICORN-79): echte Tour = activated (mit route), Generalprobe = probe_started. Die Probe setzt in Marketer sonst den Status „activated“ und zählt fürs Gate (STRAT-12).
-  var los=function(){ weiter(); if(K && K.mkMelden && !startGemeldet){ startGemeldet=true; var rolle=(K.linkRolle&&K.linkRolle(th))||'eltern';
-    if(state.probe) K.mkMelden('probe_started', {rolle:rolle}); else K.mkMelden('activated', {rolle:rolle, route:!!(indoor() || gesetzt())}); } };
-  if(!K || !K.aktiv() || K.linkRolle(th) || K.angemeldet()){ los(); return; }
-  K.fenster(th, {titel:'Bevor '+FIG+' loslegt', text:'Einmal kurz anmelden, dann geht eure Tour los. Schon angemeldet, aber in einem anderen Browser? Dann hier einfach noch einmal mit Code.', fertig:FIG+' wacht jetzt auf.', weiter:los, danach:function(){ if(K.angemeldet() && state.phase==='start') los(); }});   // nach dem Code geht es ohne zweiten Tipp los (UNICORN-446)
+  weiter(); if(!K || !K.mkMelden || startGemeldet) return;
+  startGemeldet=true; var rolle=(K.linkRolle&&K.linkRolle(th))||'eltern';
+  if(state.probe) K.mkMelden('probe_started', {rolle:rolle}); else K.mkMelden('activated', {rolle:rolle, route:!!(indoor() || gesetzt())});
 }
 function haupt(){
   tonAn();
-  if(state.phase==='start'){ startPruefen(aufwecken); return; }
+  if(TEST && state.phase==='start'){ testStart(); return; }
+  if(state.phase==='start'){ tourStart(aufwecken); return; }
   if(state.phase==='seek'){ if(wartet) stationOeffnen(); else ankommen('hand'); return; }
   if(state.phase==='end'){ if(buntOffen()) buntTipp(); else heimStart(); return; }
   if(state.phase==='heim'){ if(state.step===0) heimAngekommen(); return; }   // von vorn nur noch über „Erwachsene“ (UNICORN-75)
@@ -2871,7 +2879,7 @@ function aktKey(){ var a=akt(); return a.basis||a.key; }   // Schlüssel der Gru
 function pos(){ return KEYPOS[aktKey()]; }
 // Funkel kennt das Kind: eingesprochene Namens-Sätze (n.gruss, n.schatz, n.alter, n.abschied) hängen sich in die Kette ein.
 // n.alter (UNICORN-50) ist der eigene Alters-Satz direkt nach dem Geburtstagsgruß.
-function mitName(nk, rest){ var c=clips[nk]; return c ? {key:nk, text:c.h||'', zweit:rest||null} : (rest||null); }
+function mitName(nk, rest){ var c=!TEST && clips[nk]; return c ? {key:nk, text:c.h||'', zweit:rest||null} : (rest||null); }
 function akt(){                         // der Satz, der gerade dran ist
   var b=aktVon(STATIONS[state.idx]); if(!MAT_GANZ) return b;
   // Material-Variante (UNICORN-272): Sätze der Variante bekommen einen eigenen Schlüssel („s3.frage.digital“)
@@ -2917,6 +2925,7 @@ function hauptText(){                   // Beschriftung des einen Hauptknopfs, l
 }
 function jetzt(){                       // was der Erzähler in diesem Moment tun soll
   var ph=state.phase, st=stv(state.idx);
+  if(ph==='start' && TEST) return '„'+GER+' aufwecken“ tippen, dann spricht '+FIG+'. Am besten mit Ton und den Kindern daneben.';
   if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : 'Zum Ausprobieren „'+GER+' aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
   if(ph==='end' && SPIEL.endeTun) return (SPIEL.ende ? SPIEL.ende+' ' : '')+SPIEL.endeTun;   // Schluss ohne Schatzkiste (digitale Fassung, UNICORN-273)
   if(ph==='end') return (SPIEL.ende ? SPIEL.ende+' ' : '')+'Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause. Nach Schatz und Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.';   // eine Regel für die Schatzkiste (UNICORN-74)
@@ -2955,8 +2964,8 @@ function kopfZeigen(found){             // Kopfzeile: kleiner Regenbogen und „
   var z=zaehler().split(' · '), ph=state.phase, n=ARCS.filter(function(a){ return found[a]; }).length;
   $('fortschritt').innerHTML=bogenSVG(found, null, 'bogen');
   $('fortschritt').setAttribute('aria-label', FORTSCHRITT.text.kopf(n, ARCS.length));
-  $('station-nr').textContent = ph==='start' ? 'Bereit' : z[0];
-  $('count').textContent = ph==='start' ? z[0] : (z[1]||'');
+  $('station-nr').textContent = TEST ? 'Zum Ausprobieren' : ph==='start' ? 'Bereit' : z[0];
+  $('count').textContent = TEST ? 'Station 1 von '+N : ph==='start' ? z[0] : (z[1]||'');
   aufbauZeigen();
 }
 // Vorausgeher live (geschützter Link): wie weit ist aufgebaut? Warnt, wenn die nächste Station noch nicht steht.
@@ -2971,7 +2980,7 @@ function aufbauZeigen(){
   e.classList.toggle('warn', state.phase!=='start' && naechste<N && bis<naechste);
   e.hidden=false;
 }
-if(window.Konto) Konto.aufbauBeobachten((new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,''), function(r){ aufbauStand=r; aufbauZeigen(); }, 20000);
+if(window.Konto && !TEST) Konto.aufbauBeobachten((new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,''), function(r){ aufbauStand=r; aufbauZeigen(); }, 20000);
 var letzterKey=null, gehoert={}, letzteFound={};
 var schwebTimer=null, schwebTimer2=null, neueBoegen={}, geschwebtBei=null;
 // Der Regenbogen schwebt einmal je Schritt ein, und zwar genau dann, wenn „Regenbogen“ oder „Bögen“ gesagt wird.
@@ -3452,7 +3461,7 @@ $('btn-ablauf').addEventListener('click', function(){ erwMenu(false); fadenZeige
 function spielOrt(){ return indoor() ? 'drinnen' : 'draussen'; }
 // „Zum ersten Mal hier?“ hängt unter „Erwachsene“: nur auf dem ersten Bildschirm, und nie über dem offenen Menü oder dem Ablauf
 function angebotPflegen(){
-  if(!window.Einfuehrung) return;
+  if(!window.Einfuehrung || TEST) return;
   if(view==='tour' && state.phase==='start' && $('erw-menu').hidden && !fadenOffen) Einfuehrung.anbieten({ort:spielOrt()}); else Einfuehrung.angebotWeg();
 }
 function hilfeAuf(){ erwMenu(false); if(window.Einfuehrung) Einfuehrung.hilfe({ort:spielOrt()}); }
@@ -3585,7 +3594,7 @@ $('btn-restart').addEventListener('click', vonVorn);
 // „Zur Party“ nur auf Geräten mit eigener Party (UNICORN-25); Tablet per Link sieht keinen Weg in die Plattform
 // Abschlusskarte (UNICORN-75): was jetzt und was morgen dran ist. Auf dem Tablet per Link ohne eigene Party nur der Hinweis aufs Handy.
 function abschlussZeigen(an){
-  var el=$('abschluss'); if(!el) return;
+  var el=$('abschluss'); if(!el || testFertig) return;
   document.body.classList.toggle('schluss', !!an);
   if(!an){ el.hidden=true; el.innerHTML=''; return; }
   if(!el.hidden && el.innerHTML) return;          // steht schon da: nicht bei jedem render neu ploppen lassen
@@ -3629,6 +3638,34 @@ function abschlussHalten(el){                      // „Fertig“: bewusste Hal
   el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   el.addEventListener('keydown', function(e){ if((e.key==='Enter' || e.key===' ') && !e.repeat){ e.preventDefault(); runter(null); } });
   el.addEventListener('keyup', function(e){ if(e.key==='Enter' || e.key===' ') hoch(); });
+}
+/* ---------- Station 1 ausprobieren (UNICORN-447) ----------
+   Von der Landingpage und der Abenteuer-Seite, ohne Adresse, Konto und Party: zwei Tipps, dann spricht die Figur.
+   Danach eine Karte mit dem Weg zur eigenen Route. */
+var testFertig=false, testWartet=false;
+function testMelden(teil){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden('station_getestet', {teil:teil, station:1}); }catch(e){} }
+function testStart(){                              // kurz auf die echten Stimmen warten, damit nicht die Computerstimme beginnt
+  if(testWartet) return; testWartet=true; testMelden('start');
+  var b=$('btn-main'), t0=Date.now(), da=function(){ return !(TOUR.stimmen||{}).pakete || Object.keys(clips).some(function(k){ return /^s0\.a/.test(k); }); };
+  (function pruefe(){
+    if(da() || Date.now()-t0>9000 || navigator.onLine===false){ testWartet=false; b.disabled=false; aufwecken(); return; }
+    b.disabled=true; b.textContent=FIG+' kommt gleich …'; setTimeout(pruefe, 150);
+  })();
+}
+function testSchluss(){
+  var th=encodeURIComponent(TOUR.id), a=arcsFound(), n=ARCS.filter(function(x){ return a[x]; }).length, el=$('abschluss'); testFertig=true; testMelden('ende');
+  el.innerHTML='<div class="ab-mitte"><h2 class="ab-oben" id="test-titel" tabindex="-1">Station 1 geschafft!</h2>'+(ARCS.length ? '<div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(a, null, 'bogen')+'</div><p class="ab-zahl">'+FORTSCHRITT.text.schweben(n, ARCS.length)+'</p>' : '<div class="test-bild" aria-hidden="true">'+PIC.figur()+'</div>')+'</div>'+   // Fortschritt im Bild hat nur das Einhorn, sonst winkt die Figur
+   
+    '<p class="ab-satz test-satz">Am Partytag zeigt '+esc(GER_DER_KLEIN)+' jetzt den Weg zur nächsten Station, in eurer eigenen Straße.</p>'+
+    '<div class="test-wege"><a class="btn primary" id="test-planen" href="planer.html?thema='+th+'">Route für eure Straße planen</a><button type="button" class="btn quiet" id="test-nochmal">Station 1 noch einmal</button></div>';
+  el.setAttribute('aria-label','Station 1 geschafft'); el.hidden=false; document.body.classList.add('schluss');
+  signal('zauber'); konfetti(110, .5, .3); abschlussPloppen(); try{ window.scrollTo(0,0); $('test-titel').focus({preventScroll:true}); }catch(e){}
+  $('test-nochmal').addEventListener('click', function(){ testFertig=false; state.phase='start'; state.idx=0; state.step=0; erzSchon={}; render(); });
+}
+if(TEST){
+  document.body.classList.add('test'); $('btn-erw').hidden=true; $('erw-menu').hidden=true;
+  $('test-zu').hidden=false; $('test-zu').href='../'+encodeURIComponent(TOUR.id)+'/';
+  $('test-zu').addEventListener('click', function(e){ still(); try{ if(history.length>1 && document.referrer && new URL(document.referrer).origin===location.origin){ e.preventDefault(); history.back(); } }catch(x){} });
 }
 function hatParty(){ var t=new URLSearchParams(location.search).get('thema')||'einhorn'; return !!(window.Weg && Weg.party(t)); }
 // „Zur Party“ (UNICORN-71): immer für Eltern, nur auf dem Tablet- oder Vorausgeher-Link ohne eigene Party nicht
@@ -3687,7 +3724,7 @@ zeige(location.hash==='#einrichten'?'setup':'tour');
 dbOpen(function(){ dbLoad(function(){ renderClips(); render(); clipsVomServer(); liveVorbereiten(); namenHolen(); }); });
 function namenHolen(){                   // Namens-Sätze vom Server (nur mit geschütztem Link), danach offline im Gerät
   Object.keys(clips).forEach(function(k){ if(/^n\./.test(k) && typeof clips[k].rate!=='number') clips[k].rate=1; });   // ältere Namens-Sätze ohne Tempo liefen mit dem Tempo eigener Aufnahmen (1,15)
-  if(!window.Konto) return;
+  if(!window.Konto || TEST) return;
   var th=(new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,''), hk='sj.namen.'+th, alt=null;
   try{ alt=localStorage.getItem(hk); }catch(e){}
   Konto.namenHolen(th, alt).then(function(r){

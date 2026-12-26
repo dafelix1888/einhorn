@@ -107,6 +107,7 @@
 .schritt-kopf .marke{color:var(--leise);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .schritt-kopf h1{font-size:1.65rem;line-height:1.1;margin:2px 0 0;outline:0}
 .wozu{color:var(--text-weich,#D9D2E8);margin:0 0 16px}
+.vortag{display:flex;align-items:center;gap:14px;min-height:52px;cursor:pointer}.vortag span{flex:1;min-width:0}.vortag b,.vortag small{display:block}.vortag small{color:var(--leise);font-size:.88rem;font-weight:400}.vortag input{flex:0 0 auto;width:24px;height:24px;margin:0;accent-color:var(--akzent)}
 .teile{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .teile li{background:var(--karte);border-radius:14px}
 .teile li>button,.teile li>div{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:9px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left}
@@ -322,7 +323,7 @@
   // Löschhinweis (UNICORN-58): mit Datum konkret, sonst allgemein. Gelöscht wird serverseitig 30 Tage nach dem Termin (alte_partys_loeschen).
   function loeschText(d){ var t=d && Date.parse(d+'T12:00:00'); if(!t) return '30 Tage nach der Feier'; return 'am '+new Date(t+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'})+', 30 Tage nach der Feier,'; }
   function assistent(){
-    var e=entwurf, pl0=Party.plan(thema), mitRoute=!party && pl0 && pl0.stationen && pl0.stationen.length>1, d=e.ort==='draussen';
+    var e=entwurf, pl0=Party.plan(thema), mitRoute=!party && pl0 && pl0.variante!=='c' && pl0.stationen && pl0.stationen.length>1, d=e.ort==='draussen';
     var karten=materialKarten(e, false), weg=(Party.materialWege ? Party.materialWege(e, tour) : []).filter(function(x){ return x.an; })[0];   // Karten zuerst: sie setzen die Vorwahl
     var ex=extraZeigen(e) && tour.extra, bauen=Party.aufbau(e, tour).noetig, v=Party.variante(e), aufw=Party.aufwand ? Party.aufwand(e, tour, pl0) : null;
     var zurueck=party ? '<a class="textknopf" href="party.html?thema='+thema+'" id="zurueck">← Zur Party</a>'
@@ -763,7 +764,7 @@
   }
   // Teilschritte: einzeln abhakbar, außer die App erkennt sie selbst
   function teileListe(a){
-    if(a.teile.length<2) return '';
+    if(a.teile.length<2 || a.id==='geraet') return '';   // „Tablet startklar machen“: Die Kacheln und der Knopf unten sagen es schon (UNICORN-447)
     return '<ul class="teile">'+a.teile.map(function(x){
       var selbst=x.auto || x.erkannt;
       if(x.info) return '<li class="info"><div><span class="punkt leer"></span>'+(x.uhr?'<span class="uhr">'+x.uhr+'</span>':'')+'<span class="t"><b>'+esc(x.titel)+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+'</span></div></li>';   // nur Uhrzeit, nichts abzuhaken (UNICORN-108)
@@ -821,6 +822,11 @@
       return '<li><span class="min">'+x.min+' Min.</span><b>'+esc(x.x)+'<span class="tag'+(x.noetig?' n':'')+'">'+(x.noetig?'Nötig':'Extra')+'</span>'+(x.braucht?'<span class="tag">'+esc(x.braucht)+'</span>':'')+'</b><span class="o">'+(x.wie ? esc(x.wie) : (x.noetig?'Sonst: ':'Ohne: ')+esc(x.ohne))+'</span></li>';
     }).join('')+'</ul>';
   }
+  // Häkchen „Mail am Tag vor der Party“ (UNICORN-447): nur mit gesicherter Party, nie vorausgewählt; derselbe Schalter steht unter „Einstellungen“
+  function vortagSchalter(p, live){
+    if(!live || !Konto.angemeldet() || !Konto.mailSetzen || !(p.server && p.server.id) || !(Party.tageBis(p)>0)) return '';
+    return '<label class="karte vortag"><span><b>Mail am Tag vor der Party</b><small>'+(p.material==='papier' ? 'Erinnert euch, alles bereitzulegen.' : 'Mit dem Link zu „Startklar“.')+' Abbestellen geht jederzeit.</small></span><input type="checkbox" role="switch" id="vortag-mail"'+(p.vortagMail ? ' checked' : '')+'></label>';
+  }
   function schrittInhalt(a, p, pl){
     var draussen=p.ort!=='drinnen', live=window.Konto && Konto.aktiv && Konto.aktiv(), h='';
     if(a.id==='bestellen'){
@@ -854,7 +860,7 @@
     if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:''+FIG()+' kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':''+FIG()+' sagt den Namen an drei Stellen. Hört euch an, wann und wie.'}) : '')+
       kachel({oeffne:'spiel', symbol:'liste', titel:'So spielt ihr: '+spielKurz(p), text:'Vor dem Laden prüfen. „Startklar“ lädt die Stimme eures Erzählers mit aufs Tablet.'})+
       kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Gerät öffnen, mit dem die Kinder spielen. Lädt die Stimmen und prüft Ton'+(draussen?', GPS':'')+' und Akku.'})+
-      kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffnet den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'});
+      kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffnet den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'})+vortagSchalter(p, live);
     if(a.id==='partytag'){
       // Generalprobe am Vortag nur noch drinnen (UNICORN-76); draußen ist sie Schritt „Generalprobe“
       if(!draussen) h+=kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!(p.erledigt||{}).generalprobe, symbol:'start', titel:'Generalprobe am Vortag', text:draussen?'Lauft die Tour einmal mit dem Tablet ab, genau wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.':'Spielt die Tour einmal durch, Raum für Raum. Ihr seht, wie die Kinder geführt werden'+(Party.aufbau(p, tour).frei?'.':', und prüft, ob überall alles liegt.')});
@@ -1103,6 +1109,10 @@
   window.addEventListener('pageshow', function(ev){ if(ev.persisted && party && !entwurf){ party=Party.lesen(thema)||party; if(party.fremd) fremdAnsicht(); else uebersicht(); } });
   document.addEventListener('change', function(ev){
     var t=ev.target;
+    if(!entwurf && t.id==='vortag-mail'){
+      Konto.mailSetzen(thema, 'vortagMail', t.checked).then(function(){ party=Party.lesen(thema)||party; toast(t.checked ? 'Ihr bekommt am Tag vorher eine Mail.' : 'Keine Mail am Tag vorher.'); },
+        function(){ party=Party.lesen(thema)||party; t.checked=!!party.vortagMail; toast('Hat gerade nicht geklappt. Bitte gleich noch einmal.'); });
+      return; }
     if(!entwurf && t.hasAttribute && t.hasAttribute('data-pack')){
       Party.packSetzen(tour, t.getAttribute('data-pack'), t.checked);
       var ty=window.scrollY; uebersicht(); window.scrollTo(0,ty); var pk=$('seite').querySelector('[data-pack="'+t.getAttribute('data-pack')+'"]'); if(pk) try{ pk.focus({preventScroll:true}); }catch(e){} return; }

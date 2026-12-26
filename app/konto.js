@@ -261,10 +261,12 @@
     zustand[thema]='speichert'; zeichnen(thema);
     return token().then(function(t){
       var body={id:p.server.id, thema:thema, party:p, plan:pl, datum:/^\d{4}-\d\d-\d\d$/.test(p.datum||'')?p.datum:null,
-          nachher_mail_seit:p.nachherMail||null};   // Häkchen „Mail am Morgen nach der Party“: ob und seit wann (UNICORN-254)
+          nachher_mail_seit:p.nachherMail||null,    // Häkchen „Mail am Morgen nach der Party“: ob und seit wann (UNICORN-254)
+          vortag_mail_seit:p.vortagMail||null};     // Häkchen „Mail am Tag vor der Party“ (UNICORN-447)
       function party(b){ return anfrage('/rest/v1/parties?on_conflict=id', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal', body:b}); }
-      // Fehlt die Spalte auf dem Server noch (SQL nicht eingespielt), ohne sie speichern, damit nichts hängen bleibt.
-      return party(body)['catch'](function(e){ if(!(e && e.status===400)) throw e; delete body.nachher_mail_seit; return party(body); })
+      // Fehlt eine Spalte auf dem Server noch (SQL nicht eingespielt), ohne sie speichern, damit nichts hängen bleibt. Zuerst ohne die neueste.
+      function ohne(feld){ return function(e){ if(!(e && e.status===400)) throw e; delete body[feld]; return party(body); }; }
+      return party(body)['catch'](ohne('vortag_mail_seit'))['catch'](ohne('nachher_mail_seit'))
       .then(function(){ return anfrage('/rest/v1/links?on_conflict=token', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal',
         body:ROLLEN.map(function(r){ return {token:p.server.k[r], party_id:p.server.id, rolle:r, daten:daten[r]}; })}); });
     }).then(function(){
@@ -746,6 +748,18 @@
     return '<div class="es-kopf">'+(t.cover ? '<img src="'+esc(t.cover)+'" alt="">' : '')+'<p><b>'+esc(parteiName(p))+'</b><span>'+esc(unter)+'</span></p></div>';
   }
   function wann(p){ return Party.datumText(Party.datum(p))+', '+p.start+' Uhr'; }
+  // Häkchen für die beiden Mails zur Party (UNICORN-254, UNICORN-447): je ein eigenes, nie vorausgewählt. Bei „Aus“ bleibt es leer.
+  function vortagSchalter(p){
+    var th=esc(p.thema);
+    return '<label class="es-zeile es-schalter"><span><b>Mail am Tag vor der Party</b><small>'+(p.material==='papier' ? 'Erinnert euch, alles bereitzulegen.' : 'Mit dem Link zu „Startklar“.')+' Abbestellen geht jederzeit.</small></span>'+
+      '<input type="checkbox" role="switch" data-es-vortag id="mb-vortag-'+th+'"'+(p.vortagMail ? ' checked' : '')+'></label>';
+  }
+  // Setzt ein Häkchen und schickt es zum Server; klappt das nicht, steht wieder der alte Stand da.
+  function mailSetzen(th, feld, an){
+    var p=root.Party && Party.lesen(th); if(!p || p.fremd) return Promise.reject(new Error('keine Party'));
+    var vorher=p[feld]||null; p[feld]=an ? new Date().toISOString() : null; schreib('sj.party.'+th, p);
+    return sync(th, true)['catch'](function(e){ var q=Party.lesen(th); if(q){ q[feld]=vorher; schreib('sj.party.'+th, q); } throw e; });
+  }
   function partyKarte(p, s){
     var th=p.thema, name=parteiName(p), gesichert=!!(s && p.server && p.server.id), g=gesichert ? gaesteGemerkt(th) : null, t=einst.themen[th]||{};
     var h='<section class="es-karte" data-welt="'+esc(th)+'" data-es="'+esc(th)+'" aria-label="'+esc(name)+'">'+kopfHtml(p, wann(p)+(t.titel ? ' · '+t.titel : ''))+
@@ -765,7 +779,7 @@
         '<button class="knopf" type="button" data-konto="anmelden">'+(s ? 'Party sichern' : 'Anmelden und sichern')+'</button>';
     }
     // Eigenes Häkchen für die Mail nach der Party (UNICORN-254, LEG-3): nie vorausgewählt, ohne Häkchen keine Mail
-    if(gesichert) h+='<label class="es-zeile es-schalter"><span><b>Mail am Morgen nach der Party</b><small>Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.</small></span>'+
+    if(gesichert) h+=vortagSchalter(p)+'<label class="es-zeile es-schalter"><span><b>Mail am Morgen nach der Party</b><small>Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.</small></span>'+
       '<input type="checkbox" role="switch" data-es-nachher id="mb-nachher-'+esc(th)+'"'+(p.nachherMail ? ' checked' : '')+'></label><p class="fehler" role="status" data-es-f></p>';
     var weg=new Date(Party.datum(p).getTime()+30*864e5).toLocaleDateString('de-DE', {day:'numeric', month:'long'});
     h+='<div class="es-loeschen" id="mb-loeschen-'+esc(th)+'">'+(einst.frage===th ? loeschFrageHtml(name) :
@@ -835,15 +849,10 @@
   }
   function einstAenderung(ev){
     var cb=ev.target, k=cb.closest && cb.closest('[data-es]'), th=k && k.getAttribute('data-es');
-    if(th && cb.hasAttribute('data-es-nachher')){        // Häkchen „Mail am Morgen nach der Party“ (UNICORN-254, LEG-3)
-      var f=k.querySelector('[data-es-f]'), p=root.Party && Party.lesen(th); if(f) f.textContent='';
-      if(!p || p.fremd) return;
-      var vorher=p.nachherMail||null;
-      p.nachherMail=cb.checked ? new Date().toISOString() : null; schreib('sj.party.'+th, p);
-      sync(th, true)['catch'](function(){
-        var q=Party.lesen(th); if(q){ q.nachherMail=vorher; schreib('sj.party.'+th, q); }
-        cb.checked=!!vorher; if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
-      });
+    var feld=cb.hasAttribute('data-es-nachher') ? 'nachherMail' : cb.hasAttribute('data-es-vortag') ? 'vortagMail' : '';
+    if(th && feld){        // Häkchen „Mail am Morgen nach der Party“ (UNICORN-254, LEG-3) und „Mail am Tag vor der Party“ (UNICORN-447)
+      var f=k.querySelector('[data-es-f]'); if(f) f.textContent='';
+      mailSetzen(th, feld, cb.checked)['catch'](function(){ cb.checked=!!((Party.lesen(th)||{})[feld]); if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.'; });
       return;
     }
     if(cb.id==='mb-erinnern'){                          // Schalter „Bommi erinnert euch“ (UNICORN-211)
@@ -1041,5 +1050,5 @@
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
     linkRolle:linkRolle, linkStand:linkStand, aufbauMelden:aufbauMelden, aufbauLesen:aufbauLesen, aufbauBeobachten:aufbauBeobachten,
-    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, partyMailAbbestellen:partyMailAbbestellen, meinungGeben:meinungGeben, codePruefen:codePruefen, zahlung:zahlung, kaeufe:kaeufe, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
+    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, partyMailAbbestellen:partyMailAbbestellen, mailSetzen:mailSetzen, meinungGeben:meinungGeben, codePruefen:codePruefen, zahlung:zahlung, kaeufe:kaeufe, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
 })(this);
