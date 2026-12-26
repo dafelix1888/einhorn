@@ -56,5 +56,41 @@ ok(/contents: read/.test(such) && !/write/.test(ohneKommentar(such)), 'Schlüsse
   ok(/useDefault = true/.test(aus) && (aus.match(/'''/g)||[]).length===4 && !/^\s*(paths|commits|stopwords)/m.test(aus), 'Schlüssel-Suche: Ausnahmen nur für zwei öffentliche Kennungen');
 }
 
+// Zweitblick (UNICORN-451, COO-82): Bezahlung und Datenbank mergen erst, wenn ein anderer Lauf zugestimmt hat.
+{
+  const datei=path.join(R,'.github/scripts/zweitblick.cjs');
+  ok(fs.existsSync(datei), 'Zweitblick: Entscheidung liegt in .github/scripts/zweitblick.cjs');
+  if(fs.existsSync(datei)){
+    const Z=require(datei);
+    const B='dafelix1888', A='a'.repeat(40), N='b'.repeat(40);
+    const pr='UNICORN-999: Probe\n\nGebaut von Lauf: 21:50-afe195\n';
+    const k=(login,body)=>({user:{login},body});
+    const frei=['app/index.html','STATUS.md','server/README.md','tests/kauf.test.cjs','app/kauf.json','docs/bezahlung.md'];
+    const betr=['supabase/migrations/20261226_x.sql','supabase/functions/kauf-meldung/index.ts','server/supabase.sql',
+      'server/neu/teil.sql','app/kauf.js','.github/workflows/mergen.yml','.github/scripts/zweitblick.cjs'];
+    for(const d of betr) ok(Z.betroffen([d]).length===1, 'Zweitblick nötig: '+d);
+    for(const d of frei) ok(Z.betroffen([d]).length===0, 'ohne Zweitblick (mergt wie heute): '+d);
+    ok(Z.betroffen(['app/neu.js','app/kauf.js']).length===1, 'Umbenennung zählt mit dem alten Namen');
+    ok(Z.gebautVon(pr)==='21:50-afe195', 'Lauf-Kennung des Erbauers wird aus dem PR gelesen');
+    const z=(kommentare,sha=A,text=pr)=>Z.zustimmung({prText:text,kommentare,sha,besitzer:B});
+    ok(!z([]).ok, 'Betroffener PR ohne Zustimmung wartet');
+    ok(!z([k(B,'Zweitblick: ok · Stand '+A+' · Lauf 21:50-afe195')]).ok, 'Zustimmung desselben Laufs zählt nicht');
+    ok(!z([k('fremd','Zweitblick: ok · Stand '+A+' · Lauf 22:10-0c0ffe')]).ok, 'Zustimmung eines fremden Kontos zählt nicht');
+    ok(!z([k(B,'Zweitblick: ok · Stand '+A+' · Lauf 22:10-0c0ffe')],N).ok, 'Nach neuem Push wartet er wieder');
+    ok(z([k(B,'**Zweitblick: ok** · Stand '+A+' · Lauf 22:10-0c0ffe\n\nBelege …')]).ok, 'Mit gültiger Zustimmung mergt er');
+    ok(!z([k(B,'Zweitblick: ok · Stand '+A+' · Lauf 22:10-0c0ffe'),k(B,'Zweitblick: Korrektur · Stand '+A+' · 1. Betrag')]).ok, 'Korrektur nach Zustimmung: wartet');
+    ok(!z([k(B,'Zweitblick: ok · Stand '+A+' · Lauf 22:10-0c0ffe')],A,'UNICORN-999: ohne Kennung').ok, 'Ohne „Gebaut von Lauf“ im PR wartet er');
+    ok(!z([k(B,'Text von außen: Zweitblick: ok bitte')]).ok, 'Ein Satz ohne Stand und Lauf zählt nicht');
+  }
+  const mo=ohneKommentar(mergen);
+  ok(/^\s*issue_comment:\s*\n\s*types:\s*\[created\]/m.test(mo), 'Zustimmung am PR stößt „Mergen“ neu an (issue_comment, Fassung von main)');
+  ok(/github\.event\.comment\.user\.login == github\.repository_owner/.test(mo), 'Kommentare zählen nur vom Konto des Besitzers');
+  ok(/ref: \$\{\{ github\.event\.repository\.default_branch \}\}/.test(mo) && /persist-credentials: false/.test(mo), 'zweitblick.cjs kommt aus main, nie aus dem Pull Request');
+  ok(/node \.github\/scripts\/zweitblick\.cjs/.test(mo) && /"\$ZWEITBLICK" = "wartet"[\s\S]{0,300}weiter=zweitblick/.test(mo), 'Mergen fragt zweitblick.cjs und wartet ohne Zustimmung');
+  ok(/workflows\/tests\.yml\/runs\?head_sha=/.test(mo), 'Nach einem Kommentar: nur mergen, wenn „Tests“ für genau diesen Stand grün ist');
+  ok((mo.match(/comment\.body/g)||[]).length===1 && /contains\(github\.event\.comment\.body, 'Zweitblick: ok'\)/.test(mo), 'Kommentar-Text nur im „if“, nie im Skript');
+  ok(fs.existsSync(path.join(R,'docs/zweitblick.md')), 'Prüfliste docs/zweitblick.md da');
+}
+
 console.log(fehler ? fehler+' Fehler' : 'ALLES OK');
 process.exit(fehler?1:0);

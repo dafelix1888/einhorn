@@ -22,6 +22,7 @@ Nur Regeln zu diesem Repo (UNICORN-412). Abläufe, Labels, Kommentarform, Fragen
 - Actions-Minuten sparen (UNICORN-260, ADR-30): höchstens ein PR je Unicorn-Lauf, kleine Änderungen sammeln, erst pushen, wenn der Stand fertig ist.
 - Abläufe und Test-Einstellungen (ADR-32, UNICORN-253): Ändert ein PR `.github/`, `tests/alle.cjs`, `tests/package.json` oder die Playwright-Einstellungen, mergt er nach grünen Tests auch von selbst, mit dem Secret `MERGE_TOKEN_EINHORN`; der Merge-Job schreibt „geänderte Abläufe: …“ in den PR. Fehlt das Secret oder reicht es nicht, bekommt der PR das Label `felix`. Solche Änderungen in einen eigenen kleinen PR, im PR ein Satz, was sich am Ablauf ändert. Nie Secrets ausgeben, Tests abschalten oder die Prüfungen im Merge-Job lockern, ohne dass es ein Ticket von Felix verlangt. Liste der Pfade: `GESCHUETZT` in `mergen.yml`.
 - Ändert ein PR `app/datenschutz.html` oder `app/impressum.html`, nach dem Merge ein Ticket in LEG: „Nachprüfung: <was geändert>“ mit PR-Link (ADR-31).
+- Zweitblick (UNICORN-451): PRs an Bezahlung, Datenbank oder Merge-Ablauf mergen erst nach Zustimmung eines anderen Laufs, siehe `docs/zweitblick.md`.
 - Vor dem Öffnen eines PR prüfen, ob schon ein offener PR mit demselben Ticket-Schlüssel da ist (`gh api 'repos/dafelix1888/einhorn/pulls?state=open'`).
 
 ## Datenbank und Functions (UNICORN-414)
