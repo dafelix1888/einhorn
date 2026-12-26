@@ -239,9 +239,10 @@ for(const id of mitWahl){
   const c3=await br.newContext({viewport:{width:390,height:844}});
   const r=await c3.newPage(); const fehlerPlaner=[]; r.on('pageerror', e=>fehlerPlaner.push(String(e)));
   await r.goto(B+'planer.html?thema='+thema+'&probe=1'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.waitForTimeout(300);
-  await r.click('#variante [data-spielart="drinnen"]'); await r.waitForTimeout(250);
+  await r.click('#variante [data-spielart="draussen"]'); await r.waitForTimeout(250);
   ok(!(await r.$('[data-material]')) && !/Material-Weg/.test(await r.innerText('#eingabe')), 'Planer: keine Frage nach dem Material');
-  await r.click('#planen'); await r.waitForSelector('#z-material'); await r.click('#z-material summary');
+  await r.click('#spielart-aendern'); await r.click('#variante [data-spielart="drinnen"]'); await r.waitForSelector('#z-material');   // geht gleich zur Party (UNICORN-447)
+  await r.click('#z-material summary');
   const pk=await r.$$eval('#z-material [data-material]', l=>l.map(b=>({name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
   const pg=pk.find(k=>k.name==='Gemischt'), pka=pk.find(k=>k.name==='Alles kaufen');
   ok(pk.map(k=>k.name).join('|')===sollNamen && pg.an==='true' && pk[0].preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Party anlegen: dieselben Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');

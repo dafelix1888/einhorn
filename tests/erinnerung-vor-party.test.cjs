@@ -1,0 +1,22 @@
+// Mail am Tag vor der Party (UNICORN-447): eigenes Häkchen, eine Mail je Partytag, keine Namen und kein Tablet-Schlüssel darin.
+const fs=require('fs'), path=require('path');
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+const lies=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const datei=fs.readdirSync(path.join(__dirname,'../supabase/migrations')).filter(x=>/unicorn_447/.test(x))[0], teil=lies('supabase/migrations/'+datei), sql=lies('server/supabase.sql'), konto=lies('app/konto.js'), ds=lies('app/datenschutz.html');
+ok(sql.includes(teil.trim()), 'Gesamtstand server/supabase.sql enthält dieselben Zeilen');
+ok(/::date \+ 1/.test(teil) && /p\.datum = morgen and p\.vortag_erinnert_am is null/.test(teil), 'Nur Partys von morgen (deutsche Zeit), die noch keine Mail hatten');
+ok(/p\.vortag_mail_seit is not null and p\.vortag_abbestellt is null/.test(teil), 'Nur mit Häkchen, nicht nach dem Abbestellen');
+ok(teil.indexOf('update public.parties set vortag_erinnert_am')<teil.indexOf('net.http_post') && /vortag_erinnert_am is null;\s*if not found then continue; end if;/.test(teil), 'Erst merken, dann schicken: höchstens eine Mail');
+ok(/if coalesce\(btrim\(schluessel\), ''\) = '' then return 0;/.test(teil) && /limit 100/.test(teil), 'Ohne Brevo-Schlüssel nichts, höchstens 100 am Tag');
+ok(/revoke all on function public\.erinnerung_vor_party\(uuid\) from public, anon, authenticated/.test(teil), 'Funktion nicht von außen aufrufbar');
+ok(/bereit\.html\?thema=' \|\| r\.thema/.test(teil) && /abbestellen\.html\?p=' \|\| r\.abmelde/.test(teil) && !/kind|'name'\s*,\s*r\.|[?&]k=|token/.test(teil.replace(/-- .*/g,'')), 'Links zu „Startklar“ und „Keine Mails mehr“, kein Kindername, kein Schlüssel');
+ok(/'contactPixelTrackingConsent', false/.test(teil), 'Öffnungen nur anonym');
+ok(/cron\.schedule\('erinnerung-vor-party', '7 15 \* \* \*'/.test(teil), 'Täglich um 16:07 Uhr (Winterzeit)');
+ok(/vortag_abbestellt = coalesce/.test(teil) && /nachher_abbestellt = coalesce/.test(teil), '„Keine Mails mehr“ gilt für beide Mails');
+ok(/new\.datum is distinct from old\.datum then new\.vortag_erinnert_am := null/.test(teil), 'Party verschoben: am neuen Vortag noch einmal');
+ok(/vortag_mail_seit:p\.vortagMail\|\|null/.test(konto) && /ohne\('vortag_mail_seit'\)\)\['catch'\]\(ohne\('nachher_mail_seit'\)\)/.test(konto), 'App schickt den Zeitpunkt mit; fehlt die Spalte noch, speichert sie ohne');
+ok(/data-es-vortag id="mb-vortag-'\+th\+'"'\+\(p\.vortagMail \? ' checked' : ''\)/.test(konto), 'Häkchen nur gesetzt, wenn Eltern es gesetzt haben');
+const d=(ds.split('id="vor-der-party"')[1]||'').split('<h3')[0];
+ok(/Ohne Häkchen kommt diese Mail nicht[\s\S]*nie vorausgewählt[\s\S]*Art\. 6 Abs\. 1 lit\. a DSGVO/.test(d) && ds.includes('die Mail am Tag vor der Party (siehe 2.)'), 'Datenschutz: eigener Teil, Einwilligung, Brevo genannt');
+ok(/OpenPLZ/.test(ds) && /Station 1 ausprobiert/.test(ds), 'Datenschutz nennt das Straßenverzeichnis und den Messpunkt');
+if(f){ console.log(f+' Fehler'); process.exit(1); } console.log('alles ok');

@@ -1,4 +1,4 @@
-// Weg von der Landingpage zur Tour: Planer → Party-Assistent → Anmeldung spätestens vor dem Tour-Start
+// Weg von der Landingpage zur Tour: Planer → Party-Assistent → Tour startet ohne Anmeldung (UNICORN-447)
 const { chromium } = require('playwright');
 const S='https://test.supabase.co', B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
@@ -33,23 +33,21 @@ async function mock(route){
   await a.goto(B+'party.html?thema=einhorn'); await a.waitForTimeout(600);
   ok(await a.locator('.route-geschafft').isVisible(), 'Assistent: Route schon gespeichert (Karte)');
 
-  // 2. Spiel ohne Anmeldung: vor dem Aufwecken kommt die Anmeldung
+  // 2. Spiel ohne Anmeldung: Aufwecken startet sofort (seit UNICORN-447 freiwillig)
   const party={format:1,thema:'einhorn',kind:{name:'Emma',alter:5},datum:new Date(Date.now()+9*864e5).toISOString().slice(0,10),start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}};
   await a.evaluate(p=>localStorage.setItem('sj.party.einhorn', JSON.stringify(p)), party);
   await a.goto(B+'spiel.html?thema=einhorn'); await a.waitForTimeout(800);
   await a.evaluate(()=>document.getElementById('btn-main').click());
   await a.waitForTimeout(300);
-  ok(await a.locator('dialog.konto-dlg[open]').isVisible() && /Bevor Funkel loslegt/.test(await a.locator('dialog.konto-dlg').innerText()), 'Spiel: Anmeldung vor dem Start');
-  ok((await a.evaluate(()=>__zs.state().phase))==='start', 'Spiel: Tour noch nicht gestartet');
-  await a.fill('#kd-mail','eltern@example.org'); await a.click('#kd-los'); await a.waitForTimeout(300);
+  ok(await a.locator('dialog.konto-dlg[open]').count()===0 && (await a.evaluate(()=>__zs.state().phase))!=='start' && !(await a.evaluate(()=>Konto.angemeldet())), 'Spiel: Tour startet sofort, kein Fenster, keine Anmeldung');
+  ok((await a.evaluate(()=>__ev)).filter(x=>x==='activated').length===1, 'Marketer bekommt activated (einmal)');
+
+  // 2b. Anmelden auf der Party-Seite: Code wird selbst geprüft, Marketer erfährt es
+  await a.goto(B+'party.html?thema=einhorn'); await a.waitForTimeout(500); await a.click('.kopfzeile .kopf-konto'); await a.waitForSelector('#kd-mail');
+  await a.fill('#kd-mail','eltern@example.org'); await a.click('#kd-los'); await a.waitForSelector('#kd-code');
   await a.fill('#kd-code','123456'); await a.waitForFunction(()=>/Geschafft/.test((document.querySelector('dialog.konto-dlg')||{}).innerText||''), null, {timeout:8000}).catch(()=>{});
   ok(/Geschafft/.test(await a.locator('dialog.konto-dlg').innerText().catch(()=>'')) , 'Code wird nach 6 Ziffern selbst geprüft, „Geschafft!“');
-  await a.waitForTimeout(1600);
-  ok(await a.evaluate(()=>Konto.angemeldet()), 'Spiel: angemeldet');
-  ok((await a.evaluate(()=>__ev)).includes('signup'), 'Marketer bekommt signup');
-  await a.waitForFunction(()=>__zs.state().phase!=='start', null, {timeout:5000}).catch(()=>{});
-  ok((await a.evaluate(()=>__zs.state().phase))!=='start', 'Nach der Anmeldung startet die Tour von selbst, ohne zweiten Tipp (UNICORN-446)');
-  ok((await a.evaluate(()=>__ev)).filter(x=>x==='activated').length===1, 'Marketer bekommt activated (einmal)');
+  ok(await a.evaluate(()=>Konto.angemeldet()) && (await a.evaluate(()=>__ev)).includes('signup'), 'Angemeldet, Marketer bekommt signup');
 
   // 3. Tablet mit geheimem Link: kein Konto nötig
   links['SPIELTOKENSPIELTOKEN1234']={rolle:'spiel', daten:Object.assign({}, plan, {party:{thema:'einhorn', kind:{name:'Emma',alter:5}, ort:'draussen'}})};
@@ -97,11 +95,11 @@ async function mock(route){
   await c6.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co', key:'anon'}; window.FEHLER_TEST=true; });
   const g=await c6.newPage(); g.on('pageerror',e=>errs.push(e.message));
   await g.goto(B+'party.html?thema=einhorn'); await g.evaluate(([p,pl])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn', JSON.stringify(p)); localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)); }, [party, plan]);
-  await g.goto(B+'spiel.html?thema=einhorn'); await g.waitForTimeout(800);
-  await g.click('#btn-main'); await g.fill('#kd-mail','fremd@example.org'); await g.click('#kd-los'); await g.waitForFunction(()=>/klemmt/.test((document.querySelector('dialog.konto-dlg')||{}).innerText||''), null, {timeout:8000}).catch(()=>{});
+  await g.goto(B+'party.html?thema=einhorn'); await g.waitForTimeout(600); await g.evaluate(()=>{ window.__weiter=0; Konto.fenster('einhorn', {titel:'Party sichern', weiter:function(){ window.__weiter=1; }}); });
+  await g.fill('#kd-mail','fremd@example.org'); await g.click('#kd-los'); await g.waitForFunction(()=>/klemmt/.test((document.querySelector('dialog.konto-dlg')||{}).innerText||''), null, {timeout:8000}).catch(()=>{});
   ok(/klemmt/.test(await g.locator('dialog.konto-dlg').innerText()), 'Mailversand gesperrt: Notweg wird angeboten');
   await g.click('#kd-ohne'); await g.waitForTimeout(400);
-  ok((await g.evaluate(()=>__zs.state().phase))!=='start', 'Notweg: Tour startet ohne Anmeldung');
+  ok(await g.evaluate(()=>window.__weiter===1), 'Notweg: Es geht ohne Anmeldung weiter');
   ok(meldungen.some(m=>/Anmeldung gestört: 400 email_address_not_authorized/.test(m)), 'Störung wird als Fehler gemeldet (PBIM)');
   await g.goto(B+'party.html?thema=einhorn'); await g.waitForTimeout(600);
   ok(await g.evaluate(()=>/einladung\.html\?e=/.test(Party.einladungsLink(Party.lesen('einhorn'), Party.plan('einhorn'))||'')), 'Notweg: Einladungslink mit Daten wie früher');

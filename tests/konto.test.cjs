@@ -129,8 +129,8 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await a.fill('#namen-name','Emma'); await a.waitForTimeout(100);
   await a.waitForTimeout(300); await a.locator('#namen').screenshot({path:'namen-karte.png'});
   await a.click('#zum-ueberblick'); await a.waitForSelector('.namen-pille.da', {timeout:3000}).catch(()=>{});
-  await a.click('[data-oeffne="geraet"]'); await a.waitForSelector('[data-teil="namen"]', {timeout:3000});
-  pruefe(await a.locator('[data-teil="namen"]').getAttribute('aria-pressed')==='true' && await a.locator('.kachel[data-oeffne="namen"]').count()===1, 'Tablet-Schritt: „Funkel kennt Emma“ abgehakt, Kachel führt zur Ansicht');
+  await a.click('[data-oeffne="geraet"]'); await a.waitForSelector('.kachel[data-oeffne="namen"]', {timeout:3000});
+  pruefe(/Eingesprochen/.test(await a.locator('.kachel[data-oeffne="namen"]').innerText()) && await a.locator('.teile').count()===0, 'Tablet-Schritt: Kachel „Funkel kennt Emma“ sagt „Eingesprochen“ und führt zur Ansicht, nichts doppelt (UNICORN-447)');
   await a.click('#zum-ueberblick'); await a.waitForSelector('.namen-pille', {timeout:3000});
   pruefe(/Funkel kennt Emma/.test(await a.locator('.namen-pille').innerText()) && /anhören/.test(await a.locator('.namen-pille').innerText()), 'Überblick danach: „Funkel kennt Emma · Anhören“');
   // Änderung wird nachgespeichert

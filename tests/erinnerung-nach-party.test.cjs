@@ -26,7 +26,7 @@ ok(/abbestellen\.html\?p=' \|\| r\.abmelde/.test(teil) && /Keine Mails mehr/.tes
 ok(/grant execute on function public\.party_abbestellen\(uuid\) to anon, authenticated/.test(sql), 'Abbestellen geht ohne Anmeldung');
 ok(/id="mb-nachher-'\+esc\(th\)\+'"'\+\(p\.nachherMail \? ' checked' : ''\)/.test(konto), 'Häkchen in „Einstellungen“ (UNICORN-433), nur gesetzt, wenn Eltern es gesetzt haben');
 ok(/nachher_mail_seit:p\.nachherMail\|\|null/.test(konto), 'Ob und seit wann gesetzt, geht mit der Party auf den Server');
-ok(/p\.nachherMail=cb\.checked \? new Date\(\)\.toISOString\(\) : null/.test(konto), 'Seit wann: Zeitpunkt beim Setzen');
+ok(/p\[feld\]=an \? new Date\(\)\.toISOString\(\) : null/.test(konto) && /'data-es-nachher'\) \? 'nachherMail'/.test(konto), 'Seit wann: Zeitpunkt beim Setzen');
 ok(!/Nach der Party kommt einmal eine Erinnerung/.test(konto), 'Anmeldefenster verspricht keine Mail ohne Häkchen');
 ok(/partyMailAbbestellen\(pm\[1\]\)/.test(lies('app/abbestellen.html')), 'Abbestell-Seite kennt den Link aus der Party-Mail');
 if(f){ console.log(f+' Fehler'); process.exit(1); } console.log('alles ok');

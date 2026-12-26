@@ -17,16 +17,19 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   const imBild=(p, s)=>p.locator(s).evaluate(e=>{ const r=e.getBoundingClientRect(); return r.top>=0 && r.bottom<=window.innerHeight && r.left>=0 && r.right<=window.innerWidth; });
   const ueberlappt=(p, a, z)=>p.evaluate(([a,z])=>{ const x=document.querySelector(a).getBoundingClientRect(), y=document.querySelector(z).getBoundingClientRect(); return !(x.right<=y.left || y.right<=x.left || x.bottom<=y.top || y.bottom<=x.top); }, [a,z]);
 
-  // 1) Startklar-Seite: Angebot im Seitenfluss, „Überspringen“ gilt nur dort – das Spiel bietet die Einführung noch einmal an
+  // 1) Startklar-Seite: Angebot im Seitenfluss, „Überspringen“ gilt auch fürs Spiel (UNICORN-447)
   let p=await neu(); await p.goto(B+'bereit.html?thema=einhorn'); await p.waitForSelector('#einf-angebot');
   ok(/Zum ersten Mal hier\?/.test(await p.textContent('#einf-angebot')) && /zu früh oder gar nicht/.test(await p.textContent('#einf-angebot')), 'Startklar: Angebot „Zum ersten Mal hier?“ nennt zu früh und gar nicht');
   ok(await p.locator('.einf-schleier').count()===0, 'Startklar: Angebot verdeckt nichts (kein Fenster von selbst)');
   await p.click('#einf-nein');
-  ok(await p.locator('#einf-angebot').count()===0 && await gesehen(p)===null, 'Startklar: ein Tipp auf „Überspringen“ genügt');
+  ok(await p.locator('#einf-angebot').count()===0 && await gesehen(p)==='1', 'Startklar: ein Tipp auf „Überspringen“ genügt');
   await p.reload(); await p.waitForTimeout(700);
   ok(await p.locator('#einf-angebot').count()===0, 'Startklar: nach dem Überspringen kommt es dort nicht wieder');
-  await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#einf-angebot');
-  ok(true, 'Spiel: bietet die Einführung trotzdem noch einmal an');
+  await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#btn-main'); await p.waitForTimeout(1200);
+  ok(await p.locator('#einf-angebot').count()===0, 'Spiel: fragt nach „Überspringen“ in „Startklar“ nicht noch einmal');
+  await p.context().close(); p=await neu(); await p.goto(B+'bereit.html?thema=einhorn'); await p.waitForSelector('#einf-angebot'); await p.click('#los'); await p.waitForURL(/spiel\.html/); await p.waitForSelector('#btn-main'); await p.waitForTimeout(1200);
+  ok(await p.locator('#einf-angebot').count()===0, 'Spiel: aus „Startklar“ gestartet, kein zweites Angebot');
+  await p.context().close(); p=await neu(); await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#einf-angebot');
   await p.click('#einf-nein');
   ok(await p.locator('#einf-angebot').count()===0 && await gesehen(p)==='1', 'Spiel: „Überspringen“ räumt es weg und merkt es sich');
   await p.reload(); await p.waitForSelector('#btn-main'); await p.waitForTimeout(1200);

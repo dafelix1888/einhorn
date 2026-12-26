@@ -50,7 +50,8 @@
   // ---------- Netz ----------
   function mitZeitlimit(p, ms, text){ return Promise.race([p, new Promise(function(_,nein){ setTimeout(function(){ nein(new Error(text)); }, ms); })]); }
   // ---------- Vorschläge beim Tippen ----------
-  var vorschlagListe=[], vorschlagAktiv=-1, vorschlagTimer=null, vorschlagNr=0;
+  var vorschlagListe=[], vorschlagAktiv=-1, vorschlagTimer=null, vorschlagNr=0, vorschlagQuelle='';
+  function vorschlagHinweis(t){ var e=$('start-info'); if(t || e.dataset.hinweis){ e.textContent=t; if(t) e.dataset.hinweis='1'; else delete e.dataset.hinweis; } }
   function vorschlagText(p){
     var strasse=p.street ? p.street+(p.housenumber?' '+p.housenumber:'') : '';
     var titel=p.name && p.name!==p.street ? p.name+(strasse?', '+strasse:'') : (strasse||p.name||'');
@@ -67,31 +68,33 @@
         return fetch(PHOTON+'?q='+encodeURIComponent(text)+'&lang=de&limit=6&lat='+nah.lat.toFixed(3)+'&lon='+nah.lng.toFixed(3)).then(alsJson); }, 6000)
         .then(function(j){
           if(nr!==vorschlagNr) return;                 // eine spätere Eingabe war schneller
+          vorschlagQuelle=j.quelle==='openplz' ? 'Vorschläge: OpenPLZ API (ODbL)' : 'Vorschläge: Photon, Daten © OpenStreetMap'; vorschlagHinweis('');
           var gesehen={};
-          vorschlagListe=(j.features||[]).map(function(f){ var t=vorschlagText(f.properties||{}); t.lat=f.geometry.coordinates[1]; t.lng=f.geometry.coordinates[0]; return t; })
+          vorschlagListe=(j.features||[]).map(function(f){ var t=vorschlagText(f.properties||{}); if(f.geometry){ t.lat=f.geometry.coordinates[1]; t.lng=f.geometry.coordinates[0]; } return t; })   // Ersatz-Verzeichnis ohne Koordinaten (UNICORN-447)
             .filter(function(t){ if(!t.titel || gesehen[t.voll]) return false; gesehen[t.voll]=1; return true; }).slice(0,5);
           vorschlagAktiv=-1; vorschlaegeZeichnen();
-        })['catch'](function(){ vorschlaegeZu(); });   // ohne Vorschläge geht es wie bisher mit „Route planen“
+        })['catch'](function(){ if(nr!==vorschlagNr) return; vorschlaegeZu(); vorschlagHinweis('Vorschläge gehen gerade nicht. Schreibt Straße, Hausnummer und Ort aus und tippt auf „Route planen“.'); });
     }, 250);
   }
   function vorschlaegeZeichnen(){
     var ul=$('vorschlaege');
     if(!vorschlagListe.length){ vorschlaegeZu(); return; }
     ul.innerHTML=vorschlagListe.map(function(v,i){ return '<li role="option" id="vs-'+i+'" data-i="'+i+'" aria-selected="'+(i===vorschlagAktiv)+'"><b>'+esc(v.titel)+'</b>'+(v.zusatz?'<span>'+esc(v.zusatz)+'</span>':'')+'</li>'; }).join('')+
-      '<li class="quelle" aria-hidden="true">Vorschläge: Photon, Daten © OpenStreetMap</li>';
+      '<li class="quelle" aria-hidden="true">'+vorschlagQuelle+'</li>';
     ul.hidden=false; $('adresse').setAttribute('aria-expanded','true');
     if(vorschlagAktiv>=0) $('adresse').setAttribute('aria-activedescendant','vs-'+vorschlagAktiv); else $('adresse').removeAttribute('aria-activedescendant');
   }
   function vorschlaegeZu(){ var ul=$('vorschlaege'); if(ul){ ul.hidden=true; ul.innerHTML=''; } vorschlagListe=[]; vorschlagAktiv=-1; $('adresse').setAttribute('aria-expanded','false'); $('adresse').removeAttribute('aria-activedescendant'); }
   function vorschlagWaehlen(i){
     var v=vorschlagListe[i]; if(!v) return;
-    wahl.start={lat:v.lat, lng:v.lng}; wahl.adresse=v.voll; $('adresse').value=v.voll;
-    $('start-info').textContent='Startpunkt gesetzt: '+v.voll;
+    var da=typeof v.lat==='number';
+    wahl.start=da ? {lat:v.lat, lng:v.lng} : null; wahl.adresse=da ? v.voll : ''; $('adresse').value=v.voll;
+    $('start-info').textContent=da ? 'Startpunkt gesetzt: '+v.voll : '';               // ohne Koordinaten sucht „Route planen“ die Adresse
     vorschlaegeZu(); status(''); gleichPlanen();
   }
   // Start gewählt (Vorschlag oder Standort): gleich planen (UNICORN-446). Wer gerade Form, Richtung oder Länge einstellt, tippt selbst auf „Route planen“.
   function gleichPlanen(){
-    if($('sek-strecke').open){ vorladen(); return; }
+    if($('sek-strecke').open){ if(wahl.start) vorladen(); return; }
     try{ $('adresse').blur(); }catch(e){}                                            // Tastatur zu, dann ist zu sehen, dass geplant wird
     planenKlick();
   }
@@ -528,7 +531,7 @@
   // ---------- Planen ----------
   function planenKlick(){
     if(!draussen() || (party && party.ort==='drinnen')){   // drinnen: nur Variante und Kinder merken
-      plan={format:1, thema:thema, stationen:[], strecke:0};
+      if(!(plan && plan.stationen && plan.stationen.length)) plan={format:1, thema:thema, stationen:[], strecke:0};   // eine geplante Route bleibt für draußen liegen
       speichern(); location.href='party.html?thema='+encodeURIComponent(thema); return;
     }
     var text=$('adresse').value.trim();
@@ -565,7 +568,7 @@
       var b=e.target.closest('button[data-spielart]'); if(!b) return;
       var o=b.getAttribute('data-spielart'); wahl.variante=Spielart.aus(o, wahl.variante==='b'); spielartOffen=false; segZeichnen();
       if(o==='draussen'){ if(wahl.start) vorladen(); else { window.scrollTo(0,0); $('adresse').focus({preventScroll:true}); } }   // gleich tippen können
-      else $('planen').focus({preventScroll:true});
+      else planenKlick();                          // drinnen gibt es hier nichts einzustellen: gleich zur Party (UNICORN-447)
     });
     $('form').addEventListener('click', function(e){ var b=e.target.closest('button[data-f]'); if(!b) return; var neu=b.getAttribute('data-f')==='true'; if(neu!==wahl.rundkurs){ wahl.distanz=Math.round(wahl.distanz*(neu?2:0.5)/50)*50; } wahl.rundkurs=neu; segZeichnen(); });
     $('richtung').addEventListener('click', function(e){ var b=e.target.closest('button[data-r]'); if(!b) return; wahl.richtung=b.getAttribute('data-r'); segZeichnen(); });

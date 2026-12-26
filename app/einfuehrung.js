@@ -6,8 +6,8 @@
 // Alles ist mit einem Tipp zu überspringen und hält das Spiel nie auf. Gemerkt wird nur im Gerät.
 (function(){
   'use strict';
-  var GESEHEN='sj.einfuehrung.v2',          // Einführung angesehen oder im Spiel übersprungen (v2: neue Inhalte, alle sehen sie einmal)
-      BEREIT='sj.einfuehrung.bereit',       // Angebot auf der Startklar-Seite weggetippt; im Spiel kommt es trotzdem noch einmal
+  var GESEHEN='sj.einfuehrung.v2',          // Einführung angesehen oder übersprungen, egal ob in „Startklar“ oder im Spiel (UNICORN-447)
+      BEREIT='sj.einfuehrung.bereit',       // alt, bis UNICORN-447: nur in „Startklar“ weggetippt. Gilt jetzt auch als gesehen
       TIPPS='sj.einfuehrung.tipps',         // gezeigte Tipps, z. B. {"start":1}
       AUS='sj.einfuehrung.tippsAus';        // Tipps ganz abgeschaltet
   function lies(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -208,12 +208,12 @@
 
   // Angebot vor dem Spielstart: eine Karte, die nichts aufhält. Mit opt.ziel steht sie im Seitenfluss (Startklar),
   // sonst schwebt sie oben rechts unter „Erwachsene“: auf jedem Gerät ohne Scrollen zu sehen, nie über dem Startknopf (Spiel).
-  // opt.wo: 'bereit' = „Überspringen“ gilt nur für die Startklar-Seite, das Spiel bietet sie noch einmal an.
+  // Einmal reicht: Wer sie in „Startklar“ sieht, überspringt oder von dort startet, bekommt sie im Spiel nicht noch einmal (UNICORN-447).
   var angebotEl=null;
-  function angebotWeg(){ if(angebotEl && angebotEl.parentNode) angebotEl.parentNode.removeChild(angebotEl); angebotEl=null; }
+  function angebotWeg(gesehen){ if(gesehen===true && angebotEl) setz(GESEHEN); if(angebotEl && angebotEl.parentNode) angebotEl.parentNode.removeChild(angebotEl); angebotEl=null; }
   function anbieten(opt){
-    opt=opt||{}; var nurHier=opt.wo==='bereit';
-    if(lies(GESEHEN) || (nurHier && lies(BEREIT)) || angebotEl || offen) return false; stil();
+    opt=opt||{};
+    if(lies(GESEHEN) || lies(BEREIT) || angebotEl || offen) return false; stil();
     var a=el('section','einf einf-angebot'+(opt.ziel?'':' schwebt'));
     a.id='einf-angebot'; a.setAttribute('aria-label','Kurze Einführung');
     a.innerHTML='<div><b>Zum ersten Mal hier?</b>'+(opt.ort==='drinnen'
@@ -223,7 +223,7 @@
     if(opt.ziel && opt.ziel.parentNode) opt.ziel.parentNode.insertBefore(a, opt.ziel); else document.body.appendChild(a);
     angebotEl=a;
     a.querySelector('#einf-ja').addEventListener('click', function(){ angebotWeg(); zeigen({ort:opt.ort}); });
-    a.querySelector('#einf-nein').addEventListener('click', function(){ setz(nurHier?BEREIT:GESEHEN); angebotWeg(); });
+    a.querySelector('#einf-nein').addEventListener('click', function(){ setz(GESEHEN); angebotWeg(); });
     return true;
   }
 

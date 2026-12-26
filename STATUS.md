@@ -21,7 +21,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Landingpages | `einhorn/index.html` (Einhorn, seit UNICORN-440), `app/landing.html` (alte Adresse, leitet live per `_redirects` auf `/einhorn/`, Datei bleibt für Tests), `app/landing/`, `<abenteuer>/index.html` |
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
 | Party (Schritte, Material, Gäste) | `app/party.html`, `party.js` (`MIN` je Schritt), `steckbrief.js` |
-| Spiel auf dem Tablet | `app/spiel.html` (`GERAET_FORMEN`), `bewegung.js`, `erzaehler.js`, `ohne-netz.js` |
+| Spiel auf dem Tablet | `app/spiel.html` (`GERAET_FORMEN`; `?test=1` = Station 1 ausprobieren, UNICORN-447), `bewegung.js`, `erzaehler.js`, `ohne-netz.js` |
 | Auf Papier, Drucken | `app/papier.html`, `papier-kern.js`, `druck.html`, `druckschmuck.js`, `zum-drucken.js` |
 | Schatzkarte in A3 | `app/schatzkarte-kern.js`, `schatzkarte-welten.js` (Aussehen je Geschichte), `umgebung.js`, `karte-pdf.js`, `pergament/` (UNICORN-434) |
 | Wegkarten je Station | `app/wegkarte-kern.js`, Texte in `papier.json` `karte.wege` (UNICORN-438) |
@@ -38,8 +38,8 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 - Statisch: jedes Abenteuer ist Daten (`tour.json`), neue Abenteuer kommen als Daten, Muster zuerst am Einhorn.
 - Daten der Eltern im Gerät (`localStorage`: `sj.party.<thema>`, `sj.plan.<thema>`), Teilen über Links mit eingebetteten Daten.
 - Server: Supabase in Frankfurt (Projekt `zauberspiegel`: Login per E-Mail-Code, Tabellen `fehler`, `meinungen`, `feedback`). Stimmen über den Cloudflare Worker.
-- Konto nur für die feiernden Eltern, beim ersten Teilen, spätestens vor dem Tour-Start. Gast-Eltern, Vorausgeher und Tablet brauchen nur ihren Link. Eine fremde Party ist auf dem Gerät nur Gast und verdrängt die eigene nie (PBIM-24).
-- Karten von OpenStreetMap (Overpass, Nominatim), Höhen von Open-Meteo, Vorschläge beim Tippen über Photon, alles ohne Schlüssel.
+- Konto nur für die feiernden Eltern, erst beim Teilen. Planen und spielen geht ohne (UNICORN-447). Gast-Eltern, Vorausgeher und Tablet brauchen nur ihren Link. Eine fremde Party ist auf dem Gerät nur Gast und verdrängt die eigene nie (PBIM-24).
+- Karten von OpenStreetMap (Overpass, Nominatim), Höhen von Open-Meteo, Vorschläge beim Tippen über Photon (Ersatz: OpenPLZ API, UNICORN-447), alles ohne Schlüssel.
 - Klickwege (UNICORN-25, ADR-26): Zuhause ist die eigene Party, sonst die Landingpage; Zurück geht einen Schritt; „Alle Abenteuer“ ist nie Ziel von Zurück.
 - Gerät je Schatzsuche: Zauberspiegel (Einhorn), Fernrohr (Piraten), Lupe (Dino), Zauberbuch (Ritter).
 - Merge: Ablauf „Mergen“ mergt nach grünen Tests von selbst; Tests laufen nur am PR, nach jeder Veröffentlichung prüft die Generalprobe live.
