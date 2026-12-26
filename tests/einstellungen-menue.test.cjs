@@ -60,6 +60,16 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
       await q.context().close();
     }
   }
+  // Live liefert Cloudflare die Seite ohne Endung aus (/app/einstellungen): auch dort führt das Menü zur Übersicht
+  { const c=await b.newContext({viewport:RECHNER}); await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+    const html=await (await fetch(B+'einstellungen.html')).text();
+    await c.route(/\/app\/einstellungen(\?.*)?$/, r=>r.fulfill({status:200, contentType:'text/html', body:html}));
+    const q=await c.newPage(); q.on('pageerror', e=>errs.push(e.message));
+    await q.goto(B+'einstellungen'); await q.waitForSelector('.menue [data-m="alle"]');
+    const a=await q.evaluate(()=>(document.querySelector('.menue [aria-current=page]')||{textContent:''}).textContent.trim());
+    await Promise.all([q.waitForURL(/\/app\/(index\.html)?#\/alle$/).catch(()=>{}), q.click('.menue [data-m="alle"]')]);
+    ok(a==='Einstellungen' && /\/app\/(index\.html)?#\/alle$/.test(q.url()), 'Ohne Endung: „Einstellungen“ markiert ('+a+'), „Alle Abenteuer“ öffnet die Übersicht ('+q.url().split('/').slice(-2).join('/')+')');
+    await c.close(); }
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.slice(0,2).join(' / '):''));
   await b.close();
   process.exit(fehler?1:0);

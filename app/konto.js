@@ -725,7 +725,7 @@
   }
   // Alter Name (kopf.js, Übersicht): führt jetzt zur Seite „Einstellungen“
   function bereich(){
-    if(/\/einstellungen\.html$/.test(location.pathname)){ var e=document.getElementById('einst-titel'); if(e) try{ e.focus(); }catch(x){} return; }
+    if(/\/einstellungen(\.html)?$/.test(location.pathname)){ var e=document.getElementById('einst-titel'); if(e) try{ e.focus(); }catch(x){} return; }
     location.href=(/\/app\//.test(location.pathname) ? '' : '/app/')+'einstellungen.html';
   }
   var einst={el:null, themen:{}, offen:{}, frage:null, meldung:''};

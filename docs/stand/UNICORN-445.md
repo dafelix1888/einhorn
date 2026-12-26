@@ -8,3 +8,5 @@
 - Einstellungen: am Rechner Menü links (Impressum und Datenschutz unten im Menü), am Handy Leiste unten.
   16 px Abstand unter „Anmelden“. Der Hinweis „nur auf diesem Gerät“ steht nur noch in der Karte der Party.
 - Test: `tests/einstellungen-menue.test.cjs` (390 und 1440 px).
+- Live-Prüfung: schatzweg.de liefert `/app/einstellungen` ohne `.html` aus. Die Erkennung der Seite prüft daher
+  `/einstellungen(\.html)?$` (`ueb-menue.js`, `konto.js` `bereich()`); der Test spielt die Adresse ohne Endung nach.

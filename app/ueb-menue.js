@@ -61,7 +61,7 @@
 // Aufruf direkt hinter <nav class="menue" data-menue></nav>: UebMenue.fuellen(). Außerhalb der Übersicht führen die Punkte zu ihr.
 window.UebMenue={
   html:function(){
-    var hier=/\/einstellungen\.html$/.test(location.pathname), v=hier ? './' : '';
+    var hier=/\/einstellungen(\.html)?$/.test(location.pathname), v=hier ? './' : '';
     return [
       '<a class="mn-punkt" data-m="start" href="'+v+'#/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg><span>Start</span></a>',
       '<a class="mn-punkt" data-m="alle" href="'+v+'#/alle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Alle Abenteuer</span></a>',
