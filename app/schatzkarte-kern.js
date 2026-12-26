@@ -443,7 +443,7 @@
     // Rahmen und Schilder
     if(teil){
       out+='<g transform="scale(.7071)">'+W.rahmen(297, 420, F, ink)+'</g>'+(o.schmuck ? o.schmuck(k, L, u) : '');
-      if(u) out+='<text class="sk-quelle" x="105" y="286.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="2.4" fill="'+ink+'" stroke="'+(sw ? '#fff' : W.grund)+'" stroke-width=".7" paint-order="stroke">Kartendaten © OpenStreetMap-Mitwirkende · OpenMapTiles · schatzweg.de</text>';
+      if(u) out+='<text class="sk-quelle" x="105" y="286.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="2.4" fill="'+ink+'" stroke="'+(sw ? '#fff' : W.grund)+'" stroke-width=".7" paint-order="stroke">Kartendaten © OpenStreetMap-Mitwirkende, ODbL, openstreetmap.org/copyright · © OpenMapTiles · OpenFreeMap · schatzweg.de</text>';
       return {svg:'<svg class="sk-karte" viewBox="0 0 '+B+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(o.titel||'Wegkarte')+'"><defs>'+defs+'</defs>'+out+'</svg>', art:'route', umgebung:!!u, haeuser:u ? dinge.length : 0};
     }
     out+=W.rahmen(B, H, F, ink)+titel(o, k);
@@ -451,7 +451,7 @@
     out+=kompass(359, 38, 13.5, L.nord, k);   // ohne Route nur Schmuck, ohne Himmelsrichtungen
     var f=o.figur; if(f){ var platz=281-li.unten, unten=f.buendig ? 284.5 : f.wolke ? 279 : 282, fh=Math.min(f.h, Math.max(40, platz+6+(unten-282))), fb=f.b*fh/f.h, unter=sw || f.buendig ? '' : f.wolke ? '<g transform="translate(359 280)">'+Welten.teile.wolke(1.9, '#fff', ink)+'</g>' : '<ellipse cx="359" cy="280" rx="'+r(fb*.42)+'" ry="3" fill="#3B2A14" opacity=".2"/>'; out+='<g class="sk-figur">'+(f.wolke ? '' : unter)+figurSvg(f, 359-fb/2, unten-fh, fb, fh, sw)+(f.wolke ? unter : '')+'</g>'; }
     if(o.fuer) out+=streifen(166, 273.5, o.fuer, 5, k, 'sk-fuer');
-    if(echt && u) out+='<text class="sk-quelle" x="19" y="281" font-family="Arial,sans-serif" font-size="2" fill="'+ink+'" stroke="'+(sw ? '#fff' : W.grund)+'" stroke-width=".8" paint-order="stroke">Kartendaten © OpenStreetMap-Mitwirkende · OpenMapTiles</text>';
+    if(echt && u) out+='<text class="sk-quelle" x="19" y="281" font-family="Arial,sans-serif" font-size="2" fill="'+ink+'" stroke="'+(sw ? '#fff' : W.grund)+'" stroke-width=".8" paint-order="stroke">Kartendaten © OpenStreetMap-Mitwirkende, ODbL, openstreetmap.org/copyright · © OpenMapTiles · OpenFreeMap</text>';
     out+='<text x="'+(B-18)+'" y="281" text-anchor="end" font-family="Arial,sans-serif" font-size="2.2" fill="'+ink+'">schatzweg.de</text>';
     return {svg:'<svg class="sk-karte" viewBox="0 0 '+B+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(o.titel||'Schatzkarte')+'"><defs>'+defs+'</defs>'+out+'</svg>', art:echt ? 'route' : 'muster', umgebung:!!(echt && u), haeuser:u ? dinge.length : 0};
   }
