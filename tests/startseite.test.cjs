@@ -30,7 +30,7 @@ for(const id of Object.keys(WELT)){
   ok(k.includes('<span class="preis">'+t.preis+'</span>'), id+': Preis-Wort „'+t.preis+'“');
   ok(k.includes('src="/app/'+t.heldBild+'"'), id+': Figur');
   const sek=t.trailerSek||0;
-  ok(!!t.trailer && k.includes('data-trailer="/app/'+t.trailer+'"') && k.includes('Trailer 0:'+String(sek).padStart(2,'0')), id+': Trailer '+t.trailer+' (0:'+sek+')');
+  ok(!!t.trailer && k.includes('data-trailer="/app/'+t.trailer+'"') && k.includes('Trailer '+Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0')), id+': Trailer '+t.trailer+' ('+Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0')+')');
   hoechst[id]=S.schatzsuche(box.Party, J('app/themen/'+id+'/tour.json'), t).kosten.spanne[1];
   ok(S.schatzsuche(box.Party, J('app/themen/'+id+'/tour.json'), t).kosten.grob[1]===Math.ceil(hoechst[id]/10)*10, id+': grobe Spanne oben auf volle 10 € ('+hoechst[id]+' → '+Math.ceil(hoechst[id]/10)*10+' €)');
 }
@@ -69,7 +69,7 @@ ok(bilder.length>=8 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
     for(const id of Object.keys(WELT)){
       await p.evaluate(id=>document.querySelector('.haus[data-thema="'+id+'"]').scrollIntoView({inline:'start',block:'center'}), id);
       await p.click('.haus[data-thema="'+id+'"] .trailer');
-      const an=await p.evaluate(id=>{ const v=document.querySelector('.haus[data-thema="'+id+'"] .film video'); return !!v && /trailer\.mp4$/.test(v.getAttribute('src')); }, id);
+      const an=await p.evaluate(id=>{ const v=document.querySelector('.haus[data-thema="'+id+'"] .film video'); return !!v && /trailer(-3a)?\.mp4$/.test(v.getAttribute('src')); }, id);
       await p.click('.haus[data-thema="'+id+'"] .film .zu');
       const zu=await p.evaluate(()=>!document.querySelector('.film') && document.activeElement.classList.contains('trailer'));
       ok(an && zu, id+': Trailer startet im Haus und schließt, Fokus zurück auf den Knopf');

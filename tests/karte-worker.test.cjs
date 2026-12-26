@@ -26,8 +26,12 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   const MVT=Buffer.from([
     ...ebene('transportation',['class','subclass'],['path','footway','minor'],[ merkmal([0,0,1,1],2,[[100,2000],[2048,2048],[3000,2048]]), merkmal([0,2],2,[[2048,2048],[2048,1000]]) ]),
     ...ebene('poi',['class','subclass','name'],['playground','playground','Spielplatz Mitte'],[ merkmal([0,0,1,1,2,2],1,[[2100,2100]]) ])]);
-  const ARGS={};
-  globalThis.fetch=async (url, init)=>{ aufrufe.push(String(url)+' '+((init&&init.headers&&init.headers['User-Agent'])||''));
+  const ARGS={}; let photon='gut';
+  const PLZ=[{name:'1. Hafenstr.',postalCode:'21079',locality:'Hamburg',suburb:'Heimfeld'},{name:'Hafenstr.',postalCode:'20359',locality:'Hamburg',suburb:'St. Pauli'}];
+  globalThis.fetch=async (url, init)=>{ if(String(url).includes('photon.komoot.io') || String(url).includes('openplzapi.org')) aufrufe.push(String(url));
+    if(String(url).includes('photon.komoot.io')){ if(photon==='aus'||photon==='beide-aus') return new Response('upstream connect error',{status:503}); if(photon==='haengt') await new Promise(ja=>setTimeout(ja, 60000)); return new Response(JSON.stringify({features:[{properties:{street:'Hafenstraße'}, geometry:{coordinates:[9.9,53.5]}}]}),{status:200}); }
+    if(String(url).includes('openplzapi.org')){ if(photon==='beide-aus') return new Response('weg',{status:503}); const n=new URL(url).searchParams; ARGS.plz=(ARGS.plz||[]).concat([[n.get('name'), n.get('locality'), n.get('postalCode')]]); return new Response(JSON.stringify(/weinheim|markt/.test((n.get('name')+n.get('locality')).toLowerCase()) ? (n.get('locality') ? [{name:'Marktplatz',postalCode:'69469',locality:'Weinheim'}] : []) : PLZ),{status:200}); }
+    aufrufe.push(String(url)+' '+((init&&init.headers&&init.headers['User-Agent'])||''));
     if(dienst==='aus') throw new Error('weg');
     if(String(url).includes('postpass')){ ARGS.pp=String(init&&init.body||''); if(pp==='aus') return new Response('busy',{status:503}); return new Response(JSON.stringify(PP),{status:200}); }
     if(String(url)==='https://tiles.openfreemap.org/planet'){ if(ofm==='aus') return new Response('weg',{status:503}); return new Response(JSON.stringify({tiles:['https://tiles.openfreemap.org/planet/x/{z}/{x}/{y}.pbf']}),{status:200}); }
@@ -119,6 +123,22 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   ok((await anfrage('/kachel/14/8646/5294', {}, 'https://fremd.example')).status===403, 'Kachel: fremde Herkunft 403');
   ok([400,404].includes((await anfrage('/kachel/15/1/1')).status) && [400,404].includes((await anfrage('/kachel/14/99999/1')).status), 'Kachel: andere Zoomstufe oder Nummer wird abgelehnt');
   ofm='aus'; speicher.clear(); ok((await anfrage('/kachel/14/8646/5295')).status===502, 'Kachel: Dienst weg, klare Fehlermeldung statt leerer Kachel');
+
+  // Vorschläge beim Tippen: Photon, ersatzweise das Straßenverzeichnis der OpenPLZ API (UNICORN-447)
+  const modul=await import(path.join(__dirname,'..','worker','karte.js')), Z=modul.adresseZerlegen, zl=t=>{ const a=Z(t); return [a.strasse,a.nr,a.ort,a.plz].join('|'); };
+  ok(zl('Hafenstraße 12, 20359 Hamburg')==='Hafenstraße|12|Hamburg|20359' && zl('Hafenstraße 12 Hamburg')==='Hafenstraße|12|Hamburg|' && zl('Hafenstr 12 a')==='Hafenstr|12 a||' && zl('Straße des 17. Juni 135, Berlin')==='Straße des 17. Juni|135|Berlin|' && zl('Marktplatz Weinheim')==='Marktplatz Weinheim|||', 'Adresse zerlegen: Straße, Hausnummer, Ort, Postleitzahl ('+zl('Straße des 17. Juni 135, Berlin')+')');
+  speicher.clear(); aufrufe=[]; photon='gut';
+  r=await anfrage('/suche?q=Hafenstr&lat=53.5&lon=9.9'); let v=await r.json();
+  ok(v.features[0].geometry && !aufrufe.some(a=>/openplz/.test(a)) && r.headers.get('X-Quelle')==='photon', 'Photon antwortet: Das Verzeichnis wird nicht gefragt');
+  speicher.clear(); photon='aus'; ARGS.plz=[];
+  r=await anfrage('/suche?q='+encodeURIComponent('Hafenstraße 12, Hamb')+'&lat=53.5&lon=9.9'); v=await r.json(); await Promise.all(warten);
+  ok(r.status===200 && v.quelle==='openplz' && v.features[0].properties.street==='Hafenstraße' && v.features[0].properties.housenumber==='12' && v.features[0].properties.postcode==='20359' && v.features[0].geometry===null, 'Photon weg: Vorschläge aus dem Verzeichnis, mit Hausnummer, beste zuerst ('+JSON.stringify(v.features[0].properties)+')');
+  ok(ARGS.plz[0][0]==='(^| |-)Hafenstr' && ARGS.plz[0][1]==='^Hamb', 'Verzeichnis: „straße“ als „str“, Ort vom Anfang an');
+  ok(/max-age=600/.test(r.headers.get('Cache-Control')||'max-age=600'), 'Ersatz nur kurz gemerkt');
+  r=await anfrage('/suche?q='+encodeURIComponent('Marktplatz Weinheim')); v=await r.json(); ok(v.features.length===1 && v.features[0].properties.city==='Weinheim', 'Ohne Komma: letztes Wort wird als Ort versucht');
+  photon='haengt'; speicher.clear(); const tS=Date.now(); r=await anfrage('/suche?q=Hafenstr'); v=await r.json(); ok(v.quelle==='openplz' && Date.now()-tS<4000, 'Photon schweigt: nach 2,5 Sekunden springt das Verzeichnis ein ('+(Date.now()-tS)+' ms)');
+  photon='beide-aus'; speicher.clear(); r=await anfrage('/suche?q=Hafenstr'); photon='gut';
+  ok(r.status===502, 'Beide weg: klare Antwort');
 
   // alles aus: Fehler, der Planer fragt dann selbst
   ofm='aus'; speicher.clear();

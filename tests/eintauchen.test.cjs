@@ -50,6 +50,10 @@ const BEOBACHTEN=()=>{
   }
 
   // 2. Eintauchen: Übersicht → Wichtel über die Kachel (Suche „Bommi“ zeigt die Katalog-Kachel)
+  // Wichtel steht seit 25.12.2026 nur noch bei Familien in der Übersicht, die ihn begonnen haben („nurBegonnen“). Hier zählt der
+  // Wechsel über die Kachel, deshalb der Katalog ohne dieses Feld; der echte Katalog steht in wichtel-start.test.cjs.
+  const katalog=async(r, warten)=>{ const a=await r.fetch(), x=await a.json(); x.themen.forEach(t=>{ delete t.nurBegonnen; }); if(warten) await new Promise(z=>setTimeout(z,warten)); return r.fulfill({response:a, json:x}); };
+  await ctx.route('**/themen/index.json', r=>katalog(r, 0));
   await p.goto(B+'/app/index.html'); await p.evaluate(()=>localStorage.clear());
   await p.goto(B+'/app/index.html');
   const vt=await p.evaluate(()=>typeof document.startViewTransition==='function' && 'onpagereveal' in window);
@@ -80,7 +84,7 @@ const BEOBACHTEN=()=>{
 
   // 3. Heimkehren: „Alle Abenteuer“ springt an dieselbe Stelle zurück, das Bild wandert zurück in die Kachel
   // Katalog kommt langsam (wie auf dem Handy und im CI): die Stelle muss trotzdem stimmen
-  await ctx.route('**/themen/index.json', async r=>{ await new Promise(z=>setTimeout(z,600)); r.continue(); });
+  await ctx.route('**/themen/index.json', r=>katalog(r, 600));
   await p.goto(B+'/app/index.html#/'); await p.waitForFunction(()=>document.querySelectorAll('.kachel').length>0);
   const scroller=await p.evaluate(()=>{ const s=document.scrollingElement; return s.scrollHeight>s.clientHeight ? 'seite' : 'innen'; });
   await p.evaluate(()=>{ const s=document.scrollingElement; s.scrollTop=Math.min(400, s.scrollHeight-s.clientHeight); document.querySelectorAll('.flaeche').forEach(x=>{ if(x.scrollHeight>x.clientHeight) x.scrollTop=400; }); });
@@ -116,7 +120,7 @@ const BEOBACHTEN=()=>{
   const ctx2=await b.newContext({viewport:{width:390,height:844}, reducedMotion:'reduce'});
   await ctx2.addInitScript(BEOBACHTEN);
   const r=await ctx2.newPage();
-  await r.goto(B+'/app/index.html'); await r.waitForSelector('.kachel, .saison');
+  await r.goto(B+'/app/index.html'); await r.waitForSelector('#haupt a.voll >> visible=true');   // Handy: Startansicht der Übersicht, dort steht keine Kachel
   await r.evaluate(()=>{ location.href='wichtel.html'; }); await r.waitForURL(/wichtel\.html/); await r.waitForTimeout(500);
   const w=await r.evaluate(()=>window.__vt[window.__vt.length-1]||{});
   ok(w.ohne || (w.an||[]).every(a=>a.d<=120), 'Weniger Bewegung: höchstens 120 ms ('+JSON.stringify(w)+')');

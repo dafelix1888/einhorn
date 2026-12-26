@@ -61,8 +61,9 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST.map((s,i
 
   // 106: Nicht stören
   await setze(PARTY, PLAN);
-  await p.goto(S+'/app/bereit.html?thema=einhorn'); await p.waitForSelector('#stoeren');
-  await p.click('#stoeren'); ok(/Nicht stören ist an/.test(await p.locator('#liste').innerText()) && await p.locator('#stoeren').count()===0, 'Startklar: „Nicht stören ist an“ zum Bestätigen');
+  await p.goto(S+'/app/bereit.html?thema=einhorn'); await p.waitForSelector('#alles:visible');
+  ok(/Nicht stören ist an/.test(await p.locator('#selbst').innerText()), 'Startklar: „Nicht stören“ steht bei „Kurz selbst prüfen“');
+  await p.click('#alles'); ok(await p.locator('#alles').isHidden() && await p.locator('#selbst-punkt.ok').count()===1, 'Startklar: ein Knopf „Alles erledigt“ für alles, was nur ihr seht (UNICORN-447)');
 
   // 86: Versteck im Planer
   await p.goto(S+'/app/planer.html?thema=einhorn'); await p.waitForTimeout(1200);
@@ -77,9 +78,9 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST.map((s,i
   // 90: „Später änderbar“ einmal je Bildschirm
   await setze(null, PLAN);
   await p.goto(S+'/app/party.html?thema=einhorn'); await p.waitForSelector('#name');
-  await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.click('#weiter'); await p.waitForSelector('.spielart-jederzeit, [data-spielart]');
+  await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum','2030-06-01'); await p.waitForSelector('.spielart-jederzeit');
   const t2=await p.locator('#seite').innerText(); const n2=(t2.match(/änderbar|später ändern/g)||[]).length;
-  ok(n2===1, 'Assistent Schritt 2: „später änderbar“ genau einmal ('+n2+')');
+  ok(n2===1, 'Party anlegen: „später änderbar“ genau einmal ('+n2+')');
 
   // 55: Themenseiten von Marketer (Einhorn-Seiten; Piraten, Dino, Ritter seit UNICORN-409 eigene Seiten ohne Erzähler-Wahl)
   const ideen=fs.readdirSync(path.join(__dirname,'..','ideen')).filter(f=>f.endsWith('.html') && f!=='index.html' && !/^(piraten|dino|ritter)-/.test(f));

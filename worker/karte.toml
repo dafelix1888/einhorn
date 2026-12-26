@@ -1,4 +1,4 @@
-# Karte: Zwischenstation für Photon, Nominatim, Overpass und Open-Meteo (siehe karte.js).
+# Karte: Zwischenstation für Photon (Ersatz: OpenPLZ API), Nominatim, Overpass und Open-Meteo (siehe karte.js).
 # Dazu der Zeitplan „Supabase wach halten“ (UNICORN-301, siehe wach.js): einmal am Tag, zweiter Weg neben der GitHub Action.
 # Bereitgestellt von .github/workflows/cloudflare.yml; Adresse steht in app/config.json bei "kartenUrl".
 name = "schnitzeljagd-karte"

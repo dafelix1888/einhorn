@@ -129,8 +129,8 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await a.fill('#namen-name','Emma'); await a.waitForTimeout(100);
   await a.waitForTimeout(300); await a.locator('#namen').screenshot({path:'namen-karte.png'});
   await a.click('#zum-ueberblick'); await a.waitForSelector('.namen-pille.da', {timeout:3000}).catch(()=>{});
-  await a.click('[data-oeffne="geraet"]'); await a.waitForSelector('[data-teil="namen"]', {timeout:3000});
-  pruefe(await a.locator('[data-teil="namen"]').getAttribute('aria-pressed')==='true' && await a.locator('.kachel[data-oeffne="namen"]').count()===1, 'Tablet-Schritt: „Funkel kennt Emma“ abgehakt, Kachel führt zur Ansicht');
+  await a.click('[data-oeffne="geraet"]'); await a.waitForSelector('.kachel[data-oeffne="namen"]', {timeout:3000});
+  pruefe(/Eingesprochen/.test(await a.locator('.kachel[data-oeffne="namen"]').innerText()) && await a.locator('.teile').count()===0, 'Tablet-Schritt: Kachel „Funkel kennt Emma“ sagt „Eingesprochen“ und führt zur Ansicht, nichts doppelt (UNICORN-447)');
   await a.click('#zum-ueberblick'); await a.waitForSelector('.namen-pille', {timeout:3000});
   pruefe(/Funkel kennt Emma/.test(await a.locator('.namen-pille').innerText()) && /anhören/.test(await a.locator('.namen-pille').innerText()), 'Überblick danach: „Funkel kennt Emma · Anhören“');
   // Änderung wird nachgespeichert
@@ -162,7 +162,9 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await v.locator('[data-weiter]').first().click(); await v.waitForTimeout(800);
   pruefe(Object.values(db.aufbau)[0] && Object.keys(Object.values(db.aufbau)[0].stationen).length===1, 'Haken landet auf dem Server');
   // Tablet
-  const s=await geraet(); await s.goto(links.s); await s.waitForURL(u=>!/k=/.test(u.toString()), {timeout:8000}); await s.waitForTimeout(1500);
+  const s=await geraet(); await s.goto(links.s); await s.waitForURL(/bereit\.html/, {timeout:8000});
+  pruefe(await s.waitForFunction(()=>!!localStorage.getItem('sj.namen.einhorn'), null, {timeout:8000}).then(()=>true, ()=>false), 'Tablet-Link öffnet „Startklar“, die Namens-Sätze sind dort schon geholt (UNICORN-446)');
+  await s.click('#los'); await s.waitForFunction(()=>!!window.__zs, null, {timeout:8000}); await s.waitForTimeout(1500);
   pruefe(await s.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.einhorn')).stationen[1].name==='Ecke'), 'Tablet hat die Tour');
   await s.waitForTimeout(1000);
   const live=await s.locator('#aufbau-live').innerText().catch(()=> '');

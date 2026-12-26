@@ -56,11 +56,11 @@ const HANDY={width:390,height:664}, RECHNER={width:1440,height:900};
     await p.close();
   }
 
-  // 2. Partytag: alles erledigt bis auf das Tablet. Karte: „Startklar öffnen“.
+  // 2. Partytag: alles erledigt bis auf das Tablet. Karte: „Spiegel starten“ (UNICORN-446).
   { const heute=party('einhorn','Emma',tag(0),{start:'23:30', ort:'drinnen', erledigt:{bestellen:true, einladen:true, route:true, probelauf:true, basteln:true, drucken:true}});
     const p=await seite(HANDY, {'sj.party.einhorn':heute}), r=await blick(p, '.handy'), q=await quelle(p, 'einhorn');
-    ok(r && r.lage==='partytag' && r.knopf==='Startklar öffnen' && r.href==='bereit.html?thema=einhorn' && r.als==='Als Nächstes: '+q.titel, 'Partytag: „Als Nächstes: Tablet startklar machen“ wie die Party-Seite, Knopf „Startklar öffnen“ ('+(r&&r.knopf)+')');
-    ok(q.stufe==='laeuft' && /Tablet startklar/.test(q.titel), 'Partytag: die Party-Seite nennt dieselbe Stelle („'+q.titel+'“)');
+    ok(r && r.lage==='partytag' && r.knopf==='Spiegel starten' && r.href==='spiel.html?thema=einhorn' && r.als==='Als Nächstes: '+q.titel, 'Partytag: „Als Nächstes: Tour starten“ aus derselben Quelle, Knopf „Spiegel starten“ ('+(r&&r.knopf)+')');
+    ok(q.stufe==='laeuft' && /Tour starten/.test(q.titel), 'Partytag: die Party-Seite nennt dieselbe Stelle („'+q.titel+'“)');
     ok(r && r.gefuellt.length===1, 'Partytag: ein gefüllter Hauptknopf');
     await p.close(); }
 

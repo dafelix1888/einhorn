@@ -19,6 +19,7 @@ a{color:inherit}
 @media (max-width:820px){ .raster,.raster.ohne-jetzt{grid-template-columns:1fr} body{overflow:auto} .raster{height:auto} }
 </style>
 <style data-teil="menue-2"></style>
+<style data-teil="menue-4"></style>
 <style data-teil="start-1"></style>
 <style data-teil="karte-1"></style>
 <style data-teil="kachel-1"></style>
@@ -131,15 +132,8 @@ a{color:inherit}
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js. Hier zeigt alles auf die Übersicht selbst. -->
 <header class="kopfzeile"><a class="kopf-marke" href="#/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><label class="suche kopf-suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" data-suche type="search" placeholder="Welches Abenteuer sucht ihr?" aria-label="Abenteuer suchen"></label><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="#/alle">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <div class="raster ohne-jetzt">
-  <!-- Menü (UNICORN-429): links, am Handy als Leiste unten. Stil und aktiver Punkt: app/ueb-menue.js -->
-  <nav class="flaeche menue" aria-label="Menü">
-    <a class="mn-punkt" data-m="start" href="#/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg><span>Start</span></a>
-    <a class="mn-punkt" data-m="alle" href="#/alle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Alle Abenteuer</span></a>
-    <a class="mn-punkt" data-m="meine" href="#/meine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Meine Abenteuer</span></a>
-    <span class="mn-luft"></span>
-    <button type="button" class="mn-punkt" data-einstellungen><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Einstellungen</span></button>
-    <p class="mn-recht"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
-  </nav>
+  <!-- Menü (UNICORN-429): links, am Handy als Leiste unten. Inhalt, Stil und aktiver Punkt: app/ueb-menue.js (UNICORN-445) -->
+  <nav class="flaeche menue" aria-label="Menü" data-menue></nav><script>UebMenue.fuellen()</script>
   <main class="flaeche" id="haupt" tabindex="-1"></main>
   <aside class="flaeche jetzt" id="jetzt" aria-label="Steckbrief"></aside>
 </div>
@@ -275,6 +269,7 @@ a{color:inherit}
         // UNICORN-417: Hauptknopf gefüllt, daneben „▶ Trailer ansehen“ (ohne Trailer „▶ Hörprobe“); „Merken“ leiser
         (verfuegbar(t)?'<a class="pille voll" href="'+ziel(id)+'">'+(party(id)?'Zur Party':'Party planen')+'</a>'+(party(id)?'<a class="pille" href="spiel.html?thema='+id+'">Spiel öffnen</a>':''):'<button class="pille" disabled>Kommt bald</button>')+
         (t.trailer||t.hoerprobe?'<button type="button" class="pille abspielen" id="probe" aria-label="'+probeName(t)+'" title="'+esc((t.trailer?'Trailer: ':'Hörprobe: ')+t.held+' stellt sich vor · '+(t.trailer?(t.trailerSek||40):(t.hoerprobeSek||21))+' Sek.')+'">'+PLAY+'<span>'+(t.trailer?'Trailer ansehen':'Hörprobe')+'</span></button>':'')+
+        (verfuegbar(t)&&tour&&!party(id)&&!p?'<a class="pille" href="spiel.html?thema='+id+'&amp;test=1" id="station-testen">Station 1 testen</a>':'')+   // ohne Adresse ausprobieren (UNICORN-447)
         (party(id)?'':'<button class="pille leise'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>')+   // UNICORN-252: wer eine Party plant, braucht kein Merken
 
       '</div>';
@@ -338,7 +333,6 @@ a{color:inherit}
   document.addEventListener('click', function(e){
     var wa=e.target.closest && e.target.closest('a[href]'); if(wa) weiterGetippt(wa);
     var b=e.target.closest('[data-f]'); if(b){ filter=b.getAttribute('data-f'); if(menueSeite()==='alle') alleZeigen(); else startZeigen(); return; }
-    if(e.target.closest('[data-einstellungen]')){ location.href='einstellungen.html'; return; }   // eigene Seite (UNICORN-433)
     b=e.target.closest('[data-leer] [data-zustand="los"]'); if(b){ var w=b.closest('[data-leer]').getAttribute('data-leer');
       if(w==='suche-weg'){ suche=''; filter='alle'; [].forEach.call(document.querySelectorAll('[data-suche]'), function(x){ x.value=''; }); if(menueSeite()==='alle'){ alleZeigen(); return; } startZeigen(); }
       if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/';
@@ -405,6 +399,12 @@ a{color:inherit}
   // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). Anmelden öffnet hier mit dem Thema der eigenen Party, angemeldet geht es zu „Einstellungen“ (UNICORN-433).
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
   if(window.Kopf) Kopf.thema=meinThema;
+  // „Anmelden“ auf der Startseite (UNICORN-446): führt mit #anmelden hierher, das Fenster ist gleich offen
+  function gleichAnmelden(){
+    if(location.hash!=='#anmelden') return;
+    try{ history.replaceState(history.state, '', location.pathname+location.search); }catch(e){}
+    var b=document.querySelector('.kopfzeile .kopf-konto'); if(b && window.Konto && Konto.aktiv() && !Konto.angemeldet()) b.click();
+  }
   window.addEventListener('konto', function(){ if(!/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });
   // Gäste-Stand der eigenen Party auffrischen (UNICORN-29)
   function gaesteHolen(){
@@ -422,7 +422,7 @@ a{color:inherit}
       // „bis“ (UNICORN-345): ab diesem Tag keine Saison-Kachel mehr, das Abenteuer steht wieder in der Liste, mit Stand.
       SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) && !(ix.saison.ab && heuteIso()<ix.saison.ab) && !KATALOG.some(function(t){ return t.nurBegonnen && t.id===ix.saison.welt; }) ? ix.saison : null;   // ab (Beginn) optional (UNICORN-440)
       return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; if(Party.papierMerken) Party.papierMerken(x, t); }); }));   // „Auf Papier“ (UNICORN-349)
-    }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); })['catch'](function(e){
+    }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); gleichAnmelden(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
       else $('haupt').innerHTML='<p class="leer" style="margin:24px">Die Abenteuer lassen sich gerade nicht laden. Bitte neu laden.</p>';
     });

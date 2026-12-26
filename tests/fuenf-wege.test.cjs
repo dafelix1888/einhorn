@@ -155,13 +155,11 @@ for(const id of themen){
   ok(await p.evaluate(async()=>{ const t=await (await fetch('themen/einhorn/tour.json')).json(); return Party.material(Party.lesen('einhorn'), t)==='selbst' && Party.spielMaterial(Party.lesen('einhorn'), t)==='kauf'; }), 'Spiel lädt mit „Alles selbst machen“ und spielt die Fassung „kauf“');
   await p.goto(B+'papier.html?thema=einhorn&teil=selbst'); await p.waitForTimeout(800);
   ok(/Selbermachen/.test(await p.innerText('body')), 'Vorlagen zum Selbermachen öffnen sich');
-  // Planer: dieselben Karten mit Zeit
+  // Party anlegen: dieselben Karten mit Zeit (bis UNICORN-446 im Planer)
   const r=await c.newPage(); r.on('pageerror', e=>fe.push(String(e)));
-  await r.evaluate(()=>{}).catch(()=>{});
-  await r.goto(B+'planer.html?thema=einhorn'); await r.evaluate(()=>localStorage.removeItem('sj.party.einhorn')); await r.reload();
-  await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.click('#variante [data-spielart="draussen"]'); await r.waitForTimeout(300);
-  const pk=await r.$$eval('#material [data-material]', l=>l.map(b=>b.dataset.material+':'+((b.querySelector('.zeit')||{}).textContent||'')));
-  ok(pk.length===5 && pk[1].startsWith('selbst:') && pk.every(x=>/Min\. vorbereiten/.test(x)), 'Planer: dieselben fünf Karten mit Zeit');
+  await r.goto(B+'party.html?thema=einhorn&neu=1'); await r.waitForSelector('#z-material'); await r.click('#z-material summary');
+  const pk=await r.$$eval('#z-material [data-material]', l=>l.map(b=>b.dataset.material+':'+((b.querySelector('.zeit')||{}).textContent||'')));
+  ok(pk.length===5 && pk[1].startsWith('selbst:') && pk.every(x=>/Min\. vorbereiten/.test(x)), 'Party anlegen: dieselben fünf Karten mit Zeit');
   ok(!fe.length, 'Keine Skriptfehler'+(fe.length?' – '+fe.join(' | '):''));
   await br.close();
   console.log(fehler ? fehler+' FEHLER' : 'ALLES OK');

@@ -85,7 +85,7 @@
       if(pa && pa.thema){
         var st=S() ? S().party(pa) : {stufe:'laeuft'};
         if(st.stufe==='abschluss') mitParty.push({ id:id, text:'Party gefeiert · als Nächstes: Danke an die Gäste', adresse:'party.html?thema='+id+'#nach-der-party' });
-        else if(st.stufe!=='geschafft') mitParty.push({ id:id, text:'Party geplant', adresse:'party.html?thema='+id });
+        else if(st.stufe!=='geschafft') mitParty.push({ id:id, text:pa.datum===heute() ? 'Heute ist Partytag' : 'Party geplant', adresse:'party.html?thema='+id });
       }
       else if(pl && pl.stationen && pl.stationen.length>1) mitRoute.push({ id:id, text:'Route geplant · als Nächstes: Party', adresse:'party.html?thema='+id });
     });

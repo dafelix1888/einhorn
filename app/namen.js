@@ -161,15 +161,6 @@
     return '<div class="konto namen" id="namen-karte">'+innen()+'</div>';
   }
   // Vorschau im Assistenten „Fertig“: noch ohne Server, nur aus den Vorlagen
-  function vorschau(t, e){
-    if(!root.Konto || !Konto.aktiv() || !K || !t || !K.vorlagenOk(t.namenSaetze) || !stimmeDa(t.id, t) || !e || !e.kind || !e.kind.name) return '';
-    var b=K.bilden(t.namenSaetze, {name:e.kind.name, alter:e.kind.alter}), n=esc(K.sauber(e.kind.name));
-    var bild=haupt(t).bild;
-    return '<div class="nm-vorschau">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'<div><b>'+esc(wer(t))+' kennt '+n+'</b>'+
-      (werText(t)?'<p class="nm-wer">'+esc(werText(t))+'</p>':'')+
-      '<p>'+er(t, true)+' nennt '+n+' dreimal beim Namen, zum Beispiel an der Haustür:</p><p class="nm-zitat">„'+esc(b.gruss.zeigen).split(n).join('<mark>'+n+'</mark>')+'“</p>'+
-      '<p class="leise klein">Gleich nach dem Erstellen könnt ihr es anhören.</p></div></div>';
-  }
   // Sätze sind da: die Party-Seite hakt „Funkel kennt …“ ab (UNICORN-33)
   function melden(){ try{ root.dispatchEvent(new CustomEvent('namen', {detail:{thema:thema}})); }catch(e){} }
   function zeichnen(){ var e=$('namen-karte'); if(e){ e.innerHTML=innen(); f3dEinsetzen(); markieren(aktiv); } }
@@ -369,7 +360,7 @@
     '.nm-blase-gross{position:relative;width:100%;box-sizing:border-box;background:#2A2040;border:1.5px solid rgba(167,139,250,.5);border-radius:18px;padding:12px 16px;min-height:3.2em}'+
     '.nm-blase-gross::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:rgba(167,139,250,.5)}'+
     '.nm-sprech{margin:0;font-size:1.08rem;line-height:1.4;text-align:center}.nm-sprech.leer{color:var(--leise);font-size:.95rem}.nm-sprech.geschichte{color:#D9D2E8}'+
-    '.namen mark,.nm-vorschau mark{background:none;color:#FDE68A;font-weight:800;text-decoration:underline;text-decoration-color:rgba(253,230,138,.5);text-underline-offset:3px}'+
+    '.namen mark{background:none;color:#FDE68A;font-weight:800;text-decoration:underline;text-decoration-color:rgba(253,230,138,.5);text-underline-offset:3px}'+
     '.nm-intro{margin:0 0 14px;color:#D9D2E8}.nm-info{margin:8px 0 0;font-size:.9rem}#nm-haupt{margin:4px 0 6px}'+
     '.nm-aus{margin:-2px 0 10px}.nm-aus summary{cursor:pointer;color:var(--akzent,#A78BFA);font-weight:700;font-size:.92rem;min-height:36px;display:flex;align-items:center}'+
     '.nm-strahl{background:var(--karte,#1F1929);border-radius:16px;padding:34px 22px 12px;margin:0 0 6px}'+
@@ -390,9 +381,7 @@
     '.nm-beispiel{width:100%;margin-top:8px}'+
     '.namen-knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.namen-knoepfe .knopf{flex:1;min-width:140px}'+
     '.namen-fehler{color:var(--fehler,#F87171);margin:4px 0 10px}#namen{scroll-margin-top:84px}'+
-    '.nm-vorschau{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(130deg,var(--schein,#3B2A64),var(--schein-tief,#1F1929));border-radius:16px;padding:14px 16px;margin:10px 0 0}'+
-    '.nm-vorschau img{flex:none;width:64px;height:64px}.nm-vorschau b{font-size:1.1rem}.nm-vorschau p{margin:4px 0 0}.nm-zitat{font-size:1rem;line-height:1.4}'+
     '@media (prefers-reduced-motion:reduce){.nm-p.nm-name,.nm-funkel::before{transition:none}}';
   document.head.appendChild(stil);
-  root.Namen={karte:karte, vorschau:vorschau, still:stopp, beispiel:beispiel, BEISPIEL:BEISPIEL};
+  root.Namen={karte:karte, still:stopp, beispiel:beispiel, BEISPIEL:BEISPIEL};
 })(this);

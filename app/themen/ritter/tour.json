@@ -63,8 +63,8 @@
   { "id": "katze", "name": "Die Burg-Katze", "rolle": "Schläft an Station 6", "text": "Schnurrt und schläft. An ihr schleichen die Kinder vorbei.", "bild": "themen/ritter/figuren/katze.webp" }
  ],
  "varianten": {
-  "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, ein Kochtopf, ein Kochlöffel und ein Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
-  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Ein Kochtopf, ein Kochlöffel, ein blaues Handtuch", "bild": "drinnen", "st": {
+  "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, einen Kochtopf, einen Kochlöffel und einen Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },
+  "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Einen Kochtopf, einen Kochlöffel, ein blaues Handtuch", "bild": "drinnen", "st": {
    "1": { "wo": "Flur", "task": "Das blaue Handtuch ist der Graben. Alle springen hinüber. Drüben liegt Zutat 2, sie kommt in den Kessel. Sind alle drüben, „Alle sind drüben“ tippen." },
    "2": { "wo": "Kinderzimmer", "dann": "Die Kinder suchen an der Tür. Dort steckt Zutat 3 (lila), sie kommt in den Kessel. Dann „Gefunden!“ tippen." },
    "3": { "wo": "Küche" },

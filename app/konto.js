@@ -77,7 +77,7 @@
     if(lies('sj.konto.signup')===u.id) return;
     schreib('sj.konto.signup', u.id); mkMelden('signup', /wichtel/.test(location.pathname) ? (root.WichtelMessung ? root.WichtelMessung.signup() : {herkunft:'wichtel'}) : undefined);   // Wichtel-Bereich (UNICORN-144, UNICORN-140)
   }
-  // Ereignis an Marketer (gleiche Schnittstelle wie m.js, ohne Cookies, nichts auf dem Gerät).
+  // Ereignis an Marketer (gleiche Schnittstelle wie m.js, ohne Cookies, nichts auf dem Gerät; ohne Netz wartet es im Speicher der Seite, UNICORN-426).
   // Seiten mit m.js nutzen dessen track(); das Spiel lädt m.js bewusst nicht und schickt nur seine wenigen Ereignisse direkt.
   var MK_URL='https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track', MK_KEY='45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07';
   // Welches Abenteuer (UNICORN-323)? Steht in der Adresse; ohne Angabe ist es auf diesen Seiten das Einhorn. Sonst unbekannt. Wichtel zählt eigen.
@@ -99,9 +99,28 @@
     if(angemeldet() && !(props && props.familie)){ var fam=mkFamilie(); if(fam) props=Object.assign({}, props||{}, {familie:fam}); }
     if(root.marketer && root.marketer.track){ try{ root.marketer.track(name, props); }catch(e){} return; }
     if(!root.fetch || /^(localhost|127\.)/.test(location.hostname) && !root.MK_TEST) return;
-    try{ fetch(MK_URL, {method:'POST', keepalive:true, credentials:'omit', headers:{'content-type':'application/json', authorization:'Bearer '+MK_KEY},
-      body:JSON.stringify({name:name, properties:Object.assign({path:location.pathname}, props||{})})})['catch'](function(){}); }catch(e){}
+    mkSenden({name:name, properties:Object.assign({path:location.pathname}, props||{})});
   }
+  // Ohne Netz nachreichen (UNICORN-426): Das Tablet ist am Ende der Tour oft draußen ohne Internet, dann ging `tour_beendet`
+  // verloren und „Abgeschlossen“ blieb bei 0. Klappt das Senden nicht, wartet das Ereignis im Speicher der offenen Seite
+  // (nie im Gerät, Datenschutz Abschnitt 6) und geht raus, sobald wieder Netz da ist, mit `nachgereicht` und dem echten Zeitpunkt `erlebt`.
+  var mkOffen=[], MK_MAX=20;
+  function mkMerken(body, zeit){ mkOffen.push({t:zeit||Date.now(), body:body}); if(mkOffen.length>MK_MAX) mkOffen.shift(); }
+  function mkSenden(body, zeit){
+    if(root.navigator && navigator.onLine===false){ mkMerken(body, zeit); return; }
+    var b=zeit ? {name:body.name, properties:Object.assign({}, body.properties, {nachgereicht:true, erlebt:new Date(zeit).toISOString()})} : body;
+    try{ fetch(MK_URL, {method:'POST', keepalive:true, credentials:'omit', headers:{'content-type':'application/json', authorization:'Bearer '+MK_KEY},
+      body:JSON.stringify(b)}).then(function(r){ if(r && r.status>=500) mkMerken(body, zeit); }, function(){ mkMerken(body, zeit); }); }
+    catch(e){ mkMerken(body, zeit); }
+  }
+  function mkNachreichen(){
+    if(!mkOffen.length || (root.navigator && navigator.onLine===false)) return;
+    var l=mkOffen; mkOffen=[];
+    l.forEach(function(x){ mkSenden(x.body, x.t); });
+  }
+  root.addEventListener('online', mkNachreichen);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') mkNachreichen(); });
+  setInterval(mkNachreichen, 60000);
   function abmelden(){
     var s=sitzung(); schreib(SITZUNG, null); gaesteVergessen();
     if(s) anfrage('/auth/v1/logout', {method:'POST', token:s.access_token})['catch'](function(){});
@@ -242,10 +261,12 @@
     zustand[thema]='speichert'; zeichnen(thema);
     return token().then(function(t){
       var body={id:p.server.id, thema:thema, party:p, plan:pl, datum:/^\d{4}-\d\d-\d\d$/.test(p.datum||'')?p.datum:null,
-          nachher_mail_seit:p.nachherMail||null};   // Häkchen „Mail am Morgen nach der Party“: ob und seit wann (UNICORN-254)
+          nachher_mail_seit:p.nachherMail||null,    // Häkchen „Mail am Morgen nach der Party“: ob und seit wann (UNICORN-254)
+          vortag_mail_seit:p.vortagMail||null};     // Häkchen „Mail am Tag vor der Party“ (UNICORN-447)
       function party(b){ return anfrage('/rest/v1/parties?on_conflict=id', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal', body:b}); }
-      // Fehlt die Spalte auf dem Server noch (SQL nicht eingespielt), ohne sie speichern, damit nichts hängen bleibt.
-      return party(body)['catch'](function(e){ if(!(e && e.status===400)) throw e; delete body.nachher_mail_seit; return party(body); })
+      // Fehlt eine Spalte auf dem Server noch (SQL nicht eingespielt), ohne sie speichern, damit nichts hängen bleibt. Zuerst ohne die neueste.
+      function ohne(feld){ return function(e){ if(!(e && e.status===400)) throw e; delete body[feld]; return party(body); }; }
+      return party(body)['catch'](ohne('vortag_mail_seit'))['catch'](ohne('nachher_mail_seit'))
       .then(function(){ return anfrage('/rest/v1/links?on_conflict=token', {method:'POST', token:t, prefer:'resolution=merge-duplicates,return=minimal',
         body:ROLLEN.map(function(r){ return {token:p.server.k[r], party_id:p.server.id, rolle:r, daten:daten[r]}; })}); });
     }).then(function(){
@@ -338,6 +359,7 @@
       // Der Link entscheidet über die Seite, nicht die Adresse (UNICORN-36): Vorausgeher-Schlüssel auf der Spiel-Seite
       // (oder umgekehrt) führt zur passenden Seite. Sonst sähe der Vorausgeher nur den Tour-Start ohne Aufbau-Liste.
       var datei=location.pathname.replace(/^.*\//,''), soll=r.rolle==='vorausgeher' ? 'vorausgeher.html' : 'spiel.html';
+      if(soll==='spiel.html' && datei==='spiel.html' && !q.has('probe') && Party.tabletZiel) soll=Party.tabletZiel(thema);   // Tablet-Link: zuerst „Startklar“ (UNICORN-446)
       var pfad=(datei==='spiel.html' || datei==='vorausgeher.html') && datei!==soll ? location.pathname.replace(/[^/]*$/, soll) : location.pathname;
       location.replace(pfad+'?'+q.toString()+(pfad===location.pathname ? location.hash : ''));
     }, function(){ meldung('Kein Netz', 'Zum ersten Öffnen braucht der Link Internet. Danach geht die Tour auch ohne.'); });
@@ -726,6 +748,18 @@
     return '<div class="es-kopf">'+(t.cover ? '<img src="'+esc(t.cover)+'" alt="">' : '')+'<p><b>'+esc(parteiName(p))+'</b><span>'+esc(unter)+'</span></p></div>';
   }
   function wann(p){ return Party.datumText(Party.datum(p))+', '+p.start+' Uhr'; }
+  // Häkchen für die beiden Mails zur Party (UNICORN-254, UNICORN-447): je ein eigenes, nie vorausgewählt. Bei „Aus“ bleibt es leer.
+  function vortagSchalter(p){
+    var th=esc(p.thema);
+    return '<label class="es-zeile es-schalter"><span><b>Mail am Tag vor der Party</b><small>'+(p.material==='papier' ? 'Erinnert euch, alles bereitzulegen.' : 'Mit dem Link zu „Startklar“.')+' Abbestellen geht jederzeit.</small></span>'+
+      '<input type="checkbox" role="switch" data-es-vortag id="mb-vortag-'+th+'"'+(p.vortagMail ? ' checked' : '')+'></label>';
+  }
+  // Setzt ein Häkchen und schickt es zum Server; klappt das nicht, steht wieder der alte Stand da.
+  function mailSetzen(th, feld, an){
+    var p=root.Party && Party.lesen(th); if(!p || p.fremd) return Promise.reject(new Error('keine Party'));
+    var vorher=p[feld]||null; p[feld]=an ? new Date().toISOString() : null; schreib('sj.party.'+th, p);
+    return sync(th, true)['catch'](function(e){ var q=Party.lesen(th); if(q){ q[feld]=vorher; schreib('sj.party.'+th, q); } throw e; });
+  }
   function partyKarte(p, s){
     var th=p.thema, name=parteiName(p), gesichert=!!(s && p.server && p.server.id), g=gesichert ? gaesteGemerkt(th) : null, t=einst.themen[th]||{};
     var h='<section class="es-karte" data-welt="'+esc(th)+'" data-es="'+esc(th)+'" aria-label="'+esc(name)+'">'+kopfHtml(p, wann(p)+(t.titel ? ' · '+t.titel : ''))+
@@ -745,11 +779,11 @@
         '<button class="knopf" type="button" data-konto="anmelden">'+(s ? 'Party sichern' : 'Anmelden und sichern')+'</button>';
     }
     // Eigenes Häkchen für die Mail nach der Party (UNICORN-254, LEG-3): nie vorausgewählt, ohne Häkchen keine Mail
-    if(gesichert) h+='<label class="es-zeile es-schalter"><span><b>Mail am Morgen nach der Party</b><small>Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.</small></span>'+
+    if(gesichert) h+=vortagSchalter(p)+'<label class="es-zeile es-schalter"><span><b>Mail am Morgen nach der Party</b><small>Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.</small></span>'+
       '<input type="checkbox" role="switch" data-es-nachher id="mb-nachher-'+esc(th)+'"'+(p.nachherMail ? ' checked' : '')+'></label><p class="fehler" role="status" data-es-f></p>';
     var weg=new Date(Party.datum(p).getTime()+30*864e5).toLocaleDateString('de-DE', {day:'numeric', month:'long'});
     h+='<div class="es-loeschen" id="mb-loeschen-'+esc(th)+'">'+(einst.frage===th ? loeschFrageHtml(name) :
-      '<p>'+(gesichert ? 'Am '+esc(weg)+' löschen wir diese Party von selbst.' : 'Die Party liegt nur auf diesem Gerät.')+'</p><button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Jetzt löschen</button>')+'</div>';
+      (gesichert ? '<p>Am '+esc(weg)+' löschen wir diese Party von selbst.</p>' : '')+'<button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Jetzt löschen</button>')+'</div>';
     return h+'</section>';
   }
   function fremdKarte(p, s){        // fremde Party (PBIM-24): nicht als „eure“ zeigen
@@ -761,15 +795,14 @@
     var w=wichtelDaFuerKonto(), h='<section class="es-karte es-konto" aria-labelledby="es-konto-t"><h2 id="es-konto-t">Euer Konto</h2>';
     if(!aktiv()) h+='<p>Hier läuft Schatzweg ohne Anmeldung. Alles bleibt auf diesem Gerät.</p>';
     else if(s) h+='<div class="es-zeile"><span><small>Angemeldet als</small><b class="mail">'+esc(s.email)+'</b></span><button type="button" class="knopf klein leer" data-konto="abmelden">Abmelden</button></div>';
-    else h+='<p>'+(eigene.length ? 'Ihr seid nicht angemeldet. Was ihr plant, liegt nur auf diesem Gerät.'
+    else h+='<p>'+(eigene.length ? 'Ihr seid nicht angemeldet.'
                                  : 'Zum Ausprobieren braucht ihr kein Konto. Schon eine Party auf einem anderen Gerät? Meldet euch an, dann holen wir sie hierher.')+'</p>'+
       '<button class="knopf" type="button" data-konto="anmelden">Anmelden</button>';
     if(w && s) h+='<label class="es-zeile es-schalter"><span><b>Bommi erinnert euch</b><small>Eine Mail am Vorabend jeder Geschichte. Abbestellen geht jederzeit.</small></span>'+
       '<input type="checkbox" role="switch" id="mb-erinnern"'+(lies('sj.wichtel.erinnern') ? ' checked' : '')+'></label><p class="fehler" role="status" id="mb-erinnern-f"></p>';
     if(aktiv()) h+='<button type="button" class="es-zeile" data-mb="meinung"><span><b>Feedback geben</b><small>Sterne und ein paar Worte</small></span>'+PFEIL+'</button>';
-    var satz=[];
+    var satz=[];   // Hinweis zum Gerät steht nur einmal, in der Karte der Party (UNICORN-445)
     if(eigene.some(function(p){ return s && p.server && p.server.id; })) satz.push('Alles zu einer Party löschen wir 30 Tage nach dem Fest.');
-    else if(eigene.length) satz.push('Ohne Anmeldung bleibt eure Party nur auf diesem Gerät.');
     if(w) satz.push(s ? 'Euer Wichtel-Plan liegt im Konto, am 31. Januar löschen wir ihn von selbst.' : 'Euer Wichtel-Plan liegt nur auf diesem Gerät.');
     return h+(satz.length ? '<p class="es-klein">'+satz.join(' ')+'</p>' : '')+'</section>';
   }
@@ -815,15 +848,10 @@
   }
   function einstAenderung(ev){
     var cb=ev.target, k=cb.closest && cb.closest('[data-es]'), th=k && k.getAttribute('data-es');
-    if(th && cb.hasAttribute('data-es-nachher')){        // Häkchen „Mail am Morgen nach der Party“ (UNICORN-254, LEG-3)
-      var f=k.querySelector('[data-es-f]'), p=root.Party && Party.lesen(th); if(f) f.textContent='';
-      if(!p || p.fremd) return;
-      var vorher=p.nachherMail||null;
-      p.nachherMail=cb.checked ? new Date().toISOString() : null; schreib('sj.party.'+th, p);
-      sync(th, true)['catch'](function(){
-        var q=Party.lesen(th); if(q){ q.nachherMail=vorher; schreib('sj.party.'+th, q); }
-        cb.checked=!!vorher; if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
-      });
+    var feld=cb.hasAttribute('data-es-nachher') ? 'nachherMail' : cb.hasAttribute('data-es-vortag') ? 'vortagMail' : '';
+    if(th && feld){        // Häkchen „Mail am Morgen nach der Party“ (UNICORN-254, LEG-3) und „Mail am Tag vor der Party“ (UNICORN-447)
+      var f=k.querySelector('[data-es-f]'); if(f) f.textContent='';
+      mailSetzen(th, feld, cb.checked)['catch'](function(){ cb.checked=!!((Party.lesen(th)||{})[feld]); if(f) f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.'; });
       return;
     }
     if(cb.id==='mb-erinnern'){                          // Schalter „Bommi erinnert euch“ (UNICORN-211)
@@ -1021,5 +1049,5 @@
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
     linkRolle:linkRolle, linkStand:linkStand, aufbauMelden:aufbauMelden, aufbauLesen:aufbauLesen, aufbauBeobachten:aufbauBeobachten,
-    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, partyMailAbbestellen:partyMailAbbestellen, meinungGeben:meinungGeben, codePruefen:codePruefen, zahlung:zahlung, kaeufe:kaeufe, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
+    codeSchicken:codeSchicken, wichtelHolen:wichtelHolen, wichtelSpeichern:wichtelSpeichern, erinnerungAbbestellen:erinnerungAbbestellen, partyMailAbbestellen:partyMailAbbestellen, mailSetzen:mailSetzen, meinungGeben:meinungGeben, codePruefen:codePruefen, zahlung:zahlung, kaeufe:kaeufe, nachMailLink:function(thema){ mailLinkGenutzt=true; return mailLink ? mailLink.then(function(){ return angemeldetWeiter(thema); }) : null; }};
 })(this);

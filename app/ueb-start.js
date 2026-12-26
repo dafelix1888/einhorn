@@ -285,12 +285,11 @@
     return l[0] || null;
   }
   function neuArt(){ var wm=begonnen(); return naechste(wm) ? 'party' : (wm.length || angemeldet()) ? 'wer' : ''; }
-  // Was die große Karte als Nächstes nennt. Stelle und Knopf wie auf der Party-Seite (G1): am Partytag „Startklar“, nach der Party das Danke.
+  // Was die große Karte als Nächstes nennt. Stelle und Knopf wie auf der Party-Seite (G1): am Partytag die Tour, nach der Party das Danke.
   function lage(t){
     var pa=party(t.id), st=standVon(t), n=st.naechste;
     if(st.stufe==='abschluss') return {art:'abschluss', titel:'Danke sagen', text:'Ein Link mit einem Dankeschön für alle Gäste.', knopf:'Danke-Link schicken', ziel:st.weiter.ziel};
-    if(!st.ende && Party.tageBis(pa)===0 && (!n || n.id==='geraet' || n.id==='partytag'))
-      return {art:'partytag', titel:n ? st.titel : 'Startklar machen', text:'Das Tablet prüft Ton'+(pa.ort==='drinnen'?'':', GPS')+' und Akku. Dann kann es losgehen.', knopf:'Startklar öffnen', ziel:'bereit.html?thema='+t.id};
+    if(st.heute) return {art:'partytag', titel:st.titel, text:'Um '+st.heute.uhr+' Uhr geht es los.'+(st.heute.offen.length ? ' Noch offen: '+st.heute.offen.join(', ')+'.' : ''), knopf:st.heute.text, ziel:st.heute.ziel, neben:st.heute.neben};   // Partytag (UNICORN-446)
     return {art:'planung', titel:st.titel || 'Partytag', text:n ? (n.kurz || '') : 'Alles erledigt. Am Partytag öffnet ihr nur noch „Startklar“.', knopf:st.weiter.text, ziel:st.weiter.ziel};
   }
   // Der Weg: dieselben Schritte und Direktlinks wie der Fahrplan (Karte: schritte), letzter Schritt ist das Zeichen des Abenteuers.
@@ -312,7 +311,7 @@
     return '<section class="weitermachen held-reihe" aria-label="Eure nächste Party"><div class="wm sn-held" data-welt="'+t.id+'" data-lage="'+la.art+'"><div class="h-oben"><div class="h-text">'+
       '<div class="wm-kopf"><h2>'+esc(U.partyName(pa))+'</h2><p class="h-wann">'+esc(wann)+'</p><span class="wm-stand">'+esc(st.text)+'</span>'+onStand(t)+'<span class="h-gaeste"'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
       '<p class="h-als"><b>Als Nächstes: '+esc(la.titel)+'</b>'+(la.text?'<span>'+esc(la.text)+'</span>':'')+'</p>'+
-      '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a><a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a></div>'+
+      '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a>'+(la.neben ? '<a class="knopf h-party" href="'+esc(la.neben.ziel)+'">'+esc(la.neben.text)+'</a>' : '')+'<a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a></div>'+
       '</div>'+(t.heldBild?'<img class="h-fig" src="'+esc(t.heldBild)+'" alt="'+esc(t.held||'')+'">':'')+'</div>'+weg(t, st, la)+'</div></section>';
   }
   function auchHtml(l){

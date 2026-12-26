@@ -7,7 +7,7 @@
 //   die erste brauchbare Antwort gewinnt. Klappt beides nicht, kommen Vektorkacheln von OpenFreeMap (weniger Details).
 //   Postpass und OpenFreeMap werden ins Overpass-Format übersetzt, der Planer merkt davon nichts. Kopfzeile X-Quelle sagt, woher.
 //
-//   GET  /suche?q=…&lat=…&lon=…      Vorschläge beim Tippen (Photon)
+//   GET  /suche?q=…&lat=…&lon=…      Vorschläge beim Tippen (Photon; antwortet es nicht, Straßen aus der OpenPLZ API, UNICORN-447)
 //   GET  /adresse?q=…                 Adresse → Koordinaten (Nominatim)
 //   GET  /hoehe?latitude=…&longitude=…  Höhen (Open-Meteo), bis 100 Punkte
 //   GET  /kachel/14/x/y               Vektorkachel von OpenFreeMap, unverändert, für die gedruckte Schatzkarte (app/umgebung.js, UNICORN-434)
@@ -19,6 +19,7 @@ const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.
 const OVERPASS_VERSATZ = 8000, OVERPASS_JE_SERVER = 60000, OVERPASS_GESAMT = 85000, OVERPASS_VERSUCHE = 8, OVERPASS_PAUSE = 1500;   // Gesamt unter dem Zeitlimit des Planers (95 s)
 const POSTPASS = 'https://postpass.geofabrik.de/api/0.2/interpreter', POSTPASS_NACH = 5000, POSTPASS_ZEIT = 40000;
 const OFM = 'https://tiles.openfreemap.org/planet', OFM_SPAETESTENS = 45000, OFM_ZEIT = 25000, OFM_Z = 14;
+const PLZ_API = 'https://openplzapi.org/de/Streets', PLZ_NACH = 2500, PLZ_ZEIT = 6000, PHOTON_ZEIT = 7000;   // Ersatz für Photon: Straßenverzeichnis Deutschland, frei (ODbL), Server in Deutschland
 const GESAMT = 85000;   // unter dem Zeitlimit des Planers (95 s)
 const TAG = 86400;
 
@@ -256,6 +257,39 @@ async function kachel(ctx, x, y) {
   ctx.waitUntil(cache.put(key, new Response(buf, { headers: { 'Cache-Control': 'public, max-age=' + 30 * TAG } })));
   return { buf, quelle: 'dienst' };
 }
+// ---------- Vorschläge beim Tippen: Photon, ersatzweise das Straßenverzeichnis der OpenPLZ API (UNICORN-447) ----------
+// Zerlegt „Hafenstraße 12, 20359 Hamburg“ in Straße, Hausnummer, Postleitzahl und Ort. „straße“ heißt im Verzeichnis „str.“
+export function adresseZerlegen(q) {
+  let t = String(q || '').replace(/\s+/g, ' ').trim();
+  const plz = (t.match(/\b\d{5}\b/) || [''])[0]; if (plz) t = t.replace(plz, ' ').replace(/\s+/g, ' ');
+  const k = t.indexOf(','), ort = k >= 0 ? t.slice(k + 1).trim() : '', links = (k >= 0 ? t.slice(0, k) : t).trim();
+  const m = /^(.*?[^\d\s].*?)\s+(\d{1,4}\s?[a-z]?)(?=$|\s)\s*(.*)$/i.exec(links);
+  return { strasse: (m ? m[1] : links).trim(), nr: m ? m[2].trim() : '', ort: ort || (m ? m[3].trim() : ''), plz };
+}
+const kurzStr = (s) => s.replace(/str(a(ß|ss?)?e?)?\.?$/i, 'str');
+const langStr = (s) => s.replace(/str\.$/, 'straße').replace(/Str\.$/, 'Straße');
+const alsMuster = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+async function strassen(q) {
+  const a = adresseZerlegen(q); if (a.strasse.length < 3) return [];
+  const frage = (name, ort) => holeJson(PLZ_API + '?name=' + encodeURIComponent('(^| |-)' + alsMuster(kurzStr(name))) + (ort.length > 1 ? '&locality=' + encodeURIComponent('^' + alsMuster(ort)) : '') +
+    (a.plz ? '&postalCode=' + a.plz : '') + '&page=1&pageSize=6', { headers: { Accept: 'application/json' } }, PLZ_ZEIT).then(JSON.parse);
+  const fragen = [frage(a.strasse, a.ort)], w = /^(.{3,}) (\S{2,})$/.exec(a.strasse);
+  if (w && !a.nr && !a.ort && !a.plz) fragen.unshift(frage(w[1], w[2]));   // „Marktplatz Weinheim“ ohne Komma: letztes Wort als Ort
+  const l = (await Promise.all(fragen)).flat(), von = kurzStr(a.strasse).toLowerCase(), vorn = (x) => (String(x.name).toLowerCase().startsWith(von) ? 0 : 1);
+  return l.filter((x) => x && x.name && x.locality).sort((x, y) => vorn(x) - vorn(y)).slice(0, 6).map((x) => ({ type: 'Feature', geometry: null,
+    properties: { street: langStr(x.name), housenumber: a.nr || undefined, postcode: x.postalCode, city: x.locality, district: x.suburb || undefined, countrycode: 'DE' } }));
+}
+// Photon zuerst; lehnt es ab oder schweigt es PLZ_NACH ms, fragt der Worker das Verzeichnis dazu. Die erste Antwort gewinnt.
+// Ersatz ohne Koordinaten (geometry null): Der Planer sucht die gewählte Adresse dann mit /adresse. Nur 10 Minuten gemerkt.
+function vorschlaege(ziel, q) {
+  let uhr; const photon = holeJson(ziel, {}, PHOTON_ZEIT).then((text) => ({ text, quelle: 'photon' }));
+  const ersatz = new Promise((ja, nein) => {
+    let los = false;
+    const start = () => { if (los) return; los = true; strassen(q).then((f) => ja({ text: JSON.stringify({ quelle: 'openplz', features: f }), quelle: 'openplz', frisch: 600 }), nein); };
+    uhr = setTimeout(start, PLZ_NACH); photon.catch(start);
+  });
+  return Promise.any([photon, ersatz]).finally(() => clearTimeout(uhr));
+}
 const zahl = (v, a, b) => { const n = Number(v); return Number.isFinite(n) && n >= a && n <= b; };
 
 export default {
@@ -272,8 +306,8 @@ export default {
         if (q.length < 3) return fehler(400, 'Zu kurz', h);
         const lat = zahl(p.get('lat'), -90, 90) ? (+p.get('lat')).toFixed(2) : '51.20', lon = zahl(p.get('lon'), -180, 180) ? (+p.get('lon')).toFixed(2) : '10.40';
         const ziel = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&lang=de&limit=6&lat=' + lat + '&lon=' + lon;
-        const r = await gemerkt(ctx, 'suche/' + await hash(ziel), 7 * TAG, () => holeJson(ziel, {}, 8000));
-        return antwort(r.text, 200, h, r.quelle, 3600);
+        const r = await gemerkt(ctx, 'suche/' + await hash(ziel), 7 * TAG, () => vorschlaege(ziel, q));
+        return antwort(r.text, 200, h, r.quelle, r.herkunft === 'openplz' ? 600 : 3600, r.herkunft);
       }
       if (req.method === 'GET' && url.pathname === '/adresse') {
         const q = (p.get('q') || '').trim().slice(0, 160);

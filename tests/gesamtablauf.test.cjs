@@ -25,19 +25,18 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 1 von 9 · Route', 'Planer: Wegweiser „Schritt 1 von 9 · Route“, wie im Fahrplan (UNICORN-290)');
   ok(await p.locator('.wegweiser li').count()===0, 'Wegweiser: keine eigene Leiste „Route, Party, Vorbereiten, Feiern“ mehr');
 
-  // --- 2. Assistent: vier Schritte, Extra früh, Erzähler mit Hörprobe ---
+  // --- 2. Party anlegen: eine Seite, Extra früh, Erzähler mit Hörprobe ---
   await p.evaluate(pl=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)), PLAN);
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
   ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 2 von 9 · Party', 'Assistent: Wegweiser „Schritt 2 von 9 · Party“');
-  ok(/Teil 1 von 4/.test(await p.locator('#seite').innerText()), 'Assistent hat 4 Teile');
+  ok(await p.locator('#weiter').count()===1 && /Plan erstellen/.test(await p.innerText('#weiter')) && !/Teil \d von/.test(await p.innerText('#seite')), 'Party anlegen: eine Seite, ein Knopf (UNICORN-446)');
   await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
-  await p.click('#weiter'); await p.waitForSelector('#vorein');
-  ok(/ohne Extra/.test(await p.locator('#vorein summary').innerText()), 'Schritt 2: Voreinstellung nennt „ohne Extra“');
-  await p.click('#vorein summary'); await p.check('#extra-assistent');
-  ok(/Extra: Hinweise am Weg/.test(await p.locator('#vorein summary').innerText()), 'Schritt 2: Extra „Echte Hinweise am Weg“ lässt sich gleich einschalten');
-  await p.uncheck('#extra-assistent');
-  await p.click('#weiter'); await p.waitForSelector('.erz-liste');
-  ok(/Wer liest die Aufgaben vor\?/.test(await p.locator('h1').innerText()) && /Teil 3 von 4/.test(await p.locator('#seite').innerText()), 'Schritt 3: „Wer liest die Aufgaben vor?“');
+  ok((await p.locator('.vorein summary .vt').allInnerTexts()).join('|')==='Uhrzeit|Spielart|Material|Erwachsene|Liest vor|Aufwand' && await p.locator('.vorein[open]').count()===0, 'Alles andere ist voreingestellt und steht als Zeile da, zugeklappt');
+  await p.click('#z-spielart summary'); await p.check('#extra-assistent');
+  ok(/Draußen \+ Hinweise am Weg/.test(await p.innerText('#z-spielart summary')) && await p.inputValue('#name')==='Mia' && await p.locator('#z-spielart[open]').count()===1, 'Extra „Echte Hinweise am Weg“ lässt sich gleich einschalten, Eingaben und offene Zeile bleiben');
+  await p.uncheck('#extra-assistent'); ok(!/Hinweise/.test(await p.innerText('#z-spielart summary')), 'Extra wieder aus'); await p.click('#z-spielart summary');
+  await p.click('#z-erz summary'); await p.waitForSelector('.erz-liste');
+  ok(/An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor/.test(await p.innerText('#z-erz')), 'Zeile „Liest vor“: erklärt, wer vorliest');
   ok(await p.locator('.erz-zeile').count()===6 && await p.locator('.erz-zeile img').count()===6, 'Sechs Erzähler mit Bild');
   ok(await p.locator('[data-erz="kakapups"][aria-pressed="true"]').count()===1, 'Der erste Erzähler ist vorgewählt');
   await p.click('[data-erz-hoer="rudi"]');
@@ -47,8 +46,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok(await p.locator('.erz-hoer.spielt').count()===0, 'Zweiter Tipp hält die Hörprobe an');
   await p.click('[data-erz="bruno"]');
   ok(await p.locator('[data-erz="bruno"][aria-pressed="true"]').count()===1 && await p.locator('.erz-zeile.an').count()===1, 'Bruno gewählt');
-  await p.click('#weiter'); await p.waitForSelector('.zusammen');
-  ok(/Bruno, der brummige Bär/.test(await p.locator('.summe').first().innerText()), 'Zusammenfassung nennt den Erzähler');
+  ok(/Bruno, der brummige Bär/.test(await p.innerText('#z-erz summary')), 'Die Zeile nennt den gewählten Erzähler');
   await p.click('#weiter'); await p.waitForSelector('.held');
   ok((await party()).erz==='bruno' && (await plan()).erz==='bruno' && !!(await plan()).erzStand, 'Party und Tourplan kennen den Erzähler');
   ok((await plan()).stand===PLAN.stand, 'Der Stand der Punkte bleibt unberührt (Spiel behält seine Punkte)');
@@ -115,7 +113,8 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // --- 8. Tablet mit Link: Erzähler steckt im Link ---
   p=await neu({viewport:{width:1180,height:820}});
-  await p.goto(link); await p.waitForSelector('#btn-main'); await p.waitForTimeout(600);
+  await p.goto(link); await p.waitForURL(/bereit\.html/);   // Tablet-Link: zuerst „Startklar“ (UNICORN-446)
+  await p.click('#los'); await p.waitForSelector('#btn-main'); await p.waitForTimeout(600);
   ok((await p.evaluate(()=>window.__zs.state().erz))==='alfonso', 'Tablet-Link bringt den Erzähler mit');
   await p.context().close();
 

@@ -107,6 +107,7 @@
 .schritt-kopf .marke{color:var(--leise);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .schritt-kopf h1{font-size:1.65rem;line-height:1.1;margin:2px 0 0;outline:0}
 .wozu{color:var(--text-weich,#D9D2E8);margin:0 0 16px}
+.vortag{display:flex;align-items:center;gap:14px;min-height:52px;cursor:pointer}.vortag span{flex:1;min-width:0}.vortag b,.vortag small{display:block}.vortag small{color:var(--leise);font-size:.88rem;font-weight:400}.vortag input{flex:0 0 auto;width:24px;height:24px;margin:0;accent-color:var(--akzent)}
 .teile{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .teile li{background:var(--karte);border-radius:14px}
 .teile li>button,.teile li>div{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:9px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left}
@@ -170,35 +171,41 @@
 .erledigt-liste{margin-top:8px}
 .erledigt-liste summary{cursor:pointer;color:var(--leise);font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}
 .planb{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.route-geschafft{display:flex;gap:14px;align-items:center;margin:0 0 20px;padding:12px 14px 12px 10px;border-radius:18px;
+.route-geschafft{display:flex;gap:14px;align-items:center;margin:0 0 20px;padding:8px 14px 8px 8px;border-radius:18px;
   background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--akzent) 28%,transparent),transparent 60%),var(--karte);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--akzent) 28%,transparent);animation:rg-rein var(--dauer-seite) var(--kurve-feder)}
 .route-geschafft svg{flex:none;border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
-.route-geschafft b{display:block;font-size:1.15rem;margin:4px 0 2px}.route-geschafft .leise{display:block;font-size:.9rem}
+.route-geschafft .leise{display:block;font-size:.92rem;margin-top:4px}#anlegen .route-geschafft,#anlegen h1{margin:0}#anlegen h1{font-size:1.6rem}
 .rg-marke{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.02em;color:#0F2A17;background:var(--gut);border-radius:999px;padding:2px 9px}
 .rg-weg{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round;stroke-linejoin:round;animation:rg-zeichnen 1.1s .15s ease forwards;vector-effect:non-scaling-stroke}
 .rg-p{transform-box:fill-box;transform-origin:center;animation:rg-plopp var(--dauer-lang) var(--kurve-feder) both}
 @keyframes rg-zeichnen{to{stroke-dashoffset:0}}@keyframes rg-plopp{from{transform:scale(0)}}@keyframes rg-rein{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.route-geschafft,.rg-p,.rg-weg{animation:none;stroke-dashoffset:0}}
-/* Assistent */
+/* Partytag (UNICORN-446) */
+.heute-karte{margin-bottom:18px}.heute-karte .reihe{display:grid;gap:10px}.heute-karte .reihe .knopf{margin:0}@media (min-width:30rem){.heute-karte .reihe{grid-template-columns:1fr 1fr}}
+.heute-karte .heute-geraet{margin:12px 0 0}.heute-karte .heute-geraet .textknopf{min-height:44px;padding:0 0 0 4px;font:inherit;font-weight:700}
+/* Party anlegen und ändern */
 .feld{display:block;margin:0}
 .feld span{display:block;font-weight:700;margin-bottom:6px}
 .zaehlzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--karte);border-radius:14px;padding:10px 14px}
 .zaehlzeile .zaehler button{border:0;background:var(--hover);color:var(--text);font-size:1.4rem}
 .zaehlzeile .zaehler b{font-size:1.3rem;min-width:2rem}
 .orte{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.spielart-zeile{display:flex;align-items:baseline;gap:10px;background:var(--karte);border-radius:14px;padding:12px 14px}.spielart-zeile b{flex:1}
-.spielart-titel{font-weight:700;margin:4px 0 -4px}
 .orte button{text-align:left;background:var(--karte);border:2px solid var(--linie);border-radius:14px;padding:14px;min-height:44px}
 .orte button[aria-pressed=true]{border-color:var(--akzent);background:color-mix(in srgb,var(--akzent) 14%,var(--karte))}
 .orte svg{width:26px;height:26px;color:var(--akzent);display:block;margin-bottom:6px}
 .orte b{display:block}
 .orte span{color:var(--leise);font-size:.85rem}
-.vorein{background:var(--karte);border-radius:14px;padding:4px 14px;font-size:.95rem}
-.vorein summary{cursor:pointer;padding:10px 0;min-height:44px;list-style:none}
+.voreins{display:grid;gap:1px;background:var(--linie);border-radius:14px;overflow:hidden}
+.vorein{background:var(--karte);font-size:.95rem}
+.vorein summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;list-style:none}
 .vorein summary::-webkit-details-marker{display:none}
-.vorein summary b{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.vorein summary b em{font-style:normal;color:var(--akzent);font-size:.9rem;white-space:nowrap}
-.vorein summary span{color:var(--leise);display:block}
+.vorein summary .vt{flex:none;color:var(--leise);min-width:6em}
+.vorein summary .vw{flex:1;min-width:0;line-height:1.25}
+.vorein summary em{flex:none;font-style:normal;font-weight:700;color:var(--akzent);font-size:.9rem}
+.vorein summary:focus-visible{outline-offset:-3px}
+.vorein .vi{padding:4px 12px 14px}.vorein .vi .leise.klein{margin:8px 0}.vorein .vi .mweg-satz{margin:0 0 10px}.vorein .vi>*:first-child{margin-top:0}.vorein .zaehlzeile{padding:4px 0}
+#fehler{color:var(--fehler);font-weight:700;margin:0}#fehler:not(:empty){margin:0}#anlegen+#fehler{margin-top:10px}[aria-invalid="true"]{border-color:var(--fehler)!important}
+#weiter{margin-top:18px}
 .vorein .schalter label{margin:0;font-weight:400;flex:1;cursor:pointer}
 .vorein .schalter label b{display:block}
 .vorein .schalter label span{color:var(--leise);font-size:.9rem}
@@ -232,9 +239,6 @@
 .spielart-jederzeit{margin:8px 2px 4px;color:var(--leise);font-size:.88rem;line-height:1.4;padding-left:24px;position:relative}
 .spielart-jederzeit::before{content:"";position:absolute;left:0;top:1px;width:16px;height:16px;background:var(--akzent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A78BFA' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M21 12a9 9 0 1 1-3-6.7L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A78BFA' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M21 12a9 9 0 1 1-3-6.7L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E") center/16px no-repeat}
 .vorein-spaeter{margin:4px 0 12px;color:var(--leise);font-size:.88rem;border-top:1px solid var(--linie);padding-top:10px}
-.zusammen{background:linear-gradient(130deg,var(--schein,#3B2A64),var(--schein-tief,#1F1929));border-radius:16px;padding:16px 18px}
-.zusammen b{font-size:1.2rem}
-.zusammen p{margin:4px 0 0;color:var(--leise)}
 .summe div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linie)}
 .summe div:first-child{border-top:0}
 .summe span{color:var(--leise)}
@@ -271,13 +275,10 @@
 (function(){
   'use strict';
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
-  var tour=null, info=null, party=null, entwurf=null, schritt=0, vgVonHand=false, voreinOffen=false;
+  var tour=null, info=null, party=null, entwurf=null, vgVonHand=false, werGemeldet=false, wirdGeaendert=false;
   // offene Ansicht der Übersicht: '' = Überblick, sonst ein Schritt. Aus der Adresse: #einkauf, #einladung, #s-route …
   function ausAnker(h){ h=String(h||'').replace(/^#/,''); return {einkauf:'bestellen', einladung:'einladen', namen:'namen', 'so-spielt-ihr':'spiel', gekauft:'basteln'}[h] || (/^s-[a-z]+$/.test(h)?h.slice(2):''); }
   var offen=ausAnker(location.hash);
-  // Assistent: vier kurze Schritte; „Wer liest vor?“ gibt es nur bei Themen mit mehreren Erzählern (UNICORN-54)
-  var FOLGE=['wer','wo','erz','fertig'], SCHRITTE=FOLGE.length;
-  function sid(){ return FOLGE[schritt]; }
   var TON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var HAKEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var BAUM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-5.6 8.2A4.5 4.5 0 0 0 9 19h6a4.5 4.5 0 0 0 2.6-7.8A6 6 0 0 0 12 3z"/><path d="M12 13v8"/></svg>';
@@ -292,21 +293,24 @@
   function tageAb(d){ var h=new Date(); h.setHours(0,0,0,0); var x=new Date(d); x.setHours(0,0,0,0); return Math.round((x-h)/864e5); }
   function kurzDatum(d){ return d.toLocaleDateString('de-DE',{day:'numeric', month:'numeric'}); }
 
-  // ---------- Assistent (4 Schritte, siehe FOLGE) ----------
-  function ortText(e){ return e.ort==='drinnen' ? 'drinnen' : 'draußen'+(e.planB?', Plan B drinnen':''); }
+  // ---------- Party anlegen und ändern: eine Seite (UNICORN-446) ----------
+  // Oben, was nur die Familie weiß (Name, Alter, Datum, Kinder). Darunter ist alles voreingestellt: je Zeile der Wert, ein Tipp klappt sie zum Ändern auf.
   // Das Extra braucht echte Dinge: Wo nichts aufgebaut wird, bieten wir es nicht an; ist es schon an, lässt es sich ausschalten (UNICORN-314)
   function extraZeigen(p){ return !!tour.extra && (p.ausdrucke===false || !Party.aufbau(p, tour).frei); }
-  function voreinText(e){
-    var l=[];
-    if(e.ort==='draussen'){ l.push(e.planB?'Plan B bei Regen an':'Ohne Plan B'); if(extraZeigen(e)) l.push(e.ausdrucke===false?'Extra: Hinweise am Weg':'ohne Extra'); }
-    if(Party.aufbau(e, tour).noetig) l.push(e.helfer<2?'Alles wird vorher aufgebaut':e.vorausgeher?'Ein Erwachsener geht voraus':'Kein Vorausgeher');
-    return l.join(' · ');
+  var zeilenAuf={};
+  function zeile(id, titel, wert, innen, wort){
+    var auf=!!zeilenAuf[id]; wort=wort||'ändern';
+    return '<details class="vorein" id="z-'+id+'" data-wort="'+wort+'"'+(auf?' open':'')+'><summary><span class="vt">'+titel+'</span><b class="vw">'+esc(wert)+'</b><em>'+(auf?'fertig':wort)+'</em></summary><div class="vi">'+innen+'</div></details>';
   }
+  function tourUhr(e){ return Party.tourUhr(Object.assign({}, e, {datum:e.datum||heute()}),0); }
+  function zeitWert(e){ return 'Gäste '+(e.start||'15:00')+', Tour '+tourUhr(e); }
+  function erwWert(e){ var a=Party.aufbau(e, tour); return e.helfer+(a.vorausgeher ? ', einer geht voraus' : a.noetig ? ', ihr baut vorher auf' : ''); }
+  function spielWert(e){ return Spielart.name(tour, Party.variante(e))+(e.ort==='draussen' && e.planB ? ', mit Plan B' : ''); }
   // Übergabe vom Planer: kleine Karte der geplanten Route, Punkte im Regenbogen (Einhorn) oder in den Farben der Schritte (UNICORN-363)
   var REGENBOGEN=['#E5484D','#F59E0B','#F2C94C','#3FB950','#3B82F6','#6366F1','#8B5CF6'];
   function routeGeschafft(pl){
     var st=pl.stationen, k=Math.cos(st[0].lat*Math.PI/180), xs=st.map(function(p){ return p.lng*k; }), ys=st.map(function(p){ return -p.lat; });
-    var x0=Math.min.apply(0,xs), x1=Math.max.apply(0,xs), y0=Math.min.apply(0,ys), y1=Math.max.apply(0,ys), W=128, H=96, r=12;
+    var x0=Math.min.apply(0,xs), x1=Math.max.apply(0,xs), y0=Math.min.apply(0,ys), y1=Math.max.apply(0,ys), W=96, H=68, r=10;
     var f=Math.min((W-2*r)/Math.max(1e-9,x1-x0), (H-2*r)/Math.max(1e-9,y1-y0));
     var px=st.map(function(p,i){ return [r+(xs[i]-x0)*f+((W-2*r)-(x1-x0)*f)/2, r+(ys[i]-y0)*f+((H-2*r)-(y1-y0)*f)/2]; });
     var weg=px.map(function(q,i){ return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1); }).join(' ')+(pl.rundkurs===true?' Z':'');
@@ -314,81 +318,62 @@
       '<circle class="rg-p" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" style="animation-delay:'+(0.25+i*0.12).toFixed(2)+'s;fill:'+(thema==='einhorn' ? REGENBOGEN[(i-1)%7] : FARBEN[(i-1)%6])+'" stroke="#17121F" stroke-width="2"/>'; }).join('');
     var km=pl.strecke ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : '';
     return '<div class="route-geschafft"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><path class="rg-weg" d="'+weg+'" pathLength="1"/>'+punkte+'</svg>'+
-      '<div><span class="rg-marke">✓ Route gespeichert</span><b>Eure Tour steht</b><span class="leise">'+st.length+' Stationen'+(km?' · '+km:'')+'</span><span class="leise">Jetzt noch kurz zur Party.</span></div></div>';
+      '<div><span class="rg-marke">✓ Route gespeichert</span><span class="leise">'+st.length+' Stationen'+(km?' · '+km:'')+'</span></div></div>';
   }
-  // Spielart im Assistenten (UNICORN-47): kommt sie schon aus dem Planer, nur anzeigen; sonst zwei Karten, beim Wechsel einer Party mit Hinweis
-  var spielartOffen=false;
   // Löschhinweis (UNICORN-58): mit Datum konkret, sonst allgemein. Gelöscht wird serverseitig 30 Tage nach dem Termin (alte_partys_loeschen).
   function loeschText(d){ var t=d && Date.parse(d+'T12:00:00'); if(!t) return '30 Tage nach der Feier'; return 'am '+new Date(t+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'})+', 30 Tage nach der Feier,'; }
-  function spielartWahl(e){
-    var v=Party.variante(e);
-    if(e.ausPlaner && !spielartOffen) return '<div class="spielart-zeile"><span class="leise">Spielart</span><b>'+esc(Spielart.name(tour, v))+'</b><button type="button" class="textknopf" id="spielart-aendern">ändern</button></div>';
-    return '<p class="spielart-titel">Wo spielt ihr?</p>'+Spielart.karten(tour, v, Party.material(e, tour))+(party && !party.fremd ? Spielart.wechsel(tour, Party.variante(party), v) : '');
-  }
   function assistent(){
-    var e=entwurf, zurueck=schritt>0 ? '<button type="button" class="textknopf" id="zurueck">← Zurück</button>' :
-      (party ? '<a class="textknopf" href="party.html?thema='+thema+'">← Zur Party</a>'
-             : '<a class="textknopf" href="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'" data-zurueck="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'">← Zurück</a>');
-    var h=(party ? '' : Weg.pfad('party'))+'<div class="oben">'+zurueck+'<span class="leise">Teil '+(schritt+1)+' von '+SCHRITTE+'</span></div>'+
-      '<div class="fortschritt-schritte">'+FOLGE.map(function(x, i){ return '<i class="'+(i<=schritt?'an':'')+'"></i>'; }).join('')+'</div><div class="stapel">';
-    if(sid()==='wer'){
-      var pl0=Party.plan(thema), mitRoute=!party && pl0 && pl0.stationen && pl0.stationen.length>1;
-      h+=(mitRoute?routeGeschafft(pl0):'')+'<h1>Für wen und wann?</h1>'+
-        '<label class="feld"><span>Vorname</span><input id="name" type="text" autocomplete="off" value="'+esc(e.kind.name)+'" placeholder="z. B. Emma"></label>'+
-        '<div class="zwei"><label class="feld"><span>Wird</span><input id="alter" type="number" inputmode="numeric" value="'+esc(e.kind.alter||'')+'" placeholder="5"></label>'+
-        '<label class="feld"><span>Datum</span><input id="datum" type="date" min="'+heute()+'" value="'+esc(e.datum||'')+'"></label></div>'+
-        // Gäste kommen und Tour startet getrennt (UNICORN-108); Dauer aus dem Plan (UNICORN-84)
+    var e=entwurf, pl0=Party.plan(thema), mitRoute=!party && pl0 && pl0.variante!=='c' && pl0.stationen && pl0.stationen.length>1, d=e.ort==='draussen';
+    var karten=materialKarten(e, false), weg=(Party.materialWege ? Party.materialWege(e, tour) : []).filter(function(x){ return x.an; })[0];   // Karten zuerst: sie setzen die Vorwahl
+    var ex=extraZeigen(e) && tour.extra, bauen=Party.aufbau(e, tour).noetig, v=Party.variante(e), aufw=Party.aufwand ? Party.aufwand(e, tour, pl0) : null;
+    var zurueck=party ? '<a class="textknopf" href="party.html?thema='+thema+'" id="zurueck">← Zur Party</a>'
+      : '<a class="textknopf" href="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'" data-zurueck="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'">← Zurück</a>';
+    var h=(party ? '' : Weg.pfad('party'))+'<div class="oben">'+zurueck+'</div><div class="stapel" id="anlegen">'+
+      (mitRoute?routeGeschafft(pl0):'')+'<h1>'+(wirdGeaendert?'Party ändern':'Für wen und wann?')+'</h1>'+
+      '<label class="feld"><span>Vorname</span><input id="name" type="text" autocomplete="off" value="'+esc(e.kind.name)+'" placeholder="z. B. Emma"></label>'+
+      '<div class="zwei"><label class="feld"><span>Wird</span><input id="alter" type="number" inputmode="numeric" value="'+esc(e.kind.alter||'')+'" placeholder="5"></label>'+
+      '<label class="feld"><span>Datum</span><input id="datum" type="date" min="'+heute()+'" value="'+esc(e.datum||'')+'"></label></div>'+
+      '<div class="zaehlzeile"><b>Kinder</b><div class="zaehler"><button type="button" data-z="kinder" data-d="-1" aria-label="Weniger Kinder">–</button><b aria-live="polite">'+e.kinder+'</b><button type="button" data-z="kinder" data-d="1" aria-label="Mehr Kinder">+</button></div></div>'+
+      '<div class="voreins" role="group" aria-label="Schon voreingestellt">'+
+      // Gäste kommen und Tour startet getrennt (UNICORN-108); Dauer aus dem Plan (UNICORN-84)
+      zeile('zeit','Uhrzeit', zeitWert(e),
         '<div class="zwei"><label class="feld"><span>Gäste kommen</span><input id="start" type="time" step="300" value="'+esc(e.start||'15:00')+'"></label>'+
-        '<label class="feld"><span>Tour startet</span><input id="tourstart" type="time" step="300" value="'+esc(Party.tourUhr(Object.assign({}, e, {datum:e.datum||heute()}),0))+'"></label></div>'+
-        '<p class="leise" style="font-size:.92rem">'+dauerSatz(e, pl0)+' Name und Alter stehen auf Einladung und Urkunden. Bis ihr die Party sichert, bleibt alles auf diesem Gerät.</p>'+
-        '<p class="hinweis-loeschen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>Schatzweg löscht eure Party <b id="loesch-datum">'+loeschText(e.datum)+'</b> automatisch, mit Links, Gästeliste und '+genitiv(FIG())+' Namens-Sätzen.</span></p>';
-    } else if(sid()==='wo'){
-      var d=e.ort==='draussen', karten=materialKarten(e, false), ex=extraZeigen(e) && tour.extra, bauen=Party.aufbau(e, tour).noetig;   // Karten zuerst: sie setzen die Vorwahl
-      h+='<h1>Wer ist dabei, wo spielt ihr?</h1>'+
-        '<div class="zaehlzeile"><b>Kinder</b><div class="zaehler"><button type="button" data-z="kinder" data-d="-1" aria-label="Weniger Kinder">–</button><b aria-live="polite">'+e.kinder+'</b><button type="button" data-z="kinder" data-d="1" aria-label="Mehr Kinder">+</button></div></div>'+
+        '<label class="feld"><span>Tour startet</span><input id="tourstart" type="time" step="300"'+(e.tourStart?' data-hand="1"':'')+' value="'+esc(tourUhr(e))+'"></label></div><p class="leise klein">'+dauerSatz(e, pl0)+'</p>')+
+      zeile('spielart','Spielart', spielWert(e),
+        Spielart.karten(tour, v, Party.material(e, tour))+(party && !party.fremd ? Spielart.wechsel(tour, Party.variante(party), v) : '')+
+        (d?'<div class="schalter"><label for="planb"><b>Plan B bei Regen</b><span>Drinnen-Variante mit vorbereiten, am Partytag mit einem Tipp umschalten.</span></label><input type="checkbox" id="planb"'+(e.planB?' checked':'')+'></div>'+
+          (ex?'<div class="schalter"><label for="extra-assistent"><b>Extra: '+esc(ex.titel)+'</b><span>'+esc(ex.text)+(ex.braucht?' Dazu braucht ihr: '+esc(ex.braucht)+'.':'')+'</span></label><input type="checkbox" id="extra-assistent"'+(e.ausdrucke===false?' checked':'')+'></div>':''):''))+
+      (karten ? zeile('material','Material', weg ? weg.name+' · '+weg.preis : 'noch offen', karten) : '')+
+      zeile('erwachsene','Erwachsene', erwWert(e),
         '<div class="zaehlzeile"><b>Erwachsene</b><div class="zaehler"><button type="button" data-z="helfer" data-d="-1" aria-label="Weniger Erwachsene">–</button><b aria-live="polite">'+e.helfer+'</b><button type="button" data-z="helfer" data-d="1" aria-label="Mehr Erwachsene">+</button></div></div>'+
-        // Viele Kinder (UNICORN-120): mehr Hände an der Straße
-        (e.kinder>15 && (e.helfer||2)<3 ? '<p class="leise klein erw-hinweis">Bei mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene mit. An der Straße hält jeder Erwachsene ein Seil.</p>' : '')+
-        (Party.einerBeiGruppe(e, tour) ? '<p class="leise klein erw-hinweis">Mit Vorausgeher ist anfangs nur ein Erwachsener bei den Kindern. An der Straße (Station 3) wartet ihr auf den Vorausgeher. Oder ihr nehmt einen dritten Erwachsenen mit.</p>' : '')+
-        spielartWahl(e)+karten+
-        // Nichts aufzubauen (UNICORN-314): kein Vorausgeher; drinnen bleibt dann nichts voreinzustellen
-        (!d && !bauen ? '' : '<details class="vorein" id="vorein"'+(voreinOffen?' open':'')+'><summary><b>Schon voreingestellt <em>'+(voreinOffen?'Fertig':'Ändern')+'</em></b><span>'+esc(voreinText(e))+'.</span></summary>'+
-          (d?'<div class="schalter"><label for="planb"><b>Plan B bei Regen</b><span>Drinnen-Variante mit vorbereiten, am Partytag mit einem Tipp umschalten.</span></label><input type="checkbox" id="planb"'+(e.planB?' checked':'')+'></div>'+
-             (ex?'<div class="schalter"><label for="extra-assistent"><b>Extra: '+esc(ex.titel)+'</b><span>'+esc(ex.text)+(ex.braucht?' Dazu braucht ihr: '+esc(ex.braucht)+'.':'')+'</span></label><input type="checkbox" id="extra-assistent"'+(e.ausdrucke===false?' checked':'')+'></div>':''):'')+
-          (!bauen ? '' : '<div class="schalter"><label for="vorausgeher"><b>Ein Erwachsener geht voraus</b><span>'+(e.helfer<2?'Geht ab zwei Erwachsenen. Mit nur einem wird alles vorher aufgebaut.':'Baut die Stationen kurz vorher auf. Ohne liegt alles schon vorher bereit.')+'</span></label><input type="checkbox" id="vorausgeher"'+(e.vorausgeher?' checked':'')+(e.helfer<2?' disabled':'')+'></div>')+
-        '</details>')+
-        // „Später änderbar“ nur einmal je Bildschirm, am Fuß (UNICORN-90)
-        '<p class="spielart-jederzeit">Alles ist später änderbar, auch noch am Partytag: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Regnet es, schaltet ihr mit einem Tipp auf Drinnen um.</p>';
-    } else if(sid()==='erz'){
-      h+='<h1>Wer liest die Aufgaben vor?</h1>'+
-        '<p class="leise">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hört rein und sucht eine aus.</p>'+
-        '<p class="spielart-jederzeit">Jederzeit änderbar: in der Party unter „So spielt ihr“ und im Spiel unter „Erwachsene“ → „Einrichten“. Dort könnt ihr auch einzelne Aufgaben einer anderen Figur geben.</p>'+
-        Erzaehler.zeilen(tour, Erzaehler.wahl(tour, e));
-    } else {
-      var vName=tour.varianten[Party.variante(e)].name;
-      h+='<h1>Fertig! So sieht’s aus</h1>'+
-        '<div class="zusammen"><b>'+esc(partyTitel(e))+'</b><p>'+esc(Party.datumText(Party.datum(e)))+', '+esc(e.start)+' Uhr · '+e.kinder+' Kinder · '+esc(ortText(e))+'</p></div>'+
-        '<div class="karte summe" style="margin:0">'+
-          '<div><span>Geburtstagskind</span><b>'+esc(e.kind.name)+', wird '+esc(e.kind.alter)+'</b></div>'+
-          '<div><span>Erwachsene</span><b>'+e.helfer+(Party.aufbau(e, tour).vorausgeher?', einer geht voraus':'')+'</b></div>'+
-          '<div><span>Spielart</span><b>'+esc(vName)+'</b></div>'+
-          (Erzaehler.gibt(tour)?'<div><span>Liest die Aufgaben vor</span><b>'+esc(Erzaehler.name(tour, Erzaehler.wahl(tour, e)))+'</b></div>':'')+'</div>'+
-        (window.Namen && Namen.vorschau ? Namen.vorschau(tour, e) : '')+
-        aufwandKarte(e)+
-        planKarte(e);
-    }
-    h+='</div><div style="margin-top:22px"><button type="button" class="knopf breit" id="weiter">'+(schritt<SCHRITTE-1?'Weiter':party?'Speichern':'Plan erstellen')+'</button></div><p class="fehler" id="fehler" role="alert" style="color:var(--fehler);margin-top:10px"></p>';
+        // Nichts aufzubauen (UNICORN-314): kein Vorausgeher
+        (!bauen ? '' : '<div class="schalter"><label for="vorausgeher"><b>Ein Erwachsener geht voraus</b><span>'+(e.helfer<2?'Geht ab zwei Erwachsenen. Mit nur einem wird alles vorher aufgebaut.':'Baut die Stationen kurz vorher auf. Ohne liegt alles schon vorher bereit.')+'</span></label><input type="checkbox" id="vorausgeher"'+(e.vorausgeher?' checked':'')+(e.helfer<2?' disabled':'')+'></div>'))+
+      (Erzaehler.gibt(tour) ? zeile('erz','Liest vor', Erzaehler.name(tour, Erzaehler.wahl(tour, e)),
+        '<p class="leise klein">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hört rein und sucht eine aus.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, e))) : '')+
+      (aufw ? zeile('aufwand','Aufwand', (d?'Generalprobe ':'Durchspielen ')+m5(aufw.tourMin)+' Min.', aufwandKarte(e, aufw), 'ansehen') : '')+
+      '</div>'+
+      // Viele Kinder (UNICORN-120): mehr Hände an der Straße
+      (e.kinder>15 && (e.helfer||2)<3 ? '<p class="leise klein erw-hinweis">Bei mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene mit. An der Straße hält jeder Erwachsene ein Seil.</p>' : '')+
+      '<p class="leise klein erw-hinweis" id="knapp"'+(knapp(e)?'':' hidden')+'>Bestellen wird knapp. Nehmt für alles die Notlösungen von zu Hause, die Liste zeigt sie.</p>'+
+      (Party.einerBeiGruppe(e, tour) ? '<p class="leise klein erw-hinweis">Mit Vorausgeher ist anfangs nur ein Erwachsener bei den Kindern. An der Straße (Station 3) wartet ihr auf den Vorausgeher. Oder ihr nehmt einen dritten Erwachsenen mit.</p>' : '')+
+      '</div><p class="fehler" id="fehler" role="alert"></p><button type="button" class="knopf breit" id="weiter">'+(party?'Speichern':'Plan erstellen')+'</button>'+
+      // „Später änderbar“ nur einmal je Bildschirm, am Fuß (UNICORN-90)
+      '<p class="spielart-jederzeit">Alles ist später änderbar, auch noch am Partytag. Name und Alter stehen auf Einladung und Urkunden. Bis ihr die Party sichert, bleibt alles auf diesem Gerät.</p>'+
+      '<p class="hinweis-loeschen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>Schatzweg löscht eure Party <b id="loesch-datum">'+loeschText(e.datum)+'</b> automatisch, mit Links, Gästeliste und '+genitiv(FIG())+' Namens-Sätzen.</span></p>';
     $('seite').innerHTML=h;
-    var f=$('seite').querySelector('input'); if(f && sid()==='wer' && !party) try{ f.focus(); }catch(x){}
-    if($('datum')) $('datum').addEventListener('input', function(){ var l=$('loesch-datum'); if(l) l.textContent=loeschText(this.value); });
   }
+  // Neu zeichnen, ohne dass Eingaben, Stelle oder Fokus verloren gehen
+  function nochmal(fokus){
+    felder(); merkeEntwurf(); var y=window.scrollY; assistent(); window.scrollTo(0, y);
+    var f=fokus && $('seite').querySelector(fokus); if(f) try{ f.focus({preventScroll:true}); }catch(x){}
+  }
+  function wertSetzen(id, text){ var b=$('seite').querySelector('#z-'+id+' .vw'); if(b) b.textContent=text; }
+  function m5(m){ return Math.max(5, Math.round(m/5)*5); }   // runde Minuten (Felix, 16. November)
   // „Das kommt auf euch zu“ (UNICORN-72): Kosten und Zeit, bevor es losgeht. Gerechnet aus tour.json und dem Plan.
-  function aufwandKarte(e){
-    if(!Party.aufwand) return '';
-    var a=Party.aufwand(e, tour, Party.plan(thema)), draussen=e.ort!=='drinnen';
-    function m5(m){ return Math.max(5, Math.round(m/5)*5); }   // runde Minuten (Felix, 16. November)
+  function aufwandKarte(e, a){
+    var draussen=e.ort!=='drinnen';
     var tour5=m5(a.tourMin), heim5=a.heimMin?m5(a.heimMin):0, weg=(Party.materialWege ? Party.materialWege(e, tour) : []).filter(function(x){ return x.an; })[0];
-    return '<div class="karte summe aufwand" style="margin:0"><b style="display:block;margin-bottom:6px;text-align:left">Das kommt auf euch zu</b>'+
+    return '<div class="summe aufwand">'+
       // Weg gewählt (UNICORN-314): eine Zeile mit dem Preis der Karte. Nur Partys ohne Wahl zeigen die alten drei Wege.
       (weg ? '<div><span>Material</span><b>'+esc(weg.name)+' · '+esc(weg.preis)+'</b></div>' :
       '<p class="aufwand-weg">Material: drei Wege, ihr wählt später im Schritt „Material besorgen“.</p>'+
@@ -406,26 +391,37 @@
     var t=ev.target; if(!t || !t.id) return;
     if(t.id==='tourstart') t.dataset.hand='1';
     if(t.id==='start'){ var ts=document.getElementById('tourstart'); if(ts && !ts.dataset.hand) ts.value=plus20(t.value); }
+    if(!entwurf || !$('anlegen') || !$('anlegen').contains(t)) return;
+    felder(); merkeEntwurf();                     // Entwurf überlebt Zurück und Neuladen
+    if(t.id==='start' || t.id==='tourstart') wertSetzen('zeit', zeitWert(entwurf));
+    if(t.id==='datum'){ $('loesch-datum').textContent=loeschText(t.value); $('knapp').hidden=!knapp(entwurf); }
+    if(!felderFehler()){ fehlerZeigen(null); if(!party && !werGemeldet){ werGemeldet=true; mk('party_teil_fertig', {teil:1, name:'wer'}); } }   // Marketer: Teil beim Anlegen geschafft (UNICORN-350)
   });
   // Dauer der Tour aus dem Plan (UNICORN-84)
   function dauerSatz(e, pl){
     var d=Party.dauer(e, pl, tour), m5=function(m){ return Math.round(m/5)*5; };
     return 'Die Tour dauert etwa '+m5(d.tour)+' Minuten'+(d.heim?', dazu '+m5(d.heim)+' Minuten Heimweg':'')+(d.ausPlan?' (aus eurer Route)':'')+'.';
   }
-  // „Dein Plan“ aus dem Datum statt fest „2 Wochen“ (UNICORN-87)
-  function planKarte(e){
-    var t=Party.tageBis(e), n=Party.aufgaben(e, tour, Party.plan(thema)), knapp=t!=null && t<4 && n.some(function(a){ return a.id==='bestellen'; });
-    var wann=t==null ? '' : t<=0 ? 'bis heute' : t===1 ? 'bis morgen' : t<14 ? 'in '+t+' Tagen' : 'in '+Math.round(t/7)+' Wochen';
-    return '<div class="karte" style="margin:0"><b style="display:block;margin-bottom:6px">Euer Plan: '+n.length+' Schritte'+(wann?' '+wann:'')+'</b><span class="leise" style="font-size:.92rem">'+
-      (knapp?'Bestellen wird knapp. Nehmt für alles die Notlösungen von zu Hause, die Liste zeigt sie. ':'')+'Jeden Schritt seht ihr genau dann, wenn er dran ist. Was die App selbst erkennt, hakt sie selbst ab.</span></div>';
+  // Unter vier Tagen kommt Bestelltes oft zu spät (UNICORN-87)
+  function knapp(e){ var t=e.datum ? Party.tageBis(e) : null; return t!=null && t<4 && Party.aufgaben(e, tour, Party.plan(thema)).some(function(a){ return a.id==='bestellen'; }); }
+  function felder(){                              // Eingaben in den Entwurf, ohne Prüfung
+    var e=entwurf; if(!e || !$('name')) return;
+    e.kind.name=$('name').value.trim().replace(/\s+/g,' ').slice(0,30); if(e.kind.name) e.kind.name=e.kind.name.charAt(0).toUpperCase()+e.kind.name.slice(1);
+    e.kind.alter=Math.round(+$('alter').value)||null; e.datum=$('datum').value; e.start=$('start').value||'15:00';
+    var ts=$('tourstart').value; e.tourStart=ts && ts>=e.start && ts!==plus20(e.start) ? ts : undefined;
   }
-  function uebernehmen(){                         // Felder des aktuellen Schritts in den Entwurf
-    var e=entwurf;
-    if(sid()==='wer'){ e.kind.name=$('name').value.trim().replace(/\s+/g,' ').slice(0,30); if(e.kind.name) e.kind.name=e.kind.name.charAt(0).toUpperCase()+e.kind.name.slice(1); e.kind.alter=Math.round(+$('alter').value)||null; e.datum=$('datum').value; e.start=$('start').value||'15:00'; var ts=$('tourstart').value; e.tourStart=ts && ts>=e.start && ts!==plus20(e.start) ? ts : undefined;
-      if(!e.kind.name) return 'Bitte den Vornamen eingeben.'; if(!e.kind.alter) return 'Bitte das Alter eingeben.'; /* keine Altersgrenze (UNICORN-52) */ if(!e.datum) return 'Bitte ein Datum wählen.'; }
-    if(sid()==='wo'){ e.vorausgeher=!!(e.vorausgeher && e.helfer>=2); }
-    if(sid()==='erz'){ e.erz=Erzaehler.wahl(tour, e); Erzaehler.still(); }
-    return '';
+  function felderFehler(){                        // erstes Feld, das noch fehlt; keine Altersgrenze (UNICORN-52)
+    var e=entwurf; return !e.kind.name ? ['name','Bitte den Vornamen eingeben.'] : !e.kind.alter ? ['alter','Bitte das Alter eingeben.'] : !e.datum ? ['datum','Bitte ein Datum wählen.'] : null;
+  }
+  function fehlerZeigen(f){                       // Satz direkt unter dem Feld, Feld im Blick
+    var p=$('fehler'), alt=$('seite').querySelector('[aria-invalid]'); if(alt) alt.removeAttribute('aria-invalid');
+    p.textContent=f ? f[1] : ''; if(!f) return;
+    var i=$(f[0]); (i.closest('.zwei')||i.closest('.feld')).insertAdjacentElement('afterend', p); i.setAttribute('aria-invalid','true');
+    try{ i.focus(); i.scrollIntoView({block:'center'}); }catch(x){}
+  }
+  function uebernehmen(){                         // Eingaben übernehmen; liefert das Feld, das noch fehlt
+    var e=entwurf; felder(); e.vorausgeher=!!(e.vorausgeher && e.helfer>=2); e.erz=Erzaehler.gibt(tour) ? Erzaehler.wahl(tour, e) : e.erz; Erzaehler.still();
+    return felderFehler();
   }
 
   // ---------- Einkauf: Preis je Artikel und Summe ----------
@@ -616,12 +612,20 @@
     var dat=Party.datum(p);
     // Zustand „Gefeiert“ (UNICORN-75): sobald die Tour auf diesem Gerät zu Ende gespielt ist, sonst zwei Stunden nach Beginn.
     // Dieselbe Regel gilt überall: Stand aus einer Quelle (UNICORN-353, HPM-2 G1, G2).
-    var vorbei=Party.stand ? Party.stand(p, tour, Party.plan(thema)).ende : (dat && Date.now()>dat.getTime()+120*60000) || !!p.tourEnde;
+    var st=Party.stand(p, tour, Party.plan(thema)), vorbei=st.ende, heuteK=st.heute;
     if(vorbei){ n=null; cd=''; l.forEach(function(a){ a.fertig=true; }); fertig=l.length; rest=0; }   // nach dem Ende alle Schritte mit Haken (G2)
     var loeschAm=dat && window.Konto && Konto.angemeldet && Konto.angemeldet() ? new Date(dat.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'}) : '';
     if(vorbei) h+='<section class="jetzt-karte" id="nach-der-party" aria-label="Nach der Party" style="margin-bottom:14px"><div class="marke">Nach der Party</div><h2>Danke an die Gäste</h2>'+
       '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
       '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+(window.Bescheid?Bescheid.karte('nach-party'):'')+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>';
+    // Partytag (UNICORN-446): ganz oben die Tour starten, daneben prüfen. Was noch offen ist, steht dabei und in der Liste darunter.
+    if(heuteK){
+      h+='<section class="jetzt-karte heute-karte" id="heute" aria-label="Heute"><div class="marke">Heute</div><h2>Heute ist es so weit!</h2>'+
+        '<p>Die Tour startet um '+esc(heuteK.uhr)+' Uhr.'+(heuteK.offen.length ? ' Noch offen: '+esc(heuteK.offen.join(', '))+'. Starten könnt ihr trotzdem.' : '')+'</p>'+
+        '<div class="reihe"><a class="knopf" id="heute-start" href="'+esc(heuteK.ziel)+'">'+esc(heuteK.text)+'</a><a class="knopf leer" id="heute-pruefen" href="'+esc(heuteK.neben.ziel)+'">'+esc(heuteK.neben.text)+'</a></div>'+
+        (heuteK.papier ? '' : '<p class="leise klein heute-geraet">Spielen die Kinder auf einem anderen Gerät? <button type="button" class="textknopf klein" data-oeffne="geraet">Link fürs Tablet</button></p>')+'</section>';
+      n=null;   // oben steht, was dran ist
+    }
     // Der Satz zum Fortschritt kommt aus dem Thema (UNICORN-280): tour.fortschritt. Einhorn bleibt beim Regenbogen, ohne Angabe ein neutraler Satz.
     var FS=tour.id==='einhorn' ? null : (tour.fortschritt || NEUTRAL);
     var satz = FS ? fortschrittSatz(FS, vorbei, gefeiert>=0, fertig, rest, l.length) : vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+(rest===1?' Bogen':' Bögen')+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')
@@ -634,7 +638,7 @@
         (info.hoerprobe ? '<button type="button" class="figur" id="held-hoeren" aria-label="'+esc(held.name||''+FIG()+'')+' anhören"><img src="'+esc(bild)+'" alt="" data-eintauchen></button>' : '<span class="figur"><img src="'+esc(bild)+'" alt="" data-eintauchen></span>')+
         (gefeiert>=0?FUNKEN:'')+'</div>'+
       '<p class="sprech" aria-live="polite">'+satz+'</p>'+namenPille(l, p)+
-      (n || vorbei ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
+      (n || vorbei || heuteK ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
     h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+Party.schmuck(tour)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
@@ -658,18 +662,14 @@
   var spielWechsel='';
   // Material-Weg (UNICORN-276, HPM-2 B3 und F3): drei Karten mit Preis für die Kinderzahl, bei „Gemischt“ je Station „Kaufen“ oder „Digital“.
   // Nur sichtbar, wenn das Thema die Varianten eingeschaltet hat (tour.material.an).
-  var materialWechsel='', materialOffen=false;
+  var materialWechsel='';
   function wechselHtml(m, l){ return l && l.length ? '<div class="sa-wechsel" role="status"><b>Wechsel zu „'+esc(Party.materialName(m))+'“</b><ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>' : ''; }
   function materialKarten(p, inParty){
     if(!Party.materialWege) return '';
     if(!inParty && !party && !p.material && Party.materialAn(tour)){ p.material='gemischt'; p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Gemischt“ ist vorgewählt
     var w=Party.materialWege(p, tour); if(!w.length) return '';
-    if(!inParty && p.materialAusPlaner && !materialOffen){   // schon im Planer gewählt: nicht noch einmal fragen, wie bei der Spielart
-      var gw=w.filter(function(x){ return x.an; })[0];
-      if(gw) return '<div class="spielart-zeile"><span class="leise">Material-Weg</span><b>'+esc(gw.name)+' · '+esc(gw.preis)+'</b><button type="button" class="textknopf" id="material-aendern" aria-label="Material-Weg ändern">ändern</button></div>';
-    }
     var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
-    return '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2><p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
+    return (inParty ? '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2>' : '')+'<p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
       '<div class="wege mweg" role="group" aria-label="Material-Weg">'+Party.wegGruppen(w).map(function(g){ return (g.titel ? '<p class="mweg-gruppe">'+esc(g.titel)+'</p>' : '')+g.wege.map(function(x){   // „Mit Tablet“, „Ohne Tablet“ (HPM-2 F3)
         return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+esc(x.name)+'</b><span class="betrag">'+esc(x.preis)+'</span><small>'+esc(x.kurz)+'</small>'+(x.zeit?'<small class="zeit">'+esc(x.zeit)+'</small>':'')+'</button>';
       }).join(''); }).join('')+'</div>'+
@@ -764,7 +764,7 @@
   }
   // Teilschritte: einzeln abhakbar, außer die App erkennt sie selbst
   function teileListe(a){
-    if(a.teile.length<2) return '';
+    if(a.teile.length<2 || a.id==='geraet') return '';   // „Tablet startklar machen“: Die Kacheln und der Knopf unten sagen es schon (UNICORN-447)
     return '<ul class="teile">'+a.teile.map(function(x){
       var selbst=x.auto || x.erkannt;
       if(x.info) return '<li class="info"><div><span class="punkt leer"></span>'+(x.uhr?'<span class="uhr">'+x.uhr+'</span>':'')+'<span class="t"><b>'+esc(x.titel)+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+'</span></div></li>';   // nur Uhrzeit, nichts abzuhaken (UNICORN-108)
@@ -822,6 +822,11 @@
       return '<li><span class="min">'+x.min+' Min.</span><b>'+esc(x.x)+'<span class="tag'+(x.noetig?' n':'')+'">'+(x.noetig?'Nötig':'Extra')+'</span>'+(x.braucht?'<span class="tag">'+esc(x.braucht)+'</span>':'')+'</b><span class="o">'+(x.wie ? esc(x.wie) : (x.noetig?'Sonst: ':'Ohne: ')+esc(x.ohne))+'</span></li>';
     }).join('')+'</ul>';
   }
+  // Häkchen „Mail am Tag vor der Party“ (UNICORN-447): nur mit gesicherter Party, nie vorausgewählt; derselbe Schalter steht unter „Einstellungen“
+  function vortagSchalter(p, live){
+    if(!live || !Konto.angemeldet() || !Konto.mailSetzen || !(p.server && p.server.id) || !(Party.tageBis(p)>0)) return '';
+    return '<label class="karte vortag"><span><b>Mail am Tag vor der Party</b><small>'+(p.material==='papier' ? 'Erinnert euch, alles bereitzulegen.' : 'Mit dem Link zu „Startklar“.')+' Abbestellen geht jederzeit.</small></span><input type="checkbox" role="switch" id="vortag-mail"'+(p.vortagMail ? ' checked' : '')+'></label>';
+  }
   function schrittInhalt(a, p, pl){
     var draussen=p.ort!=='drinnen', live=window.Konto && Konto.aktiv && Konto.aktiv(), h='';
     if(a.id==='bestellen'){
@@ -847,7 +852,7 @@
     if(a.id==='route') return draussen ? routeKarte(p, pl)+
       // Eine Generalprobe statt zwei Läufen (UNICORN-76): hier ist sie, nicht mehr am Vortag
       ((pl && pl.stationen && pl.stationen.length) ? kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!Party.probeStand(p, pl).gelaufen, symbol:'start', titel:'Generalprobe starten', text:'Lauft die Tour einmal ab wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.'})+
-        '<p class="leise klein probe-tablet">Nehmt das Gerät, das bei der Party '+esc(Party.geraet(tour, 'der'))+' ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffnet dort euren Tablet-Link und tippt oben rechts „Erwachsene“ → „Generalprobe“.</p>' : '')+
+        '<p class="leise klein probe-tablet">Nehmt das Gerät, das bei der Party '+esc(Party.geraet(tour, 'der'))+' ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“.</p>' : '')+
       kachel({id:'einf-gps', symbol:'auge', titel:'So öffnen sich die Stationen', text:'Am Ziel von selbst. Die kurze Einführung zeigt, was ihr tut, wenn eine Station zu früh oder gar nicht öffnet.'}) :
       kachel({href:'spiel.html?thema='+thema+'#einrichten', haupt:true, symbol:'liste', titel:'Liste öffnen', text:'Zeigt, welche Station in welchen Raum kommt und was dort hingehört.'});
     if(a.id==='basteln') return bastelListe(p)+(draussen && extraZeigen(p) ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+(window.Kauf ? Kauf.html() : '')+   // Druckmappe, nur bei Schalter test/an (UNICORN-407)
@@ -855,11 +860,11 @@
     if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:''+FIG()+' kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':''+FIG()+' sagt den Namen an drei Stellen. Hört euch an, wann und wie.'}) : '')+
       kachel({oeffne:'spiel', symbol:'liste', titel:'So spielt ihr: '+spielKurz(p), text:'Vor dem Laden prüfen. „Startklar“ lädt die Stimme eures Erzählers mit aufs Tablet.'})+
       kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Gerät öffnen, mit dem die Kinder spielen. Lädt die Stimmen und prüft Ton'+(draussen?', GPS':'')+' und Akku.'})+
-      kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffnet den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'});
+      kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffnet den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'})+vortagSchalter(p, live);
     if(a.id==='partytag'){
       // Generalprobe am Vortag nur noch drinnen (UNICORN-76); draußen ist sie Schritt „Generalprobe“
       if(!draussen) h+=kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!(p.erledigt||{}).generalprobe, symbol:'start', titel:'Generalprobe am Vortag', text:draussen?'Lauft die Tour einmal mit dem Tablet ab, genau wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.':'Spielt die Tour einmal durch, Raum für Raum. Ihr seht, wie die Kinder geführt werden'+(Party.aufbau(p, tour).frei?'.':', und prüft, ob überall alles liegt.')});
-      if(!draussen) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffnet dort euren Tablet-Link und tippt oben rechts „Erwachsene“ → „Generalprobe“. Fein einstellen könnt ihr danach alles unter „Erwachsene“ → „Einrichten“: GPS-Abstand, Erzähler, Spielart.</p>';
+      if(!draussen) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“. Fein einstellen könnt ihr danach alles unter „Erwachsene“ → „Einrichten“: GPS-Abstand, Erzähler, Spielart.</p>';
       var bau=Party.aufbau(p, tour);   // folgt dem Material-Weg (UNICORN-314)
       if(bau.selbst) h+=kachel({href:'vorausgeher.html?thema='+thema+'&modus=selbst', haupt:true, symbol:'liste', titel:'Aufbau-Liste öffnen', text:'Ohne Vorausgeher baut ihr selbst auf, ab '+Party.tourUhr(p,-75)+' Uhr. Die Liste zeigt Station für Station, was wo hinkommt.'});   // UNICORN-73
       if(bau.vorausgeher) h+=kachel({id:'vg-link', symbol:'teilen', titel:'Link für den Vorausgeher', text:'Für den Erwachsenen, der um '+Party.tourUhr(p,-20)+' Uhr vorgeht und '+(bau.teils?bau.text:'die Stationen')+' aufbaut. Vorher aufs Handy schicken: Der Link zeigt ihm Station für Station, wo was hinkommt.'+(live?' Das Tablet sieht seine Haken live.':'')})+'<p class="leise" id="vg-stand" role="status" hidden style="margin:6px 0 0;font-weight:700"></p>';
@@ -982,29 +987,26 @@
         var k=b.getAttribute('data-z'), d=+b.getAttribute('data-d');
         if(k==='kinder') entwurf.kinder=Math.max(tour.kinder.min, Math.min(tour.kinder.max, entwurf.kinder+d));
         else { entwurf.helfer=Math.max(1, Math.min(6, entwurf.helfer+d)); if(entwurf.helfer<2) entwurf.vorausgeher=false; else if(!vgVonHand) entwurf.vorausgeher=true; }
-        assistent(); var z=$('seite').querySelector('[data-z="'+k+'"][data-d="'+d+'"]'); if(z) z.focus(); return;
+        nochmal('[data-z="'+k+'"][data-d="'+d+'"]'); return;
       }
-      if((b=t.closest('[data-spielart]'))){ entwurf.ort=b.getAttribute('data-spielart'); if(entwurf.ort==='draussen') entwurf.warDraussen=true; assistent(); var o=$('seite').querySelector('[data-spielart="'+entwurf.ort+'"]'); if(o) o.focus(); return; }
-      if(t.closest('#spielart-aendern')){ spielartOffen=true; assistent(); return; }
-      if(t.closest('#material-aendern')){ materialOffen=true; assistent(); var mf=$('seite').querySelector('[data-material][aria-pressed="true"]'); if(mf) try{ mf.focus({preventScroll:true}); }catch(x){} return; }
-      if((b=t.closest('[data-material]'))){ entwurf.material=b.getAttribute('data-material'); if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); var my=window.scrollY; assistent(); window.scrollTo(0, my); var mo=$('seite').querySelector('[data-material="'+entwurf.material+'"]'); if(mo) try{ mo.focus({preventScroll:true}); }catch(x){} return; }
+      if((b=t.closest('[data-spielart]'))){ felder(); entwurf.ort=b.getAttribute('data-spielart'); if(entwurf.ort==='draussen') entwurf.warDraussen=true; nochmal('[data-spielart="'+entwurf.ort+'"]'); return; }
+      if((b=t.closest('[data-material]'))){ entwurf.material=b.getAttribute('data-material'); if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); nochmal('[data-material="'+entwurf.material+'"]'); return; }
       if((b=t.closest('[data-erz-hoer]'))){ erzHoeren(b.getAttribute('data-erz-hoer')); return; }
-      if((b=t.closest('[data-erz]'))){ entwurf.erz=b.getAttribute('data-erz'); var ey=window.scrollY; assistent(); window.scrollTo(0, ey); var eb=$('seite').querySelector('[data-erz="'+entwurf.erz+'"]'); if(eb) try{ eb.focus({preventScroll:true}); }catch(x){} return; }
-      if(t.closest('#zurueck')){ Erzaehler.still(); uebernehmen(); merkeEntwurf(); if(gepusht>0){ history.back(); } else { schritt--; assistent(); } return; }
+      if((b=t.closest('[data-erz]'))){ entwurf.erz=b.getAttribute('data-erz'); nochmal('[data-erz="'+entwurf.erz+'"]'); return; }
+      if(t.closest('#zurueck') && !(ev.metaKey || ev.ctrlKey || ev.shiftKey)){ ev.preventDefault(); aendernZu(); return; }
       if(t.closest('#weiter')){
-        var f=uebernehmen(); if(f){ $('fehler').textContent=f; return; }
-        if(!party) mk('party_teil_fertig', {teil:schritt+1, name:FOLGE[schritt]});   // Marketer: Teil beim Anlegen geschafft (UNICORN-350)
-        if(schritt<SCHRITTE-1){ schritt++; merkeEntwurf(); try{ history.pushState({schritt:schritt},'','#schritt-'+(schritt+1)); gepusht++; }catch(e){} assistent(); window.scrollTo(0,0); return; }
+        var f=uebernehmen(); if(f){ fehlerZeigen(f); return; }
+        if(!party) mk('party_teil_fertig', {teil:2, name:'fertig'});
         if(entwurf.ort==='draussen') entwurf.warDraussen=true;
         var neuAngelegt=!party;
         party=Party.speichern(entwurf); entwurf=null; vergissEntwurf();
-        if(gepusht>0){ var n=gepusht; gepusht=0; nachRueck=true; history.go(-n); }   // Schritt-Einträge aus dem Verlauf nehmen
+        if(aendernImVerlauf){ aendernImVerlauf=false; nachRueck=true; history.back(); }   // „Party ändern“ aus dem Verlauf nehmen
         uebersicht(); window.scrollTo(0,0); toast(neuAngelegt?'Euer Plan steht.':'Gespeichert.'); return;
       }
       return;
     }
     if(t.closest('#gast-link-2')){ var gh=$('gh'); if(gh){ party.gaesteHinweis=gh.value.trim().slice(0,200); party=Party.speichern(party); } gastLink(); return; }
-    if(t.closest('#aendern')){ ev.preventDefault(); entwurf=JSON.parse(JSON.stringify(party)); schritt=0; vgVonHand=true; voreinOffen=false; spielartOffen=false; materialOffen=true; assistent(); window.scrollTo(0,0); return; }
+    if(t.closest('#aendern')){ ev.preventDefault(); entwurf=JSON.parse(JSON.stringify(party)); vgVonHand=true; wirdGeaendert=true; zeilenAuf={}; try{ history.pushState({aendern:true}, '', '#aendern'); aendernImVerlauf=true; }catch(x){} assistent(); window.scrollTo(0,0); return; }
     if((b=t.closest('[data-fertig]'))){ var fid=b.getAttribute('data-fertig'); party=Party.speichern(Party.abhaken(party, schritt_(fid), true)); feiern(fid); return; }
     if((b=t.closest('[data-teil]'))){
       var sid=b.getAttribute('data-in'), tid=b.getAttribute('data-teil'), war=schritt_(sid).fertig;
@@ -1107,6 +1109,10 @@
   window.addEventListener('pageshow', function(ev){ if(ev.persisted && party && !entwurf){ party=Party.lesen(thema)||party; if(party.fremd) fremdAnsicht(); else uebersicht(); } });
   document.addEventListener('change', function(ev){
     var t=ev.target;
+    if(!entwurf && t.id==='vortag-mail'){
+      Konto.mailSetzen(thema, 'vortagMail', t.checked).then(function(){ party=Party.lesen(thema)||party; toast(t.checked ? 'Ihr bekommt am Tag vorher eine Mail.' : 'Keine Mail am Tag vorher.'); },
+        function(){ party=Party.lesen(thema)||party; t.checked=!!party.vortagMail; toast('Hat gerade nicht geklappt. Bitte gleich noch einmal.'); });
+      return; }
     if(!entwurf && t.hasAttribute && t.hasAttribute('data-pack')){
       Party.packSetzen(tour, t.getAttribute('data-pack'), t.checked);
       var ty=window.scrollY; uebersicht(); window.scrollTo(0,ty); var pk=$('seite').querySelector('[data-pack="'+t.getAttribute('data-pack')+'"]'); if(pk) try{ pk.focus({preventScroll:true}); }catch(e){} return; }
@@ -1119,15 +1125,14 @@
       else if(t.id==='extra-assistent') entwurf.ausdrucke=!t.checked;
       else if(t.id==='vorausgeher'){ entwurf.vorausgeher=t.checked && entwurf.helfer>=2; vgVonHand=true; }
       else return;
-      var s=$('vorein'); if(s) s.querySelector('summary span').textContent=voreinText(entwurf)+'.';
-      return;
+      nochmal('#'+t.id); return;
     }
     if(t.id==='extra-hinweise'){ party.ausdrucke=!t.checked; party=Party.speichern(party); var y=window.scrollY; uebersicht(); window.scrollTo(0,y); toast(t.checked?'Extra eingeschaltet: Hinweise am Weg.':'Extra ausgeschaltet.'); return; }
     if(t.hasAttribute('data-waehle')){ party.einkaufAus=party.einkaufAus||{}; party.einkaufAus[t.getAttribute('data-waehle')]=!t.checked; einkaufNeu(); }
   });
   document.addEventListener('toggle', function(ev){
-    if(ev.target.id!=='vorein') return;
-    voreinOffen=ev.target.open; var m=ev.target.querySelector('summary em'); if(m) m.textContent=voreinOffen?'Fertig':'Ändern';
+    var d=ev.target; if(!/^z-/.test(d.id||'') || !d.classList.contains('vorein')) return;
+    zeilenAuf[d.id.slice(2)]=d.open; var m=d.querySelector('summary em'); if(m) m.textContent=d.open ? 'fertig' : d.getAttribute('data-wort');
   }, true);
   // Namens-Sätze eingesprochen (UNICORN-33): Teilschritt „Funkel kennt …“ abhaken
   window.addEventListener('namen', function(ev){
@@ -1147,20 +1152,18 @@
     var y=window.scrollY; uebersicht(); window.scrollTo(0,y);
     toast(d.art==='eigene'?'Eure eigene Party ist wieder da.':d.art==='angemeldet'?'Gespeichert. Jetzt könnt ihr die Links teilen.':d.art==='neuer-link'?'Neuer Link erstellt. Der alte geht nicht mehr.':'Abgemeldet.');
   });
-  // ---------- Klickwege (UNICORN-25): Assistent im Browser-Verlauf, Entwurf überlebt Zurück und Neuladen ----------
-  var gepusht=0, nachRueck=false, EKEY='sj.entwurf.'+thema;
-  function merkeEntwurf(){ try{ if(entwurf && !party) sessionStorage.setItem(EKEY, JSON.stringify({e:entwurf, s:schritt})); }catch(e){} }
+  // ---------- Klickwege (UNICORN-25): Entwurf überlebt Zurück und Neuladen, „Party ändern“ ist ein Schritt im Verlauf ----------
+  var aendernImVerlauf=false, nachRueck=false, EKEY='sj.entwurf.'+thema;
+  function merkeEntwurf(){ try{ if(entwurf && !party) sessionStorage.setItem(EKEY, JSON.stringify({e:entwurf})); }catch(e){} }
   function vergissEntwurf(){ try{ sessionStorage.removeItem(EKEY); }catch(e){} }
-  function entwurfLesen(){ try{ var g=JSON.parse(sessionStorage.getItem(EKEY)); if(!g || !g.e) return null; var m=location.hash.match(/schritt-(\d)/); g.s=m?(+m[1]-1):0; return g; }catch(e){ return null; } }
-  window.addEventListener('popstate', function(ev){
+  function entwurfLesen(){ try{ var g=JSON.parse(sessionStorage.getItem(EKEY)); return g && g.e && g.e.kind ? g.e : null; }catch(e){ return null; } }
+  function aendernZu(){                           // „← Zur Party“ beim Ändern: ohne Speichern zurück
+    Erzaehler.still(); entwurf=null; if(aendernImVerlauf){ aendernImVerlauf=false; nachRueck=true; history.back(); } uebersicht(); window.scrollTo(0,0);
+  }
+  window.addEventListener('popstate', function(){
     if(nachRueck){ nachRueck=false; return; }
-    if(!entwurf){                                   // Übersicht: Schritt oder Überblick, wie es in der Adresse steht
-      if(party){ var z=ausAnker(location.hash); schrittImVerlauf=!!z; if(z!==offen){ offen=z; uebersicht(); window.scrollTo(0, z?0:ueberblickY); } }
-      return;
-    }
-    uebernehmen(); merkeEntwurf();
-    var m=location.hash.match(/schritt-(\d)/), s=ev.state && ev.state.schritt!=null ? ev.state.schritt : (m ? +m[1]-1 : 0);
-    schritt=Math.max(0, Math.min(s, SCHRITTE-1)); gepusht=schritt; assistent(); window.scrollTo(0,0);
+    if(entwurf){ if(party){ aendernImVerlauf=false; aendernZu(); } return; }
+    if(party){ var z=ausAnker(location.hash); schrittImVerlauf=!!z; if(z!==offen){ offen=z; uebersicht(); window.scrollTo(0, z?0:ueberblickY); } }   // Übersicht: Schritt oder Überblick, wie es in der Adresse steht
   });
   // Fremde Party (über einen Link geöffnet, PBIM-24): hier nichts bearbeiten oder teilen, nur zurück zur eigenen
   function fremdAnsicht(){
@@ -1194,22 +1197,23 @@
   }
   function neu(){
     entwurf={format:1, thema:thema, kind:{name:'', alter:null}, datum:'', start:'15:00', kinder:tour.kinder.standard, helfer:2, vorausgeher:true, ort:'draussen', planB:true, ausdrucke:true, erledigt:{}, einkauf:{}, erstellt:new Date().toISOString()};
-    var pl=Party.plan(thema);                     // Spielart kommt aus dem Planer (UNICORN-47), nicht noch einmal fragen
-    if(pl && pl.variante){ entwurf.ort=Spielart.ort(pl.variante); entwurf.ausdrucke=!Spielart.hinweise(pl.variante); entwurf.ausPlaner=true; if(pl.kinder) entwurf.kinder=pl.kinder; }
-    if(pl && pl.material && Party.materialAn && Party.materialAn(tour) && Party.materialName(pl.material)){   // Material-Weg kommt aus dem Planer (UNICORN-276)
-      entwurf.material=pl.material; entwurf.materialAusPlaner=true; if(pl.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour);
+    var pl=Party.plan(thema);                     // Spielart kommt aus dem Planer (UNICORN-47)
+    if(pl && pl.variante){ entwurf.ort=Spielart.ort(pl.variante); entwurf.ausdrucke=!Spielart.hinweise(pl.variante); if(pl.kinder) entwurf.kinder=pl.kinder; }
+    if(pl && pl.material && Party.materialAn && Party.materialAn(tour) && Party.materialName(pl.material)){   // Routen von vor UNICORN-446 bringen den Material-Weg noch mit
+      entwurf.material=pl.material; if(pl.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour);
     }
-    schritt=0; vgVonHand=false; voreinOffen=false; spielartOffen=false; materialOffen=false; assistent();
+    var g=!party && entwurfLesen(); if(g) entwurf=g;
+    vgVonHand=!!g; wirdGeaendert=false; zeilenAuf={}; assistent();
+    if(!entwurf.kind.name) try{ $('name').focus({preventScroll:true}); }catch(x){}
   }
 
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
     tour=r[0]; if(window.Einfuehrung) Einfuehrung.thema(tour); info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{}; Party.papierMerken(tour, info);   // „Auf Papier“ (UNICORN-349)   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
-    if(!Erzaehler.gibt(tour)){ FOLGE=FOLGE.filter(function(x){ return x!=='erz'; }); SCHRITTE=FOLGE.length; }
     party=Party.lesen(thema);
     if(party && party.fremd && !q.has('neu')) fremdAnsicht();
     else if(party && !q.has('neu')) uebersicht();
     else if(!party && !q.has('neu') && !Weg.plan(thema) && (Party.plan(thema)||{}).variante!=='c' && window.Konto && Konto.aktiv()) waehlen(false);   // drinnen hat keine Route: Der Plan aus dem Planer zählt trotzdem, sonst führt „Neue Party planen“ im Kreis
-    else { neu(); var gm=entwurfLesen(); if(gm && !party){ entwurf=gm.e; schritt=Math.min(gm.s, SCHRITTE-1); assistent(); } }
+    else neu();
     if(window.Konto){ if(!Konto.nachMailLink(thema) && party && !party.fremd) Konto.merken(thema); }
     // Druckmappe (UNICORN-407): fragt den Schalter; bei „aus“ bleibt alles wie bisher
     if(window.Kauf && party && !party.fremd) Kauf.start({thema:thema, party:function(){ return Party.lesen(thema); }, zeichnen:function(){ if(party && !party.fremd && !$('assistent')) uebersicht(); }});

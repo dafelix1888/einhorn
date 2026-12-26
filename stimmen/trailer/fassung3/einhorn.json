@@ -1,0 +1,155 @@
+{
+ "hinweis": "Drehbuch Trailer Fassung 3, Einhorn (UNICORN-415). Eine Aufnahme mit Emilia (eleven_v4, Regie-Marken in „regie“), 25.12.2026, 668 Punkte, 77,1 s. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/fassung3/einhorn.mp3, mit silencedetect gemessen. Fassung A ohne Druckmappe (ersetzt nach Felix' „passt“ den heutigen Trailer), Fassung B mit Druckmappe (bleibt liegen, bis verkauft wird, UNICORN-416). Gesprochen wird nur, was für alle Schatzsuchen stimmt; Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Satz „druckmappe“ am 26.12. einzeln neu aufgenommen (Feld „aufnahme“).",
+ "figur": "themen/einhorn/figuren/funkel.svg",
+ "stimme": {
+  "datei": "stimmen/trailer/fassung3/einhorn.mp3",
+  "voice_id": "ghgFyr7gmpr57xyTgX9q",
+  "name": "Emilia",
+  "modell": "eleven_v4"
+ },
+ "titel": "Funkels Regenbogen",
+ "texte": {
+  "geschichte": "Funkels Regenbogen ist verschwunden!",
+  "ziel": "Das Ziel: den Hufspuren folgen und den Regenbogen zurückholen",
+  "geraet": "Funkel spricht und führt. Lesen müssen die Kinder nicht.",
+  "papierGleich": "Dieselbe Geschichte, dieselben Rätsel. Ihr lest vor.",
+  "papierOhne": "Ohne die kleinen Dinge zum Anfassen und Mitnehmen: Glücksstein, Zaubertafel, Tattoo, Haarreif. Statt der Zaubertafel zeigen die Kinder auf Spuren-Karten."
+ },
+ "hauptknopf": "Route für eure Straße planen",
+ "fassungen": {
+  "a": [
+   "geschichte",
+   "ziel",
+   "geraet",
+   "ort",
+   "material",
+   "papier",
+   "vorher",
+   "partytag",
+   "start"
+  ],
+  "b": [
+   "geschichte",
+   "ziel",
+   "geraet",
+   "ort",
+   "material",
+   "papier",
+   "vorher",
+   "partytag",
+   [
+    "druckmappe",
+    "post"
+   ],
+   "start"
+  ]
+ },
+ "saetze": [
+  {
+   "id": "geschichte",
+   "text": "Hallo, ich bin Funkel, das Einhorn! Über Nacht ist mein Regenbogen verschwunden, und alle Farben sind durcheinander."
+  },
+  {
+   "id": "ziel",
+   "text": "Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück."
+  },
+  {
+   "id": "geraet",
+   "text": "Das Tablet wird zum Zauberspiegel. Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht."
+  },
+  {
+   "id": "ort",
+   "text": "So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen."
+  },
+  {
+   "id": "material",
+   "text": "Dann das Material: Ganz digital kauft und bastelt ihr nichts. Alles selbst machen kostet nichts, braucht aber Zeit. Alles kaufen ist am bequemsten, aber am teuersten. Oder ihr mischt."
+  },
+  {
+   "id": "papier",
+   "text": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen."
+  },
+  {
+   "id": "vorher",
+   "text": "Vorher sind es kleine Schritte: einladen, Generalprobe, Tablet startklar machen. Nur wer selbst bastelt, braucht einen Nachmittag."
+  },
+  {
+   "id": "partytag",
+   "text": "Am Partytag? Ganz digital baut ihr nichts auf. Auf Papier legt ihr ein paar Blätter aus. Sonst geht ein Erwachsener voraus und baut die Stationen auf."
+  },
+  {
+   "id": "druckmappe",
+   "text": "Neu: die Druckmappe. Alle Blätter fertig gesetzt, und für eure Kinder Wegkarten, die sie von Station zu Station führen.",
+   "aufnahme": {
+    "datei": "stimmen/trailer/fassung3/einhorn-druckmappe.mp3",
+    "zeit": [
+     0.05,
+     7.87
+    ],
+    "regie": "[excited] Neu: die Druckmappe. Alle Blätter fertig gesetzt, und für eure Kinder Wegkarten, die sie von Station zu Station führen.",
+    "hinweis": "Wunsch Felix 26.12.: Wegkarten, die von Station zu Station führen. Einzeln neu aufgenommen (Emilia, eleven_v4, 64 Punkte, 7,9 s). In einhorn.mp3 steht an dieser Stelle noch der alte Satz; sein Eintrag in „zeiten“ bleibt, wird aber nicht mehr genutzt."
+   }
+  },
+  {
+   "id": "post",
+   "text": "Oder ihr bestellt sie fertig gedruckt nach Hause."
+  },
+  {
+   "id": "start",
+   "text": "Probiert es aus, kostenlos und ohne Konto!"
+  }
+ ],
+ "zeiten": [
+  [
+   0.05,
+   7.48
+  ],
+  [
+   8.1,
+   13.5
+  ],
+  [
+   13.99,
+   21.59
+  ],
+  [
+   22.09,
+   29.27
+  ],
+  [
+   29.66,
+   41.9
+  ],
+  [
+   42.29,
+   46.28
+  ],
+  [
+   46.59,
+   54.76
+  ],
+  [
+   55.17,
+   64.27
+  ],
+  [
+   64.64,
+   70.85
+  ],
+  [
+   71.1,
+   73.61
+  ],
+  [
+   73.85,
+   76.95
+  ]
+ ],
+ "regie": "[warmly] Hallo, ich bin Funkel, das Einhorn! [sadly] Über Nacht ist mein Regenbogen verschwunden, und alle Farben sind durcheinander. [pause] [excited] Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück. [pause] [mysteriously] Das Tablet wird zum Zauberspiegel. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Dann das Material: Ganz digital kauft und bastelt ihr nichts. Alles selbst machen kostet nichts, braucht aber Zeit. Alles kaufen ist am bequemsten, aber am teuersten. Oder ihr mischt. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] Vorher sind es kleine Schritte: einladen, Generalprobe, Tablet startklar machen. Nur wer selbst bastelt, braucht einen Nachmittag. [pause] Am Partytag? Ganz digital baut ihr nichts auf. Auf Papier legt ihr ein paar Blätter aus. Sonst geht ein Erwachsener voraus und baut die Stationen auf. [pause] [excited] Neu: die Druckmappe. Alle Blätter fertig gesetzt, und für eure Kinder Wegkarten, die sie von Station zu Station führen. [pause] Oder ihr bestellt sie fertig gedruckt nach Hause. [pause] [cheerfully] Probiert es aus, kostenlos und ohne Konto!",
+ "pausen": {
+  "vor": 0.3,
+  "nach": 0.35,
+  "zwischen": 0.25,
+  "schluss": 1.8
+ }
+}

@@ -20,16 +20,9 @@
   <div id="wegweiser"></div>
 
   <section class="feld" id="sek-variante">
-    <p class="titel">Wo spielt ihr?</p>
+    <p class="titel" id="variante-titel">Wo spielt ihr?</p>
     <div id="variante"></div>
     <p class="feld-hinweis" id="variante-kurz">Wählt zuerst, wo ihr spielt. Das könnt ihr später noch ändern, auch im Spiel (oben rechts „Erwachsene“ → „Einrichten“).</p>
-  </section>
-
-  <!-- Material-Weg (UNICORN-276, HPM-2 F3): nur bei Themen mit eingeschalteten Varianten, dieselben drei Karten wie in der Party -->
-  <section class="feld" id="sek-material" hidden>
-    <p class="titel">Material-Weg</p>
-    <div class="mweg" id="material" role="group" aria-label="Material-Weg"></div>
-    <p class="feld-hinweis" id="material-kurz"></p>
   </section>
 
   <div id="draussen" class="stapel">
@@ -42,12 +35,12 @@
       </div>
       <p class="feld-hinweis" id="start-info"></p>
     </section>
-    <section class="feld">
+    <!-- Form, Richtung und Länge sind voreingestellt (UNICORN-446): wer mag, klappt auf und stellt sie ein -->
+    <details class="feld strecke-feld" id="sek-strecke">
+      <summary><span><b>Strecke</b><span id="strecke-kurz"></span></span><em>ändern</em></summary>
       <p class="titel">Form</p>
       <div class="seg" id="form" role="group" aria-label="Form der Tour"></div>
       <p class="feld-hinweis" id="form-kurz"></p>
-    </section>
-    <section class="feld">
       <div class="richtung-zeile">
         <div>
           <p class="titel" style="margin:0 0 6px;font-weight:700">Richtung</p>
@@ -60,7 +53,7 @@
           <p class="feld-hinweis" id="distanz-hinweis" style="color:var(--leise);font-size:.85rem"></p>
         </div>
       </div>
-    </section>
+    </details>
   </div>
 
   <section class="feld" id="drinnen" hidden>
@@ -74,9 +67,9 @@
     <div class="zaehler"><button type="button" id="k-minus" aria-label="Weniger">–</button><b id="kinder"></b><button type="button" id="k-plus" aria-label="Mehr">+</button></div>
   </section>
 
+  <p class="status" id="status" role="status" aria-live="polite"></p>
   <button type="button" class="knopf breit" id="planen">Route planen</button>
   <button type="button" class="knopf leer breit" id="zur-route" hidden>Zurück zur Route</button>
-  <p class="status" id="status" role="status" aria-live="polite"></p>
   <!-- Impressum und Datenschutz (HPM-2 Regel A6, UNICORN-228) -->
   <nav class="recht-zeile" aria-label="Rechtliches"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
 </main>
@@ -84,7 +77,6 @@
 <!-- Schritt 2: Karte mit Sheet -->
 <div id="ergebnis" hidden>
   <div id="karte" aria-label="Karte mit Route"></div>
-  <div class="zieh-tipp" id="zieh-tipp" role="status" hidden><span class="zt-hand" aria-hidden="true"></span><p><b>Tipp: Stationen verschieben</b>Haltet eine Station gedrückt und zieht sie an eine andere Stelle, zum Beispiel an einen Spielplatz oder eine Bank. Weg und Zeit rechnen sich neu. Die Haustür bleibt fest.</p><button type="button" class="knopf klein" id="zieh-tipp-ok">Verstanden</button></div>
   <div class="oben-leiste">
     <a class="rund" href="./" id="zurueck-karte" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></a>
     <button type="button" class="start-pille" id="start-pille" aria-label="Start und Strecke ändern"><span id="start-text">Ab: eure Haustür</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
@@ -99,6 +91,8 @@
     <div class="station" id="station"><b id="st-titel"></b><span id="st-text"></span>
       <button type="button" class="vor-ort" id="hier-setzen" hidden></button>
       <p class="vor-ort-status" id="vor-ort-status" role="status" hidden></p></div>
+    <!-- Statt eines Kastens über der Karte (UNICORN-58, UNICORN-446): der Tipp steht fest im Blatt und verdeckt nichts -->
+    <p class="zieh-tipp" id="zieh-tipp">Station gedrückt halten, um sie zu verschieben.</p>
     <details class="tipp-info"><summary><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>So bedient ihr die Karte</summary><p class="tipp">Tippt auf eine Station, um sie anzusehen. Ziehen verschiebt sie. Nehmt zum Setzen der Punkte dasselbe Gerät, das bei der Tour <span data-geraet="der">der Spiegel</span> ist. Jedes Gerät misst etwas anders, so öffnen die Stationen genauer.</p></details>
     <p class="sheet-status" id="sheet-status" role="status" hidden></p>
     <div class="haupt">

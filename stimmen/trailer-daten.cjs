@@ -42,5 +42,64 @@ function daten(thema){
   return {thema, titel:eintrag.titel, held:eintrag.held, figur:buch.figur, stimme:buch.stimme, bilder:buch.bilder, schmuck:tour.schmuck, steckbrief:sb.zeilen, tafeln};
 }
 
-module.exports={daten, NAMEN};
-if(require.main===module) console.log(JSON.stringify(daten(process.argv[2]||'einhorn'), null, 1));
+// Fassung 3 (UNICORN-415, HPM-16): Planung Schritt für Schritt, je Weg Zeit und Kosten, Partytag, in Fassung B die Druckmappe.
+// Drehbuch in stimmen/trailer/fassung3/<thema>.json: Sätze, Aufnahme, Zeiten, Texte des Themas und welche Tafeln je Fassung („fassungen“).
+// Zahlen nur aus den Daten: Zeit je Weg aus dem Steckbrief (Party.wegZahlen), Material als grobe Spanne wie im Steckbrief (HPM-2 A8, A10, F6),
+// Schritte und Uhrzeiten des Partytags aus Party.aufgaben. Für Piraten, Dino und Ritter braucht es nur ein neues Drehbuch und eine Aufnahme.
+const ART3={geschichte:'Geschichte', ziel:'Ziel', geraet:'So läuft es', ort:'Wo?', material:'Womit?', papier:'Ohne Tablet', vorher:'Vorher', partytag:'Am Partytag', druckmappe:'Druckmappe', start:'Start'};
+const TAGE=[[-14,'2 Wochen vorher'], [-7,'1 Woche vorher'], [-1,'Am Tag davor'], [0,'Partytag']];
+const grobEuro=x=>!x ? '0 €' : 'rund '+Math.ceil(x/10)*10+' €';
+const minTxt=m=>(m[0]===m[1] ? m[0] : m[0]+' bis '+m[1])+' Min.';
+function buch3(thema){ return J('stimmen/trailer/fassung3/'+thema+'.json'); }
+function daten3(thema, fassung){
+  const Party=party(), eintrag=J('app/themen/index.json').themen.find(t=>t.id===thema);
+  if(!eintrag) throw new Error('Thema „'+thema+'“ fehlt in app/themen/index.json');
+  const tour=J('app/themen/'+thema+'/tour.json'), buch=buch3(thema), T=buch.texte||{};
+  const liste=(buch.fassungen||{})[fassung]; if(!liste) throw new Error('Fassung „'+fassung+'“ fehlt im Drehbuch');
+  const sb=S.schatzsuche(Party, tour, eintrag), a=sb.aufwand, k=sb.kosten, kinder=k.kinder;
+  const satz=id=>{ const i=buch.saetze.findIndex(x=>x.id===id); if(i<0) throw new Error('Satz „'+id+'“ fehlt'); const x=buch.saetze[i], n=x.aufnahme; return {text:x.text, zeit:n ? n.zeit.concat(n.datei) : buch.zeiten[i]}; };   // „aufnahme“: Satz einzeln neu aufgenommen (UNICORN-415, 26.12.)
+  const P=o=>({thema, ort:o, kinder, datum:'2027-06-12', uhrzeit:'15:00', erledigt:{}, einkauf:{}});
+  // Zeit je Weg: der höhere Wert von drinnen und draußen, wie im Steckbrief; „Auf Papier“ mit derselben Rechnung (Party.wegZahlen)
+  const papierTour=Object.assign({}, tour, {__papier:!!eintrag.papier});
+  const zeit={}; ['drinnen','draussen'].forEach(o=>{ const z=Party.wegZahlen(P(o), papierTour); Object.keys(z).forEach(w=>{ const m=z[w].min; zeit[w]=zeit[w] ? [Math.max(zeit[w][0], m[0]), Math.max(zeit[w][1], m[1])] : m.slice(); }); });
+  const wege=Party.materialWege(P('draussen'), tour).map(w=>({id:w.id, name:w.name, kurz:w.kurz, preis:grobEuro(k.material[w.id]), zeit:minTxt(zeit[w.id]),
+    dazu:w.id==='selbst' ? 'Drucker und Bastelsachen von zu Hause' : ''}));
+  wege.forEach(w=>{ if(w.id==='gemischt' && k.material.gemischt) w.preis='0 bis '+grobEuro(k.material.gemischt); });
+  const preisWort=String(eintrag.preis||''), kosten=preisWort==='Kostenlos' ? 'Die Tour in der App: kostenlos.' : 'Die Tour in der App: vorerst kostenlos, später mit Preis.';
+  // Zeitleiste aus den Schritten des Plans (Weg „Alles kaufen“, draußen: alle Schritte), Minuten wie im Plan
+  const plan=Party.aufgaben(Object.assign(P('draussen'), {material:'kauf'}), tour, null), spalten=TAGE.map(([tag, name])=>({name, schritte:[]}));
+  plan.forEach(s=>{ const i=TAGE.findIndex(x=>x[0]===s.tag); if(i<0) return;
+    if(s.id!=='partytag'){ spalten[i].schritte.push(s.titel+(s.min ? ' · '+minTxt(s.min) : '')); return; }
+    (s.teile||[]).forEach(x=>{ if(x.vortag && x.min) spalten[2].schritte.push(x.titel+' · '+minTxt(x.min)); });
+    spalten[3].schritte.push('Stationen aufbauen'); });
+  // Partytag: Minuten vor dem Tourstart aus den Teilschritten des Plans (draußen; drinnen liegt alles schon am Vortag bereit)
+  const vorStart=(weg, vg, id)=>{ const p=Object.assign(P('draussen'), {material:weg, vorausgeher:vg}), t=Party.aufgaben(p, tour, null).find(s=>s.id==='partytag'), vs=Party.tourVersatz(p), x=(t.teile||[]).find(y=>y.id===id); return x ? vs-x.minuten : 0; };
+  const ausl=(tour.zeiten||{}).auslegen||{}, auslegen=[ausl.drinnen, ausl.draussen].filter(x=>x>0);
+  const tafel={
+    geschichte:()=>({titel:buch.titel, text:T.geschichte}),
+    ziel:()=>({text:T.ziel, chips:[sb.dauer.stationen+' Stationen']}),
+    geraet:()=>({text:'Das Tablet wird '+Party.zumGeraet(tour), chips:[sb.zeilen.fuer.split(',')[0], 'etwa '+sb.dauer.minuten+' Minuten'], klein:T.geraet}),
+    ort:()=>({kopf:'Zuerst der Ort', karten:[{name:'Draußen', kurz:'Die App legt eine Route durch eure Straße.'}, {name:'Drinnen', kurz:'Ihr spielt in euren Räumen.'}],
+      text:'So plant ihr', chips:['etwa '+a.planenMin+' Min. planen']}),
+    material:()=>({kopf:'Dann das Material', gruppen:[{name:'Mit Tablet', wege}], text:'Nur Material, ohne Versand.', klein:kosten+' Für '+kinder+' Kinder.'}),
+    papier:()=>eintrag.papier ? {kopf:'Ohne Tablet', gruppen:[{name:'Ohne Tablet', wege:[{id:'papier', name:'Auf Papier', kurz:T.papierGleich||'Alles ausdrucken, ohne Tablet spielen.', preis:'0 €', zeit:zeit.papier ? minTxt(zeit.papier) : '', dazu:'Drucker von zu Hause'}]}],
+      text:'Blätter ausdrucken und selbst vorlesen', klein:T.papierOhne||''} : null,
+    vorher:()=>({kopf:'Vorher', spalten, summe:'Vorbereiten insgesamt', text:'Kleine Schritte über zwei Wochen', jeWeg:wege.map(w=>({name:w.name, zeit:w.zeit})).concat(eintrag.papier && zeit.papier ? [{name:'Auf Papier', zeit:minTxt(zeit.papier)}] : []),
+      klein:'Minuten für '+kinder+' Kinder. Basteln nur bei „Alles selbst machen“.'}),
+    partytag:()=>({kopf:'Am Partytag', reihen:[
+        {zahl:'0 Min.', was:'Ganz digital: nichts aufbauen'},
+        eintrag.papier && auslegen.length ? {zahl:minTxt([Math.min(...auslegen), Math.max(...auslegen)]), was:'Auf Papier: Blätter auslegen'} : null,
+        {zahl:vorStart('kauf', true, 'vorausgeher')+' Min.', was:'vor der Tour startet der Vorausgeher und baut auf'},
+        {zahl:vorStart('kauf', false, 'aufbau')+' Min.', was:'vor der Tour baut ihr ohne Vorausgeher auf'}].filter(Boolean),
+      text:'Aufbauen nur, wo etwas zum Anfassen ist', klein:'Drinnen legt ihr alles schon am Vortag bereit.'}),
+    druckmappe:post=>({kopf:'Neu: die Druckmappe', wegkarte:true, text:'Alle Blätter fertig gesetzt, dazu Wegkarten von Station zu Station', klein:post ? 'Auch als Druckmappe per Post' : ''}),
+    start:()=>({preis:k.app+' · ohne Konto ausprobieren', knopf:buch.hauptknopf, adresse:'schatzweg.de'}),
+  };
+  const tafeln=[];
+  liste.forEach(e=>{ const ids=[].concat(e), art=ids[0], t=tafel[art](ids.includes('post')); if(!t) return;
+    const s=ids.map(satz); tafeln.push(Object.assign({nr:tafeln.length+1, art, name:ART3[art], sagt:s.map(x=>x.text).join(' '), zeiten:s.map(x=>x.zeit)}, t)); });
+  return {thema, fassung, titel:eintrag.titel, held:eintrag.held, figur:buch.figur, stimme:buch.stimme, bilder:buch.bilder, schmuck:tour.schmuck, steckbrief:sb.zeilen, aufwand:a, kosten:k, tafeln};
+}
+
+module.exports={daten, daten3, buch3, NAMEN, ART3};
+if(require.main===module){ const f=process.argv[3]; console.log(JSON.stringify(f ? daten3(process.argv[2]||'einhorn', f) : daten(process.argv[2]||'einhorn'), null, 1)); }
