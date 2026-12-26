@@ -51,8 +51,9 @@ const umgebung = {
       'metadata[kauf_id]': k.kauf_id, 'metadata[produkt]': k.produkt, 'metadata[checkout_id]': k.checkout_id,
       'payment_intent_data[metadata][kauf_id]': k.kauf_id,
       'line_items[0][quantity]': '1',
-      success_url: APP + 'party.html#gekauft',
-      cancel_url: APP + 'party.html',
+      // Zurück zur richtigen Schatzsuche (UNICORN-436); die Tour kommt in der Übersicht an, die Druckmappe bei „Basteln und drucken“
+      success_url: APP + 'party.html' + (/^[a-z0-9-]+$/.test(k.thema || '') ? '?thema=' + k.thema : '') + (k.produkt === 'tour' ? '#gekauft-tour' : '#gekauft'),
+      cancel_url: APP + 'party.html' + (/^[a-z0-9-]+$/.test(k.thema || '') ? '?thema=' + k.thema + (k.produkt === 'tour' ? '#tour' : '') : ''),
     });
     if (k.anbieter_preis) f.set('line_items[0][price]', k.anbieter_preis);
     else {

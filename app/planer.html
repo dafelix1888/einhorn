@@ -18,6 +18,7 @@
     <h1 id="titel">Route planen<small id="untertitel"></small></h1>
   </div>
   <div id="wegweiser"></div>
+  <p class="tour-preis" id="tour-preis" role="note" hidden></p>   <!-- Preis vor dem ersten Planungsschritt (UNICORN-436), nur bei Schalter test/an -->
 
   <section class="feld" id="sek-variante">
     <p class="titel" id="variante-titel">Wo spielt ihr?</p>
@@ -128,7 +129,7 @@
 <script src="planer-kern.js"></script>
 <script src="spielart.js"></script>
 <script src="party.js"></script>
-<script src="konto.js"></script>
+<script src="konto.js"></script><script src="kauf.js"></script><script>if(window.Kauf) Kauf.preisZeigen(document.getElementById('tour-preis'), (new URLSearchParams(location.search).get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,''));</script>
 <script src="kopf.js"></script>
 <script src="weg.js"></script>
 <script src="planer.js"></script>
