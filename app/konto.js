@@ -783,7 +783,7 @@
       '<input type="checkbox" role="switch" data-es-nachher id="mb-nachher-'+esc(th)+'"'+(p.nachherMail ? ' checked' : '')+'></label><p class="fehler" role="status" data-es-f></p>';
     var weg=new Date(Party.datum(p).getTime()+30*864e5).toLocaleDateString('de-DE', {day:'numeric', month:'long'});
     h+='<div class="es-loeschen" id="mb-loeschen-'+esc(th)+'">'+(einst.frage===th ? loeschFrageHtml(name) :
-      '<p>'+(gesichert ? 'Am '+esc(weg)+' löschen wir diese Party von selbst.' : 'Die Party liegt nur auf diesem Gerät.')+'</p><button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Jetzt löschen</button>')+'</div>';
+      (gesichert ? '<p>Am '+esc(weg)+' löschen wir diese Party von selbst.</p>' : '')+'<button type="button" class="textknopf mb-loeschen" data-mb="loeschen">Jetzt löschen</button>')+'</div>';
     return h+'</section>';
   }
   function fremdKarte(p, s){        // fremde Party (PBIM-24): nicht als „eure“ zeigen
@@ -795,15 +795,14 @@
     var w=wichtelDaFuerKonto(), h='<section class="es-karte es-konto" aria-labelledby="es-konto-t"><h2 id="es-konto-t">Euer Konto</h2>';
     if(!aktiv()) h+='<p>Hier läuft Schatzweg ohne Anmeldung. Alles bleibt auf diesem Gerät.</p>';
     else if(s) h+='<div class="es-zeile"><span><small>Angemeldet als</small><b class="mail">'+esc(s.email)+'</b></span><button type="button" class="knopf klein leer" data-konto="abmelden">Abmelden</button></div>';
-    else h+='<p>'+(eigene.length ? 'Ihr seid nicht angemeldet. Was ihr plant, liegt nur auf diesem Gerät.'
+    else h+='<p>'+(eigene.length ? 'Ihr seid nicht angemeldet.'
                                  : 'Zum Ausprobieren braucht ihr kein Konto. Schon eine Party auf einem anderen Gerät? Meldet euch an, dann holen wir sie hierher.')+'</p>'+
       '<button class="knopf" type="button" data-konto="anmelden">Anmelden</button>';
     if(w && s) h+='<label class="es-zeile es-schalter"><span><b>Bommi erinnert euch</b><small>Eine Mail am Vorabend jeder Geschichte. Abbestellen geht jederzeit.</small></span>'+
       '<input type="checkbox" role="switch" id="mb-erinnern"'+(lies('sj.wichtel.erinnern') ? ' checked' : '')+'></label><p class="fehler" role="status" id="mb-erinnern-f"></p>';
     if(aktiv()) h+='<button type="button" class="es-zeile" data-mb="meinung"><span><b>Feedback geben</b><small>Sterne und ein paar Worte</small></span>'+PFEIL+'</button>';
-    var satz=[];
+    var satz=[];   // Hinweis zum Gerät steht nur einmal, in der Karte der Party (UNICORN-445)
     if(eigene.some(function(p){ return s && p.server && p.server.id; })) satz.push('Alles zu einer Party löschen wir 30 Tage nach dem Fest.');
-    else if(eigene.length) satz.push('Ohne Anmeldung bleibt eure Party nur auf diesem Gerät.');
     if(w) satz.push(s ? 'Euer Wichtel-Plan liegt im Konto, am 31. Januar löschen wir ihn von selbst.' : 'Euer Wichtel-Plan liegt nur auf diesem Gerät.');
     return h+(satz.length ? '<p class="es-klein">'+satz.join(' ')+'</p>' : '')+'</section>';
   }
