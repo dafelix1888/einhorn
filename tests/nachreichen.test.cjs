@@ -51,6 +51,17 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   const a=an.filter(x=>x.name==='activated').pop();
   ok(a && !('nachgereicht' in a.properties), 'mit Netz: sofort, ohne nachgereicht');
 
+  // 4. Eigene Prüfläufe (UNICORN-448): ?pruefung=praxis kommt auch beim direkten Senden mit, Unsinn nicht
+  const p2=await c.newPage(); p2.on('pageerror',e=>errs.push(e.message));
+  await p2.goto(B+'spiel.html?thema=einhorn&pruefung=praxis'); await p2.waitForFunction(()=>window.Konto && Konto.mkMelden);
+  await p2.evaluate(()=>Konto.mkMelden('druck_geoeffnet'));
+  await p2.goto(B+'spiel.html?thema=einhorn&pruefung=quatsch'); await p2.waitForFunction(()=>window.Konto && Konto.mkMelden);
+  await p2.evaluate(()=>Konto.mkMelden('druck_gedruckt'));
+  await p2.waitForTimeout(500);
+  const d1=an.filter(x=>x.name==='druck_geoeffnet').pop(), d2=an.filter(x=>x.name==='druck_gedruckt').pop();
+  ok(d1 && d1.properties.pruefung==='praxis', 'pruefung=praxis kommt mit');
+  ok(d2 && !('pruefung' in d2.properties), 'anderer Wert für pruefung kommt nicht mit');
+
   ok(errs.length===0, 'keine Fehler auf der Seite '+errs.join(' | '));
   await b.close();
   console.log(f ? f+' Fehler' : 'alles gut'); process.exit(f?1:0);

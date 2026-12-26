@@ -99,6 +99,10 @@
     if(angemeldet() && !(props && props.familie)){ var fam=mkFamilie(); if(fam) props=Object.assign({}, props||{}, {familie:fam}); }
     if(root.marketer && root.marketer.track){ try{ root.marketer.track(name, props); }catch(e){} return; }
     if(!root.fetch || /^(localhost|127\.)/.test(location.hostname) && !root.MK_TEST) return;
+    // Eigene Prüfläufe (UNICORN-448, wie m.js nach MAR-99): ?pruefung=test oder praxis in der Adresse markiert auch
+    // direkt gesendete Ereignisse, z. B. auf der Druckseite ohne m.js. Sonst zählen Test-Besuche wie echte.
+    var pr=null; try{ pr=new URLSearchParams(location.search).get('pruefung'); }catch(e){}
+    if(/^(test|praxis)$/.test(pr||'') && !(props && props.pruefung)) props=Object.assign({}, props||{}, {pruefung:pr});
     mkSenden({name:name, properties:Object.assign({path:location.pathname}, props||{})});
   }
   // Ohne Netz nachreichen (UNICORN-426): Das Tablet ist am Ende der Tour oft draußen ohne Internet, dann ging `tour_beendet`
