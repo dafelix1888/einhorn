@@ -5,7 +5,7 @@
 //    die Beträge so, dass der Satz nicht mehr stimmt, schlägt der Test an, und Marketer zieht den Satz nach (MAR-Ticket).
 // 2. Browser: 390 × 664 Überschrift und Hauptknopf auf dem ersten Bildschirm; 320 und 390 px ragt nichts heraus,
 //    die Straße wischt seitlich; Knöpfe ≥ 44 px; jeder Trailer startet im Haus und lässt sich schließen;
-//    Advent-Fläche nur in der Saison (saison in index.json); „Weiter“ nur mit begonnener Party; keine Schrift von außen.
+//    kein Bommi-Banner oben, auch nicht in der Saison; Schnee nur in der Saison (saison in index.json); „Weiter“ nur mit begonnener Party; keine Schrift von außen.
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const { chromium } = require('playwright');
 const SEITE='start/index.html', ADRESSE='/start/';
@@ -18,6 +18,9 @@ vm.runInNewContext(R('app/party.js'), box);
 
 const html=R(SEITE), idx=J('app/themen/index.json').themen;
 const WELT={einhorn:['Einhorn','/einhorn/'], piraten:['Piraten','/piraten/'], dino:['Dino','/dino/'], ritter:['Ritter','/ritter/']};
+{ // Bommi steht nur unter „Adventszeit“ (Abschnitt und Fußzeile), sonst nirgends auf der Startseite
+  const rest=html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/<script[\s\S]*?<\/script>/g,'').replace(/<section id="advent"[\s\S]*?<\/section>/,'').replace(/<nav aria-label="Adventszeit">[\s\S]*?<\/nav>/,'');
+  ok(/<section id="advent"/.test(html) && !/bommi|wichtel/i.test(rest), 'Bommi nur unter „Adventszeit“'); }
 const hoechst={};
 for(const id of Object.keys(WELT)){
   const t=idx.find(x=>x.id===id), m=html.match(new RegExp('<article class="haus" data-welt="'+id+'" data-thema="'+id+'">([\\s\\S]*?)</article>')), k=m?m[1]:'';
@@ -58,9 +61,9 @@ ok(bilder.length>=8 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
   // Erster Bildschirm am Handy
   { const {p,c}=await seite(390,664);
     const r=await p.evaluate(()=>{ const u=s=>{ const e=document.querySelector(s); return e?e.getBoundingClientRect().bottom:9999; };
-      return {h1:u('h1'), knopf:u('[data-hauptknopf]'), saison:document.querySelector('.saison').getClientRects().length, weiter:document.querySelector('[data-weiter]').hidden}; });
+      return {h1:u('h1'), knopf:u('[data-hauptknopf]'), schnee:document.querySelector('.schnee').getClientRects().length, weiter:document.querySelector('[data-weiter]').hidden}; });
     ok(r.h1<=664 && r.knopf<=664, '390 × 664: Überschrift und „Abenteuer aussuchen“ ohne Scrollen ('+Math.round(r.knopf)+' px)');
-    ok(r.saison===0, 'außerhalb der Saison keine Advent-Fläche');
+    ok(r.schnee===0, 'außerhalb der Saison kein Schnee');
     ok(r.weiter===true, 'ohne Begonnenes keine Zeile „Weiter“');
     // Trailer in jedem Haus
     for(const id of Object.keys(WELT)){
@@ -88,10 +91,10 @@ ok(bilder.length>=8 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
   // Saison und begonnene Party, auch am Rechner
   for(const [w,h] of [[390,664],[1440,900]]){
     const {p,c}=await seite(w,h,{advent:true, party:true});
-    const r=await p.evaluate(()=>({advent:document.documentElement.classList.contains('advent'), saison:document.querySelector('.saison').getClientRects().length>0,
+    const r=await p.evaluate(()=>({advent:document.documentElement.classList.contains('advent'), banner:!!document.querySelector('.saison'),
       schnee:document.querySelector('.schnee').getClientRects().length>0, weiter:!document.querySelector('[data-weiter]').hidden,
       ziel:(document.querySelector('[data-weiter] a')||{}).getAttribute('href'), text:document.querySelector('[data-weiter] b').textContent, breit:document.documentElement.scrollWidth}));
-    ok(r.advent && r.saison && r.schnee, w+' px Saison: Advent-Fläche und Schnee auf den Dächern');
+    ok(r.advent && !r.banner && r.schnee, w+' px Saison: Schnee auf den Dächern, kein Bommi-Banner oben');
     ok(r.weiter && r.ziel==='/app/party.html?thema=dino' && /Hannahs Party/.test(r.text), w+' px begonnene Party: „Weiter“ zur Party ('+r.text+')');
     ok(r.breit<=w, w+' px Saison: nichts ragt heraus');
     await c.close();

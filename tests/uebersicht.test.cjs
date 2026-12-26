@@ -36,7 +36,8 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     o=o||{};
     const p=await br.newPage({viewport:vp, reducedMotion:o.weniger?'reduce':'no-preference'});
     await p.route(/supabase\.co/, r=>r.fulfill({status:200, contentType:'text/javascript', body:''}));
-    if(o.ohneSaison) await p.route(/themen\/index\.json/, r=>{ const x=JSON.parse(JSON.stringify(ix)); delete x.saison; r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(x)}); });
+    // ohne „nurBegonnen“: prüft Liste und Saison-Kachel; der echte Katalog ohne Wichtel steht in wichtel-start.test.cjs
+    await p.route(/themen\/index\.json/, r=>{ const x=JSON.parse(JSON.stringify(ix)); x.themen.forEach(t=>{ delete t.nurBegonnen; }); if(o.ohneSaison) delete x.saison; r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(x)}); });
     if(o.heute) await p.addInitScript(h=>{ const E=Date, T=new E(h+'T09:00:00').getTime(); const D=function(...a){ return a.length? new E(...a) : new E(T); }; D.now=()=>T; D.UTC=E.UTC; D.parse=E.parse; D.prototype=E.prototype; window.Date=D; }, o.heute);
     await p.goto(B+'/app/'+(o.q||'')+'#/');
     if(o.speicher){ await p.evaluate(s=>{ localStorage.clear(); for(const k in s) localStorage.setItem(k, JSON.stringify(s[k])); }, o.speicher); await p.reload(); }

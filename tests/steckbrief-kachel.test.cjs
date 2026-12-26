@@ -22,6 +22,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
   const b=await chromium.launch(), fehler=[];
   async function seite(opt, url){
     const c=await b.newContext(opt); await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    await c.route(/themen\/index\.json/, async r=>{ const a=await r.fetch(), x=await a.json(); x.themen.forEach(t=>{ delete t.nurBegonnen; }); r.fulfill({response:a, json:x}); });   // Wichtel auch unbegonnen prüfen, im echten Katalog steht er nur begonnen
     await c.addInitScript(()=>{ window.gemessen=[]; window.marketer={track:(n,p)=>window.gemessen.push([n,Object.assign({},p)])}; });
     const p=await c.newPage(), videos=[]; p.on('pageerror', e=>fehler.push(e.message)); p.on('request', q=>{ if(/\.mp4(\?|$)/.test(q.url())) videos.push(q.url()); });
     await p.goto(B+'/app/'+url); await p.waitForSelector('.kachel[data-kachel]', {state:'attached'}); await p.waitForTimeout(500);

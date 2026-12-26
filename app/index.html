@@ -148,7 +148,7 @@ a{color:inherit}
 <script>
 (function(){
   'use strict';
-  var THEMEN=[], TOUR={}, filter='alle', suche='';
+  var KATALOG=[], THEMEN=[], TOUR={}, filter='alle', suche='';
   var SAISON=null;   // Produkt der Saison (UNICORN-146), aus themen/index.json
   var MERK='sj.merkliste';
   var FIG_FARBEN=['#9050C8','#E23A3F','#2B6FE0','#F28C1B','#3A9D4B','#27A7A0','#C2410C','#DB2777','#4F46E5'];
@@ -171,7 +171,9 @@ a{color:inherit}
   function hatTour(t){ return !!t.tour; }
   function heuteIso(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   // „ab“ im Katalog: vorher unsichtbar, außer mit ?vorschau=1 (Abnahme vor dem Start).
-  function sichtbar(t){ return !t.ab || heuteIso()>=t.ab || /[?&]vorschau=1(&|$)/.test(location.search); }
+  // „nurBegonnen“ (Wichtel): steht nur bei denen, die ihn schon begonnen haben; alle anderen finden ihn über die Startseite und /wichtel/.
+  function wichtelBegonnen(){ var w=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt'); return !!(w && +w.schritt>0) || !!(g && g.length); }
+  function sichtbar(t){ if(t.nurBegonnen && !wichtelBegonnen()) return false; return !t.ab || heuteIso()>=t.ab || /[?&]vorschau=1(&|$)/.test(location.search); }
   // Stand auf der Kachel (UNICORN-183): Wichtel aus sj.wichtel, Schatzsuche aus Party und Route. Ohne Stand leer.
   // Eine Quelle je Abenteuer (UNICORN-353, HPM-2 G1): Party.stand und WichtelKern.stand. Geschafft steht nur unter „Geschafft“.
   function standVon(t){
@@ -254,7 +256,7 @@ a{color:inherit}
     return h+'<div class="ausruestung">'+ding(weg, weg.kurz)+'</div>'+satz+'</p><a class="pille" style="margin-top:10px;display:inline-flex;align-items:center;min-height:44px" href="party.html?thema='+id+'#s-bestellen">Material besorgen</a>';
   }
   function detailZeigen(id){
-    var t=thema(id); if(!t){ location.hash='#/'; return; }
+    var t=KATALOG.filter(function(x){ return x.id===id; })[0]; if(!t || !t.nurBegonnen && !sichtbar(t)){ location.hash='#/'; return; }   // alte Adresse #/abenteuer/wichtel geht weiter
     if(t.ziel && verfuegbar(t)){ location.replace(t.ziel); return; }   // eigenes Ziel (Wichtel): direkt hinein, ohne Zwischenseite
     var tour=TOUR[id], p=plan(id), gemerkt=merkliste().indexOf(id)>=0;
     // Material-Wege (UNICORN-315): dieselben drei Karten und Preise wie im Planer. Eine Party ohne Wahl sieht die Seite wie bisher.
@@ -314,6 +316,7 @@ a{color:inherit}
 
   // ---------- Steuerung ----------
   function zeigen(){
+    THEMEN=KATALOG.filter(sichtbar);   // jedes Mal neu: nach dem Anmelden kann ein begonnener Wichtel dazukommen
     var m=location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/), fm=location.hash.match(/^#\/figur\/([a-z0-9-]+)/);
     var s=menueSeite();   // Adressen (UNICORN-429): #/ Start, #/alle, #/meine; rechts der Steckbrief (UNICORN-431)
     if(m) detailZeigen(m[1]); else if(fm){ figurZeigen(fm[1]); } else if(s==='alle') alleZeigen(); else if(s==='meine') meineZeigen(); else startZeigen();
@@ -415,9 +418,9 @@ a{color:inherit}
   function katalogLaden(){
     if(window.Zustand) Zustand.laedt($('haupt'), 'seite');
     j('themen/index.json').then(function(ix){
-      THEMEN=ix.themen.filter(sichtbar);
+      KATALOG=ix.themen; THEMEN=KATALOG.filter(sichtbar);
       // „bis“ (UNICORN-345): ab diesem Tag keine Saison-Kachel mehr, das Abenteuer steht wieder in der Liste, mit Stand.
-      SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) && !(ix.saison.ab && heuteIso()<ix.saison.ab) ? ix.saison : null;   // ab (Beginn) optional (UNICORN-440)
+      SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) && !(ix.saison.ab && heuteIso()<ix.saison.ab) && !KATALOG.some(function(t){ return t.nurBegonnen && t.id===ix.saison.welt; }) ? ix.saison : null;   // ab (Beginn) optional (UNICORN-440)
       return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; if(Party.papierMerken) Party.papierMerken(x, t); }); }));   // „Auf Papier“ (UNICORN-349)
     }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); gleichAnmelden(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
