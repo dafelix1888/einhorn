@@ -37,6 +37,12 @@
   var SEHEN={spielplatz:'{S} ist ein Spielplatz. Erst der Schatz, dann rutschen!', eis:'{S} gibt es Eis. Mmh! Trotzdem weiter.', kirche:'{S} steht eine Kirche. Wer sieht sie zuerst?', brunnen:'{S} plätschert ein Brunnen.', feuerwehr:'{S} wohnt die Feuerwehr. Tatü, tata!',
     bahnhof:'{S} ist der Bahnhof. Tschu, tschu!', kita:'{S} ist ein Kindergarten. Winkt mal!', schule:'{S} ist eine Schule.', laden:'{S} ist ein Laden.', gasthaus:'{S} ist ein Gasthaus. Riecht ihr etwas?',
     bruecke:'Es geht über eine Brücke: trapp, trapp, trapp!', bach:'Es geht über einen Bach. Hört ihr ihn plätschern?', wald:'Es geht durch den Wald. Was raschelt da?'};
+  function ortName(n){   // Name aus der Karte: reiner Text, eine Zeile, höchstens rund 24 Zeichen (UNICORN-464)
+    n=String(n||'').replace(/\s+/g, ' ').trim(); if(n.length<=24) return n;
+    var k=n.slice(0, 24).replace(/\s+\S*$/, ''); return (k.length>=12 ? k : n.slice(0, 23))+'…'; }
+  function zielMitName(o){   // „zum Gasthaus Zur Linde“; steckt die Art schon im Namen, nur „zum Gasthaus Linde“ statt doppelt
+    var z=ZIEL[o.k]; if(!o.n) return z; var wort=z.replace(/^\S+ /, ''), art=z.split(' ')[0];
+    return new RegExp('^'+wort+'\\b', 'i').test(o.n) ? art+' '+o.n : z+' '+o.n; }
   function zumStueck(p, P){   // kleinster Abstand zum Linienzug, Strecke bis dahin, Seite (plus = rechts)
     var best={d:Infinity, z:0, s:0}, l=0, i; for(i=1;i<P.length;i++){ var a=P[i-1], b=P[i], q=abst(a, b)||.01, t=Math.max(0, Math.min(1, ((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/(q*q))), f=[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t], d=abst(p, f);
       if(d<best.d) best={d:d, z:l+t*q, s:((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))/(q*(abst(p, a)||.01)), quer:t>0 && t<1}; l+=q; } best.l=l; return best; }
@@ -55,16 +61,16 @@
     if(!L.genau) return {schritte:[{pfeil:'spur', t1:'Den Spuren nach!', t2:'Folgt dem Weg auf der Karte.', m:runden(L.laenge)}, ende], unterwegs:[]};
     function m(P){ return P.map(function(p){ return [p[0]/L.s, p[1]/L.s]; }); }
     var weg=m(L.weg), T=abschnitte(weg), orte=[], namen=[], wasser=[], bach=[], wald=[];
-    if(u){ orte=(u.orte||[]).filter(function(x){ return x.p && ZIEL[x.k]; }).map(function(x){ return {k:x.k, p:m([x.p])[0]}; }); namen=o.strassen===false ? [] : (u.namen||[]).filter(function(x){ return x.n && x.n.length<=26; }).map(function(x){ return {n:x.n, p:m(x.p)}; });
+    if(u){ orte=(u.orte||[]).filter(function(x){ return x.p && ZIEL[x.k]; }).map(function(x){ return {k:x.k, n:ortName(x.n), p:m([x.p])[0]}; }); namen=o.strassen===false ? [] : (u.namen||[]).filter(function(x){ return x.n && x.n.length<=26; }).map(function(x){ return {n:x.n, p:m(x.p)}; });
       wasser=(u.wasser||[]).map(function(R){ return R.map(m); }); bach=(u.bach||[]).filter(function(x){ return /^(river|canal|stream)$/.test(x.k); }).map(function(x){ return {k:x.k, p:m(x.p)}; }); wald=(u.wald||[]).map(function(R){ return R.map(m); }); }
-    var benutzt={};
+    var benutzt={}, genannt={};   // genannt: welche Merkpunkte schon auf dieser Karte stehen (ohne Namen je Art nur einmal, UNICORN-464)
     T.forEach(function(t, i){
       var d=t.dreh, a=Math.abs(d), re=d>0, letzter=i===T.length-1, pfeil=!i ? 'gerade' : a>150 ? 'um' : a<58 ? (re ? 'halbrechts' : 'halblinks') : (re ? 'rechts' : 'links');
       var t1=!i ? 'Los geht’s!' : {um:'Umdrehen!', halbrechts:'Halb rechts', halblinks:'Halb links', rechts:'Nach rechts', links:'Nach links'}[pfeil], n=runden(t.m), t2;
       // Bis wohin? Ein Ort an der Ecke, sonst das Straßenschild der nächsten Straße, sonst Schritte zählen
-      var ecke=letzter ? null : orte.filter(function(x){ var q=zumStueck(x.p, t.P); return q.d<22 && q.l-q.z<14; }).sort(function(x, y){ return RANG.indexOf(x.k)-RANG.indexOf(y.k); })[0];
+      var ecke=letzter ? null : orte.filter(function(x){ var q=zumStueck(x.p, t.P); return q.d<22 && q.l-q.z<14 && !genannt[x.n ? 'n:'+x.n : x.k]; }).sort(function(x, y){ return RANG.indexOf(x.k)-RANG.indexOf(y.k); })[0];
       var zahl=Math.max(4, Math.round(t.m/.7/5)*5), hier=namen.length ? strasse(t.P, namen) : '', dann=!letzter && namen.length ? strasse(T[i+1].P, namen) : '';
-      if(ecke){ t2='bis '+ZIEL[ecke.k]; benutzt[ecke.k]=1; }
+      if(ecke){ t2='bis '+zielMitName(ecke); benutzt[ecke.k]=1; genannt[ecke.n ? 'n:'+ecke.n : ecke.k]=1; }
       else if(t.m<=26) t2=(letzter && i ? 'noch ' : '')+'etwa '+zahl+' '+wort;   // ein großer Kinderschritt ist rund 70 cm
       else if(dann && dann!==hier) t2='bis „'+dann+'“';
       else t2=(Math.abs(t.kurve)>45 ? 'um die Kurve, ' : i ? 'dann geradeaus, ' : 'immer geradeaus, ')+'etwa '+n+' Meter';
