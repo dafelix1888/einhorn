@@ -211,5 +211,6 @@
   "zustand.test.cjs": 8,
   "fast-lane.test.cjs": 9,
   "stolperstellen.test.cjs": 3,
-  "zweites-geraet.test.cjs": 4
+  "zweites-geraet.test.cjs": 4,
+  "landing-karte.test.cjs": 3
 }

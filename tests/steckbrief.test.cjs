@@ -22,10 +22,6 @@ const AUSNAHMEN=[
 // Zeilen, deren neue Zahlen bei Marketer bestellt sind (Ticket): Gilt nur, solange die Seite genau die alten Zahlen zeigt.
 // Hat Marketer die Seite geliefert und die Zahlen stimmen, die Zeile hier löschen.
 const WARTET=[
-  {seite:'einhorn/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,145,90]},   // UNICORN-419: Packen und Dinge von zu Hause zählen mit
-  {seite:'piraten/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,110,90]},
-  {seite:'dino/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,80,90]},
-  {seite:'ritter/index.html', zeile:'aufwand', ticket:'MAR-178', alt:[3,30,80,90]},
 ];
 const themen=J('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar');
 const brief={};
