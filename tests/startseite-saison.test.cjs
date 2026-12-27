@@ -1,7 +1,8 @@
 // Startadresse schatzweg.de (HPM-2 A9 Punkt 3, A11; UNICORN-440, MAR-176): Alle sehen die Startseite, auch in der Saison und
 // mit begonnener Party oder begonnenem Wichtel. Keine Umleitung mehr zur Saison oder ins letzte Abenteuer; wer etwas begonnen hat,
 // sieht oben die Zeile „Weiter“ (die Seite selbst, Weitermachen.erstes()). Nur alte Spiel-Links (#tour, #einrichten) gehen ins Spiel.
-// Ob die Seite im Advent-Zustand ist (Schnee, Knopf bei Bommi), steht in saison (ab, bis) in app/themen/index.json; ohne „ab“ gilt die Saison bis „bis“.
+// Seit MAR-182 hängt an der Saison (saison in app/themen/index.json) nichts mehr auf der Startseite: Bommi steht nur in der Fußzeile,
+// kein Schnee, kein Advent-Zustand, auch mitten im Advent.
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
 const W=''+(process.env.BASIS||'http://localhost:8765')+'/';
@@ -52,9 +53,8 @@ const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8]};
   const MITTE='2026-12-10T12:00:00+01:00', LETZT='2026-12-26T23:59:00+01:00', NACH='2026-12-27T00:00:00+01:00';
   const start=(x)=>x.pfad.replace(/#.*$/,'').replace(/index\.html/,'').replace(/\?.*$/,'')==='/' && x.haeuser>=4;
 
-  let x=await besuch(MITTE); ok(start(x) && x.advent, 'Saison, neuer Besucher → Startseite im Advent-Zustand ('+x.pfad+')');
-  x=await besuch(LETZT); ok(start(x) && x.advent, '26.12.2026 abends → Startseite, noch im Advent-Zustand');
-  x=await besuch(NACH); ok(start(x) && !x.advent, 'Ab 27.12.2026 von selbst ohne Advent-Zustand');
+  let x=await besuch(MITTE); ok(start(x) && !x.advent, 'Saison, neuer Besucher → Startseite ohne Advent-Zustand ('+x.pfad+', MAR-182)');
+  x=await besuch(NACH); ok(start(x) && !x.advent, 'Nach der Saison → Startseite, gleich');
   if(ix.saison.ab){ const vor=new Date(Date.parse(ix.saison.ab+'T12:00:00+01:00')-864e5).toISOString().slice(0,10); x=await besuch(vor+'T12:00:00+01:00'); ok(start(x) && !x.advent, 'Vor „ab“ ('+vor+') kein Advent-Zustand'); }
   x=await besuch(MITTE, {referer:'https://www.google.com/'}); ok(start(x), 'Saison, von Google → Startseite (keine Umleitung)');
   x=await besuch(MITTE, {adresse:'?utm_source=test'}); ok(start(x) && x.pfad==='/?utm_source=test', 'Mit Parametern → Startseite, Parameter bleiben');

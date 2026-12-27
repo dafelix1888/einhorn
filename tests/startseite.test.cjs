@@ -1,11 +1,12 @@
-// Startseite schatzweg.de (MAR-176, ersetzt den Test aus MAR-155): für das Einhorn-Repo, als tests/startseite.test.cjs.
+// Startseite schatzweg.de (MAR-176, ersetzt den Test aus MAR-155; Frühling und Sommer MAR-182): für das Einhorn-Repo, als tests/startseite.test.cjs.
 // 1. Daten: Titel, Alter, Preis-Wort, Figur und Trailer jedes Hauses sind gleich app/themen/index.json. Die weichen
 //    Kosten („rund 50 bis 80 €“, „beim Einhorn bis rund 170 €“) passen zur groben Spanne des Steckbriefs (app/steckbrief.js,
 //    Steckbrief.grob: auf volle 10 €, unten ab, oben auf; HPM-2 A8, UNICORN-439); ändern sich
 //    die Beträge so, dass der Satz nicht mehr stimmt, schlägt der Test an, und Marketer zieht den Satz nach (MAR-Ticket).
 // 2. Browser: 390 × 664 Überschrift und Hauptknopf auf dem ersten Bildschirm; 320 und 390 px ragt nichts heraus,
 //    die Straße wischt seitlich; Knöpfe ≥ 44 px; jeder Trailer startet im Haus und lässt sich schließen;
-//    kein Bommi-Banner oben, auch nicht in der Saison; Schnee nur in der Saison (saison in index.json); „Weiter“ nur mit begonnener Party; keine Schrift von außen.
+//    Bommi nur in der Fußzeile, auch in der Saison (saison in index.json), kein Schnee mehr (MAR-182); am Handy ist der Anfang der Straße
+//    auf dem ersten Bildschirm (A11); die Übersicht /app/ bleibt dunkel; „Weiter“ nur mit begonnener Party; keine Schrift von außen.
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const { chromium } = require('playwright');
 const SEITE='start/index.html', ADRESSE='/start/';
@@ -18,9 +19,10 @@ vm.runInNewContext(R('app/party.js'), box);
 
 const html=R(SEITE), idx=J('app/themen/index.json').themen;
 const WELT={einhorn:['Einhorn','/einhorn/'], piraten:['Piraten','/piraten/'], dino:['Dino','/dino/'], ritter:['Ritter','/ritter/']};
-{ // Bommi steht nur unter „Adventszeit“ (Abschnitt und Fußzeile), sonst nirgends auf der Startseite
-  const rest=html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/<script[\s\S]*?<\/script>/g,'').replace(/<section id="advent"[\s\S]*?<\/section>/,'').replace(/<nav aria-label="Adventszeit">[\s\S]*?<\/nav>/,'');
-  ok(/<section id="advent"/.test(html) && !/bommi|wichtel/i.test(rest), 'Bommi nur unter „Adventszeit“'); }
+{ // Bommi steht nur in der Fußzeile unter „Adventszeit“, sonst nirgends auf der Startseite (MAR-182)
+  const rest=html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/<script[\s\S]*?<\/script>/g,'').replace(/<!--[\s\S]*?-->/g,'').replace(/<nav aria-label="Adventszeit">[\s\S]*?<\/nav>/,'');
+  ok(/<nav aria-label="Adventszeit">/.test(html) && !/bommi|wichtel|advent/i.test(rest), 'Bommi nur in der Fußzeile');
+  ok(!/class="schnee"|id="advent"/.test(html), 'kein Schnee, kein Bommi-Abschnitt'); }
 const hoechst={};
 for(const id of Object.keys(WELT)){
   const t=idx.find(x=>x.id===id), m=html.match(new RegExp('<article class="haus" data-welt="'+id+'" data-thema="'+id+'">([\\s\\S]*?)</article>')), k=m?m[1]:'';
@@ -45,7 +47,7 @@ ok(/<script src="\/app\/weitermachen\.js"/.test(html), '„Weiter“ liest /app/
 // Bilder unterhalb der Straße laden erst beim Scrollen
 const unten=html.slice(html.indexOf('data-abschnitt="was"'));
 const bilder=[...unten.matchAll(/<img [^>]*>/g)].map(m=>m[0]);
-ok(bilder.length>=8 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterhalb der Straße mit loading="lazy" ('+bilder.length+')');
+ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterhalb der Straße mit loading="lazy" ('+bilder.length+')');
 
 (async()=>{
   const b=await chromium.launch();
@@ -61,9 +63,9 @@ ok(bilder.length>=8 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
   // Erster Bildschirm am Handy
   { const {p,c}=await seite(390,664);
     const r=await p.evaluate(()=>{ const u=s=>{ const e=document.querySelector(s); return e?e.getBoundingClientRect().bottom:9999; };
-      return {h1:u('h1'), knopf:u('[data-hauptknopf]'), schnee:document.querySelector('.schnee').getClientRects().length, weiter:document.querySelector('[data-weiter]').hidden}; });
+      return {h1:u('h1'), knopf:u('[data-hauptknopf]'), strasse:document.querySelector('.haus').getBoundingClientRect().top, weiter:document.querySelector('[data-weiter]').hidden}; });
     ok(r.h1<=664 && r.knopf<=664, '390 × 664: Überschrift und „Abenteuer aussuchen“ ohne Scrollen ('+Math.round(r.knopf)+' px)');
-    ok(r.schnee===0, 'außerhalb der Saison kein Schnee');
+    ok(r.strasse<664-80, '390 × 664: Anfang der Straße ohne Scrollen (ab '+Math.round(r.strasse)+' px, A11)');
     ok(r.weiter===true, 'ohne Begonnenes keine Zeile „Weiter“');
     // Trailer in jedem Haus
     for(const id of Object.keys(WELT)){
@@ -91,14 +93,21 @@ ok(bilder.length>=8 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
   // Saison und begonnene Party, auch am Rechner
   for(const [w,h] of [[390,664],[1440,900]]){
     const {p,c}=await seite(w,h,{advent:true, party:true});
-    const r=await p.evaluate(()=>({advent:document.documentElement.classList.contains('advent'), banner:!!document.querySelector('.saison'),
-      schnee:document.querySelector('.schnee').getClientRects().length>0, weiter:!document.querySelector('[data-weiter]').hidden,
+    const r=await p.evaluate(()=>({bommi:/bommi|wichtel|advent/i.test([...document.body.children].filter(e=>!e.matches('footer, script')).map(e=>e.innerText).join(' ')), banner:!!document.querySelector('.saison'),
+      weiter:!document.querySelector('[data-weiter]').hidden,
       ziel:(document.querySelector('[data-weiter] a')||{}).getAttribute('href'), text:document.querySelector('[data-weiter] b').textContent, breit:document.documentElement.scrollWidth}));
-    ok(r.advent && !r.banner && r.schnee, w+' px Saison: Schnee auf den Dächern, kein Bommi-Banner oben');
+    ok(!r.bommi && !r.banner, w+' px Saison: Bommi nur in der Fußzeile, kein Banner oben');
     ok(r.weiter && r.ziel==='/app/party.html?thema=dino' && /Hannahs Party/.test(r.text), w+' px begonnene Party: „Weiter“ zur Party ('+r.text+')');
     ok(r.breit<=w, w+' px Saison: nichts ragt heraus');
     await c.close();
   }
+  // Hell nur auf der Startseite: die Übersicht nutzt denselben Plattform-Rahmen und bleibt dunkel
+  { const {p,c}=await seite(1440,900);
+    const hell=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+    await p.goto(B+'/app/', {waitUntil:'load'});
+    const dunkel=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+    ok(hell==='rgb(255, 255, 255)' && dunkel==='rgb(20, 20, 22)', 'Startseite hell ('+hell+'), Übersicht dunkel ('+dunkel+')');
+    await c.close(); }
   await b.close();
   console.log(f?f+' Fehler':'alles ok'); process.exit(f?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });
