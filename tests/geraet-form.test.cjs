@@ -85,6 +85,17 @@ const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i
     await c.close();
   }
 
+  // 4. Einrichten (UNICORN-478): ruhiger Grund ohne Landschaft, Name und „Zurück zur Tour“ stehen nebeneinander, kein Wort getrennt
+  for(const id of Object.keys(SOLL)) for(const w of [390, 320]){
+    const c=await b.newContext({viewport:{width:w,height:760}, reducedMotion:'reduce'}); await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
+    const p=await c.newPage(); p.on('pageerror',e=>pf.push(id+': '+e.message)); await p.goto(B+'spiel.html?thema='+id+'#einrichten'); await p.waitForSelector('#tab-tour:visible'); await p.evaluate(()=>document.fonts.ready);
+    const x=await p.evaluate(()=>{ const h=document.querySelector('.top h1'), k=document.getElementById('tab-tour').getBoundingClientRect(); let rechts=0, zeilen=0;
+      h.textContent.split(' ').reduce((ab, wort)=>{ const r=document.createRange(); r.setStart(h.firstChild, ab); r.setEnd(h.firstChild, ab+wort.length); const q=r.getBoundingClientRect(); rechts=Math.max(rechts, q.right); zeilen=Math.max(zeilen, r.getClientRects().length); return ab+wort.length+1; }, 0);
+      return {luft:Math.round(k.left-rechts), zeilen, bild:[...document.querySelectorAll('.landschaft')].some(e=>e.getClientRects().length>0)}; });
+    ok(x.luft>=8 && x.zeilen===1, id+' bei '+w+' px, Einrichten: Name und „Zurück zur Tour“ berühren sich nicht ('+x.luft+' px)');
+    ok(!x.bild, id+' bei '+w+' px, Einrichten: ruhiger Grund ohne Landschaft'); await c.close();
+  }
+
   ok(pf.length===0, 'keine Fehler auf der Seite'+(pf.length?' – '+pf.slice(0,3).join(' | '):''));
   await b.close();
   if(fehler){ console.log(fehler+' Fehler'); process.exit(1); } else console.log('alles ok');
