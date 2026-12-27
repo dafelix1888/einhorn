@@ -6,3 +6,4 @@
 - `app/themen/dino/tour.json` → `namenSaetze`: `stimme`, `modell`, `einstellungen` wie Knochenfeld.
 - Aufnahme am Branch (Ablauf „Stimmen erzeugen“, `thema=dino`): 31 Sätze, 3.853 Zeichen mit Regie. Guthaben vorher rund 90.700 frei.
 - Test: `tests/knochenfeld-lisa.test.cjs`. `tests/stimmen-regie.test.cjs` nahm Dino als Beispiel für „noch nicht umgeschaltet“; Rollen und Fingerabdrücke von vorher liegen jetzt eingefroren in `tests/daten/regie-dino-*.json`, damit der Test vom echten Umschalten unabhängig bleibt.
+- Hörprobe der Landingpage (`app/themen/dino/hoerprobe.mp3`) ist der neue erste Satz s0.a, jetzt 15 statt 21 Sekunden (`hoerprobeSek` in `app/themen/index.json`).
