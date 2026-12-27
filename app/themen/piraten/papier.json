@@ -69,7 +69,7 @@
   "welt": "see",
   "figur": {"datei": "themen/piraten/figuren/kringel.webp", "b": 64, "h": 66, "buendig": true},
   "begleiter": [{"datei": "themen/piraten/karte/papagei.webp", "b": 15, "h": 25}, {"datei": "themen/piraten/karte/moewe.webp", "b": 20, "h": 21.5}],
-  "stationen": {"6": {"titel": "Psst, ganz leise!", "geheim": true}, "7": {"titel": "Der letzte Ort", "geheim": true}}
+  "stationen": {"4": {"bild": {"pic": "krabbenschritt"}}, "6": {"titel": "Psst, ganz leise!", "geheim": true}, "7": {"titel": "Der letzte Ort", "geheim": true}}
  },
  "fetzen": {
   "name": "Karte in 7 Fetzen und Blatt zum Zusammenlegen",
@@ -261,7 +261,7 @@
     },
     {
      "art": "vorlesen",
-     "text": "Ein Stück von meiner Schatzkarte! Sammelt alle sieben Fetzen, dann finden wir meinen Schatz."
+     "text": "Ein Stück von meiner Schatzkarte! Jetzt fehlen noch sechs."
     },
     {
      "art": "euch",
@@ -442,7 +442,7 @@
     },
     {
      "art": "vorlesen",
-     "text": "@seek"
+     "text": "Schaut auf den Boden! Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!"
     },
     {
      "art": "vorlesen",
@@ -606,7 +606,7 @@
    "ablauf": [
     {
      "art": "vorlesen",
-     "text": "Potz Kringel, da sitzt die Krabbe! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?"
+     "text": "@steps.0.say"
     },
     {
      "art": "fetzen",
@@ -769,17 +769,20 @@
     "name": "Krabbe zum Aufstellen",
     "titel": "Kniffel",
     "unter": [
-     "Klebt das Blatt auf Pappe und schneidet Kniffel mit dem Streifen unten aus.",
-     "Den Streifen nach hinten knicken, dann steht sie."
+     "Ausschneiden, in der Mitte falten, dann steht sie wie ein Dach.",
+     "Vorne schläft die Krabbe, hinten ist sie wach. Wacht sie auf, dreht sie um."
     ],
     "bilder": [
      {
       "pic": "kniffel"
+     },
+     {
+      "pic": "krabbe"
      }
     ],
     "spalten": 1,
-    "zeilen": 1,
-    "knick": true
+    "zeilen": 2,
+    "falten": true
    }
   ]
  }

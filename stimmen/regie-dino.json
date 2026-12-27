@@ -4,6 +4,7 @@
   "s0.b": "[excited] Aber zuerst die Forscher-Prüfung. [playfully] Alle stampfen wie ein Dino, brüllen einmal laut und machen mit den Händen ein Fernglas vor die Augen.",
   "s1.weg": "[proudly] Ihr seid jetzt mein Forscher-Team! Merkt euch: Die Spur ist rund und riesig. Wer so große Füße hat, macht auch große Schritte. Könnt ihr das auch? [excited] Hut auf, Lupe hoch, weiter geht’s!",
   "s1.frage": "[excited] Lauft in der Spur! Ein Riesen-Schritt, noch einer. [giggles] Wer am längsten Schritt wackelt, macht ihn einfach noch mal.",
+  "s1.frage.digital": "[excited] Macht Riesen-Schritte wie ein Dino! Sieben Stück, und alle zählen laut mit. [giggles] Wer am längsten Schritt wackelt, macht ihn einfach noch mal.",
   "s2.weg": "[curious] Hier laufen viele Spuren durcheinander. Rechts lang! Nein, links. [laughs softly] Ach, ihr wisst es besser.",
   "s2.frage": "[mysteriously] Meine Lupe zeigt euch unsere Spur, aber nur ganz kurz. Dann fegt der Wind Sand darüber! [softly] Schaut genau hin.",
   "s2.vergleich": "[surprised] Der Sand ist da! [curious] Welche Spur habt ihr gesehen? Tippt sie in meiner Lupe an.",
@@ -18,6 +19,7 @@
     "Pieps! Pieps!",
     "[whispers] Da piepst etwas. Ganz leise jetzt, schleicht wie Forscher im Dschungel."
   ],
+  "s5.vorher": "[whispers] Schleicht auf Zehenspitzen und schaut euch gut um. [curious] Wer findet mein Ei?",
   "s5.a": "[whispers] Da schläft Mama Langhals. Und neben ihr liegt mein Ei! Sie hat es geholt, weil es im Museum so kalt war. [tenderly] Aber schaut: Ihr Nest ist ganz dünn. Das Ei friert ja immer noch.",
   "s5.b": [
     "Pieps!",

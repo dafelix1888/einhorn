@@ -189,7 +189,8 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
   ok(/Klebeband/.test(e) && /Wäscheklammer/.test(e) && /Klebeband/.test(ei), 'Piraten: „Ihr braucht“ nennt etwas zum Aufhängen des Kronen-Schilds');
   ok(pPapier.karten.find(k=>k.id==='kugel').name==='Kanonenkugeln' && !/„Kanone“/.test(e+s5) && /„Kanonenkugeln“/.test(s5), 'Piraten: Bildkarte heißt „Kanonenkugeln“ wie die Station');
   ok(s1.lastIndexOf('Weiter')>s1.indexOf('Ein Stück von meiner Schatzkarte'), 'Piraten Station 1: „Weiter“ steht am Ende der Karte');
-  ok(!s3.includes(ps[3].seek) && s4.includes(ps[3].seek) && s4.indexOf(ps[3].seek)>s4.indexOf('Karte „Spuren“'), 'Piraten Station 4: der Spuren-Satz wird beim Ankommen gelesen, nicht auf dem Weg');
+  const spurSatz='Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!';   // im Spiel „Schaut in mein Fernrohr!“, auf Papier „Schaut auf den Boden!“, dort liegt die Karte (UNICORN-455)
+  ok(ps[3].seek.includes(spurSatz) && !s3.includes(spurSatz) && s4.includes('Schaut auf den Boden! '+spurSatz) && !/Fernrohr/.test(s4) && s4.indexOf(spurSatz)>s4.indexOf('Karte „Spuren“'), 'Piraten Station 4: der Spuren-Satz wird beim Ankommen gelesen, nicht auf dem Weg');
 }
 
 // ---------- Funde aus der Generalprobe (UNICORN-377): alle vier Schatzsuchen ----------
@@ -209,7 +210,7 @@ for(const id of ['einhorn','piraten','dino','ritter']){
     if(id==='ritter'){
       const k1=PK.klartext(karten[0]), k7=PK.klartext(karten[6]), glatt=x=>x.replace(/\s+/g,' ');
       ok(!/sechs/.test(k1) && /sieben Zutaten/.test(k1), wo+': Station 1 nennt keine „sechs“ neben der „sieben“');
-      ok(k7.indexOf('zurück in den Topf')>0 && k7.indexOf('zurück in den Topf')<k7.indexOf('Sechs Zutaten sind im Kessel') && k7.includes(t.spiel.ende) && /Seifenblasen dabei/.test(k7), wo+': Station 7: erst zählen, dann in den Topf, dann rühren; der Schatz wird angesagt');
+      ok(k7.indexOf('zurück in den Topf')>0 && k7.indexOf('zurück in den Topf')<k7.indexOf('Sechs Zutaten sind im Kessel') && k7.includes('Im Licht liegt mein Schatz!') && !/Dodos Schatz/.test(k7) && /Seifenblasen dabei/.test(k7), wo+': Station 7: erst zählen, dann in den Topf, dann rühren; der Schatz wird angesagt');
       ok(/<li>Wer mag: Seifenblasen<\/li>/.test(erw), wo+': Seifenblasen stehen unter „Ihr braucht“');
       // geteilte Sätze sind zusammen genau der Satz aus dem Spiel
       const teile=(l)=>l.filter(b=>b.art==='vorlesen' && typeof b.text==='string' && !/^@/.test(b.text)).map(b=>b.text), alles=glatt(teile(pa.stationen[0].ablauf).concat(pa.stationen[2].weg.map(x=>x.text), teile(pa.stationen[6].ablauf)).join(' '));

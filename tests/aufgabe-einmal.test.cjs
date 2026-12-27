@@ -1,6 +1,6 @@
 // Aufgabe nicht doppelt erzählen (UNICORN-122): Funkel sagt die Aufgabe, der Erzähler bringt seinen Witz und dann
 // entweder Neues (z. B. Einhorn-Prüfung) oder ein kurzes „Also nochmal: …“ – nie beides.
-// Wegsätze spricht Funkel selbst (Knopf heißt „Funkel sprechen lassen“).
+// Wegsätze spricht Funkel selbst (Knopf „Anhören“).
 const { spawnSync } = require('child_process');
 const fs=require('fs'), path=require('path');
 let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehler++; };
@@ -26,7 +26,7 @@ const gleich=[]; erz.forEach(z=>saetze(z.text).forEach(s=>{ if(funkel.some(f=>f.
 ok(!gleich.length, 'Kein Erzähler wiederholt einen Satz von Funkel wörtlich'+(gleich.length?': '+gleich.slice(0,3).join(' | '):''));
 // 4) Wegsätze: Funkel spricht
 const weg=zeilen.filter(z=>/^s\d\.weg/.test(z.key));
-ok(weg.length>=6 && weg.every(z=>z.rolle==='funkel'), 'Alle Wegsätze spricht Funkel (Knopf „Funkel sprechen lassen“)');
+ok(weg.length>=6 && weg.every(z=>z.rolle==='funkel'), 'Alle Wegsätze spricht Funkel (Knopf „Anhören“)');
 ok(tour.stimmen.live.rolle==='funkel' && /funkel:\s*\{\s*voice_id/.test(fs.readFileSync(path.join(W,'worker/stimmen.js'),'utf8')), 'Ortsansagen ebenfalls in Funkels Stimme (Worker kennt die Rolle)');
 // 5) Weg und Station sagen nicht dasselbe
 const st=tour.stationen; const doppelt=st.filter(s=>s.seek && s.say && saetze(s.seek).some(x=>s.say.indexOf(x)>=0));

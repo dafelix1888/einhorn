@@ -59,6 +59,7 @@
   "fotoName": "Einhorn-Helfer",
   "farbeGo": "Bögen gefunden, weiter",
   "ende": "Alle bekleben Fridolins grauen Bau mit Stickern.",
+  "endeBild": "baubunt",
   "probe": "Hallo, ich bin Funkel, das Einhorn! Folgt den Hufspuren.",
   "stimmeHoch": "Einhorn-hoch"
  },
@@ -152,7 +153,7 @@
   "b": {
    "name": "Draußen + Hinweise am Weg",
    "kurz": "Draußen, und an zwei Stationen gibt es echte Dinge zum Suchen.",
-   "braucht": "Kreide, ein Seil, 4 Schleifen und einen Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
+   "braucht": "Kreide, ein Seil, 4 bunte Bänder und einen Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt",
    "bild": "draussen",
    "st": {
     "1": {
@@ -160,9 +161,9 @@
      "dann": "Die roten Bögen suchen, davor ist ein roter Kreidekreis. Sind sie gefunden, „Bögen gefunden, weiter“ tippen."
     },
     "3": {
-     "wo": "Bei der ersten Schleife am Zaun",
-     "frage": "Von Schleife zu Schleife laufen (blau, pink, grün, rot-weiß). Bei jeder rufen die Kinder, was im Spiegel falsch ist und welche Farbe das Ding in echt hat. Zum Schluss tippt ein Kind auf das Ding, das in echt gelb ist.",
-     "dann": "Hinter der grünen Schleife den gelben und den orangen Bogen holen. Hat jedes Kind seinen Glücksstein, „Bögen gefunden, weiter“ tippen."
+     "wo": "Beim ersten Band am Zaun",
+     "frage": "Von Band zu Band laufen (blau, pink, grün, rot-weiß). Bei jedem rufen die Kinder, was im Spiegel falsch ist und welche Farbe das Ding in echt hat. Zum Schluss tippt ein Kind auf das Ding, das in echt gelb ist.",
+     "dann": "Beim grünen Band den gelben und den orangen Bogen holen. Hat jedes Kind seinen Glücksstein, „Bögen gefunden, weiter“ tippen."
     },
     "6": {
      "vorOrt": "Sticker bereithalten. Die Schatzkiste bleibt noch versteckt."
@@ -178,7 +179,11 @@
    "st": {
     "1": {
      "wo": "Küche",
-     "dann": "Die roten Bögen hinter der Küchentür suchen. Sind sie gefunden, „Bögen gefunden, weiter“ tippen."
+     "dann": "Die roten Bögen hinter der Küchentür suchen. Sind sie gefunden, „Bögen gefunden, weiter“ tippen.",
+     "spuren": [
+      "hufe",
+      "pfote"
+     ]
     },
     "2": {
      "wo": "Flur",
@@ -211,8 +216,8 @@
  },
  "extra": {
   "titel": "Echte Hinweise am Weg",
-  "text": "Statt nur Bilder im Spiegel finden die Kinder an zwei Stationen echte Dinge: einen roten Kreidekreis und 4 bunte Schleifen an einem Zaun oder Geländer.",
-  "braucht": "4 Schleifen, rote Kreide",
+  "text": "Statt nur Bilder im Spiegel finden die Kinder an zwei Stationen echte Dinge: einen roten Kreidekreis und 4 bunte Bänder an einem Zaun oder Geländer.",
+  "braucht": "4 bunte Bänder, rote Kreide",
   "bild": "hinweise",
   "variante": "b"
  },
@@ -221,7 +226,7 @@
    "name": "Haustür",
    "digital": {
     "zeichen": true,
-    "say": "Hallo, ihr Einhorn-Helfer! Seht ihr mein Zeichen im Spiegel leuchten? Ich bin Funkel und wohne im Wald hinter euren Häusern. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg, und an jeder Station wartet ein Rätsel.",
+    "say": "Hallo, ihr Einhorn-Helfer! Seht ihr mein Zeichen im Spiegel leuchten? Ich bin Funkel. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg.",
     "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Wer besteht, ist Einhorn-Helfer. Das Horn kommt später aufs Foto im Spiegel. Danach „Prüfung bestanden, los!“ tippen."
    },
    "wo": "Start, braucht keinen Punkt",
@@ -229,7 +234,7 @@
    "arc": "lila",
    "pic": "horn",
    "title": "Funkels Botschaft",
-   "say": "Hallo, ihr Einhorn-Helfer! Ihr tragt ja schon mein Zeichen. Ich bin Funkel und wohne im Wald hinter euren Häusern. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg, und an jeder Station wartet ein Rätsel.",
+   "say": "Hallo, ihr Einhorn-Helfer! Ihr tragt ja schon mein Zeichen. Ich bin Funkel. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg.",
    "say2": "Und stellt euch vor: In der Nacht hat jemand meinen Regenbogen gemopst! Jetzt sind alle Farben durcheinander. Nur die zwei kleinsten Bögen habe ich noch. Helft ihr mir?",
    "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Wer besteht, bekommt seinen Haarreif mit Horn. Danach „Prüfung bestanden, los!“ tippen.",
    "go": "Prüfung bestanden, los!",
@@ -342,7 +347,7 @@
   {
    "name": "Am Zaun",
    "digital": {
-    "wo": "Am Anfang des Zauns",
+    "wo": "An einem Zaun oder einer Hecke",
     "seek": "Alle gut rübergekommen? Prima! Lauft weiter, mein Spiegel hat gleich etwas Seltsames für euch.",
     "say": "Schaut nur, was ohne meinen Regenbogen passiert ist! Mein Spiegel zeigt euch vier Quatschbilder. Ruft bei jedem, was falsch ist! Eins davon ist in echt gelb. Findet es heraus!",
     "frage": "Die Kinder rufen bei jedem Bild, was falsch ist und welche Farbe es in echt hat. Dann tippt ein Kind auf das Ding, das in echt gelb ist.",
@@ -353,7 +358,7 @@
      "wo": "Treppe oder Flur"
     }
    },
-   "wo": "Am Anfang des Zauns",
+   "wo": "An einem Zaun oder einer Hecke",
    "kind": "wahl",
    "arc": "gelb",
    "namenOffen": true,
@@ -449,7 +454,7 @@
      "dann": "Die Zaubertafel kommt in die Tasche. Dann „Der Fuchsspur folgen“ tippen."
     }
    },
-   "wo": "Mitten auf der Kreuzung",
+   "wo": "An einer Wegkreuzung",
    "kind": "wahl",
    "arc": null,
    "pic": "pfote",
@@ -457,7 +462,7 @@
    "title": "Wer war das?",
    "say": "Psst! Der Dieb hat hier eine Spur hinterlassen. Ich zeige sie euch in meinem Spiegel, aber nur ganz kurz. Dann kommt der Nebel! Schaut genau hin und merkt sie euch gut.",
    "frage": "Alle Kinder vor den Spiegel holen. Schauen alle hin, „Spur zeigen“ tippen. Die Spur ist 5 Sekunden zu sehen, dann kommt der Nebel.",
-   "frageNebel": "Die Kinder suchen die Zaubertafel (liegt hier an der Kreuzung) und malen die Spur aus dem Gedächtnis, reihum jeder ein Stück. Dann „Fertig gemalt“ tippen. Vergessen? „Spur noch einmal zeigen“.",
+   "frageNebel": "Die Kinder suchen die Zaubertafel (liegt hier in der Nähe) und malen die Spur aus dem Gedächtnis, reihum jeder ein Stück. Dann „Fertig gemalt“ tippen. Vergessen? „Spur noch einmal zeigen“.",
    "frageWahl": "Die Kinder halten die Zaubertafel neben den Spiegel. Ein Kind tippt auf die Spur, die sie gemalt haben.",
    "merken": {
     "sekunden": 5,
@@ -517,7 +522,7 @@
      "vorOrt": "Nichts aufzubauen. Die Wolke schläft nur im Spiegel."
     }
    },
-   "wo": "Unten am Hügel",
+   "wo": "Ruhige Ecke, Hecke",
    "kind": "recolor",
    "arc": "gruen",
    "pic": "frosch",
@@ -608,7 +613,7 @@
      }
     ]
    },
-   "wo": "Oben am Berg, bei der Parkbank",
+   "wo": "Letzter Ort, Bank oder Baum",
    "kind": "finale",
    "arc": "blau",
    "vorOrt": "Sticker bereithalten. Die Schatzkiste bleibt noch versteckt.",
@@ -746,7 +751,7 @@
     ]
    },
    {
-    "x": "4 Schleifen",
+    "x": "4 bunte Bänder am Zaun",
     "haus": true,
     "wofuer": "Extra „Hinweise am Weg“: Station 4",
     "notfalls": "Papierstreifen.",
@@ -888,7 +893,7 @@
      "t": "Packen: Vorausgeher-Tasche",
      "items": [
       "Rote Bögen, rote Kreide für den Kreidekreis (Station 2)",
-      "Vier Schleifen aus Krepp- oder Geschenkband (Blau, Pink, Grün, Rot-Weiß), gelbe und orange Bögen, Tüte mit {kinder} Glückssteinen (Station 4)",
+      "Vier Bänder aus Krepp- oder Geschenkband (Blau, Pink, Grün, Rot-Weiß), gelbe und orange Bögen, Tüte mit {kinder} Glückssteinen (Station 4)",
       "Die eine Zaubertafel, in der Nähe verstecken (Station 5)",
       "Grüne Bögen (Station 6). Die Wolke schläft nur im Spiegel. Wer mag, legt etwas Weißes dazu (Laken, Kissen, Watte)",
       "Grauer Karton mit Fridolin, blaue Bögen, Plastiktüte, buntes Band (Station 7)",
@@ -1136,7 +1141,7 @@
        },
        {
         "x": "Rote Kreide für den Kreidekreis",
-        "ding": "4 Schleifen",
+        "ding": "4 bunte Bänder am Zaun",
         "notfalls": "Ein Kreis aus rotem Papier."
        }
       ]
@@ -1158,8 +1163,8 @@
       "wer": "Vorausgeher",
       "d": [
        {
-        "x": "4 bunte Schleifen",
-        "ding": "4 Schleifen",
+        "x": "4 bunte Bänder",
+        "ding": "4 bunte Bänder am Zaun",
         "notfalls": "Papierstreifen."
        },
        {
@@ -1442,7 +1447,7 @@
     "ohne": "Weglassen. Nach der Party schickst du den Danke-Link, darin ist die Urkunde jedes Kindes zum Speichern."
    },
    {
-    "x": "Echte Hinweise vorbereiten: 4 Schleifen, rote Kreide",
+    "x": "Echte Hinweise vorbereiten: 4 bunte Bänder, rote Kreide",
     "min": 10,
     "nur": [
      "b"
@@ -1704,7 +1709,7 @@
     "bunt": {"pic": "bau", "teile": 7, "titel": "Macht Fridolins Bau bunt!", "go": "Bau bunt tippen"},
     "urkunde": {"titel": "Eure Urkunde!", "fuer": "Für euch alle", "text": "Ihr gehört ab heute zu Funkels Einhorn-Helfern und habt den Regenbogen gerettet."},
    "endeTitel": "Der Regenbogen ist ganz!",
-   "endeTun": "Fridolin bedankt sich, die Urkunde kommt im Spiegel. Wer mag, holt jetzt einen Schatz von zu Hause dazu. Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
+   "endeTun": "Fridolin bedankt sich, die Urkunde kommt im Spiegel. Wer mag, holt jetzt einen Schatz von zu Hause dazu."
    },
    "texte": {
     "ende2": "Jetzt machen wir Fridolins grauen Bau bunt. Tippt alle auf seinen Bau, bis er leuchtet! Fridolin sagt Danke, und für jeden von euch gibt es eine Urkunde in meinem Spiegel."
@@ -2213,6 +2218,9 @@
   },
   "kauf": {
    "kurz": "Alles bestellt. Nichts basteln.",
+   "erzaehlerWieDraussen": [
+    "4.1"
+   ],
    "utensilien": [
     "u0",
     "u1",
@@ -2372,7 +2380,7 @@
      ]
     },
     {
-     "x": "4 bunte Bänder als Schleifen",
+     "x": "4 bunte Bänder am Zaun",
      "wofuer": "Extra „Hinweise am Weg“: Station 4",
      "u": [
       "k2"
@@ -2578,7 +2586,7 @@
        "t": "Packen: Vorausgeher-Tasche",
        "items": [
         "Rote Bögen, rote Kreide für den Kreidekreis (Station 2)",
-        "Vier bunte Bänder als Schleifen (Blau, Pink, Grün, Rot-Weiß), gelbe und orange Bögen, Tüte mit {kinder} Glückssteinen (Station 4)",
+        "Vier bunte Bänder (Blau, Pink, Grün, Rot-Weiß), gelbe und orange Bögen, Tüte mit {kinder} Glückssteinen (Station 4)",
         "Die eine Zaubertafel, in der Nähe verstecken (Station 5)",
         "Grüne Bögen (Station 6). Die Wolke schläft nur im Spiegel. Wer mag, legt etwas Weißes dazu (Laken, Kissen, Watte)",
         "Graue Box mit Fridolin, blaue Bögen, buntes Band (Station 7)",
@@ -2642,7 +2650,7 @@
          ]
         },
         {
-         "x": "Die eine Zaubertafel, im Flur verstecken (Türen)",
+         "x": "Die eine Zaubertafel, verstecken (Flur)",
          "s": [
           5
          ]
@@ -2935,8 +2943,8 @@
        "wer": "Vorausgeher",
        "d": [
         {
-         "x": "4 bunte Bänder als Schleifen",
-         "ding": "4 bunte Bänder als Schleifen"
+         "x": "4 bunte Bänder am Zaun",
+         "ding": "4 bunte Bänder am Zaun"
         },
         {
          "x": "Gelbe + orange Bögen",
@@ -3112,7 +3120,7 @@
       },
       {
        "s": 5,
-       "ort": "Türen",
+       "ort": "Flur",
        "wer": "Vorausgeher",
        "d": [
         {
@@ -3248,9 +3256,10 @@
     {"id": "s10", "statt": ["k2"], "s": [4, 7], "art": "haus", "x": "Bunte Bänder: Geschenkband, Wolle oder Stoffstreifen", "satz": "Ihr braucht Blau, Pink, Grün und Rot mit Weiß, Rot und Weiß bindet ihr zusammen an.", "min": 0, "wofuer": "Station 7: zeigt das Versteck, mit Extra und drinnen auch Station 4"},
     {"id": "s11", "statt": ["k0"], "s": [7], "art": "haus", "x": "Schuhkarton als Schatzkiste", "satz": "Ein zweiter Schuhkarton reicht, wichtig ist, was drin ist.", "min": 0, "wofuer": "Station 7: der Schatz für alle"},
     {"id": "s12", "statt": ["u5", "u12"], "s": [7], "art": "haus", "x": "Geschenke für den Schatz: Kleinigkeiten und Papiertüten", "satz": "Je Kind eine Kleinigkeit von zu Hause, zum Beispiel Süßes oder Seifenblasen, in einer Papiertüte mit seinem Namen.", "min": 5, "minJeKind": 1, "wofuer": "Für die Schatzkiste, je Kind ein Geschenk"},
-    {"id": "s13", "statt": ["u10"], "s": [2], "nur": ["a", "b"], "art": "haus", "x": "Kreide von zu Hause", "satz": "Mit Kreide malt ihr die Spur von der Haustür bis Station 2, ohne Kreide legt ihr Pfeile aus Papier und beschwert sie mit Steinen.", "min": 0, "wofuer": "Kreidespur von der Haustür bis Station 2, mit Extra der rote Kreidekreis"}
+    {"id": "s13", "statt": ["u10"], "s": [2], "nur": ["a", "b"], "art": "haus", "x": "Kreide von zu Hause", "satz": "Mit Kreide malt ihr die Spur von der Haustür bis Station 2, ohne Kreide legt ihr Pfeile aus Papier und beschwert sie mit Steinen.", "min": 0, "wofuer": "Kreidespur von der Haustür bis Station 2, mit Extra der rote Kreidekreis"},
+    {"id": "s14", "statt": ["u10"], "s": [2], "nur": ["c"], "art": "druck", "vorlage": "hufe", "x": "Hufspuren und kleine Pfoten aus Papier", "satz": "Das Blatt „Hufe und Pfoten“ zweimal ausdrucken, auseinanderschneiden und als Spur von der Haustür bis in die Küche legen.", "min": 5, "wofuer": "Station 2 drinnen: Funkels Hufspuren bis in die Küche"}
    ],
-   "ersetzen": {"{kinder} Tattoos und ein feuchter Lappen": "Abwaschbarer Filzstift für Funkels Zeichen", "{kinder} Tattoos": "Filzstift für Funkels Zeichen", "Tattoos verteilen": "Funkels Zeichen auf die Hand malen", "{kinder} Haarreifen": "{kinder} Haarreifen aus Papier", "Haarreif mit Horn": "Haarreif aus Papier mit Horn", "Kindertattoo": "Funkels Zeichen", "Funkels Zeichen zum Ankommen.": "Mit Filzstift auf die Hand gemalt, zum Ankommen.", "Graue Box mit Fridolin": "Grauer Bau mit Fridolin", "Graue Box": "Grauer Bau aus Schuhkarton", "Sticker, je Kind einer": "Sticker aus Papier, je Kind einer"},
+   "ersetzen": {"etwas Weißes dazu (Laken, Kissen, Watte)": "die Wolke vom Blatt „Schlafende Wolke“ dazu", "{kinder} Tattoos und ein feuchter Lappen": "Abwaschbarer Filzstift für Funkels Zeichen", "{kinder} Tattoos": "Filzstift für Funkels Zeichen", "Tattoos verteilen": "Funkels Zeichen auf die Hand malen", "{kinder} Haarreifen": "{kinder} Haarreifen aus Papier", "Haarreif mit Horn": "Haarreif aus Papier mit Horn", "Kindertattoo": "Funkels Zeichen", "Funkels Zeichen zum Ankommen.": "Mit Filzstift auf die Hand gemalt, zum Ankommen.", "Graue Box mit Fridolin": "Grauer Bau mit Fridolin", "Graue Box": "Grauer Bau aus Schuhkarton", "Sticker, je Kind einer": "Sticker aus Papier, je Kind einer"},
    "woerter": {"kaufArtikel": ["Einhorn-Horn", "Kindertattoo", "Tattoos", "Holz", "Stapelspielzeug", "Magnet", "Maltafel", "Kratzbild", "Zeichenschablone", "Kuscheltier", "Satinband", "Straßenkreide", "Geschenktüte", "Einhorn-Sticker", "Graue Box", "bestell", "kaufen", "Amazon", "€"]}
   },
   "papier": { "hinweis": "Auf Papier: Minuten zum Drucken und Ausschneiden, [Farbe, Schwarz-Weiß], gleich papier.json erwachsene.minuten (UNICORN-375).", "min": [20, 45] },
@@ -3354,12 +3363,12 @@
    "3": {
     "0": {
      "a": "Entschuldigung, das waren die Bohnen. Forschungsauftrag! Also nochmal: Bei jedem Bild rufen, was falsch ist, dann das Gelbe antippen!",
-     "b": "Entschuldigung, das waren die Bohnen. Forschungsauftrag! Bei jedem Bild ruft ihr, was falsch ist. Also nochmal: Von Schleife zu Schleife, dann das Gelbe antippen!",
+     "b": "Entschuldigung, das waren die Bohnen. Forschungsauftrag! Bei jedem Bild ruft ihr, was falsch ist. Also nochmal: Von Band zu Band, dann das Gelbe antippen!",
      "c": "Entschuldigung, das waren die Bohnen. Forschungsauftrag! Bei jedem Bild ruft ihr, was falsch ist. Also nochmal: Von Band zu Band, dann das Gelbe antippen!"
     },
     "1": {
      "a": "Oh, pardon! Aber nur ein Glücksstein für jeden, ich zähle mit! Also nochmal: Gut umschauen, Bögen finden, jeder einen Glücksstein!",
-     "b": "Oh, pardon! Aber nur ein Glücksstein für jeden, ich zähle mit! Also nochmal: Bögen bei der grünen Schleife holen, jeder einen Glücksstein!",
+     "b": "Oh, pardon! Aber nur ein Glücksstein für jeden, ich zähle mit! Also nochmal: Gut umschauen, Bögen finden, jeder einen Glücksstein!",
      "c": "Oh, pardon! Aber nur ein Glücksstein für jeden, ich zähle mit! Also nochmal: Bögen aus der Schüssel holen, jeder einen Glücksstein!"
     }
    },
@@ -3488,12 +3497,12 @@
    },
    "3.0": {
     "a": "Bei jedem Bild rufen, was falsch ist, dann das Gelbe antippen!",
-    "b": "Von Schleife zu Schleife, dann das Gelbe antippen!",
+    "b": "Von Band zu Band, dann das Gelbe antippen!",
     "c": "Von Band zu Band, dann das Gelbe antippen!"
    },
    "3.1": {
     "a": "Gut umschauen, Bögen finden, jeder einen Glücksstein!",
-    "b": "Bögen bei der grünen Schleife holen, jeder einen Glücksstein!",
+    "b": "Gut umschauen, Bögen finden, jeder einen Glücksstein!",
     "c": "Bögen aus der Schüssel holen, jeder einen Glücksstein!"
    },
    "4.0": {
@@ -3800,7 +3809,7 @@
     ],
     [
      "Dort",
-     "Vier bunte Schleifen am Zaun"
+     "Vier bunte Bänder am Zaun"
     ]
    ],
    "c": [
@@ -3844,7 +3853,7 @@
    "b": [
     [
      "Tun",
-     "Von Schleife zu Schleife laufen (blau, pink, grün, rot-weiß)"
+     "Von Band zu Band laufen (blau, pink, grün, rot-weiß)"
     ],
     [
      "Tun",
@@ -3904,7 +3913,7 @@
    "b": [
     [
      "Finden",
-     "Gelben und orangen Bogen bei der grünen Schleife"
+     "Gelben und orangen Bogen beim grünen Band"
     ],
     [
      "Finden",

@@ -15,7 +15,7 @@
     '.kachel .bild{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}\n'+
     '.kachel img{width:100%;height:100%;display:block}\n'+
     '.kachel.bald img{filter:saturate(.55) brightness(.7)}\n'+
-    '.kachel h3{font-size:1.05rem;margin:12px 0 4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n'+
+    '.kachel h3{font-size:1.05rem;line-height:1.25;margin:12px 0 4px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto}\n'+
     '.kachel p{margin:0;color:var(--leise);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n'+
     '/* Stand je Abenteuer (UNICORN-183): kommt sofort aus dem Gerät, deshalb springt nichts */\n'+
     '.kachel p.stand{color:var(--text);font-weight:600;margin-top:4px}\n'+

@@ -15,11 +15,11 @@
   var Welten=typeof module!=='undefined' && module.exports ? require('./schatzkarte-welten.js') : wurzel.SchatzWelten;
   var B=420, H=297, RAD=Math.PI/180;
   var INSEL={x:166, y:164, a:147, b:113, n:4.4};           // Land: weiche Form, darin die echte Umgebung
-  var FELD={x:44, y:78, b:244, h:176};                     // hier liegen alle Stationen
+  var FELD={x:44, y:84, b:244, h:170};                     // hier liegen alle Stationen
   var LISTE={x:321, y:67, b:76};
   // Zwei Zeichnungen, ein Zeichner: die große Karte (A3 quer) und die Wegkarte je Station (UNICORN-438, A4 hochkant, wegkarte-kern.js).
   // g: um wie viel Wege, Spuren, Bäume und Schilder größer sind;  smax: höchstens so viele Millimeter je Meter;  grenze: hier stehen die Stationsbilder
-  var GROSS={B:B, H:H, insel:INSEL, feld:FELD, g:1, smax:.62, grenze:[30, 58, 306, 270]}, TEIL={B:210, H:297, insel:{x:105, y:121, a:88, b:76, n:4.4}, feld:{x:40, y:74, b:130, h:100}, g:1.3, smax:1.15, grenze:[33, 64, 177, 184]}, M=GROSS;
+  var GROSS={B:B, H:H, insel:INSEL, feld:FELD, g:1, smax:.62, grenze:[30, 72, 306, 270]}, TEIL={B:210, H:297, insel:{x:105, y:121, a:88, b:76, n:4.4}, feld:{x:40, y:74, b:130, h:100}, g:1.3, smax:1.15, grenze:[33, 64, 177, 184]}, M=GROSS;
   function mitMassen(m, tun){ var alt=M; function setze(q){ M=q; B=q.B; H=q.H; INSEL=q.insel; FELD=q.feld; } setze(m); try{ return tun(); } finally{ setze(alt); } }
   var SCHRIFT="'SW Fondamento','Trebuchet MS',Georgia,serif", ZAHL="'Baloo 2','Trebuchet MS',Arial,sans-serif";
 
@@ -250,7 +250,7 @@
     function kosten(i, c){ var w=0; Wp.forEach(function(p){ var d=abst(p, c); if(d<BLASE+2.5) w+=1.6*(1-d/(BLASE+3))+.35; });
       S.forEach(function(p, j){ var d=abst(p, c); if(j!==i && d<BLASE+3.5) w+=16; });
       ort.forEach(function(q, j){ if(q && j!==i){ var d=abst(q, c); if(d<BLASE*2+2.5) w+=(BLASE*2+4-d)*3; } });
-      if(!k.imLand(c[0], c[1], BLASE*.55)) w+=14; if(c[1]<G[1]) w+=(G[1]-c[1])*1.5; if(c[0]>G[2]) w+=(c[0]-G[2])*2; if(c[0]<G[0]) w+=(G[0]-c[0])*2; if(c[1]>G[3]) w+=(c[1]-G[3])*2;
+      if(!k.imLand(c[0], c[1], BLASE*.55)) w+=14; if(c[1]<G[1]) w+=(G[1]-c[1])*4; if(c[0]>G[2]) w+=(c[0]-G[2])*2; if(c[0]<G[0]) w+=(G[0]-c[0])*2; if(c[1]>G[3]) w+=(c[1]-G[3])*2;
       return w; }
     for(lauf=0;lauf<4;lauf++) for(i=0;i<S.length;i++){ var best=null; for(a=0;a<24;a++) [STIEL, STIEL+6].forEach(function(st, q){ var w=a*15*RAD, c=[S[i][0]+Math.cos(w)*st, S[i][1]+Math.sin(w)*st], ko=kosten(i, c)+(1+Math.sin(w))*.55+q*1.2; if(!best || ko<best.k) best={k:ko, c:c}; }); ort[i]=best.c; }
     return ort;

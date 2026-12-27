@@ -323,7 +323,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.evaluate(()=>{ window.__hoer=null; });
     for(const [id,w] of [['moewe','Pommes'],['papagei','redet'],['flossi','Land']]){ await q.click('#choices .choice[data-id="'+id+'"]'); await q.waitForTimeout(200); l=await lage(); ok(new RegExp(w).test(l.say), 'Station 4: '+id+' sagt, warum sie es nicht war'); }
     await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(300); l=await lage();
-    ok(l.step===1 && l.main==='Wir laufen wie Krabben!', 'Station 4: danach gelöst, weiter mit „Wir laufen wie Krabben!“');
+    ok(l.step===1 && l.main==='Geschafft!', 'Station 4: danach gelöst, weiter mit „Geschafft!“');
     await q.context().close();
   }
 

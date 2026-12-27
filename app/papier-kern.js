@@ -65,6 +65,7 @@
   }
   // anmalen: Farben blass, damit man mit Stiften darüber malen kann (Schwarz-Weiß-Druck). Tinte und Gold bleiben.
   function bild(b, k, anmalen){
+    if(b && b.karte) b=(karte(k.papier, b.karte)||{}).bild;   // dasselbe Bild wie auf der Bildkarte (Einhorn: Wolke zum Hinlegen, UNICORN-455)
     if(!b) return '';
     var B=k.bilder||{}, P=B.PIC||{}, S=B.SPUR||{}, f=k.papier.farben||{}, s='';
     if(anmalen) f=Object.keys(f).reduce(function(o, n){ o[n]=/^--(ink|gold)/.test(n) ? f[n] : blass(f[n], ANMALEN); return o; }, {});
@@ -134,8 +135,11 @@
   }
   function sammelChips(nr){ return (nr||[]).map(sammelChip).join(''); }
   function zutat(papier, nr){ return (((papier||{}).zutaten||{}).liste||[]).filter(function(x){ return x.nr===nr; })[0] || null; }
+  // Fünf Zacken mit runden Ecken um (cx, cy): Zutat mit „form: stern“ (Ritter, Sternen-Krümel, UNICORN-455)
+  function sternPfad(cx, cy, r, innen){ var p='', i; for(i=0;i<10;i++){ var a=i*Math.PI/5, q=i%2 ? r*innen : r; p+=(i ? 'L' : 'M')+r1(cx+q*Math.sin(a))+' '+r1(cy-q*Math.cos(a)); } return p+'Z'; }
+  function zutatForm(x, cx, cy, r, mehr){ return x.form==='stern' ? '<path d="'+sternPfad(cx, cy, r*1.12, .62)+'" stroke-linejoin="round" '+mehr+'/>' : '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" '+mehr+'/>'; }
   function zutatChip(z){   // Zutat als kleiner Kreis mit Zahl und Farbwort: Die Farbe steht immer auch als Wort da (Schwarz-Weiß-Druck)
-    return '<span class="pp-chip"><svg viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.6" fill="'+z.farbe+'" stroke="'+INK+'" stroke-width=".7"/></svg><b>'+z.nr+'</b> '+esc(z.wort)+'</span>';
+    return '<span class="pp-chip"><svg viewBox="0 0 13 13" aria-hidden="true">'+zutatForm(z, 6.5, 6.5, 5.6, 'fill="'+z.farbe+'" stroke="'+INK+'" stroke-width=".7"')+'</svg><b>'+z.nr+'</b> '+esc(z.wort)+'</span>';
   }
   function zutatChips(nr, papier){ return (nr||[]).map(function(n){ var z=zutat(papier, n); return z ? zutatChip(z) : ''; }).join(''); }
   function chips(nr, papier){ return (nr||[]).map(function(n){ var b=bogen(papier, n); return b ? chip(b) : ''; }).join(''); }
@@ -337,11 +341,20 @@
 
   // ---------- Vorlagen für „Alles selbst machen“ (UNICORN-368) ----------
   // papier.json „selbst.blaetter“: je Blatt Bilder im Raster zum Ausschneiden (spalten × zeilen), A4 hochkant.
+  // „falten“: zwei Bilder übereinander, das obere auf dem Kopf. In der Mitte gefaltet steht das Blatt wie ein Dach, vorne ein Bild, hinten das andere (Krabbe: schläft und wach, UNICORN-455).
   // „knick“: unter dem Bild ein Streifen zum Knicken, damit die Figur steht. Schwarz-Weiß: Bilder blass zum Anmalen.
   function vorlageBlatt(v, k){
     var sp=Math.max(1, v.spalten||1), ze=Math.max(1, v.zeilen||1), unter=(v.unter||[]).filter(Boolean), oben=34+unter.length*5.2;
     var x0=14, b=182, y0=oben, h=297-13-oben, w=r1(b/sp), hz=r1(h/ze), bilder=v.bilder||[], out='', n=0, i, j;
     function setzen(svg, x, y, g){ return svg.replace('<svg ', '<svg x="'+r1(x)+'" y="'+r1(y)+'" width="'+r1(g)+'" height="'+r1(g)+'" '); }
+    if(v.falten){
+      var fg=Math.min(b, h/2)-12, fx=x0+(b-fg)/2, fy=y0+h/2, bo=setzen(bild(bilder[0], k, k.sw), 0, 0, fg), bu=setzen(bild(bilder[1]||bilder[0], k, k.sw), fx, fy+6, fg);
+      out='<rect x="'+r1(fx-4)+'" y="'+r1(fy-fg-10)+'" width="'+r1(fg+8)+'" height="'+r1(2*fg+20)+'" rx="3" fill="none" stroke="'+LEISE+'" stroke-width=".5" stroke-dasharray="2.4 1.8"/>'+
+        '<g transform="translate('+r1(fx+fg)+' '+r1(fy-6)+') rotate(180)">'+bo+'</g>'+bu+
+        '<path d="M'+r1(fx-4)+' '+r1(fy)+' H'+r1(fx+fg+4)+'" stroke="'+INK+'" stroke-width=".5" stroke-dasharray="3 2"/>'+
+        '<text x="'+r1(x0+b/2)+'" y="'+r1(fy+4.6)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="3.9" fill="'+LEISE+'">hier falten</text>';
+      ze=0;
+    }
     for(j=0;j<ze;j++) for(i=0;i<sp;i++){
       var x=x0+i*w, y=y0+j*hz, knick=!!v.knick, platz=knick ? hz-34 : hz, g=Math.min(w, platz)-8;
       out+='<rect x="'+r1(x+1)+'" y="'+r1(y+1)+'" width="'+r1(w-2)+'" height="'+r1(hz-2)+'" rx="3" fill="none" stroke="'+LEISE+'" stroke-width=".5" stroke-dasharray="2.4 1.8"/>';
@@ -439,7 +452,7 @@
 
   // ---------- Zutaten zum Ausschneiden und Kessel-Blatt zum Auflegen (hochkant, Ritter, UNICORN-367) ----------
   // papier.json „zutaten“: {name, titel, unter, marke, liste: [{nr, wort, farbe, was}], kessel: {titel, unter, bild}}
-  // Jede Zutat ist ein runder Chip mit Zahl, Farbwort und Namen. Auf dem Kessel-Blatt hat jede Zutat ihren Platz mit derselben Zahl.
+  // Jede Zutat ist ein runder Chip mit Zahl, Farbwort und Namen, mit „form: stern“ ein Stern. Auf dem Kessel-Blatt hat jede Zutat ihren Platz mit derselben Zahl.
   function zutatenBlaetter(k){
     var z=k.papier.zutaten; if(!z) return [];
     var l=z.liste||[], fig=hauptfigur(k), chipsOut='', plaetze='';
@@ -447,12 +460,12 @@
     function saetze(v){ return (v||[]).map(function(t){ return T(t, k, {}); }); }
     l.forEach(function(x, i){
       var cx=i%2 ? 148 : 62, cy=88+Math.floor(i/2)*71, r=30, fuell=k.sw ? blass(x.farbe, .88) : x.farbe, schrift=k.sw || hell(x.farbe)>0.6 ? INK : '#fff', was=umbrechen(T(x.was, k, {}), 16, 2);
-      chipsOut+='<g class="pp-zutat" data-nr="'+x.nr+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fuell+'" stroke="'+INK+'" stroke-width=".6"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-3)+'" fill="none" stroke="'+schrift+'" stroke-width=".45" stroke-dasharray=".1 1.4" stroke-linecap="round"/>'+
+      chipsOut+='<g class="pp-zutat" data-nr="'+x.nr+'">'+zutatForm(x, cx, cy, r, 'fill="'+fuell+'" stroke="'+INK+'" stroke-width=".6"')+zutatForm(x, cx, cy, r-3, 'fill="none" stroke="'+schrift+'" stroke-width=".45" stroke-dasharray=".1 1.4" stroke-linecap="round"')+
         '<text x="'+cx+'" y="'+(cy-6)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="17" font-weight="800" fill="'+schrift+'">'+x.nr+'</text>'+
         '<text x="'+cx+'" y="'+(cy+3.5)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="5.2" font-weight="800" fill="'+schrift+'">'+esc(x.wort)+'</text>'+
         was.map(function(t, j){ return '<text x="'+cx+'" y="'+r1(cy+10+j*5)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="4.3" font-weight="600" fill="'+schrift+'">'+esc(t)+'</text>'; }).join('')+'</g>';
       var px=40+(i%3)*65, py=200+Math.floor(i/3)*58;
-      plaetze+='<g class="pp-platz-zutat" data-nr="'+x.nr+'"><circle cx="'+px+'" cy="'+py+'" r="26" fill="'+(k.sw ? '#fff' : blass(x.farbe, .82))+'" stroke="'+INK+'" stroke-width=".5" stroke-dasharray="1.6 1.4"/>'+
+      plaetze+='<g class="pp-platz-zutat" data-nr="'+x.nr+'">'+zutatForm(x, px, py, 26, 'fill="'+(k.sw ? '#fff' : blass(x.farbe, .82))+'" stroke="'+INK+'" stroke-width=".5" stroke-dasharray="1.6 1.4"')+
         '<text x="'+px+'" y="'+(py+5)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="18" font-weight="800" fill="'+LINIE+'">'+x.nr+'</text>'+
         '<text x="'+px+'" y="'+(py+13)+'" text-anchor="middle" font-family="'+SCHRIFT+'" font-size="4.4" font-weight="700" fill="'+LEISE+'">'+esc(x.wort)+'</text></g>';
     });

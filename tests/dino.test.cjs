@@ -95,7 +95,9 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(m.gemischt.stationen.map(g=>g.s).join(',')==='1,2,3,4,5,6,7' && m.gemischt.stationen.every(g=>g.kauf.every(id=>m.kauf.utensilien.includes(id))), 'gemischt: je Station die Artikel aus „kauf“');
   // Gesprochene Sätze sind in beiden Fassungen gleich (eine Aufnahme je Satz, Skizze „Für den Bau später“)
   const gesprochen=s=>JSON.stringify([s.seek, s.say, s.say2, (s.steps||[]).map(x=>x.say)]);
-  ok(tour.stationen.every((s,i)=>gesprochen(Party.fassung({thema:'dino', material:'digital'}, tour, i, 'a'))===gesprochen(s)), 'Die Professorin spricht in „echt“ und „digital“ dieselben Sätze');
+  // Station 2: draußen mit Kreidespuren „Lauft in der Spur!“, ohne Spuren am Boden ein eigener Satz (UNICORN-455)
+  ok(tour.stationen.every((s,i)=>i===1 || gesprochen(Party.fassung({thema:'dino', material:'digital'}, tour, i, 'a'))===gesprochen(s)), 'Die Professorin spricht in „echt“ und „digital“ dieselben Sätze, außer an Station 2');
+  ok(/Spur/.test(tour.stationen[1].say) && !/Spur/.test(tour.stationen[1].digital.say), 'Station 2 digital: kein Satz über eine Spur, die nicht da ist');
 }
 
 // 1e. Packliste je Station, Listen und Texte je Variante, Mischung beim Nest (UNICORN-281, Muster Piraten UNICORN-277 und Drache UNICORN-284)
@@ -388,7 +390,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     ok(l.step===0 && /erst alle drei/.test(l.say), 'Station 4: „Keiner“ geht erst, wenn alle drei angetippt sind');
     for(const [id,w] of [['flatter','Fische'],['rumms','zerbrochen'],['fips','zu klein']]){ await q.click('#choices .choice[data-id="'+id+'"]'); await q.waitForTimeout(200); l=await lage(); ok(new RegExp(w).test(l.say), 'Station 4: '+id+' – ein Satz, warum er es nicht war'); }
     await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(300); l=await lage();
-    ok(l.step===1 && l.main==='Wir laufen wie Langhälse!' && /liegt Farnblatt 4/.test(l.text), 'Station 4: danach gelöst, weiter mit „Wir laufen wie Langhälse!“');
+    ok(l.step===1 && l.main==='Geschafft!' && /liegt Farnblatt 4/.test(l.text), 'Station 4: danach gelöst, weiter mit „Geschafft!“');
     await q.context().close();
   }
 
@@ -413,7 +415,10 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     ok(/Dino-Ei/.test(await bildName(q)), 'Station 6 digital: nach Neuladen ist das Ei noch da');
     await q.context().close();
     q=await auf('', {idx:5, phase:'scene'});
-    ok(!(await q.evaluate(()=>__zs.spiegel().finden)) && /Dino-Ei/.test(await bildName(q)), 'Station 6 echt: kein Suchen in der Lupe, das Bild zeigt gleich das Ei');
+    const satz6=()=>q.evaluate(()=>document.body.innerText);
+    ok(!(await q.evaluate(()=>__zs.spiegel().finden)) && /Hecke/.test(await bildName(q)) && await knopf(q)==='Ei gefunden!' && !/Mama Langhals. Und neben/.test(await satz6()), 'Station 6 echt: kein Suchen in der Lupe, erst die Hecke und der Satz zum Suchen');
+    await q.evaluate(()=>document.getElementById('btn-main').click()); await q.waitForTimeout(500);
+    ok(/Dino-Ei/.test(await bildName(q)) && await knopf(q)==='Wir bauen ein Nest!' && /neben ihr liegt mein Ei/.test(await satz6()), 'Station 6 echt: „Da liegt mein Ei“ kommt erst nach „Ei gefunden!“ (UNICORN-455)');
     await q.context().close();
     q=await auf('digital', {idx:6, phase:'scene', step:0});
     const nest=()=>q.evaluate(()=>{ const s=document.querySelector('#mirror-pic svg.nest-bau'); if(!s) return null; const m=document.getElementById('mirror').getBoundingClientRect(), R=m.width/2;

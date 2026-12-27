@@ -15,7 +15,7 @@
   "s2.vergleich": "[surprised] Das Buch ist zu! [curious] Welchen Krümel habt ihr gesehen? Tippt ihn in meinem Zauberbuch an.",
   "s2.antwort": "[delighted] Richtig, der Sternen-Krümel! Der mit den Zacken. [warmly] Sucht ihn jetzt, er steckt ganz in der Nähe.",
   "s3.weg": "[thoughtfully] Feuer ist rot. Vielleicht hilft uns etwas Rotes! Achtung, Feuer! … Pfff. [sighs] Wieder nichts.",
-  "s3.frage": "[excited] Sucht etwas Rotes! Eine Blume, ein Auto, eine Mütze. [warmly] Alles, was rot ist, hat ein kleines bisschen Glut.",
+  "s3.frage": "[excited] Sucht etwas Rotes! Eine Blume, eine Tür, eine Mütze. [warmly] Alles, was rot ist, hat ein kleines bisschen Glut.",
   "s4.weg": "[curious] Jetzt brauchen wir Wind. Den gibt es nur ganz oben. Könnt ihr fliegen? Ich zeige es euch. [shyly] Meine Flügel sind klein, aber es geht!",
   "s4.frage": "[warmly] Arme weit auseinander! Fliegt einen großen Kreis und landet ganz weich. [softly] Dann fangt den Wind mit beiden Händen.",
   "s5.weg": "[whispers] Psst! Hier schläft meine Burg-Katze. Hört ihr sie schnurren? Sie ist lieb, aber sie schläft so gern.",
@@ -29,7 +29,8 @@
     "[shyly] Was fehlt denn? Ich war so lange allein in der Burg. [softly] Ich weiß gar nicht mehr, wie das geht: lachen."
   ],
   "s6.f3": "[playfully] Bringt mich zum Lachen! Schneidet Grimassen, tanzt einen Quatsch-Tanz, macht Tiergeräusche. [laughs] Hihi. Hoho. Hahaha!",
-  "s6.f4": "[nervous] Achtung, Feuer! … Wusch! [delighted] Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.",
+  "s6.f4.digital": "[nervous] Achtung, Feuer! … Wusch! [delighted] Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell.",
+  "s6.f4": "[nervous] Achtung, Feuer! … Wusch! [delighted] Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell. [excited] Im Licht liegt mein Schatz!",
   "ende.a": "[amazed] Mein Feuer! Es war gar nicht weg. Es hat nur auf euch gewartet. [warmly] Wer zusammen lacht, dem wird warm.",
   "heim": "[warmly] Jetzt reiten wir nach Hause. [playfully] Hopp, hopp, wie die Ritter auf ihren Pferden!",
   "heim.ende": "[shyly] Ihr seid die mutigsten Ritter, die ich kenne. Danke! [cheerfully] Flügel hoch, bis zum nächsten Abenteuer!",

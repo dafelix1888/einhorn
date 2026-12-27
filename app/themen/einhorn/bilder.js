@@ -12,6 +12,8 @@ Object.assign(PIC, {
     '<path class="main" style="fill:'+c+'" d="M100 64 C150 40 182 88 164 126 C150 156 120 182 100 188 C80 182 50 156 36 126 C18 88 50 40 100 64Z"/>'+
     '<g fill="#FFF3B0"><ellipse cx="76" cy="100" rx="4" ry="6"/><ellipse cx="124" cy="100" rx="4" ry="6"/><ellipse cx="100" cy="116" rx="4" ry="6"/><ellipse cx="66" cy="128" rx="4" ry="6"/><ellipse cx="134" cy="128" rx="4" ry="6"/><ellipse cx="86" cy="144" rx="4" ry="6"/><ellipse cx="114" cy="144" rx="4" ry="6"/><ellipse cx="100" cy="166" rx="4" ry="6"/></g>'+
     '<path fill="#2E8B3D" stroke="#2E8B3D" stroke-width="8" stroke-linejoin="round" d="M100 66 L62 46 L88 46 L100 18 L112 46 L138 46Z"/></svg>'; },
+  // Schluss mit echtem Schatz (spiel.endeBild, UNICORN-455): der Bau ist bunt. So steht neben der Funkel am Rand keine zweite im Spiegel.
+  baubunt:function(){ return PIC.bau(7, 7); },
   // Fridolins Bau zum Bunt-Tippen (UNICORN-274): n von m Streifen sind schon bunt, der Rest ist grau.
   bau:function(n, m){ n=n||0; m=m||7;
     var F=['--rot','--orange','--gelb','--hellgruen','--tuerkis','--blau','--indigo'], o='', k, r;
@@ -102,8 +104,7 @@ var FORTSCHRITT={
   text:{
     kopf:function(n, m){ return 'Regenbogen: '+n+' von '+m+' Bögen gefunden'; },
     schweben:function(n, m){ return n>=m ? '<b>Alle '+m+' Farben sind zurück!</b>' : '<b>'+n+' von '+m+' Farben</b> sind zurück. Noch '+(m-n)+'.'; },
-    ganz:'Der Regenbogen ist ganz!',
-    zahl:function(m){ return m+' von '+m+' Bögen'; }
+    ganz:'Der Regenbogen ist ganz!'
   }
 };
 // Schmuck oben im Foto-Rahmen (UNICORN-256): neun Bögen, an der kürzeren Seite bemessen. farbe(v) liest eine CSS-Variable.

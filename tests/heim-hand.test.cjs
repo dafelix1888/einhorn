@@ -36,6 +36,13 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok(await p.evaluate(()=>__zs.state().phase==='heim' && __zs.state().step===1) && await p.locator('#abschluss').isVisible(), 'Tippen: direkt „Zu Hause!“ mit Abschlusskarte');
   ok(await ohne.isHidden(), 'Knopf danach weg');
 
+  // 3. Drinnen sind alle schon zu Hause (UNICORN-455): kein Heimweg, ein Knopf „Tschüss sagen“
+  await zustand('end'); await p.evaluate(()=>{ const pl=JSON.parse(localStorage.getItem('sj.plan.einhorn')); pl.variante='c'; localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)); const s=JSON.parse(localStorage.getItem('sj.einhorn.v1')); s.variante='c'; localStorage.setItem('sj.einhorn.v1', JSON.stringify(s)); });
+  await p.goto(B+'spiel.html?thema=einhorn&ort=drinnen'); await p.waitForTimeout(1500);
+  ok((await p.locator('#btn-main').innerText()).trim()==='Tschüss sagen' && await ohne.isHidden() && !/Heimweg/.test(await p.evaluate(()=>document.getElementById('scene-task').innerText)), 'Drinnen nach dem Schatz: „Tschüss sagen“ statt „Heimweg starten“');
+  await p.locator('#btn-main').click(); await p.waitForTimeout(400);
+  ok(await p.evaluate(()=>__zs.state().phase==='heim' && __zs.state().step===1) && await p.locator('#abschluss').isVisible(), 'Drinnen: „Tschüss sagen“ führt direkt zur Abschlusskarte');
+
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+pf.join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);
 })();

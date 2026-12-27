@@ -1,7 +1,7 @@
 {
   "start": "[warmly] Tippt auf den Knopf. Dann wacht mein Zauberspiegel auf und führt euch durch sieben Stationen.",
-  "s0.a": "[cheerfully] Hallo, ihr Einhorn-Helfer! Ihr tragt ja schon mein Zeichen. Ich bin Funkel und wohne im Wald hinter euren Häusern. [warmly] Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg, und an jeder Station wartet ein Rätsel.",
-  "s0.a.digital": "[cheerfully] Hallo, ihr Einhorn-Helfer! Seht ihr mein Zeichen im Spiegel leuchten? Ich bin Funkel und wohne im Wald hinter euren Häusern. [warmly] Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg, und an jeder Station wartet ein Rätsel.",
+  "s0.a": "[cheerfully] Hallo, ihr Einhorn-Helfer! Ihr tragt ja schon mein Zeichen. Ich bin Funkel. [warmly] Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg.",
+  "s0.a.digital": "[cheerfully] Hallo, ihr Einhorn-Helfer! Seht ihr mein Zeichen im Spiegel leuchten? Ich bin Funkel. [warmly] Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg.",
   "s0.b": "[gasps] Und stellt euch vor: In der Nacht hat jemand meinen Regenbogen gemopst! Jetzt sind alle Farben durcheinander. Nur die zwei kleinsten Bögen habe ich noch. [hopefully] Helft ihr mir?",
   "s1.weg": "[excitedly] Hier bin ich heute Nacht entlanggelaufen und habe meinen Regenbogen gesucht. Folgt meinen Hufspuren! [curious] Nanu, wem gehören denn die kleinen Pfoten daneben?",
   "s1.frage": "[dramatically] Oh nein, schaut in den Spiegel! So sehen die Erdbeeren aus, seit mein Regenbogen weg ist. [curious] Was stimmt hier nicht?",
