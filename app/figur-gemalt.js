@@ -41,10 +41,21 @@ export function figur(teil) {
     const ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
     let letztes = 0, massT = -9, kiefer = 0, nicken = 0, neigen = 0, blinzelT = 2, blinzelA = -9;
 
+    // Schafft das Gerät zwei Sekunden hintereinander keine 32 Bilder je Sekunde, sagt die Figur der Seite einmal Bescheid (UNICORN-381):
+    // Dann glänzt der Spiegelrahmen in Stufen und die Lichtpunkte stehen still. Die Figur selbst bewegt sich dann 20-mal je Sekunde.
+    let fensterT = 0, fensterN = 0, langsam = 0, takt = 0.024;
+    function tempoPruefen(ms) {
+      if (F.sparsam) return;
+      if (!fensterT || ms - fensterT > 2500) { fensterT = ms; fensterN = 0; return; }
+      fensterN++; if (ms - fensterT < 1000) return;
+      langsam = fensterN * 1000 / (ms - fensterT) < 32 ? langsam + 1 : 0; fensterT = ms; fensterN = 0;
+      if (langsam < 2) return;
+      F.sparsam = true; takt = 0.046; window.dispatchEvent(new Event('funkel3d-sparsam'));
+    }
     function bild(ms) {
       if (!sichtbar || document.hidden) { F.laeuft = false; return; }
-      requestAnimationFrame(bild);
-      const z = ms / 1000, dt = z - letztes; if (dt < 0.024) return;             // rund 30 Bilder je Sekunde reichen
+      requestAnimationFrame(bild); tempoPruefen(ms);
+      const z = ms / 1000, dt = z - letztes; if (dt < takt) return;              // rund 30 Bilder je Sekunde reichen
       letztes = z; F.bilder++;
       if (z - massT > 0.25) { massT = z; messen(); }
       const n = Math.min(6, dt * 60), weich = (k) => 1 - Math.pow(1 - k, n), spricht = F.modus === 'spricht', hoert = F.modus === 'hoert';
@@ -71,7 +82,7 @@ export function figur(teil) {
     hoeren() { F.modus = 'hoert'; F.pegel = null; },
     still() { F.modus = 'still'; F.pegel = null; },
     freude() { F.freudeWunsch = true; },
-    zustand() { return { modus: F.modus, pegel: F.letzterPegel, bilder: F.bilder, aktiv: F.an, sparsam: false, stufe: F.stufe }; }
+    zustand() { return { modus: F.modus, pegel: F.letzterPegel, bilder: F.bilder, aktiv: F.an, sparsam: !!F.sparsam, stufe: F.stufe }; }
   };
   window.dispatchEvent(new Event('funkel3d-bereit'));
 }
