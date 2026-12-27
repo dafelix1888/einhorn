@@ -1,20 +1,20 @@
-// Funkel auf Werbeseiten: das 3D-Einhorn aus der App steht über der Hörprobe und spricht mit.
+// Funkel auf Werbeseiten: die gemalte Funkel aus der App (UNICORN-456) steht über der Hörprobe und spricht mit.
 // Einbinden: <script src="funkel-buehne.js" defer></script> irgendwo nach den Hörprobe-Knöpfen.
 // Erwartet Knöpfe mit class="hoer" und data-src (wie in landing.html). Die Seite selbst startet den Ton
 // und legt das Audio-Objekt in knopf._a ab; dieses Skript hängt sich nur daran.
-// Bis das 3D-Modell geladen ist (oder ohne WebGL) steht das gezeichnete Funkel-Bild da.
+// Bis ihre Mundbilder geladen sind, steht das stille Bild da.
 (function () {
   var hier = (document.currentScript && document.currentScript.src) || location.href;
-  var MODUL = new URL('../funkel3d.js', hier).href;
-  var BILD = new URL('themen/einhorn/figuren/funkel.svg', hier).href;
+  var MODUL = new URL('themen/einhorn/figuren/funkel.js', hier).href;
+  var BILD = new URL('themen/einhorn/figuren/funkel.webp', hier).href;
 
   var stil = document.createElement('style');
   stil.textContent =
     '.funkel-buehne{position:relative;width:min(260px,62vw);aspect-ratio:1;margin:0 auto 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '.funkel-buehne::before{content:"";position:absolute;inset:12% 8% 4%;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.35),rgba(167,139,250,0) 68%);transition:transform .4s ease,opacity .4s ease;opacity:.7}' +
     '.funkel-buehne.spricht::before{transform:scale(1.12);opacity:1}' +
-    '.funkel-buehne img{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;transition:opacity .4s ease}' +
-    '.funkel-buehne .f3d{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 96%);mask-image:linear-gradient(to bottom,#000 70%,transparent 96%)}' +
+    '.funkel-buehne img{position:absolute;left:5%;top:8%;width:90%;height:90%;object-fit:contain;transition:opacity .4s ease}' +
+    '.funkel-buehne .f3d{position:absolute;left:5%;top:8%;width:90%;height:90%}.funkel-buehne img,.funkel-buehne .f3d{-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 99%);mask-image:linear-gradient(to bottom,#000 86%,transparent 99%)}' +
     '.funkel-buehne .f3d canvas{width:100%;height:100%;display:block}' +
     '.funkel-buehne.bereit img{opacity:0}';
   document.head.appendChild(stil);

@@ -25,7 +25,11 @@ Object.assign(PIC, {
   kuh:function(){ return bild('Kuh', 'kuh'); },
   fuchs:function(){ return bild('Fuchs Fridolin mit Einhorn-Horn', 'fuchs'); },
   einhorn:function(){ return bild('Funkel, das Einhorn', 'einhorn'); },
+  // Funkel ohne Grund: für den Rahmen vom Gruppenfoto, den Kompass und zu Hause
+  figur:function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Funkel, das Einhorn"><image href="themen/einhorn/figuren/funkel.webp" width="200" height="200"/></svg>'; },
   horn:function(){ return bild('Funkels Horn', 'horn'); },
+  // Horn ohne Grund, zum Ausschneiden (papier.json „selbst“)
+  hornfrei:function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Funkels Horn"><image href="'+ORT+'horn-frei.webp" x="44.1" y="5" width="111.9" height="190"/></svg>'; },
   hufe:function(){ return bild('Hufspuren', 'hufe'); },
   pfote:function(){ return bild('Kleine Pfote', 'spur-fuchs'); },
   // Kleine Stempel für den Weg im Spiegel (Spuren unterwegs), ohne Grund
@@ -33,6 +37,9 @@ Object.assign(PIC, {
   pfotenstempel:function(){ return '<svg viewBox="0 0 200 200" role="img" aria-label="Kleine Pfote"><g fill="#5A3F2B"><path d="M100 100 C126 100 146 124 146 142 C146 160 128 166 100 160 C72 166 54 160 54 142 C54 124 74 100 100 100Z"/><ellipse cx="50" cy="92" rx="14" ry="20" transform="rotate(-24 50 92)"/><ellipse cx="82" cy="62" rx="15" ry="22" transform="rotate(-6 82 62)"/><ellipse cx="118" cy="62" rx="15" ry="22" transform="rotate(6 118 62)"/><ellipse cx="150" cy="92" rx="14" ry="20" transform="rotate(24 150 92)"/></g></svg>'; },
   // Schluss mit echtem Schatz (spiel.endeBild, UNICORN-455): der Bau ist bunt
   baubunt:function(){ return PIC.bau(7, 7); },
+  // Der Bau als Ausmalbild auf Papier: nur Linien und helle Flächen, damit man mit Stiften darüber malen kann (papier.json „malblatt“)
+  bauausmalen:function(){ var o='', k, r; for(k=0;k<7;k++){ r=92-k*(64/7); o+='<path class="bau-teil" d="M'+(100-r).toFixed(1)+' 176 A'+r.toFixed(1)+' '+r.toFixed(1)+' 0 0 1 '+(100+r).toFixed(1)+' 176Z" fill="'+(k%2 ? '#FBFAFC' : '#F3F0F6')+'" stroke="#6B4A36" stroke-width="1.1" stroke-linejoin="round"/>'; }
+    return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Fridolins Bau zum Ausmalen">'+o+'<path fill="#5A4036" d="M76 176 A24 26 0 0 1 124 176Z"/><path d="M4 178 Q100 173 196 178" fill="none" stroke="#6B4A36" stroke-width="3" stroke-linecap="round"/></svg>'; },
   // Fridolins Bau zum Bunt-Tippen (UNICORN-274): n von m Streifen sind schon bunt, der Rest ist grau. Das bunte Bild liegt über dem grauen, je Streifen ein Ausschnitt.
   bau:function(n, m){ n=Math.max(0, n||0); m=m||7; var o='', k, id=++nr;
     for(k=0;k<m;k++) o+='<clipPath id="bau-'+id+'-'+k+'"><path clip-rule="evenodd" d="'+halb(BAU[Math.min(k,6)])+'Z '+halb(BAU[Math.min(k+1,7)])+'Z"/></clipPath><image class="bau-teil'+(k<n ? ' bunt' : '')+'" href="'+ORT+'bau-bunt.webp" width="200" height="200" clip-path="url(#bau-'+id+'-'+k+')"'+(k<n ? '' : ' visibility="hidden"')+'/>';
@@ -78,7 +85,10 @@ function FOTO_OBEN(w, h, farbe){
   ['--rot','--rotorange','--orange','--gelb','--hellgruen','--gruen','--tuerkis','--blau','--indigo'].forEach(function(f,i){ var r=r0-i*sw*1.15; out+='<path d="M'+(cx-r)+' '+cy+' A'+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="'+farbe(f)+'" stroke-width="'+sw+'" stroke-linecap="round"/>'; });
   return out;
 }
-window.THEMA_BILDER={PIC:PIC, SPUR:SPUR, FORTSCHRITT:FORTSCHRITT, FOTO_OBEN:FOTO_OBEN, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; })};
+// Für unterwegs ohne Internet: Stationsbilder, Landschaft, Funkel und die sechs Erzähler mit ihren Mund- und Lidstufen
+var FIG='themen/einhorn/figuren/', DATEIEN=FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/einhorn/landschaft.webp', FIG+'funkel.webp', FIG+'funkel-mund.webp', FIG+'funkel-lider.webp']);
+['kakapups','rudi','alfonso','bruno','charly','dagobert'].forEach(function(n){ DATEIEN.push(FIG+n+'.webp', FIG+n+'-mund.webp', FIG+n+'-lider.webp'); });
+window.THEMA_BILDER={PIC:PIC, SPUR:SPUR, FORTSCHRITT:FORTSCHRITT, FOTO_OBEN:FOTO_OBEN, DATEIEN:DATEIEN};
 // Alle Bilder gleich beim Öffnen holen: So liegen sie für unterwegs ohne Internet bereit (der Service Worker hebt sie auf).
-if(typeof Image==='function') FOTOS.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=ORT+n+'.webp'; });
+if(typeof Image==='function') DATEIEN.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=n; });
 })();

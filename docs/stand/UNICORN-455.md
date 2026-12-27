@@ -27,7 +27,7 @@
 
 ## Offen
 
-Stationsbilder beim Einhorn im gemalten Stil: eigenes Ticket, kostet Punkte und braucht vorher eine Entscheidung zum Stil.
+Stationsbilder beim Einhorn im gemalten Stil: erledigt mit UNICORN-456.
 
 ## Aufnahmen
 

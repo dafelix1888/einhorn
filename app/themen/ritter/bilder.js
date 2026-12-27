@@ -4,14 +4,15 @@
 'use strict';
 function form(name, inhalt){ return function(c){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="'+name+'">'+inhalt(c)+'</svg>'; }; }
 var TINTE='#1F2937', ROT='#DC2626', GLUT='#F97316', GOLD='#F2B90F', STEIN='#94A3B8';
-var ORT='themen/ritter/bilder/', FOTOS=['dodo','graben','buchoffen','buchzu','sternkruemel','mondkruemel','sonnenkruemel','glut','flug','katze','topf','blasen','rupert','lachen','feuer','schatz','krume','dodostaunt','dodostrahlt','dodolacht'];
+var ORT='themen/ritter/bilder/', FOTOS=['dodo','graben','buchoffen','buchzu','sternkruemel','mondkruemel','sonnenkruemel','glut','flug','katze','topf','blasen','rupert','lachen','feuer','schatz','krume','dodostaunt','dodostrahlt','dodolacht','flamme','holz','helm'];
 // Gemaltes Bild, quadratisch mit runden Ecken, damit es ganz ins runde Zauberbuch passt.
 function teil(n, x, y, g){ var id='rk-'+n+'-'+g; return '<clipPath id="'+id+'"><rect x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'" rx="'+Math.round(g*.14)+'"/></clipPath>'+
   '<image class="main" href="'+ORT+n+'.webp" x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/>'; }
 function foto(n){ return function(){ return teil(n, 0, 0, 200); }; }
 // Freigestellt, ohne Grund: Sternen-Krümel (krume) und Dodo mit drei Gesichtern (dodostaunt, dodostrahlt, dodolacht)
 function frei(n, x, y, g){ return '<image href="'+ORT+n+'.webp" x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'"/>'; }
-function flamme(x, y, g){ return '<path d="M'+x+' '+y+' q'+(-22*g)+' '+(-26*g)+' 0 '+(-58*g)+' q'+(8*g)+' '+(18*g)+' '+(14*g)+' '+(10*g)+' q'+(14*g)+' '+(24*g)+' '+(-14*g)+' '+(48*g)+'Z" fill="'+GLUT+'"/><path d="M'+x+' '+y+' q'+(-9*g)+' '+(-12*g)+' 0 '+(-28*g)+' q'+(9*g)+' '+(14*g)+' 0 '+(28*g)+'Z" fill="'+GOLD+'"/>'; }
+// Gemalte Flamme, unten in der Mitte bei x, y; g=1 ist 58 hoch
+function flamme(x, y, g){ var h=62*g, b=h*281/420; return '<image href="'+ORT+'flamme.webp" x="'+(x-b/2).toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+b.toFixed(1)+'" height="'+h.toFixed(1)+'"/>'; }
 // Der gemalte Kessel, darin n Zutaten in der Reihenfolge der Stationen
 function kessel(n){ var r=teil('topf', 0, 0, 200), f=['#F2B90F','#2563EB','#9333EA','#DC2626','#16A34A','#F97316'], p=[[76,68],[102,62],[127,71],[121,93],[94,99],[69,88]];
   for(var i=0;i<n;i++) r+='<circle cx="'+p[i%6][0]+'" cy="'+p[i%6][1]+'" r="9" fill="'+f[i%6]+'" stroke="#7C4A21" stroke-width="1.5" opacity=".9"/>'; return r; }
@@ -59,17 +60,12 @@ var PIC={
     for(k=0;k<n;k++) o+='<circle class="funke" cx="'+F[k%F.length][0]+'" cy="'+F[k%F.length][1]+'" r="5" fill="'+GOLD+'" stroke="'+GLUT+'" stroke-width="2"/>';
     return '<svg class="pic lagerfeuer'+(n>=m ? ' gross' : '')+'" viewBox="0 0 200 200" role="img" aria-label="Dodos Feuer, '+(n>=m ? 'groß und warm' : n+' von '+m+' Mal getippt')+'">'+
       frei(n>=m ? 'dodolacht' : 'dodostrahlt', 66, 46, 130)+
-      '<path d="M28 168 L84 156 M28 156 L84 168" stroke="#713F12" stroke-width="9" stroke-linecap="round"/>'+
-      '<g class="feuer-flamme">'+flamme(56, 160, g)+'</g>'+o+'</svg>'; }
+      '<image href="'+ORT+'holz.webp" x="20" y="142" width="72" height="36"/>'+
+      '<g class="feuer-flamme">'+flamme(56, 157, g)+'</g>'+o+'</svg>'; }
 };
 // Ritter-Helm fürs Team-Foto (UNICORN-294): ohne Grund und ohne Visier, sitzt in der Kamera über den Köpfen, das Gesicht bleibt frei
-PIC.helm=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Ritter-Helm">'+
-  '<path d="M100 62 C92 30 112 14 140 18 C124 28 120 44 112 62 Z" fill="'+ROT+'" stroke="'+TINTE+'" stroke-width="4" stroke-linejoin="round"/>'+
-  '<path d="M40 156 C40 92 64 58 100 58 C136 58 160 92 160 156 Z" fill="'+STEIN+'" stroke="'+TINTE+'" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M100 60 V150" stroke="'+TINTE+'" stroke-width="4" opacity=".45"/>'+
-  '<rect x="30" y="146" width="140" height="22" rx="11" fill="'+GOLD+'" stroke="'+TINTE+'" stroke-width="5"/>'+
-  '<circle cx="62" cy="157" r="4" fill="'+TINTE+'"/><circle cx="100" cy="157" r="4" fill="'+TINTE+'"/><circle cx="138" cy="157" r="4" fill="'+TINTE+'"/></svg>'; };
-window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; })};
+PIC.helm=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Ritter-Helm"><image href="'+ORT+'helm.webp" x="16" y="2" width="168" height="194"/></svg>'; };
+window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/ritter/landschaft.webp'])};
 // Alle Bilder gleich beim Öffnen holen: So liegen sie für unterwegs ohne Internet bereit (der Service Worker hebt sie auf).
 if(typeof Image==='function') FOTOS.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=ORT+n+'.webp'; });
 })();

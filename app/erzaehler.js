@@ -77,15 +77,15 @@
   function figurenHolen(tour){
     if(figurenLaden) return figurenLaden;
     figurenLaden=fetch('themen/'+encodeURIComponent(tour.id)+'/erzaehler/figuren.html').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
-      var m, re=/<svg[^>]*data-figur="([a-z]+)"[\s\S]*?<\/svg>/g;
-      while((m=re.exec(t))) figurSvg[m[1]]=m[0].replace(/\shidden(="")?(?=[\s>])/, '');
+      var x=document.createElement('template'); x.innerHTML=t;               // data-href: Bilder lädt erst die Bühne
+      Array.prototype.forEach.call(x.content.querySelectorAll('svg[data-figur]'), function(v){ v.removeAttribute('hidden'); figurSvg[v.getAttribute('data-figur')]=v.outerHTML; });
     }, function(){});
     return figurenLaden;
   }
   function svgFuer(f){
     var s=figurSvg[f]; if(!s) return '';
     var n='e'+(++zaehler);                       // eigene IDs je Bühne, falls eine alte gerade noch zuklappt
-    return s.replace(/(id="|url\(#)kk-(braun|kittel|wolke)/g, '$1'+n+'-$2');
+    return s.replace(/(id="|url\(#)kk-(braun|wolke)/g, '$1'+n+'-$2').replace(/ data-href=/g, ' href=');
   }
   function buehneHtml(tour, f, ohneAnimation){
     var x=figur(tour, f);
@@ -124,6 +124,8 @@
     }catch(e){ return null; }
   }
   var ruhig=false; try{ ruhig=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  // Mund und Lider sind Bildstreifen, gezeigt wird immer eine Stufe (0: das Grundbild), wie kkStufe im Spiel (UNICORN-456)
+  function stufe(i, k){ if(!i) return; k=Math.max(0, Math.min(+i.getAttribute('data-stufen'), k)); if(i._k===k) return; i._k=k; if(k) i.setAttribute('y', (-(k-1)*i.getAttribute('data-h')-i.getAttribute('data-p')).toFixed(2)); i.setAttribute('visibility', k ? 'visible' : 'hidden'); }
   function animieren(){
     var m=0, blinzelnAb=0, naechstes=performance.now()+1500, start=performance.now(), meins=laeuft;
     (function bild(t){
@@ -132,14 +134,11 @@
       if(sv){
         var p=0; if(ton && !ton.paused){ if(pegel){ try{ p=pegel(); }catch(e){ p=0; } } else p=.35+.35*Math.sin((t-start)/90); }
         m+=(p-m)*(p>m?.6:.3);
-        var mund=sv.querySelector('.kk-mund-innen'), zunge=sv.querySelector('.kk-zunge'), kopf=sv.querySelector('.kk-kopf'), brauen=sv.querySelector('.kk-brauen');
-        if(mund){ var ry0=+(mund.getAttribute('data-ry')||mund.getAttribute('ry')); mund.setAttribute('data-ry', ry0); mund.setAttribute('ry', (ry0+m*13).toFixed(1)); }
-        if(zunge) zunge.setAttribute('cy', (3+m*6).toFixed(1));
-        if(brauen) brauen.setAttribute('transform','translate(0 '+(-m*5).toFixed(1)+')');
+        var kopf=sv.querySelector('.kk-kopf');
+        stufe(sv.querySelector('.kk-mund-innen'), Math.round(m*7.3));
         if(t>naechstes){ blinzelnAb=t; naechstes=t+2000+Math.random()*2500; }
-        var bl=t-blinzelnAb<150 ? Math.sin((t-blinzelnAb)/150*Math.PI) : 0;
-        Array.prototype.forEach.call(sv.querySelectorAll('.kk-auge'), function(a){ a.setAttribute('transform','translate('+a.getAttribute('data-x')+' '+a.getAttribute('data-y')+') scale(1 '+(1-bl*.9).toFixed(2)+')'); });
-        if(kopf && !ruhig) kopf.style.transform='rotate('+(Math.sin(t/380)*3+m*2).toFixed(2)+'deg)';
+        var bl=t-blinzelnAb; stufe(sv.querySelector('.kk-lid'), bl<50 ? 1 : bl<140 ? 2 : bl<190 ? 1 : 0);
+        if(kopf && !ruhig) kopf.style.transform='rotate('+(Math.sin(t/380)*2.4+m*2).toFixed(2)+'deg)';
         Array.prototype.forEach.call(b.querySelectorAll('.welle i'), function(w, i){ w.style.height=(20+Math.max(0, m-.08*i)*95).toFixed(0)+'%'; });
       }
       requestAnimationFrame(bild);

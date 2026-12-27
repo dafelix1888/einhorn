@@ -62,6 +62,9 @@ for(const T of THEMEN){
       teilen:document.getElementById('foto-teilen').hidden, knips:Math.min(k.width,k.height), video:document.getElementById('foto-video').videoWidth>0}; }, T.name);
     ok(vor.auf && vor.video && vor.hinweis===T.tf.hinweis && vor.huete===4 && vor.teilen && vor.knips>=48, T.id+': Kamera offen, vier Mal „'+T.name+'“ über den Köpfen, Hinweis „'+T.tf.hinweis+'“ '+JSON.stringify(vor));
     await tipp(p,'foto-knips'); await p.waitForFunction(()=>__zs.teamfoto().neu && !document.getElementById('foto-bild').hidden, null, {timeout:8000}).catch(()=>{});
+    // Gemalte Figur und Hüte liegen auch im fertigen Foto, nicht nur in der Vorschau (UNICORN-456): unten links steht die Figur vor dem grünen Testbild
+    const figur=await p.evaluate(async()=>{ const b=document.getElementById('foto-bild'); await b.decode(); const w=b.naturalWidth, h=b.naturalHeight, m=Math.min(w,h), c=document.createElement('canvas'); c.width=c.height=60; const x=c.getContext('2d'); x.drawImage(b, m*.03, h-m*.30, m*.27, m*.27, 0, 0, 60, 60); const d=x.getImageData(0,0,60,60).data; let n=0; for(let i=0;i<d.length;i+=4) if(!(d[i]<60 && d[i+1]>90 && d[i+2]<60)) n++; return n/3600; });
+    ok(figur>.25, T.id+': Figur ist im fertigen Foto ('+Math.round(figur*100)+' % der Ecke unten links)');
     const nach=await p.evaluate(()=>{ const n=document.getElementById('foto-nehmen'), m=document.getElementById('foto-nochmal'), r=n.getBoundingClientRect(); return {nehmen:!n.hidden && n.textContent, nochmal:!m.hidden && !document.getElementById('foto-leiste-2').hidden, hoch:r.height, bild:!document.getElementById('foto-bild').hidden, da:__zs.teamfoto().da}; });
     ok(nach.nehmen==='Foto nehmen' && nach.nochmal && nach.bild && nach.hoch>=44 && !nach.da, T.id+': Nach dem Auslösen steht das Foto da, „Noch mal“ oder „Foto nehmen“, noch nichts abgelegt '+JSON.stringify(nach));
     await tipp(p,'foto-nochmal'); await p.waitForTimeout(300);

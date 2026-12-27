@@ -56,6 +56,7 @@
   "feier": "sterne",
   "bewegung": "funkeln",
   "kompass": "Dreht euch, bis Funkels Horn nach oben zeigt, und lauft los.",
+  "fotoHinweis": "Alle ins Bild, Hörner hoch!",
   "foto": "Alle mit Horn, der Regenbogen ist komplett, Fridolin ist dabei.",
   "fotoName": "Einhorn-Helfer",
   "farbeGo": "Bögen gefunden, weiter",
@@ -105,42 +106,42 @@
    "name": "Professor Kakapups",
    "rolle": "Aufgaben-Vorleser (wählbar)",
    "text": "pupst und legt ein Häufchen",
-   "bild": "themen/einhorn/figuren/kakapups.svg"
+   "bild": "themen/einhorn/figuren/kakapups.webp"
   },
   {
    "id": "rudi",
    "name": "Rudi, die ratlose Ratte",
    "rolle": "Aufgaben-Vorleser (wählbar)",
    "text": "total verplant, sucht ständig seinen Zettel",
-   "bild": "themen/einhorn/figuren/rudi.svg"
+   "bild": "themen/einhorn/figuren/rudi.webp"
   },
   {
    "id": "alfonso",
    "name": "Alfonso, die alberne Ameise",
    "rolle": "Aufgaben-Vorleser (wählbar)",
    "text": "kichert und albert herum",
-   "bild": "themen/einhorn/figuren/alfonso.svg"
+   "bild": "themen/einhorn/figuren/alfonso.webp"
   },
   {
    "id": "bruno",
    "name": "Bruno, der brummige Bär",
    "rolle": "Aufgaben-Vorleser (wählbar)",
    "text": "brummt, ist aber eigentlich lieb",
-   "bild": "themen/einhorn/figuren/bruno.svg"
+   "bild": "themen/einhorn/figuren/bruno.webp"
   },
   {
    "id": "charly",
    "name": "Charly, der coole Clown",
    "rolle": "Aufgaben-Vorleser (wählbar)",
    "text": "supercool, hupt mit seiner Tröte",
-   "bild": "themen/einhorn/figuren/charly.svg"
+   "bild": "themen/einhorn/figuren/charly.webp"
   },
   {
    "id": "dagobert",
    "name": "Dagobert, der dusslige Dachs",
    "rolle": "Aufgaben-Vorleser (wählbar)",
    "text": "stolpert und bringt alles durcheinander",
-   "bild": "themen/einhorn/figuren/dagobert.svg"
+   "bild": "themen/einhorn/figuren/dagobert.webp"
   }
  ],
  "varianten": {
