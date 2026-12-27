@@ -181,7 +181,7 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
     ok(!fremd, name+': nichts aus anderen Themen, kein falscher Artikel vor „Lupe“'+(fremd?' ('+fremd[0]+')':''));
     if(mat==='digital'){
       ok(/Keks 2 fliegt in die Dose in der Lupe/.test(r.text) && !/Kreide|Kissen|Sticker|Wollfaden|Spiel-Keks/.test(r.text.replace(/Draußen[^\n]*|Drinnen[^\n]*/g,'')), name+': Aufgaben ohne Utensil, die Kekse fliegen in die Dose in der Lupe');
-      ok(/Füllt die Keksdose!/.test(r.text) && /Euer Detektiv-Ausweis!/.test(r.text), name+': am Schluss die Dose füllen, dann der Detektiv-Ausweis');
+      ok(/Legt alle Kekse zurück!/.test(r.text) && /Euer Detektiv-Ausweis!/.test(r.text), name+': am Schluss die Dose füllen, dann der Detektiv-Ausweis');
     } else ok(/liegt Keks 2/.test(r.text) && (v==='c' ? /Im Flur liegen Kissen/ : /Kreide-Punkte/).test(r.text) && /blauer Wollfaden/.test(r.text), name+': Aufgaben mit den echten Dingen');
   }
 

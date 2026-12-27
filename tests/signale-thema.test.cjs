@@ -6,7 +6,7 @@ const R=path.join(__dirname,'..');
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 
-const THEMEN={einhorn:'glocke', piraten:'schifferklavier', dino:'marimba', ritter:'laute'}, NAMEN=['da','zauber','ende'];
+const THEMEN={einhorn:'glocke', piraten:'schifferklavier', dino:'marimba', ritter:'laute', detektiv:'zupfbass'}, NAMEN=['da','zauber','ende'];
 const spiel=fs.readFileSync(path.join(R,'app/spiel.html'),'utf8');
 const hashes={};
 
@@ -38,7 +38,7 @@ const sw=fs.readFileSync(path.join(R,'app/sw.js'),'utf8');
 ok(NAMEN.every(n=>sw.includes("'./themen/einhorn/klang/"+n+".mp3'")), 'Service Worker hält die Einhorn-Signale für ohne Internet');
 ok(/signaleHolen/.test(fs.readFileSync(path.join(R,'app/bereit.html'),'utf8')), '„Alles herunterladen“ holt die Signale des Themas mit');
 
-// 3. Im Browser: jedes Thema lädt seine drei Signale und meldet seine Klangfarbe; Detektiv ohne Angabe bleibt beim alten Klang
+// 3. Im Browser: jedes Thema lädt seine drei Signale und meldet seine Klangfarbe; das Prüf-Thema ohne Angabe bleibt beim alten Klang
 (async()=>{
   const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
   try{
@@ -48,9 +48,9 @@ ok(/signaleHolen/.test(fs.readFileSync(path.join(R,'app/bereit.html'),'utf8')), 
       ok(s.da && s.zauber && s.ende, t+': Spiel lädt alle drei Signale');
       ok(s.farbe===farbe, t+': Spiel nimmt die Klangfarbe „'+farbe+'“');
     }
-    await p.goto(B+'spiel.html?thema=detektiv'); await p.waitForFunction(()=>window.__zs, null, {timeout:8000});
+    await p.goto(B+'spiel.html?thema=probe'); await p.waitForFunction(()=>window.__zs, null, {timeout:8000});
     const d=await p.evaluate(()=>window.__zs.signale());
-    ok(!d.da && d.farbe==='', 'Detektiv ohne „spiel.klang“: alter Klang, kein Fehler');
+    ok(!d.da && d.farbe==='', 'Prüf-Thema ohne „spiel.klang“: alter Klang, kein Fehler');
   }catch(e){ ok(false, 'Browser: '+e.message); }
   await b.close();
   console.log(fehler ? fehler+' Fehler' : 'alles ok'); process.exit(fehler?1:0);

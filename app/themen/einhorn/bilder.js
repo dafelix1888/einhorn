@@ -72,7 +72,7 @@ var FORTSCHRITT={
   wort:/Regenbogen|Bögen|Bogen/,                        // bei diesem Wort in der Erzählung schwebt der Fortschritt ein
   text:{
     kopf:function(n, m){ return 'Regenbogen: '+n+' von '+m+' Bögen gefunden'; },
-    schweben:function(n, m){ return n>=m ? '<b>Alle '+m+' Farben sind zurück!</b>' : '<b>'+n+' von '+m+' Farben</b> sind zurück. Noch '+(m-n)+'.'; },
+    schweben:function(n, m){ return n>=m ? '<b>Alle '+m+' Farben sind zurück!</b>' : '<b>'+n+' von '+m+' Farben</b> '+(n===1 ? 'ist' : 'sind')+' zurück. Noch '+(m-n)+'.'; },
     ganz:'Der Regenbogen ist ganz!'
   }
 };

@@ -1,5 +1,5 @@
 # Eigene Signale je Schatzsuche (UNICORN-356, HPM-15, Regeln H2 bis H5 in HPM-2).
-# Rechnet für Einhorn, Piraten, Dino und Ritter je drei Signale: da (Ankunft), zauber, ende (Schluss).
+# Rechnet für Einhorn, Piraten, Dino, Ritter und Detektiv je drei Signale: da (Ankunft), zauber, ende (Schluss).
 # Klangfarben und Melodien aus der Ton-Skizze von Head of Product (HPM-15, zweiter Kommentar).
 # Gerechnet, nicht eingespielt: keine Kosten, keine Erzeugung bei ElevenLabs.
 # Schreibt app/themen/<thema>/klang/<signal>.mp3 (mono, 64 kbit/s). Braucht numpy und ffmpeg.
@@ -120,6 +120,21 @@ def laute(f, dauer=1.5):
         p = 0.5 * (p + np.roll(p, 1)) * 0.996
     x = aus[: int(SR * dauer)]
     return x * ein_aus(len(x), 0.001, 0.15) * 0.55
+
+
+def zupfbass(f, dauer=0.7):
+    t = zeit(dauer)
+    x = np.zeros(len(t))
+    for m, a, tau in ((1, 1.0, 0.24), (2, .55, .15), (3, .30, .09), (4, .16, .06), (5, .08, .04)):
+        x += a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / tau)
+    return x * ein_aus(len(t), 0.003, 0.08) * 0.5
+
+
+def schnipp():
+    t = zeit(0.12)
+    r = rng.standard_normal(len(t))
+    r = r - np.convolve(r, np.ones(24) / 24, mode='same')
+    return r * np.exp(-t / 0.012) * ein_aus(len(t), 0.0008, 0.03) * 0.30
 
 
 def raum(x, anteil=0.16, tau=0.20):
@@ -257,11 +272,42 @@ def ritter_ende():
     return s.fertig(), (0.16, 0.22)
 
 
+def detektiv_da():
+    s = Spur()   # auf leisen Sohlen: gezupfte Schritte, dazwischen Schnippen
+    for i, n in enumerate(('D4', 'F4', 'G4', 'A4')):
+        s.leg(zupfbass(N[n]), i * 0.26)
+        s.leg(schnipp(), i * 0.26 + 0.13)
+    s.leg(zupfbass(N['D5'], 1.0), 1.10, 1.1)
+    return s.fertig(), (0.12, 0.14)
+
+
+def detektiv_zauber():
+    s = Spur()   # „Aha!“: zwei Töne, der zweite springt hoch
+    s.leg(zupfbass(N['A4'], 0.4), 0, 0.8)
+    s.leg(zupfbass(N['F4'], 0.4), 0.14, 0.7)
+    s.leg(zupfbass(N['D5'], 0.9), 0.32, 1.1)
+    s.leg(schnipp(), 0.32)
+    return s.fertig(), (0.12, 0.14)
+
+
+def detektiv_ende():
+    s = Spur()   # Fall gelöst: die Schritte noch einmal, dann der Schlussakkord
+    for i, n in enumerate(('D4', 'F4', 'G4', 'A4', 'C5', 'A4')):
+        s.leg(zupfbass(N[n]), i * 0.18)
+        if i % 2:
+            s.leg(schnipp(), i * 0.18)
+    for n in ('D4', 'A4', 'D5', 'F4'):
+        s.leg(zupfbass(N[n], 1.2), 1.16, 0.7)
+    s.leg(schnipp(), 1.16)
+    return s.fertig(), (0.12, 0.14)
+
+
 THEMEN = {
     'einhorn': (einhorn_da, einhorn_zauber, einhorn_ende),
     'piraten': (piraten_da, piraten_zauber, piraten_ende),
     'dino': (dino_da, dino_zauber, dino_ende),
     'ritter': (ritter_da, ritter_zauber, ritter_ende),
+    'detektiv': (detektiv_da, detektiv_zauber, detektiv_ende),
 }
 NAMEN = ('da', 'zauber', 'ende')
 
