@@ -27,7 +27,7 @@
   "geraet": "Lupe",
   "geraetDer": "Die Lupe"
  },
- "stimmen": { "live": { "rolle": "kruemel" } },
+ "stimmen": { "rollen": "stimmen/rollen-detektiv.json", "live": { "rolle": "kruemel" }, "pakete": { "basis": "../stimmen/pakete/detektiv-basis.json", "index": "../stimmen/pakete/detektiv-index.json" } },
  "figuren": [
   {
    "id": "kruemel",
@@ -88,7 +88,7 @@
    "pic": "leer",
    "title": "Die leere Keksdose",
    "say": "Guten Tag, meine Spürnasen! Kommissarin Krümel ist hier! Es ist etwas Schlimmes passiert. Meine Keksdose ist leer! Gestern waren noch sieben Kekse drin. Heute liegen da nur Krümel. Höchst verdächtig! Aber wer kann das nur sein?",
-   "say2": "Schnuffel sagt: Wuff!",
+   "say2": "Wuff!",
    "task": "Detektiv-Prüfung: laut in die Luft schnuppern, mit den Händen eine Lupe vors Auge machen und einmal im Kreis schleichen. Wer besteht, bekommt einen Detektiv-Sticker. Unter der leeren Dose liegt Keks 1. Er kommt hinein, ein Kind trägt die Dose. Danach „Prüfung bestanden, los!“ tippen.",
    "go": "Prüfung bestanden, los!",
    "ort": { "typ": "start" },
@@ -194,7 +194,7 @@
     { "id": "schleich", "name": "Schleich", "nein": "Schleich wäre noch gar nicht bei der Dose!" },
     { "id": "keiner", "name": "Keiner von denen", "ja": true }
    ],
-   "after": "Alle drei sind unschuldig. Entschuldigung, ihr drei! Höchst verdächtig! Aber wer kann das nur sein? Schnuffel sagt: Wuff, wuff!",
+   "after": "Alle drei sind unschuldig. Entschuldigung, ihr drei! Höchst verdächtig! Aber wer kann das nur sein? Wuff, wuff!",
    "go": "Wir gehen wie Schleich!",
    "dann": "Alle gehen in Zeitlupe bis zur nächsten Ecke. Dort liegt Keks 4, er kommt in die Dose. Dann „Wir gehen wie Schleich!“ tippen.",
    "ort": { "typ": "weg", "anteil": 0.5 },
@@ -278,7 +278,7 @@
    "wo": "Letzter Ort, Bank oder Baum",
    "kind": "finale",
    "arc": "sieben",
-   "seek": "Blau wie mein Schlafanzug! So ein Zufall. Schnuffel sagt: Wuff, wuff, wuff! Nase hoch, Lupe raus, weiter geht’s!",
+   "seek": "Blau wie mein Schlafanzug! So ein Zufall. Wuff, wuff, wuff! Nase hoch, Lupe raus, weiter geht’s!",
    "steps": [
     {
      "title": "Die Beweise",
@@ -298,7 +298,7 @@
     {
      "title": "Im Schlaf gelaufen",
      "pic": "staunt",
-     "say": "Ich? Aber ich bin doch … Oh! Ich bin im Schlaf gelaufen! Ich wollte die Kekse für euch verstecken. Und im Traum habe ich schon damit angefangen! Schnuffel sagt: Das sage ich doch die ganze Zeit!",
+     "say": "Ich? Aber ich bin doch … Oh! Ich bin im Schlaf gelaufen! Ich wollte die Kekse für euch verstecken. Und im Traum habe ich schon damit angefangen! Das sage ich doch die ganze Zeit!",
      "go": "Fall gelöst!",
      "dann": "Niemand hat gestohlen, niemand bekommt Ärger. Dann „Fall gelöst!“ tippen."
     },
@@ -537,6 +537,53 @@
   "dann": "ist die Keksdose wieder voll",
   "da": "Die Keksdose ist wieder voll",
   "alle": "Alle Kekse sind in der Dose!"
+ },
+ "namenSaetze": {
+  "version": 1,
+  "hinweis": "Kommissarin Krümel kennt das Kind (UNICORN-398, Muster UNICORN-379): nur {name} als Variable, neutral formuliert. „stimme“ ist Krümels ElevenLabs-Stimme Maria mit eleven_v4, dieselbe wie in stimmen/rollen-detektiv.json. „pronomen“ für Texte wie „Sie sagt …“. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
+  "stimme": "BzlFz2ECxs3AuwflSpSK",
+  "modell": "eleven_v4",
+  "einstellungen": {
+   "stability": 0.5
+  },
+  "pronomen": "sie",
+  "wer": "Kommissarin Krümel hält sich für die beste Kommissarin der Welt. Aus ihrer Keksdose fehlen alle Kekse, und die Kinder helfen ihr als Spürnasen, den Fall zu lösen. Sie spricht aus ihrer Lupe und führt von Station zu Station.",
+  "stellen": [
+   {
+    "id": "gruss",
+    "titel": "An der Haustür",
+    "varianten": [
+     "Heute ist ein ganz besonderer Tag: Wir feiern den Geburtstag von {name}! {name}, heute löst du mit mir den Fall.",
+     "Guten Tag, meine Spürnasen! Wisst ihr, wessen Geburtstag wir heute feiern? Den von {name}! Hallo {name}, schön, dass du mir hilfst.",
+     "Höchst wichtig: Heute feiern wir {name}! {name}, mit dir finden wir die Kekse bestimmt."
+    ]
+   },
+   {
+    "id": "schatz",
+    "titel": "Beim gelösten Fall",
+    "moment": "Der Fall ist gelöst",
+    "varianten": [
+     "Alles Liebe zum Geburtstag, {name}!",
+     "Herzlichen Glückwunsch zum Geburtstag, {name}!",
+     "Hurra, heute feiern wir dich, {name}! Alles, alles Liebe zum Geburtstag!"
+    ]
+   },
+   {
+    "id": "abschied",
+    "titel": "Zu Hause",
+    "varianten": [
+     "Tschüss, {name}! Feier schön weiter. Nase hoch und hipp, hipp, hurra!",
+     "Mach’s gut, {name}! Mit dir hat die Schatzsuche besonders viel Spaß gemacht.",
+     "Auf Wiedersehen, {name}! Schnuffel und ich wünschen dir alles Gute zum Geburtstag."
+    ]
+   }
+  ],
+  "alter": {
+   "nach": "schatz",
+   "varianten": [
+    "Und weißt du was? {alter} Jahre, wie toll! Ich wünsche dir ein neues Lebensjahr, so süß wie ein ganzer Teller Kekse."
+   ]
+  }
  },
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
