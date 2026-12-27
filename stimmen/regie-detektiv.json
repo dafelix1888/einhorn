@@ -1,0 +1,42 @@
+{
+  "start": "[warmly] Tippt auf den Knopf. Dann wacht meine Lupe auf und führt euch zu sieben Stationen.",
+  "s0.a": "[proudly] Guten Tag, meine Spürnasen! Kommissarin Krümel ist hier! [worried] Es ist etwas Schlimmes passiert. Meine Keksdose ist leer! Gestern waren noch sieben Kekse drin. Heute liegen da nur Krümel. [suspicious] Höchst verdächtig! Aber wer kann das nur sein?",
+  "s0.b": "[barks] Wuff!",
+  "s1.weg": "[delighted] Ein Keks ist wieder da! Jetzt fehlen noch die anderen. [cheerfully] Nase hoch, Lupe raus, weiter geht’s! [curious] Meine Lupe zeigt Krümel! Sie führen immer weiter. Der Dieb hatte es wohl gar nicht eilig.",
+  "s1.frage": "[whispers] Schleicht der Spur nach, ganz leise auf Zehenspitzen! Aber wenn Schnuffel bellt, bleibt ihr stehen wie eine Laterne. [chuckles] Wer wackelt, lacht einmal und schleicht weiter.",
+  "s2.weg": "[thoughtfully] Wer Kekse nimmt, hat klebrige Finger. [excited] Und klebrige Finger machen Abdrücke!",
+  "s2.frage": "[excited] Da ist ein Fingerabdruck! Meine Lupe zeigt ihn euch, aber nur ganz kurz. Dann beschlägt sie. [softly] Schaut genau hin: Welche Linie hat er in der Mitte?",
+  "s2.vergleich": "[surprised] Meine Lupe ist beschlagen! [curious] Welche Linie habt ihr gesehen? Tippt sie an.",
+  "s2.antwort": "[delighted] Eine Schnecke! [thoughtfully] So eine habe ich doch schon mal gesehen. Nur wo?",
+  "s3.weg": "[proudly] Ich habe drei Verdächtige. [mysteriously] Die nehmen wir jetzt ganz genau unter die Lupe!",
+  "s3.frage": "[curious] Samtpfote, Glitzi und Schleich! Tippt jeden einmal an. War es einer von denen?",
+  "s3.antwort": [
+    "[apologetic] Alle drei sind unschuldig. Entschuldigung, ihr drei! [suspicious] Höchst verdächtig! Aber wer kann das nur sein?",
+    "[barks] Wuff, wuff!"
+  ],
+  "s4.weg": "[yawns] Uaaah! [embarrassed] Oh, Entschuldigung. Ich bin heute so müde. Als wäre ich die ganze Nacht herumgelaufen!",
+  "s4.frage": "[mysteriously] Hier geht es nur mit dem Geheimcode weiter. Passt auf: klatschen, klatschen, stampfen! [encouraging] Jetzt ihr, alle zusammen. [excited] Und noch einmal, aber schneller!",
+  "s5.weg": "[excited] Meine Lupe zeigt einen blauen Faden! Der Dieb trägt etwas Blaues. [thoughtfully] Etwas Weiches. Etwas zum Kuscheln.",
+  "s5.frage": "[excited] Wir brauchen einen Beweis! Findet ihr hier etwas Blaues? Dann ruft: Beweis!",
+  "s6.weg": [
+    "[surprised] Blau wie mein Schlafanzug! [chuckles] So ein Zufall.",
+    "[barks] Wuff, wuff, wuff!",
+    "[cheerfully] Nase hoch, Lupe raus, weiter geht’s!"
+  ],
+  "s6.f0": "[thoughtfully] Wer hat Krümel am Kragen? Wer hat eine Schnecke am Daumen? Wer trägt etwas Blaues? [yawns] Und wer ist heute so furchtbar müde?",
+  "s6.f1": "[excited] Meine Spürnasen, zeigt auf den Dieb!",
+  "s6.f2": [
+    "[surprised] Ich? Aber ich bin doch … [gasps] Oh! Ich bin im Schlaf gelaufen! [embarrassed] Ich wollte die Kekse für euch verstecken. [laughs] Und im Traum habe ich schon damit angefangen!",
+    "[sighs] Das sage ich doch die ganze Zeit!"
+  ],
+  "s6.f3": "[laughs] Die beste Kommissarin der Welt sucht sich selbst! [delighted] Das ist der lustigste Fall meines Lebens.",
+  "ende.a": "[warmly] Der Fall ist gelöst, und zwar von euch. Geteilte Kekse schmecken am besten.",
+  "heim": "[playfully] Jetzt schleichen wir nach Hause. [yawns] Und wenn ich dabei einschlafe, weckt mich bitte!",
+  "heim.ende": "[warmly] Ihr seid die besten Spürnasen der Welt. Danke! [cheerfully] Nase hoch, bis zum nächsten Fall!",
+  "s2.nein.welle": "[thoughtfully] Eine Welle? Hmm, das glaube ich nicht. [warmly] Schaut noch mal genau!",
+  "s2.nein.herz": "[delighted] Ein Herz? Wie schön! [warmly] Aber das war es nicht. Schaut noch mal genau!",
+  "s3.zuerst": "[warmly] Moment! Tippt erst alle drei Verdächtigen an.",
+  "s3.nein.samtpfote": "[chuckles] Samtpfote mag nur Fisch!",
+  "s3.nein.glitzi": "[chuckles] Glitzi sammelt nur, was glänzt!",
+  "s3.nein.schleich": "[chuckles] Schleich wäre noch gar nicht bei der Dose!"
+}

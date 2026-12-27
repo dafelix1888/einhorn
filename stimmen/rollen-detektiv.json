@@ -1,0 +1,68 @@
+{
+  "hinweis": "Detektiv (UNICORN-398): Kommissarin Krümel spricht mit Maria, Dackel Schnuffel mit Nikolaus, beide eleven_v4 mit Regie aus stimmen/regie-detektiv.json (Felix' Wahl in UNICORN-388). Schnuffels Stellen stehen unter „teile“: Dort teilt sich ein Satz auf beide Stimmen auf. Aufnehmen: Ablauf „Stimmen erzeugen“ per Hand mit thema=detektiv.",
+  "modell": "eleven_multilingual_v2",
+  "standard": "kruemel",
+  "figuren": {
+    "kruemel": {
+      "beschreibung": "Kommissarin Krümel: klein, rund, stolz, verschlafen, gähnt oft, freut sich riesig, lacht am Ende über sich selbst, nie gruselig. Stimme Maria mit eleven_v4 und Regie (UNICORN-398)",
+      "voice_id": "BzlFz2ECxs3AuwflSpSK",
+      "modell": "eleven_v4",
+      "regie": true,
+      "einstellungen": {
+        "stability": 0.5
+      },
+      "tempo": 1
+    },
+    "schnuffel": {
+      "beschreibung": "Dackel Schnuffel: weiß alles, sagt fast nur „Wuff“. Stimme Nikolaus mit eleven_v4 und Regie (UNICORN-398)",
+      "voice_id": "uYBtrwzOqK8qaectN0V2",
+      "modell": "eleven_v4",
+      "regie": true,
+      "einstellungen": {
+        "stability": 0.5
+      },
+      "tempo": 1
+    }
+  },
+  "zuordnung": {
+    "schnuffel": [
+      "s0.b"
+    ]
+  },
+  "teile": {
+    "s3.antwort": [
+      {
+        "rolle": "kruemel",
+        "text": "Alle drei sind unschuldig. Entschuldigung, ihr drei! Höchst verdächtig! Aber wer kann das nur sein?"
+      },
+      {
+        "rolle": "schnuffel",
+        "text": "Wuff, wuff!"
+      }
+    ],
+    "s6.weg": [
+      {
+        "rolle": "kruemel",
+        "text": "Blau wie mein Schlafanzug! So ein Zufall."
+      },
+      {
+        "rolle": "schnuffel",
+        "text": "Wuff, wuff, wuff!"
+      },
+      {
+        "rolle": "kruemel",
+        "text": "Nase hoch, Lupe raus, weiter geht’s!"
+      }
+    ],
+    "s6.f2": [
+      {
+        "rolle": "kruemel",
+        "text": "Ich? Aber ich bin doch … Oh! Ich bin im Schlaf gelaufen! Ich wollte die Kekse für euch verstecken. Und im Traum habe ich schon damit angefangen!"
+      },
+      {
+        "rolle": "schnuffel",
+        "text": "Das sage ich doch die ganze Zeit!"
+      }
+    ]
+  }
+}
