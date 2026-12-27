@@ -326,7 +326,7 @@
   { "n": 6, "farbe": "orange", "was": "Flüstern" }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
- "fortschritt": {"form": "kessel", "finaleAb": 4, "farben": ["#F2B90F", "#2563EB", "#9333EA", "#DC2626", "#16A34A", "#F97316", "#FFF2C2"], "wegFett": "Der Kessel ist noch leer!", "wegSatz": "Mit jedem Schritt kommt eine Zutat für den Feuer-Trank hinein.", "neu": "Wieder eine Zutat!", "teil": "Zutat", "teile": "Zutaten", "stand": "{f} von {l} Zutaten sind im Kessel.", "dann": "ist der Feuer-Trank fertig", "da": "Der Feuer-Trank ist fertig", "alle": "Alle Zutaten sind im Kessel!"},
+ "fortschritt": {"form": "kessel", "finaleAb": 4, "farben": ["#F2B90F", "#2563EB", "#9333EA", "#DC2626", "#16A34A", "#F97316", "#FFF2C2"], "wegFett": "Der Kessel ist noch leer!", "wegSatz": "Mit jedem Schritt kommt eine Zutat für den Feuer-Trank hinein.", "erstes": "Die erste Zutat!", "neu": "Wieder eine Zutat!", "teil": "Zutat", "teile": "Zutaten", "stand": "{f} von {l} Zutaten sind im Kessel.", "dann": "ist der Feuer-Trank fertig", "da": "Der Feuer-Trank ist fertig", "alle": "Alle Zutaten sind im Kessel!"},
  "namenSaetze": {
   "version": 1,
   "hinweis": "Dodo kennt das Kind (UNICORN-379, Muster UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Dodos ElevenLabs-Stimme, dieselbe wie in stimmen/rollen-ritter.json. Seit UNICORN-392 Mortimer mit eleven_v4. Jede Textänderung erzeugt neue Aufnahmen (Credits).",

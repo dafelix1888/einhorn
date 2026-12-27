@@ -308,7 +308,7 @@ a{color:inherit}
       h+='<section class="abschnitt-d"><h2>So könnt ihr spielen</h2><div class="ausruestung">'+['a','c'].filter(function(k){ return tour.varianten[k]; }).map(function(k){ var v=tour.varianten[k]; return '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(v.bild||k)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>'+esc(v.name)+'</b><span>'+esc(v.kurz)+'</span></div></div>'; }).join('')+
         (tour.extra ? '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(tour.extra.bild)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>Extra: '+esc(tour.extra.titel)+'</b><span>'+esc(tour.extra.text)+'</span></div></div>' : '')+'</div></section>';
     } else {
-      h+='<section class="abschnitt-d"><h2>Was euch erwartet</h2><p class="info">Wie bei Funkel: eine Geschichte mit eigenen Figuren und Stimmen, Rätsel im Zauberspiegel und eine Route, die sich an jeden Ort anpasst. Merkt euch das Abenteuer, dann seht ihr es in eurer Liste, sobald es da ist.</p></section>';
+      h+='<section class="abschnitt-d"><h2>Was euch erwartet</h2><p class="info">Eine Geschichte mit eigenen Figuren und Stimmen, Rätsel auf dem Tablet und eine Route, die sich an jeden Ort anpasst. Merkt euch das Abenteuer, dann seht ihr es in eurer Liste, sobald es da ist.</p></section>';
     }
     h+='<div class="mobil-jetzt abschnitt-d" style="padding-bottom:30px">'+jetztHtml()+'</div></div>';
     $('haupt').innerHTML=h; $('haupt').scrollTop=0;

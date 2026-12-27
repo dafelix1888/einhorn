@@ -25,8 +25,17 @@
   "probe": "Guten Tag, ich bin Kommissarin Krümel! Ich prüfe meine Lupe. Könnt ihr mich gut hören?",
   "stimmeHoch": "Krümel-hoch",
   "geraet": "Lupe",
-  "geraetDer": "Die Lupe"
+  "geraetDer": "Die Lupe",
+  "geraetForm": "ermittlerlupe",
+  "skalaForm": "kekse",
+  "feier": "kruemel",
+  "bewegung": "suchen",
+  "klang": { "hinweis": "Eigene Signale (UNICORN-356): gerechnet mit stimmen/toene.py. farbe = Klangfarbe der kleinen Töne beim Antippen.", "farbe": "zupfbass", "da": "themen/detektiv/klang/da.mp3", "zauber": "themen/detektiv/klang/zauber.mp3", "ende": "themen/detektiv/klang/ende.mp3" },
+  "heim": { "titel": "Schleicht nach Hause!", "tun": "Alle schleichen nach Hause", "einheit": "Schleich-Schritte" },
+  "endeBild": "lacht",
+  "endeTun": "Die eingepackten Kekse gleich verteilen oder zum Abschied mitgeben."
  },
+ "schmuck": "themen/detektiv/schmuck.svg",
  "stimmen": { "rollen": "stimmen/rollen-detektiv.json", "live": { "rolle": "kruemel" }, "pakete": { "basis": "../stimmen/pakete/detektiv-basis.json", "index": "../stimmen/pakete/detektiv-index.json" } },
  "figuren": [
   {
@@ -530,13 +539,13 @@
  "fortschritt": {"form": "keksdose", 
   "wegFett": "Die Keksdose ist noch leer!",
   "wegSatz": "Mit jedem Schritt kommt ein Keks zurück.",
-  "neu": "Wieder ein Keks!",
+  "erstes": "Der erste Keks!", "neu": "Wieder ein Keks!",
   "teil": "Keks",
   "teile": "Kekse",
   "stand": "{f} von {l} Keksen sind in der Dose.",
   "dann": "ist die Keksdose wieder voll",
   "da": "Die Keksdose ist wieder voll",
-  "alle": "Alle Kekse sind in der Dose!"
+  "alle": "Alle Kekse sind gefunden!"
  },
  "namenSaetze": {
   "version": 1,
@@ -658,7 +667,7 @@
    "basteln": [],
    "spiel": {
     "ende": "Alle tippen reihum auf die Dose. Mit jedem Tipp hüpft ein Keks hinein.",
-    "bunt": { "pic": "dose", "teile": 7, "titel": "Füllt die Keksdose!", "go": "Keks in die Dose" },
+    "bunt": { "pic": "dose", "teile": 7, "titel": "Legt alle Kekse zurück!", "go": "Keks in die Dose" },
     "urkunde": { "titel": "Euer Detektiv-Ausweis!", "fuer": "Für die Spürnasen", "text": "Ihr habt den Fall gelöst, noch vor der Kommissarin." },
     "endeTitel": "Der Fall ist gelöst!",
     "endeTun": "Danach kommt der Detektiv-Ausweis in der Lupe. Alle rufen: Geteilte Kekse schmecken am besten! Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."

@@ -1,5 +1,5 @@
 {
-  "abenteuer-regeln.test.cjs": 35,
+  "abenteuer-regeln.test.cjs": 39,
   "abmelden.test.cjs": 4,
   "actions-minuten.test.cjs": 1,
   "actions-sparen.test.cjs": 1,
@@ -65,7 +65,7 @@
   "karte-worker.test.cjs": 36,
   "kauf.test.cjs": 19,
   "kinder-30.test.cjs": 8,
-  "klickwege.test.cjs": 133,
+  "klickwege.test.cjs": 84,
   "klickzahl.test.cjs": 11,
   "konto-held.test.cjs": 2,
   "konto-wechsel.test.cjs": 1,
@@ -86,7 +86,7 @@
   "material-liste.test.cjs": 2,
   "material-variante.test.cjs": 23,
   "material-vorschau.test.cjs": 1,
-  "material-weg.test.cjs": 58,
+  "material-weg.test.cjs": 61,
   "meinung.test.cjs": 14,
   "menue.test.cjs": 8,
   "mergen.test.cjs": 1,
@@ -212,5 +212,6 @@
   "fast-lane.test.cjs": 9,
   "stolperstellen.test.cjs": 3,
   "zweites-geraet.test.cjs": 4,
-  "landing-karte.test.cjs": 3
+  "landing-karte.test.cjs": 2,
+  "eigene-handschrift.test.cjs": 16
 }

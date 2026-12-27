@@ -10,10 +10,10 @@
     try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sj\.party\./.test(k) && party(k.slice(9))) return k.slice(9); } }catch(e){}
     return null;
   }
-  // Landingpage zum Thema (UNICORN-322): Abenteuer mit eigener Seite unter /<thema>/ stehen hier, alle anderen führen auf die Einhorn-Seite /einhorn/ (UNICORN-440).
+  // Landingpage zum Thema (UNICORN-322): Abenteuer mit eigener Seite unter /<thema>/ stehen hier, alle anderen führen zur Startseite / (dort stehen alle, nicht nur das Einhorn).
   // Neues Abenteuer freigeschaltet? Hier eintragen; tests/klickwege.test.cjs meldet, wenn es fehlt.
   var LANDING={einhorn:'/einhorn/', piraten:'/piraten/', dino:'/dino/', ritter:'/ritter/'};
-  function landing(thema, zusatz){ return (Object.prototype.hasOwnProperty.call(LANDING, thema) ? LANDING[thema] : '/einhorn/')+(zusatz||''); }
+  function landing(thema, zusatz){ return (Object.prototype.hasOwnProperty.call(LANDING, thema) ? LANDING[thema] : '/')+(zusatz||''); }
   function heim(thema){
     var t=thema && party(thema) ? thema : erstesThemaMitParty();
     return t ? 'party.html?thema='+encodeURIComponent(t) : wichtel() ? 'wichtel.html' : landing(thema);

@@ -483,7 +483,7 @@
       if(papier && nurKarte && !papier.karte) papier=null;
       if(papier && !selbst && !nurKarte && !papier.erwachsene) papier=null;   // nur Vorlagen zum Selbermachen, noch keine Schatzsuche auf Papier (Dino, UNICORN-370)
       if(!papier || !tour){
-        if(window.Zustand) Zustand.leer(z, {satz:'Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.', text:'Auf Papier spielt ihr bisher Funkels Regenbogen.', knopf:{text:'Funkels Regenbogen öffnen', href:'papier.html?thema=einhorn'}});
+        if(window.Zustand) Zustand.leer(z, {satz:'Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.', text:'Einhorn, Piraten, Dino und Ritter könnt ihr schon ohne Tablet spielen.', knopf:{text:'Alle Abenteuer ansehen', href:'./#/alle'}});
         else z.textContent='Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.';
         return;
       }

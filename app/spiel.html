@@ -85,7 +85,8 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 body.m-sammeln .spiegel-ecke .kompass{opacity:0}
 body.m-sammeln .stage:not(.bild-bleibt) .funkel3d{transform:translate(4%,6%) scale(1.02)}
 body.m-sammeln .stage:not(.bild-bleibt) .spiegel-ecke:not([data-geraet]):not(.funkel-gross) .funkel3d{transform:translate(-24%,-11%) scale(.51)}   /* Einhorn: Funkel wird gerechnet, ab 0.6 mit voller Zahl der Punkte, dann ruckelt sie auf älteren Tablets (UNICORN-381) */
-body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
+body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0;transition:opacity .16s ease,transform 0s .16s}
+body.m-laufen .spiegel-ecke:not(.funkel-gross) .kompass{transition:opacity .3s ease .18s}
 @media (max-width:599px){ .funkel3d{transform:translate(2%,4%) scale(.42)} }
 @media (prefers-reduced-motion:reduce){ .funkel3d{transition:none} }
 .kaka{position:absolute;left:-6%;bottom:-5%;width:56%;aspect-ratio:240/300;pointer-events:none;z-index:5;
@@ -156,6 +157,9 @@ body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
 .mirror video,.mirror .linse{width:100%;height:100%;object-fit:cover;display:block}
 .kompass{width:76%;height:76%;display:grid;place-items:center;pointer-events:none}
 .kompass svg{width:100%;height:100%;display:block;will-change:transform;transform:scale(.4)}
+.plakette .pfeil{fill:var(--weg-farbe);stroke:var(--weg-farbe);stroke-width:4;stroke-linejoin:round;transition:opacity .25s}
+.plakette .pl-grund{fill:#FFFFFF}.plakette .pl-rand{fill:none;stroke:var(--weg-farbe);stroke-width:7}
+.kompass.ohne-richtung .pfeil{opacity:0}
 .skala{flex:none;width:60px}
 .skala svg{width:100%;height:auto;display:block}
 .stage.da .mirror{animation:glueh .34s ease-in-out infinite}
@@ -382,8 +386,8 @@ details.box .points li:last-child{border-bottom:0}
   .faden{box-shadow:1px 0 0 var(--line)}
   body.faden-offen .app{margin-left:max(370px,calc(50% - 360px))}
 }
-.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
-  background:var(--ink);color:var(--surface);padding:12px 20px;border-radius:999px;font-weight:700;max-width:calc(100% - 32px);text-align:center;z-index:12}
+.toast{width:max-content;max-width:min(420px,calc(100vw - 32px));position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--surface);padding:12px 20px;border-radius:999px;font-weight:700;text-align:center;z-index:12}
 @media (min-width:700px){
   body{font-size:17px}
   .tour{gap:12px}
@@ -406,11 +410,15 @@ details.box .points li:last-child{border-bottom:0}
 :root{--akzent:var(--magic);--leise:var(--ink-soft);--gut:var(--ok);   /* Namen aus basis.css, die das Zeichen aus party.js braucht */
   --knopf-a:var(--magic-hell);--knopf-b:var(--magic);--knopf-ink:var(--magic-ink);   /* Hauptknopf: Verlauf und Schrift, beim Ritter kräftiges Rot (UNICORN-455) */}
 :root{--feier-1:#E23A3F;--feier-2:#F2B90F;--feier-3:#3A9D4B;--feier-4:#2B6FE0;--feier-5:#9050C8;--gold-c:#FFF2C2;--magic-hell:#C4B2FF;--magic-rgb:167,139,250;--magic-tief-rgb:107,53,201;--himmel-a:#2A1F45;--himmel-b:#120D1D;--himmel-c:#4E3A6B;--grund-rgb:18,13,29}
+/* Fehlt einem Thema ein Wert, gilt seine eigene Akzentfarbe, nie Regenbogen oder Lila vom Einhorn (HPM-2 H4). Muss vor den Themen stehen. */
+:root{--weg-farbe:var(--magic-schatten);--weg-hell:var(--knopf-b)}   /* Pfeil und Plakette im Gerät: Farbe des Themas, nicht die helle Insel */
+html[data-thema]{--feier-1:var(--magic-deep);--feier-2:var(--magic-hell);--feier-3:var(--magic);--feier-4:var(--magic-schatten);--feier-5:var(--gold-c);--himmel-a:var(--tint);--himmel-b:var(--ground);--himmel-c:var(--tint);--grund-rgb:0,0,0}
+html[data-thema] .mirror,html[data-thema] .choice{--magic:var(--weg-farbe);--magic-deep:var(--weg-farbe);--magic-schatten:var(--weg-farbe);--magic-hell:var(--weg-hell)}   /* Kreise und Ränder im Gerät: nicht mehr Lila wie beim Einhorn */
 /* Farbwelt Piraten (UNICORN-246): Nachtmeer mit Türkis, gleiche Werte wie in basis.css. Schalter: app/welt.js */
 html[data-thema="piraten"]{--ground:#08141C;--surface:#122530;--ink:#F1F7F9;--ink-soft:#A6BAC4;--line:#25404F;--magic:#5CCFDD;--magic-deep:#9BE3EC;--magic-schatten:#0E7490;--magic-ink:#04222A;--tint:#1B3341;--magic-hell:#9BE3EC;--magic-rgb:92,207,221;--magic-tief-rgb:14,116,144;--himmel-a:#12394A;--himmel-b:#0A1A24;--himmel-c:#1D5263;--grund-rgb:8,20,28;--messing-hell:#F2D592;--messing:#A47326;--messing-dunkel:#4A3210;--tau:#E6D2A4;--tau-dunkel:#7E6238;--glas-rand:4,18,26;--feier-1:#FFE7A3;--feier-2:#F2C14E;--feier-3:#D9A441;--feier-4:#B07A1F;--feier-5:#8A5A12}
 html[data-thema="dino"]{--ground:#0A1510;--surface:#14281D;--ink:#F2F8F3;--ink-soft:#A8BFAE;--line:#294634;--magic:#F2A94E;--magic-deep:#F9CF94;--magic-schatten:#B4690E;--magic-ink:#2A1703;--tint:#1D3828;--magic-hell:#F9CF94;--magic-rgb:242,169,78;--magic-tief-rgb:180,105,14;--himmel-a:#1E4A30;--himmel-b:#0C1A13;--himmel-c:#35563A;--grund-rgb:10,21,16;--messing-hell:#F0CF8C;--messing:#9A6B22;--messing-dunkel:#3E2C0E;--holz-hell:#A26A34;--holz:#7A4A20;--holz-dunkel:#53300F;--glas-rand:62,44,14;--feier-1:#2F7A3E;--feier-2:#3A9D4B;--feier-3:#6FBF4A;--feier-4:#9BCB3C;--feier-5:#F2A94E}
 html[data-thema="ritter"]{--ground:#0C111C;--surface:#182134;--ink:#F2F5FA;--ink-soft:#A9B4C9;--line:#2E3D5A;--magic:#FF8296;--magic-deep:#FFB5C0;--magic-schatten:#7C1029;--magic-ink:#2B0612;--knopf-a:#D92F50;--knopf-b:#B81F3D;--knopf-ink:#FFFFFF;--tint:#222E47;--magic-hell:#FFB5C0;--magic-rgb:255,130,150;--magic-tief-rgb:190,18,60;--himmel-a:#27375C;--himmel-b:#0E1422;--himmel-c:#3C4F78;--grund-rgb:12,17,28;--leder:#96263A;--leder-dunkel:#5A1321;--beschlag:#E2B955;--pergament:#FBF4E2;--pergament-dunkel:#D5C39A;--band:#D8344E;--glas-rand:90,60,20;--feier-1:#FFF2C2;--feier-2:#FFD166;--feier-3:#FF9F1C;--feier-4:#FF6B35;--feier-5:#E23A3F}
-html[data-thema="detektiv"]{--ground:#15100C;--surface:#271E17;--ink:#F8F3EC;--ink-soft:#C4B5A3;--line:#46382C;--magic:#7DB7FF;--magic-deep:#B5D6FF;--magic-schatten:#1D4ED8;--magic-ink:#061D3A;--tint:#33281F;--magic-hell:#B5D6FF;--magic-rgb:125,183,255;--magic-tief-rgb:29,78,216;--himmel-a:#4A3524;--himmel-b:#19120D}
+html[data-thema="detektiv"]{--ground:#15100C;--surface:#271E17;--ink:#F8F3EC;--ink-soft:#C4B5A3;--line:#46382C;--magic:#7DB7FF;--magic-deep:#B5D6FF;--magic-schatten:#1D4ED8;--magic-ink:#061D3A;--tint:#33281F;--magic-hell:#B5D6FF;--magic-rgb:125,183,255;--magic-tief-rgb:29,78,216;--himmel-a:#4A3524;--himmel-b:#19120D;--himmel-c:#6A4A2E;--grund-rgb:21,16,12;--messing-hell:#EEF3F8;--messing:#8996A6;--messing-dunkel:#2F3945;--holz-hell:#4B5563;--holz:#1F2733;--holz-dunkel:#0E131A;--glas-rand:24,34,48;--feier-1:#F3D9A8;--feier-2:#E0A458;--feier-3:#C98A4B;--feier-4:#8E5A2A;--feier-5:#7DB7FF}
 body{background:var(--ground)}
 .himmel{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
   background:radial-gradient(ellipse 90% 70% at 50% 30%, var(--himmel-a) 0%, var(--himmel-b) 60%, var(--ground) 100%)}
@@ -508,6 +516,7 @@ body.sparsam .spiegel-ecke:not([data-geraet]) .geraet-deko{display:block;positio
 /* Lupe: Glas in einer Fassung, Holzgriff nach unten rechts, die Figur steht deshalb unten links. Glas = 76 % der Ecke. */
 .spiegel-ecke[data-geraet="lupe"]{padding:calc(min(100%,var(--ecke))*.04) calc(min(100%,var(--ecke))*.20) calc(min(100%,var(--ecke))*.20) calc(min(100%,var(--ecke))*.04)}
 .spiegel-ecke[data-geraet="lupe"] .mirror{background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#FBF4E4 50%,#F1E4C6 100%)}
+.spiegel-ecke[data-form="ermittlerlupe"] .mirror{background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#EEF4FB 52%,#D3E0EF 100%)}
 .spiegel-ecke[data-geraet="lupe"] .geraet-glas{border-radius:50%;background:radial-gradient(circle,rgba(var(--glas-rand),0) 74%,rgba(var(--glas-rand),.32) 100%)}
 .spiegel-ecke[data-geraet="lupe"] .funkel3d{transform-origin:0 100%;transform:translate(-3%,4%) scale(.46)}
 .spiegel-ecke[data-geraet="lupe"] .funkel3d .figur-bild{right:auto;left:6%;object-position:0 100%}
@@ -557,6 +566,7 @@ html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+2) path{fi
 html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+3) path{fill:var(--feier-3)}
 html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+4) path{fill:var(--feier-4)}
 html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+5) path{fill:var(--feier-5)}
+body.ohne-skala .skala{visibility:hidden}
 .skala.voll svg{animation:skalaGlanz 1.2s ease-in-out infinite}
 @keyframes skalaGlanz{50%{filter:brightness(1.18)}}
 #konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
@@ -565,10 +575,12 @@ html[data-thema]:not([data-thema="einhorn"]) .himmel .st:nth-child(5n+5) path{fi
 .spiegel-ecke.feiert{animation:feier-funkeln .6s ease-out}
 .spiegel-ecke[data-bewegung="schaukeln"].feiert{animation-name:feier-schaukeln;transform-origin:50% 90%}
 .spiegel-ecke[data-bewegung="stampfen"].feiert{animation-name:feier-stampfen}
+.spiegel-ecke[data-bewegung="suchen"].feiert{animation-name:feier-suchen}
 .spiegel-ecke[data-bewegung="flackern"].feiert{animation-name:feier-flackern;animation-timing-function:steps(6)}
 @keyframes feier-funkeln{0%,100%{filter:none}40%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(var(--magic-rgb),.7))}}
 @keyframes feier-schaukeln{0%,100%{transform:none}25%{transform:rotate(-5deg)}55%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}}
 @keyframes feier-stampfen{0%,100%{transform:none}18%{transform:translateY(-10px)}36%{transform:translateY(2px)}54%{transform:translateY(-5px)}72%{transform:translateY(1px)}}
+@keyframes feier-suchen{0%,100%{transform:none}25%{transform:translate(-8px,-5px)}50%{transform:translate(0,-9px)}75%{transform:translate(8px,-4px)}}
 @keyframes feier-flackern{0%,100%{filter:none}20%{filter:brightness(1.4)}40%{filter:brightness(.85)}60%{filter:brightness(1.3)}80%{filter:brightness(.95)}}
 body.feier-laeuft .himmel .st{animation-play-state:paused}   /* H5: während der Feier bewegen sich nur Feier und Gerät */
 @media (prefers-reduced-motion:reduce){ .spiegel-ecke.feiert{animation:none} }
@@ -598,6 +610,8 @@ details.karte.achtung{border-color:rgba(248,113,113,.45)}
 .fortschritt .arc:not(.da){stroke:#4A4060}
 .fortschritt svg.zeichen,#bogen-wrap svg.zeichen,.ab-bogen svg.zeichen{display:block;width:100%;height:auto;overflow:visible}
 #bogen-wrap svg.zeichen .t.neu{animation:teilKommt .9s cubic-bezier(.2,1.4,.4,1) .25s both}
+#bogen-wrap svg.form-kessel .t.neu{animation-name:teilFaellt}
+@keyframes teilFaellt{0%{opacity:0;transform:translateY(-46px)}40%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes teilKommt{0%{opacity:0;transform:translateY(34px)}60%{opacity:1}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){ #bogen-wrap svg.zeichen .t.neu{animation:none} }
 .station-txt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
@@ -1169,11 +1183,11 @@ var KEY=TOUR.speicher+(TEST?'.test':'')+'.v1';
 /* Fortschritt (was gesammelt wird, Farben, Bild, Texte) liefert das Thema: themen/<thema>/bilder.js (UNICORN-248).
    Ohne eigenes Bild kommt das Zeichen der Party-Übersicht (tour.json „fortschritt.form“: Schatzkarte, Nest, Kessel) auch ins Spiel (UNICORN-455). */
 var ZFORM=(window.Party && Party.zeichenForm && !(window.THEMA_BILDER||{}).FORTSCHRITT) ? Party.zeichenForm(TOUR) : '', FT=TOUR.fortschritt||{};
-function zeichenStand(n, m){ return String(FT.stand||'{f} von {l}').replace('{f}', n).replace('{l}', m); }
+function zeichenStand(n, m){ return Party.zeichenStand(FT, n, m); }
 var FORTSCHRITT=(window.THEMA_BILDER||{}).FORTSCHRITT||(ZFORM ? {
   funde:TOUR.stationen.map(function(st){ return st.arc; }).filter(Boolean), farbe:{}, wort:/(?!)/,
   svg:function(found, such, cls){ return Party.zeichen(ZFORM, ARCS.map(function(a, i){ return {an:!!(found||{})[a], neu:!!neueBoegen[a], farbe:(FT.farben||[])[i]}; }), cls||'bogen').replace('aria-hidden="true"', function(){ var n=ARCS.filter(function(a){ return (found||{})[a]; }).length; return 'role="img" aria-label="'+FORTSCHRITT.text.kopf(n, ARCS.length).replace(/"/g, '')+'"'; }); },
-  text:{ kopf:zeichenStand, schweben:function(n, m){ return '<b>'+(n>=m ? FT.alle : FT.neu)+'</b>'+(n>=m ? '' : ' '+zeichenStand(n, m)); }, ganz:FT.alle||'' }
+  text:{ kopf:zeichenStand, schweben:function(n, m){ return '<b>'+(n>=m ? FT.alle : n===1 && FT.erstes || FT.neu)+'</b>'+(n>=m ? '' : ' '+zeichenStand(n, m)); }, ganz:FT.alle||'' }
 } : {funde:[], farbe:{}, svg:function(){ return ''; }, wort:/^$/, text:{kopf:function(){ return ''; }, schweben:function(){ return ''; }, ganz:''}});
 var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;
 /* Feste Texte des Themas im Spiel-Bildschirm (UNICORN-249): Name der Hauptfigur aus tour.json „figuren“, der Rest aus „spiel“ */
@@ -1223,6 +1237,20 @@ var SKALA_FORMEN={
       '<g clip-path="url(#skalaform)"><rect x="0" y="0" width="60" height="262" style="fill:var(--surface)"/><rect id="skala-fuell" x="0" y="252" width="60" height="0" fill="url(#skalafarbe)"/></g>'+
       '<g fill="none" style="stroke:var(--messing-hell)" stroke-width="2.2" opacity=".85">'+alle+'</g>';
   },
+  // „kekse“: sechs Kekse übereinander, von unten gebacken (Detektiv). Dieselben Kekse wie in der Keksdose (party.js).
+  kekse:function(){
+    var ys=[232,192,152,112,72,32], rund=function(extra){ return ys.map(function(y){ return '<circle cx="30" cy="'+y+'" r="18.5"'+(extra||'')+'/>'; }).join(''); };
+    var stuecke=ys.map(function(y, i){ var d=i%2 ? -1 : 1; return '<circle cx="'+(30-6*d)+'" cy="'+(y-5)+'" r="3.1"/><circle cx="'+(30+6*d)+'" cy="'+(y-2)+'" r="2.7"/><circle cx="'+(30-2*d)+'" cy="'+(y+8)+'" r="2.8"/><circle cx="'+(30+8*d)+'" cy="'+(y+8)+'" r="1.9"/>'; }).join('');
+    return '<defs><clipPath id="skalaform">'+rund()+'</clipPath>'+
+      '<linearGradient id="skalafarbe" gradientUnits="userSpaceOnUse" x1="0" y1="252" x2="0" y2="8"><stop offset="0" stop-color="#C98A4B"/><stop offset="1" stop-color="#E8B872"/></linearGradient></defs>'+
+      '<g clip-path="url(#skalaform)"><rect x="0" y="0" width="60" height="262" style="fill:var(--surface)"/><rect id="skala-fuell" x="0" y="252" width="60" height="0" fill="url(#skalafarbe)"/></g>'+
+      '<g fill="#5A3418">'+stuecke+'</g><g fill="none" stroke="#B9793C" stroke-width="2.6">'+rund()+'</g>';
+  },
+  // „balken“: schlichte Säule in der Akzentfarbe. Ersatz für ein Thema ohne eigene Skala, damit nie das Horn vom Einhorn dasteht (HPM-2 H4).
+  balken:function(){
+    return '<defs><clipPath id="skalaform"><rect x="16" y="8" width="28" height="244" rx="14"/></clipPath><linearGradient id="skalafarbe" gradientUnits="userSpaceOnUse" x1="0" y1="252" x2="0" y2="8"><stop offset="0" style="stop-color:var(--magic-schatten)"/><stop offset="1" style="stop-color:var(--magic-hell)"/></linearGradient></defs>'+
+      '<g clip-path="url(#skalaform)"><rect x="0" y="0" width="60" height="262" style="fill:var(--surface)"/><rect id="skala-fuell" x="0" y="252" width="60" height="0" fill="url(#skalafarbe)"/></g><rect x="16" y="8" width="28" height="244" rx="14" fill="none" style="stroke:var(--magic)" stroke-width="2.6"/>';
+  },
   // „flammen“: sechs Flammen für Dodos Feuer übereinander. Jede hat die Farbe ihrer Zutat, unten Zutat 1 (wie im Kessel und auf Papier, UNICORN-374).
   flammen:function(){
     var ys=[232,192,152,112,72,32], F=ZUTAT_FARBEN, flamme=function(y){ var P=function(a, b){ return a+' '+(y+b); };
@@ -1234,7 +1262,9 @@ var SKALA_FORMEN={
       '<g fill="none" style="stroke:var(--beschlag)" stroke-width="2.4" stroke-linejoin="round">'+alle+'</g>';
   }
 };
-if(SKALA_FORMEN[SPIEL.skalaForm]){ var skSvg=document.querySelector('#skala svg'); skSvg.innerHTML=SKALA_FORMEN[SPIEL.skalaForm](); skSvg.setAttribute('data-form', SPIEL.skalaForm); }
+var EINHORN=TOUR.id==='einhorn';   // nur das Einhorn hat Horn, Spiegel, Regenbogen und Funkeln (HPM-2 H4)
+var SKALA_FORM=SKALA_FORMEN[SPIEL.skalaForm] ? SPIEL.skalaForm : EINHORN ? '' : 'balken';
+if(SKALA_FORM){ var skSvg=document.querySelector('#skala svg'); skSvg.innerHTML=SKALA_FORMEN[SKALA_FORM](); skSvg.setAttribute('data-form', SKALA_FORM); }
 // Gerät je Thema (UNICORN-354, HPM-2 H2 bis H4): tour.json „spiel.geraetForm“. Ohne Angabe bleibt der Zauberspiegel (Einhorn).
 // Jede Form malt nur den Rahmen um #mirror (Zeichenfläche wie die Ecke: 100 breit) und den Glanz auf dem Glas; Farben aus html[data-thema].
 function strahl(cx, cy, r1, r2, grad){ var a=grad*Math.PI/180, x=Math.sin(a), y=-Math.cos(a); return 'M'+(cx+r1*x).toFixed(2)+' '+(cy+r1*y).toFixed(2)+'L'+(cx+r2*x).toFixed(2)+' '+(cy+r2*y).toFixed(2); }
@@ -1260,6 +1290,18 @@ var GERAET_FORMEN={
       '<circle cx="42" cy="42" r="43.6" fill="url(#ge-fassung)"/><circle cx="42" cy="42" r="41" fill="none" style="stroke:var(--messing-dunkel)" stroke-opacity=".5" stroke-width=".5"/>'+
       '<circle cx="42" cy="42" r="38.5" fill="none" style="stroke:var(--messing-dunkel)" stroke-width="1.1"/></svg>', glas:GLANZ };
   },
+  // Ermittlerlupe (Detektiv): Fassung aus Stahl mit Rillen, schwarzer Griff mit zwei Ringen. Gleiche Maße wie die Forscher-Lupe (Dino), anderes Ding.
+  ermittlerlupe:function(){
+    var rillen=''; for(var g=0; g<360; g+=6) rillen+=strahl(42,42, 41.9, 44.3, g);
+    return { deko:'<svg viewBox="0 0 100 100"><defs><linearGradient id="ge-griff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--holz-hell)"/><stop offset=".45" style="stop-color:var(--holz)"/><stop offset="1" style="stop-color:var(--holz-dunkel)"/></linearGradient>'+
+      '<linearGradient id="ge-stahl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--messing-hell)"/><stop offset=".45" style="stop-color:var(--messing)"/><stop offset=".72" style="stop-color:var(--messing-hell)"/><stop offset="1" style="stop-color:var(--messing)"/></linearGradient></defs>'+
+      '<g transform="rotate(45 42 42)"><path d="M92 37.4h20q8 0 8 4.6t-8 4.6H92z" fill="url(#ge-griff)"/><path d="M95 39.4h17" style="stroke:var(--messing-hell)" stroke-opacity=".45" stroke-width=".9" stroke-linecap="round"/>'+
+      '<rect x="83" y="38.2" width="10" height="7.6" rx="1.2" fill="url(#ge-stahl)"/><rect x="96" y="37" width="2.4" height="10" rx="1" fill="url(#ge-stahl)"/><rect x="112" y="37" width="2.4" height="10" rx="1" fill="url(#ge-stahl)"/></g>'+
+      '<circle cx="42" cy="42" r="44.4" fill="url(#ge-stahl)"/><path d="'+rillen+'" style="stroke:var(--messing-dunkel)" stroke-opacity=".55" stroke-width=".6"/>'+
+      '<circle cx="42" cy="42" r="40.6" fill="none" style="stroke:var(--akzent)" stroke-width="1.3"/><circle cx="42" cy="42" r="38.6" fill="none" style="stroke:var(--messing-dunkel)" stroke-width="1.2"/></svg>', glas:GLANZ, art:'lupe' };
+  },
+  // Rahmen: schlichter Ring in der Akzentfarbe. Ersatz für ein Thema ohne eigenes Gerät, damit nie der Zauberspiegel vom Einhorn dasteht (HPM-2 H4).
+  rahmen:function(){ return { deko:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46.5" style="fill:var(--surface);stroke:var(--magic)" stroke-width="2.4"/></svg>', glas:GLANZ, art:'fernrohr' }; },
   // Zauberbuch (Ritter): Einband aus Leder mit Beschlägen, links die andere Seite mit Zeilen, Lesezeichen unten. Rechte Seite = #mirror (x 18 bis 95, y 7 bis 84).
   buch:function(){
     var zeilen=''; for(var i=0;i<9;i++){ var y=17+i*7.4; zeilen+='M7.5 '+(y+.3).toFixed(1)+'q1.6 -1 3.2 0t3.2 0'; }
@@ -1273,8 +1315,9 @@ var GERAET_FORMEN={
       '<path d="M23 82v10.6l2.3-2.1 2.3 2.1V82z" style="fill:var(--band)"/></svg>', glas:'' };
   }
 };
-var GERAET_FORM=GERAET_FORMEN[SPIEL.geraetForm] ? SPIEL.geraetForm : '';
-if(GERAET_FORM){ var geF=GERAET_FORMEN[GERAET_FORM](); document.getElementById('spiegel-ecke').setAttribute('data-geraet', GERAET_FORM); document.getElementById('geraet-deko').innerHTML=geF.deko; document.getElementById('geraet-glas').innerHTML=geF.glas; }
+var GERAET_FORM=GERAET_FORMEN[SPIEL.geraetForm] ? SPIEL.geraetForm : EINHORN ? '' : 'rahmen';
+if(GERAET_FORM){ var geF=GERAET_FORMEN[GERAET_FORM](); document.getElementById('spiegel-ecke').setAttribute('data-geraet', geF.art||GERAET_FORM); document.getElementById('spiegel-ecke').setAttribute('data-form', GERAET_FORM);   // „art“: gleiche Maße wie ein anderes Gerät
+  document.getElementById('geraet-deko').innerHTML=geF.deko; document.getElementById('geraet-glas').innerHTML=geF.glas; }
 
 var STATIONS=TOUR.stationen;
 var N=STATIONS.length;
@@ -1776,7 +1819,7 @@ window.__BILDER={PIC:PIC, SPUR:SPUR};   // für Tests
 var actx=null, beruehrt=false;
 function tonAn(){ beruehrt=true; kompassStart(); if(state.phase!=='start') wachBleiben(); try{ var ae=audioElement(); if(!ae.src){ ae.muted=true; var p0=ae.play(); if(p0&&p0['catch']) p0['catch'](function(){}); ae.pause(); ae.muted=false; } }catch(e){} try{ var se=signalElement(); if(!se.src){ se.muted=true; var p1=se.play(); if(p1&&p1['catch']) p1['catch'](function(){}); se.pause(); se.muted=false; } }catch(e){} try{ if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); } if(actx && actx.state==='suspended') actx.resume(); }catch(e){} }
 // Klangfarbe der kleinen Töne je Schatzsuche (UNICORN-356): Teiltöne [Vielfaches, Anteil, Abklingen in s]; ohne Angabe Dreieck wie bisher
-var KLANG_FARBEN={ glocke:[[1,1,.5],[2.76,.4,.3],[5.4,.2,.16]], schifferklavier:[[1,1,.45],[2,.62,.45],[3,.46,.45],[4,.3,.45]], marimba:[[1,1,.2],[4,.28,.055]], laute:[[1,1,.35],[2,.5,.25],[3,.3,.16]] };
+var KLANG_FARBEN={ glocke:[[1,1,.5],[2.76,.4,.3],[5.4,.2,.16]], schifferklavier:[[1,1,.45],[2,.62,.45],[3,.46,.45],[4,.3,.45]], marimba:[[1,1,.2],[4,.28,.055]], laute:[[1,1,.35],[2,.5,.25],[3,.3,.16]], zupfbass:[[1,1,.22],[2,.42,.12],[3,.14,.06]] };
 var SIG=SPIEL.klang||{}, KLANG_FARBE=KLANG_FARBEN[SIG.farbe]||null;   // nicht FARBE: so heißen oben die Farben des Fortschritts (UNICORN-455)
 function klang(noten){
   if(!actx) return;
@@ -2385,6 +2428,7 @@ function kompassZeichnen(t){
     tx=Math.max(-1,Math.min(1,rel/32))*46;
     dreh=rel*Math.max(0,Math.min(1,(Math.abs(rel)-20)/25));
   }
+  $('kompass').classList.toggle('ohne-richtung', !ankunft && !(fix && ziel() && kurs!==null));
   if(el) el.style.transform='translate('+tx.toFixed(1)+'%,0) rotate('+dreh.toFixed(1)+'deg) scale('+(0.4+0.6*naeheIst+(ankunft?0.06:0)).toFixed(3)+')';
   var h=Math.round(naeheIst*244), f=$('skala-fuell');
   f.setAttribute('y', 252-h); f.setAttribute('height', h);
@@ -2571,12 +2615,19 @@ var FEIERN={
     flug:function(k){ k.vy=Math.min(k.vy+0.2, 1.7); k.vx=k.vx*0.94+Math.sin(k.t*.07+k.ph)*.45; k.r=Math.sin(k.t*.07+k.ph)*.7+1.57; },
     mal:function(c,k){ var l=k.s; c.beginPath(); c.moveTo(-l,0); c.quadraticCurveTo(0,-l*.42,l,0); c.quadraticCurveTo(0,l*.42,-l,0); c.fill();
       c.globalAlpha*=.5; c.strokeStyle='#123B1C'; c.lineWidth=1; c.beginPath(); c.moveTo(-l,0); c.lineTo(l,0); c.stroke(); }},
+  // Detektiv: kleine Kekse und Krümel, purzeln und hüpfen einmal nach
+  kruemel:{neu:function(k){ k.ganz=Math.random()<.34; k.s=k.ganz ? 7+Math.random()*3 : 2+Math.random()*2.6; k.hopp=0; },
+    flug:function(k){ k.vy+=0.3; k.vx*=0.985; k.r+=k.vr; if(!k.hopp && k.y>innerHeight-14 && k.vy>0){ k.hopp=1; k.vy*=-.38; } },
+    mal:function(c,k){ if(!k.ganz){ c.beginPath(); c.arc(0,0,k.s,0,6.283); c.arc(k.s*.7,k.s*.4,k.s*.6,0,6.283); c.fill(); return; }
+      c.beginPath(); c.arc(0,0,k.s,0,6.283); c.fill(); c.globalAlpha*=.75; c.fillStyle='#5A3418'; [[-.35,-.3,.2],[.35,-.1,.18],[-.05,.42,.2]].forEach(function(p){ c.beginPath(); c.arc(p[0]*k.s,p[1]*k.s,p[2]*k.s,0,6.283); c.fill(); }); }},
+  // Ersatz für ein Thema ohne eigene Feier: schlichte Punkte in seinen Farben, keine Sterne vom Einhorn (HPM-2 H4)
+  punkte:{neu:function(k){ k.s=3+Math.random()*4; }, flug:function(k){ k.vy+=0.28; k.vx*=0.985; }, mal:function(c,k){ c.beginPath(); c.arc(0,0,k.s,0,6.283); c.fill(); }},
   // Ritter: Funken, sprühen zur Seite und steigen auf, flackern
   funken:{neu:function(k){ k.s=2+Math.random()*2.5; k.vx*=.7; k.vy=-(.5+Math.random()*2); },
     flug:function(k){ k.vy=Math.max(k.vy-0.03,-3.2); k.vx*=0.96; k.vx+=(Math.random()-.5)*.5; k.r=Math.atan2(k.vy,k.vx); },
     mal:function(c,k){ c.globalAlpha*=.55+.45*Math.random(); var l=k.s*2.6; c.fillRect(-l,-k.s/2,l*1.6,k.s); c.beginPath(); c.arc(l*.6,0,k.s*.8,0,6.283); c.fill(); }}
 };
-var FEIER=FEIERN[SPIEL.feier] ? SPIEL.feier : 'sterne';
+var FEIER=FEIERN[SPIEL.feier] ? SPIEL.feier : EINHORN ? 'sterne' : 'punkte';
 function sternPfad(c,x,y,z){ c.beginPath(); c.moveTo(x,y-z); c.quadraticCurveTo(x,y,x+z,y); c.quadraticCurveTo(x,y,x,y+z); c.quadraticCurveTo(x,y,x-z,y); c.quadraticCurveTo(x,y,x,y-z); c.fill(); }
 var konf=[], konfRaf=null, konfCv=null, konfCx=null;
 function konfetti(n, x, y){                 // kurze Feier, x/y als Anteil der Fensterbreite/-höhe
@@ -2617,7 +2668,7 @@ var feiertT=null;
 function geraetFeiert(){ var e=$('spiegel-ecke'); if(!e || ruhig) return; e.classList.remove('feiert'); void e.offsetWidth; e.classList.add('feiert'); clearTimeout(feiertT); feiertT=setTimeout(function(){ e.classList.remove('feiert'); }, 650); }
 
 /* ---------- Ablauf ---------- */
-function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); signal('da'); save(); render(); toast(TEST ? 'Nichts zu hören? Stummschalter und Lautstärke prüfen.' : 'Jetzt erklingt ein Zauberklang. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung && !TEST) Einfuehrung.hinweis(); }
+function aufwecken(){ antN=0; tonAn(); wachBleiben(); gpsStart(); teamfotoWeg(); state.phase='scene'; state.idx=0; state.step=0; state.startZeit=jetztMs(); state.heim=null; protoNeu(); signal('da'); save(); render(); toast(TEST ? 'Nichts zu hören? Stummschalter und Lautstärke prüfen.' : 'Jetzt erklingt ein Ton. Bleibt es still: Stummschalter und Lautstärke prüfen.'); if(window.Einfuehrung && !TEST) Einfuehrung.hinweis(); }
 var ankunft=false, ankunftT=null, wartet=false, wartetSeit=0, ankunftPerGps=false;   // wartet: angekommen, Kinder sammeln sich, Station öffnet erst auf „Alle da, los!“
 function ankommen(modus){               // drei Sekunden blinken, dann „Angekommen!“ mit „Alle da, los!“ unter dem Gerät
   if(ankunft || wartet || state.phase!=='seek') return;
@@ -2954,7 +3005,7 @@ function jetzt(){                       // was der Erzähler in diesem Moment tu
     if(gps!=='an') return vor+'Ohne GPS: zur Station laufen und dort „Station öffnen“ tippen.';
     if(kurs===null) return vor+'Dann lauft los. '+FIG+' wird größer, je näher ihr kommt, und die Station öffnet sich von selbst.';
     if(kamImBild()) return vor+'Schwenkt '+GER_DEN+', bis '+FIG+' im Bild steht, und lauft dorthin. '+FIG+' wird größer, je näher ihr kommt.';
-    return vor+(SPIEL.kompass||'Dreht euch, bis die Spitze nach oben zeigt, und lauft los.')+' '+FIG+' wird größer, je näher ihr kommt.';
+    return vor+(SPIEL.kompass||'Dreht euch, bis der Pfeil nach oben zeigt, und lauft los.')+' '+FIG+' wird größer, je näher ihr kommt.';
   }
   if(st.kind==='plain') return erster(st) && st.vorherTask || zweiter(st) && st.danachTask || st.task;
   var lin = linseAn() && !fang() ? 'Haltet '+GER_DEN+' auf das, was die falsche Farbe hat. Im Zauberkreis bekommt es seine echte Farbe zurück. ' : '';
@@ -2968,7 +3019,7 @@ function jetzt(){                       // was der Erzähler in diesem Moment tu
   return st.steps[state.step].dann;
 }
 function zaehler(){
-  if(state.phase==='start') return gesetzt()+' von '+(N-1)+' Punkten gesetzt';
+  if(state.phase==='start') return indoor() ? N+' Stationen, drinnen' : !gesetzt() ? N+' Stationen, noch ohne Route' : gesetzt()>=N-1 ? N+' Stationen, Route steht' : 'Noch '+(N-1-gesetzt())+(N-1-gesetzt()===1 ? ' Punkt offen' : ' Punkte offen');   // Station 1 ist die Haustür und braucht keinen Punkt
   if(state.phase==='end') return 'Geschafft';
   if(state.phase==='heim') return state.step>=1 ? 'Zu Hause' : 'Heimweg';
   var meine=TEXTE.filter(function(t){ return t.i===state.idx && t.phase!=='start' && t.phase!=='end'; }), k=aktKey(), nr=1;
@@ -3198,6 +3249,7 @@ function live(){
   ['gps-chip','gps-chip-2'].forEach(function(id){ var el=$(id); el.className='chip '+c[0]; el.textContent=c[1]; });
   $('btn-gps').hidden = gps==='an' || gps==='sucht';
   uhrZeigen();
+  document.body.classList.toggle('ohne-skala', !ankunft && !wartet && (gps==='keins' || !(state.phase==='heim' ? state.heim : state.points[state.idx])));   // ohne Route oder GPS misst die Skala nichts
   var read=$('mirror-read');
   if(state.phase==='heim' && state.step===0){
     var dh=abstand();
@@ -3222,7 +3274,7 @@ function live(){
       read.innerHTML='<span class="big"'+(alt?' style="opacity:.45"':'')+'>'+(hinweis==='fastda'?'≈ ':'')+Math.round(d)+' m</span><span class="lab">'+lab+'</span>';
       naeheZiel=naehe(d,state.radius); funkelZiel=0.12+0.88*naeheZiel;
     } else {
-      read.innerHTML='<span class="lab">'+(!p ? 'Kein Punkt gesetzt' : gps==='keins' ? 'Ohne GPS unterwegs' : 'Suche die Spur …')+'</span>';
+      read.innerHTML='<span class="lab">'+(!p ? 'Ohne Route unterwegs' : gps==='keins' ? 'Ohne GPS unterwegs' : 'Suche die Spur …')+'</span>';
       naeheZiel=0; funkelZiel=0.25;
     }
     kompassZeichnen(window.performance && performance.now ? performance.now() : 0);
@@ -3372,11 +3424,12 @@ function zeichne(t){
   cx.globalAlpha=1;
 }
 // Eine Bewegung je Thema (UNICORN-362, HPM-2 H2, H6): wie die Sterne im Gerät leben. Ohne Angabe Funkeln (Einhorn).
-var BEWEGUNGEN={funkeln:1, schaukeln:1, stampfen:1, flackern:1}, BEWEGUNG=BEWEGUNGEN[SPIEL.bewegung] ? SPIEL.bewegung : 'funkeln';
+var BEWEGUNGEN={funkeln:1, schaukeln:1, stampfen:1, flackern:1, suchen:1}, BEWEGUNG=BEWEGUNGEN[SPIEL.bewegung] ? SPIEL.bewegung : EINHORN ? 'funkeln' : 'ruhig';
 document.getElementById('spiegel-ecke').setAttribute('data-bewegung', BEWEGUNG);
 function bewegungJetzt(t){
   if(BEWEGUNG==='schaukeln') return {dreh:Math.sin(t/1000*1.5)*0.14, dy:Math.sin(t/1000*3)*0.02, gr:1};   // wie ein Schiff auf den Wellen
   if(BEWEGUNG==='stampfen'){ var p=(t%1300)/1300, st=p<0.16 ? Math.sin(p/0.16*Math.PI) : 0; return {dreh:0, dy:st*0.05, gr:1+st*0.06}; }   // ein Stampfer, dann Ruhe
+  if(BEWEGUNG==='suchen') return {dreh:Math.sin(t/1000*.9)*0.10, dy:Math.sin(t/1000*1.8)*0.035, gr:1};   // die Lupe wandert suchend hin und her
   return {dreh:0, dy:0, gr:1};
 }
 function twinkeln(s,t){
@@ -3734,7 +3787,14 @@ $('btn-import').addEventListener('click', function(){
 window.addEventListener('hashchange', function(){ zeige(location.hash==='#einrichten'?'setup':'tour'); });
 
 /* ---------- Start ---------- */
-$('kompass').innerHTML=PIC.figur();
+// Beim Einhorn zeigt das Horn den Weg. Alle anderen Figuren stehen in einer runden Plakette mit Pfeil: „Dreht euch, bis der Pfeil nach oben zeigt.“
+// Ohne Richtung (kein Kompass, kein Punkt) ist der Pfeil weg, dann wiegt nur die Figur.
+function kompassBild(){
+  if(EINHORN || !HAUPT.bild) return PIC.figur();
+  return '<svg class="pic plakette" viewBox="0 0 200 200" role="img" aria-label="'+esc(FIG)+' zeigt den Weg"><defs><clipPath id="plakette"><circle cx="100" cy="114" r="76"/></clipPath></defs>'+
+    '<path class="pfeil" d="M100 0L132 48Q100 32 68 48Z"/><circle class="pl-grund" cx="100" cy="114" r="80"/><g clip-path="url(#plakette)"><image href="'+HAUPT.bild+'" x="28" y="46" width="144" height="150" preserveAspectRatio="xMidYMid meet"/></g><circle class="pl-rand" cx="100" cy="114" r="79"/></svg>';
+}
+$('kompass').innerHTML=kompassBild();
 fuelleStimmen(); renderClips(); renderListe(); renderProtokoll();
 if(kannSprechen){ try{ speechSynthesis.addEventListener('voiceschanged', fuelleStimmen); }catch(e){ try{ speechSynthesis.onvoiceschanged=fuelleStimmen; }catch(e2){} } }
 render();

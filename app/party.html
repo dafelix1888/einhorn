@@ -603,9 +603,9 @@
   function fortschrittSatz(F, vorbei, geradeEben, fertig, rest, alleN){
     var t=function(x){ return esc(String(x||'').replace('{f}', fertig).replace('{l}', alleN)); }, noch='Noch '+rest+' '+t(rest===1?F.teil:F.teile);
     if(vorbei) return '<b>Gefeiert!</b>'+(F===NEUTRAL ? '' : ' '+t(F.da)+'.');
-    if(geradeEben) return '<b>'+t(F.neu)+'</b> '+(rest ? noch+', dann '+t(F.dann)+'.' : t(F.da)+'.');
+    if(geradeEben) return '<b>'+t(fertig===1 && F.erstes || F.neu)+'</b> '+(rest ? noch+', dann '+t(F.dann)+'.' : t(F.da)+'.');
     if(!fertig) return '<b>'+t(F.wegFett)+'</b> '+t(F.wegSatz);
-    if(rest) return '<b>'+t(F.stand)+'</b> '+noch+', dann '+t(F.dann)+'.';
+    if(rest) return '<b>'+esc(Party.zeichenStand(F, fertig, alleN))+'</b> '+noch+', dann '+t(F.dann)+'.';
     return '<b>'+t(F.alle)+'</b> Am Partytag öffnet ihr nur noch „Startklar“.';
   }
   // Regenbogen: außen der erste Schritt, innen der Partytag. Erledigte Bögen leuchten, der neueste zeichnet sich ein.

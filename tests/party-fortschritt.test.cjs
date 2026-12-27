@@ -25,7 +25,7 @@ for(const t of ['piraten','dino','ritter']){
   t=await kopf('einhorn', false, {'schritt.einladen':true});
   ok(/1 von 6 Bögen leuchten\./.test(t) && /dann ist Funkels Regenbogen wieder da\./.test(t), 'Einhorn mit einem Schritt: „1 von 6 Bögen leuchten.“');
   t=await kopf('piraten', false, {'schritt.einladen':true});
-  ok(/1 von 6 Kartenfetzen sind da\./.test(t) && /Noch 5 Kartenfetzen, dann ist die Schatzkarte wieder ganz\./.test(t) && !/Regenbogen|Bögen/.test(t), 'Piraten mit einem Schritt: Kartenfetzen');
+  ok(/1 von 6 Kartenfetzen ist da\./.test(t) && /Noch 5 Kartenfetzen, dann ist die Schatzkarte wieder ganz\./.test(t) && !/Regenbogen|Bögen/.test(t), 'Piraten mit einem Schritt: Kartenfetzen');
   t=await kopf('dino', true);
   ok(/Noch 6 Schritte bis zur Party\./.test(t) && !/Regenbogen|Bögen|\bBogen\b/.test(t), 'Thema ohne eigenen Satz: neutraler Satz, kein Regenbogen');
   await br.close();

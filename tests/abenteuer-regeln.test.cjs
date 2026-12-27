@@ -59,11 +59,16 @@ for(const [n,z] of pruefZeilen){
 ok(fehlend.length===0, 'alle genannten Testdateien gibt es'+(fehlend.length?' – '+fehlend.join(', '):''));
 for(const a of AUSNAHMEN) ok(/^UNICORN-\d+$|^MAR-\d+$/.test(a.ticket) && ALLE.includes(a.regel) && SEITEN.includes(a.seite), 'Ausnahme '+a.seite+' '+a.regel+' hat Ticket '+a.ticket);
 
+// Alle Schatzsuchen mit Tour, auch die mit Status „bald“: Vor dem Freischalten sieht Felix sie schon (Fund vom 27.12.: Horn vom Einhorn bei der Detektivin).
+// Ein Thema im Bau darf die Bausteine offen lassen: tour.json „handschrift“: „offen, UNICORN-<n>“. Dann gilt der neutrale Ersatz (tests/eigene-handschrift.test.cjs), freigeschaltet wird es so nicht.
+const offen=id=>/^offen, UNICORN-\d+$/.test(JSON.parse(R('app/themen/'+id+'/tour.json')).handschrift||'');
+const EIGENE=fs.readdirSync(W('app/themen')).filter(id=>!['einhorn','probe'].includes(id) && fs.existsSync(W('app/themen/'+id+'/tour.json')) && JSON.parse(R('app/themen/'+id+'/tour.json')).stationen && !offen(id));
+
 // H2, H4 (UNICORN-354): jedes spielbare Thema außer Einhorn nennt in tour.json sein eigenes Gerät (`spiel.geraetForm`),
 // keine zwei Themen teilen sich eine Form, und das Einhorn behält den Spiegel (keine Angabe). Gezeichnet in app/spiel.html (GERAET_FORMEN).
 {
   const spielHtml=R('app/spiel.html'), formen=new Map();
-  for(const [id,a] of Object.entries(ABENTEUER).filter(([,a])=>a.thema)){
+  for(const id of EIGENE){
     const f=((JSON.parse(R('app/themen/'+id+'/tour.json')).spiel)||{}).geraetForm;
     ok(!!f && new RegExp('\\n  '+f+':function\\(').test(spielHtml), 'H2 '+id+': eigenes Gerät im Spiel ('+(f||'fehlt')+'), in app/spiel.html gezeichnet');
     if(f){ ok(!formen.has(f), 'H4 '+id+': Gerät „'+f+'“ gehört keinem anderen Thema'+(formen.has(f)?' (auch '+formen.get(f)+')':'')); formen.set(f,id); }
@@ -87,7 +92,7 @@ for(const a of AUSNAHMEN) ok(/^UNICORN-\d+$|^MAR-\d+$/.test(a.ticket) && ALLE.in
 // keine zwei Themen teilen sich eine Form, das Horn mit Regenbogen bleibt beim Einhorn. Gezeichnet in app/spiel.html (SKALA_FORMEN).
 {
   const spielHtml=R('app/spiel.html'), formen=new Map();
-  for(const [id,a] of Object.entries(ABENTEUER).filter(([,a])=>a.thema)){
+  for(const id of EIGENE){
     const f=((JSON.parse(R('app/themen/'+id+'/tour.json')).spiel)||{}).skalaForm;
     ok(!!f && new RegExp('\\n  '+f+':function\\(').test(spielHtml), 'H4 '+id+': eigene Skala im Spiel ('+(f||'fehlt')+'), in app/spiel.html gezeichnet');
     if(f){ ok(!formen.has(f), 'H4 '+id+': Skala „'+f+'“ gehört keinem anderen Thema'+(formen.has(f)?' (auch '+formen.get(f)+')':'')); formen.set(f,id); }
@@ -107,7 +112,7 @@ for(const a of AUSNAHMEN) ok(/^UNICORN-\d+$|^MAR-\d+$/.test(a.ticket) && ALLE.in
   const spielHtml=R('app/spiel.html'), basis=R('app/basis.css'), feiern=new Map(), bewegungen=new Map();
   const block=(css, sel)=>{ const i=css.indexOf(sel); return i<0 ? '' : css.slice(i, css.indexOf('}', i)); };
   const farben=t=>(t.match(/--feier-[1-5]:\s*#[0-9A-Fa-f]{6}/g)||[]).map(x=>x.replace(/\s/g,'').toUpperCase()).join(' ');
-  for(const [id] of [['einhorn'], ...Object.entries(ABENTEUER).filter(([,a])=>a.thema)]){
+  for(const id of ['einhorn', ...EIGENE]){
     const sp=(JSON.parse(R('app/themen/'+id+'/tour.json')).spiel)||{};
     ok(!!sp.feier && new RegExp('\\n  '+sp.feier+':\\{neu:').test(spielHtml), 'H2 '+id+': eigene Feier ('+(sp.feier||'fehlt')+'), in app/spiel.html');
     ok(!!sp.bewegung && new RegExp('[{ ]'+sp.bewegung+':1[,}]').test(spielHtml), 'H2 '+id+': eigene Bewegung ('+(sp.bewegung||'fehlt')+'), in app/spiel.html');
