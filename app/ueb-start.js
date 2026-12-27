@@ -166,7 +166,7 @@
   function saisonKarte(){ var x=U.SAISON, tw=x && x.welt && thema(x.welt); return mitFahrplan(saisonHtml(), tw && verfuegbar(tw) ? tw : null); }
   // Noch nicht begonnen: eine Zeile je Abenteuer (Bild, Titel, eine Zeile, ein Knopf). Geschaffte stehen nur unter „Geschafft“.
   function neuZeile(t){
-    var knopf=t.ziel ? 'Ansehen' : 'Party planen', wohin=(U.SAISON && U.SAISON.welt===t.id && U.SAISON.ziel) || t.ziel || 'planer.html?thema='+t.id;   // in der Saison auf die Landingpage wie die Saison-Kachel
+    var knopf=t.ziel ? 'Ansehen' : 'Route planen', wohin=(U.SAISON && U.SAISON.welt===t.id && U.SAISON.ziel) || t.ziel || 'planer.html?thema='+t.id;   // in der Saison auf die Landingpage wie die Saison-Kachel
     return '<div class="neu" data-welt="'+t.id+'"><a class="neu-text" href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt="" loading="lazy"><span style="min-width:0"><b>'+esc(t.titel)+'</b>'+
       '<span>'+esc(t.alter)+(t.preis?' · '+esc(t.preis):'')+'</span>'+onStand(t)+'</span></a>'+
       '<a class="knopf klein" data-welt="'+t.id+'" href="'+esc(wohin)+'" aria-label="'+esc(t.titel)+': '+knopf+'">'+knopf+'</a></div>';
@@ -232,7 +232,7 @@
       h+='<h2 class="start-k">Jetzt spielbar'+(anzahl>1?' <span>'+anzahl+' Abenteuer</span>':'')+'</h2>'+
         '<section class="buehne" data-welt="'+t.id+'" style="--farbe:'+esc(t.farbe||'#7C5BD6')+'"><div class="b-oben"><a href="#/abenteuer/'+t.id+'" aria-label="'+esc(t.titel)+': mehr erfahren"><img src="'+t.cover+'" alt=""></a><div class="b-text">'+
         (t.preis?'<span class="frei'+(preisKlasse(t)===' vorerst'?' vorerst':'')+'">'+esc(t.preis)+'</span>':'')+'<h1>'+esc(t.titel)+'</h1><p>'+esc(t.untertitel)+'. '+esc(t.alter)+', '+(t.orte.indexOf('draussen')>=0?'ab eurer Haustür.':'in der Wohnung.')+'</p></div></div>'+
-        '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+ziel(t.id)+'">Party planen</a>'+
+        '<div class="b-unten"><div class="knoepfe"><a class="voll" href="'+ziel(t.id)+'">Route planen</a>'+
         (t.trailer||t.hoerprobe?'<button type="button" class="probeknopf" data-probe="'+t.id+'" aria-label="'+probeName(t)+'">'+PLAY+'</button><span class="klein0">'+(t.trailer?'Trailer, '+(t.trailerSek||40):'Hörprobe, '+(t.hoerprobeSek||21))+' Sek.</span>':'')+'</div></div></section>'+
         '<div class="fp-karte solo">'+fahrplan(t)+'</div>';
     }

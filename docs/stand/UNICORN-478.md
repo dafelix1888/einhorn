@@ -16,3 +16,4 @@ Stand 28.12.2026, gebaut im Chat mit Felix (Auftrag vom 27.12. mit drei Handy-Bi
 - **Falle:** `/index.html` ist `start/index.html` plus Block „Weiche“. Wer `start/index.html` ändert, zieht `/index.html` nach.
 - **Wörter:** „Schnellstart“ (nie Fast Lane) mit „Route planen“, „Ausdrucken“, „Tour starten“. „Eure Karten“ heißt der Schritt nach dem Planer, „Von Station zu Station“ die Überschrift über den Wegkarten.
 - **Adressfeld:** Wer schon tippt, bevor die Seite fertig geladen ist, bekommt jetzt trotzdem Vorschläge (`planer.js`).
+- **Ein Wort für den ersten Knopf:** Übersicht, Kacheln und Seite des Abenteuers sagen „Route planen“ statt „Party planen“, der Satz dazu nennt dieselbe Reihenfolge. Lange Namen brechen im Knopf „Funkel sagt …“ um (UNICORN-462, UNICORN-463).

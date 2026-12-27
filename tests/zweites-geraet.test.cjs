@@ -43,7 +43,7 @@ const PARTY={format:1, thema:'piraten', kind:{name:'Emma',alter:6}, datum:iso(14
     const p=await geraet({'sj.konto':SITZUNG}, IM_KONTO);
     await p.goto(B+'#/abenteuer/piraten');
     const da=await p.waitForFunction(()=>/Zur Party/.test(document.body.innerText), null, {timeout:8000}).then(()=>true, ()=>false);
-    ok(da && !(await p.evaluate(()=>/(^|\n)Party planen(\n|$)/.test(document.body.innerText))), 'Seite des Abenteuers: „Zur Party“ statt „Party planen“ von vorn');
+    ok(da && !(await p.evaluate(()=>/(^|\n)(Party|Route) planen(\n|$)/.test(document.body.innerText))), 'Seite des Abenteuers: „Zur Party“ statt „Party planen“ von vorn');
     await p.context().close();
   });
 

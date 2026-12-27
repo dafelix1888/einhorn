@@ -86,7 +86,7 @@
       var alle=U.THEMEN.filter(verfuegbar).filter(hatTour), neu=alle.filter(function(x){ return !geschafft(x); }), offen=neu.length ? neu : alle, hier=(location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1];
       var e=offen.filter(function(x){ return x.id===hier; })[0] || offen[0];   // auf der Detailseite das Abenteuer, das gerade offen ist (UNICORN-267)
       return '<h2>Eure nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
-        '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Name, Datum und Kinderzahl eingeben, dann die Route ab eurer Haustür. In rund 15 Minuten steht der Plan.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Party planen</a></div></div>';
+        '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Adresse eintippen, der Planer legt die Route ab eurer Haustür. Dann seht ihr eure Karten, danach kommen Name und Datum.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Route planen</a></div></div>';
     }
     var p=plan(t.id), vb=vorbereitung(t,p), tour=U.TOUR[t.id]||{};
     var variante=(tour.varianten && tour.varianten[p.variante||'a'] || {}).name||'';
@@ -132,7 +132,7 @@
     var st=U.standVon(t);
     if(st && st.weiter && st.stufe!=='geschafft') return '<a class="voll" data-welt="'+t.id+'" href="'+esc2(st.weiter.ziel)+'">'+esc2(st.weiter.text)+'</a>';
     if(t.art==='geschichten') return '<a class="voll" href="'+esc2(U.zielLink(t))+'">Los geht’s</a>';
-    return '<a class="voll" href="'+esc2(U.ziel(t.id))+'">'+(U.party(t.id)?'Weiter zur Party':U.plan(t.id)?'Weiter: '+Party.nachRoute(t.id).text:'Party planen')+'</a>';
+    return '<a class="voll" href="'+esc2(U.ziel(t.id))+'">'+(U.party(t.id)?'Weiter zur Party':U.plan(t.id)?'Weiter: '+Party.nachRoute(t.id).text:'Route planen')+'</a>';
   }
   function herz(t){ var an=U.merkliste().indexOf(t.id)>=0; return '<button type="button" class="sb-herz" data-merken="'+t.id+'" aria-pressed="'+an+'" aria-label="'+(an?'Gemerkt':'Merken')+'">'+(U.HERZ||'♥')+'</button>'; }
   function html(t){
