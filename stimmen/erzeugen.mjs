@@ -226,6 +226,33 @@ if (nurNeu) {                                   // Trockenlauf: welche Sätze ko
   if (ohneStimme.length) console.log(`Noch keine Stimme gewählt für: ${ohneStimme.join(', ')}. Erzeugt wird erst mit voice_id in ${rollenDatei}.`);
   await ende();
 }
+// Aus dem ElevenLabs-Verlauf (PBIM-74): VERLAUF_STUNDEN=24 holt Aufnahmen der letzten 24 Stunden mit gleichem Text, gleicher Stimme
+// und gleichem Modell, statt sie neu zu bezahlen (z. B. wenn ein Lauf nach dem Erzeugen beim Einchecken scheiterte). Kostet keine Punkte.
+const VERLAUF_STUNDEN = Number(process.env.VERLAUF_STUNDEN || 0);
+const verlauf = new Map();
+const verlaufKey = (voice, modell, text) => voice + '|' + modell + '|' + text;
+if (VERLAUF_STUNDEN > 0) {
+  const ab = Date.now() / 1000 - VERLAUF_STUNDEN * 3600;
+  for (const voice of new Set(Object.values(rollen.figuren).map((g) => g.voice_id).filter(Boolean))) {
+    let nach = '', seiten = 0;
+    while (seiten++ < 20) {
+      const r = await fetch(`https://api.elevenlabs.io/v1/history?page_size=1000&voice_id=${voice}${nach ? '&start_after_history_item_id=' + nach : ''}`, { headers: { 'xi-api-key': apiKey } });
+      if (!r.ok) { console.log(`Verlauf für ${voice} nicht lesbar: HTTP ${r.status}`); break; }
+      const d = await r.json();
+      let zuAlt = false;
+      for (const h of d.history || []) {
+        if (h.date_unix < ab) { zuAlt = true; continue; }
+        const k = verlaufKey(h.voice_id, h.model_id, h.text);
+        if (!verlauf.has(k)) verlauf.set(k, h.history_item_id);   // neueste zuerst
+      }
+      if (zuAlt || !d.has_more || !d.last_history_item_id) break;
+      nach = d.last_history_item_id;
+    }
+  }
+  console.log(`Verlauf: ${verlauf.size} Aufnahmen der letzten ${VERLAUF_STUNDEN} Stunden gefunden.`);
+}
+let ausVerlauf = 0;
+
 let neu = 0, behalten = 0, geteilt = 0;
 const fehlerListe = [];   // Fehler bei einzelnen Sätzen brechen nicht ab: Erzeugtes wird trotzdem gespeichert
 
@@ -250,6 +277,11 @@ for (const s of saetze) {
   let abgelehnt = '';
   for (const t of teileVon(s)) {
     const g = rollen.figuren[t.rolle];
+    const id = verlauf.get(verlaufKey(g.voice_id, g.modell || MODELL, t.sprich || t.text));
+    if (id) {
+      const v = await fetch(`https://api.elevenlabs.io/v1/history/${id}/audio`, { headers: { 'xi-api-key': apiKey } });
+      if (v.ok) { stuecke.push(Buffer.from(await v.arrayBuffer())); ausVerlauf++; continue; }
+    }
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${g.voice_id}?output_format=${FORMAT}`, {
       method: 'POST',
       headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
@@ -290,5 +322,5 @@ if (!EINHORN) {          // Index wie stimmen/aufteilen.mjs: Spiel und Bereit-Ch
   const index = { basis: Object.fromEntries(Object.keys(aus.clips).sort().map((k) => [k, aus.clips[k].h || ''])) };
   writeFileSync(WURZEL + 'stimmen/pakete/' + THEMA + '-index.json', JSON.stringify(index, null, 1) + '\n');
 }
-console.log(`\nFertig: ${neu} neu erzeugt, ${geteilt} geteilt, ${behalten} unverändert, ${saetze.length} Sätze insgesamt.`);
+console.log(`\nFertig: ${neu} neu erzeugt (davon ${ausVerlauf} Teile aus dem Verlauf, ohne Punkte), ${geteilt} geteilt, ${behalten} unverändert, ${saetze.length} Sätze insgesamt.`);
 if (fehlerListe.length) fehler(fehlerListe.length + ' Sätze fehlen (das Übrige ist gespeichert): ' + fehlerListe.join(' | '));
