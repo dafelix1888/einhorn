@@ -61,7 +61,7 @@
  },
  "stimmen": { "rollen": "stimmen/rollen-ritter.json", "live": { "rolle": "dodo" }, "pakete": { "basis": "../stimmen/pakete/ritter-basis.json", "index": "../stimmen/pakete/ritter-index.json" } },
  "figuren": [
-  { "id": "dodo", "name": "Dodo", "rolle": "Hauptfigur", "text": "Der freundlichste Drache des Landes. Sein Feuer ist weg, es kommt nur noch „Pfff“. Spricht aus seinem Zauberbuch.", "bild": "themen/ritter/figuren/dodo.webp" },
+  { "id": "dodo", "name": "Dodo", "rolle": "Hauptfigur", "text": "Der freundlichste Drache des Landes. Sein Feuer ist weg, es kommt nur noch „Pfff“. Spricht aus seinem Zauberbuch.", "bild": "themen/ritter/figuren/dodo.webp", "modell": "themen/ritter/figuren/dodo.js" },
   { "id": "rupert", "name": "Rabe Rupert", "rolle": "Das Rezept", "text": "Kleiner Rabe mit Brille und Rezeptbuch. Weiß alles besser, meint es aber gut. Die letzte Seite fehlt ihm.", "bild": "themen/ritter/figuren/rupert.webp" },
   { "id": "katze", "name": "Die Burg-Katze", "rolle": "Schläft an Station 6", "text": "Schnurrt und schläft. An ihr schleichen die Kinder vorbei.", "bild": "themen/ritter/figuren/katze.webp" }
  ],

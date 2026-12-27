@@ -75,6 +75,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .funkel3d .figur-bild{position:absolute;right:6%;bottom:6%;width:58%;height:58%;object-fit:contain;object-position:100% 100%}   /* Thema ohne 3D-Figur (UNICORN-250) */
 .funkel3d:has(canvas.figur-bild){-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 98%);mask-image:linear-gradient(to bottom,#000 86%,transparent 98%)}   /* gemalte Figur, die spricht (UNICORN-456): größer, und der Mund liegt nicht im Verlauf */
 .funkel3d canvas.figur-bild{width:78%;height:78%;right:6%;bottom:0}
+.spiegel-ecke[data-geraet] .funkel3d canvas.figur-bild{width:72%;height:72%}   /* Kringel, Knochenfeld, Dodo (UNICORN-479): groß genug, dass man den Mund sieht */
 .spiegel-ecke.funkel-gross .funkel3d{transform:translate(4%,6%) scale(1.02);transition-duration:.55s}   /* spricht: groß über dem Spiegel */
 .mirror-pic,.kompass{transition:opacity .45s ease}
 .spiegel-ecke.funkel-gross .mirror-pic,.spiegel-ecke.funkel-gross .kompass{opacity:.12}
@@ -1197,11 +1198,12 @@ var HAUPT_ROLLE=HAUPT.id||((TOUR.stimmen||{}).live||{}).rolle||'', figurBild=fal
 (function landschaftLaden(){ var l=document.getElementById('landschaft'); if(!l || !TOUR.landschaft) return; document.getElementById('himmel').classList.add('gemalt'); l.style.setProperty('--land','url("'+TOUR.landschaft.bild+'")'); if(TOUR.landschaft.x) l.style.setProperty('--land-x', TOUR.landschaft.x); })();   // gemalter Hintergrund (UNICORN-456)
 (function figurLaden(){
   var el=document.getElementById('funkel3d'); if(!el) return;
+  function nurBild(){ if(!HAUPT.bild) return; var img=document.createElement('img'); img.className='figur-bild'; img.alt=''; img.src=HAUPT.bild; el.appendChild(img); figurBild=true; }
   if(HAUPT.modell){
-    if(!document.querySelector('script[data-funkel3d]')){ var s=document.createElement('script'); s.type='module'; s.src=HAUPT.modell; s.setAttribute('data-funkel3d',''); document.head.appendChild(s); }
+    if(!document.querySelector('script[data-funkel3d]')){ var s=document.createElement('script'); s.type='module'; s.src=HAUPT.modell; s.setAttribute('data-funkel3d',''); s.onerror=nurBild; document.head.appendChild(s); }
     return;
   }
-  if(HAUPT.bild){ var img=document.createElement('img'); img.className='figur-bild'; img.alt=''; img.src=HAUPT.bild; el.appendChild(img); figurBild=true; }
+  nurBild();
 })();
 var FIG=HAUPT.name||'Der Spiegel', FIG_VON=SPIEL.figurVon||(HAUPT.name ? HAUPT.name+'s' : 'Spiegels');
 var GER=SPIEL.geraet||'Spiegel', GER_DER=SPIEL.geraetDer||('Der '+GER), GER_DEN=GER_DER.replace(/^Der /,'den ').replace(/^Das /,'das ').replace(/^Die /,'die ');   // Gerät in der Geschichte je Thema (UNICORN-267): Spiegel, bei den Piraten Fernrohr
