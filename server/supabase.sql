@@ -3,6 +3,7 @@
 -- supabase/migrations/ und geht nach dem Merge von selbst in die Datenbank (UNICORN-414). Dieselben Zeilen hier nachtragen.
 -- Nur für ein neues, leeres Projekt: Dashboard → SQL Editor → einfügen → Run. Kann gefahrlos noch einmal ausgeführt werden.
 --
+-- Zweitblick (UNICORN-451): Änderungen an dieser Datei mergen erst nach Zustimmung eines anderen Laufs (docs/zweitblick.md).
 -- Prinzip:
 --  * Eltern, die feiern, melden sich per E-Mail-Code an. Nur sie sehen und ändern ihre Partys (Row Level Security).
 --  * Gäste, Vorausgeher und Tablet brauchen kein Konto. Sie bekommen einen Link mit einem langen Zufallsschlüssel.
