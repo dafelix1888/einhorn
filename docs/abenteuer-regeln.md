@@ -151,7 +151,7 @@ Eine Zeile je Regel. „Sichtprüfung“ heißt: Head of Product prüft mit dem 
 | E6 | `tests/zustand.test.cjs`, `tests/fehler.test.cjs` |
 | H1 | `tests/abenteuer-regeln.test.cjs`, `tests/stand.test.cjs`, `tests/basis.test.cjs` |
 | H2 | `tests/abenteuer-regeln.test.cjs` (Gerät, UNICORN-354; Feier und Bewegung, UNICORN-362; Zeichen und Töne kommen mit UNICORN-355, UNICORN-356) |
-| H3 | Sichtprüfung |
+| H3 | Sichtprüfung, `tests/aussenblick.test.cjs` (Fund ist zu sehen, Spur passt zur Lösung; UNICORN-455) |
 | H4 | `tests/geraet-form.test.cjs`, `tests/abenteuer-regeln.test.cjs` (Spiegel; Bögen kommen mit UNICORN-355) |
 | H5 | Sichtprüfung, bis die Töne gebaut sind (UNICORN-356) |
 | H6 | `tests/feier.test.cjs` (Feier gleich lang, gleich viele Teile, Bewegung auf dem Gerät; UNICORN-362), `tests/schmuck.test.cjs` (Schmuckform und Farben der Schritte; UNICORN-363) |

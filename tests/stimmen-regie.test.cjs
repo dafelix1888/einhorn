@@ -39,10 +39,12 @@ try {
   const regie = { _hinweis: 'Test', 's0.a': mitRegie, [teilKey]: teile.map((t, i) => (i === 0 ? '[flüsternd] ' : '') + t.text) };
 
   // 1a. Regie-Datei ohne Schalter: nichts neu, Fingerabdrücke bleiben
+  // Die Texte kommen aus der heutigen tour.json, die Fingerabdrücke sind eingefroren: Seither geänderte Sätze zählen hier als neu (UNICORN-455).
   setze(rollenEcht, null);
-  ok(neu(lauf(['--neu'])) === 0, 'Ohne Regie und Schalter: 0 Sätze neu (wie im Repo)');
+  const seither = lauf(['--neu']), anders = neuKeys(seither);
+  ok(seither.status === 0 && neu(seither) === anders.length && anders.length < liste.length / 4 && !anders.includes('s0.a'), 'Ohne Regie und Schalter: neu nur die seither geänderten Sätze (' + (anders.join(', ') || 'keine') + ')');
   setze(rollenEcht, regie);
-  ok(neu(lauf(['--neu'])) === 0, 'Regie-Datei allein ändert nichts: 0 Sätze neu');
+  ok(neuKeys(lauf(['--neu'])).join() === anders.join(), 'Regie-Datei allein ändert nichts: kein Satz kommt dazu');
 
   // 1b. Schalter je Figur: nur die Sätze dieser Figur werden neu, Pieps bleibt
   const mit = JSON.parse(JSON.stringify(rollenEcht));

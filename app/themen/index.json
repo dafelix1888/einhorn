@@ -36,7 +36,7 @@
    "cover": "themen/einhorn/cover.svg",
    "farbe": "#7C5BD6",
    "hoerprobe": "themen/einhorn/hoerprobe.mp3",
-   "hoerprobeSek": 21,
+   "hoerprobeSek": 12,
    "trailer": "themen/einhorn/trailer-3a.mp4",
    "trailerBild": "themen/einhorn/trailer.jpg",
    "trailerSek": 72,
@@ -100,7 +100,7 @@
    "preis": "Vorerst kostenlos",
    "tour": "themen/piraten/tour.json",
    "hoerprobe": "themen/piraten/hoerprobe.mp3",
-   "hoerprobeSek": 15,
+   "hoerprobeSek": 18,
    "trailer": "themen/piraten/trailer.mp4",
    "trailerBild": "themen/piraten/trailer.jpg",
    "trailerSek": 44

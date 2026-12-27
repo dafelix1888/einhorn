@@ -18,7 +18,7 @@
 - Piraten: Krabbenspur statt Pfoten (`spuren.webp`, auch auf Karte und Papier), `sandx.webp` vor der Kiste, `nebel.webp`, Kringel nennt am Anfang die sieben Fetzen, „Linie am Boden“, „Werft die Kugeln hinein“. Drei Druckvorlagen, die im Spiel niemand braucht, stehen nur noch in der Liste, wenn kein Material-Weg gewählt ist. Krabbe zum Falten: vorne schlafend, hinten wach.
 - Dino: „Hut aus Luft“ auch bei Kaufen und Selbst machen, eigener Satz für Station 2 „Ganz digital“, Farnblatt 4 drinnen in der Ecke des nächsten Zimmers.
 - Ritter: „eine Tür“ statt „ein Auto“, „Im Licht liegt mein Schatz!“ (nur mit echtem Schatz), Zutat 3 ist ein lila Stern, Hauptknopf kräftig rot, Station 7 auf Papier in getrennten Blöcken.
-- Einhorn: Fuchs-Tür drinnen weg (`material.kauf.erzaehlerWieDraussen`), neutrale Orte, Blatt mit Hufen und Pfoten und Blatt „Wolke“ bei Selbst machen, Bau als gemaltes Bild statt zweiter Funkel, Einstieg rund 6 Sekunden kürzer, überall „Band“ statt „Schleife“ (dafür keine neue Aufnahme nötig).
+- Einhorn: Fuchs-Tür drinnen weg (`material.kauf.erzaehlerWieDraussen`), neutrale Orte, Blatt mit Hufen und Pfoten und Blatt „Wolke“ bei Selbst machen, Bau als gemaltes Bild statt zweiter Funkel, Einstieg rund 5 Sekunden kürzer, überall „Band“ statt „Schleife“ (dafür keine neue Aufnahme nötig).
 - Eltern-Seiten: Straßen-Hinweis nur beim Einhorn, Titel in „Alle Abenteuer“ zweizeilig. Schatzkarte: oben mehr Abstand, das Schriftband verdeckt keine Nummer mehr.
 
 ## Tests
@@ -28,3 +28,7 @@
 ## Offen
 
 Stationsbilder beim Einhorn im gemalten Stil: eigenes Ticket, kostet Punkte und braucht vorher eine Entscheidung zum Stil.
+
+## Aufnahmen
+
+Elf Sätze neu (Einhorn 2, Piraten 5, Dino 2, Ritter 2), am Branch über „Stimmen erzeugen“, rund 1.000 Punkte. Die Hörproben von Einhorn und Piraten (`hoerprobe.mp3`, auch „Gruß anhören“ in der Einladung) sprachen noch mit der alten Stimme, jetzt sind sie der neue erste Satz der Tour (12 und 18 Sekunden).
