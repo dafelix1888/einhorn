@@ -1,10 +1,10 @@
 // Bilder der Dino-Schatzsuche (UNICORN-278, UNICORN-283): gemalte Bilder aus themen/dino/bilder/ (Figurenblatt: figurenblatt.md).
-// Gezeichnet bleiben nur „keiner“ und der Forscher-Hut fürs Team-Foto. PIC[id](farbe) gibt ein SVG zurück.
+// Seit UNICORN-456 auch „keiner“ und der Forscher-Hut fürs Team-Foto. PIC[id](farbe) gibt ein SVG zurück.
 (function(){
 'use strict';
 function form(name, inhalt){ return function(c){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="'+name+'">'+inhalt(c)+'</svg>'; }; }
 var FARN='#4D7C0F', BLATT='#84CC16', SAND='#FDE68A', ERDE='#A16207', SCHALE='#FDF3D7', TINTE='#1F2937', LAVA='#F97316';
-var ORT='themen/dino/bilder/', FOTOS=['vitrine','schritte','riesig','zehen','winzig','sand','flatter','rumms','fips','lava','hecke','ei','pieps','farnblatt','dinoei'];
+var ORT='themen/dino/bilder/', FOTOS=['vitrine','schritte','riesig','zehen','winzig','sand','flatter','rumms','fips','lava','hecke','ei','pieps','farnblatt','dinoei','keiner','hut'];
 // Gemaltes Bild, quadratisch mit runden Ecken, damit es ganz in die runde Lupe passt.
 function teil(n, x, y, g){ var id='dk-'+n+'-'+g; return '<clipPath id="'+id+'"><rect x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'" rx="'+Math.round(g*.14)+'"/></clipPath>'+
   '<image class="main" href="'+ORT+n+'.webp" x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/>'; }
@@ -38,9 +38,7 @@ var PIC={
   flatter:form('Flugsaurier Flatter', foto('flatter')),
   rumms:form('Dreihorn Rumms', foto('rumms')),
   fips:form('Flitzer Fips', foto('fips')),
-  keiner:form('Keiner von denen', function(){ return '<circle class="main" cx="100" cy="100" r="74" fill="'+SCHALE+'" stroke="'+ERDE+'" stroke-width="5"/>'+
-    '<path d="M76 78 Q76 50 100 50 Q126 50 126 76 Q126 94 104 104 V122" fill="none" stroke="'+TINTE+'" stroke-width="14" stroke-linecap="round"/>'+
-    '<circle cx="104" cy="148" r="9" fill="'+TINTE+'"/>'; }),
+  keiner:form('Keiner von denen', foto('keiner')),
   // Station 6 in „digital“ (UNICORN-282): die Hecke, bevor das Ei in der Lupe auftaucht
   hecke:form('Hecke, aus der es piepst', foto('hecke')),
   // Druckvorlagen für „Alles selbst machen“ (UNICORN-370): ein Farnblatt und das Ei einzeln
@@ -55,12 +53,8 @@ var PIC={
       (n>=m ? '<rect class="winken-licht" width="200" height="200" rx="28" fill="'+SAND+'" opacity=".28"/>' : '')+o+'</svg>'; }
 };
 // Forscher-Hut fürs Team-Foto (UNICORN-294): ohne Grund, sitzt in der Kamera über den Köpfen
-PIC.hut=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Forscher-Hut">'+
-  '<ellipse cx="100" cy="150" rx="92" ry="20" fill="#D9B36A" stroke="'+ERDE+'" stroke-width="5"/>'+
-  '<path d="M44 148 C44 84 66 54 100 54 C134 54 156 84 156 148 Z" fill="#EBCB8B" stroke="'+ERDE+'" stroke-width="5" stroke-linejoin="round"/>'+
-  '<path d="M45 128 H155 V148 H45 Z" fill="'+FARN+'"/><circle cx="100" cy="138" r="8" fill="'+SAND+'" stroke="'+ERDE+'" stroke-width="3"/>'+
-  '<path d="M134 124 q8 -34 26 -44 q-2 28 -14 46Z" fill="'+BLATT+'" stroke="'+FARN+'" stroke-width="3" stroke-linejoin="round"/></svg>'; };
-window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; })};
+PIC.hut=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Forscher-Hut"><image href="'+ORT+'hut.webp" x="4" y="40" width="192" height="132"/></svg>'; };
+window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/dino/landschaft.webp'])};
 // Alle Bilder gleich beim Öffnen holen: So liegen sie für unterwegs ohne Internet bereit (der Service Worker hebt sie auf).
 if(typeof Image==='function') FOTOS.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=ORT+n+'.webp'; });
 })();

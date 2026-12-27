@@ -30,7 +30,7 @@ ok(pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbi
 const fotos=[...bilder.matchAll(/:form\('[^']*', foto\('([a-z]+)'\)\)/g)].map(m=>m[1]);
 const fotoDatei=n=>path.join(R,'app/themen/piraten/bilder',n+'.webp');
 ok(pics.every(p=>fotos.includes(p)), 'Jedes Stationsbild ist ein gemaltes Bild (UNICORN-265)');
-ok(fotos.length===16 && fotos.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 16 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok(fotos.length===17 && fotos.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 17 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
 ok(fotos.every(n=>new RegExp("FOTOS=\\[[^\\]]*'"+n+"'").test(bilder)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
 ok(tour.stationen[6].steps[0].pic==='kniffel' && tour.stationen[5].pic==='krabbe', 'Station 6 zeigt Kniffel schlafend, am Schluss wach');
 const fin=tour.stationen[6].steps[0].say;
@@ -413,7 +413,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     ok(s.gruss===!!eintrag.hoerprobe, 'Einladung Piraten: Knopf „Gruß anhören“ nur, wenn es eine Aufnahme gibt');
     await q.goto('about:blank'); await q.goto(B+link(gast('einhorn'))); await q.waitForSelector('#bild'); await q.waitForTimeout(500);
     s=await stand();
-    ok(s.da && s.src==='themen/einhorn/cover.svg' && s.zoom!=='none' && s.gruss, 'Einladung Einhorn bleibt: Cover mit Zoom und Gruß '+JSON.stringify(s));
+    ok(s.da && s.src==='themen/einhorn/figuren/funkel.svg' && s.zoom==='none' && s.gruss && /Funkel lädt ein/.test(s.von), 'Einladung Einhorn: zeigt die gemalte Funkel (UNICORN-456) mit Gruß '+JSON.stringify(s));
     // 10. Urkunde als Bild für Gäste (danke.html) und Druck beim Einhorn: Rand und Schrift je Abenteuer (UNICORN-246)
     const farbe=(x,y)=>q.evaluate(a=>{ const d=document.getElementById('urkunde').getContext('2d').getImageData(a[0],a[1],1,1).data; return d[0]+','+d[1]+','+d[2]; }, [x,y]);
     // UNICORN-434: Urkunde im Kleid der Geschichte (druckschmuck.js); Tau, Band und Meer bei den Piraten, Regenbogen beim Einhorn

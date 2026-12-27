@@ -356,7 +356,7 @@
     '.nm-funkel::before{content:"";position:absolute;inset:12% 8% 4%;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.38),rgba(167,139,250,0) 68%);transition:transform var(--dauer-lang) ease,opacity var(--dauer-lang) ease;opacity:.7}'+
     '.nm-buehne.spricht .nm-funkel::before{transform:scale(1.14);opacity:1}'+
     '.nm-funkel img{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;transition:opacity var(--dauer-lang) ease}.nm-funkel.bereit img{opacity:0}'+
-    '.nm-funkel .f3d{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 96%);mask-image:linear-gradient(to bottom,#000 70%,transparent 96%)}.nm-funkel .f3d canvas{width:100%;height:100%;display:block}'+
+    '.nm-funkel .f3d{position:absolute;left:5%;top:8%;width:90%;height:90%}.nm-funkel.bereit .f3d{-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 99%);mask-image:linear-gradient(to bottom,#000 86%,transparent 99%)}.nm-funkel .f3d canvas{width:100%;height:100%;display:block}'+
     '.nm-blase-gross{position:relative;width:100%;box-sizing:border-box;background:#2A2040;border:1.5px solid rgba(167,139,250,.5);border-radius:18px;padding:12px 16px;min-height:3.2em}'+
     '.nm-blase-gross::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:rgba(167,139,250,.5)}'+
     '.nm-sprech{margin:0;font-size:1.08rem;line-height:1.4;text-align:center}.nm-sprech.leer{color:var(--leise);font-size:.95rem}.nm-sprech.geschichte{color:#D9D2E8}'+

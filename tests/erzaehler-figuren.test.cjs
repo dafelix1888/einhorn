@@ -11,7 +11,7 @@ function ausSpiel() {
   const a = spiel.indexOf('<div class="kaka" id="kaka"');
   if (a < 0) return null;
   const start = spiel.indexOf('>', a) + 1;
-  const letzte = spiel.indexOf('</svg>', spiel.indexOf('data-figur="', spiel.lastIndexOf('<svg viewBox="0 0 240 300" class="kk"'))) + 6;
+  const letzte = spiel.indexOf('\n      </div>', start);   // Ende von #kaka (die Figuren enthalten selbst kleine SVG für Mund und Lider)
   return spiel.slice(start, letzte).replace(/^\s+/, '').replace(/\s+$/, '') + '\n';
 }
 const kopf = '<!-- Erzähler-Figuren, Kopie aus app/spiel.html (#kaka). Nicht von Hand ändern: node tests/erzaehler-figuren.test.cjs --schreiben -->\n';
@@ -22,7 +22,8 @@ const ist = fs.existsSync(ZIEL) ? fs.readFileSync(ZIEL, 'utf8') : '';
 ok(ist === kopf + soll, 'Kopie beim Thema ist gleich wie im Spiel');
 const tour = JSON.parse(fs.readFileSync(path.join(W, 'app/themen/einhorn/tour.json'), 'utf8'));
 for (const fig of tour.erzaehler.reihe) {
-  const m = ist.match(new RegExp('<svg[^>]*data-figur="' + fig + '"[\\s\\S]*?</svg>'));
-  ok(!!m && /kk-mund-innen/.test(m[0]) && /kk-auge/.test(m[0]), fig + ': Figur mit Mund und Augen');
+  const teil = (ist.split('data-figur="' + fig + '"')[1] || '').split('data-figur="')[0];
+  ok(/kk-mund-innen" data-stufen="7"/.test(teil) && /kk-lid" data-stufen="2"/.test(teil), fig + ': Figur mit Mund und Augen, die sich bewegen');
+  for (const d of [fig + '.webp', fig + '-mund.webp', fig + '-lider.webp']) ok(teil.includes('data-href="themen/einhorn/figuren/' + d + '"') && fs.existsSync(path.join(W, 'app/themen/einhorn/figuren', d)), fig + ': Bild ' + d + ' ist da');
 }
 console.log(f ? f + ' FEHLER' : 'ALLES OK'); process.exit(f ? 1 : 0);

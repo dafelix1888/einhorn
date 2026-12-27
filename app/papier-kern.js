@@ -74,6 +74,7 @@
     else if(b.regenbogen) s=regenbogenKlein(k.papier.boegen);
     else if(b.spur && S[b.spur]) s='<svg viewBox="0 0 200 200" role="img" aria-label="Spur">'+String(S[b.spur]).replace('<g>', '<g fill="'+(f['--ink']||INK)+'">')+'</svg>';
     else if(b.pic && typeof P[b.pic]==='function') s=P[b.pic].apply(null, b.arg || (b.farbe ? [b.farbe.indexOf('--')===0 ? 'var('+b.farbe+')' : anmalen ? blass(b.farbe, ANMALEN) : b.farbe] : []));
+    if(anmalen && !b.datei) s=s.replace(/<image (?![^>]*opacity)/g, '<image opacity=".42" ');   // gemalte Bilder zum Anmalen ebenfalls blass (UNICORN-456)
     (b.ersetzen||[]).forEach(function(e){ s=s.split(e[0]).join(e[1]); });
     return eigeneNamen(farbig(s, f));
   }

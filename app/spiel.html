@@ -73,6 +73,8 @@ button{font:inherit;color:inherit;touch-action:manipulation}
   -webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 90%);mask-image:linear-gradient(to bottom,#000 62%,transparent 90%)}
 .funkel3d canvas{width:100%;height:100%;display:block}
 .funkel3d .figur-bild{position:absolute;right:6%;bottom:6%;width:58%;height:58%;object-fit:contain;object-position:100% 100%}   /* Thema ohne 3D-Figur (UNICORN-250) */
+.funkel3d:has(canvas.figur-bild){-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 98%);mask-image:linear-gradient(to bottom,#000 86%,transparent 98%)}   /* gemalte Figur, die spricht (UNICORN-456): größer, und der Mund liegt nicht im Verlauf */
+.funkel3d canvas.figur-bild{width:78%;height:78%;right:6%;bottom:0}
 .spiegel-ecke.funkel-gross .funkel3d{transform:translate(4%,6%) scale(1.02);transition-duration:.55s}   /* spricht: groß über dem Spiegel */
 .mirror-pic,.kompass{transition:opacity .45s ease}
 .spiegel-ecke.funkel-gross .mirror-pic,.spiegel-ecke.funkel-gross .kompass{opacity:.12}
@@ -89,12 +91,12 @@ body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
 .kaka{position:absolute;left:-6%;bottom:-5%;width:56%;aspect-ratio:240/300;pointer-events:none;z-index:5;
   transform-origin:30% 100%;opacity:0;transform:translateY(18%) scale(.4);transition:opacity .25s ease,transform .5s cubic-bezier(.3,1.6,.45,1);
   -webkit-mask-image:linear-gradient(to bottom,#000 93%,transparent 100%);mask-image:linear-gradient(to bottom,#000 93%,transparent 100%)}
-.kaka svg{width:100%;height:100%;display:block;overflow:visible}
+.kaka svg.kk{width:100%;height:100%;display:block;overflow:visible}
 .kaka.da{opacity:1;transform:none}
 .kaka .kk-kopf{transform-origin:120px 230px;transform-box:view-box}
 .kaka .kk-wolke{opacity:0;transform-origin:40px 250px;transform-box:view-box}
 .kaka.pupst .kk-wolke{animation:kkWolke 1.3s ease-out forwards}
-.kaka.pupst .kk-kopf,.kaka.pupst .kk-koerper{animation:kkRuck .5s ease-in-out}
+.kaka.pupst .kk-kopf{animation:kkRuck .5s ease-in-out}
 .kaka .kk-mini{opacity:0;transform-origin:206px 286px;transform-box:view-box}
 .kaka.haufen .kk-mini{animation:kkPlumps .6s cubic-bezier(.3,1.6,.45,1) forwards}
 .kaka.haufen .kk-glitzer{animation:kkGlitzer 1.2s ease-in-out infinite}
@@ -106,10 +108,6 @@ body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
 .kaka .kk-extra{opacity:0;transform-origin:120px 80px;transform-box:view-box}
 .kaka.pupst .kk-extra{animation:kkExtra 1.6s ease-out forwards}
 @keyframes kkExtra{0%{opacity:0;transform:translateY(16px) scale(.5)}25%{opacity:1;transform:translateY(0) scale(1.1)}75%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:translateY(-12px)}}
-.kaka .kk-fl,.kaka .kk-fr{transform-box:fill-box}
-.kaka .kk-fl{transform-origin:100% 100%} .kaka .kk-fr{transform-origin:0 100%}
-.kaka.da .kk-fl,.kaka.da .kk-fr{animation:kkFuehler 1.1s ease-in-out infinite alternate}
-@keyframes kkFuehler{to{transform:rotate(9deg)}}
 .erz-wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:6px 0 4px}
 .erz-k{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:16px;background:var(--surface);padding:8px 8px 10px;font:inherit;color:var(--ink);cursor:pointer;text-align:center;line-height:1.2}
 .erz-k[aria-pressed="true"]{border-color:var(--magic);box-shadow:0 0 0 3px rgba(var(--magic-tief-rgb),.18)}
@@ -120,7 +118,7 @@ body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
 .erz-zeile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .erz-zeile span{flex:1 1 auto;min-width:0}.erz-zeile select{flex:none;max-width:48%}
 @media (max-width:599px){ .kaka{left:-3%;width:52%} }
-@media (prefers-reduced-motion:reduce){ .kaka,.kaka.pupst .kk-kopf,.kaka.pupst .kk-koerper{transition:none;animation:none} }
+@media (prefers-reduced-motion:reduce){ .kaka,.kaka.pupst .kk-kopf{transition:none;animation:none} }
 .mirror canvas{width:100%;height:100%;display:block}
 .mirror-pic{width:76%;height:76%;display:grid;place-items:center}
 .mirror-pic svg{width:100%;height:100%;display:block}
@@ -142,10 +140,13 @@ body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
 .mirror-pic.nebel svg{filter:blur(16px);opacity:.08}
 .mirror-pic .spur-uhr{position:absolute;left:18%;right:18%;bottom:-6%;height:7px;border-radius:4px;background:var(--lila);transform-origin:left center;animation:spurUhr linear forwards}
 @keyframes spurUhr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.mirror-pic:has(>svg.pic>image.main[width="200"]) .spur-uhr{bottom:7%;left:32%;right:32%;box-shadow:0 0 0 3px rgba(255,255,255,.85)}   /* Bild füllt das Gerät: Zeitbalken liegt darin statt darunter (UNICORN-456) */
 @keyframes nebelZieht{from{transform:translateX(-4%) scale(1)}to{transform:translateX(4%) scale(1.06)}}
 .spur-nochmal{flex:1 1 100%;background:none;border:0;color:var(--ink-soft);font:inherit;font-size:.95rem;text-decoration:underline;text-underline-offset:3px;padding:10px;min-height:44px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){ .mirror-pic .spur-nebel{animation:none} }
 .mirror-pic svg.deko-wolke{position:absolute;top:-11%;right:16%;width:40%;height:auto;animation:wolkeSchlaf 4.5s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(36,26,61,.18))}
+.mirror-pic:has(>svg.pic>image.main[width="200"]) svg.deko-wolke{top:3%;right:19%;width:34%}   /* über dem gemalten Bild: Das Tier rückt etwas nach unten, der Rand läuft weich aus (UNICORN-456) */
+.mirror-pic:has(>svg.deko-wolke)>svg.pic:has(>image.main[width="200"]){transform:translateY(9%) scale(.84);-webkit-mask-image:radial-gradient(circle closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 80%,transparent 100%)}
 @keyframes wolkeSchlaf{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(3px) scale(1.04)}}
 @media (prefers-reduced-motion:reduce){ .mirror-pic svg.deko-wolke{animation:none} }
 .mirror-read{display:flex;align-items:baseline;justify-content:center;gap:12px;pointer-events:none}
@@ -404,15 +405,39 @@ details.box .points li:last-child{border-bottom:0}
 @property --winkel{syntax:"<angle>";inherits:false;initial-value:0deg}
 :root{--akzent:var(--magic);--leise:var(--ink-soft);--gut:var(--ok);   /* Namen aus basis.css, die das Zeichen aus party.js braucht */
   --knopf-a:var(--magic-hell);--knopf-b:var(--magic);--knopf-ink:var(--magic-ink);   /* Hauptknopf: Verlauf und Schrift, beim Ritter kräftiges Rot (UNICORN-455) */}
-:root{--feier-1:#E23A3F;--feier-2:#F2B90F;--feier-3:#3A9D4B;--feier-4:#2B6FE0;--feier-5:#9050C8;--gold-c:#FFF2C2;--magic-hell:#C4B2FF;--magic-rgb:167,139,250;--magic-tief-rgb:107,53,201;--himmel-a:#2A1F45;--himmel-b:#120D1D}
+:root{--feier-1:#E23A3F;--feier-2:#F2B90F;--feier-3:#3A9D4B;--feier-4:#2B6FE0;--feier-5:#9050C8;--gold-c:#FFF2C2;--magic-hell:#C4B2FF;--magic-rgb:167,139,250;--magic-tief-rgb:107,53,201;--himmel-a:#2A1F45;--himmel-b:#120D1D;--himmel-c:#4E3A6B;--grund-rgb:18,13,29}
 /* Farbwelt Piraten (UNICORN-246): Nachtmeer mit Türkis, gleiche Werte wie in basis.css. Schalter: app/welt.js */
-html[data-thema="piraten"]{--ground:#08141C;--surface:#122530;--ink:#F1F7F9;--ink-soft:#A6BAC4;--line:#25404F;--magic:#5CCFDD;--magic-deep:#9BE3EC;--magic-schatten:#0E7490;--magic-ink:#04222A;--tint:#1B3341;--magic-hell:#9BE3EC;--magic-rgb:92,207,221;--magic-tief-rgb:14,116,144;--himmel-a:#12394A;--himmel-b:#0A1A24;--messing-hell:#F2D592;--messing:#A47326;--messing-dunkel:#4A3210;--tau:#E6D2A4;--tau-dunkel:#7E6238;--glas-rand:4,18,26;--feier-1:#FFE7A3;--feier-2:#F2C14E;--feier-3:#D9A441;--feier-4:#B07A1F;--feier-5:#8A5A12}
-html[data-thema="dino"]{--ground:#0A1510;--surface:#14281D;--ink:#F2F8F3;--ink-soft:#A8BFAE;--line:#294634;--magic:#F2A94E;--magic-deep:#F9CF94;--magic-schatten:#B4690E;--magic-ink:#2A1703;--tint:#1D3828;--magic-hell:#F9CF94;--magic-rgb:242,169,78;--magic-tief-rgb:180,105,14;--himmel-a:#1E4A30;--himmel-b:#0C1A13;--messing-hell:#F0CF8C;--messing:#9A6B22;--messing-dunkel:#3E2C0E;--holz-hell:#A26A34;--holz:#7A4A20;--holz-dunkel:#53300F;--glas-rand:62,44,14;--feier-1:#2F7A3E;--feier-2:#3A9D4B;--feier-3:#6FBF4A;--feier-4:#9BCB3C;--feier-5:#F2A94E}
-html[data-thema="ritter"]{--ground:#0C111C;--surface:#182134;--ink:#F2F5FA;--ink-soft:#A9B4C9;--line:#2E3D5A;--magic:#FF8296;--magic-deep:#FFB5C0;--magic-schatten:#7C1029;--magic-ink:#2B0612;--knopf-a:#D92F50;--knopf-b:#B81F3D;--knopf-ink:#FFFFFF;--tint:#222E47;--magic-hell:#FFB5C0;--magic-rgb:255,130,150;--magic-tief-rgb:190,18,60;--himmel-a:#27375C;--himmel-b:#0E1422;--leder:#96263A;--leder-dunkel:#5A1321;--beschlag:#E2B955;--pergament:#FBF4E2;--pergament-dunkel:#D5C39A;--band:#D8344E;--glas-rand:90,60,20;--feier-1:#FFF2C2;--feier-2:#FFD166;--feier-3:#FF9F1C;--feier-4:#FF6B35;--feier-5:#E23A3F}
+html[data-thema="piraten"]{--ground:#08141C;--surface:#122530;--ink:#F1F7F9;--ink-soft:#A6BAC4;--line:#25404F;--magic:#5CCFDD;--magic-deep:#9BE3EC;--magic-schatten:#0E7490;--magic-ink:#04222A;--tint:#1B3341;--magic-hell:#9BE3EC;--magic-rgb:92,207,221;--magic-tief-rgb:14,116,144;--himmel-a:#12394A;--himmel-b:#0A1A24;--himmel-c:#1D5263;--grund-rgb:8,20,28;--messing-hell:#F2D592;--messing:#A47326;--messing-dunkel:#4A3210;--tau:#E6D2A4;--tau-dunkel:#7E6238;--glas-rand:4,18,26;--feier-1:#FFE7A3;--feier-2:#F2C14E;--feier-3:#D9A441;--feier-4:#B07A1F;--feier-5:#8A5A12}
+html[data-thema="dino"]{--ground:#0A1510;--surface:#14281D;--ink:#F2F8F3;--ink-soft:#A8BFAE;--line:#294634;--magic:#F2A94E;--magic-deep:#F9CF94;--magic-schatten:#B4690E;--magic-ink:#2A1703;--tint:#1D3828;--magic-hell:#F9CF94;--magic-rgb:242,169,78;--magic-tief-rgb:180,105,14;--himmel-a:#1E4A30;--himmel-b:#0C1A13;--himmel-c:#35563A;--grund-rgb:10,21,16;--messing-hell:#F0CF8C;--messing:#9A6B22;--messing-dunkel:#3E2C0E;--holz-hell:#A26A34;--holz:#7A4A20;--holz-dunkel:#53300F;--glas-rand:62,44,14;--feier-1:#2F7A3E;--feier-2:#3A9D4B;--feier-3:#6FBF4A;--feier-4:#9BCB3C;--feier-5:#F2A94E}
+html[data-thema="ritter"]{--ground:#0C111C;--surface:#182134;--ink:#F2F5FA;--ink-soft:#A9B4C9;--line:#2E3D5A;--magic:#FF8296;--magic-deep:#FFB5C0;--magic-schatten:#7C1029;--magic-ink:#2B0612;--knopf-a:#D92F50;--knopf-b:#B81F3D;--knopf-ink:#FFFFFF;--tint:#222E47;--magic-hell:#FFB5C0;--magic-rgb:255,130,150;--magic-tief-rgb:190,18,60;--himmel-a:#27375C;--himmel-b:#0E1422;--himmel-c:#3C4F78;--grund-rgb:12,17,28;--leder:#96263A;--leder-dunkel:#5A1321;--beschlag:#E2B955;--pergament:#FBF4E2;--pergament-dunkel:#D5C39A;--band:#D8344E;--glas-rand:90,60,20;--feier-1:#FFF2C2;--feier-2:#FFD166;--feier-3:#FF9F1C;--feier-4:#FF6B35;--feier-5:#E23A3F}
 html[data-thema="detektiv"]{--ground:#15100C;--surface:#271E17;--ink:#F8F3EC;--ink-soft:#C4B5A3;--line:#46382C;--magic:#7DB7FF;--magic-deep:#B5D6FF;--magic-schatten:#1D4ED8;--magic-ink:#061D3A;--tint:#33281F;--magic-hell:#B5D6FF;--magic-rgb:125,183,255;--magic-tief-rgb:29,78,216;--himmel-a:#4A3524;--himmel-b:#19120D}
 body{background:var(--ground)}
 .himmel{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
   background:radial-gradient(ellipse 90% 70% at 50% 30%, var(--himmel-a) 0%, var(--himmel-b) 60%, var(--ground) 100%)}
+/* Gemalte Abendlandschaft je Schatzsuche (UNICORN-456): unten, läuft nach oben in den Abendhimmel aus. Bild: themen/<id>/landschaft.webp, --land-x schiebt den schönsten Teil in die Mitte.
+   Dazu statt der bunten Sternchen warme Lichtpunkte. Der Hinweis für Erwachsene liegt auf einem eigenen Feld, damit er über dem Bild lesbar bleibt. */
+.himmel.gemalt{background:linear-gradient(to bottom,var(--himmel-b) 0,var(--himmel-a) 42%,var(--himmel-c,var(--himmel-a)) 100%)}
+.landschaft{display:none;position:absolute;left:0;right:0;bottom:0;height:max(46vh,300px);background:var(--land,none) var(--land-x,50%) 100%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(to top,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%);mask-image:linear-gradient(to top,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%)}
+.himmel.gemalt .landschaft{display:block}
+@media (orientation:landscape) and (min-width:700px){ .landschaft{height:74vh} }
+.himmel.gemalt .st{z-index:1;opacity:.85;border-radius:50%;background:radial-gradient(circle,#FFF9E3 0 14%,rgba(255,230,150,.6) 26%,rgba(255,214,120,.18) 48%,transparent 70%);animation:glimmen 5s ease-in-out infinite alternate}
+.himmel.gemalt .st svg{display:none}
+.himmel.gemalt .st:nth-child(2n){animation-duration:7s;animation-delay:-3s} .himmel.gemalt .st:nth-child(3n){animation-duration:6s;animation-delay:-1.5s}
+.himmel.gemalt .st:nth-child(3){left:3%} .himmel.gemalt .st:nth-child(7){left:66%;top:2%}
+.himmel.gemalt~.app .tour :is(.say,h2,.sub){text-shadow:0 1px 5px rgba(var(--grund-rgb),.9),0 0 14px rgba(var(--grund-rgb),.55)}
+.himmel.gemalt~.app .tour :is(.btn.quiet,.spur-nochmal,#gps-chip){background-color:rgba(var(--grund-rgb),.62);color:var(--ink);opacity:1;border-radius:999px;border-color:transparent}
+.himmel.gemalt~.app .tour .spur-nochmal{padding:8px 16px}
+body.m-ende .himmel.gemalt~.app .story{background:rgba(var(--grund-rgb),.6);border-radius:24px;padding:16px 14px}   /* am Ziel steht viel Text über der Landschaft */
+body.m-ende .himmel.gemalt~.app .jetzt{background:none;padding-inline:2px}
+/* Antwortkarten mit gemaltem Bild: Bild füllt die Karte, warmes Papier statt hartem Weiß */
+body .himmel.gemalt~.app .choice{background:#FFFBF2;border-color:#F0E4CC;color:#33284A;padding:8px 8px 9px;font-weight:700}
+.himmel.gemalt~.app .choice svg{width:100%;height:auto;max-width:190px;aspect-ratio:1}
+@keyframes glimmen{from{opacity:.25}to{opacity:.95}}
+body.sparsam .himmel.gemalt .st{animation:none}
+@media (prefers-reduced-motion:reduce){ .himmel.gemalt .st{animation:none} }
+.himmel.gemalt~.app .jetzt{background:rgba(var(--grund-rgb),.78);border-top:0;border-radius:18px;padding:12px 14px}
+@media (max-width:599px){ .himmel.gemalt~.app .jetzt{width:calc(100% + 12px);max-width:none;margin-inline:-6px;padding:10px 6px 10px 8px} }   /* Handy: der Hinweis braucht jeden Punkt Breite */
 .himmel .st{position:absolute;width:18px;height:18px;opacity:.7}
 .himmel .st svg{width:100%;height:100%;display:block}
 .himmel .st:nth-child(1){left:6%;top:14%;width:14px;height:14px}
@@ -474,7 +499,7 @@ body.sparsam .spiegel-ecke:not([data-geraet]) .geraet-deko{display:block;positio
 .spiegel-ecke[data-geraet] .mirror.spricht{box-shadow:0 0 70px rgba(var(--magic-rgb),.45), 0 0 0 5px rgba(var(--magic-rgb),.35)}
 .spiegel-ecke[data-geraet] .geraet-glas{display:block;position:relative;z-index:2;width:100%;height:100%;pointer-events:none}
 .spiegel-ecke[data-geraet] .geraet-glas svg{display:block;width:100%;height:100%}
-.spiegel-ecke[data-geraet] .mirror-pic:has(>svg.pic>image.main[width="200"]){width:100%;height:100%}
+.mirror-pic:has(>svg.pic>image.main[width="200"]){width:100%;height:100%}   /* gemalte Bilder füllen das Gerät, auch den runden Zauberspiegel (UNICORN-456) */
 /* Fernrohr: runder Blick, Messingring mit Strichen, Tau außen, dunkler Rand, Glanz. Linse = 84 % der Ecke. */
 .spiegel-ecke[data-geraet="fernrohr"]{padding:8%}
 .spiegel-ecke[data-geraet="fernrohr"] .mirror{background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#EEF7F8 50%,#D5E8EC 100%)}
@@ -775,7 +800,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
 .foto .hinweis{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font-size:.95rem;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:0 16px}
 </style>
 
-<div class="himmel" aria-hidden="true"><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#E23A3F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#3A9D4B"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span></div>
+<div class="himmel" id="himmel" aria-hidden="true"><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#E23A3F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#3A9D4B"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span><div class="landschaft" id="landschaft"></div></div>
 <canvas id="konfetti" aria-hidden="true" hidden></canvas>
 <div class="app">
   <header class="top">
@@ -838,60 +863,20 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
       </div>
       <div class="funkel3d" id="funkel3d" aria-hidden="true"></div>
       <div class="kaka" id="kaka" aria-hidden="true" hidden>
+        <!-- Gemalt (UNICORN-456): Grundbild, dazu ein Streifen mit Mundstufen und einer mit Lidstufen, gerechnet mit tools/figur-mund/figuren.py. data-href: geladen wird erst, wenn die Figur gebraucht wird. -->
         <svg viewBox="0 0 240 300" class="kk" data-figur="kakapups">
           <defs>
-            <radialGradient id="kk-braun" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#C07A3E"/><stop offset=".55" stop-color="#9A5B2C"/><stop offset="1" stop-color="#7A4420"/></radialGradient>
-            <linearGradient id="kk-kittel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E1F0"/></linearGradient>
+            <radialGradient id="kk-braun" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#C08A66"/><stop offset=".55" stop-color="#9A6444"/><stop offset="1" stop-color="#7A4A30"/></radialGradient>
             <radialGradient id="kk-wolke" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#C9E36B" stop-opacity=".95"/><stop offset="1" stop-color="#9BC23A" stop-opacity=".55"/></radialGradient>
           </defs>
           <g class="kk-wolke" fill="url(#kk-wolke)">
             <circle cx="40" cy="262" r="26"/><circle cx="20" cy="236" r="18"/><circle cx="62" cy="240" r="20"/><circle cx="14" cy="270" r="15"/>
             <path d="M10 214 q6 -10 0 -20 M30 206 q6 -10 0 -20 M50 212 q6 -10 0 -20" fill="none" stroke="#7FA22B" stroke-width="4" stroke-linecap="round"/>
           </g>
-          <g class="kk-koerper">
-            <path d="M48 300 C50 252 70 222 120 218 C170 222 190 252 192 300 Z" fill="url(#kk-kittel)" stroke="#4E22A0" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M96 222 L120 268 L144 222" fill="none" stroke="#4E22A0" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M108 226 L120 250 L132 226 Z" fill="#7C5CC4"/>
-            <circle cx="120" cy="278" r="4" fill="#4E22A0"/><circle cx="120" cy="294" r="4" fill="#4E22A0"/>
-            <rect x="146" y="258" width="26" height="22" rx="4" fill="#fff" stroke="#4E22A0" stroke-width="3"/>
-            <rect x="151" y="244" width="5" height="20" rx="2" fill="#3B82F6"/><rect x="160" y="248" width="5" height="16" rx="2" fill="#E5484D"/>
-          </g>
           <g class="kk-kopf">
-            <g class="kk-haare" fill="#D5D8DE" stroke="#8A8F98" stroke-width="3" stroke-linejoin="round">
-              <path d="M62 150 l-26 -18 l18 -2 l-22 -22 l24 6 l-10 -24 l26 20 Z"/>
-              <path d="M178 150 l26 -18 l-18 -2 l22 -22 l-24 6 l10 -24 l-26 20 Z"/>
-              <path d="M84 112 l-14 -26 l16 8 l-2 -24 l16 22 Z"/>
-              <path d="M156 112 l14 -26 l-16 8 l2 -24 l-16 22 Z"/>
-            </g>
-            <g class="kk-haufen-kopf" stroke="#5A3215" stroke-width="4" stroke-linejoin="round">
-              <path d="M120 66 C128 70 140 74 138 88 C150 92 162 100 160 116 L80 116 C78 100 92 92 104 90 C102 78 110 70 120 66 Z" fill="url(#kk-braun)"/>
-              <path d="M74 114 C64 120 58 134 62 148 L178 148 C182 134 176 120 166 114 C150 108 90 108 74 114 Z" fill="url(#kk-braun)"/>
-              <path d="M58 146 C40 152 34 172 42 190 C52 214 90 222 120 222 C150 222 188 214 198 190 C206 172 200 152 182 146 C160 140 80 140 58 146 Z" fill="url(#kk-braun)"/>
-              <path d="M92 84 q10 -8 22 -4 M86 124 q16 -8 34 -6 M70 160 q20 -8 40 -6" fill="none" stroke="#D99A5E" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-            </g>
-            <g class="kk-brauen" fill="#E2E4E8" stroke="#8A8F98" stroke-width="2.5">
-              <path class="kk-braue-l" d="M74 124 q12 -14 34 -6 q-4 8 -12 6 q-10 -4 -22 0 Z"/>
-              <path class="kk-braue-r" d="M166 124 q-12 -14 -34 -6 q4 8 12 6 q10 -4 22 0 Z"/>
-            </g>
-            <g class="kk-augen">
-              <g class="kk-auge" data-x="96" data-y="152" transform="translate(96 152)"><ellipse rx="17" ry="20" fill="#fff" stroke="#2A1B4D" stroke-width="3"/><ellipse class="kk-pupille" cx="3" cy="3" rx="8" ry="10" fill="#2A1B4D"/><circle cx="0" cy="-2" r="3.2" fill="#fff"/></g>
-              <g class="kk-auge" data-x="144" data-y="152" transform="translate(144 152)"><ellipse rx="17" ry="20" fill="#fff" stroke="#2A1B4D" stroke-width="3"/><ellipse class="kk-pupille" cx="-3" cy="3" rx="8" ry="10" fill="#2A1B4D"/><circle cx="-6" cy="-2" r="3.2" fill="#fff"/></g>
-            </g>
-            <g class="kk-brille" fill="none" stroke="#6B7280" stroke-width="3.5">
-              <circle cx="96" cy="152" r="24"/><circle cx="144" cy="152" r="24"/><path d="M120 150 q0 -6 0 0"/><path d="M118 148 q2 -5 4 0" stroke-width="4"/>
-              <path d="M72 148 l-12 -4 M168 148 l12 -4"/>
-              <path d="M84 138 q6 -6 12 -6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-            </g>
-            <g class="kk-bart" fill="#E9EBEF" stroke="#8A8F98" stroke-width="3" stroke-linejoin="round">
-              <path d="M70 196 C66 218 80 232 92 234 C94 248 108 256 120 252 C132 256 146 248 148 234 C160 232 174 218 170 196 C150 210 90 210 70 196 Z"/>
-            </g>
-            <g class="kk-mund" transform="translate(120 198)">
-              <ellipse class="kk-mund-innen" rx="17" ry="4" fill="#3B1A0A" stroke="#5A3215" stroke-width="2.5"/>
-              <ellipse class="kk-zunge" cx="0" cy="3" rx="9" ry="3" fill="#FF7AA8"/>
-            </g>
-            <g class="kk-schnurrbart" fill="#E9EBEF" stroke="#8A8F98" stroke-width="3" stroke-linejoin="round">
-              <path d="M120 186 C110 178 92 178 84 188 C80 194 86 200 92 196 C100 190 110 192 120 194 C130 192 140 190 148 196 C154 200 160 194 156 188 C148 178 130 178 120 186 Z"/>
-            </g>
+            <image class="kk-bild" data-href="themen/einhorn/figuren/kakapups.webp" width="240" height="300"/>
+            <svg class="kk-mund" x="100" y="174" width="40" height="42" viewBox="0 0 40 42"><image class="kk-mund-innen" data-stufen="7" data-h="46" data-p="2" data-href="themen/einhorn/figuren/kakapups-mund.webp" width="40" height="322" preserveAspectRatio="none" visibility="hidden"/></svg>
+            <svg class="kk-augen" x="74" y="124" width="92" height="26" viewBox="0 0 92 26"><image class="kk-lid" data-stufen="2" data-h="30" data-p="2" data-href="themen/einhorn/figuren/kakapups-lider.webp" width="92" height="60" preserveAspectRatio="none" visibility="hidden"/></svg>
           </g>
           <g class="kk-mini">
             <path d="M206 286 c-14 0 -18 -8 -12 -14 c-6 -6 0 -14 8 -14 c0 -8 8 -12 12 -18 c6 6 10 12 8 18 c8 0 12 8 6 14 c6 6 2 14 -12 14 Z" fill="url(#kk-braun)" stroke="#5A3215" stroke-width="3" stroke-linejoin="round"/>
@@ -900,85 +885,36 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
           </g>
         </svg>
         <svg viewBox="0 0 240 300" class="kk" data-figur="rudi" hidden>
-          <g class="kk-koerper">
-            <path d="M196 290 C226 280 232 250 214 236" fill="none" stroke="#F4A6B8" stroke-width="7" stroke-linecap="round"/>
-            <path d="M62 300 C64 256 86 230 120 228 C154 230 176 256 178 300 Z" fill="#9CA3AF" stroke="#4B5563" stroke-width="4"/>
-            <path d="M92 300 C94 270 104 252 120 250 C136 252 146 270 148 300 Z" fill="#D1D5DB"/>
-            <g transform="translate(150 252) rotate(-12)"><rect width="34" height="40" rx="3" fill="#FFFBEA" stroke="#4B5563" stroke-width="3"/><path d="M6 10h20M6 18h22M6 26h14" stroke="#9CA3AF" stroke-width="2.5"/></g>
-          </g>
           <g class="kk-kopf">
-            <g fill="#9CA3AF" stroke="#4B5563" stroke-width="4"><circle cx="66" cy="104" r="34"/><circle cx="174" cy="104" r="34"/></g>
-            <circle cx="66" cy="104" r="20" fill="#F9C5D1"/><circle cx="174" cy="104" r="20" fill="#F9C5D1"/>
-            <path d="M120 96 C162 96 184 128 180 160 C176 196 146 222 120 222 C94 222 64 196 60 160 C56 128 78 96 120 96 Z" fill="#B4BAC4" stroke="#4B5563" stroke-width="4"/>
-            <path d="M120 150 C142 150 156 170 156 186 C156 206 138 216 120 216 C102 216 84 206 84 186 C84 170 98 150 120 150 Z" fill="#D1D5DB"/>
-            <g class="kk-brauen" fill="none" stroke="#4B5563" stroke-width="4" stroke-linecap="round"><path d="M82 126 q14 -10 28 2"/><path d="M158 126 q-14 -10 -28 2"/></g>
-            <g class="kk-auge" data-x="98" data-y="146" transform="translate(98 146)"><ellipse rx="14" ry="16" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="2" cy="2" r="7" fill="#1F2937"/><circle cx="-1" cy="-2" r="2.5" fill="#fff"/></g>
-            <g class="kk-auge" data-x="142" data-y="146" transform="translate(142 146)"><ellipse rx="14" ry="16" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="-2" cy="2" r="7" fill="#1F2937"/><circle cx="-5" cy="-2" r="2.5" fill="#fff"/></g>
-            <g stroke="#4B5563" stroke-width="2.5" stroke-linecap="round"><path d="M96 176 l-34 -6 M96 182 l-36 4 M144 176 l34 -6 M144 182 l36 4"/></g>
-            <ellipse cx="120" cy="172" rx="11" ry="8" fill="#F472B6" stroke="#9D174D" stroke-width="2.5"/>
-            <g class="kk-mund" transform="translate(120 196)"><ellipse class="kk-mund-innen" rx="14" ry="4" fill="#4A1D2A" stroke="#4B5563" stroke-width="2.5"/><ellipse class="kk-zunge" cx="0" cy="3" rx="7" ry="3" fill="#FB7185"/></g>
-            <g fill="#fff" stroke="#4B5563" stroke-width="2"><rect x="112" y="188" width="8" height="10" rx="2"/><rect x="120" y="188" width="8" height="10" rx="2"/></g>
+            <image class="kk-bild" data-href="themen/einhorn/figuren/rudi.webp" width="240" height="300"/>
+            <svg class="kk-mund" x="80" y="214" width="80" height="44" viewBox="0 0 80 44"><image class="kk-mund-innen" data-stufen="7" data-h="48" data-p="2" data-href="themen/einhorn/figuren/rudi-mund.webp" width="80" height="336" preserveAspectRatio="none" visibility="hidden"/></svg>
+            <svg class="kk-augen" x="70" y="150" width="100" height="32" viewBox="0 0 100 32"><image class="kk-lid" data-stufen="2" data-h="36" data-p="2" data-href="themen/einhorn/figuren/rudi-lider.webp" width="100" height="72" preserveAspectRatio="none" visibility="hidden"/></svg>
           </g>
           <g class="kk-extra" font-family="var(--font-display),sans-serif" font-weight="800" fill="#7C3AED" stroke="#fff" stroke-width="2" paint-order="stroke">
             <text x="44" y="64" font-size="34">?</text><text x="112" y="44" font-size="44">?</text><text x="182" y="62" font-size="30">?</text>
           </g>
         </svg>
         <svg viewBox="0 0 240 300" class="kk" data-figur="alfonso" hidden>
-          <g class="kk-koerper">
-            <ellipse cx="120" cy="272" rx="44" ry="34" fill="#C2410C" stroke="#7C2D12" stroke-width="4"/>
-            <g stroke="#7C2D12" stroke-width="6" stroke-linecap="round" fill="none"><path d="M80 262 q-26 -6 -34 -26"/><path d="M160 262 q26 -6 34 -26"/><path d="M82 286 q-24 6 -36 0"/><path d="M158 286 q24 6 36 0"/></g>
-            <ellipse cx="120" cy="268" rx="20" ry="14" fill="#FB923C" opacity=".6"/>
-          </g>
           <g class="kk-kopf">
-            <g class="kk-fuehler kk-extra-dauer" fill="none" stroke="#7C2D12" stroke-width="5" stroke-linecap="round">
-              <path class="kk-fl" d="M100 104 C92 72 70 62 60 44"/><path class="kk-fr" d="M140 104 C148 72 170 62 180 44"/>
-            </g>
-            <circle cx="60" cy="44" r="10" fill="#F43F5E" stroke="#7C2D12" stroke-width="3"/><circle cx="180" cy="44" r="10" fill="#F43F5E" stroke="#7C2D12" stroke-width="3"/>
-            <circle cx="120" cy="164" r="70" fill="#EA580C" stroke="#7C2D12" stroke-width="4"/>
-            <ellipse cx="96" cy="130" rx="22" ry="12" fill="#FDBA74" opacity=".55"/>
-            <g class="kk-brauen" fill="none" stroke="#7C2D12" stroke-width="4" stroke-linecap="round"><path d="M76 118 q14 -14 30 -4"/><path d="M164 118 q-14 -14 -30 -4"/></g>
-            <g class="kk-auge" data-x="96" data-y="148" transform="translate(96 148)"><ellipse rx="20" ry="23" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="5" cy="4" r="10" fill="#1F2937"/><circle cx="1" cy="-1" r="3.5" fill="#fff"/></g>
-            <g class="kk-auge" data-x="144" data-y="148" transform="translate(144 148)"><ellipse rx="20" ry="23" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="-7" cy="6" r="10" fill="#1F2937"/><circle cx="-11" cy="1" r="3.5" fill="#fff"/></g>
-            <circle cx="76" cy="186" r="11" fill="#FB7185" opacity=".6"/><circle cx="164" cy="186" r="11" fill="#FB7185" opacity=".6"/>
-            <g class="kk-mund" transform="translate(120 196)"><ellipse class="kk-mund-innen" rx="26" ry="5" fill="#4A1D2A" stroke="#7C2D12" stroke-width="3"/><ellipse class="kk-zunge" cx="0" cy="3" rx="12" ry="3" fill="#FB7185"/></g>
-            <path d="M92 190 q28 18 56 0" fill="none" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
+            <image class="kk-bild" data-href="themen/einhorn/figuren/alfonso.webp" width="240" height="300"/>
+            <svg class="kk-mund" x="66" y="188" width="108" height="64" viewBox="0 0 108 64"><image class="kk-mund-innen" data-stufen="7" data-h="68" data-p="2" data-href="themen/einhorn/figuren/alfonso-mund.webp" width="108" height="476" preserveAspectRatio="none" visibility="hidden"/></svg>
+            <svg class="kk-augen" x="68" y="146" width="106" height="30" viewBox="0 0 106 30"><image class="kk-lid" data-stufen="2" data-h="34" data-p="2" data-href="themen/einhorn/figuren/alfonso-lider.webp" width="106" height="68" preserveAspectRatio="none" visibility="hidden"/></svg>
           </g>
           <g class="kk-extra" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"><path d="M30 120 l-14 -8 M26 140 h-16 M30 160 l-14 8"/><path d="M210 120 l14 -8 M214 140 h16 M210 160 l14 8"/></g>
         </svg>
         <svg viewBox="0 0 240 300" class="kk" data-figur="bruno" hidden>
-          <g class="kk-koerper">
-            <path d="M44 300 C46 246 76 220 120 218 C164 220 194 246 196 300 Z" fill="#8B5E3C" stroke="#4A2E1A" stroke-width="4"/>
-            <ellipse cx="120" cy="282" rx="44" ry="34" fill="#C89B6D"/>
-          </g>
           <g class="kk-kopf">
-            <g fill="#8B5E3C" stroke="#4A2E1A" stroke-width="4"><circle cx="58" cy="92" r="28"/><circle cx="182" cy="92" r="28"/></g>
-            <circle cx="58" cy="92" r="14" fill="#C89B6D"/><circle cx="182" cy="92" r="14" fill="#C89B6D"/>
-            <ellipse cx="120" cy="150" rx="82" ry="74" fill="#9A6A44" stroke="#4A2E1A" stroke-width="4"/>
-            <ellipse cx="120" cy="190" rx="44" ry="34" fill="#D9B48A" stroke="#4A2E1A" stroke-width="3"/>
-            <g class="kk-brauen" fill="#4A2E1A"><path d="M72 120 l36 10 l-2 7 l-36 -8 Z"/><path d="M168 120 l-36 10 l2 7 l36 -8 Z"/></g>
-            <g class="kk-auge" data-x="94" data-y="146" transform="translate(94 146)"><ellipse rx="13" ry="13" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="1" cy="3" r="7" fill="#1F2937"/><path d="M-14 -4 h28 v-12 h-28 Z" fill="#9A6A44"/><path d="M-14 -4 h28" stroke="#4A2E1A" stroke-width="3"/></g>
-            <g class="kk-auge" data-x="146" data-y="146" transform="translate(146 146)"><ellipse rx="13" ry="13" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="-1" cy="3" r="7" fill="#1F2937"/><path d="M-14 -4 h28 v-12 h-28 Z" fill="#9A6A44"/><path d="M-14 -4 h28" stroke="#4A2E1A" stroke-width="3"/></g>
-            <ellipse cx="120" cy="174" rx="16" ry="11" fill="#1F2937"/><ellipse cx="114" cy="170" rx="5" ry="3" fill="#fff" opacity=".6"/>
-            <g class="kk-mund" transform="translate(120 204)"><ellipse class="kk-mund-innen" rx="18" ry="4" fill="#3B1A0A" stroke="#4A2E1A" stroke-width="3"/><ellipse class="kk-zunge" cx="0" cy="3" rx="9" ry="3" fill="#FB7185"/></g>
+            <image class="kk-bild" data-href="themen/einhorn/figuren/bruno.webp" width="240" height="300"/>
+            <svg class="kk-mund" x="76" y="172" width="88" height="54" viewBox="0 0 88 54"><image class="kk-mund-innen" data-stufen="7" data-h="58" data-p="2" data-href="themen/einhorn/figuren/bruno-mund.webp" width="88" height="406" preserveAspectRatio="none" visibility="hidden"/></svg>
+            <svg class="kk-augen" x="72" y="116" width="96" height="30" viewBox="0 0 96 30"><image class="kk-lid" data-stufen="2" data-h="34" data-p="2" data-href="themen/einhorn/figuren/bruno-lider.webp" width="96" height="68" preserveAspectRatio="none" visibility="hidden"/></svg>
           </g>
           <g class="kk-extra" fill="none" stroke="#4A2E1A" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M190 190 q10 -6 0 -12 q-10 -6 0 -12"/><path d="M206 196 q12 -8 0 -16 q-12 -8 0 -16"/><path d="M50 190 q-10 -6 0 -12 q10 -6 0 -12"/></g>
         </svg>
         <svg viewBox="0 0 240 300" class="kk" data-figur="charly" hidden>
-          <g class="kk-koerper">
-            <path d="M48 300 C50 252 78 226 120 224 C162 226 190 252 192 300 Z" fill="#3B82F6" stroke="#1E3A8A" stroke-width="4"/>
-            <g fill="#FACC15"><circle cx="86" cy="270" r="9"/><circle cx="154" cy="262" r="9"/><circle cx="120" cy="290" r="9"/></g>
-            <path d="M96 228 l24 14 l24 -14 v26 l-24 -12 l-24 12 Z" fill="#E11D48" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
-          </g>
           <g class="kk-kopf">
-            <g fill="#22C55E" stroke="#14532D" stroke-width="3"><circle cx="54" cy="132" r="22"/><circle cx="46" cy="160" r="20"/><circle cx="58" cy="106" r="18"/><circle cx="186" cy="132" r="22"/><circle cx="194" cy="160" r="20"/><circle cx="182" cy="106" r="18"/></g>
-            <ellipse cx="120" cy="152" rx="66" ry="70" fill="#FFF7ED" stroke="#7C2D12" stroke-width="4"/>
-            <g transform="translate(120 96)"><path d="M-62 4 C-56 -14 56 -14 62 4 C40 -2 -40 -2 -62 4 Z" fill="#111827"/><rect x="-50" y="-8" width="40" height="22" rx="10" fill="#111827"/><rect x="10" y="-8" width="40" height="22" rx="10" fill="#111827"/><path d="M-40 -2 l10 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
-            <g class="kk-brauen" fill="none" stroke="#7C2D12" stroke-width="4" stroke-linecap="round"><path d="M80 126 q14 -6 28 0"/><path d="M132 126 q14 -6 28 0"/></g>
-            <g class="kk-auge" data-x="96" data-y="146" transform="translate(96 146)"><ellipse rx="13" ry="14" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="2" cy="3" r="6.5" fill="#1F2937"/><path d="M-14 -3 h28 v-12 h-28 Z" fill="#FFF7ED"/><path d="M-14 -3 h28" stroke="#7C2D12" stroke-width="3"/></g>
-            <g class="kk-auge" data-x="144" data-y="146" transform="translate(144 146)"><ellipse rx="13" ry="14" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="-2" cy="3" r="6.5" fill="#1F2937"/><path d="M-14 -3 h28 v-12 h-28 Z" fill="#FFF7ED"/><path d="M-14 -3 h28" stroke="#7C2D12" stroke-width="3"/></g>
-            <path d="M80 190 C96 214 144 214 160 190" fill="#FCA5A5" stroke="#B91C1C" stroke-width="3" opacity=".7"/>
-            <g class="kk-mund" transform="translate(120 200)"><ellipse class="kk-mund-innen" rx="22" ry="5" fill="#7F1D1D" stroke="#B91C1C" stroke-width="3"/><ellipse class="kk-zunge" cx="0" cy="3" rx="10" ry="3" fill="#FB7185"/></g>
-            <circle cx="120" cy="172" r="15" fill="#EF4444" stroke="#991B1B" stroke-width="3"/><circle cx="115" cy="167" r="4" fill="#fff" opacity=".8"/>
+            <image class="kk-bild" data-href="themen/einhorn/figuren/charly.webp" width="240" height="300"/>
+            <svg class="kk-mund" x="86" y="154" width="68" height="40" viewBox="0 0 68 40"><image class="kk-mund-innen" data-stufen="7" data-h="44" data-p="2" data-href="themen/einhorn/figuren/charly-mund.webp" width="68" height="308" preserveAspectRatio="none" visibility="hidden"/></svg>
+            <svg class="kk-augen" x="72" y="110" width="96" height="32" viewBox="0 0 96 32"><image class="kk-lid" data-stufen="2" data-h="36" data-p="2" data-href="themen/einhorn/figuren/charly-lider.webp" width="96" height="72" preserveAspectRatio="none" visibility="hidden"/></svg>
           </g>
           <g class="kk-extra">
             <g transform="translate(176 56) rotate(20)"><path d="M0 0 l34 -14 v28 Z" fill="#FACC15" stroke="#854D0E" stroke-width="3" stroke-linejoin="round"/><circle cx="-8" cy="0" r="12" fill="#EF4444" stroke="#991B1B" stroke-width="3"/></g>
@@ -986,21 +922,10 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
           </g>
         </svg>
         <svg viewBox="0 0 240 300" class="kk" data-figur="dagobert" hidden>
-          <g class="kk-koerper">
-            <path d="M46 300 C48 250 78 224 120 222 C162 224 192 250 194 300 Z" fill="#6B7280" stroke="#1F2937" stroke-width="4"/>
-            <ellipse cx="120" cy="284" rx="40" ry="30" fill="#E5E7EB"/>
-          </g>
           <g class="kk-kopf">
-            <g fill="#6B7280" stroke="#1F2937" stroke-width="4"><circle cx="64" cy="98" r="20"/><circle cx="176" cy="98" r="20"/></g>
-            <path d="M120 82 C170 82 196 120 192 156 C188 196 152 226 120 226 C88 226 52 196 48 156 C44 120 70 82 120 82 Z" fill="#9CA3AF" stroke="#1F2937" stroke-width="4"/>
-            <path d="M120 84 C134 84 142 120 140 150 L138 200 C134 212 106 212 102 200 L100 150 C98 120 106 84 120 84 Z" fill="#F9FAFB"/>
-            <path d="M84 96 C70 120 72 150 88 176 L104 168 C100 140 100 116 104 94 Z" fill="#111827"/><path d="M156 96 C170 120 168 150 152 176 L136 168 C140 140 140 116 136 94 Z" fill="#111827"/>
-            <ellipse cx="146" cy="84" rx="14" ry="9" fill="#F9A8D4" stroke="#BE185D" stroke-width="2.5" class="kk-beule"/>
-            <g class="kk-brauen" fill="none" stroke="#F9FAFB" stroke-width="4" stroke-linecap="round"><path d="M80 122 q12 -10 24 -2"/><path d="M160 120 q-12 -6 -24 4"/></g>
-            <g class="kk-auge" data-x="98" data-y="146" transform="translate(98 146)"><ellipse rx="14" ry="16" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="6" cy="4" r="7" fill="#1F2937"/><circle cx="4" cy="1" r="2.5" fill="#fff"/></g>
-            <g class="kk-auge" data-x="142" data-y="146" transform="translate(142 146)"><ellipse rx="14" ry="16" fill="#fff" stroke="#1F2937" stroke-width="3"/><circle cx="-6" cy="4" r="7" fill="#1F2937"/><circle cx="-8" cy="1" r="2.5" fill="#fff"/></g>
-            <ellipse cx="120" cy="180" rx="13" ry="9" fill="#1F2937"/><ellipse cx="115" cy="177" rx="4" ry="2.5" fill="#fff" opacity=".6"/>
-            <g class="kk-mund" transform="translate(120 202)"><ellipse class="kk-mund-innen" rx="16" ry="4" fill="#4A1D2A" stroke="#1F2937" stroke-width="2.5"/><ellipse class="kk-zunge" cx="6" cy="6" rx="8" ry="5" fill="#FB7185" stroke="#BE185D" stroke-width="2"/></g>
+            <image class="kk-bild" data-href="themen/einhorn/figuren/dagobert.webp" width="240" height="300"/>
+            <svg class="kk-mund" x="82" y="156" width="76" height="52" viewBox="0 0 76 52"><image class="kk-mund-innen" data-stufen="7" data-h="56" data-p="2" data-href="themen/einhorn/figuren/dagobert-mund.webp" width="76" height="392" preserveAspectRatio="none" visibility="hidden"/></svg>
+            <svg class="kk-augen" x="58" y="88" width="124" height="42" viewBox="0 0 124 42"><image class="kk-lid" data-stufen="2" data-h="46" data-p="2" data-href="themen/einhorn/figuren/dagobert-lider.webp" width="124" height="92" preserveAspectRatio="none" visibility="hidden"/></svg>
           </g>
           <g class="kk-extra" fill="#FACC15" stroke="#A16207" stroke-width="2">
             <path d="M80 50 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1 Z"/><path d="M150 30 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1 Z"/><path d="M190 64 l3 7 8 1 -6 5 2 8 -7 -5 -7 5 2 -8 -6 -5 8 -1 Z"/>
@@ -1219,7 +1144,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
       <video id="foto-video" playsinline muted autoplay></video>
       <img class="vorschau" id="foto-bild" alt="Gruppenfoto" hidden>
       <div class="rahmen-vorschau" id="foto-rahmen" aria-hidden="true"></div>
-      <p class="hinweis" id="foto-hinweis">Alle ins Bild, Hörner hoch!</p>
+      <p class="hinweis" id="foto-hinweis">Alle ins Bild!</p>
     </div>
     <div class="leiste" id="foto-leiste-1">
       <button type="button" class="btn ghost" id="foto-zu">Schließen</button>
@@ -1254,6 +1179,7 @@ var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;
 var SPIEL=TOUR.spiel||{}, HAUPT=(TOUR.figuren||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]||{};
 /* Figur im Spiegel kommt aus dem Thema (UNICORN-250): Hauptfigur mit „modell“ (3D) oder nur mit „bild“ */
 var HAUPT_ROLLE=HAUPT.id||((TOUR.stimmen||{}).live||{}).rolle||'', figurBild=false;
+(function landschaftLaden(){ var l=document.getElementById('landschaft'); if(!l || !TOUR.landschaft) return; document.getElementById('himmel').classList.add('gemalt'); l.style.setProperty('--land','url("'+TOUR.landschaft.bild+'")'); if(TOUR.landschaft.x) l.style.setProperty('--land-x', TOUR.landschaft.x); })();   // gemalter Hintergrund (UNICORN-456)
 (function figurLaden(){
   var el=document.getElementById('funkel3d'); if(!el) return;
   if(HAUPT.modell){
@@ -2114,26 +2040,25 @@ function kakaSatz(){                     // Aufgabe zum aktuellen Schritt, passe
   if(t) t.fig=fig; return t;
 }
 function kakaMund(fn){ kakaPegel=fn; }
-function kakaAnimieren(){                // Mund, Brauen, Blinzeln, Wackeln
+function kakaAnimieren(){                // Mund, Blinzeln, Wackeln
   if(kakaLaeuft) return; kakaLaeuft=true; var meinGen=++kakaAnimGen;
   var el=$('kaka'), sv=el.querySelector('svg.kk:not([hidden])') || el.querySelector('svg.kk'),
-      mund=sv.querySelector('.kk-mund-innen'), zunge=sv.querySelector('.kk-zunge'), kopf=sv.querySelector('.kk-kopf'),
-      brauen=sv.querySelector('.kk-brauen'), augen=sv.querySelectorAll('.kk-auge'), m=0, blinzelnAb=0, naechstes=performance.now()+1800,
-      ry0=+(mund.getAttribute('data-ry')||mund.getAttribute('ry')); mund.setAttribute('data-ry', ry0);
+      mund=sv.querySelector('.kk-mund-innen'), lid=sv.querySelector('.kk-lid'), kopf=sv.querySelector('.kk-kopf'), m=0, blinzelnAb=0, naechstes=performance.now()+1800;
+  kkLaden(sv);
   (function bild(t){
     if(meinGen!==kakaAnimGen) return;
     if(!el.classList.contains('da')){ kakaLaeuft=false; return; }
     var p=0; if(kakaPegel){ try{ p=Math.max(0,Math.min(1,kakaPegel()||0)); }catch(e){} }
-    m+=(p-m)*(p>m?.6:.3);
-    mund.setAttribute('ry', (ry0+m*13).toFixed(1)); zunge.setAttribute('cy', (3+m*6).toFixed(1));
-    brauen.setAttribute('transform','translate(0 '+(-m*5).toFixed(1)+')');
+    m+=(p-m)*(p>m?.6:.3); kkStufe(mund, Math.round(m*7.3));
     if(t>naechstes){ blinzelnAb=t; naechstes=t+2000+Math.random()*3000; }
-    var b=t-blinzelnAb<150 ? Math.sin((t-blinzelnAb)/150*Math.PI) : 0;
-    augen.forEach(function(a){ a.setAttribute('transform','translate('+a.getAttribute('data-x')+' '+a.getAttribute('data-y')+') scale(1 '+(1-b*.9).toFixed(2)+')'); });
-    if(!el.classList.contains('pupst')) kopf.style.transform='rotate('+(Math.sin(t/380)*3+m*2).toFixed(2)+'deg)';
+    var b=t-blinzelnAb; kkStufe(lid, b<50 ? 1 : b<140 ? 2 : b<190 ? 1 : 0);
+    if(!el.classList.contains('pupst')) kopf.style.transform='rotate('+(Math.sin(t/380)*2.4+m*2).toFixed(2)+'deg)';
     requestAnimationFrame(bild);
   })(performance.now());
 }
+// Gemalte Erzähler (UNICORN-456): Bilder erst holen, wenn die Figur dran ist; Mund und Lider sind Streifen, gezeigt wird immer eine Stufe (0: das Grundbild)
+function kkLaden(wo){ [].forEach.call(wo.querySelectorAll('image[data-href]'), function(i){ i.setAttribute('href', i.getAttribute('data-href')); i.removeAttribute('data-href'); }); }
+function kkStufe(i, k){ k=Math.max(0, Math.min(+i.getAttribute('data-stufen'), k)); if(i._k===k) return; i._k=k; if(k) i.setAttribute('y', (-(k-1)*i.getAttribute('data-h')-i.getAttribute('data-p')).toFixed(2)); i.setAttribute('visibility', k ? 'visible' : 'hidden'); }
 function pupsSynth(){                    // Notfall-Pups, falls die Geräusch-Datei fehlt
   try{ if(!actx) return; var t=actx.currentTime, o=actx.createOscillator(), l=actx.createOscillator(), lg=actx.createGain(), f=actx.createBiquadFilter(), g=actx.createGain();
     o.type='sawtooth'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(55,t+.6);
@@ -2558,11 +2483,11 @@ var FOTO_HINWEIS='';
 function fotoAuf(team){                 // team: Baustein „Team-Foto“ der Station, sonst das Gruppenfoto am Schluss
   if(!kannKamera()){ toast('Diese Ansicht hat keine Kamera. Die Seite auf dem Handy öffnen.'); return; }
   fotoTeam=(team && team.pic) ? team : null; tfNeu='';
-  if(!FOTO_HINWEIS) FOTO_HINWEIS=$('foto-hinweis').textContent;
+  if(!FOTO_HINWEIS) FOTO_HINWEIS=SPIEL.fotoHinweis||$('foto-hinweis').textContent;   // je Schatzsuche ein eigener Zuruf, „Hörner hoch!“ nur beim Einhorn
   $('foto-hinweis').textContent=fotoTeam ? (fotoTeam.hinweis||'Alle ins Bild!') : FOTO_HINWEIS; $('foto-hinweis').hidden=false;
   $('foto-bild').alt=fotoTeam ? 'Team-Foto' : 'Gruppenfoto'; $('foto-teilen').hidden=!!fotoTeam; $('foto-nehmen').hidden=!fotoTeam;
   $('foto').hidden=false; $('foto-bild').hidden=true; $('foto-video').hidden=false; $('foto-leiste-1').hidden=false; $('foto-leiste-2').hidden=true; fotoBlob=null;
-  var bb=fotoBuehne(); $('foto-rahmen').innerHTML=fotoRahmenSVG(1000, Math.round(1000*bb.h/bb.w));
+  var bb=fotoBuehne(); $('foto-rahmen').innerHTML=fotoRahmenSVG(1000, Math.round(1000*bb.h/bb.w)); fotoEinbetten($('foto-rahmen').innerHTML);
   $('foto-video').classList.toggle('spiegeln', fotoSeite==='user');
   fotoKamera();
 }
@@ -2587,8 +2512,24 @@ function fotoKnips(){
   var cv=document.createElement('canvas'); cv.width=w; cv.height=h; var cx2=cv.getContext('2d');
   if(fotoSeite==='user'){ cx2.translate(w,0); cx2.scale(-1,1); }
   cx2.drawImage(v,sx,sy,w,h,0,0,w,h); cx2.setTransform(1,0,0,1,0,0);
-  var img=new Image(), svg=new Blob([fotoRahmenSVG(w,h,true)],{type:'image/svg+xml;charset=utf-8'}), url=URL.createObjectURL(svg);
+  fotoEinbetten(fotoRahmenSVG(w,h,true)).then(function(rahmen){ fotoRahmenDrauf(cv, cx2, w, h, rahmen); });
+}
+// Ein SVG, das als Bild gezeichnet wird, darf nichts nachladen: Gemalte Figuren und Hüte vorher als Daten hineinlegen (UNICORN-456)
+var fotoDaten={};
+function fotoEinbetten(svg){
+  var u={}; svg.replace(/href="([^"#][^"]*)"/g, function(m, x){ if(x.indexOf('data:')!==0) u[x]=1; return m; });
+  return Promise.all(Object.keys(u).map(function(x){
+    if(!fotoDaten[x]) fotoDaten[x]=fetch(x).then(function(r){ return r.blob(); }).then(function(b){ return new Promise(function(ja){ var l=new FileReader(); l.onload=function(){ ja(l.result); }; l.onerror=function(){ ja(''); }; l.readAsDataURL(b); }); })['catch'](function(){ delete fotoDaten[x]; return ''; });
+    return fotoDaten[x].then(function(d){ u[x]=d; });
+  })).then(function(){ return svg.replace(/href="([^"#][^"]*)"/g, function(m, x){ return u[x] ? 'href="'+u[x]+'"' : m; }); });
+}
+function fotoRahmenDrauf(cv, cx2, w, h, rahmen){
+  var img=new Image(), svg=new Blob([rahmen],{type:'image/svg+xml;charset=utf-8'}), url=URL.createObjectURL(svg);
   img.onload=function(){
+    try{ var pr=document.createElement('canvas'); pr.width=pr.height=8; pr.getContext('2d').drawImage(img,0,0,8,8); }catch(e){}   // Safari zeigt eingebettete Bilder erst beim zweiten Zeichnen
+    setTimeout(malen, rahmen.indexOf('href="data:')>=0 ? 350 : 0);
+  };
+  function malen(){
     cx2.drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
     var b=fotoBanner(w,h);                       // Schrift direkt auf die Leinwand, damit die Seitenschrift greift (im SVG-Bild lädt sie nicht)
     cx2.font='800 '+b.fs+'px "Baloo 2", "Trebuchet MS", sans-serif'; cx2.textAlign='center'; cx2.textBaseline='middle'; cx2.fillStyle=FOTO_TINTE;
@@ -3309,7 +3250,7 @@ function renderErz(){
   if(!ERZ_REIHE.length){ var ke=$('k-erz'); if(ke) ke.hidden=true; return; }   // Thema ohne Erzähler: die Hauptfigur liest selbst vor (UNICORN-251)
   if(!w.childNodes.length){
     w.innerHTML=ERZ_REIHE.map(function(f){ var sv=document.querySelector('#kaka svg[data-figur="'+f+'"]');
-      return '<div class="erz-k" role="button" tabindex="0" data-erz="'+f+'" aria-pressed="false"><span class="ava">'+(sv?sv.outerHTML.replace(' hidden=""','').replace(' hidden>','>').replace(/(id="|url\(#)kk-(braun|kittel|wolke)/g,'$1ava-$2'):'')+'</span><b>'+esc(ERZ[f].kurz)+'</b><small>'+esc(ERZ[f].was)+'</small><button type="button" class="erz-hoer" data-hoer="'+f+'">Anhören</button></div>'; }).join('');
+      return '<div class="erz-k" role="button" tabindex="0" data-erz="'+f+'" aria-pressed="false"><span class="ava">'+(sv?sv.outerHTML.replace(' hidden=""','').replace(' hidden>','>').replace(/(id="|url\(#)kk-(braun|wolke)/g,'$1ava-$2').replace(/ data-href=/g,' href=').replace(/<svg class="kk-(mund|augen)"[\s\S]*?<\/svg>/g,''):'')+'</span><b>'+esc(ERZ[f].kurz)+'</b><small>'+esc(ERZ[f].was)+'</small><button type="button" class="erz-hoer" data-hoer="'+f+'">Anhören</button></div>'; }).join('');
     $('erz-je').innerHTML=erzAufgaben().map(function(a){
       return '<li class="erz-zeile"><button type="button" class="erz-probe" data-probe="'+a.k+'" aria-label="'+esc(a.label)+' anhören"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg></button><span>'+esc(a.label)+'</span><select data-k="'+a.k+'" aria-label="Erzähler für '+esc(a.label)+'"><option value="">Wie oben</option>'+
         ERZ_REIHE.map(function(f){ return '<option value="'+f+'">'+esc(ERZ[f].kurz)+'</option>'; }).join('')+'</select></li>'; }).join('');

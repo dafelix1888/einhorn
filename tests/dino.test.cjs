@@ -37,10 +37,10 @@ const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.p
 const wahlPics=[].concat(...tour.stationen.map(s=>(s.optionen||[]).map(o=>o.id))), digiPics=[].concat(...tour.stationen.map(s=>[s.digital.pic, (s.digital.finden||{}).pic, ...(s.digital.steps||[]).map(x=>(x.tippen||{}).pic)])).filter(Boolean);
 ok(pics.length===9 && [...pics, ...wahlPics, ...digiPics, 'sand'].every(p=>new RegExp('\\b'+p+':(form|function)\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js, auch die Bilder zum Antippen, der Sand und die Bilder der Fassung „digital“');
 ok(wahlPics.join(',')==='zehen,winzig,riesig,flatter,rumms,fips,keiner' && digiPics.join(',')==='hecke,ei,nest', 'Bilder zum Antippen: drei Spuren, drei Verdächtige und „keiner“; „digital“: Hecke, Ei, Nest');
-// UNICORN-283: gemalte Bilder statt der gezeichneten Platzhalter. Gezeichnet bleiben nur „keiner“ und der Hut fürs Team-Foto.
+// UNICORN-283: gemalte Bilder statt der gezeichneten Platzhalter. Seit UNICORN-456 auch „keiner“ und der Hut fürs Team-Foto.
 const FOTOS=JSON.parse(bilder.match(/FOTOS=(\[[^\]]*\])/)[1].replace(/'/g,'"')), fotoDatei=n=>path.join(R,'app/themen/dino/bilder',n+'.webp');
 const gemalt=[...bilder.matchAll(/(?:foto|teil)\('([a-z]+)'/g)].map(m=>m[1]);
-ok(FOTOS.length===15 && FOTOS.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 15 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok(FOTOS.length===17 && FOTOS.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 17 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
 ok(gemalt.every(n=>FOTOS.includes(n)) && ['farnblatt','dinoei'].every(n=>bilder.includes("ORT+'"+n+".webp") && FOTOS.includes(n)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
 ok([...pics, ...wahlPics, ...digiPics].filter(p=>!['keiner','nest','warm','spuren','verdaechtige'].includes(p)).every(p=>new RegExp("\\b"+p+":form\\('[^']*', foto\\(").test(bilder)), 'Jedes Stationsbild ist ein gemaltes Bild');
 { const kat=JSON.parse(lies('app/themen/index.json')).themen.find(x=>x.id==='dino');

@@ -35,9 +35,9 @@ ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.eve
 const bilder=lies('app/themen/ritter/bilder.js');
 const pics=[].concat(...tour.stationen.map(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]));
 ok(pics.length===11 && pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');
-// UNICORN-286: gemalte Bilder statt der gezeichneten Platzhalter. Gezeichnet bleiben Zutaten, Blasen und Flamme zum Tippen und der Helm.
+// UNICORN-286: gemalte Bilder statt der gezeichneten Platzhalter. Gezeichnet bleiben Zutaten und Blasen zum Tippen.
 const FOTOS=JSON.parse(bilder.match(/FOTOS=(\[[^\]]*\])/)[1].replace(/'/g,'"')), fotoDatei=n=>path.join(R,'app/themen/ritter/bilder',n+'.webp');
-ok(FOTOS.length===20 && FOTOS.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 20 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok(FOTOS.length===23 && FOTOS.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 23 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
 ok([...bilder.matchAll(/(?:foto|teil|frei)\('([a-z]+)'/g)].map(m=>m[1]).every(n=>FOTOS.includes(n)) && ['dodostaunt','dodostrahlt','dodolacht'].every(n=>bilder.includes("'"+n+"'") && FOTOS.includes(n)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
 ok([...pics, 'buchzu', 'sternkruemel', 'mondkruemel', 'sonnenkruemel', 'schatz'].filter(p=>!['rezept','kessel'].includes(p)).every(p=>new RegExp("\\b"+p+":form\\('[^']*', foto\\(").test(bilder)) && tour.spiel.endeBild==='schatz', 'Jedes Stationsbild und der Schatz am Schluss sind gemalt');
 { const kat=katalog.themen.find(x=>x.id==='ritter');

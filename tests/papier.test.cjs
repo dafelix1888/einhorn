@@ -83,7 +83,8 @@ ok(papier.boegen.every(b=>bogenBlatt.every(x=>new RegExp('data-nr="'+b.nr+'"').t
 const swBogen=blaetter({ort:'a', sw:true}).filter(b=>b.teil==='boegen')[0].html;
 ok(!papier.boegen.some(b=>swBogen.includes('fill="'+b.farbe+'" stroke')) && /Malt vorher jeden Bogen/.test(swBogen) && !/Malt vorher jeden Bogen/.test(bogenBlatt[0].html), 'Schwarz-Weiß: Bögen blass zum Anmalen, mit Hinweis');
 const swKarten=blaetter({ort:'a', sw:true}).filter(b=>b.teil==='bildkarten').map(b=>b.html).join('');
-ok(/anmalen: blau/.test(swKarten) && !swKarten.includes(papier.farben['--blau']) && draussen.filter(b=>b.teil==='bildkarten').map(b=>b.html).join('').includes(papier.farben['--blau']), 'Schwarz-Weiß: Bildkarten blass, darunter „anmalen: …“');
+const farbKarten=draussen.filter(b=>b.teil==='bildkarten').map(b=>b.html).join('');   // gemalte Bilder (UNICORN-456): blass heißt halb durchsichtig
+ok(/anmalen: blau/.test(swKarten) && (swKarten.match(/<image (?!opacity="\.42")/g)||[]).length===0 && farbKarten.includes('erdbeere-blau.webp') && !/<image opacity/.test(farbKarten), 'Schwarz-Weiß: Bildkarten blass, darunter „anmalen: …“');
 const alles=draussen.map(b=>b.html).join(''), ids=[...alles.matchAll(/\sid="([\w-]+)"/g)].map(m=>m[1]);
 ok(new Set(ids).size===ids.length && [...alles.matchAll(/url\(#([\w-]+)\)/g)].every(m=>ids.includes(m[1])), 'Namen in den Bildern (Muster der Kuh, Schrift am Bogen) sind auf der Seite eindeutig');
 

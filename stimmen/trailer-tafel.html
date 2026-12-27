@@ -91,7 +91,7 @@ html[data-thema] .wegkarte{border-color:var(--akzent)}
   var g='', v='';
   // Hintergrund und Bild (bewegt sich im Schnitt)
   g+='<div class="grund"></div>';
-  if(art==='geschichte') g+=bogen('top:330px')+'<div class="gross" style="top:140px;font-size:84px">'+esc(t.titel)+'</div><img class="figur" style="left:110px;top:340px;width:500px" src="'+esc(D.figur)+'" alt="">';
+  if(art==='geschichte') g+=bogen('top:330px')+'<div class="gross" style="top:140px;font-size:84px">'+esc(t.titel)+'</div><img class="figur" style="left:110px;top:340px;width:500px'+(D.thema==='einhorn' ? ';-webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 99%);mask-image:linear-gradient(to bottom,#000 84%,transparent 99%)' : '')+'" src="'+esc(D.figur)+'" alt="">';
   if(art==='ziel') g+='<div class="pics" style="top:160px">'+bilder.slice(0,4).map(function(id){ return '<div data-bild="'+esc(id)+'">'+pic(id)+'</div>'; }).join('')+'</div>';
   if(art==='geraet') g+='<div class="geraet" id="schirm"></div>';
   if(art==='papier') g+='<img class="figur" style="left:220px;top:540px;width:280px" src="'+esc(D.figur)+'" alt="">';

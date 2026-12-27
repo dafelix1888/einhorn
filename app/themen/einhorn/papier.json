@@ -56,7 +56,7 @@
   "heimweg": "Gepunktet: der Heimweg",
   "nebenspur": "fuchs",
   "welt": "zauberwald",
-  "figur": {"datei": "themen/einhorn/figuren/funkel.svg", "b": 54, "h": 54, "wolke": true},
+  "figur": {"datei": "themen/einhorn/figuren/funkel.webp", "b": 54, "h": 54, "wolke": true},
   "stationen": {"5": {"geheim": true}}
  },
  "karten": [
@@ -211,8 +211,8 @@
   "titel": "Fridolins Bau",
   "unter": ["Hier ist alles grau.", "Malt jeden Streifen in einer anderen Farbe an!"],
   "ausschnitt": "0 62 200 126",
-  "bild": {"pic": "bau", "arg": [0, 7], "ersetzen": [["#B9B6C2", "#F2F1F5"], ["#A7A3B3", "#E6E4EC"], ["class=\"bau-teil\"", "class=\"bau-teil\" stroke=\"#5A5073\" stroke-width=\"0.9\""], ["fill=\"#8E8A99\"", "fill=\"#5A5073\""]]},
-  "davor": {"bild": {"pic": "fuchs"}, "x": 74, "y": 124, "b": 52}
+  "bild": {"pic": "bauausmalen"},
+  "davor": {"bild": {"datei": "themen/einhorn/figuren/fridolin.webp", "name": "Fridolin"}, "x": 73, "y": 122, "b": 54}
  },
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
@@ -244,5 +244,5 @@
   ],
   "blick": "Die Stationen auf einen Blick"
  },
- "selbst": {"hinweis": "Druckvorlagen für „Alles selbst machen“ (UNICORN-368): papier.html?teil=selbst druckt diese Blätter und dazu die Bögen von oben. Welches Ding sie ersetzen, steht in tour.json unter material.selbst.dinge („vorlage“).", "name": "Zum Selbermachen", "kurz": "Für „Alles selbst machen“: Hörner, Bögen, Sticker, Fridolin, Spuren und Wolke zum Ausdrucken.", "blaetter": [{"id": "hoerner", "name": "Hörner", "titel": "Funkels Hörner", "unter": ["Schneidet jedes Horn aus und klebt es vorn an einen Streifen Papier.", "Der Streifen wird zum Reif um den Kopf. Ein Blatt reicht für 6 Kinder."], "bilder": [{"pic": "horn"}], "spalten": 2, "zeilen": 3, "jeBlatt": 6}, {"id": "sticker", "name": "Sticker", "titel": "Bunte Sticker", "unter": ["Schneidet die Sticker aus. Ein Stück Klebeband hinten drauf, dann halten sie am Bau.", "Ein Blatt reicht für 20 Kinder."], "bilder": [{"pic": "sonne", "farbe": "--gelb"}, {"pic": "erdbeere", "farbe": "--rot"}, {"pic": "frosch", "farbe": "--gruen"}, {"pic": "horn"}, {"regenbogen": true}], "spalten": 4, "zeilen": 5, "jeBlatt": 20}, {"id": "fridolin", "name": "Fridolin zum Aufstellen", "titel": "Fridolin", "unter": ["Klebt das Blatt auf Pappe und schneidet Fridolin mit dem Streifen unten aus.", "Den Streifen nach hinten knicken, dann steht er in seinem Bau."], "bilder": [{"pic": "fuchs"}], "spalten": 1, "zeilen": 1, "knick": true}, {"id": "hufe", "name": "Hufe und Pfoten (für drinnen)", "titel": "Hufe und Pfoten", "unter": ["Für drinnen: Schneidet die Spuren auseinander und legt sie bis in die Küche.", "Zwei Blätter reichen für einen Flur."], "bilder": [{"pic": "hufe"}, {"pic": "hufe"}, {"pic": "hufe"}, {"pic": "pfote"}, {"pic": "hufe"}, {"pic": "pfote"}], "spalten": 2, "zeilen": 3}, {"id": "wolke", "name": "Schlafende Wolke", "titel": "Die schlafende Wolke", "unter": ["Wer mag: Schneidet die Wolke aus und legt sie an Station 6 zu den grünen Bögen.", "Dort schleichen alle leise an ihr vorbei."], "bilder": [{"karte": "wolke"}], "spalten": 1, "zeilen": 1}]}
+ "selbst": {"hinweis": "Druckvorlagen für „Alles selbst machen“ (UNICORN-368): papier.html?teil=selbst druckt diese Blätter und dazu die Bögen von oben. Welches Ding sie ersetzen, steht in tour.json unter material.selbst.dinge („vorlage“).", "name": "Zum Selbermachen", "kurz": "Für „Alles selbst machen“: Hörner, Bögen, Sticker, Fridolin, Spuren und Wolke zum Ausdrucken.", "blaetter": [{"id": "hoerner", "name": "Hörner", "titel": "Funkels Hörner", "unter": ["Schneidet jedes Horn aus und klebt es vorn an einen Streifen Papier.", "Der Streifen wird zum Reif um den Kopf. Ein Blatt reicht für 6 Kinder."], "bilder": [{"pic": "hornfrei"}], "spalten": 2, "zeilen": 3, "jeBlatt": 6}, {"id": "sticker", "name": "Sticker", "titel": "Bunte Sticker", "unter": ["Schneidet die Sticker aus. Ein Stück Klebeband hinten drauf, dann halten sie am Bau.", "Ein Blatt reicht für 20 Kinder."], "bilder": [{"pic": "sonne", "farbe": "--gelb"}, {"pic": "erdbeere", "farbe": "--rot"}, {"pic": "frosch", "farbe": "--gruen"}, {"pic": "horn"}, {"regenbogen": true}], "spalten": 4, "zeilen": 5, "jeBlatt": 20}, {"id": "fridolin", "name": "Fridolin zum Aufstellen", "titel": "Fridolin", "unter": ["Klebt das Blatt auf Pappe und schneidet Fridolin mit dem Streifen unten aus.", "Den Streifen nach hinten knicken, dann steht er in seinem Bau."], "bilder": [{"datei": "themen/einhorn/figuren/fridolin.webp", "name": "Fridolin"}], "spalten": 1, "zeilen": 1, "knick": true}, {"id": "hufe", "name": "Hufe und Pfoten (für drinnen)", "titel": "Hufe und Pfoten", "unter": ["Für drinnen: Schneidet die Spuren auseinander und legt sie bis in die Küche.", "Zwei Blätter reichen für einen Flur."], "bilder": [{"pic": "hufe"}, {"pic": "hufe"}, {"pic": "hufe"}, {"pic": "pfote"}, {"pic": "hufe"}, {"pic": "pfote"}], "spalten": 2, "zeilen": 3}, {"id": "wolke", "name": "Schlafende Wolke", "titel": "Die schlafende Wolke", "unter": ["Wer mag: Schneidet die Wolke aus und legt sie an Station 6 zu den grünen Bögen.", "Dort schleichen alle leise an ihr vorbei."], "bilder": [{"karte": "wolke"}], "spalten": 1, "zeilen": 1}]}
 }
