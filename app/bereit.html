@@ -190,7 +190,23 @@
     if(groessen[p]!=null) return Promise.resolve(groessen[p]);
     return fetch(paketUrl(p), {method:'HEAD'}).then(function(r){ return (groessen[p]=+(r.headers.get('content-length')||0)); }, function(){ return 0; });
   }
-  function spielDa(){ return window.caches ? caches.match('spiel.html', {ignoreSearch:true}).then(Boolean, function(){ return false; }) : Promise.resolve(false); }
+  // Spiel, Daten, Bilder und Figur dieser Schatzsuche (UNICORN-479): Der Service Worker legt beim Einrichten nur das Einhorn ab. Ohne diese Dateien startet
+  // zum Beispiel die Piraten-Schatzsuche unterwegs nicht, wenn das Spiel vorher nie offen war.
+  function spielDateien(){
+    var o='themen/'+thema+'/', h=(tour.figuren||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]||{};
+    var wege=Object.keys(tour.varianten||{}).map(function(v){ var b=tour.varianten[v].bild; return b && o+'spielart/'+b+'.svg'; });
+    return ['spiel.html', o+'tour.json', o+'bilder.js', h.bild, h.modell, (tour.landschaft||{}).bild].concat(wege, (window.THEMA_BILDER||{}).DATEIEN||[]).filter(function(u,i,l){ return u && l.indexOf(u)===i; });
+  }
+  function spielDa(){
+    if(!window.caches) return Promise.resolve(false);
+    return Promise.all(spielDateien().map(function(u){ return caches.match(u, {ignoreSearch:true}); })).then(function(l){ return l.every(Boolean); }, function(){ return false; });
+  }
+  function spielHolen(){   // bilder.js kennt die Liste der Bilder; alles in den Speicher des Service Workers legen
+    if(!window.caches) return Promise.resolve();
+    return new Promise(function(ok){ if(window.THEMA_BILDER) return ok(); var s=document.createElement('script'); s.src='themen/'+thema+'/bilder.js'; s.onload=s.onerror=ok; document.head.appendChild(s); })
+      .then(function(){ return caches.keys(); }).then(function(ks){ var n=ks.filter(function(k){ return k.indexOf('schnitzeljagd-')===0; }).pop(); return n ? caches.open(n) : null; })
+      .then(function(c){ return c && Promise.all(spielDateien().slice(1).map(function(u){ return fetch(u).then(function(r){ if(r.status===200) return c.put(u, r); }); })); });
+  }
   function summe(l){ return Promise.all(l.map(groesse)).then(function(g){ return g.reduce(function(s,x){ return s+x; }, 0); }); }
   function ohneNetzPruefen(){
     if(onLaedt) return;
@@ -246,7 +262,7 @@
           });
         }, Promise.resolve());
       });
-    }).then(swBereit).then(signaleHolen).then(function(){ onLaedt=false; ohneNetzPruefen(); }, function(){
+    }).then(swBereit).then(spielHolen).then(signaleHolen).then(function(){ onLaedt=false; ohneNetzPruefen(); }, function(){
       onLaedt=false; zustand.offline=false; details.on=ON.texte('abgebrochen'); zeichnen();
     });
   }

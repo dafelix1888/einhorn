@@ -65,7 +65,7 @@ var PIC={
 };
 // Ritter-Helm fürs Team-Foto (UNICORN-294): ohne Grund und ohne Visier, sitzt in der Kamera über den Köpfen, das Gesicht bleibt frei
 PIC.helm=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Ritter-Helm"><image href="'+ORT+'helm.webp" x="16" y="2" width="168" height="194"/></svg>'; };
-window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/ritter/landschaft.webp'])};
+window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/ritter/landschaft.webp', 'themen/ritter/figuren/dodo.webp', 'themen/ritter/figuren/dodo-mund.webp', 'themen/ritter/figuren/dodo-lider.webp'])};
 // Alle Bilder gleich beim Öffnen holen: So liegen sie für unterwegs ohne Internet bereit (der Service Worker hebt sie auf).
-if(typeof Image==='function') FOTOS.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=ORT+n+'.webp'; });
+if(typeof Image==='function') window.THEMA_BILDER.DATEIEN.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=n; });
 })();

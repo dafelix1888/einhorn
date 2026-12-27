@@ -46,6 +46,7 @@ def ganz(im,f,t):
     b0=cv2.resize(mund(im,f,0)[0],(x1-x0,y1-y0),interpolation=cv2.INTER_AREA); d=np.abs(rgba(b0)-neu).max(2); d=cv2.dilate((d>6).astype(np.uint8),np.ones((3,3)))[...,None]; d=cv2.GaussianBlur(d.astype(np.float32),(3,3),0)[...,None]
     r[y0:y1,x0:x1]=alt*(1-d)+neu*d; return r.clip(0,255).round().astype(np.uint8)
 def lid(im,f,n,halb):
+    dick=f.get('dick',1)   # Strichstärke der Lider: kleine Augen, dünner Strich
     r=im.astype(np.float32).copy(); K=4; h,w=r.shape[:2]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
     for (cx,cy,rx,ry) in f['augen']:
         y0,y1,x0,x1=cy-ry-26,cy+ry+26,cx-rx-26,cx+rx+26; T=r[y0:y1,x0:x1]; m=np.zeros(T.shape[:2],np.uint8); cv2.ellipse(m,(cx-x0,cy-y0),(rx+3,ry+4),0,0,360,255,-1)
@@ -60,7 +61,7 @@ def lid(im,f,n,halb):
         if halb: mm=mm*np.clip(lin-Y+1,0,1)[...,None]
         T[...,:3]=T[...,:3]*(1-mm)+fl*mm
         ov=np.zeros((T.shape[0]*K,T.shape[1]*K),np.uint8); P=[(x,float(((cy-y0)-ry*.12-ry*.22*(1-((x-(cx-x0))/(rx*.92))**2)) if halb else ((cy-y0)+ry*.02+ry*.30*(1-((x-(cx-x0))/(rx*.92))**2)))) for x in np.linspace(cx-x0-rx*.92,cx-x0+rx*.92,50)]
-        for i in range(49): dd=2.0+3.0*np.sin(np.pi*(i+.5)/49)**.6; cv2.line(ov,tuple(int(v*K*16) for v in P[i]),tuple(int(v*K*16) for v in P[i+1]),255,int(round(dd*K)),cv2.LINE_AA,4)
+        for i in range(49): dd=dick*(2.0+3.0*np.sin(np.pi*(i+.5)/49)**.6); cv2.line(ov,tuple(int(v*K*16) for v in P[i]),tuple(int(v*K*16) for v in P[i+1]),255,int(round(dd*K)),cv2.LINE_AA,4)
         al=cv2.resize(ov,(T.shape[1],T.shape[0]),interpolation=cv2.INTER_AREA).astype(np.float32)[...,None]/255*.95
         T[...,:3]=T[...,:3]*(1-al)+np.array((26,18,18) if dunkel else (62,32,24),np.float32)*al
     return r.clip(0,255).round().astype(np.uint8)

@@ -96,7 +96,8 @@
    "name": "Käpt’n Kringel",
    "rolle": "Hauptfigur",
    "text": "Der vergesslichste Pirat der sieben Meere. Spricht aus seinem Fernrohr.",
-   "bild": "themen/piraten/figuren/kringel.webp"
+   "bild": "themen/piraten/figuren/kringel.webp",
+   "modell": "themen/piraten/figuren/kringel.js"
   },
   {
    "id": "kniffel",

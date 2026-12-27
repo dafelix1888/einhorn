@@ -236,7 +236,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.goto(B+'impressum.html');
     await q.evaluate(([pl,v])=>{ localStorage.clear(); pl.variante=v; localStorage.setItem('sj.plan.piraten', JSON.stringify(pl)); }, [PLAN, variante]);
     await q.goto(B+'spiel.html?thema=piraten'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
-    const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||''}));
+    const s0=await q.evaluate(()=>({titel:document.title, fig:document.querySelector('#funkel3d canvas.figur-bild') ? document.querySelector('script[data-funkel3d]').src : ''}));
     const stationen=new Set(), worte=new Set(), bilderLeer=[]; let phase='', zuHause=false;
     for(let g=0; g<120; g++){
       const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase, i:s.idx, st:s.step}; }); phase=s.ph;
@@ -258,7 +258,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   }
   for(const [v,probe,name] of [['a',true,'Generalprobe draußen'],['a',false,'Tour draußen'],['c',false,'Tour drinnen']]){
     const r=await tour_(v, probe);
-    ok(r.s0.titel==='Kringels Fernrohr' && /kringel\.webp$/.test(r.s0.fig), name+': Fernrohr mit Namen und Figur von Kringel');
+    ok(r.s0.titel==='Kringels Fernrohr' && /kringel\.js$/.test(r.s0.fig), name+': Fernrohr mit Namen und Figur von Kringel');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');
     ok(!r.bilderLeer.length, name+': jede Station zeigt ein Bild'+(r.bilderLeer.length?' (fehlt: '+r.bilderLeer.join(', ')+')':''));

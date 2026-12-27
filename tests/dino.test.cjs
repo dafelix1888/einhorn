@@ -240,7 +240,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
     await q.goto(B+'spiel.html?thema=dino'+(probe?'&probe=1':'')+(variante==='c'?'&ort=drinnen':'')); await q.waitForSelector('#btn-main'); await q.waitForTimeout(800);
     const imGeraet=()=>q.evaluate(sp=>new Promise(f=>{ const rq=indexedDB.open(sp,1); rq.onsuccess=()=>{ try{ const g=rq.result.transaction('clips').objectStore('clips').getAllKeys(); g.onsuccess=()=>{ rq.result.close(); f(g.result.length); }; }catch(e){ f(0); } }; rq.onerror=()=>f(0); }), tour.speicher);
     let geladen=0; for(let n=0; n<30 && geladen<Object.keys(paket).length; n++){ geladen=await imGeraet(); if(geladen<Object.keys(paket).length) await q.waitForTimeout(400); }
-    const s0=await q.evaluate(()=>({titel:document.title, fig:(document.querySelector('#funkel3d .figur-bild')||{}).src||'', knopf:document.getElementById('btn-main').textContent.trim(), text:document.body.innerText}));
+    const s0=await q.evaluate(()=>({titel:document.title, fig:document.querySelector('#funkel3d canvas.figur-bild') ? document.querySelector('script[data-funkel3d]').src : '', knopf:document.getElementById('btn-main').textContent.trim(), text:document.body.innerText}));
     const stationen=new Set(), worte=new Set(), bilderLeer=[], texte=[]; let phase='', zuHause=false;
     for(let g=0; g<170; g++){
       const s=await q.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase, i:s.idx, st:s.step}; }); phase=s.ph;
@@ -267,7 +267,7 @@ ok(/Tablet \(in der Geschichte: Spiegel, Fernrohr, Lupe[,)]/.test(lies('CLAUDE.m
   const TOUREN=[['a',true,'','Generalprobe draußen, echt'],['c',false,'','Tour drinnen, echt'],['a',false,'digital','Tour draußen, digital']], gespielt=await Promise.all(TOUREN.map(([v,probe,mat])=>tour_(v, probe, mat)));
   for(const [k,[,,mat,name]] of TOUREN.entries()){
     const v=TOUREN[k][0], r=gespielt[k];
-    ok(r.s0.titel==='Knochenfelds Lupe' && /knochenfeld\.webp$/.test(r.s0.fig), name+': Lupe mit Namen und Figur der Professorin');
+    ok(r.s0.titel==='Knochenfelds Lupe' && /knochenfeld\.js$/.test(r.s0.fig), name+': Lupe mit Namen und Figur der Professorin');
     ok(r.s0.knopf==='Lupe aufwecken' && r.s0.text.includes('Die Lupe schläft'), name+': „Lupe aufwecken“ und „Die Lupe schläft“ ('+r.s0.knopf+')');
     ok(r.stationen.join(',')==='0,1,2,3,4,5,6', name+': alle 7 Stationen gespielt ('+r.stationen.join(',')+')');
     ok(r.zuHause, name+': bis „zu Hause“ (zuletzt '+r.phase+')');

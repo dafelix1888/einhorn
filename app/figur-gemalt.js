@@ -2,8 +2,10 @@
 // Gleiche Steuerung wie die 3D-Figur, darum auch derselbe Name (window.Funkel3D): start, sprich, hoeren, still, freude, zustand.
 // Eine Figur braucht drei Bilder: das Grundbild (Mund zu, Augen auf), einen Streifen mit Mundstufen (von fast zu bis weit auf) und einen
 // mit Lidstufen (halb, zu). „box“ sagt, wohin ein Ausschnitt im Grundbild gehört. So kostet das Sprechen fast keine Rechenzeit.
+// Lacht die Figur auf dem Grundbild mit offenem Mund (Kringel, Knochenfeld, UNICORN-479): „mund.lacht“ dazu. Dann beginnt der Streifen bei „zu“
+// und das Grundbild ist die weiteste Stufe. „mund.ruhe“ ist die Stufe, wenn sie schweigt (sonst 0).
 export function figur(teil) {
-  const F = { an: false, modus: 'still', pegel: null, freudeT: -9, laeuft: false, bilder: 0, letzterPegel: 0, stufe: 0 };
+  const F = { an: false, modus: 'still', pegel: null, freudeT: -9, laeuft: false, bilder: 0, letzterPegel: 0, stufe: 0 }, M = teil.mund, RUHE = M.ruhe || 0;
   const lade = (u) => new Promise((ok, nein) => { const b = new Image(); b.decoding = 'async'; b.onload = () => ok(b); b.onerror = nein; b.src = u; });
 
   function start(el) {
@@ -26,7 +28,7 @@ export function figur(teil) {
     function male(m, a) {                  // nur neu malen, wenn sich etwas geändert hat
       const s = m + '/' + a + '/' + breite; if (s === gemalt) return; gemalt = s;
       f.clearRect(0, 0, B, H); f.drawImage(grund, 0, 0);
-      if (m) setze(mund, teil.mund.box, m - 1);
+      const zeile = M.lacht ? m : m - 1; if (zeile >= 0 && zeile < M.stufen) setze(mund, M.box, zeile);
       if (a) setze(lider, teil.lider.box, a - 1);
       l.imageSmoothingQuality = 'high'; l.clearRect(0, 0, leinwand.width, leinwand.height); l.drawImage(flaeche, 0, 0, leinwand.width, leinwand.height);
     }
@@ -39,7 +41,7 @@ export function figur(teil) {
     if (window.IntersectionObserver) new IntersectionObserver((e) => { sichtbar = e[0].isIntersecting; if (sichtbar) an(); }).observe(el);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) an(); });
     const ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
-    let letztes = 0, massT = -9, kiefer = 0, nicken = 0, neigen = 0, blinzelT = 2, blinzelA = -9;
+    let letztes = 0, massT = -9, kiefer = RUHE / M.stufen, nicken = 0, neigen = 0, blinzelT = 2, blinzelA = -9;
 
     // Schafft das Gerät zwei Sekunden hintereinander keine 32 Bilder je Sekunde, sagt die Figur der Seite einmal Bescheid (UNICORN-381):
     // Dann glänzt der Spiegelrahmen in Stufen und die Lichtpunkte stehen still. Die Figur selbst bewegt sich dann 20-mal je Sekunde.
@@ -61,8 +63,9 @@ export function figur(teil) {
       const n = Math.min(6, dt * 60), weich = (k) => 1 - Math.pow(1 - k, n), spricht = F.modus === 'spricht', hoert = F.modus === 'hoert';
       let p = 0; if (spricht && F.pegel) { try { p = Math.max(0, Math.min(1, F.pegel() || 0)); } catch (e) { p = 0; } }
       F.letzterPegel = p;
-      kiefer += (p - kiefer) * weich(p > kiefer ? 0.6 : 0.3);                    // schnell auf, etwas langsamer zu
-      F.stufe = Math.min(teil.mund.stufen, Math.round(kiefer * teil.mund.stufen * 1.05));
+      const ziel = spricht ? p : M.lacht && z - F.freudeT < 1.2 ? 1 : RUHE / M.stufen;
+      kiefer += (ziel - kiefer) * weich(ziel > kiefer ? 0.6 : 0.3);              // schnell auf, etwas langsamer zu
+      F.stufe = Math.min(M.stufen, Math.round(kiefer * M.stufen * (spricht ? 1.05 : 1)));
       if (z > blinzelT) { blinzelA = z; blinzelT = z + (Math.random() < 0.2 ? 0.4 : 2.4 + Math.random() * 3.2); }
       const b = z - blinzelA, lid = b < 0.05 ? 1 : b < 0.14 ? 2 : b < 0.19 ? 1 : 0;
       male(F.stufe, lid);

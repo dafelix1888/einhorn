@@ -26,4 +26,4 @@ ElevenLabs, Ablauf `44mfQPKwKWhkyKs8ByAZ`, Modell `gemini-3.1-flash-image`, 406 
 
 ## Offen
 
-Kringel, Knochenfeld und Dodo bewegen beim Sprechen den Mund noch nicht (war vorher auch so). Mit `tools/figur-mund/` und `app/figur-gemalt.js` ginge es ohne neue Bilder.
+Erledigt: Kringel, Knochenfeld und Dodo bewegen beim Sprechen den Mund seit UNICORN-479 (`docs/stand/UNICORN-479.md`).

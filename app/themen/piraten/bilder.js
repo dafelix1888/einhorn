@@ -44,7 +44,7 @@ var PIC={
   keiner:form('Keiner von denen', foto('keiner'))
 };
 var SPUR={};
-window.THEMA_BILDER={PIC:PIC, SPUR:SPUR, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/piraten/landschaft.webp'])};
+window.THEMA_BILDER={PIC:PIC, SPUR:SPUR, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/piraten/landschaft.webp', 'themen/piraten/figuren/kringel.webp', 'themen/piraten/figuren/kringel-mund.webp', 'themen/piraten/figuren/kringel-lider.webp'])};
 // Alle Bilder gleich beim Öffnen holen: So liegen sie für unterwegs ohne Internet bereit (der Service Worker hebt sie auf).
-if(typeof Image==='function') FOTOS.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=ORT+n+'.webp'; });
+if(typeof Image==='function') window.THEMA_BILDER.DATEIEN.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=n; });
 })();

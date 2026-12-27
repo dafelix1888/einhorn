@@ -24,6 +24,15 @@ ok(!/funkel3d\.js|figuren\/funkel/.test(namen), 'namen.js nennt Figur und Modell
 ok(/TOUR\.stimmen\.pakete/.test(spiel) && /tour\.stimmen\.pakete/.test(bereit), 'Stimmen-Pakete kommen in Spiel und „Ohne Internet“ aus dem Thema');
 ok(tour.stimmen && tour.stimmen.pakete && ['basis','erzaehler','index'].every(k=>typeof tour.stimmen.pakete[k]==='string'), 'Einhorn: tour.json nennt seine Stimmen-Pakete');
 
+// 1b. Alle vier Hauptfiguren sprechen mit bewegtem Mund (UNICORN-456, UNICORN-479): Skript, Streifen und Liste für „Ohne Internet“
+for(const id of ['einhorn','piraten','dino','ritter']){
+  const h=(JSON.parse(lies('app/themen/'+id+'/tour.json')).figuren||[]).find(f=>f.rolle==='Hauptfigur')||{};
+  const js=h.modell && fs.existsSync(path.join(R,'app',h.modell)) ? lies('app/'+h.modell) : '', ordner='themen/'+id+'/figuren/', bilder=[...js.matchAll(/ort\('([^']+)'\)/g)].map(m=>m[1]);
+  ok(js && bilder.length===3 && bilder.every(n=>fs.existsSync(path.join(R,'app',ordner,n))), id+': '+(h.name||'?')+' hat Bild, Mund- und Lidstufen ('+bilder.join(', ')+')');
+  const ctx={window:{}}; require('vm').runInNewContext(lies('app/themen/'+id+'/bilder.js'), ctx); const l=ctx.window.THEMA_BILDER.DATEIEN||[];
+  ok(bilder.length && bilder.every(n=>l.includes(ordner+n)), id+': die Bilder der Figur werden für unterwegs mitgeladen');
+}
+
 (async()=>{
   const b=await chromium.launch();
   async function seite(ohneModell){
@@ -51,6 +60,17 @@ ok(tour.stimmen && tour.stimmen.pakete && ['basis','erzaehler','index'].every(k=
   ok(e.mund[0]===0 && e.mund[1]>=5 && e.mund[2]===0, 'Einhorn: Funkels Mund folgt der Lautstärke (leise, laut, still: '+e.mund.join(', ')+')');   // Felix: Der Mund muss sich bewegen (UNICORN-456)
   ok(!e.z.bild, 'Einhorn: kein Ersatzbild im Spiegel');
   ok(!e.fe.length, 'Einhorn: keine Skriptfehler'+(e.fe.length?': '+e.fe.join(' | '):''));
+  // 2b. Kringel, Knochenfeld und Dodo (UNICORN-479): Mund folgt der Lautstärke, die Figur steht ganz im Bild und ist groß genug
+  for(const id of ['piraten','dino','ritter']){
+    const ctx=await b.newContext({viewport:{width:390,height:844}}), p=await ctx.newPage(), fe=[]; p.on('pageerror',e=>fe.push(e.message));
+    await p.goto(B+'spiel.html?thema='+id); await p.waitForFunction(()=>window.Funkel3D && Funkel3D.zustand().bilder>3, null, {timeout:15000});
+    const mund=[]; for(const v of [0,1]){ await p.evaluate(v=>Funkel3D.sprich(()=>v), v); await p.waitForTimeout(700); mund.push(await p.evaluate(()=>Funkel3D.zustand().stufe)); }
+    const m=await p.evaluate(()=>{ const r=document.querySelector('#funkel3d canvas.figur-bild').getBoundingClientRect(), s=document.getElementById('spiegel-ecke').getBoundingClientRect(); return {teil:r.width/s.width, l:r.left, r:r.right, img:!!document.querySelector('#funkel3d img')}; });
+    ok(mund[0]===0 && mund[1]>=6, id+': Mund folgt der Lautstärke (leise, laut: '+mund.join(', ')+')');
+    ok(m.teil>.65 && m.l>=0 && m.r<=390 && !m.img, id+': Figur groß und ganz im Bild ('+Math.round(m.teil*100)+' % vom Gerät, '+Math.round(m.l)+' bis '+Math.round(m.r)+' px)');
+    ok(!fe.length, id+': keine Skriptfehler'+(fe.length?': '+fe.join(' | '):''));
+    await ctx.close();
+  }
   // 3. Thema ohne 3D-Figur: Figurenbild statt Modell
   const o=await seite(true);
   ok(!o.z.skript && !o.modellGeholt, 'Ohne Modell: kein 3D-Modul geladen');

@@ -75,6 +75,19 @@ ok(/\.ladebalken>i\{[^}]*transform:scaleX\(0\)/.test(css) && /transition:transfo
     void h0;
     await c.close();
   }
+  // Wirklich ohne Netz (UNICORN-479): Tablet war nur auf „Startklar“, dann Netz weg. Die Piraten-Schatzsuche muss mit Bildern und Figur starten.
+  {
+    const c=await b.newContext({viewport:{width:390,height:844}}), p=await c.newPage(); p.on('pageerror', e=>errs.push(e.message));
+    await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
+    await p.goto(B+'/app/bereit.html?thema=piraten'); await p.waitForSelector('#laden', {timeout:15000}); await p.click('#laden');
+    const voll=await p.waitForFunction(()=>/Alles ist auf diesem Gerät/.test(document.getElementById('liste').textContent), null, {timeout:60000}).then(()=>true, ()=>false);
+    await c.setOffline(true); const fehlt=[]; p.on('requestfailed', r=>{ if(/localhost|127\.0\.0\.1/.test(r.url()) && !/schatzweg\.svg/.test(r.url())) fehlt.push(r.url().replace(/^.*\/app\//,'')); });
+    await p.goto(B+'/app/spiel.html?thema=piraten').catch(()=>{});
+    const figur=await p.waitForFunction(()=>window.Funkel3D && Funkel3D.zustand().bilder>3, null, {timeout:15000}).then(()=>true, ()=>false);
+    await p.waitForTimeout(500);
+    ok(voll && figur && !fehlt.length, 'Piraten nach „Alles herunterladen“ ohne Netz: Spiel startet mit Kringel und allen Bildern'+(fehlt.length?' (fehlt: '+[...new Set(fehlt)].slice(0,5).join(', ')+')':''));
+    await c.close();
+  }
   // Balken: Höhe der Wichtel-Box bleibt beim Laden gleich (Platz reserviert)
   const c=await b.newContext({viewport:{width:390,height:844}});
   await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
