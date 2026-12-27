@@ -82,6 +82,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 /* Unterwegs nie zwei Figuren auf einmal (UNICORN-455): Solange sich alle sammeln, steht sie groß da und wartet, danach zeigt sie klein im Gerät den Weg */
 body.m-sammeln .spiegel-ecke .kompass{opacity:0}
 body.m-sammeln .stage:not(.bild-bleibt) .funkel3d{transform:translate(4%,6%) scale(1.02)}
+body.m-sammeln .stage:not(.bild-bleibt) .spiegel-ecke:not([data-geraet]):not(.funkel-gross) .funkel3d{transform:translate(-24%,-11%) scale(.51)}   /* Einhorn: Funkel wird gerechnet, ab 0.6 mit voller Zahl der Punkte, dann ruckelt sie auf älteren Tablets (UNICORN-381) */
 body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
 @media (max-width:599px){ .funkel3d{transform:translate(2%,4%) scale(.42)} }
 @media (prefers-reduced-motion:reduce){ .funkel3d{transition:none} }
@@ -1245,7 +1246,7 @@ var ZFORM=(window.Party && Party.zeichenForm && !(window.THEMA_BILDER||{}).FORTS
 function zeichenStand(n, m){ return String(FT.stand||'{f} von {l}').replace('{f}', n).replace('{l}', m); }
 var FORTSCHRITT=(window.THEMA_BILDER||{}).FORTSCHRITT||(ZFORM ? {
   funde:TOUR.stationen.map(function(st){ return st.arc; }).filter(Boolean), farbe:{}, wort:/(?!)/,
-  svg:function(found, such, cls){ return Party.zeichen(ZFORM, ARCS.map(function(a, i){ return {an:!!(found||{})[a], neu:!!neueBoegen[a], farbe:(FT.farben||[])[i]}; }), cls||'bogen'); },
+  svg:function(found, such, cls){ return Party.zeichen(ZFORM, ARCS.map(function(a, i){ return {an:!!(found||{})[a], neu:!!neueBoegen[a], farbe:(FT.farben||[])[i]}; }), cls||'bogen').replace('aria-hidden="true"', function(){ var n=ARCS.filter(function(a){ return (found||{})[a]; }).length; return 'role="img" aria-label="'+FORTSCHRITT.text.kopf(n, ARCS.length).replace(/"/g, '')+'"'; }); },
   text:{ kopf:zeichenStand, schweben:function(n, m){ return '<b>'+(n>=m ? FT.alle : FT.neu)+'</b>'+(n>=m ? '' : ' '+zeichenStand(n, m)); }, ganz:FT.alle||'' }
 } : {funde:[], farbe:{}, svg:function(){ return ''; }, wort:/^$/, text:{kopf:function(){ return ''; }, schweben:function(){ return ''; }, ganz:''}});
 var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;

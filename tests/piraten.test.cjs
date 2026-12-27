@@ -30,7 +30,7 @@ ok(pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbi
 const fotos=[...bilder.matchAll(/:form\('[^']*', foto\('([a-z]+)'\)\)/g)].map(m=>m[1]);
 const fotoDatei=n=>path.join(R,'app/themen/piraten/bilder',n+'.webp');
 ok(pics.every(p=>fotos.includes(p)), 'Jedes Stationsbild ist ein gemaltes Bild (UNICORN-265)');
-ok(fotos.length===14 && fotos.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 14 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok(fotos.length===16 && fotos.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 16 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
 ok(fotos.every(n=>new RegExp("FOTOS=\\[[^\\]]*'"+n+"'").test(bilder)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
 ok(tour.stationen[6].steps[0].pic==='kniffel' && tour.stationen[5].pic==='krabbe', 'Station 6 zeigt Kniffel schlafend, am Schluss wach');
 const fin=tour.stationen[6].steps[0].say;

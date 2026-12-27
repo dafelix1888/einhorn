@@ -29,7 +29,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok(/Gruppenfoto machen/.test(ab) && /Urkunden verteilen/.test(ab) && /nach dem Essen/.test(ab) && /Danke an die Gäste/.test(ab), 'Abschlusskarte: Foto, Urkunden, Schatz, Danke');
   ok(await p.locator('#abschluss-party').isVisible() && !(await p.locator('#btn-portal').isVisible()), 'Knopf „Fertig“ auf der Schluss-Seite');
   // Schluss-Seite (UNICORN-186): voller Regenbogen, Funkels Satz, „Noch einmal“ und „Fertig“ (halten)
-  ok(await p.locator('#abschluss .ab-oben').innerText()==='Der Regenbogen ist ganz!' && await p.locator('#abschluss .arc.da').count()===10 && /5 von 5 Bögen/.test(ab), 'Schluss-Seite: voller Regenbogen, 5 von 5 Bögen');
+  ok(await p.locator('#abschluss .ab-oben').innerText()==='Der Regenbogen ist ganz!' && await p.locator('#abschluss .arc.da').count()===10 && !/5 von 5/.test(ab), 'Schluss-Seite: voller Regenbogen, keine Zahl (gedruckt sind es zehn Bögen, UNICORN-455)');
   ok(/Ihr seid zu Hause/.test(await p.locator('#abschluss .ab-satz').innerText()) && /Funkel/.test(await p.locator('#abschluss .ab-satz footer').innerText()), 'Schluss-Seite: Funkels Satz');
   ok(await p.locator('#abschluss .arc.plopp').count()===10, 'Regenbogen ploppt Bogen für Bogen');
   ok(await p.evaluate(()=>{ const a=document.getElementById('abschluss'), r=a.getBoundingClientRect(); return getComputedStyle(a).position==='fixed' && a.scrollHeight<=a.clientHeight+1 && r.height<=innerHeight+1; }), 'Schluss-Seite ganz zu sehen, ohne Scrollen (393 × 852)');

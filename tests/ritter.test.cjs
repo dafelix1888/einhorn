@@ -98,7 +98,9 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(m.gemischt.stationen.map(g=>g.s).join(',')==='1,2,3,4,5,6,7' && m.gemischt.stationen.every(g=>g.kauf.every(id=>m.kauf.utensilien.includes(id))), 'gemischt: je Station die Artikel aus „kauf“');
   // Gesprochene Sätze sind in beiden Fassungen gleich (eine Aufnahme je Satz, Skizze „Für den Bau später“)
   const gesprochen=s=>JSON.stringify([s.seek, s.say, s.say2, (s.steps||[]).map(x=>x.say)]);
-  ok(tour.stationen.every((s,i)=>gesprochen(Party.fassung({thema:'ritter', material:'digital'}, tour, i, 'a'))===gesprochen(s)), 'Dodo spricht in „echt“ und „digital“ dieselben Sätze');
+  // Nur der letzte Satz ist anders: Den Schatz sagt Dodo nur an, wenn es einen echten gibt (UNICORN-455)
+  const letzter=(mat)=>{ const s=Party.fassung({thema:'ritter', material:mat}, tour, 6, 'a').steps; return s[s.length-1].say; };
+  ok(tour.stationen.every((s,i)=>i===6 || gesprochen(Party.fassung({thema:'ritter', material:'digital'}, tour, i, 'a'))===gesprochen(s)) && letzter('kauf')===letzter('digital')+' Im Licht liegt mein Schatz!', 'Dodo spricht in „echt“ und „digital“ dieselben Sätze, nur mit Schatz sagt er ihn am Ende an');
 }
 
 // 1e. Packliste je Station, Listen und Texte je Variante, Farben der Zutaten, Mischung (UNICORN-284, Muster Piraten UNICORN-277)
@@ -406,7 +408,7 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
       await q.goto(B+'spiel.html?thema=ritter'); await q.waitForSelector('#scene-say', {state:'attached'}); await q.waitForTimeout(1000); return q; };
     const knopf=q=>q.evaluate(()=>{ const k=document.getElementById('btn-main'); return k.hidden ? '' : k.textContent; });
     const bildName=q=>q.evaluate(()=>(document.querySelector('#mirror-pic > svg')||{getAttribute:()=>''}).getAttribute('aria-label'));
-    for(const [mat, soll] of [['', /^Goldtaler/], ['kauf', /^Goldtaler/], ['gemischt', /^Dodo$/], ['digital', /^Dodos Feuer/]]){
+    for(const [mat, soll] of [['', /^Goldtaler/], ['kauf', /^Goldtaler/], ['gemischt', /Kessel|Zutaten/], ['digital', /^Dodos Feuer/]]){
       const e=await auf(mat, {idx:6, phase:'end'}), n=await bildName(e); ok(soll.test(n), 'Schluss „'+(mat||'ohne Material-Weg')+'“: Schatz nur, wenn es einen echten gibt ('+n+')'); await e.close(); }
     let q=await auf('digital', {idx:3, phase:'scene'});
     ok(await q.evaluate(()=>__zs.spiegel().fangen) && await knopf(q)==='Gefunden' && /Rotes/.test(await bildName(q)), 'Station 4 digital: Rotes fangen läuft, ohne Kamera steht das Bild da, Knopf „Gefunden“ von Anfang an ('+await bildName(q)+')');
