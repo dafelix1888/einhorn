@@ -1,5 +1,5 @@
 // Detektiv-Schatzsuche „Die Spur der Keksdiebe“, Teil 1 (UNICORN-333), Listen (UNICORN-334) und Aufgaben in der Lupe (UNICORN-335): Tour mit 7 Stationen nur aus Inhalten.
-// app/themen/detektiv/: Texte aus docs/detektiv/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme, noch nicht öffentlich.
+// app/themen/detektiv/: Texte aus docs/detektiv/drehbuch-skizze.md, Platzhalter-Bilder, Stimmen seit UNICORN-398, noch nicht öffentlich.
 // Geprüft: nicht freigeschaltet; gesprochene Sätze wörtlich aus der Skizze und in „echt“ und „digital“ gleich; das Gerät heißt „Lupe“;
 // je Station „echt“ (Grundfassung, Block „kauf“ leer) und „digital“; Planer, Party, Startklar, Druck, Generalprobe und Tour
 // (draußen echt und digital, drinnen echt; drinnen digital nur am Text) bis „zu Hause“. Muster: tests/dino.test.cjs und tests/ritter.test.cjs.
@@ -24,7 +24,7 @@ ok(!/im Schlaf|selbst|Schlafanzug/.test(JSON.stringify([eintrag, tour.kurz, tour
 ok(tour.id==='detektiv' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.detektiv', 'tour.json: 7 Stationen, eigener Speicher');
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Station 3 und 4 sind eine Wahl, Station 7 finale, sonst ein Knopf');
 ok(tour.spiel.geraet==='Lupe' && tour.spiel.geraetDer==='Die Lupe' && /Lupe/.test(tour.appName), 'Das Tablet heißt in der Geschichte „Lupe“');
-ok(!tour.stimmen.pakete && !tour.stimmen.datei, 'Keine Aufnahmen: Computerstimme');
+ok(tour.stimmen.pakete && /detektiv-basis/.test(tour.stimmen.pakete.basis), 'Aufnahmen mit Maria und Nikolaus (UNICORN-398)');
 ok(tour.figuren.filter(f=>f.rolle==='Hauptfigur').length===1 && tour.figuren.every(f=>fs.existsSync(path.join(R,'app',f.bild))) && fs.existsSync(path.join(R,'app',eintrag.heldBild)), 'Figuren: eine Hauptfigur, jedes Bild ist da');
 const bilder=lies('app/themen/detektiv/bilder.js'), pics=tour.stationen.flatMap(s=>s.steps?s.steps.map(x=>x.pic):[s.pic]);
 ok(pics.length===10 && new Set(pics).size===10 && pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbild steht in bilder.js');

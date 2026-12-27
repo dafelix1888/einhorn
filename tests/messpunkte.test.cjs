@@ -81,8 +81,9 @@ const SITZUNG={access_token:'a', refresh_token:'r', ablauf:Date.now()+36e5, emai
   const sp=lies('spiel.html');
   ok(/state\.idx>=N-1 && !state\.probe[^\n]*mkMelden\('tour_beendet', \{stationen:N\}\)/.test(sp), 'tour_beendet am Ende der letzten Station, nicht in der Generalprobe');
   ok(/if\(erstesMal\) mkMelden\('party_gesichert'/.test(lies('konto.js')), 'party_gesichert beim ersten Speichern auf dem Server');
-  // Seit UNICORN-440 leitet die Startseite nicht mehr zur Saison um: Der Weg zu Bommi ist ein Knopf mit data-ziel (zählt als cta_clicked).
-  ok(/href="\/wichtel\/" data-ziel="wichtel"/.test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')), 'Startseite → Wichtel als Knopf mit data-ziel="wichtel"');
+  // Seit UNICORN-453 (MAR-182) steht Bommi nur noch in der Fußzeile: ein Link zu /wichtel/, kein Knopf mehr. Der Hauptknopf zählt als cta_clicked.
+  { const st=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+    ok(/<nav aria-label="Adventszeit">[^\n]*href="\/wichtel\/"/.test(st) && /data-ziel="alle" data-hauptknopf/.test(st), 'Startseite: Wichtel nur in der Fußzeile, Hauptknopf mit data-ziel="alle"'); }
   ok(errs.length===0, 'keine Seitenfehler '+errs.join());
   console.log(f?f+' FEHLER':'ALLES OK'); await b.close(); process.exit(f?1:0);
 })();
