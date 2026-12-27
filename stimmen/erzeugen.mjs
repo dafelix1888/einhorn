@@ -98,6 +98,19 @@ if (nurDigital) {       // nur zeigen, was die Fassung „digital“ an Aufnahme
 saetze.push(...digital);
 // Andere Themen (bisher nur Liste und Trockenlauf): Die Sätze der Fassungen „digital“ und „kauf“ zählen mit, damit die Schätzung stimmt (UNICORN-246).
 if (!EINHORN) for (const m of ['digital', 'kauf']) if ((TOUR.material || {})[m]) saetze.push(...fassungSaetze(m));
+// Stufe „Knifflig“ (UNICORN-420): Sätze, die im Block „knifflig“ anders lauten, bekommen den Schlüssel „….knifflig“ (wie im Spiel, aktStufe()).
+function stufeSaetze() {
+  if (!(TOUR.stationen || []).some((s) => s.knifflig)) return [];
+  const box = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, location: { href: 'http://x/app/', search: '' }, console };
+  vm.runInNewContext(readFileSync(WURZEL + 'app/party.js', 'utf8'), box, { timeout: 2000 });
+  const P = { thema: TOUR.id, stufe: 'knifflig' }, D = JSON.parse(JSON.stringify(TOUR));
+  D.stationen = TOUR.stationen.map((s, i) => box.Party.fassung(P, TOUR, i, 'a', true));
+  const sb = { TOUR: D, TEXTE: null };
+  vm.runInNewContext('var STATIONS=TOUR.stationen; var N=STATIONS.length;\n' + stueck('var T_START=', 'var TEXTE=texte();') + '\nTEXTE=texte();', sb, { timeout: 2000 });
+  const alt = {}; for (const t of sandbox.TEXTE) alt[t.key] = t.text;
+  return sb.TEXTE.filter((t) => t.key in alt && alt[t.key] !== t.text).map((t) => ({ key: t.key + '.knifflig', label: (t.label || '') + ' (knifflig)', text: t.text }));
+}
+saetze.push(...stufeSaetze());
 // Themen ohne Erzähler: „Nein“ und „erst alle antippen“ spricht die Hauptfigur selbst (heldSagt() im Spiel), also auch aufnehmen.
 if (!EINHORN && !((TOUR.erzaehler || {}).reihe || []).length) TOUR.stationen.forEach((st, i) => {
   if (st.alleZuerst) saetze.push({ key: 's' + i + '.zuerst', text: st.alleZuerst });

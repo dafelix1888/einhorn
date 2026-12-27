@@ -1336,6 +1336,10 @@ function vorOrtFuer(st){ var p=null; try{ p=TEST ? TPLAN.testParty : window.Part
 var MAT_P=null; try{ MAT_P=TEST ? TPLAN.testParty : window.Party && Party.lesen(TOUR.id); }catch(e){}
 var MAT_GANZ=(window.Party && Party.spielMaterial) ? Party.spielMaterial(MAT_P, TOUR) : (window.Party && Party.material) ? Party.material(MAT_P, TOUR) : '';   // „Alles selbst machen“ spielt wie „Alles kaufen“ (UNICORN-359, HPM-2 F2)
 function matHier(i){ return MAT_GANZ ? Party.materialStation(MAT_P, TOUR, i) : ''; }
+// Stufe „Knifflig“ (UNICORN-420): Stationen mit Block „knifflig“ nehmen dessen Texte, Antworten und Bild. Gilt die ganze Tour, kein Wechsel mittendrin.
+var STUFE=(window.Party && Party.stufe) ? Party.stufe(MAT_P, TOUR) : 'einfach';
+function kHier(i){ return STUFE==='knifflig' && !!(STATIONS[i]||{}).knifflig; }
+function fassHier(i){ return !!(matHier(i) || kHier(i)); }
 // Knopf nach dem Farbrätsel: bei „Gemischt“ der Text der Fassung dieser Station (UNICORN-276)
 // Bild am Schluss aus dem Thema (spiel.endeBild, UNICORN-286), z. B. der Schatz. Nur ohne Material-Weg oder wenn die letzte Station gekauft ist: Sonst liegt dort kein Schatz.
 function schatzDa(){ return !MAT_GANZ || matHier(TOUR.stationen.length-1)==='kauf'; }
@@ -1346,7 +1350,7 @@ function farbeGoHier(){ var m=MAT_GANZ==='gemischt' ? matHier(state.idx) : '', b
 var MAT_FEST={}, MAT_KEYS={};            // Sätze, deren Text von der Aufnahme abweicht: eigener Schlüssel, keine falsche Aufnahme
 (function(){ var f=(MAT_GANZ && TPLAN.matFest)||{}, k={start:'start', ende:'ende.a', ende2:'ende.b', heim:'heim', heim2:'heim.ende'}; Object.keys(f).forEach(function(x){ if(k[x]) MAT_FEST[k[x]]=true; }); })();
 function stv(i){                        // Station mit den Abweichungen der gewählten Variante
-  if(matHier(i)) return Party.fassung(MAT_P, TOUR, i, state.variante);
+  if(fassHier(i)) return Party.fassung(MAT_P, TOUR, i, state.variante);
   var st=STATIONS[i], v=VARIANTEN[state.variante], o=v && v.st && v.st[i];
   if(!o) return st;
   var r={}; for(var k in st) r[k]=st[k]; for(var k2 in o) r[k2]=o[k2]; return r;
@@ -1564,7 +1568,7 @@ function spurGemalt(){ if(!spurMerken() || state.spur!=='nebel') return; tonAn()
 
 /* ---------- Aufgaben im Spiegel (UNICORN-274): Bausteine für die Fassung „digital“, für jedes Thema ---------- */
 // Station der geltenden Fassung, für die Mechanik (Spur, Fangen, Finden). Ohne Material-Variante die Grundfassung.
-function mech(){ return matHier(state.idx) ? stv(state.idx) : STATIONS[state.idx]; }
+function mech(){ return fassHier(state.idx) ? stv(state.idx) : STATIONS[state.idx]; }
 
 // „Fangen“ (Station: fangen {farbe, go, warten}): Nach dem Rätsel suchen die Kinder etwas in der Farbe und halten das Gerät davor.
 // state.fang = Nummer der Station, an der schon gefangen ist. Ohne Kamera gleich der Knopf, mit Kamera nach kurzer Zeit:
@@ -2703,7 +2707,7 @@ function tourStart(weiter){
   // Marketer (UNICORN-79): echte Tour = activated (mit route), Generalprobe = probe_started. Die Probe setzt in Marketer sonst den Status „activated“ und zählt fürs Gate (STRAT-12).
   weiter(); if(!K || !K.mkMelden || startGemeldet) return;
   startGemeldet=true; var rolle=(K.linkRolle&&K.linkRolle(th))||'eltern';
-  if(state.probe) K.mkMelden('probe_started', {rolle:rolle}); else K.mkMelden('activated', {rolle:rolle, route:!!(indoor() || gesetzt())});
+  if(state.probe) K.mkMelden('probe_started', {rolle:rolle}); else K.mkMelden('activated', Party.stufeDa && Party.stufeDa(TOUR) ? {rolle:rolle, route:!!(indoor() || gesetzt()), stufe:STUFE} : {rolle:rolle, route:!!(indoor() || gesetzt())});   // Stufe nur bei Abenteuern mit Wahl (UNICORN-420)
 }
 function haupt(){
   tonAn();
@@ -2727,7 +2731,7 @@ function haupt(){
 // Beim Einhorn sagt das der Erzähler, dort bleibt alles wie bisher.
 function heldSagt(key, text){ if(!text || ERZ_REIHE.length) return; still(); spielen(key, text); }
 function spurTipp(id){
-  var st=STATIONS[state.idx];
+  var st=kHier(state.idx) ? stv(state.idx) : STATIONS[state.idx];   // Antworten der Stufe (UNICORN-420)
   if(state.phase!=='scene' || st.kind!=='wahl' || state.step!==0) return;
   if(spurMerken() && state.spur!=='wahl') return;
   tonAn();
@@ -2870,7 +2874,10 @@ function infoZeilen(){                    // Stichpunkte zum aktuellen Schritt, 
   // Eigene Stichpunkte der Variante: digital ersetzt ganz (material.digital.info, ohne Utensilien, UNICORN-273),
   // kauf ersetzt nur die Spielarten, die dort stehen (material.kauf.info, UNICORN-275)
   var mv=MAT_GANZ && (fest ? MAT_GANZ : matHier(state.idx)), vi=mv && ((TOUR.material[mv]||{}).info||{})[ik];
-  var e=vi || INFO[ik]; if(!e) return [];
+  var e=vi || INFO[ik];
+  var ki=STUFE==='knifflig' && ((TOUR.knifflig||{}).info||{})[ik];   // Stichpunkte der Stufe „Knifflig“ (UNICORN-420): ersetzen die Spielarten, die dort stehen
+  if(ki){ var e1=e||{}, k1; e={}; for(k1 in e1) e[k1]=e1[k1]; for(k1 in ki) e[k1]=ki[k1]; }
+  if(!e) return [];
   if(vi && mv!=='digital'){ var e0=INFO[ik]||{}, k0; e={}; for(k0 in e0) e[k0]=e0[k0]; for(k0 in vi) e[k0]=vi[k0]; if(!e.a) return []; }
   var z=((state.variante!=='a' && e[state.variante]) || e.a).slice();
   var ph=state.phase, st=stv(state.idx);
@@ -2901,13 +2908,22 @@ function pos(){ return KEYPOS[aktKey()]; }
 // n.alter (UNICORN-50) ist der eigene Alters-Satz direkt nach dem Geburtstagsgruß.
 function mitName(nk, rest){ var c=!TEST && clips[nk]; return c ? {key:nk, text:c.h||'', zweit:rest||null} : (rest||null); }
 function akt(){                         // der Satz, der gerade dran ist
-  var b=aktVon(STATIONS[state.idx]); if(!MAT_GANZ) return b;
+  var b=aktVon(STATIONS[state.idx]); if(!MAT_GANZ) return kHier(state.idx) && state.phase!=='start' && state.phase!=='end' && state.phase!=='heim' ? aktStufe(b) : b;
   // Material-Variante (UNICORN-272): Sätze der Variante bekommen einen eigenen Schlüssel („s3.frage.digital“)
   var m=matHier(state.idx), a=m ? aktVon(Party.fassung(MAT_P, TOUR, state.idx, state.variante, true)) : b, alt={}, z;
   for(z=b; z; z=z.zweit) alt[z.key]=z.text;
   // Drinnen und mit Extra: auch die Sätze der Grundfassung zählen, damit ein gleicher Satz seine Aufnahme behält (UNICORN-273)
   if(m && state.variante!=='a'){ var v0=state.variante; state.variante='a'; try{ for(z=aktVon(STATIONS[state.idx]); z; z=z.zweit) if(!(z.key in alt)) alt[z.key]=z.text; }finally{ state.variante=v0; } }
   for(z=a; z; z=z.zweit){ if(MAT_FEST[z.key] || (m && alt[z.key]!==z.text)){ z.basis=z.key; z.key=z.key+'.'+(m||MAT_GANZ); MAT_KEYS[z.key]=true; } }
+  return kHier(state.idx) && state.phase!=='start' && state.phase!=='end' && state.phase!=='heim' ? aktStufe(a) : a;
+}
+// Stufe „Knifflig“ (UNICORN-420): Sätze, die dort anders lauten, bekommen den Schlüssel der Aufnahme plus „.knifflig“ (fehlt die Aufnahme, steht der Satz nur da)
+function aktStufe(vorher){
+  var alt={}, z; for(z=vorher; z; z=z.zweit) alt[z.basis||z.key]=z;
+  var a=aktVon(Party.fassung(MAT_P, TOUR, state.idx, state.variante, true));
+  for(z=a; z; z=z.zweit){ var v=alt[z.key];
+    if(v && v.text===z.text){ if(v.basis){ z.basis=v.basis; z.key=v.key; } }   // gleicher Satz: behält seine Aufnahme (auch die der Material-Variante)
+    else { z.basis=z.key; z.key=z.key+'.knifflig'; MAT_KEYS[z.key]=true; } }
   return a;
 }
 function aktVon(st){
@@ -2931,7 +2947,7 @@ function aktVon(st){
 function aktText(){ var a=akt(), t=a.text; for(var z=a.zweit; z; z=z.zweit) t+=' '+z.text; return t; }
 function manuell(){ return unterwegs() && (indoor() || !(gps==='an' && ziel())); }   // Station muss von Hand geöffnet werden
 function hauptText(){                   // Beschriftung des einen Hauptknopfs, leer = kein Knopf nötig
-  var ph=state.phase, st=matHier(state.idx) ? stv(state.idx) : STATIONS[state.idx];   // Knopftext der Material-Variante (UNICORN-272)
+  var ph=state.phase, st=fassHier(state.idx) ? stv(state.idx) : STATIONS[state.idx];   // Knopftext der Material-Variante (UNICORN-272) und der Stufe (UNICORN-420)
   if(ph==='start') return GER+' aufwecken';
   if(ph==='end') return buntOffen() ? (bunt().go||'Bunt tippen') : 'Heimweg starten';
   if(ph==='heim') return state.step>=1 ? '' : (manuell() ? 'Zu Hause angekommen' : '');   // am Ende kein Knopf, der die Tour zurücksetzt (UNICORN-75)
@@ -3033,7 +3049,7 @@ function bogenSchweben(){                // Regenbogen schwebt kurz oben ein, oh
 }
 function render(keepPic){
   fangPflege(); findPflege();
-  var st=STATIONS[state.idx], ph=state.phase, found=arcsFound();
+  var st=kHier(state.idx) ? stv(state.idx) : STATIONS[state.idx], ph=state.phase, found=arcsFound();   // Stufe „Knifflig“: Titel, Bild und Antworten des Blocks (UNICORN-420)
   var fin = ph==='scene' && st.kind==='finale';
   var galerie0 = ph==='scene' && st.pic==='galerie' && state.step===0;
   $('bogen-wrap').innerHTML=bogenSVG(found, (fin && state.step<=1) || galerie0 ? st.arc : null);
