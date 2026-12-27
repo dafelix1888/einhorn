@@ -148,7 +148,7 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   ok(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && !ohne.filter(m=>/kopf|Kopf/.test(m)).length, 'ohne konto.js: Knopf weg, kein Fehler aus der Kopfzeile');
 
   // Landingpages (MAR-152, HPM-2 G5, UNICORN-364): angemeldet der Buchstabe im Kreis (Klasse „an“), abgemeldet wie bisher; 44 × 44, nichts ragt bei 390 px heraus
-  const LANDING=[['einhorn','/einhorn/','Meine Party','Anmelden'],['piraten','/piraten/','Meine Party','Anmelden'],['dino','/dino/','Meine Party','Anmelden'],['ritter','/ritter/','Meine Party','Anmelden'],['wichtel','/wichtel/','Meine Wichtel','Meine Wichtel']];
+  const LANDING=[['einhorn','/einhorn/','Einstellungen','Anmelden'],['piraten','/piraten/','Einstellungen','Anmelden'],['dino','/dino/','Einstellungen','Anmelden'],['ritter','/ritter/','Einstellungen','Anmelden'],['wichtel','/wichtel/','Meine Wichtel','Meine Wichtel']];
   const konto={access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'};
   for(const angemeldet of [false, true]){
     const cl=await b.newContext({viewport:{width:390,height:844}});
