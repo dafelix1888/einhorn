@@ -14,7 +14,7 @@
   "s2.nein.sonnenkruemel": "a606a34a86b63c01",
   "s2.vergleich": "cd2d08b7cc73e9a8",
   "s2.weg": "cbe752838df0a9ed",
-  "s3.frage": "585ec61e11ebb935",
+  "s3.frage": "b91b10ddf2495069",
   "s3.weg": "ad91e7fcc47f8f03",
   "s4.frage": "4515891ae358f115",
   "s4.weg": "d53c4fa7e9e698eb",
@@ -25,7 +25,8 @@
   "s6.f1": "43499d5684f1b1d7",
   "s6.f2": "fba07c02e4afd5a1",
   "s6.f3": "f0fe3d0c539f9162",
-  "s6.f4": "655ca80cf7a8bd90",
+  "s6.f4": "dfbd0992053f61d8",
+  "s6.f4.digital": "655ca80cf7a8bd90",
   "s6.weg": "bc9e26abc30bbad9",
   "start": "ccfcd7aec1b042e2"
  }
