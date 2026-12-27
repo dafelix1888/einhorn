@@ -43,6 +43,7 @@
    "say": "Hallo, ich bin Prüfi. Heute prüfen wir zusammen den Spiegel.",
    "task": "Alle winken einmal. Danach „Los geht's“ tippen.",
    "go": "Los geht's",
+   "knifflig": { "say": "Hallo, ich bin Prüfi. Heute rechnet ihr: Wie viel ist zwei plus eins?", "task": "Alle rufen die Zahl. Danach „Drei, los geht's“ tippen.", "go": "Drei, los geht's" },
    "ort": { "typ": "start" },
    "planer": { "was": "Prüfi sagt Hallo, alle winken.", "ort": "Vor eurer Haustür." }
   },
@@ -82,6 +83,9 @@
   "urkunde": "hat die Prüfung bestanden."
  },
  "erzaehler": { "kaka": {}, "kakaNein": {}, "figuren": {}, "reihe": [], "kern": {}, "leise": [], "also": {}, "gag": {}, "neinKern": {} },
+ "knifflig": {
+  "info": { "0.0": { "a": [["Lösung", "Drei"], ["Jüngere Geschwister", "Zählen an den Fingern mit"], ["Weiter", "„Drei, los geht's“ tippen"]] } }
+ },
  "info": {
   "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Spiegel aufwecken“ tippen"]] },
   "0.0": { "a": [["Tun", "Alle winken"], ["Weiter", "„Los geht's“ tippen"]] },

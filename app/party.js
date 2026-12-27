@@ -403,7 +403,7 @@
   function code(o){ var b=new TextEncoder().encode(JSON.stringify(o)), s=''; for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function decode(c){ var b=c.replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4) b+='='; var bin=atob(b), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(a)); }
   function basisUrl(){ return location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,''); }
-  function partyKern(p){ return {thema:p.thema, kind:p.kind, datum:p.datum, start:p.start, tourStart:p.tourStart, kinder:p.kinder, helfer:p.helfer, vorausgeher:p.vorausgeher, ort:p.ort, planB:p.planB, ausdrucke:p.ausdrucke, erz:p.erz, treffpunkt:p.treffpunkt, abholen:p.abholen, gaesteHinweis:p.gaesteHinweis, material:p.material, materialJe:p.materialJe}; }
+  function partyKern(p){ return {thema:p.thema, kind:p.kind, datum:p.datum, start:p.start, tourStart:p.tourStart, kinder:p.kinder, helfer:p.helfer, vorausgeher:p.vorausgeher, ort:p.ort, planB:p.planB, ausdrucke:p.ausdrucke, erz:p.erz, treffpunkt:p.treffpunkt, abholen:p.abholen, gaesteHinweis:p.gaesteHinweis, material:p.material, materialJe:p.materialJe, stufe:p.stufe}; }
   // Hinweis für Gast-Eltern (Mitbringen, bitte beachten); ohne eigenen Text draußen ein Vorschlag
   function gaesteHinweis(p){ if(typeof p.gaesteHinweis==='string') return p.gaesteHinweis.trim(); return p.ort==='drinnen' ? '' : p.planB ? 'Feste Schuhe und Kleidung für draußen. Bei Regen feiern wir drinnen.' : 'Feste Schuhe und Kleidung für draußen, bei Regen Regenjacke und Matschhose.'; }   // mit Plan B (UNICORN-95)
   function planKern(pl, p){ pl=pl||{}; return {format:1, thema:p.thema, stand:pl.stand, variante:pl.variante||variante(p), kinder:pl.kinder||p.kinder, erz:p.erz||pl.erz, erzStand:pl.erzStand, adresse:pl.adresse,
@@ -625,8 +625,50 @@
     var bo=b[ort] || (ort==='b' ? b.a : null); for(k in bo||{}) r[k]=bo[k];
     return r;
   }
+  // Stufe „Einfach“ oder „Knifflig“ (UNICORN-420, HPM-20 Regel L2): nur in Abenteuern mit einem Block „knifflig“ an mindestens einer Station.
+  // Gewählt in „So spielt ihr“ (p.stufe). Ohne Wahl ein Vorschlag aus „Wird“: bis 6 Jahre „Einfach“, ab 7 „Knifflig“. Ohne Alter „Einfach“.
+  var STUFEN={einfach:'Einfach', knifflig:'Knifflig'};
+  var STUFE_SATZ='Einfach: ohne Lesen, für 5 bis 6 Jahre. Knifflig: mit Rechnen, Lesen und Rätseln, für 7 bis 9 Jahre.';
+  function stufeDa(tour){ return !!(tour && (tour.stationen||[]).some(function(s){ return s && s.knifflig; })); }
+  function stufeVorschlag(p){ var a=parseInt(((p||{}).kind||{}).alter, 10); return a>=7 ? 'knifflig' : 'einfach'; }
+  function stufe(p, tour){ if(!stufeDa(tour)) return 'einfach'; var s=p && p.stufe; return STUFEN[s] ? s : stufeVorschlag(p); }
+  function stufeName(s){ return STUFEN[s]||''; }
+  // Listen folgen der Stufe: Zeilen mit „stufe“ ({"x": "Rechenblatt", "stufe": "knifflig"}) stehen nur in dieser Stufe.
+  // Gilt für Packliste (vorbereitung.gemeinsam, .variante), Material (noetig, extras), „Basteln und drucken“ (basteln) und druckvorlagen. Ohne solche Zeilen bleibt die Tour unberührt.
+  function stufeZeilenDa(tour){ var g=tour.__stufeGrund || {vorbereitung:tour.vorbereitung, druckvorlagen:tour.druckvorlagen}; return /"stufe":/.test(JSON.stringify([g.vorbereitung, g.druckvorlagen])); }
+  function stufeListen(p, tour){
+    if(!stufeDa(tour) || !stufeZeilenDa(tour)) return tour;   // ohne Zeilen mit „stufe“ bleibt die Tour, wie sie ist
+    var mitMat=!!(tour.material && tour.utensilien);   // dort setzt materialListen die Listen jedes Mal neu, sonst die eigene Kopie
+    if(!tour.__stufeGrund) Object.defineProperty(tour, '__stufeGrund', {value:{vorbereitung:tour.vorbereitung, druckvorlagen:tour.druckvorlagen}, enumerable:false});
+    var g=mitMat ? {vorbereitung:tour.vorbereitung, druckvorlagen:tour.__stufeGrund.druckvorlagen} : tour.__stufeGrund, st=stufe(p, tour);
+    function passt(x){ return !(x && typeof x==='object' && x.stufe) || x.stufe===st; }
+    function zeile(x, text){ if(!x || typeof x!=='object' || !x.stufe) return x; var c=kopie(x); delete c.stufe; var k=Object.keys(c); return text && k.length===1 && k[0]==='x' ? c.x : c; }   // in der Packliste wird {x} wieder zur Textzeile
+    function liste(l, text){ return Array.isArray(l) ? l.filter(passt).map(function(x){ return zeile(x, text); }) : l; }
+    function gruppen(l){ return Array.isArray(l) ? l.filter(passt).map(function(gr){ var c=kopie(gr); if(Array.isArray(gr.items)) c.items=liste(gr.items, true); return c; }) : l; }
+    var vb=kopie(g.vorbereitung||{});
+    vb.gemeinsam=gruppen(vb.gemeinsam);
+    if(vb.variante){ var v={}; Object.keys(vb.variante).forEach(function(k){ v[k]=gruppen(vb.variante[k]); }); vb.variante=v; }
+    ['noetig','extras','basteln'].forEach(function(k){ if(vb[k]) vb[k]=liste(vb[k]); });
+    tour.vorbereitung=vb;
+    if(g.druckvorlagen) tour.druckvorlagen=liste(g.druckvorlagen);
+    return tour;
+  }
+  // Block „knifflig“ einer Station über die Fassung legen, darin „a“/„c“ je Spielart (wie bei den Material-Wegen)
+  function stufeBlock(r, s, ort){
+    var b=s.knifflig, k; for(k in b) if(!/^[abc]$/.test(k)) r[k]=b[k];
+    var bo=b[ort] || (ort==='b' ? b.a : null); for(k in bo||{}) r[k]=bo[k];
+    delete r.knifflig; r.stufe='knifflig';
+    return r;
+  }
   // Die geltende Fassung einer Station für diese Party (Spiel, Vorausgeher und Listen nutzen dieselbe).
-  function fassung(p, tour, i, ort, nurBlock){
+  // ohneStufe: ohne den Block „knifflig“ (für den Vergleich der Sätze, UNICORN-420).
+  function fassung(p, tour, i, ort, nurBlock, ohneStufe){
+    var f=fassungMaterial(p, tour, i, ort, nurBlock), s=(tour.stationen||[])[i];
+    if(ohneStufe || !s || !s.knifflig || stufe(p, tour)!=='knifflig') return f;
+    var r={}, k; for(k in f) r[k]=f[k];
+    return stufeBlock(r, s, ort);
+  }
+  function fassungMaterial(p, tour, i, ort, nurBlock){
     var s=(tour.stationen||[])[i], o=abweichung(p, tour, i, ort, nurBlock), r={}, k, da=false;
     for(k in o){ da=true; break; }
     if(!s || !da) return s;
@@ -728,7 +770,8 @@
     return (l||[]).map(function(g){ return {t:g.t, items:(g.items||[]).map(function(x){ return packZeile(x, ks); }).filter(function(x){ return x!=null; })}; }).filter(function(g){ return g.items.length; });
   }
   // Legt Material, „Basteln und drucken“, Packliste und Gaben der gewählten Variante über die Tour. Ohne Wahl (oder Schalter aus) steht wieder die Grundfassung da.
-  function materialListen(p, tour){
+  function materialListen(p, tour){ var r=materialListenWahl(p, tour); stufeListen(p, tour); return r; }   // danach die Stufe (UNICORN-420)
+  function materialListenWahl(p, tour){
     if(!tour || !tour.material || !tour.utensilien) return tour;
     var g=grund(tour), m=material(p, tour);
     tour.utensilien=g.utensilien; tour.vorbereitung=g.vorbereitung; tour.gaben=g.gaben;
@@ -1020,5 +1063,5 @@
     var id='z'+form.charAt(0)+(++zeichenNr);
     return '<svg class="zeichen form-'+form+(klasse?' '+klasse:'')+'" viewBox="0 0 236 132" aria-hidden="true" data-teile="'+teile.length+'" data-an="'+teile.filter(function(t){ return t.an; }).length+'">'+ZEICHEN[form](teile, id)+'</svg>';
   }
-  root.Party={tabletZiel:tabletZiel, schmuck:schmuck, partyTitel:partyTitel, zeichen:zeichen, zeichenForm:zeichenForm, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, planLoeschen:planLoeschen, planZurueck:planZurueck, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand, zusatzZeiten:zusatzZeiten};
+  root.Party={stufe:stufe, stufeDa:stufeDa, stufeName:stufeName, stufeVorschlag:stufeVorschlag, stufeListen:stufeListen, STUFE_SATZ:STUFE_SATZ, tabletZiel:tabletZiel, schmuck:schmuck, partyTitel:partyTitel, zeichen:zeichen, zeichenForm:zeichenForm, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, planLoeschen:planLoeschen, planZurueck:planZurueck, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand, zusatzZeiten:zusatzZeiten};
 })(this);

@@ -151,6 +151,12 @@ globalThis.fetch = async (url, o) => {
   const nurEinhorn = (name) => new RegExp('- name: ' + name + '[^\\n]*\\n\\s+if: \\(success\\(\\) \\|\\| failure\\(\\)\\) && env\\.THEMA == \'einhorn\'').test(y);
   ok(nurEinhorn('Hörprobe') && nurEinhorn('Stimmen in Pakete'), 'Ablauf: Hörprobe und Aufteilen nur beim Einhorn');
   ok(/git add funkel-stimme\.json stimmen\/pakete/.test(y) && /git status --porcelain stimmen\/pakete/.test(y), 'Ablauf: Neue Pakete eines Themas werden eingecheckt');
+  // PBIM-74: Auf einem Branch gingen bezahlte Aufnahmen verloren (flacher Checkout, Rebase auf main scheiterte)
+  const einchecken = y.split('Neue Stimmen-Datei einchecken')[1] || '';
+  ok(/actions\/checkout@v4\n\s+with:\n\s+fetch-depth: 0/.test(y), 'Ablauf: ganze Geschichte auschecken, sonst scheitert das Neu-Aufsetzen (PBIM-74)');
+  ok(/actions\/upload-artifact@v4[\s\S]*stimmen\/pakete/.test(y.split('Neue Stimmen-Datei einchecken')[0]), 'Ablauf: Aufnahmen vor dem Einchecken als Artefakt sichern (PBIM-74)');
+  ok(/ZWEIG="\$\{GITHUB_REF_NAME\}"/.test(einchecken) && /git pull --rebase -q origin "\$ZWEIG"/.test(einchecken) && /git push origin "HEAD:\$ZWEIG"/.test(einchecken) && !/origin main/.test(einchecken), 'Ablauf: auf denselben Branch einchecken, nicht auf main (PBIM-74)');
+  ok(/if \[ "\$ZWEIG" != "main" \]; then[^\n]*exit 0; fi[\s\S]*gh workflow run cloudflare\.yml/.test(einchecken), 'Ablauf: auf einem Branch nichts veröffentlichen (PBIM-74)');
   const x = lauf(['--thema', 'piraten; echo x', '--neu']);
   ok(x.status !== 0 && !/Sätze neu/.test(x.stdout), 'Generator: lehnt ein Thema mit fremden Zeichen ab');
 }

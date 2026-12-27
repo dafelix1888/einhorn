@@ -51,8 +51,8 @@ const BEOBACHTEN=()=>{
 
   // 2. Eintauchen: Übersicht → Wichtel über die Kachel (Suche „Bommi“ zeigt die Katalog-Kachel)
   // Wichtel steht seit 25.12.2026 nur noch bei Familien in der Übersicht, die ihn begonnen haben („nurBegonnen“). Hier zählt der
-  // Wechsel über die Kachel, deshalb der Katalog ohne dieses Feld; der echte Katalog steht in wichtel-start.test.cjs.
-  const katalog=async(r, warten)=>{ const a=await r.fetch(), x=await a.json(); x.themen.forEach(t=>{ delete t.nurBegonnen; }); if(warten) await new Promise(z=>setTimeout(z,warten)); return r.fulfill({response:a, json:x}); };
+  // Wechsel über die Kachel, deshalb der Katalog ohne dieses Feld; der echte Katalog steht in wichtel-start.test.cjs. Saison offen halten, sonst hängt der Test am Datum (saison.bis).
+  const katalog=async(r, warten)=>{ const a=await r.fetch(), x=await a.json(); x.themen.forEach(t=>{ delete t.nurBegonnen; }); if(x.saison) x.saison.bis='2099-01-01'; if(warten) await new Promise(z=>setTimeout(z,warten)); return r.fulfill({response:a, json:x}); };
   await ctx.route('**/themen/index.json', r=>katalog(r, 0));
   await p.goto(B+'/app/index.html'); await p.evaluate(()=>localStorage.clear());
   await p.goto(B+'/app/index.html');
