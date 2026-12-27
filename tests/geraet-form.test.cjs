@@ -49,6 +49,8 @@ const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i
     ok(m.mirror.x>=m.ecke.x-1 && m.mirror.x+m.mirror.w<=m.ecke.x+m.ecke.w+1 && m.mirror.y>=m.ecke.y-1 && m.mirror.y+m.mirror.h<=m.ecke.y+m.ecke.h+1, id+' '+w+': Glas liegt im Rahmen');
     ok(SOLL[id]==='buch' ? parseFloat(m.rund)<20 : /50%|^\d{3}/.test(m.rund) || parseFloat(m.rund)>=m.mirror.w/2-1, id+' '+w+': Fläche '+(SOLL[id]==='buch'?'eckig wie eine Seite':'rund')+' ('+m.rund+')');
     ok(m.pic && m.pic.w>=m.mirror.w-2 && m.pic.h>=m.mirror.h-2, id+' '+w+': das Bild der Station füllt das Gerät ('+(m.pic?Math.round(m.pic.w)+' von '+Math.round(m.mirror.w):'kein Bild')+' px)');
+    // Glas im Verhältnis zum Rahmen auf jedem Gerät gleich groß (UNICORN-456: auf dem Tablet war es zu klein und saß schief im Ring)
+    const soll={fernrohr:.84, lupe:.76, buch:.77}[SOLL[id]], ist=m.mirror.w/m.ecke.w; ok(Math.abs(ist-soll)<.015, id+' '+w+': Glas füllt den Rahmen ('+Math.round(ist*100)+' %)');
     if(SOLL[id]==='lupe' && m.figur) ok(m.figur.x+m.figur.w/2 < m.ecke.x+m.ecke.w/2, id+' '+w+': Figur steht unten links, der Griff zeigt nach rechts unten');
     await c.close();
   }));

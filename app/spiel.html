@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
   box-shadow:0 10px 26px rgba(36,26,61,.2), inset 0 0 0 2px rgba(255,255,255,.7);
   overflow:hidden;display:grid;place-items:center}
 .mirror>*{grid-area:1/1}
-.spiegel-ecke{position:relative;flex:0 1 460px;min-width:0;max-width:100%;display:flex}
+.spiegel-ecke{--ecke:460px;position:relative;flex:0 1 460px;min-width:0;max-width:100%;display:flex}
 .spiegel-ecke>.mirror{flex:1 1 auto;width:100%}
 .funkel3d{position:absolute;inset:0;pointer-events:none;z-index:4;transform-origin:100% 100%;
   transform:translate(3%,4%) scale(.46);transition:transform .7s cubic-bezier(.3,1.35,.45,1),opacity .4s ease;will-change:transform;
@@ -388,7 +388,7 @@ details.box .points li:last-child{border-bottom:0}
   body{font-size:17px}
   .tour{gap:12px}
   .bogen{width:min(100%,400px)}
-  .mirror,.spiegel-ecke{flex-basis:560px} .skala{width:84px} .stage.mit-skala::before{width:84px}
+  .mirror,.spiegel-ecke{flex-basis:560px} .spiegel-ecke{--ecke:560px} .skala{width:84px} .stage.mit-skala::before{width:84px}
   .mirror-read .big{font-size:2.8rem} .mirror-read .lab{font-size:1.5rem}
   h2{font-size:1.8rem}
   .story{max-width:680px;gap:14px}
@@ -397,7 +397,7 @@ details.box .points li:last-child{border-bottom:0}
   .actions .btn.haupt{font-size:1.8rem}
   .foot{flex-direction:row;justify-content:space-between;flex-wrap:wrap}
 }
-@media (min-width:1000px) and (orientation:portrait){ .mirror,.spiegel-ecke{flex-basis:640px} .bogen{width:min(100%,440px)} }
+@media (min-width:1000px) and (orientation:portrait){ .mirror,.spiegel-ecke{flex-basis:640px} .spiegel-ecke{--ecke:640px} .bogen{width:min(100%,440px)} }
 @media (min-width:700px) and (orientation:landscape) and (max-height:900px){ .bogen{width:min(100%,300px)} .tour{gap:8px} }
 @media (prefers-reduced-motion:reduce){ .stage.da .mirror{animation:none;box-shadow:0 10px 26px rgba(36,26,61,.2), 0 0 0 12px rgba(242,185,15,.8)} .stage.da .kompass,.stage.da .skala{animation:none} .arc.such,.pop,.wackel,.faden{animation:none} .pic .main,.arc{transition:none} }
 
@@ -501,11 +501,12 @@ body.sparsam .spiegel-ecke:not([data-geraet]) .geraet-deko{display:block;positio
 .spiegel-ecke[data-geraet] .geraet-glas svg{display:block;width:100%;height:100%}
 .mirror-pic:has(>svg.pic>image.main[width="200"]){width:100%;height:100%}   /* gemalte Bilder füllen das Gerät, auch den runden Zauberspiegel (UNICORN-456) */
 /* Fernrohr: runder Blick, Messingring mit Strichen, Tau außen, dunkler Rand, Glanz. Linse = 84 % der Ecke. */
-.spiegel-ecke[data-geraet="fernrohr"]{padding:8%}
+/* Rand je Gerät gemessen an seiner eigenen Breite: Prozent allein rechnet mit der Zeile, dann war das Glas auf dem Tablet zu klein und saß schief im Ring (UNICORN-456) */
+.spiegel-ecke[data-geraet="fernrohr"]{padding:calc(min(100%,var(--ecke))*.08)}
 .spiegel-ecke[data-geraet="fernrohr"] .mirror{background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#EEF7F8 50%,#D5E8EC 100%)}
 .spiegel-ecke[data-geraet="fernrohr"] .geraet-glas{border-radius:50%;background:radial-gradient(circle,rgba(var(--glas-rand),0) 64%,rgba(var(--glas-rand),.78) 100%)}
 /* Lupe: Glas in einer Fassung, Holzgriff nach unten rechts, die Figur steht deshalb unten links. Glas = 76 % der Ecke. */
-.spiegel-ecke[data-geraet="lupe"]{padding:4% 20% 20% 4%}
+.spiegel-ecke[data-geraet="lupe"]{padding:calc(min(100%,var(--ecke))*.04) calc(min(100%,var(--ecke))*.20) calc(min(100%,var(--ecke))*.20) calc(min(100%,var(--ecke))*.04)}
 .spiegel-ecke[data-geraet="lupe"] .mirror{background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#FBF4E4 50%,#F1E4C6 100%)}
 .spiegel-ecke[data-geraet="lupe"] .geraet-glas{border-radius:50%;background:radial-gradient(circle,rgba(var(--glas-rand),0) 74%,rgba(var(--glas-rand),.32) 100%)}
 .spiegel-ecke[data-geraet="lupe"] .funkel3d{transform-origin:0 100%;transform:translate(-3%,4%) scale(.46)}
@@ -515,7 +516,7 @@ body.sparsam .spiegel-ecke:not([data-geraet]) .geraet-deko{display:block;positio
 @media (max-width:599px){ .spiegel-ecke[data-geraet="lupe"]:not(.funkel-gross) .funkel3d{transform:translate(-2%,4%) scale(.42)} body.m-start .spiegel-ecke[data-geraet="lupe"] .funkel3d{transform:translate(-4%,6%) scale(1.02)} }
 /* Zauberbuch: aufgeschlagen, Einband aus Leder, Lesezeichen. #mirror ist die rechte Seite, links schaut die andere Seite hervor.
    Neues Bild = Umblättern (500 ms, E1), mit „weniger Bewegung“ ohne (E2). */
-.spiegel-ecke[data-geraet="buch"]{padding:7% 5% 9% 18%}
+.spiegel-ecke[data-geraet="buch"]{padding:calc(min(100%,var(--ecke))*.07) calc(min(100%,var(--ecke))*.05) calc(min(100%,var(--ecke))*.09) calc(min(100%,var(--ecke))*.18)}
 .spiegel-ecke[data-geraet="buch"] .mirror{border-radius:1.5% 4% 4% 1.5%;background:linear-gradient(90deg,var(--pergament-dunkel) 0,var(--pergament) 9%,var(--pergament) 88%,#EFE2C2 100%);box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .spiegel-ecke[data-geraet="buch"] .geraet-glas{background:linear-gradient(90deg,rgba(var(--glas-rand),.32) 0,rgba(var(--glas-rand),0) 7%)}
 .spiegel-ecke[data-geraet="buch"] .mirror-pic.neu svg{transform-origin:0 50%;animation:umblaettern 500ms cubic-bezier(.16,1,.3,1)}
@@ -767,7 +768,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
   body.m-tour .probe,body.m-tour #bogen-wrap,body.m-tour .pillen,body.m-tour .abschluss{grid-column:1 / -1}
   body.m-tour .stage{grid-column:1;align-self:center;padding-block:0}
   body.m-tour .tour-text{grid-column:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0}
-  body.m-tour .mirror,body.m-tour .spiegel-ecke,body.m-start .mirror,body.m-start .spiegel-ecke{flex-basis:min(560px,calc(100vh - 170px))}
+  body.m-tour .mirror,body.m-tour .spiegel-ecke,body.m-start .mirror,body.m-start .spiegel-ecke{flex-basis:min(560px,calc(100vh - 170px))} .spiegel-ecke{--ecke:min(560px,calc(100vh - 170px))}
   .spiegel-ecke::before{inset:-10px} .spiegel-ecke::after{inset:-20px}
   .stage.mit-skala::before{display:none}
   .story{gap:10px} .story h2,.ankunft h2{font-size:clamp(1.5rem,3.4vw,2.4rem)} .say{font-size:clamp(1rem,1.7vw,1.25rem)}

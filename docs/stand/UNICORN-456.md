@@ -17,6 +17,9 @@
 - Papier: Bildkarten, Druckvorlagen, Horn zum Ausschneiden (`PIC.hornfrei`), Ausmalbild vom Bau als Linien (`PIC.bauausmalen`), „Schwarz-Weiß“ zeigt gemalte Bilder blass.
 - Katalogbild `cover.webp` statt `cover.svg`. Trailer aller vier Schatzsuchen neu gebaut (gleicher Ton, gleiche Tafeln, neues Aussehen).
 
+- Vorschaubilder beim Teilen: `app/landing/teilen.jpg` (Vorlage `tools/teilen-bild-einhorn.html`), in `start/teilen.jpg` nur Funkel im ersten Haus getauscht. Neues Bild aus der App auf der Einhorn-Seite: `app/landing/3-spiegel.webp`. `2-party.webp` gehört Marketer (Test mit Prüfsumme) und zeigt noch die alte kleine Funkel, dafür gibt es ein Ticket in MAR.
+- **Tablet behoben:** Das Glas von Lupe, Fernrohr und Buch füllt den Rahmen jetzt auf jedem Gerät. Vorher rechnete der Rand mit der Breite der Zeile statt mit der des Geräts (`--ecke`), auf dem Tablet war das Glas zu klein und saß schief.
+
 ## Bilder
 
 ElevenLabs, Ablauf `44mfQPKwKWhkyKs8ByAZ`, Modell `gemini-3.1-flash-image`, 406 Punkte je Bild: 2 Proben, 16 Bilder, dann 11 Bilder, zusammen 11.774 Punkte. Stil und Figuren: `app/themen/einhorn/figurenblatt.md`. Umgefärbt statt neu gemalt: blaue Erdbeere, grüne Sonne, lila Frosch, grauer Bau. Mund und Lider sind gerechnet, nicht gemalt (`tools/figur-mund/`, braucht numpy, Pillow, opencv).
