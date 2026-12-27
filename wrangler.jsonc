@@ -7,7 +7,7 @@
   "assets": {
     "directory": ".",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
+    "not_found_handling": "404-page"   // 404.html für Adressen, die es nicht gibt (UNICORN-465)
   },
   "workers_dev": true,
   // eigene Domain; www und die Tippfehler-Domain leitet worker/umleitung.js hierher um (Cloudflare legt DNS-Eintrag und Zertifikat selbst an; Token braucht Zone → Workers Routes → Write)

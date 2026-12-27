@@ -3,6 +3,16 @@
 // Keine Party-Daten, keine Links mit Schlüssel (alles nach ? wird entfernt), höchstens 5 Meldungen je Seitenaufruf.
 (function(){
   'use strict';
+  // Schatzweg-Zeichen als Icon im Tab und auf dem Home-Bildschirm (UNICORN-465). Hier, weil fehler.js als Erstes in jedem Kopf lädt.
+  // Seiten mit eigenem Icon im Kopf (Wichtel) überschreiben es, denn der spätere Eintrag gilt.
+  try{
+    var hier=document.currentScript && document.currentScript.src, kopf=document.head;
+    if(hier && kopf && !document.querySelector('link[rel~="icon"]')){
+      var neu=function(rel, datei, typ){ var l=document.createElement('link'); l.rel=rel; l.href=new window.URL('symbol/'+datei, hier).href; if(typ) l.type=typ; kopf.appendChild(l); };
+      neu('icon', 'schatzweg.svg', 'image/svg+xml');
+      if(document.documentElement.getAttribute('data-thema')!=='wichtel') neu('apple-touch-icon', 'schatzweg-180.png');
+    }
+  }catch(e){}
   var URL='https://fsqnzmwuojngopffcxso.supabase.co', KEY='sb_publishable_mD1QtSgNGkljx0XrBMfvgQ_tL0vOGku';  // öffentlich, wie in konto.js
   if(/^(localhost|127\.)/.test(location.hostname) && !window.FEHLER_TEST) return;   // lokal nicht melden
   var gesendet=0, schon={};

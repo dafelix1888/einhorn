@@ -41,6 +41,16 @@ ok(SK.etappe(null,7,0)===null && WK.svg({plan:null,n:7,i:0,welt:'see'})===null &
   ok(/über eine Brücke/.test(t) && /Links ist ein Spielplatz/.test(t) && !/Laden/.test(t), 'Unterwegs: Brücke und Spielplatz auf der richtigen Seite, nichts Fernes ('+t+')');
   const ohne=WK.schritte(E, Object.assign({},u,{orte:[]}), {}), nie=WK.schritte(E, Object.assign({},u,{orte:[]}), {strassen:false}); ok(ohne.schritte[0].t2==='bis „<img src=x>“' && !/img|Musterweg/.test(JSON.stringify(nie)), 'Straßenname der nächsten Straße, ohne Straßennamen keiner'); }
 
+{ // UNICORN-464: zwei Gasthäuser hintereinander. Ohne Namen nur einmal „bis zum Gasthaus“, mit Namen beide beim Namen
+  const p=planAus([[0,0,0],[0,120,160]], [[0,0],[0,60],[-50,60],[-50,120],[0,120]]), E=SK.etappe(p,2,0), mm=q=>E.mm(...g(q));
+  const zwei=n=>({orte:[{k:'gasthaus',n:n[0],p:mm([5,57])},{k:'gasthaus',n:n[1],p:mm([-55,63])}], wasser:[], bach:[], wald:[], namen:[]});
+  const ohne=WK.schritte(E, zwei(['','']), {}).schritte.map(x=>x.t2), mit=WK.schritte(E, zwei(['Zur Linde','Gasthaus Krone']), {}).schritte.map(x=>x.t2);
+  ok(ohne[0]==='bis zum Gasthaus' && ohne.filter(t=>t==='bis zum Gasthaus').length===1 && ohne[1]!==ohne[0], 'Zwei Gasthäuser ohne Namen: nur einmal „bis zum Gasthaus“ ('+ohne.join(' | ')+')');
+  ok(mit[0]==='bis zum Gasthaus Zur Linde' && mit[1]==='bis zum Gasthaus Krone', 'Mit Namen: „bis zum Gasthaus Zur Linde“, dann „bis zum Gasthaus Krone“ ('+mit.join(' | ')+')');
+  const lang=WK.schritte(E, zwei(['Gasthaus zum goldenen Hirschen am Markt','<img src=x onerror=1>']), {}).schritte.map(x=>x.t2);
+  ok(lang[0]==='bis zum Gasthaus zum goldenen…' && lang[1]==='bis zum Gasthaus <img src=x onerror=1>', 'Lange Namen gekürzt, steckt die Art im Namen, steht sie nicht doppelt ('+lang.join(' | ')+')');
+  ok(lies('wegkarte-kern.js').split('\n').some(z=>/function saetze/.test(z)) && /esc\(l\)/.test(lies('wegkarte-kern.js')), 'Namen aus der Karte bleiben Text: jede Zeile geht durch esc()'); }
+
 // ---------- Jede Geschichte ----------
 const TABLET=/tipp|Tablet|Spiegel|Fernrohr|\bLupe|Zauberbuch|Bildschirm|Handy|\bApp\b|Knopf|GPS/i, VERRAT={einhorn:/Fuchs|Fridolin/i, piraten:/Krabbe|Kniffel/i, dino:/Mama Langhals|\bNest/i, ritter:/Lachen/i, detektiv:/Schlaf|selbst/i};
 const pk=[[53.5500,10.0000],[53.5502,10.0015],[53.5506,10.0031],[53.5501,10.0046],[53.5507,10.0060],[53.5503,10.0075],[53.5508,10.0090]], plan=t=>({format:1, thema:t, variante:'a', kinder:6, stationen:pk.map((s,i)=>({lat:s[0], lng:s[1], name:'Geheimweg '+(i+1)})), route:pk, strecke:700});

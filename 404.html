@@ -1,0 +1,33 @@
+<!doctype html><html lang="de" data-thema="plattform"><head><meta charset="utf-8">
+<!-- Seite für Adressen, die es nicht gibt (UNICORN-465). Cloudflare liefert sie mit Status 404 aus ("not_found_handling": "404-page"
+     in wrangler.jsonc), GitHub Pages ebenso. Sie steht unter jeder falschen Adresse: darum alle Pfade mit / am Anfang. -->
+<script src="/app/fehler.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Seite nicht gefunden · Schatzweg</title>
+<link rel="stylesheet" href="/app/basis.css">
+<style>
+.seite{max-width:34rem;margin:0 auto;padding:48px 20px 32px;text-align:center}
+.seite h1{margin:0 0 12px}
+.seite .ring{width:72px;height:72px;margin:0 auto 20px;display:block}
+.seite .knopf{margin:20px 0 32px}
+.abenteuer{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center}
+.abenteuer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.fuss{text-align:center;padding:24px 16px 40px;font-size:.9rem}
+.fuss a{display:inline-flex;align-items:center;min-height:44px;margin:0 10px}
+</style></head><body>
+<header class="kopfzeile"><a class="kopf-marke" href="/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="/app/">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<main class="seite">
+<img class="ring" src="/app/symbol/schatzweg.svg" alt="">
+<h1>Diese Seite gibt es nicht.</h1>
+<p>Vielleicht hat sich ein Buchstabe vertippt. Hier geht es weiter:</p>
+<a class="knopf" href="/">Zur Startseite</a>
+<ul class="abenteuer" aria-label="Schatzsuchen">
+<li><a href="/einhorn/">Einhorn</a></li><li><a href="/piraten/">Piraten</a></li><li><a href="/dino/">Dino</a></li><li><a href="/ritter/">Ritter</a></li>
+</ul>
+</main>
+<footer class="fuss"><a href="/app/impressum.html">Impressum</a><a href="/app/datenschutz.html">Datenschutz</a></footer>
+<script src="/app/konto.js"></script>
+<script src="/app/kopf.js"></script>
+<script>if(window.Kopf) Kopf.thema='einhorn';</script>
+</body></html>

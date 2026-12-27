@@ -16,7 +16,8 @@ const SEITEN=['app/index.html','app/landing.html','einhorn/index.html','app/plan
   'piraten/index.html','dino/index.html','ritter/index.html','wichtel/index.html','app/wichtel.html','app/wichtel-feedback.html',
   'app/impressum.html','app/datenschutz.html','app/abbestellen.html','app/bescheid.html',   // bescheid: UNICORN-114
   'app/einstellungen.html',   // Einstellungen (UNICORN-433)
-  'start/index.html'];   // Startseite (A11, UNICORN-365); / ist dieselbe Seite mit Weiche davor
+  'start/index.html',   // Startseite (A11, UNICORN-365); / ist dieselbe Seite mit Weiche davor
+  '404.html'];   // Seite für falsche Adressen (UNICORN-465)
 // A1: je Abenteuer Landingpage, Eltern-Bereich, Kinder-Ansicht
 const ABENTEUER={
   einhorn:{landing:'app/landing.html', eltern:'app/planer.html', kinder:'app/spiel.html'},
