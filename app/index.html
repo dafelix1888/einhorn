@@ -406,7 +406,13 @@ a{color:inherit}
     try{ history.replaceState(history.state, '', location.pathname+location.search); }catch(e){}
     var b=document.querySelector('.kopfzeile .kopf-konto'); if(b && window.Konto && Konto.aktiv() && !Konto.angemeldet()) b.click();
   }
-  window.addEventListener('konto', function(){ if(!/^#\/(abenteuer|figur)\//.test(location.hash)) zeigen(); });
+  // „geholt“ (UNICORN-458): Eine Party kam aus dem Konto aufs Gerät. Dann zeigt auch die Seite eines Abenteuers „Weiter“ statt „Party planen“,
+  // außer dort läuft gerade ein Trailer oder eine Hörprobe.
+  function laeuftEtwas(){ return [].some.call(document.querySelectorAll('video,audio'), function(m){ return !m.paused && !m.ended; }); }
+  window.addEventListener('konto', function(ev){
+    var geholt=ev && ev.detail && ev.detail.art==='geholt';
+    if(!/^#\/(abenteuer|figur)\//.test(location.hash) || (geholt && !laeuftEtwas())) zeigen();
+  });
   // Gäste-Stand der eigenen Party auffrischen (UNICORN-29)
   function gaesteHolen(){
     if(!window.Konto || !Konto.gaeste || !Konto.angemeldet()) return;
@@ -423,7 +429,7 @@ a{color:inherit}
       // „bis“ (UNICORN-345): ab diesem Tag keine Saison-Kachel mehr, das Abenteuer steht wieder in der Liste, mit Stand.
       SAISON=ix.saison && ix.saison.ziel && !(ix.saison.bis && heuteIso()>=ix.saison.bis) && !(ix.saison.ab && heuteIso()<ix.saison.ab) && !KATALOG.some(function(t){ return t.nurBegonnen && t.id===ix.saison.welt; }) ? ix.saison : null;   // ab (Beginn) optional (UNICORN-440)
       return Promise.all(THEMEN.filter(verfuegbar).filter(hatTour).map(function(t){ return j(t.tour).then(function(x){ TOUR[t.id]=x; if(Party.papierMerken) Party.papierMerken(x, t); }); }));   // „Auf Papier“ (UNICORN-349)
-    }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); gleichAnmelden(); })['catch'](function(e){
+    }).then(function(){ zeigen(); stelleZurueck(); gaesteHolen(); gleichAnmelden(); if(window.Konto && Konto.nachholen) Konto.nachholen(); })['catch'](function(e){
       if(window.Zustand) Zustand.fehler($('haupt'), {satz:'Die Abenteuer lassen sich gerade nicht laden.', roh:e, wo:'uebersicht', nochmal:katalogLaden});
       else $('haupt').innerHTML='<p class="leer" style="margin:24px">Die Abenteuer lassen sich gerade nicht laden. Bitte neu laden.</p>';
     });

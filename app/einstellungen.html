@@ -89,6 +89,7 @@
   // Kopfzeile: „Anmelden“ mit dem Thema der nächsten Party
   if(window.Kopf) Kopf.thema=function(){ var b=el.querySelector('[data-es]'); return b ? b.getAttribute('data-es') : 'einhorn'; };
   Konto.einstellungen(el);
+  if(Konto.nachholen) Konto.nachholen();   // zweites Gerät, dort schon angemeldet: Partys aus dem Konto holen (UNICORN-458)
 })();
 </script>
 </body>

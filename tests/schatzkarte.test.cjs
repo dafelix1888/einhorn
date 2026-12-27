@@ -90,6 +90,9 @@ for(const t of mitKarte){
     const dienst={an:true}, [c, p, rufe]=await neu(vp, dienst);
     await p.goto(B+'/app/impressum.html'); await speichern(p, 'piraten');
     await p.goto(B+'/app/papier.html?thema=piraten&teil=karte'); await p.waitForSelector('#vorschau .sk-quelle', {state:'attached', timeout:15000}).catch(()=>{});
+    // Größe, Straßennamen und Druckart stehen seit UNICORN-457 in einer Zeile mit „ändern“: für die Prüfung aller Knöpfe aufklappen
+    ok(!(await p.locator('[data-groesse="a3"]').isVisible()) && /A3 · mit Straßennamen · in Farbe/.test(await p.locator('#pp-einst-kurz').innerText()), name+': Einstellungen als eine Zeile „A3 · mit Straßennamen · in Farbe“');
+    await p.evaluate(()=>{ const d=document.getElementById('pp-einst'); if(d && !d.open) d.querySelector('summary').click(); });
     const s=await p.evaluate(()=>({h1:document.querySelector('h1').innerText, n:document.querySelectorAll('#vorschau .pp-blatt').length, a3:!!document.querySelector('#vorschau .pp-blatt.a3k'), halt:document.querySelectorAll('#vorschau .pp-halt').length, quelle:!!document.querySelector('#vorschau .sk-quelle'), strassen:/Musterweg/.test(document.querySelector('#vorschau').textContent), fuer:/Mias 6\. Geburtstag/.test(document.querySelector('#vorschau').textContent),
       frei:document.documentElement.scrollWidth<=innerWidth, kn:[...document.querySelectorAll('.pp-steuer button')].filter(k=>k.offsetParent).map(k=>{ const r=k.getBoundingClientRect(); return r.width>=44 && r.height>=44; }), umg:document.getElementById('pp-umg').hidden}));
     ok(s.h1==='Eure Seekarte' && s.n===1 && s.a3 && s.halt===7 && s.quelle && s.strassen && s.fuer && s.umg, name+': Seekarte in A3 mit Route, echter Gegend und „Mias 6. Geburtstag“');
@@ -114,7 +117,7 @@ for(const t of mitKarte){
     await p.goto(B+'/app/party.html?thema=piraten'); await p.click('[data-oeffne="route"]'); await p.waitForSelector('#route-schatzkarte', {state:'attached', timeout:8000}).catch(()=>{});
     ok(await p.locator('#route-schatzkarte').getAttribute('href').catch(()=>'')==='papier.html?thema=piraten&teil=karte', name+': Party, Karte „Route“: Link „Seekarte in A3 drucken“');
     await p.goto(B+'/app/planer.html?thema=piraten'); const pl=await p.waitForSelector('#schatzkarte:not([hidden])', {state:'attached', timeout:10000}).then(()=>true, ()=>false);
-    ok(pl && await p.locator('#schatzkarte').textContent()==='Seekarte in A3 drucken', name+': Planer mit Route: Knopf „Seekarte in A3 drucken“');
+    ok(pl && await p.locator('#schatzkarte').textContent()==='Karten ausdrucken', name+': Planer mit Route: Knopf „Karten ausdrucken“ (UNICORN-457)');
     await c.close();
   }
 

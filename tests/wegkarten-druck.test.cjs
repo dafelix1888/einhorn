@@ -18,6 +18,7 @@ const MM=96/25.4;
   for(const [mass, name, soll] of [['a5','Zwei je Blatt',3], ['a4','Eine je Blatt',6]]){
     await p.setViewportSize({width:1180, height:820}); await p.emulateMedia({media:'screen'});
     await p.goto(B+'/app/papier.html?thema=piraten&teil=karte&art=wege'); await p.waitForSelector('#vorschau .pp-blatt', {state:'attached'});
+    await p.evaluate(()=>{ const d=document.getElementById('pp-einst'); if(d && !d.open) d.querySelector('summary').click(); });   // Größe steht in der Zeile „So wird gedruckt“ (UNICORN-457)
     await p.click('[data-wegmass="'+mass+'"]'); await p.waitForTimeout(500);
     const n=await p.evaluate(()=>document.querySelectorAll('#vorschau .pp-blatt:not(.aus)').length);
     ok(n===soll, name+': '+n+' Blätter');

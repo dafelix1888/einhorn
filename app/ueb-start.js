@@ -193,7 +193,7 @@
     var h=new Date().getHours(), gruss=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
     var art=U.suche ? '' : neuArt();   // UNICORN-430: eine große Karte für die nächste Party, sonst „Wer feiert als Nächstes?“
     if(art){
-      $('haupt').innerHTML='<div class="inhalt"><div class="handy">'+geraetHinweis()+neuHtml(art, true)+'</div><div class="desk"><p class="gruss">'+gruss+'</p>'+geraetHinweis()+neuHtml(art)+'</div></div>';
+      $('haupt').innerHTML='<div class="inhalt"><div class="handy">'+neuHtml(art, true)+'</div><div class="desk"><p class="gruss">'+gruss+'</p>'+geraetHinweis()+neuHtml(art)+'</div></div>';
       fahrplanStellen(); return;
     }
     var wm=U.suche ? [] : begonnen();   // „Weitermachen“ oben, auch am Rechner (UNICORN-347); diese stehen nicht noch einmal darunter
@@ -345,7 +345,10 @@
   function neuHtml(art, handy){
     var wm=begonnen(), t=art==='party' ? naechste(wm) : null, rest=wm.filter(function(x){ return x!==t; });
     var sa=!t && U.SAISON && !wm.some(function(x){ return x.id===U.SAISON.welt; }) ? saisonKarte() : '';   // Saison-Kachel bleibt für alle (A0), solange ihr Abenteuer nicht begonnen ist
-    return '<div class="start-neu" data-start="'+art+'">'+(t ? heldHtml(t, handy) : werHtml()+sa)+auchHtml(rest)+mehrHtml(wm, art)+geschafftHtml()+meinungKarte()+'</div>';
+    // Am Handy steht „Nur auf diesem Gerät“ unter der Karte der eigenen Party (UNICORN-459): Die Party ist das Zuhause, der Hinweis Nebensache.
+    // Ohne eigene Party bleibt er oben, am Rechner auch (dort steht er neben dem Gruß und drängt nichts weg).
+    var hw=handy ? geraetHinweis() : '';
+    return '<div class="start-neu" data-start="'+art+'">'+(t ? heldHtml(t, handy)+hw : hw+werHtml()+sa)+auchHtml(rest)+mehrHtml(wm, art)+geschafftHtml()+meinungKarte()+'</div>';
   }
   // Auswahl nach Alter und Ort: die Kacheln darunter filtern sofort mit, ohne die Seite neu zu zeichnen.
   if(!window.__werWahl){ window.__werWahl=true;

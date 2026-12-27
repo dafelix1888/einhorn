@@ -399,7 +399,9 @@
     felder(); merkeEntwurf();                     // Entwurf überlebt Zurück und Neuladen
     if(t.id==='start' || t.id==='tourstart') wertSetzen('zeit', zeitWert(entwurf));
     if(t.id==='datum'){ $('loesch-datum').textContent=loeschText(t.value); $('knapp').hidden=!knapp(entwurf); }
-    if(!felderFehler()){ fehlerZeigen(null); if(!party && !werGemeldet){ werGemeldet=true; mk('party_teil_fertig', {teil:1, name:'wer'}); } }   // Marketer: Teil beim Anlegen geschafft (UNICORN-350)
+    var ff=felderFehler();
+    if(!ff){ fehlerZeigen(null); if(!party && !werGemeldet){ werGemeldet=true; mk('party_teil_fertig', {teil:1, name:'wer'}); } }   // Marketer: Teil beim Anlegen geschafft (UNICORN-350)
+    else if($('fehler') && $('fehler').textContent) fehlerZeigen(ff, true);   // nach einer Meldung: was schon da ist, verliert die Marke (UNICORN-459)
   });
   // Dauer der Tour aus dem Plan (UNICORN-84)
   function dauerSatz(e, pl){
@@ -414,13 +416,20 @@
     e.kind.alter=Math.round(+$('alter').value)||null; e.datum=$('datum').value; e.start=$('start').value||'15:00';
     var ts=$('tourstart').value; e.tourStart=ts && ts>=e.start && ts!==plus20(e.start) ? ts : undefined;
   }
-  function felderFehler(){                        // erstes Feld, das noch fehlt; keine Altersgrenze (UNICORN-52)
-    var e=entwurf; return !e.kind.name ? ['name','Bitte den Vornamen eingeben.'] : !e.kind.alter ? ['alter','Bitte das Alter eingeben.'] : !e.datum ? ['datum','Bitte ein Datum wählen.'] : null;
+  // Was noch fehlt; keine Altersgrenze (UNICORN-52). Seit UNICORN-459 alle Felder auf einmal: [erstes Feld, Satz, alle Felder].
+  // Fehlt nur eins, bleibt der bekannte Satz. Fehlen mehrere, nennt ein Satz sie zusammen, statt sie nacheinander zu melden.
+  function felderFehler(){
+    var e=entwurf, l=[]; if(!e.kind.name) l.push(['name','Bitte den Vornamen eingeben.','Vorname']); if(!e.kind.alter) l.push(['alter','Bitte das Alter eingeben.','Alter']); if(!e.datum) l.push(['datum','Bitte ein Datum wählen.','Datum']);
+    if(!l.length) return null;
+    var w=l.map(function(x){ return x[2]; });
+    return [l[0][0], l.length===1 ? l[0][1] : 'Es fehlen noch: '+w.slice(0,-1).join(', ')+' und '+w[w.length-1]+'.', l.map(function(x){ return x[0]; })];
   }
-  function fehlerZeigen(f){                       // Satz direkt unter dem Feld, Feld im Blick
-    var p=$('fehler'), alt=$('seite').querySelector('[aria-invalid]'); if(alt) alt.removeAttribute('aria-invalid');
+  function fehlerZeigen(f, still){                // Satz direkt unter dem ersten Feld, alle fehlenden markiert, das erste im Blick
+    var p=$('fehler'); Array.prototype.forEach.call($('seite').querySelectorAll('[aria-invalid]'), function(a){ a.removeAttribute('aria-invalid'); });
     p.textContent=f ? f[1] : ''; if(!f) return;
-    var i=$(f[0]); (i.closest('.zwei')||i.closest('.feld')).insertAdjacentElement('afterend', p); i.setAttribute('aria-invalid','true');
+    (f[2]||[f[0]]).forEach(function(id){ var x=$(id); if(x) x.setAttribute('aria-invalid','true'); });
+    if(still) return;                             // beim Tippen: Satz und Marken stimmen wieder, nichts springt
+    var i=$(f[0]); (i.closest('.zwei')||i.closest('.feld')).insertAdjacentElement('afterend', p);
     try{ i.focus(); i.scrollIntoView({block:'center'}); }catch(x){}
   }
   function uebernehmen(){                         // Eingaben übernehmen; liefert das Feld, das noch fehlt
@@ -1206,6 +1215,15 @@
     if(!nichtsGefunden && Konto.angemeldet()){
       Zustand.laedt($('seite'), 'seite');
       Konto.holen().then(function(){ party=Party.lesen(thema); if(party) uebersicht(); else waehlen(true); }, function(){ waehlen(true); });
+      return;
+    }
+    // Angemeldet und im Konto liegt für diese Schatzsuche nichts (UNICORN-458): kein „Meldet euch an“ für Angemeldete.
+    // Der Hauptknopf führt in den Planer, die Übersicht zeigt, was schon da ist.
+    if(Konto.angemeldet()){
+      $('seite').innerHTML='<div class="oben"><a class="textknopf" href="./" data-zurueck="./">← Zurück</a></div>'+
+        '<div class="stapel"><h1>Eure Party</h1>'+
+        '<p class="leise" id="keine-party">Für '+esc(tour && tour.titel ? '„'+tour.titel+'“' : 'diese Schatzsuche')+' ist in eurem Konto noch keine Party gespeichert.</p>'+
+        '<a class="knopf breit" id="neu-planen" href="planer.html?thema='+thema+'">Party planen</a></div>';
       return;
     }
     $('seite').innerHTML='<div class="oben"><a class="textknopf" href="./" data-zurueck="./">← Zurück</a></div>'+
