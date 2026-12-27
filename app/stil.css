@@ -100,6 +100,19 @@ body.mit-karte{overflow:hidden;height:100%;overscroll-behavior:none}
 .station .st-was{display:block;margin-top:6px;color:var(--text);font-size:.92rem}.station .st-ort{display:block;margin-top:2px;color:var(--leise);font-size:.88rem}.station .st-ort b{display:inline;font-weight:700}
 .station .st-versteck{display:block;margin-top:2px;color:var(--leise);font-size:.88rem}.station .st-versteck b{display:inline;font-weight:700}
 .liste .li-info{display:block;margin-top:3px;color:var(--leise);font-size:.82rem;line-height:1.35}.liste .li-info b{display:inline;font-weight:700}
+/* Knöpfe fest am unteren Rand des Blatts (UNICORN-457): Hauptknopf und der Weg zu den Karten bleiben stehen, der Rest rollt darunter durch.
+   Der Fuß trägt den unteren Abstand des Blatts selbst, damit darunter nichts durchscheint. */
+.sheet{padding-bottom:0}
+.sheet-fuss{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;margin:0 -18px;padding:0 18px max(18px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -10px 12px -10px rgba(0,0,0,.55)}
+.sheet-fuss .textknopf{align-self:center;justify-content:center;padding:6px 12px;text-align:center}
+/* Am Rechner steht das Blatt links neben der Karte statt darüber (UNICORN-457): Die Route bleibt ganz zu sehen.
+   Dieselbe Grenze steht in planer.js (SEITLICH), dort passt sich die Karte dem freien Teil an. */
+@media (min-width:900px) and (min-height:560px){
+  .sheet{left:16px;right:auto;bottom:16px;width:24rem;max-width:none;margin:0;border-radius:22px;max-height:calc(100vh - 104px)}
+  .sheet .griff{visibility:hidden;cursor:default;padding-top:4px;padding-bottom:4px}
+  .sheet-kopf{cursor:default}
+  .sheet-fuss{border-radius:0 0 22px 22px;padding-bottom:18px}
+}
 .haupt{display:flex;gap:10px}
 .haupt .knopf{flex:1;padding:12px 10px}
 .haupt .knopf:last-child{flex:1.4}

@@ -22,6 +22,19 @@
   var HAUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>';
 
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
+  // Kurzer Weg zu den Karten (UNICORN-457): ?ziel=karten oder ?ziel=wege. Dann ist nach der Route die Druckseite dran, die Party bleibt ein Nebenweg.
+  // So kommt auch zurück, wer von einer Druckseite „Route planen“ getippt hat.
+  // ?ziel=papier kommt von „Schatzsuche auf Papier“: Dort bleibt „Route übernehmen“ der Hauptknopf und führt zurück zu den Blättern.
+  var ZIEL=/^(karten|wege|papier)$/.test(q.get('ziel')||'') ? q.get('ziel') : '', KARTEN_VORN=ZIEL==='karten' || ZIEL==='wege', karteName='';
+  function kartenAdresse(){ return 'papier.html?thema='+encodeURIComponent(thema)+'&teil=karte'+(ZIEL==='wege' ? '&art=wege' : '')+'&ort=draussen'; }
+  function partyAdresse(){ return ZIEL==='papier' ? 'papier.html?thema='+encodeURIComponent(thema)+'&ort=draussen' : 'party.html?thema='+encodeURIComponent(thema); }
+  // route_planned (Schnittstelle zu Marketer): „Route übernehmen“ meldet wie bisher jedes Mal. Der Weg zu den Karten meldet nur,
+  // wenn in dieser Sitzung noch nichts gemeldet ist, damit niemand doppelt zählt, der erst druckt und dann die Party anlegt.
+  function routeMelden(immer){
+    var k='sj.gemeldet.route.'+thema, schon=false;
+    try{ schon=sessionStorage.getItem(k)==='1'; sessionStorage.setItem(k, '1'); }catch(e){}
+    if((immer || !schon) && window.marketer) window.marketer.track('route_planned', {thema:thema});
+  }
   var PLAN_KEY='sj.plan.'+thema;
   var tour=null, plan=null, party=null, osmCache=null, versuch=0, karte=null, ebenen=null, netzLaedt=false, gewaehlt=0;
   var wahl={variante:null, rundkurs:false, richtung:'egal', distanz:500, kinder:10, start:null, adresse:''};
@@ -389,7 +402,7 @@
   function waehle(i, hinfahren){
     if(vorOrt && vorOrt.i!==i){ vorOrtStopp(); vorOrtStatus(''); }
     gewaehlt=i; stationZeigen();
-    if(hinfahren && karte && karte._loaded && marker[i]) karte.panInside(marker[i].getLatLng(), {paddingTopLeft:[30,90], paddingBottomRight:[30, sheetSichtbar()+30]});
+    if(hinfahren && karte && karte._loaded && marker[i]) karte.panInside(marker[i].getLatLng(), kartenRand());
   }
 
   // ---------- Liste, Karte, Profil ----------
@@ -415,12 +428,16 @@
     var st=plan.stationen; if(!karte || !st.length) return;
     karte.invalidateSize();
     var pkt=st.map(function(s){ return [s.lat,s.lng]; }).concat(plan.route||[]);
-    karte.fitBounds(L.latLngBounds(pkt), {paddingTopLeft:[30,90], paddingBottomRight:[30, sheetSichtbar()+30], maxZoom:18});
+    karte.fitBounds(L.latLngBounds(pkt), Object.assign(kartenRand(), {maxZoom:18}));
   }
   // ---------- Menü (Sheet) herunterziehen: Karte groß ansehen (UNICORN-46) ----------
   function sheetKlein(){ return $('sheet').classList.contains('klein'); }
   function sheetVersatz(){ var sh=$('sheet'), k=$('sheet-kopf'); return Math.max(0, sh.offsetHeight-(k.offsetTop+k.offsetHeight+16)); }
   function sheetSichtbar(){ var sh=$('sheet'); return sheetKlein() ? sh.offsetHeight-sheetVersatz() : sh.offsetHeight; }
+  // Am Rechner steht das Blatt links neben der Karte (UNICORN-457, stil.css): Die Route passt sich dem freien Teil rechts an, nicht dem oberen.
+  var SEITLICH='(min-width:900px) and (min-height:560px)';
+  function seitlich(){ return !!(window.matchMedia && window.matchMedia(SEITLICH).matches); }
+  function kartenRand(){ return seitlich() ? {paddingTopLeft:[$('sheet').offsetWidth+46, 90], paddingBottomRight:[30, 30]} : {paddingTopLeft:[30,90], paddingBottomRight:[30, sheetSichtbar()+30]}; }
   function sheetSetzen(klein){
     var sh=$('sheet'); if(klein===sheetKlein() && !sh.style.transform) return;
     if(klein) sh.scrollTop=0;
@@ -432,7 +449,7 @@
   }
   function sheetZiehenEinrichten(){
     var sh=$('sheet'), zug=null, klickSperre=false;
-    function start(y, ziel){ zug={y0:y, d:0, an:false, ausKopf:!!ziel.closest('.griff,.sheet-kopf'), klein:sheetKlein()}; }
+    function start(y, ziel){ if(seitlich()) return; zug={y0:y, d:0, an:false, ausKopf:!!ziel.closest('.griff,.sheet-kopf'), klein:sheetKlein()}; }   // neben der Karte gibt es nichts wegzuziehen
     function bewegen(y){
       if(!zug) return false;
       var d=y-zug.y0;
@@ -463,7 +480,11 @@
       if(sheetKlein()){ e.preventDefault(); e.stopPropagation(); sheetSetzen(false); return; }   // klein: Tippen klappt wieder auf
       if(e.target.closest('.griff')) sheetSetzen(true);
     }, true);
-    window.addEventListener('resize', function(){ if(sheetKlein()) sh.style.setProperty('--versatz', sheetVersatz()+'px'); });
+    var warSeitlich=seitlich();
+    window.addEventListener('resize', function(){
+      if(sheetKlein()) sh.style.setProperty('--versatz', sheetVersatz()+'px');
+      if(seitlich()!==warSeitlich){ warSeitlich=seitlich(); if(warSeitlich && sheetKlein()) sheetSetzen(false); if(kartenAnsicht()) setTimeout(einpassen, 120); }   // Fenster über die Grenze gezogen: Route neu einpassen
+    });
   }
   function kartenZeichnen(neuEinpassen){
     var st=plan.stationen;
@@ -515,6 +536,16 @@
     ergebnisZeigen.schon=true;
     if(sheetKlein()) sheetSetzen(false);
     startTextZeigen(); listeZeichnen(); kartenZeichnen(true);
+  }
+  // Mit ?ziel=karten (UNICORN-457): „Karten ausdrucken“ ist der Hauptknopf, „Party anlegen“ der Textknopf darüber.
+  // Gibt es für das Abenteuer keine Karte zum Ausdrucken, bleibt alles, wie es ist.
+  function fussOrdnen(){
+    var sk=$('schatzkarte'), sp=$('speichern'), f=$('sheet-fuss'), h=f.querySelector('.haupt');
+    if(!KARTEN_VORN || sk.hidden) return;
+    sp.textContent=party ? 'Zur Party' : 'Party anlegen';
+    if(sk.parentNode===h) return;
+    sk.className='knopf'; sp.className='textknopf';
+    h.appendChild(sk); f.insertBefore(sp, h);
   }
   function netzNachladen(){                      // gespeicherte Tour: Wegenetz im Hintergrund holen, damit Verschieben live rechnet
     if(netz || !plan || !plan.start) return;
@@ -609,8 +640,8 @@
       var b=this; b.disabled=true; b.textContent='Moment …'; versuch++;
       rechnen().then(function(){ b.disabled=false; b.textContent='Andere Route'; });
     });
-    $('speichern').addEventListener('click', function(){ speichern(); if(window.marketer) window.marketer.track('route_planned', {thema:thema}); location.href='party.html?thema='+encodeURIComponent(thema); });
-    $('schatzkarte').addEventListener('click', function(){ speichern(); location.href='papier.html?thema='+encodeURIComponent(thema)+'&teil=karte&ort=draussen'; });
+    $('speichern').addEventListener('click', function(){ speichern(); routeMelden(true); location.href=partyAdresse(); });
+    $('schatzkarte').addEventListener('click', function(){ speichern(); routeMelden(false); location.href=kartenAdresse(); });
     if(window.Konto && Konto.aktiv()) $('teilen').hidden=true;   // geteilt wird geschützt über die Party-Seite
     $('teilen').addEventListener('click', function(){
       speichern(); var link=spielLink(plan);
@@ -622,7 +653,7 @@
   // Katalog dazu (UNICORN-349): „Auf Papier“ gibt es nur bei Themen mit „papier“ im Katalog. Fehlt er, bleibt es bei den Wegen mit Tablet.
   var katalog=fetch('themen/index.json').then(function(r){ return r.ok ? r.json() : null; })['catch'](function(){ return null; });
   fetch('themen/'+thema+'/tour.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(t){
-    return katalog.then(function(k){ var e=((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]; if(e && e.druckkarte){ $('schatzkarte').hidden=false; $('schatzkarte').textContent=e.druckkarte+' in A3 drucken'; }
+    return katalog.then(function(k){ var e=((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]; if(e && e.druckkarte){ karteName=e.druckkarte; $('schatzkarte').hidden=false; fussOrdnen(); }
     if(window.Party && Party.papierMerken) Party.papierMerken(t, ((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]); return t; });
   }).then(function(t){
     tour=t; document.title='Route planen · '+t.titel;
@@ -641,14 +672,19 @@
       if(plan.richtung) wahl.richtung=plan.richtung;
       if(plan.start){ wahl.start=plan.start; wahl.adresse=plan.adresse||''; $('adresse').value=wahl.adresse; }
     }
-    party=window.Party && Party.lesen(thema);
+    party=window.Party && Party.lesen(thema); fussOrdnen();
     if(party){                                   // Party gibt Variante und Kinder vor, der Planer kümmert sich nur um die Route
       wahl.variante=Party.variante(party); wahl.kinder=party.kinder;
       $('sek-variante').hidden=true; $('sek-kinder').hidden=true;
       if(party.kind && party.kind.name) $('titel').firstChild.textContent='Route für '+party.kind.name;
     }
+    // Kurzer Weg zu den Karten (UNICORN-457): Karten gibt es nur für draußen, die Frage „Wo spielt ihr?“ entfällt
+    if(KARTEN_VORN && !party && !draussen()){ wahl.variante=Spielart.aus('draussen', false); }
     $('zurueck-eingabe').href=zurueckZiel(); $('zurueck-karte').href=zurueckZiel();
-    if(!party && window.Weg && Weg.pfad) $('wegweiser').innerHTML=Weg.pfad('route');   // Wegweiser nur auf dem ersten Weg (UNICORN-54)
+    if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
+      $('wegweiser').innerHTML=Weg.pfad('route');
+      if(KARTEN_VORN) $('wegweiser').innerHTML='<p class="wegweiser">Schritt 1 von 2 · <b>Route</b></p><p class="feld-hinweis" id="ziel-satz">Aus eurer Route entstehen '+esc(karteName||'Schatzkarte')+' und Wegkarten zum Ausdrucken. Eine Party braucht ihr dafür nicht.</p>';
+    }
     segZeichnen(); verbinden();
     var s=zustand();                             // neu geladen oder aus dem Zurück-Speicher: Ansicht aus dem Verlauf
     if(!s) try{ history.replaceState({planer:plan && plan.stationen && plan.stationen.length ? 'karte' : 'eingabe', vorher:null, tiefe:0}, '', location.href); }catch(e){}

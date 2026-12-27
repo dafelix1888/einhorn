@@ -84,7 +84,7 @@
   function mkThema(){
     var o=location.pathname, t=(new URLSearchParams(location.search).get('thema')||'').replace(/[^a-z0-9-]/gi,'');
     if(/wichtel/.test(o)) return '';
-    return t || (/\/(planer|party|spiel|bereit|druck|vorausgeher)(\.html)?$/.test(o) ? 'einhorn' : '');
+    return t || (/\/(planer|party|spiel|bereit|druck|papier|vorausgeher)(\.html)?$/.test(o) ? 'einhorn' : '');
   }
   // Nach der Anmeldung trägt jedes Ereignis `familie` (UNICORN-350, MAR-147): dieselbe zufällige Kennung wie im Wichtel-Bereich,
   // nie E-Mail oder Konto-ID. Rückkehr zählt so je Familie, nicht je Gerät.
@@ -298,6 +298,16 @@
       });
       return neu;
     });
+  }
+  // Zweites Gerät, dort schon angemeldet (UNICORN-458): Übersicht und „Einstellungen“ holen einmal je Sitzung, was im Konto liegt.
+  // Bisher kam eine Party nur beim Anmelden, auf der Party-Seite und über den Mail-Link aufs Gerät: Wer am Handy plant und
+  // am Rechner druckt, sah dort „Noch nichts“. Abgemeldet geht keine Anfrage raus. Kommt etwas, meldet „geholt“, die Seite zeichnet neu.
+  function nachholen(){
+    if(!angemeldet()) return Promise.resolve(0);
+    try{ if(sessionStorage.getItem('sj.nachgeholt')==='1') return Promise.resolve(0); sessionStorage.setItem('sj.nachgeholt', '1'); }catch(e){}
+    return holen().then(function(n){
+      return wichtelZurueck()['catch'](function(){ return false; }).then(function(w){ if(n || w) melden({art:'geholt', geholt:n}); return n; });
+    }, function(){ try{ sessionStorage.removeItem('sj.nachgeholt'); }catch(e){} return 0; });   // ohne Netz: beim nächsten Öffnen noch einmal
   }
   function neuerLink(thema, rolle){                   // alten Link sperren: Schlüssel ersetzen, alte Zeile löschen
     var p=Party.lesen(thema); if(!p || p.fremd || !p.server) return Promise.reject(new Error('nicht gespeichert'));
@@ -1047,7 +1057,7 @@
     return token().then(function(t){ return anfrage('/rest/v1/kaeufe?select=id,produkt,status,party_id&party_id=eq.'+encodeURIComponent(partyId), {token:t}); });
   }
 
-  root.Konto={eigeneOeffnen:eigeneOeffnen, fremdHinweis:fremdHinweis, notweg:notweg, mkMelden:mkMelden, aktiv:aktiv, angemeldet:angemeldet, sitzung:sitzung, bereit:bereit, sync:sync, merken:merken, holen:holen, neuerLink:neuerLink,
+  root.Konto={eigeneOeffnen:eigeneOeffnen, fremdHinweis:fremdHinweis, notweg:notweg, mkMelden:mkMelden, aktiv:aktiv, angemeldet:angemeldet, sitzung:sitzung, bereit:bereit, sync:sync, merken:merken, holen:holen, nachholen:nachholen, neuerLink:neuerLink,
     serverLoeschen:serverLoeschen, partyLoeschen:partyLoeschen, loeschFrageHtml:loeschFrageHtml, loeschAusFrage:loeschAusFrage, parteiName:parteiName, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
     feedbackGeben:feedbackGeben, feedbackLesen:feedbackLesen, bereich:bereich, einstellungen:einstellungen, meinung:meinung, wertGeben:wertGeben,
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,

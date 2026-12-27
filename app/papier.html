@@ -26,6 +26,28 @@
 .pp-satz{margin:0}
 .pp-haupt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 6px}
 .pp-haupt p{flex:1 1 15rem;margin:0;font-size:var(--groesse-2)}
+/* Karte oder Wegkarten: zwei gleich breite Reiter unter dem Titel (UNICORN-457) */
+.pp-reiter{flex-wrap:nowrap;margin:14px 0 8px}
+.pp-reiter .knopf{flex:1 1 0;min-width:0}
+/* Wie gedruckt wird: eine Zeile mit „ändern“, wie „Strecke“ im Planer */
+.pp-einst{margin:10px 0 0;border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
+.pp-einst summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none}
+.pp-einst summary::-webkit-details-marker{display:none}
+.pp-einst summary b{display:block}.pp-einst summary span span{display:block;color:var(--leise);font-size:var(--groesse-2)}
+.pp-einst summary em{flex:none;font-style:normal;font-weight:700;color:var(--akzent)}.pp-einst[open] summary em{visibility:hidden}
+.pp-einst[open]{padding-bottom:12px}
+.pp-einst.immer{border:0;margin:0;padding:0}.pp-einst.immer>summary{display:none}
+/* Knöpfe fest am unteren Rand: Der Druck-Knopf ist immer zu sehen, das Blatt rollt darunter durch */
+.pp-leiste{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px max(18px,calc(50vw - 22rem + 18px)) max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--linie);box-shadow:0 -10px 24px rgba(0,0,0,.45)}
+.pp-leiste[hidden]{display:none}
+.pp-leiste-reihe{display:flex;align-items:center;gap:12px}
+.pp-leiste .pp-haupt{flex:1 1 auto;min-width:0;margin:0;gap:4px 14px}
+.pp-leiste .pp-haupt .knopf{flex:1 1 auto;padding:12px 14px;white-space:nowrap}
+.pp-leiste .pp-haupt p{flex:1 1 100%;font-size:.82rem;text-align:center}
+#pp-pdf-reihe{flex:none}#pp-pdf-reihe .textknopf{white-space:nowrap}
+#pp-pdf-text{margin:0 0 2px;font-size:.82rem;text-align:center}#pp-pdf-text:empty{display:none}
+.pp-karten #pp-einseitig{display:none}
+.pp-auch{max-width:44rem;margin:0 auto;padding:0 18px 24px}.pp-auch a{color:var(--akzent);font-weight:700;white-space:nowrap}
 
 .pp-vorschau{display:flex;flex-direction:column;align-items:center;gap:22px;padding:8px 0 56px;overflow:hidden}
 
@@ -179,7 +201,8 @@
 @page pp-a6{size:105mm 148.5mm;margin:0}
 @media print{
   html,body{background:#fff}
-  .pp-steuer,#recht-fuss{display:none!important}
+  .pp-steuer,#recht-fuss,#pp-auch{display:none!important}
+  body{padding-bottom:0!important}
   .pp-vorschau{display:block;padding:0;overflow:visible}
   .pp-blatt{zoom:1;box-shadow:none;page-break-after:always;break-after:page}
   /* Querformat kommt gedreht auf ein Hochformat-Blatt: So braucht kein Drucker und kein Browser gemischte Seiten. */
@@ -201,52 +224,65 @@
 <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main class="pp-steuer" id="steuer">
   <div class="oben"><a href="./" id="zurueck">← Zurück</a><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></div>
+  <div id="pp-wegweiser"></div>
   <h1 id="pp-titel">Schatzsuche auf Papier</h1>
   <p class="leise" id="pp-kurz">Ohne Tablet: Ihr lest vor, die Kinder lösen dieselben Rätsel.</p>
   <div id="pp-da" hidden>
-    <p class="pp-frage" id="pp-frage">Wo spielt ihr?</p>
-    <div class="pp-wahl" role="group" aria-labelledby="pp-frage">
-      <button type="button" class="knopf leer klein" data-ort="a" aria-pressed="false">Draußen</button>
-      <button type="button" class="knopf leer klein" data-ort="c" aria-pressed="false">Drinnen</button>
+    <!-- Karte oder Wegkarten (UNICORN-438, UNICORN-457): Umschalter gleich unter dem Titel, nur auf den Karten-Seiten -->
+    <div id="pp-art-wahl" hidden>
+      <div class="pp-wahl pp-reiter" role="group" aria-label="Welche Karte?">
+        <button type="button" class="knopf leer klein" data-art="ganz" aria-pressed="false">Ganze Route</button>
+        <button type="button" class="knopf leer klein" data-art="wege" aria-pressed="false">Wegkarten</button>
+      </div>
+      <p class="leise pp-satz" id="pp-art"></p>
     </div>
     <p class="leise pp-satz" id="pp-route"></p>
     <a class="textknopf" id="pp-planen" href="planer.html" hidden>Route planen</a>
     <p class="leise pp-umg" id="pp-umg" role="status" hidden></p>
     <button type="button" class="textknopf" id="pp-umg-nochmal" hidden>Noch einmal versuchen</button>
-    <div id="pp-karte-wahl" hidden>
-      <div id="pp-art-wahl" hidden>
-        <p class="pp-frage" id="pp-frage-art">Welche Karte?</p>
-        <div class="pp-wahl" role="group" aria-labelledby="pp-frage-art">
-          <button type="button" class="knopf leer klein" data-art="ganz" aria-pressed="false">Ganze Route</button>
-          <button type="button" class="knopf leer klein" data-art="wege" aria-pressed="false">Je Station eine</button>
+    <!-- Wie gedruckt wird (UNICORN-457): auf den Karten-Seiten eine Zeile mit „ändern“, damit das Blatt gleich zu sehen ist.
+         Auf „Schatzsuche auf Papier“ liegen die Fragen offen wie bisher (Klasse „immer“). -->
+    <details class="pp-einst immer" id="pp-einst" open>
+      <summary><span><b>So wird gedruckt</b><span id="pp-einst-kurz"></span></span><em>ändern</em></summary>
+      <p class="pp-frage" id="pp-frage">Wo spielt ihr?</p>
+      <div class="pp-wahl" role="group" aria-labelledby="pp-frage">
+        <button type="button" class="knopf leer klein" data-ort="a" aria-pressed="false">Draußen</button>
+        <button type="button" class="knopf leer klein" data-ort="c" aria-pressed="false">Drinnen</button>
+      </div>
+      <div id="pp-karte-wahl" hidden>
+        <p class="pp-frage" id="pp-frage-groesse">Wie groß?</p>
+        <div class="pp-wahl" id="pp-wahl-wege" role="group" aria-labelledby="pp-frage-groesse" hidden>
+          <button type="button" class="knopf leer klein" data-wegmass="a5" aria-pressed="false">Zwei je Blatt</button>
+          <button type="button" class="knopf leer klein" data-wegmass="a4" aria-pressed="false">Eine je Blatt</button>
         </div>
-        <p class="leise pp-satz" id="pp-art"></p>
+        <div class="pp-wahl" id="pp-wahl-ganz" role="group" aria-labelledby="pp-frage-groesse">
+          <button type="button" class="knopf leer klein" data-groesse="a3" aria-pressed="false">A3</button>
+          <button type="button" class="knopf leer klein" data-groesse="2a4" aria-pressed="false">Zwei Blätter A4</button>
+          <button type="button" class="knopf leer klein" data-groesse="a4" aria-pressed="false">Ein Blatt A4</button>
+        </div>
+        <p class="leise pp-satz" id="pp-groesse"></p>
+        <p class="pp-frage" id="pp-frage-namen">Straßennamen?</p>
+        <div class="pp-wahl" role="group" aria-labelledby="pp-frage-namen">
+          <button type="button" class="knopf leer klein" data-namen="mit" aria-pressed="false">Mit</button>
+          <button type="button" class="knopf leer klein" data-namen="ohne" aria-pressed="false">Ohne</button>
+        </div>
       </div>
-      <p class="pp-frage" id="pp-frage-groesse">Wie groß?</p>
-      <div class="pp-wahl" id="pp-wahl-wege" role="group" aria-labelledby="pp-frage-groesse" hidden>
-        <button type="button" class="knopf leer klein" data-wegmass="a5" aria-pressed="false">Zwei je Blatt</button>
-        <button type="button" class="knopf leer klein" data-wegmass="a4" aria-pressed="false">Eine je Blatt</button>
+      <p class="pp-frage" id="pp-frage-druck">Wie druckt ihr?</p>
+      <div class="pp-wahl" role="group" aria-labelledby="pp-frage-druck">
+        <button type="button" class="knopf leer klein" data-druck="farbe" aria-pressed="false">In Farbe</button>
+        <button type="button" class="knopf leer klein" data-druck="sw" aria-pressed="false">Schwarz-Weiß</button>
       </div>
-      <div class="pp-wahl" id="pp-wahl-ganz" role="group" aria-labelledby="pp-frage-groesse">
-        <button type="button" class="knopf leer klein" data-groesse="a3" aria-pressed="false">A3</button>
-        <button type="button" class="knopf leer klein" data-groesse="2a4" aria-pressed="false">Zwei Blätter A4</button>
-        <button type="button" class="knopf leer klein" data-groesse="a4" aria-pressed="false">Ein Blatt A4</button>
-      </div>
-      <p class="leise pp-satz" id="pp-groesse"></p>
-      <p class="pp-frage" id="pp-frage-namen">Straßennamen?</p>
-      <div class="pp-wahl" role="group" aria-labelledby="pp-frage-namen">
-        <button type="button" class="knopf leer klein" data-namen="mit" aria-pressed="false">Mit</button>
-        <button type="button" class="knopf leer klein" data-namen="ohne" aria-pressed="false">Ohne</button>
+      <p class="leise pp-satz" id="pp-druckart"></p>
+    </details>
+    <!-- Knöpfe fest am unteren Rand (UNICORN-457): Drucken ist immer zu sehen. Ein gefüllter Hauptknopf, „Als PDF sichern“ als
+         Textknopf daneben (HPM-2 C5), damit am Handy möglichst viel vom Blatt zu sehen bleibt. Darüber steht, was das PDF gerade tut. -->
+    <div class="pp-leiste" id="pp-leiste">
+      <p class="leise" id="pp-pdf-text" role="status"></p>
+      <div class="pp-leiste-reihe">
+        <span id="pp-pdf-reihe" hidden><button type="button" class="textknopf" id="pp-pdf">Als PDF sichern</button></span>
+        <div class="pp-haupt"><button type="button" class="knopf" id="pp-alles">Alles drucken</button><p class="leise" id="pp-einseitig">Bitte einseitig drucken. Im Druckfenster geht auch „Als PDF sichern“.</p></div>
       </div>
     </div>
-    <p class="pp-frage" id="pp-frage-druck">Wie druckt ihr?</p>
-    <div class="pp-wahl" role="group" aria-labelledby="pp-frage-druck">
-      <button type="button" class="knopf leer klein" data-druck="farbe" aria-pressed="false">In Farbe</button>
-      <button type="button" class="knopf leer klein" data-druck="sw" aria-pressed="false">Schwarz-Weiß</button>
-    </div>
-    <p class="leise pp-satz" id="pp-druckart"></p>
-    <div class="pp-haupt"><button type="button" class="knopf" id="pp-alles">Alles drucken</button><p class="leise">Bitte einseitig drucken. Im Druckfenster geht auch „Als PDF sichern“.</p></div>
-    <div class="pp-haupt" id="pp-pdf-reihe" hidden><button type="button" class="knopf leer" id="pp-pdf">Als PDF sichern</button><p class="leise" id="pp-pdf-text" role="status">Für den Copyshop oder zum Verschicken.</p></div>
     <h2 id="pp-h-liste">Zum Ausdrucken</h2>
     <div id="pp-liste"></div>
     <h2 id="pp-h-vorschau">So sehen die Blätter aus</h2>
@@ -254,6 +290,8 @@
   <div id="pp-zustand"></div>
 </main>
 <div class="pp-vorschau" id="vorschau"></div>
+<!-- Wer nur drucken wollte (UNICORN-457): Die Party bleibt ein Angebot, kein Muss -->
+<p class="leise pp-auch" id="pp-auch" hidden>Eure Route ist gespeichert. Wer mag, plant damit auch die Party: Einladung, Material und die Tour auf dem Tablet. <a id="pp-party" href="party.html">Party anlegen</a></p>
 <script src="weg.js"></script>
 <script src="party.js"></script>
 <script src="konto.js"></script>
@@ -354,9 +392,9 @@
     $('pp-route').textContent=ort==='c' ? 'Auf der '+kn+' tragt ihr eure Räume selbst ein.'
       : route ? 'Die '+kn+' zeigt eure Route mit den echten Häusern und Straßen.'
       : 'Noch keine Route geplant: Auf der '+kn+' tragt ihr eure Plätze selbst ein.';
-    $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema); $('pp-planen').hidden=ort==='c' || route || selbst;
+    $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema)+'&ziel='+(wegeAn() ? 'wege' : nurKarte ? 'karten' : 'papier'); $('pp-planen').hidden=ort==='c' || route || selbst;   // nach der Route wieder hierher (UNICORN-457)
     if(selbst){ $('pp-route').textContent=''; $('pp-druckart').textContent=sw ? 'Die Bilder kommen blass aufs Papier. Ihr malt sie vorher an.' : 'Die Farben sind gedruckt. Ihr schneidet nur noch aus.'; }
-    if(nurKarte){ karteZeigen(kn); umgZeigen(); passen(); return; }
+    if(nurKarte){ karteZeigen(kn, route); umgZeigen(); passen(); leisteZeigen(); return; }
     var zeilen=(selbst ? PapierKern.selbstTeile(papier) : PapierKern.teile(papier)).filter(function(t){ return zahl(t.id); }).map(function(t){
       var n=zahl(t.id), karten=(papier.karten||[]).length;
       return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:t.id==='bildkarten' && !partner ? n+' Seiten, '+karten+' Karten' : '', aktion:'drucken'};
@@ -365,19 +403,33 @@
     if(party && !selbst) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});
     $('pp-liste').innerHTML=window.ZumDrucken ? ZumDrucken.html(zeilen) : '';
     $('pp-alles').textContent='Alles drucken ('+blaetter.length+' Seiten)';
-    umgZeigen(); passen();
+    umgZeigen(); passen(); leisteZeigen();
+  }
+  // Leiste unten (UNICORN-457): nur da, wenn es etwas zu drucken gibt. Die Seite lässt unten so viel Platz, wie die Leiste hoch ist.
+  function leisteZeigen(){
+    var l=$('pp-leiste'); l.hidden=$('pp-alles').parentNode.hidden && $('pp-pdf-reihe').hidden;
+    document.body.style.paddingBottom=l.hidden ? '' : (l.offsetHeight+12)+'px';
   }
   // Nur die Schatzkarte: Größe, Straßennamen, Druckart. Die Seite im Druckfenster bekommt gleich das richtige Format.
   function kopfZeigen(o){ document.title=o.name+': '+(tour.titel||'')+' · Schatzweg'; $('pp-titel').textContent=o.name; $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+o.kurz; }
-  function karteZeigen(kn){
+  var einstGesetzt=false;
+  function karteZeigen(kn, route){
     var wege=wegeAn(), leer=!blaetter.length;
+    // Karten-Seiten (UNICORN-457): Reiter mit dem Namen der Karte, die Einstellungen als eine Zeile, das Blatt gleich darunter
+    document.body.classList.add('pp-karten');
+    document.querySelector('[data-art="ganz"]').textContent=kn;
+    if(!einstGesetzt){ einstGesetzt=true; $('pp-einst').classList.remove('immer'); $('pp-einst').open=false; }
+    $('pp-einst-kurz').textContent=(ort==='c' ? 'Drinnen · ' : '')+(wege ? {a5:'Zwei je Blatt', a4:'Eine je Blatt'}[wegmass] : {a3:'A3', '2a4':'Zwei Blätter A4', a4:'Ein Blatt A4'}[groesse])+' · '+(namen ? 'mit' : 'ohne')+' Straßennamen · '+(sw ? 'Schwarz-Weiß' : 'in Farbe');
+    if(!party && window.Weg && Weg.pfad){ Weg.pfad('route'); $('pp-wegweiser').innerHTML='<p class="wegweiser">Schritt 2 von 2 · <b>Karten</b></p>'; }
+    $('pp-auch').hidden=!!party || leer; $('pp-party').href='party.html?thema='+encodeURIComponent(thema);
     kopfZeigen(wege ? {name:'Eure Wegkarten', kurz:'An jeder Station eine neue Karte. Sie zeigt den Kindern den Weg zur nächsten.'} : {name:(kn==='Stadtplan' ? 'Euer ' : 'Eure ')+kn, kurz:'Mit eurer Route, allen Stationen und der echten Gegend, zum Ausdrucken.'});
     $('pp-art-wahl').hidden=!(papier.karte && papier.karte.wege); $('pp-wahl-wege').hidden=!wege; $('pp-wahl-ganz').hidden=wege;
     Array.prototype.forEach.call(document.querySelectorAll('[data-art]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-art')===(wege ? 'wege' : 'ganz') ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-wegmass]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-wegmass')===wegmass ? 'true' : 'false'); });
     $('pp-art').textContent=wege ? 'Karte 1 bekommen die Kinder an der Haustür. Jede weitere legt ihr zu ihrer Station.' : '';
     if(wege) $('pp-route').textContent=!leer ? 'Aus eurer Route, mit den echten Häusern und Straßen.' : ort==='c' ? 'Wegkarten gibt es nur für draußen: Sie zeigen den Weg auf der Straße.' : 'Wegkarten entstehen aus eurer Route. Plant sie zuerst, dann sind die Karten fertig.';
-    $('pp-alles').parentNode.hidden=leer; $('pp-h-vorschau').hidden=leer;
+    $('pp-route').hidden=!leer && ort==='a' && !!route;
+    $('pp-alles').parentNode.hidden=leer; $('pp-h-vorschau').hidden=true;   // das Blatt folgt gleich auf die Einstellungen, ohne eigene Überschrift
     Array.prototype.forEach.call(document.querySelectorAll('[data-groesse]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-groesse')===groesse ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-namen]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-namen')==='mit')===namen ? 'true' : 'false'); });
     $('pp-groesse').textContent=wege ? {a5:'Handlich für Kinder. Drucken und in der Mitte durchschneiden.', a4:'Schön groß, sechs Blätter.'}[wegmass] : {a3:'Braucht einen Drucker mit A3. Sonst das PDF im Copyshop drucken lassen.', '2a4':'Für jeden Drucker: zwei Blätter drucken, am Strich schneiden, zusammenkleben.', a4:'Dieselbe Karte, halb so groß.'}[groesse];
@@ -392,13 +444,17 @@
     k.disabled=true; t.textContent='Das PDF wird gebaut. Einen Moment …';
     var S=Array.prototype.map.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ return b.querySelector('svg').outerHTML; });   // so wie in der Vorschau
     var hoch=wege ? wegmass==='a4' : groesse==='2a4', a3=!wege && groesse==='a3', b=hoch ? 210 : a3 ? 420 : 297, h=hoch ? 297 : a3 ? 297 : 210;
-    KartePdf.machen(S.map(function(s){ return {svg:s, b:b, h:h}; }), {titel:wege ? kn : (papier.karte||{}).titel||kn}).then(function(f){ KartePdf.sichern(f, kn+'-'+(wege ? wegmass.toUpperCase() : {a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf'); t.textContent='Fertig. Das PDF ist gespeichert.'; },
+    KartePdf.machen(S.map(function(s){ return {svg:s, b:b, h:h}; }), {titel:wege ? kn : (papier.karte||{}).titel||kn}).then(function(f){ KartePdf.sichern(f, kn+'-'+(wege ? wegmass.toUpperCase() : {a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf'); t.textContent='Fertig. Das PDF ist gespeichert.'; melde('pdf_gesichert', {groesse:wege ? wegmass : groesse}); },
       function(e){ if(window.Zustand && Zustand.melden) Zustand.melden(e, 'karte-pdf.js'); t.textContent='Das hat nicht geklappt. Tippt auf „'+kn+' drucken“ und dort auf „Als PDF sichern“.'; }).then(function(){ k.disabled=false; });
   }
 
   // Drucken: alles oder nur ein Teil. Was nicht gedruckt wird, ist solange ausgeblendet.
   function nur(teil){ Array.prototype.forEach.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ b.classList.toggle('aus', !!teil && b.getAttribute('data-teil')!==teil); }); }
-  function drucken(teil){ passen(); nur(teil); window.print(); }   // vorher noch einmal messen: Die Schrift kann inzwischen fertig geladen sein
+  // Marketer (UNICORN-350, UNICORN-457): Druckseite geöffnet, gedruckt, als PDF gesichert. vorlage = was auf den Blättern ist,
+  // wie auf druck.html. Ohne Namen, ohne Adresse.
+  function vorlage(){ return selbst ? 'selbst' : wegeAn() ? 'wegkarten' : nurKarte ? 'karte' : 'papier'; }
+  function melde(n, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, Object.assign({vorlage:vorlage()}, p||{})); }catch(e){} }
+  function drucken(teil){ passen(); nur(teil); melde('druck_gedruckt', teil ? {teil:teil} : null); window.print(); }   // vorher noch einmal messen: Die Schrift kann inzwischen fertig geladen sein
   window.addEventListener('afterprint', function(){ nur(null); });
   window.addEventListener('resize', zoomen);
   document.addEventListener('click', function(e){
@@ -438,7 +494,7 @@
       $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+(kopf.kurz||'');
       if(selbst){ $('pp-frage').style.display='none'; $('pp-frage').nextElementSibling.style.display='none'; }   // Draußen oder drinnen ändert an den Vorlagen nichts
       $('pp-da').hidden=false;
-      zeichnen(); umgebungHolen();
+      zeichnen(); umgebungHolen(); melde('druck_geoeffnet');
       if(document.fonts && document.fonts.ready) document.fonts.ready.then(passen);   // mit der richtigen Schrift noch einmal messen
     })['catch'](function(e){
       if(window.Zustand) Zustand.fehler(z, {satz:'Die Blätter lassen sich gerade nicht öffnen.', roh:e, wo:'papier.html', nochmal:laden, weiter:{text:'Alle Abenteuer', href:'./'}});
