@@ -142,10 +142,13 @@ body.m-laufen .spiegel-ecke:not(.funkel-gross) .funkel3d{opacity:0}
 .mirror-pic.nebel svg{filter:blur(16px);opacity:.08}
 .mirror-pic .spur-uhr{position:absolute;left:18%;right:18%;bottom:-6%;height:7px;border-radius:4px;background:var(--lila);transform-origin:left center;animation:spurUhr linear forwards}
 @keyframes spurUhr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.mirror-pic:has(>svg.pic>image.main[width="200"]) .spur-uhr{bottom:7%;left:32%;right:32%;box-shadow:0 0 0 3px rgba(255,255,255,.85)}   /* Bild füllt das Gerät: Zeitbalken liegt darin statt darunter (UNICORN-456) */
 @keyframes nebelZieht{from{transform:translateX(-4%) scale(1)}to{transform:translateX(4%) scale(1.06)}}
 .spur-nochmal{flex:1 1 100%;background:none;border:0;color:var(--ink-soft);font:inherit;font-size:.95rem;text-decoration:underline;text-underline-offset:3px;padding:10px;min-height:44px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){ .mirror-pic .spur-nebel{animation:none} }
 .mirror-pic svg.deko-wolke{position:absolute;top:-11%;right:16%;width:40%;height:auto;animation:wolkeSchlaf 4.5s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(36,26,61,.18))}
+.mirror-pic:has(>svg.pic>image.main[width="200"]) svg.deko-wolke{top:3%;right:19%;width:34%}   /* über dem gemalten Bild: Das Tier rückt etwas nach unten, der Rand läuft weich aus (UNICORN-456) */
+.mirror-pic:has(>svg.deko-wolke)>svg.pic:has(>image.main[width="200"]){transform:translateY(9%) scale(.84);-webkit-mask-image:radial-gradient(circle closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 80%,transparent 100%)}
 @keyframes wolkeSchlaf{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(3px) scale(1.04)}}
 @media (prefers-reduced-motion:reduce){ .mirror-pic svg.deko-wolke{animation:none} }
 .mirror-read{display:flex;align-items:baseline;justify-content:center;gap:12px;pointer-events:none}
@@ -404,15 +407,38 @@ details.box .points li:last-child{border-bottom:0}
 @property --winkel{syntax:"<angle>";inherits:false;initial-value:0deg}
 :root{--akzent:var(--magic);--leise:var(--ink-soft);--gut:var(--ok);   /* Namen aus basis.css, die das Zeichen aus party.js braucht */
   --knopf-a:var(--magic-hell);--knopf-b:var(--magic);--knopf-ink:var(--magic-ink);   /* Hauptknopf: Verlauf und Schrift, beim Ritter kräftiges Rot (UNICORN-455) */}
-:root{--feier-1:#E23A3F;--feier-2:#F2B90F;--feier-3:#3A9D4B;--feier-4:#2B6FE0;--feier-5:#9050C8;--gold-c:#FFF2C2;--magic-hell:#C4B2FF;--magic-rgb:167,139,250;--magic-tief-rgb:107,53,201;--himmel-a:#2A1F45;--himmel-b:#120D1D}
+:root{--feier-1:#E23A3F;--feier-2:#F2B90F;--feier-3:#3A9D4B;--feier-4:#2B6FE0;--feier-5:#9050C8;--gold-c:#FFF2C2;--magic-hell:#C4B2FF;--magic-rgb:167,139,250;--magic-tief-rgb:107,53,201;--himmel-a:#2A1F45;--himmel-b:#120D1D;--himmel-c:#4E3A6B;--grund-rgb:18,13,29}
 /* Farbwelt Piraten (UNICORN-246): Nachtmeer mit Türkis, gleiche Werte wie in basis.css. Schalter: app/welt.js */
-html[data-thema="piraten"]{--ground:#08141C;--surface:#122530;--ink:#F1F7F9;--ink-soft:#A6BAC4;--line:#25404F;--magic:#5CCFDD;--magic-deep:#9BE3EC;--magic-schatten:#0E7490;--magic-ink:#04222A;--tint:#1B3341;--magic-hell:#9BE3EC;--magic-rgb:92,207,221;--magic-tief-rgb:14,116,144;--himmel-a:#12394A;--himmel-b:#0A1A24;--messing-hell:#F2D592;--messing:#A47326;--messing-dunkel:#4A3210;--tau:#E6D2A4;--tau-dunkel:#7E6238;--glas-rand:4,18,26;--feier-1:#FFE7A3;--feier-2:#F2C14E;--feier-3:#D9A441;--feier-4:#B07A1F;--feier-5:#8A5A12}
-html[data-thema="dino"]{--ground:#0A1510;--surface:#14281D;--ink:#F2F8F3;--ink-soft:#A8BFAE;--line:#294634;--magic:#F2A94E;--magic-deep:#F9CF94;--magic-schatten:#B4690E;--magic-ink:#2A1703;--tint:#1D3828;--magic-hell:#F9CF94;--magic-rgb:242,169,78;--magic-tief-rgb:180,105,14;--himmel-a:#1E4A30;--himmel-b:#0C1A13;--messing-hell:#F0CF8C;--messing:#9A6B22;--messing-dunkel:#3E2C0E;--holz-hell:#A26A34;--holz:#7A4A20;--holz-dunkel:#53300F;--glas-rand:62,44,14;--feier-1:#2F7A3E;--feier-2:#3A9D4B;--feier-3:#6FBF4A;--feier-4:#9BCB3C;--feier-5:#F2A94E}
-html[data-thema="ritter"]{--ground:#0C111C;--surface:#182134;--ink:#F2F5FA;--ink-soft:#A9B4C9;--line:#2E3D5A;--magic:#FF8296;--magic-deep:#FFB5C0;--magic-schatten:#7C1029;--magic-ink:#2B0612;--knopf-a:#D92F50;--knopf-b:#B81F3D;--knopf-ink:#FFFFFF;--tint:#222E47;--magic-hell:#FFB5C0;--magic-rgb:255,130,150;--magic-tief-rgb:190,18,60;--himmel-a:#27375C;--himmel-b:#0E1422;--leder:#96263A;--leder-dunkel:#5A1321;--beschlag:#E2B955;--pergament:#FBF4E2;--pergament-dunkel:#D5C39A;--band:#D8344E;--glas-rand:90,60,20;--feier-1:#FFF2C2;--feier-2:#FFD166;--feier-3:#FF9F1C;--feier-4:#FF6B35;--feier-5:#E23A3F}
+html[data-thema="piraten"]{--ground:#08141C;--surface:#122530;--ink:#F1F7F9;--ink-soft:#A6BAC4;--line:#25404F;--magic:#5CCFDD;--magic-deep:#9BE3EC;--magic-schatten:#0E7490;--magic-ink:#04222A;--tint:#1B3341;--magic-hell:#9BE3EC;--magic-rgb:92,207,221;--magic-tief-rgb:14,116,144;--himmel-a:#12394A;--himmel-b:#0A1A24;--himmel-c:#1D5263;--grund-rgb:8,20,28;--messing-hell:#F2D592;--messing:#A47326;--messing-dunkel:#4A3210;--tau:#E6D2A4;--tau-dunkel:#7E6238;--glas-rand:4,18,26;--feier-1:#FFE7A3;--feier-2:#F2C14E;--feier-3:#D9A441;--feier-4:#B07A1F;--feier-5:#8A5A12}
+html[data-thema="dino"]{--ground:#0A1510;--surface:#14281D;--ink:#F2F8F3;--ink-soft:#A8BFAE;--line:#294634;--magic:#F2A94E;--magic-deep:#F9CF94;--magic-schatten:#B4690E;--magic-ink:#2A1703;--tint:#1D3828;--magic-hell:#F9CF94;--magic-rgb:242,169,78;--magic-tief-rgb:180,105,14;--himmel-a:#1E4A30;--himmel-b:#0C1A13;--himmel-c:#35563A;--grund-rgb:10,21,16;--messing-hell:#F0CF8C;--messing:#9A6B22;--messing-dunkel:#3E2C0E;--holz-hell:#A26A34;--holz:#7A4A20;--holz-dunkel:#53300F;--glas-rand:62,44,14;--feier-1:#2F7A3E;--feier-2:#3A9D4B;--feier-3:#6FBF4A;--feier-4:#9BCB3C;--feier-5:#F2A94E}
+html[data-thema="ritter"]{--ground:#0C111C;--surface:#182134;--ink:#F2F5FA;--ink-soft:#A9B4C9;--line:#2E3D5A;--magic:#FF8296;--magic-deep:#FFB5C0;--magic-schatten:#7C1029;--magic-ink:#2B0612;--knopf-a:#D92F50;--knopf-b:#B81F3D;--knopf-ink:#FFFFFF;--tint:#222E47;--magic-hell:#FFB5C0;--magic-rgb:255,130,150;--magic-tief-rgb:190,18,60;--himmel-a:#27375C;--himmel-b:#0E1422;--himmel-c:#3C4F78;--grund-rgb:12,17,28;--leder:#96263A;--leder-dunkel:#5A1321;--beschlag:#E2B955;--pergament:#FBF4E2;--pergament-dunkel:#D5C39A;--band:#D8344E;--glas-rand:90,60,20;--feier-1:#FFF2C2;--feier-2:#FFD166;--feier-3:#FF9F1C;--feier-4:#FF6B35;--feier-5:#E23A3F}
 html[data-thema="detektiv"]{--ground:#15100C;--surface:#271E17;--ink:#F8F3EC;--ink-soft:#C4B5A3;--line:#46382C;--magic:#7DB7FF;--magic-deep:#B5D6FF;--magic-schatten:#1D4ED8;--magic-ink:#061D3A;--tint:#33281F;--magic-hell:#B5D6FF;--magic-rgb:125,183,255;--magic-tief-rgb:29,78,216;--himmel-a:#4A3524;--himmel-b:#19120D}
 body{background:var(--ground)}
 .himmel{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
   background:radial-gradient(ellipse 90% 70% at 50% 30%, var(--himmel-a) 0%, var(--himmel-b) 60%, var(--ground) 100%)}
+/* Gemalte Abendlandschaft je Schatzsuche (UNICORN-456): unten, läuft nach oben in den Abendhimmel aus. Bild: themen/<id>/landschaft.webp, --land-x schiebt den schönsten Teil in die Mitte.
+   Dazu statt der bunten Sternchen warme Lichtpunkte. Der Hinweis für Erwachsene liegt auf einem eigenen Feld, damit er über dem Bild lesbar bleibt. */
+.himmel.gemalt{background:linear-gradient(to bottom,var(--himmel-b) 0,var(--himmel-a) 42%,var(--himmel-c,var(--himmel-a)) 100%)}
+.landschaft{display:none;position:absolute;left:0;right:0;bottom:0;height:max(46vh,300px);background:var(--land,none) var(--land-x,50%) 100%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(to top,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%);mask-image:linear-gradient(to top,#000 38%,rgba(0,0,0,.55) 66%,transparent 100%)}
+.himmel.gemalt .landschaft{display:block}
+@media (orientation:landscape) and (min-width:700px){ .landschaft{height:74vh} }
+.himmel.gemalt .st{z-index:1;opacity:.85;border-radius:50%;background:radial-gradient(circle,#FFF9E3 0 14%,rgba(255,230,150,.6) 26%,rgba(255,214,120,.18) 48%,transparent 70%);animation:glimmen 5s ease-in-out infinite alternate}
+.himmel.gemalt .st svg{display:none}
+.himmel.gemalt .st:nth-child(2n){animation-duration:7s;animation-delay:-3s} .himmel.gemalt .st:nth-child(3n){animation-duration:6s;animation-delay:-1.5s}
+.himmel.gemalt .st:nth-child(3){left:3%} .himmel.gemalt .st:nth-child(7){left:66%;top:2%}
+.himmel.gemalt~.app .tour :is(.say,h2,.sub){text-shadow:0 1px 5px rgba(var(--grund-rgb),.9),0 0 14px rgba(var(--grund-rgb),.55)}
+.himmel.gemalt~.app .tour :is(.btn.quiet,.spur-nochmal,#gps-chip){background-color:rgba(var(--grund-rgb),.62);color:var(--ink);opacity:1;border-radius:999px;border-color:transparent}
+.himmel.gemalt~.app .tour .spur-nochmal{padding:8px 16px}
+body.m-ende .himmel.gemalt~.app .story{background:rgba(var(--grund-rgb),.6);border-radius:24px;padding:16px 14px}   /* am Ziel steht viel Text über der Landschaft */
+body.m-ende .himmel.gemalt~.app .jetzt{background:none;padding-inline:2px}
+/* Antwortkarten mit gemaltem Bild: Bild füllt die Karte, warmes Papier statt hartem Weiß */
+body .himmel.gemalt~.app .choice{background:#FFFBF2;border-color:#F0E4CC;color:#33284A;padding:8px 8px 9px;font-weight:700}
+.himmel.gemalt~.app .choice svg{width:100%;height:auto;max-width:190px;aspect-ratio:1}
+@keyframes glimmen{from{opacity:.25}to{opacity:.95}}
+body.sparsam .himmel.gemalt .st{animation:none}
+@media (prefers-reduced-motion:reduce){ .himmel.gemalt .st{animation:none} }
+.himmel.gemalt~.app .jetzt{background:rgba(var(--grund-rgb),.78);border-top:0;border-radius:18px;padding:12px 14px}
 .himmel .st{position:absolute;width:18px;height:18px;opacity:.7}
 .himmel .st svg{width:100%;height:100%;display:block}
 .himmel .st:nth-child(1){left:6%;top:14%;width:14px;height:14px}
@@ -474,7 +500,7 @@ body.sparsam .spiegel-ecke:not([data-geraet]) .geraet-deko{display:block;positio
 .spiegel-ecke[data-geraet] .mirror.spricht{box-shadow:0 0 70px rgba(var(--magic-rgb),.45), 0 0 0 5px rgba(var(--magic-rgb),.35)}
 .spiegel-ecke[data-geraet] .geraet-glas{display:block;position:relative;z-index:2;width:100%;height:100%;pointer-events:none}
 .spiegel-ecke[data-geraet] .geraet-glas svg{display:block;width:100%;height:100%}
-.spiegel-ecke[data-geraet] .mirror-pic:has(>svg.pic>image.main[width="200"]){width:100%;height:100%}
+.mirror-pic:has(>svg.pic>image.main[width="200"]){width:100%;height:100%}   /* gemalte Bilder füllen das Gerät, auch den runden Zauberspiegel (UNICORN-456) */
 /* Fernrohr: runder Blick, Messingring mit Strichen, Tau außen, dunkler Rand, Glanz. Linse = 84 % der Ecke. */
 .spiegel-ecke[data-geraet="fernrohr"]{padding:8%}
 .spiegel-ecke[data-geraet="fernrohr"] .mirror{background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#EEF7F8 50%,#D5E8EC 100%)}
@@ -775,7 +801,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
 .foto .hinweis{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font-size:.95rem;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:0 16px}
 </style>
 
-<div class="himmel" aria-hidden="true"><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#E23A3F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#3A9D4B"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span></div>
+<div class="himmel" id="himmel" aria-hidden="true"><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#E23A3F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#3A9D4B"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#9050C8"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#F2B90F"/></svg></span><span class="st"><svg viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z" fill="#2B6FE0"/></svg></span><div class="landschaft" id="landschaft"></div></div>
 <canvas id="konfetti" aria-hidden="true" hidden></canvas>
 <div class="app">
   <header class="top">
@@ -1254,6 +1280,7 @@ var ARCS=FORTSCHRITT.funde, FARBE=FORTSCHRITT.farbe;
 var SPIEL=TOUR.spiel||{}, HAUPT=(TOUR.figuren||[]).filter(function(f){ return f.rolle==='Hauptfigur'; })[0]||{};
 /* Figur im Spiegel kommt aus dem Thema (UNICORN-250): Hauptfigur mit „modell“ (3D) oder nur mit „bild“ */
 var HAUPT_ROLLE=HAUPT.id||((TOUR.stimmen||{}).live||{}).rolle||'', figurBild=false;
+(function landschaftLaden(){ var l=document.getElementById('landschaft'); if(!l || !TOUR.landschaft) return; document.getElementById('himmel').classList.add('gemalt'); l.style.setProperty('--land','url("'+TOUR.landschaft.bild+'")'); if(TOUR.landschaft.x) l.style.setProperty('--land-x', TOUR.landschaft.x); })();   // gemalter Hintergrund (UNICORN-456)
 (function figurLaden(){
   var el=document.getElementById('funkel3d'); if(!el) return;
   if(HAUPT.modell){

@@ -48,6 +48,7 @@
  "appName": "Funkels Zauberspiegel",
  "partyName": "Einhorn-Party",
  "schmuck": "themen/einhorn/schmuck.svg",
+ "landschaft": {"bild": "themen/einhorn/landschaft.webp", "x": "42%"},
  "spiel": {
   "klang": { "hinweis": "Eigene Signale (UNICORN-356): gerechnet mit stimmen/toene.py. farbe = Klangfarbe der kleinen Töne beim Antippen.", "farbe": "glocke", "da": "themen/einhorn/klang/da.mp3", "zauber": "themen/einhorn/klang/zauber.mp3", "ende": "themen/einhorn/klang/ende.mp3" },
   "hinweis": "Feste Texte im Spiel-Bildschirm (UNICORN-249). Der Name der Hauptfigur kommt aus „figuren“.",
@@ -82,15 +83,14 @@
    "name": "Funkel",
    "rolle": "Hauptfigur",
    "text": "Das Einhorn, dessen Regenbogen verschwunden ist. Spricht aus dem Zauberspiegel.",
-   "bild": "themen/einhorn/figuren/funkel.svg",
-   "modell": "../funkel3d.js"
+   "bild": "themen/einhorn/figuren/funkel.webp"
   },
   {
    "id": "fridolin",
    "name": "Fridolin",
    "rolle": "Der „Dieb“",
    "text": "Ein kleiner Fuchs, der so bunt sein wollte wie ein Einhorn. Am Ende ein Freund.",
-   "bild": "themen/einhorn/figuren/fridolin.svg"
+   "bild": "themen/einhorn/figuren/fridolin.webp"
   },
   {
    "id": "spiegel",
@@ -181,8 +181,8 @@
      "wo": "Küche",
      "dann": "Die roten Bögen hinter der Küchentür suchen. Sind sie gefunden, „Bögen gefunden, weiter“ tippen.",
      "spuren": [
-      "hufe",
-      "pfote"
+      "hufstempel",
+      "pfotenstempel"
      ]
     },
     "2": {
@@ -256,7 +256,7 @@
    "name": "Ecke am Ende der Kreidespur",
    "digital": {
     "fangen": {"farbe": "rot", "go": "Gefunden"},
-    "spuren": ["hufe", "pfote"],
+    "spuren": ["hufstempel", "pfotenstempel"],
     "name": "Ecke am Weg",
     "wo": "Ruhige Ecke am Weg",
     "dann": "Etwas Rotes suchen und den Spiegel davorhalten. Dann kommen die roten Bögen in den Spiegel. Danach „Bögen gefunden, weiter“ tippen.",
