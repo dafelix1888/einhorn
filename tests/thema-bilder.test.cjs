@@ -46,7 +46,7 @@ function alt(found, such, cls){ var css=v=>'var('+v+')', ARCS=['rot','gelb','gru
   return out+'</svg>'; }
 const faelle=[[{},null,null],[{rot:true,gelb:true},'blau','bogen-gross'],[{rot:true,gelb:true,gruen:true,blau:true,lila:true},null,'bogen']];
 ok(faelle.every(f=>FS.svg(f[0],f[1],f[2])===alt(f[0],f[1],f[2])), 'Regenbogen sieht aus wie vorher (3 Stände verglichen)');
-ok(FS.text.kopf(2,5)==='Regenbogen: 2 von 5 Bögen gefunden' && FS.text.zahl(5)==='5 von 5 Bögen' && FS.wort.test('Bögen'), 'Texte zum Fortschritt wie vorher');
+ok(FS.text.kopf(2,5)==='Regenbogen: 2 von 5 Bögen gefunden' && !FS.text.zahl && FS.wort.test('Bögen'), 'Texte zum Fortschritt wie vorher');
 
 // 3. Im Browser: Thema lädt die Bilder, der Spiegel zeigt eines
 (async()=>{

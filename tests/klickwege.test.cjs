@@ -46,7 +46,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     p=await neu(); await p.goto(B+'party.html?thema='+id); await p.waitForSelector('a[data-zurueck]'); await klick(p,'a[data-zurueck]'); await p.waitForURL(u=>u.pathname==='/app/', {timeout:8000}).catch(()=>{}); ok(new URL(p.url()).pathname==='/app/', id+': „Eure Party“ ohne Verlauf → Übersicht');
     const link=d=>'?e='+Buffer.from(JSON.stringify(d)).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     const gast=t=>link({t, n:'Mia', a:5, d:'2030-06-01', s:'15:00', w:'bei uns', b:'17:30', o:'draussen'});
-    for(const t of [id,'einhorn']){
+    for(const t of id===eigene[0] ? [id,'einhorn'] : [id]){   // das Einhorn reicht einmal
       const ziel='/'+t+'/', hat=async(adresse,utm)=>{ p=await neu({['sj.party.'+t]:Object.assign({},PARTY,{thema:t})}); await p.goto(B+adresse); const a=p.locator('a[href*="utm_source='+utm+'"]').first(); await a.waitFor({timeout:8000}).catch(()=>{});
         const h=await a.evaluate(x=>x.href).catch(()=>''); ok(h && new URL(h).pathname===ziel, t+': Gäste-Link auf '+adresse.split('?')[0]+' → '+ziel+' ('+h+')'); };
       await hat('einladung.html'+gast(t),'einladung'); await hat('danke.html'+gast(t),'danke'); await hat('vorausgeher.html?thema='+t,'vorausgeher');

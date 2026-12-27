@@ -4,7 +4,7 @@
 'use strict';
 function form(name, inhalt){ return function(c){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="'+name+'">'+inhalt(c)+'</svg>'; }; }
 var MEER='#7DD3FC', HOLZ='#A16207', GOLD='#F2B90F', PAPIER='#FDF3D7', TINTE='#334155', KRABBE='#F97316';
-var ORT='themen/piraten/bilder/', FOTOS=['flasche','planke','spuren','kugel','krabbe','kniffel','karte','kiste','anker','fisch','krone','moewe','papagei','flossi'];
+var ORT='themen/piraten/bilder/', FOTOS=['flasche','planke','spuren','kugel','krabbe','kniffel','karte','kiste','anker','fisch','krone','moewe','papagei','flossi','sandx','nebel'];
 // Gemaltes Bild, quadratisch mit runden Ecken, damit es ganz ins runde Fernrohr passt.
 function teil(n, x, y, g){ var id='pk-'+n+'-'+g; return '<clipPath id="'+id+'"><rect x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'" rx="'+Math.round(g*.14)+'"/></clipPath>'+
   '<image class="main" href="'+ORT+n+'.webp" x="'+x+'" y="'+y+'" width="'+g+'" height="'+g+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/>'; }
@@ -13,12 +13,18 @@ var PIC={
   flasche:form('Flaschenpost', foto('flasche')),
   planke:form('Planke über dem Wasser', foto('planke')),
   zeichen:form('Drei Zeichen: Anker, Fisch, Krone', function(){ return teil('anker',6,8,90)+teil('fisch',104,8,90)+teil('krone',55,102,90); }),
-  spuren:form('Seitliche Spuren', foto('spuren')),
+  spuren:form('Krabbenspur am Strand', foto('spuren')),
+  // Ein Schritt der Krabbe für den Weg im Fernrohr (tour.json „spuren“, UNICORN-455): je vier spitze Beine auf beiden Seiten
+  krabbenschritt:form('Krabbenschritt', function(){ return '<path style="fill:var(--ink)" d="M58 78Q59 60 39 38Q43 68 58 78ZM86 78Q92 61 79 35Q75 64 86 78ZM114 78Q125 64 120 34Q107 61 114 78ZM142 78Q157 68 161 38Q140 60 142 78ZM58 122Q43 132 39 162Q59 140 58 122ZM86 122Q75 136 79 165Q92 139 86 122ZM114 122Q107 139 120 166Q125 136 114 122ZM142 122Q140 140 161 162Q157 132 142 122Z"/>'; }),
   kugel:form('Kanonenkugeln und Eimer', foto('kugel')),
   krabbe:form('Kniffel schläft', foto('krabbe')),
   kniffel:form('Kniffel, die Krabbe', foto('kniffel')),
   karte:form('Schatzkarte mit X', foto('karte')),
   kiste:form('Schatzkiste', foto('kiste')),
+  // „Graben!“: Sand mit rotem X. Die Kiste kommt erst am Schluss (spiel.endeBild), wenn der Schatz gefunden ist (UNICORN-455)
+  sandx:form('Sand mit rotem X und Schaufel', foto('sandx')),
+  // Station 3: Nebel über dem gemerkten Zeichen (merken.decke)
+  nebel:form('Nebel', foto('nebel')),
   // Schatzkiste zum Auftippen am Schluss der Fassung „digital“ (UNICORN-288, Baustein „bunt“ aus UNICORN-274):
   // n von m Tipps sind getan. Mit jedem Tipp geht der Deckel weiter auf und ein Goldtaler springt heraus.
   truhe:function(n, m){ n=Math.max(0, n||0); m=m||5; if(n>m) n=m;

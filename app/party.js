@@ -1041,7 +1041,7 @@
       var n=teile.length, an=teile.filter(function(t){ return t.an; }).length, s=.45+.55*an/Math.max(1,n);
       var h='<defs><radialGradient id="'+id+'" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#FFD98A"/><stop offset="1" stop-color="#FF8A5B"/></radialGradient></defs>';
       h+=teile.map(function(t, i){ var a=(n>1 ? -66+132*i/(n-1) : 0)*Math.PI/180, x=118+92*Math.sin(a), y=66-52*Math.cos(a);
-        return tg(t, i, t.an ? '<circle cx="'+zf(x)+'" cy="'+zf(y)+'" r="11.5" fill="'+ZUTAT_FARBEN[i%ZUTAT_FARBEN.length]+'" stroke="#FFE7B0" stroke-width="1.6"/><circle cx="'+zf(x-3.6)+'" cy="'+zf(y-3.6)+'" r="2.8" fill="#FFFFFF" fill-opacity=".8"/>'
+        return tg(t, i, t.an ? '<circle cx="'+zf(x)+'" cy="'+zf(y)+'" r="11.5" fill="'+(t.farbe||ZUTAT_FARBEN[i%ZUTAT_FARBEN.length])+'" stroke="#FFE7B0" stroke-width="1.6"/><circle cx="'+zf(x-3.6)+'" cy="'+zf(y-3.6)+'" r="2.8" fill="#FFFFFF" fill-opacity=".8"/>'
           : '<circle cx="'+zf(x)+'" cy="'+zf(y)+'" r="11" fill="none" style="stroke:var(--leise)" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="4 4"/>'); }).join('');
       return h+'<g class="flamme" transform="translate(118 133) scale('+zf(s*100)/100+') translate(-118 -133)"><path d="M118 133c-12 0-17-8-13-16 3-5 7-7 7-13 5 4 7 8 6 12 3-4 3-8 2-12 8 5 13 12 12 18-1 7-7 11-14 11z" fill="#FF8A5B"/><path d="M118 133c-5 0-8-4-6-8 1-4 4-4 5-8 4 4 7 7 7 11 0 3-3 5-6 5z" fill="#FFD98A"/></g>'+
         '<path d="M72 62c-6 34 10 58 46 58s52-24 46-58z" fill="#26222D"/><path d="M82 72c-1 18 6 33 18 41" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="5" stroke-linecap="round"/>'+

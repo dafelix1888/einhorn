@@ -1,7 +1,7 @@
 // Eigenes Gerät im Spiel je Schatzsuche (UNICORN-354, HPM-2 H2 bis H4): Fernrohr (Piraten), Lupe (Dino), Zauberbuch (Ritter).
 // tour.json „spiel.geraetForm“ setzt data-geraet an #spiegel-ecke; ohne Angabe bleibt der Zauberspiegel (Einhorn).
 // Geprüft bei 390 px und auf dem Tablet (820 px): Form und Rahmen da, kein Spiegel-Schmuck (Lichterkreis, Ringe) bei den anderen,
-// das gemalte Bild füllt das Gerät, nichts ragt heraus, „Weiter“ beim Ankommen mindestens 44 × 44 px, die Figur steht neben dem Griff,
+// das gemalte Bild füllt das Gerät, nichts ragt heraus, „Alle da, los!“ beim Ankommen mindestens 44 × 44 px, die Figur steht neben dem Griff,
 // das Buch blättert um (500 ms) und mit „weniger Bewegung“ nicht.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
@@ -38,38 +38,39 @@ const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i
   });
 
   // 1. Form je Thema, Rahmen da, Spiegel-Schmuck nur beim Einhorn, Bild füllt das Gerät, nichts ragt heraus
-  for(const [w,h] of [[390,844],[820,1180]]) for(const id of Object.keys(SOLL)){
+  // je Größe alle vier Schatzsuchen gleichzeitig, das spart Testzeit (ADR-30)
+  for(const [w,h] of [[390,844],[820,1180]]) await Promise.all(Object.keys(SOLL).map(async id=>{
     ok(((tour(id).spiel||{}).geraetForm||null)===SOLL[id], id+': tour.json nennt '+(SOLL[id]||'keine Form (Spiegel)'));
     const {p, c}=await spiel(id, w, h, {idx:0, phase:'scene'}), m=await messen(p);
     ok(m.form===SOLL[id], id+' '+w+': data-geraet „'+m.form+'“');
     ok(m.breit<=w, id+' '+w+': nichts ragt seitlich heraus ('+m.breit+' px)');
-    if(!SOLL[id]){ ok(!m.deko && m.lichter && m.ringe, 'Einhorn '+w+': Spiegel mit Lichterkreis und Ringen, kein anderes Gerät'); await c.close(); continue; }
+    if(!SOLL[id]){ ok(!m.deko && m.lichter && m.ringe, 'Einhorn '+w+': Spiegel mit Lichterkreis und Ringen, kein anderes Gerät'); await c.close(); return; }
     ok(m.deko && !m.lichter && !m.ringe, id+' '+w+': eigener Rahmen, kein Lichterkreis und keine Spiegel-Ringe (H4)');
     ok(m.mirror.x>=m.ecke.x-1 && m.mirror.x+m.mirror.w<=m.ecke.x+m.ecke.w+1 && m.mirror.y>=m.ecke.y-1 && m.mirror.y+m.mirror.h<=m.ecke.y+m.ecke.h+1, id+' '+w+': Glas liegt im Rahmen');
     ok(SOLL[id]==='buch' ? parseFloat(m.rund)<20 : /50%|^\d{3}/.test(m.rund) || parseFloat(m.rund)>=m.mirror.w/2-1, id+' '+w+': Fläche '+(SOLL[id]==='buch'?'eckig wie eine Seite':'rund')+' ('+m.rund+')');
     ok(m.pic && m.pic.w>=m.mirror.w-2 && m.pic.h>=m.mirror.h-2, id+' '+w+': das Bild der Station füllt das Gerät ('+(m.pic?Math.round(m.pic.w)+' von '+Math.round(m.mirror.w):'kein Bild')+' px)');
     if(SOLL[id]==='lupe' && m.figur) ok(m.figur.x+m.figur.w/2 < m.ecke.x+m.ecke.w/2, id+' '+w+': Figur steht unten links, der Griff zeigt nach rechts unten');
     await c.close();
-  }
+  }));
 
-  // 2. Beim Ankommen: „Weiter“ mindestens 44 × 44 px, auch im kleineren Glas und neben der Skala (UNICORN-374, auch beim Einhorn).
+  // 2. Beim Ankommen: „Alle da, los!“ mindestens 44 × 44 px (UNICORN-374, auch beim Einhorn).
   //    Die Schrift darauf ist in Lupe und Buch nicht kleiner als in Spiegel und Fernrohr. Jede Skala hat ihre Form, das Horn nur beim Einhorn.
   const SKALA={einhorn:'horn', piraten:'taler', dino:'spuren', ritter:'flammen'};
   for(const [w,h] of [[390,844],[820,1180]]){
     const schrift={};
-    for(const id of Object.keys(SOLL)){
+    await Promise.all(Object.keys(SOLL).map(async id=>{
       const {p, c}=await spiel(id, w, h, {idx:1, phase:'seek'});
       await p.evaluate(()=>{ document.getElementById('pop').hidden=false; }); await p.waitForTimeout(800);   // nach dem Aufploppen (.55 s)
       const k=await p.evaluate(()=>{ const b=document.getElementById('btn-pop'), r=b.getBoundingClientRect(), sk=document.getElementById('skala'), sv=sk.querySelector('svg'), q=sk.getBoundingClientRect();
         return {w:r.width, h:r.height, fs:parseFloat(getComputedStyle(b).fontSize), skala:!sk.hidden && q.height>100, form:sv.getAttribute('data-form')||'horn', horn:!!sv.querySelector('#hornform'), regen:!!sv.querySelector('#regen'), teile:sv.querySelectorAll('clipPath > *').length}; });
-      ok(k.w>=44 && k.h>=44, w+' px, '+id+': „Weiter“ beim Ankommen '+Math.round(k.w)+' × '+Math.round(k.h)+' px');
+      ok(k.w>=44 && k.h>=44, w+' px, '+id+': „Alle da, los!“ beim Ankommen '+Math.round(k.w)+' × '+Math.round(k.h)+' px');
       ok(k.skala && k.form===SKALA[id] && (id==='einhorn' ? k.horn : !k.horn && !k.regen), w+' px, '+id+': eigene Skala „'+k.form+'“'+(id==='einhorn'?' (Horn)':', kein Horn'));
       if(id==='dino') ok(k.teile===24, w+' px, Dino: sechs Fußspuren mit je drei Zehen ('+k.teile+' Teile)');
       if(id==='ritter') ok(k.teile===6, w+' px, Ritter: sechs Flammen ('+k.teile+')');
       schrift[id]=k.fs; await c.close();
-    }
+    }));
     const klein=Math.min(schrift.einhorn, schrift.piraten);
-    ok(schrift.dino>=klein-0.5 && schrift.ritter>=klein-0.5, w+' px: Schrift auf „Weiter“ in Lupe und Buch nicht kleiner als in Spiegel und Fernrohr ('+JSON.stringify(schrift)+')');
+    ok(schrift.dino>=klein-0.5 && schrift.ritter>=klein-0.5, w+' px: Schrift auf „Alle da, los!“ in Lupe und Buch nicht kleiner als in Spiegel und Fernrohr ('+JSON.stringify(schrift)+')');
   }
 
   // 3. Zauberbuch: neues Bild = Umblättern (500 ms), mit „weniger Bewegung“ ohne (E1, E2)

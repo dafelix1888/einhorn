@@ -33,7 +33,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   // UNICORN-121: Stil im Quelltext
   const sp=fs.readFileSync(path.join(__dirname,'..','app/spiel.html'),'utf8');
   ok(/#bogen-wrap\.schwebt \.arc\{stroke:var\(--c\);opacity:\.16/.test(sp) && /schweb-text/.test(sp), 'Schwebender Regenbogen: Farben wie in der Party-Übersicht, mit Satz');
-  ok(/id="pop-nr"/.test(sp) && /pop-stern/.test(sp) && /prefers-reduced-motion:reduce\)\{ \.pop-karte/.test(sp), '„Angekommen!“ mit Stationsnummer, Stern, ohne Bewegung bei reduzierter Bewegung');
+  ok(/id="pop-nr"/.test(sp) && /id="btn-pop">Alle da, los!</.test(sp) && /prefers-reduced-motion:reduce\)\{ \.ankunft/.test(sp), '„Angekommen!“ mit Stationsnummer und Knopf „Alle da, los!“, ohne Bewegung bei reduzierter Bewegung');
   // UNICORN-341: Party-Assistent und Abenteuer-Seite der übrigen öffentlichen Schatzsuchen, Satz zu den Mengen
   const katalog=JSON.parse(fs.readFileSync(path.join(T,'index.json'),'utf8')).themen;
   const vm=require('vm'), box={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console, TextEncoder, btoa, atob};

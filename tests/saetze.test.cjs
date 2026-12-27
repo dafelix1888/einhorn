@@ -6,7 +6,7 @@ const wurzel = path.join(__dirname, '..');
 const liste = execFileSync('node', ['stimmen/erzeugen.mjs', '--liste'], { cwd: wurzel, encoding: 'utf8' });
 const zeilen = liste.split('\n').filter((z) => /^\S+\s+\S+\s+/.test(z) && !/Sätze,/.test(z));
 ok(zeilen.length > 100, 'Generator liest die Sätze ohne Zauberwort aus tour.json (' + zeilen.length + ' Zeilen)');
-// Feste Orte, die es nicht überall gibt. Erlaubt bleiben Dinge, die Eltern selbst hinlegen (Schleife, Laken, Kreidekreis, Kissenberg).
+// Feste Orte, die es nicht überall gibt. Erlaubt bleiben Dinge, die Eltern selbst hinlegen (Band, Laken, Kreidekreis, Kissenberg).
 const verboten = /\b(Zaun|Zauns|Berg|Parkbank|Bank|Bäumen|Straße|Kreuzung|Hügel)\b/;
 const treffer = zeilen.filter((z) => verboten.test(z.replace(/Riesenberg|Kissenberg/g, '')));
 ok(!treffer.length, 'Kein Satz nennt Zaun, Berg, Parkbank, Straße oder Kreuzung' + (treffer.length ? ':\n  ' + treffer.join('\n  ') : ''));

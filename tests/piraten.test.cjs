@@ -30,7 +30,7 @@ ok(pics.every(p=>new RegExp('\\b'+p+':form\\(').test(bilder)), 'Jedes Stationsbi
 const fotos=[...bilder.matchAll(/:form\('[^']*', foto\('([a-z]+)'\)\)/g)].map(m=>m[1]);
 const fotoDatei=n=>path.join(R,'app/themen/piraten/bilder',n+'.webp');
 ok(pics.every(p=>fotos.includes(p)), 'Jedes Stationsbild ist ein gemaltes Bild (UNICORN-265)');
-ok(fotos.length===14 && fotos.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 14 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
+ok(fotos.length===16 && fotos.every(n=>fs.existsSync(fotoDatei(n)) && fs.statSync(fotoDatei(n)).size<150000), 'Alle 16 gemalten Bilder liegen im Ordner, jedes unter 150 KB');
 ok(fotos.every(n=>new RegExp("FOTOS=\\[[^\\]]*'"+n+"'").test(bilder)), 'Jedes gemalte Bild wird beim Öffnen vorgeladen (für unterwegs ohne Internet)');
 ok(tour.stationen[6].steps[0].pic==='kniffel' && tour.stationen[5].pic==='krabbe', 'Station 6 zeigt Kniffel schlafend, am Schluss wach');
 const fin=tour.stationen[6].steps[0].say;
@@ -323,7 +323,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.evaluate(()=>{ window.__hoer=null; });
     for(const [id,w] of [['moewe','Pommes'],['papagei','redet'],['flossi','Land']]){ await q.click('#choices .choice[data-id="'+id+'"]'); await q.waitForTimeout(200); l=await lage(); ok(new RegExp(w).test(l.say), 'Station 4: '+id+' sagt, warum sie es nicht war'); }
     await q.click('#choices .choice[data-id="keiner"]'); await q.waitForTimeout(300); l=await lage();
-    ok(l.step===1 && l.main==='Wir laufen wie Krabben!', 'Station 4: danach gelöst, weiter mit „Wir laufen wie Krabben!“');
+    ok(l.step===1 && l.main==='Geschafft!', 'Station 4: danach gelöst, weiter mit „Geschafft!“');
     await q.context().close();
   }
 

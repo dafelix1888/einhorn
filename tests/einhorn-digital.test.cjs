@@ -116,7 +116,7 @@ ok(neu.join(' ')==='s0.say s2.say s3.after s4.after s4.vergleich s6.f0 s6.f1 s6.
   a=await sagen(p); z=await info(p);
   ok(a.k==='s2.frage' && a.t===tour.stationen[2].say && /Seil/.test(z), 'Party ohne Wahl: Satz, Schlüssel und Stichpunkte wie bisher');
   await p.context().close();
-  ok(/erzSatz\(fig, state\.idx, state\.step, matHier\(state\.idx\)==='digital' \? 'a' : state\.variante\)/.test(lies('app/spiel.html')), 'Erzähler: an digitalen Stationen die Sätze der Grundfassung, nicht die für drinnen');
+  ok(/wieA=matHier\(state\.idx\)==='digital' \|\|/.test(lies('app/spiel.html')) && /erzSatz\(fig, state\.idx, state\.step, wieA \? 'a' : state\.variante\)/.test(lies('app/spiel.html')), 'Erzähler: an digitalen Stationen die Sätze der Grundfassung, nicht die für drinnen');
   ok(pf.length===0, 'Keine Seitenfehler'+(pf.length?' · '+pf.join(' | '):''));
   await b.close();
   console.log(fehler ? '\n'+fehler+' Fehler' : '\nAlles grün');

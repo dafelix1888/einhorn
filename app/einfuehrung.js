@@ -27,8 +27,8 @@
       text:'Im Menü auf „Ablauf“ tippen und dann einen Schritt antippen. So lasst ihr eine Station aus, holt eine nach oder geht einen Schritt zurück.',
       bild:'<div class="einf-bild b2" aria-hidden="true"><ol><li class="war"><b></b>Station 1 · Haustür</li><li class="war"><b></b>Station 2</li><li class="hier einf-ring"><b></b>Station 3<em>antippen</em></li><li><b></b>Station 4</li></ol></div>' },
     { id:'ankunft', nur:'draussen', titel:'Stationen öffnen sich von selbst', frage:'Station meldet sich zu früh',
-      text:'Am Ziel meldet {geraetNom} „Angekommen!“. Die Aufgabe beginnt erst, wenn ihr „Weiter“ tippt. Kommt die Meldung ein paar Meter zu früh: in Ruhe bis zur Stelle laufen und erst dort tippen.',
-      bild:'<div class="einf-bild b4" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-plakette"><b>Angekommen!</b><span class="einf-voll einf-ring">Weiter</span></span></div>' },
+      text:'Am Ziel meldet {geraetNom} „Angekommen!“. Die Aufgabe beginnt erst, wenn ihr „Alle da, los!“ tippt. Kommt die Meldung ein paar Meter zu früh: in Ruhe bis zur Stelle laufen und erst dort tippen.',
+      bild:'<div class="einf-bild b4" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-plakette"><b>Angekommen!</b><span class="einf-voll einf-ring">Alle da, los!</span></span></div>' },
     { id:'hand', nur:'draussen', titel:'Öffnet sich eine Station nicht?', frage:'Station öffnet sich nicht',
       text:'Ist das GPS unsicher, fragt {geraetNom} „Fast da!“ und ihr tippt „Wir sind da“. Kommt gar nichts, tippt ihr unter {geraetDat} „Station von Hand öffnen“.',
       bild:'<div class="einf-bild b5" aria-hidden="true"><span class="einf-voll einf-ring">Wir sind da</span><span class="einf-knopf">Station von Hand öffnen</span></div>' },
@@ -36,8 +36,8 @@
       text:'Geht zum nächsten Raum und tippt dort „Station öffnen“. Welcher Raum dran ist, zeigt der „Ablauf“ im Menü.',
       bild:'<div class="einf-bild b5" aria-hidden="true"><span class="einf-raum">Küche · Flur · Treppe</span><span class="einf-voll einf-ring">Station öffnen</span></div>' },
     { id:'funkel', titel:'{figur} spricht, ihr gebt den Takt', frage:'{figur} spricht nicht oder soll still sein',
-      text:'Unterwegs wartet {figur}, bis ihr „{figur} sprechen lassen“ tippt. So sind erst alle Kinder da. Ein Tipp auf {geraetAkk} macht {geraetPron} still. Die Aufgaben liest euer Erzähler vor.',
-      bild:'<div class="einf-bild b3" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-voll einf-ring einf-unten">{figur} sprechen lassen</span></div>' }
+      text:'Unterwegs wartet {figur}, bis ihr „Anhören“ tippt. So sind erst alle Kinder da. Ein Tipp auf {geraetAkk} macht {geraetPron} still. Die Aufgaben liest euer Erzähler vor.',
+      bild:'<div class="einf-bild b3" aria-hidden="true"><span class="einf-spiegel"><i></i></span><span class="einf-voll einf-ring einf-unten">Anhören</span></div>' }
   ];
   // Nur in der Hilfe: was man tut, wenn etwas dauerhaft hakt
   var MEHR=[
@@ -71,7 +71,7 @@
   }
 
   var CSS=
-  '.einf{--e-fl:var(--surface,var(--karte,#1F1929));--e-tx:var(--ink,var(--text,#F5F2FA));--e-ak:var(--magic,var(--akzent,#A78BFA));--e-aktx:var(--magic-ink,#160C2B);--e-leise:var(--ink-soft,var(--leise,#B3A9C4));--e-li:var(--line,var(--linie,#2F2740));--e-tint:var(--tint,var(--hover,#2A2236))}'+
+  '.einf{--e-fl:var(--surface,var(--karte,#1F1929));--e-tx:var(--ink,var(--text,#F5F2FA));--e-ak:var(--magic,var(--akzent,#A78BFA));--e-aktx:var(--magic-ink,#160C2B);--e-kn:var(--knopf-b,var(--knopf,var(--e-ak)));--e-knt:var(--knopf-ink,var(--auf-knopf,var(--e-aktx)));--e-leise:var(--ink-soft,var(--leise,#B3A9C4));--e-li:var(--line,var(--linie,#2F2740));--e-tint:var(--tint,var(--hover,#2A2236))}'+
   '.einf-schleier{position:fixed;inset:0;z-index:4000;background:rgba(8,5,14,.72);display:grid;place-items:end center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}'+
   '@media (min-height:640px) and (min-width:560px){.einf-schleier{place-items:center}}'+
   '.einf-blatt{width:min(440px,100%);max-height:calc(100vh - 24px);overflow:auto;background:var(--e-fl);color:var(--e-tx);border-radius:22px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:1rem;line-height:1.45;text-align:left}'+
@@ -83,7 +83,7 @@
   '.einf-blatt p.einf-text{margin:0 0 14px}'+
   '.einf-fuss{display:flex;gap:10px;align-items:center}'+
   '.einf-zurueck{flex:none;background:none;border:1.5px solid var(--e-leise);color:var(--e-tx);border-radius:999px;min-height:52px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer}'+
-  '.einf-weiter{flex:1;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--e-ak);color:var(--e-aktx);font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}'+
+  '.einf-weiter{flex:1;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--e-kn);color:var(--e-knt);font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}'+
   '.einf button:focus-visible,.einf summary:focus-visible{outline:3px solid var(--e-tx);outline-offset:2px}'+
   '.einf-bild{position:relative;height:132px;border-radius:16px;background:var(--e-tint);overflow:hidden;border:1px solid var(--e-li)}'+
   '.einf-ring{box-shadow:0 0 0 3px var(--e-fl),0 0 0 6px var(--e-ak)}'+
@@ -103,7 +103,7 @@
   '.einf-bild li em{margin-left:auto;font-style:normal;font-size:.78rem;color:var(--e-ak)}'+
   '.einf-spiegel{position:absolute;left:50%;top:12px;width:66px;height:66px;margin-left:-33px;border-radius:50%;border:5px solid var(--e-ak);background:var(--e-fl);display:grid;place-items:center}'+
   '.einf-spiegel i{width:22px;height:22px;border-radius:50%;background:var(--e-ak);opacity:.55}'+
-  '.einf-voll{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--e-ak);color:var(--e-aktx);font-size:.9rem;font-weight:800;white-space:nowrap}'+
+  '.einf-voll{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--e-kn);color:var(--e-knt);font-size:.9rem;font-weight:800;white-space:nowrap}'+
   '.einf-voll.einf-unten{position:absolute;left:50%;bottom:13px;transform:translateX(-50%)}'+
   '.einf-knopf{display:inline-block;padding:6px 14px;border-radius:999px;border:2px dashed var(--e-leise);color:var(--e-tx);font-size:.86rem;font-weight:700;white-space:nowrap}'+
   '.einf-bild.b4 .einf-spiegel{left:26%}'+
@@ -115,7 +115,7 @@
   '.einf-angebot b{display:block;margin-bottom:2px;font-size:1.02rem}'+
   '.einf-angebot .einf-zeile{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}'+
   '.einf-angebot button{min-height:44px;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--e-leise);background:none;color:var(--e-tx)}'+
-  '.einf-angebot button.einf-ja{background:var(--e-ak);border-color:var(--e-ak);color:var(--e-aktx)}'+
+  '.einf-angebot button.einf-ja{background:var(--e-kn);border-color:var(--e-kn);color:var(--e-knt)}'+
   '.einf-angebot.schwebt{position:fixed;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:30;margin:0 0 0 auto;max-width:400px;border-color:var(--e-ak);box-shadow:0 12px 34px rgba(0,0,0,.55)}'+
   '.einf-angebot.schwebt::before{content:"";position:absolute;right:26px;top:-8px;width:14px;height:14px;background:var(--e-fl);border-left:1px solid var(--e-ak);border-top:1px solid var(--e-ak);transform:rotate(45deg)}'+
   /* Tipp unter „Erwachsene“ */

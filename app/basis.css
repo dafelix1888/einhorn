@@ -97,6 +97,7 @@
 [data-thema="ritter"]{
   --bg:#0C111C; --panel:#121929; --karte:#182134; --hover:#222E47; --linie:#2E3D5A;
   --text:#F2F5FA; --leise:#A9B4C9; --akzent:#FF8296; --akzent-tief:#BE123C; --auf-akzent:#2B0612;
+  --knopf:#CF2846; --auf-knopf:#FFFFFF;   /* gefüllter Knopf: Drachenrot mit heller Schrift, der helle Akzent bleibt für Schrift und Linien (UNICORN-455) */
   --gut:#4ADE80; --auf-gut:#062B12; --achtung:#FACC15; --auf-achtung:#3A2A00; --fehler:#F87171;
   --hinweis-bg:color-mix(in srgb,#FF8296 14%,#182134);
   --gewaehlt-bg:color-mix(in srgb,#FF8296 14%,#182134);
@@ -165,7 +166,7 @@
 [data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05; }
 [data-thema="plattform"] [data-welt="piraten"]{ --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A; }
 [data-thema="plattform"] [data-welt="dino"]{ --akzent:#F2A94E; --akzent-tief:#B4690E; --auf-akzent:#2A1703; }
-[data-thema="plattform"] [data-welt="ritter"]{ --akzent:#FF8296; --akzent-tief:#BE123C; --auf-akzent:#2B0612; }
+[data-thema="plattform"] [data-welt="ritter"]{ --akzent:#FF8296; --akzent-tief:#BE123C; --auf-akzent:#2B0612; --knopf:#CF2846; --auf-knopf:#FFFFFF; }
 [data-thema="plattform"] [data-welt="detektiv"]{ --akzent:#7DB7FF; --akzent-tief:#1D4ED8; --auf-akzent:#061D3A; }
 /* „Eure Party“ auf der Übersicht (UNICORN-328): Schein und zweite Bogenfarbe je Abenteuer. Einhorn behält die Ersatzwerte an der Stelle. */
 [data-thema="plattform"] :is([data-welt="piraten"],[data-welt="dino"],[data-welt="ritter"],[data-welt="detektiv"]){
@@ -227,7 +228,7 @@ button{font:inherit;color:inherit;cursor:pointer}
    Die Form ist app/themen/<id>/schmuck.svg (tour.json „schmuck“), die Farbe immer der Akzent des Abenteuers. */
 .schmuck{height:26px;margin:var(--raum-4) 0 var(--raum-1);background:var(--akzent);-webkit-mask:var(--schmuck) center/contain no-repeat;mask:var(--schmuck) center/contain no-repeat;pointer-events:none}
 
-.knopf{display:inline-flex;align-items:center;justify-content:center;gap:var(--raum-2);min-height:48px;padding:12px 22px;border:0;border-radius:var(--ecke-pille);background:var(--akzent);color:var(--auf-akzent);font:inherit;font-weight:800;text-decoration:none;text-align:center;cursor:pointer}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:var(--raum-2);min-height:48px;padding:12px 22px;border:0;border-radius:var(--ecke-pille);background:var(--knopf,var(--akzent));color:var(--auf-knopf,var(--auf-akzent));font:inherit;font-weight:800;text-decoration:none;text-align:center;cursor:pointer}
 .knopf:active:not(:disabled){filter:brightness(.88)}
 .knopf:disabled,.knopf[aria-disabled=true]{opacity:.5;cursor:default}
 .knopf.leer{background:none;border:1.5px solid var(--rand);color:var(--text)}

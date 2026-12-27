@@ -357,9 +357,9 @@
       (aufw ? zeile('aufwand','Aufwand', (d?'Generalprobe ':'Durchspielen ')+m5(aufw.tourMin)+' Min.', aufwandKarte(e, aufw), 'ansehen') : '')+
       '</div>'+
       // Viele Kinder (UNICORN-120): mehr Hände an der Straße
-      (e.kinder>15 && (e.helfer||2)<3 ? '<p class="leise klein erw-hinweis">Bei mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene mit. An der Straße hält jeder Erwachsene ein Seil.</p>' : '')+
+      (e.kinder>15 && (e.helfer||2)<3 ? '<p class="leise klein erw-hinweis">Bei mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene mit.'+(strassenStation(tour) ? ' An der Straße hält jeder Erwachsene ein Seil.' : '')+'</p>' : '')+
       '<p class="leise klein erw-hinweis" id="knapp"'+(knapp(e)?'':' hidden')+'>Bestellen wird knapp. Nehmt für alles die Notlösungen von zu Hause, die Liste zeigt sie.</p>'+
-      (Party.einerBeiGruppe(e, tour) ? '<p class="leise klein erw-hinweis">Mit Vorausgeher ist anfangs nur ein Erwachsener bei den Kindern. An der Straße (Station 3) wartet ihr auf den Vorausgeher. Oder ihr nehmt einen dritten Erwachsenen mit.</p>' : '')+
+      (Party.einerBeiGruppe(e, tour) ? '<p class="leise klein erw-hinweis">Mit Vorausgeher ist anfangs nur ein Erwachsener bei den Kindern. '+(strassenStation(tour) ? 'An der Straße (Station '+strassenStation(tour)+') wartet ihr auf den Vorausgeher. Oder ihr nehmt' : 'Am sichersten nehmt ihr')+' einen dritten Erwachsenen mit.</p>' : '')+
       '</div><p class="fehler" id="fehler" role="alert"></p><button type="button" class="knopf breit" id="weiter">'+(party?'Speichern':'Plan erstellen')+'</button>'+
       // „Später änderbar“ nur einmal je Bildschirm, am Fuß (UNICORN-90)
       '<p class="spielart-jederzeit">Alles ist später änderbar, auch noch am Partytag. Name und Alter stehen auf Einladung und Urkunden. Bis ihr die Party sichert, bleibt alles auf diesem Gerät.</p>'+
@@ -805,6 +805,8 @@
     return o.href ? '<a class="'+kl+'" href="'+esc(o.href)+'">'+innen+'</a>' : '<button type="button" class="'+kl+'"'+(o.id?' id="'+o.id+'"':'')+(o.oeffne?' data-oeffne="'+o.oeffne+'"':'')+'>'+innen+'</button>';
   }
   // Zum Ausdrucken (UNICORN-181): gleiche Zeilen wie bei Wichtel, Wörter aus zum-drucken.js. Öffnet die Druckseite im selben Tab.
+  // Nur beim Einhorn gehört das Überqueren der Straße zur Geschichte: Die Station hat eigene Worte für den Fall, dass nur ein Erwachsener da ist (UNICORN-455)
+  function strassenStation(t){ var l=(t && t.stationen)||[], i; for(i=0;i<l.length;i++) if(l[i].ort && l[i].ort.typ==='strassenquerung') return i+1; return 0; }
   function zumDrucken(){
     var pl=Party.plan(thema), mitRoute=party && party.ort!=='drinnen' && pl && pl.stationen && pl.stationen.length>1;
     var l=(info && info.druckkarte && mitRoute ? [{ id:'zd-karte', name:info.druckkarte+' in A3', seitenText:'eure Route mit der echten Gegend', href:'papier.html?thema='+thema+'&teil=karte', aktion:'oeffnen', neu:false },
@@ -813,8 +815,9 @@
       { name:'Einladung', seitenText:'1 Seite, zwei Karten', href:'druck.html?thema='+thema+'#einladung', aktion:'oeffnen', neu:false }
     ]);
     // Druckvorlagen aus dem Thema (UNICORN-263): tour.druckvorlagen [{name, seitenText, datei}], Datei im Ordner des Themas
-    // Mit Material-Weg nur, wenn er etwas zu basteln hat: sonst braucht niemand die Vorlagen (UNICORN-321)
-    var vorlagen=tour && party && Party.material(party, tour) && !Party.basteln(party, tour).length ? [] : (tour && tour.druckvorlagen) || [];
+    // Mit Material-Weg nie: Diese Vorlagen gehören zur alten Fassung ohne Wahl (Piraten: Kartenfetzen, Schilder, Krabbe). Was ein Weg zum Drucken braucht,
+    // steht in „Zum Selbermachen“ (UNICORN-321, UNICORN-455)
+    var vorlagen=tour && party && Party.material(party, tour) ? [] : (tour && tour.druckvorlagen) || [];
     vorlagen.forEach(function(d){ if(d && d.name && d.datei && !/^[a-z]+:|^\/|\.\./i.test(d.datei)) l.push({ name:d.name, seitenText:d.seitenText||'', href:'themen/'+thema+'/'+d.datei, aktion:'oeffnen', neu:false }); });
     // Schatzsuche auf Papier (UNICORN-349): ohne Tablet spielen. Nur bei Abenteuern, die eine Fassung auf Papier haben („papier“ im Katalog).
     // Vorlagen zum Selbermachen (UNICORN-359): nur, wenn der Material-Weg ein gedrucktes Ding braucht

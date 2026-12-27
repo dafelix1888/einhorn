@@ -17,13 +17,13 @@ async function tipp(sel, name){ await p.evaluate(()=>LOG.length=0); const s0=awa
 async function vis(sel){ return p.locator(sel).first().isVisible().catch(()=>false); }
 const JA={3:'sonne',4:'fuchs'};
 for(let guard=0; guard<80; guard++){
-  const s=await st(); if(s.ph==='heim' || s.ph==='end'){ if(s.ph==='end'){ await tipp('#btn-main','Heimweg starten'); } break; }
+  const s=await st(); if(s.ph==='heim' || s.ph==='end'){ if(s.ph==='end'){ await tipp('#btn-main','„Heimweg starten“, drinnen „Tschüss sagen“'); } break; }
   const mt=(await p.textContent('#btn-main')||'').trim(), mv=await vis('#btn-main');
   if(s.ph==='seek'){
-    await tipp('#btn-speak','Unterwegs: „Funkel sprechen lassen“');
+    await tipp('#btn-speak','Unterwegs: „Anhören“');
     if(mv && mt) await p.click('#btn-main'); else await p.evaluate(()=>{ const b=document.getElementById('btn-hand')||document.getElementById('btn-test'); b.click(); });
     await p.waitForSelector('#btn-pop', {state:'visible', timeout:8000});
-    await tipp('#btn-pop','Angekommen → „Weiter“ (Station '+(s.i+1)+')'); continue;
+    await tipp('#btn-pop','Angekommen → „Alle da, los!“ (Station '+(s.i+1)+')'); continue;
   }
   if(s.ph==='scene' && s.spur==='zeigen'){ await p.waitForTimeout(5600); const l=await p.evaluate(()=>LOG.splice(0)); out.push({tipp:'(5 s später: Nebel)', st:s, l}); continue; }
   if(mv && mt){ await tipp('#btn-main', mt); continue; }

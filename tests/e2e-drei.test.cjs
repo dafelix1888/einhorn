@@ -26,9 +26,9 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST.map((s,i
   ok(/route=ca\. 70 Min\. zu Fuß/.test(da) && /bestellen=ca\. 10 Min\./.test(da) && /basteln=ca\. \d+ bis \d+ Min\./.test(da) && /partytag=ca\. [\d,]+ Std\./.test(da), 'Dauer je Schritt ('+da+')');
   // 92: Von zu Hause
   const zh=await p.evaluate(([pa, t])=>Party.vonZuHause(pa, t).map(x=>x.x+(x.extra?'*':'')).join('|'), [PARTY, tour]);
-  ok(/Buntes Band/.test(zh) && /Powerbank/.test(zh) && /Regenbogen-Snack\*/.test(zh) && !/Schleifen/.test(zh), 'Von zu Hause: Band, Powerbank, Snack (Extra); Schleifen nur mit Extra ('+zh+')');
+  ok(/Buntes Band/.test(zh) && /Powerbank/.test(zh) && /Regenbogen-Snack\*/.test(zh) && !/4 bunte Bänder/.test(zh), 'Von zu Hause: Band, Powerbank, Snack (Extra); 4 bunte Bänder nur mit Extra ('+zh+')');
   const zhb=await p.evaluate(([pa, t])=>Party.vonZuHause(Object.assign({}, pa, {ausdrucke:false}), t).map(x=>x.x).join('|'), [PARTY, tour]);
-  ok(/Schleifen/.test(zhb), 'Mit Extra „Hinweise am Weg“: Schleifen von zu Hause');
+  ok(/4 bunte Bänder/.test(zhb), 'Mit Extra „Hinweise am Weg“: 4 bunte Bänder von zu Hause');
   // 100 + 101: Basteln
   const bl=await p.evaluate(([pa, t])=>Party.basteln(pa, t).map(x=>x.x).join('|'), [PARTY, tour]);
   ok(/Stickerbogen in 6 Stücke schneiden, damit jedes Kind eins bekommt/.test(bl) && !/Einladungen drucken/.test(bl), 'Basteln: Sticker erklärt, Einladungen nicht mehr hier ('+bl+')');

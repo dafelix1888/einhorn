@@ -16,7 +16,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // 1. Heimweg mit GPS, Haustür 5 km weg: kleiner Knopf beendet ihn
   await zustand('heim');
-  await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForTimeout(1500);
+  await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForTimeout(900);
   const hand=p.locator("#btn-hand"), ohne=p.locator("#btn-ohneheim");
   ok(await hand.isVisible() && /Zu Hause angekommen/.test(await hand.innerText()), 'Heimweg mit GPS: Knopf „Zu Hause angekommen“ unter dem Spiegel');
   await hand.click(); await p.waitForTimeout(400);
@@ -29,12 +29,19 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // 2. Nach dem Schatz: Heimweg überspringen
   await zustand('end');
-  await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForTimeout(1500);
+  await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForTimeout(900);
   ok(/Heimweg starten/.test(await p.locator('#btn-main').innerText()), 'Nach dem Schatz: Hauptknopf „Heimweg starten“');
   ok(await ohne.isVisible(), "Darunter klein: „Ohne Heimweg beenden“");
   await ohne.click(); await p.waitForTimeout(400);
   ok(await p.evaluate(()=>__zs.state().phase==='heim' && __zs.state().step===1) && await p.locator('#abschluss').isVisible(), 'Tippen: direkt „Zu Hause!“ mit Abschlusskarte');
   ok(await ohne.isHidden(), 'Knopf danach weg');
+
+  // 3. Drinnen sind alle schon zu Hause (UNICORN-455): kein Heimweg, ein Knopf „Tschüss sagen“
+  await zustand('end'); await p.evaluate(()=>{ const pl=JSON.parse(localStorage.getItem('sj.plan.einhorn')); pl.variante='c'; localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)); const s=JSON.parse(localStorage.getItem('sj.einhorn.v1')); s.variante='c'; localStorage.setItem('sj.einhorn.v1', JSON.stringify(s)); });
+  await p.goto(B+'spiel.html?thema=einhorn&ort=drinnen'); await p.waitForTimeout(900);
+  ok((await p.locator('#btn-main').innerText()).trim()==='Tschüss sagen' && await ohne.isHidden() && !/Heimweg/.test(await p.evaluate(()=>document.querySelector('.tour').innerText)), 'Drinnen nach dem Schatz: „Tschüss sagen“ statt „Heimweg starten“');
+  await p.locator('#btn-main').click(); await p.waitForTimeout(400);
+  ok(await p.evaluate(()=>__zs.state().phase==='heim' && __zs.state().step===1) && await p.locator('#abschluss').isVisible(), 'Drinnen: „Tschüss sagen“ führt direkt zur Abschlusskarte');
 
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+pf.join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);

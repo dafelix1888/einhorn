@@ -66,6 +66,8 @@
   "fotoName": "Matrosen",
   "farbeGo": "Fetzen gefunden, weiter",
   "ende": "Alle bekommen Goldtaler, einer ist für Kniffel.",
+  "endeBild": "kiste",
+  "endeTun": "Die Taler gleich verteilen oder in der Kiste lassen und zum Abschied mitgeben.",
   "probe": "Ahoi, ich bin Käpt’n Kringel! Ich prüfe mein Fernrohr.",
   "stimmeHoch": "Kringel-hoch",
   "geraet": "Fernrohr",
@@ -136,7 +138,7 @@
      "wo": "Unter dem Tisch"
     },
     "6": {
-     "wo": "Letzter Raum, Schatz unter einer Decke"
+     "wo": "Letzter Raum"
     }
    }
   }
@@ -149,7 +151,7 @@
    "arc": "eins",
    "pic": "flasche",
    "title": "Die Flaschenpost",
-   "say": "Ahoi, ihr Landratten! Hier spricht Käpt’n Kringel! Ich bin der berühmteste Pirat der Welt. Und der vergesslichste. Ich weiß nicht mehr, wo mein Schatz liegt! Und meine Schatzkarte ist weg.",
+   "say": "Ahoi, ihr Landratten! Hier spricht Käpt’n Kringel! Ich bin der berühmteste Pirat der Welt. Und der vergesslichste. Ich weiß nicht mehr, wo mein Schatz liegt! Und jemand hat meine Schatzkarte zerschnippelt, in sieben Fetzen. Sammelt alle sieben, dann finden wir meinen Schatz!",
    "say2": "Schaut mal: Da liegt eine Flaschenpost! Aber zuerst die Piraten-Prüfung. Alle rufen „Arrr!“, kneifen ein Auge zu und schwanken wie auf einem Schiff.",
    "task": "Piraten-Prüfung: „Arrr!“ rufen, ein Auge zukneifen, schwanken. Wer besteht, bekommt Kopftuch oder Augenklappe. Dann die Flasche öffnen: Fetzen 1 und Schnipsel mit Zacken. Danach „Prüfung bestanden, los!“ tippen.",
    "go": "Prüfung bestanden, los!",
@@ -157,16 +159,16 @@
     "typ": "start"
    },
    "planer": {
-    "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Piraten-Prüfung, dann die Flaschenpost öffnen.",
+    "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Piraten-Prüfung, dann die Flaschenpost öffnen.",
     "ort": "Vor eurer Haustür.",
     "digital": {
-     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
+     "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
     },
     "kauf": {
-     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Nach der Piraten-Prüfung bekommt jedes Kind Kopftuch oder Augenklappe, und Fetzen 1 kommt ins Fernrohr."
+     "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Nach der Piraten-Prüfung bekommt jedes Kind Kopftuch oder Augenklappe, und Fetzen 1 kommt ins Fernrohr."
     },
     "offen": {
-     "was": "Kringel stellt sich vor, seine Schatzkarte ist weg. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
+     "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
     }
    },
    "digital": {
@@ -184,7 +186,7 @@
    "kind": "plain",
    "arc": "zwei",
    "pic": "planke",
-   "seek": "Ihr seid jetzt meine Matrosen! Folgt der Kreide-Linie. Das ist meine Planke. Links und rechts schwimmen Haie. Kleine, freundliche Haie, aber trotzdem!",
+   "seek": "Ihr seid jetzt meine Matrosen! Folgt der Linie am Boden. Das ist meine Planke. Links und rechts schwimmen Haie. Kleine, freundliche Haie, aber trotzdem!",
    "title": "Die Planke",
    "say": "Jeder Matrose muss einmal über die Planke. Ganz langsam, Arme zur Seite. Wer runterfällt, schwimmt einmal im Kreis und probiert es noch mal.",
    "task": "Alle balancieren über die Kreide-Linie. Am Ende liegt Fetzen 2. Sind alle drüben, „Alle sind drüben“ tippen.",
@@ -237,6 +239,7 @@
    "frageWahl": "Ein Kind tippt auf das Zeichen, das sie gesehen haben. Vergessen? „Noch mal zeigen“ tippen.",
    "merken": {
     "sekunden": 3,
+    "decke": "nebel",
     "zeigenGo": "Zeichen zeigen",
     "nochmalGo": "Noch mal zeigen",
     "vergleich": "Der Nebel ist da! Welches Zeichen habt ihr gesehen? Tippt es in meinem Fernrohr an."
@@ -309,8 +312,11 @@
    "kind": "wahl",
    "arc": "vier",
    "pic": "spuren",
+   "spuren": [
+    "krabbenschritt"
+   ],
    "namenOffen": true,
-   "seek": "Schaut auf den Boden! Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!",
+   "seek": "Schaut in mein Fernrohr! Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!",
    "title": "Wer war das?",
    "say": "Drei Verdächtige! Die Möwe, der Papagei, der Fisch. Wer hat Scheren, die schnipp-schnapp machen? Wer läuft seitwärts? Tippt jeden einmal an!",
    "frage": "Ein Kind tippt nacheinander auf die drei Verdächtigen. Kringel sagt, warum es keiner war. Danach „Keiner von denen“ antippen.",
@@ -338,8 +344,8 @@
     }
    ],
    "after": "Keiner von denen! Hmm. Ruft mal: Wer könnte es sonst sein? Und jetzt laufen alle seitwärts, so wie die Spuren. Bis zur nächsten Ecke!",
-   "go": "Wir laufen wie Krabben!",
-   "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dort liegt Fetzen 4. Dann „Wir laufen wie Krabben!“ tippen.",
+   "go": "Geschafft!",
+   "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dort liegt Fetzen 4. Dann „Geschafft!“ tippen.",
    "ort": {
     "typ": "kreuzung",
     "anteil": 0.5
@@ -362,10 +368,10 @@
     }
    },
    "digital": {
-    "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dann „Wir laufen wie Krabben!“ tippen, Fetzen 4 kommt ins Fernrohr."
+    "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dann „Geschafft!“ tippen, Fetzen 4 kommt ins Fernrohr."
    },
    "kauf": {
-    "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dann „Wir laufen wie Krabben!“ tippen, Fetzen 4 kommt ins Fernrohr."
+    "dann": "Alle laufen seitwärts wie eine Krabbe bis zur nächsten Ecke. Dann „Geschafft!“ tippen, Fetzen 4 kommt ins Fernrohr."
    }
   },
   {
@@ -376,7 +382,7 @@
    "pic": "kugel",
    "seek": "Achtung, Matrosen! Vor uns liegt ein Felsen im Weg. Wir brauchen Kanonenkugeln.",
    "title": "Kanonenkugeln",
-   "say": "Ladet die Kanone! Werft die Kugeln in den Eimer. Wenn ihr zusammen sieben Treffer habt, ist der Felsen weg. Ich zähle mit: Bumm!",
+   "say": "Ladet die Kanone! Werft die Kugeln hinein. Wenn ihr zusammen sieben Treffer habt, ist der Felsen weg. Ich zähle mit: Bumm!",
    "task": "Socken-Kugeln in den Eimer werfen, bis sieben drin sind. Unter dem Eimer liegt Fetzen 5. Dann „Sieben Treffer!“ tippen.",
    "go": "Sieben Treffer!",
    "ort": {
@@ -418,8 +424,11 @@
    "title": "Die schlafende Krabbe",
    "say": "Da schläft jemand. Mit Scheren! Und neben ihr liegt ein Fetzen. Nehmt ihn ganz leise.",
    "say2": "Oh! Sie wacht auf und ruft: Schnipp, schnapp, ich war’s gar nicht! Harr harr! Ich glaube, sie war’s doch. Aber sie läuft weg. Hinterher, zum letzten Ort!",
-   "task": "Auf Zehenspitzen zur Krabbe schleichen und Fetzen 6 nehmen, ohne sie zu wecken. Danach dürfen alle laut sein. Dann „Fetzen geholt!“ tippen.",
+   "task": "Auf Zehenspitzen zur Krabbe schleichen und Fetzen 6 nehmen, ohne sie zu wecken. Dann „Fetzen geholt!“ tippen.",
    "go": "Fetzen geholt!",
+   "danachGo": "Hinterher!",
+   "danachPic": "kniffel",
+   "danachTask": "Die Krabbe ist aufgewacht und läuft weg. Jetzt dürfen alle laut sein. Dann „Hinterher!“ tippen.",
    "ort": {
     "typ": "weg",
     "anteil": 0.82
@@ -440,11 +449,13 @@
    },
    "digital": {
     "say": "In meinem Fernrohr schläft jemand. Mit Scheren! Und neben ihr liegt ein Fetzen. Schleicht ganz leise heran, dann hole ich ihn.",
-    "task": "Alle schleichen zehn Schritte auf Zehenspitzen, ohne einen Mucks. Danach dürfen alle laut sein. Dann „Fetzen geholt!“ tippen, Fetzen 6 kommt ins Fernrohr."
+    "task": "Alle schleichen zehn Schritte auf Zehenspitzen, ohne einen Mucks. Dann „Fetzen geholt!“ tippen.",
+    "danachTask": "Die Krabbe ist aufgewacht und läuft weg. Jetzt dürfen alle laut sein. Dann „Hinterher!“ tippen, Fetzen 6 kommt ins Fernrohr."
    },
    "kauf": {
     "say": "Da schläft jemand. Mit Scheren! Schleicht ganz leise heran und streichelt sie einmal. Dann gibt sie mir den Fetzen.",
-    "task": "Auf Zehenspitzen zur Krabbe schleichen, jedes Kind streichelt sie einmal. Danach dürfen alle laut sein. Dann „Fetzen geholt!“ tippen, Fetzen 6 kommt ins Fernrohr."
+    "task": "Auf Zehenspitzen zur Krabbe schleichen, jedes Kind streichelt sie einmal. Dann „Fetzen geholt!“ tippen.",
+    "danachTask": "Die Krabbe ist aufgewacht und läuft weg. Jetzt dürfen alle laut sein. Dann „Hinterher!“ tippen, Fetzen 6 kommt ins Fernrohr."
    }
   },
   {
@@ -457,7 +468,7 @@
     {
      "title": "Kniffel",
      "pic": "kniffel",
-     "say": "Potz Kringel, da sitzt die Krabbe auf meiner Kiste! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
+     "say": "Potz Kringel, da sitzt die Krabbe! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
      "go": "Ja, Kniffel darf mit!",
      "dann": "Kniffel hält Fetzen 7. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen."
     },
@@ -470,7 +481,7 @@
     },
     {
      "title": "Graben!",
-     "pic": "kiste",
+     "pic": "sandx",
      "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
      "go": "Schatz gefunden!",
      "dann": "Die Kiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
@@ -517,7 +528,7 @@
      },
      {
       "title": "Graben!",
-      "pic": "kiste",
+      "pic": "sandx",
       "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
       "go": "Schatz gefunden!",
       "dann": "Alle graben mit den Händen in der Luft. Dann „Schatz gefunden!“ tippen, der Schatz geht im Fernrohr auf."
@@ -529,9 +540,9 @@
      {
       "title": "Kniffel",
       "pic": "kniffel",
-      "say": "Potz Kringel, da sitzt die Krabbe auf meiner Kiste! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
+      "say": "Potz Kringel, da sitzt die Krabbe! Sie heißt Kniffel. Und sie sagt: Tut mir leid! Käpt’n Kringel, du hast immer nur allein gesucht. Da wollte ich auch mal mitspielen. Darf ich mitspielen? Matrosen, was meint ihr: Darf Kniffel in unsere Mannschaft?",
       "go": "Ja, Kniffel darf mit!",
-      "dann": "Kniffel sitzt auf dem Versteck. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen, Fetzen 7 kommt ins Fernrohr."
+      "dann": "Kniffel sitzt am letzten Ort. Rufen die Kinder „Ja!“, dann „Ja, Kniffel darf mit!“ tippen, Fetzen 7 kommt ins Fernrohr."
      },
      {
       "title": "Die Karte",
@@ -542,7 +553,7 @@
      },
      {
       "title": "Graben!",
-      "pic": "kiste",
+      "pic": "sandx",
       "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
       "go": "Schatz gefunden!",
       "dann": "Die Schatzkiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
@@ -1174,7 +1185,7 @@
   ],
   "ende": 55
  },
- "fortschritt": {"form": "schatzkarte", "wegFett": "Die Schatzkarte ist zerrissen!", "wegSatz": "Mit jedem Schritt findet ihr einen Kartenfetzen.", "neu": "Wieder ein Kartenfetzen!", "teil": "Kartenfetzen", "teile": "Kartenfetzen", "stand": "{f} von {l} Kartenfetzen sind da.", "dann": "ist die Schatzkarte wieder ganz", "da": "Die Schatzkarte ist wieder ganz", "alle": "Alle Kartenfetzen sind da!"},
+ "fortschritt": {"form": "schatzkarte", "finaleAb": 1, "wegFett": "Die Schatzkarte ist zerrissen!", "wegSatz": "Mit jedem Schritt findet ihr einen Kartenfetzen.", "neu": "Wieder ein Kartenfetzen!", "teil": "Kartenfetzen", "teile": "Kartenfetzen", "stand": "{f} von {l} Kartenfetzen sind da.", "dann": "ist die Schatzkarte wieder ganz", "da": "Die Schatzkarte ist wieder ganz", "alle": "Alle Kartenfetzen sind da!"},
  "texte": {
   "start": "Tippt auf den Knopf. Dann wacht mein Fernrohr auf und führt euch zu sieben Stationen.",
   "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Für jeden Matrosen ein Goldtaler, und einer für Kniffel!",
@@ -1325,7 +1336,7 @@
     ],
     [
      "Weiter",
-     "„Wir laufen wie Krabben!“ tippen"
+     "„Geschafft!“ tippen"
     ]
    ]
   },
@@ -1388,6 +1399,18 @@
     [
      "Weiter",
      "„Fetzen geholt!“ tippen"
+    ]
+   ]
+  },
+  "5.1": {
+   "a": [
+    [
+     "Rufen",
+     "Schnipp, schnapp! Jetzt dürfen alle laut sein"
+    ],
+    [
+     "Weiter",
+     "„Hinterher!“ tippen"
     ]
    ]
   },
@@ -1561,7 +1584,7 @@
      "text": "Ihr gehört ab heute zu Käpt’n Kringels Mannschaft und habt den Schatz gefunden."
     },
     "endeTitel": "Der Schatz ist da!",
-    "endeTun": "Danach kommt die Urkunde im Fernrohr. Wer mag, holt jetzt einen Schatz von zu Hause dazu. Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
+    "endeTun": "Danach kommt die Urkunde im Fernrohr. Wer mag, holt jetzt einen Schatz von zu Hause dazu."
    },
    "texte": {
     "ende": "Mein Schatz! Allein hätte ich den nie gefunden. Wer zusammenhält, findet jeden Schatz. Ihr gehört jetzt alle zu meiner Mannschaft, und Kniffel auch! Eure Urkunde wartet in meinem Fernrohr."
@@ -1669,7 +1692,7 @@
       ],
       [
        "Weiter",
-       "„Wir laufen wie Krabben!“ tippen"
+       "„Geschafft!“ tippen"
       ],
       [
        "Dann",
@@ -1718,6 +1741,18 @@
       [
        "Weiter",
        "„Fetzen geholt!“ tippen"
+      ]
+     ]
+    },
+    "5.1": {
+     "a": [
+      [
+       "Rufen",
+       "Schnipp, schnapp! Jetzt dürfen alle laut sein"
+      ],
+      [
+       "Weiter",
+       "„Hinterher!“ tippen"
       ],
       [
        "Dann",
@@ -2067,7 +2102,7 @@
       ],
       [
        "Weiter",
-       "„Wir laufen wie Krabben!“ tippen"
+       "„Geschafft!“ tippen"
       ],
       [
        "Dann",
@@ -2114,6 +2149,18 @@
       [
        "Weiter",
        "„Fetzen geholt!“ tippen"
+      ]
+     ]
+    },
+    "5.1": {
+     "a": [
+      [
+       "Rufen",
+       "Schnipp, schnapp! Jetzt dürfen alle laut sein"
+      ],
+      [
+       "Weiter",
+       "„Hinterher!“ tippen"
       ],
       [
        "Dann",
@@ -2125,7 +2172,7 @@
      "a": [
       [
        "Entdecken",
-       "Kniffel sitzt auf dem Versteck"
+       "Kniffel sitzt am letzten Ort"
       ],
       [
        "Rufen",
@@ -2641,7 +2688,7 @@
      "art": "druck",
      "vorlage": "krabbe",
      "x": "Krabbe zum Aufstellen",
-     "satz": "Die Krabbe ausdrucken, auf Pappe kleben und ausschneiden, unten knicken, dann steht sie.",
+     "satz": "Die Krabbe ausdrucken, ausschneiden und in der Mitte falten, dann steht sie wie ein Dach, vorne schläft sie, hinten ist sie wach.",
      "min": 10,
      "wofuer": "Station 6: Sie schläft. Am letzten Ort sitzt sie auf dem Versteck"
     },

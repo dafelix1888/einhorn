@@ -65,7 +65,7 @@
   "titel": "Die sechs Zutaten",
   "marke": "Zutat",
   "unter": [
-   "Schneidet jede Zutat rund aus. An jeder Station kommt eine in den Kessel.",
+   "Schneidet jede Zutat aus. An jeder Station kommt eine in den Kessel.",
    {
     "farbe": "",
     "sw": "Malt jede Zutat vorher in ihrer Farbe an. Die Farbe steht darauf."
@@ -87,6 +87,7 @@
    {
     "nr": 3,
     "wort": "Lila",
+    "form": "stern",
     "farbe": "#9333EA",
     "was": "@/zutaten.2.was"
    },
@@ -684,16 +685,26 @@
       ],
       [
        "Dann",
-       "Alle Zutaten kommen zurück in den Topf. Jedes Kind rührt einmal mit dem Kochlöffel."
+       "Alle Zutaten kommen zurück in den Topf."
       ]
      ]
     },
     {
      "art": "vorlesen",
-     "text": [
-      "@steps.0.say",
-      "@steps.1.say"
+     "text": "@steps.0.say"
+    },
+    {
+     "art": "euch",
+     "zeilen": [
+      [
+       "Tun",
+       "Jedes Kind rührt einmal mit dem Kochlöffel. Die anderen rufen: Blubb!"
+      ]
      ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "@steps.1.say"
     },
     {
      "art": "euch",
@@ -743,8 +754,7 @@
      "art": "vorlesen",
      "text": [
       "@steps.4.say",
-      "@/texte.ende",
-      "@/spiel.ende"
+      "@/texte.ende"
      ]
     },
     {

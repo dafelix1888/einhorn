@@ -49,6 +49,9 @@
   "fotoName": "Forscher",
   "farbeGo": "Weiter",
   "ende": "Das Ei aufklappen: Für jedes Kind liegt ein kleiner Dino darin.",
+  "endeBild": "pieps",
+  "endeTun": "Alle rufen: Zusammen ist es am wärmsten!",
+  "heim": { "titel": "Stampft nach Hause!", "tun": "Alle stampfen nach Hause", "einheit": "Dino-Schritte" },
   "probe": "Hallo, ich bin Professorin Knochenfeld! Ich prüfe meine Lupe. Könnt ihr mich gut hören?",
   "stimmeHoch": "Knochenfeld-hoch",
   "geraet": "Lupe",
@@ -66,9 +69,9 @@
   "c": { "name": "Drinnen", "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.", "braucht": "Kissen oder Handtücher und einen Vorausgeher", "bild": "drinnen", "st": {
    "1": { "wo": "Flur", "task": "Im Flur liegen Kissen als Spuren. Alle springen von Kissen zu Kissen. Am Ende liegt Farnblatt 2. Sind alle da, „Alle sind da“ tippen." },
    "2": { "wo": "Kinderzimmer", "dann": "Die Kinder suchen an der Tür. Dort steckt Farnblatt 3. Dann „Gefunden!“ tippen." },
-   "3": { "wo": "Küche", "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis ins nächste Zimmer. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen." },
+   "3": { "wo": "Küche", "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis in die Ecke des nächsten Zimmers. Dort liegt Farnblatt 4. Dann „Geschafft!“ tippen." },
    "4": { "wo": "Wohnzimmer" },
-   "5": { "wo": "Unter dem Tisch", "task": "Auf Zehenspitzen schleichen und das große Dino-Ei suchen: Es liegt unter dem Tisch. Daneben liegt Farnblatt 6. Das Ei bleibt noch zu und kommt mit. Dann „Ei gefunden!“ tippen." },
+   "5": { "wo": "Unter dem Tisch", "vorherTask": "Leise schleichen und das große Dino-Ei suchen: Es liegt unter dem Tisch. Dann „Ei gefunden!“ tippen." },
    "6": { "wo": "Letzter Raum, Platz für das Nest" }
   } }
  },
@@ -109,6 +112,7 @@
     "digital": { "was": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit. Dann kommt Farnblatt 2 in die Lupe.", "ort": "Ein gerades Stück Gehweg mit Platz für Riesen-Schritte." },
     "offen": { "was": "Alle machen Riesen-Schritte wie ein Dino. Danach gibt es Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für Riesen-Schritte." } },
    "digital": {
+    "say": "Macht Riesen-Schritte wie ein Dino! Sieben Stück, und alle zählen laut mit. Wer am längsten Schritt wackelt, macht ihn einfach noch mal.",
     "task": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit. Sind alle da, „Alle sind da“ tippen, dann kommt Farnblatt 2 in die Lupe."
    },
    "kauf": {}
@@ -166,15 +170,15 @@
     { "id": "keiner", "name": "Keiner von denen", "ja": true }
    ],
    "after": "Keiner von denen! Hmm. Ruft mal: Wer könnte so groß sein? Und jetzt laufen alle mit langem Hals: einen Arm ganz nach oben! Bis zur nächsten Ecke.",
-   "go": "Wir laufen wie Langhälse!",
-   "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis zur nächsten Ecke. Dort liegt Farnblatt 4. Dann „Wir laufen wie Langhälse!“ tippen.",
+   "go": "Geschafft!",
+   "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis zur nächsten Ecke. Dort liegt Farnblatt 4. Dann „Geschafft!“ tippen.",
    "ort": { "typ": "kreuzung", "anteil": 0.5 },
    "ansage": "Die drei Verdächtigen warten {an}.",
    "planer": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt.",
     "digital": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, und Farnblatt 4 kommt in die Lupe.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." },
     "offen": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals. Danach gibt es Farnblatt 4.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." } },
    "digital": {
-    "dann": "Alle laufen mit langem Hals (ein Arm nach oben) ein Stück weiter. Dann „Wir laufen wie Langhälse!“ tippen, Farnblatt 4 kommt in die Lupe."
+    "dann": "Alle laufen mit langem Hals (ein Arm nach oben) ein Stück weiter. Dann „Geschafft!“ tippen, Farnblatt 4 kommt in die Lupe."
    },
    "kauf": {}
   },
@@ -208,10 +212,14 @@
    "pic": "ei",
    "seek": "Psst! Hört ihr das? Da piepst etwas. Ganz leise jetzt, schleicht wie Forscher im Dschungel.",
    "title": "Es piepst!",
+   "vorherSay": "Schleicht auf Zehenspitzen und schaut euch gut um. Wer findet mein Ei?",
+   "vorherGo": "Ei gefunden!",
+   "vorherPic": "hecke",
+   "vorherTask": "Leise schleichen und das große Dino-Ei suchen: Es liegt unter der Hecke. Dann „Ei gefunden!“ tippen.",
    "say": "Da schläft Mama Langhals. Und neben ihr liegt mein Ei! Sie hat es geholt, weil es im Museum so kalt war. Aber schaut: Ihr Nest ist ganz dünn. Das Ei friert ja immer noch.",
    "say2": "Donnerknochen, es piepst im Ei! Kommt mit zum letzten Ort, dort bauen wir ein warmes Nest.",
-   "task": "Auf Zehenspitzen schleichen und das große Dino-Ei suchen: Es liegt unter der Hecke. Daneben liegt Farnblatt 6. Das Ei bleibt noch zu und kommt mit. Dann „Ei gefunden!“ tippen.",
-   "go": "Ei gefunden!",
+   "task": "Neben dem Ei liegt Farnblatt 6. Das Ei bleibt noch zu und kommt mit. Dann „Wir bauen ein Nest!“ tippen.",
+   "go": "Wir bauen ein Nest!",
    "ort": { "typ": "weg", "anteil": 0.82 },
    "ansage": "Es piepst {an}.",
    "planer": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Daneben liegt Farnblatt 6. Das Ei kommt mit zum letzten Ort.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.", "versteck": "Großes Dino-Ei mit den kleinen Dinos darin",
@@ -220,7 +228,8 @@
    "digital": {
     "pic": "hecke",
     "finden": { "pic": "ei", "nach": 6 },
-    "task": "Alle schleichen zehn Schritte auf Zehenspitzen. Dann seht ihr euch mit der Lupe um: Das Ei taucht im Bild auf. Dann „Ei gefunden!“ tippen, Farnblatt 6 kommt in die Lupe."
+    "vorherTask": "Alle schleichen zehn Schritte auf Zehenspitzen. Dann seht ihr euch mit der Lupe um: Das Ei taucht im Bild auf. Dann „Ei gefunden!“ tippen.",
+    "task": "Das Ei piepst in der Lupe. Dann „Wir bauen ein Nest!“ tippen, Farnblatt 6 kommt in die Lupe."
    },
    "kauf": {}
   },
@@ -293,7 +302,7 @@
      { "s": 1, "ort": "Start", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Tattoos", "ding": "{kinder} Forscher-Tattoos" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
      { "s": 2, "ort": "Flur", "wer": "Vorausgeher", "d": [{ "x": "Sieben Kissen als Spuren in den Flur legen", "ding": "Kissen als Spuren" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
      { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an die Tür stecken", "ding": "7 Farnblätter" }] },
-     { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 ins nächste Zimmer legen", "ding": "7 Farnblätter" }] },
+     { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 in die Ecke des nächsten Zimmers legen", "ding": "7 Farnblätter" }] },
      { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
      { "s": 6, "ort": "Unter dem Tisch", "wer": "Vorausgeher", "d": [{ "x": "{kinder} kleine Dinos ins Ei legen", "ding": "{kinder} kleine Dinos" },{ "x": "Großes Dino-Ei unter den Tisch legen", "ding": "Großes Dino-Ei zum Aufklappen" },{ "x": "Farnblatt 6 neben das Ei legen", "ding": "7 Farnblätter" }] },
      { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 7 als Anfang des Nests hinlegen", "ding": "7 Farnblätter" }] }
@@ -315,7 +324,7 @@
   { "id": "u4", "name": "Kleine Dinos", "menge": "je Kind", "wann": "Schatz", "asin": "B0H9V88DHC", "preis": 13.99, "link": "https://www.amazon.de/dp/B0H9V88DHC", "hinweis": "Für jedes Kind einer. Vor dem Bestellen schauen, ob eine Packung reicht." }
  ],
  "zeitplan": { "stationen": [0, 8, 14, 20, 27, 35, 42], "ende": 55 },
- "fortschritt": {"form": "nest", "wegFett": "Das Nest ist noch ganz dünn!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
+ "fortschritt": {"form": "nest", "finaleAb": 1, "wegFett": "Das Nest ist noch ganz dünn!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
  "namenSaetze": {
   "version": 1,
   "hinweis": "Professorin Knochenfeld kennt das Kind (UNICORN-379, Muster UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Knochenfelds ElevenLabs-Stimme, dieselbe wie in stimmen/rollen-dino.json. Seit UNICORN-391 Lisa mit eleven_v4. „pronomen“ für Texte wie „Sie sagt …“. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
@@ -380,17 +389,18 @@
  "info": {
   "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Lupe aufwecken“ tippen"]] },
   "0.0": { "a": [["Tun", "Stampfen, brüllen, Fernglas mit den Händen"], ["Bekommen", "Jedes Kind ein Forscher-Tattoo"], ["Finden", "Farnblatt 1 an der Haustür"], ["Weiter", "„Prüfung bestanden, los!“ tippen"]] },
-  "w1": { "a": [["Tun", "Mit großen Schritten zu den Spuren laufen"]], "c": [["Tun", "In den Flur gehen"]] },
+  "w1": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Mit großen Schritten zu den Spuren laufen"]], "c": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "In den Flur gehen"]] },
   "1.0": { "a": [["Tun", "Von Kreide-Spur zu Kreide-Spur springen"], ["Finden", "Farnblatt 2 am Ende"], ["Weiter", "„Alle sind da“ tippen"]], "c": [["Tun", "Von Kissen zu Kissen springen"], ["Finden", "Farnblatt 2 am Ende"], ["Weiter", "„Alle sind da“ tippen"]] },
   "w2": { "a": [["Tun", "Weiterlaufen, gleich kreuzen sich viele Spuren"]] },
   "2.0": { "a": [["Finden", "Farnblatt 3 am Baum oder Zaun"], ["Weiter", "„Gefunden!“ tippen"]], "c": [["Finden", "Farnblatt 3 an der Tür"], ["Weiter", "„Gefunden!“ tippen"]] },
   "w3": { "a": [["Entdecken", "Es wird wärmer"]] },
-  "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Finden", "Farnblatt 4 an der Ecke"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"]], "c": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals ins nächste Zimmer laufen"], ["Finden", "Farnblatt 4 dort"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"]] },
+  "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Finden", "Farnblatt 4 an der Ecke"], ["Weiter", "„Geschafft!“ tippen"]], "c": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals in die Ecke des nächsten Zimmers laufen"], ["Finden", "Farnblatt 4 in der Ecke"], ["Weiter", "„Geschafft!“ tippen"]] },
   "w4": { "a": [["Tun", "Zur Lava laufen"]] },
   "4.0": { "a": [["Tun", "Über Kissen oder Handtücher hüpfen"], ["Finden", "Farnblatt 5 auf dem letzten Stein"], ["Weiter", "„Alle sind drüben“ tippen"]] },
   "w5": { "a": [["Tun", "Leise schleichen"]] },
-  "5.0": { "a": [["Tun", "Auf Zehenspitzen das Dino-Ei suchen"], ["Finden", "Farnblatt 6 neben dem Ei"], ["Tun", "Das Ei bleibt zu und kommt mit"], ["Weiter", "„Ei gefunden!“ tippen"]] },
-  "w6": { "a": [["Tun", "Zum letzten Ort laufen, das Ei vorsichtig tragen"]] },
+  "5.0": { "a": [["Tun", "Auf Zehenspitzen das Dino-Ei suchen"], ["Weiter", "„Ei gefunden!“ tippen"]] },
+  "5.1": { "a": [["Finden", "Farnblatt 6 neben dem Ei"], ["Tun", "Das Ei bleibt zu und kommt mit"], ["Weiter", "„Wir bauen ein Nest!“ tippen"]] },
+  "w6": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Zum letzten Ort laufen, das Ei vorsichtig tragen"]] },
   "6.0": { "a": [["Finden", "Farnblatt 7 am letzten Ort"], ["Tun", "Alle sieben Farnblätter rund um das Ei legen"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
   "6.1": { "a": [["Tun", "Hände reiben und über das Ei halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
   "6.2": { "a": [["Rufen", "„Hallo, Pieps!“"], ["Weiter", "„Pieps ist da!“ tippen"]] },
@@ -419,7 +429,7 @@
     "bunt": { "pic": "winken", "teile": 5, "titel": "Winkt Pieps zu!", "go": "Herz schicken" },
     "urkunde": { "titel": "Eure Urkunde!", "fuer": "Für alle Forscher", "text": "Ihr gehört ab heute zum Forscher-Team von Professorin Knochenfeld und habt das Dino-Ei gewärmt." },
     "endeTitel": "Pieps ist da!",
-    "endeTun": "Danach kommt die Urkunde in der Lupe. Alle rufen: Zusammen ist es am wärmsten! Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“."
+    "endeTun": "Danach kommt die Urkunde in der Lupe. Alle rufen: Zusammen ist es am wärmsten!"
    },
    "info": {
     "start": { "a": [["Tun", "Alle Kinder an der Haustür sammeln"], ["Weiter", "„Lupe aufwecken“ tippen"]] },
@@ -429,11 +439,12 @@
     "w2": { "a": [["Tun", "Weiterlaufen, gleich kreuzen sich viele Spuren"]] },
     "2.0": { "a": [["Tun", "Mit den Armen zeigen, wie groß die Spur ist"], ["Weiter", "„So groß!“ tippen"], ["Bekommen", "Farnblatt 3 kommt in die Lupe"]] },
     "w3": { "a": [["Entdecken", "Es wird wärmer"]] },
-    "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Weiter", "„Wir laufen wie Langhälse!“ tippen"], ["Bekommen", "Farnblatt 4 kommt in die Lupe"]] },
+    "3.0": { "a": [["Rufen", "Wer könnte so groß sein?"], ["Tun", "Mit langem Hals laufen, ein Arm nach oben"], ["Weiter", "„Geschafft!“ tippen"], ["Bekommen", "Farnblatt 4 kommt in die Lupe"]] },
     "w4": { "a": [["Tun", "Zur Lava laufen"]] },
     "4.0": { "a": [["Tun", "Über Pflastersteine, Fugen oder Schatten hüpfen, nur auf Gehweg oder Wiese"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]], "c": [["Tun", "Über Teppich, Fliesen oder Türschwellen hüpfen"], ["Weiter", "„Alle sind drüben“ tippen"], ["Bekommen", "Farnblatt 5 kommt in die Lupe"]] },
     "w5": { "a": [["Tun", "Leise schleichen"]] },
-    "5.0": { "a": [["Tun", "Zehn Schritte schleichen, dann mit der Lupe umsehen"], ["Finden", "Das Ei taucht in der Lupe auf"], ["Weiter", "„Ei gefunden!“ tippen"], ["Bekommen", "Farnblatt 6 kommt in die Lupe"]] },
+    "5.0": { "a": [["Tun", "Zehn Schritte schleichen, dann mit der Lupe umsehen"], ["Finden", "Das Ei taucht in der Lupe auf"], ["Weiter", "„Ei gefunden!“ tippen"]] },
+    "5.1": { "a": [["Entdecken", "Es piepst im Ei"], ["Weiter", "„Wir bauen ein Nest!“ tippen"], ["Bekommen", "Farnblatt 6 kommt in die Lupe"]] },
     "w6": { "a": [["Tun", "Alle setzen einen Hut aus Luft auf"], ["Tun", "Zum letzten Ort laufen"]] },
     "6.0": { "a": [["Tun", "Reihum auf die Lupe tippen, je Tipp ein Farnblatt"], ["Weiter", "„Das Nest ist fertig“ tippen"]] },
     "6.1": { "a": [["Tun", "Hände reiben und nah an das Ei in der Lupe halten"], ["Weiter", "„Das Ei ist warm“ tippen"]] },
@@ -505,7 +516,7 @@
       { "s": 1, "ort": "Start", "wer": "Gruppe", "d": [{ "x": "{kinder} Forscher-Tattoos", "ding": "{kinder} Forscher-Tattoos" },{ "x": "Farnblatt 1 an die Haustür legen", "ding": "7 Farnblätter" }] },
       { "s": 2, "ort": "Flur", "wer": "Vorausgeher", "d": [{ "x": "Sieben Kissen als Spuren in den Flur legen", "ding": "Kissen als Spuren" },{ "x": "Farnblatt 2 ans Ende der Spuren legen", "ding": "7 Farnblätter" }] },
       { "s": 3, "ort": "Kinderzimmer", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 3 an die Tür stecken", "ding": "7 Farnblätter" }] },
-      { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 ins nächste Zimmer legen", "ding": "7 Farnblätter" }] },
+      { "s": 4, "ort": "Küche", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 4 in die Ecke des nächsten Zimmers legen", "ding": "7 Farnblätter" }] },
       { "s": 5, "ort": "Wohnzimmer", "wer": "Vorausgeher", "d": [{ "x": "Kissen oder Handtücher als Steine auslegen", "ding": "Kissen oder Handtücher" },{ "x": "Farnblatt 5 auf den letzten Stein legen", "ding": "7 Farnblätter" }] },
       { "s": 6, "ort": "Unter dem Tisch", "wer": "Vorausgeher", "d": [{ "x": "{kinder} kleine Dinos ins Ei legen", "ding": "{kinder} kleine Dinos" },{ "x": "Großes Dino-Ei unter den Tisch legen", "ding": "Großes Dino-Ei zum Aufklappen" },{ "x": "Farnblatt 6 neben das Ei legen", "ding": "7 Farnblätter" }] },
       { "s": 7, "ort": "Letzter Raum", "wer": "Vorausgeher", "d": [{ "x": "Farnblatt 7 als Anfang des Nests hinlegen", "ding": "7 Farnblätter" },{ "x": "Farnblätter der Stationen ohne Kauf dazulegen", "ding": "7 Farnblätter", "ohne": [1,2,3,4,5,6] },{ "x": "Kleine Dinos ins Ei, das Ei ins Nest legen", "ding": "Großes Dino-Ei zum Aufklappen", "ohne": [6] }] }

@@ -58,12 +58,12 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   await p.keyboard.press('Enter');
   ok(/Ablauf/.test(await p.textContent('#einf-titel')) && await p.locator('.einf-bild .einf-ring').count()===1, 'Karte 2: Springen über „Ablauf“ hervorgehoben');
   await p.click('#einf-weiter');
-  ok(/Angekommen/.test(await p.textContent('#einf-text')) && /zu früh/.test(await p.textContent('#einf-text')) && /Weiter/.test(await p.textContent('#einf-text')), 'Karte 3: Station meldet sich zu früh – erst an der Stelle „Weiter“');
+  ok(/Angekommen/.test(await p.textContent('#einf-text')) && /zu früh/.test(await p.textContent('#einf-text')) && /„Alle da, los!“/.test(await p.textContent('#einf-text')), 'Karte 3: Station meldet sich zu früh – erst an der Stelle „Alle da, los!“');
   await p.click('#einf-weiter');
   ok(/Wir sind da/.test(await p.textContent('#einf-text')) && /Station von Hand öffnen/.test(await p.textContent('#einf-text')), 'Karte 4: Station öffnet nicht – „Wir sind da“ oder von Hand');
   await p.click('#einf-zurueck'); ok(/3 von 5/.test(await p.textContent('#einf-zaehler')), 'Einführung: „Zurück“ geht eine Karte zurück');
   await p.click('#einf-weiter'); await p.click('#einf-weiter');
-  ok(await p.textContent('#einf-weiter')==='Los geht’s' && /Funkel sprechen lassen/.test(await p.textContent('#einf-text')), 'Karte 5: Funkel und Erzähler, letzter Knopf „Los geht’s“');
+  ok(await p.textContent('#einf-weiter')==='Los geht’s' && /Unterwegs wartet Funkel, bis ihr „Anhören“ tippt/.test(await p.textContent('#einf-text')), 'Karte 5: Funkel und Erzähler, letzter Knopf „Los geht’s“');
   await p.click('#einf-weiter');
   ok(await p.locator('.einf-blatt').count()===0 && await p.locator('#einf-angebot').count()===0 && await gesehen(p)==='1', 'Einführung: nach „Los geht’s“ zu und gemerkt');
 
@@ -136,8 +136,8 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
     const k=await q.evaluate(()=>document.querySelector('.einf-blatt').textContent);
     await q.context().close(); return t+' | '+k; };
   const ein=await hilfeText('einhorn'), pir=await hilfeText('piraten');
-  ok(/Funkel spricht nicht/.test(ein) && /unter dem Spiegel/.test(ein) && /fragt der Spiegel/.test(ein) && /Tipp auf den Spiegel macht ihn still/.test(ein) && /Funkel sprechen lassen/.test(ein), 'Einhorn: Hilfe und Einführung sagen Funkel und Spiegel wie bisher');
-  ok(/Käpt’n Kringel spricht nicht/.test(pir) && /unter dem Fernrohr/.test(pir) && /fragt das Fernrohr/.test(pir) && /Tipp auf das Fernrohr macht es still/.test(pir) && /Käpt’n Kringel sprechen lassen/.test(pir) && /Handy als Fernrohr/.test(pir), 'Piraten: Hilfe und Einführung sagen Käpt’n Kringel und Fernrohr');
+  ok(/Funkel spricht nicht/.test(ein) && /unter dem Spiegel/.test(ein) && /fragt der Spiegel/.test(ein) && /Tipp auf den Spiegel macht ihn still/.test(ein) && /Unterwegs wartet Funkel, bis ihr „Anhören“ tippt/.test(ein), 'Einhorn: Hilfe und Einführung sagen Funkel und Spiegel wie bisher');
+  ok(/Käpt’n Kringel spricht nicht/.test(pir) && /unter dem Fernrohr/.test(pir) && /fragt das Fernrohr/.test(pir) && /Tipp auf das Fernrohr macht es still/.test(pir) && /Unterwegs wartet Käpt’n Kringel, bis ihr „Anhören“ tippt/.test(pir) && /Handy als Fernrohr/.test(pir), 'Piraten: Hilfe und Einführung sagen Käpt’n Kringel und Fernrohr');
   ok(!/Funkel|Spiegel|\{\w+\}/.test(pir), 'Piraten: kein „Funkel“, kein „Spiegel“, kein offener Platzhalter'+(/Funkel|Spiegel|\{\w+\}/.test(pir)?' ('+pir.match(/.{0,30}(Funkel|Spiegel|\{\w+\}).{0,20}/)[0]+')':''));
 
   ok(errs.length===0, 'keine JS-Fehler '+(errs.length?JSON.stringify(errs.slice(0,3)):''));

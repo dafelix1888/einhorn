@@ -124,7 +124,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#btn-main'); await p.waitForTimeout(800);
   await p.click('#btn-main'); await p.waitForSelector('#einf-tipp'); await p.click('#einf-tipp-zu');
   for(let i=0;i<8;i++){ if((await p.evaluate(()=>window.__zs.state().phase))==='seek') break; await p.click('#btn-main'); await p.waitForTimeout(500); }
-  ok(await p.locator('#einf-tipp').count()===0, 'Vor „Funkel sprechen lassen“ kommt kein Tipp');
+  ok(await p.locator('#einf-tipp').count()===0, 'Vor „Anhören“ kommt kein Tipp');
   await p.click('#btn-speak'); await p.waitForSelector('#einf-tipp[data-tipp="unterwegs"]', {timeout:20000});
   ok(/Station von Hand öffnen/.test(await p.textContent('#einf-tipp')), 'Unterwegs: Tipp nennt „Station von Hand öffnen“');
   ok(await p.locator('#btn-hand').isVisible() && /Station von Hand öffnen/.test(await p.textContent('#btn-hand')), 'Der Knopf dazu steht unter dem Spiegel');
