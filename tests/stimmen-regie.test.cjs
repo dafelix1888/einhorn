@@ -10,13 +10,16 @@ const R = path.join(__dirname, '..');
 let fehler = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FEHLER ') + t); if (!c) fehler++; };
 const lies = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 
-// Arbeitskopie: erzeugen.mjs liest relativ zu sich selbst, App und alte Aufnahmen kommen per Verweis dazu
+// Arbeitskopie: erzeugen.mjs liest relativ zu sich selbst, die App kommt per Verweis dazu.
+// Rollen und Fingerabdrücke der Dino-Aufnahmen sind auf dem Stand vor UNICORN-391 eingefroren (tests/daten/regie-dino-*.json),
+// damit der Test nicht vom Umschalten der echten Stimmen abhängt.
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'regie-'));
 fs.mkdirSync(path.join(T, 'stimmen'));
 fs.copyFileSync(path.join(R, 'stimmen/erzeugen.mjs'), path.join(T, 'stimmen/erzeugen.mjs'));
 fs.symlinkSync(path.join(R, 'app'), path.join(T, 'app'));
-fs.symlinkSync(path.join(R, 'stimmen/pakete'), path.join(T, 'stimmen/pakete'));
-const rollenEcht = JSON.parse(lies('stimmen/rollen-dino.json'));
+fs.mkdirSync(path.join(T, 'stimmen/pakete'));
+fs.copyFileSync(path.join(R, 'tests/daten/regie-dino-basis.json'), path.join(T, 'stimmen/pakete/dino-basis.json'));
+const rollenEcht = JSON.parse(lies('tests/daten/regie-dino-rollen.json'));
 const setze = (rollen, regie) => {
   fs.writeFileSync(path.join(T, 'stimmen/rollen-dino.json'), JSON.stringify(rollen));
   const rd = path.join(T, 'stimmen/regie-dino.json');
@@ -72,12 +75,12 @@ try {
 } finally { fs.rmSync(T, { recursive: true, force: true }); }
 
 // 1d. Im Repo: alle Regie-Dateien passen. Neu aufzunehmen sind höchstens Sätze der Figuren, die schon umgeschaltet sind
-// („regie“ in rollen*.json: Funkel UNICORN-389, Kringel UNICORN-390, die anderen folgen in ihren Teilen von UNICORN-382).
+// („regie“ in rollen*.json: Funkel UNICORN-389, Kringel UNICORN-390, Knochenfeld UNICORN-391, die anderen folgen in ihren Teilen von UNICORN-382).
 const ROLLEN = { einhorn: 'rollen.json', piraten: 'rollen-piraten.json', dino: 'rollen-dino.json', ritter: 'rollen-ritter.json' };
 for (const t of ['einhorn', 'piraten', 'dino', 'ritter']) {
   const um = Object.entries(JSON.parse(lies('stimmen/' + ROLLEN[t])).figuren).filter(([, f]) => f.regie).map(([k]) => k);
   const r = spawnSync('node', ['stimmen/erzeugen.mjs', '--thema', t, '--neu'], { cwd: R, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: '', GITHUB_ACTIONS: '' }) });
-  const fremd = r.stdout.split('\n').filter((z) => /^neu:/.test(z) && !um.includes((z.split(/\s+/)[2] || '')));
+  const fremd = r.stdout.split('\n').filter((z) => /^neu:/.test(z) && !(z.split(/\s+/)[2] || '').split('+').some((r) => um.includes(r)));
   ok(r.status === 0 && !fremd.length && (um.length || /\n0 Sätze neu/.test(r.stdout)), t + ': neu höchstens Sätze von ' + (um.join(', ') || 'niemandem'));
 }
 
@@ -102,6 +105,7 @@ const G = { voice_id: 'cgSgspJ2msm6clMCkdW9', modell: 'eleven_multilingual_v2', 
     const s = K.stimme(v, v.stimme ? { ...G, voice_id: v.stimme } : G);
     if (t === 'einhorn') ok(s && s.voice_id === 'ghgFyr7gmpr57xyTgX9q' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Emilia und eleven_v4 (UNICORN-389)');
     else if (t === 'piraten') ok(s && s.voice_id === '6H3bSMYtaOIq4PGDaXum' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Rufus und eleven_v4 (UNICORN-390)');
+    else if (t === 'dino') ok(s && s.voice_id === 'p2Wol3C7j3rHbfOrbL18' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Lisa und eleven_v4 (UNICORN-391)');
     else ok(s && s.modell === G.modell && !s.stille, t + ': Namens-Sätze noch mit dem bisherigen Modell (umgeschaltet wird in den Teilen je Thema)');
   }
 

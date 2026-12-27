@@ -1,0 +1,162 @@
+{
+ "_hinweis": "Stand vor UNICORN-391, ohne Ton: nur Fingerabdrücke für tests/stimmen-regie.test.cjs",
+ "version": 2,
+ "rate": 1,
+ "clips": {
+  "start": {
+   "h": "93ffefbc77aaa81a",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s0.a": {
+   "h": "1066061c4f3127b7",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s0.b": {
+   "h": "c33a2ac73b1efb77",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s1.weg": {
+   "h": "9c7ec9b9db95b9a9",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s1.frage": {
+   "h": "d78e6d7344816a84",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s2.weg": {
+   "h": "6c422fda12850a80",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s2.frage": {
+   "h": "fc9b369976cb79de",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s2.vergleich": {
+   "h": "0d6876d3988fa14a",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s2.antwort": {
+   "h": "ee1428075a1861db",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s3.weg": {
+   "h": "7c7f3018b5ee0d62",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s3.frage": {
+   "h": "dd2180653bcef0f1",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s3.antwort": {
+   "h": "5ac06d5dcc9168ab",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s4.weg": {
+   "h": "71f0dcfa13fbf82d",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s4.frage": {
+   "h": "8acc97d3677c31d3",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s5.weg": {
+   "h": "793054e529635b1d",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s5.a": {
+   "h": "f9d9f2a1b2c3b29d",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s5.b": {
+   "h": "7a034cf2038ccd25",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s6.weg": {
+   "h": "f928c7abef89824a",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s6.f0": {
+   "h": "5f8b32e755bbbce4",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s6.f1": {
+   "h": "d3f7527cc1d7e91f",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s6.f2": {
+   "h": "0cd4a5ad482dbc2f",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "ende.a": {
+   "h": "b3d62885b37350cf",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "heim": {
+   "h": "199660f4f050eab7",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "heim.ende": {
+   "h": "f7e9c82e25e263f7",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s2.antwort.digital": {
+   "h": "f3c1f63c5c0e3f7f",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s2.nein.zehen": {
+   "h": "f9dca7b5f7c961e0",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s2.nein.winzig": {
+   "h": "d32b21c38a7efaee",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s3.zuerst": {
+   "h": "2a1ba5431e5154b5",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s3.nein.flatter": {
+   "h": "700df3fc2abb5514",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s3.nein.rumms": {
+   "h": "943bf263ea4861dc",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  },
+  "s3.nein.fips": {
+   "h": "702539e339a5a75f",
+   "rolle": "knochenfeld",
+   "vorlauf": 250
+  }
+ }
+}
