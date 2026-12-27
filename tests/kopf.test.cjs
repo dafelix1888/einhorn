@@ -73,16 +73,14 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
     ok(r.flaechen.length===3 && r.flaechen.every(x=>x.h>=44 && x.w>=44), s+': Tippflächen ≥ 44 px ('+r.flaechen.map(x=>Math.round(x.w)+'×'+Math.round(x.h)).join(', ')+')');
     ok(r.seitwaerts<=0, s+': kein Seitwärts-Scrollen bei 390 px ('+r.seitwaerts+')');
     ok(r.name==='kopfzeile', s+': view-transition-name kopfzeile');
-  }
-  // Andere Handys: alles passt in die Zeile, nichts wird abgeschnitten; ab 390 px kein Seitwärts-Scrollen
-  for(const w of [320,360,375,390,430]){
-    await p.setViewportSize({width:w, height:740});
-    for(const [s, url, warte] of SEITEN){
-      await p.goto(B+url); await p.waitForSelector(warte, {state:'attached', timeout:20000}).catch(()=>{});
+    // Andere Handys: alles passt in die Zeile, nichts wird abgeschnitten; ab 390 px kein Seitwärts-Scrollen. Die Seite wird dafür nicht neu geladen, nur schmaler oder breiter (spart Testzeit, ADR-30)
+    for(const w of [320,360,375,390,430]){
+      await p.setViewportSize({width:w, height:740}); await p.waitForTimeout(60);
       const r=await p.evaluate(()=>{ const z=document.querySelector('.kopfzeile'), zr=z.getBoundingClientRect(), st=getComputedStyle(z), kinder=[...z.querySelectorAll('.kopf-marke,.kopf-link,.kopf-konto')].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
         return { innen:Math.round(Math.max(...kinder.map(k=>k.right))-(zr.right-parseFloat(st.paddingRight))), seite:document.documentElement.scrollWidth-document.documentElement.clientWidth, h:zr.height }; });
       ok(r.innen<=0 && (w<390 || r.seite<=0) && Math.abs(r.h-hoehen[s])<=1, s+' bei '+w+' px: Kopfzeile passt ('+r.innen+'/'+r.seite+')');   // unter 390 px nur die Kopfzeile: druck.html ist dort schon vorher breiter (Vorschau)
     }
+    await p.setViewportSize({width:390, height:844});
   }
   await p.setViewportSize({width:390, height:844});
   const h=Object.values(hoehen), min=Math.min(...h), max=Math.max(...h);
@@ -137,7 +135,7 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   await c2.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
   const q=await c2.newPage(); q.on('pageerror', e=>fehler.push('ohne Server '+q.url().split('/').pop()+': '+e.message));
   for(const [s, url, warte] of [SEITEN[0], SEITEN[1], SEITEN[5], SEITEN[6]]){
-    await q.goto(B+url); await q.waitForSelector(warte, {state:'attached'}).catch(()=>{}); await q.waitForTimeout(200);
+    await q.goto(B+url); await q.waitForSelector(s==='party.html' ? '.kopfzeile' : warte, {state:'attached'}).catch(()=>{}); await q.waitForTimeout(200);   // hier ist keine Party da, auf .held würde 30 Sekunden vergeblich gewartet
     const r=await q.evaluate(()=>({k:document.querySelector('.kopfzeile .kopf-konto').hidden, l:!!document.querySelector('.kopfzeile .kopf-link'), h:document.querySelector('.kopfzeile').getBoundingClientRect().height}));
     ok(r.k && r.l && Math.abs(r.h-hoehen[s])<=1, s+': ohne Server kein Konto-Knopf, gleiche Höhe');
   }

@@ -549,7 +549,7 @@ async function codeHolen() {
         pruefe(await G.p.locator('h1').first().isVisible(), name + ': Startseite ohne Überschrift');
         pruefe(await G.p.locator('.haus').count() >= 4, name + ': Startseite zeigt keine vier Häuser');
         await G.p.waitForTimeout(500);
-        const wz = await G.p.locator('[data-weiter]:not([hidden]) a').first().getAttribute('href').catch(() => null);
+        const wz = await G.p.locator('[data-weiter]:not([hidden]) a').first().getAttribute('href', { timeout: start ? 10000 : 1500 }).catch(() => null);   // ohne Stand gibt es die Zeile nicht: nicht 30 Sekunden darauf warten
         pruefe(start ? wz && start.test(wz) : !wz, name + ': Zeile „Weiter“ ' + (wz || 'fehlt'));
         await G.p.goto(BASIS + '/app/#/'); await G.p.waitForSelector('#haupt .inhalt', { timeout: 15000 });
         // Begonnenes steht unter „Weitermachen“, Nicht-Begonnenes neben einer Party unter „Noch mehr Abenteuer“ (UNICORN-347)

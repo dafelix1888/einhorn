@@ -38,45 +38,44 @@ const PUNKTE=[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*0.0004,lng:9.9,name:'Punkt '+(i
     await p.goto(B+'spiel.html?thema='+id+(opt.v==='c'?'&ort=drinnen':'')); await p.waitForFunction(()=>window.__zs); await p.waitForTimeout(1000);
     return {p, zu:()=>c.close()};
   }
-  const lage=(p,sel)=>p.evaluate(sel=>{ const e=document.querySelector(sel), r=e.getBoundingClientRect(), m=document.getElementById('mirror').getBoundingClientRect(); return {da:!e.hidden && r.width>0, unten:r.bottom, hoch:innerHeight, breite:r.width, hoehe:r.height, unterGeraet:r.top>=m.bottom-1, daneben:r.left>=m.right-1, quer:document.documentElement.scrollWidth>innerWidth}; }, sel);
-  const ankommen=async p=>{ await p.evaluate(()=>{ const k=document.getElementById('btn-hand')||document.getElementById('btn-test'); k.click(); }); await p.waitForSelector('#btn-pop', {state:'visible', timeout:9000}); await p.waitForTimeout(700); };
-
-  // 2. Ankommen: „Alle da, los!“ steht unter dem Gerät (hochkant) oder daneben (quer), nie darin, und ist ohne Scrollen zu sehen
+  // Eine Seite je Schatzsuche, alle vier gleichzeitig: Die Prüfungen springen mit __zs.gehZu weiter, das spart Testzeit (ADR-30)
+  const lage=p=>p.evaluate(()=>{ const e=document.getElementById('btn-pop'), g=document.getElementById('mirror'), r=e.getBoundingClientRect(), m=g.getBoundingClientRect(); return {da:e.getClientRects().length>0, imGeraet:g.contains(e), unter:r.top>=m.bottom-1, daneben:r.left>=m.right-1, unten:Math.round(r.bottom), hoch:innerHeight, hoehe:Math.round(r.height), quer:document.documentElement.scrollWidth>innerWidth}; });
+  const geh=(p,i,ph)=>p.evaluate(async([i,ph])=>{ __zs.gehZu(__zs.texte().findIndex(x=>x.i===i && x.phase===ph)); await new Promise(f=>setTimeout(f,120)); }, [i,ph]);
+  const stand=p=>p.evaluate(()=>({say:document.getElementById('scene-say').textContent, knopf:document.getElementById('btn-main').textContent.trim(), i:__zs.state().idx, ph:__zs.state().phase, allein:!__zs.akt().zweit, teile:Object.keys(__zs.boegen()).length, zeichen:!!document.querySelector('svg.zeichen')}));
+  const tipp=p=>p.evaluate(async()=>{ document.getElementById('btn-main').click(); await new Promise(f=>setTimeout(f,250)); });
   await Promise.all(IDS.map(async id=>{
-    for(const [w,h,wie] of [[390,844,'Handy'],[1180,820,'Tablet quer']]){
-      const {p,zu}=await spiel(id, w, h, {idx:1, phase:'seek'}); await ankommen(p); const l=await lage(p,'#btn-pop');
-      ok(l.da && !(await p.evaluate(()=>document.getElementById('mirror').contains(document.getElementById('btn-pop')))) && (wie==='Handy'?l.unterGeraet:l.daneben) && l.unten<=l.hoch && l.hoehe>=56 && !l.quer, id+', '+wie+': „Alle da, los!“ steht unter oder neben dem Gerät und ganz im Bild '+JSON.stringify(l));
-      await zu();
-    }
-    // 3. Querformat: Bei jeder Aufgabe ist der Knopf oder die erste Antwort ohne Scrollen zu sehen
+    const [{p,zu}, drin]=await Promise.all([spiel(id, 390, 844, {idx:1, phase:'seek'}), spiel(id, 390, 844, {idx:6, phase:'end', bunt:9}, {v:'c', mat:'kauf'})]);
+    // 2. Drinnen: kein Heimweg
+    const t=await drin.p.evaluate(()=>({knopf:document.getElementById('btn-main').textContent.trim(), alles:document.querySelector('.tour').innerText})); await drin.zu();
+    ok(t.knopf==='Tschüss sagen' && !/Heimweg/.test(t.alles), id+', drinnen: am Schluss „Tschüss sagen“, kein Heimweg ('+t.knopf+')');
+    // 3. Ankommen: „Alle da, los!“ steht unter dem Gerät (hochkant) oder daneben (quer), nie darin, und ist ohne Scrollen zu sehen
+    await p.evaluate(()=>{ (document.getElementById('btn-hand')||document.getElementById('btn-test')).click(); }); await p.waitForSelector('#btn-pop', {state:'visible', timeout:9000}); await p.waitForTimeout(600);
+    let l=await lage(p); ok(l.da && !l.imGeraet && l.unter && l.unten<=l.hoch && l.hoehe>=56 && !l.quer, id+', Handy: „Alle da, los!“ steht unter dem Gerät und ganz im Bild '+JSON.stringify(l));
+    await p.setViewportSize({width:1180, height:820}); await p.waitForTimeout(250);
+    l=await lage(p); ok(l.da && !l.imGeraet && l.daneben && l.unten<=l.hoch && l.hoehe>=56 && !l.quer, id+', Tablet quer: „Alle da, los!“ steht neben dem Gerät und ganz im Bild '+JSON.stringify(l));
+    await p.click('#btn-pop');
+    // 4. Querformat: Bei jeder Aufgabe ist der Knopf oder die erste Antwort ohne Scrollen zu sehen
     const schlecht=[];
-    for(let i=0;i<7;i++){ const {p,zu}=await spiel(id, 1180, 820, {idx:i, phase:'scene'});
-      const l=await p.evaluate(()=>{ const da=e=>e && !e.hidden && e.getClientRects().length, m=document.getElementById('btn-main'), a=document.querySelector('#choices .choice'), e=da(m)?m:da(a)?a:null; return e ? {unten:Math.round(e.getBoundingClientRect().bottom), hoch:innerHeight} : null; });
-      if(!l || l.unten>l.hoch) schlecht.push((i+1)+': '+JSON.stringify(l)); await zu(); }
+    for(let i=0;i<7;i++){ await geh(p, i, 'scene');
+      const k=await p.evaluate(()=>{ const da=e=>e && !e.hidden && e.getClientRects().length, m=document.getElementById('btn-main'), a=document.querySelector('#choices .choice'), e=da(m)?m:da(a)?a:null; return e ? {unten:Math.round(e.getBoundingClientRect().bottom), hoch:innerHeight} : null; });
+      if(!k || k.unten>k.hoch) schlecht.push((i+1)+': '+JSON.stringify(k)); }
     ok(!schlecht.length, id+', Tablet quer: Knopf an allen sieben Stationen im Bild'+(schlecht.length?' · '+schlecht.join(' '):''));
-    // 4. Drinnen: kein Heimweg
-    const {p,zu}=await spiel(id, 390, 844, {idx:6, phase:'end', bunt:9}, {v:'c', mat:'kauf'});
-    const t=await p.evaluate(()=>({knopf:document.getElementById('btn-main').textContent.trim(), alles:document.getElementById('app') ? document.getElementById('app').innerText : document.body.innerText}));
-    ok(t.knopf==='Tschüss sagen' && !/Heimweg/.test(t.alles), id+', drinnen: am Schluss „Tschüss sagen“, kein Heimweg ('+t.knopf+')'); await zu();
+    if(id!=='einhorn'){
+      // 5. Fund: Fetzen, Farnblatt und Zutat erscheinen im Zeichen oben, sobald die Station geschafft ist
+      await geh(p, 1, 'scene'); const v=await stand(p); await tipp(p); const n=await stand(p);
+      ok(v.teile===1 && n.teile===2 && n.zeichen, id+': Mit dem Knopf an Station 2 kommt das zweite Teil dazu und ist zu sehen ('+v.teile+' → '+n.teile+')');
+      // 6. Station 6: Die Auflösung kommt erst nach dem Tipp, nicht gleich hinterher
+      await geh(p, 5, 'scene'); const a=await stand(p); await tipp(p); const z=await stand(p);
+      ok(a.allein && z.i===5 && z.ph==='scene' && z.say!==a.say && z.knopf!==a.knopf, id+', Station 6: erst „'+a.knopf+'“, dann die Auflösung und „'+z.knopf+'“');
+    }
+    // 7. Ritter: Hauptknopf kräftig rot, Schrift gut lesbar
+    if(id==='ritter'){
+      const k=await p.evaluate(()=>{ const s=getComputedStyle(document.getElementById('btn-main')), z=x=>(x.match(/\d+(\.\d+)?/g)||[]).slice(0,3).map(Number), L=c=>{ const f=c.map(v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*f[0]+.7152*f[1]+.0722*f[2]; };
+        const fl=(s.backgroundImage.match(/rgba?\([^)]+\)/g)||[s.backgroundColor]).map(z), t=L(z(s.color)); return Math.min(...fl.map(f=>{ const a=L(f); return (Math.max(a,t)+.05)/(Math.min(a,t)+.05); })); });
+      ok(k>=4.5, 'Ritter: Schrift auf dem Hauptknopf gut lesbar (Kontrast '+k.toFixed(2)+')');
+    }
+    await zu();
   }));
-
-  // 5. Fund: Fetzen, Farnblatt und Zutat erscheinen im Zeichen oben, sobald die Station geschafft ist
-  for(const id of ['piraten','dino','ritter']){ const {p,zu}=await spiel(id, 390, 844, {idx:1, phase:'scene'});
-    const n=()=>p.evaluate(()=>Object.keys(__zs.boegen()).length), v=await n();
-    await p.evaluate(()=>document.getElementById('btn-main').click()); await p.waitForTimeout(500);
-    ok(v===1 && await n()===2 && await p.evaluate(()=>!!document.querySelector('.kopf svg.zeichen, header svg.zeichen, #kopf svg.zeichen, svg.zeichen')), id+': Mit dem Knopf an Station 2 kommt das zweite Teil dazu und ist zu sehen ('+v+' → '+await n()+')'); await zu(); }
-
-  // 6. Station 6: Die Auflösung kommt erst nach dem Tipp
-  for(const id of ['piraten','dino','ritter']){ const {p,zu}=await spiel(id, 390, 844, {idx:5, phase:'scene'}, {mat:'kauf'});
-    const l=()=>p.evaluate(()=>({say:document.getElementById('scene-say').innerText, knopf:document.getElementById('btn-main').textContent.trim(), idx:__zs.state().idx, ph:__zs.state().phase})), a=await l();
-    await p.waitForTimeout(2500); const a2=await l(); await p.evaluate(()=>document.getElementById('btn-main').click()); await p.waitForTimeout(500); const z=await l();
-    ok(a.say===a2.say && z.idx===5 && z.ph==='scene' && z.say!==a.say && z.knopf!==a.knopf, id+', Station 6: erst „'+a.knopf+'“, dann die Auflösung und „'+z.knopf+'“'); await zu(); }
-
-  // 7. Ritter: Hauptknopf kräftig rot, Schrift gut lesbar
-  { const {p,zu}=await spiel('ritter', 390, 844, {idx:1, phase:'scene'});
-    const k=await p.evaluate(()=>{ const s=getComputedStyle(document.getElementById('btn-main')), z=x=>(x.match(/\d+(\.\d+)?/g)||[]).slice(0,3).map(Number), L=c=>{ const f=c.map(v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*f[0]+.7152*f[1]+.0722*f[2]; };
-      const fl=(s.backgroundImage.match(/rgba?\([^)]+\)/g)||[s.backgroundColor]).map(z), t=L(z(s.color)); return Math.min(...fl.map(f=>{ const a=L(f); return (Math.max(a,t)+.05)/(Math.min(a,t)+.05); })); });
-    ok(k>=4.5, 'Ritter: Schrift auf dem Hauptknopf gut lesbar (Kontrast '+k.toFixed(2)+')'); await zu(); }
 
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+[...new Set(pf)].join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0);

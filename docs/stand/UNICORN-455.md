@@ -32,3 +32,7 @@ Stationsbilder beim Einhorn im gemalten Stil: eigenes Ticket, kostet Punkte und 
 ## Aufnahmen
 
 Elf Sätze neu (Einhorn 2, Piraten 5, Dino 2, Ritter 2), am Branch über „Stimmen erzeugen“, rund 1.000 Punkte. Die Hörproben von Einhorn und Piraten (`hoerprobe.mp3`, auch „Gruß anhören“ in der Einladung) sprachen noch mit der alten Stimme, jetzt sind sie der neue erste Satz der Tour (12 und 18 Sekunden).
+
+## Testzeit
+
+Der neue Test riss die Grenze von 610 Sekunden je Teil. Die Reihe ist dafür kürzer geworden, die Grenze bleibt: Zwei Tests warteten 30 Sekunden auf etwas, das es dort nicht gibt (`kopf.test.cjs`, Generalprobe Wichtel „Zurückfinden“), `kopf` und `klickwege` laden Seiten nicht mehr mehrfach, `geraet-form` prüft die Schatzsuchen gleichzeitig. `tests/dauer.json` hat jetzt die Zeiten aus dem Lauf vom 27.12. auf GitHub.
