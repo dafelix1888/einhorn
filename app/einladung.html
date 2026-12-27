@@ -106,7 +106,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
   var hinweis=typeof e.h==='string' ? e.h : (draussen?'Feste Schuhe und Kleidung für draußen.':'');   // ältere Links ohne Hinweisfeld
   document.title=name+' wird '+alter+'! · Einladung';
   // Ohne Themenliste (kein Netz): Dateien wie beim Einhorn; fehlt das Bild, bleibt der Kreis weg.
-  var alt='themen/'+thema+'/cover.svg', eigen=!!(info && info.cover!==alt && (info.heldBild || info.cover));
+  var alt='themen/'+thema+'/cover.webp', eigen=!!(info && (info.heldBild || info.cover));
   var bild=eigen ? (info.heldBild || info.cover) : alt, probeTon=info ? (info.hoerprobe || '') : 'themen/'+thema+'/hoerprobe.mp3';
 
   function antwortText(ja){ return ja ? 'Hallo! Wir kommen gern zu '+Party.genitiv(name)+' '+Party.partyWort(tour)+' am '+datumLang+'.'+(emoji?' '+emoji:'') : 'Hallo! Leider können wir am '+datumLang+' nicht zu '+Party.genitiv(name)+' Party kommen. Ganz liebe Grüße!'; }

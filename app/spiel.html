@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .funkel3d canvas{width:100%;height:100%;display:block}
 .funkel3d .figur-bild{position:absolute;right:6%;bottom:6%;width:58%;height:58%;object-fit:contain;object-position:100% 100%}   /* Thema ohne 3D-Figur (UNICORN-250) */
 .funkel3d:has(canvas.figur-bild){-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 98%);mask-image:linear-gradient(to bottom,#000 86%,transparent 98%)}   /* gemalte Figur, die spricht (UNICORN-456): größer, und der Mund liegt nicht im Verlauf */
-.funkel3d canvas.figur-bild{width:80%;height:80%;right:0;bottom:0}
+.funkel3d canvas.figur-bild{width:78%;height:78%;right:6%;bottom:0}
 .spiegel-ecke.funkel-gross .funkel3d{transform:translate(4%,6%) scale(1.02);transition-duration:.55s}   /* spricht: groß über dem Spiegel */
 .mirror-pic,.kompass{transition:opacity .45s ease}
 .spiegel-ecke.funkel-gross .mirror-pic,.spiegel-ecke.funkel-gross .kompass{opacity:.12}
@@ -437,6 +437,7 @@ body .himmel.gemalt~.app .choice{background:#FFFBF2;border-color:#F0E4CC;color:#
 body.sparsam .himmel.gemalt .st{animation:none}
 @media (prefers-reduced-motion:reduce){ .himmel.gemalt .st{animation:none} }
 .himmel.gemalt~.app .jetzt{background:rgba(var(--grund-rgb),.78);border-top:0;border-radius:18px;padding:12px 14px}
+@media (max-width:599px){ .himmel.gemalt~.app .jetzt{width:calc(100% + 12px);max-width:none;margin-inline:-6px;padding:10px 6px 10px 8px} }   /* Handy: der Hinweis braucht jeden Punkt Breite */
 .himmel .st{position:absolute;width:18px;height:18px;opacity:.7}
 .himmel .st svg{width:100%;height:100%;display:block}
 .himmel .st:nth-child(1){left:6%;top:14%;width:14px;height:14px}

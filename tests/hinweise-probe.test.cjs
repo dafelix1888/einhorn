@@ -35,7 +35,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   ok(await p.locator('.erz-zeile.offen').count()===1 && /Bruno spricht/.test(await p.textContent('.erz-buehne')), 'Hörprobe: Zeile fächert auf, Bruno erscheint');
   ok(await p.getAttribute('[data-erz-hoer="bruno"]','aria-expanded')==='true', 'Knopf meldet „aufgeklappt“');
   await p.click('[data-erz="bruno"]'); await p.waitForTimeout(200);
-  ok(await p.locator('.erz-buehne[data-buehne="bruno"] svg').count()===1, 'Wählen während der Hörprobe: Figur bleibt sichtbar');
+  ok(await p.locator('.erz-buehne[data-buehne="bruno"] svg.kk').count()===1, 'Wählen während der Hörprobe: Figur bleibt sichtbar');
   await p.click('[data-erz-hoer="charly"]'); await p.waitForSelector('.erz-buehne[data-buehne="charly"] svg'); await p.waitForTimeout(400);
   ok(await p.locator('.erz-buehne').count()===1, 'Andere Hörprobe: nur eine Bühne offen');
   await p.click('[data-erz-hoer="charly"]'); await p.waitForTimeout(450);

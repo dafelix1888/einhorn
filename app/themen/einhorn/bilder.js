@@ -6,9 +6,9 @@
 'use strict';
 var PIC={}, SPUR={};
 function css(v){ return 'var('+v+')'; }
-// Gemalte Bilder (UNICORN-456) aus themen/einhorn/bilder/, wie bei Piraten, Dino und Ritter. Quadratisch mit runden Ecken, damit sie den Spiegel füllen.
+// Gemalte Bilder (UNICORN-456) aus themen/einhorn/bilder/, wie bei Piraten, Dino und Ritter. Quadratisch, damit sie den Spiegel füllen; die runden Ecken stecken im Bild.
 var ORT='themen/einhorn/bilder/', FOTOS=['erdbeere','erdbeere-blau','sonne','sonne-gruen','frosch','frosch-lila','moehre','elefant','kuh','fuchs','horn','einhorn','hufe','spur-fuchs','spur-ente','spur-hase','bau-bunt','bau-grau'], nr=0;
-function teil(n, mehr){ var id='eh-'+n+'-'+(++nr); return '<clipPath id="'+id+'"><rect width="200" height="200" rx="28"/></clipPath><image class="main" href="'+ORT+n+'.webp" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"'+(mehr||'')+'/>'; }
+function teil(n){ return '<image class="main" href="'+ORT+n+'.webp" width="200" height="200"/>'; }
 function bild(name, n){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="'+name+'">'+teil(n)+'</svg>'; }
 function ist(c, farbe){ return String(c||'').indexOf(farbe)>=0; }
 // Fridolins Bau: sieben Streifen, außen nach innen. Maße der gemalten Bögen: Mitte unten (99,154), Halbachsen waagrecht und senkrecht.
@@ -47,11 +47,8 @@ Object.assign(PIC, {
       (n>=m ? '<g fill="#F2B90F"><circle cx="36" cy="40" r="5"/><circle cx="166" cy="44" r="4"/><circle cx="100" cy="20" r="6"/><circle cx="62" cy="24" r="3.5"/><circle cx="140" cy="26" r="3.5"/></g>' : '')+'</svg>'; }
 });
 // Drei Spuren zum Vergleichen an Station 5: gemalt im Sand
-Object.assign(SPUR, {
-  fuchs:'<g>'+teil('spur-fuchs')+'</g>',
-  ente:'<g>'+teil('spur-ente')+'</g>',
-  hase:'<g>'+teil('spur-hase')+'</g>'
-});
+function spur(n){ return '<g>'+teil('spur-'+n)+'</g>'; }
+Object.assign(SPUR, {fuchs:spur('fuchs'), ente:spur('ente'), hase:spur('hase')});
 // Fortschritt (UNICORN-248, Teil 2 von UNICORN-16): was gesammelt wird und wie es aussieht.
 // Die Engine kennt nur funde (Reihenfolge), farbe (CSS-Variable je Fund), svg(found, such, cls) und die Texte.
 // Beim Einhorn: fünf Farben, jede Farbe sind zwei benachbarte Holzbögen, der innerste ist der volle Kern.
