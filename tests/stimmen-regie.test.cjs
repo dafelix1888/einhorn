@@ -106,7 +106,7 @@ const G = { voice_id: 'cgSgspJ2msm6clMCkdW9', modell: 'eleven_multilingual_v2', 
     if (t === 'einhorn') ok(s && s.voice_id === 'ghgFyr7gmpr57xyTgX9q' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Emilia und eleven_v4 (UNICORN-389)');
     else if (t === 'piraten') ok(s && s.voice_id === '6H3bSMYtaOIq4PGDaXum' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Rufus und eleven_v4 (UNICORN-390)');
     else if (t === 'dino') ok(s && s.voice_id === 'p2Wol3C7j3rHbfOrbL18' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Lisa und eleven_v4 (UNICORN-391)');
-    else ok(s && s.modell === G.modell && !s.stille, t + ': Namens-Sätze noch mit dem bisherigen Modell (umgeschaltet wird in den Teilen je Thema)');
+    else ok(s && s.voice_id === 'oxnbzdXqVokeUrUyaExS' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Mortimer und eleven_v4 (UNICORN-392)');
   }
 
   // 3. Ortsansagen-Worker, ohne Netz

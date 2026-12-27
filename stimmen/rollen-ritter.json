@@ -1,9 +1,9 @@
 {
-  "hinweis": "Ritter (UNICORN-279, UNICORN-286): Dodo spricht mit „Finn Fable – Children's Stories“ (tief, samtig, sanft), Rupert mit „Rupert – Your Proper Gentleman“ (steif, genau, trocken). Ruperts Stellen stehen unter „teile“: Dort teilt sich ein Satz auf beide Stimmen auf. Aufnehmen: Ablauf „Stimmen erzeugen“ per Hand mit thema=ritter.",
+  "hinweis": "Ritter (UNICORN-279, UNICORN-286): Dodo spricht seit UNICORN-392 mit Mortimer (eleven_v4, Regie aus stimmen/regie-ritter.json), Rupert mit „Rupert – Your Proper Gentleman“ (steif, genau, trocken). Ruperts Stellen stehen unter „teile“: Dort teilt sich ein Satz auf beide Stimmen auf. Aufnehmen: Ablauf „Stimmen erzeugen“ per Hand mit thema=ritter.",
   "modell": "eleven_multilingual_v2",
   "standard": "dodo",
   "figuren": {
-    "dodo": { "beschreibung": "Drache Dodo: groß, rund, etwas schüchtern, tief, weich, gemütlich, kichert leise, nie gruselig", "voice_id": "yYTemNXovAWXGGqLADJf", "einstellungen": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true }, "tempo": 1 },
+    "dodo": { "beschreibung": "Drache Dodo: groß, rund, etwas schüchtern, tief, weich, gemütlich, kichert leise, nie gruselig. Stimme Mortimer mit eleven_v4 und Regie (UNICORN-392)", "voice_id": "oxnbzdXqVokeUrUyaExS", "modell": "eleven_v4", "regie": true, "einstellungen": { "stability": 0.5 }, "tempo": 1 },
     "rupert": { "beschreibung": "Rabe Rupert: klein, wichtig, weiß alles besser, meint es aber gut", "voice_id": "89gcX1AeMGgcsN8ypHLu", "einstellungen": { "stability": 0.4, "similarity_boost": 0.75, "style": 0.5, "use_speaker_boost": true }, "tempo": 1 },
     "katze": { "beschreibung": "Die Burg-Katze schläft nur, ihre Stimme bleibt leer", "voice_id": "", "tempo": 1 }
   },
