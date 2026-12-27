@@ -15,6 +15,11 @@ on:
         required: false
         default: einhorn
         type: string
+      verlauf_stunden:
+        description: 'Aufnahmen der letzten … Stunden aus dem ElevenLabs-Verlauf holen statt neu bezahlen (0 = aus, PBIM-74).'
+        required: false
+        default: '0'
+        type: string
 
 permissions:
   contents: write
@@ -34,7 +39,10 @@ jobs:
     env:
       THEMA: ${{ inputs.thema || 'einhorn' }}
     steps:
+      # Ganze Geschichte (PBIM-74): Auf einem Branch wird direkt auf den Branch gepusht, auf main neu aufgesetzt.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -45,6 +53,7 @@ jobs:
       - name: Stimmen bei ElevenLabs erzeugen
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VERLAUF_STUNDEN: ${{ inputs.verlauf_stunden || '0' }}
         run: node stimmen/erzeugen.mjs --thema "$THEMA"
       - name: Hörprobe für „Funkel kennt …“ (nur wenn geändert)
         if: (success() || failure()) && env.THEMA == 'einhorn'
@@ -54,6 +63,17 @@ jobs:
       - name: Stimmen in Pakete für die App aufteilen
         if: (success() || failure()) && env.THEMA == 'einhorn'
         run: node stimmen/aufteilen.mjs
+      # Sicherung vor dem Einchecken (PBIM-74): Scheitert der Push, bleiben die bezahlten Aufnahmen 7 Tage als Artefakt.
+      - name: Aufnahmen sichern
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stimmen-${{ env.THEMA }}-${{ github.run_id }}
+          path: |
+            stimmen/pakete
+            funkel-stimme.json
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Neue Stimmen-Datei einchecken
         if: success() || failure()
         run: |
@@ -63,12 +83,17 @@ jobs:
           git add funkel-stimme.json stimmen/pakete
           git add app/themen/einhorn/namen-beispiel.mp3 app/themen/einhorn/namen-beispiel.json 2>/dev/null || true
           git commit -m "Stimmen neu erzeugt"
-          # Andere Themen checken gleichzeitig ein: vor dem Push neu aufsetzen, bis zu dreimal (UNICORN-384)
+          # Andere Themen checken gleichzeitig ein: vor dem Push neu aufsetzen, bis zu dreimal (UNICORN-384).
+          # Auf einem Branch (PBIM-74) auf denselben Branch, nicht auf main: Die Aufnahmen gehören dann zum Pull Request.
+          ZWEIG="${GITHUB_REF_NAME}"
           for i in 1 2 3; do
-            if git pull --rebase -q origin main; then git push && break; else git rebase --abort || true; fi
+            if git pull --rebase -q origin "$ZWEIG"; then git push origin "HEAD:$ZWEIG" && break; else git rebase --abort || true; fi
             [ "$i" = 3 ] && { echo "::error title=Stimmen::Einchecken ging nach drei Versuchen nicht."; exit 1; }
             sleep $((i * 10))
           done
+          # Auf einem Branch nichts veröffentlichen. Pushes mit dem GitHub-Token starten auch keine Tests am Pull Request:
+          # Danach main in den Branch holen oder einen echten Commit pushen, dann laufen sie.
+          if [ "$ZWEIG" != "main" ]; then echo "Auf $ZWEIG eingecheckt. Tests am Pull Request starten mit dem nächsten eigenen Push."; exit 0; fi
           # Pushes mit dem GitHub-Token starten keine anderen Workflows: Veröffentlichung (Cloudflare) und Pages ausdrücklich anstoßen
           gh workflow run cloudflare.yml --ref main -R "${{ github.repository }}" || echo "::warning::Veröffentlichung nicht angestoßen, sie kommt mit dem nächsten Push."
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages-Neubau nicht angestoßen."
