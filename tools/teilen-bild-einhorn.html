@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Vorschaubild der Einhorn-Seite beim Teilen (WhatsApp und Co., UNICORN-456): 1200 × 630. Erzeugen: im Repo `python3 -m http.server 8765`, dann
+     Bildschirmfoto dieser Seite bei 1200 × 630 als app/landing/teilen.jpg. -->
+<html lang="de"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:B;src:url(/app/schrift/baloo2.woff);font-weight:800}@font-face{font-family:A;src:url(/app/schrift/atkinson-regular.woff)}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#120D1D;color:#F5F2FA;font-family:A,sans-serif}
+.himmel{position:absolute;inset:0;background:linear-gradient(to bottom,#120D1D 0,#2A1F45 52%,#4E3A6B 100%)}
+.land{position:absolute;left:0;right:0;bottom:0;height:400px;background:url(/app/themen/einhorn/landschaft.webp) 50% 100%/cover;-webkit-mask-image:linear-gradient(to top,#000 30%,rgba(0,0,0,.5) 62%,transparent);mask-image:linear-gradient(to top,#000 30%,rgba(0,0,0,.5) 62%,transparent)}
+.text{position:absolute;left:64px;top:52px;width:600px}
+.marke{font:800 28px B;color:#C4B2FF} h1{margin:14px 0 0;font:800 62px/1.1 B;text-shadow:0 2px 12px rgba(18,13,29,.8)} p{margin:20px 0 0;font-size:29px;line-height:1.35;color:#E6DFF4;text-shadow:0 1px 8px rgba(18,13,29,.9)}
+.reihe{position:absolute;left:64px;bottom:44px;display:flex;gap:12px}.reihe img{width:82px;height:82px;border-radius:50%;background:#FFFBF2;object-fit:cover;object-position:50% 12%;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.spiegel{position:absolute;right:52px;top:66px;width:462px;height:462px;border-radius:50%;border:20px solid #D9A93A;background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#F7F4FF 42%,#E3DBF6 100%);box-shadow:0 0 80px rgba(167,139,250,.55);box-sizing:content-box}
+.spiegel img{position:absolute;left:44px;top:46px;width:416px;height:416px;-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 99%);mask-image:linear-gradient(to bottom,#000 86%,transparent 99%)}
+</style></head><body><div class="himmel"></div><div class="land"></div>
+<div class="text"><div class="marke">Schatzweg</div><h1>Eine Schatzsuche, die in eurer Straße spielt</h1><p>Für Kinder von 3 bis 6: Funkel führt aus dem Zauberspiegel von Station zu Station.</p></div>
+<div class="reihe"><img src="/app/themen/einhorn/figuren/kakapups.webp" alt=""><img src="/app/themen/einhorn/figuren/rudi.webp" alt=""><img src="/app/themen/einhorn/figuren/alfonso.webp" alt=""><img src="/app/themen/einhorn/figuren/bruno.webp" alt=""><img src="/app/themen/einhorn/figuren/charly.webp" alt=""><img src="/app/themen/einhorn/figuren/dagobert.webp" alt=""></div>
+<div class="spiegel"><img src="/app/themen/einhorn/figuren/funkel.webp" alt=""></div>
+</body></html>
