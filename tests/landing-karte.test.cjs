@@ -23,7 +23,7 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
       return o; });
     ok(r.nachHeld, th+': Der Abschnitt zur Karte steht direkt unter dem ersten Bildschirm');
     ok(r.ziel==='/app/planer.html?thema='+th+'&ziel=karten', th+': Knopf führt auf den kurzen Weg ('+r.ziel+')');
-    ok(r.knopf==='Route planen und Karten ausdrucken' && !r.gefuellt && r.hoch>=44, th+': Knopf mit Rahmen, mindestens 44 px hoch');
+    ok(r.knopf==='Schnellstart' && !r.gefuellt && r.hoch>=44, th+': Knopf mit Rahmen, mindestens 44 px hoch');
     ok(r.bilder===2 && r.masse, th+': zwei Bilder mit Breite, Höhe und Beschreibung');
     ok(/A3/.test(r.text) && /Wegkarte/.test(r.text), th+': „A3“ und „Wegkarte“ stehen auf der Seite');
     ok(!/Handy oder Tablet|Tablet oder Handy/.test(r.text), th+': kein „Handy oder Tablet“');

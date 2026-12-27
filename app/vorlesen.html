@@ -1,0 +1,136 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F0B17">
+<title>Tour starten · Schatzweg</title>
+<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script>
+<link rel="stylesheet" href="dunkel.css">
+<style>
+/* Tour starten ohne Tablet (UNICORN-478): Schritt 3 im Schnellstart. Station für Station, was ein Erwachsener vorliest.
+   Text und Bilder sind dieselben wie auf den gedruckten Stationskarten: papier-kern.js baut die Karte, hier bekommt sie nur ein Kleid fürs Handy. */
+.vl{max-width:40rem;margin:0 auto;padding:14px 18px 120px}
+.vl h1{margin:4px 0 6px}
+.vl-start ol.vl-vorher{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;counter-reset:v}
+.vl-vorher li{counter-increment:v;display:grid;grid-template-columns:34px 1fr;gap:2px 12px;padding:12px 14px;border-radius:16px;background:var(--karte)}
+.vl-vorher li::before{content:counter(v);grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);font-weight:800}
+.vl-vorher b{line-height:1.3}.vl-vorher span{grid-column:2;color:var(--leise);font-size:.95rem;line-height:1.4}
+.vl-nav{list-style:none;display:flex;gap:4px;margin:0 0 16px;padding:0}
+.vl-nav li{flex:1 1 0;min-width:0}
+.vl-nav button{display:grid;place-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--leise);font:inherit;font-weight:800;cursor:pointer}
+.vl-nav span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--linie)}
+.vl-nav .war span{background:color-mix(in srgb,var(--akzent) 25%,transparent);border-color:transparent;color:var(--text)}.vl-nav [aria-current] span{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}
+/* Kopf der Station */
+.vl .pp-kopf{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;margin:0 0 16px}
+.vl .pp-bild{width:72px;height:72px;border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center}.vl .pp-bild svg{display:block;width:100%;height:100%}.vl .pp-bild svg:not(:has(image)){width:78%;height:78%}
+.vl .pp-nr,.vl .pp-szene,.vl .pp-rahmen{display:none}
+.vl .pp-kopf h2{margin:0;font-size:1.6rem;line-height:1.15}.vl .pp-wo{margin:3px 0 0;color:var(--leise)}
+/* Vorlesen groß, Aufgabe hervorgehoben, „Für euch“ leise */
+.vl .pp-marke{display:block;margin:0 0 3px;font-size:.8rem;font-weight:800;color:var(--akzent)}
+.vl .pp-vor{display:grid;grid-template-columns:40px 1fr;gap:12px;margin:0 0 14px}
+.vl .pp-zeichen{width:40px;height:40px;border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center}.vl .pp-zeichen svg{display:block;width:100%;height:100%}.vl .pp-zeichen svg:not(:has(image)){width:80%;height:80%}
+.vl .pp-vor>div{padding:12px 16px 14px;border-radius:4px 20px 20px 20px;background:var(--karte)}
+.vl .pp-vor p{margin:0;font-size:1.28rem;line-height:1.42}.vl .pp-vor p+p{margin-top:8px}
+.vl .pp-aufgabe>div{background:color-mix(in srgb,var(--akzent) 16%,var(--karte));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--akzent) 60%,transparent)}.vl .pp-aufgabe p{font-weight:700}
+.vl .pp-euch,.vl .pp-bereit{margin:0 0 14px 52px;padding:2px 0 2px 14px;border-left:3px solid var(--linie);color:var(--text-weich,var(--leise));font-size:1rem;line-height:1.45}
+.vl .pp-euch .pp-marke,.vl .pp-bereit .pp-marke{color:var(--leise)}
+.vl .pp-bereit{margin-left:0;padding:10px 14px;border:1.5px dashed var(--linie);border-radius:14px}
+.vl .pp-euch p{margin:0}.vl dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.vl dt{font-weight:800;color:var(--text)}.vl dd{margin:0}
+.vl .pp-chips{display:inline-flex;flex-wrap:wrap;gap:2px 10px;margin-right:10px;vertical-align:middle}.vl .pp-chip{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--text)}.vl .pp-chip svg{width:26px;height:15px}
+.vl .pp-kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:6px 0}
+.vl .pp-kachel{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border-radius:12px;background:#fff;color:#241A3D;text-align:center;font-size:.9rem;line-height:1.25}
+.vl .pp-kachel svg{width:56px;height:56px}.vl .pp-kachel small{font-size:.8rem;color:#5A5073}.vl .pp-kachel em{margin-top:2px;padding:1px 10px;border-radius:99px;background:#1F7A3D;color:#fff;font-style:normal;font-weight:800;font-size:.8rem}
+.vl .pp-falsch-t{margin:10px 0 2px!important;font-weight:700;color:var(--text)}.vl .pp-falsch{margin:0;padding-left:18px}
+.vl .pp-weg{margin-top:22px;padding-top:18px;border-top:1.5px dashed var(--linie)}
+.vl .pp-wegkarte{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--karte)}
+.vl-leiste{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(18px,calc(50vw - 20rem + 18px)) max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--linie)}
+.vl-leiste .reihe{display:flex;align-items:center;gap:14px;margin:0}.vl-leiste .knopf{flex:1 1 auto}
+.vl-ende{text-align:center;padding-top:24px}.vl-ende img{width:150px;height:auto}
+</style></head><body>
+<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<main class="vl" id="vl">
+  <div class="oben"><a href="./" id="zurueck">← Zurück</a><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></div>
+  <div id="vl-weg"></div>
+  <div id="vl-inhalt"></div>
+  <div id="vl-zustand"></div>
+</main>
+<div class="vl-leiste" id="vl-leiste" hidden><div class="reihe"><button type="button" class="textknopf" id="vl-vor" hidden>Zurück</button><button type="button" class="knopf" id="vl-weiter">Weiter</button></div></div>
+<script src="weg.js"></script>
+<script src="party.js"></script>
+<script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script src="zustand.js"></script>
+<script src="schatzkarte-welten.js"></script>
+<script src="schatzkarte-kern.js"></script>
+<script src="wegkarte-kern.js"></script>
+<script src="papier-kern.js"></script>
+<script src="recht.js"></script>
+<script>
+(function(){
+  'use strict';
+  var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'').toLowerCase(), t=encodeURIComponent(thema);
+  var party=Party.lesen(thema), plan=Party.plan(thema), tour=null, papier=null, karten=[], n=0, KEY='sj.vorlesen.'+thema;
+  var innen=q.get('ort')==='drinnen' || (q.get('ort')!=='draussen' && (party ? party.ort==='drinnen' : !!(plan && plan.variante==='c')));
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function melde(e, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(e, Object.assign({thema:thema}, p||{})); }catch(x){} }
+  // Wo ihr steht, bleibt zwölf Stunden gemerkt: Handy gesperrt oder Seite neu geladen, und es geht an derselben Station weiter
+  function gemerkt(){ try{ var g=JSON.parse(localStorage.getItem(KEY)||'null'); return g && Date.now()-g.zeit<432e5 ? +g.n||0 : 0; }catch(e){ return 0; } }
+  function merken(){ try{ if(n>0 && n<=karten.length) localStorage.setItem(KEY, JSON.stringify({n:n, zeit:Date.now()})); else localStorage.removeItem(KEY); }catch(e){} }
+  var ersatz=party ? 'party.html?thema='+t : './#/abenteuer/'+t, drucken='papier.html?thema='+t+(party ? '' : '&schnell=1')+'&ort='+(innen ? 'drinnen' : 'draussen');
+  $('zurueck').href=ersatz; $('zurueck').setAttribute('data-zurueck', ersatz);
+  if(window.Weg) Weg.verdrahten(thema);
+
+  function startHtml(){
+    var a=((tour.zeiten||{}).auslegen||{})[innen ? 'drinnen' : 'draussen'], kn=(papier.karte||{}).name||'Schatzkarte', wege=!innen && PapierKern.mitWegen({papier:papier, tour:tour, plan:plan, ort:'a'});
+    return '<section class="vl-start"><h1>Tour starten</h1><p class="leise">'+esc(tour.titel)+'. Ihr lest vor, die Kinder folgen den Karten. Dasselbe steht auf euren Stationskarten, das Handy darf also auch in der Tasche bleiben.</p><ol class="vl-vorher">'+
+      '<li><b>'+(innen ? 'Blätter verstecken' : 'Blätter auslegen')+'</b><span>Was an welche Station gehört, sagt das Blatt für Erwachsene.'+(a ? ' Etwa '+a+' Minuten.' : '')+'</span></li>'+
+      '<li><b>'+(wege ? esc(kn)+' und Wegkarte 1 bereithalten' : 'Station 1 bereithalten')+'</b><span>'+(wege ? 'An jeder Station bekommen die Kinder die nächste Wegkarte.' : 'Die Karten für Station 1 behaltet ihr in der Hand.')+'</span></li>'+
+      '<li><b>'+(innen ? 'Alle zusammenholen' : 'Alle an die Haustür')+'</b><span>Dann geht es los, etwa '+esc((tour.dauer||{}).minuten||50)+' Minuten.</span></li></ol>'+
+      '<p style="margin:16px 0 0"><a class="textknopf" href="'+drucken+'">Noch nicht gedruckt? Alles ausdrucken</a></p></section>';
+  }
+  function stationHtml(){
+    var N=(tour.stationen||[]).length;
+    return '<ol class="vl-nav" aria-label="Stationen">'+karten.map(function(k, i){ return '<li><button type="button" data-n="'+(i+1)+'" class="'+(i+1<n ? 'war' : '')+'"'+(i+1===n ? ' aria-current="step"' : '')+' aria-label="'+(i<N ? 'Station '+(i+1) : 'Zum Schluss')+'"><span>'+(i<N ? i+1 : '★')+'</span></button></li>'; }).join('')+'</ol><article id="vl-station"></article>';
+  }
+  function endeHtml(){
+    var f=(tour.figuren||[])[0]||{};
+    return '<section class="vl-ende">'+(f.bild ? '<img src="'+esc(f.bild)+'" alt="">' : '')+'<h1>Geschafft!</h1><p class="leise">Jedes Kind bekommt seine Urkunde. Sie liegt bei euren Blättern.</p>'+
+      '<p style="margin:22px 0 0"><a class="textknopf" href="'+ersatz+'">'+(party ? 'Zur Party' : 'Zum Abenteuer')+'</a></p></section>';
+  }
+  function zeigen(neu){
+    n=Math.max(0, Math.min(karten.length+1, neu)); merken();
+    $('vl-weg').innerHTML=n===0 && !party ? Weg.schnell(3, ['planer.html?thema='+t+'&ziel=karten', drucken]) : '';
+    $('vl-inhalt').innerHTML=n===0 ? startHtml() : n>karten.length ? endeHtml() : stationHtml();
+    if(n>0 && n<=karten.length) $('vl-station').replaceChildren.apply($('vl-station'), karten[n-1].map(function(e){ return e.cloneNode(true); }));
+    var N=(tour.stationen||[]).length;
+    $('vl-leiste').hidden=false; $('vl-vor').hidden=n===0; $('vl-vor').textContent=n>karten.length ? 'Noch einmal' : 'Zurück';
+    $('vl-weiter').textContent=n===0 ? 'Los: Station 1' : n<N ? 'Weiter: Station '+(n+1) : n<karten.length ? 'Weiter: zum Schluss' : n===karten.length ? 'Geschafft' : 'Alle Abenteuer';
+    window.scrollTo(0, 0);
+  }
+  $('vl-weiter').addEventListener('click', function(){
+    if(n>karten.length){ location.href='./'; return; }
+    if(n===0) melde('papier_tour_gestartet', {ort:innen ? 'drinnen' : 'draussen'});
+    if(n===karten.length) melde('papier_tour_beendet');
+    zeigen(n+1);
+  });
+  $('vl-vor').addEventListener('click', function(){ zeigen(n>karten.length ? 0 : n-1); });
+  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('[data-n]'); if(b) zeigen(+b.getAttribute('data-n')); });
+
+  function json(u){ return fetch(u).then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error(u+': '+r.status); return r.json(); }); }
+  function bilder(){ return new Promise(function(fertig){ var s=document.createElement('script'); s.src='themen/'+thema+'/bilder.js'; s.onload=s.onerror=function(){ fertig(); }; document.head.appendChild(s); }); }
+  // Karte aus papier-kern.js: Kopf, Inhalt und Weg, ohne Rahmen, Landschaft und Fußzeile
+  function karteAus(b){ var d=document.createElement('div'); d.innerHTML=b.html; return ['.pp-kopf','.pp-inhalt','.pp-weg'].map(function(s){ return d.querySelector(s); }).filter(Boolean); }
+  function laden(){
+    var z=$('vl-zustand'); if(window.Zustand) Zustand.laedt(z, 'zeilen');
+    Promise.all([json('themen/'+thema+'/papier.json'), json('themen/'+thema+'/tour.json'), bilder()]).then(function(r){
+      papier=r[0]; tour=r[1]; z.innerHTML='';
+      if(!papier || !tour || !papier.erwachsene){ Zustand.leer(z, {satz:'Dieses Abenteuer gibt es noch nicht auf Papier.', text:'Einhorn, Piraten, Dino und Ritter gehen schon ohne Tablet.', knopf:{text:'Alle Abenteuer ansehen', href:'./#/alle'}}); return; }
+      document.title='Tour starten: '+tour.titel+' · Schatzweg';
+      karten=PapierKern.blaetter(tour, papier, {ort:innen ? 'c' : 'a', plan:plan, bilder:window.THEMA_BILDER||null, thema:thema}).filter(function(b){ return b.teil==='stationen'; }).map(karteAus);
+      zeigen(gemerkt()); 
+    })['catch'](function(e){ Zustand.fehler(z, {satz:'Die Tour lässt sich gerade nicht öffnen.', roh:e, wo:'vorlesen.html', nochmal:laden, weiter:{text:'Alle Abenteuer', href:'./'}}); });
+  }
+  laden();
+})();
+</script>
+</body></html>

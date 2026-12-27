@@ -251,13 +251,22 @@
   }
 
   // ---------- Blatt zum Anmalen ----------
-  function malblatt(k){
-    var m=k.papier.malblatt; if(!m) return [];
+  // „bunt“ (UNICORN-478): dasselbe Bild in Farbe als zweites Blatt. Es kommt am Ende über das graue, so geht der Schluss ohne Stifte.
+  function malblatt(k){ var m=k.papier.malblatt; return m ? bauBlatt(m, k).concat(m.bunt ? bauBlatt(m.bunt, k) : []) : []; }
+  function bauBlatt(m, k){
     function gross(svg, x, y, b){ return svg.replace('<svg ', '<svg x="'+x+'" y="'+y+'" width="'+b+'" height="'+b+'" '); }
-    var d=m.davor, a=String(m.ausschnitt||'0 0 200 200').split(/\s+/).map(Number), bb=261, hh=r1(bb*a[3]/a[2]);
+    var d=m.davor, a=String(m.ausschnitt||'0 0 200 200').split(/\s+/).map(Number), bb=m.breite||261, hh=r1(bb*a[3]/a[2]), rund=m.breite ? 5 : 0;   // mit eigener Breite: runde Ecken und Abstand zum Rahmen
     var innen=svgBlatt(297, 210, m.titel, rahmenIn(k, 297, 210)+schild(k, m.titel, m.unter, 148.5, 12)+
-      '<svg x="18" y="'+r1(200-hh)+'" width="'+bb+'" height="'+hh+'" viewBox="'+a.join(' ')+'">'+gross(bild(m.bild, k), 0, 0, 200)+(d ? gross(bild(d.bild, k), d.x, d.y, d.b) : '')+'</svg>');
+      '<svg x="'+r1((297-bb)/2)+'" y="'+r1((rund ? 196 : 200)-hh)+'" width="'+bb+'" height="'+hh+'" viewBox="'+a.join(' ')+'">'+(rund ? '<clipPath id="pp-bau-rund"><rect x="'+a[0]+'" y="'+a[1]+'" width="'+a[2]+'" height="'+a[3]+'" rx="'+rund+'"/></clipPath><g clip-path="url(#pp-bau-rund)">' : '')+gross(bild(m.bild, k), 0, 0, 200)+(d ? gross(bild(d.bild, k), d.x, d.y, d.b) : '')+(rund ? '</g>' : '')+'</svg>');
     return [{teil:'malblatt', quer:true, format:'A4', html:blatt('malblatt', 'A4', 'A4', '<div class="pp-dreh">'+innen+'</div>', {klasse:'quer', name:m.name||m.titel})}];
+  }
+  // Urkunden (UNICORN-478): vier je Blatt, so groß wie die Bildkarten, eine je Kind. Damit ist der Schatz am Ende schon mitgedruckt.
+  function urkunden(k){
+    if(!k.papier.urkunde) return [];
+    var n=Math.max(1, +((k.plan||{}).kinder) || ((k.tour.kinder||{}).standard) || 8), l=[], i, satz=T('@/texte.urkunde', k, {});
+    var eine='<div class="pp-bk pp-urk" style="'+stil(k, LEISE)+'">'+rahmen(k, 105, 148.5)+'<div class="pp-urk-t"><div class="pp-urk-bild">'+hauptfigur(k)+'</div><h2>Urkunde</h2><p class="pp-urk-name"></p><p class="pp-urk-satz">'+esc(satz)+'</p><p class="pp-urk-dank">'+esc(k.figur||'')+' sagt Danke!</p></div></div>';
+    for(i=0;i<Math.ceil(n/4);i++) l.push({teil:'urkunden', quer:false, format:'A4', html:blatt('urkunden', 'A4', 'A6', '<div class="pp-vier">'+eine+eine+eine+eine+'</div>'+schereSvg('pp-schere-a')+schereSvg('pp-schere-b'), {name:'Urkunden, Blatt '+(i+1)})});
+    return k.partner ? [] : l;
   }
 
   // ---------- Blatt für Erwachsene ----------
@@ -273,7 +282,7 @@
     }).join('');
     var innen=rahmen(k, 210, 297)+'<div class="pp-rand"><header class="pp-kopf"><div class="pp-bild pp-figur">'+hauptfigur(k)+'</div><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div></header>'+
       '<div class="pp-inhalt pp-erw"><p class="pp-gesch">'+esc(e.geschichte||'')+'</p>'+
-      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul><h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})))+'</h3><ol>'+li((e.vorher||[]).concat(mitWegen(k) ? ['Die Wegkarten auseinanderschneiden. Karte 1 kommt zu Station 1, Karte 2 zu Station 2 und so weiter.'] : []))+'</ol></div>'+
+      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul>'+(e.wermag ? '<p class="pp-wermag"><b>Wer mag, nimmt dazu:</b> '+esc(e.wermag.map(function(x){ return T(x, k, {}); }).filter(Boolean).join(' · '))+'</p>' : '')+'<h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})))+'</h3><ol>'+li((e.vorher||[]).concat(mitWegen(k) ? ['Die Wegkarten auseinanderschneiden. Karte 1 kommt zu Station 1, Karte 2 zu Station 2 und so weiter.'] : []))+'</ol></div>'+
       '<div><h3>'+esc(e.amTagTitel||'So läuft es')+'</h3><ul>'+li(e.amTag)+'</ul></div></div>'+
       '<h3>'+esc(e.blick||'Die Stationen')+'</h3><table class="pp-tab"><thead><tr><th scope="col">Station</th><th scope="col">Wo</th><th scope="col">Karten und Blätter</th><th scope="col">'+esc(e.spalteTeile||'Bögen')+'</th><th scope="col">Lösung</th></tr></thead><tbody>'+reihen+'</tbody></table></div>'+
       fuss(k, e.titel)+'</div>';
@@ -477,14 +486,14 @@
   }
 
   // ---------- Alles zusammen ----------
-  var STANDARD=['erwachsene', 'schatzkarte', 'stationen', 'bildkarten', 'boegen', 'malblatt'];
-  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, wege:wegkarten, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt, sammeln:sammelBlaetter, zutaten:zutatenBlaetter};
+  var STANDARD=['erwachsene', 'schatzkarte', 'stationen', 'bildkarten', 'boegen', 'malblatt', 'urkunden'];
+  var BAU={erwachsene:erwachsene, schatzkarte:schatzkarte, wege:wegkarten, stationen:stationen, bildkarten:bildkarten, boegen:bogenBlaetter, malblatt:malblatt, fetzen:fetzenBlaetter, taler:talerBlatt, sammeln:sammelBlaetter, zutaten:zutatenBlaetter, urkunden:urkunden};
   function teile(papier){
     var p=papier||{}, m=p.malblatt;
     var name={erwachsene:(p.erwachsene||{}).titel||'Blatt für Erwachsene', schatzkarte:(p.karte||{}).name||'Schatzkarte', wege:'Wegkarten', stationen:'Stationskarten', bildkarten:'Bildkarten',
-      boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name, sammeln:(p.sammeln||{}).name, zutaten:(p.zutaten||{}).name};
+      boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name, sammeln:(p.sammeln||{}).name, zutaten:(p.zutaten||{}).name, urkunden:(p.urkunde||{}).name};
     return (p.teile||STANDARD).reduce(function(l, id){ return l.concat(id==='schatzkarte' && (p.karte||{}).wege ? [id, 'wege'] : [id]); }, []).filter(   // Wegkarten gehören zur Schatzkarte
-      function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln) && (id!=='zutaten' || p.zutaten); })
+      function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln) && (id!=='zutaten' || p.zutaten) && (id!=='urkunden' || p.urkunde); })
       .map(function(id){ return {id:id, name:name[id]||id}; });
   }
   function blaetter(tour, papier, opt){

@@ -5,14 +5,7 @@
  "titel": "Der Drache ohne Feuer auf Papier",
  "kurz": "Ohne Tablet: Ihr lest vor, die Kinder bestehen dieselben Mutproben wie mit Dodos Zauberbuch.",
  "figur": "Dodo",
- "teile": [
-  "erwachsene",
-  "schatzkarte",
-  "stationen",
-  "bildkarten",
-  "zutaten",
-  "taler"
- ],
+ "teile": ["erwachsene", "schatzkarte", "stationen", "bildkarten", "zutaten", "taler", "urkunden"],
  "zeichen": {
   "vorlesen": {
    "datei": "themen/ritter/figuren/dodo.webp",
@@ -25,7 +18,7 @@
  "ton": "#9F1239",
  "druckart": {
   "farbe": "Die Farben sind gedruckt. Ihr schneidet nur noch aus.",
-  "sw": "Zutaten und Taler kommen blass aufs Papier. Ihr malt sie vorher an, die Farbe steht auf jeder Zutat."
+  "sw": "Zutaten und Taler kommen blass aufs Papier. Wer mag, malt sie an, die Farbe steht auf jeder Zutat."
  },
  "farben": {
   "--ink": "#241A3D",
@@ -68,7 +61,7 @@
    "Schneidet jede Zutat aus. An jeder Station kommt eine in den Kessel.",
    {
     "farbe": "",
-    "sw": "Malt jede Zutat vorher in ihrer Farbe an. Die Farbe steht darauf."
+    "sw": "Wer mag, malt jede Zutat in ihrer Farbe an. Die Farbe steht darauf."
    }
   ],
   "liste": [
@@ -114,7 +107,7 @@
    "titel": "Dodos Kessel",
    "unter": [
     "An Station 7 legt ihr jede Zutat auf ihre Zahl. Sind alle sechs da?",
-    "Dann kommen alle zurück in den Topf, und der Feuer-Trank wird gerührt."
+    "Dann wird der Feuer-Trank gerührt."
    ],
    "bild": {
     "datei": "themen/ritter/karte/topf.webp",
@@ -133,7 +126,7 @@
    "Auf dem Blatt sind 36 Taler. Bei vielen Kindern druckt ihr es zweimal.",
    {
     "farbe": "",
-    "sw": "Malt die Taler vorher gelb an."
+    "sw": "Wer mag, malt die Taler gelb an."
    }
   ]
  },
@@ -245,7 +238,7 @@
     "pic": "dodo"
    },
    "loesung": "",
-   "dazu": "Schatzkarte",
+   "dazu": "Schatzkarte, Kessel-Blatt",
    "bereit": [
     [
      "Karte",
@@ -257,7 +250,7 @@
     ],
     [
      "Kessel",
-     "Ein Kochtopf und ein Kochlöffel"
+     "Das Kessel-Blatt"
     ]
    ],
    "ablauf": [
@@ -297,7 +290,7 @@
      "zeilen": [
       [
        "Ritterschlag",
-       "Berührt jedes Kind mit dem Kochlöffel an der Schulter. Jetzt sind alle Ritter."
+       "Berührt jedes Kind mit der Hand an der Schulter. Jetzt sind alle Ritter."
       ]
      ]
     },
@@ -306,7 +299,7 @@
      "nr": [
       1
      ],
-     "text": "Ein Kind trägt ab jetzt den Kessel. Ein anderes legt Zutat 1 hinein."
+     "text": "Ein Kind trägt ab jetzt den Kessel. Ein anderes sammelt die Zutaten, angefangen mit Zutat 1."
     },
     {
      "art": "vorlesen",
@@ -369,7 +362,7 @@
      "nr": [
       2
      ],
-     "text": "Drüben liegt Zutat 2. Ein Kind legt sie in den Kessel.",
+     "text": "Drüben liegt Zutat 2. Ein Kind sammelt sie ein.",
      "zeilen": [
       [
        "Weiter",
@@ -405,8 +398,8 @@
     [
      "Zutat",
      {
-      "a": "3, steckt am Baum oder Zaun",
-      "c": "3, steckt an der Tür"
+      "a": "3, liegt am Baum oder Zaun",
+      "c": "3, liegt an der Tür"
      }
     ]
    ],
@@ -459,13 +452,13 @@
       3
      ],
      "text": {
-      "a": "Die Kinder suchen am Baum oder Zaun. Dort steckt Zutat 3, sie kommt in den Kessel.",
-      "c": "Die Kinder suchen an der Tür. Dort steckt Zutat 3, sie kommt in den Kessel."
+      "a": "Die Kinder suchen am Baum oder Zaun. Dort liegt Zutat 3.",
+      "c": "Die Kinder suchen an der Tür. Dort liegt Zutat 3."
      },
      "zeilen": [
       [
        "Weiter",
-       "Wenn Zutat 3 im Kessel ist."
+       "Wenn Zutat 3 gefunden ist."
       ]
      ]
     }
@@ -522,11 +515,11 @@
      "nr": [
       4
      ],
-     "text": "Wer Zutat 4 findet, legt sie in den Kessel.",
+     "text": "Wer Zutat 4 findet, bringt sie zu den anderen.",
      "zeilen": [
       [
        "Weiter",
-       "Wenn Zutat 4 im Kessel ist."
+       "Wenn Zutat 4 gefunden ist."
       ]
      ]
     }
@@ -580,7 +573,7 @@
      "nr": [
       5
      ],
-     "text": "Am Landeplatz liegt Zutat 5. Sie kommt in den Kessel, alle pusten den Wind hinterher.",
+     "text": "Am Landeplatz liegt Zutat 5. Alle pusten den Wind auf das Kessel-Blatt.",
      "zeilen": [
       [
        "Weiter",
@@ -642,7 +635,7 @@
      "nr": [
       6
      ],
-     "text": "Am Ende des Schleichwegs liegt Zutat 6. Ein Kind legt sie ganz leise in den Kessel."
+     "text": "Am Ende des Schleichwegs liegt Zutat 6. Ein Kind nimmt sie ganz leise."
     },
     {
      "art": "vorlesen",
@@ -661,17 +654,16 @@
    },
    "loesung": "Ein Lachen",
    "weg": "@seek",
-   "dazu": "Kessel-Blatt",
    "bereit": [
     [
      "Karten",
-     "Seifenblasen, Rabe Rupert, Dodos Feuer und das Kessel-Blatt"
+     "Seifenblasen, Rabe Rupert und Dodos Feuer"
     ],
     [
      "Schatz",
      {
-      "a": "Die Goldtaler in einer Dose, unter einer Decke oder im Laub",
-      "c": "Die Goldtaler in einer Dose, unter einer Decke"
+      "a": "Die Goldtaler, versteckt im Laub, hinter einem Baum oder unter der Bank",
+      "c": "Die Goldtaler, versteckt hinter einem Kissen oder unter dem Sofa"
      }
     ]
    ],
@@ -681,11 +673,11 @@
      "zeilen": [
       [
        "Zählen",
-       "Legt das Kessel-Blatt hin. Jede Zutat aus dem Topf kommt auf ihre Zahl. Sind alle sechs da?"
+       "Legt das Kessel-Blatt hin. Jede Zutat kommt auf ihre Zahl. Sind alle sechs da?"
       ],
       [
        "Dann",
-       "Alle Zutaten kommen zurück in den Topf."
+       "Alle stellen sich im Kreis um den Kessel."
       ]
      ]
     },
@@ -698,7 +690,7 @@
      "zeilen": [
       [
        "Tun",
-       "Jedes Kind rührt einmal mit dem Kochlöffel. Die anderen rufen: Blubb!"
+       "Jedes Kind rührt einmal mit der Hand über dem Kessel. Die anderen rufen: Blubb!"
       ]
      ]
     },
@@ -711,7 +703,7 @@
      "zeilen": [
       [
        "Zeigen",
-       "Karte „Seifenblasen“ hoch. Habt ihr Seifenblasen dabei, pustet sie. Sonst fangen alle Blasen aus Luft."
+       "Karte „Seifenblasen“ hoch. Alle fangen Blasen aus Luft."
       ],
       [
        "Dann",
@@ -797,49 +789,29 @@
    {
     "art": "vorlesen",
     "text": "@/texte.heim2"
-   }
-  ]
+   },
+    {"art": "euch", "zeilen": [["Urkunden", "Jedes Kind bekommt eine Urkunde. Den Namen tragt ihr ein."]]}
+   ]
  },
+ "urkunde": {"hinweis": "Vier Urkunden je Blatt, eine je Kind (UNICORN-478). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, was Dodo wirklich fehlt.",
   "geschichte": "Drache Dodo kann kein Feuer mehr spucken, es kommt nur noch „Pfff“. Rabe Rupert kennt ein Rezept für einen Feuer-Trank. Die Kinder werden Ritter, bestehen an sieben Stationen kleine Mutproben und sammeln sechs Zutaten im Kessel. Am Ende fehlt die siebte Zutat: ein Lachen. Dodo war so lange allein, dass er es vergessen hatte. Die Kinder bringen ihn zum Lachen, sein Feuer ist wieder da, und der Schatz liegt bereit.",
-  "braucht": [
-   "Alle Blätter, gedruckt auf A4. Bitte einseitig drucken. Für Zutaten und Taler ist dickes Papier schöner.",
-   "Eine Schere",
-   "Einen Kochtopf als Kessel. Ein Eimer oder ein Beutel geht auch.",
-   "Einen Kochlöffel für den Ritterschlag und zum Umrühren. Ein Stock geht auch.",
-   {
-    "a": "Klebeband oder eine Wäscheklammer, um Zutat 3 an einen Baum oder Zaun zu stecken",
-    "c": "Klebeband, um Zutat 3 an eine Tür zu kleben"
-   },
-   {
-    "a": "Ein paar Steine gegen Wind, für die Zutaten am Boden",
-    "c": ""
-   },
-   {
-    "a": "Eine Decke oder Laub für den Schatz",
-    "c": "Eine Decke für den Schatz"
-   },
-   "Wer mag: Seifenblasen",
-   "Einen Beutel oder eine Dose für die Taler",
-   {
-    "farbe": "",
-    "sw": "Buntstifte für Zutaten und Taler"
-   }
-  ],
+  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
+    "wermag": ["Dickes Papier für Zutaten und Taler", "Einen Kochtopf als Kessel und einen Kochlöffel zum Rühren", "Seifenblasen für den letzten Ort", "Eine Dose für die Taler"],
   "minuten": {
    "farbe": "25",
    "sw": "40"
   },
   "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
   "vorher": [
-   "Die Bildkarten auseinanderschneiden, dann die sechs Zutaten und die Taler.",
+   "Bildkarten, die sechs Zutaten, Taler und Urkunden ausschneiden.",
    {
     "farbe": "",
-    "sw": "Malt jede Zutat in ihrer Farbe an, die Farbe steht darauf. Die Taler malt ihr gelb an."
+    "sw": "Wer mag, malt jede Zutat in ihrer Farbe an, die Farbe steht darauf. Die Taler werden gelb."
    },
-   "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihre Zutat. Das Kessel-Blatt kommt zu Station 7.",
+   "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihre Zutat. Das Kessel-Blatt kommt zu Station 1: Es ist der Kessel.",
    {
     "a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.",
     "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."
@@ -852,8 +824,8 @@
     "a": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt.",
     "c": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
    },
-   "Zutat 1 habt ihr an der Haustür dabei. Die Karte „Burg-Katze“ liegt an Station 6 in der ruhigen Ecke.",
-   "An der letzten Station sind die Taler versteckt. Das Kessel-Blatt habt ihr dabei.",
+   "Zutat 1 und das Kessel-Blatt habt ihr an der Haustür dabei. Die Karte „Burg-Katze“ liegt an Station 6 in der ruhigen Ecke.",
+   "An der letzten Station sind die Taler versteckt.",
    "Dauer: {dauer}."
   ],
   "blick": "Die Stationen",

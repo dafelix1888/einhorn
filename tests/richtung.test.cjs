@@ -91,7 +91,7 @@ function schwerpunkt(r){ const pk=r.route.concat(r.heimRoute||[]); let a=0,b=0; 
     return planLesen(); };
   const zielGrad=pl=>peil(pl.stationen[pl.stationen.length-1]);
 
-  await p.click('[data-spielart="draussen"]');   // UNICORN-47: zuerst die Spielart
+  await p.waitForSelector('#adresse', {state:'visible'});   // „Draußen“ ist vorgewählt (UNICORN-478)
   await p.fill('#adresse','Musterweg 1');
   ok(await p.locator('#form').isHidden() && /Hin und zurück · 500 m · Richtung egal/.test(await p.innerText('#sek-strecke summary')), 'Form, Richtung und Länge sind voreingestellt und eingeklappt (UNICORN-446)');
   await p.click('#sek-strecke summary');

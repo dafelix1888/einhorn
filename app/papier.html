@@ -44,9 +44,19 @@
 .pp-leiste .pp-haupt{flex:1 1 auto;min-width:0;margin:0;gap:4px 14px}
 .pp-leiste .pp-haupt .knopf{flex:1 1 auto;padding:12px 14px;white-space:nowrap}
 .pp-leiste .pp-haupt p{flex:1 1 100%;font-size:.82rem;text-align:center}
+/* Schnellstart: „Tour starten“ daneben, nach dem Drucken wird es der Hauptknopf */
+#pp-los{flex:none;white-space:nowrap}#pp-los.knopf{flex:1 1 auto;order:2;min-width:0;padding:12px 14px}#pp-los.knopf~.pp-haupt{flex:none}#pp-los.knopf~.pp-haupt p{display:none}#pp-los.knopf~.pp-haupt .textknopf{white-space:nowrap}
 #pp-pdf-reihe{flex:none}#pp-pdf-reihe .textknopf{white-space:nowrap}
 #pp-pdf-text{margin:0 0 2px;font-size:.82rem;text-align:center}#pp-pdf-text:empty{display:none}
 .pp-karten #pp-einseitig{display:none}
+/* Eure Route (UNICORN-478) */
+.pr-karte{display:block;margin:14px 0 6px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.35)}.pr-karte svg,.pr-wege svg{display:block;width:100%;height:auto}
+.pr-karte:empty{aspect-ratio:297/210;background:var(--karte)}
+.pr-wege{list-style:none;display:flex;gap:12px;margin:12px -18px 4px;padding:2px 18px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:18px;overscroll-behavior-x:contain}
+.pr-wege li{flex:0 0 min(64vw,250px);scroll-snap-align:start}.pr-wege a{display:block;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.pr-reihe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 26px}
+.pr-schnell{margin:0 0 22px;padding:16px 18px 18px;border-radius:20px;background:var(--karte);border:1.5px solid var(--linie)}.pr-schnell h2{margin:0 0 4px}.pr-schnell p{margin:0 0 12px}.pr-schnell .pr-marke{margin:0 0 2px;font-size:.8rem;font-weight:800;color:var(--akzent)}
+.pr-schnell li b{color:var(--text)}
 .pp-auch{max-width:44rem;margin:0 auto;padding:0 18px 24px}.pp-auch a{color:var(--akzent);font-weight:700;white-space:nowrap}
 
 .pp-vorschau{display:flex;flex-direction:column;align-items:center;gap:22px;padding:8px 0 56px;overflow:hidden}
@@ -158,7 +168,15 @@
 .pp-bk .pp-bk-bild:not(:has(image)) svg{width:64mm;height:64mm}
 .pp-bk .pp-bk-fuss{position:relative;padding:0 3mm;background:#FFFDF6}
 
+/* Urkunden (UNICORN-478): so groß wie eine Bildkarte, Platz für den Namen */
+.pp-urk-t{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6mm;width:100%;text-align:center}
+.pp-urk-bild svg{display:block;width:40mm;height:40mm}
+.pp-blatt .pp-urk h2{margin:0;font:400 27pt/1 var(--pp-titel),"Baloo 2","Trebuchet MS",Arial,sans-serif;color:var(--pp-akzent)}
+.pp-urk-name{width:64mm;height:11mm;margin:0;border-bottom:.4mm solid var(--pp-akzent)}
+.pp-urk-satz{max-width:70mm;margin:0;font-size:11pt;line-height:1.35}.pp-urk-dank{margin:0;font-size:9pt;color:#5A5073}
+
 /* Blatt für Erwachsene */
+.pp-wermag{margin:calc(2.4mm*var(--pp-s)) 0 0;font-size:calc(9.5pt*var(--pp-s));color:#5A5073}
 .pp-erw{font-size:calc(10pt*var(--pp-s));line-height:1.38}
 .pp-gesch{margin:3.5mm 0 0;font-size:calc(11pt*var(--pp-s))}
 .pp-spalten{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
@@ -227,6 +245,22 @@
   <div id="pp-wegweiser"></div>
   <h1 id="pp-titel">Schatzsuche auf Papier</h1>
   <p class="leise" id="pp-kurz">Ohne Tablet: Ihr lest vor, die Kinder lösen dieselben Rätsel.</p>
+  <!-- „Eure Route“ (?teil=route, UNICORN-478): das Erste nach dem Planer. Erst die Karte, dann die Wegkarten, unten geht es weiter zur Party. -->
+  <section id="pr" hidden>
+    <a class="pr-karte" id="pr-karte"></a>
+    <p class="leise pp-umg" id="pr-umg" role="status" hidden></p>
+    <h2 id="pr-h-wege">Von Station zu Station</h2>
+    <p class="leise pp-satz">An jeder Station bekommen die Kinder eine neue Karte. Sie zeigt den Weg zur nächsten.</p>
+    <ol class="pr-wege" id="pr-wege" aria-label="Eure Wegkarten" tabindex="0"></ol>
+    <div class="pr-reihe"><a class="knopf leer mittel" id="pr-druck">Karten ausdrucken</a><a class="textknopf" id="pr-aendern">Route ändern</a></div>
+    <section class="pr-schnell" id="pr-schnell">
+      <p class="pr-marke">Schnellstart</p>
+      <h2>Nur ausdrucken und losgehen</h2>
+      <p>Ohne Tablet, ohne Einkauf: Ihr druckt alles aus, lest vor, und die Kinder folgen den Karten.</p>
+      <a class="knopf leer mittel" id="pr-los">Alles ausdrucken</a>
+    </section>
+    <div class="pp-leiste" id="pr-leiste"><a class="knopf breit" id="pr-weiter">Weiter: Party anlegen</a></div>
+  </section>
   <div id="pp-da" hidden>
     <!-- Karte oder Wegkarten (UNICORN-438, UNICORN-457): Umschalter gleich unter dem Titel, nur auf den Karten-Seiten -->
     <div id="pp-art-wahl" hidden>
@@ -279,6 +313,7 @@
     <div class="pp-leiste" id="pp-leiste">
       <p class="leise" id="pp-pdf-text" role="status"></p>
       <div class="pp-leiste-reihe">
+        <a class="textknopf" id="pp-los" href="vorlesen.html" hidden>Tour starten</a>
         <span id="pp-pdf-reihe" hidden><button type="button" class="textknopf" id="pp-pdf">Als PDF sichern</button></span>
         <div class="pp-haupt"><button type="button" class="knopf" id="pp-alles">Alles drucken</button><p class="leise" id="pp-einseitig">Bitte einseitig drucken. Im Druckfenster geht auch „Als PDF sichern“.</p></div>
       </div>
@@ -291,7 +326,7 @@
 </main>
 <div class="pp-vorschau" id="vorschau"></div>
 <!-- Wer nur drucken wollte (UNICORN-457): Die Party bleibt ein Angebot, kein Muss -->
-<p class="leise pp-auch" id="pp-auch" hidden>Eure Route ist gespeichert. Wer mag, plant damit auch die Party: Einladung, Material und die Tour auf dem Tablet. <a id="pp-party" href="party.html">Party anlegen</a></p>
+<p class="leise pp-auch" id="pp-auch" hidden>Eure Route ist gespeichert. Wer mag, macht daraus eine Party mit Einladung und sprechendem Tablet. <a id="pp-party" href="party.html">Party anlegen</a></p>
 <script src="weg.js"></script>
 <script src="party.js"></script>
 <script src="konto.js"></script>
@@ -311,6 +346,7 @@
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'').toLowerCase();
   var partner=q.get('format')==='partner';
   var selbst=q.get('teil')==='selbst';   // „Zum Selbermachen“ (UNICORN-368): nur die Vorlagen für „Alles selbst machen“, ohne Schatzkarte und Stationskarten   // Größen für einen Druckpartner: Karte A3, Stationskarten A5, Bildkarten A6
+  var routeAnsicht=q.get('teil')==='route';   // „Eure Route“ (UNICORN-478): Karte und Wegkarten ansehen, gleich nach dem Planer
   var nurKarte=q.get('teil')==='karte';   // „Schatzkarte in A3“ (UNICORN-434): nur die Karte, mit Wahl der Größe
   var umgebung=null, umgStand='', kartenUrl='';
   var tour=null, papier=null, party=Party.lesen(thema), plan=Party.plan(thema), blaetter=[];
@@ -325,6 +361,9 @@
     if(g==='a' || g==='c') return g;
     return party ? (party.ort==='drinnen' ? 'c' : 'a') : (plan && plan.variante==='c' ? 'c' : 'a');
   })();
+  if(routeAnsicht) ort='a';
+  // Schnellstart (UNICORN-478): alle Blätter, ohne Party. Schritt 2 von 3, danach „Tour starten“ (vorlesen.html).
+  var schnell=!selbst && !nurKarte && !routeAnsicht && !partner && (q.get('schnell')==='1' || !party);
   // In Farbe oder Schwarz-Weiß: In Schwarz-Weiß kommen Bögen und Bildkarten blass aufs Papier, zum Anmalen
   var sw=(function(){ var w=q.get('druck'), g=gemerkt().druck; return w==='sw' ? true : w==='farbe' ? false : g==='sw'; })();
   // Schatzkarte: Größe und Straßennamen, gemerkt wie Ort und Druckart
@@ -342,7 +381,7 @@
       .then(function(u){ umgebung=u; umgStand='da'; zeichnen(); }, function(){ umgStand='fehlt'; umgZeigen(); });
   }
   function umgZeigen(){
-    var p=$('pp-umg'), an=ort==='a' && !selbst && (umgStand==='laedt' || umgStand==='fehlt'); p.hidden=!an; $('pp-umg-nochmal').hidden=!(an && umgStand==='fehlt'); p.setAttribute('data-stand', umgStand);
+    var p=$(routeAnsicht ? 'pr-umg' : 'pp-umg'), an=ort==='a' && !selbst && (umgStand==='laedt' || umgStand==='fehlt'); p.hidden=!an; $('pp-umg-nochmal').hidden=!(an && umgStand==='fehlt'); p.setAttribute('data-stand', umgStand);
     p.textContent=umgStand==='laedt' ? 'Häuser und Straßen eurer Gegend werden geladen …' : umgStand==='fehlt' ? 'Häuser und Straßen ließen sich gerade nicht laden. Die Karte zeigt nur den Weg.' : '';
   }
   function fuerWen(){
@@ -380,7 +419,27 @@
   function zoomen(){ var v=$('vorschau'), b=Math.min(v.clientWidth-24, 600); v.style.setProperty('--pp-zoom', String(Math.max(0.2, Math.round(b/793.7*1000)/1000))); }
 
   function zahl(teil){ return blaetter.filter(function(b){ return b.teil===teil; }).length; }
+  // „Eure Route“: dieselben Zeichnungen wie auf den Druckseiten, nur zum Ansehen
+  function routeZeigen(){
+    var t=encodeURIComponent(thema), kn=papier.karte.name||'Schatzkarte', o={ort:'a', sw:false, plan:plan, bilder:window.THEMA_BILDER||null, thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:'a4', wegeFormat:'a4'};
+    var karte=PapierKern.blaetter(tour, papier, Object.assign({teil:'karte'}, o)), wege=PapierKern.blaetter(tour, papier, Object.assign({teil:'wege'}, o));
+    if(!wege.length){ location.replace('planer.html?thema='+t); return; }   // ohne Route gibt es nichts zu zeigen
+    function bild(b){ var d=document.createElement('div'); d.innerHTML=b.html; var s=d.querySelector('svg.sk-karte'); s.removeAttribute('class'); s.setAttribute('aria-label', b.name||''); return s; }
+    document.title='Eure Route: '+(tour.titel||'')+' · Schatzweg';
+    $('pp-titel').textContent='So sieht eure Route aus'; $('pp-kurz').textContent='Eure Straßen als '+kn+', mit allen '+(tour.stationen||[]).length+' Stationen.';
+    if(!party && window.Weg) $('pp-wegweiser').innerHTML=Weg.pfad('karten');
+    var k=$('pr-karte'); k.href='papier.html?thema='+t+'&teil=karte&ort=draussen'; k.setAttribute('aria-label', kn+' ansehen und drucken'); k.replaceChildren(bild(karte[0]));
+    $('pr-wege').replaceChildren.apply($('pr-wege'), wege.map(function(b, i){ var l=document.createElement('li'), a=document.createElement('a'); a.href='papier.html?thema='+t+'&teil=karte&art=wege&ort=draussen'; a.setAttribute('aria-label', 'Wegkarte '+(i+1)+' von '+wege.length); a.appendChild(bild(b)); l.appendChild(a); return l; }));
+    $('pr-druck').href='papier.html?thema='+t+'&teil=karte&art=wege&ort=draussen'; $('pr-aendern').href='planer.html?thema='+t;
+    $('pr-schnell').hidden=!papier.erwachsene || !!(party && party.material==='papier'); $('pr-los').href='papier.html?thema='+t+'&schnell=1&ort=draussen';
+    if(window.Party && Party.kartenGesehen) Party.kartenGesehen(thema);
+    var w={text:'Weiter: Party anlegen', ziel:'party.html?thema='+t};
+    if(party){ party=Party.lesen(thema)||party; try{ var st=Party.stand(party, tour, Party.plan(thema)); w=st.weiter || {text:'Zur Party', ziel:w.ziel}; }catch(e){ w={text:'Zur Party', ziel:w.ziel}; } }
+    $('pr-weiter').textContent=w.text; $('pr-weiter').href=w.ziel;
+    $('pr').hidden=false; umgZeigen(); document.body.style.paddingBottom=($('pr-leiste').offsetHeight+12)+'px';
+  }
   function zeichnen(){
+    if(routeAnsicht){ routeZeigen(); return; }
     blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : '', wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : ''});
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
@@ -392,7 +451,7 @@
     $('pp-route').textContent=ort==='c' ? 'Auf der '+kn+' tragt ihr eure Räume selbst ein.'
       : route ? 'Die '+kn+' zeigt eure Route mit den echten Häusern und Straßen.'
       : 'Noch keine Route geplant: Auf der '+kn+' tragt ihr eure Plätze selbst ein.';
-    $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema)+'&ziel='+(wegeAn() ? 'wege' : nurKarte ? 'karten' : 'papier'); $('pp-planen').hidden=ort==='c' || route || selbst;   // nach der Route wieder hierher (UNICORN-457)
+    $('pp-planen').href='planer.html?thema='+encodeURIComponent(thema)+'&ziel='+(wegeAn() ? 'wege' : nurKarte ? 'wege' : schnell ? 'karten' : 'papier'); $('pp-planen').hidden=ort==='c' || route || selbst;   // nach der Route wieder hierher (UNICORN-457)
     if(selbst){ $('pp-route').textContent=''; $('pp-druckart').textContent=sw ? 'Die Bilder kommen blass aufs Papier. Ihr malt sie vorher an.' : 'Die Farben sind gedruckt. Ihr schneidet nur noch aus.'; }
     if(nurKarte){ karteZeigen(kn, route); umgZeigen(); passen(); leisteZeigen(); return; }
     var zeilen=(selbst ? PapierKern.selbstTeile(papier) : PapierKern.teile(papier)).filter(function(t){ return zahl(t.id); }).map(function(t){
@@ -403,7 +462,20 @@
     if(party && !selbst) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});
     $('pp-liste').innerHTML=window.ZumDrucken ? ZumDrucken.html(zeilen) : '';
     $('pp-alles').textContent='Alles drucken ('+blaetter.length+' Seiten)';
+    if(schnell){ schnellZeigen(kn, route); if(route) $('pp-route').textContent=''; }   // steht schon im Satz darüber
     umgZeigen(); passen(); leisteZeigen();
+  }
+  // Schnellstart, Schritt 2 von 3: alles auf einmal drucken, dann „Tour starten“. Die Fragen stehen in einer Zeile mit „ändern“.
+  var schnellZu=false, gedruckt=false;
+  function schnellZeigen(kn, route){
+    var t=encodeURIComponent(thema);
+    if(!schnellZu){ schnellZu=true; $('pp-einst').classList.remove('immer'); $('pp-einst').open=false; }
+    $('pp-einst-kurz').textContent=(ort==='c' ? 'Drinnen' : 'Draußen')+' · '+(sw ? 'Schwarz-Weiß' : 'in Farbe');
+    $('pp-wegweiser').innerHTML=Weg.schnell(2, ['planer.html?thema='+t+'&ziel=karten', '', 'vorlesen.html?thema='+t+'&ort='+(ort==='c' ? 'drinnen' : 'draussen')]);
+    kopfZeigen({name:'Alles ausdrucken', kurz:blaetter.length+' Blätter, mehr braucht ihr nicht: '+(ort==='c' ? '' : kn+', '+(zahl('wege') ? 'Wegkarten, ' : ''))+'Karten zum Vorlesen und alles, was die Kinder finden.'});
+    $('pp-los').hidden=false; $('pp-los').href='vorlesen.html?thema='+t+'&ort='+(ort==='c' ? 'drinnen' : 'draussen');
+    $('pp-auch').hidden=!!party || !route; $('pp-party').href='party.html?thema='+t;
+    if(gedruckt){ $('pp-los').className='knopf'; $('pp-los').textContent='Weiter: Tour starten'; $('pp-alles').className='textknopf'; $('pp-alles').textContent='Nochmal drucken'; }
   }
   // Leiste unten (UNICORN-457): nur da, wenn es etwas zu drucken gibt. Die Seite lässt unten so viel Platz, wie die Leiste hoch ist.
   function leisteZeigen(){
@@ -420,7 +492,7 @@
     document.querySelector('[data-art="ganz"]').textContent=kn;
     if(!einstGesetzt){ einstGesetzt=true; $('pp-einst').classList.remove('immer'); $('pp-einst').open=false; }
     $('pp-einst-kurz').textContent=(ort==='c' ? 'Drinnen · ' : '')+(wege ? {a5:'Zwei je Blatt', a4:'Eine je Blatt'}[wegmass] : {a3:'A3', '2a4':'Zwei Blätter A4', a4:'Ein Blatt A4'}[groesse])+' · '+(namen ? 'mit' : 'ohne')+' Straßennamen · '+(sw ? 'Schwarz-Weiß' : 'in Farbe');
-    if(!party && window.Weg && Weg.pfad){ Weg.pfad('route'); $('pp-wegweiser').innerHTML='<p class="wegweiser">Schritt 2 von 2 · <b>Karten</b></p>'; }
+    if(route && window.Party && Party.kartenGesehen) Party.kartenGesehen(thema);   // Schritt „Karten“ ist damit erledigt (UNICORN-478)
     $('pp-auch').hidden=!!party || leer; $('pp-party').href='party.html?thema='+encodeURIComponent(thema);
     kopfZeigen(wege ? {name:'Eure Wegkarten', kurz:'An jeder Station eine neue Karte. Sie zeigt den Kindern den Weg zur nächsten.'} : {name:(kn==='Stadtplan' ? 'Euer ' : 'Eure ')+kn, kurz:'Mit eurer Route, allen Stationen und der echten Gegend, zum Ausdrucken.'});
     $('pp-art-wahl').hidden=!(papier.karte && papier.karte.wege); $('pp-wahl-wege').hidden=!wege; $('pp-wahl-ganz').hidden=wege;
@@ -452,14 +524,15 @@
   function nur(teil){ Array.prototype.forEach.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ b.classList.toggle('aus', !!teil && b.getAttribute('data-teil')!==teil); }); }
   // Marketer (UNICORN-350, UNICORN-457): Druckseite geöffnet, gedruckt, als PDF gesichert. vorlage = was auf den Blättern ist,
   // wie auf druck.html. Ohne Namen, ohne Adresse.
-  function vorlage(){ return selbst ? 'selbst' : wegeAn() ? 'wegkarten' : nurKarte ? 'karte' : 'papier'; }
+  function vorlage(){ return routeAnsicht ? 'route' : selbst ? 'selbst' : wegeAn() ? 'wegkarten' : nurKarte ? 'karte' : 'papier'; }
   function melde(n, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, Object.assign({vorlage:vorlage()}, p||{})); }catch(e){} }
   function drucken(teil){ passen(); nur(teil); melde('druck_gedruckt', teil ? {teil:teil} : null); window.print(); }   // vorher noch einmal messen: Die Schrift kann inzwischen fertig geladen sein
   window.addEventListener('afterprint', function(){ nur(null); });
+  function nachDruck(){ if(schnell && !gedruckt){ gedruckt=true; schnellZeigen((papier.karte||{}).name||'Schatzkarte', blaetter.some(function(b){ return b.art==='route'; })); leisteZeigen(); } }
   window.addEventListener('resize', zoomen);
   document.addEventListener('click', function(e){
     var t=e.target.closest ? e.target.closest('button') : null; if(!t) return;
-    if(t.id==='pp-alles') drucken(null);
+    if(t.id==='pp-alles'){ drucken(null); nachDruck(); }
     else if(t.id==='pp-pdf') pdfSichern();
     else if(t.id==='pp-umg-nochmal'){ umgStand=''; umgebungHolen(); }
     else if(t.id && t.id.indexOf('pp-d-')===0) drucken(t.id.slice(5));
@@ -480,8 +553,8 @@
     Promise.all([json('themen/'+thema+'/papier.json', true), json('themen/'+thema+'/tour.json', true), bilder()]).then(function(r){
       papier=r[0]; tour=r[1];
       if(papier && selbst && !papier.selbst) papier=null;
-      if(papier && nurKarte && !papier.karte) papier=null;
-      if(papier && !selbst && !nurKarte && !papier.erwachsene) papier=null;   // nur Vorlagen zum Selbermachen, noch keine Schatzsuche auf Papier (Dino, UNICORN-370)
+      if(papier && (nurKarte || routeAnsicht) && !papier.karte) papier=null;
+      if(papier && !selbst && !nurKarte && !routeAnsicht && !papier.erwachsene) papier=null;   // nur Vorlagen zum Selbermachen, noch keine Schatzsuche auf Papier (Dino, UNICORN-370)
       if(!papier || !tour){
         if(window.Zustand) Zustand.leer(z, {satz:'Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.', text:'Einhorn, Piraten, Dino und Ritter könnt ihr schon ohne Tablet spielen.', knopf:{text:'Alle Abenteuer ansehen', href:'./#/alle'}});
         else z.textContent='Für dieses Abenteuer gibt es noch keine Schatzsuche auf Papier.';
@@ -493,8 +566,8 @@
       $('pp-titel').textContent=kopf.name||'Schatzsuche auf Papier';
       $('pp-kurz').textContent=(tour.titel ? tour.titel+'. ' : '')+(kopf.kurz||'');
       if(selbst){ $('pp-frage').style.display='none'; $('pp-frage').nextElementSibling.style.display='none'; }   // Draußen oder drinnen ändert an den Vorlagen nichts
-      $('pp-da').hidden=false;
-      zeichnen(); umgebungHolen(); melde('druck_geoeffnet');
+      $('pp-da').hidden=routeAnsicht;
+      zeichnen(); umgebungHolen(); melde(routeAnsicht ? 'karten_gesehen' : 'druck_geoeffnet');
       if(document.fonts && document.fonts.ready) document.fonts.ready.then(passen);   // mit der richtigen Schrift noch einmal messen
     })['catch'](function(e){
       if(window.Zustand) Zustand.fehler(z, {satz:'Die Blätter lassen sich gerade nicht öffnen.', roh:e, wo:'papier.html', nochmal:laden, weiter:{text:'Alle Abenteuer', href:'./'}});

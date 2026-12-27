@@ -8,18 +8,19 @@ let fehler=0; function ok(b, t){ console.log((b?'OK   ':'FEHLER ')+t); if(!b) fe
   const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   const d=new Date(Date.now()+12*864e5).toISOString().slice(0,10), lang='Feste Schuhe und Kleidung für draußen, bei Regen Regenjacke und Matschhose. Bitte eine Trinkflasche mitgeben und an die Mütze denken.';
   await p.goto(B+'party.html?thema=einhorn');
-  await p.evaluate(([d,lang])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:d,start:'15:00',kinder:6,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{},gaesteHinweis:lang}));
-    localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,adresse:'Teststraße 1',strecke:1200,stationen:[{lat:53.5,lng:9.9,name:'Haustür'},{lat:53.501,lng:9.901,name:'Ecke'}]})); }, [d,lang]);
+  await p.evaluate(([d,lang])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:d,start:'15:00',kinder:6,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{},material:'gemischt',gaesteHinweis:lang}));
+    localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,kartenDa:1,adresse:'Teststraße 1',strecke:1200,stationen:[{lat:53.5,lng:9.9,name:'Haustür'},{lat:53.501,lng:9.901,name:'Ecke'}]})); }, [d,lang]);
   await p.reload(); await p.waitForSelector('.held');
   const anzahl=s=>p.locator(s).count();
 
   // Überblick
   const titel=await p.locator('.weg .titel b').allInnerTexts();
-  ok(titel.length===6 && titel[0]==='Material besorgen' && titel[1]==='Gäste einladen', 'Überblick: 6 Schritte, Bestellen zuerst, Einladen danach');
-  ok(await anzahl('.bogen .b')===6 && await anzahl('.bogen .b.an')===0, 'Regenbogen mit 6 Bögen, noch keiner leuchtet');
+  ok(titel.length===6 && titel.slice(0,3).join('|')==='Eure Karten|Material besorgen|Gäste einladen', 'Überblick: 6 Schritte, zuerst die Karten, dann Bestellen und Einladen (UNICORN-478)');
+  ok(await anzahl('.bogen .b')===6 && await anzahl('.bogen .b.an')===1, 'Regenbogen mit 6 Bögen, der für die Karten leuchtet schon');
   ok(await anzahl('.station.dran')===1 && /Als Nächstes/i.test(await p.locator('.station.dran').innerText()) && /Material besorgen/.test(await p.locator('.station.dran').innerText()), '„Als Nächstes“ zeigt auf Bestellen');
   const zeiten=await p.locator('.weg .zeit').allInnerTexts();
-  ok(zeiten[0]==='am besten gleich' && zeiten[1]==='wann ihr mögt' && !zeiten.some(z=>/fällig/.test(z)), 'Zeithinweise freundlich, kein „fällig“');
+  ok(zeiten[0]==='erledigt' && zeiten[1]==='am besten gleich' && zeiten[2]==='wann ihr mögt' && !zeiten.some(z=>/fällig/.test(z)), 'Zeithinweise freundlich, kein „fällig“');
+  await p.waitForTimeout(500);   // die Karten gleiten beim Öffnen 10 px nach oben; gemessen wird, wenn sie stehen
   ok(await p.locator('.station').last().evaluate(e=>e.getBoundingClientRect().bottom<=window.innerHeight), 'Alle 6 Schritte passen auf einen Bildschirm');
   ok(await anzahl('#gast-link')===0 && await anzahl('#vg-link')===0 && await anzahl('.ding')===0, 'Überblick ohne Werkzeuge');
   ok(await p.locator('#kalender').isVisible(), 'Kalender im Überblick');
@@ -48,12 +49,12 @@ let fehler=0; function ok(b, t){ console.log((b?'OK   ':'FEHLER ')+t); if(!b) fe
   await p.click('[data-oeffne="bestellen"]'); await p.waitForSelector('#einkauf .ding');
   ok(await anzahl('#einkauf .ding')>3, 'Bestellen: Einkaufsliste im Schritt');
   await p.click('[data-fertig="bestellen"]'); await p.waitForSelector('.held');
-  ok(await anzahl('.bogen .b.an')===1 && /Rot leuchtet/.test(await p.locator('.sprech').innerText()), 'Erledigt: zurück im Überblick, der erste Bogen leuchtet');
+  ok(await anzahl('.bogen .b.an')===2 && /Orange leuchtet/.test(await p.locator('.sprech').innerText()), 'Erledigt: zurück im Überblick, der nächste Bogen leuchtet');
   ok(/Gäste einladen/.test(await p.locator('.station.dran').innerText()) && !/#/.test(p.url()), '„Als Nächstes“ rückt weiter');
   // Reihenfolge ist frei: Route abhaken, obwohl Einladen offen ist
   await p.click('[data-oeffne="route"]'); await p.waitForSelector('#s-route .route-karte');
   await p.click('[data-teil="probelauf"]'); await p.waitForSelector('.held');
-  ok(await anzahl('.bogen .b.an')===2 && /Gelb leuchtet/.test(await p.locator('.sprech').innerText()), 'Letzter Teilschritt abgehakt: Schritt fertig, Bogen leuchtet');
+  ok(await anzahl('.bogen .b.an')===3 && /Grün leuchtet/.test(await p.locator('.sprech').innerText()), 'Letzter Teilschritt abgehakt: Schritt fertig, Bogen leuchtet');
   ok(/Gäste einladen/.test(await p.locator('.station.dran').innerText()), 'Einladen bleibt offen, nichts ist gesperrt');
   await p.click('[data-oeffne="route"]'); await p.click('[data-umschalten="route"]'); await p.waitForTimeout(150);
   ok(await anzahl('[data-fertig="route"]')===1, '„Wieder öffnen“ macht den Schritt wieder offen');

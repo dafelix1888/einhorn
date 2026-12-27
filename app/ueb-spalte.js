@@ -40,6 +40,7 @@
     '.sb-zeilen dd{margin:0;color:var(--text);min-height:1.4em}\n'+
     '.sb-figuren h4{margin:4px 0 8px;font-size:1rem}\n'+
     '.sb-figuren .figurreihe{display:flex;flex-wrap:wrap;gap:10px}\n'+
+    '.sb-schnell{display:block;margin:4px 0 6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linie);background:var(--karte);color:var(--text);text-decoration:none}.sb-schnell b{display:block;color:var(--akzent)}.sb-schnell span{color:var(--leise);font-size:.92rem}\n'+
     '.sb-mehr{display:inline-flex;align-items:center;min-height:44px;color:var(--akzent);font-weight:700;text-decoration:none}\n'+
     '.sb-fuss{display:flex;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linie);background:var(--panel)}\n'+
     '.sb-fuss .voll{flex:1;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}\n'+
@@ -97,7 +98,7 @@
         '<div><span>Kinder</span><b>'+(p.kinder||tour.kinder&&tour.kinder.standard||'–')+'</b></div>'+
       '</div></div>'+
       (vb?'<div class="box"><h4>Vorbereitung</h4><div class="balken"><i style="width:'+Math.round(vb.fertig/Math.max(1,vb.n)*100)+'%"></i></div><p class="unter" style="margin:0">'+vb.fertig+' von '+vb.n+' nötigen Dingen erledigt</p><div class="knopfreihe"><a class="pille" href="spiel.html?thema='+t.id+'#einrichten">Checkliste</a></div></div>':'')+
-      '<div class="knopfreihe"><a class="voll" href="party.html?thema='+t.id+'">Weiter zur Party</a><a class="pille" href="planer.html?thema='+t.id+'">Route ändern</a></div>';
+      '<div class="knopfreihe"><a class="voll" href="'+(party(t.id)?'party.html?thema='+t.id:Party.nachRoute(t.id).ziel)+'">'+(party(t.id)?'Weiter zur Party':'Weiter: '+Party.nachRoute(t.id).text)+'</a><a class="pille" href="planer.html?thema='+t.id+'">Route ändern</a></div>';
   }
   // ---------- Steckbrief (UNICORN-431) ----------
   // Rechte Spalte: beim Laden zu. Klick auf eine Kachel öffnet sie, „Trailer“ öffnet sie und spielt sofort. ×, Esc und die
@@ -131,7 +132,7 @@
     var st=U.standVon(t);
     if(st && st.weiter && st.stufe!=='geschafft') return '<a class="voll" data-welt="'+t.id+'" href="'+esc2(st.weiter.ziel)+'">'+esc2(st.weiter.text)+'</a>';
     if(t.art==='geschichten') return '<a class="voll" href="'+esc2(U.zielLink(t))+'">Los geht’s</a>';
-    return '<a class="voll" href="'+esc2(U.ziel(t.id))+'">'+(U.plan(t.id)||U.party(t.id)?'Weiter zur Party':'Party planen')+'</a>';
+    return '<a class="voll" href="'+esc2(U.ziel(t.id))+'">'+(U.party(t.id)?'Weiter zur Party':U.plan(t.id)?'Weiter: '+Party.nachRoute(t.id).text:'Party planen')+'</a>';
   }
   function herz(t){ var an=U.merkliste().indexOf(t.id)>=0; return '<button type="button" class="sb-herz" data-merken="'+t.id+'" aria-pressed="'+an+'" aria-label="'+(an?'Gemerkt':'Merken')+'">'+(U.HERZ||'♥')+'</button>'; }
   function html(t){
@@ -143,6 +144,7 @@
       '<h2 class="sb-titel" tabindex="-1">'+esc2(t.titel)+'</h2><p class="sb-geschichte">'+esc2(t.kurz)+'</p>'+
       '<dl class="sb-zeilen" data-steckbrief>'+['fuer','dauer','aufwand','kosten'].map(function(z){ return '<dt>'+namen[z]+'</dt><dd data-zeile="'+z+'"></dd>'; }).join('')+'</dl>'+
       (figs.length ? '<div class="sb-figuren"><h4>Figuren</h4>'+U.figurReihe(figs)+'</div>' : '')+
+      (U.schnellDa && U.schnellDa(t) ? '<a class="sb-schnell" href="'+esc2(U.schnellZiel(t.id))+'"><b>Schnellstart ohne Tablet</b><span>Route planen, ausdrucken, Tour starten</span></a>' : '')+
       '<a class="sb-mehr" href="#/abenteuer/'+t.id+'">Mehr zur Geschichte</a><div data-sb-bescheid-hier></div></div>'+
       '<div class="sb-fuss">'+hauptknopf(t)+herz(t)+'</div>';
   }

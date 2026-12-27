@@ -10,7 +10,7 @@ const d=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
 // (ab 12.12.2026 Geschichte 5 statt 4, Test rot auf jedem PR).
 const tagIso=n=>{ const d=new Date(Date.now()+n*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const wahl={schritt:5,paket:'ganz',nr:[1,2,3,4,5,6,7,8],erster:tagIso(10),letzter:tagIso(33),eigene:{}};
-const party={format:1,thema:'einhorn',kind:{name:'emma',alter:5},datum:d,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}};
+const party={format:1,thema:'einhorn',kind:{name:'emma',alter:5},datum:d,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}, material:'gemischt'};
 const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 1',strecke:1200,stand:'x',stationen:[{lat:53.5,lng:9.9,name:'Haustür'},{lat:53.501,lng:9.901,name:'Ecke'}]};
 
 (async()=>{
@@ -33,7 +33,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     const w=await leiste(p, wo, 'wichtel'), e=await leiste(p, wo, 'einhorn');
     ok(w && w.map(x=>x.t).join(',')==='Auswahl,Material-Weg,Zeitplan,Material,Vorbereiten,Geschichten,Abschluss', name+', neu: Wichtel mit sieben Schritten in fester Reihenfolge, am Ende „Abschluss“ (HPM-2 A2)');
     ok(w && w[0].link==='wichtel.html#auswahl' && w[0].dran && w.slice(1).every(x=>!x.link) && !w.some(x=>x.fertig), name+', neu: ohne Auswahl ist nur „Auswahl“ tippbar, der Rest ist Vorschau (HPM-8)');
-    ok(e && e.map(x=>x.t).join(',')==='Route,Party,Material,Einladung,Generalprobe,Basteln,Tablet,Partytag,Abschluss', name+', neu: Schatzsuche mit Route, Party, den Party-Schritten (mit „Generalprobe“) und „Abschluss“ (UNICORN-290)');
+    ok(e && e.map(x=>x.t).join(',')==='Route,Karten,Party,Material,Einladung,Generalprobe,Tablet,Partytag,Abschluss', name+', neu: Schatzsuche mit Route, Karten, Party, den Party-Schritten (mit „Generalprobe“) und „Abschluss“ (UNICORN-290)');
     ok(await p.evaluate(a=>[...document.querySelectorAll(a+' .fp-stand')].map(x=>x.textContent).join('|'), wo)==='Schritt 1 von 7|Schritt 1 von 9'+(wo==='.desk'?'|Schritt 1 von 9|Schritt 1 von 9|Schritt 1 von 9':''), name+', neu: „Schritt 1 von 7“ und „Schritt 1 von 9“ stehen an der Leiste');   // am Rechner je Schatzsuche eine Karte, also auch Piraten (UNICORN-267) , Dino (UNICORN-283) und Drache (UNICORN-286)
     ok(await p.evaluate(a=>{ const x=document.querySelector(a+' .fp-stand'); return !!x && (getComputedStyle(x).display!=='none')===(window.innerWidth<=640); }, wo), name+': „Schritt n von m“ ist nur am Handy zu sehen');
     ok(e && e[0].link==='planer.html?thema=einhorn' && e[0].dran && e.slice(1).every(x=>!x.link), name+', neu: nur „Route“ ist tippbar, der Rest ist Vorschau');
@@ -56,9 +56,9 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   p=await neu(HANDY, mitte);
   w=await leiste(p, '.handy', 'wichtel'); e=await leiste(p, '.handy .wm[data-welt="einhorn"]', 'einhorn');
   ok(w===null && await p.locator('.handy .auch .klein-karte[data-welt="wichtel"]').count()===1, 'Wichtel mitten drin: klein unter „Auch angefangen“, ohne Leiste (A7 neu)');
-  ok(e && e.length===9 && e.map(x=>x.t).join(',')==='Route,Party,Material,Einladung,Generalprobe,Basteln,Tablet,Partytag,Abschluss' && e.slice(2,8).every(x=>/^party\.html\?thema=einhorn#/.test(x.link)) && !e[8].link, 'Mit Party: dieselben neun Schritte wie vorher, sechs Party-Schritte als Link, „Abschluss“ vor dem Partytag nur Vorschau');
-  ok(e[0].fertig && e[1].fertig && e[0].link==='planer.html?thema=einhorn' && e[1].link==='party.html?thema=einhorn' && e[2].dran, 'Mit Party: „Route“ und „Party“ zählen als erledigt mit, dran ist Schritt 3 (die Zählung sinkt nicht, UNICORN-290)');
-  ok(/Schritt 3 von 9/.test(await p.locator('.handy .wm[data-welt="einhorn"] .wm-stand').textContent()) && /Schritt 3 von 9/.test(await p.locator('.handy .weg[data-welt="einhorn"] .fp-stand').innerText()), 'Mit Party: große Karte und Weg nennen „Schritt 3 von 9“');
+  ok(e && e.length===9 && e.map(x=>x.t).join(',')==='Route,Karten,Party,Material,Einladung,Generalprobe,Tablet,Partytag,Abschluss' && e.slice(3,8).every(x=>/^party\.html\?thema=einhorn#/.test(x.link)) && !e[8].link, 'Mit Party: dieselben neun Schritte wie vorher (Vorauswahl „Gemischt“), „Karten“ gleich nach der Route, fünf Party-Schritte als Link, „Abschluss“ vor dem Partytag nur Vorschau');
+  ok(e[0].fertig && e[2].fertig && e[0].link==='planer.html?thema=einhorn' && e[1].link==='party.html?thema=einhorn#s-karten' && e[2].link==='party.html?thema=einhorn' && e[1].dran && !e[1].fertig, 'Mit Party: „Route“ und „Party“ zählen als erledigt mit, dran sind zuerst die Karten (UNICORN-478)');
+  ok(/Schritt 2 von 9/.test(await p.locator('.handy .wm[data-welt="einhorn"] .wm-stand').textContent()) && /Schritt 2 von 9/.test(await p.locator('.handy .weg[data-welt="einhorn"] .fp-stand').innerText()), 'Mit Party: große Karte und Weg nennen „Schritt 2 von 9“');
   ok(e.filter(x=>x.dran).length===1 && await p.locator('.handy .wm[data-welt="einhorn"] .fahrplan [aria-current="step"]').count()===1, 'Mit Party: genau ein Schritt ist dran (aria-current)');
   ok(await p.evaluate(()=>{ const ol=document.querySelector('.handy .fahrplan[data-welt="einhorn"] ol'), dr=ol.querySelector('.dran').getBoundingClientRect(), r=ol.getBoundingClientRect(); return dr.left>=r.left-1 && dr.right<=r.right+1; }), 'Handy: Der Schritt, der dran ist, steht im Bild');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy, mitten drin: kein seitliches Scrollen der Seite');
@@ -80,7 +80,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // 4. Jeder Link landet im richtigen Schritt (ein Tipp von der Übersicht, HPM-2 A0). Die Seite nennt den Schritt wie der Fahrplan
   //    und zählt, wenn sie zählt, genauso „n von m“ (UNICORN-290, HPM-2 A7).
   const SOLL={'#auswahl':/Wie viele Geschichten/, '#material-weg':/./, '#zeitplan':/Zeitplan/, '#material':/Material besorgen/, '#vorbereiten':/Vorbereiten/, '#geschichte-4':/^4\./,
-    '#einkauf':/Material besorgen/, '#einladung':/./, '#s-route':/Generalprobe/, '#s-basteln':/Basteln und drucken/, '#s-geraet':/Tablet/, '#s-partytag':/Partytag/, '':/./};
+    '#einkauf':/Material besorgen/, '#einladung':/./, '#s-route':/Generalprobe/, '#s-karten':/Eure Karten/, '#s-basteln':/Basteln und drucken/, '#s-geraet':/Tablet/, '#s-partytag':/Partytag/, '':/./};
   let gezaehlt=0;
   for(const {l, t, n, von} of links){
     const c=await br.newContext({viewport:HANDY});
@@ -105,7 +105,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     await q.evaluate(x=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(x)), plan);
     await q.goto(B+'party.html?thema=einhorn'); await q.waitForSelector('.wegweiser');
     const t=await q.locator('#seite').innerText();
-    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 2 von 9 · Party' && !/Teil \d von/.test(t) && (t.match(/Schritt \d+ von/g)||[]).length===1, 'Party anlegen: „Schritt 2 von 9 · Party“, eine Seite ohne eigene Teile (nur ein Schrittzähler, UNICORN-446)');
+    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 3 von 9 · Party' && !/Teil \d von/.test(t) && (t.match(/Schritt \d+ von/g)||[]).length===1, 'Party anlegen: „Schritt 3 von 9 · Party“, eine Seite ohne eigene Teile (nur ein Schrittzähler, UNICORN-446)');
     await c.close();
   }
   // 6. Schritt ohne Route: heißt trotzdem „Generalprobe“ (ein Name je Schritt)
@@ -113,7 +113,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     const c=await br.newContext({viewport:HANDY});
     await c.addInitScript(x=>{ if(sessionStorage.getItem('__i')) return; sessionStorage.setItem('__i','1'); localStorage.clear(); for(const k in x) localStorage.setItem(k, JSON.stringify(x[k])); }, {'sj.party.einhorn':party});
     const q=await c.newPage(); await q.goto(B+'party.html?thema=einhorn#s-route'); await q.waitForTimeout(900);
-    ok(/Generalprobe/.test(await q.locator('.schritt-kopf h1').innerText()) && /Schritt 5 von 9/.test(await q.locator('.schritt-kopf .marke').textContent()), 'Party ohne Route: Schritt 5 heißt „Generalprobe“ und zählt „5 von 9“');
+    ok(/Generalprobe/.test(await q.locator('.schritt-kopf h1').innerText()) && /Schritt 6 von 9/.test(await q.locator('.schritt-kopf .marke').textContent()), 'Party ohne Route: Schritt 6 heißt „Generalprobe“ und zählt „6 von 9“');
     await c.close();
   }
   ok(!fehler.length, 'Keine Skriptfehler'+(fehler.length?': '+fehler.slice(0,2).join(' / '):''));

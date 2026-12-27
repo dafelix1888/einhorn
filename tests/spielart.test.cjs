@@ -10,15 +10,14 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   const plan=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.einhorn')||'null'));
   const party=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.einhorn')||'null'));
 
-  // --- 1. Planer: die Spielart ist die erste Frage ---
+  // --- 1. Planer: Draußen ist vorgewählt, „Lieber drinnen“ steht daneben (UNICORN-478) ---
   await p.goto(B+'planer.html?thema=einhorn'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('[data-spielart]');
-  ok(await p.locator('[data-spielart]').count()===2, 'Planer: zwei Karten, Draußen und Drinnen');
-  ok(await p.locator('[data-spielart] img').count()===2 && /Dazu braucht ihr/.test(await p.locator('.spielarten').innerText()), 'Jede Karte mit Bild und „Dazu braucht ihr“');
-  ok(await p.locator('#adresse').isHidden() && await p.locator('#planen').isHidden(), 'Ohne Wahl geht es nicht weiter (keine Adresse, kein Knopf)');
+  ok(/Ihr spielt\s*Draußen\s*Lieber drinnen/.test(await p.innerText('.wahl-zeile')) && await p.locator('[data-spielart]').count()===1, 'Planer: eine Zeile „Ihr spielt Draußen“, daneben „Lieber drinnen“');
+  ok(await p.locator('#adresse').isVisible() && await p.locator('#planen').isVisible(), 'Die Adresse steht gleich da, ohne vorher etwas zu wählen');
   await p.click('[data-spielart="drinnen"]'); await p.waitForURL('**/party.html**', {timeout:8000}).catch(()=>{});
   ok(/party\.html/.test(p.url()) && (await plan()).variante==='c', 'Drinnen: keine Route, ein Tipp führt gleich zur Party (UNICORN-447)');
   await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('.wahl-zeile'); ok(await p.locator('#drinnen').isVisible() && /Weiter zur Party/.test(await p.locator('#planen').innerText()), 'Wer zurückkommt, sieht „Drinnen“ und „Weiter zur Party“');
-  ok(/Spielart\s*Drinnen/.test(await p.innerText('.wahl-zeile')), 'Gewählt: nur noch eine Zeile (UNICORN-446)'); await p.click('#spielart-aendern');
+  ok(/Ihr spielt\s*Drinnen\s*Lieber draußen/.test(await p.innerText('.wahl-zeile')), 'Gewählt: „Ihr spielt Drinnen“, daneben „Lieber draußen“');
   await p.click('[data-spielart="draussen"]');
   ok(await p.locator('#adresse').isVisible() && /Route planen/.test(await p.locator('#planen').innerText()) && await p.evaluate(()=>document.activeElement.id==='adresse'), 'Draußen: Adresse und „Route planen“, gleich bereit zum Tippen');
   const text1=await p.locator('#eingabe').innerText();

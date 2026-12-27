@@ -67,7 +67,7 @@ for(const sw of [false, true]){
   const n=bl.length, leer=bl.filter(b=>!/<svg[^>]*x="[\d.]+"[^>]*width/.test(b.html)).map(b=>b.teil);
   ok(n===teile.length+1 && !leer.length && bl.every(b=>b.format==='A4'), (sw?'Schwarz-Weiß':'Farbe')+': '+n+' Blätter A4, jedes mit Bildern'+(leer.length?' – leer: '+leer.join(', '):''));
 }
-ok(PK.blaetter(tour, papier, {bilder:fenster.THEMA_BILDER}).length===16, '„Schatzsuche auf Papier“ bleibt bei 16 Blättern');
+ok(PK.blaetter(tour, papier, {bilder:fenster.THEMA_BILDER}).length===20, '„Schatzsuche auf Papier“ bleibt bei 20 Blättern (16, dazu Fridolins bunter Bau und die Urkunden, UNICORN-478)');
 const html=lies('papier.html');
 ok(/q\.get\('teil'\)==='selbst'/.test(html) && /selbstTeile/.test(html), 'papier.html?teil=selbst druckt die Vorlagen mit dem Baustein „Zum Ausdrucken“');
 ok(S.druck==='papier.html?thema=einhorn&teil=selbst', 'Der Link zu den Vorlagen steht in den Daten (für die Wahl in UNICORN-359)');

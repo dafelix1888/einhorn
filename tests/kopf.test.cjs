@@ -17,6 +17,8 @@ const SEITEN=[
   ['planer.html', '/app/planer.html?thema=einhorn', '#variante'],
   ['bereit.html', '/app/bereit.html?thema=einhorn', '#liste'],
   ['druck.html', '/app/druck.html?thema=einhorn', '#drucken'],
+  ['papier.html', '/app/papier.html?thema=einhorn', '#pp-liste'],
+  ['vorlesen.html', '/app/vorlesen.html?thema=einhorn', 'main'],   // UNICORN-478
   ['wichtel.html', '/app/wichtel.html', '#los'],
   ['wichtel-feedback.html', '/app/wichtel-feedback.html?m=1', '#senden'],
   // Rechtliches und der Abbestell-Link aus der Mail (UNICORN-205): auch direkt geöffnet 1 Tipp zur Übersicht (Regel A0)

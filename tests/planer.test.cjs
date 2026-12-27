@@ -54,7 +54,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
     await c.route('https://tile.openstreetmap.org/**', r=>r.fulfill({status:200, contentType:'image/png', body:PNG}));
     const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
     await p.goto(B+'planer.html?thema=einhorn'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(600);
-    await p.click('[data-spielart="draussen"]');   // UNICORN-47: zuerst die Spielart
+    await p.waitForSelector('#adresse', {state:'visible'});   // „Draußen“ ist vorgewählt (UNICORN-478)
     await p.fill('#adresse','Musterweg 1'); await p.waitForTimeout(700);
     const vorschlag=await p.locator('#vorschlaege li[data-i]').count();
     if(vorschlagNehmen) await p.click('#vorschlaege li[data-i="0"]');   // plant gleich (UNICORN-446)
@@ -87,7 +87,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
   ok(a.vorschlag>0, 'Vorschläge beim Tippen');
   ok(a.sichtbar, 'Route geplant'+(a.sichtbar?'':' (Status: '+a.status+')'));
   ok(a.stationen===7, 'Route hat 7 Stationen ('+a.stationen+')');
-  ok(/party\.html/.test(a.url), '„Route übernehmen“ führt in den Party-Assistenten');
+  ok(/papier\.html\?thema=einhorn&teil=route/.test(a.url), '„Route übernehmen“ zeigt zuerst die Route als Karte (UNICORN-478)');
   ok(a.ev.includes('route_planned'), 'route_planned an Marketer');
   ok(a.zurueck && a.zurueck.z1.eingabe && !a.zurueck.z1.karte && /planer\.html/.test(a.zurueck.z1.url), 'Zurück-Taste auf der Karte → Eingabe, Planer bleibt offen (UNICORN-178)');
   ok(a.zurueck && a.zurueck.z2.karte, '„Zur Route“ → wieder die Karte');

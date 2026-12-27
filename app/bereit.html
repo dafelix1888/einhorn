@@ -162,7 +162,7 @@
   // Welcher Erzähler gilt: wie im Spiel. Die Wahl aus der Party zählt, bis das Spiel sie übernommen hat oder dort ein anderer gewählt wurde (UNICORN-54).
   function spielStand(){ try{ return JSON.parse(localStorage.getItem(tour.speicher+'.v1')||'null'); }catch(e){ return null; } }
   function erzaehler(){
-    var st=spielStand(), r=Erzaehler.reihe(tour), e=(st && r.indexOf(st.erz)>=0 && st.erz) || r[0] || 'kakapups';
+    var st=spielStand(), r=Erzaehler.reihe(tour), e=(st && r.indexOf(st.erz)>=0 && st.erz) || r[0] || '';
     if(plan && r.indexOf(plan.erz)>=0 && (!st || (st.erzStand||'')!==(plan.erzStand||''))) e=plan.erz;
     return e;
   }

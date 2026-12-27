@@ -82,7 +82,7 @@ const ROLLEN = { einhorn: 'rollen.json', piraten: 'rollen-piraten.json', dino: '
 for (const t of ['einhorn', 'piraten', 'dino', 'ritter']) {
   const um = Object.entries(JSON.parse(lies('stimmen/' + ROLLEN[t])).figuren).filter(([, f]) => f.regie).map(([k]) => k);
   const r = spawnSync('node', ['stimmen/erzeugen.mjs', '--thema', t, '--neu'], { cwd: R, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: '', GITHUB_ACTIONS: '' }) });
-  const fremd = r.stdout.split('\n').filter((z) => /^neu:/.test(z) && !(z.split(/\s+/)[2] || '').split('+').some((r) => um.includes(r)));
+  const fremd = r.stdout.split('\n').filter((z) => /^neu:/.test(z) && !(z.split(/\s+/)[2] || '').split('+').some((r) => um.includes(r)) && !/^neu:\s+e\.rudi\.s\S+\.digital\s/.test(z));   // Rudi liest seit UNICORN-478 von Anfang an vor: seine sieben Sätze für „Ganz digital“
   ok(r.status === 0 && !fremd.length && (um.length || /\n0 Sätze neu/.test(r.stdout)), t + ': neu höchstens Sätze von ' + (um.join(', ') || 'niemandem'));
 }
 

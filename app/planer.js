@@ -22,13 +22,19 @@
   var HAUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>';
 
   var q=new URLSearchParams(location.search), thema=(q.get('thema')||'einhorn').replace(/[^a-z0-9-]/gi,'');
-  // Kurzer Weg zu den Karten (UNICORN-457): ?ziel=karten oder ?ziel=wege. Dann ist nach der Route die Druckseite dran, die Party bleibt ein Nebenweg.
-  // So kommt auch zurück, wer von einer Druckseite „Route planen“ getippt hat.
-  // ?ziel=papier kommt von „Schatzsuche auf Papier“: Dort bleibt „Route übernehmen“ der Hauptknopf und führt zurück zu den Blättern.
-  var ZIEL=/^(karten|wege|papier)$/.test(q.get('ziel')||'') ? q.get('ziel') : '', KARTEN_VORN=ZIEL==='karten' || ZIEL==='wege', karteName='';
-  function kartenAdresse(){ return 'papier.html?thema='+encodeURIComponent(thema)+'&teil=karte'+(ZIEL==='wege' ? '&art=wege' : '')+'&ort=draussen'; }
-  function partyAdresse(){ return ZIEL==='papier' ? 'papier.html?thema='+encodeURIComponent(thema)+'&ort=draussen' : 'party.html?thema='+encodeURIComponent(thema); }
-  // route_planned (Schnittstelle zu Marketer): „Route übernehmen“ meldet wie bisher jedes Mal. Der Weg zu den Karten meldet nur,
+  // Wohin nach der Route (UNICORN-457, UNICORN-478)? Ein Ausgang, das Ziel hängt davon ab, woher ihr kommt:
+  //   ohne ?ziel      zuerst eure Route als Karte (papier.html?teil=route), von dort weiter zur Party
+  //   ?ziel=karten    Schnellstart: Route planen, alles ausdrucken, Tour starten. Ohne Tablet, ohne Party
+  //   ?ziel=papier    zurück zu „Schatzsuche auf Papier“, ?ziel=wege zurück zu den Wegkarten
+  var ZIEL=/^(karten|wege|papier)$/.test(q.get('ziel')||'') ? q.get('ziel') : '', SCHNELL=ZIEL==='karten';
+  function weiterAdresse(){
+    var t=encodeURIComponent(thema), innen=!draussen(), papier='papier.html?thema='+t;
+    if(SCHNELL) return papier+'&schnell=1&ort='+(innen ? 'drinnen' : 'draussen');
+    if(ZIEL==='wege') return papier+'&teil=karte&art=wege&ort=draussen';
+    if(ZIEL==='papier') return papier+'&ort='+(innen ? 'drinnen' : 'draussen');
+    return !innen && tour && tour.druckkarte ? papier+'&teil=route' : 'party.html?thema='+t;
+  }
+  // route_planned (Schnittstelle zu Marketer): „Route übernehmen“ meldet wie bisher jedes Mal. Der Schnellstart meldet nur,
   // wenn in dieser Sitzung noch nichts gemeldet ist, damit niemand doppelt zählt, der erst druckt und dann die Party anlegt.
   function routeMelden(immer){
     var k='sj.gemeldet.route.'+thema, schon=false;
@@ -171,13 +177,11 @@
   function materialVorab(){ return wahl.material || (window.Party && Party.materialAn && Party.materialAn(tour) ? 'gemischt' : undefined); }
   function materialParty(){ return {thema:thema, kinder:wahl.kinder, ort:Spielart.ort(wahl.variante), ausdrucke:!Spielart.hinweise(wahl.variante), einkauf:{}, erledigt:{}, material:materialVorab()}; }
   function planerText(i){ return window.Party && Party.planerText ? Party.planerText(party||materialParty(), tour, i) : (tour.stationen[i]||{}).planer||{}; }
-  // UNICORN-47: Draußen oder Drinnen. Nach der Wahl nur noch eine Zeile, damit die Adresse gleich darunter steht (UNICORN-446).
-  var spielartOffen=false;
+  // Draußen oder Drinnen (UNICORN-47): Draußen ist vorgewählt, daneben ein Knopf für die andere Spielart. Eine Zeile, damit die Adresse gleich darunter steht (UNICORN-478).
   function spielartZeichnen(){
-    var kurz=!!wahl.variante && !spielartOffen;
-    $('variante-titel').hidden=kurz; $('variante-kurz').hidden=!!wahl.variante;
-    $('variante').innerHTML=kurz ? '<div class="wahl-zeile"><span>Spielart</span><b>'+esc(Spielart.name(tour, wahl.variante))+'</b><button type="button" class="textknopf" id="spielart-aendern">ändern</button></div>'
-      : Spielart.karten(tour, wahl.variante, '');
+    var o=draussen() ? 'drinnen' : 'draussen';
+    $('variante-titel').hidden=true; $('variante-kurz').hidden=true;
+    $('variante').innerHTML='<div class="wahl-zeile"><span>Ihr spielt</span><b>'+esc(Spielart.name(tour, wahl.variante))+'</b><button type="button" class="textknopf" id="spielart-aendern" data-spielart="'+o+'">'+(o==='drinnen' ? 'Lieber drinnen' : 'Lieber draußen')+'</button></div>';
   }
   function segZeichnen(){
     spielartZeichnen();
@@ -192,7 +196,7 @@
     $('kinder').textContent=wahl.kinder;
     var innen=!draussen() || (party && party.ort==='drinnen'), offen=!wahl.variante && !party;   // ohne Wahl geht es nicht weiter
     $('draussen').hidden=innen || offen; $('drinnen').hidden=!innen || offen; $('sek-kinder').hidden=true; $('planen').hidden=offen;
-    $('planen').textContent=innen ? 'Weiter zur Party' : 'Route planen';
+    $('planen').textContent=innen ? (SCHNELL ? 'Weiter: ausdrucken' : 'Weiter zur Party') : 'Route planen';
   }
   function streckeKurz(){ $('strecke-kurz').textContent=(wahl.rundkurs ? 'Rundkurs' : 'Hin und zurück')+' · '+km(wahl.distanz)+' · '+(wahl.richtung==='egal' ? 'Richtung egal' : 'nach '+HIMMEL[wahl.richtung]); }
   function zeigeEingabe(){
@@ -233,6 +237,7 @@
   function spielLink(p){ var u=new URL('spiel.html', location.href); u.searchParams.set('thema', thema); u.searchParams.set('plan', planCode(p)); return u.toString(); }
   function speichern(){
     plan.stand=new Date().toISOString(); plan.variante=wahl.variante; plan.kinder=wahl.kinder;
+    if(tour.druckkarte && draussen()) plan.mitKarte=1; else delete plan.mitKarte;       // danach zuerst die Karten zeigen (UNICORN-478, Party.nachRoute)
     if(wahl.material && !party) plan.material=wahl.material;                         // die Party übernimmt die Wahl (UNICORN-276)
     try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){}
     if(window.Konto) Konto.merken(thema);           // angemeldet: Route geschützt mitspeichern
@@ -537,16 +542,7 @@
     if(sheetKlein()) sheetSetzen(false);
     startTextZeigen(); listeZeichnen(); kartenZeichnen(true);
   }
-  // Mit ?ziel=karten (UNICORN-457): „Karten ausdrucken“ ist der Hauptknopf, „Party anlegen“ der Textknopf darüber.
-  // Gibt es für das Abenteuer keine Karte zum Ausdrucken, bleibt alles, wie es ist.
-  function fussOrdnen(){
-    var sk=$('schatzkarte'), sp=$('speichern'), f=$('sheet-fuss'), h=f.querySelector('.haupt');
-    if(!KARTEN_VORN || sk.hidden) return;
-    sp.textContent=party ? 'Zur Party' : 'Party anlegen';
-    if(sk.parentNode===h) return;
-    sk.className='knopf'; sp.className='textknopf';
-    h.appendChild(sk); f.insertBefore(sp, h);
-  }
+  function fussOrdnen(){ $('speichern').textContent={karten:'Weiter: ausdrucken', wege:'Zu den Wegkarten'}[ZIEL]||'Route übernehmen'; }
   function netzNachladen(){                      // gespeicherte Tour: Wegenetz im Hintergrund holen, damit Verschieben live rechnet
     if(netz || !plan || !plan.start) return;
     var radius=umkreis(plan.distanz||wahl.distanz, plan.rundkurs);
@@ -563,7 +559,7 @@
   function planenKlick(){
     if(!draussen() || (party && party.ort==='drinnen')){   // drinnen: nur Variante und Kinder merken
       if(!(plan && plan.stationen && plan.stationen.length)) plan={format:1, thema:thema, stationen:[], strecke:0};   // eine geplante Route bleibt für draußen liegen
-      speichern(); location.href='party.html?thema='+encodeURIComponent(thema); return;
+      speichern(); location.href=weiterAdresse(); return;
     }
     var text=$('adresse').value.trim();
     if(!wahl.start && !text){ status('Bitte eine Startadresse eingeben oder den Standort-Knopf tippen.', true); return; }
@@ -595,9 +591,8 @@
 
   function verbinden(){
     $('variante').addEventListener('click', function(e){
-      if(e.target.closest('#spielart-aendern')){ spielartOffen=true; segZeichnen(); var an=$('variante').querySelector('[aria-pressed="true"]'); if(an) an.focus(); return; }
       var b=e.target.closest('button[data-spielart]'); if(!b) return;
-      var o=b.getAttribute('data-spielart'); wahl.variante=Spielart.aus(o, wahl.variante==='b'); spielartOffen=false; segZeichnen();
+      var o=b.getAttribute('data-spielart'); wahl.variante=Spielart.aus(o, wahl.variante==='b'); segZeichnen();
       if(o==='draussen'){ if(wahl.start) vorladen(); else { window.scrollTo(0,0); $('adresse').focus({preventScroll:true}); } }   // gleich tippen können
       else planenKlick();                          // drinnen gibt es hier nichts einzustellen: gleich zur Party (UNICORN-447)
     });
@@ -607,6 +602,8 @@
     $('k-minus').addEventListener('click', function(){ wahl.kinder=Math.max(tour.kinder.min, wahl.kinder-1); segZeichnen(); });
     $('k-plus').addEventListener('click', function(){ wahl.kinder=Math.min(tour.kinder.max, wahl.kinder+1); segZeichnen(); });
     $('adresse').addEventListener('input', function(){ if(this.value.trim()!==wahl.adresse){ wahl.start=null; $('start-info').textContent=''; } vorschlagen(this.value); });
+    // Bei langsamem Netz steht schon etwas im Feld, bevor die Seite zuhört: dann gleich vorschlagen (UNICORN-478)
+    if(document.activeElement===$('adresse') && $('adresse').value.trim()) vorschlagen($('adresse').value);
     $('adresse').addEventListener('keydown', function(e){
       var l=vorschlagListe;
       if(e.key==='Enter' && vorschlagAktiv<0 && this.value.trim()){ e.preventDefault(); vorschlaegeZu(); $('adresse').blur(); planenKlick(); return; }   // „Los“ auf der Tastatur
@@ -640,8 +637,7 @@
       var b=this; b.disabled=true; b.textContent='Moment …'; versuch++;
       rechnen().then(function(){ b.disabled=false; b.textContent='Andere Route'; });
     });
-    $('speichern').addEventListener('click', function(){ speichern(); routeMelden(true); location.href=partyAdresse(); });
-    $('schatzkarte').addEventListener('click', function(){ speichern(); routeMelden(false); location.href=kartenAdresse(); });
+    $('speichern').addEventListener('click', function(){ speichern(); routeMelden(!SCHNELL); location.href=weiterAdresse(); });
     if(window.Konto && Konto.aktiv()) $('teilen').hidden=true;   // geteilt wird geschützt über die Party-Seite
     $('teilen').addEventListener('click', function(){
       speichern(); var link=spielLink(plan);
@@ -653,7 +649,7 @@
   // Katalog dazu (UNICORN-349): „Auf Papier“ gibt es nur bei Themen mit „papier“ im Katalog. Fehlt er, bleibt es bei den Wegen mit Tablet.
   var katalog=fetch('themen/index.json').then(function(r){ return r.ok ? r.json() : null; })['catch'](function(){ return null; });
   fetch('themen/'+thema+'/tour.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(t){
-    return katalog.then(function(k){ var e=((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]; if(e && e.druckkarte){ karteName=e.druckkarte; $('schatzkarte').hidden=false; fussOrdnen(); }
+    return katalog.then(function(k){
     if(window.Party && Party.papierMerken) Party.papierMerken(t, ((k && k.themen)||[]).filter(function(x){ return x.id===thema; })[0]); return t; });
   }).then(function(t){
     tour=t; document.title='Route planen · '+t.titel;
@@ -678,12 +674,13 @@
       $('sek-variante').hidden=true; $('sek-kinder').hidden=true;
       if(party.kind && party.kind.name) $('titel').firstChild.textContent='Route für '+party.kind.name;
     }
-    // Kurzer Weg zu den Karten (UNICORN-457): Karten gibt es nur für draußen, die Frage „Wo spielt ihr?“ entfällt
-    if(KARTEN_VORN && !party && !draussen()){ wahl.variante=Spielart.aus('draussen', false); }
+    // Draußen ist vorgewählt (UNICORN-478): Das Adressfeld steht gleich da, die Spielart ist eine Zeile mit „ändern“. Wegkarten gibt es nur für draußen.
+    if(!party && (!wahl.variante || ZIEL==='wege')) wahl.variante=Spielart.aus('draussen', false);
+    if(ZIEL==='wege') $('sek-variante').hidden=true;
     $('zurueck-eingabe').href=zurueckZiel(); $('zurueck-karte').href=zurueckZiel();
     if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
       $('wegweiser').innerHTML=Weg.pfad('route');
-      if(KARTEN_VORN) $('wegweiser').innerHTML='<p class="wegweiser">Schritt 1 von 2 · <b>Route</b></p><p class="feld-hinweis" id="ziel-satz">Aus eurer Route entstehen '+esc(karteName||'Schatzkarte')+' und Wegkarten zum Ausdrucken. Eine Party braucht ihr dafür nicht.</p>';
+      if(SCHNELL) $('wegweiser').innerHTML=Weg.schnell(1)+'<p class="feld-hinweis" id="ziel-satz">Adresse eintippen, alles ausdrucken, losgehen. Ohne Tablet, ohne Einkauf.</p>';
     }
     segZeichnen(); verbinden();
     var s=zustand();                             // neu geladen oder aus dem Zurück-Speicher: Ansicht aus dem Verlauf

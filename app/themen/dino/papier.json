@@ -5,13 +5,7 @@
  "titel": "Das verlorene Dino-Ei auf Papier",
  "kurz": "Ohne Tablet: Ihr lest vor, die Kinder lösen dieselben Rätsel wie mit der Forscher-Lupe.",
  "figur": "Professorin Knochenfeld",
- "teile": [
-  "erwachsene",
-  "schatzkarte",
-  "stationen",
-  "bildkarten",
-  "sammeln"
- ],
+ "teile": ["erwachsene", "schatzkarte", "stationen", "bildkarten", "sammeln", "urkunden"],
  "zeichen": {
   "vorlesen": {
    "datei": "themen/dino/figuren/knochenfeld.webp",
@@ -24,7 +18,7 @@
  "ton": "#4D7C0F",
  "druckart": {
   "farbe": "Die Farben sind gedruckt. Ihr schneidet nur noch aus.",
-  "sw": "Die Farnblätter kommen blass aufs Papier. Ihr malt sie vorher grün an."
+  "sw": "Die Farnblätter kommen blass aufs Papier. Wer mag, malt sie grün an."
  },
  "farben": {
   "--ink": "#1F2937"
@@ -67,7 +61,7 @@
    "An jede Station kommt eins. Die Zahl sagt, an welche.",
    {
     "farbe": "",
-    "sw": "Malt sie vorher grün an."
+    "sw": "Wer mag, malt sie grün an."
    }
   ],
   "bild": {
@@ -216,7 +210,7 @@
      "nr": [
       1
      ],
-     "text": "Ein Kind findet Farnblatt 1. Ein anderes Kind trägt ab jetzt die Farnblätter im Umschlag."
+     "text": "Ein Kind findet Farnblatt 1. Ein anderes Kind trägt ab jetzt die Farnblätter."
     },
     {
      "art": "euch",
@@ -244,7 +238,7 @@
      "Spuren",
      {
       "a": "Keine. Die Kinder machen die Riesen-Schritte selbst.",
-      "c": "Sieben Kissen im Flur"
+      "c": "Keine. Die Kinder machen die Riesen-Schritte selbst."
      }
     ],
     [
@@ -270,7 +264,7 @@
        "Tun",
        {
         "a": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit.",
-        "c": "Alle springen von Kissen zu Kissen."
+        "c": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit."
        }
       ]
      ]
@@ -308,8 +302,8 @@
     [
      "Farnblatt",
      {
-      "a": "3, steckt am Baum oder Zaun",
-      "c": "3, steckt an der Tür"
+      "a": "3, liegt am Baum oder Zaun",
+      "c": "3, liegt an der Tür"
      }
     ]
    ],
@@ -362,8 +356,8 @@
       3
      ],
      "text": {
-      "a": "Die Kinder suchen am Baum oder Zaun. Dort steckt Farnblatt 3.",
-      "c": "Die Kinder suchen an der Tür. Dort steckt Farnblatt 3."
+      "a": "Die Kinder suchen am Baum oder Zaun. Dort liegt Farnblatt 3.",
+      "c": "Die Kinder suchen an der Tür. Dort liegt Farnblatt 3."
      },
      "zeilen": [
       [
@@ -482,8 +476,8 @@
     [
      "Steine",
      {
-      "a": "Kissen oder Handtücher. Ohne Kissen: Pflastersteine, Fugen oder Schatten am Boden.",
-      "c": "Kissen oder Handtücher"
+      "a": "Was es am Boden schon gibt: Pflastersteine, Fugen oder Schatten",
+      "c": "Was es am Boden schon gibt: Fliesen, Dielen oder das Muster im Teppich"
      }
     ],
     [
@@ -678,7 +672,7 @@
      "zeilen": [
       [
        "Schatz",
-       "Habt ihr einen Schatz von zu Hause dabei, kommt er jetzt neben das Nest."
+       "Neben dem Nest liegen die Urkunden: Jedes Kind bekommt eine."
       ]
      ]
     }
@@ -716,29 +710,13 @@
    }
   ]
  },
+ "urkunde": {"hinweis": "Vier Urkunden je Blatt, eine je Kind (UNICORN-478). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer das Ei geholt hat.",
   "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
-  "braucht": [
-   "Alle Blätter, gedruckt auf A4. Bitte einseitig drucken. Für Farnblätter und Nest-Blatt ist dickes Papier schöner.",
-   "Schere",
-   "Einen Umschlag oder eine kleine Tüte für die Farnblätter",
-   {
-    "a": "Eine Wäscheklammer oder Klebeband, um Farnblatt 3 an einen Baum oder Zaun zu stecken",
-    "c": "Klebeband, um Farnblatt 3 an eine Tür zu kleben"
-   },
-   {
-    "a": "Kissen oder Handtücher für die Lava. Ohne Kissen reichen Pflastersteine oder Schatten am Boden.",
-    "c": "Sieben Kissen für die Riesen-Spuren im Flur, dazu Kissen oder Handtücher für die Lava"
-   },
-   "Wer mag: einen Filzstift für den Dino-Fuß auf der Hand",
-   "Wer mag: einen Schatz von zu Hause, zum Beispiel Kekse",
-   {
-    "farbe": "",
-    "sw": "Grüne Buntstifte für die Farnblätter"
-   }
-  ],
+  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
+    "wermag": ["Dickes Papier für Farnblätter und Nest-Blatt", "Kissen als Steine in der Lava", "Einen Filzstift für einen Dino-Fuß auf jeder Hand", "Kekse zu den Urkunden"],
   "minuten": {
    "farbe": "15",
    "sw": "30"
@@ -746,10 +724,10 @@
   "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
   "vorher": [
    "Die sieben Farnblätter an den gestrichelten Linien ausschneiden. Die kleine Zahl sagt, welches es ist.",
-   "Die Bildkarten auseinanderschneiden. Die Karte „Pieps“ knapp am Bild, sie kommt später auf das Ei.",
+   "Bildkarten und Urkunden auseinanderschneiden. Die Karte „Pieps“ knapp am Bild, sie kommt später auf das Ei.",
    {
     "farbe": "",
-    "sw": "Malt die Farnblätter grün an."
+    "sw": "Wer mag, malt die Farnblätter grün an."
    },
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Farnblatt. Das Nest-Blatt kommt zu Station 6.",
    {

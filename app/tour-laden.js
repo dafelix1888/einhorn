@@ -44,7 +44,7 @@
     tour.gaben.forEach(function(g){ g.wie=fuellen(g.wie,{kinder:kinder}); });
     if(plan){
       tp.stand=plan.stand||''; tp.variante=plan.variante||null; if(plan.liveUrl) tp.liveUrl=plan.liveUrl;
-      tp.erz=plan.erz||null; tp.erzStand=plan.erzStand||'';        // Erzähler aus der Party (UNICORN-54)
+      tp.erz=plan.erz||null; tp.erzSelbst=!!plan.erzSelbst; tp.erzStand=plan.erzStand||'';        // Erzähler aus der Party (UNICORN-54)
       var st=plan.stationen||[], code=[];
       tour.stationen.forEach(function(s,i){
         var p=st[i]; if(i===0) return;

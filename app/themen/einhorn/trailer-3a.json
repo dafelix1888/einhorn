@@ -14,7 +14,7 @@
   9.75,
   5.55
  ],
- "kb": 2525,
+ "kb": 2530,
  "tafeln": [
   {
    "nr": 1,
@@ -191,6 +191,7 @@
     {
      "name": "2 Wochen vorher",
      "schritte": [
+      "Eure Karten",
       "Material besorgen · 10 Min.",
       "Gäste einladen · 5 Min."
      ]
@@ -198,8 +199,7 @@
     {
      "name": "1 Woche vorher",
      "schritte": [
-      "Generalprobe · 15 Min.",
-      "Basteln und drucken"
+      "Generalprobe · 15 Min."
      ]
     },
     {

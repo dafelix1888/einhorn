@@ -28,6 +28,9 @@ const UT=new RegExp('('+tour.material.woerter.utensil.join('|')+')','i'), u=alle
 ok(!u.length, 'Kein digitaler Satz nennt ein Utensil'+(u.length?' · '+u.map(s=>s.key).join(', '):''));
 ok(tour.erzaehler.nenntUtensil.every(is=>keys.includes('k.s'+is+'.digital')), 'Kakapups hat für jede Stelle aus „nenntUtensil“ einen digitalen Satz');
 
+// 2b. Rudi liest beim Einhorn vor, wenn niemand wählt (UNICORN-478): Auch er hat für jede Stelle einen digitalen Satz
+ok(figuren.includes('rudi') && tour.erzaehler.nenntUtensil.every(is=>jetzt.some(s=>s.key==='e.rudi.s'+is+'.digital')) && !jetzt.some(s=>/^e\.rudi/.test(s.key) && UT.test(s.text.replace('irgendwo einen Zettel', ''))), 'Rudi: digitaler Satz für jede Stelle, keiner nennt ein Utensil (sein eigener Zettel zählt nicht)');
+
 // 3. Im Spiel
 (async()=>{
   const b=await chromium.launch(), pf=[];
@@ -43,9 +46,9 @@ ok(tour.erzaehler.nenntUtensil.every(is=>keys.includes('k.s'+is+'.digital')), 'K
     await p.goto(B+'recht.js');
     await p.evaluate(([party, zustand, punkte, speicher])=>{
       localStorage.clear();
-      localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,stationen:punkte,strecke:800,stand:'2026-12-05T10:00:00Z'}));
-      localStorage.setItem('sj.party.einhorn', JSON.stringify(Object.assign({thema:'einhorn', kind:{name:'Mia', alter:6}, kinder:6, datum:'2027-03-01', start:'15:00'}, party)));
-      localStorage.setItem(speicher+'.v1', JSON.stringify(Object.assign({points:punkte.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', step:0}, zustand)));
+      localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,stationen:punkte,strecke:800,erz:'kakapups',erzSelbst:true,stand:'2026-12-05T10:00:00Z'}));
+      localStorage.setItem('sj.party.einhorn', JSON.stringify(Object.assign({thema:'einhorn', kind:{name:'Mia', alter:6}, erz:'kakapups', erzSelbst:true, kinder:6, datum:'2027-03-01', start:'15:00'}, party)));
+      localStorage.setItem(speicher+'.v1', JSON.stringify(Object.assign({points:punkte.map(s=>({lat:s.lat,lng:s.lng})), radius:15, showTest:true, autoSag:false, variante:'a', step:0, erz:'kakapups', erzSelbst:true}, zustand)));
     }, [party, zustand, PUNKTE, tour.speicher]);
     await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#scene-say', {state:'attached'}); await p.waitForTimeout(1200);
     return p;

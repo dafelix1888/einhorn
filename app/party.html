@@ -104,6 +104,7 @@
 .punkte button.hier{border-color:var(--f);outline:2px solid var(--f);outline-offset:2px}
 @media (max-width:380px){ .punkte{gap:6px} .punkte button{width:31px;height:31px} }
 @media (max-width:340px){ .leiste-oben .wort{display:none} }
+@media (max-width:440px){ .leiste-oben.viele .wort{display:none} }   /* sieben Schritte: nur der Pfeil, die Kreise bleiben groß */
 .schritt-kopf{display:flex;gap:14px;align-items:center;margin:16px 0 10px}
 .kreis.gross{width:56px;height:56px;border:0;background:var(--f);color:#160C2B}
 .kreis.gross svg{width:28px;height:28px}
@@ -121,6 +122,17 @@
 .wert-wahl{display:flex;flex-wrap:wrap;gap:8px}
 .teile .punkt.leer{background:transparent;border:2px dashed currentColor;opacity:.35}
 .teile .punkt.ok{background:var(--f);color:#160C2B}
+.abhaken{margin:20px 0 14px}.abhaken-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.abhaken-kopf h2{margin:0}.abhaken-kopf span{color:var(--leise);font-size:.88rem;font-weight:700;white-space:nowrap}
+.abhaken>.klein{margin:2px 0 10px}
+.teile .punkt.ring,.teile .punkt.ok{width:28px;height:28px;border-radius:8px}
+.teile .punkt.ring{background:var(--bg);border:2px solid var(--leise)}
+.teile li>button:hover .punkt.ring{border-color:var(--f)}
+.teile .erledigt .t b{color:var(--leise);text-decoration:line-through;text-decoration-thickness:1.5px}
+.karten-kachel{display:block;margin:0 0 14px;background:color-mix(in srgb,var(--f) 12%,var(--karte));border-radius:20px;overflow:hidden;color:var(--text);text-decoration:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--f) 55%,transparent)}
+.karten-kachel img{display:block;width:100%;height:auto;background:#fff}
+.karten-kachel .kk-t{display:grid;grid-template-columns:1fr 12px;gap:4px 12px;align-items:center;padding:14px 16px 16px}
+.karten-kachel b{font-size:1.15rem;line-height:1.2}.karten-kachel .kk-t span:not(.pfeil){grid-column:1;color:var(--text-weich,#D9D2E8);font-size:.95rem;line-height:1.4}
+.karten-kachel .pfeil{grid-column:2;grid-row:1/3}
 .teile .uhr{color:var(--f);font-weight:800;min-width:3.1em}
 .teile .t b{display:block;font-weight:700}
 .teile small{display:block;color:var(--leise);font-size:.84rem}
@@ -555,11 +567,12 @@
   // Überblick: Regenbogen mit einem Bogen je Schritt, ein Satz dazu, die Schritte als Weg. Ein Schritt öffnet als eigene
   // Ansicht über die volle Breite; oben bleibt eine Leiste mit allen Schritten stehen. Browser-Zurück führt aus dem
   // Schritt zum Überblick (ADR-26). Die Reihenfolge ist ein Vorschlag, nichts ist gesperrt.
-  var FARBEN=[1,2,3,4,5,6].map(function(n){ return 'var(--schritt-'+n+')'; }), FARBNAMEN=['Rot','Orange','Gelb','Grün','Blau','Lila'];
+  var FARBEN=[1,2,3,4,5,6,7].map(function(n){ return 'var(--schritt-'+n+')'; }), FARBNAMEN=['Rot','Orange','Gelb','Grün','Blau','Lila','Rosa'];
   var SYMBOL={
     ton:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
     bestellen:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',
     einladen:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
+    karten:'<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
     route:'<path d="M12 21s-6.5-5.6-6.5-10.3a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
     basteln:'<circle cx="6.5" cy="6.5" r="2.6"/><circle cx="6.5" cy="17.5" r="2.6"/><path d="M8.7 8.3 20 18M8.7 15.7 20 6"/>',
     geraet:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10.5 18h3"/>',
@@ -571,7 +584,7 @@
     start:'<circle cx="12" cy="12" r="9"/><path d="M10 8.3v7.4l5.6-3.7z"/>'
   };
   function symbol(id){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SYMBOL[id]||'')+'</svg>'; }
-  var FERTIG_TEXT={bestellen:'Alles da oder bestellt', einladen:'Einladung ist raus', route:'Route passt', basteln:'Gebastelt und gedruckt', geraet:'Tablet ist startklar', partytag:'Alles erledigt'};
+  var FERTIG_TEXT={karten:'Karten angesehen', bestellen:'Alles da oder bestellt', einladen:'Einladung ist raus', route:'Route passt', basteln:'Gebastelt und gedruckt', geraet:'Tablet ist startklar', partytag:'Alles erledigt'};
   var FUNKEN=[[4,36,0],[22,8,.15],[50,-6,.3],[78,8,.45],[96,36,.6]].map(function(f){ return '<i class="funke" style="left:'+f[0]+'%;top:'+f[1]+'%;animation-delay:'+(0.9+f[2]).toFixed(2)+'s">✦</i>'; }).join('');
   var gezeigt=null, gefeiert=-1, ueberblickY=0, schrittImVerlauf=false, hoer=null, sichernGemeldet=false;
   // Ereignis an Marketer (UNICORN-350): über Konto.mkMelden, das thema und nach der Anmeldung familie dazugibt
@@ -581,6 +594,7 @@
   function zeit(a, tage){
     if(tage!=null && tage<0) return '';
     if(a.id==='partytag') return tage===0?'heute':tage===1?'morgen':'am '+kurzDatum(a.datum);
+    if(a.id==='karten') return 'gleich nach dem Planer';   // Route und Karten vor allem anderen (UNICORN-478)
     if(a.id==='einladen') return 'wann ihr mögt';
     if(a.id==='bestellen') return tage!=null && tage<=3 ? 'wird knapp' : 'am besten gleich';
     if(a.id==='geraet') return tage===0?'jetzt':tage===1?'heute':'am Tag davor';
@@ -588,6 +602,7 @@
   }
   function uebersicht(){
     var p=party, pl=Party.plan(thema), l=Party.aufgaben(p, tour, pl), n=Party.naechste(l), tage=Party.tageBis(p), nr=-1;
+    if((offen==='basteln' || offen==='karten') && !l.some(function(a){ return a.id===offen; })) offen=offen==='karten' ? 'basteln' : 'karten';   // gedruckt wird bei „Karten“, ohne Karten bei „Basteln und drucken“ (UNICORN-478)
     l.forEach(function(a, i){ if(a.id===offen) nr=i; });
     if(nr<0 && offen!=='spiel' && !(offen==='namen' && window.Namen)) offen='';
     var wechsel=gezeigt!==offen; gezeigt=offen;
@@ -772,13 +787,15 @@
   // Ein Schritt als eigene Ansicht: Leiste mit allen Schritten, wozu, Werkzeuge, Abschluss
   function schrittAnsicht(a, i, l, p, pl, tage){
     var vor=l[i-1], nach=l[i+1], z=a.fertig?'erledigt':zeit(a, tage), loesbar=a.teile.some(function(x){ return !x.erkannt && !x.nurAuto; });
-    var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : a.id==='basteln' && a.teile.length<2 ? 'Erledigt' : a.id==='bestellen' && Party.material(p, tour)==='selbst' ? 'Alles da' : FERTIG_TEXT[a.id]||'Erledigt';   // „Alles selbst machen“: nichts bestellt (UNICORN-359)
-    return '<nav class="leiste-oben" aria-label="Schritte"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button><ol class="punkte">'+
-      l.map(function(b, j){ return '<li><button type="button" data-oeffne="'+b.id+'" class="'+(b.fertig?'fertig':'')+(b===a?' hier':'')+'" style="--f:'+FARBEN[j%FARBEN.length]+'"'+(b===a?' aria-current="step"':'')+' aria-label="Schritt '+(j+1+Party.VOR)+': '+esc(b.titel)+(b.fertig?', erledigt':'')+'">'+(b.fertig?HAKEN:symbol(b.id))+'</button></li>'; }).join('')+'</ol></nav>'+
+    var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : a.id==='basteln' && a.teile.length<2 ? 'Erledigt' : a.id==='karten' && a.teile.length>1 ? 'Alles gedruckt' : a.id==='bestellen' && Party.material(p, tour)==='selbst' ? 'Alles da' : FERTIG_TEXT[a.id]||'Erledigt';   // „Alles selbst machen“: nichts bestellt (UNICORN-359)
+    return '<nav class="leiste-oben'+(l.length>6 ? ' viele' : '')+'" aria-label="Schritte"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button><ol class="punkte">'+
+      l.map(function(b, j){ return '<li><button type="button" data-oeffne="'+b.id+'" class="'+(b.fertig?'fertig':'')+(b===a?' hier':'')+'" style="--f:'+FARBEN[j%FARBEN.length]+'"'+(b===a?' aria-current="step"':'')+' aria-label="Schritt '+Party.schrittNr(l, j)+': '+esc(b.titel)+(b.fertig?', erledigt':'')+'">'+(b.fertig?HAKEN:symbol(b.id))+'</button></li>'; }).join('')+'</ol></nav>'+
       '<section class="schritt-ansicht" id="'+anker(a.id)+'" style="--f:'+FARBEN[i%FARBEN.length]+'">'+
-      '<header class="schritt-kopf"><span class="kreis gross">'+symbol(a.id)+'</span><div><div class="marke">Schritt '+(i+1+Party.VOR)+' von '+(l.length+Party.VOR+Party.NACH)+(z?' · '+esc(z):'')+'</div><h1 tabindex="-1">'+esc(a.titel)+'</h1></div></header>'+
-      '<p class="wozu">'+esc(a.text)+'</p>'+teileListe(a)+schrittInhalt(a, p, pl)+
-      '<div class="schritt-fuss">'+(a.fertig
+      '<header class="schritt-kopf"><span class="kreis gross">'+symbol(a.id)+'</span><div><div class="marke">Schritt '+Party.schrittNr(l, i)+' von '+(l.length+Party.VOR+Party.NACH)+(z?' · '+esc(z):'')+'</div><h1 tabindex="-1">'+esc(a.titel)+'</h1></div></header>'+
+      '<p class="wozu">'+esc(a.text)+'</p>'+(a.id==='partytag' ? teileListe(a)+schrittInhalt(a, p, pl) : schrittInhalt(a, p, pl)+teileListe(a))+
+      '<div class="schritt-fuss">'+(a.id==='karten' && a.teile.length<2
+        ? (a.fertig ? '<div class="geschafft"><span class="kreis">'+HAKEN+'</span><b>Angesehen</b></div>' : '')+'<a class="knopf breit" id="karten-los" href="'+esc(a.link)+'">'+esc(a.knopf)+'</a>'   // hakt sich beim Ansehen selbst ab (UNICORN-478)
+        : a.fertig
         ? '<div class="geschafft"><span class="kreis">'+HAKEN+'</span><b>Erledigt</b>'+(loesbar?'<button type="button" class="textknopf" data-umschalten="'+a.id+'">Wieder öffnen</button>':'')+'</div>'
         : '<button type="button" class="knopf breit fertig-knopf" data-fertig="'+a.id+'">'+HAKEN+esc(fertigText)+'</button>')+
       '<div class="blaettern">'+(vor?'<button type="button" class="textknopf" data-oeffne="'+vor.id+'">← '+esc(vor.titel)+'</button>':'<span></span>')+
@@ -787,13 +804,15 @@
   // Teilschritte: einzeln abhakbar, außer die App erkennt sie selbst
   function teileListe(a){
     if(a.teile.length<2 || a.id==='geraet') return '';   // „Tablet startklar machen“: Die Kacheln und der Knopf unten sagen es schon (UNICORN-447)
-    return '<ul class="teile">'+a.teile.map(function(x){
+    // „Zum Abhaken“ (UNICORN-478): Überschrift, Zähler und eckige Kästchen, damit man die Liste als Checkliste erkennt
+    var hand=a.teile.filter(function(x){ return !x.info; }), ab=hand.filter(function(x){ return x.fertig; }).length;
+    return '<section class="abhaken" aria-label="Zum Abhaken"><div class="abhaken-kopf"><h2>Zum Abhaken</h2><span>'+ab+' von '+hand.length+'</span></div><p class="leise klein">Tippt an, was erledigt ist.</p><ul class="teile">'+a.teile.map(function(x){
       var selbst=x.auto || x.erkannt;
       if(x.info) return '<li class="info"><div><span class="punkt leer"></span>'+(x.uhr?'<span class="uhr">'+x.uhr+'</span>':'')+'<span class="t"><b>'+esc(x.titel)+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+'</span></div></li>';   // nur Uhrzeit, nichts abzuhaken (UNICORN-108)
       var innen='<span class="punkt '+(x.fertig?'ok':'ring')+'">'+(x.fertig?HAKEN:'')+'</span>'+(x.uhr?'<span class="uhr">'+x.uhr+'</span>':'')+
         '<span class="t"><b>'+esc(x.titel)+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+(selbst?'<small>'+(x.fertig?'Hat die App erkannt.':'Hakt die App selbst ab.')+'</small>':'')+'</span>';
-      return selbst ? '<li><div>'+innen+'</div></li>' : '<li><button type="button" data-teil="'+x.id+'" data-in="'+a.id+'" aria-pressed="'+x.fertig+'">'+innen+'</button></li>';
-    }).join('')+'</ul>';
+      return selbst ? '<li><div>'+innen+'</div></li>' : '<li'+(x.fertig?' class="erledigt"':'')+'><button type="button" role="checkbox" data-teil="'+x.id+'" data-in="'+a.id+'" aria-checked="'+x.fertig+'">'+innen+'</button></li>';
+    }).join('')+'</ul></section>';
   }
   // Kachel: großer Knopf mit Titel und ein, zwei Sätzen (für wen, wann, wie)
   // Vorausgeher live: Wie viele Stationen stehen schon? Ohne Neuladen (UNICORN-38).
@@ -816,8 +835,13 @@
   // Zum Ausdrucken (UNICORN-181): gleiche Zeilen wie bei Wichtel, Wörter aus zum-drucken.js. Öffnet die Druckseite im selben Tab.
   // Nur beim Einhorn gehört das Überqueren der Straße zur Geschichte: Die Station hat eigene Worte für den Fall, dass nur ein Erwachsener da ist (UNICORN-455)
   function strassenStation(t){ var l=(t && t.stationen)||[], i; for(i=0;i<l.length;i++) if(l[i].ort && l[i].ort.typ==='strassenquerung') return i+1; return 0; }
-  function zumDrucken(){
-    var pl=Party.plan(thema), mitRoute=party && party.ort!=='drinnen' && pl && pl.stationen && pl.stationen.length>1;
+  // Die Wegkarten groß (UNICORN-478): Bild, Botschaft, ein Ziel. Das Bild ist ein Muster, dahinter stehen die Karten eurer Route.
+  function kartenKachel(papier){
+    return '<a class="karten-kachel" id="karten-kachel" href="papier.html?thema='+thema+(papier ? '' : '&teil=route')+'"><img src="../'+thema+'/muster-wegkarten.webp" alt="Muster: Wegkarten, jede zeigt den Weg zur nächsten Station" onerror="this.remove()">'+
+      '<span class="kk-t"><b>Von Station zu Station</b><span>'+(papier ? 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu alle Blätter zum Vorlesen und Finden.' : 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu eure '+esc(tour.druckkarte||'Schatzkarte')+' in A3.')+'</span><span class="pfeil" aria-hidden="true"></span></span></a>';
+  }
+  function zumDrucken(titel){
+    var pl=Party.plan(thema), mitRoute=!tour.druckkarte && party && party.ort!=='drinnen' && pl && pl.stationen && pl.stationen.length>1;   // die Karten stehen im eigenen Schritt (UNICORN-478)
     var l=(info && info.druckkarte && mitRoute ? [{ id:'zd-karte', name:info.druckkarte+' in A3', seitenText:'eure Route mit der echten Gegend', href:'papier.html?thema='+thema+'&teil=karte', aktion:'oeffnen', neu:false },
       { id:'zd-wege', name:'Wegkarten', seitenText:'an jeder Station eine neue Karte zur nächsten', href:'papier.html?thema='+thema+'&teil=karte&art=wege', aktion:'oeffnen', neu:false }] : []).concat([
       { name:'Urkunden', seitenText:'1 Seite je Kind, mit oder ohne Namen', href:'druck.html?thema='+thema+'#urkunden', aktion:'oeffnen', neu:false },
@@ -832,8 +856,8 @@
     // Vorlagen zum Selbermachen (UNICORN-359): nur, wenn der Material-Weg ein gedrucktes Ding braucht
     var sdr=party && Party.selbstDruck ? Party.selbstDruck(party, tour) : '';
     if(sdr) l.push({ id:'zd-selbst', name:'Zum Selbermachen', seitenText:'Vorlagen für die Dinge zum Selbermachen', href:sdr, aktion:'oeffnen', neu:false });
-    if(info && info.papier) l.push({ id:'zd-papier', name:'Schatzsuche auf Papier', seitenText:'ohne Tablet spielen', href:'papier.html?thema='+thema, aktion:'oeffnen', neu:false });
-    return window.ZumDrucken ? '<h2>Zum Ausdrucken</h2>'+ZumDrucken.html(l) : '';
+    if(info && info.papier && !(party && Party.material(party, tour)==='papier')) l.push({ id:'zd-papier', name:'Schatzsuche auf Papier', seitenText:'ohne Tablet spielen', href:'papier.html?thema='+thema, aktion:'oeffnen', neu:false });
+    return window.ZumDrucken ? '<h2>'+(titel||'Zum Ausdrucken')+'</h2>'+ZumDrucken.html(l) : '';
   }
   // Basteln und drucken (UNICORN-60): je Aufgabe Minuten, nötig oder Extra, und was du sonst machst
   function bastelListe(p){
@@ -874,12 +898,19 @@
       kachel({href:'druck.html?thema='+thema+'#einladung', symbol:'druck', titel:'Einladung drucken', text:'Dieselbe Einladung auf Papier, zwei Karten pro Blatt. Mit gesicherter Party steht ein QR-Code zum Zusagen drauf.'})+
       '<h2>Wer kommt?</h2><div id="gaeste">'+gaesteHtml()+'</div>'+
       '<p class="leise klein">Schon anders eingeladen? Dann hak den Schritt unten einfach ab.</p>';
+    if(a.id==='route' && Party.material(p, tour)==='papier') return (draussen ? routeKarte(p, pl) : '')+   // ohne Tablet, ohne GPS (UNICORN-478)
+      kachel({href:'papier.html?thema='+thema+(draussen ? '&teil=karte' : ''), haupt:true, symbol:'karten', titel:draussen ? 'Karte zum Ablaufen' : 'Blätter ansehen', text:draussen ? 'Schatzkarte und Wegkarten zu eurer Route. Damit geht ihr den Weg einmal ab.' : 'Das Blatt für Erwachsene sagt, was in welchem Raum liegt.'});
     if(a.id==='route') return draussen ? routeKarte(p, pl)+
       // Eine Generalprobe statt zwei Läufen (UNICORN-76): hier ist sie, nicht mehr am Vortag
       ((pl && pl.stationen && pl.stationen.length) ? kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!Party.probeStand(p, pl).gelaufen, symbol:'start', titel:'Generalprobe starten', text:'Lauft die Tour einmal ab wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.'})+
         '<p class="leise klein probe-tablet">Nehmt das Gerät, das bei der Party '+esc(Party.geraet(tour, 'der'))+' ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“.</p>' : '')+
       kachel({id:'einf-gps', symbol:'auge', titel:'So öffnen sich die Stationen', text:'Am Ziel von selbst. Die kurze Einführung zeigt, was ihr tut, wenn eine Station zu früh oder gar nicht öffnet.'}) :
       kachel({href:'spiel.html?thema='+thema+'#einrichten', haupt:true, symbol:'liste', titel:'Liste öffnen', text:'Zeigt, welche Station in welchen Raum kommt und was dort hingehört.'});
+    if(a.id==='karten'){
+      var steht=pl && pl.stationen && pl.stationen.length>1, papier=Party.material(p, tour)==='papier', auch=!Party.basteln(p, tour).length;
+      return (draussen && steht && tour.druckkarte ? kartenKachel(papier) : papier && steht || papier && !draussen ? kachel({href:'papier.html?thema='+thema, haupt:true, symbol:'druck', titel:'Alles ansehen und drucken', text:'Alle Blätter für die Tour, fertig zum Ausdrucken.'}) : '')+
+        (auch && (steht || !draussen) ? zumDrucken('Auch zum Ausdrucken')+(window.Kauf ? Kauf.html() : '') : '');
+    }
     if(a.id==='basteln') return bastelListe(p)+(draussen && extraZeigen(p) ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+(window.Kauf ? Kauf.html() : '')+   // Druckmappe, nur bei Schalter test/an (UNICORN-407)
       kachel({href:'spiel.html?thema='+thema+'#einrichten', symbol:'liste', titel:'Packliste öffnen', text:'Was in welche Station gehört. Dort hakt ihr ab, was fertig ist.'});
     if(a.id==='geraet') return (window.Namen && a.teile.some(function(x){ return x.id==='namen'; }) ? kachel({oeffne:'namen', haupt:!(p.erledigt||{}).namen, symbol:'ton', titel:''+FIG()+' kennt '+p.kind.name, text:(p.erledigt||{}).namen?'Eingesprochen. Anhören oder ändern, bevor das Tablet die Sätze holt.':''+FIG()+' sagt den Namen an drei Stellen. Hört euch an, wann und wie.'}) : '')+
@@ -888,13 +919,15 @@
       kachel({id:'teilen', symbol:'geraet', titel:'Link fürs Tablet', text:'Die Kinder spielen auf einem anderen Gerät? Öffnet den Link dort im WLAN, dann sind Route, Kinderzahl, Spielart und Erzähler schon drin.'})+vortagSchalter(p, live);
     if(a.id==='partytag'){
       // Generalprobe am Vortag nur noch drinnen (UNICORN-76); draußen ist sie Schritt „Generalprobe“
-      if(!draussen) h+=kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!(p.erledigt||{}).generalprobe, symbol:'start', titel:'Generalprobe am Vortag', text:draussen?'Lauft die Tour einmal mit dem Tablet ab, genau wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.':'Spielt die Tour einmal durch, Raum für Raum. Ihr seht, wie die Kinder geführt werden'+(Party.aufbau(p, tour).frei?'.':', und prüft, ob überall alles liegt.')});
-      if(!draussen) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“. Fein einstellen könnt ihr danach alles unter „Erwachsene“ → „Einrichten“: GPS-Abstand, Erzähler, Spielart.</p>';
+      var mitTablet=Party.material(p, tour)!=='papier';
+      if(!draussen && mitTablet) h+=kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!(p.erledigt||{}).generalprobe, symbol:'start', titel:'Generalprobe am Vortag', text:draussen?'Lauft die Tour einmal mit dem Tablet ab, genau wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.':'Spielt die Tour einmal durch, Raum für Raum. Ihr seht, wie die Kinder geführt werden'+(Party.aufbau(p, tour).frei?'.':', und prüft, ob überall alles liegt.')});
+      if(!draussen && mitTablet) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“. Fein einstellen könnt ihr danach alles unter „Erwachsene“ → „Einrichten“: GPS-Abstand, Erzähler, Spielart.</p>';
       var bau=Party.aufbau(p, tour);   // folgt dem Material-Weg (UNICORN-314)
       if(bau.selbst) h+=kachel({href:'vorausgeher.html?thema='+thema+'&modus=selbst', haupt:true, symbol:'liste', titel:'Aufbau-Liste öffnen', text:'Ohne Vorausgeher baut ihr selbst auf, ab '+Party.tourUhr(p,-75)+' Uhr. Die Liste zeigt Station für Station, was wo hinkommt.'});   // UNICORN-73
       if(bau.vorausgeher) h+=kachel({id:'vg-link', symbol:'teilen', titel:'Link für den Vorausgeher', text:'Für den Erwachsenen, der um '+Party.tourUhr(p,-20)+' Uhr vorgeht und '+(bau.teils?bau.text:'die Stationen')+' aufbaut. Vorher aufs Handy schicken: Der Link zeigt ihm Station für Station, wo was hinkommt.'+(live?' Das Tablet sieht seine Haken live.':'')})+'<p class="leise" id="vg-stand" role="status" hidden style="margin:6px 0 0;font-weight:700"></p>';
       h+=packListe(p);
-      h+=kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Tablet: letzter Check, dann weckt ihr '+Party.geraet(tour, 'den')+'.'});
+      if(Party.material(p, tour)==='papier') h+=kachel({href:'vorlesen.html?thema='+thema, haupt:true, symbol:'start', titel:'Tour starten', text:'Zeigt am Handy Station für Station, was ihr vorlest. Dasselbe steht auf euren Stationskarten.'})+kachel({href:'papier.html?thema='+thema, symbol:'druck', titel:'Blätter ansehen', text:'Alle Blätter noch einmal, auch zum Nachdrucken.'});
+      else h+=kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Tablet: letzter Check, dann weckt ihr '+Party.geraet(tour, 'den')+'.'});
       if(p.planB || p.ort==='drinnen' && p.warDraussen){
         var drin=p.ort==='drinnen';
         h+='<div class="karte planb"><div><b>'+(drin?'Plan B aktiv: drinnen':'Plan B bereit')+'</b><br><span class="leise">'+(drin?'Zurück nach draußen mit der geplanten Route.':'Regen? Ein Tipp, und das Spiel läuft drinnen.')+'</span></div><button type="button" class="knopf mittel '+(drin?'':'leer')+'" id="umschalten">'+(drin?'Nach draußen':'Drinnen spielen')+'</button></div>';
@@ -1017,7 +1050,7 @@
       if((b=t.closest('[data-spielart]'))){ felder(); entwurf.ort=b.getAttribute('data-spielart'); if(entwurf.ort==='draussen') entwurf.warDraussen=true; nochmal('[data-spielart="'+entwurf.ort+'"]'); return; }
       if((b=t.closest('[data-material]'))){ entwurf.material=b.getAttribute('data-material'); if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); nochmal('[data-material="'+entwurf.material+'"]'); return; }
       if((b=t.closest('[data-erz-hoer]'))){ erzHoeren(b.getAttribute('data-erz-hoer')); return; }
-      if((b=t.closest('[data-erz]'))){ entwurf.erz=b.getAttribute('data-erz'); nochmal('[data-erz="'+entwurf.erz+'"]'); return; }
+      if((b=t.closest('[data-erz]'))){ entwurf.erz=b.getAttribute('data-erz'); entwurf.erzSelbst=true; nochmal('[data-erz="'+entwurf.erz+'"]'); return; }
       if(t.closest('#zurueck') && !(ev.metaKey || ev.ctrlKey || ev.shiftKey)){ ev.preventDefault(); aendernZu(); return; }
       if(t.closest('#weiter')){
         var f=uebernehmen(); if(f){ fehlerZeigen(f); return; }
@@ -1046,7 +1079,7 @@
     }
     if((b=t.closest('[data-erz-hoer]'))){ erzHoeren(b.getAttribute('data-erz-hoer')); return; }
     if((b=t.closest('[data-erz]'))){                  // Erzähler wählen: gilt sofort, wandert mit Tourplan und Tablet-Link ins Spiel
-      var ef=b.getAttribute('data-erz'); if(Erzaehler.wahl(tour, party)!==ef || !party.erz){ party.erz=ef; party=Party.speichern(party); toast(Erzaehler.kurz(tour, ef)+' liest die Aufgaben vor.'); }
+      var ef=b.getAttribute('data-erz'); if(Erzaehler.wahl(tour, party)!==ef || !party.erz || !party.erzSelbst){ party.erz=ef; party.erzSelbst=true; party=Party.speichern(party); toast(Erzaehler.kurz(tour, ef)+' liest die Aufgaben vor.'); }
       neuZeichnen('[data-erz="'+ef+'"]'); return;
     }
     if((b=t.closest('[data-spielart]')) && offen==='spiel'){

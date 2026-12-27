@@ -68,8 +68,8 @@ ok(lies('index.html').includes('<script src="ohne-netz.js"></script>'), 'Übersi
     if(da){
       const ze=await p.locator('.zum-drucken .zd-zeile').allInnerTexts();
       // dritte Zeile seit UNICORN-349: die Schatzsuche auf Papier (papier.html), nur bei Abenteuern mit „papier“ im Katalog
-      // ganz oben seit UNICORN-434: die Schatzkarte in A3, darunter die Wegkarten (UNICORN-438), nur mit geplanter Route
-      ok(ze.length===5 && /Schatzkarte in A3/.test(ze[0]) && /echten Gegend/.test(ze[0]) && /Wegkarten/.test(ze[1]) && /an jeder Station eine neue Karte/.test(ze[1]) && /Urkunden/.test(ze[2]) && /1 Seite je Kind/.test(ze[2]) && /Einladung/.test(ze[3]) && /Schatzsuche auf Papier/.test(ze[4]) && /ohne Tablet spielen/.test(ze[4]) && ze.every(z=>/Öffnen/.test(z)), name+': Schatzsuche „Zum Ausdrucken“: Schatzkarte in A3, Urkunden, Einladung und Schatzsuche auf Papier mit „Öffnen“');
+      // Schatzkarte und Wegkarten stehen seit UNICORN-478 im eigenen Schritt „Eure Karten“
+      ok(ze.length===3 && /Urkunden/.test(ze[0]) && /1 Seite je Kind/.test(ze[0]) && /Einladung/.test(ze[1]) && /Schatzsuche auf Papier/.test(ze[2]) && /ohne Tablet spielen/.test(ze[2]) && ze.every(z=>/Öffnen/.test(z)), name+': Schatzsuche „Zum Ausdrucken“: Schatzkarte in A3, Urkunden, Einladung und Schatzsuche auf Papier mit „Öffnen“');
       ok(await p.locator('.zum-drucken a[href*="#urkunden"]').getAttribute('target')===null, name+': Druckseite öffnet im selben Tab');
     } else ok(false, name+': Schatzsuche zeigt „Zum Ausdrucken“ im Schritt Basteln');
 
