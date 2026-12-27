@@ -71,12 +71,14 @@ try {
   ok(echt.status === 1 && /ELEVENLABS_API_KEY fehlt/.test(echt.stderr), 'Ohne Schlüssel kein Erzeugen');
 } finally { fs.rmSync(T, { recursive: true, force: true }); }
 
-// 1d. Im Repo: alle Regie-Dateien passen. Umgeschaltet ist bisher nur Funkel im Einhorn (UNICORN-389, Prüfung in funkel-emilia.test.cjs),
-// die anderen Themen folgen in ihren Teilen von UNICORN-382.
+// 1d. Im Repo: alle Regie-Dateien passen. Neu aufzunehmen sind höchstens Sätze der Figuren, die schon umgeschaltet sind
+// („regie“ in rollen*.json: Funkel UNICORN-389, Kringel UNICORN-390, die anderen folgen in ihren Teilen von UNICORN-382).
+const ROLLEN = { einhorn: 'rollen.json', piraten: 'rollen-piraten.json', dino: 'rollen-dino.json', ritter: 'rollen-ritter.json' };
 for (const t of ['einhorn', 'piraten', 'dino', 'ritter']) {
+  const um = Object.entries(JSON.parse(lies('stimmen/' + ROLLEN[t])).figuren).filter(([, f]) => f.regie).map(([k]) => k);
   const r = spawnSync('node', ['stimmen/erzeugen.mjs', '--thema', t, '--neu'], { cwd: R, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: '', GITHUB_ACTIONS: '' }) });
-  if (t === 'einhorn') ok(r.status === 0 && !r.stdout.split('\n').some((z) => /^neu:/.test(z) && !/^neu:\s+\S+\s+funkel\s/.test(z)), t + ': neu höchstens Sätze von Funkel');
-  else ok(r.status === 0 && /\n0 Sätze neu/.test(r.stdout), t + ': 0 Sätze neu');
+  const fremd = r.stdout.split('\n').filter((z) => /^neu:/.test(z) && !um.includes((z.split(/\s+/)[2] || '')));
+  ok(r.status === 0 && !fremd.length && (um.length || /\n0 Sätze neu/.test(r.stdout)), t + ': neu höchstens Sätze von ' + (um.join(', ') || 'niemandem'));
 }
 
 // 2. Namens-Sätze
@@ -99,6 +101,7 @@ const G = { voice_id: 'cgSgspJ2msm6clMCkdW9', modell: 'eleven_multilingual_v2', 
     const v = JSON.parse(lies('app/themen/' + t + '/tour.json')).namenSaetze;
     const s = K.stimme(v, v.stimme ? { ...G, voice_id: v.stimme } : G);
     if (t === 'einhorn') ok(s && s.voice_id === 'ghgFyr7gmpr57xyTgX9q' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Emilia und eleven_v4 (UNICORN-389)');
+    else if (t === 'piraten') ok(s && s.voice_id === '6H3bSMYtaOIq4PGDaXum' && s.modell === 'eleven_v4' && s.stille === 300, t + ': Namens-Sätze mit Rufus und eleven_v4 (UNICORN-390)');
     else ok(s && s.modell === G.modell && !s.stille, t + ': Namens-Sätze noch mit dem bisherigen Modell (umgeschaltet wird in den Teilen je Thema)');
   }
 
