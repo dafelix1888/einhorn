@@ -28,10 +28,10 @@ const themen=JSON.parse(fs.readFileSync(path.join(R,'app/themen/index.json'),'ut
     ok(ohne>=30, id+': mindestens 30 Bilder je Sekunde ('+ohne+')');
     ok(mit>=20, id+': mit Feier mindestens 20 Bilder je Sekunde ('+mit+')');
     if(id==='einhorn'){
-      const a=await p.evaluate(()=>{ const z=Funkel3D.zustand(), c=document.querySelector('#funkel3d canvas'), e=document.getElementById('funkel3d'); return {z, b:c.width, soll:e.getBoundingClientRect().width, voll:e.clientWidth, n:document.querySelectorAll('#funkel3d canvas').length}; });
+      const a=await p.evaluate(()=>{ const z=Funkel3D.zustand(), c=document.querySelector('#funkel3d canvas'); return {z, b:c.width, soll:c.clientWidth*(new DOMMatrix(getComputedStyle(document.getElementById('funkel3d')).transform)).a, voll:c.clientWidth, n:document.querySelectorAll('#funkel3d canvas').length}; });
       ok(a.n===1 && a.b>=a.soll && a.b<a.voll, 'Funkel klein in der Ecke: so viele Punkte wie man sieht ('+a.b+' bei '+Math.round(a.soll)+' px), nicht mehr '+a.voll);
       await p.evaluate(()=>document.getElementById('spiegel-ecke').classList.add('funkel-gross')); await p.waitForTimeout(1500);
-      const g=await p.evaluate(()=>({b:document.querySelector('#funkel3d canvas').width, voll:document.getElementById('funkel3d').clientWidth, bilder:Funkel3D.zustand().bilder})); await p.waitForTimeout(700);
+      const g=await p.evaluate(()=>({b:document.querySelector('#funkel3d canvas').width, voll:document.querySelector('#funkel3d canvas').clientWidth, bilder:Funkel3D.zustand().bilder})); await p.waitForTimeout(700);
       ok(g.b>=g.voll, 'Funkel spricht groß: volle Zahl der Punkte ('+g.b+')'); ok(await p.evaluate(n=>Funkel3D.zustand().bilder>n+3, g.bilder), 'Funkel bewegt sich weiter');
       ok(await p.evaluate(()=>{ Funkel3D.sprich(()=>.8); return new Promise(r=>setTimeout(()=>r(Funkel3D.zustand().pegel>.5), 600)); }), 'Funkels Mund folgt der Lautstärke weiter');
     }

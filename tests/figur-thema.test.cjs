@@ -1,5 +1,5 @@
 // Figur im Spiegel und Stimmen kommen aus dem Thema (UNICORN-250, Teil 4 von UNICORN-16).
-// tour.json „figuren“, Hauptfigur: „bild“ (gezeichnet) und „modell“ (3D-Modul). Ohne „modell“ zeigt das Spiel das Bild.
+// tour.json „figuren“, Hauptfigur: „bild“ (gezeichnet) und „modell“ (Skript, das die Figur bewegt). Ohne „modell“ zeigt das Spiel das Bild.
 // Stimmen-Pakete stehen in tour.json „stimmen.pakete“; Spiel und „Ohne Internet“ (bereit.html) laden nur diese.
 const { chromium } = require('playwright');
 const fs=require('fs'), path=require('path');
@@ -37,14 +37,18 @@ ok(tour.stimmen && tour.stimmen.pakete && ['basis','erzaehler','index'].every(k=
     });
     await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForFunction(()=>window.__BILDER, null, {timeout:8000});
     await p.waitForTimeout(800);
-    const z=await p.evaluate(()=>{ const s=document.querySelector('script[data-funkel3d]'), i=document.querySelector('#funkel3d .figur-bild');
+    const z=await p.evaluate(()=>{ const s=document.querySelector('script[data-funkel3d]'), i=document.querySelector('#funkel3d img.figur-bild');
       return {skript:s?s.src:'', bild:i?i.getAttribute('src'):'', breit:i?i.naturalWidth:0}; });
+    const mund=[];
+    if(!ohneModell){ await p.waitForFunction(()=>window.Funkel3D && Funkel3D.zustand().bilder>3, null, {timeout:15000});
+      for(const v of [0,1,-1]){ await p.evaluate(v=>{ v<0 ? Funkel3D.still() : Funkel3D.sprich(()=>v); }, v); await p.waitForTimeout(700); mund.push(await p.evaluate(()=>Funkel3D.zustand().stufe)); } }
     await ctx.close();
-    return {z, fe, modellGeholt:geladen.some(u=>/funkel3d\.js/.test(u))};
+    return {z, fe, mund, modellGeholt:geladen.some(u=>u.endsWith('/'+haupt[0].modell))};
   }
-  // 2. Einhorn wie vorher: 3D-Modell wird geladen, kein Ersatzbild
+  // 2. Einhorn wie vorher: Figur-Skript wird geladen, kein Ersatzbild
   const e=await seite(false);
-  ok(/\/funkel3d\.js$/.test(e.z.skript) && e.modellGeholt, 'Einhorn: 3D-Funkel wird geladen ('+e.z.skript+')');
+  ok(e.z.skript.endsWith('/'+haupt[0].modell) && e.modellGeholt, 'Einhorn: sprechende Funkel wird geladen ('+e.z.skript+')');
+  ok(e.mund[0]===0 && e.mund[1]>=5 && e.mund[2]===0, 'Einhorn: Funkels Mund folgt der Lautstärke (leise, laut, still: '+e.mund.join(', ')+')');   // Felix: Der Mund muss sich bewegen (UNICORN-456)
   ok(!e.z.bild, 'Einhorn: kein Ersatzbild im Spiegel');
   ok(!e.fe.length, 'Einhorn: keine Skriptfehler'+(e.fe.length?': '+e.fe.join(' | '):''));
   // 3. Thema ohne 3D-Figur: Figurenbild statt Modell
