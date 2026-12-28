@@ -22,17 +22,21 @@
   function wichtel(){ var w=lies('sj.wichtel'); return !!(w && +w.schritt>0); }
   // Kam man von einer Seite der App (gleiche Herkunft)? Dann ist „Zurück“ im Browser richtig.
   function vonSeite(muster){ try{ return document.referrer && new URL(document.referrer).origin===location.origin && (muster||EIGENE_SEITE).test(new URL(document.referrer).pathname); }catch(e){ return false; } }
-  // Zählt jede eigene Seite in einem Ordner: /app/, /ideen/ und die Landingpages unter /<abenteuer>/, z. B. /wichtel/ (UNICORN-236, HPM-2 A5).
-  // Nicht die Startadresse „/“: Die leitet nur weiter, ein Schritt zurück würde gleich wieder vorwärts springen.
-  var EIGENE_SEITE=/^\/[^\/]+\//;
+  // Zählt jede eigene Seite: die Startseite „/“ und alles in einem Ordner (/app/, /ideen/, Landingpages unter /<abenteuer>/, z. B. /wichtel/; UNICORN-236, HPM-2 A5).
+  // „/“ leitete früher nur weiter und fehlte hier deshalb; seit UNICORN-440 ist sie eine richtige Seite (UNICORN-496).
+  var EIGENE_SEITE=/^\/((index\.html)?$|[^\/]+\/)/;
   function zurueck(ersatz){
     if(history.length>1 && vonSeite(EIGENE_SEITE)){ history.back(); return; }
     location.href=ersatz;
   }
+  // Schnellstart (UNICORN-496): ohne Party, auch wenn auf dem Gerät eine liegt. Kein Weg führt von hier in den Party-Bereich.
+  // start: die Auswahl der Geschichte auf der Startseite, das Ersatzziel für „Zurück“ aus Schritt 1.
+  function istSchnell(){ var q=new URLSearchParams(location.search); return q.get('schnell')==='1' || q.get('ziel')==='karten'; }
+  var START='../#schnellstart';
   // Links mit data-heim bekommen das Zuhause-Ziel, Links mit data-zurueck="<Ersatz>" gehen einen Schritt zurück.
   function verdrahten(thema){
     var t=thema || new URLSearchParams(location.search).get('thema') || null;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-heim]'), function(a){ a.href=heim(t); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-heim]'), function(a){ a.href=istSchnell() ? landing(t) : heim(t); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-zurueck]'), function(a){
       if(a.__weg) return; a.__weg=true;
       a.addEventListener('click', function(ev){ ev.preventDefault(); zurueck(a.getAttribute('data-zurueck')||heim(t)); });
@@ -58,6 +62,13 @@
     return '<p class="schnell-titel">Schnellstart · Schritt '+nr+' von 3</p><ol class="schnell" aria-label="Schnellstart in drei Schritten">'+SCHNELL.map(function(x, i){
       var z=(ziele||[])[i], t=(i+1)+'. '+x; return '<li class="'+(i+1<nr ? 'fertig' : i+1===nr ? 'dran' : '')+'"'+(i+1===nr ? ' aria-current="step"' : '')+'>'+(z && i+1!==nr ? '<a href="'+z+'">'+t+'</a>' : t)+'</li>'; }).join('')+'</ol>';
   }
-  root.Weg={schnell:schnell, heim:heim, landing:landing, wichtel:wichtel, party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
+  // Ein Tipp auf einen erledigten Schritt ist ein Schritt zurück, wenn man genau von dort kam. Sonst würde „Zurück“ danach wieder vorwärts führen (UNICORN-496).
+  if(typeof document!=='undefined') document.addEventListener('click', function(ev){
+    var a=ev.target && ev.target.closest && ev.target.closest('.schnell a'); if(!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    try{ var z=new URL(a.href), r=document.referrer ? new URL(document.referrer) : null;
+      if(r && history.length>1 && r.origin===z.origin && r.pathname===z.pathname && r.searchParams.get('thema')===z.searchParams.get('thema') && a.parentNode.classList.contains('fertig')){ ev.preventDefault(); history.back(); }
+    }catch(e){}
+  });
+  root.Weg={istSchnell:istSchnell, start:START, schnell:schnell, heim:heim, landing:landing, wichtel:wichtel, party:party, plan:plan, zurueck:zurueck, vonSeite:vonSeite, verdrahten:verdrahten, themaMitParty:erstesThemaMitParty, pfad:pfad};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ verdrahten(); }); else verdrahten();
 })(window);

@@ -753,7 +753,7 @@
     var v=Party.variante(p), draussen=p.ort!=='drinnen', papier=Party.material(p, tour)==='papier';
     var lauf=papier ? [   // „Auf Papier“ (UNICORN-349): ohne Tablet
         ['Einer liest vor', 'Von den gedruckten Stationskarten: was '+FIG()+' sagt und die Aufgabe. Die Rätsel sind dieselben wie mit dem Tablet.'],
-        [draussen ? 'Die Schatzkarte zeigt den Weg' : 'Jeder Raum ist eine Station', draussen ? 'Sie zeigt eure Route mit allen sieben Stationen. Ein Kind trägt sie.' : 'Auf der Schatzkarte tragt ihr ein, welcher Raum welche Station ist.'],
+        [draussen ? 'Wegkarten zeigen den Weg' : 'Jeder Raum ist eine Station', draussen ? 'An jeder Station bekommen die Kinder die nächste. Die große Karte mit allen Stationen ist für euch.' : 'Auf der Schatzkarte tragt ihr ein, welcher Raum welche Station ist.'],
         ['Alles Weitere steht auf dem Blatt für Erwachsene', 'Ablauf, Lösungen und was ihr wann austeilt. Bitte vorher lesen.']
       ] : draussen ? [
         ['Das Tablet wird '+esc(Party.zumGeraet(tour)), ''+FIG()+' spricht daraus zu den Kindern, erzählt die Geschichte und zeigt per GPS, wie nah die nächste Station ist. Am Ziel öffnet sie sich von selbst.'],

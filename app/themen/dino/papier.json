@@ -163,11 +163,11 @@
     "pic": "vitrine"
    },
    "loesung": "",
-   "dazu": "Schatzkarte",
+   "dazu": {"wege": "", "ohne": "Schatzkarte"},
    "bereit": [
     [
      "Karten",
-     "Schatzkarte und Bildkarte „Leere Vitrine“"
+     {"wege": "Wegkarte 1 und Bildkarte „Leere Vitrine“", "ohne": "Schatzkarte und Bildkarte „Leere Vitrine“"}
     ],
     [
      "Farnblatt",
@@ -217,7 +217,7 @@
      "zeilen": [
       [
        "Weiter",
-       "Ein Kind bekommt die Schatzkarte."
+       {"wege": "", "ohne": "Ein Kind bekommt die Schatzkarte."}
       ]
      ]
     }
@@ -293,7 +293,7 @@
     "pic": "riesig"
    },
    "loesung": "Rund und riesig",
-   "weg": "@seek",
+   "weg": "Gleich laufen viele Spuren durcheinander. Rechts lang! Nein, links. Ach, ihr wisst es besser.",
    "bereit": [
     [
      "Karten",
@@ -310,14 +310,18 @@
    "ablauf": [
     {
      "art": "vorlesen",
-     "text": "Ich zeige euch unsere Spur, aber nur ganz kurz. Dann fegt der Wind Sand darüber! Schaut genau hin."
+     "text": "Ich zeige euch unsere Spur, aber nur ganz kurz. Dann weht der Wind Sand herbei, und alle machen die Augen zu! Schaut genau hin."
     },
     {
      "art": "euch",
      "zeilen": [
       [
        "Zeigen",
-       "Haltet die Karte „Rund und riesig“ hoch und zählt laut bis drei. Dann weg damit."
+       "Haltet die Karte „Rund und riesig“ hoch und zählt laut bis drei."
+      ],
+      [
+       "Sand",
+       "Pustet wie der Wind. Alle halten sich die Hände vor die Augen."
       ],
       [
        "Dann",
@@ -327,7 +331,7 @@
     },
     {
      "art": "aufgabe",
-     "text": "Der Sand ist da! Welche Spur habt ihr gesehen? Zeigt darauf!"
+     "text": "Der Sand ist weg, Augen auf! Welche Spur habt ihr gesehen? Zeigt darauf!"
     },
     {
      "art": "bilder",
@@ -523,7 +527,7 @@
     "pic": "ei"
    },
    "loesung": "",
-   "weg": "@seek",
+   "weg": [{"text": "@seek"}, {"euch": "Piepst dabei leise, ohne dass die Kinder es sehen."}],
    "bereit": [
     [
      "Karte",
@@ -542,6 +546,7 @@
     ]
    ],
    "ablauf": [
+    {"art": "euch", "zeilen": [["Ton", "Piepst immer wieder leise, bis das Ei gefunden ist. Die Kinder sollen es nicht sehen."]]},
     {
      "art": "aufgabe",
      "text": "@vorherSay"
@@ -549,10 +554,6 @@
     {
      "art": "euch",
      "zeilen": [
-      [
-       "Ton",
-       "Piepst leise, ohne dass die Kinder es sehen."
-      ],
       [
        "Tun",
        {
@@ -575,7 +576,11 @@
      "zeilen": [
       [
        "Ei",
-       "Ein Kind trägt das Nest-Blatt mit, ganz vorsichtig."
+       "Ein Kind trägt das Nest-Blatt mit, ganz vorsichtig. Ein anderes trägt Mama Langhals."
+      ],
+      [
+       "Ton",
+       "Piepst noch einmal."
       ]
      ]
     },
@@ -620,7 +625,7 @@
      "zeilen": [
       [
        "Tun",
-       "Legt das Nest-Blatt hin, auf eine Bank oder auf den Boden."
+       "Legt das Nest-Blatt hin, auf eine Bank oder auf den Boden. Mama Langhals kommt daneben."
       ]
      ]
     },
@@ -710,11 +715,11 @@
    }
   ]
  },
- "urkunde": {"hinweis": "Vier Urkunden je Blatt, eine je Kind (UNICORN-478). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
+ "urkunde": {"hinweis": "Eine Urkunde je Kind, jede ein ganzes Blatt A4 (UNICORN-478, UNICORN-496). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer das Ei geholt hat.",
-  "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
+  "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf ihren Karten, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
   "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
     "wermag": ["Dickes Papier für Farnblätter und Nest-Blatt", "Kissen als Steine in der Lava", "Einen Filzstift für einen Dino-Fuß auf jeder Hand", "Kekse zu den Urkunden"],
   "minuten": {
@@ -724,7 +729,7 @@
   "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
   "vorher": [
    "Die sieben Farnblätter an den gestrichelten Linien ausschneiden. Die kleine Zahl sagt, welches es ist.",
-   "Bildkarten und Urkunden auseinanderschneiden. Die Karte „Pieps“ knapp am Bild, sie kommt später auf das Ei.",
+   "Die Bildkarten auseinanderschneiden. Die Karte „Pieps“ knapp am Bild, sie kommt später auf das Ei.",
    {
     "farbe": "",
     "sw": "Wer mag, malt die Farnblätter grün an."

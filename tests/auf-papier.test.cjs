@@ -67,7 +67,7 @@ if(mitPapier.length){
   const pj=JSON.parse(lies('app/themen/einhorn/papier.json')), m=pj.erwachsene.minuten||{};
   ok(+m.farbe>0 && +m.sw>+m.farbe && /\{minuten\}/.test(pj.erwachsene.vorherTitel), 'Zeit fürs Vorbereiten: eine Zahl für Farbdruck ('+m.farbe+'), eine für Schwarz-Weiß ('+m.sw+'), an einer Stelle (HPM-2 F6)');
   const st7=JSON.stringify(pj.stationen[6].ablauf.filter(b=>b.art==='vorlesen'));
-  ok(!/Pfoten führen/.test(st7.replace(/Pfoten auf der Schatzkarte[^"]*?Sie führen/, '')) && /Pfoten auf der Schatzkarte/.test(st7), 'Station 7: Funkel nennt die Pfoten auf der Schatzkarte, keine Pfoten am Boden');
+  ok(!/Pfoten führen/.test(st7.replace(/Pfoten auf der Karte[^"]*?Sie führen/, '')) && /Pfoten auf der Karte/.test(st7), 'Station 7: Funkel nennt die Pfoten auf der Karte, keine Pfoten am Boden');
   // Schluss ohne Stifte (UNICORN-478): Das bunte Blatt kommt über das graue, für jede Kinderzahl reicht ein Blatt
   ok(pj.malblatt.bunt && /bunte Blatt/.test(JSON.stringify(pj.schluss)) && !/Stifte|malt/i.test(JSON.stringify(pj.schluss)), '„Fridolins Bau“ wird ohne Stifte bunt: zweites Blatt in Farbe');
 }
@@ -81,7 +81,7 @@ if(mitPapier.length){
       const l=PK.blaetter(t, pj, {ort, sw, plan:null, bilder:null, thema:id}).filter(b=>/erwachsene|stationen/.test(b.teil)), text=l.map(b=>PK.klartext(b.html.replace(/<p class="pp-wermag">.*?<\/p>/,''))).join(' '), m=text.match(DING);
       ok(!m, id+' '+(ort==='c'?'drinnen':'draußen')+(sw?' schwarz-weiß':'')+': geht nur mit den Ausdrucken'+(m?' – „'+text.slice(Math.max(0,m.index-50), m.index+40)+'“':'')); }
     const u=PK.blaetter(t, pj, {ort:'a', plan:{kinder:9}, thema:id}).filter(b=>b.teil==='urkunden');
-    ok(u.length===3 && u.every(b=>(b.html.match(/pp-urk-name/g)||[]).length===4), id+': Urkunden sind dabei, vier je Blatt, für 9 Kinder drei Blätter'); }
+    ok(u.length===9 && u.every(b=>b.format==='A4' && (b.html.match(/pp-urk-name/g)||[]).length===1), id+': Urkunden sind dabei, je Kind ein ganzes Blatt A4 (UNICORN-496)'); }
 }
 
 // 4. Im Browser, Handy-Größe

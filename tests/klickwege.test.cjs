@@ -72,13 +72,13 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   await p.click('#aendern'); await p.waitForSelector('#name'); await p.fill('#name','Ben'); await p.click('#weiter'); await p.waitForSelector('.held');
   ok(/Bens/.test(await p.innerText('.held h1')) && !/#aendern/.test(p.url()), 'Party ändern, Speichern → Übersicht mit neuem Namen');
 
-  // Startadresse (HPM-2 A9 Punkt 3, A11, UNICORN-440): zeigt immer die Startseite; wer etwas begonnen hat, sieht oben „Weiter“,
-  // ein Tipp führt genau dorthin. startWeiter(p) öffnet die Startadresse, prüft die Startseite und tippt auf „Weiter“.
+  // Startadresse (HPM-2 A9 Punkt 3, A11, UNICORN-440): zeigt immer die Startseite; Begonnenes steht im Menü oben rechts (UNICORN-496),
+  // ein Tipp öffnet es, einer führt genau dorthin. startWeiter(p) öffnet die Startadresse, prüft die Startseite und tippt auf „Weiter“.
   async function startWeiter(p, opt){
     await p.goto(W, opt); await p.waitForSelector('.haus', {timeout:10000});
-    const z=p.locator('[data-weiter]:not([hidden]) a'); await z.waitFor({timeout:5000}).catch(()=>{});
+    const z=p.locator('[data-weiter]:not([hidden]) a').first(); await z.waitFor({state:'attached', timeout:5000}).catch(()=>{});
     if(!await z.count()) return null;
-    await z.first().click(); await p.waitForURL(u=>u.pathname.startsWith('/app/'), {timeout:8000}).catch(()=>{});
+    await p.click('#kopf-konto'); await z.click(); await p.waitForURL(u=>u.pathname.startsWith('/app/'), {timeout:8000}).catch(()=>{});
     return pfad(p.url());
   }
   // 5) Party da: Startseite mit „Weiter“ → Party-Übersicht; Übersicht ohne „← Alle Abenteuer“, Planer-Zurück → Party

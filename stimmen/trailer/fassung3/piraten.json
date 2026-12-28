@@ -1,5 +1,5 @@
 {
- "hinweis": "Drehbuch Trailer piraten, sechs Tafeln wie beim Einhorn (UNICORN-491, UNICORN-418, HPM-2 A10; Felix 28.12.: „nicht einheitlich zB in punkto wegkarten“). Die Sätze „geschichte“, „ziel“, „geraet“ und „start“ kommen aus der Aufnahme vom Dezember 2026 (stimmen/trailer/piraten.mp3). Die Sätze „ort“ und „papier“ sind am 28.12.2026 neu aufgenommen, eine Fassung, gleicher Wortlaut wie beim Einhorn (Feld „aufnahme“, eleven_v4, 104 Punkte, Satzgrenzen mit silencedetect gemessen); an ihrer Stelle in „zeiten“ stehen noch die alten Sätze „Für euch Große“ und „Ihr entscheidet“, sie werden nicht mehr genutzt. Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Eine Fassung mit Druckmappe gibt es erst, wenn verkauft wird (UNICORN-416).",
+ "hinweis": "Drehbuch Trailer piraten, sechs Tafeln wie beim Einhorn (UNICORN-491, UNICORN-418, HPM-2 A10; Felix 28.12.: „nicht einheitlich zB in punkto wegkarten“). Die Sätze „geschichte“, „ziel“, „geraet“ und „start“ kommen aus der Aufnahme vom Dezember 2026 (stimmen/trailer/piraten.mp3). Die Sätze „ort“ und „papier“ sind am 28.12.2026 neu aufgenommen, eine Fassung, gleicher Wortlaut wie beim Einhorn (Feld „aufnahme“, eleven_v4, 104 Punkte, Satzgrenzen mit silencedetect gemessen); an ihrer Stelle in „zeiten“ stehen noch die alten Sätze „Für euch Große“ und „Ihr entscheidet“, sie werden nicht mehr genutzt. Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Eine Fassung mit Druckmappe gibt es erst, wenn verkauft wird (UNICORN-416). Der Satz „ziel“ ist am 28.12.2026 neu aufgenommen und sagt zuerst, was der Schatz ist (UNICORN-496, 64 Punkte); das vierte Bild unter „bilder“ ist der Schatz und steht groß auf Tafel 2.",
  "figur": "themen/piraten/figuren/kringel.webp",
  "bilder": [
   "flasche",
@@ -20,8 +20,9 @@
  },
  "texte": {
   "geschichte": "Die Schatzkarte ist zerschnippelt!",
-  "ziel": "Das Ziel: alle Kartenfetzen finden und den Schatz heben",
-  "geraet": "Kringel spricht und führt. Lesen müssen die Kinder nicht."
+  "ziel": "Kringels Goldtaler für alle",
+  "geraet": "Kringel spricht und führt. Lesen müssen die Kinder nicht.",
+  "weg": "Dafür sammeln die Kinder sieben Kartenfetzen"
  },
  "hauptknopf": "Route für eure Straße planen",
  "fassungen": {
@@ -41,7 +42,15 @@
   },
   {
    "id": "ziel",
-   "text": "Eure Kinder suchen die Kartenfetzen, finden heraus, wer geschnippelt hat, und heben den Schatz."
+   "text": "Der Schatz sind meine Goldtaler! Eure Kinder suchen die sieben Kartenfetzen. Dann wissen sie, wo er liegt.",
+   "aufnahme": {
+    "datei": "stimmen/trailer/fassung3/piraten-schatz.mp3",
+    "zeit": [
+     0.05,
+     6.75
+    ],
+    "regie": "[excited] Der Schatz sind meine Goldtaler! [cheerfully] Eure Kinder suchen die sieben Kartenfetzen. Dann wissen sie, wo er liegt."
+   }
   },
   {
    "id": "geraet",
@@ -102,7 +111,7 @@
    43.2
   ]
  ],
- "regie": "[cheerfully] Ahoi, ich bin Käpt’n Kringel! [confused] Ich habe vergessen, wo mein Schatz liegt. [dramatically] Und meine Schatzkarte ist zerschnippelt! [pause] [excited] Eure Kinder suchen die Kartenfetzen, finden heraus, wer geschnippelt hat, und heben den Schatz. [pause] [mysteriously] Das Tablet wird zum Fernrohr. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] [cheerfully] Probiert es aus, vorerst kostenlos und ohne Konto. [shouts] Leinen los!",
+ "regie": "[cheerfully] Ahoi, ich bin Käpt’n Kringel! [confused] Ich habe vergessen, wo mein Schatz liegt. [dramatically] Und meine Schatzkarte ist zerschnippelt! [pause] [excited] Der Schatz sind meine Goldtaler! [cheerfully] Eure Kinder suchen die sieben Kartenfetzen. Dann wissen sie, wo er liegt. [pause] [mysteriously] Das Tablet wird zum Fernrohr. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] [cheerfully] Probiert es aus, vorerst kostenlos und ohne Konto. [shouts] Leinen los!",
  "pausen": {
   "vor": 0.3,
   "nach": 0.35,

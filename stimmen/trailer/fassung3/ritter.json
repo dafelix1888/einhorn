@@ -1,11 +1,11 @@
 {
- "hinweis": "Drehbuch Trailer ritter, sechs Tafeln wie beim Einhorn (UNICORN-491, UNICORN-418, HPM-2 A10; Felix 28.12.: „nicht einheitlich zB in punkto wegkarten“). Die Sätze „geschichte“, „ziel“, „geraet“ und „start“ kommen aus der Aufnahme vom Dezember 2026 (stimmen/trailer/ritter.mp3). Die Sätze „ort“ und „papier“ sind am 28.12.2026 neu aufgenommen, eine Fassung, gleicher Wortlaut wie beim Einhorn (Feld „aufnahme“, eleven_v4, 247 Punkte, Satzgrenzen mit silencedetect gemessen); an ihrer Stelle in „zeiten“ stehen noch die alten Sätze „Für euch Große“ und „Ihr entscheidet“, sie werden nicht mehr genutzt. Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Eine Fassung mit Druckmappe gibt es erst, wenn verkauft wird (UNICORN-416).",
+ "hinweis": "Drehbuch Trailer ritter, sechs Tafeln wie beim Einhorn (UNICORN-491, UNICORN-418, HPM-2 A10; Felix 28.12.: „nicht einheitlich zB in punkto wegkarten“). Die Sätze „geschichte“, „ziel“, „geraet“ und „start“ kommen aus der Aufnahme vom Dezember 2026 (stimmen/trailer/ritter.mp3). Die Sätze „ort“ und „papier“ sind am 28.12.2026 neu aufgenommen, eine Fassung, gleicher Wortlaut wie beim Einhorn (Feld „aufnahme“, eleven_v4, 247 Punkte, Satzgrenzen mit silencedetect gemessen); an ihrer Stelle in „zeiten“ stehen noch die alten Sätze „Für euch Große“ und „Ihr entscheidet“, sie werden nicht mehr genutzt. Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Eine Fassung mit Druckmappe gibt es erst, wenn verkauft wird (UNICORN-416). Der Satz „ziel“ ist am 28.12.2026 neu aufgenommen und sagt zuerst, was der Schatz ist (UNICORN-496, 169 Punkte); das vierte Bild unter „bilder“ ist der Schatz und steht groß auf Tafel 2.",
  "figur": "themen/ritter/figuren/dodo.webp",
  "bilder": [
   "graben",
   "kruemel",
   "kessel",
-  "feuer"
+  "schatz"
  ],
  "stimme": {
   "datei": "stimmen/trailer/ritter.mp3",
@@ -20,8 +20,9 @@
  },
  "texte": {
   "geschichte": "Dodo kann kein Feuer mehr spucken!",
-  "ziel": "Das Ziel: Mutproben bestehen und den Feuer-Trank brauen",
-  "geraet": "Dodo spricht und führt. Lesen müssen die Kinder nicht."
+  "ziel": "Dodos Goldtaler für alle",
+  "geraet": "Dodo spricht und führt. Lesen müssen die Kinder nicht.",
+  "weg": "Dafür sammeln die Kinder sechs Zutaten"
  },
  "hauptknopf": "Route für eure Straße planen",
  "fassungen": {
@@ -41,7 +42,15 @@
   },
   {
    "id": "ziel",
-   "text": "Eure Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für meinen Feuer-Trank und finden heraus, was mir wirklich fehlt."
+   "text": "Der Schatz sind meine Goldtaler! Eure Kinder brauen den Feuer-Trank. Brennt mein Feuer wieder, zeigt es ihnen das Versteck.",
+   "aufnahme": {
+    "datei": "stimmen/trailer/fassung3/ritter-schatz.mp3",
+    "zeit": [
+     0.05,
+     7.7
+    ],
+    "regie": "[excited] Der Schatz sind meine Goldtaler! [warmly] Eure Kinder brauen den Feuer-Trank. Brennt mein Feuer wieder, zeigt es ihnen das Versteck."
+   }
   },
   {
    "id": "geraet",
@@ -102,7 +111,7 @@
    43.36
   ]
  ],
- "regie": "[cheerfully] Hallo, ich bin Dodo, der Drache! [sadly] Ich kann kein Feuer mehr spucken. [sighs] Es kommt nur noch: Pfff. [pause] [excited] Eure Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für meinen Feuer-Trank und finden heraus, was mir wirklich fehlt. [pause] [mysteriously] Das Tablet wird zum Zauberbuch. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] [cheerfully] Probiert es aus, vorerst kostenlos und ohne Konto. [shouts] Auf zur Burg!",
+ "regie": "[cheerfully] Hallo, ich bin Dodo, der Drache! [sadly] Ich kann kein Feuer mehr spucken. [sighs] Es kommt nur noch: Pfff. [pause] [excited] Der Schatz sind meine Goldtaler! [warmly] Eure Kinder brauen den Feuer-Trank. Brennt mein Feuer wieder, zeigt es ihnen das Versteck. [pause] [mysteriously] Das Tablet wird zum Zauberbuch. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] [cheerfully] Probiert es aus, vorerst kostenlos und ohne Konto. [shouts] Auf zur Burg!",
  "pausen": {
   "vor": 0.2,
   "nach": 0.3,

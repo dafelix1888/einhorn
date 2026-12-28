@@ -173,7 +173,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
   const wiederkommen=async()=>{
     const p=await geraet({'sj.plan.piraten':Object.assign(PLAN('piraten'), {mitKarte:1, weg:'schnell'})});
     const lage=async()=>{ await p.goto(B); await p.waitForSelector('.handy .auch .klein-karte'); const a=await p.evaluate(()=>{ const k=document.querySelector('.handy .auch .klein-karte a.knopf'); return {k:k.textContent, h:k.getAttribute('href'), vorn:document.querySelector('.handy .auch').compareDocumentPosition(document.querySelector('.handy .sn-wer'))===4}; });
-      await p.goto(W); await p.waitForSelector('[data-weiter]:not([hidden])'); a.s=await p.innerText('[data-weiter] span'); a.sh=await p.getAttribute('[data-weiter] a','href');
+      await p.goto(W); await p.waitForSelector('[data-weiter]:not([hidden])', {state:'attached'}); a.s=await p.textContent('[data-weiter] p span'); a.sh=await p.getAttribute('[data-weiter] a','href');
       await p.goto(W+'piraten/'); a.l=await p.innerText('[data-hauptknopf]'); return a; };
     let a=await lage();
     ok(/Ausdrucken/.test(a.k) && a.h==='papier.html?thema=piraten&schnell=1&ort=draussen' && a.vorn && /als Nächstes: Ausdrucken/.test(a.s) && a.sh==='/app/'+a.h && a.l==='Weiter: Ausdrucken', 'Mit Route: Übersicht, Startseite und Landingpage führen zum Ausdrucken ('+[a.k,a.s,a.l].join(' | ')+')');
@@ -190,6 +190,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
     const DL=require('../app/druck-link.js'), pl=Object.assign(PLAN('ritter'), {route:Array.from({length:60},(_,i)=>[53.55+i*.00006, 9.95+(i%5)*.00001]), luft:false}); pl.stationen.forEach((s,i)=>{ s.nachMeter=i*67.4; });
     const url=DL.adresse(pl,'ritter',B+'papier.html'), zu=DL.lesen(new URL(url).hash,'ritter');
     ok(zu && zu.stationen.length===7 && zu.stationen.every((s,i)=>Math.abs(s.lat-pl.stationen[i].lat)<1e-5 && s.name===pl.stationen[i].name && s.nachMeter===Math.round(i*67.4)) && zu.route.length===60 && zu.route.every((q,i)=>Math.abs(q[0]-pl.route[i][0])<1.1e-5 && Math.abs(q[1]-pl.route[i][1])<1.1e-5), 'Link: Stationen, Namen und Weg kommen genau an');
+    ok([[8,8],[30,30],[99,undefined],[undefined,undefined]].every(([k,soll])=>DL.lesen(new URL(DL.adresse(Object.assign({}, pl, {kinder:k}),'ritter',B+'papier.html')).hash,'ritter').kinder===soll), 'Link: Die Kinderzahl kommt mit, damit es am Rechner gleich viele Urkunden sind, höchstens 30 (UNICORN-496)');
     ok(url.length<1500 && !/Musterweg/.test(JSON.stringify(zu)) && !/Musterweg/.test(decodeURIComponent(url)), 'Link: kurz ('+url.length+' Zeichen), ohne Adresse');
     ok(['','#route=','#route=..','#route=AAAA.!.x.y','#route=__.A.A.e30','#route='+DL.packen([[99,200],[98,200]])+'...e30','#route='+DL.packen([[53.5,9.9]])+'...e30'].every(x=>DL.lesen(x,'ritter')===null), 'Link: kaputte oder fremde Angaben ergeben keine Route');
     // Handy: Karte zuerst, Link teilen; ohne „Teilen“ wird kopiert

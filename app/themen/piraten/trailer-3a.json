@@ -2,16 +2,16 @@
  "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
  "thema": "piraten",
  "fassung": "a",
- "sekunden": 41.46,
+ "sekunden": 42.94,
  "tafelSekunden": [
   8.3,
-  5.87,
+  7.35,
   7.67,
   7.8,
   4.3,
   7.52
  ],
- "kb": 2372,
+ "kb": 2438,
  "tafeln": [
   {
    "nr": 1,
@@ -31,14 +31,17 @@
    "nr": 2,
    "art": "ziel",
    "name": "Ziel",
-   "sagt": "Eure Kinder suchen die Kartenfetzen, finden heraus, wer geschnippelt hat, und heben den Schatz.",
+   "sagt": "Der Schatz sind meine Goldtaler! Eure Kinder suchen die sieben Kartenfetzen. Dann wissen sie, wo er liegt.",
    "zeiten": [
     [
-     8.69,
-     13.91
+     0.05,
+     6.75,
+     "stimmen/trailer/fassung3/piraten-schatz.mp3"
     ]
    ],
-   "text": "Das Ziel: alle Kartenfetzen finden und den Schatz heben",
+   "kopf": "Das ist der Schatz",
+   "text": "Kringels Goldtaler für alle",
+   "klein": "Dafür sammeln die Kinder sieben Kartenfetzen",
    "chips": [
     "7 Stationen"
    ]
