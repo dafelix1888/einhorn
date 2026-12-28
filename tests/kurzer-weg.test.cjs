@@ -53,7 +53,7 @@ const iso=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv', {timeZone:'Eu
     // 2. „Drinnen“: gleich zur Party, eine geplante Route bleibt liegen
     await p.goto(B+'planer.html?thema='+th); await p.click('[data-spielart="drinnen"]'); await p.waitForURL('**/party.html**', {timeout:8000}).catch(()=>{});
     ok(/party\.html/.test(p.url()), th+': „Drinnen“ geht mit einem Tipp zur Party'); await p.context().close();
-    p=await geraet({['sj.plan.'+th]:PLAN(th)}); await p.goto(B+'planer.html?thema='+th); await p.waitForTimeout(500); await p.evaluate(()=>{ document.getElementById('spielart-aendern').click(); document.querySelector('[data-spielart="drinnen"]').click(); }); await p.waitForURL('**/party.html**', {timeout:8000}).catch(()=>{});
+    p=await geraet({['sj.plan.'+th]:PLAN(th)}); await p.goto(B+'planer.html?thema='+th); await p.waitForTimeout(500); await p.evaluate(()=>{ document.querySelector('[data-spielart="drinnen"]').click(); }); await p.waitForURL('**/party.html**', {timeout:8000}).catch(()=>{});
     ok(await p.evaluate(t=>{ const x=JSON.parse(localStorage.getItem('sj.plan.'+t)); return x.variante==='c' && x.stationen.length===7; }, th), th+': „Drinnen“ behält die geplante Route für draußen'); await p.context().close();
     // 3. Schritt „Tablet startklar machen“: nichts doppelt, Häkchen für die Mail nur mit gesicherter Party und nie vorausgewählt
     p=await geraet({['sj.party.'+th]:PARTY(th), ['sj.plan.'+th]:PLAN(th)}); await p.goto(B+'party.html?thema='+th+'#s-geraet'); await p.waitForSelector('.schritt-kopf');
@@ -68,10 +68,10 @@ const iso=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv', {timeZone:'Eu
 
   // 4. Adressvorschläge aus dem Ersatz-Verzeichnis (ohne Koordinaten): Tipp sucht die Adresse und plant; ganz ohne Dienst steht ein Hinweis da
   { const p=await geraet(null, {quelle:'openplz', features:[{geometry:null, properties:{street:'Hafenstraße', housenumber:'12', postcode:'20359', city:'Hamburg'}}]});
-    await p.goto(B+'planer.html?thema=piraten'); await p.click('[data-spielart="draussen"]'); await p.fill('#adresse','Hafenstr 12, Hamb'); await p.waitForSelector('#vorschlaege li[data-i="0"]');
+    await p.goto(B+'planer.html?thema=piraten'); await p.waitForSelector('#adresse', {state:'visible'}); await p.fill('#adresse','Hafenstr 12, Hamb'); await p.waitForSelector('#vorschlaege li[data-i="0"]');
     ok(/Hafenstraße 12/.test(await p.innerText('#vorschlaege')) && /OpenPLZ/.test(await p.innerText('#vorschlaege .quelle')), 'Vorschläge aus dem Verzeichnis, Quelle genannt'); await p.click('#vorschlaege li[data-i="0"]'); await p.waitForTimeout(700);
     ok(p.gefragt.some(x=>/^\/adresse\?.*Hafenstra/.test(x)) && p.gefragt.some(x=>/^\/overpass/.test(x)), 'Ein Tipp sucht die Adresse und plant gleich ('+p.gefragt.filter(x=>x[0]==='/').join(' ').slice(0,120)+')'); ok(!p.fehler.length, 'Planer: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
-    const q=await geraet(); await q.goto(B+'planer.html?thema=piraten'); await q.click('[data-spielart="draussen"]'); await q.fill('#adresse','Hafenstr 12, Hamb'); await q.waitForFunction(()=>/Vorschläge gehen gerade nicht/.test(document.getElementById('start-info').textContent), null, {timeout:9000}).catch(()=>{});
+    const q=await geraet(); await q.goto(B+'planer.html?thema=piraten'); await q.waitForSelector('#adresse', {state:'visible'}); await q.fill('#adresse','Hafenstr 12, Hamb'); await q.waitForFunction(()=>/Vorschläge gehen gerade nicht/.test(document.getElementById('start-info').textContent), null, {timeout:9000}).catch(()=>{});
     ok(/Route planen/.test(await q.innerText('#start-info')), 'Kein Dienst da: Hinweis, was ihr stattdessen tut'); await q.context().close(); }
   await b.close(); console.log(fehler?fehler+' Fehler':'Alles grün'); process.exit(fehler?1:0);
 })();

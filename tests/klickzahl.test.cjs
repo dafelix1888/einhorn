@@ -52,12 +52,13 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
     try{
       await p.goto(W); await tipp('.haus[data-thema="'+th+'"] a.ganz','Haus'); await p.waitForURL('**/'+th+'/**');
       await tipp('a.cta[href*="planer"]','Route planen'); await p.waitForURL('**/planer.html**');
-      await tipp('[data-spielart="draussen"]','Draußen');
-      ok(await p.evaluate(()=>{ const r=document.getElementById('adresse').getBoundingClientRect(); return document.activeElement.id==='adresse' && r.bottom<innerHeight/2; }), th+': Nach „Draußen“ steht das Adressfeld oben und ist bereit');
+      ok(await p.evaluate(()=>{ const r=document.getElementById('adresse').getBoundingClientRect(); return r.height>0 && r.bottom<innerHeight; }), th+': Das Adressfeld steht gleich da, „Draußen“ ist vorgewählt (UNICORN-478)');
       await p.fill('#adresse','Musterweg 1'); await tipp('#vorschlaege li[data-i="0"]','Adresse');
       await p.locator('#speichern').waitFor({state:'visible', timeout:20000});
       ok(await p.evaluate(()=>{ const k=document.getElementById('karte').getBoundingClientRect(), t=document.getElementById('zieh-tipp').getBoundingClientRect(); return !(t.width && t.top<document.getElementById('sheet').getBoundingClientRect().top && t.bottom>k.top); }), th+': Ein Tipp auf die Adresse plant die Route, kein Hinweis liegt über der Karte');
-      await tipp('#speichern','Route übernehmen'); await p.waitForURL('**/party.html**'); await p.waitForSelector('#name');
+      await tipp('#speichern','Route übernehmen'); await p.waitForURL('**/papier.html**');
+      ok(await p.locator('#pr-karte > svg').waitFor({timeout:15000}).then(()=>true, ()=>false), th+': Nach dem Planer seht ihr zuerst eure Route als Karte');
+      await tipp('#pr-weiter','Weiter: Party anlegen'); await p.waitForURL('**/party.html**'); await p.waitForSelector('#name');
       await p.fill('#name','Emma'); await p.fill('#alter','6'); await p.fill('#datum', iso(0)); await p.evaluate(()=>{ const s=document.getElementById('start'); s.value='23:30'; s.dispatchEvent(new Event('input',{bubbles:true})); });
       await tipp('#weiter','Plan erstellen');
       const start=T.spiel && T.spiel.geraet || 'Spiegel';
@@ -86,7 +87,7 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
   { const p=await geraet({'sj.plan.piraten':PLAN('piraten'), 'sj.party.piraten':PARTY('piraten',5)}); await p.goto(B+'party.html?thema=piraten'); await p.waitForSelector('.held');
     ok(!await p.locator('#heute').count() && await p.locator('.station.dran').count()===1, 'Vor dem Partytag: keine Heute-Karte, „Als Nächstes“ wie bisher');
     await p.evaluate(()=>{ const x=JSON.parse(localStorage.getItem('sj.party.piraten')); x.datum=new Date().toLocaleDateString('sv'); x.material='papier'; localStorage.setItem('sj.party.piraten', JSON.stringify(x)); });
-    await p.reload(); await p.waitForSelector('#heute'); ok(/Blätter öffnen/.test(await p.innerText('#heute-start')) && /papier\.html/.test(await p.getAttribute('#heute-start','href')), 'Partytag „Auf Papier“: „Blätter öffnen“ statt Gerät');
+    await p.reload(); await p.waitForSelector('#heute'); ok(/Tour starten/.test(await p.innerText('#heute-start')) && /vorlesen\.html/.test(await p.getAttribute('#heute-start','href')), 'Partytag „Auf Papier“: „Tour starten“ öffnet das Vorlesen statt das Gerät');
     await p.evaluate(()=>{ localStorage.removeItem('sj.plan.piraten'); }); await p.reload(); await p.waitForSelector('.held'); ok(!await p.locator('#heute').count(), 'Partytag draußen ohne Route: erst die Route, kein „starten“');
     await p.context().close(); }
 

@@ -1,11 +1,11 @@
-// Fast Lane (UNICORN-457, Felix, 27. Dezember): Route planen und Karten ausdrucken, ohne Party, in jeder Schatzsuche gleich.
-// Zählt die Tipps vom Einstieg `planer.html?thema=<x>&ziel=karten` bis zum Druckfenster (höchstens 3, mit dem Knopf der
-// Landingpage 4) und prüft die Bausteine: Knöpfe im Planer ohne Scrollen zu sehen, Druckseite beginnt mit dem Blatt,
-// Druck-Knopf steht fest unten, Rückweg von der Druckseite über den Planer, Messpunkte, kein Zwang zur Party.
+// Schnellstart (Fast Lane: UNICORN-457, UNICORN-478, Felix, 27. Dezember), in jeder Schatzsuche gleich:
+//   1. Route planen (planer.html?ziel=karten)  2. Ausdrucken (papier.html?schnell=1)  3. Tour starten (vorlesen.html). Ohne Party, ohne Tablet.
+// Zählt die Tipps vom Einstieg bis Station 1 (höchstens 5: Adresse, „Weiter: ausdrucken“, „Alles drucken“, „Weiter: Tour starten“, „Los: Station 1“).
+// Dazu der gewohnte Weg: Nach „Route übernehmen“ seht ihr zuerst eure Route als Karte, erst danach kommt die Party.
 // Karte und Kacheln sind nachgestellt wie in tests/klickzahl.test.cjs (erfundene Nachbarschaft, keine echten Adressen).
 const fs=require('fs'), path=require('path');
 const { chromium }=require('playwright');
-const W=''+(process.env.BASIS||'http://localhost:8765')+'/', B=W+'app/', HOECHSTENS=3;
+const W=''+(process.env.BASIS||'http://localhost:8765')+'/', B=W+'app/', HOECHSTENS=5;
 const R=path.join(__dirname,'..'), jl=f=>JSON.parse(fs.readFileSync(path.join(R,f),'utf8'));
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 
@@ -45,102 +45,104 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
   const themen=jl('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar' && t.tour && t.druckkarte).map(t=>t.id), zahlen={};
   ok(['einhorn','piraten','dino','ritter'].every(t=>themen.includes(t)), 'Geprüft werden alle Schatzsuchen mit Karte: '+themen.join(', '));
 
-  // Die fünf Teile laufen gleichzeitig (jeder in seinem eigenen Browser-Kontext), damit die Test-Reihe kurz bleibt.
-  // 1. Der kurze Weg: Einstieg mit ?ziel=karten → Adresse → „Karten ausdrucken“ → Druckfenster. Ohne Party, ohne Konto.
-  const kurzerWeg=()=>Promise.all(themen.map(async th=>{
+  // Die Teile laufen gleichzeitig (jeder in seinem eigenen Browser-Kontext), damit die Test-Reihe kurz bleibt.
+  // 1. Schnellstart: Einstieg → Adresse → Weiter: ausdrucken → Alles drucken → Weiter: Tour starten → Los: Station 1
+  const schnellstart=()=>Promise.all(themen.map(async th=>{
     const p=await geraet(), kn=jl('app/themen/index.json').themen.find(t=>t.id===th).druckkarte; let n=0; const weg=[];
     const tipp=async(sel,was)=>{ const l=p.locator(sel).first(); await l.waitFor({state:'visible', timeout:25000}); await l.click(); n++; weg.push(was); await p.waitForTimeout(100); };
+    const leiste=()=>p.evaluate(()=>[...document.querySelectorAll('.schnell li')].map(l=>l.innerText.trim()+(l.className==='dran'?'*':'')).join(' | '));
     try{
-      await p.goto(B+'planer.html?thema='+th+'&ziel=karten'); await p.waitForSelector('#ziel-satz', {state:'attached', timeout:20000}); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});   // der Satz kommt, wenn die Tour geladen und der Planer verdrahtet ist
-      const s0=await p.evaluate(()=>({karten:document.querySelectorAll('[data-spielart]').length, weg:document.getElementById('wegweiser').innerText, satz:(document.getElementById('ziel-satz')||{}).innerText||'', adr:document.getElementById('adresse').getBoundingClientRect().bottom<innerHeight}));
-      ok(s0.karten===0 && s0.adr, th+': Mit ?ziel=karten fragt der Planer nicht „Wo spielt ihr?“, das Adressfeld steht gleich da');
-      ok(/Schritt 1 von 2/.test(s0.weg) && s0.satz.includes(kn) && /Wegkarten/.test(s0.satz) && /Party braucht ihr dafür nicht/.test(s0.satz), th+': „Schritt 1 von 2“ und ein Satz, was aus der Route entsteht ('+s0.satz+')');
+      await p.goto(B+'planer.html?thema='+th+'&ziel=karten'); await p.waitForSelector('#ziel-satz', {state:'attached', timeout:20000}); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
+      const s0=await p.evaluate(()=>({karten:document.querySelectorAll('[data-spielart]').length, satz:document.getElementById('ziel-satz').innerText, adr:document.getElementById('adresse').getBoundingClientRect().bottom<innerHeight}));
+      ok(s0.karten===1 && s0.adr, th+': Das Adressfeld steht gleich da, ohne die Frage „Wo spielt ihr?“');
+      ok(await leiste()==='1. Route planen* | 2. Ausdrucken | 3. Tour starten' && /Ohne Tablet/.test(s0.satz), th+': Schritt 1 von 3, die drei Schritte stehen da ('+s0.satz+')');
       await p.fill('#adresse','Musterweg 1'); await tipp('#vorschlaege li[data-i="0"]','Adresse');
-      await p.locator('#schatzkarte').waitFor({state:'visible', timeout:25000});
-      const s1=await p.evaluate(()=>{ const k=document.getElementById('schatzkarte'), s=document.getElementById('speichern'); return {k:k.textContent, kKl:k.className, s:s.textContent, sKl:s.className, inLeiste:k.parentNode.classList.contains('haupt')}; });
-      ok(s1.k==='Karten ausdrucken' && s1.kKl==='knopf' && s1.inLeiste && s1.s==='Party anlegen' && s1.sKl==='textknopf', th+': Hauptknopf „Karten ausdrucken“, „Party anlegen“ als Textknopf darüber (C5)');
-      ok(await imBild(p,'#schatzkarte') && await imBild(p,'#speichern') && await imBild(p,'#anders'), th+': Alle drei Knöpfe sind bei 390 × 664 ohne Scrollen zu sehen');
-      await tipp('#schatzkarte','Karten ausdrucken'); await p.waitForURL('**/papier.html**'); await blaetterDa(p); await p.waitForTimeout(300);
-      ok(/teil=karte/.test(p.url()) && /ort=draussen/.test(p.url()) && !/art=wege/.test(p.url()), th+': Ziel ist die Seite der Karte ('+p.url().replace(B,'')+')');
-      const s2=await p.evaluate(()=>{ const bl=document.querySelector('#vorschau .pp-blatt').getBoundingClientRect(), le=document.getElementById('pp-leiste').getBoundingClientRect(), e=document.getElementById('pp-einst');
-        return {h1:document.getElementById('pp-titel').innerText, weg:document.getElementById('pp-wegweiser').innerText, blattOben:Math.round(bl.top), leisteOben:Math.round(le.top), zu:!e.open && !e.classList.contains('immer'), kurz:document.getElementById('pp-einst-kurz').innerText,
-          reiter:[...document.querySelectorAll('#pp-art-wahl [data-art]')].map(k=>k.innerText+(k.getAttribute('aria-pressed')==='true'?'*':'')), knopf:document.getElementById('pp-alles').innerText, auch:!document.getElementById('pp-auch').hidden, frei:document.documentElement.scrollWidth<=innerWidth}; });
-      ok(s2.h1===(kn==='Stadtplan'?'Euer ':'Eure ')+kn && /Schritt 2 von 2/.test(s2.weg) && s2.reiter.join('|')===kn+'*|Wegkarten', th+': Druckseite „'+s2.h1+'“, „Schritt 2 von 2“, Reiter '+s2.reiter.join(' | '));
-      ok(s2.zu && /^A3 · mit Straßennamen · in Farbe$/.test(s2.kurz), th+': Einstellungen als eine Zeile („'+s2.kurz+'“)');
-      ok(s2.blattOben<s2.leisteOben && s2.frei, th+': Das Blatt beginnt auf dem ersten Bildschirm (oben bei '+s2.blattOben+' px, Leiste ab '+s2.leisteOben+' px), nichts ragt heraus');
-      ok(await imBild(p,'#pp-alles') && await imBild(p,'#pp-pdf') && s2.knopf===kn+' drucken', th+': „'+s2.knopf+'“ und „Als PDF sichern“ stehen fest unten im Bild');
-      ok(s2.auch, th+': Unter dem Blatt steht das Angebot „Party anlegen“, kein Zwang');
-      await tipp('#pp-alles', kn+' drucken');
-      ok(await p.evaluate(()=>window.__druck)===1, th+': Der dritte Tipp öffnet das Druckfenster');
-      // Wegkarten: ein Tipp auf den Reiter, sechs Karten, eigener Druck-Knopf (am Muster und einmal mit anderem Kartennamen)
-      if(th==='einhorn' || th==='piraten'){
-      await p.click('#pp-art-wahl [data-art="wege"]'); await p.waitForFunction(()=>document.querySelectorAll('#vorschau .sk-karte').length===6, null, {timeout:15000}).catch(()=>{});
-      ok(await p.locator('#vorschau .sk-karte').count()===6 && await p.locator('#pp-alles').innerText()==='Wegkarten drucken' && await imBild(p,'#pp-alles'), th+': Reiter „Wegkarten“: sechs Karten, „Wegkarten drucken“ steht unten');
-      await p.click('#pp-einst > summary'); ok(await p.locator('[data-wegmass="a4"]').isVisible() && await p.locator('[data-druck="sw"]').isVisible(), th+': „ändern“ klappt Größe und Druckart auf');
-      }
+      await p.locator('#speichern').waitFor({state:'visible', timeout:25000});
+      ok(await p.locator('#speichern').textContent()==='Weiter: ausdrucken' && await imBild(p,'#speichern') && await imBild(p,'#anders') && !(await p.$('#schatzkarte')), th+': ein Ausgang, „Weiter: ausdrucken“, bei 390 × 664 ohne Scrollen zu sehen');
+      await tipp('#speichern','Weiter: ausdrucken'); await p.waitForURL('**/papier.html**'); await blaetterDa(p); await p.waitForTimeout(300);
+      const s2=await p.evaluate(()=>{ const t={}; document.querySelectorAll('#vorschau .pp-blatt').forEach(b=>{ t[b.dataset.teil]=(t[b.dataset.teil]||0)+1; }); const e=document.getElementById('pp-einst');
+        return {t, h1:document.getElementById('pp-titel').innerText, kurz:document.getElementById('pp-kurz').innerText, zu:!e.open, einst:document.getElementById('pp-einst-kurz').innerText, auch:!document.getElementById('pp-auch').hidden, frei:document.documentElement.scrollWidth<=innerWidth, n:document.querySelectorAll('#vorschau .pp-blatt').length}; });
+      ok(/schnell=1/.test(p.url()) && s2.h1==='Alles ausdrucken' && await leiste()==='1. Route planen | 2. Ausdrucken* | 3. Tour starten', th+': Schritt 2 von 3, „Alles ausdrucken“');
+      ok(s2.t.schatzkarte===1 && s2.t.wege===3 && s2.t.stationen===8 && s2.t.erwachsene===1 && s2.t.urkunden>=1 && s2.kurz.includes(s2.n+' Blätter') && s2.kurz.includes(kn), th+': alles auf einmal: Karte, Wegkarten, Stationskarten, Urkunden ('+s2.n+' Blätter)');
+      ok(s2.zu && s2.einst==='Draußen · in Farbe' && s2.auch && s2.frei, th+': Einstellungen in einer Zeile, Party nur als Angebot, nichts ragt heraus');
+      ok(await imBild(p,'#pp-alles') && await imBild(p,'#pp-los') && await p.evaluate(()=>document.getElementById('pp-los').className)==='textknopf', th+': „Alles drucken“ ist der Hauptknopf, „Tour starten“ steht daneben');
+      await tipp('#pp-alles','Alles drucken');
+      const s3=await p.evaluate(()=>({druck:window.__druck, los:document.getElementById('pp-los').className, text:document.getElementById('pp-los').textContent, noch:document.getElementById('pp-alles').className}));
+      ok(s3.druck===1 && s3.los==='knopf' && s3.text==='Weiter: Tour starten' && s3.noch==='textknopf' && await imBild(p,'#pp-los'), th+': Nach dem Drucken ist „Weiter: Tour starten“ der Hauptknopf');
+      await tipp('#pp-los','Weiter: Tour starten'); await p.waitForURL('**/vorlesen.html**'); await p.locator('#vl-weiter').waitFor({state:'visible', timeout:15000});
+      ok(await p.locator('h1').innerText()==='Tour starten' && await leiste()==='1. Route planen | 2. Ausdrucken | 3. Tour starten*' && await p.locator('.vl-vorher li').count()===3, th+': Schritt 3 von 3, „Tour starten“ mit drei Handgriffen vorab');
+      await tipp('#vl-weiter','Los: Station 1');
+      ok(await p.locator('#vl-station .pp-vorlesen').count()>0 && await p.locator('#vl-weiter').innerText()==='Weiter: Station 2', th+': Station 1 steht zum Vorlesen da');
     }catch(e){ ok(false, th+': Weg bricht ab nach „'+weg[weg.length-1]+'“: '+String(e.message).split('\n')[0]); }
     zahlen[th]=n; const l=await ev(p), namen=l.map(x=>x[0]);
-    ok(n<=HOECHSTENS, th+': '+n+' Tipps vom Planer bis zum Druckfenster ('+weg.join(' → ')+'), mit dem Knopf der Landingpage '+(n+1));
-    ok(namen.filter(x=>x==='route_planned').length===1 && namen.filter(x=>x==='druck_geoeffnet').length===1, th+': route_planned und druck_geoeffnet je einmal ('+[...new Set(namen)].join(', ')+')');
-    const g=l.filter(x=>x[0]==='druck_gedruckt')[0]; ok(g && g[1].vorlage==='karte' && g[1].thema===th && !('name' in g[1]), th+': druck_gedruckt mit vorlage „karte“ und thema, ohne Namen');
+    ok(n<=HOECHSTENS, th+': '+n+' Tipps bis Station 1 ('+weg.join(' → ')+')');
+    ok(['route_planned','druck_geoeffnet','druck_gedruckt','papier_tour_gestartet'].every(x=>namen.filter(y=>y===x).length===1), th+': Messpunkte je einmal ('+[...new Set(namen)].join(', ')+')');
     ok(await p.evaluate(t=>!localStorage.getItem('sj.party.'+t) && !!localStorage.getItem('sj.plan.'+t), th), th+': Die Route ist gespeichert, eine Party gibt es nicht');
     ok(p.fehler.length===0, th+': keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   })).then(()=>ok(new Set(Object.values(zahlen)).size===1, 'In allen Schatzsuchen gleich viele Tipps ('+JSON.stringify(zahlen)+')'));
 
-  // 2. Der gewohnte Planer (ohne ?ziel): „Route übernehmen“ bleibt der Hauptknopf, „Karten ausdrucken“ steht sichtbar darüber
+  // 2. Der gewohnte Weg: Nach dem Planer zuerst die Route als Karte, dann erst die Party
   const gewohnt=async()=>{
     const p=await geraet({'sj.plan.piraten':PLAN('piraten')});
-    await p.goto(B+'planer.html?thema=piraten'); await p.locator('#schatzkarte').waitFor({state:'visible', timeout:20000});
-    const s=await p.evaluate(()=>{ const k=document.getElementById('schatzkarte'), sp=document.getElementById('speichern'); return {k:k.textContent, kKl:k.className, s:sp.textContent, sKl:sp.className, ueber:k.getBoundingClientRect().bottom<=sp.getBoundingClientRect().top+1, weg:document.getElementById('wegweiser').innerText}; });
-    ok(s.k==='Karten ausdrucken' && s.kKl==='textknopf' && s.s==='Route übernehmen' && s.sKl==='knopf' && s.ueber, 'Planer ohne ?ziel: „Route übernehmen“ gefüllt, „Karten ausdrucken“ als Textknopf darüber');
-    ok(await imBild(p,'#schatzkarte') && await imBild(p,'#speichern'), 'Planer ohne ?ziel: beide ohne Scrollen zu sehen (vorher lag der Weg zur Karte unter dem Rand)');
+    await p.goto(B+'planer.html?thema=piraten'); await p.locator('#speichern').waitFor({state:'visible', timeout:20000});
+    ok(await p.locator('#speichern').textContent()==='Route übernehmen' && await imBild(p,'#speichern') && !(await p.$('#schatzkarte')), 'Planer: ein Ausgang, „Route übernehmen“');
     await p.click('#mehr > summary'); await p.waitForTimeout(350);
     ok(await imBild(p,'#speichern') && await p.locator('#liste li').first().isVisible().catch(()=>false), 'Planer: „Alle Stationen“ aufgeklappt, die Knöpfe bleiben stehen');
-    await p.click('#schatzkarte'); await p.waitForURL('**/papier.html**'); await blaetterDa(p);
-    await p.goBack(); await p.locator('#speichern').waitFor({state:'visible', timeout:20000}); await p.click('#speichern'); await p.waitForURL('**/party.html**');
-    const n=(await ev(p)).filter(x=>x[0]==='route_planned').length; ok(n>=1 && n<=2, 'Erst Karten, dann „Route übernehmen“: route_planned kommt an ('+n+' Mal), der Weg führt in die Party');
-    ok(p.fehler.length===0, 'Planer ohne ?ziel: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
+    await p.click('#speichern'); await p.waitForURL('**/papier.html?**teil=route**'); await p.waitForFunction(()=>document.querySelectorAll('#pr-wege li').length===6, null, {timeout:15000});
+    const s=await p.evaluate(()=>({h1:document.getElementById('pp-titel').innerText, weg:document.getElementById('pp-wegweiser').innerText, karte:document.querySelectorAll('#pr-karte > svg').length, oben:document.querySelector('#pr-karte svg').getBoundingClientRect().top<innerHeight/2,
+      h2:document.getElementById('pr-h-wege').innerText, da:document.getElementById('pp-da').hidden, los:document.getElementById('pr-los').getAttribute('href'), frei:document.documentElement.scrollWidth<=innerWidth}));
+    ok(s.h1==='So sieht eure Route aus' && s.karte===1 && s.oben && s.da, 'Danach steht sofort eure Route als Karte da, ohne Druck-Einstellungen');
+    ok(/Schritt 2 von 9 · Karten/.test(s.weg) && s.h2==='Von Station zu Station' && s.frei, 'Schritt 2 heißt „Karten“, darunter die sechs Wegkarten „Von Station zu Station“');
+    ok(/schnell=1/.test(s.los) && await p.locator('#pr-weiter').innerText()==='Weiter: Party anlegen' && await imBild(p,'#pr-weiter'), '„Weiter: Party anlegen“ fest unten, der Schnellstart als Angebot');
+    await p.click('#pr-weiter'); await p.waitForURL('**/party.html**');
+    ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.piraten')).kartenDa)===1, 'Der Schritt „Karten“ ist damit erledigt');
+    const n=(await ev(p)).filter(x=>x[0]==='route_planned').length; ok(n===1, '„Route übernehmen“ meldet route_planned');
+    ok(p.fehler.length===0, 'Gewohnter Weg: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
 
-  // 3. Rückweg: Wegkarten ohne Route → „Route planen“ → Route → wieder Wegkarten (vorher: Party-Formular)
+  // 3. Rückweg: Wegkarten ohne Route → „Route planen“ → Route → wieder Wegkarten
   const rueckweg=async()=>{
     const p=await geraet();
     await p.goto(B+'papier.html?thema=ritter&teil=karte&art=wege&ort=draussen'); await p.waitForSelector('#pp-planen:not([hidden])', {timeout:15000});
     ok(/ziel=wege/.test(await p.getAttribute('#pp-planen','href')) && !(await p.locator('#pp-leiste').isVisible()), 'Wegkarten ohne Route: „Route planen“ merkt sich das Ziel, keine leere Leiste');
-    await p.click('#pp-planen'); await p.waitForURL('**/planer.html**'); await p.waitForSelector('#ziel-satz', {state:'attached', timeout:20000}); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
-    await p.fill('#adresse','Musterweg 1'); await p.click('#vorschlaege li[data-i="0"]'); await p.locator('#schatzkarte').waitFor({state:'visible', timeout:25000});
-    await p.click('#schatzkarte'); await p.waitForURL('**/papier.html**'); await p.waitForFunction(()=>document.querySelectorAll('#vorschau .sk-karte').length===6, null, {timeout:15000}).catch(()=>{});
+    await p.click('#pp-planen'); await p.waitForURL('**/planer.html**'); await p.waitForSelector('#adresse', {state:'visible', timeout:15000}); await p.waitForTimeout(400);
+    await p.fill('#adresse','Musterweg 1'); await p.click('#vorschlaege li[data-i="0"]'); await p.locator('#speichern').waitFor({state:'visible', timeout:25000});
+    ok(await p.locator('#speichern').textContent()==='Zu den Wegkarten', 'Der Knopf sagt, wohin es geht: „Zu den Wegkarten“');
+    await p.click('#speichern'); await p.waitForURL('**/papier.html**'); await p.waitForFunction(()=>document.querySelectorAll('#vorschau .sk-karte').length===6, null, {timeout:15000}).catch(()=>{});
     ok(/art=wege/.test(p.url()) && await p.locator('#vorschau .sk-karte').count()===6 && await p.locator('#pp-titel').innerText()==='Eure Wegkarten', 'Nach der Route wieder bei den Wegkarten, sechs Karten sind da');
+    ok(await p.evaluate(()=>{ const bl=document.querySelector('#vorschau .pp-blatt').getBoundingClientRect(), le=document.getElementById('pp-leiste').getBoundingClientRect(); return bl.top<le.top; }) && await imBild(p,'#pp-alles') && await imBild(p,'#pp-pdf'), 'Druckseite der Wegkarten: Das Blatt beginnt auf dem ersten Bildschirm, die Knöpfe stehen fest unten');
     ok(p.fehler.length===0, 'Rückweg: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
 
-  // 4. „Schatzsuche auf Papier“ ohne Route: „Route planen“ führt nach der Route zurück zu den Blättern; die Fragen liegen dort offen wie bisher
-  const aufPapier=async()=>{
+  // 4. Drinnen: Der Schnellstart geht auch ohne Route, „Tour starten“ merkt sich die Stelle
+  const drinnen=async()=>{
     const p=await geraet();
-    await p.goto(B+'papier.html?thema=einhorn'); await blaetterDa(p);
-    const s=await p.evaluate(()=>({ziel:document.getElementById('pp-planen').getAttribute('href'), offen:document.getElementById('pp-einst').open, ort:document.querySelector('[data-ort="c"]').offsetParent!==null, einseitig:/Bitte einseitig drucken/.test(document.getElementById('pp-leiste').innerText), reiter:document.getElementById('pp-art-wahl').hidden}));
-    ok(/ziel=papier/.test(s.ziel) && s.offen && s.ort && s.einseitig && s.reiter && await imBild(p,'#pp-alles'), '„Schatzsuche auf Papier“: Fragen offen, „Bitte einseitig drucken“ und „Alles drucken“ fest unten');
-    await p.click('#pp-planen'); await p.waitForURL('**/planer.html**'); await p.click('[data-spielart="draussen"]');
-    await p.fill('#adresse','Musterweg 1'); await p.click('#vorschlaege li[data-i="0"]'); await p.locator('#speichern').waitFor({state:'visible', timeout:25000});
-    ok(await p.locator('#speichern').textContent()==='Route übernehmen' && await p.evaluate(()=>document.getElementById('speichern').className)==='knopf', 'Von den Blättern aus bleibt „Route übernehmen“ der Hauptknopf');
-    await p.click('#speichern'); await p.waitForURL('**/papier.html**'); await blaetterDa(p);
-    ok(!/teil=/.test(p.url()) && /eure Route/.test(await p.locator('#pp-route').innerText()), 'Nach der Route wieder bei „Schatzsuche auf Papier“, die Schatzkarte zeigt die Route');
-    await p.context().close();
+    await p.goto(B+'planer.html?thema=dino&ziel=karten'); await p.click('[data-spielart="drinnen"]'); await p.waitForURL('**/papier.html**'); await blaetterDa(p);
+    ok(/schnell=1/.test(p.url()) && /ort=drinnen/.test(p.url()) && await p.locator('#pp-einst-kurz').innerText()==='Drinnen · in Farbe' && await p.locator('#vorschau [data-teil="wege"]').count()===0, 'Drinnen: gleich zu den Blättern, ohne Route und ohne Wegkarten');
+    await p.goto(B+'vorlesen.html?thema=dino&ort=drinnen'); await p.locator('#vl-weiter').click();
+    for(let i=1;i<3;i++) await p.locator('#vl-weiter').click();
+    await p.reload(); await p.locator('.vl-nav [aria-current]').waitFor({timeout:15000});
+    ok(await p.locator('.vl-nav [aria-current]').getAttribute('data-n')==='3', 'Neu geladen: weiter an derselben Station');
+    await p.click('.vl-nav [data-n="8"]'); ok(await p.locator('#vl-weiter').innerText()==='Geschafft', 'Alle Stationen sind antippbar, zuletzt „Zum Schluss“');
+    await p.click('#vl-weiter'); ok(await p.locator('h1').innerText()==='Geschafft!' && await p.evaluate(()=>!localStorage.getItem('sj.vorlesen.dino')), '„Geschafft!“, und beim nächsten Mal geht es von vorn los');
+    ok(!/Tablet|Spiegel|\bApp\b/.test(await p.locator('#vl').innerText()) && p.fehler.length===0, 'Vorlesen: kein Tablet-Wort, keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
 
-  // 5. Mit Party: Der Nebenweg heißt „Zur Party“. Am Rechner steht der Druck-Knopf ebenfalls im Bild.
+  // 5. Mit Party: Karten zuerst, danach nennt der Knopf den nächsten Schritt. Am Rechner steht er ebenfalls im Bild.
   const mitParty=async()=>{
     const p=await geraet({'sj.plan.dino':PLAN('dino'), 'sj.party.dino':PARTY('dino')}, {width:1440, height:900});
-    await p.goto(B+'planer.html?thema=dino&ziel=karten'); await p.locator('#schatzkarte').waitFor({state:'visible', timeout:20000});
-    ok(await p.locator('#speichern').textContent()==='Zur Party', 'Mit Party heißt der Nebenweg „Zur Party“');
-    await p.click('#schatzkarte'); await p.waitForURL('**/papier.html**'); await blaetterDa(p); await p.waitForTimeout(500);
-    ok(await imBild(p,'#pp-alles') && await p.evaluate(()=>document.getElementById('pp-auch').hidden && !document.getElementById('pp-wegweiser').innerText), 'Rechner 1440 × 900: Druck-Knopf im Bild; mit Party kein „Schritt 2 von 2“ und kein Angebot „Party anlegen“');
+    await p.goto(B+'party.html?thema=dino'); await p.waitForSelector('.weg .station');
+    ok(await p.locator('.weg .station.dran b').first().innerText()==='Eure Karten' && await p.locator('.weg .station').first().innerText().then(t=>/Eure Karten/.test(t)), 'Party: „Eure Karten“ ist der erste Schritt und als Nächstes dran');
+    await p.goto(B+'papier.html?thema=dino&teil=route'); await p.waitForFunction(()=>document.querySelectorAll('#pr-wege li').length===6, null, {timeout:15000});
+    ok(await p.locator('#pr-weiter').innerText()==='Weiter: Material besorgen' && await imBild(p,'#pr-weiter') && !(await p.locator('#pp-wegweiser').innerText()), 'Rechner 1440 × 900, mit Party: Danach geht es mit „Material besorgen“ weiter');
+    await p.click('#pr-weiter'); await p.waitForURL('**/party.html**'); await p.goto(B+'party.html?thema=dino'); await p.waitForSelector('.weg .station');
+    ok(await p.locator('.weg .station.fertig b').first().innerText()==='Eure Karten', 'Party: „Eure Karten“ hat einen Haken');
     await p.context().close();
   };
 
-  const teile=await Promise.allSettled([kurzerWeg(), gewohnt(), rueckweg(), aufPapier(), mitParty()]);
+  const teile=await Promise.allSettled([schnellstart(), gewohnt(), rueckweg(), drinnen(), mitParty()]);
   teile.forEach((t,i)=>{ if(t.status==='rejected') ok(false, 'Teil '+(i+1)+' bricht ab: '+String(t.reason && t.reason.message||t.reason).split('\n')[0]); });
   await b.close();
-  console.log(fehler ? fehler+' Fehler' : 'Fast Lane: alles grün');
+  console.log(fehler ? fehler+' Fehler' : 'Schnellstart: alles grün');
   process.exit(fehler?1:0);
 })();

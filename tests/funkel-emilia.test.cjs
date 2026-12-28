@@ -24,6 +24,6 @@ const b = fs.readFileSync(path.join(wurzel, 'stimmen/beispiel.mjs'), 'utf8');
 ok(/f\.modell \|\| rollen\.modell/.test(b) && /model_id: MODELL/.test(b), 'Hörprobe nimmt Funkels Modell');
 const neu = execFileSync('node', ['stimmen/erzeugen.mjs', '--neu'], { cwd: wurzel, encoding: 'utf8' });
 const zeilen = neu.split('\n').filter((z) => /^neu:/.test(z));
-const fremd = zeilen.filter((z) => !/^neu:\s+\S+\s+funkel\s/.test(z));
-ok(!fremd.length, 'Neu aufzunehmen sind nur Sätze von Funkel (' + zeilen.length + ')' + (fremd.length ? ': ' + fremd.join(' | ') : ''));
+const fremd = zeilen.filter((z) => !/^neu:\s+(\S+\s+funkel|e\.rudi\.s\S+\.digital\s+rudi)\s/.test(z));
+ok(!fremd.length, 'Neu aufzunehmen sind nur Sätze von Funkel und Rudis sieben digitale (UNICORN-478) (' + zeilen.length + ')' + (fremd.length ? ': ' + fremd.join(' | ') : ''));
 process.exit(fehler ? 1 : 0);

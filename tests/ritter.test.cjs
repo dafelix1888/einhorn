@@ -154,7 +154,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   // Nachbesserung Strategist (Abnahme UNICORN-284): Station 4 digital ohne Loslaufen; Fahrplan ohne Bastel-Aufgaben
   const s4=Party.fassung({thema:'ritter', material:'digital'}, tour, 3, 'a').task;
   ok(/irgendetwas Rotes in der Nähe und zeigen darauf, ohne loszulaufen/.test(s4) && D.info['3.0'].a.some(z=>z[1]==='Nur zeigen, nicht hinlaufen'), 'Station 4 digital: in der Nähe suchen und zeigen, ohne loszulaufen (Strategist)');
-  for(const m of [undefined,'kauf','digital','gemischt']){ const pp=Object.assign({format:1,thema:'ritter',kind:{name:'emma',alter:5},datum:new Date(Date.now()+10*86400000).toISOString().slice(0,10),start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}, m?{material:m}:{});
+  for(const m of [undefined,'kauf','digital','gemischt']){ const pp=Object.assign({format:1,thema:'ritter',kind:{name:'emma',alter:5},datum:new Date(Date.now()+10*86400000).toISOString().slice(0,10),start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'drinnen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}, m?{material:m}:{});
     const b=Party.aufgaben(pp, JSON.parse(JSON.stringify(tour)), null).find(a=>a.id==='basteln');
     ok(/^Nichts zu basteln/.test(b.kurz) && /nichts zu basteln/.test(b.text) && !/Fuchsbau|Schatzkiste bekleben/.test(b.kurz+b.text) && b.teile.length===1, 'Fahrplan ('+(m||'ohne Material-Weg')+'): „Nichts zu basteln“, kein Text vom Einhorn (Strategist)'); }
   ok(D.info['5.0'].a.some(z=>z[1]==='Die Katze schläft im Zauberbuch'), 'Station 6 digital: „Die Katze schläft im Zauberbuch“ (Strategist)');

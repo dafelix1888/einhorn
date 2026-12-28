@@ -117,7 +117,7 @@ for(const id of mitWahl){
   ok(Party.einkauf(dig,t).length===0 && Party.basteln(dig,t).length===0 && !/bestellen/.test(sch(dig)) && /bestellen/.test(sch(kauf)) && /bestellen/.test(sch(ohne)), id+': „Ganz digital“ hat kein Material, kein Basteln und keinen Schritt „Material besorgen“');
   ok(Party.packStand(dig,t).liste.gruppen.every(g=>g.art!=='station'), id+': „Ganz digital“: Packliste ohne Stationen');
   ok(ids(Party.einkauf(kauf,t))===M.kauf.utensilien.filter(x=>Party.einkauf(kauf,t).some(e=>e.id===x)).join(',') || Party.einkauf(kauf,t).every(e=>M.kauf.utensilien.includes(e.id)), id+': „Alles kaufen“ zeigt nur Artikel des Wegs');
-  ok(Party.einkauf(kauf,t).length>0 && Party.basteln(kauf,t).length===0 && Party.aufgaben(kauf,t,null).find(a=>a.id==='basteln').teile.length===1, id+': „Alles kaufen“: Material ja, nichts zu basteln');
+  ok(Party.einkauf(kauf,t).length>0 && Party.basteln(kauf,t).length===0 && !Party.aufgaben(kauf,t,null).some(a=>a.id==='basteln')===!!t.druckkarte, id+': „Alles kaufen“: Material ja, nichts zu basteln, also auch kein Schritt dafür (UNICORN-478)');
   const wo=jeVoll, erste=Object.keys(wo).find(i=>wo[i]==='kauf'), je2=Object.assign({}, wo, {[erste]:'digital'});
   const gem=party(id,'gemischt',wo), gem2=party(id,'gemischt',je2), st=Party.materialStationen(gem,t), st2=Party.materialStationen(gem2,t);
   ok(st.length===n && st.every(s=>s.waehlbar===((M.gemischt.stationen[s.i].kauf||[]).length>0)) && st.filter(s=>!s.waehlbar).every(s=>s.wahl==='digital'), id+': „Gemischt“ zeigt jede Station; ohne Ding zum Kaufen ist sie digital');
@@ -239,9 +239,8 @@ for(const id of mitWahl){
   const c3=await br.newContext({viewport:{width:390,height:844}});
   const r=await c3.newPage(); const fehlerPlaner=[]; r.on('pageerror', e=>fehlerPlaner.push(String(e)));
   await r.goto(B+'planer.html?thema='+thema+'&probe=1'); await r.waitForSelector('#variante [data-spielart]', {timeout:8000}).catch(()=>{}); await r.waitForTimeout(300);
-  await r.click('#variante [data-spielart="draussen"]'); await r.waitForTimeout(250);
   ok(!(await r.$('[data-material]')) && !/Material-Weg/.test(await r.innerText('#eingabe')), 'Planer: keine Frage nach dem Material');
-  await r.click('#spielart-aendern'); await r.click('#variante [data-spielart="drinnen"]'); await r.waitForSelector('#z-material');   // geht gleich zur Party (UNICORN-447)
+  await r.click('#variante [data-spielart="drinnen"]'); await r.waitForSelector('#z-material');   // geht gleich zur Party (UNICORN-447)
   await r.click('#z-material summary');
   const pk=await r.$$eval('#z-material [data-material]', l=>l.map(b=>({name:b.querySelector('b').textContent, an:b.getAttribute('aria-pressed'), h:b.getBoundingClientRect().height, preis:b.querySelector('.betrag').textContent})));
   const pg=pk.find(k=>k.name==='Gemischt'), pka=pk.find(k=>k.name==='Alles kaufen');
@@ -299,7 +298,9 @@ for(const id of mitWahl){
   }
   // „Basteln und drucken“: mit Material-Weg keine Vorlage zum Schneiden, Urkunden und Einladung bleiben (UNICORN-321)
   for(const m of [undefined,'digital','gemischt','kauf']){
+    // Mit Material-Weg gibt es bei Piraten nichts zu basteln, die Seite landet bei „Eure Karten“ (UNICORN-478); dort steht die Druckliste, sobald die Route da ist
     await r.goto(B+'index.html'); await setze('sj.party.piraten',party('piraten',m),'localStorage');
+    await r.evaluate(p=>localStorage.setItem('sj.plan.piraten', JSON.stringify(p)), {format:1, thema:'piraten', variante:'a', kinder:6, strecke:800, stationen:[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*.0006, lng:9.95}))});
     const t=await oeffne('party.html?thema=piraten#s-basteln','.schritt-ansicht');
     ok(/Urkunden/.test(t) && /Einladung/.test(t) && /Schatzkarte in 7 Fetzen|Zeichen-Schilder|Krabbe zum Ausschneiden/.test(t)===!m, 'Piraten, Basteln '+(m?'„'+Party.materialName(m)+'“: keine Vorlagen zum Schneiden':'ohne Wahl: Vorlagen wie bisher'));
   }

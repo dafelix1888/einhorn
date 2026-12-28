@@ -3,6 +3,7 @@
  "id": "detektiv",
  "hinweis": "Detektiv-Schatzsuche (UNICORN-333, Teil 1 von UNICORN-325). Texte aus docs/detektiv/drehbuch-skizze.md, Platzhalter-Bilder, Computerstimme. Noch nicht öffentlich: nur über ?thema=detektiv. Es gibt keine Bastel-Fassung: Die Grundfassung ist „echt“ (gekauft oder aus dem Haushalt), der Block „kauf“ je Station ist leer, „digital“ überschreibt. Schnuffel hat noch keine eigene Stimme: Die Kommissarin sagt, was er sagt. Team-Foto (Station 1 digital), Schnuffel bellt (2), Merken (3), Wahl (4), Schloss (5 digital), Blau finden (6 digital) und Kommissarin antippen (7) sind mit UNICORN-335 dazugekommen. Was die Kommissarin nach einer Station mit einem Knopf sagt, steht am Anfang vom nächsten Weg („seek“), nach einer Wahl in „after“. Material: Suchwort und geschätzter Preis, Artikel und Feinschliff der Listen mit UNICORN-334, Bilder und Stimmen mit UNICORN-336.",
  "titel": "Die Spur der Keksdiebe",
+ "druckkarte": "Stadtplan",
  "untertitel": "Ein Detektiv-Fall mit Lupe",
  "kurz": "Aus der Keksdose von Kommissarin Krümel fehlt alles. Die Spürnasen folgen Krümeln, finden einen Fingerabdruck und knacken einen Geheimcode. Am Ende wissen sie vor der Kommissarin, wer es war.",
  "alter": "4 bis 8 Jahre",

@@ -28,8 +28,8 @@ async function mock(route){
   const a=await geraet();
   await a.goto(B+'planer.html?thema=einhorn'); await a.evaluate(()=>localStorage.clear());
   const src=await (await a.request.get(B+'planer.js')).text();
-  // Seit UNICORN-457 steht das Ziel von „Route übernehmen“ in partyAdresse(): die Party, außer man kam von „Schatzsuche auf Papier“ (?ziel=papier).
-  ok(!/'spiel\.html'\+'\?thema=/.test(src) && (src.match(/location\.href='party\.html\?thema='/g)||[]).length===1 && /\$\('speichern'\)\.addEventListener\('click', function\(\)\{ speichern\(\); routeMelden\(true\); location\.href=partyAdresse\(\); \}\)/.test(src) && /function partyAdresse\(\)\{ return ZIEL==='papier' \? 'papier\.html\?thema='[^:]+: 'party\.html\?thema='/.test(src), 'Planer: „Route übernehmen“ führt immer zur Party');
+  // Seit UNICORN-478 steht das Ziel von „Route übernehmen“ in weiterAdresse(): erst die Karten eurer Route, nie direkt ins Spiel.
+  ok(!/'spiel\.html'\+'\?thema=/.test(src) && /\$\('speichern'\)\.addEventListener\('click', function\(\)\{ speichern\(\); routeMelden\(!SCHNELL\); location\.href=weiterAdresse\(\); \}\)/.test(src) && /tour\.druckkarte \? papier\+'&teil=route' : 'party\.html\?thema='/.test(src), 'Planer: „Route übernehmen“ zeigt zuerst die Karten, ohne Karte geht es zur Party');
   await a.evaluate(pl=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)), plan);
   await a.goto(B+'party.html?thema=einhorn'); await a.waitForTimeout(600);
   ok(await a.locator('.route-geschafft').isVisible(), 'Assistent: Route schon gespeichert (Karte)');

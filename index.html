@@ -153,6 +153,25 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 .fuss ul a{display:flex;align-items:center;min-height:44px;color:var(--fuss-leise);text-decoration:none}
 .fuss ul a:hover{color:var(--auf-fuss);text-decoration:underline}
 
+/* Von Station zu Station und Schnellstart (UNICORN-478): die Karten aus eurer Straße, darunter drei Schritte bis zum Losgehen */
+.neben{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:5px;text-decoration-thickness:2px}
+.karten-teil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 64px;align-items:center}
+.kartenband{position:relative;padding:0 14% 11% 0}
+.kartenband img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 14px 34px var(--schatten,rgba(0,0,0,.18));background:var(--karte)}
+.kartenband img+img{position:absolute;right:0;bottom:0;width:50%;transform:rotate(3deg)}
+.karten-teil figcaption{margin-top:12px}
+.schnell{margin-top:64px;padding:40px 44px 36px;border-radius:28px;background:var(--himmel-hell)}
+.schnell .k{margin-bottom:26px}
+.schnell .st{padding-right:32px}
+.schnell .frage{margin:30px 0 12px;font-size:20px;font-weight:800}
+.welche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.welche a{display:flex;align-items:center;gap:12px;min-height:76px;padding:8px 16px 8px 10px;box-sizing:border-box;border:2px solid var(--linie);border-radius:18px;background:var(--karte);text-decoration:none;line-height:1.25}
+.welche a:hover{border-color:var(--akzent)}
+.welche img{flex:none;width:60px;height:60px;object-fit:contain;display:block}
+.welche b{display:block;font-size:18px}.welche span span{color:var(--leise);font-size:15px}
+.schnell .klein{margin-top:16px}
+
+@media (max-width:1180px){.karten-teil{gap:28px 36px}.welche{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1180px){.kopf-teil h1{font-size:46px}.nav-lang{display:none!important}.schild{padding-left:24px}.rand{padding-left:24px;padding-right:24px}.himmel .kopfzeile{padding:0 24px}.wolken{display:none}}
 @media (max-width:1000px){
   .strasse{grid-template-columns:repeat(4,264px);overflow-x:auto;scroll-snap-type:x proximity;padding-top:10px;scrollbar-width:none}
@@ -174,6 +193,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
   .weiter .pille{flex:1 1 100%}
   .bald-teil .innen,.bald{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:719px){.kopf-teil .seite{gap:8px}.karten-teil{grid-template-columns:minmax(0,1fr)}.schnell{margin:44px -12px 0;padding:26px 18px 24px;border-radius:22px}.schnell .schritte{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.schnell .schritt{grid-template-columns:44px minmax(0,1fr);gap:14px}.schnell .schritt .nr{grid-column:1;grid-row:1;margin:0;align-items:flex-start}.schnell .schritt .st{grid-column:2;grid-row:1;padding:0}.welche{gap:10px}.welche a{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px 12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
@@ -182,7 +202,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <body>
 <div class="himmel">
 <svg aria-hidden="true" focusable="false" class="wolken" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMin slice"><g><path transform="translate(560 14) scale(1.5)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#D9F1FC"></path><path transform="translate(800 128) scale(1.7)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#D9F1FC"></path></g></svg>
-<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><span class="nav-lang"><a class="kopf-link" href="#abenteuer">Abenteuer</a><a class="kopf-link" href="#ablauf">So läuft es</a><a class="kopf-link" href="#kosten">Kosten</a></span><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/#anmelden">Anmelden</a></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><span class="nav-lang"><a class="kopf-link" href="#abenteuer">Abenteuer</a><a class="kopf-link" href="#schnellstart">Schnellstart</a><a class="kopf-link" href="#ablauf">So läuft es</a><a class="kopf-link" href="#kosten">Kosten</a></span><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/#anmelden">Anmelden</a></nav></header>
 <script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App. Liest nur sj.konto aus dem Gerät, lädt kein Konto. */
 !function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
   if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Abenteuer'); }
@@ -192,7 +212,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 
 <div class="rand kopf-teil" data-abschnitt="oben">
 <h1>Fertige Schatzsuchen zum Kindergeburtstag, in eurer Straße</h1>
-<div class="seite"><p class="unter">Eine Figur führt die Kinder mit dem Tablet von Station zu Station. Draußen ab eurer Haustür, bei Regen auch drinnen.</p><a class="pille hell" href="/app/" data-ziel="alle" data-hauptknopf>Abenteuer aussuchen</a></div>
+<div class="seite"><p class="unter">Eine Figur führt die Kinder mit dem Tablet von Station zu Station. Draußen ab eurer Haustür, bei Regen auch drinnen.</p><a class="pille hell" href="/app/" data-ziel="alle" data-hauptknopf>Abenteuer aussuchen</a><a class="neben" href="#schnellstart">Ohne Tablet: ausdrucken und losgehen</a></div>
 </div>
 
 <h2 id="abenteuer" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">Abenteuer zum Kindergeburtstag</h2>
@@ -245,6 +265,21 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 </div>
 </div>
 
+<section id="karten" class="rand abs" data-abschnitt="karten"><div class="innen">
+<div class="karten-teil"><div><h2 class="h2">Von Station zu Station durch eure eigene Straße</h2>
+<p class="satz">Ihr tippt eure Adresse ein, und eure Straße wird zur Schatzkarte. Dazu gibt es sechs Wegkarten: An jeder Station bekommen die Kinder die nächste.</p></div>
+<figure><div class="kartenband"><img src="/piraten/muster-karte.webp" alt="Muster einer Seekarte mit sieben Stationen in einer erfundenen Straße" width="1588" height="1124" loading="lazy" decoding="async"><img src="/piraten/muster-wegkarten.webp" alt="Muster von zwei Wegkarten, jede zeigt den Weg zur nächsten Station" width="1124" height="794" loading="lazy" decoding="async"></div><figcaption class="klein">Muster mit erfundenen Straßen. Auf euren Karten sind es eure.</figcaption></figure></div>
+<div id="schnellstart" class="schnell" data-abschnitt="schnellstart"><h2 class="h2 k">Schnellstart: ausdrucken und losgehen</h2>
+<ol class="schritte">
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Route planen</h3><p>Adresse eintippen. Der Planer legt sieben Stationen in eure Nachbarschaft.</p></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Ausdrucken</h3><p>Schatzkarte, Wegkarten und alles zum Vorlesen und Finden. Mehr braucht ihr nicht.</p></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b></div><div class="st"><h3>Tour starten</h3><p>Ihr lest vor, die Kinder folgen den Karten von Station zu Station.</p></div></li>
+</ol>
+<p class="frage">Welche Geschichte soll es sein?</p>
+<ul class="welche"><li><a href="/app/planer.html?thema=einhorn&amp;ziel=karten" data-ziel="schnellstart" data-schnell="einhorn"><img src="/app/themen/einhorn/figuren/funkel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Einhorn</b><span>3 bis 6 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=piraten&amp;ziel=karten" data-ziel="schnellstart" data-schnell="piraten"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Piraten</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=dino&amp;ziel=karten" data-ziel="schnellstart" data-schnell="dino"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Dino</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=ritter&amp;ziel=karten" data-ziel="schnellstart" data-schnell="ritter"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Ritter</b><span>4 bis 8 Jahre</span></span></a></li></ul>
+<p class="klein">Ohne Tablet, ohne Einkauf, ohne Anmeldung.</p></div>
+</div></section>
+
 <section class="rand abs" data-abschnitt="was"><div class="innen zwei">
 <div><h2 class="h2">Was ist Schatzweg?</h2>
 <p class="satz">Schatzweg macht aus eurem Zuhause den Ort einer Geschichte. Ihr sucht ein Abenteuer aus und sagt, wo es losgeht. Route, Rätsel, Einladungen und Bastelvorlagen sind dann fertig. Und wenn es so weit ist, erzählt die Figur den Kindern selbst, was zu tun ist.</p></div>
@@ -255,7 +290,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <h2 class="h2">So läuft eine Schatzsuche</h2>
 <ol class="schritte">
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Planen</h3><p>Datum, Kinderzahl, Start an eurer Haustür. Der Planer legt die Route, das dauert etwa 3 Minuten.</p></div><div class="schirm"><img src="/app/landing/1-planer.webp" alt="Der Planer zeigt eine Route mit sieben Stationen" width="390" height="844" loading="lazy" decoding="async"></div></li>
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Vorbereiten</h3><p>Einladung, Generalprobe und Bastelvorlagen liegen bereit. Ihr seht immer, was als Nächstes dran ist.</p></div><div class="schirm"><img src="/app/landing/2-party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Vorbereiten</h3><p>Zuerst seht ihr eure Route als Karte. Danach kommen Einladung, Material und Generalprobe, Schritt für Schritt.</p></div><div class="schirm"><img src="/start/party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b><span aria-hidden="true" class="linie ende"><span></span><svg viewBox="0 0 26 26" fill="none"><path d="M4 4l18 18M22 4 4 22" stroke-width="6" stroke-linecap="round"/></svg></span></div><div class="st"><h3>Feiern</h3><p>Die Figur führt die Kinder, ihr geht mit. 7 Stationen, etwa 50 bis 60 Minuten.</p></div><div class="schirm"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Einhorn Funkel am Partytag" width="390" height="844" loading="lazy" decoding="async"></div></li>
 </ol></div></section>
 
@@ -279,7 +314,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <details><summary>Für welches Alter?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Funkels Regenbogen für 3 bis 6 Jahre, Piraten, Dino und Ritter für 4 bis 8 Jahre.</p></details>
 <details><summary>Was brauchen wir am Partytag?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ein Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
 <details><summary>Und wenn es regnet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Jede Schatzsuche geht auch drinnen, zu Hause.</p></details>
-<details><summary>Geht es ohne Tablet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ja. Ein Erwachsener liest vor, alle Blätter gibt es zum Ausdrucken.</p></details>
+<details><summary>Geht es ohne Tablet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ja. Mit dem <a href="#schnellstart">Schnellstart</a> druckt ihr alles aus, lest vor, und die Kinder folgen den Karten.</p></details>
 </div>
 </div></section>
 

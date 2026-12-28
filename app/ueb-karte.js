@@ -109,12 +109,19 @@
     if(pa){
       var ps=Party.stand(pa, U.TOUR[t.id], pl), l=ps.aufgaben, n=ps.naechste, vorbei=ps.ende;   // zu Ende (G2): alle Schritte vor „Abschluss“ mit Haken
       // „Route“ und „Party“ zählen weiter mit, als erledigt: Die Zählung springt nach dem Anlegen der Party nicht zurück (UNICORN-290). Drinnen braucht es keine Route.
-      return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:vorbei || !ps.routeFehlt, dran:!!ps.routeDran}, {titel:'Party', link:'party.html?thema='+t.id, fertig:true}]
-        .concat(l.map(function(a){ return {titel:Party.fahrplanName(a, pa), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n && !vorbei && !ps.routeDran}; }))
+      // „Karten“ kommt aus den Schritten der Party, steht aber gleich nach der Route (UNICORN-478)
+      var ka=l.filter(function(a){ return a.id==='karten'; }), rest=l.filter(function(a){ return a.id!=='karten'; });
+      return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:vorbei || !ps.routeFehlt, dran:!!ps.routeDran}]
+        .concat(ka.map(function(a){ return {titel:Party.fahrplanName(a, pa), link:'party.html?thema='+t.id+'#s-karten', fertig:a.fertig, dran:a===n && !vorbei && !ps.routeDran}; }))
+        .concat([{titel:'Party', link:'party.html?thema='+t.id, fertig:true}])
+        .concat(rest.map(function(a){ return {titel:Party.fahrplanName(a, pa), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n && !vorbei && !ps.routeDran}; }))
         .concat([{titel:'Abschluss', link:vorbei?'party.html?thema='+t.id+'#nach-der-party':'', fertig:ps.stufe==='geschafft', dran:ps.stufe==='abschluss'}]);
     }
-    return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl, dran:!pl}, {titel:'Party', link:pl?'party.html?thema='+t.id:'', dran:!!pl}]
-      .concat(Party.FAHRPLAN.slice(Party.VOR).map(function(x){ return {titel:x}; }));
+    var nr=pl ? Party.nachRoute(t.id, pl) : null, mk=!!U.TOUR[t.id].druckkarte;
+    return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl, dran:!pl}]
+      .concat(mk ? [{titel:'Karten', link:pl && pl.variante!=='c' ? 'papier.html?thema='+t.id+'&teil=route' : '', fertig:!!(pl && pl.kartenDa), dran:!!nr && nr.titel==='Karten'}] : [])
+      .concat([{titel:'Party', link:pl?'party.html?thema='+t.id:'', dran:!!nr && nr.titel==='Party'}])
+      .concat(Party.FAHRPLAN.slice(3).map(function(x){ return {titel:x}; }));
   }
   function fahrplan(t){
     var l=t ? schritte(t) : []; if(!l.length) return '';   // geschafft: Fahrplan wie ohne Party (UNICORN-347, A7)
@@ -131,7 +138,7 @@
   function produktHtml(t){
     var pa=party(t.id), pl=plan(t.id), st=stand(t), ps=standVon(t), weg=ps && ps.stufe==='geschafft';
     if(weg){ pa=null; pl=null; ps=null; }   // geschafft: die Karte sieht aus wie bei allen anderen (UNICORN-347, A7); die Party steht unter „Geschafft“
-    var knopf=ps ? ps.weiter.text : pl ? 'Weiter zur Party' : 'Party planen', wohin=ps ? ps.weiter.ziel : weg ? 'planer.html?thema='+t.id : ziel(t.id);
+    var knopf=ps ? ps.weiter.text : pl ? 'Weiter: '+Party.nachRoute(t.id, pl).text : 'Route planen', wohin=ps ? ps.weiter.ziel : weg ? 'planer.html?thema='+t.id : ziel(t.id);
     return mitFahrplan('<a class="produkt" data-welt="'+t.id+'" href="'+esc(wohin)+'"><img src="'+t.cover+'" alt=""><span class="s-text"><b>'+esc(pa?partyName(pa):t.titel)+'</b>'+
       '<span class="s-zeile">'+esc(pa ? Party.datumText(Party.datum(pa))+' · '+countdown(pa) : t.untertitel)+'</span>'+(st?'<span class="s-stand">'+esc(st)+'</span>':'')+onStand(t)+
       '<span class="s-unten"><span class="s-knopf">'+knopf+'</span><small>'+esc((t.preis?t.preis+' · ':'')+'für '+t.alter)+'</small></span></span></a>', t);
@@ -162,33 +169,34 @@
       '<a class="wm-neben" href="wichtel.html">Plan und Material ansehen</a></section>';
   }
   function wmSchatzsuche(t, handy){
-    var pa=party(t.id), st=pa ? standVon(t) : null, kopf, knopf, gt=gaesteStand(t.id);
+    var pa=party(t.id), st=pa ? standVon(t) : null, kopf, knopf, neben='', gt=gaesteStand(t.id);
     if(pa && st){
       kopf=miniBogen(st.aufgaben, t.id)+'<span><b>'+esc(partyName(pa))+'</b><span>'+esc(Party.datumText(Party.datum(pa))+' · '+pa.start+' Uhr · '+countdown(pa))+'</span>'+
         '<span class="wm-stand">'+esc(st.text)+'</span><span'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span>'+onStand(t)+'</span>';
       knopf={text:st.weiter.text, ziel:st.weiter.ziel};
     } else {
       var ew=entwurf(t);   // Entwurf (UNICORN-432): eigene Zeile, Knopf „Party anlegen“, daneben der Papierkorb
-      kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : 'Route geplant · als Nächstes: Party')+'</span>'+onStand(t)+'</span>';
-      knopf={text:ew ? 'Party anlegen' : 'Weiter: Party anlegen', ziel:'party.html?thema='+t.id, weg:!!ew};
+      kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel)+'</span>'+onStand(t)+'</span>';
+      var nr=Party.nachRoute(t.id); knopf={text:ew ? nr.text : 'Weiter: '+nr.text, ziel:nr.ziel, weg:!!ew};
+      if(U.schnellDa && U.schnellDa(t)) neben='<a class="wm-neben" href="'+esc(U.schnellZiel(t.id))+'">Oder ohne Tablet: ausdrucken und losgehen</a>';
     }
     var haupt='<a class="knopf breit m-weiter" data-welt="'+t.id+'" href="'+esc(knopf.ziel)+'">'+esc(knopf.text)+'</a>';
     return '<section class="wm" data-welt="'+t.id+'" aria-label="'+esc(pa ? partyName(pa) : t.titel)+' weitermachen">'+
       '<a class="wm-kopf" href="party.html?thema='+t.id+'">'+kopf+'</a>'+
-      (knopf.weg ? '<div class="wm-reihe">'+haupt+muell(t)+'</div>' : haupt)+fahrplan(t)+'</section>';
+      (knopf.weg ? '<div class="wm-reihe">'+haupt+muell(t)+'</div>' : haupt)+neben+fahrplan(t)+'</section>';
   }
   function weitermachenHtml(l, handy){
     return l.length ? '<section class="weitermachen" aria-label="Weitermachen"><h2>Weitermachen</h2>'+l.map(function(t){ return t.id==='wichtel' ? wmWichtel(t) : wmSchatzsuche(t, handy); }).join('')+'</section>' : '';
   }
   // Handy-Start (UNICORN-28). Mit Party: „Eure Party“ als Hauptblock (Status, Regenbogen, Gäste, weiter planen),
   // das Abenteuer kompakt darunter, dann „Bald auf Schatzweg“. Ohne Party ist das spielbare Abenteuer groß der Einstieg.
-  var BOGENFARBEN=[1,2,3,4,5,6].map(function(n){ return 'var(--schritt-'+n+')'; });   // wie auf der Party-Seite
+  var BOGENFARBEN=[1,2,3,4,5,6,7].map(function(n){ return 'var(--schritt-'+n+')'; });   // wie auf der Party-Seite
   // Andere Schatzsuchen zeigen ihr eigenes Zeichen (UNICORN-355): dieselbe Zeichnung wie auf der Party-Seite.
   function miniBogen(l, id){
     var form=window.Party && Party.zeichenForm ? Party.zeichenForm(U.TOUR[id]) : '';
     if(form) return Party.zeichen(form, l.map(function(a){ return {an:!!a.fertig}; }), 'm-bogen m-zeichen');
     return '<svg class="m-bogen'+(id==='einhorn'?'':' eigen')+'" viewBox="0 0 160 88" aria-hidden="true">'+l.map(function(a, i){ var r=78-i*8;
-      return '<path d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" fill="none" stroke-width="6.5" stroke-linecap="round" style="stroke:'+BOGENFARBEN[i%6]+'" opacity="'+(a.fertig?1:.18)+'"/>'; }).join('')+'</svg>';
+      return '<path d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" fill="none" stroke-width="6.5" stroke-linecap="round" style="stroke:'+BOGENFARBEN[i%7]+'" opacity="'+(a.fertig?1:.18)+'"/>'; }).join('')+'</svg>';
   }
   function schrittAnker(id){ return {einladen:'einladung', bestellen:'einkauf'}[id] || 's-'+id; }
   function gaesteStand(id){ var g=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(id) : null; return g ? Konto.gaesteKurz(g) : ''; }
@@ -235,7 +243,7 @@
   function klein(th){
     var t=typeof th==='string' ? thema(th) : th; if(!t) return '';
     var pa=party(t.id), pl=entwurf(t), st=standVon(t), zeile, knopf, wohin;
-    if(pl){ zeile=entwurfText(pl); knopf='Party anlegen'; wohin='party.html?thema='+t.id; }
+    if(pl){ var nr=Party.nachRoute(t.id, pl); zeile=entwurfText(pl); knopf=nr.text; wohin=nr.ziel; }
     else if(st && st.weiter){ zeile=st.text||stand(t)||''; knopf=st.weiter.text; wohin=st.weiter.ziel; }
     else { zeile=stand(t)||t.untertitel||''; knopf='Ansehen'; wohin=ziel(t.id); }
     var titel=pa && t.id!=='wichtel' ? partyName(pa) : t.titel;

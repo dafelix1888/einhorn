@@ -9,7 +9,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const lies=n=>fs.readFileSync(path.join(APP,n),'utf8');
 
 // Eltern-Seiten mit basis.css; Wichtel-Seiten tragen data-thema="wichtel"
-const EINHORN=['index.html','party.html','planer.html','bereit.html','druck.html','papier.html','vorausgeher.html','einladung.html','danke.html','impressum.html','datenschutz.html'];
+const EINHORN=['index.html','party.html','planer.html','bereit.html','druck.html','papier.html','vorlesen.html','vorausgeher.html','einladung.html','danke.html','impressum.html','datenschutz.html'];
 const WICHTEL=['wichtel.html','wichtel-feedback.html','wichtel-beitrag.html','abbestellen.html','wichtel-kind.html'];
 const SEITEN=[...EINHORN, ...WICHTEL];
 // Ausnahmen: Seiten mit eigener Bühne oder fremdem Besitz behalten eigene Farben (nicht aus dieser Liste streichen, ohne das Ticket zu nennen)
@@ -108,7 +108,7 @@ for(const [name,T] of [['Einhorn',E],['Wichtel',W],['Winternacht',N]]){
   ok(/\[data-thema="plattform"\] \[data-welt="piraten"\]\{[^}]*--akzent:#5CCFDD/.test(basis), 'basis.css: Kachel der Piraten in der Übersicht bekommt Türkis');
   ok(/html\[data-thema="piraten"\]\{background:var\(--bg\)\}/.test(basis), 'basis.css: Grund der Piraten ab dem ersten Bild');
   // welt.js setzt die Farbwelt aus ?thema=…: im Kopf jeder Seite einer Schatzsuche, gleich nach basis.css; Wichtel und Plattform brauchen es nicht
-  for(const s of ['party.html','planer.html','bereit.html','druck.html','papier.html','vorausgeher.html','einladung.html','danke.html'])
+  for(const s of ['party.html','planer.html','bereit.html','druck.html','papier.html','vorlesen.html','vorausgeher.html','einladung.html','danke.html'])
     ok(lies(s).split('</head>')[0].includes('<link rel="stylesheet" href="basis.css"><script src="welt.js"></script>'), s+': welt.js im Kopf, gleich nach basis.css');
   ok(/<script src="welt\.js"><\/script>/.test(lies('spiel.html').split('</head>')[0]) && /html\[data-thema="piraten"\]\{--ground:#08141C;[^}]*--magic:#5CCFDD/.test(lies('spiel.html')), 'spiel.html: welt.js im Kopf, Farbwelt Piraten auf der Bühne');
   ok(/Welt\.setzen\(thema\)/.test(lies('einladung.html')) && /Welt\.setzen\(th\)/.test(lies('danke.html')), 'Einladung und Danke: Farbwelt aus dem Link');
@@ -181,7 +181,7 @@ const WEGE=[
   ['Startklar', async p=>{ await p.goto(B+'/app/bereit.html?thema=einhorn'); await p.waitForTimeout(500); }],
   ['Druck', async p=>{ await p.goto(B+'/app/druck.html?thema=einhorn'); await p.waitForTimeout(500); }],
   ['Vorausgeher', async p=>{ await p.goto(B+'/app/vorausgeher.html?thema=einhorn'); await p.waitForSelector('.fokus'); }],
-  ['Planer', async p=>{ await p.evaluate(()=>localStorage.clear()); await p.goto(B+'/app/planer.html?thema=einhorn'); await p.click('#variante button'); await p.waitForSelector('#planen:not([hidden])'); }],
+  ['Planer', async p=>{ await p.evaluate(()=>localStorage.clear()); await p.goto(B+'/app/planer.html?thema=einhorn'); await p.waitForSelector('#planen:not([hidden])'); }],
   ['Planer Ende', async p=>{ await p.goto(B+'/app/impressum.html'); await p.evaluate(([a,b])=>{ localStorage.setItem('sj.party.einhorn',JSON.stringify(a)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(b)); }, [party, plan]); }],
   ['Danke', async p=>{ await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held'); await p.goto(await p.evaluate(()=>Party.dankeLink(Party.lesen('einhorn'), null))); await p.waitForTimeout(500); }],
   ['Wichtel Einstieg', async p=>{ await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los'); }],

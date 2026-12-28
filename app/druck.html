@@ -108,7 +108,7 @@
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3000); }
   // Zurück (UNICORN-459): dorthin, woher man kam. Das ist der Schritt der Party, nicht ihr Überblick. Ohne Verlauf zum passenden Schritt.
-  var zurueckZiel='party.html?thema='+thema+(location.hash==='#einladung' ? '#einladung' : '#s-basteln');
+  var zurueckZiel='party.html?thema='+thema+(location.hash==='#einladung' ? '#einladung' : '#s-karten');
   $('zurueck').href=zurueckZiel; $('zurueck').setAttribute('data-zurueck', zurueckZiel);
   if(window.Weg) Weg.verdrahten(thema);
   if(!party){ document.body.innerHTML='<main class="seite"><h1>Erst die Party anlegen</h1><p class="leise">Die Druckvorlagen brauchen Name, Datum und Kinderzahl.</p><a class="knopf" href="party.html?thema='+thema+'">Party anlegen</a></main>'; return; }

@@ -8,6 +8,7 @@ const B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
 const tag=n=>{ const d=new Date(Date.now()+n*864e5); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
 const PARTY={format:1, thema:'einhorn', kind:{name:'Mia', alter:5}, datum:tag(20), start:'15:00', kinder:6, helfer:2, vorausgeher:true, ort:'draussen', planB:true, ausdrucke:true, erledigt:{}, einkauf:{}};
+const ROUTE={format:1, thema:'einhorn', variante:'a', kinder:6, strecke:800, stationen:[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*.0006, lng:9.95}))};
 const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:tag(10), eigene:{}};
 (async()=>{
   const b=await chromium.launch(), errs=[];
@@ -24,7 +25,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
     links:[...k.querySelectorAll('a')].map(a=>a.getAttribute('href')) })), wo);
 
   // Zwei begonnene Abenteuer, Wichtel zuletzt benutzt
-  const jetzt=Date.now(), beide={'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1], 'sj.party.einhorn':PARTY, 'sj.zuletzt':{wichtel:jetzt, einhorn:jetzt-6e4}};
+  const jetzt=Date.now(), beide={'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1], 'sj.party.einhorn':PARTY, 'sj.plan.einhorn':ROUTE, 'sj.zuletzt':{wichtel:jetzt, einhorn:jetzt-6e4}};
   let p=await seite(beide), k=await karten(p, '.handy');
   ok(k.length===2 && k[0].welt==='einhorn' && k[1].welt==='wichtel', '(a) Groß steht die nächste Party, auch wenn der Wichtel zuletzt benutzt war; der Wichtel klein darunter ('+k.map(x=>x.welt).join(', ')+')');
   const w=k.find(x=>x.welt==='wichtel'), e=k.find(x=>x.welt==='einhorn');
@@ -34,7 +35,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   ok(naechster && e.knopf==='Weiter: '+naechster && /^party\.html\?thema=einhorn#/.test(e.ziel), '(b) Einhorn: „Weiter“ nennt den Schritt aus der Stand-Zeile und springt hin ('+(e&&e.stand)+' → '+(e&&e.ziel)+')');
   ok(w && w.links.every(l=>/^wichtel(-kind)?\.html/.test(l)), '(c) Die kleine Wichtel-Karte führt in den Wichtel (jede Geschichte dort in einem weiteren Tipp, A9 Punkt 2)');
   const fp=await p.evaluate(()=>[...document.querySelectorAll('.handy .wm[data-welt="einhorn"] .fahrplan .fp')].map(a=>({link:a.tagName==='A', t:a.textContent})));
-  ok(fp.length===9 && fp.slice(0,8).every(x=>x.link) && !fp[8].link, '(c) Jeder Schritt der Party, der schon geht, ist ein Link im Fahrplan; „Abschluss“ erst nach der Party (A7) ('+fp.filter(x=>x.link).length+' von '+fp.length+')');
+  ok(fp.length===10 && fp.slice(0,9).every(x=>x.link) && !fp[9].link, '(c) Jeder Schritt der Party, der schon geht, ist ein Link im Fahrplan; „Abschluss“ erst nach der Party (A7) ('+fp.filter(x=>x.link).length+' von '+fp.length+')');
   ok(await p.locator('.handy .fahrplan[data-welt="wichtel"]').count()===0, 'A7 neu: der Wichtel hat auf der Startseite keine Leiste, nur die nächste Party');
   const mass=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, klein:[...document.querySelectorAll('.handy .start-neu a')].filter(a=>{ const r=a.getBoundingClientRect(); return r.width && (r.width<44 || r.height<44); }).map(a=>a.textContent.trim().slice(0,20))}));
   ok(mass.sw<=390 && !mass.klein.length, '(d) 390 px: nichts ragt heraus, alle Links mindestens 44 × 44 px ('+mass.sw+(mass.klein.length?'; zu klein: '+mass.klein.join(', '):'')+')');
@@ -81,9 +82,9 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   await p.goto(B+'party.html?thema=ritter'); await p.waitForSelector('h1');
   ok((await p.locator('h1').first().innerText()).trim()==='Maxis Ritter-Party', 'Party-Seite: derselbe Name');
   await p.close();
-  const ROUTE={format:1, thema:'einhorn', variante:'a', stationen:[1,2,3,4,5,6,7].map(i=>({lat:53.55+i*0.001, lng:10, name:'Punkt '+i})), strecke:800};
+  const WEG7={format:1, thema:'einhorn', variante:'a', stationen:[1,2,3,4,5,6,7].map(i=>({lat:53.55+i*0.001, lng:10, name:'Punkt '+i})), strecke:800};
   const fertig={bestellen:true, einladen:true};
-  for(const [name, mehr, plan] of [['draußen ohne Route',{},null],['draußen mit Route',{},ROUTE],['drinnen',{ort:'drinnen'},null]]){
+  for(const [name, mehr, plan] of [['draußen ohne Route',{},null],['draußen mit Route',{},WEG7],['drinnen',{ort:'drinnen'},null]]){
     const daten={'sj.party.einhorn':Object.assign({}, PARTY, {erledigt:fertig}, mehr)}; if(plan) daten['sj.plan.einhorn']=plan;
     p=await seite(daten, {width:1280,height:900});
     const r=await p.evaluate(()=>{ const k=document.querySelector('.desk .wm[data-welt="einhorn"]');
@@ -92,7 +93,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
     const zahl=await p.evaluate(async()=>{ const tour=await (await fetch('themen/einhorn/tour.json')).json(); return Party.stand(Party.lesen('einhorn'), tour, Party.plan('einhorn')).erledigt; });
     ok(zahl===r.haken, name+': '+zahl+' Schritte erledigt = '+r.haken+' Häkchen');
     ok(r.dran.length===1 && r.ziel===r.dranZiel && r.stand.split('als Nächstes: ')[1]===r.knopf.replace('Weiter: ',''), name+': Stand-Zeile, Knopf und Ziel meinen dieselbe Stelle ('+r.stand+' → '+r.ziel+')');
-    if(name==='draußen ohne Route') ok(r.knopf==='Weiter: Route planen' && r.ziel==='planer.html?thema=einhorn' && /^Schritt 1 von 9/.test(r.stand), 'Ohne Route: „Route planen“ führt in den Planer');
+    if(name==='draußen ohne Route') ok(r.knopf==='Weiter: Route planen' && r.ziel==='planer.html?thema=einhorn' && /^Schritt 1 von 10/.test(r.stand), 'Ohne Route: „Route planen“ führt in den Planer');
     await p.close();
   }
 

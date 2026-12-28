@@ -56,7 +56,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     ok(videos.length===0 && !z.video, 'Steckbrief offen: noch kein Video geladen');
     const zeilen=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#jetzt [data-zeile]')].map(d=>[d.dataset.zeile, d.textContent])));
     const inhalt=await p.evaluate(()=>{ const j=document.getElementById('jetzt'); return {titel:j.querySelector('.sb-titel').textContent, mehr:j.querySelector('.sb-mehr').getAttribute('href'), knopf:j.querySelector('.sb-fuss .voll').textContent, herz:!!j.querySelector('.sb-fuss [data-merken]'), figuren:j.querySelectorAll('.fig-link').length, ohneParty:!/Eure nächste/.test(j.textContent)}; });
-    ok(inhalt.titel==='Funkels Regenbogen' && inhalt.mehr==='#/abenteuer/einhorn' && inhalt.knopf==='Party planen' && inhalt.herz && inhalt.figuren>0 && inhalt.ohneParty, 'Steckbrief: Titel, Figuren, „Mehr zur Geschichte“, unten „Party planen“ und Herz, kein „Eure nächste …“');
+    ok(inhalt.titel==='Funkels Regenbogen' && inhalt.mehr==='#/abenteuer/einhorn' && inhalt.knopf==='Route planen' && inhalt.herz && inhalt.figuren>0 && inhalt.ohneParty, 'Steckbrief: Titel, Figuren, „Mehr zur Geschichte“, unten „Party planen“ und Herz, kein „Eure nächste …“');
     // 3. Zahlen wie auf der Landingpage
     const lp=await c.newPage(); await lp.goto(B+'/app/landing.html'); await lp.waitForTimeout(300);
     const land=await lp.evaluate(()=>Object.fromEntries([...document.querySelectorAll('[data-steckbrief] [data-zeile]')].map(d=>[d.dataset.zeile, d.textContent]))); await lp.close();
@@ -121,7 +121,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     const w=await p.evaluate(()=>({id:UebSpalte.offen(), knopf:(document.querySelector('#jetzt .sb-fuss .voll')||{}).getAttribute && document.querySelector('#jetzt .sb-fuss .voll').getAttribute('href'), kosten:(document.querySelector('#jetzt [data-zeile="kosten"]')||{}).textContent}));
     ok(w.id==='wichtel' && w.knopf==='wichtel.html' && /^App kostenlos\. Material ab (0|\d+0) €/.test(w.kosten||''), 'Wichtel: Hauptknopf in den Wichtel-Bereich, Kosten grob ('+w.kosten+')');
     await p.locator('.desk .kachel[data-kachel="weltraum"]').first().click({position:{x:30, y:30}}); await p.waitForTimeout(300);
-    const bald=await p.evaluate(()=>({id:UebSpalte.offen(), fuer:document.querySelector('#jetzt [data-zeile="fuer"]').textContent, planen:/Party planen/.test(document.getElementById('jetzt').textContent)}));
+    const bald=await p.evaluate(()=>({id:UebSpalte.offen(), fuer:document.querySelector('#jetzt [data-zeile="fuer"]').textContent, planen:/Route planen/.test(document.getElementById('jetzt').textContent)}));
     ok(bald.id==='weltraum' && /6 bis 10 Jahre/.test(bald.fuer) && !bald.planen, '„Bald“: Steckbrief ohne „Party planen“');
     await c.close();
   }

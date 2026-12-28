@@ -1,7 +1,7 @@
 {
   "modell": "eleven_multilingual_v2",
   "standard": "funkel",
-  "digital": ["funkel", "kakapups"],
+  "digital": ["funkel", "kakapups", "rudi"],
   "figuren": {
     "funkel": {
       "beschreibung": "Funkel, das Einhorn: hell, fröhlich, verspielt. Stimme Emilia mit eleven_v4 und Regie (UNICORN-389)",

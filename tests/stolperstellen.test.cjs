@@ -40,7 +40,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:iso(14),
   faelle.push(async()=>{
     const p=await geraet({'sj.plan.piraten':PLAN('piraten'), 'sj.party.piraten':PARTY('piraten')});
     await p.goto(B+'druck.html?thema=piraten#urkunden'); await p.waitForSelector('#zurueck', {timeout:15000});
-    ok(await p.getAttribute('#zurueck','href')==='party.html?thema=piraten#s-basteln', 'Urkunden direkt geöffnet: Zurück zeigt auf den Schritt „Basteln und drucken“');
+    ok(await p.getAttribute('#zurueck','href')==='party.html?thema=piraten#s-karten', 'Urkunden direkt geöffnet: Zurück zeigt auf den Schritt, in dem gedruckt wird');
     await p.goto(B+'druck.html?thema=piraten#einladung'); await p.reload(); await p.waitForSelector('#zurueck');
     ok(await p.getAttribute('#zurueck','href')==='party.html?thema=piraten#einladung', 'Einladung direkt geöffnet: Zurück zeigt auf den Schritt „Gäste einladen“');
     await p.goto(B+'party.html?thema=piraten#s-basteln'); await p.waitForSelector('a[href*="druck.html"]', {timeout:15000}); await p.locator('a[href*="druck.html"]').first().click();

@@ -41,16 +41,17 @@ for(const id of mitPapier) for(const ort of ['draussen','drinnen']) for(const vo
   const t=geladen(id), p=party(id,'papier',{ort, vorausgeher}), wo=id+' '+ort+(vorausgeher?'':' ohne Vorausgeher')+': ';
   const pl=ort==='draussen' ? {stationen:Array.from({length:(t.stationen||[]).length},(_,i)=>({lat:50+i/1000,lng:8})), strecke:900} : null;
   const l=Party.aufgaben(p, t, pl), ids=l.map(a=>a.id);
-  ok(!ids.includes('geraet') && !ids.includes('bestellen') && ids.includes('basteln') && ids.includes('partytag'), wo+'kein Schritt für das Tablet und keiner zum Kaufen');
-  const b=l.find(a=>a.id==='basteln'), pt=l.find(a=>a.id==='partytag'), r=l.find(a=>a.id==='route');
-  ok(b.link==='papier.html?thema='+id && pt.link==='papier.html?thema='+id && (ort==='drinnen' || r.link==='papier.html?thema='+id), wo+'Drucken, Generalprobe und Partytag führen zur „Schatzsuche auf Papier“');
+  ok(!ids.includes('geraet') && !ids.includes('bestellen') && ids[0]==='karten' && !ids.includes('basteln') && ids.includes('partytag'), wo+'„Alles ausdrucken“ kommt zuerst, kein Schritt für das Tablet und keiner zum Kaufen (UNICORN-478)');
+  const b=l.find(a=>a.id==='karten'), pt=l.find(a=>a.id==='partytag'), r=l.find(a=>a.id==='route');
+  ok(b.link==='papier.html?thema='+id && pt.link==='vorlesen.html?thema='+id && (ort==='drinnen' || r.link==='papier.html?thema='+id), wo+'Drucken und Generalprobe führen zu den Blättern, der Partytag zu „Tour starten“');
+  ok(b.teile.map(x=>x.id).join()==='drucken,basteln', wo+'zwei Zeilen zum Abhaken: gedruckt, ausgeschnitten');
   const texte=l.filter(a=>a.id!=='einladen').map(a=>[a.kurz, a.text, a.knopf].concat(a.teile.map(x=>[x.titel, x.text].join(' '))).join(' ')).join(' ');
   ok(!TABLET.test(texte), wo+'kein Wort, das ein Tablet voraussetzt'+(TABLET.test(texte)?' („'+texte.match(TABLET)[0]+'“)':''));
   ok(!pt.teile.some(x=>/kreide|vorausgeher|aufbau/.test(x.id)) && !Party.aufbau(p, t).vorausgeher, wo+'nichts aufzubauen, kein Vorausgeher');
   ok(Party.einkauf(p, t).filter(x=>!x.zuHause).length===0 && Party.basteln(p, t).length===0, wo+'nichts zu kaufen, nichts zu basteln');
   Party.materialListen(p, t);
   const dinge=JSON.stringify([t.vorbereitung.noetig, t.vorbereitung.gemeinsam, t.gaben]);
-  ok(/Schatzsuche auf Papier/.test(dinge) && /Schere/.test(dinge) && !TABLET.test(dinge), wo+'Material von zu Hause: Blätter, Schere, Umschlag, kein Tablet');
+  ok(!/Schere|Stifte|Umschlag|Tüte|Blätter/.test(dinge) && !TABLET.test(dinge) && !t.vorbereitung.noetig.length, wo+'keine belanglosen Zeilen: weder Schere noch Stifte noch Umschlag (UNICORN-478)');
 }
 if(mitPapier.length){
   // Erledigt-Haken der Generalprobe kommt auf Papier von Hand, nicht vom Tablet
@@ -66,7 +67,20 @@ if(mitPapier.length){
   ok(+m.farbe>0 && +m.sw>+m.farbe && /\{minuten\}/.test(pj.erwachsene.vorherTitel), 'Zeit fürs Vorbereiten: eine Zahl für Farbdruck ('+m.farbe+'), eine für Schwarz-Weiß ('+m.sw+'), an einer Stelle (HPM-2 F6)');
   const st7=JSON.stringify(pj.stationen[6].ablauf.filter(b=>b.art==='vorlesen'));
   ok(!/Pfoten führen/.test(st7.replace(/Pfoten auf der Schatzkarte[^"]*?Sie führen/, '')) && /Pfoten auf der Schatzkarte/.test(st7), 'Station 7: Funkel nennt die Pfoten auf der Schatzkarte, keine Pfoten am Boden');
-  ok(pj.erwachsene.braucht.some(x=>/mehr als sieben Kindern/.test(x)) && /mehr als sieben Kindern/.test(JSON.stringify(pj.schluss)), '„Fridolins Bau“: Hinweis, das Blatt bei mehr als sieben Kindern mehrmals zu drucken');
+  // Schluss ohne Stifte (UNICORN-478): Das bunte Blatt kommt über das graue, für jede Kinderzahl reicht ein Blatt
+  ok(pj.malblatt.bunt && /bunte Blatt/.test(JSON.stringify(pj.schluss)) && !/Stifte|malt/i.test(JSON.stringify(pj.schluss)), '„Fridolins Bau“ wird ohne Stifte bunt: zweites Blatt in Farbe');
+}
+
+// 3b. Nur mit den Ausdrucken spielbar (UNICORN-478): Auf keinem Blatt steht etwas, das man besorgen müsste. Freiwilliges steht nur unter „Wer mag, nimmt dazu“.
+{
+  const PK=require('../app/papier-kern.js'), DING=/Umschlag|Tüte|Kochtopf|\bTopf\b|Kochlöffel|Plastikflasche|in der Flasche|Gummiband|Klebeband|Wäscheklammer|Beutel|\bDose\b|\bDecke\b|Handtuch|Handtücher|Buntstift|Seifenblasen dabei|von Kissen zu Kissen/;
+  for(const id of mitPapier){ const t=JSON.parse(lies('app/themen/'+id+'/tour.json')), pj=JSON.parse(lies('app/themen/'+id+'/papier.json'));
+    ok(pj.erwachsene.braucht.length===2 && /Blätter/.test(pj.erwachsene.braucht[0]) && /Schere.*Mehr braucht ihr nicht/.test(pj.erwachsene.braucht[1]) && pj.erwachsene.wermag.length>=2, id+': Ihr braucht nur Blätter und Schere, alles andere unter „Wer mag“');
+    for(const ort of ['a','c']) for(const sw of [false,true]){
+      const l=PK.blaetter(t, pj, {ort, sw, plan:null, bilder:null, thema:id}).filter(b=>/erwachsene|stationen/.test(b.teil)), text=l.map(b=>PK.klartext(b.html.replace(/<p class="pp-wermag">.*?<\/p>/,''))).join(' '), m=text.match(DING);
+      ok(!m, id+' '+(ort==='c'?'drinnen':'draußen')+(sw?' schwarz-weiß':'')+': geht nur mit den Ausdrucken'+(m?' – „'+text.slice(Math.max(0,m.index-50), m.index+40)+'“':'')); }
+    const u=PK.blaetter(t, pj, {ort:'a', plan:{kinder:9}, thema:id}).filter(b=>b.teil==='urkunden');
+    ok(u.length===3 && u.every(b=>(b.html.match(/pp-urk-name/g)||[]).length===4), id+': Urkunden sind dabei, vier je Blatt, für 9 Kinder drei Blätter'); }
 }
 
 // 4. Im Browser, Handy-Größe

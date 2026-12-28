@@ -40,7 +40,7 @@ ok(/\.ladebalken>i\{[^}]*transform:scaleX\(0\)/.test(css) && /transition:transfo
     const c=await b.newContext({viewport:vp, reducedMotion:mot});
     await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
     let sperren=name==='Handy';   // Handy: das zweite Paket bricht beim ersten Mal ab
-    await c.route(/stimmen\/pakete\/einhorn-kakapups\.json/, r=>{ if(sperren && r.request().method()==='GET') return r.abort(); return r.continue(); });
+    await c.route(/stimmen\/pakete\/einhorn-rudi\.json/, r=>{ if(sperren && r.request().method()==='GET') return r.abort(); return r.continue(); });
     const p=await c.newPage(); p.on('pageerror', e=>errs.push(e.message));
     await p.goto(B+'/app/bereit.html?thema=einhorn');
     await p.waitForSelector('#laden', {timeout:15000});

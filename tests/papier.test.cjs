@@ -2,7 +2,7 @@
 // Ohne Browser: jede Station hat eine Papier-Fassung, alle Verweise auf tour.json gehen auf, auf Papier steht kein
 // Tablet-Wort und kein gekauftes Ding, Bilder und Lösungen sind dieselben wie im Spiel, jeder Bogen kommt genau einmal vor,
 // die Schatzkarte passt aufs Blatt. Schatzkarte in A3 mit der echten Umgebung: tests/schatzkarte.test.cjs (UNICORN-434).
-// Mit Browser (Handy und Tablet quer): 16 Blätter, nichts läuft über, Schrift beim Vorlesen mindestens 12 pt,
+// Mit Browser (Handy und Tablet quer): 17 bis 20 Blätter, nichts läuft über, Schrift beim Vorlesen mindestens 12 pt,
 // „Drucken“ je Teil, Wahl draußen/drinnen und Farbe/Schwarz-Weiß, Regeln C4 und C7, alles auf A4 hochkant im PDF,
 // Größen für einen Druckpartner (A3, A5, A6) mit ?format=partner.
 // Piraten (UNICORN-366): derselbe Druck-Baustein mit eigenen Teilen (Kartenfetzen, Blatt zum Zusammenlegen, Goldtaler).
@@ -23,9 +23,9 @@ const zaehlen=l=>l.reduce((z,b)=>(z[b.teil]=(z[b.teil]||0)+1, z), {});
 const N=tour.stationen.length;
 for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['draußen, Schwarz-Weiß',{ort:'a', sw:true}]]){
   const z=zaehlen(blaetter(opt));
-  ok(z.erwachsene===1 && z.schatzkarte===1 && z.stationen===N+1 && z.bildkarten===3 && z.boegen===2 && z.malblatt===1, name+': 16 Blätter (Erwachsene 1, Schatzkarte 1, Stationskarten '+(N+1)+', Bildkarten 3, Bögen 2, Fridolins Bau 1)');
+  ok(z.erwachsene===1 && z.schatzkarte===1 && z.stationen===N+1 && z.bildkarten===3 && z.boegen===2 && z.malblatt===2 && z.urkunden===3, name+': 20 Blätter (Erwachsene 1, Schatzkarte 1, Stationskarten '+(N+1)+', Bildkarten 3, Bögen 2, Fridolins Bau grau und bunt, Urkunden 3)');
 }
-ok(PK.teile(papier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,boegen,malblatt', 'Teile in der Reihenfolge des Drucks');
+ok(PK.teile(papier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,boegen,malblatt,urkunden', 'Teile in der Reihenfolge des Drucks');
 ok(papier.stationen.length===N && papier.stationen.every(s=>(s.ablauf||[]).some(b=>b.art==='vorlesen')), 'Jede der '+N+' Stationen hat eine Papier-Fassung mit Vorlesetext');
 ok(papier.stationen.every(s=>s.wo && s.bild), 'Jede Station nennt ihren Platz und hat ein Bild');
 
@@ -81,7 +81,7 @@ ok(jeStation.map(x=>x.join('+')).join('|')==='9+10|1+2||3+4||5+6|7+8', 'Reihenfo
 const bogenBlatt=draussen.filter(b=>b.teil==='boegen');
 ok(papier.boegen.every(b=>bogenBlatt.every(x=>new RegExp('data-nr="'+b.nr+'"').test(x.html) && x.html.includes('>'+b.nr+' · '+b.wort+'<')||(b.nr===10 && x.html.includes('>'+b.wort+'<')))), 'Bögen und Regenbogen-Blatt: jeder Bogen mit Zahl und Farbwort (auch ohne Farbe lesbar)');
 const swBogen=blaetter({ort:'a', sw:true}).filter(b=>b.teil==='boegen')[0].html;
-ok(!papier.boegen.some(b=>swBogen.includes('fill="'+b.farbe+'" stroke')) && /Malt vorher jeden Bogen/.test(swBogen) && !/Malt vorher jeden Bogen/.test(bogenBlatt[0].html), 'Schwarz-Weiß: Bögen blass zum Anmalen, mit Hinweis');
+ok(!papier.boegen.some(b=>swBogen.includes('fill="'+b.farbe+'" stroke')) && /Wer mag, malt jeden Bogen/.test(swBogen) && !/malt jeden Bogen/.test(bogenBlatt[0].html), 'Schwarz-Weiß: Bögen blass zum Anmalen, mit Hinweis');
 const swKarten=blaetter({ort:'a', sw:true}).filter(b=>b.teil==='bildkarten').map(b=>b.html).join('');
 const farbKarten=draussen.filter(b=>b.teil==='bildkarten').map(b=>b.html).join('');   // gemalte Bilder (UNICORN-456): blass heißt halb durchsichtig
 ok(/anmalen: blau/.test(swKarten) && (swKarten.match(/<image (?!opacity="\.42")/g)||[]).length===0 && farbKarten.includes('erdbeere-blau.webp') && !/<image opacity/.test(farbKarten), 'Schwarz-Weiß: Bildkarten blass, darunter „anmalen: …“');
@@ -137,10 +137,10 @@ const pTour=json('themen/piraten/tour.json'), pPapier=json('themen/piraten/papie
 const pFenster={}; new Function('window', lies('themen/piraten/bilder.js'))(pFenster);
 const pBlaetter=opt=>PK.blaetter(pTour, pPapier, Object.assign({bilder:pFenster.THEMA_BILDER}, opt));
 const PN=pTour.stationen.length;
-ok(PK.teile(pPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,fetzen,taler', 'Piraten: Teile aus papier.json (ohne Bögen, mit Fetzen und Talern)');
+ok(PK.teile(pPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,fetzen,taler,urkunden', 'Piraten: Teile aus papier.json (ohne Bögen, mit Fetzen und Talern)');
 for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
   const l=pBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
-  ok(l.length===16 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===PN+1 && z.bildkarten===3 && z.fetzen===2 && z.taler===1, 'Piraten '+name+': 16 Blätter (Erwachsene, Schatzkarte, '+(PN+1)+' Stationskarten, 3 Bildkarten, Fetzen und Zusammenlegen, Taler)');
+  ok(l.length===18 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===PN+1 && z.bildkarten===3 && z.fetzen===2 && z.taler===1 && z.urkunden===2, 'Piraten '+name+': 18 Blätter (Erwachsene, Schatzkarte, '+(PN+1)+' Stationskarten, 3 Bildkarten, Fetzen und Zusammenlegen, Taler, 2 Urkunden)');
   const PTAB=/tipp|Tablet|Fernrohr|Spiegel|Bildschirm|Handy|\bApp\b|\bKnopf|GPS|antippen|herunterladen/i, PDING=/Kopftu|Augenklappe|Kreide|Malerband|Schoko|Eimer|Socke|Wäschekorb|Kiste|Truhe/i;
   const tab=t.map((x,i)=>[i, (x.match(PTAB)||[])[0]]).filter(x=>x[1]), ding=t.map((x,i)=>[i, (x.match(PDING)||[])[0]]).filter(x=>x[1]);
   ok(!tab.length, 'Piraten '+name+': kein Tablet- oder Fernrohr-Wort auf den Blättern'+(tab.length?' – '+tab.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
@@ -187,7 +187,7 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
   ok(draussen.find(b=>b.teil==='schatzkarte').html.includes(KREUZ), 'Einhorn: Schatzkarte weiter mit Kreuz am Ziel');
   // Die vier Kleinigkeiten
   const s1=pSt(pDr,0), s4=pSt(pDr,3), s3=pSt(pDr,2), s5=pSt(pDr,4), e=PK.klartext(pDr[0].html), ei=PK.klartext(pDi[0].html);
-  ok(/Klebeband/.test(e) && /Wäscheklammer/.test(e) && /Klebeband/.test(ei), 'Piraten: „Ihr braucht“ nennt etwas zum Aufhängen des Kronen-Schilds');
+  ok(/lehnt an Station 3/.test(e) && !/Klebeband|Wäscheklammer/.test(e+ei) && /lehnt an einem Baum oder Zaun/.test(s3), 'Piraten: Das Kronen-Schild lehnt, es braucht nichts zum Aufhängen (UNICORN-478)');
   ok(pPapier.karten.find(k=>k.id==='kugel').name==='Kanonenkugeln' && !/„Kanone“/.test(e+s5) && /„Kanonenkugeln“/.test(s5), 'Piraten: Bildkarte heißt „Kanonenkugeln“ wie die Station');
   ok(s1.lastIndexOf('Weiter')>s1.indexOf('Ein Stück von meiner Schatzkarte'), 'Piraten Station 1: „Weiter“ steht am Ende der Karte');
   const spurSatz='Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!';   // im Spiel „Schaut in mein Fernrohr!“, auf Papier „Schaut auf den Boden!“, dort liegt die Karte (UNICORN-455)
@@ -211,8 +211,8 @@ for(const id of ['einhorn','piraten','dino','ritter']){
     if(id==='ritter'){
       const k1=PK.klartext(karten[0]), k7=PK.klartext(karten[6]), glatt=x=>x.replace(/\s+/g,' ');
       ok(!/sechs/.test(k1) && /sieben Zutaten/.test(k1), wo+': Station 1 nennt keine „sechs“ neben der „sieben“');
-      ok(k7.indexOf('zurück in den Topf')>0 && k7.indexOf('zurück in den Topf')<k7.indexOf('Sechs Zutaten sind im Kessel') && k7.includes('Im Licht liegt mein Schatz!') && !/Dodos Schatz/.test(k7) && /Seifenblasen dabei/.test(k7), wo+': Station 7: erst zählen, dann in den Topf, dann rühren; der Schatz wird angesagt');
-      ok(/<li>Wer mag: Seifenblasen<\/li>/.test(erw), wo+': Seifenblasen stehen unter „Ihr braucht“');
+      ok(k7.indexOf('im Kreis um den Kessel')>0 && k7.indexOf('im Kreis um den Kessel')<k7.indexOf('Sechs Zutaten sind im Kessel') && k7.includes('Im Licht liegt mein Schatz!') && !/Dodos Schatz/.test(k7) && /Blasen aus Luft/.test(k7), wo+': Station 7: erst zählen, dann im Kreis aufstellen, dann rühren; der Schatz wird angesagt');
+      ok(/Wer mag, nimmt dazu:.*Seifenblasen/.test(erw) && !/<li>[^<]*Seifenblasen/.test(erw), wo+': Seifenblasen stehen nur unter „Wer mag, nimmt dazu“');
       // geteilte Sätze sind zusammen genau der Satz aus dem Spiel
       const teile=(l)=>l.filter(b=>b.art==='vorlesen' && typeof b.text==='string' && !/^@/.test(b.text)).map(b=>b.text), alles=glatt(teile(pa.stationen[0].ablauf).concat(pa.stationen[2].weg.map(x=>x.text), teile(pa.stationen[6].ablauf)).join(' '));
       ok([t.stationen[0].say2, t.stationen[2].seek, t.stationen[6].steps[2].say].every(x=>alles.includes(glatt(x))), wo+': Ruperts und Dodos Teile ergeben zusammen den Satz aus dem Spiel');
@@ -227,10 +227,10 @@ const dTour=json('themen/dino/tour.json'), dPapier=json('themen/dino/papier.json
 const dFenster={}; new Function('window', lies('themen/dino/bilder.js'))(dFenster);
 const dBlaetter=opt=>PK.blaetter(dTour, dPapier, Object.assign({bilder:dFenster.THEMA_BILDER}, opt));
 const DN=dTour.stationen.length, ds=dTour.stationen;
-ok(PK.teile(dPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,sammeln', 'Dino: Teile aus papier.json (mit Farnblättern und Nest-Blatt)');
+ok(PK.teile(dPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,sammeln,urkunden', 'Dino: Teile aus papier.json (mit Farnblättern und Nest-Blatt)');
 for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
   const l=dBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
-  ok(l.length===15 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===DN+1 && z.bildkarten===3 && z.sammeln===2, 'Dino '+name+': 15 Blätter (Erwachsene, Schatzkarte, '+(DN+1)+' Stationskarten, 3 Bildkarten, Farnblätter und Nest-Blatt)');
+  ok(l.length===17 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===DN+1 && z.bildkarten===3 && z.sammeln===2 && z.urkunden===2, 'Dino '+name+': 17 Blätter (Erwachsene, Schatzkarte, '+(DN+1)+' Stationskarten, 3 Bildkarten, Farnblätter und Nest-Blatt, 2 Urkunden)');
   const DTAB=/tipp|Tablet|Lupe|Bildschirm|Handy|\bApp\b|\bKnopf|GPS|antippen|herunterladen/i, DDING=/Tattoo|Kreide|Ei zum Aufklappen|kleine Dinos|Pappteller/i;
   const tab=t.map((x,i)=>[i, (x.match(DTAB)||[])[0]]).filter(x=>x[1]), ding=t.map((x,i)=>[i, (x.match(DDING)||[])[0]]).filter(x=>x[1]);
   ok(!tab.length, 'Dino '+name+': kein Tablet- oder Lupen-Wort auf den Blättern'+(tab.length?' – '+tab.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
@@ -246,7 +246,7 @@ const dDr=dBlaetter({ort:'a'}), dDi=dBlaetter({ort:'c'}), dSt=(l,i)=>PK.klartext
 ok(dSt(dDr,0).includes(ds[0].say) && dSt(dDr,0).includes(ds[0].say2) && dSt(dDr,2).includes(ds[2].after) && dSt(dDr,3).includes(ds[3].after) && dSt(dDr,5).includes(ds[5].say) && dSt(dDr,5).includes(ds[5].say2) && [0,1,2].every(j=>dSt(dDr,6).includes(ds[6].steps[j].say)) && dSt(dDr,6).includes(dTour.texte.ende),
   'Dino: Knochenfelds Sätze kommen aus tour.json (Station 1, 3, 4, 6, 7)');
 ok(dSt(dDr,2).includes(ds[3].seek) && dSt(dDr,3).includes(ds[4].seek) && dSt(dDr,4).includes(ds[5].seek) && !dSt(dDr,0).includes(ds[1].seek) && !dSt(dDr,5).includes(ds[6].seek), 'Dino: Jede Karte endet mit dem Satz für den Weg (ohne „Lupe hoch“ zu Station 2 und 7)');
-ok(/Flur/.test(dSt(dDi,1)) && /Kissen/.test(dSt(dDi,1)) && !/Flur/.test(dSt(dDr,1)) && /Küche/.test(dSt(dDi,3)) && /unter dem Tisch/.test(dSt(dDi,5)) && /unter der Hecke/.test(dSt(dDr,5)), 'Dino: drinnen die Räume aus tour.json (Flur, Küche, unter dem Tisch)');
+ok(/Flur/.test(dSt(dDi,1)) && /sieben Riesen-Schritte/.test(dSt(dDi,1)) && !/Flur/.test(dSt(dDr,1)) && /Küche/.test(dSt(dDi,3)) && /unter dem Tisch/.test(dSt(dDi,5)) && /unter der Hecke/.test(dSt(dDr,5)), 'Dino: drinnen die Räume aus tour.json (Flur, Küche, unter dem Tisch)');
 { const z=i=>dPapier.stationen[i].ablauf.find(b=>b.art==='bilder').zeilen;
   ok(ds[2].optionen.every(o=>{ const r=z(2).find(x=>x.karte===o.id); return r && !!r.richtig===!!o.ja; }) && dPapier.stationen[2].loesung==='Rund und riesig', 'Dino Station 3: dieselbe Lösung wie im Spiel (rund und riesig)');
   ok(ds[3].optionen.filter(o=>o.id!=='keiner').every(o=>{ const r=z(3).find(x=>x.karte===o.id); return r && !r.richtig; }) && ds[3].optionen.find(o=>o.ja).id==='keiner' && /Keiner von denen/.test(dSt(dDr,3)), 'Dino Station 4: alle drei Verdächtigen falsch, Lösung „Keiner von denen“ wie im Spiel');
@@ -260,7 +260,7 @@ ok(dPapier.karten.every(k=>k.bild.datei ? fs.existsSync(path.join(APP, k.bild.da
   ok(/Farnblatt/.test(dSt(dDr,0)) && (PK.klartext(dDr[0].html).match(/Farnbl/g)||[]).length>=4, 'Dino: Blatt für Erwachsene und Stationskarten nennen die Farnblätter'); }
 { const e=PK.klartext(dDr[0].html), esw=PK.klartext(dBlaetter({ort:'a', sw:true})[0].html), ei=PK.klartext(dDi[0].html), m=dPapier.erwachsene.minuten;
   ok(m && +m.sw>+m.farbe && e.includes('etwa '+m.farbe+' Minuten') && esw.includes('etwa '+m.sw+' Minuten'), 'Dino: Zeit fürs Vorbereiten je Druckart (F6: '+(m&&m.farbe)+' und '+(m&&m.sw)+' Minuten)');
-  ok(/Wäscheklammer oder Klebeband/.test(e) && /Klebeband/.test(ei) && /Kissen/.test(ei), 'Dino: „Ihr braucht“ nennt alles zum Aufhängen und Auslegen (Farnblatt 3, Kissen)');
+  ok(!/Wäscheklammer|Klebeband/.test(e+ei) && /Wer mag, nimmt dazu:.*Kissen/.test(ei), 'Dino: nichts zum Aufhängen nötig, Kissen nur für die, die mögen (UNICORN-478)');
   ok(/Mama Langhals/.test(e) && /Pieps/.test(e), 'Dino: Blatt für Erwachsene sagt, wo Mama Langhals und Pieps liegen'); }
 { const k=dDr.find(b=>b.teil==='schatzkarte'), kt=PK.klartext(k.html);
   ok(k.art==='muster' && (k.html.match(/class="pp-rund-spur"/g)||[]).length>20 && !/class="pp-huf"/.test(k.html) && dPapier.karte.welt==='urzeit' && k.html.includes(SW.holen('urzeit').banner) && /Knochenfelds Schatzkarte/.test(kt) && !/Nest/.test(kt), 'Dino: Schatzkarte mit runden Riesen-Spuren, verrät das Nest nicht');
@@ -275,10 +275,10 @@ const rTour=json('themen/ritter/tour.json'), rPapier=json('themen/ritter/papier.
 const rFenster={}; new Function('window', lies('themen/ritter/bilder.js'))(rFenster);
 const rBlaetter=opt=>PK.blaetter(rTour, rPapier, Object.assign({bilder:rFenster.THEMA_BILDER}, opt));
 const RN=rTour.stationen.length;
-ok(PK.teile(rPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,zutaten,taler', 'Ritter: Teile aus papier.json (mit Zutaten und Talern)');
+ok(PK.teile(rPapier).map(t=>t.id).join(',')==='erwachsene,schatzkarte,wege,stationen,bildkarten,zutaten,taler,urkunden', 'Ritter: Teile aus papier.json (mit Zutaten und Talern)');
 for(const [name, opt] of [['draußen',{ort:'a'}], ['drinnen',{ort:'c'}], ['Schwarz-Weiß',{ort:'a', sw:true}]]){
   const l=rBlaetter(opt), z=zaehlen(l), t=l.map(b=>PK.klartext(b.html));
-  ok(l.length===16 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===RN+1 && z.bildkarten===3 && z.zutaten===2 && z.taler===1, 'Ritter '+name+': 16 Blätter (Erwachsene, Schatzkarte, '+(RN+1)+' Stationskarten, 3 Bildkarten, Zutaten und Kessel-Blatt, Taler)');
+  ok(l.length===18 && z.erwachsene===1 && z.schatzkarte===1 && z.stationen===RN+1 && z.bildkarten===3 && z.zutaten===2 && z.taler===1 && z.urkunden===2, 'Ritter '+name+': 18 Blätter (Erwachsene, Schatzkarte, '+(RN+1)+' Stationskarten, 3 Bildkarten, Zutaten und Kessel-Blatt, Taler, 2 Urkunden)');
   const RTAB=/tipp|Tablet|Zauberbuch|Spiegel|Bildschirm|Handy|\bApp\b|\bKnopf|GPS|antippen|herunterladen/i, RDING=/Sticker|Kreide|Handtuch|Schoko/i;
   const tab=t.map((x,i)=>[i, (x.match(RTAB)||[])[0]]).filter(x=>x[1]), ding=t.map((x,i)=>[i, (x.match(RDING)||[])[0]]).filter(x=>x[1]);
   ok(!tab.length, 'Ritter '+name+': kein Tablet- oder Zauberbuch-Wort auf den Blättern'+(tab.length?' – '+tab.map(x=>'Blatt '+x[0]+' „'+x[1]+'“').join(', '):''));
@@ -308,7 +308,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
   ok(/class="pp-chips"/.test(rDr[0].html) && rPapier.zutaten.liste.every(z=>PK.klartext(rDr[0].html).includes(z.nr+' '+z.wort)), 'Ritter: Blatt für Erwachsene nennt je Station die Zutat'); }
 { const e=PK.klartext(rDr[0].html), esw=PK.klartext(rBlaetter({ort:'a', sw:true})[0].html), ei=PK.klartext(rDi[0].html), m=rPapier.erwachsene.minuten;
   ok(m && +m.sw>+m.farbe && e.includes('etwa '+m.farbe+' Minuten') && esw.includes('etwa '+m.sw+' Minuten'), 'Ritter: Zeit fürs Vorbereiten je Druckart (F6: '+(m&&m.farbe)+' und '+(m&&m.sw)+' Minuten)');
-  ok(/Kochtopf/.test(e) && /Kochlöffel/.test(e) && /Klebeband/.test(e) && /Wäscheklammer/.test(e) && /Klebeband/.test(ei) && !/Steine/.test(ei), 'Ritter: „Ihr braucht“ nennt Kessel, Kochlöffel und etwas, um Zutat 3 anzustecken'); }
+  ok(/Wer mag, nimmt dazu:.*Kochtopf/.test(e) && /Es ist der Kessel/.test(e) && !/Klebeband|Wäscheklammer|Steine/.test(e+ei), 'Ritter: Das Kessel-Blatt ist der Kessel, der Kochtopf ist freiwillig (UNICORN-478)'); }
 { const k=rDr.find(b=>b.teil==='schatzkarte');
   ok(k.art==='muster' && (k.html.match(/class="pp-huf"/g)||[]).length>20 && rPapier.karte.welt==='ritter' && k.html.includes(SW.holen('ritter').banner) && /Dodos Schatzkarte/.test(PK.klartext(k.html)), 'Ritter: Schatzkarte mit Hufspuren und Rahmen in Ritter-Farbe');
   const t=rDr.find(b=>b.teil==='taler'); ok(t.anzahl===36 && /36 Taler/.test(PK.klartext(t.html)), 'Ritter: 36 Goldtaler'); }
@@ -319,13 +319,13 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
   const neu=async(vp)=>{ const c=await b.newContext({viewport:vp}); await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()) && !/^(data|blob):/.test(u.toString()), r=>r.abort());
     await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; window.print=()=>{ (window.__druck=window.__druck||[]).push([...document.querySelectorAll('.pp-blatt')].filter(x=>getComputedStyle(x).display!=='none').map(x=>x.dataset.teil)); }; });
     const p=await c.newPage(); p.on('pageerror', e=>errs.push(e.message)); return [c, p]; };
-  const offen=async(p, q)=>{ await p.goto(B+'/app/papier.html?thema=einhorn'+(q||'')); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(250); };
+  const offen=async(p, q)=>{ await p.goto(B+'/app/papier.html?thema=einhorn'+(q||'')); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>{ document.getElementById('pp-einst').open=true; return document.fonts.ready; }); await p.waitForTimeout(250); };   // die Fragen stehen im Schnellstart in einer Zeile (UNICORN-478)
   const masse=p=>p.evaluate(()=>[...document.querySelectorAll('#vorschau .pp-blatt[data-passt]')].map(x=>({name:x.getAttribute('aria-label'), s:+x.dataset.skala, passt:x.dataset.passt})));
 
   for(const [name, vp] of [['Handy',{width:390,height:844}],['Tablet quer',{width:1180,height:820}]]){
     const [c, p]=await neu(vp);
     await offen(p);
-    ok(await p.locator('#vorschau .pp-blatt').count()===16 && (await p.locator('h1').innerText())==='Schatzsuche auf Papier', name+': Seite zeigt 16 Blätter');
+    ok(await p.locator('#vorschau .pp-blatt').count()===20 && (await p.locator('h1').innerText())==='Alles ausdrucken', name+': Seite zeigt 20 Blätter');
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth, kn:[...document.querySelectorAll('.pp-steuer .knopf, .pp-steuer .zd-knopf, .pp-steuer .textknopf:not([hidden])')].filter(k=>k.offsetParent).map(k=>{ const r=k.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }),
@@ -334,13 +334,13 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     ok(bild.kn.length>=9 && bild.kn.every(k=>k[0]>=44 && k[1]>=44), name+': '+bild.kn.length+' Knöpfe mindestens 44 × 44 px (C4)');
     ok(bild.kopf && bild.recht===2, name+': Kopfzeile, Impressum und Datenschutz (A5, A6)');
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===7 && /Blatt für Erwachsene\s*1 Seite/.test(zeilen[0]) && /Schatzkarte in A3/.test(zeilen[2]) && /Öffnen/.test(zeilen[2]) && /Stationskarten\s*8 Seiten/.test(zeilen[3]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]) && /Fridolins Bau/.test(zeilen[6]) && zeilen.every((z,i)=>i===2 || /Drucken/.test(z)), name+': „Zum Ausdrucken“ mit sechs Teilen, Seitenzahl und der Schatzkarte in A3');
-    ok(/Alles drucken \(16 Seiten\)/.test(await p.locator('#pp-alles').innerText()) && await p.locator('#pp-planen').isVisible(), name+': „Alles drucken (16 Seiten)“, ohne Route der Weg zum Planer');
+    ok(zeilen.length===8 && /Urkunden\s*3 Seiten/.test(zeilen[7]) && /Blatt für Erwachsene\s*1 Seite/.test(zeilen[0]) && /Schatzkarte in A3/.test(zeilen[2]) && /Öffnen/.test(zeilen[2]) && /Stationskarten\s*8 Seiten/.test(zeilen[3]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]) && /Fridolins Bau/.test(zeilen[6]) && zeilen.every((z,i)=>i===2 || /Drucken/.test(z)), name+': „Zum Ausdrucken“ mit sieben Teilen, Seitenzahl und der Schatzkarte in A3');
+    ok(/Alles drucken \(20 Seiten\)/.test(await p.locator('#pp-alles').innerText()) && await p.locator('#pp-planen').isVisible(), name+': „Alles drucken (20 Seiten)“, ohne Route der Weg zum Planer');
 
     // Drucken: ein Teil, dann alles
     await p.click('#pp-d-stationen'); await p.click('#pp-d-schatzkarte'); await p.evaluate(()=>window.dispatchEvent(new Event('afterprint'))); await p.click('#pp-alles');
     const dr=await p.evaluate(()=>window.__druck);
-    ok(dr.length===3 && dr[0].length===8 && dr[0].every(t=>t==='stationen') && dr[1].join()==='schatzkarte' && dr[2].length===16, name+': „Drucken“ je Teil druckt nur diesen Teil, „Alles drucken“ alle 16');
+    ok(dr.length===3 && dr[0].length===8 && dr[0].every(t=>t==='stationen') && dr[1].join()==='schatzkarte' && dr[2].length===20, name+': „Drucken“ je Teil druckt nur diesen Teil, „Alles drucken“ alle 20');
     await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
     ok(await p.locator('#vorschau .pp-blatt.aus').count()===0, name+': Nach dem Drucken sind alle Blätter wieder da');
 
@@ -389,13 +389,13 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     await offen(p); await p.emulateMedia({media:'print'});
     const d=await p.evaluate(()=>{ const mm=96/25.4; return [...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>{ const r=x.getBoundingClientRect(), i=x.querySelector('.pp-inhalt'), l=i && i.lastElementChild, dr=x.querySelector('.pp-dreh'), q=dr && dr.getBoundingClientRect();
       return {b:Math.round(r.width/mm), h:Math.round(r.height/mm), ueber:l ? Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom) : 0, quer:x.classList.contains('quer'), drin:!q || (q.left>=r.left-1 && q.right<=r.right+1 && q.top>=r.top-1 && q.bottom<=r.bottom+1 && Math.round(q.width/mm)===210 && Math.round(q.height/mm)===297)}; }); });
-    ok(d.length===16 && d.every(x=>x.b===210 && x.h===297), 'Druck: 16 Blätter, jedes 210 × 297 mm');
-    ok(d.filter(x=>x.quer).length===4 && d.every(x=>x.drin), 'Druck: Querformat (Karte, Bögen, Regenbogen-Blatt, Fridolins Bau) liegt gedreht ganz auf dem Hochformat-Blatt');
+    ok(d.length===20 && d.every(x=>x.b===210 && x.h===297), 'Druck: 20 Blätter, jedes 210 × 297 mm');
+    ok(d.filter(x=>x.quer).length===5 && d.every(x=>x.drin), 'Druck: Querformat (Karte, Bögen, Regenbogen-Blatt, Fridolins Bau) liegt gedreht ganz auf dem Hochformat-Blatt');
     ok(d.every(x=>x.ueber<=0), 'Druck: Auch im Druckbild läuft kein Text über den Rand'+(d.some(x=>x.ueber>0)?' ('+d.map((x,i)=>x.ueber>0?i+': '+x.ueber+' px':'').filter(Boolean).join(', ')+')':''));
     const boxen=pdf=>[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4]));
     const z=l=>l.reduce((o,x)=>(o[x]=(o[x]||0)+1, o), {});
     let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){ console.log('PDF nicht möglich: '+e.message); }
-    if(pdf){ const s=z(boxen(pdf)); ok(s['595x842']===16 && Object.keys(s).length===1, 'PDF: 16 Seiten, alle A4 hochkant ('+JSON.stringify(s)+')'); }
+    if(pdf){ const s=z(boxen(pdf)); ok(s['595x842']===20 && Object.keys(s).length===1, 'PDF: 20 Seiten, alle A4 hochkant ('+JSON.stringify(s)+')'); }
     // Größen für den Druckpartner
     await p.emulateMedia({media:'screen'}); await offen(p, '&format=partner'); await p.emulateMedia({media:'print'});
     const fo=await p.evaluate(()=>[...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>x.dataset.teil+':'+x.dataset.partner));
@@ -403,18 +403,18 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     const pa=await p.evaluate(()=>[...document.querySelectorAll('#vorschau .pp-blatt[data-passt]')].map(x=>{ const i=x.querySelector('.pp-inhalt'), l=i.lastElementChild; return [x.dataset.passt, +x.dataset.skala, Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom)]; }));
     ok(pa.length===9 && pa.every(x=>x[0]==='ja' && x[1]>=0.86 && x[2]<=0), 'Druckpartner: Auch verkleinert auf A5 läuft keine Karte über');
     try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){ pdf=null; }
-    if(pdf){ const s=z(boxen(pdf)); ok(s['1191x842']===1 && s['420x595']===8 && s['298x421']===12 && s['842x595']===3 && s['595x842']===1, 'Druckpartner-PDF: A3 quer 1, A5 8, A6 12, A4 quer 3, A4 hoch 1 ('+JSON.stringify(s)+')'); }
+    if(pdf){ const s=z(boxen(pdf)); ok(s['1191x842']===1 && s['420x595']===8 && s['298x421']===12 && s['842x595']===4 && s['595x842']===1, 'Druckpartner-PDF: A3 quer 1, A5 8, A6 12, A4 quer 4, A4 hoch 1 ('+JSON.stringify(s)+')'); }
     await c.close(); }
 
   // Piraten auf Papier (UNICORN-366)
   for(const [name, vp] of [['Handy',{width:390,height:844}],['Tablet quer',{width:1180,height:820}]]){
     const [c, p]=await neu(vp);
-    await p.goto(B+'/app/papier.html?thema=piraten'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(250);
-    ok(await p.locator('#vorschau .pp-blatt').count()===16 && /Käpt’n Kringels Schatz/.test(await p.locator('#pp-kurz').innerText()), 'Piraten '+name+': Seite zeigt 16 Blätter');
+    await p.goto(B+'/app/papier.html?thema=piraten'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>{ document.getElementById('pp-einst').open=true; return document.fonts.ready; }); await p.waitForTimeout(250);
+    ok(await p.locator('#vorschau .pp-blatt').count()===18 && /Käpt’n Kringels Schatz/.test(await p.locator('#pp-kurz').innerText()), 'Piraten '+name+': Seite zeigt 18 Blätter');
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Piraten '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===7 && /Seekarte in A3/.test(zeilen[2]) && /Karte in 7 Fetzen/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]), 'Piraten '+name+': „Zum Ausdrucken“ mit sechs Teilen, darunter Fetzen und Goldtaler');
+    ok(zeilen.length===8 && /Seekarte in A3/.test(zeilen[2]) && /Karte in 7 Fetzen/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]), 'Piraten '+name+': „Zum Ausdrucken“ mit sieben Teilen, darunter Fetzen und Goldtaler');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Piraten '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/gelb an/.test(document.querySelector('#vorschau').textContent));
@@ -431,12 +431,12 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
   // Ritter auf Papier (UNICORN-367)
   for(const [name, vp] of [['Handy',{width:390,height:844}],['Tablet quer',{width:1180,height:820}]]){
     const [c, p]=await neu(vp);
-    await p.goto(B+'/app/papier.html?thema=ritter'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(250);
-    ok(await p.locator('#vorschau .pp-blatt').count()===16 && /Der Drache ohne Feuer/.test(await p.locator('#pp-kurz').innerText()), 'Ritter '+name+': Seite zeigt 16 Blätter');
+    await p.goto(B+'/app/papier.html?thema=ritter'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>{ document.getElementById('pp-einst').open=true; return document.fonts.ready; }); await p.waitForTimeout(250);
+    ok(await p.locator('#vorschau .pp-blatt').count()===18 && /Der Drache ohne Feuer/.test(await p.locator('#pp-kurz').innerText()), 'Ritter '+name+': Seite zeigt 18 Blätter');
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Ritter '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===7 && /Zutaten und Kessel-Blatt/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]), 'Ritter '+name+': „Zum Ausdrucken“ mit sechs Teilen, darunter Zutaten und Goldtaler');
+    ok(zeilen.length===8 && /Zutaten und Kessel-Blatt/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]), 'Ritter '+name+': „Zum Ausdrucken“ mit sieben Teilen, darunter Zutaten und Goldtaler');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Ritter '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.click('[data-ort="c"]'); await p.waitForFunction(()=>/Küche/.test(document.querySelector('#vorschau').textContent));
@@ -447,25 +447,25 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
   { const [c, p]=await neu({width:1200,height:900});
     await p.goto(B+'/app/papier.html?thema=ritter'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.emulateMedia({media:'print'});
     let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){}
-    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===16 && s.every(x=>x==='595x842'), 'Ritter PDF: 16 Seiten, alle A4 hochkant'); }
+    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===18 && s.every(x=>x==='595x842'), 'Ritter PDF: 18 Seiten, alle A4 hochkant'); }
     await c.close(); }
   { const [c, p]=await neu({width:1200,height:900});
     await p.goto(B+'/app/papier.html?thema=piraten'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.emulateMedia({media:'print'});
     const d=await p.evaluate(()=>{ const mm=96/25.4; return [...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>{ const r=x.getBoundingClientRect(), i=x.querySelector('.pp-inhalt'), l=i && i.lastElementChild; return {b:Math.round(r.width/mm), h:Math.round(r.height/mm), ueber:l ? Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom) : 0}; }); });
-    ok(d.length===16 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Piraten Druck: 16 Blätter A4 hochkant, kein Text läuft über');
+    ok(d.length===18 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Piraten Druck: 18 Blätter A4 hochkant, kein Text läuft über');
     let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){}
-    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===16 && s.every(x=>x==='595x842'), 'Piraten PDF: 16 Seiten, alle A4 hochkant'); }
+    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===18 && s.every(x=>x==='595x842'), 'Piraten PDF: 18 Seiten, alle A4 hochkant'); }
     await c.close(); }
 
   // Dino auf Papier (UNICORN-361)
   for(const [name, vp] of [['Handy',{width:390,height:844}],['Tablet quer',{width:1180,height:820}]]){
     const [c, p]=await neu(vp);
-    await p.goto(B+'/app/papier.html?thema=dino'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(250);
-    ok(await p.locator('#vorschau .pp-blatt').count()===15 && /Dino-Ei/.test(await p.locator('#pp-kurz').innerText()), 'Dino '+name+': Seite zeigt 15 Blätter');
+    await p.goto(B+'/app/papier.html?thema=dino'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>{ document.getElementById('pp-einst').open=true; return document.fonts.ready; }); await p.waitForTimeout(250);
+    ok(await p.locator('#vorschau .pp-blatt').count()===17 && /Dino-Ei/.test(await p.locator('#pp-kurz').innerText()), 'Dino '+name+': Seite zeigt 17 Blätter');
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Dino '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===6 && /Farnblätter und Nest-Blatt\s*2 Seiten/.test(zeilen[5]) && /Bildkarten\s*3 Seiten, 9 Karten/.test(zeilen[4]), 'Dino '+name+': „Zum Ausdrucken“ mit fünf Teilen, darunter Farnblätter und Nest-Blatt');
+    ok(zeilen.length===7 && /Farnblätter und Nest-Blatt\s*2 Seiten/.test(zeilen[5]) && /Bildkarten\s*3 Seiten, 9 Karten/.test(zeilen[4]) && /Urkunden\s*2 Seiten/.test(zeilen[6]), 'Dino '+name+': „Zum Ausdrucken“ mit allen Teilen, darunter Farnblätter, Nest-Blatt und Urkunden');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Dino '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/grün an/.test(document.querySelector('#vorschau').textContent));
@@ -473,18 +473,18 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     await p.click('[data-ort="c"]'); await p.waitForFunction(()=>/Küche/.test(document.querySelector('#vorschau').textContent));
     m=await masse(p);
     ok(m.every(x=>x.passt==='ja'), 'Dino '+name+': Drinnen in Schwarz-Weiß passt jede Karte');
-    await p.evaluate(()=>localStorage.setItem('sj.party.dino', JSON.stringify({format:1,thema:'dino',kind:{name:'Mia',alter:5},datum:'2030-06-15',start:'15:00',kinder:6,helfer:2,ort:'draussen',erledigt:{},einkauf:{}})));
-    await p.goto(B+'/app/party.html?thema=dino'); await p.click('[data-oeffne="basteln"]');
+    await p.evaluate(()=>localStorage.setItem('sj.party.dino', JSON.stringify({format:1,thema:'dino',kind:{name:'Mia',alter:5},datum:'2030-06-15',start:'15:00',kinder:6,helfer:2,ort:'draussen',erledigt:{},einkauf:{}}))); await p.evaluate(()=>localStorage.setItem('sj.plan.dino', JSON.stringify({format:1, thema:'dino', variante:'a', kinder:6, strecke:800, stationen:[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*.0006, lng:9.95}))})));
+    await p.goto(B+'/app/party.html?thema=dino'); await p.click('[data-oeffne="karten"]');   // Dino hat nichts zu basteln: die Zeile steht bei „Eure Karten“ (UNICORN-478)
     const da=await p.waitForSelector('#zd-papier', {timeout:8000}).then(()=>true, ()=>false);
-    ok(da && await p.locator('#zd-papier').getAttribute('href')==='papier.html?thema=dino', 'Dino '+name+': Party, „Basteln und drucken“ führt zur Schatzsuche auf Papier');
+    ok(da && await p.locator('#zd-papier').getAttribute('href')==='papier.html?thema=dino', 'Dino '+name+': Party, „Eure Karten“ führt zur Schatzsuche auf Papier');
     await c.close();
   }
   { const [c, p]=await neu({width:1200,height:900});
     await p.goto(B+'/app/papier.html?thema=dino'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]'); await p.evaluate(()=>document.fonts.ready); await p.emulateMedia({media:'print'});
     const d=await p.evaluate(()=>{ const mm=96/25.4; return [...document.querySelectorAll('#vorschau .pp-blatt')].map(x=>{ const r=x.getBoundingClientRect(), i=x.querySelector('.pp-inhalt'), l=i && i.lastElementChild; return {b:Math.round(r.width/mm), h:Math.round(r.height/mm), ueber:l ? Math.round(l.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom) : 0}; }); });
-    ok(d.length===15 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Dino Druck: 15 Blätter A4 hochkant, kein Text läuft über');
+    ok(d.length===17 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Dino Druck: 17 Blätter A4 hochkant, kein Text läuft über');
     let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){}
-    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===15 && s.every(x=>x==='595x842'), 'Dino PDF: 15 Seiten, alle A4 hochkant'); }
+    if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===17 && s.every(x=>x==='595x842'), 'Dino PDF: 17 Seiten, alle A4 hochkant'); }
     await c.close(); }
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?' ('+errs.slice(0,3).join(' | ')+')':''));

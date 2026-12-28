@@ -37,7 +37,7 @@
     h+=g.laeuft.length ? '<section class="m-laeuft" aria-label="Läuft"><h2>Läuft</h2>'+g.laeuft.map(function(t){ return t.id==='wichtel' ? U.wmWichtel(t) : U.wmSchatzsuche(t); }).join('')+'</section>' : '';
     // Entwürfe als kleine Karte aus ueb-karte.js (UNICORN-441): Stand-Zeile „Entwurf, Route …“, „Party anlegen“ und Papierkorb wie überall
     h+=abschnitt('Entwürfe', g.entwuerfe.map(function(t){ return window.Karte && Karte.klein && Karte.entwurf(t) ? Karte.klein(t) :
-      zeile(t, (plan(t.id).strecke ? 'Route '+km(plan(t.id).strecke) : 'Drinnen')+', noch keine Party', 'Party anlegen', 'party.html?thema='+t.id, 'planer.html?thema='+t.id); }).join(''));
+      zeile(t, (plan(t.id).strecke ? 'Route '+km(plan(t.id).strecke) : 'Drinnen')+', noch keine Party', Party.nachRoute(t.id).text, Party.nachRoute(t.id).ziel, 'planer.html?thema='+t.id); }).join(''));
     h+=abschnitt('Gemerkt', g.gemerkt.map(function(t){
       return zeile(t, t.alter+(verfuegbar(t) ? (t.preis ? ' · '+t.preis : '') : ' · bald verfügbar'), '', '', '#/abenteuer/'+t.id); }).join(''));
     h+=abschnitt('Geschafft', g.geschafft.map(function(t){ var pa=party(t.id), z=t.ziel || 'party.html?thema='+t.id;

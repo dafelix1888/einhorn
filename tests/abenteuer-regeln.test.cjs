@@ -17,6 +17,7 @@ const SEITEN=['app/index.html','app/landing.html','einhorn/index.html','app/plan
   'app/impressum.html','app/datenschutz.html','app/abbestellen.html','app/bescheid.html',   // bescheid: UNICORN-114
   'app/einstellungen.html',   // Einstellungen (UNICORN-433)
   'start/index.html',   // Startseite (A11, UNICORN-365); / ist dieselbe Seite mit Weiche davor
+  'app/papier.html','app/vorlesen.html',   // Schnellstart: ausdrucken und Tour starten ohne Tablet (UNICORN-478)
   '404.html'];   // Seite für falsche Adressen (UNICORN-465)
 // A1: je Abenteuer Landingpage, Eltern-Bereich, Kinder-Ansicht
 const ABENTEUER={

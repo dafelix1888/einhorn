@@ -28,7 +28,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   // --- 2. Party anlegen: eine Seite, Extra früh, Erzähler mit Hörprobe ---
   await p.evaluate(pl=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)), PLAN);
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
-  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 2 von 9 · Party', 'Assistent: Wegweiser „Schritt 2 von 9 · Party“');
+  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 3 von 9 · Party', 'Assistent: Wegweiser „Schritt 3 von 9 · Party“');
   ok(await p.locator('#weiter').count()===1 && /Plan erstellen/.test(await p.innerText('#weiter')) && !/Teil \d von/.test(await p.innerText('#seite')), 'Party anlegen: eine Seite, ein Knopf (UNICORN-446)');
   await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
   ok((await p.locator('.vorein summary .vt').allInnerTexts()).join('|')==='Uhrzeit|Spielart|Material|Erwachsene|Liest vor|Aufwand' && await p.locator('.vorein[open]').count()===0, 'Alles andere ist voreingestellt und steht als Zeile da, zugeklappt');
@@ -38,7 +38,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await p.click('#z-erz summary'); await p.waitForSelector('.erz-liste');
   ok(/An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor/.test(await p.innerText('#z-erz')), 'Zeile „Liest vor“: erklärt, wer vorliest');
   ok(await p.locator('.erz-zeile').count()===6 && await p.locator('.erz-zeile img').count()===6, 'Sechs Erzähler mit Bild');
-  ok(await p.locator('[data-erz="kakapups"][aria-pressed="true"]').count()===1, 'Der erste Erzähler ist vorgewählt');
+  ok(await p.locator('[data-erz="rudi"][aria-pressed="true"]').count()===1, 'Rudi, die ratlose Ratte ist vorgewählt (UNICORN-478)');
   await p.click('[data-erz-hoer="rudi"]');
   ok(await p.locator('[data-erz-hoer="rudi"].spielt').count()===1, 'Hörprobe läuft (Knopf zeigt Pause)');
   ok(await p.evaluate(()=>fetch('themen/einhorn/erzaehler/rudi.mp3',{method:'HEAD'}).then(r=>r.ok)), 'Hörprobe liegt beim Thema');

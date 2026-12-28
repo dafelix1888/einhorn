@@ -116,8 +116,8 @@ for(const t of mitKarte){
     // Wege dorthin: Party und Planer
     await p.goto(B+'/app/party.html?thema=piraten'); await p.click('[data-oeffne="route"]'); await p.waitForSelector('#route-schatzkarte', {state:'attached', timeout:8000}).catch(()=>{});
     ok(await p.locator('#route-schatzkarte').getAttribute('href').catch(()=>'')==='papier.html?thema=piraten&teil=karte', name+': Party, Karte „Route“: Link „Seekarte in A3 drucken“');
-    await p.goto(B+'/app/planer.html?thema=piraten'); const pl=await p.waitForSelector('#schatzkarte:not([hidden])', {state:'attached', timeout:10000}).then(()=>true, ()=>false);
-    ok(pl && await p.locator('#schatzkarte').textContent()==='Karten ausdrucken', name+': Planer mit Route: Knopf „Karten ausdrucken“ (UNICORN-457)');
+    await p.goto(B+'/app/planer.html?thema=piraten'); await p.locator('#speichern').waitFor({state:'visible', timeout:10000}); await p.click('#speichern'); await p.waitForURL('**/papier.html**');
+    ok(/teil=route/.test(p.url()) && await p.waitForSelector('#pr-karte > svg', {timeout:15000}).then(()=>true, ()=>false), name+': „Route übernehmen“ zeigt zuerst die Karte (UNICORN-478)');
     await c.close();
   }
 

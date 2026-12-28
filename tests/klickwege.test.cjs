@@ -171,11 +171,11 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
 
   // 7) Katalog: „Party planen“ ohne Party startet mit dem Planer, mit Route „Weiter zur Party“ statt „Spiel öffnen“
   p=await neu(); await p.goto(B);
-  await p.waitForFunction(()=>[...document.querySelectorAll('a')].some(a=>/Party planen/.test(a.textContent+a.getAttribute('aria-label'))), null, {timeout:8000}).catch(()=>{});   // Katalog baut sich nach dem Laden auf, feste 400 ms reichten auf GitHub nicht immer
-  const hrefs=await p.$$eval('a', as=>as.filter(a=>/Party planen/.test(a.textContent+a.getAttribute('aria-label'))).map(a=>a.getAttribute('href')));
-  ok(hrefs.length>0 && hrefs.every(h=>/^planer\.html/.test(h)), 'Katalog „Party planen“ → Planer ('+hrefs.length+')');
+  await p.waitForFunction(()=>[...document.querySelectorAll('a')].some(a=>/Route planen/.test(a.textContent+a.getAttribute('aria-label'))), null, {timeout:8000}).catch(()=>{});   // Katalog baut sich nach dem Laden auf, feste 400 ms reichten auf GitHub nicht immer
+  const hrefs=await p.$$eval('a', as=>as.filter(a=>/Route planen/.test(a.textContent+a.getAttribute('aria-label'))).map(a=>a.getAttribute('href')));
+  ok(hrefs.length>0 && hrefs.every(h=>/^planer\.html/.test(h)), 'Katalog „Route planen“ → Planer ('+hrefs.length+')');
   p=await neu({'sj.plan.einhorn':PLAN}); await p.goto(B); await p.waitForTimeout(400);
-  const mitRoute=await p.$$eval('a', as=>as.filter(a=>/Party planen|Party anlegen|Weiter zur Party|Spiel öffnen/.test(a.textContent+(a.getAttribute('aria-label')||''))).map(a=>a.getAttribute('href')));
+  const mitRoute=await p.$$eval('a', as=>as.filter(a=>/Route planen|Party anlegen|Weiter zur Party|Spiel öffnen/.test(a.textContent+(a.getAttribute('aria-label')||''))).map(a=>a.getAttribute('href')));
   ok(mitRoute.some(h=>/^party\.html/.test(h)) && mitRoute.every(h=>/^party\.html/.test(h) || !/thema=einhorn/.test(h) && /^planer\.html/.test(h)), 'Katalog mit Einhorn-Route: Einhorn → Party, andere Abenteuer → Planer, kein „Spiel öffnen“ ('+mitRoute.join(', ')+')');
 
   // 7b) Landingpage „Meine Party“ (MAR-58): ohne Party → Auswahl Anmelden/Neue Party; mit Party → Übersicht
@@ -232,7 +232,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
       const play=[...document.querySelectorAll('#haupt svg path[d="M7 4v16l13-8z"]')].map(x=>x.closest('a,button'));
       return {pl, rand:z.right, merken:!!document.querySelector('.aktion [data-merken]'), haupt:haupt && haupt.textContent.trim(), hauptSicht:sicht(haupt),
         probe:probe.length, probeText:probe[0] && probe[0].textContent.trim(), probeSicht:sicht(probe[0]), playFalsch:play.filter(k=>!k || k.tagName==='A' || k.id!=='probe').length, runde:document.querySelectorAll('#haupt .gross').length}; });
-    ok(m.haupt===(name==='mit Party'?'Zur Party':'Party planen') && m.hauptSicht && m.probe===1 && /^(Trailer ansehen|Hörprobe)$/.test(m.probeText||'') && m.probeSicht, 'Abenteuer-Seite '+name+': „'+m.haupt+'“ und „▶ '+m.probeText+'“ ohne Scrollen bei 390 × 664');
+    ok(m.haupt===(name==='mit Party'?'Zur Party':'Route planen') && m.hauptSicht && m.probe===1 && /^(Trailer ansehen|Hörprobe)$/.test(m.probeText||'') && m.probeSicht, 'Abenteuer-Seite '+name+': „'+m.haupt+'“ und „▶ '+m.probeText+'“ ohne Scrollen bei 390 × 664');
     ok(m.playFalsch===0 && m.runde===0, 'Abenteuer-Seite '+name+': ▶ nur am Knopf, der abspielt, kein runder Knopf mehr');
     ok(m.pl.every(x=>x.h>=44 && !x.zeilen && x.rechts<=m.rand), 'Abenteuer-Seite '+name+': Knöpfe einzeilig, mind. 44 px hoch, nichts ragt heraus ('+m.pl.map(x=>Math.round(x.h)).join('/')+')');
     ok(name==='mit Party' ? !m.merken : m.merken, 'Abenteuer-Seite '+name+': „Merken“ '+(name==='mit Party'?'ausgeblendet':'da'));
