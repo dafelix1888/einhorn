@@ -987,11 +987,13 @@
   // Sprungmarke eines Schritts auf der Party-Seite (wie der Fahrplan der Übersicht)
   function anker(id){ return {einladen:'einladung', bestellen:'einkauf'}[id] || 's-'+id; }
   // Was am Partytag zuerst kommt: das Gerät starten, daneben die Prüfung. „Auf Papier“ öffnet das Vorlesen am Handy, Station für Station (kein Tablet, UNICORN-478).
-  function partytagHeute(p, tour, l){
-    var papier=!!tour && material(p, tour)==='papier', t=p.thema;
-    var offen=l.filter(function(a){ return !a.fertig && a.id!=='partytag' && a.id!=='geraet'; }).map(function(a){ return a.titel; });
-    return {papier:papier, uhr:tourUhr(p, 0), offen:offen,
-      text:papier ? 'Tour starten' : geraet(tour, 'kurz')+' starten', ziel:papier ? 'vorlesen.html?thema='+t : 'spiel.html?thema='+t,
+  // Ziel aus Stand.partytag (UNICORN-454): Startadresse und Übersicht führen dorthin, wohin diese Seite führt; fehlt die Route, zuerst in den Planer.
+  function partytagHeute(p, tour, l, pl){
+    var papier=!!tour && material(p, tour)==='papier', t=p.thema, S=root.Stand || (typeof require==='function' ? require('./weitermachen.js').Stand : null);
+    var z=S && S.partytag ? S.partytag(p, pl, papier) : {routeFehlt:false, ziel:(papier ? 'vorlesen.html' : 'spiel.html')+'?thema='+t};
+    var offen=l.filter(function(a){ return !a.fertig && a.id!=='partytag' && a.id!=='geraet' && !(z.routeFehlt && (a.id==='route' || a.id==='karten')); }).map(function(a){ return a.titel; });
+    return {papier:papier, uhr:tourUhr(p, 0), offen:offen, routeFehlt:z.routeFehlt,
+      text:z.routeFehlt ? z.text : papier ? 'Tour starten' : geraet(tour, 'kurz')+' starten', ziel:z.ziel,
       neben:papier ? {text:'Ablauf ansehen', ziel:'party.html?thema='+t+'#s-partytag'} : {text:'Startklar prüfen', ziel:'bereit.html?thema='+t}};
   }
   // Tablet-Link (UNICORN-446): führt zuerst zu „Startklar“ (dort auch die Generalprobe). Läuft die Tour schon oder ist am Partytag alles geprüft, geht es gleich ins Spiel.
@@ -1016,8 +1018,11 @@
       r.weiter=n ? {text:'Weiter: '+titel, ziel:r.routeDran ? 'planer.html?thema='+p.thema : ziel+'#'+anker(n.id)} : {text:'Zur Party', ziel:ziel};
       // Partytag (UNICORN-446): „Weiter“ startet die Tour, auch wenn noch etwas offen ist. Offenes steht dabei, hält aber nicht auf.
       if(tageBis(p)===0){
-        if(r.routeFehlt){ r.routeDran=true; r.titel='Route planen'; r.zahl={n:1, von:von}; r.text='Schritt 1 von '+von+' · als Nächstes: Route planen'; r.weiter={text:'Weiter: Route planen', ziel:'planer.html?thema='+p.thema}; }
-        else { r.heute=partytagHeute(p, tour, l); r.titel='Tour starten'; r.zahl={n:von-NACH, von:von}; r.text='Heute ist Partytag'; r.weiter={text:r.heute.text, ziel:r.heute.ziel}; }
+        // Fehlt die Route, bleibt es Partytag (UNICORN-454, G1): der Knopf nennt, was vorher noch nötig ist, und führt in den Planer.
+        // Im Fahrplan ist „Partytag“ dran (Schritt von-1 von von), nicht die Route.
+        r.heute=partytagHeute(p, tour, l, pl); r.routeDran=false; r.titel=r.heute.routeFehlt ? 'Route planen, dann Tour starten' : 'Tour starten';
+        r.naechste=l.filter(function(a){ return a.id==='partytag'; })[0] || r.naechste;
+        r.zahl={n:von-NACH, von:von}; r.text='Heute ist Partytag'; r.weiter={text:r.heute.text, ziel:r.heute.ziel};
       }
       return r;
     }

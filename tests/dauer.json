@@ -131,6 +131,7 @@
   "sprecher-ablauf.test.cjs": 132,
   "spur-ablauf.test.cjs": 38,
   "spur.test.cjs": 22,
+  "stand-abgleich.test.cjs": 30,
   "stand.test.cjs": 44,
   "start-fein.test.cjs": 9,
   "start-gross.test.cjs": 4,
