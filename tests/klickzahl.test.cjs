@@ -45,8 +45,9 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
   const themen=jl('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar' && t.tour && fs.existsSync(path.join(R,t.id,'index.html'))).map(t=>t.id), zahlen={};
   ok(['einhorn','piraten','dino','ritter'].every(t=>themen.includes(t)), 'Geprüft werden alle Schatzsuchen: '+themen.join(', '));
 
-  // 1. Der ganze Weg: Startseite → Schatzsuche → Route → Party → Spiel → Tour läuft, ohne Konto
-  await Promise.all(themen.map(async th=>{
+  // 1. Der ganze Weg: Startseite → Schatzsuche → Route → Party → Tour läuft, ohne Konto. Vorausgewählt ist „Auf Papier“ (UNICORN-486), „Mit Tablet“ kostet einen Tipp mehr.
+  await Promise.all(themen.map(t=>[t,false]).concat([['einhorn',true],['ritter',true]]).map(async([thema,tablet])=>{
+    const th=thema;
     const p=await geraet(), T=jl('app/themen/'+th+'/tour.json'); let n=0; const weg=[];
     const tipp=async(sel,was)=>{ const l=p.locator(sel).first(); await l.waitFor({state:'visible', timeout:15000}); await l.click(); n++; weg.push(was); await p.waitForTimeout(250); };
     try{
@@ -60,20 +61,24 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
       ok(await p.locator('#pr-karte > svg').waitFor({timeout:15000}).then(()=>true, ()=>false), th+': Nach dem Planer seht ihr zuerst eure Route als Karte');
       await tipp('#pr-weiter','Weiter: Party anlegen'); await p.waitForURL('**/party.html**'); await p.waitForSelector('#name');
       await p.fill('#name','Emma'); await p.fill('#alter','6'); await p.fill('#datum', iso(0)); await p.evaluate(()=>{ const s=document.getElementById('start'); s.value='23:30'; s.dispatchEvent(new Event('input',{bubbles:true})); });
+      ok(await p.getAttribute('[data-womit="papier"]','aria-pressed')==='true', th+': „Auf Papier“ ist vorausgewählt');
+      if(tablet) await tipp('[data-womit="tablet"]','Mit Tablet');
       await tipp('#weiter','Plan erstellen');
-      const start=T.spiel && T.spiel.geraet || 'Spiegel';
+      const start=tablet ? T.spiel && T.spiel.geraet || 'Spiegel' : 'Tour';
       ok((await p.innerText('#heute-start'))===start+' starten' && await p.evaluate(()=>document.getElementById('heute-start').getBoundingClientRect().bottom<innerHeight), th+': Partytag, „'+start+' starten“ steht oben, auch wenn noch etwas offen ist');
-      await tipp('#heute-start', start+' starten'); await p.waitForURL('**/spiel.html**'); await p.waitForFunction(()=>window.__zs && document.getElementById('btn-main') && !document.getElementById('btn-main').hidden);
+      await tipp('#heute-start', start+' starten');
+      if(!tablet){ await p.waitForURL('**/vorlesen.html**'); ok(await p.locator('#vl-weiter').waitFor({timeout:15000}).then(()=>true,()=>false), th+': Auf Papier liegt gleich der erste Satz zum Vorlesen da'); await tipp('#vl-weiter','los'); throw 0; }
+      await p.waitForURL('**/spiel.html**'); await p.waitForFunction(()=>window.__zs && document.getElementById('btn-main') && !document.getElementById('btn-main').hidden);
       await tipp('#btn-main', start+' aufwecken');
       await p.waitForFunction(()=>__zs.state().phase!=='start', null, {timeout:15000}).catch(()=>{});
       ok(await p.evaluate(()=>__zs.state().phase!=='start' && !document.querySelector('dialog[open]')), th+': Die Tour startet sofort, ohne Anmeldung');
-    }catch(e){ ok(false, th+': Weg bricht ab nach „'+weg[weg.length-1]+'“: '+String(e.message).split('\n')[0]); }
-    zahlen[th]=n; const ev=JSON.parse(await p.evaluate(()=>localStorage.getItem('__ev')||'[]'));
-    ok(n<=HOECHSTENS, th+': '+n+' Tipps von der Startseite bis zum Start ('+weg.join(' → ')+')');
-    ok(['route_planned','party_teil_fertig:wer','party_teil_fertig:fertig','party_created','activated'].every(x=>ev.filter(y=>y===x).length===1), th+': Messpunkte je einmal ('+[...new Set(ev)].join(', ')+')');
+    }catch(e){ if(e) ok(false, th+': Weg bricht ab nach „'+weg[weg.length-1]+'“: '+String(e.message).split('\n')[0]); }
+    zahlen[th+(tablet?' mit Tablet':'')]=n; const ev=JSON.parse(await p.evaluate(()=>localStorage.getItem('__ev')||'[]'));
+    ok(n<=HOECHSTENS+(tablet?1:0), th+(tablet?' mit Tablet':'')+': '+n+' Tipps von der Startseite bis zum Start ('+weg.join(' → ')+')');
+    ok(['route_planned','party_teil_fertig:wer','party_teil_fertig:fertig','party_created'].concat(tablet?'activated':'papier_tour_gestartet').every(x=>ev.filter(y=>y===x).length===1), th+': Messpunkte je einmal ('+[...new Set(ev)].join(', ')+')');
     ok(p.fehler.length===0, th+': keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   }));
-  ok(new Set(Object.values(zahlen)).size===1, 'In allen Schatzsuchen gleich viele Tipps ('+JSON.stringify(zahlen)+')');
+  ok(new Set(themen.map(t=>zahlen[t])).size===1 && zahlen['einhorn mit Tablet']===zahlen['ritter mit Tablet'], 'In allen Schatzsuchen gleich viele Tipps ('+JSON.stringify(zahlen)+')');
 
   // 2. Partytag: Übersicht und Startseite sagen dasselbe; nicht am Partytag bleibt alles wie bisher
   await Promise.all(themen.map(async th=>{

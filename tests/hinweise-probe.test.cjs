@@ -28,6 +28,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await p.fill('#name','Tilda'); await p.fill('#alter','6'); await p.fill('#datum','2030-06-01');
   ok(/am 1\. Juli, 30 Tage nach der Feier/.test(await p.textContent('.hinweis-loeschen')), 'Mit Datum steht der Tag der Löschung da');
   ok(/auch noch am Partytag/.test(await p.textContent('.spielart-jederzeit')), 'Alles jederzeit änderbar, auch am Partytag');
+  await p.click('[data-womit="tablet"]');   // auf Papier (vorausgewählt, UNICORN-486) liest ein Erwachsener vor
   await p.click('#z-erz summary'); await p.waitForSelector('.erz-liste');
 
   // --- UNICORN-59: Hörprobe fächert auf, Figur spricht ---

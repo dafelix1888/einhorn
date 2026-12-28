@@ -245,6 +245,7 @@
     "typ": "start"
    },
    "planer": {
+    "papier": {"was": "Ihr lest vor: Funkels Regenbogen ist gemopst. Danach kommt die Einhorn-Prüfung, und die Kinder sammeln die ersten zwei Bögen."},
     "was": "Funkel stellt sich vor: Sein Regenbogen ist gemopst. Danach die Einhorn-Prüfung. Nach der Prüfung bekommt jedes Kind sein Horn.",
     "ort": "Vor eurer Haustür, mit Platz für alle Kinder.",
     "digital": {
@@ -289,6 +290,7 @@
    },
    "ansage": "Die Hufspuren führen {zu}.",
    "planer": {
+    "papier": {"was": "Auf der Bildkarte ist die Erdbeere blau. Die Kinder rufen „Rot!“ und suchen die roten Bögen bei etwas Rotem.", "ort": "Eine ruhige Ecke am Weg mit einem kleinen Versteck."},
     "was": "Im Spiegel ist die Erdbeere blau. Die Kinder rufen „Rot!“ und suchen die roten Bögen.",
     "ort": "Am Ende einer Kreidespur, ein ruhiger Fleck mit einem Versteck in Bodennähe.",
     "versteck": "Rote Bögen",
@@ -337,6 +339,7 @@
    },
    "ansage": "Die Regenbogenbrücke wartet {an}.",
    "planer": {
+    "papier": {"was": "Alle fassen sich an den Händen und gehen gemeinsam über die Regenbogenbrücke, also über die Straße."},
     "was": "Alle fassen das Seil und gehen gemeinsam über die Regenbogenbrücke, also über die Straße.",
     "ort": "Eine sichere Stelle zum Überqueren, am besten Zebrastreifen oder Ampel.",
     "digital": {
@@ -410,6 +413,7 @@
    },
    "ansage": "Die Bilder warten {an}.",
    "planer": {
+    "papier": {"was": "Vier Quatschbilder zeigen Dinge in falschen Farben, die Kinder rufen die richtige. Danach finden sie den gelben und den orangen Bogen."},
     "was": "Der Spiegel zeigt Dinge in falschen Farben, die Kinder rufen die richtige. Danach finden sie Bögen und Glückssteine.",
     "ort": "Am Anfang eines Zauns oder einer Hecke, wo man etwas verstecken kann.",
     "versteck": "Gelber und oranger Bogen, Glückssteine",
@@ -504,6 +508,7 @@
    },
    "ansage": "Das nächste Rätsel wartet {an}.",
    "planer": {
+    "papier": {"was": "Ihr zeigt kurz eine Spur, dann kommt der Nebel. Die Kinder zeigen auf die richtige Karte und finden heraus: ein Fuchs!"},
     "was": "Der Spiegel zeigt kurz eine Spur, die Kinder malen sie auf die Zaubertafel und finden heraus: ein Fuchs!",
     "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann.",
     "versteck": "Zaubertafel",
@@ -547,6 +552,7 @@
    },
    "ansage": "Die Regenwolke schläft {an}.",
    "planer": {
+    "papier": {"was": "Der Frosch auf der Bildkarte ist lila statt grün. Die Wolke schläft, also schleichen alle leise hin. Darunter liegen die grünen Bögen."},
     "was": "Der Frosch ist lila statt grün. Die Wolke schläft, also schleichen alle leise los und suchen die grünen Bögen.",
     "ort": "Unten an einem kleinen Hügel oder einer Böschung.",
     "versteck": "Grüne Bögen",
@@ -652,6 +658,7 @@
    },
    "ansage": "Der letzte Ort ist {an}.",
    "planer": {
+    "papier": {"was": "Blau fehlt! Die Kinder finden Fridolins Bau und darunter die blauen Bögen. Alle legen den Regenbogen zusammen, dann gibt es Urkunden.", "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen für alle."},
     "was": "Blau fehlt! Die Pfoten führen zu Fridolins grauem Bau. Der Fuchs gibt die Bögen zurück, dann kommt der Schatz.",
     "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen, für den Snack und den Schatz.",
     "versteck": "Grauer Karton (Fridolins Bau), blaue Bögen",

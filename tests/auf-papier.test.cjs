@@ -27,7 +27,8 @@ for(const id of mitPapier){
   const mt=MIT(geladen(id)), z=w[w.length-1];   // „Alles selbst machen“ an zweiter Stelle, wo das Thema die Daten hat (UNICORN-359)
   ok(w.map(x=>x.id).join(',')===mt.concat('papier').join(',') && z.name==='Auf Papier' && z.gruppe==='ohne' && z.preis==='0 €' && z.kurz && !w.some(x=>x.an),
     id+': '+w.length+' Karten, „Auf Papier“ zuletzt, ohne Kosten, nichts vorgewählt');
-  ok(g.map(x=>x.titel+':'+x.wege.map(y=>y.id).join('+')).join('|')==='Mit Tablet:'+mt.join('+')+'|Ohne Tablet:papier', id+': Gruppen „Mit Tablet“ und „Ohne Tablet“ (HPM-2 B3, F3)');
+  ok(g.map(x=>x.titel+':'+x.wege.map(y=>y.id).join('+')).join('|')==='Ohne Tablet:papier|Mit Tablet:'+mt.join('+'), id+': zuerst „Ohne Tablet“, dann „Mit Tablet“ (HPM-2 B3, F3, UNICORN-486)');
+  ok(Party.materialVorwahl(geladen(id))==='papier' && Party.materialVorwahl(geladen(id),true)==='gemischt', id+': vorausgewählt ist „Auf Papier“, mit Tablet „Gemischt“');
 }
 for(const id of ohnePapier){
   const w=Party.materialWege(party(id), geladen(id));
@@ -96,7 +97,7 @@ if(mitPapier.length){
     await setze(id, party(id,'papier'));
     await p.goto(B+'party.html?thema='+id+'#so-spielt-ihr'); await p.waitForSelector('.mweg [data-material]', {timeout:10000}).catch(()=>{}); await p.waitForTimeout(300);
     const reihe=await p.$$eval('.mweg > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material+(x.getAttribute('aria-pressed')==='true'?'*':'')));
-    ok(reihe.join(',')==='#Mit Tablet,'+MIT(geladen(id)).join(',')+',#Ohne Tablet,papier*', id+' Party: „Mit Tablet“ mit allen Karten fürs Tablet, „Ohne Tablet“ mit „Auf Papier“, gewählt ('+reihe.join(',')+')');
+    ok(reihe.join(',')==='#Ohne Tablet,papier*,#Mit Tablet,'+MIT(geladen(id)).join(','), id+' Party: „Ohne Tablet“ mit „Auf Papier“, gewählt, danach „Mit Tablet“ mit allen Karten fürs Tablet ('+reihe.join(',')+')');
     const h=await p.$$eval('.mweg [data-material]', l=>l.map(b=>b.getBoundingClientRect().height));
     ok(h.every(x=>x>=44), id+' Party: jede Karte mindestens 44 px hoch');
     const so=await p.innerText('#so-spielt-ihr');
@@ -112,11 +113,17 @@ if(mitPapier.length){
     ok(neu==='gemischt' && /„Tablet startklar machen“ kommt dazu/.test(await p.innerText('#material-wechsel')), id+' Party: Wechsel zu „Gemischt“ gespeichert, Hinweis nennt den Schritt fürs Tablet');
     // Party anlegen: dieselben Gruppen (bis UNICORN-446 im Planer)
     await setze(id, null); await p.evaluate(x=>{ sessionStorage.clear(); localStorage.setItem('sj.plan.'+x, JSON.stringify({format:1, thema:x, variante:'a', stationen:[{lat:53.55,lng:9.95},{lat:53.551,lng:9.95}], strecke:500})); }, id);
-    await p.goto(B+'party.html?thema='+id); await p.waitForSelector('#z-material', {timeout:10000}); await p.click('#z-material summary');
-    const pr=await p.$$eval('#z-material .mweg > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material));
-    ok(pr.join(',')==='#Mit Tablet,'+MIT(geladen(id)).join(',')+',#Ohne Tablet,papier', id+' Party anlegen: dieselben Gruppen und Karten ('+pr.join(',')+')');
-    await p.click('#z-material [data-material="papier"]'); await p.click('#z-spielart summary'); await p.waitForTimeout(200);
-    ok(/gedruckten Blätter/.test(await p.innerText('#z-spielart')) && await breit(), id+' Party anlegen: „Auf Papier“ gewählt, „Dazu braucht ihr“ nennt die Blätter');
+    await p.goto(B+'party.html?thema='+id); await p.waitForSelector('[data-womit]', {timeout:10000});
+    const womit=()=>p.$$eval('[data-womit]', l=>l.map(x=>x.dataset.womit+(x.getAttribute('aria-pressed')==='true'?'*':'')).join(','));
+    const da=s=>p.locator(s).count();
+    ok(await womit()==='papier*,tablet' && !(await da('#z-material')) && !(await da('#z-erz')) && /Ein Handy geht auch/.test(await p.innerText('.womit')), id+' Party anlegen: „Auf Papier“ ist vorausgewählt, „Mit Tablet“ steht offen daneben, keine Zeile „Material“ oder „Liest vor“ (UNICORN-486)');
+    await p.click('#z-spielart summary'); await p.waitForTimeout(200);
+    ok(/gedruckten Blätter/.test(await p.innerText('#z-spielart')) && await breit(), id+' Party anlegen: „Dazu braucht ihr“ nennt die Blätter');
+    await p.click('[data-womit="tablet"]'); await p.waitForSelector('#z-material'); await p.click('#z-material summary'); await p.waitForTimeout(150);
+    const pr=await p.$$eval('#z-material .mweg > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material+(x.getAttribute('aria-pressed')==='true'?'*':'')));
+    ok(await womit()==='papier,tablet*' && pr.join(',')==='#Ohne Tablet,papier,#Mit Tablet,'+MIT(geladen(id)).map(x=>x==='gemischt'?x+'*':x).join(','), id+' Party anlegen: „Mit Tablet“ startet mit „Gemischt“, dieselben Gruppen und Karten ('+pr.join(',')+')');
+    await p.click('#z-material [data-material="digital"]'); await p.click('[data-womit="papier"]'); await p.waitForTimeout(150); await p.click('[data-womit="tablet"]'); await p.waitForSelector('#z-material');
+    ok(/Ganz digital/.test(await p.innerText('#z-material summary')), id+' Party anlegen: hin und her behält den gewählten Weg mit Tablet');
   }
   for(const id of ohnePapier.filter(x=>eintrag(x).status==='verfuegbar').slice(0,1)){
     await setze(id, null);

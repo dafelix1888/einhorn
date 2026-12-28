@@ -228,6 +228,8 @@
 .weg-k{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;background:var(--karte);border:2px solid var(--linie);border-radius:12px;padding:6px 4px;min-height:48px;color:inherit;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer}
 .weg-k.an{border-color:var(--akzent);background:color-mix(in srgb,var(--akzent) 14%,var(--karte))}
 /* Material-Weg (UNICORN-276): drei Karten untereinander, bei „Gemischt“ je Station ein Umschalter */
+.naechstes-titel{margin:18px 0 8px;font-size:1rem}.naechstes{list-style:none;margin:0;padding:0;display:grid;gap:8px}.naechstes a{display:flex;align-items:center;gap:12px;min-height:56px;color:inherit;text-decoration:none}.naechstes img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}.naechstes b,.naechstes small{display:block}.naechstes small{color:var(--leise)}
+.womit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.womit .weg-k{align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;gap:4px;justify-content:flex-start}.womit .weg-k b{font-size:1.02rem}.womit .weg-k small{line-height:1.35;color:var(--leise);font-size:.85rem}
 .mweg{grid-template-columns:1fr;gap:8px;margin:0 0 4px}.mweg .weg-k{display:grid;grid-template-columns:1fr auto;align-items:baseline;text-align:left;gap:2px 10px;padding:10px 14px;min-height:56px;font-size:.95rem;border-radius:14px}.mweg .weg-k small{grid-column:1/-1;color:var(--leise);font-size:.82rem;line-height:1.35}.mweg .weg-k .betrag{font-size:.9rem;white-space:nowrap}.mweg-gruppe{grid-column:1/-1;margin:6px 2px 0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--leise)}.mweg-gruppe:first-child{margin-top:0}
 .mweg-satz{margin:-4px 0 10px}.mweg-st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.mweg-st li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:8px 8px 8px 14px}.mweg-st .t{min-width:0}.mweg-st .t b,.mweg-st .t small{display:block}.mweg-st .t small{color:var(--leise);font-size:.82rem;line-height:1.35}
 .mweg-um{display:flex;flex:none;border:2px solid var(--linie);border-radius:999px;overflow:hidden}.mweg-um button{min-height:44px;min-width:66px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.mweg-um button small{display:block;font-size:.74rem;font-weight:600}.mweg-st li.drei{flex-wrap:wrap}.mweg-st li.drei .t{flex:1 1 100%}.mweg-um.drei{flex:1 1 100%}.mweg-um.drei button{flex:1 1 0;min-width:0;padding:4px 6px;line-height:1.2}.mweg .weg-k small.zeit{color:var(--text);font-weight:600}
@@ -338,10 +340,18 @@
   }
   // Löschhinweis (UNICORN-58): mit Datum konkret, sonst allgemein. Gelöscht wird serverseitig 30 Tage nach dem Termin (alte_partys_loeschen).
   function loeschText(d){ var t=d && Date.parse(d+'T12:00:00'); if(!t) return '30 Tage nach der Feier'; return 'am '+new Date(t+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'})+', 30 Tage nach der Feier,'; }
+  // Womit spielt ihr? (UNICORN-486): „Auf Papier“ ist vorgewählt, „Mit Tablet“ steht offen daneben, ein Tipp wechselt. Die vier Wege mit Tablet stehen danach in der Zeile „Material“.
+  // Nur wenn das Thema eine Fassung auf Papier hat und der Weg schon gewählt ist (Partys von früher ohne Wahl behalten ihre Zeile).
+  function womit(p){ return !!(info && info.papier && Party.materialAn(tour) && Party.material(p, tour)); }
+  function womitWahl(p){
+    if(!womit(p)) return '';
+    var pa=Party.material(p, tour)==='papier', k=function(id, an, name, text){ return '<button type="button" class="weg-k'+(an?' an':'')+'" data-womit="'+id+'" aria-pressed="'+an+'"><b>'+name+'</b><small>'+text+'</small></button>'; };
+    return '<div class="womit" role="group" aria-label="Womit spielt ihr?">'+k('papier', pa, 'Auf Papier', 'Alles ausdrucken. Ihr lest vor.')+k('tablet', !pa, 'Mit Tablet', esc(FIG())+' spricht und führt. Ein Handy geht auch.')+'</div>';
+  }
   function assistent(){
     var e=entwurf, pl0=Party.plan(thema), mitRoute=!party && pl0 && pl0.variante!=='c' && pl0.stationen && pl0.stationen.length>1, d=e.ort==='draussen';
     var karten=materialKarten(e, false), weg=(Party.materialWege ? Party.materialWege(e, tour) : []).filter(function(x){ return x.an; })[0];   // Karten zuerst: sie setzen die Vorwahl
-    var ex=extraZeigen(e) && tour.extra, bauen=Party.aufbau(e, tour).noetig, v=Party.variante(e), aufw=Party.aufwand ? Party.aufwand(e, tour, pl0) : null;
+    var ex=extraZeigen(e) && tour.extra, bauen=Party.aufbau(e, tour).noetig, v=Party.variante(e), aufw=Party.aufwand ? Party.aufwand(e, tour, pl0) : null, aufPapier=Party.material(e, tour)==='papier';
     var zurueck=party ? '<a class="textknopf" href="party.html?thema='+thema+'" id="zurueck">← Zur Party</a>'
       : '<a class="textknopf" href="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'" data-zurueck="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'">← Zurück</a>';
     var h=(party ? '' : Weg.pfad('party'))+'<div class="oben">'+zurueck+'</div><div class="stapel" id="anlegen">'+
@@ -350,6 +360,7 @@
       '<div class="zwei"><label class="feld"><span>Wird</span><input id="alter" type="number" inputmode="numeric" value="'+esc(e.kind.alter||'')+'" placeholder="5"></label>'+
       '<label class="feld"><span>Datum</span><input id="datum" type="date" min="'+heute()+'" value="'+esc(e.datum||'')+'"></label></div>'+
       '<div class="zaehlzeile"><b>Kinder</b><div class="zaehler"><button type="button" data-z="kinder" data-d="-1" aria-label="Weniger Kinder">–</button><b aria-live="polite">'+e.kinder+'</b><button type="button" data-z="kinder" data-d="1" aria-label="Mehr Kinder">+</button></div></div>'+
+      womitWahl(e)+
       '<div class="voreins" role="group" aria-label="Schon voreingestellt">'+
       // Gäste kommen und Tour startet getrennt (UNICORN-108); Dauer aus dem Plan (UNICORN-84)
       zeile('zeit','Uhrzeit', zeitWert(e),
@@ -359,12 +370,12 @@
         Spielart.karten(tour, v, Party.material(e, tour))+(party && !party.fremd ? Spielart.wechsel(tour, Party.variante(party), v) : '')+
         (d?'<div class="schalter"><label for="planb"><b>Plan B bei Regen</b><span>Drinnen-Variante mit vorbereiten, am Partytag mit einem Tipp umschalten.</span></label><input type="checkbox" id="planb"'+(e.planB?' checked':'')+'></div>'+
           (ex?'<div class="schalter"><label for="extra-assistent"><b>Extra: '+esc(ex.titel)+'</b><span>'+esc(ex.text)+(ex.braucht?' Dazu braucht ihr: '+esc(ex.braucht)+'.':'')+'</span></label><input type="checkbox" id="extra-assistent"'+(e.ausdrucke===false?' checked':'')+'></div>':''):''))+
-      (karten ? zeile('material','Material', weg ? weg.name+' · '+weg.preis : 'noch offen', karten) : '')+
+      (karten && !(womit(e) && aufPapier) ? zeile('material','Material', weg ? weg.name+' · '+weg.preis : 'noch offen', karten) : '')+
       zeile('erwachsene','Erwachsene', erwWert(e),
         '<div class="zaehlzeile"><b>Erwachsene</b><div class="zaehler"><button type="button" data-z="helfer" data-d="-1" aria-label="Weniger Erwachsene">–</button><b aria-live="polite">'+e.helfer+'</b><button type="button" data-z="helfer" data-d="1" aria-label="Mehr Erwachsene">+</button></div></div>'+
         // Nichts aufzubauen (UNICORN-314): kein Vorausgeher
         (!bauen ? '' : '<div class="schalter"><label for="vorausgeher"><b>Ein Erwachsener geht voraus</b><span>'+(e.helfer<2?'Geht ab zwei Erwachsenen. Mit nur einem wird alles vorher aufgebaut.':'Baut die Stationen kurz vorher auf. Ohne liegt alles schon vorher bereit.')+'</span></label><input type="checkbox" id="vorausgeher"'+(e.vorausgeher?' checked':'')+(e.helfer<2?' disabled':'')+'></div>'))+
-      (Erzaehler.gibt(tour) ? zeile('erz','Liest vor', Erzaehler.name(tour, Erzaehler.wahl(tour, e)),
+      (Erzaehler.gibt(tour) && !aufPapier ? zeile('erz','Liest vor', Erzaehler.name(tour, Erzaehler.wahl(tour, e)),
         '<p class="leise klein">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hört rein und sucht eine aus.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, e))) : '')+
       (aufw ? zeile('aufwand','Aufwand', (d?'Generalprobe ':'Durchspielen ')+m5(aufw.tourMin)+' Min.', aufwandKarte(e, aufw), 'ansehen') : '')+
       '</div>'+
@@ -594,7 +605,7 @@
   function zeit(a, tage){
     if(tage!=null && tage<0) return '';
     if(a.id==='partytag') return tage===0?'heute':tage===1?'morgen':'am '+kurzDatum(a.datum);
-    if(a.id==='karten') return 'gleich nach dem Planer';   // Route und Karten vor allem anderen (UNICORN-478)
+    if(a.id==='karten') return 'gleich jetzt';   // Route und Karten vor allem anderen (UNICORN-478)
     if(a.id==='einladen') return 'wann ihr mögt';
     if(a.id==='bestellen') return tage!=null && tage<=3 ? 'wird knapp' : 'am besten gleich';
     if(a.id==='geraet') return tage===0?'jetzt':tage===1?'heute':'am Tag davor';
@@ -644,8 +655,8 @@
     if(vorbei){ n=null; cd=''; l.forEach(function(a){ a.fertig=true; }); fertig=l.length; rest=0; }   // nach dem Ende alle Schritte mit Haken (G2)
     var loeschAm=dat && window.Konto && Konto.angemeldet && Konto.angemeldet() ? new Date(dat.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'}) : '';
     if(vorbei) h+='<section class="jetzt-karte" id="nach-der-party" aria-label="Nach der Party" style="margin-bottom:14px"><div class="marke">Nach der Party</div><h2>Danke an die Gäste</h2>'+
-      '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind. Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).</p>'+
-      '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+(window.Bescheid?Bescheid.karte('nach-party'):'')+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>';
+      '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind.'+(Party.material(p, tour)==='papier' ? '' : ' Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).')+'</p>'+
+      '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+(window.Bescheid?Bescheid.karte('nach-party'):'')+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>'+weitersagenKarte();
     // Partytag (UNICORN-446): ganz oben die Tour starten, daneben prüfen. Was noch offen ist, steht dabei und in der Liste darunter.
     if(heuteK){
       h+='<section class="jetzt-karte heute-karte" id="heute" aria-label="Heute"><div class="marke">Heute</div><h2>Heute ist es so weit!</h2>'+
@@ -691,11 +702,11 @@
   var spielWechsel='';
   // Material-Weg (UNICORN-276, HPM-2 B3 und F3): drei Karten mit Preis für die Kinderzahl, bei „Gemischt“ je Station „Kaufen“ oder „Digital“.
   // Nur sichtbar, wenn das Thema die Varianten eingeschaltet hat (tour.material.an).
-  var materialWechsel='';
+  var alleThemen=[], materialWechsel='', tabletWeg='';   // tabletWeg: der Weg mit Tablet, zu dem „Mit Tablet“ zurückkehrt
   function wechselHtml(m, l){ return l && l.length ? '<div class="sa-wechsel" role="status"><b>Wechsel zu „'+esc(Party.materialName(m))+'“</b><ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>' : ''; }
   function materialKarten(p, inParty){
     if(!Party.materialWege) return '';
-    if(!inParty && !party && !p.material && Party.materialAn(tour)){ p.material='gemischt'; p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Gemischt“ ist vorgewählt
+    if(!inParty && !wirdGeaendert && !p.material && Party.materialAn(tour)){ p.material=Party.materialVorwahl(tour); if(p.material==='gemischt') p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Auf Papier“ ist vorgewählt (UNICORN-486)
     var w=Party.materialWege(p, tour); if(!w.length) return '';
     var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
     return (inParty ? '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2>' : '')+'<p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
@@ -719,8 +730,15 @@
       '<p class="leise klein">'+esc(Party.STUFE_SATZ)+'</p>';
   }
   function spielKurz(p){ var l=[Spielart.name(tour, Party.variante(p))]; if(Party.stufeDa && Party.stufeDa(tour)) l.push(Party.stufeName(Party.stufe(p, tour))); if(Party.materialName && Party.material(p, tour)) l.push(Party.materialName(Party.material(p, tour))); if(Erzaehler.gibt(tour) && Party.material(p, tour)!=='papier') l.push(Erzaehler.satz(tour, p)); return l.join(' · '); }   // auf Papier liest ein Erwachsener (UNICORN-349)
+  // Nach der Feier (UNICORN-466, UNICORN-486): weitersagen und das nächste Abenteuer. Nur spielbare Schatzsuchen, ohne die eben gefeierte.
+  function weitersagenKarte(){
+    var andere=alleThemen.filter(function(t){ return t.id!==thema && t.status==='verfuegbar' && t.tour; });
+    return '<section class="jetzt-karte" id="weitersagen-karte" aria-label="Weitersagen" style="margin-bottom:14px"><h2>Hat es Spaß gemacht?</h2><p>Bestimmt feiert bald ein anderes Kind. Schickt den Eltern Schatzweg weiter.</p>'+
+      '<div class="reihe"><button type="button" class="knopf leer mittel" data-weitersagen="nach-party" data-thema="'+thema+'">Weitersagen</button></div>'+
+      (andere.length ? '<h3 class="naechstes-titel">Fürs nächste Mal</h3><ul class="naechstes">'+andere.map(function(t){ return '<li><a href="./#/abenteuer/'+esc(t.id)+'"><img src="'+esc(t.cover)+'" alt="" width="56" height="56" loading="lazy"><span><b>'+esc(t.titel)+'</b><small>'+esc(t.alter)+'</small></span></a></li>'; }).join('')+'</ul>' : '')+'</section>';
+  }
   function spielZeile(p){
-    var f=Erzaehler.gibt(tour) ? Erzaehler.wahl(tour, p) : null;
+    var f=Erzaehler.gibt(tour) && Party.material(p, tour)!=='papier' ? Erzaehler.wahl(tour, p) : null;   // auf Papier liest kein Erzähler vor
     return '<button type="button" class="spiel-zeile" data-oeffne="spiel"><span class="sz-bild">'+(f?'<img src="'+esc(Erzaehler.bild(tour, f))+'" alt="">':symbol('start'))+'</span>'+
       '<span class="t"><b>So spielt ihr</b><small>'+esc(spielKurz(p))+'</small></span><span class="pfeil" aria-hidden="true"></span></button>';
   }
@@ -1048,6 +1066,9 @@
         nochmal('[data-z="'+k+'"][data-d="'+d+'"]'); return;
       }
       if((b=t.closest('[data-spielart]'))){ felder(); entwurf.ort=b.getAttribute('data-spielart'); if(entwurf.ort==='draussen') entwurf.warDraussen=true; nochmal('[data-spielart="'+entwurf.ort+'"]'); return; }
+      if((b=t.closest('[data-womit]'))){ var wt=b.getAttribute('data-womit')==='tablet', war=Party.material(entwurf, tour);
+        if(wt!==(war!=='papier')){ entwurf.material=wt ? (tabletWeg||Party.materialVorwahl(tour, true)) : 'papier'; if(!wt) tabletWeg=war; if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); }
+        nochmal('[data-womit="'+b.getAttribute('data-womit')+'"]'); return; }
       if((b=t.closest('[data-material]'))){ entwurf.material=b.getAttribute('data-material'); if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); nochmal('[data-material="'+entwurf.material+'"]'); return; }
       if((b=t.closest('[data-erz-hoer]'))){ erzHoeren(b.getAttribute('data-erz-hoer')); return; }
       if((b=t.closest('[data-erz]'))){ entwurf.erz=b.getAttribute('data-erz'); entwurf.erzSelbst=true; nochmal('[data-erz="'+entwurf.erz+'"]'); return; }
@@ -1279,7 +1300,7 @@
   }
 
   Promise.all([fetch('themen/'+thema+'/tour.json').then(function(r){ return r.json(); }), fetch('themen/index.json').then(function(r){ return r.json(); })]).then(function(r){
-    tour=r[0]; if(window.Einfuehrung) Einfuehrung.thema(tour); info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{}; Party.papierMerken(tour, info);   // „Auf Papier“ (UNICORN-349)   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
+    tour=r[0]; alleThemen=r[1].themen; if(window.Einfuehrung) Einfuehrung.thema(tour); info=r[1].themen.filter(function(t){ return t.id===thema; })[0]||{}; Party.papierMerken(tour, info);   // „Auf Papier“ (UNICORN-349)   // Thema ohne Katalog-Eintrag (Prüf-Abenteuer, UNICORN-251)
     party=Party.lesen(thema);
     if(party && party.fremd && !q.has('neu')) fremdAnsicht();
     else if(party && !q.has('neu')) uebersicht();

@@ -90,7 +90,9 @@
    "task": "Forscher-Prüfung: stampfen wie ein Dino, einmal laut brüllen, mit den Händen ein Fernglas machen. Wer besteht, bekommt ein Forscher-Tattoo auf die Hand. An der Haustür liegt Farnblatt 1. Danach „Prüfung bestanden, los!“ tippen.",
    "go": "Prüfung bestanden, los!",
    "ort": { "typ": "start" },
-   "planer": { "was": "Die Professorin stellt sich vor, ihr Dino-Ei ist weg. Forscher-Prüfung, dann geht es der Riesen-Spur nach.", "ort": "Vor eurer Haustür." },
+   "planer": {
+    "papier": {"was": "Ihr lest vor: Das Dino-Ei der Professorin ist weg. Nach der Forscher-Prüfung findet ein Kind Farnblatt 1."},
+    "was": "Die Professorin stellt sich vor, ihr Dino-Ei ist weg. Forscher-Prüfung, dann geht es der Riesen-Spur nach.", "ort": "Vor eurer Haustür." },
    "digital": {
     "task": "Forscher-Prüfung: stampfen wie ein Dino, einmal laut brüllen, mit den Händen ein Fernglas machen. Wer besteht, gehört zum Forscher-Team. Zeigt die Lupe „Team-Foto machen“: antippen, alle stellen sich unter die Forscher-Hüte. Danach „Prüfung bestanden, los!“ tippen, dann kommt Farnblatt 1 in die Lupe.",
     "teamfoto": {"pic": "hut", "go": "Team-Foto machen", "hinweis": "Alle unter einen Forscher-Hut!"}
@@ -110,7 +112,9 @@
    "go": "Alle sind da",
    "ort": { "typ": "weg", "anteil": 0.16 },
    "ansage": "Die Riesen-Spuren beginnen {an}.",
-   "planer": { "was": "Alle springen mit Riesen-Schritten von Spur zu Spur. Am Ende liegt Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für sieben große Kreise aus Kreide.",
+   "planer": {
+    "papier": {"was": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit. Am Ende liegt Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für Riesen-Schritte."},
+    "was": "Alle springen mit Riesen-Schritten von Spur zu Spur. Am Ende liegt Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für sieben große Kreise aus Kreide.",
     "digital": { "was": "Alle machen zusammen sieben Riesen-Schritte und zählen laut mit. Dann kommt Farnblatt 2 in die Lupe.", "ort": "Ein gerades Stück Gehweg mit Platz für Riesen-Schritte." },
     "offen": { "was": "Alle machen Riesen-Schritte wie ein Dino. Danach gibt es Farnblatt 2.", "ort": "Ein gerades Stück Gehweg mit Platz für Riesen-Schritte." } },
    "digital": {
@@ -142,7 +146,9 @@
    "dann": "Die Kinder suchen am Baum oder Zaun. Dort steckt Farnblatt 3. Dann „Gefunden!“ tippen.",
    "ort": { "typ": "zaun", "anteil": 0.32 },
    "ansage": "Die Spuren kreuzen sich {an}.",
-   "planer": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt.",
+   "planer": {
+    "papier": {"was": "Ihr zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder zeigen auf die runde, riesige Spur. Am Baum oder Zaun liegt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr das Farnblatt legt."},
+    "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt.",
     "digital": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an und zeigen mit den Armen, wie groß sie ist. Dann kommt Farnblatt 3 in die Lupe.", "ort": "Eine ruhige Stelle am Weg." },
     "offen": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Danach gibt es Farnblatt 3.", "ort": "Eine ruhige Stelle am Weg." } },
    "digital": {
@@ -176,7 +182,9 @@
    "dann": "Alle laufen mit langem Hals (ein Arm nach oben) bis zur nächsten Ecke. Dort liegt Farnblatt 4. Dann „Geschafft!“ tippen.",
    "ort": { "typ": "kreuzung", "anteil": 0.5 },
    "ansage": "Die drei Verdächtigen warten {an}.",
-   "planer": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt.",
+   "planer": {
+    "papier": {"was": "Drei Karten zeigen drei Verdächtige, aber keiner war es. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4."},
+    "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt.",
     "digital": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, und Farnblatt 4 kommt in die Lupe.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." },
     "offen": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals. Danach gibt es Farnblatt 4.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." } },
    "digital": {
@@ -197,7 +205,9 @@
    "go": "Alle sind drüben",
    "ort": { "typ": "weg", "anteil": 0.66 },
    "ansage": "Die Lava blubbert {an}.",
-   "planer": { "was": "Der Boden ist Lava. Alle hüpfen über Kissen oder Handtücher, auf dem letzten liegt Farnblatt 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Hüpfen.",
+   "planer": {
+    "papier": {"was": "Der Boden ist Lava. Alle hüpfen über Steine, die es am Boden schon gibt: Pflastersteine, Fugen oder Schatten. Auf dem letzten liegt Farnblatt 5."},
+    "was": "Der Boden ist Lava. Alle hüpfen über Kissen oder Handtücher, auf dem letzten liegt Farnblatt 5.", "ort": "Eine freie Wiese oder ein Platz mit Raum zum Hüpfen.",
     "digital": { "was": "Der Boden ist Lava. Alle hüpfen über Steine, die es am Boden schon gibt: Pflastersteine, Fugen oder Schatten. Dann kommt Farnblatt 5 in die Lupe." },
     "offen": { "was": "Der Boden ist Lava. Alle hüpfen von Stein zu Stein hinüber. Danach gibt es Farnblatt 5." } },
    "digital": {
@@ -224,7 +234,9 @@
    "go": "Wir bauen ein Nest!",
    "ort": { "typ": "weg", "anteil": 0.82 },
    "ansage": "Es piepst {an}.",
-   "planer": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Daneben liegt Farnblatt 6. Das Ei kommt mit zum letzten Ort.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.", "versteck": "Großes Dino-Ei mit den kleinen Dinos darin",
+   "planer": {
+    "papier": {"was": "Die Kinder schleichen zu Mama Langhals und finden das Nest-Blatt mit dem Dino-Ei. Daneben liegt Farnblatt 6."},
+    "was": "Die Kinder schleichen und finden das große Dino-Ei. Daneben liegt Farnblatt 6. Das Ei kommt mit zum letzten Ort.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.", "versteck": "Großes Dino-Ei mit den kleinen Dinos darin",
     "digital": { "was": "Die Kinder schleichen und finden in der Lupe das große Dino-Ei. Dann kommt Farnblatt 6 dazu." },
     "offen": { "was": "Die Kinder schleichen und finden das große Dino-Ei. Danach gibt es Farnblatt 6." } },
    "digital": {
@@ -248,7 +260,9 @@
    ],
    "ort": { "typ": "bank", "anteil": 1, "ende": true },
    "ansage": "Der letzte Ort ist {an}.",
-   "planer": { "was": "Die Kinder bauen aus sieben Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft. Im Ei liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs.",
+   "planer": {
+    "papier": {"was": "Die Kinder legen aus sieben Farnblättern ein Nest und wärmen das Ei mit den Händen. Dann schlüpft Pieps, und es gibt Urkunden."},
+    "was": "Die Kinder bauen aus sieben Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft. Im Ei liegt der Schatz.", "ort": "Ein Platz zum Sitzen am Ende des Wegs.",
     "digital": { "was": "In der Lupe wird aus sieben Farnblättern ein Nest. Die Kinder wärmen das Ei mit den Händen, und Pieps schlüpft." },
     "offen": { "was": "Aus sieben Farnblättern wird ein Nest. Die Kinder wärmen das Ei, und Pieps schlüpft." } },
    "digital": {

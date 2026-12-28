@@ -92,7 +92,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
     const s=await p.evaluate(()=>({h1:document.getElementById('pp-titel').innerText, weg:document.getElementById('pp-wegweiser').innerText, karte:document.querySelectorAll('#pr-karte > svg').length, oben:document.querySelector('#pr-karte svg').getBoundingClientRect().top<innerHeight/2,
       h2:document.getElementById('pr-h-wege').innerText, da:document.getElementById('pp-da').hidden, los:document.getElementById('pr-los').getAttribute('href'), frei:document.documentElement.scrollWidth<=innerWidth}));
     ok(s.h1==='So sieht eure Route aus' && s.karte===1 && s.oben && s.da, 'Danach steht sofort eure Route als Karte da, ohne Druck-Einstellungen');
-    ok(/Schritt 2 von 9 · Karten/.test(s.weg) && s.h2==='Von Station zu Station' && s.frei, 'Schritt 2 heißt „Karten“, darunter die sechs Wegkarten „Von Station zu Station“');
+    ok(/Schritt 2 von 7 · Karten/.test(s.weg) && s.h2==='Von Station zu Station' && s.frei, 'Schritt 2 heißt „Karten“, darunter die sechs Wegkarten „Von Station zu Station“');
     ok(/schnell=1/.test(s.los) && await p.locator('#pr-weiter').innerText()==='Weiter: Party anlegen' && await imBild(p,'#pr-weiter'), '„Weiter: Party anlegen“ fest unten, der Schnellstart als Angebot');
     await p.click('#pr-weiter'); await p.waitForURL('**/party.html**');
     ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.piraten')).kartenDa)===1, 'Der Schritt „Karten“ ist damit erledigt');

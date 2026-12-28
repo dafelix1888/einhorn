@@ -76,12 +76,12 @@ for(const id of F3){
   ok(buch.zeiten.length===buch.saetze.length && buch.zeiten.every((z,i)=>z[0]<z[1] && (!i || buch.zeiten[i-1][1]<=z[0])), id+' Fassung 3: eine Zeit je Satz, der Reihe nach');
   ok(!/\d/.test(buch.saetze.filter(x=>!['geschichte','ziel','geraet','start'].includes(x.id)).map(x=>x.text).join(' ').replace(/drei Minuten/, '')), id+' Fassung 3: gesprochen nur Angaben, die für alle Schatzsuchen stimmen (keine Zahlen außer „drei Minuten“ planen)');
   for(const f of ['a','b']){
-    const name='trailer-3'+f, mp4=W('app/themen/'+id+'/'+name+'.mp4'), d=daten3(id, f), T=d.tafeln, art=T.map(t=>t.art), max=f==='a' ? 80 : 90;
+    const name='trailer-3'+f, mp4=W('app/themen/'+id+'/'+name+'.mp4'), d=daten3(id, f), T=d.tafeln, art=T.map(t=>t.art), max=f==='a' ? 45 : 90;   // A seit 28.12. kurz (Felix: „ja kürzen“, UNICORN-486), B bleibt lang, bis verkauft wird
     ok(fs.existsSync(mp4) && fs.existsSync(W('app/themen/'+id+'/'+name+'.json')), id+' '+f.toUpperCase()+': '+name+'.mp4 und .json liegen da');
     if(!fs.existsSync(mp4)) continue;
     const info=J('app/themen/'+id+'/'+name+'.json'), kb=fs.statSync(mp4).size/1024;
     ok(kb<=8*1024, id+' '+f.toUpperCase()+': höchstens 8 MB ('+Math.round(kb)+' KB)');
-    ok(info.sekunden<=max, id+' '+f.toUpperCase()+': höchstens '+max+' Sekunden ('+info.sekunden+')');
+    ok(info.sekunden<=max && info.sekunden>=35, id+' '+f.toUpperCase()+': höchstens '+max+' Sekunden ('+info.sekunden+')');
     try{
       const x=JSON.parse(execFileSync('ffprobe', ['-v','error','-show_entries','stream=width,height,codec_type:format=duration','-of','json', mp4]).toString()), v=x.streams.find(s=>s.codec_type==='video');
       ok(v.width===720 && v.height===1280 && x.streams.some(s=>s.codec_type==='audio') && Math.abs(+x.format.duration-info.sekunden)<0.3, id+' '+f.toUpperCase()+': 720 × 1280 mit Ton, Länge wie '+name+'.json');
@@ -91,6 +91,11 @@ for(const id of F3){
     ok(art.includes('druckmappe')===(f==='b'), id+' '+f.toUpperCase()+': Druckmappe '+(f==='b'?'nur hier':'fehlt'));
     ok(art.includes('papier')===!!eintrag.papier, id+' '+f.toUpperCase()+': Tafel „Ohne Tablet“ genau dann, wenn es „Auf Papier“ gibt');
     // Zahlen je Weg wie im Steckbrief: Zeit = der höhere Wert von drinnen und draußen, Material nur als grobe Spanne (HPM-2 A8, A10, F6)
+    if(f==='a'){ const o=T.find(t=>t.art==='ort'), pa=T.find(t=>t.art==='papier');   // kurze Fassung: sechs Tafeln wie in A10, Karten im Bild, Zahlen aus dem Steckbrief
+      ok(art.join()==='geschichte,ziel,geraet,ort,papier,start', id+' A: sechs Tafeln ('+art.join(', ')+')');
+      ok([o,pa].every(t=>t.bild && fs.existsSync(path.join(W('app'), t.bild))), id+' A: Route und Papier zeigen Schatzkarte und Wegkarten');
+      ok(o.chips.join()==='etwa '+sb.aufwand.planenMin+' Min. planen' && pa.chips[0]==='Material 0 €' && sb.kosten.material.papier===undefined || !sb.kosten.material.papier, id+' A: Minuten und Material wie im Steckbrief ('+o.chips.concat(pa.chips).join(' · ')+')'); }
+    if(f==='b'){
     const mat=T.find(t=>t.art==='material'), wege=mat.gruppen[0].wege, V=sb.aufwand.vorbereitenMin, K=sb.kosten.material;
     const zeitSb=w=>{ const m=[Math.max(V[w].drinnen[0], V[w].draussen[0]), Math.max(V[w].drinnen[1], V[w].draussen[1])]; return (m[0]===m[1] ? m[0] : m[0]+' bis '+m[1])+' Min.'; };
     const grob=x=>!x ? '0 €' : 'rund '+Math.ceil(x/10)*10+' €';
@@ -99,6 +104,7 @@ for(const id of F3){
     const vorher=T.find(t=>t.art==='vorher');
     ok(vorher.jeWeg.filter(w=>w.name!=='Auf Papier').every(w=>w.zeit===wege.find(x=>x.name===w.name).zeit), id+' '+f.toUpperCase()+': Tafel „Vorher“ nennt dieselbe Zeit je Weg');
     ok(/^Nur Material, ohne Versand\./.test(mat.text) && mat.klein.startsWith(eintrag.preis==='Kostenlos' ? 'Die Tour in der App: kostenlos.' : 'Die Tour in der App: vorerst kostenlos, später mit Preis.'), id+' '+f.toUpperCase()+': Tafel 5 sagt „Nur Material, ohne Versand“ und das Preis-Wort der Tour');
+    }
     const dm=T.find(t=>t.art==='druckmappe');
     ok(!dm || !/€|\d/.test([dm.kopf, dm.text, dm.klein, dm.sagt].join(' ')), id+' '+f.toUpperCase()+': Druckmappe ohne Preis (STRAT-8)');
     ok(T.every(t=>(t.text||t.knopf) && t.sagt && t.sagt.length>10), id+' '+f.toUpperCase()+': jede Tafel hat Text und einen Satz der Figur');

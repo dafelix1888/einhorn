@@ -175,13 +175,15 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   await p.evaluate(pl=>localStorage.setItem('sj.plan.piraten', JSON.stringify(pl)), PLAN);
   await p.goto(B+'party.html?thema=piraten'); await p.waitForSelector('#name');
   await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
+  ok(await p.getAttribute('[data-womit="papier"]','aria-pressed')==='true', 'Neue Party: „Auf Papier“ vorausgewählt (UNICORN-486)');
+  await p.locator('[data-womit="tablet"]').click();
   for(let i=0;i<4 && await p.locator('#weiter').count();i++){ await p.click('#weiter'); await p.waitForTimeout(400); }
   await p.waitForSelector('.held', {timeout:8000}).catch(()=>{});
   const party=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.piraten')||'null'));
   ok(party && party.thema==='piraten' && party.kind && party.kind.name==='Mia', 'Party gespeichert');
-  // Material-Weg (UNICORN-276): Eine neue Party hat „Gemischt“ vorgewählt. Ab hier prüft dieser Test die Grundfassung (mit Basteln),
+  // Material-Weg (UNICORN-276): Eine neue Party mit Tablet hat „Gemischt“ vorgewählt. Ab hier prüft dieser Test die Grundfassung (mit Basteln),
   // deshalb die Wahl wieder herausnehmen; die Wege selbst prüft tests/material-weg.test.cjs.
-  ok(party && party.material==='gemischt', 'Neue Party: Material-Weg „Gemischt“ vorgewählt');
+  ok(party && party.material==='gemischt', 'Neue Party mit Tablet: Material-Weg „Gemischt“ vorgewählt');
   await p.evaluate(()=>{ const x=JSON.parse(localStorage.getItem('sj.party.piraten')); delete x.material; delete x.materialJe; localStorage.setItem('sj.party.piraten', JSON.stringify(x)); });
   // Die Kopf-Karte der Party nimmt ihren Satz aus dem Thema (UNICORN-280): Kartenfetzen statt Regenbogen.
   const kopfText=await p.evaluate(()=>document.body.innerText);

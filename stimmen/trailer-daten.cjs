@@ -75,14 +75,16 @@ function daten3(thema, fassung){
   // Partytag: Minuten vor dem Tourstart aus den Teilschritten des Plans (draußen; drinnen liegt alles schon am Vortag bereit)
   const vorStart=(weg, vg, id)=>{ const p=Object.assign(P('draussen'), {material:weg, vorausgeher:vg}), t=Party.aufgaben(p, tour, null).find(s=>s.id==='partytag'), vs=Party.tourVersatz(p), x=(t.teile||[]).find(y=>y.id===id); return x ? vs-x.minuten : 0; };
   const ausl=(tour.zeiten||{}).auslegen||{}, auslegen=[ausl.drinnen, ausl.draussen].filter(x=>x>0);
+  // Kurze Fassung A (UNICORN-486): Route und Ausdrucken zeigen die Karten der eigenen Straße (Muster mit erfundener Gegend, wie auf der Landingpage)
+  const kurz=fassung==='a' && !liste.includes('material') && buch.karten;
   const tafel={
     geschichte:()=>({titel:buch.titel, text:T.geschichte}),
     ziel:()=>({text:T.ziel, chips:[sb.dauer.stationen+' Stationen']}),
     geraet:()=>({text:'Das Tablet wird '+Party.zumGeraet(tour), chips:[sb.zeilen.fuer.split(',')[0], 'etwa '+sb.dauer.minuten+' Minuten'], klein:T.geraet}),
-    ort:()=>({kopf:'Zuerst der Ort', karten:[{name:'Draußen', kurz:'Die App legt eine Route durch eure Straße.'}, {name:'Drinnen', kurz:'Ihr spielt in euren Räumen.'}],
+    ort:()=>kurz ? {kopf:'Eure Straße wird zur Schatzkarte', bild:kurz.karte, text:'Adresse eintippen, der Planer legt die Route', chips:['etwa '+a.planenMin+' Min. planen']} : ({kopf:'Zuerst der Ort', karten:[{name:'Draußen', kurz:'Die App legt eine Route durch eure Straße.'}, {name:'Drinnen', kurz:'Ihr spielt in euren Räumen.'}],
       text:'So plant ihr', chips:['etwa '+a.planenMin+' Min. planen']}),
     material:()=>({kopf:'Dann das Material', gruppen:[{name:'Mit Tablet', wege}], text:'Nur Material, ohne Versand.', klein:kosten+' Für '+kinder+' Kinder.'}),
-    papier:()=>eintrag.papier ? {kopf:'Ohne Tablet', gruppen:[{name:'Ohne Tablet', wege:[{id:'papier', name:'Auf Papier', kurz:T.papierGleich||'Alles ausdrucken, ohne Tablet spielen.', preis:'0 €', zeit:zeit.papier ? minTxt(zeit.papier) : '', dazu:'Drucker von zu Hause'}]}],
+    papier:()=>eintrag.papier && kurz ? {kopf:'Von Station zu Station', bild:kurz.wege, text:'Ausdrucken, vorlesen, losgehen', klein:'An jeder Station die nächste Wegkarte', chips:['Material 0 €'].concat(zeit.papier ? [minTxt(zeit.papier)+' vorbereiten'] : [])} : eintrag.papier ? {kopf:'Ohne Tablet', gruppen:[{name:'Ohne Tablet', wege:[{id:'papier', name:'Auf Papier', kurz:T.papierGleich||'Alles ausdrucken, ohne Tablet spielen.', preis:'0 €', zeit:zeit.papier ? minTxt(zeit.papier) : '', dazu:'Drucker von zu Hause'}]}],
       text:'Blätter ausdrucken und selbst vorlesen', klein:T.papierOhne||''} : null,
     vorher:()=>({kopf:'Vorher', spalten, summe:'Vorbereiten insgesamt', text:'Kleine Schritte über zwei Wochen', jeWeg:wege.map(w=>({name:w.name, zeit:w.zeit})).concat(eintrag.papier && zeit.papier ? [{name:'Auf Papier', zeit:minTxt(zeit.papier)}] : []),
       klein:'Minuten für '+kinder+' Kinder. Basteln nur bei „Alles selbst machen“.'}),

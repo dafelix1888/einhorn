@@ -663,7 +663,7 @@ body.schluss .top{position:relative;z-index:7}
 @keyframes rg-plopp{from{transform:scale(0)}}
 .ab-urkunde{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;background:#FFF9EC;color:#241A3D;border:2px solid var(--gold-b);border-radius:14px;padding:16px 20px 14px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .ab-urkunde .ab-bogen{width:min(52vw,220px,20vh);width:min(52vw,220px,20dvh)}
-.ab-urk-foto{display:block;width:auto;max-width:min(64vw,260px);max-height:24vh;max-height:24dvh;border-radius:10px;border:2px solid var(--gold-b);background:#241A3D}
+.ab-urk-foto{display:block;width:auto;max-width:min(64vw,260px);max-height:22vh;max-height:22dvh;border-radius:10px;border:2px solid var(--gold-b);background:#241A3D}
 .ab-urk-titel{margin:8px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.1;letter-spacing:.04em}
 .ab-urk-fuer{margin:2px 0 0;font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:#4A3F63}
 .ab-urk-text{margin:8px 0 0;max-width:30ch;font-size:1.05rem;line-height:1.4;text-wrap:balance}
@@ -1692,7 +1692,7 @@ function urkundeKarte(alle){                       // Schluss-Seite: die Urkunde
   var tf=teamfotoBild();                           // mit Team-Foto vom Start steht das Foto oben, sonst der Fortschritt (UNICORN-294)
   return '<div class="ab-urkunde" id="ab-urkunde">'+(tf ? '<img class="ab-urk-foto" id="ab-urk-foto" src="'+tf+'" alt="Euer Team-Foto vom Start">' : '<div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(alle, null, 'bogen')+'</div>')+
     '<p class="ab-urk-titel">Urkunde</p><p class="ab-urk-fuer">'+esc(urkundeFuer())+'</p><p class="ab-urk-text">'+esc(u.text)+'</p>'+
-    '<p class="ab-urk-von">'+esc(FIG)+(tag ? ' · '+esc(tag) : '')+'</p></div>';
+    '<p class="ab-urk-von">'+esc(FIG)+(tag ? ' · <span style="white-space:nowrap">'+esc(tag)+'</span>' : '')+'</p></div>';
 }
 // „Antippen“ (Finale-Schritt: tippen {farben, go}): Je Farbe liegt ein Bogen im Spiegel. Jeder Tipp auf den Spiegel oder den Knopf
 // lässt einen losfliegen, nach dem letzten ist der Bogen der Station gefunden. state.tipp = Station.Schritt.Zahl.
