@@ -39,7 +39,7 @@ function daten(thema){
       text:(wege.length+ohne.length)+' Wege zur Wahl', klein:'Material für '+k.kinder+' Kinder, aus dem Steckbrief'},
     {preis:k.app+' · ohne Konto ausprobieren', knopf:buch.hauptknopf, adresse:'schatzweg.de'},
   ].map((t,i)=>Object.assign({nr:i+1, name:NAMEN[i], sagt:buch.saetze[i]}, t));
-  return {thema, titel:eintrag.titel, held:eintrag.held, figur:buch.figur, stimme:buch.stimme, bilder:buch.bilder, schmuck:tour.schmuck, steckbrief:sb.zeilen, tafeln};
+  return {thema, titel:eintrag.titel, held:eintrag.held, figur:buch.figur, stimme:buch.stimme, bilder:buch.bilder, schmuck:tour.schmuck, steckbrief:sb.zeilen, aufwand:a, tafeln};
 }
 
 // Fassung 3 (UNICORN-415, HPM-16): Planung Schritt für Schritt, je Weg Zeit und Kosten, Partytag, in Fassung B die Druckmappe.

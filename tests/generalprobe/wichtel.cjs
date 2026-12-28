@@ -580,7 +580,7 @@ async function codeHolen() {
     pruefe(teile.length === 2, 'Abschnitt „material-wege“ steht ' + (teile.length - 1) + '-mal da statt einmal');
     const ab = teile[1].split('</section>')[0];
     const namen = [...ab.matchAll(/class="karte weg"[^>]*><div><b>([^<]+)<\/b>/g)].map(m => m[1]);
-    pruefe(namen.join() === 'Ganz digital,Alles selbst machen,Gemischt,Alles kaufen,Auf Papier', 'Material-Wege: ' + (namen.join(', ') || 'keine'));
+    pruefe(namen.join() === 'Auf Papier,Ganz digital,Alles selbst machen,Gemischt,Alles kaufen', 'Material-Wege: ' + (namen.join(', ') || 'keine'));
     const kauf = ab.slice(ab.lastIndexOf('<b>Alles kaufen</b>')), preis = (kauf.split('<strong>')[1] || '').split('</strong>')[0];
     const kinder = /für (\d+) Kinder/.exec(preis), summe = /(\d+) €/.exec(preis.replace(/<small>[^<]*<\/small>/g, '')), je = /(\d+(?:,\d+)?) € je Kind/.exec(preis);
     pruefe(kinder && +kinder[1] === 8, '„Alles kaufen“ nennt ' + (kinder ? kinder[1] : 'keine') + ' statt 8 Kinder');

@@ -22,11 +22,11 @@
   // Party: window.Party; tour: tour.json; eintrag: der Eintrag aus app/themen/index.json
   function schatzsuche(Party, tour, eintrag){
     var sb=tour.steckbrief||{}, k=tour.kinder||{}, kinder=KINDER, d=tour.dauer||{};
-    var vorbereiten={}, aufbauen={}, alle=[], aufbauAlle=[];
+    var vorbereiten={}, aufbauen={}, alle=[], aufbauAlle=[], mitTablet=[], papier=null;
     // Vorbereiten je Weg aus Party.wegZahlen, derselben Stelle wie die Karten der Wahl (HPM-2 F6, UNICORN-359): alle Wege, auch „Alles selbst machen“ und „Auf Papier“
     ORTE.forEach(function(o){
       var z=Party.wegZahlen({thema:eintrag.id, ort:o, kinder:kinder, datum:'2027-06-12', uhrzeit:'15:00'}, tour);
-      Object.keys(z).forEach(function(w){ vorbereiten[w]=vorbereiten[w]||{}; vorbereiten[w][o]=z[w].min.slice(); alle.push(z[w].min[0], z[w].min[1]); });
+      Object.keys(z).forEach(function(w){ vorbereiten[w]=vorbereiten[w]||{}; vorbereiten[w][o]=z[w].min.slice(); alle.push(z[w].min[0], z[w].min[1]); if(w!=='papier') mitTablet.push(z[w].min[0], z[w].min[1]); });
     });
     WEGE.forEach(function(w){
       ORTE.forEach(function(o){
@@ -34,6 +34,14 @@
         var auf=Party.aufwand(p, tour, null).vorlaufMin; aufbauen[o]=Math.max(aufbauen[o]||0, auf); aufbauAlle.push(auf);
       });
     });
+    // Vorausgewählt ist „Auf Papier“ (HPM-2 F3, UNICORN-486): Der Steckbrief nennt zuerst diese Minuten, danach die Spanne mit Tablet
+    // (eigene Kopie der Tour: papierMerken setzt ein Kennzeichen, das hier nicht nach außen wirken soll)
+    if(eintrag.papier && Party.papierMerken){
+      var tp=Party.papierMerken(Object.assign({}, tour), eintrag), pv=[], pa=[];
+      ORTE.forEach(function(o){ var p={thema:eintrag.id, ort:o, kinder:kinder, datum:'2027-06-12', uhrzeit:'15:00'}, z=Party.wegZahlen(p, tp).papier; if(!z) return;
+        vorbereiten.papier=vorbereiten.papier||{}; vorbereiten.papier[o]=z.min.slice(); pv=pv.concat(z.min); p.material='papier'; pa.push(Party.aufwand(p, tp, null).vorlaufMin); });
+      if(pv.length) papier={vorbereiten:[min(pv), max(pv)], auslegenBis:max(pa)};
+    }
     var wege={}, summen=[];
     ORTE.forEach(function(o){ Party.materialWege({thema:eintrag.id, ort:o, kinder:kinder}, tour).forEach(function(w){ var x=Math.round(w.summe); summen.push(x); wege[w.id]=Math.max(wege[w.id]||0, x); }); });
     var matVon=min(summen), matBis=max(summen);
@@ -42,12 +50,13 @@
     var s={id:eintrag.id, art:'schatzsuche',
       fuer:{alter:alter, kinder:[k.min, k.max]},
       dauer:{minuten:minuten, stationen:stationen},
-      aufwand:{planenMin:planen, vorbereitenMin:vorbereiten, vorbereiten:[vVon, vBis], aufbauenMin:aufbauen, aufbauenBis:aBis},
+      aufwand:{planenMin:planen, vorbereitenMin:vorbereiten, vorbereiten:[vVon, vBis], aufbauenMin:aufbauen, aufbauenBis:aBis, papier:papier, mitTablet:[min(mitTablet), max(mitTablet)]},
       kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], grob:grob([matVon, matBis]), kinder:kinder}};
     s.zeilen={
       fuer:(alter ? alter[0]+' bis '+alter[1]+' Jahre' : eintrag.alter)+', '+k.min+' bis '+k.max+' Kinder',
       dauer:'etwa '+minuten+' Minuten, '+stationen+' Stationen',
-      aufwand:'etwa '+planen+' Min. planen, '+spanne(vVon, vBis, ' Min.')+' vorbereiten'+(aBis ? ', am Partytag bis '+aBis+' Min. aufbauen' : ''),
+      aufwand:papier ? 'etwa '+planen+' Min. planen, '+spanne(papier.vorbereiten[0], papier.vorbereiten[1], ' Min.')+' vorbereiten auf Papier, '+papier.auslegenBis+' Min. auslegen. Mit Tablet '+spanne(min(mitTablet), max(mitTablet), ' Min.')+' und bis '+aBis+' Min. aufbauen'
+        : 'etwa '+planen+' Min. planen, '+spanne(vVon, vBis, ' Min.')+' vorbereiten'+(aBis ? ', am Partytag bis '+aBis+' Min. aufbauen' : ''),
       kosten:kostenZeile(eintrag.preis, [matVon, matBis], kinder, 'machen')};
     return s;
   }
