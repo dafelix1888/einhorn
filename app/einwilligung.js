@@ -7,7 +7,7 @@
 // Text hier und in app/datenschutz.html (Abschnitt 6) ändern und FASSUNG um 1 erhöhen, dann fragt der Banner alle neu.
 (function(root){
   'use strict';
-  var CONTAINER='GTM-MBQBGMMK', FASSUNG=1, FELD='sj.einwilligung', MONATE=12;
+  var CONTAINER='GTM-KZDKHNZJ', FASSUNG=1, FELD='sj.einwilligung', MONATE=12;
   var d=root.document, ich=d.currentScript, nurKnopf=!!(ich && ich.getAttribute('data-nur')==='einstellungen');
   if(!/^(www\.)?schatzweg\.de$/.test(root.location.hostname) && !root.EINWILLIGUNG_TEST) return;   // nicht lokal, nicht in Tests, nicht auf der GitHub-Kopie
 
@@ -83,8 +83,12 @@
     var s=d.createElement('style'); s.textContent=STIL; d.head.appendChild(s);
     fuss();
     d.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-einwilligung]')){ e.preventDefault(); zeigen(true); } });
+    // In einem anderen Tab widerrufen: hier auch neu laden, sonst zählt dieser Tab weiter
+    root.addEventListener('storage', function(ev){ if(ev.key!==FELD || !geladen) return; var y=lesen(); if(!y || !y.ja) root.location.reload(); });
     var x=lesen();
-    if(x && x.ja) laden(); else if(!x && !nurKnopf) zeigen(false);
+    if(x && x.ja){ laden(); return; }
+    aufraeumen();                                                             // Google schreibt seine Cookies beim Verlassen der Seite noch einmal, darum auch nach dem Neuladen
+    if(!x && !nurKnopf) zeigen(false);
   }
   if(d.readyState==='loading') d.addEventListener('DOMContentLoaded', los); else los();
 })(window);

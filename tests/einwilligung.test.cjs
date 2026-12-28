@@ -19,7 +19,7 @@ ok(OEFFENTLICH.every(s=>!/googletagmanager/.test(lies(s))), 'Kein Tag Manager fe
 
 // 2. Datenschutz sagt dasselbe wie der Code
 const ds=lies('app/datenschutz.html'), google=(ds.split('id="google"')[1]||'').split('<h2>')[0];
-ok(/Google Tag Manager/.test(google) && /§ 25 Abs\. 1 TDDDG/.test(google) && /Art\. 6 Abs\. 1 lit\. a DSGVO/.test(google) && /Widerruf/.test(google) && /Google Ireland Limited/.test(google) && /USA/.test(google), 'Datenschutz: Google mit Rechtsgrundlage, Empfänger, USA und Widerruf');
+ok(/Google Tag Manager/.test(google) && /§ 25 Abs\. 1 TDDDG/.test(google) && /Art\. 6 Abs\. 1 lit\. a DSGVO/.test(google) && /Widerruf/.test(google) && /Hamburgische Beauftragte für Datenschutz/.test(ds) && /Google Ireland Limited/.test(google) && /USA/.test(google), 'Datenschutz: Google mit Rechtsgrundlage, Empfänger, USA und Widerruf');
 ok(!/<li>Keine Cookies, keine Werbung/.test(ds), 'Datenschutz: verspricht nicht mehr pauschal „Keine Cookies“');
 // Die Abfrage der Wege enthält die Lage des Zuhauses: kein Server in Russland, und jeder Ausweichserver steht im Text
 for(const d of ['app/planer.js','worker/karte.js']){
@@ -33,7 +33,7 @@ for(const d of ['app/planer.js','worker/karte.js']){
     const c=await b.newContext({viewport:{width:breit,height:hoch}}), google=[];
     await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r=>{ const u=r.request().url();
       if(!/google/.test(u)) return r.abort();
-      google.push(u); return r.fulfill({contentType:'application/javascript', body:'window.__gtm=(window.__gtm||0)+1; document.cookie="_ga=GA1.1.1.1;path=/"; document.cookie="_ga_TEST=GS1.1;path=/"; localStorage.setItem("_gcl_ls","x");'}); });
+      google.push(u); return r.fulfill({contentType:'application/javascript', body:'window.__gtm=(window.__gtm||0)+1; document.cookie="_ga=GA1.1.1.1;path=/"; document.cookie="_ga_TEST=GS1.1;path=/"; localStorage.setItem("_gcl_ls","x"); addEventListener("pagehide",()=>{ document.cookie="_ga_TEST=GS1.2;path=/"; });'}); });
     await c.addInitScript(([an, wahl])=>{ if(an) window.EINWILLIGUNG_TEST=1; window.KONTO_TEST={url:'',key:''}; if(wahl && !localStorage.getItem('sj.einwilligung')) localStorage.setItem('sj.einwilligung', JSON.stringify(wahl)); }, [an, wahl||null]);
     const p=await c.newPage(); p.on('pageerror', e=>fehler.push(pfad+': '+e.message));
     await p.goto(B+pfad); await p.waitForTimeout(400);
@@ -80,14 +80,19 @@ for(const d of ['app/planer.js','worker/karte.js']){
   // 5. Zustimmen: Tag Manager genau einmal, Reihenfolge Standard → Freigabe → Start, Werbung bleibt aus; dann Widerruf
   s=await seite('/');
   await s.p.locator('[data-ew="ja"]').click(); await s.p.waitForFunction(()=>window.__gtm===1, null, {timeout:5000}).catch(()=>{});
-  ok(s.google.length===1 && s.google[0]==='https://www.googletagmanager.com/gtm.js?id=GTM-MBQBGMMK', 'Zustimmen: lädt den Tag Manager einmal ('+s.google.join()+')');
+  ok(s.google.length===1 && s.google[0]==='https://www.googletagmanager.com/gtm.js?id=GTM-KZDKHNZJ', 'Zustimmen: lädt den Tag Manager einmal ('+s.google.join()+')');
   const l=await dl(s.p);
   ok(l.length===3 && l[0][0]==='consent' && l[0][1]==='default' && Object.keys(l[0][2]).length===4 && Object.values(l[0][2]).every(x=>x==='denied') && l[1][1]==='update' && JSON.stringify(l[1][2])==='{"analytics_storage":"granted"}' && l[2][0]==='js' && l[2][1]===true, 'Reihenfolge: alles aus, nur Statistik an, dann Start');
   await s.p.reload(); await s.p.waitForTimeout(400);
   ok(await da(s.p)===0 && s.google.length===2, 'Nächster Aufruf: ohne neue Frage, Tag Manager lädt');
   ok(/_ga/.test(await kekse(s.c)), 'Cookies der Statistik sind da (nachgestellt)');
   await s.p.locator('footer [data-einwilligung]').click(); await s.p.locator('[data-ew="nein"]').click(); await s.p.waitForTimeout(700);
-  ok(!(await kekse(s.c)) && await s.p.evaluate(()=>!localStorage.getItem('_gcl_ls') && !window.dataLayer && !window.__gtm) && s.google.length===2, 'Widerruf: Cookies weg, Seite ohne Tag Manager neu geladen');
+  ok(!(await kekse(s.c)) && await s.p.evaluate(()=>!localStorage.getItem('_gcl_ls') && !window.dataLayer && !window.__gtm) && s.google.length===2, 'Widerruf: Cookies weg (auch die beim Verlassen neu geschriebenen), Seite ohne Tag Manager neu geladen');
+  // Zwei Tabs: Widerruf in einem hält auch den anderen an
+  await s.p.locator('footer [data-einwilligung]').click(); await s.p.locator('[data-ew="ja"]').click(); await s.p.waitForFunction(()=>window.__gtm===1);
+  const tab=await s.c.newPage(); await tab.goto(B+'/app/datenschutz.html'); await tab.waitForTimeout(300);
+  await tab.locator('main [data-einwilligung]').click(); await tab.locator('[data-ew="nein"]').click(); await s.p.waitForFunction(()=>!window.__gtm && document.readyState==='complete', null, {timeout:5000}).catch(()=>{}); await s.p.waitForTimeout(300);
+  ok(await s.p.evaluate(()=>!window.__gtm) && !(await kekse(s.c)), 'Widerruf in einem Tab: der andere lädt ohne Tag Manager neu, Cookies weg');
   await s.zu();
 
   // 6. Datenschutz-Seite: Knopf ja, Banner und Tag Manager nie von selbst, Widerruf löscht auch dort
