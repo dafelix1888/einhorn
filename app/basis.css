@@ -393,7 +393,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- Kopfzeile (UNICORN-176): eine Zeile oben auf allen Eltern-Seiten beider Abenteuer ----------
    Links „Schatzweg“ (nach Hause, zur Übersicht), rechts „Alle Abenteuer“ und der Konto-Knopf. Steht statisch im HTML,
    app/kopf.js verdrahtet nur Konto-Zustand und Klick. Die Zeile des Abenteuers (Zurück, Fortschritt) bleibt darunter.
-   <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
+   <header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
      <nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a>
      <button type="button" class="kopf-konto">Anmelden</button></nav></header>
    Nicht auf Kinder-Ansichten (Spiel, Bildergeschichte), nicht im Druck. Bleibt bei Seitenwechseln stehen (view-transition-name). */

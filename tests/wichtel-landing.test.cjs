@@ -13,7 +13,8 @@ const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
 // UNICORN-245 (MAR-106): „Meine Wichtel“ oben rechts immer sichtbar.
 // UNICORN-440 (MAR-176): Kasten „Bommi kommt im Advent wieder“ und Streifen zur Startseite, nur außerhalb der Saison.
 // UNICORN-486: „Weitersagen“ in der Fußzeile (eine Zeile Skript, HPM-2 A14).
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='0b291f0826a5236237e0af28d57ab8d447915780a35524b9b3a10147b4739b46', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105, weiche Kosten und Abstand UNICORN-439)');
+// UNICORN-495 (Felix, 28.12.): „Schatzweg“ führt zur Startseite, der Kreis angemeldet zu „Euer Konto“ (/app/#konto).
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='4a0600d37219a72c78d654df79af415dcda4cacc082d2343a5f698ee501a4c16', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105, weiche Kosten und Abstand UNICORN-439)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');

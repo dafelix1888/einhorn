@@ -74,6 +74,7 @@
     '.folge .gesehen .spiel{background:var(--gut);color:var(--auf-gut)}\n'+
     '.folge .dran .bild{outline:3px solid var(--akzent);outline-offset:-3px}\n'+
     '.folge small{display:block;color:var(--leise);font-weight:400}\n'+
+    '.kk-druck{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-size:.9rem;font-weight:700;text-underline-offset:4px}\n'+
     '.wm-neben{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--leise);font-size:.9rem;font-weight:700;text-decoration:none}\n'+
     '/* Löschen (UNICORN-432, UNICORN-491): Papierkorb neben dem Hauptknopf, bei Entwürfen (Route ohne Party) und bei der eigenen Party */\n'+
     '.wm-reihe{display:flex;gap:8px;align-items:stretch;margin-top:12px}\n'+
@@ -104,11 +105,11 @@
   var HAKEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function schritte(t){
     if(t.id==='wichtel'){
-      var w=lies('sj.wichtel')||{}, g=lies('sj.wichtel.gespielt')||[], s=Math.min(6, +w.schritt||0), st=standVon(t), alle=!!(st && st.ende), ab=!!(st && st.stufe==='abschluss');   // zu Ende: alle gewählten gesehen (G2)
+      var w=lies('sj.wichtel')||{}, g=lies('sj.wichtel.gespielt')||[], s=Math.min(6, +w.schritt||0), st=standVon(t), alle=!!(st && st.ende);   // zu Ende: alle gewählten gesehen (G2), dann ist auch „Abschluss“ erledigt (UNICORN-495)
       var nr=(st && st.naechste) || 1, begonnen=s>0 || g.length>0;   // ohne Auswahl auf dem Gerät ist nur „Auswahl“ tippbar (HPM-8)
       return [['Auswahl','auswahl'],['Material-Weg','material-weg'],['Zeitplan','zeitplan'],['Material','material'],['Vorbereiten','vorbereiten'],['Geschichten','geschichte-'+nr]].map(function(x, i){
         var n=i+1; return {titel:x[0], link:begonnen || n===1 ? 'wichtel.html#'+x[1] : '', fertig:alle || (n<6 && n<s), dran:!alle && n===Math.max(1, s)};
-      }).concat([{titel:'Abschluss', link:alle?'wichtel.html#vorbereiten':'', fertig:alle && !ab, dran:ab}]);   // Schluss-Karte steht oben in „Vorbereiten“ (UNICORN-220)
+      }).concat([{titel:'Abschluss', link:alle?'wichtel.html#vorbereiten':'', fertig:alle}]);   // Schluss-Karte steht oben in „Vorbereiten“ (UNICORN-220)
     }
     if(!hatTour(t) || !U.TOUR[t.id]) return [];
     var neu=geschafft(t), pa=neu ? null : party(t.id), pl=neu ? null : plan(t.id);   // geschafft: wie noch nicht gespielt (UNICORN-347)
@@ -182,7 +183,7 @@
       '<a class="wm-neben" href="wichtel.html">Plan und Material ansehen</a></section>';
   }
   function wmSchatzsuche(t, handy){
-    var pa=party(t.id), st=pa ? standVon(t) : null, kopf, knopf, neben='', gt=gaesteStand(t.id);
+    var pa=party(t.id), st=pa ? standVon(t) : null, kopf, knopf, neben='', gt=gaesteStand(t.id), ziel0='party.html?thema='+t.id;
     if(pa && st){
       kopf=miniBogen(st.aufgaben, t.id)+'<span><b>'+esc(partyName(pa))+'</b><span>'+esc(Party.datumText(Party.datum(pa))+' · '+pa.start+' Uhr · '+countdown(pa))+'</span>'+
         '<span class="wm-stand">'+esc(st.text)+'</span><span'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span>'+onStand(t)+'</span>';
@@ -191,11 +192,13 @@
       var ew=entwurf(t);   // Entwurf (UNICORN-432): eigene Zeile, Knopf „Party anlegen“, daneben der Papierkorb
       kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel)+'</span>'+onStand(t)+'</span>';
       var nr=Party.nachRoute(t.id); knopf={text:ew ? nr.text : 'Weiter: '+nr.text, ziel:nr.ziel, weg:!!ew};
-      if(U.schnellDa && U.schnellDa(t) && (plan(t.id)||{}).weg!=='schnell') neben='<a class="wm-neben" href="'+esc(U.schnellZiel(t.id))+'">Oder ohne Tablet: ausdrucken und losgehen</a>';
+      var sn=schnellStand(t); if(sn) ziel0=sn.drucken;   // Schnellstart: der Kopf führt zu den Blättern, nie zu „Party anlegen“ (A13, UNICORN-495)
+      if(sn && ew && ew.gedruckt) neben='<a class="wm-neben" href="'+esc(sn.drucken)+'">Noch einmal ausdrucken</a>';
+      else if(U.schnellDa && U.schnellDa(t) && !sn) neben='<a class="wm-neben" href="'+esc(U.schnellZiel(t.id))+'">Oder ohne Tablet: ausdrucken und losgehen</a>';
     }
     var haupt='<a class="knopf breit m-weiter" data-welt="'+t.id+'" href="'+esc(knopf.ziel)+'">'+esc(knopf.text)+'</a>';
     return '<section class="wm" data-welt="'+t.id+'" aria-label="'+esc(pa ? partyName(pa) : t.titel)+' weitermachen">'+
-      '<a class="wm-kopf" href="party.html?thema='+t.id+'">'+kopf+'</a>'+
+      '<a class="wm-kopf" href="'+esc(ziel0)+'">'+kopf+'</a>'+
       (knopf.weg || eigeneParty(t) ? '<div class="wm-reihe">'+haupt+papierkorb(t)+'</div>' : haupt)+neben+fahrplan(t)+'</section>';
   }
   function weitermachenHtml(l, handy){
@@ -222,7 +225,9 @@
     var pl=plan(t.id); return pl && pl.stationen && pl.stationen.length>1 ? pl : null;
   }
   function laenge(m){ m=Math.round(+m||0); return m<1000 ? m+' m' : (Math.round(m/100)/10).toString().replace('.', ',')+' km'; }
-  function entwurfText(pl){ return pl && +pl.strecke>0 ? 'Entwurf, Route '+laenge(pl.strecke) : 'Entwurf, Route geplant'; }
+  // Ein Schnellstart ist kein Entwurf (UNICORN-495): Er heißt überall „Schnellstart“.
+  function entwurfText(pl){ var w=pl && pl.weg==='schnell' ? 'Schnellstart' : 'Entwurf'; return pl && +pl.strecke>0 ? w+', Route '+laenge(pl.strecke) : w+(pl && pl.variante==='c' ? ', drinnen' : ', Route geplant'); }
+  function schnellStand(t){ return !party(t.id) && window.Stand && Stand.schnell ? Stand.schnell(plan(t.id)) : null; }
   // Eigene Party (UNICORN-491, Felix 28.12.: „auf dieser Ansicht direkt löschen“): Papierkorb wie beim Entwurf, aber mit derselben Rückfrage
   // wie in „Einstellungen“ und auf der Party-Seite (Konto.loeschFrageHtml, Häkchen „Route als Entwurf behalten“). Nie bei einer fremden Party.
   function eigeneParty(t){ var pa=t && t.id!=='wichtel' ? party(t.id) : null; return pa && !pa.fremd && window.Konto && Konto.loeschFrageHtml && Konto.loeschAusFrage ? pa : null; }
@@ -275,13 +280,14 @@
   // ein Knopf, bei Entwürfen dazu der Papierkorb. thema: id oder Thema-Objekt.
   function klein(th){
     var t=typeof th==='string' ? thema(th) : th; if(!t) return '';
-    var pa=party(t.id), pl=entwurf(t), st=standVon(t), zeile, knopf, wohin;
-    if(pl){ var nr=Party.nachRoute(t.id, pl); zeile=entwurfText(pl); knopf=nr.text; wohin=nr.ziel; }
+    var pa=party(t.id), pl=entwurf(t), st=standVon(t), sn=schnellStand(t), zeile, knopf, wohin, druck='';
+    if(pl){ var nr=Party.nachRoute(t.id, pl); zeile=entwurfText(pl); knopf=nr.text; wohin=nr.ziel;
+      if(sn && pl.gedruckt) druck='<a class="kk-druck" href="'+esc(sn.drucken)+'" aria-label="'+esc(t.titel)+': noch einmal ausdrucken">Ausdrucken</a>'; }   // schon gedruckt: Der Knopf startet die Tour, die Blätter bleiben einen Tipp weit weg
     else if(st && st.weiter){ zeile=st.text||stand(t)||''; knopf=st.weiter.text; wohin=st.weiter.ziel; }
     else { zeile=stand(t)||t.untertitel||''; knopf='Ansehen'; wohin=ziel(t.id); }
     var titel=pa && t.id!=='wichtel' ? partyName(pa) : t.titel;
     return '<div class="klein-karte" data-welt="'+t.id+'"><a class="kk-kopf" href="'+esc(wohin)+'"><img src="'+t.cover+'" alt=""><span><b>'+esc(titel)+'</b><span class="kk-stand">'+esc(zeile)+'</span></span></a>'+
-      '<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+papierkorb(t)+'</div>';
+      druck+'<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+papierkorb(t)+'</div>';
   }
   if(window.Karte==null) window.Karte={}; window.Karte.klein=klein; window.Karte.entwurf=entwurf; window.Karte.entwurfLoeschen=entwurfLoeschen; window.Karte.papierkorb=papierkorb;
   return {klein:klein, papierkorb:papierkorb, entwurf:entwurf, entwurfLoeschen:entwurfLoeschen, schritte:schritte, fahrplan:fahrplan, mitFahrplan:mitFahrplan, produktHtml:produktHtml, fahrplanStellen:fahrplanStellen, begonnen:begonnen, wichtelBild:wichtelBild, wmWichtel:wmWichtel, wmSchatzsuche:wmSchatzsuche, weitermachenHtml:weitermachenHtml, miniBogen:miniBogen, schrittAnker:schrittAnker, gaesteStand:gaesteStand, HAKEN:HAKEN, BOGENFARBEN:BOGENFARBEN};

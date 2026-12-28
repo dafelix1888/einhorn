@@ -162,6 +162,7 @@
   "tour-ende.test.cjs": 7,
   "tour-gps.test.cjs": 16,
   "tour-kauf.test.cjs": 11,
+  "tour-schluss.test.cjs": 15,
   "trailer.test.cjs": 13,
   "uebergaenge.test.cjs": 3,
   "uebersicht-ihr.test.cjs": 1,

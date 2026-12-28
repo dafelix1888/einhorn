@@ -223,6 +223,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <li data-weiter hidden><a href="/app/" data-ziel="weiter"><p><b></b><span></span></p></a></li>
 <li><a href="/app/#/meine" data-ziel="meine">Meine Abenteuer</a></li>
 <li data-nur="an" hidden><a href="/app/einstellungen.html" data-ziel="einstellungen">Einstellungen</a></li>
+<li data-nur="an" hidden><a href="/app/#konto" data-ziel="konto">Euer Konto</a></li>
 <li data-nur="ab" hidden><a href="/app/#anmelden" data-ziel="anmelden">Anmelden</a></li>
 </ul></nav>
 
@@ -378,7 +379,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
       a.href='/app/'+x.adresse; a.setAttribute('data-geschichte',x.id); a.setAttribute('aria-label','Weiter: '+titel+(x.text?', '+x.text:''));
       z.setAttribute('data-welt',x.id); z.hidden=false; if(i) muster.parentNode.insertBefore(z,m.querySelector('li:not([data-weiter])'));
     });
-    m.querySelector('[data-nur="'+(an?'an':'ab')+'"]').hidden=false;
+    m.querySelectorAll('[data-nur="'+(an?'an':'ab')+'"]').forEach(function(z){ z.hidden=false; });   // angemeldet „Einstellungen“ und „Euer Konto“ (UNICORN-495)
     if(!an){ kk.innerHTML='<svg class="zeichen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.6 4.6-5 8-5s6.4 1.4 8 5"/></svg><span class="wort">Meine Abenteuer</span>'; }
     kk.classList.add('da'); kk.setAttribute('role','button'); kk.setAttribute('aria-haspopup','true'); kk.setAttribute('aria-controls','konto-menue'); kk.setAttribute('aria-expanded','false'); kk.href='/app/#/meine';
     function zeig(auf,fokus){ if(m.hidden===!auf) return; m.hidden=!auf; kk.setAttribute('aria-expanded',auf?'true':'false'); if(auf) track('cta_clicked',{ziel:'konto_menue',label:'Menü',begonnen:l.length}); if(fokus) try{ (auf?m.querySelector('li:not([hidden]) a'):kk).focus({preventScroll:true}); }catch(e){} }

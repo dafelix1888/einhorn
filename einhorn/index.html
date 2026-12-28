@@ -170,7 +170,7 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 !function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null'), zu=kk.getAttribute('data-party'), th=zu.split('=')[1], da=localStorage.getItem('sj.party.'+th);
   if(da || localStorage.getItem('sj.plan.'+th)) document.documentElement.classList.add('hat-stand');   // schon angefangen: „Station 1 testen“ weg
   if(da || sz && sz.refresh_token){ kk.href=zu; kk.setAttribute('data-ziel','meine_party'); kk.textContent='Meine Party'; }
-  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.href='/app/einstellungen.html'; kk.setAttribute('data-ziel','einstellungen'); kk.setAttribute('aria-label','Einstellungen'); }
+  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.href='/app/#konto'; kk.setAttribute('data-ziel','konto'); kk.setAttribute('aria-label','Euer Konto'); }
 }catch(e){} }();</script>
 <main data-variant="a">
   <header class="held" data-abschnitt="oben">
