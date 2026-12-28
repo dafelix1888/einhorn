@@ -700,7 +700,8 @@
     if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
       $('wegweiser').innerHTML=Weg.pfad('route');
       if(SCHNELL) document.body.classList.add('nur-weg');   // Schnellstart: erst die Karte mit eurem Weg, die Stationskarte kommt beim Antippen (UNICORN-492)
-      if(SCHNELL) $('wegweiser').innerHTML=Weg.schnell(1)+'<p class="feld-hinweis" id="ziel-satz">Adresse eintippen, alles ausdrucken, losgehen. Ohne Tablet, ohne Einkauf.</p>';
+      if(SCHNELL) $('wegweiser').innerHTML=Weg.schnell(1)+'<p class="feld-hinweis" id="ziel-satz">Adresse eintippen, alles ausdrucken, losgehen. Ihr lest vor, die Kinder folgen den Karten.</p>';
+      else if(!ZIEL) $('wegweiser').innerHTML+='<p class="feld-hinweis" id="party-satz">Zuerst eure Route. Danach ladet ihr Gäste ein'+(Party.materialVorwahl(tour)==='papier' ? ' und wählt, wer erzählt: '+Party.figur(tour)+' auf dem Tablet oder ihr selbst' : '')+'.</p>';   // roter Faden der ganzen Party (UNICORN-506)
     }
     segZeichnen(); verbinden();
     var s=zustand();                             // neu geladen oder aus dem Zurück-Speicher: Ansicht aus dem Verlauf

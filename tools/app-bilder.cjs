@@ -1,5 +1,6 @@
 // Bildschirmfotos der App für Startseite, Landingpages und Ideen-Seiten (UNICORN-491), aus der echten App mit erfundener Stadt.
-//   start/party.webp und app/landing/2-party.webp   Party-Seite („Emmas Einhorn-Party“, Weg „Auf Papier“, wie vorausgewählt)
+//   start/party.webp                                Party-Seite („Emmas Einhorn-Party“) mit Tablet: Das Bild steht unter „Mit Tablet, die Figur spricht“ (UNICORN-506)
+//   app/landing/2-party.webp                        dieselbe Seite „Auf Papier“, wie vorausgewählt
 //   app/landing/1-planer.webp                       Planer mit fertiger Route
 // app/landing/3-spiegel.webp ist die Ansicht der Kinder, sie sieht immer gleich aus und kommt nicht von hier.
 // Ändert sich das Aussehen der App: im Repo `python3 -m http.server 8765`, dann `node tools/app-bilder.cjs` (kostet nichts, braucht python3 mit PIL).
@@ -40,9 +41,14 @@ const webp=(von, nach)=>execFileSync('python3', ['-I','-c',"import sys; from PIL
   await p.evaluate(()=>{ if(document.activeElement) document.activeElement.blur(); scrollTo(0, 0); }); await p.waitForTimeout(400);
   await p.screenshot({path:TMP+'/party.png'});
   const t=await p.locator('body').innerText(), fehlt=['Emmas Einhorn-Party','15. Mai','8 Kinder','Alles ausdrucken','Gäste einladen'].filter(x=>!t.includes(x));
+  await p.evaluate(()=>{ const k='sj.party.einhorn', x=JSON.parse(localStorage.getItem(k)); x.material='gemischt'; localStorage.setItem(k, JSON.stringify(x)); });
+  await p.goto(U+'party.html?thema=einhorn'); await p.waitForTimeout(3500);
+  await p.evaluate(()=>{ if(document.activeElement) document.activeElement.blur(); scrollTo(0, 0); }); await p.waitForTimeout(400);
+  await p.screenshot({path:TMP+'/party-tablet.png'});
+  if(/Auf Papier/.test(await p.locator('body').innerText())) fehlt.push('Party mit Tablet (zeigt „Auf Papier“)');
   await b.close();
   if(fehlt.length || fehler.length){ console.error('Nicht geschrieben. Fehlt im Bild: '+(fehlt.join(', ')||'nichts')+' · Seitenfehler: '+(fehler.join(' | ')||'keine')); process.exit(1); }
-  webp(TMP+'/planer.png','app/landing/1-planer.webp'); webp(TMP+'/party.png','app/landing/2-party.webp'); webp(TMP+'/party.png','start/party.webp');
+  webp(TMP+'/planer.png','app/landing/1-planer.webp'); webp(TMP+'/party.png','app/landing/2-party.webp'); webp(TMP+'/party-tablet.png','start/party.webp');
   fs.rmSync(TMP, {recursive:true, force:true});
   console.log('Geschrieben: app/landing/1-planer.webp, app/landing/2-party.webp, start/party.webp');
 })().catch(e=>{ console.error('FEHLER '+e.message); process.exit(1); });

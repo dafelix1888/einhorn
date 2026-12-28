@@ -55,7 +55,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
       await p.goto(B+'planer.html?thema='+th+'&ziel=karten'); await p.waitForSelector('#ziel-satz', {state:'attached', timeout:20000}); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
       const s0=await p.evaluate(()=>({karten:document.querySelectorAll('[data-spielart]').length, satz:document.getElementById('ziel-satz').innerText, adr:document.getElementById('adresse').getBoundingClientRect().bottom<innerHeight}));
       ok(s0.karten===1 && s0.adr, th+': Das Adressfeld steht gleich da, ohne die Frage „Wo spielt ihr?“');
-      ok(await leiste()==='1. Route planen* | 2. Ausdrucken | 3. Tour starten' && /Ohne Tablet/.test(s0.satz), th+': Schritt 1 von 3, die drei Schritte stehen da ('+s0.satz+')');
+      ok(await leiste()==='1. Route planen* | 2. Ausdrucken | 3. Tour starten' && /Ihr lest vor/.test(s0.satz) && /^Ohne Tablet Schnellstart · Schritt 1 von 3$/.test((await p.innerText('.schnell-titel')).replace(/\s+/g,' ').trim()), th+': Schritt 1 von 3, „Ohne Tablet“ und die drei Schritte stehen da ('+s0.satz+')');
       await p.fill('#adresse','Musterweg 1'); await tipp('#vorschlaege li[data-i="0"]','Adresse');
       await p.locator('#speichern').waitFor({state:'visible', timeout:25000});
       ok(await p.locator('#speichern').textContent()==='Weiter: ausdrucken' && await imBild(p,'#speichern') && await imBild(p,'#anders') && !(await p.$('#schatzkarte')), th+': ein Ausgang, „Weiter: ausdrucken“, bei 390 × 664 ohne Scrollen zu sehen');
@@ -165,7 +165,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
       ok(await p.getAttribute('.aktion a.voll','href')==='planer.html?thema='+th+'&ziel=karten' && await p.getAttribute('.aktion [data-ganze-party]','href')==='planer.html?thema='+th, th+': Seite des Abenteuers: Hauptknopf Schnellstart, daneben die ganze Party');
     }
     await p.goto(B); await p.waitForSelector('.handy .fahrplan');
-    ok(/^Schritt 1 von 3/.test(await p.innerText('.handy .fahrplan')) && await p.getAttribute('.handy .buehne a.voll','href')==='planer.html?thema=einhorn&ziel=karten' && await p.getAttribute('.handy [data-ganze-party]','href')==='planer.html?thema=einhorn' && await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Übersicht: drei Schritte statt sieben, darunter „Ganze Party planen“');
+    ok(/^Ohne Tablet, ihr lest vor\s+Schritt 1 von 3/.test(await p.innerText('.handy .fahrplan')) && await p.getAttribute('.handy .buehne a.voll','href')==='planer.html?thema=einhorn&ziel=karten' && await p.getAttribute('.handy [data-ganze-party]','href')==='planer.html?thema=einhorn' && await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Übersicht: drei Schritte statt sieben, darunter „Ganze Party planen“');
     ok(p.fehler.length===0, 'Zwei Wege: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
 

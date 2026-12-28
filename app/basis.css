@@ -465,3 +465,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tour-preis{margin:12px 0;padding:12px 14px;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);color:var(--leise);font-size:.95rem;line-height:1.45;max-width:40rem}
 .tour-preis b{color:var(--text)}
 .tour-preis[hidden]{display:none}
+
+/* Marke der zwei Wege (UNICORN-506, HPM-2 A13): überall dieselbe, von der Startseite bis zur Tour. „Ohne Tablet“ mit einem Blatt, „Mit Tablet“ mit einem Tablet, das spricht.
+   Das Zeichen ist eine Maske und nimmt die Farbe der Schrift, passt also in jedes Thema und beide Aussehen. */
+.weg-marke{display:flex;align-items:center;gap:8px;margin:0;color:var(--text);font-weight:800;line-height:1.25}
+.weg-marke::before{content:"";flex:none;width:1.25em;height:1.25em;background:currentColor;-webkit-mask:var(--zeichen) center/contain no-repeat;mask:var(--zeichen) center/contain no-repeat}
+.weg-marke.ohne{--zeichen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 2.5H14L19 7.5v14H3.5zM13.5 2.5V8H19M7.5 12.5h7.5M7.5 16.5h7.5'/%3E%3C/svg%3E")}
+.weg-marke.mit{--zeichen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 20.5H3.5A1.5 1.5 0 0 1 2 19V5a1.5 1.5 0 0 1 1.5-1.5H14A1.5 1.5 0 0 1 15.5 5v14a1.5 1.5 0 0 1-1.5 1.5zM8 17.2h1.5M18.7 9.7a4 4 0 0 1 0 4.6M21.3 7.5a8 8 0 0 1 0 9'/%3E%3C/svg%3E")}

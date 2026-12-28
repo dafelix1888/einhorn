@@ -21,6 +21,7 @@
     '.fahrplan{border-top:1px solid var(--linie);padding:6px 8px}\n'+
     '.fp-karte.solo .fahrplan{border-top:0}\n'+
     '.fahrplan.kurz .fp{padding:0 7px 0 4px;gap:6px;font-size:.86rem}.fahrplan.kurz ol{gap:0}\n'+
+    '.fahrplan .weg-marke{padding:0 10px;font-size:.92rem}.fahrplan p.weg-marke{padding-top:6px}\n'+
     '.fp-party{display:flex;align-items:center;min-height:44px;padding:0 10px;color:var(--akzent);font-size:.9rem;font-weight:700;text-decoration:none}\n'+
     '.fp-party:hover{text-decoration:underline;text-underline-offset:4px}\n'+
     '.fp-stand{margin:0;padding:4px 10px 0;color:var(--leise);font-size:.8rem;line-height:1.3}\n'+
@@ -141,10 +142,10 @@
     var l=t ? schritte(t) : []; if(!l.length) return '';   // geschafft: Fahrplan wie ohne Party (UNICORN-347, A7)
     var dr=-1; l.forEach(function(x, i){ if(x.dran && dr<0) dr=i; });
     var wo=dr>=0 ? 'Schritt '+(dr+1)+' von '+l.length : l.every(function(x){ return x.fertig; }) ? 'Alle '+l.length+' Schritte erledigt' : '';   // am Handy sieht man nur zweieinhalb Schritte (HPM-8, A7)
-    return '<nav class="fahrplan'+(l.schnell?' kurz':'')+'" data-welt="'+t.id+'" aria-label="Schritte: '+esc(t.titel)+'">'+(wo?'<p class="fp-stand">'+wo+'</p>':'')+'<ol>'+l.map(function(x, i){
+    return '<nav class="fahrplan'+(l.schnell?' kurz':'')+'" data-welt="'+t.id+'" aria-label="Schritte: '+esc(t.titel)+'">'+(l.schnell?'<p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p>':'')+(wo?'<p class="fp-stand">'+wo+'</p>':'')+'<ol>'+l.map(function(x, i){
       var kl='fp'+(x.fertig?' fertig':'')+(x.dran?' dran':''), innen='<i>'+(x.fertig?HAKEN:(i+1))+'</i>'+esc(x.titel);
       return '<li>'+(x.link ? '<a class="'+kl+'" href="'+esc(x.link)+'"'+(x.dran?' aria-current="step"':'')+'>'+innen+(x.fertig?'<span class="sr">, erledigt</span>':'')+'</a>'
-        : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>'; }).join('')+'</ol>'+(l.schnell ? '<a class="fp-party" data-ganze-party href="'+esc(U.partyWeg(t.id))+'">Ganze Party planen, mit GPS und Tablet</a>' : '')+'</nav>';
+        : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>'; }).join('')+'</ol>'+(l.schnell ? '<a class="fp-party weg-marke mit" data-ganze-party href="'+esc(U.partyWeg(t.id))+'">Mit Tablet: ganze Party planen</a>' : '')+'</nav>';
   }
   // Karte mit Fahrplan darunter. Die Saison-Kachel bleibt, wie sie ist (a.saison), und bekommt nur den Rahmen und die Leiste.
   function mitFahrplan(karte, t){ var f=fahrplan(t); return karte && f ? '<div class="fp-karte">'+karte+f+'</div>' : karte; }
