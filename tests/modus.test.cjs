@@ -74,11 +74,12 @@ function messen(nurFlach){
     await c.close();
   }
 
-  // 3. Kontrast, vier Durchgänge gleichzeitig
-  await Promise.all([['',390],['',1280],['dunkel',390],['dunkel',1280]].map(async ([modus, breite])=>{
+  // 3. Kontrast, drei Durchgänge gleichzeitig. Dunkelmodus nur am Handy: dieselben Werte wie am Rechner, und sie sind seit UNICORN-491 unverändert
+  await Promise.all([['',390],['',1280],['dunkel',390]].map(async ([modus, breite])=>{
     const c=await neu(modus, breite), rot=[], liste=URLS.slice(); let n=0;
-    await Promise.all([1,2].map(async()=>{ while(liste.length){ const u=liste.shift(), p=await c.newPage(); await p.goto(B+u); await p.waitForTimeout(700);
-      const r=await p.evaluate(messen, modus==='dunkel'); n+=r.n; for(const k in r.aus) rot.push(u+' '+k+': '+r.aus[k]); await p.close(); } }));
+    await Promise.all([1,2,3].map(async()=>{ const p=await c.newPage(); while(liste.length){ const u=liste.shift(); await p.goto('about:blank'); await p.goto(B+u, {waitUntil:'domcontentloaded'});
+      await p.waitForFunction(()=>document.body.innerText.length>300 && !document.querySelector('.zustand-laedt'), null, {timeout:4000, polling:50}).catch(()=>{}); await p.waitForTimeout(150);
+      const r=await p.evaluate(messen, modus==='dunkel'); n+=r.n; for(const k in r.aus) rot.push(u+' '+k+': '+r.aus[k]); } }));
     ok(n>800 && !rot.length, (modus==='dunkel' ? 'Dunkelmodus' : 'Frühling')+', '+breite+' px: '+n+' Texte auf '+URLS.length+' Seiten lesbar'+(rot.length ? ' · '+rot.slice(0,12).join(' | ') : ''));
     await c.close();
   }));
