@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><style>
-/* Reel 3 „Nichts basteln“ (UNICORN-396). 1080 × 1920, jede Szene gezeichnet oder echter Bildschirm der App. seek(t) zeichnet den Stand zur Zeit t. */
+/* Reel 3 „Nichts basteln“ (UNICORN-396, neu UNICORN-483: Karte vom Planer statt von Hand, gemalte Funkel). 1080 × 1920, jede Szene gezeichnet oder echter Bildschirm der App. seek(t) zeichnet den Stand zur Zeit t. */
 @font-face{font-family:B;src:url(baloo2.woff);font-weight:400 800}
 *{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0F0B17;font-family:B;color:#F5F2FA}
 #w{position:absolute;inset:0;background:radial-gradient(900px 760px at 50% 52%,#3a2670,#0F0B17 100%)}
@@ -14,31 +14,23 @@
 <div id="w"></div><div id="karte" class="abs"></div><div id="marke" class="abs">schatzweg.de</div>
 <div id="tel" class="abs"><img id="i-spiel" src="bild/spiel.png"><img id="i-karte0" src="bild/karte0.png"><img id="i-karte7" src="bild/karte7.png"><img id="i-weg" src="bild/weg.png"><div id="wellen"></div><div id="rahmen"></div></div>
 
-<!-- 1 · Nacht am Küchentisch: Uhr und Laminiergerät -->
+<!-- 1 · Nacht am Küchentisch: Uhr, ein Stift malt eine Schatzkarte von Hand -->
 <svg id="s1" class="sz" viewBox="0 0 1080 1920">
  <rect x="0" y="1400" width="1080" height="520" fill="#2a1d45"/><rect x="0" y="1392" width="1080" height="16" fill="#46356b"/>
  <g id="uhr1" transform="translate(140 560)"><rect width="800" height="330" rx="60" fill="#1b1428" stroke="#46356b" stroke-width="10"/><text id="uz1" x="400" y="250" text-anchor="middle" font-family="B" font-weight="800" font-size="230" fill="#ff4d5e" style="font-variant-numeric:tabular-nums">22:59</text></g>
- <g transform="translate(160 1060)">
-  <g id="folie"><rect x="200" y="-150" width="360" height="270" rx="10" fill="#f6e7c1" stroke="#d6c08a" stroke-width="6"/><path d="M240 -100 q60 40 120 0 t120 20 t60 60" fill="none" stroke="#b5552c" stroke-width="8" stroke-dasharray="18 14"/><path d="M500 -30 l40 40 M540 -30 l-40 40" stroke="#E23A3F" stroke-width="12"/></g>
-  <rect x="80" y="90" width="600" height="250" rx="50" fill="#9aa0b5"/><rect x="80" y="90" width="600" height="80" rx="40" fill="#c4c9d8"/><rect x="150" y="110" width="460" height="22" rx="11" fill="#2b2b3a"/>
-  <circle id="lampe" cx="610" cy="260" r="24" fill="#3dff7a"/><rect x="130" y="240" width="200" height="40" rx="20" fill="#7d8398"/>
-  <path id="kabel" d="M680 300 C780 300 790 330 820 330" fill="none" stroke="#2b2b3a" stroke-width="16" stroke-linecap="round"/>
+ <g transform="translate(540 1160) rotate(-4)">
+  <rect x="-330" y="-190" width="660" height="400" rx="14" fill="#f6e7c1" stroke="#d6c08a" stroke-width="6"/>
+  <path id="malweg" d="M-270 150 C-200 40 -120 160 -40 60 S 100 -60 160 20 S 230 -80 250 -120" fill="none" stroke="#b5552c" stroke-width="10" stroke-linecap="round"/>
+  <g id="malx" opacity="0"><path d="M222 -148 l56 56 M278 -148 l-56 56" stroke="#E23A3F" stroke-width="14" stroke-linecap="round"/></g>
+  <g id="stift1"><g transform="rotate(35)"><rect x="-16" y="-330" width="32" height="290" rx="8" fill="#7C5BD6"/><rect x="-16" y="-330" width="32" height="40" rx="8" fill="#FACC15"/><path d="M-16 -40 L16 -40 L0 0Z" fill="#f3c7a6"/><path d="M-5 -12 L5 -12 L0 0Z" fill="#2b2b3a"/></g></g>
  </g>
- <g id="dampf1"></g>
 </svg>
 
-<!-- 2 · Kinderfüße rennen über den Gehweg -->
+<!-- 2 · Die gedruckte Schatzkarte aus dem Planer -->
 <svg id="s2" class="sz" viewBox="0 0 1080 1920">
- <g id="weg2"></g>
- <g id="fuesse"><g id="fl"><path d="M0 -150 C60 -150 75 -80 65 -20 C58 30 50 60 48 100 C46 140 25 160 0 160 C-25 160 -46 140 -48 100 C-50 60 -60 20 -62 -30 C-65 -90 -50 -150 0 -150Z" fill="#E23A3F" stroke="#fff" stroke-width="12"/><path d="M-30 -60 h60 M-34 -20 h66 M-30 20 h58" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g><g id="fr"><path d="M0 -150 C60 -150 75 -80 65 -20 C58 30 50 60 48 100 C46 140 25 160 0 160 C-25 160 -46 140 -48 100 C-50 60 -60 20 -62 -30 C-65 -90 -50 -150 0 -150Z" fill="#2B6FE0" stroke="#fff" stroke-width="12"/><path d="M-30 -60 h60 M-34 -20 h66 M-30 20 h58" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g></g>
-</svg>
-
-<!-- 3 · zerknitterte Schatzkarte am Boden -->
-<svg id="s3" class="sz" viewBox="0 0 1080 1920">
- <rect x="0" y="0" width="1080" height="1920" fill="#3a3346"/><g id="kies"></g>
- <g id="zettel"><polygon points="-300,-220 -40,-260 120,-200 310,-240 280,-20 320,200 60,250 -150,210 -310,240 -270,10" fill="#f6e7c1" stroke="#cdb57d" stroke-width="8"/>
-  <path d="M-40 -260 L-10 240 M-270 10 L280 -20 M120 -200 L60 250" stroke="#d9c58f" stroke-width="7" fill="none"/>
-  <path d="M-220 150 q80 -150 200 -60 t200 -150" fill="none" stroke="#b5552c" stroke-width="10" stroke-dasharray="22 16"/><path d="M160 -170 l50 50 M210 -170 l-50 50" stroke="#E23A3F" stroke-width="14"/></g>
+ <rect x="0" y="0" width="1080" height="1920" fill="#2a1d45"/>
+ <g id="blatt2"><image href="bild/einhorn-wegkarten-1-2.webp" x="-420" y="-297" width="840" height="594" transform="translate(110 420) rotate(7)"/>
+  <rect x="-484" y="-345" width="968" height="690" fill="#fff"/><image href="bild/einhorn-karte.webp" x="-470" y="-333" width="940" height="666"/></g>
 </svg>
 
 <!-- 5 · Tablet in Kinderhänden, von hinten -->
@@ -59,10 +51,10 @@
  <g id="dampf8" fill="none" stroke="#F5F2FA" stroke-width="22" stroke-linecap="round"></g>
 </svg>
 
-<!-- 9 · Stecker wird gezogen, 10 · Uhr 23:00 -->
+<!-- 9 · Der Stift wird weggelegt, 10 · Uhr 23:00 -->
 <svg id="s9" class="sz" viewBox="0 0 1080 1920">
- <rect x="640" y="900" width="300" height="420" rx="40" fill="#e6e0f0"/><circle cx="745" cy="1110" r="22" fill="#2b2b3a"/><circle cx="835" cy="1110" r="22" fill="#2b2b3a"/>
- <g id="stecker"><path d="M-900 0 H-110" stroke="#2b2b3a" stroke-width="34" stroke-linecap="round" fill="none"/><rect x="-140" y="-80" width="150" height="160" rx="36" fill="#9aa0b5"/><rect x="10" y="-40" width="70" height="20" rx="8" fill="#c9c9d6"/><rect x="10" y="20" width="70" height="20" rx="8" fill="#c9c9d6"/></g>
+ <rect x="0" y="1300" width="1080" height="620" fill="#2a1d45"/><rect x="0" y="1292" width="1080" height="16" fill="#46356b"/>
+ <g id="stift9"><rect x="-16" y="-330" width="32" height="290" rx="8" fill="#7C5BD6"/><rect x="-16" y="-330" width="32" height="40" rx="8" fill="#FACC15"/><path d="M-16 -40 L16 -40 L0 0Z" fill="#f3c7a6"/><path d="M-5 -12 L5 -12 L0 0Z" fill="#2b2b3a"/></g>
  <g id="blitz" fill="#FACC15"></g>
 </svg>
 <svg id="s10" class="sz" viewBox="0 0 1080 1920">
@@ -71,31 +63,30 @@
 <script>
 const $=i=>document.getElementById(i);
 const k=x=>x<0?0:x>1?1:x,ease=x=>{x=k(x);return x*x*(3-2*x);},hopp=x=>{x=k(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);};
-const v=s=>s<12.42?s/1.1:s/1.1+2.91;           // Zeit in der Aufnahme -> Zeit im Video (Tempo 1,1, nach „Geschichte“ 2,9 s Funkel im Original)
-const ENDE=28.5;
-const SZ=[[0,'s1'],[v(5.1),'s2'],[v(7.95),'s3'],[v(10.04),'tel'],[v(12.42),'s5'],[v(15.65),'tel'],[v(23.56),'s8'],[v(25.03),'s9'],[v(26.0),'s10']];
-const KARTEN=[[0,'23 Uhr. Noch am Laminieren?'],[v(5.1),''],[v(5.84),'Suchen.'],[v(6.48),'Suchen. Rennen.'],[v(7.04),'Suchen. Rennen. Finden.'],[v(7.95),''],[v(10.04),'Funkel erzählt'],[v(12.42),'Direkt aus dem Tablet'],[v(15.65),'7 Stationen\u00a0· 50\u00a0Minuten'],[v(19.2),'Material: 0 €'],[v(21.17),''],[v(23.56),'Schickt es weiter']];
+const v=s=>s<11.56?s/1.1:s/1.1+2.91;           // Zeit in der Aufnahme -> Zeit im Video (Tempo 1,1, nach „Geschichte“ 2,9 s Funkel im Original)
+const ENDE=27.5,FU=10.66;                       // FU: Funkel spricht im Original (ton.py)
+const SZ=[[0,'s1'],[v(5.44),'s2'],[v(9.2),'tel'],[v(11.56),'s5'],[v(14.94),'tel'],[v(20.36),'s8'],[v(22.76),'s9'],[v(24.55),'s10']];
+const KARTEN=[[0,'23 Uhr. Noch am Malen?'],[v(5.44),'Die Karte zeichnet der Planer'],[v(9.2),'Funkel erzählt'],[v(11.56),'Direkt aus dem Tablet'],[v(14.94),'7 Stationen\u00a0· 50\u00a0Minuten'],[v(18.48),'Material: 0 €'],[v(20.36),''],[v(22.76),'Schickt es weiter']];
 const ns='http://www.w3.org/2000/svg',mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const x in a)e.setAttribute(x,a[x]);p.appendChild(e);return e;};
 function bild(id,z,x,y){for(const i of['i-spiel','i-karte0','i-karte7','i-weg'])$(i).style.display=i===id?'block':'none';$(id).style.transform=`translate(${-x*(z-1)}px,${-y*(z-1)}px) scale(${z})`;}
 function seek(t){
- let s=SZ[0][1];for(const[a,n]of SZ)if(t>=a)s=n;for(const n of['s1','s2','s3','tel','s5','s8','s9','s10'])$(n).style.display=n===s?(n==='tel'?'block':'block'):'none';
- let i=0;while(i+1<KARTEN.length&&t>=KARTEN[i+1][0])i++;const c=$('karte');c.textContent=KARTEN[i][1];const u=(t-KARTEN[i][0])/.22;c.style.transform=/^Suchen\. /.test(KARTEN[i][1])||i===0?'none':`scale(${.86+.14*hopp(u)})`;
- c.style.color=t>=v(23.56)?'#FACC15':'#F5F2FA';
- $('marke').style.display=t>=v(26.0)?'block':'none';
+ let s=SZ[0][1];for(const[a,n]of SZ)if(t>=a)s=n;for(const n of['s1','s2','tel','s5','s8','s9','s10'])$(n).style.display=n===s?(n==='tel'?'block':'block'):'none';
+ let i=0;while(i+1<KARTEN.length&&t>=KARTEN[i+1][0])i++;const c=$('karte');c.textContent=KARTEN[i][1];const u=(t-KARTEN[i][0])/.22;c.style.transform=i===0?'none':`scale(${.86+.14*hopp(u)})`;
+ c.style.color=t>=v(22.76)?'#FACC15':'#F5F2FA';
+ $('marke').style.display=t>=v(24.55)?'block':'none';
  if(s==='s1'){$('uz1').textContent=t<.45?'22:59':'23:00';$('uhr1').setAttribute('transform',`translate(140 560) scale(${t<.45?1:1+.04*Math.sin(k((t-.45)/.3)*Math.PI)})`);
-  const lauf=Math.min(t,v(3.75));$('folie').setAttribute('transform',`translate(0 ${ -40+lauf*38})`);$('lampe').setAttribute('fill',t<v(3.75)?'#3dff7a':'#40303a');
-  $('s1').style.transform=t>=v(3.75)?`translateX(${Math.sin((t-v(3.75))*60)*10*(1-k((t-v(3.75))/.3))}px)`:'none';}
- if(s==='s2'){const g=$('weg2');g.innerHTML='';const off=(t*900)%300;for(let r=-1;r<8;r++)mk('rect',{x:120,y:r*300+off-150,width:840,height:292,fill:'#4a4058',stroke:'#5d5270','stroke-width':8},g);mk('rect',{x:0,y:0,width:120,height:1920,fill:'#2f6b3a'},g);mk('rect',{x:960,y:0,width:120,height:1920,fill:'#2f6b3a'},g);
-  const p=(t-v(5.1))*5.2;const L=Math.sin(p*Math.PI),R=-L;$('fl').setAttribute('transform',`translate(440 ${1250-L*190}) scale(1.5)`);$('fr').setAttribute('transform',`translate(640 ${1250-R*190}) scale(1.5)`);}
- if(s==='s3'){const a=t-v(7.95),f=ease(a/.6);$('zettel').setAttribute('transform',`translate(540 ${300+800*f}) rotate(${-25+20*f}) scale(${1.25-.25*f})`);const g=$('kies');if(!g.childElementCount)for(let j=0;j<120;j++)mk('circle',{cx:(j*397)%1080,cy:(j*733)%1920,r:6+(j%5)*3,fill:'#4b4359'},g);}
+  const w=$('malweg'),L=w.getTotalLength(),stopp=v(4.07),q=k(Math.min(t,stopp)/stopp),pt=w.getPointAtLength(L*q);w.style.strokeDasharray=L;w.style.strokeDashoffset=L*(1-q);
+  const zit=t<stopp?Math.sin(t*40)*4:0;$('stift1').setAttribute('transform',`translate(${pt.x+zit} ${pt.y-zit})`);$('malx').setAttribute('opacity',q>.97?1:0);
+  $('s1').style.transform=t>=stopp?`translateX(${Math.sin((t-stopp)*60)*10*(1-k((t-stopp)/.3))}px)`:'none';}
+ if(s==='s2'){const a=t-v(5.44),f=ease(a/.7),z=1+.08*ease((a-.8)/2.6);$('blatt2').setAttribute('transform',`translate(540 ${1950-(1950-1180)*f}) rotate(${-6+4*f}) scale(${z})`);}
  if(s==='tel'){const tel=$('tel');$('rahmen').style.display='none';$('wellen').innerHTML='';
-  if(t<v(15.65)){const a=t-v(10.04);bild('i-spiel',1+.06*ease(a/3),380,700);
-   if(t>=11.44&&t<14.05){for(let j=0;j<3;j++){const q=((t-11.44)*1.1+j/3)%1;const d=document.createElement('div');d.className='welle';d.style.width=d.style.height=360+q*380+'px';d.style.marginLeft=d.style.marginTop=-(180+q*190)+'px';d.style.top='470px';d.style.opacity=.8*(1-q);$('wellen').appendChild(d);}}}
-  else if(t<v(19.2)){const a=t-v(15.65);bild(a<.5?'i-karte0':'i-karte7',1.15,380,800);}
-  else{bild('i-weg',1.05,0,350);const r=$('rahmen'),q=t-v(19.68);if(q>0){r.style.display='block';r.style.left='30px';r.style.top='258px';r.style.width='738px';r.style.height='180px';r.style.transform=`scale(${1+.05*Math.sin(k(q/.35)*Math.PI)})`;}}}
- if(s==='s5'){const a=t-v(12.42);$('tab').setAttribute('transform',`translate(540 ${1150-40*ease(a/1.5)}) rotate(${-4+3*ease(a/2)})`);const g=$('funken5');g.innerHTML='';for(let j=0;j<10;j++){const q=(a*.7+j/10)%1;mk('path',{d:'M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6Z',fill:j%2?'#FACC15':'#c9b6ff',transform:`translate(${540+Math.cos(j*2.4)*(300+q*120)} ${640-q*360+Math.sin(j*1.7)*80}) scale(${1.4*(1-q)})`,opacity:1-q},g);}}
- if(s==='s8'){const g=$('dampf8');g.innerHTML='';const a=t-v(23.56);for(let j=0;j<3;j++){const q=(a*.55+j/3)%1;mk('path',{d:`M${430+j*110} ${930-q*360} q40 -60 0 -120 q-40 -60 0 -120`,opacity:Math.sin(q*Math.PI)*.8},g);}}
- if(s==='s9'){const a=t-v(25.03),z=ease((a-.35)/.35);$('stecker').setAttribute('transform',`translate(${740-z*360} 1110)`);const g=$('blitz');g.innerHTML='';if(a>.6&&a<1.1)for(let j=0;j<5;j++)mk('path',{d:'M0 -30 L10 -8 L30 0 L10 8 L0 30 L-10 8 L-30 0 L-10 -8Z',transform:`translate(${640+Math.cos(j*1.3)*90} ${1110+Math.sin(j*1.3)*120}) scale(${1.4-(a-.6)*2})`},g);}
+  if(t<v(14.94)){const a=t-v(9.2);bild('i-spiel',1+.06*ease(a/3),380,700);
+   if(t>=FU&&t<FU+2.61){for(let j=0;j<3;j++){const q=((t-FU)*1.1+j/3)%1;const d=document.createElement('div');d.className='welle';d.style.width=d.style.height=360+q*380+'px';d.style.marginLeft=d.style.marginTop=-(180+q*190)+'px';d.style.top='470px';d.style.opacity=.8*(1-q);$('wellen').appendChild(d);}}}
+  else if(t<v(18.48)){const a=t-v(14.94);bild(a<.5?'i-karte0':'i-karte7',1.15,380,800);}
+  else{bild('i-weg',1.05,0,350);const r=$('rahmen'),q=t-v(18.88);if(q>0){r.style.display='block';r.style.left='22px';r.style.top='484px';r.style.width='740px';r.style.height='282px';r.style.transform=`scale(${1+.05*Math.sin(k(q/.35)*Math.PI)})`;}}}
+ if(s==='s5'){const a=t-v(11.56);$('tab').setAttribute('transform',`translate(540 ${1150-40*ease(a/1.5)}) rotate(${-4+3*ease(a/2)})`);const g=$('funken5');g.innerHTML='';for(let j=0;j<10;j++){const q=(a*.7+j/10)%1;mk('path',{d:'M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6Z',fill:j%2?'#FACC15':'#c9b6ff',transform:`translate(${540+Math.cos(j*2.4)*(300+q*120)} ${640-q*360+Math.sin(j*1.7)*80}) scale(${1.4*(1-q)})`,opacity:1-q},g);}}
+ if(s==='s8'){const g=$('dampf8');g.innerHTML='';const a=t-v(20.36);for(let j=0;j<3;j++){const q=(a*.55+j/3)%1;mk('path',{d:`M${430+j*110} ${930-q*360} q40 -60 0 -120 q-40 -60 0 -120`,opacity:Math.sin(q*Math.PI)*.8},g);}}
+ if(s==='s9'){const a=t-v(22.76),z=ease((a-.25)/.55),y=k((a-.25)/.55);$('stift9').setAttribute('transform',`translate(${700-220*z} ${980+300*y*y}) rotate(${10-100*z}) scale(1.8)`);const g=$('blitz');g.innerHTML='';if(a>.8&&a<1.3)for(let j=0;j<5;j++)mk('path',{d:'M0 -30 L10 -8 L30 0 L10 8 L0 30 L-10 8 L-30 0 L-10 -8Z',transform:`translate(${400+Math.cos(j*1.3)*160} ${1260+Math.sin(j*1.3)*60}) scale(${1.4-(a-.8)*2})`},g);}
 }
-(async()=>{await document.fonts.load('800 50px B');await Promise.all([...document.images].map(b=>b.decode()));window.bereit=true;})();
+(async()=>{await document.fonts.load('800 50px B');await Promise.all([...document.images].map(b=>b.decode()));await new Promise(r=>setTimeout(r,300));window.bereit=true;})();
 </script>
