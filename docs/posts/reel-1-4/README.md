@@ -11,3 +11,5 @@ Alles in einen leeren Ordner kopieren (dazu `app/schrift/baloo2.woff` und ein le
 Andere Zeit auf der Stoppuhr: in `reel.html` die Liste `UHR` und die Zahl 85.5 (Sekunden) ändern.
 
 UNICORN-482 (28.12.2026): neu aufgenommen mit der gemalten Funkel. Seit UNICORN-478 plant der Planer nach der Adresswahl selbst (kein „Route planen“), nach „Route übernehmen“ kommen erst die Karten, dann die Party; dort „Mit Tablet“ und ein Tipp auf „Plan erstellen“. Gemessen 1:25 statt 2:16.
+
+UNICORN-494 (28.12.2026): neu aufgenommen im hellen Look (UNICORN-491), Rahmen mit Himmel und Wiese statt Nachtviolett. `nimm.cjs` hellt die Karte nicht mehr mit einem Filter auf. Nachgemessen: 85,0 statt 85,5 Sekunden, die Stoppuhr zeigt weiter 1:25. Titelbilder: Sekunde 2,4 (Reel 1) und 2,8 (Reel 4), `ffmpeg -ss 2.4 -i reel-1.mp4 -frames:v 1 -q:v 2 reel-1.jpg`.
