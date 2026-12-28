@@ -15,6 +15,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   await p.evaluate(()=>{ localStorage.clear(); sessionStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'c',kinder:7,stationen:[],strecke:0})); });
   await p.goto(B+'party.html?thema=einhorn&neu=1'); await p.waitForSelector('#name');
   await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum',datum);
+  await p.click('[data-womit="tablet"]');   // auf Papier (vorausgewählt, UNICORN-486) spricht niemand, also auch kein Hinweis
   await p.click('#weiter'); await p.waitForSelector('.namen-pille', {timeout:5000});
   ok(/Funkel sagt „Mia“/.test(await p.locator('.namen-pille').innerText()), 'Nach „Plan erstellen“: Hinweis „Funkel sagt „Mia““ im Überblick');
 

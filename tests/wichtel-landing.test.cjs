@@ -12,7 +12,8 @@ const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
 // UNICORN-240 (MAR-105): Geschichte 1 als erster Schritt, „Alle 8 Geschichten planen“ als zweiter, Knopf nach dem Trailer.
 // UNICORN-245 (MAR-106): „Meine Wichtel“ oben rechts immer sichtbar.
 // UNICORN-440 (MAR-176): Kasten „Bommi kommt im Advent wieder“ und Streifen zur Startseite, nur außerhalb der Saison.
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='509ca40106fdb19d6556fea6b18ef6176093244e58a714da473f90ebcdf8e747', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105, weiche Kosten und Abstand UNICORN-439)');
+// UNICORN-486: „Weitersagen“ in der Fußzeile (eine Zeile Skript, HPM-2 A14).
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='0b291f0826a5236237e0af28d57ab8d447915780a35524b9b3a10147b4739b46', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105, weiche Kosten und Abstand UNICORN-439)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');

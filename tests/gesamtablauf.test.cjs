@@ -22,13 +22,15 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
 
   // --- 1. Planer: Wegweiser zeigt, wo man im Gesamtablauf ist ---
   await p.goto(B+'planer.html?thema=einhorn'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('.wegweiser');
-  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 1 von 9 · Route', 'Planer: Wegweiser „Schritt 1 von 9 · Route“, wie im Fahrplan (UNICORN-290)');
+  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 1 von 7 · Route', 'Planer: Wegweiser „Schritt 1 von 7 · Route“, wie im Fahrplan (UNICORN-290)');
   ok(await p.locator('.wegweiser li').count()===0, 'Wegweiser: keine eigene Leiste „Route, Party, Vorbereiten, Feiern“ mehr');
 
   // --- 2. Party anlegen: eine Seite, Extra früh, Erzähler mit Hörprobe ---
   await p.evaluate(pl=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(pl)), PLAN);
   await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
-  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 3 von 9 · Party', 'Assistent: Wegweiser „Schritt 3 von 9 · Party“');
+  ok((await p.locator('.wegweiser').innerText()).trim()==='Schritt 3 von 7 · Party', 'Assistent: Wegweiser „Schritt 3 von 7 · Party“');
+  ok((await p.locator('.vorein summary .vt').allInnerTexts()).join('|')==='Uhrzeit|Spielart|Erwachsene|Aufwand', '„Auf Papier“ ist vorausgewählt: keine Zeile „Material“ und keine Zeile „Liest vor“ (UNICORN-486)');
+  await p.click('[data-womit="tablet"]'); await p.waitForSelector('#z-material');   // ab hier der Weg mit Tablet: Er zeigt alle Schritte
   ok(await p.locator('#weiter').count()===1 && /Plan erstellen/.test(await p.innerText('#weiter')) && !/Teil \d von/.test(await p.innerText('#seite')), 'Party anlegen: eine Seite, ein Knopf (UNICORN-446)');
   await p.fill('#name','Mia'); await p.fill('#alter','5'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
   ok((await p.locator('.vorein summary .vt').allInnerTexts()).join('|')==='Uhrzeit|Spielart|Material|Erwachsene|Liest vor|Aufwand' && await p.locator('.vorein[open]').count()===0, 'Alles andere ist voreingestellt und steht als Zeile da, zugeklappt');

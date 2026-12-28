@@ -9,6 +9,8 @@
     var st='color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px';
     n.innerHTML='<a href="impressum.html" style="'+st+'">Impressum</a> · <a href="datenschutz.html" style="'+st+'">Datenschutz</a>';
     document.body.appendChild(n);
+    // „Weitersagen“ steht daneben (UNICORN-486): weitersagen.js hängt den Knopf selbst an jede Zeile „Rechtliches“
+    if(window.Weitersagen) Weitersagen.fuss(); else { var s=document.createElement('script'); s.src='weitersagen.js'; document.head.appendChild(s); }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', los); else los();
 })();

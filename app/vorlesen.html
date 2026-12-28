@@ -95,7 +95,8 @@
   function endeHtml(){
     var f=(tour.figuren||[])[0]||{};
     return '<section class="vl-ende">'+(f.bild ? '<img src="'+esc(f.bild)+'" alt="">' : '')+'<h1>Geschafft!</h1><p class="leise">Jedes Kind bekommt seine Urkunde. Sie liegt bei euren Blättern.</p>'+
-      '<p style="margin:22px 0 0"><a class="textknopf" href="'+ersatz+'">'+(party ? 'Zur Party' : 'Zum Abenteuer')+'</a></p></section>';
+      '<p style="margin:22px 0 0"><a class="textknopf" href="'+ersatz+'">'+(party ? 'Zur Party' : 'Zum Abenteuer')+'</a></p>'+
+      '<div class="vl-weitersagen"><p><b>Hat es Spaß gemacht?</b> Schickt es Eltern weiter, die bald feiern.</p><button type="button" class="knopf leer mittel" data-weitersagen="tour-ende" data-thema="'+t+'">Weitersagen</button></div></section>';   // UNICORN-486
   }
   function zeigen(neu){
     n=Math.max(0, Math.min(karten.length+1, neu)); merken();

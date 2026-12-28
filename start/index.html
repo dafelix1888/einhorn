@@ -39,6 +39,7 @@ a{color:inherit}
 .innen{max-width:1344px;margin:0 auto}
 .pille{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 28px;border:0;border-radius:var(--ecke-pille);font:inherit;font-weight:800;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .pille.hell{background:var(--sonne);color:var(--text)}
+.ws-dlg{--ws-voll:var(--sonne);--ws-auf:var(--text)}
 .pille:hover{filter:brightness(1.08)}
 .pille:active,.trailer:active{transform:scale(.97)}
 
@@ -142,8 +143,8 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 .fuss .marke{display:flex;align-items:center;gap:11px;align-self:flex-start;min-height:44px;font-weight:800;font-size:20px;text-decoration:none}
 .fuss .kopf-logo{width:28px;height:28px}
 .fuss b{display:block;margin-bottom:4px}
-.fuss ul a{display:flex;align-items:center;min-height:44px;color:var(--fuss-leise);text-decoration:none}
-.fuss ul a:hover{color:var(--auf-fuss);text-decoration:underline}
+.fuss ul a,.fuss ul button{display:flex;align-items:center;min-height:44px;color:var(--fuss-leise);text-decoration:none}
+.fuss ul button{border:0;background:none;padding:0;font:inherit;cursor:pointer}.fuss ul button[hidden]{display:none}.fuss ul a:hover,.fuss ul button:hover{color:var(--auf-fuss);text-decoration:underline}
 
 /* Von Station zu Station und Schnellstart (UNICORN-478): die Karten aus eurer Straße, darunter drei Schritte bis zum Losgehen */
 .neben{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:5px;text-decoration-thickness:2px}
@@ -152,6 +153,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 .kartenband img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 14px 34px var(--schatten,rgba(0,0,0,.18));background:var(--karte)}
 .kartenband img+img{position:absolute;right:0;bottom:0;width:50%;transform:rotate(3deg)}
 .karten-teil figcaption{margin-top:12px}
+.weiter-band{padding-top:20px;padding-bottom:64px}.weiter-band .innen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}.weiter-band .satz{margin:8px 0 0}.weiter-band .pille[hidden]{display:none}
 .schnell{margin-top:64px;padding:40px 44px 36px;border-radius:28px;background:var(--himmel-hell)}
 .schnell .k{margin-bottom:26px}
 .schnell .st{padding-right:32px}
@@ -204,7 +206,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 
 <div class="rand kopf-teil" data-abschnitt="oben">
 <h1>Fertige Schatzsuchen zum Kindergeburtstag, in eurer Straße</h1>
-<div class="seite"><p class="unter">Eine Figur führt die Kinder mit dem Tablet von Station zu Station. Draußen ab eurer Haustür, bei Regen auch drinnen.</p><a class="pille hell" href="/app/" data-ziel="alle" data-hauptknopf>Abenteuer aussuchen</a><a class="neben" href="#schnellstart">Ohne Tablet: ausdrucken und losgehen</a></div>
+<div class="seite"><p class="unter">Eure Straße wird zur Schatzkarte. Ihr druckt alles aus und lest vor, oder eine Figur führt die Kinder mit dem Tablet.</p><a class="pille hell" href="/app/" data-ziel="alle" data-hauptknopf>Abenteuer aussuchen</a><a class="neben" href="#schnellstart">Ohne Tablet: ausdrucken und losgehen</a></div>
 </div>
 
 <h2 id="abenteuer" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">Abenteuer zum Kindergeburtstag</h2>
@@ -218,7 +220,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <div class="figur" style="left:23.33%;top:31.80%;width:60.00%;height:44.90%; clip-path:inset(-80% -80% 0 -80%);"><img src="/app/themen/einhorn/figuren/funkel.svg" alt="Funkel das Einhorn schaut aus dem Regenbogen-Fenster" width="224" height="216"></div>
 </div>
 <div class="schild"><h3><a class="ganz" href="/einhorn/">Funkels Regenbogen</a></h3><p class="meta">Einhorn, 3 bis 6 Jahre</p><p class="kurz">Funkels Regenbogen ist weg! Die Kinder folgen den Hufspuren und holen ihn zurück.</p>
-<div class="unten"><button type="button" class="trailer" data-trailer="/app/themen/einhorn/trailer-3a.mp4" data-bild="/app/themen/einhorn/trailer.jpg" aria-label="Trailer ansehen: Funkels Regenbogen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 1:12</button><span class="preis">Kostenlos</span></div></div>
+<div class="unten"><button type="button" class="trailer" data-trailer="/app/themen/einhorn/trailer-3a.mp4" data-bild="/app/themen/einhorn/trailer.jpg" aria-label="Trailer ansehen: Funkels Regenbogen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:40</button><span class="preis">Kostenlos</span></div></div>
 </article>
 <article class="haus" data-welt="piraten" data-thema="piraten">
 <div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path transform="translate(28 30) scale(1.1)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path transform="translate(268 46) scale(0.85)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path d="M-1 236C40 214 80 206 126 214S208 244 256 246 330 250 361 234V334H-1z" fill="#A9DB8F"></path><path d="M-1 288C50 268 96 266 150 276S258 300 300 296 344 294 361 286V334H-1z" fill="#94D07A"></path><rect x="-3.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="0" cy="240" r="21" fill="#F7A9C4"></circle><circle cx="2" cy="258" r="15" fill="#F28DB0"></circle><g fill="#FFFFFF"><circle cx="-7" cy="232" r="3"></circle><circle cx="8" cy="245" r="3"></circle><circle cx="-3" cy="260" r="2.6"></circle></g><rect x="356.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="360" cy="238" r="21" fill="#4FA552"></circle><circle cx="358" cy="258" r="16" fill="#3E9146"></circle><g fill="#E5484D"><circle cx="352" cy="232" r="3"></circle><circle cx="368" cy="246" r="3"></circle><circle cx="357" cy="261" r="3"></circle></g><path d="M180 46V6" stroke="#7A5230" stroke-width="4" stroke-linecap="round"></path><path d="M182 8c16-7 26 8 46 1v24c-20 7-30-8-46-1z" fill="#0B1D24"></path><path d="m199 14 13 13m0-13-13 13" stroke="#F3E3BC" stroke-width="3.500" stroke-linecap="round"></path>
@@ -274,16 +276,16 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 
 <section class="rand abs" data-abschnitt="was"><div class="innen zwei">
 <div><h2 class="h2">Was ist Schatzweg?</h2>
-<p class="satz">Schatzweg macht aus eurem Zuhause den Ort einer Geschichte. Ihr sucht ein Abenteuer aus und sagt, wo es losgeht. Route, Rätsel und eine Schatzkarte eurer Straße sind dann fertig, dazu Einladungen und Urkunden. Und wenn es so weit ist, erzählt die Figur den Kindern selbst, was zu tun ist.</p></div>
-<dl class="steck"><dt>Für wen</dt><dd>Kinder von 3 bis 8 Jahren, bei Partys 3 bis 30 zusammen</dd><dt>Wo</dt><dd>Ab eurer Haustür, bei Regen auch drinnen</dd><dt>Womit</dt><dd>Ein Tablet mit Mobilfunk, oder alles auf Papier</dd><dt>Konto</dt><dd>Zum Ausprobieren und Planen braucht ihr keins</dd></dl>
+<p class="satz">Schatzweg macht aus eurem Zuhause den Ort einer Geschichte. Ihr sucht ein Abenteuer aus und sagt, wo es losgeht. Route, Rätsel und eine Schatzkarte eurer Straße sind dann fertig, dazu Einladungen und Urkunden. Und wenn es so weit ist, lest ihr vor. Oder die Figur erzählt den Kindern auf dem Tablet selbst, was zu tun ist.</p></div>
+<dl class="steck"><dt>Für wen</dt><dd>Kinder von 3 bis 8 Jahren, bei Partys 3 bis 30 zusammen</dd><dt>Wo</dt><dd>Ab eurer Haustür, bei Regen auch drinnen</dd><dt>Womit</dt><dd>Alles auf Papier. Oder ein Tablet mit Mobilfunk, ein Handy geht auch</dd><dt>Konto</dt><dd>Zum Ausprobieren und Planen braucht ihr keins</dd></dl>
 </div></section>
 
 <section id="ablauf" class="rand ablauf" data-abschnitt="ablauf"><div class="innen">
 <h2 class="h2">So läuft eine Schatzsuche</h2>
 <ol class="schritte">
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Planen</h3><p>Adresse eintippen, der Planer legt sieben Stationen durch eure Straße. Das dauert etwa 3 Minuten.</p></div><div class="schirm"><img src="/app/landing/1-planer.webp" alt="Der Planer zeigt eine Route mit sieben Stationen" width="390" height="844" loading="lazy" decoding="async"></div></li>
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Vorbereiten</h3><p>Zuerst seht ihr eure Route als Karte. Danach kommen Einladung, Material und Generalprobe, Schritt für Schritt.</p></div><div class="schirm"><img src="/start/party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b><span aria-hidden="true" class="linie ende"><span></span><svg viewBox="0 0 26 26" fill="none"><path d="M4 4l18 18M22 4 4 22" stroke-width="6" stroke-linecap="round"/></svg></span></div><div class="st"><h3>Feiern</h3><p>Die Figur führt die Kinder, ihr geht mit. 7 Stationen, etwa 50 bis 60 Minuten.</p></div><div class="schirm"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Einhorn Funkel am Partytag" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Vorbereiten</h3><p>Zuerst seht ihr eure Route als Karte. Dann druckt ihr alles aus, ladet die Gäste ein und macht die Generalprobe.</p></div><div class="schirm"><img src="/start/party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b><span aria-hidden="true" class="linie ende"><span></span><svg viewBox="0 0 26 26" fill="none"><path d="M4 4l18 18M22 4 4 22" stroke-width="6" stroke-linecap="round"/></svg></span></div><div class="st"><h3>Feiern</h3><p>Ihr lest vor, die Kinder folgen den Karten. Oder die Figur führt sie mit dem Tablet. 7 Stationen, etwa 50 bis 60 Minuten.</p></div><div class="schirm"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Einhorn Funkel am Partytag" width="390" height="844" loading="lazy" decoding="async"></div></li>
 </ol></div></section>
 
 <section class="rand abs bald-teil" data-abschnitt="bald"><div class="innen"><h2>Bald auf Schatzweg</h2><ul class="bald">
@@ -304,17 +306,19 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <div class="fragen" data-abschnitt="fragen"><h2 class="h2">Häufige Fragen</h2>
 <details open><summary>Brauchen wir ein Konto?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Nein. Ausprobieren, planen und spielen geht ohne. Nur wenn ihr Einladung oder Links teilt, meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details>
 <details><summary>Für welches Alter?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Funkels Regenbogen für 3 bis 6 Jahre, Piraten, Dino und Ritter für 4 bis 8 Jahre.</p></details>
-<details><summary>Was brauchen wir am Partytag?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ein Tablet mit Mobilfunk reicht. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
+<details><summary>Was brauchen wir am Partytag?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Auf Papier nur die gedruckten Blätter. Mit Tablet reicht ein Gerät mit Mobilfunk, ein Handy geht auch. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
 <details><summary>Und wenn es regnet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Jede Schatzsuche geht auch drinnen, zu Hause.</p></details>
 <details><summary>Geht es ohne Tablet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ja. Mit dem <a href="#schnellstart">Schnellstart</a> druckt ihr alles aus, lest vor, und die Kinder folgen den Karten.</p></details>
 </div>
 </div></section>
 
+<section class="rand weiter-band" data-abschnitt="weitersagen"><div class="innen"><div><h2 class="h2">Feiert bald ein anderes Kind?</h2><p class="satz">Schickt den Eltern Schatzweg, zum Beispiel per WhatsApp.</p></div><button type="button" class="pille hell" data-weitersagen="start" hidden>Weitersagen</button></div></section>
+
 <footer class="rand fuss"><div class="innen">
 <a class="marke" href="/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
 <nav aria-label="Kindergeburtstag"><b>Kindergeburtstag</b><ul><li><a href="/einhorn/">Einhorn-Schatzsuche</a></li><li><a href="/piraten/">Piraten-Schatzsuche</a></li><li><a href="/dino/">Dino-Schatzsuche</a></li><li><a href="/ritter/">Ritter-Schatzsuche</a></li></ul></nav>
 <nav aria-label="Adventszeit"><b>Adventszeit</b><ul><li><a href="/wichtel/">Wichtel Bommi</a></li></ul></nav>
-<nav aria-label="Mehr"><b>Mehr</b><ul><li><a href="/app/">Alle Abenteuer</a></li><li><a href="/ideen/">Ideen für den Kindergeburtstag</a></li><li><a href="/app/impressum.html">Impressum</a></li><li><a href="/app/datenschutz.html">Datenschutz</a></li></ul></nav>
+<nav aria-label="Mehr"><b>Mehr</b><ul><li><a href="/app/">Alle Abenteuer</a></li><li><a href="/ideen/">Ideen für den Kindergeburtstag</a></li><li><button type="button" data-weitersagen="start" hidden>Weitersagen</button></li><li><a href="/app/impressum.html">Impressum</a></li><li><a href="/app/datenschutz.html">Datenschutz</a></li></ul></nav>
 </div></footer>
 <script>
 (function(){
@@ -376,5 +380,6 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
   });
 })();
 </script>
+<script src="/app/weitersagen.js" defer></script>
 </body>
 </html>

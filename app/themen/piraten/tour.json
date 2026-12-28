@@ -162,6 +162,7 @@
     "typ": "start"
    },
    "planer": {
+    "papier": {"was": "Ihr lest vor: Kringels Schatzkarte ist in sieben Fetzen zerschnippelt. Nach der Piraten-Prüfung liegt Fetzen 1 unter der Flaschenpost."},
     "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Piraten-Prüfung, dann die Flaschenpost öffnen.",
     "ort": "Vor eurer Haustür.",
     "digital": {
@@ -200,6 +201,7 @@
    },
    "ansage": "Die Planke wartet {an}.",
    "planer": {
+    "papier": {"was": "Alle balancieren über eine Linie, die es am Boden schon gibt. Das ist die Planke. Am Ende liegt Fetzen 2.", "ort": "Ein ruhiger Weg mit einer Linie im Boden, zum Beispiel einer Fuge im Pflaster."},
     "was": "Alle balancieren über eine Kreide-Linie, die Planke. Am Ende liegt Fetzen 2.",
     "ort": "Ein gerades Stück Gehweg, auf das ihr eine lange Kreide-Linie malt.",
     "digital": {
@@ -273,6 +275,7 @@
    },
    "ansage": "Das Zeichen im Nebel hängt {an}.",
    "planer": {
+    "papier": {"was": "Ihr zeigt kurz ein Zeichen, dann kommt der Nebel. Die Kinder zeigen auf die Krone und suchen das Schild mit der Krone. Dahinter liegt Fetzen 3.", "ort": "Ein Baum oder ein Zaun, an den ihr das Schild mit der Krone lehnt."},
     "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und suchen das Kronen-Schild, dahinter liegt Fetzen 3.",
     "ort": "Ein Zaun oder ein paar Bäume, an die ihr drei Schilder hängen könnt.",
     "digital": {
@@ -355,6 +358,7 @@
    },
    "ansage": "Die Spuren findet ihr {an}.",
    "planer": {
+    "papier": {"was": "Drei Karten zeigen drei Verdächtige, aber keiner war es. Dann laufen alle seitwärts wie eine Krabbe, an der Ecke liegt Fetzen 4."},
     "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, an der Ecke liegt Fetzen 4.",
     "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr den Fetzen versteckt.",
     "digital": {
@@ -394,6 +398,7 @@
    },
    "ansage": "Die Kanone steht {an}.",
    "planer": {
+    "papier": {"was": "Alle werfen sieben Kugeln aus Luft und rufen bei jeder „Bumm!“. Unter der Karte „Kanonenkugeln“ liegt Fetzen 5."},
     "was": "Alle werfen Socken-Kugeln in einen Eimer, bis sieben drin sind. Unter dem Eimer liegt Fetzen 5.",
     "ort": "Eine freie Wiese oder ein Platz mit Raum zum Werfen.",
     "digital": {
@@ -438,6 +443,7 @@
    },
    "ansage": "Die Krabbe schläft {an}.",
    "planer": {
+    "papier": {"was": "Auf der Karte schläft eine Krabbe. Die Kinder schleichen hin und nehmen Fetzen 6 ganz leise."},
     "was": "Eine Krabbe (Kuscheltier oder Bild) schläft neben Fetzen 6. Die Kinder schleichen hin und nehmen ihn leise.",
     "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.",
     "digital": {
@@ -497,6 +503,7 @@
    },
    "ansage": "Der letzte Ort ist {an}.",
    "planer": {
+    "papier": {"was": "Kniffel sagt sorry und gibt Fetzen 7 her. Die Kinder legen die Karte zusammen und suchen die Goldtaler.", "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Goldtaler."},
     "was": "Kniffel sagt sorry und darf in die Mannschaft. Die Kinder legen die Karte zusammen und graben die Schatzkiste aus.",
     "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Kiste.",
     "versteck": "Schatzkiste unter Decke oder Laub",

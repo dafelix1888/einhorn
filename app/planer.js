@@ -172,9 +172,9 @@
     if(r==='egal') return '<span class="r-egal">egal</span>';
     return '<b>'+r+'</b><svg class="r-pfeil" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+WINKEL[r]+'deg)"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   }
-  // Den Material-Weg fragt die Party (UNICORN-446). Bis dahin zeigen die Stationstexte den vorgewählten Weg „Gemischt“ (UNICORN-316);
+  // Den Material-Weg fragt die Party (UNICORN-446). Bis dahin zeigen die Stationstexte den vorgewählten Weg „Auf Papier“ (UNICORN-316, UNICORN-486);
   // Routen von vorher bringen ihre Wahl noch mit (plan.material), die Party übernimmt sie.
-  function materialVorab(){ return wahl.material || (window.Party && Party.materialAn && Party.materialAn(tour) ? 'gemischt' : undefined); }
+  function materialVorab(){ return wahl.material || (window.Party && Party.materialVorwahl && Party.materialVorwahl(tour) || undefined); }
   function materialParty(){ return {thema:thema, kinder:wahl.kinder, ort:Spielart.ort(wahl.variante), ausdrucke:!Spielart.hinweise(wahl.variante), einkauf:{}, erledigt:{}, material:materialVorab()}; }
   function planerText(i){ return window.Party && Party.planerText ? Party.planerText(party||materialParty(), tour, i) : (tour.stationen[i]||{}).planer||{}; }
   // Draußen oder Drinnen (UNICORN-47): Draußen ist vorgewählt, daneben ein Knopf für die andere Spielart. Eine Zeile, damit die Adresse gleich darunter steht (UNICORN-478).

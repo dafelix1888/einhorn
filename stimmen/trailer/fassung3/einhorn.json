@@ -1,5 +1,5 @@
 {
- "hinweis": "Drehbuch Trailer Fassung 3, Einhorn (UNICORN-415). Eine Aufnahme mit Emilia (eleven_v4, Regie-Marken in „regie“), 25.12.2026, 668 Punkte, 77,1 s. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/fassung3/einhorn.mp3, mit silencedetect gemessen. Fassung A ohne Druckmappe (ersetzt nach Felix' „passt“ den heutigen Trailer), Fassung B mit Druckmappe (bleibt liegen, bis verkauft wird, UNICORN-416). Gesprochen wird nur, was für alle Schatzsuchen stimmt; Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Satz „druckmappe“ am 26.12. einzeln neu aufgenommen (Feld „aufnahme“).",
+ "hinweis": "Drehbuch Trailer Fassung 3, Einhorn (UNICORN-415). Eine Aufnahme mit Emilia (eleven_v4, Regie-Marken in „regie“), 25.12.2026, 668 Punkte, 77,1 s. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/fassung3/einhorn.mp3, mit silencedetect gemessen. Fassung A ohne Druckmappe, seit 28.12. auf sechs Tafeln und unter 45 s gekürzt (Felix: „ja kürzen“, UNICORN-486): ohne die Sätze „material“, „vorher“ und „partytag“, dafür mit Bildern der Karten, Fassung B mit Druckmappe (bleibt liegen, bis verkauft wird, UNICORN-416). Gesprochen wird nur, was für alle Schatzsuchen stimmt; Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Satz „druckmappe“ am 26.12. einzeln neu aufgenommen (Feld „aufnahme“).",
  "figur": "themen/einhorn/figuren/funkel.svg",
  "stimme": {
   "datei": "stimmen/trailer/fassung3/einhorn.mp3",
@@ -8,6 +8,10 @@
   "modell": "eleven_v4"
  },
  "titel": "Funkels Regenbogen",
+ "karten": {
+  "karte": "../einhorn/muster-karte.webp",
+  "wege": "../einhorn/muster-wegkarten.webp"
+ },
  "texte": {
   "geschichte": "Funkels Regenbogen ist verschwunden!",
   "ziel": "Das Ziel: den Hufspuren folgen und den Regenbogen zurückholen",
@@ -22,10 +26,7 @@
    "ziel",
    "geraet",
    "ort",
-   "material",
    "papier",
-   "vorher",
-   "partytag",
    "start"
   ],
   "b": [
