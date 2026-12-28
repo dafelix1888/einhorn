@@ -1,6 +1,7 @@
-// Trailer je Schatzsuche (UNICORN-357, HPM-2 A10, Drehbuch HPM-16): Text der Tafeln aus den Daten, für alle Schatzsuchen dieselben sechs (UNICORN-491).
+// Trailer je Schatzsuche (UNICORN-357, HPM-2 A10): Text der Tafeln aus den Daten, für alle Schatzsuchen dieselben sechs (UNICORN-491).
 // Zahlen und Namen der Wege kommen aus app/steckbrief.js, app/party.js (materialWege), tour.json und app/themen/index.json.
-// Nur die Sätze der Figur, die Überschriften und die Zeiten der Aufnahme stehen in stimmen/trailer/fassung3/<thema>.json.
+// daten4(thema): der Trailer im Katalog, Fassung 4 (UNICORN-507). Sätze, Schnitt und Ruf der Figur stehen in stimmen/trailer/fassung4/<thema>.json.
+// daten3('einhorn','b'): die ruhige Fassung 3 mit Druckmappe, nirgends verlinkt (UNICORN-416), Drehbuch in stimmen/trailer/fassung3/einhorn.json.
 // Aufruf: node stimmen/trailer-daten.cjs einhorn   (gibt die Tafeln als JSON aus, kostet nichts)
 // tests/trailer.test.cjs vergleicht app/themen/<thema>/trailer-3a.json (beim Bau geschrieben) mit dieser Rechnung.
 'use strict';
@@ -21,12 +22,34 @@ const TAGE=[[-14,'2 Wochen vorher'], [-7,'1 Woche vorher'], [-1,'Am Tag davor'],
 const grobEuro=x=>!x ? '0 €' : 'rund '+Math.ceil(x/10)*10+' €';
 const minTxt=m=>(m[0]===m[1] ? m[0] : m[0]+' bis '+m[1])+' Min.';
 function buch3(thema){ return J('stimmen/trailer/fassung3/'+thema+'.json'); }
-function daten3(thema, fassung){
+function buch4(thema){ return J('stimmen/trailer/fassung4/'+thema+'.json'); }
+function grund(thema){   // gemeinsamer Unterbau: Eintrag im Katalog, tour.json, Steckbrief
   const Party=party(), eintrag=J('app/themen/index.json').themen.find(t=>t.id===thema);
   if(!eintrag) throw new Error('Thema „'+thema+'“ fehlt in app/themen/index.json');
-  const tour=J('app/themen/'+thema+'/tour.json'), buch=buch3(thema), T=buch.texte||{};
+  const tour=J('app/themen/'+thema+'/tour.json'); return {Party, eintrag, tour, sb:S.schatzsuche(Party, tour, eintrag)};
+}
+
+// Fassung 4 (UNICORN-507, Felix 28.12.: „catchier, etwas schneller, mehr salesy“): dieselben sechs Tafeln, jede aus mehreren schnellen Bildern.
+// „Mit Tablet“ und „Ohne Tablet“ heißen wie auf Startseite und Landingpages (UNICORN-506).
+function daten4(thema){
+  const {Party, eintrag, tour, sb}=grund(thema), buch=buch4(thema), T=buch.texte, a=sb.aufwand;
+  if(!a.papier) throw new Error(thema+': Der Trailer zeigt „Auf Papier“, das gibt es hier noch nicht');
+  const tafel={
+    geschichte:{ruf:T.ruf, fehlt:T.fehlt, frage:T.frage, antwort:T.antwort},
+    ziel:{frage:'Der Schatz?', kopf:'Das ist der Schatz', text:T.ziel, klein:T.weg, zahl:sb.dauer.stationen, einheit:'Stationen'},
+    geraet:{marke:'Mit Tablet', kopf:'Das Tablet wird '+Party.zumGeraet(tour), worte:['erzählt','führt','ihr feiert mit!'], chips:[sb.zeilen.fuer.split(',')[0], 'etwa '+sb.dauer.minuten+' Minuten']},
+    ort:{text:'Adresse eintippen …', ausruf:'Zack!', kopf:'Eure Straße wird zur Schatzkarte', chips:['etwa '+a.planenMin+' Min. planen']},
+    papier:{marke:'Ohne Tablet', kopf:'Von Station zu Station', text:'Ihr lest vor!', worte:['Ausdrucken','Verstecken','Losgehen!'], frage:'Material?', chips:['Material 0 €', a.papier.vorbereiten[0]+' Min. vorbereiten', a.ablaufenMin+' Min. ablaufen und verstecken']},
+    start:{preis:sb.kosten.app+' · ohne Konto ausprobieren', knopf:buch.hauptknopf, adresse:'schatzweg.de'},
+  };
+  const tafeln=buch.saetze.map((s, i)=>Object.assign({nr:i+1, art:s.id, name:ART3[s.id], sagt:s.text}, tafel[s.id]));
+  return {thema, fassung:'a', titel:eintrag.titel, held:eintrag.held, stimme:buch.stimme, steckbrief:sb.zeilen, aufwand:a, kosten:sb.kosten, tafeln};
+}
+
+function daten3(thema, fassung){
+  const {Party, eintrag, tour, sb}=grund(thema), buch=buch3(thema), T=buch.texte||{};
   const liste=(buch.fassungen||{})[fassung]; if(!liste) throw new Error('Fassung „'+fassung+'“ fehlt im Drehbuch');
-  const sb=S.schatzsuche(Party, tour, eintrag), a=sb.aufwand, k=sb.kosten, kinder=k.kinder;
+  const a=sb.aufwand, k=sb.kosten, kinder=k.kinder;
   const satz=id=>{ const i=buch.saetze.findIndex(x=>x.id===id); if(i<0) throw new Error('Satz „'+id+'“ fehlt'); const x=buch.saetze[i], n=x.aufnahme; return {text:x.text, zeit:n ? n.zeit.concat(n.datei) : buch.zeiten[i]}; };   // „aufnahme“: Satz einzeln neu aufgenommen (UNICORN-415, 26.12.)
   const P=o=>({thema, ort:o, kinder, datum:'2027-06-12', uhrzeit:'15:00', erledigt:{}, einkauf:{}});
   // Zeit je Weg: der höhere Wert von drinnen und draußen, wie im Steckbrief; „Auf Papier“ mit derselben Rechnung (Party.wegZahlen)
@@ -44,16 +67,14 @@ function daten3(thema, fassung){
     spalten[3].schritte.push('Stationen aufbauen'); });
   // Partytag: Minuten vor dem Tourstart aus den Teilschritten des Plans (draußen; drinnen liegt alles schon am Vortag bereit)
   const vorStart=(weg, vg, id)=>{ const p=Object.assign(P('draussen'), {material:weg, vorausgeher:vg}), t=Party.aufgaben(p, tour, null).find(s=>s.id==='partytag'), vs=Party.tourVersatz(p), x=(t.teile||[]).find(y=>y.id===id); return x ? vs-x.minuten : 0; };
-  // Kurze Fassung A (UNICORN-486): Route und Ausdrucken zeigen die Karten der eigenen Straße (Muster mit erfundener Gegend, wie auf der Landingpage)
-  const kurz=fassung==='a' && !liste.includes('material') && buch.karten;
   const tafel={
     geschichte:()=>({titel:buch.titel, text:T.geschichte}),
     ziel:()=>({kopf:'Das ist der Schatz', text:T.ziel, klein:T.weg, chips:[sb.dauer.stationen+' Stationen']}),   // der Schatz groß, der Weg dahin klein (UNICORN-496)
     geraet:()=>({text:'Das Tablet wird '+Party.zumGeraet(tour), chips:[sb.zeilen.fuer.split(',')[0], 'etwa '+sb.dauer.minuten+' Minuten'], klein:T.geraet}),
-    ort:()=>kurz ? {kopf:'Eure Straße wird zur Schatzkarte', bild:kurz.karte, text:'Adresse eintippen, der Planer legt die Route', chips:['etwa '+a.planenMin+' Min. planen']} : ({kopf:'Zuerst der Ort', karten:[{name:'Draußen', kurz:'Die App legt eine Route durch eure Straße.'}, {name:'Drinnen', kurz:'Ihr spielt in euren Räumen.'}],
+    ort:()=>({kopf:'Zuerst der Ort', karten:[{name:'Draußen', kurz:'Die App legt eine Route durch eure Straße.'}, {name:'Drinnen', kurz:'Ihr spielt in euren Räumen.'}],
       text:'So plant ihr', chips:['etwa '+a.planenMin+' Min. planen']}),
     material:()=>({kopf:'Dann das Material', gruppen:[{name:'Mit Tablet', wege}], text:'Nur Material, ohne Versand.', klein:kosten+' Für '+kinder+' Kinder.'}),
-    papier:()=>eintrag.papier && kurz ? {kopf:'Von Station zu Station', bild:kurz.wege, text:'Ausdrucken, vorlesen, losgehen', klein:'An jeder Station die nächste Wegkarte', chips:['Material 0 €'].concat(a.papier ? [a.papier.vorbereiten[0]+' Min. vorbereiten', a.ablaufenMin+' Min. ablaufen und verstecken'] : [])} : eintrag.papier ? {kopf:'Ohne Tablet', gruppen:[{name:'Ohne Tablet', wege:[{id:'papier', name:'Auf Papier', kurz:T.papierGleich||'Alles ausdrucken, ohne Tablet spielen.', preis:'0 €', zeit:zeit.papier ? minTxt(zeit.papier) : '', dazu:'Drucker von zu Hause'}]}],
+    papier:()=>eintrag.papier ? {kopf:'Ohne Tablet', gruppen:[{name:'Ohne Tablet', wege:[{id:'papier', name:'Auf Papier', kurz:T.papierGleich||'Alles ausdrucken, ohne Tablet spielen.', preis:'0 €', zeit:zeit.papier ? minTxt(zeit.papier) : '', dazu:'Drucker von zu Hause'}]}],
       text:'Blätter ausdrucken und selbst vorlesen', klein:T.papierOhne||''} : null,
     vorher:()=>({kopf:'Vorher', spalten, summe:'Vorbereiten insgesamt', text:'Kleine Schritte über zwei Wochen', jeWeg:wege.map(w=>({name:w.name, zeit:w.zeit})).concat(eintrag.papier && zeit.papier ? [{name:'Auf Papier', zeit:minTxt(zeit.papier)}] : []),
       klein:'Minuten für '+kinder+' Kinder. Basteln nur bei „Alles selbst machen“.'}),
@@ -71,5 +92,13 @@ function daten3(thema, fassung){
   return {thema, fassung, titel:eintrag.titel, held:eintrag.held, figur:buch.figur, stimme:buch.stimme, bilder:buch.bilder, schmuck:tour.schmuck, steckbrief:sb.zeilen, aufwand:a, kosten:k, tafeln};
 }
 
-module.exports={daten3, buch3, ART3};
-if(require.main===module) console.log(JSON.stringify(daten3(process.argv[2]||'einhorn', process.argv[3]||'a'), null, 1));
+// Zeiten für Bühne und Ton: jede Phrase beginnt auf ihrem Schlag („anker“ = erste laute Silbe, sitzt 20 ms nach dem Schlag). Musik: 128 Schläge je Minute.
+function zeiten4(thema){
+  const B=buch4(thema), M=B.musik, s=60/128/M.schneller, r=(x,n)=>+x.toFixed(n);
+  const phrasen=B.phrasen.map(x=>{ const ab=Math.max(0, x.von-0.012), start=x.schlag*s, ein=Math.max(0, start-(x.anker+x.von-ab)/x.tempo+0.02), z=q=>r(ein+(q-ab)/x.tempo, 3);
+    return {k:x.k, tafel:x.tafel, text:x.text, start:r(start,4), laenge:r(x.halbe*s/2,4), ein:r(ein,4), worte:x.worte.map(w=>[w[0], z(w[1]), z(w[2])])}; });
+  return {thema, schlag:s, schluss:r(M.schlaege*s,4), gesamt:r(M.schlaege*s+1.35,3), phrasen};
+}
+
+module.exports={daten4, buch4, zeiten4, daten3, buch3, ART3};
+if(require.main===module) console.log(JSON.stringify(process.argv[3]==='b' ? daten3(process.argv[2], 'b') : daten4(process.argv[2]||'einhorn'), null, 1));

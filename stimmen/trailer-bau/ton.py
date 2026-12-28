@@ -1,0 +1,201 @@
+# Ton der Trailer (UNICORN-507): Stimme auf den Takt schneiden, Musik und Geräusche dazu, prüfen. Braucht numpy und ffmpeg, kostet nichts.
+# Gerufen von stimmen/trailer.cjs. Einzeln, im Repo-Wurzelordner:
+#   python3 stimmen/trailer-bau/ton.py plan <thema>              Phrasen einer neuen Aufnahme auf den Takt legen, schreibt ins Drehbuch
+#   python3 stimmen/trailer-bau/ton.py stimme <thema> <ordner>   stimme.npy nach zeit.json (zeiten4 in stimmen/trailer-daten.cjs), dazu „huelle“ für den Mund
+#   python3 stimmen/trailer-bau/ton.py mix <thema> <ordner>      ton.wav aus stimme.npy, Musik und marken.json (Geräusche der Bühne)
+#   python3 stimmen/trailer-bau/ton.py pruefen <video.mp4>       Einstellungen, Stillstand, Blitze, Lautheit als JSON
+# Geräusche: zwölf aufgenommene liegen in stimmen/trailer/fassung4/geraeusche, der Rest wird gerechnet (wie stimmen/toene.py).
+import json, math, os, subprocess, sys
+import numpy as np
+
+SR = 48000
+WURZEL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+W = lambda p: os.path.join(WURZEL, p)
+LAUTHEIT = -14.5                      # LUFS, für alle Trailer gleich
+rng = np.random.default_rng(5)        # fester „Zufall“: gleicher Bau, gleicher Ton
+
+
+def drehbuch(t): return json.load(open(W(f'stimmen/trailer/fassung4/{t}.json'), encoding='utf-8'))
+
+
+def lade(f, af='', kan=1):
+    c = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', f] + (['-af', af] if af else []) + ['-ac', str(kan), '-ar', str(SR), '-f', 'f32le', '-']
+    x = np.frombuffer(subprocess.run(c, capture_output=True, check=True).stdout, np.float32).astype(np.float64)
+    return x if kan == 1 else x.reshape(-1, kan)
+
+
+def schlag(B): return 60 / 128 / B['musik']['schneller']      # alle vier Stücke haben 128 Schläge je Minute
+
+
+# ---------- Planen: jede Phrase auf halbe Schläge, Tafeln und „zack!“ auf ganze ----------
+def plan(t, ziel=1.17):
+    B = drehbuch(t); H = schlag(B) / 2; N = 2 * B['musik']['schlaege']; P = B['phrasen']; ton = {q: lade(W(a['datei'])) for q, a in B['aufnahme'].items()}
+    dt = .0025; h = int(dt * SR); hl = {q: 20 * np.log10(np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1) + 1e-12)) for q, x in ton.items()}
+    for x in P:                       # Grenzen aus der Wellenform, „anker“ = erste laute Silbe
+        e = hl[x['quelle']]; top = np.percentile(e, 95); a, b = max(0, int((x['von'] - .03) / dt)), int((x['bis'] + .06) / dt); s = e[a:b] > top - 33
+        if s.any(): a, b = a + int(np.argmax(s)), b - int(np.argmax(s[::-1]))
+        seg = e[a:b]; x['von'], x['bis'], x['anker'] = round(a * dt, 3), round(b * dt, 3), round(min(.16, int(np.argmax(seg > seg.max() - 11)) * dt), 3)
+    Z = [{0: (0, None)}]
+    for i, x in enumerate(P):
+        neu = {}; d = x['bis'] - x['von']
+        for p, (c, _) in Z[-1].items():
+            if p % 2 and (i == 0 or P[i - 1]['tafel'] != x['tafel'] or x['k'] == 'zack'): continue
+            for k in range(1, 19):
+                f = max(1.0, d / (k * H)); leer = k * H - d / f; q = p + k
+                if f > 1.36 or q > N: continue
+                w = c + d * math.log(f / ziel) ** 2 * 10 + max(0, leer - .05) * 3.2
+                if q not in neu or w < neu[q][0]: neu[q] = (w, (p, k, f))
+        Z.append(neu)
+    if N not in Z[-1]: raise SystemExit(f'{t}: Die Sätze passen nicht in {B["musik"]["schlaege"]} Schläge, Text kürzen')
+    p = N
+    for i in range(len(P), 0, -1):
+        p, k, f = Z[i][p][1]; P[i - 1].update(schlag=p / 2, halbe=k, tempo=round(f, 3))
+    return B
+
+
+# ---------- Stimme ----------
+def stimme(t, ordner):
+    B = drehbuch(t); zeit = os.path.join(ordner, 'zeit.json'); Z = json.load(open(zeit, encoding='utf-8')); y = np.zeros(int(Z['gesamt'] * SR) + SR)
+    for x, p in zip(B['phrasen'], Z['phrasen'], strict=True):
+        f = x['tempo']; a0 = max(0, x['von'] - .012)
+        s = lade_schnitt(W(B['aufnahme'][x['quelle']]['datei']), a0, x['bis'] - a0 + .03, f)
+        n = 480; e = np.sqrt((s[:len(s) // n * n].reshape(-1, n) ** 2).mean(1) + 1e-12); laut = np.sqrt((e[e > e.max() * .12] ** 2).mean())
+        g = 10 ** (-17.5 / 20) / laut * {'pfff': .62, 'ruf': 1.12, 'ist': 1.12, 'ende': 1.12, 'zack': 1.12}.get(x['k'], 1)
+        i = int(p['ein'] * SR); y[i:i + len(s)] += s * g
+    e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, 'same') + 1e-9); z = 10 ** (-17.5 / 20); y *= np.convolve(np.where(e > z, (z / e) ** .45, 1), np.ones(480) / 480, 'same')   # sanft verdichten
+    y *= min(1, .89 / np.abs(y).max()); np.save(os.path.join(ordner, 'stimme.npy'), y.astype(np.float32))
+    h = SR // 60; m = len(y) // h; v = np.sqrt((y[:m * h].reshape(m, h) ** 2).mean(1)); v = np.clip(v / np.percentile(v[v > .01], 92), 0, 1)   # Mund der Figur, 60 Werte je Sekunde
+    Z['huelle'] = [round(float(q), 2) for q in v]; json.dump(Z, open(zeit, 'w', encoding='utf-8'), ensure_ascii=False)
+
+
+def lade_schnitt(f, a, dauer, tempo):
+    v = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-ss', f'{a:.4f}', '-t', f'{dauer:.4f}', '-i', f, '-af', f'aresample={SR},highpass=f=85,rubberband=tempo={tempo:.4f}:formant=preserved:transients=mixed:pitchq=quality,adeclick', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-']
+    x = np.frombuffer(subprocess.run(v, capture_output=True, check=True).stdout, np.float32).astype(np.float64)
+    n, m = int(.006 * SR), int(.03 * SR); x[:n] *= np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m) ** 2; return x
+
+
+# ---------- Geräusche ----------
+T = lambda d: np.arange(int(d * SR)) / SR
+rausch = lambda d: rng.standard_normal(int(d * SR))
+norm = lambda x, p: x * (p / (np.abs(x).max() + 1e-9))
+
+
+def rand(n, ein=.002, aus=.02):
+    h = np.ones(n); a, b = min(n, max(1, int(ein * SR))), min(n, max(1, int(aus * SR))); h[:a] *= np.linspace(0, 1, a); h[-b:] *= np.linspace(1, 0, b); return h
+
+
+def band(x, lo, hi):
+    f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(np.fft.rfft(x) * np.sqrt(1 / (1 + (max(lo, 1) / np.maximum(f, 1)) ** 6) / (1 + (f / hi) ** 6)), len(x))
+
+
+def lauf(f): return np.sin(2 * np.pi * np.cumsum(f) / SR)       # Ton mit wandernder Höhe
+
+
+def glocke(f, d=.9, h=1): t = T(d); return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / tau) for m, a, tau in ((1, 1, .38 * h), (2.76, .42, .16 * h), (5.4, .2, .07 * h), (8.9, .08, .035))) * rand(len(t), .001, .05)
+def zupf(f, d=.5): t = T(d); return sum(np.sin(2 * np.pi * f * n * t) / n ** 1.3 * np.exp(-t * (4 + 2.6 * n)) for n in range(1, 9)) * rand(len(t), .001, .05)
+def holz(f, d=.2): t = T(d); return (np.sin(2 * np.pi * f * t) * np.exp(-t / .035) + .5 * np.sin(2 * np.pi * f * 2.71 * t) * np.exp(-t / .014)) * rand(len(t), .0008, .04)
+
+
+INSTRUMENT = {'einhorn': glocke, 'piraten': zupf, 'dino': holz, 'ritter': zupf}
+AUFGENOMMEN = {'jubel': (.36, 0, None), 'muenzen': (.3, .32, 1.2), 'truhe': (.32, 0, .42), 'knack': (.62, .3, .62), 'pieps': (.34, .45, .86), 'feuer': (.5, .05, None), 'papier': (.24, .08, .7), 'rennen': (.26, .16, None), 'schere': (.34, .42, .72), 'pfff': (.36, 0, None)}
+_datei = {}
+
+
+def datei(n, a=0, b=None):
+    if n not in _datei: _datei[n] = lade(W(f'stimmen/trailer/fassung4/geraeusche/{n}.mp3'))
+    x = _datei[n][int(a * SR):(int(b * SR) if b else None)].copy(); return x * rand(len(x), .003, .04)
+
+
+def auf(y, x, wann=0.): a = int(wann * SR); y[a:a + len(x)] += x[:len(y) - a]; return y
+
+
+def klang(m, inst, grund, moll):
+    s, n = m['s'], m.get('ton', 0); ST = [0, 3, 5, 7, 10, 12, 15, 17] if moll else [0, 2, 4, 7, 9, 12, 14, 16]   # fünf Töne je Tonart, die zu jedem Akkord passen
+    hz = lambda i, o=2: grund * 2 ** (o + ST[min(i, 7)] / 12); leer = lambda d: np.zeros(int(d * SR))
+    if s in AUFGENOMMEN: l, a, b = AUFGENOMMEN[s]; return norm(datei(s, a, b), l)
+    if s == 'schlag': t = T(.5); x = lauf(46 + 110 * np.exp(-t * 26)) * np.exp(-t * 8.5) + band(rausch(.5), 900, 7000) * np.exp(-t * 42) * .24 + band(rausch(.5), 120, 900) * np.exp(-t * 16) * .22; return norm(x * rand(len(x), .0008, .06), .62)
+    if s == 'wusch': t = T(.42); u = t / .42; r = rausch(.42); x = sum(band(r, lo, hi) * np.exp(-((u - c) / .17) ** 2) for lo, hi, c in ((300, 900, .25), (700, 2200, .45), (1800, 6000, .62))); return norm(x * rand(len(x), .02, .08), .2)
+    if s == 'weg': t = T(.62); f = 1180 * np.exp(-t * 2.9) * (1 + .035 * np.sin(2 * np.pi * 9 * t)); x = lauf(f) * .7 + lauf(2 * f) * .16; w = band(rausch(.62), 900, 6000) * np.exp(-((t - .1) / .1) ** 2) * .5; return norm((x * np.exp(-t * 2.2) + w) * rand(len(x), .004, .12), .3)
+    if s == 'plopp': t = T(.13); x = lauf((340 + 620 * (t / .13) ** .6) * (1 + .12 * n)) * np.exp(-t * 26); return norm(x * rand(len(x), .002, .03), .34)
+    if s == 'trommel':
+        d = m['dauer']; x = leer(d); z = 0.
+        while z < d - .02: q = T(.07); auf(x, (band(rausch(.07), 180, 5200) * np.exp(-q * 46) * .7 + np.sin(2 * np.pi * 170 * q) * np.exp(-q * 50)) * (.25 + .75 * (z / d) ** 1.4), z); z += .0372
+        return norm(x * rand(len(x), .01, .02), .26)
+    if s == 'funkeln':
+        y = auf(leer(1.5), norm(datei('funkeln'), .13))
+        for i, j in enumerate((0, 2, 3, 5)): auf(y, glocke(hz(j, 3), .8) * .075, i * .055)
+        return y
+    if s == 'pling': y = leer(1.2); [auf(y, glocke(hz(j), 1.0) * .1) for j in (0, 2, 3)]; return y
+    if s == 'karte7': t = T(.09); return auf(auf(leer(.5), norm(band(rausch(.09), 1500, 8000) * np.exp(-t * 55), .16)), norm(inst(hz(n), .5), .17))
+    if s == 'ton': return norm(inst(hz(n), .6), .24)
+    if s == 'stempel': t = T(.22); return norm(lauf(70 + 150 * np.exp(-t * 60)) * np.exp(-t * 24) + band(rausch(.22), 400, 3500) * np.exp(-t * 60) * .6, .5)
+    if s == 'platsch': t = T(.3); x = lauf((420 + 90 * n) * (1 + 5 * t)) * np.exp(-t * 16) * .8 + band(rausch(.3), 500, 4200) * np.exp(-t * 26) * .45; return auf(auf(leer(.6), norm(x, .22)), norm(inst(hz(n), .6), .12))
+    if s == 'an': y = leer(.7); [auf(y, glocke(hz(j), .55) * .16, i * .07) for i, j in enumerate((0, 3, 5))]; return y
+    if s == 'taste': z = (.19, .345, .487, .735, .89)[n % 5]; return norm(datei('tippen', z - .012, z + .06), .2)
+    if s == 'anlauf': d = m['dauer']; t = T(d); u = t / d; x = band(rausch(d), 700, 9000) * u ** 2.4 * .6 + lauf(220 * 2 ** (2.2 * u)) * u ** 2 * .4; return norm(x * rand(len(x), .02, .006), .27)
+    if s == 'zauber':
+        d = max(.6, m['dauer'] + .35); y = leer(d + .6); t = T(d)
+        for i in range(16): auf(y, glocke(grund * 2 ** (min(2 + i // 5, 4) + ST[i % 5] / 12), .6) * .055 * (1 - .3 * i / 16), i / 16 * d)
+        return auf(y, norm(band(rausch(d), 3500, 12000) * np.sin(np.pi * t / d) ** 2, .07))
+    if s == 'drucker': t = T(.52); x = np.sign(np.sin(2 * np.pi * 92 * t)) * .12 + np.sin(2 * np.pi * 184 * t) * .1 + band(rausch(.52), 1200, 6500) * (np.sin(2 * np.pi * 13.5 * t) > -.1) * .25; return norm(band(x, 90, 7000) * rand(len(x), .01, .05), .2)
+    if s == 'rascheln': t = T(.4); return norm(band(rausch(.4), 1600, 8500) * np.sin(2 * np.pi * 11 * t) ** 2 * np.exp(-t * 5) * rand(len(t)), .2)
+    if s == 'kasse':
+        y = auf(leer(1.4), norm(band(rausch(.05), 1200, 7000) * np.exp(-T(.05) * 70), .22)); [auf(y, norm(glocke(f * 1.05, 1.1, 1.3), .17), a) for a, f in ((.06, 2093), (.13, 2637))]; return auf(y, norm(datei('muenzen', .34, 1.0), .14), .1)
+    if s == 'klick': t = T(.05); return norm((np.sin(2 * np.pi * 1900 * t) * .5 + band(rausch(.05), 2000, 9000)) * np.exp(-t * 120), .26)
+    if s == 'reissen': t = T(.4); kr = (rng.random(len(t)) < .012) * rng.standard_normal(len(t)) * 9; return norm(band(rausch(.4) * .6 + kr, 1300, 9500) * (.35 + .65 * np.abs(np.sin(2 * np.pi * (7 + 40 * t) * t))) * np.exp(-t * 3) * rand(len(t), .003, .08), .3)
+    if s == 'stampf': t = T(.6); return norm((lauf(38 + 60 * np.exp(-t * 20)) * np.exp(-t * 7) + band(rausch(.6), 50, 320) * np.exp(-t * 13) * .5) * rand(len(t), .001, .1), .66)
+    raise SystemExit('Geräusch fehlt: ' + s)
+
+
+# ---------- Mischen ----------
+def mix(t, ordner):
+    B = drehbuch(t); MU = B['musik']; O = lambda n: os.path.join(ordner, n); Z = json.load(open(O('zeit.json'))); M = json.load(open(O('marken.json'))); ph = {p['k']: p for p in Z['phrasen']}; A = lambda k: ph[k]['start']; G = Z['gesamt']; N = int(G * SR)
+    v = np.load(O('stimme.npy')).astype(float)[:N]; v = np.pad(v, (0, N - len(v))); db = lambda x: 10 ** (x / 20); kurve = lambda *P: np.interp(np.arange(N) / SR, [p[0] for p in P], [p[1] for p in P])
+    # Musik etwas schneller (Tonhöhe steigt mit), dazu eine dumpfe Fassung für die Momente, in denen etwas fehlt
+    basis = f"atrim=start={MU['versatz']},asetpts=PTS-STARTPTS,asetrate={int(48000 * MU['schneller'])},aresample={SR}"; fuell = lambda x: np.pad(x, ((0, max(0, N - len(x))), (0, 0)))[:N]
+    mu = fuell(lade(W(MU['datei']), 'aresample=48000,' + basis, 2)); du = fuell(lade(W(MU['datei']), 'aresample=48000,' + basis + ',lowpass=f=420,lowpass=f=420', 2)); g = db(-19.8) / np.sqrt((mu[:20 * SR] ** 2).mean()); mu *= g; du *= g * 1.25
+    wg = next(w[1] for w in ph['weg']['worte'] if w[0].lower().startswith(B['buehne']['weg']['wort'])); ab = A('weg') if 'pfff' in ph else wg
+    d = kurve((0, 0), (ab - .02, 0), (ab + .04, 1), (A('bande') - .03, 1), (A('bande') + .02, 0), (A('schatz') - .01, 0), (A('schatz') + .05, .85), (A('ist') - .02, .85), (A('ist') + .015, 0), (G, 0))[:, None]; m = mu * (1 - d) + du * d
+    if 'pfff' in ph: a, b = A('pfff'), A('weg'); m *= kurve((0, 1), (a - .01, 1), (a + .03, 0), (b - .02, 0), (b + .03, 1), (G, 1))[:, None]     # Dodos Feuer geht aus: Musik weg
+    z = A('zack'); m *= kurve((0, 1), (z - .44, 1), (z - .3, .42), (z - .02, .3), (z, 1.12), (Z['schluss'], 1.12), (G, 1))[:, None]
+    # Musik und Geräusche weichen der Stimme
+    e = np.clip(np.sqrt(np.convolve(v ** 2, np.ones(1200) / 1200, 'same')) / db(-20), 0, 1); h = 48; ein, aus = 1 - np.exp(-h / (.02 * SR)), 1 - np.exp(-h / (.17 * SR)); y = 0.; gl = []
+    for q in e[:N // h * h].reshape(-1, h).max(1): y += (q - y) * (ein if q > y else aus); gl.append(y)
+    weich = np.interp(np.arange(N), np.arange(len(gl)) * h, gl); m *= db(-10.5 * weich)[:, None]
+    grund = 261.63 * 2 ** (MU['grundton'] / 12) * MU['schneller'] / 2; grund /= 2 if grund > 200 else 1; s = np.zeros((N + 3 * SR, 2))
+    for q in M:
+        x = klang(q, INSTRUMENT.get(t, glocke), grund, MU['moll']) * q['l']; i = max(0, int(q['t'] * SR)); p = q.get('p', 0); k = min(len(x), len(s) - i)
+        s[i:i + k, 0] += x[:k] * np.cos((p + 1) * np.pi / 4) * 1.414; s[i:i + k, 1] += x[:k] * np.sin((p + 1) * np.pi / 4) * 1.414
+    x = v[:, None] + m + s[:N] * db(-4 * weich)[:, None] * .82; n = int(.16 * SR); x[-n:] *= np.linspace(1, 0, n)[:, None]; k = int(.03 * SR); x[:k] *= np.linspace(0, 1, k)[:, None] ** .7   # kurz einblenden: Ein voller Schlag im ersten AAC-Block übersteuert
+    roh = O('mix.f32'); x.astype(np.float32).tofile(roh)
+    kette = lambda g: f'volume={g:.2f}dB,aresample=192000,alimiter=limit=0.7:attack=3:release=60:level=false,aresample={SR}'; roh_ein = ['-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', roh]
+    g = LAUTHEIT - lufs(roh_ein)[0]; g += LAUTHEIT - lufs(roh_ein, kette(g))[0]
+    subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y'] + roh_ein + ['-af', kette(g), '-c:a', 'pcm_s16le', O('ton.wav')], check=True); os.remove(roh)
+
+
+def lufs(ein, kette=''):
+    o = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner'] + ein + ['-af', (kette + ',' if kette else '') + 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    j = json.loads(o[o.rindex('{'):o.rindex('}') + 1]); return float(j['input_i']), float(j['input_tp'])
+
+
+# ---------- Prüfen: Schnitte, Stillstand, Blitze (WCAG 2.3.1: höchstens 3 je Sekunde), Lautheit ----------
+def pruefen(f):
+    B, H, fps = 90, 160, 30; r = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', f, '-vf', f'fps={fps},scale={B}:{H}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(r, np.uint8).reshape(-1, H, B, 3).astype(np.float32); n = len(x); d = np.abs(np.diff(x, axis=0)).mean((1, 2, 3)); ruhig = laengste = 0
+    for q in d: ruhig = ruhig + 1 if q < .35 else 0; laengste = max(laengste, ruhig)
+    L = (x / 255) ** 2.2 @ np.array([.2126, .7152, .0722]); art = []
+    for i in range(1, n):
+        q = L[i] - L[i - 1]; dunkler = np.minimum(L[i], L[i - 1]) < .8; hell, dunk = ((q > .1) & dunkler).mean(), ((q < -.1) & dunkler).mean()
+        if max(hell, dunk) > .25: art.append((i, 1 if hell > dunk else -1))
+    paare = [b for (a, p), (b, q) in zip(art, art[1:]) if p != q]; I, TP = lufs(['-i', f])
+    return dict(sekunden=round(n / fps, 2), laengsterStillstand=round(laengste / fps, 2), blitzeJeSekunde=max([sum(t <= q < t + fps for q in paare) / 2 for t in range(0, n, 3)] or [0]), lufs=round(I, 1), spitzeDb=round(TP, 1))
+
+
+if __name__ == '__main__':
+    was = sys.argv[1] if len(sys.argv) > 1 else ''
+    if was == 'plan':
+        t = sys.argv[2]; B = plan(t); p = W(f'stimmen/trailer/fassung4/{t}.json'); json.dump(B, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); open(p, 'a').write('\n')
+        for x in B['phrasen']: print(f"{x['tafel']:<11}{x['k']:<9}Schlag {x['schlag']:>4}  {x['halbe']:>2} halbe  ×{x['tempo']:.2f}  {x['text']}")
+    elif was in ('stimme', 'mix'): {'stimme': stimme, 'mix': mix}[was](sys.argv[2], sys.argv[3])
+    elif was == 'pruefen': print(json.dumps(pruefen(sys.argv[2])))
+    else: raise SystemExit('Aufruf: ton.py plan|stimme|mix|pruefen …')

@@ -10,6 +10,9 @@ server
 worker
 stimmen/*.mjs
 stimmen/rollen.json
+# Werkstatt der Trailer (Aufnahmen, Musik, Bühne): öffentlich sind nur die fertigen Videos in app/themen (UNICORN-507)
+/stimmen/trailer
+/stimmen/trailer-bau
 node_modules
 # Altes Original vom Geburtstag bleibt nur auf GitHub Pages (Stimmendatei ist größer als 25 MB)
 /original.html

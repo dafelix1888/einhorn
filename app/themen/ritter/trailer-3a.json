@@ -1,84 +1,147 @@
 {
- "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (Fassung 4, UNICORN-507). Nicht von Hand ändern, neu bauen.",
  "thema": "ritter",
  "fassung": "a",
- "sekunden": 42.64,
- "tafelSekunden": [
-  7.9,
-  8.15,
-  7.85,
-  7.77,
-  4.29,
-  6.68
+ "sekunden": 29.03,
+ "kb": 4797,
+ "pruefung": {
+  "sekunden": 29.03,
+  "laengsterStillstand": 0.67,
+  "blitzeJeSekunde": 1,
+  "lufs": -14.6,
+  "spitzeDb": -2.4
+ },
+ "szenen": [
+  {
+   "name": "ruf",
+   "von": 0
+  },
+  {
+   "name": "pfff",
+   "von": 1.116
+  },
+  {
+   "name": "weg",
+   "von": 2.009
+  },
+  {
+   "name": "wer",
+   "von": 3.125
+  },
+  {
+   "name": "bande",
+   "von": 3.795
+  },
+  {
+   "name": "schatz",
+   "von": 4.911
+  },
+  {
+   "name": "sieben",
+   "von": 6.92
+  },
+  {
+   "name": "sammeln",
+   "von": 7.589
+  },
+  {
+   "name": "tablet",
+   "von": 10.268
+  },
+  {
+   "name": "adresse",
+   "von": 14.286
+  },
+  {
+   "name": "karte",
+   "von": 15.179
+  },
+  {
+   "name": "papier",
+   "von": 18.304
+  },
+  {
+   "name": "druck",
+   "von": 20.313
+  },
+  {
+   "name": "versteck",
+   "von": 20.759
+  },
+  {
+   "name": "los",
+   "von": 21.429
+  },
+  {
+   "name": "material",
+   "von": 22.098
+  },
+  {
+   "name": "start",
+   "von": 23.661
+  }
  ],
- "kb": 2430,
  "tafeln": [
   {
    "nr": 1,
    "art": "geschichte",
    "name": "Geschichte",
-   "sagt": "Hallo, ich bin Dodo, der Drache! Ich kann kein Feuer mehr spucken. Es kommt nur noch: Pfff.",
-   "zeiten": [
-    [
-     0.05,
-     7.45
-    ]
+   "sagt": "Achtung, Feuer! Pfff. Mein Feuer ist weg! Wer hilft mir? Eure Geburtstagsbande!",
+   "ruf": [
+    "ACHTUNG,",
+    "FEUER!"
    ],
-   "titel": "Der Drache ohne Feuer",
-   "text": "Dodo kann kein Feuer mehr spucken!"
+   "fehlt": [
+    "Mein Feuer ist",
+    "WEG!"
+   ],
+   "frage": [
+    "Wer hilft",
+    "mir?"
+   ],
+   "antwort": [
+    "Eure",
+    "Geburtstags-",
+    "bande!"
+   ]
   },
   {
    "nr": 2,
    "art": "ziel",
    "name": "Ziel",
-   "sagt": "Der Schatz sind meine Goldtaler! Eure Kinder brauen den Feuer-Trank. Brennt mein Feuer wieder, zeigt es ihnen das Versteck.",
-   "zeiten": [
-    [
-     0.05,
-     7.7,
-     "stimmen/trailer/fassung3/ritter-schatz.mp3"
-    ]
-   ],
+   "sagt": "Der Schatz? Meine Goldtaler! Sieben Stationen, sechs Zutaten, und wusch: Mein Feuer zeigt euch das Versteck!",
+   "frage": "Der Schatz?",
    "kopf": "Das ist der Schatz",
    "text": "Dodos Goldtaler für alle",
    "klein": "Dafür sammeln die Kinder sechs Zutaten",
-   "chips": [
-    "7 Stationen"
-   ]
+   "zahl": 7,
+   "einheit": "Stationen"
   },
   {
    "nr": 3,
    "art": "geraet",
    "name": "So läuft es",
-   "sagt": "Das Tablet wird zum Zauberbuch. Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht.",
-   "zeiten": [
-    [
-     16.4,
-     23.75
-    ]
+   "sagt": "Mit Tablet? Dann spreche ich! Ich erzähle, ich führe, und ihr feiert mit!",
+   "marke": "Mit Tablet",
+   "kopf": "Das Tablet wird zum Zauberbuch",
+   "worte": [
+    "erzählt",
+    "führt",
+    "ihr feiert mit!"
    ],
-   "text": "Das Tablet wird zum Zauberbuch",
    "chips": [
     "4 bis 8 Jahre",
     "etwa 55 Minuten"
-   ],
-   "klein": "Dodo spricht und führt. Lesen müssen die Kinder nicht."
+   ]
   },
   {
    "nr": 4,
    "art": "ort",
    "name": "Wo?",
-   "sagt": "So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen.",
-   "zeiten": [
-    [
-     0.05,
-     7.32,
-     "stimmen/trailer/fassung3/ritter-karten.mp3"
-    ]
-   ],
+   "sagt": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!",
+   "text": "Adresse eintippen …",
+   "ausruf": "Zack!",
    "kopf": "Eure Straße wird zur Schatzkarte",
-   "bild": "../ritter/muster-karte.webp",
-   "text": "Adresse eintippen, der Planer legt die Route",
    "chips": [
     "etwa 3 Min. planen"
    ]
@@ -87,18 +150,16 @@
    "nr": 5,
    "art": "papier",
    "name": "Ohne Tablet",
-   "sagt": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen.",
-   "zeiten": [
-    [
-     8.06,
-     11.85,
-     "stimmen/trailer/fassung3/ritter-karten.mp3"
-    ]
-   ],
+   "sagt": "Ohne Tablet? Dann lest ihr vor! Ausdrucken, verstecken, losgehen! Material? Null Euro!",
+   "marke": "Ohne Tablet",
    "kopf": "Von Station zu Station",
-   "bild": "../ritter/muster-wegkarten.webp",
-   "text": "Ausdrucken, vorlesen, losgehen",
-   "klein": "An jeder Station die nächste Wegkarte",
+   "text": "Ihr lest vor!",
+   "worte": [
+    "Ausdrucken",
+    "Verstecken",
+    "Losgehen!"
+   ],
+   "frage": "Material?",
    "chips": [
     "Material 0 €",
     "30 Min. vorbereiten",
@@ -109,13 +170,7 @@
    "nr": 6,
    "art": "start",
    "name": "Start",
-   "sagt": "Probiert es aus, vorerst kostenlos und ohne Konto. Auf zur Burg!",
-   "zeiten": [
-    [
-     38.78,
-     43.36
-    ]
-   ],
+   "sagt": "Vorerst kostenlos und ohne Konto, auf schatzweg.de. Auf zur Burg!",
    "preis": "Vorerst kostenlos · ohne Konto ausprobieren",
    "knopf": "Route für eure Straße planen",
    "adresse": "schatzweg.de"

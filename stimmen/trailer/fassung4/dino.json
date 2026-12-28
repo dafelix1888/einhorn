@@ -1,0 +1,72 @@
+{
+ "hinweis": "Drehbuch Trailer dino, Fassung 4 (UNICORN-507, Felix 28.12.2026: „catchier, etwas schneller, mehr salesy … die sind aktuell etwas schläfrig“). Zwei Aufnahmen mit Lisa (eleven_v4, 28.12.2026, je eine Fassung): „haupt“ und „fragen“ (drei Sätze als Frage und Antwort neu, weil sie abfielen). „phrasen“ schneidet daraus: „von“/„bis“ in Sekunden in der Aufnahme, „schlag“ = Beginn im Takt der Musik, „halbe“ = Länge in halben Schlägen, „tempo“ = wie viel schneller. Nicht benutzte Sätze der Aufnahme stehen nur noch in „regie“. Neu planen nach einer neuen Aufnahme: python3 stimmen/trailer-bau/ton.py plan dino. Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs).",
+ "titel": "Das verlorene Dino-Ei",
+ "figur": "Professorin Knochenfeld",
+ "stimme": {"voice_id": "p2Wol3C7j3rHbfOrbL18", "name": "Lisa", "modell": "eleven_v4"},
+ "texte": {
+  "ruf": ["DONNER-", "KNOCHEN!"],
+  "fehlt": ["Mein Dino-Ei ist", "WEG!"],
+  "frage": ["Wer", "findet es?"],
+  "antwort": ["Eure", "Geburtstags-", "bande!"],
+  "ziel": "Ein Dino-Ei, das schlüpft",
+  "weg": "Dafür sammeln die Kinder sieben Farnblätter"
+ },
+ "hauptknopf": "Route für eure Straße planen",
+ "saetze": [
+  {"id": "geschichte", "text": "Donnerknochen! Mein Dino-Ei ist weg! Wer findet es? Eure Geburtstagsbande!"},
+  {"id": "ziel", "text": "Der Schatz? Mein Dino-Ei! Sieben Stationen, sieben Farnblätter, ein warmes Nest, und knack: Es schlüpft!"},
+  {"id": "geraet", "text": "Mit Tablet? Dann spreche ich! Ich erzähle, ich führe, und ihr feiert mit!"},
+  {"id": "ort", "text": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!"},
+  {"id": "papier", "text": "Ohne Tablet? Dann lest ihr vor! Ausdrucken, verstecken, losgehen! Material? Null Euro!"},
+  {"id": "start", "text": "Vorerst kostenlos und ohne Konto, auf schatzweg.de. Auf geht’s, Forscher-Team!"}
+ ],
+ "aufnahme": {
+  "haupt": {"datei": "stimmen/trailer/fassung4/dino.mp3", "regie": "[gasps] Donnerknochen! [alarmed] Mein Dino-Ei ist weg! [curious] Wer findet es? [excited] Eure Geburtstagsbande, direkt vor eurer Haustür! [pause] [proudly] Der Schatz ist mein Dino-Ei! [excited] [fast] Sieben Stationen, sieben Farnblätter, ein warmes Nest, und knack: Es schlüpft! [pause] [warmly] Mit Tablet spreche ich! [fast] Ich erzähle, ich führe, und ihr feiert mit! [pause] [excited] [fast] Adresse eintippen, und zack! In drei Minuten wird eure Straße zur Schatzkarte! [pause] [mischievously] Ohne Tablet lest ihr vor. [fast] Ausdrucken, verstecken, losgehen! [surprised] Material? [happy] Null Euro! [pause] [excited] Vorerst kostenlos und ohne Konto, auf schatzweg.de. [shouting] Auf geht’s, Forscher-Team!"},
+  "fragen": {"datei": "stimmen/trailer/fassung4/dino-fragen.mp3", "regie": "[excited] Der Schatz? [shouting] [joyful] Mein DINO-EI! [pause] [excited] Mit Tablet? [laughing] [excited] Dann spreche ICH! [pause] [excited] Ohne Tablet? [cheering] Dann lest IHR vor!"}
+ },
+ "musik": {"datei": "stimmen/trailer/fassung4/dino-musik.mp3", "schneller": 1.05, "versatz": 0, "schlaege": 64, "grundton": 9, "moll": false},
+ "phrasen": [
+  {"tafel": "geschichte", "k": "ruf", "quelle": "haupt", "von": 0.07, "bis": 1.831, "anker": 0.16, "schlag": 0.0, "halbe": 7, "tempo": 1.127, "text": "Donnerknochen!", "worte": [["Donnerknochen!", 0.72, 1.72]]},
+  {"tafel": "geschichte", "k": "weg", "quelle": "haupt", "von": 1.928, "bis": 3.347, "anker": 0.06, "schlag": 3.5, "halbe": 6, "tempo": 1.06, "text": "Mein Dino-Ei ist weg!", "worte": [["Mein", 1.987, 2.16], ["Dino-Ei", 2.24, 2.8], ["ist", 2.88, 2.96], ["weg!", 3.04, 3.36]]},
+  {"tafel": "geschichte", "k": "wer", "quelle": "haupt", "von": 3.816, "bis": 4.664, "anker": 0.0, "schlag": 6.5, "halbe": 3, "tempo": 1.266, "text": "Wer findet es?", "worte": [["Wer", 3.888, 3.92], ["findet", 4.0, 4.32], ["es?", 4.48, 4.76]]},
+  {"tafel": "geschichte", "k": "bande", "quelle": "haupt", "von": 4.931, "bis": 6.498, "anker": 0.03, "schlag": 8.0, "halbe": 6, "tempo": 1.17, "text": "Eure Geburtstagsbande!", "worte": [["Eure", 4.96, 5.2], ["Geburtstagsbande,", 5.24, 6.4]]},
+  {"tafel": "ziel", "k": "schatz", "quelle": "fragen", "von": 0.102, "bis": 1.18, "anker": 0.015, "schlag": 11.0, "halbe": 4, "tempo": 1.207, "text": "Der Schatz?", "worte": []},
+  {"tafel": "ziel", "k": "ist", "quelle": "fragen", "von": 1.21, "bis": 2.564, "anker": 0.097, "schlag": 13.0, "halbe": 5, "tempo": 1.214, "text": "Mein Dino-Ei!", "worte": []},
+  {"tafel": "ziel", "k": "sieben", "quelle": "haupt", "von": 11.177, "bis": 12.26, "anker": 0.0, "schlag": 15.5, "halbe": 4, "tempo": 1.212, "text": "Sieben Stationen,", "worte": [["Sieben", 11.248, 11.36], ["Stationen,", 11.44, 12.24]]},
+  {"tafel": "ziel", "k": "weg2", "quelle": "haupt", "von": 12.26, "bis": 14.4, "anker": 0.025, "schlag": 17.5, "halbe": 9, "tempo": 1.065, "text": "sieben Farnblätter, ein warmes Nest,", "worte": [["sieben", 12.28, 12.48], ["Farnblätter,", 12.56, 13.28], ["ein", 13.36, 13.44], ["warmes", 13.52, 13.84], ["Nest,", 13.88, 14.32]]},
+  {"tafel": "ziel", "k": "knack", "quelle": "haupt", "von": 14.38, "bis": 15.974, "anker": 0.002, "schlag": 22.0, "halbe": 6, "tempo": 1.19, "text": "und knack: Es schlüpft!", "worte": [["und", 14.44, 14.56], ["knack:", 14.64, 15.16], ["Es", 15.28, 15.44], ["schlüpft!", 15.56, 16.0]]},
+  {"tafel": "geraet", "k": "mit", "quelle": "fragen", "von": 3.16, "bis": 4.061, "anker": 0.007, "schlag": 25.0, "halbe": 3, "tempo": 1.345, "text": "Mit Tablet?", "worte": []},
+  {"tafel": "geraet", "k": "ich", "quelle": "fragen", "von": 4.889, "bis": 6.134, "anker": 0.102, "schlag": 26.5, "halbe": 5, "tempo": 1.115, "text": "Dann spreche ich!", "worte": []},
+  {"tafel": "geraet", "k": "fuehre", "quelle": "haupt", "von": 18.059, "bis": 20.618, "anker": 0.025, "schlag": 29.0, "halbe": 10, "tempo": 1.147, "text": "Ich erzähle, ich führe, und ihr feiert mit!", "worte": [["Ich", 18.08, 18.16], ["erzähle,", 18.24, 18.8], ["ich", 18.88, 18.96], ["führe,", 19.04, 19.52], ["und", 19.6, 19.68], ["ihr", 19.76, 19.92], ["feiert", 20.0, 20.32], ["mit!", 20.44, 20.64]]},
+  {"tafel": "ort", "k": "adresse", "quelle": "haupt", "von": 21.259, "bis": 22.08, "anker": 0.08, "schlag": 34.0, "halbe": 4, "tempo": 1.0, "text": "Adresse eintippen,", "worte": [["Adresse", 21.331, 21.36], ["eintippen,", 21.44, 22.0]]},
+  {"tafel": "ort", "k": "zack", "quelle": "haupt", "von": 22.287, "bis": 22.768, "anker": 0.082, "schlag": 36.0, "halbe": 2, "tempo": 1.078, "text": "zack!", "worte": [["zack!", 22.32, 22.72]]},
+  {"tafel": "ort", "k": "karte", "quelle": "haupt", "von": 22.863, "bis": 25.644, "anker": 0.047, "schlag": 37.0, "halbe": 10, "tempo": 1.246, "text": "In drei Minuten wird eure Straße zur Schatzkarte!", "worte": [["In", 22.88, 22.96], ["drei", 23.12, 23.28], ["Minuten", 23.36, 23.76], ["wird", 23.84, 23.92], ["eure", 24.0, 24.16], ["Straße", 24.24, 24.64], ["zur", 24.72, 24.8], ["Schatzkarte!", 24.88, 25.76]]},
+  {"tafel": "papier", "k": "ohne", "quelle": "fragen", "von": 6.747, "bis": 7.64, "anker": 0.015, "schlag": 42.0, "halbe": 3, "tempo": 1.334, "text": "Ohne Tablet?", "worte": []},
+  {"tafel": "papier", "k": "ihr", "quelle": "fragen", "von": 8.448, "bis": 9.863, "anker": 0.01, "schlag": 43.5, "halbe": 5, "tempo": 1.267, "text": "Dann lest ihr vor!", "worte": []},
+  {"tafel": "papier", "k": "druck", "quelle": "haupt", "von": 28.134, "bis": 28.839, "anker": 0.002, "schlag": 46.0, "halbe": 3, "tempo": 1.054, "text": "Ausdrucken,", "worte": [["Ausdrucken,", 28.16, 28.8]]},
+  {"tafel": "papier", "k": "versteck", "quelle": "haupt", "von": 28.839, "bis": 29.618, "anker": 0.122, "schlag": 47.5, "halbe": 3, "tempo": 1.162, "text": "verstecken,", "worte": [["verstecken,", 28.88, 29.52]]},
+  {"tafel": "papier", "k": "los", "quelle": "haupt", "von": 29.608, "bis": 30.141, "anker": 0.0, "schlag": 49.0, "halbe": 2, "tempo": 1.196, "text": "losgehen!", "worte": [["losgehen!", 29.68, 30.16]]},
+  {"tafel": "papier", "k": "material", "quelle": "haupt", "von": 30.401, "bis": 31.114, "anker": 0.01, "schlag": 50.0, "halbe": 3, "tempo": 1.065, "text": "Material?", "worte": [["Material?", 30.949, 31.12]]},
+  {"tafel": "papier", "k": "null", "quelle": "haupt", "von": 31.369, "bis": 32.239, "anker": 0.0, "schlag": 51.5, "halbe": 3, "tempo": 1.3, "text": "Null Euro!", "worte": [["Null", 31.44, 31.6], ["Euro!", 31.76, 32.24]]},
+  {"tafel": "start", "k": "preis", "quelle": "haupt", "von": 32.561, "bis": 34.798, "anker": 0.09, "schlag": 53.0, "halbe": 9, "tempo": 1.114, "text": "Vorerst kostenlos und ohne Konto,", "worte": [["Vorerst", 32.632, 33.04], ["kostenlos", 33.08, 33.6], ["und", 33.68, 33.84], ["ohne", 33.92, 34.16], ["Konto,", 34.24, 34.72]]},
+  {"tafel": "start", "k": "auf", "quelle": "haupt", "von": 34.778, "bis": 36.42, "anker": 0.01, "schlag": 57.5, "halbe": 7, "tempo": 1.05, "text": "auf schatzweg.de.", "worte": [["auf", 34.84, 34.96], ["schatzweg.de.", 35.0, 36.28]]},
+  {"tafel": "start", "k": "ende", "quelle": "haupt", "von": 36.529, "bis": 38.056, "anker": 0.0, "schlag": 61.0, "halbe": 6, "tempo": 1.14, "text": "Auf geht’s, Forscher-Team!", "worte": [["Auf", 36.6, 36.64], ["geht’s,", 36.72, 37.067], ["Forscher-Team!", 37.093, 38.08]]}
+ ],
+ "buehne": {
+  "vorher": "!",
+  "ruf": [
+   ["Donner", 580, 210],
+   [
+    ["Donner", 0.4],
+    600,
+    230
+   ]
+  ],
+  "weg": {"wort": "weg", "max": 220},
+  "nah": {"h": 1000, "x": 372, "y": 850},
+  "stand": 470,
+  "schluss": {"h": 450, "x": 6, "y": 458},
+  "schatz": "bilder/pieps.webp",
+  "stationen": ["bilder/vitrine.webp", "bilder/schritte.webp", "bilder/riesig.webp", "bilder/fips.webp", "bilder/lava.webp", null, "bilder/ei.webp"]
+ }
+}

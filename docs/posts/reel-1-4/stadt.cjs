@@ -39,4 +39,4 @@ async function anschliessen(c,warte=0){const w=ms=>new Promise(r=>setTimeout(r,m
   if(u.pathname==='/overpass'){await w(warte);return json(r,OSM);}
   if(u.pathname==='/hoehe'){const n=u.searchParams.get('latitude').split(',').length;return json(r,{elevation:Array.from({length:n},(_,i)=>10+(i%5))});}
   return r.abort();});}
-module.exports={anschliessen,kachel};
+module.exports={anschliessen,kachel,N,lat,lng,zelle,parks,wackel,linien,el};   // Einzelteile für die Trailer (stimmen/trailer-bau/aufnahme.cjs)
