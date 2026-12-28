@@ -50,7 +50,7 @@ for(const t of mit.filter(t=>!/trailer-3a\.mp4$/.test(t.trailer))){   // Fassung
   const sb=d.steckbrief, T=d.tafeln, zahl=s=>S.zahlen(s);
   ok(JSON.stringify(zahl(T[2].chips.join(' ')))===JSON.stringify(zahl(sb.fuer).slice(0,2).concat(zahl(sb.dauer).slice(0,1))), id+': Tafel 3 = Alter und Minuten aus dem Steckbrief ('+T[2].chips.join(', ')+')');
   ok(JSON.stringify(zahl(T[1].chips.join(' ')))===JSON.stringify(zahl(sb.dauer).slice(1)), id+': Tafel 2 = Stationen aus dem Steckbrief');
-  ok(JSON.stringify(zahl(T[3].reihen.map(r=>r.zahl).join(' ')))===JSON.stringify(zahl(sb.aufwand)), id+': Tafel 4 = Aufwand aus dem Steckbrief ('+sb.aufwand+')');
+  ok(JSON.stringify(zahl(T[3].reihen.map(r=>r.zahl).join(' ')))===JSON.stringify([d.aufwand.planenMin, ...d.aufwand.vorbereiten, d.aufwand.aufbauenBis]), id+': Tafel 4 = Aufwand über alle Wege, dieselben Daten wie der Steckbrief ('+d.aufwand.planenMin+', '+d.aufwand.vorbereiten.join(' bis ')+', '+d.aufwand.aufbauenBis+' Min.)');
   const preise=T[4].gruppen.flatMap(g=>g.wege).map(w=>w.preis).join(' '), kosten=zahl(sb.kosten);
   // Steckbrief nennt seit UNICORN-439 nur die grobe Spanne (volle 10 €); die fertigen Trailer zeigen noch die Beträge der Daten,
   // die in dieser Spanne liegen müssen. Ein neu gebauter Trailer nennt nur die grobe Spanne (HPM-2 A10).
