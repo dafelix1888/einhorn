@@ -15,3 +15,4 @@ Stand 28.12.2026, gebaut im Chat mit Felix. Ausnahme zu ADR-24 („Keine Cookies
 - **Generalprobe:** `tests/generalprobe/wichtel.cjs` startet mit „Ablehnen“, damit der Banner nicht im Weg steht und Prüfläufe nicht bei Google zählen.
 - **Mit dem echten Container geprüft (28.12.):** vor dem Ja keine Anfrage, danach `gcs=G101` (Werbung aus, Statistik an), Google-Signale aus. Die automatische Erfassung von E-Mail, Telefon und Adresse ist im Google-Tag an, hat im Versuch mit ausgefülltem Formular aber nichts davon gesendet (`ad_user_data` ist abgelehnt). Kommt ein Formular mit E-Mail auf eine öffentliche Seite, das neu prüfen.
 - **Aufsicht:** Hamburg steht als zuständige Behörde im Datenschutz.
+- **Nachtrag:** Datenschutz Abschnitt 2 „Wenn ihr uns schreibt“ (E-Mails an uns), nach Vergleich mit einer anderen Seite aus Hamburg.
