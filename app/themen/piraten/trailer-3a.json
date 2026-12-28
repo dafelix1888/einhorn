@@ -3,10 +3,10 @@
  "thema": "piraten",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 5198,
+ "kb": 5197,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.7,
+  "laengsterStillstand": 0.47,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
   "spitzeDb": -2.9
@@ -34,43 +34,43 @@
   },
   {
    "name": "sieben",
-   "von": 7.143
+   "von": 7.255
   },
   {
    "name": "sammeln",
-   "von": 8.036
+   "von": 8.259
   },
   {
    "name": "tablet",
-   "von": 10.268
+   "von": 10.714
   },
   {
    "name": "adresse",
-   "von": 14.286
-  },
-  {
-   "name": "karte",
    "von": 15.179
   },
   {
+   "name": "karte",
+   "von": 16.071
+  },
+  {
    "name": "papier",
-   "von": 17.857
+   "von": 19.196
   },
   {
    "name": "druck",
-   "von": 19.866
+   "von": 20.982
   },
   {
    "name": "versteck",
-   "von": 20.536
+   "von": 21.429
   },
   {
    "name": "los",
-   "von": 21.205
+   "von": 21.987
   },
   {
    "name": "material",
-   "von": 22.098
+   "von": 22.545
   },
   {
    "name": "start",

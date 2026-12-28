@@ -3,13 +3,13 @@
  "thema": "einhorn",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 4971,
+ "kb": 4956,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.83,
+  "laengsterStillstand": 0.93,
   "blitzeJeSekunde": 1.5,
   "lufs": -14.6,
-  "spitzeDb": -2.3
+  "spitzeDb": -1.6
  },
  "szenen": [
   {
@@ -34,47 +34,47 @@
   },
   {
    "name": "sieben",
-   "von": 6.696
+   "von": 6.808
   },
   {
    "name": "sammeln",
-   "von": 7.589
+   "von": 7.813
   },
   {
    "name": "tablet",
-   "von": 9.375
+   "von": 9.821
   },
   {
    "name": "adresse",
-   "von": 13.393
-  },
-  {
-   "name": "karte",
    "von": 14.286
   },
   {
+   "name": "karte",
+   "von": 15.179
+  },
+  {
    "name": "papier",
-   "von": 17.411
+   "von": 18.304
   },
   {
    "name": "druck",
-   "von": 19.643
+   "von": 20.647
   },
   {
    "name": "versteck",
-   "von": 20.313
+   "von": 21.205
   },
   {
    "name": "los",
-   "von": 20.982
+   "von": 21.763
   },
   {
    "name": "material",
-   "von": 21.875
+   "von": 22.433
   },
   {
    "name": "start",
-   "von": 23.661
+   "von": 24.107
   }
  ],
  "tafeln": [

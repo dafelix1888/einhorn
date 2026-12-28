@@ -27,30 +27,37 @@ def lade(f, af='', kan=1):
 def schlag(B): return 60 / 128 / B['musik']['schneller']      # alle vier Stücke haben 128 Schläge je Minute
 
 
-# ---------- Planen: jede Phrase auf halbe Schläge, Tafeln und „zack!“ auf ganze ----------
-def plan(t, ziel=1.17):
-    B = drehbuch(t); H = schlag(B) / 2; N = 2 * B['musik']['schlaege']; P = B['phrasen']; ton = {q: lade(W(a['datei'])) for q, a in B['aufnahme'].items()}
-    dt = .0025; h = int(dt * SR); hl = {q: 20 * np.log10(np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1) + 1e-12)) for q, x in ton.items()}
-    for x in P:                       # Grenzen aus der Wellenform, „anker“ = erste laute Silbe
-        e = hl[x['quelle']]; top = np.percentile(e, 95); a, b = max(0, int((x['von'] - .03) / dt)), int((x['bis'] + .06) / dt); s = e[a:b] > top - 33
-        if s.any(): a, b = a + int(np.argmax(s)), b - int(np.argmax(s[::-1]))
+# ---------- Planen: Tafeln und „zack!“ auf ganze Schläge, betonte Antworten auf halbe, der Rest auf Viertel ----------
+AUF_HALBE = ('ist', 'ich', 'ihr', 'null', 'bande', 'karte', 'ende')
+
+
+def plan(t, ziel=1.13):
+    B = drehbuch(t); V = schlag(B) / 4; N = 4 * B['musik']['schlaege']; P = B['phrasen']; dt = .0025; h = int(dt * SR)
+    hl = {q: 20 * np.log10(np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1) + 1e-12)) for q, x in ((q, lade(W(a['datei']))) for q, a in B['aufnahme'].items())}
+    for x in P:                       # Stille an den Rändern abschneiden (nur nach innen, die Kanten im Drehbuch sind von Hand geprüft), „anker“ = erste laute Silbe
+        e = hl[x['quelle']]; a, b = round(x['von'] / dt), round(x['bis'] / dt); s = e[a:b] > np.percentile(e, 95) - 38; a, b = a + max(0, int(np.argmax(s)) - 3), b - max(0, int(np.argmax(s[::-1])) - 8)
         seg = e[a:b]; x['von'], x['bis'], x['anker'] = round(a * dt, 3), round(b * dt, 3), round(min(.16, int(np.argmax(seg > seg.max() - 11)) * dt), 3)
     Z = [{0: (0, None)}]
     for i, x in enumerate(P):
-        neu = {}; d = x['bis'] - x['von']
+        neu = {}; d = x['bis'] - x['von']; raster = 4 if i == 0 or P[i - 1]['tafel'] != x['tafel'] or x['k'] == 'zack' else 2 if x['k'] in AUF_HALBE else 1
         for p, (c, _) in Z[-1].items():
-            if p % 2 and (i == 0 or P[i - 1]['tafel'] != x['tafel'] or x['k'] == 'zack'): continue
-            for k in range(1, 19):
-                f = max(1.0, d / (k * H)); leer = k * H - d / f; q = p + k
+            if p % raster: continue
+            for k in range(2, 40):
+                f = max(1.0, d / (k * V)); leer = k * V - d / f; q = p + k
                 if f > 1.36 or q > N: continue
-                w = c + d * math.log(f / ziel) ** 2 * 10 + max(0, leer - .05) * 3.2
+                w = c + d * (math.log(f / ziel) ** 2 * 10 + max(0, f - 1.2) * 3) + max(0, leer - .06) * 3.2      # gleichmäßig sprechen, über ×1,2 wird es teuer, Lücken auch
                 if q not in neu or w < neu[q][0]: neu[q] = (w, (p, k, f))
         Z.append(neu)
     if N not in Z[-1]: raise SystemExit(f'{t}: Die Sätze passen nicht in {B["musik"]["schlaege"]} Schläge, Text kürzen')
     p = N
     for i in range(len(P), 0, -1):
-        p, k, f = Z[i][p][1]; P[i - 1].update(schlag=p / 2, halbe=k, tempo=round(f, 3))
+        p, k, f = Z[i][p][1]; P[i - 1].update(schlag=p / 4, halbe=k / 2, tempo=round(f, 3))
     return B
+
+
+def schreiben(t, B):                  # Drehbuch lesbar: je Phrase, Satz und Aufnahme eine Zeile
+    eine = lambda x: json.dumps(x, ensure_ascii=False); block = lambda k, v: f' "{k}": ' + ('[\n' + ',\n'.join('  ' + eine(q) for q in v) + '\n ]' if isinstance(v, list) else '{\n' + ',\n'.join(f'  "{a}": {eine(q)}' for a, q in v.items()) + '\n }' if k in ('texte', 'aufnahme', 'buehne') else eine(v))
+    open(W(f'stimmen/trailer/fassung4/{t}.json'), 'w', encoding='utf-8').write('{\n' + ',\n'.join(block(k, v) for k, v in B.items()) + '\n}\n')
 
 
 # ---------- Stimme ----------
@@ -60,7 +67,7 @@ def stimme(t, ordner):
         f = x['tempo']; a0 = max(0, x['von'] - .012)
         s = lade_schnitt(W(B['aufnahme'][x['quelle']]['datei']), a0, x['bis'] - a0 + .03, f)
         n = 480; e = np.sqrt((s[:len(s) // n * n].reshape(-1, n) ** 2).mean(1) + 1e-12); laut = np.sqrt((e[e > e.max() * .12] ** 2).mean())
-        g = 10 ** (-17.5 / 20) / laut * {'pfff': .62, 'ruf': 1.12, 'ist': 1.12, 'ende': 1.12, 'zack': 1.12}.get(x['k'], 1)
+        g = 10 ** (-17.5 / 20) / laut * {'pfff': .62, 'ruf': 1.12, 'ist': 1.12, 'ende': 1.12, 'zack': 1.12}.get(x['k'], 1) * x.get('lauter', 1)
         i = int(p['ein'] * SR); y[i:i + len(s)] += s * g
     e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, 'same') + 1e-9); z = 10 ** (-17.5 / 20); y *= np.convolve(np.where(e > z, (z / e) ** .45, 1), np.ones(480) / 480, 'same')   # sanft verdichten
     y *= min(1, .89 / np.abs(y).max()); np.save(os.path.join(ordner, 'stimme.npy'), y.astype(np.float32))
@@ -166,7 +173,7 @@ def mix(t, ordner):
     for q in M:
         x = klang(q, INSTRUMENT.get(t, glocke), grund, MU['moll']) * q['l']; i = max(0, int(q['t'] * SR)); p = q.get('p', 0); k = min(len(x), len(s) - i)
         s[i:i + k, 0] += x[:k] * np.cos((p + 1) * np.pi / 4) * 1.414; s[i:i + k, 1] += x[:k] * np.sin((p + 1) * np.pi / 4) * 1.414
-    x = v[:, None] + m + s[:N] * db(-4 * weich)[:, None] * .82; n = int(.16 * SR); x[-n:] *= np.linspace(1, 0, n)[:, None]; k = int(.03 * SR); x[:k] *= np.linspace(0, 1, k)[:, None] ** .7   # kurz einblenden: Ein voller Schlag im ersten AAC-Block übersteuert
+    x = v[:, None] + m + s[:N] * db(-6.5 * weich)[:, None] * .82; n = int(.16 * SR); x[-n:] *= np.linspace(1, 0, n)[:, None]; k = int(.03 * SR); x[:k] *= np.linspace(0, 1, k)[:, None] ** .7   # kurz einblenden: Ein voller Schlag im ersten AAC-Block übersteuert
     roh = O('mix.f32'); x.astype(np.float32).tofile(roh)
     kette = lambda g: f'volume={g:.2f}dB,aresample=192000,alimiter=limit=0.7:attack=3:release=60:level=false,aresample={SR}'; roh_ein = ['-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', roh]
     g = LAUTHEIT - lufs(roh_ein)[0]; g += LAUTHEIT - lufs(roh_ein, kette(g))[0]
@@ -194,8 +201,8 @@ def pruefen(f):
 if __name__ == '__main__':
     was = sys.argv[1] if len(sys.argv) > 1 else ''
     if was == 'plan':
-        t = sys.argv[2]; B = plan(t); p = W(f'stimmen/trailer/fassung4/{t}.json'); json.dump(B, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); open(p, 'a').write('\n')
-        for x in B['phrasen']: print(f"{x['tafel']:<11}{x['k']:<9}Schlag {x['schlag']:>4}  {x['halbe']:>2} halbe  ×{x['tempo']:.2f}  {x['text']}")
+        t = sys.argv[2]; B = plan(t); schreiben(t, B)
+        for x in B['phrasen']: print(f"{x['tafel']:<11}{x['k']:<9}Schlag {x['schlag']:>5}  {x['halbe']:>4} halbe  ×{x['tempo']:.2f}  {x['text']}")
     elif was in ('stimme', 'mix'): {'stimme': stimme, 'mix': mix}[was](sys.argv[2], sys.argv[3])
     elif was == 'pruefen': print(json.dumps(pruefen(sys.argv[2])))
     else: raise SystemExit('Aufruf: ton.py plan|stimme|mix|pruefen …')

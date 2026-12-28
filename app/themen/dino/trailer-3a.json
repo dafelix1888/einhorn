@@ -3,13 +3,13 @@
  "thema": "dino",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 5023,
+ "kb": 5025,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.43,
+  "laengsterStillstand": 0.6,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
-  "spitzeDb": -2.9
+  "spitzeDb": -3
  },
  "szenen": [
   {
@@ -22,7 +22,7 @@
   },
   {
    "name": "wer",
-   "von": 2.902
+   "von": 2.79
   },
   {
    "name": "bande",
@@ -34,43 +34,43 @@
   },
   {
    "name": "sieben",
-   "von": 6.92
+   "von": 7.031
   },
   {
    "name": "sammeln",
-   "von": 7.813
+   "von": 8.036
   },
   {
    "name": "tablet",
-   "von": 11.161
+   "von": 10.268
   },
   {
    "name": "adresse",
-   "von": 15.179
+   "von": 14.286
   },
   {
    "name": "karte",
-   "von": 16.071
+   "von": 15.179
   },
   {
    "name": "papier",
-   "von": 18.75
+   "von": 18.304
   },
   {
    "name": "druck",
-   "von": 20.536
+   "von": 20.313
   },
   {
    "name": "versteck",
-   "von": 21.205
+   "von": 20.982
   },
   {
    "name": "los",
-   "von": 21.875
+   "von": 21.54
   },
   {
    "name": "material",
-   "von": 22.321
+   "von": 22.098
   },
   {
    "name": "start",
@@ -105,7 +105,7 @@
    "nr": 2,
    "art": "ziel",
    "name": "Ziel",
-   "sagt": "Der Schatz? Mein Dino-Ei! Sieben Stationen, sieben Farnblätter, ein warmes Nest, und knack: Es schlüpft!",
+   "sagt": "Der Schatz? Mein Dino-Ei! Sieben Stationen, sieben Farnblätter, und knack: Es schlüpft!",
    "frage": "Der Schatz?",
    "kopf": "Das ist der Schatz",
    "text": "Ein Dino-Ei, das schlüpft",
