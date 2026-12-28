@@ -86,7 +86,7 @@
       var alle=U.THEMEN.filter(verfuegbar).filter(hatTour), neu=alle.filter(function(x){ return !geschafft(x); }), offen=neu.length ? neu : alle, hier=(location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1];
       var e=offen.filter(function(x){ return x.id===hier; })[0] || offen[0];   // auf der Detailseite das Abenteuer, das gerade offen ist (UNICORN-267)
       return '<h2>Eure nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
-        '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Adresse eintippen, der Planer legt die Route ab eurer Haustür. Dann seht ihr eure Karten, danach kommen Name und Datum.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Route planen</a></div></div>';
+        '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Adresse eintippen, alles ausdrucken, losgehen. Wer mag, macht daraus die ganze Party mit Einladungen, GPS und Tablet.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Route planen</a></div></div>';
     }
     var p=plan(t.id), vb=vorbereitung(t,p), tour=U.TOUR[t.id]||{};
     var variante=(tour.varianten && tour.varianten[p.variante||'a'] || {}).name||'';
@@ -144,7 +144,7 @@
       '<h2 class="sb-titel" tabindex="-1">'+esc2(t.titel)+'</h2><p class="sb-geschichte">'+esc2(t.kurz)+'</p>'+
       '<dl class="sb-zeilen" data-steckbrief>'+['fuer','dauer','aufwand','kosten'].map(function(z){ return '<dt>'+namen[z]+'</dt><dd data-zeile="'+z+'"></dd>'; }).join('')+'</dl>'+
       (figs.length ? '<div class="sb-figuren"><h4>Figuren</h4>'+U.figurReihe(figs)+'</div>' : '')+
-      (U.schnellDa && U.schnellDa(t) ? '<a class="sb-schnell" href="'+esc2(U.schnellZiel(t.id))+'"><b>Schnellstart ohne Tablet</b><span>Route planen, ausdrucken, Tour starten</span></a>' : '')+
+      (U.schnellDa && U.schnellDa(t) ? '<a class="sb-schnell" data-ganze-party href="'+esc2(U.partyWeg(t.id))+'"><b>Ganze Party planen</b><span>Mit Einladungen, GPS und sprechender Figur</span></a>' : '')+
       '<a class="sb-mehr" href="#/abenteuer/'+t.id+'">Mehr zur Geschichte</a><div data-sb-bescheid-hier></div></div>'+
       '<div class="sb-fuss">'+hauptknopf(t)+herz(t)+'</div>';
   }

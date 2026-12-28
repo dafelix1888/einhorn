@@ -84,7 +84,7 @@ const SITZUNG={access_token:'a', refresh_token:'r', ablauf:Date.now()+36e5, emai
   ok(/if\(erstesMal\) mkMelden\('party_gesichert'/.test(lies('konto.js')), 'party_gesichert beim ersten Speichern auf dem Server');
   // Seit UNICORN-453 (MAR-182) steht Bommi nur noch in der Fußzeile: ein Link zu /wichtel/, kein Knopf mehr. Der Hauptknopf zählt als cta_clicked.
   { const st=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-    ok(/<nav aria-label="Adventszeit">[^\n]*href="\/wichtel\/"/.test(st) && /data-ziel="alle" data-hauptknopf/.test(st), 'Startseite: Wichtel nur in der Fußzeile, Hauptknopf mit data-ziel="alle"'); }
+    ok(/<nav aria-label="Adventszeit">[^\n]*href="\/wichtel\/"/.test(st) && /data-ziel="schnellstart_wahl" data-hauptknopf/.test(st) && /data-ziel="party_wahl"/.test(st), 'Startseite: Wichtel nur in der Fußzeile, beide Wege mit eigenem data-ziel (UNICORN-492)'); }
   ok(errs.length===0, 'keine Seitenfehler '+errs.join());
   console.log(f?f+' FEHLER':'ALLES OK'); await b.close(); process.exit(f?1:0);
 })();

@@ -23,7 +23,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
 | Party (Schritte, Material, Gäste) | `app/party.html`, `party.js` (`MIN` je Schritt), `steckbrief.js` |
 | Spiel auf dem Tablet | `app/spiel.html` (`GERAET_FORMEN`; `?test=1` = Station 1 ausprobieren, UNICORN-447), `bewegung.js`, `erzaehler.js`, `ohne-netz.js` |
-| Eure Karten, auf Papier, Drucken | `app/papier.html` (`?teil=route` = eure Route als Karte, `&schnell=1` = Schnellstart), `papier-kern.js`, `druck.html`, `druckschmuck.js`, `zum-drucken.js` |
+| Eure Karten, auf Papier, Drucken | `app/papier.html` (`?teil=route` = eure Route als Karte, `&schnell=1` = Schnellstart), `papier-kern.js`, `druck.html`, `druckschmuck.js`, `zum-drucken.js`, `druck-link.js` (Route als Link vom Handy zum Rechner) |
 | Weitersagen | `app/weitersagen.js` (WhatsApp, E-Mail, Link; Knopf mit `data-weitersagen`, HPM-2 A14, UNICORN-486) |
 | Tour starten ohne Tablet | `app/vorlesen.html` (Station für Station zum Vorlesen, aus `papier.json`, UNICORN-478) |
 | Schatzkarte in A3 | `app/schatzkarte-kern.js`, `schatzkarte-welten.js` (Aussehen je Geschichte), `umgebung.js`, `karte-pdf.js`, `pergament/` (UNICORN-434) |
@@ -46,7 +46,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 - Karten von OpenStreetMap (Overpass, Nominatim), Höhen von Open-Meteo, Vorschläge beim Tippen über Photon (Ersatz: OpenPLZ API, UNICORN-447), alles ohne Schlüssel.
 - Klickwege (UNICORN-25, ADR-26): Zuhause ist die eigene Party, sonst die Landingpage; Zurück geht einen Schritt; „Alle Abenteuer“ ist nie Ziel von Zurück.
 - Vorauswahl „Auf Papier“ (`Party.materialVorwahl`, UNICORN-486, F3): Fahrplan mit 7 Schritten, mit Tablet 9; Stationstexte im Planer aus `planer.papier`.
-- Reihenfolge (UNICORN-478, HPM-2 A2 und A13): Planer → Eure Karten (`Party.nachRoute`) → Party, Material, Einladung … Schnellstart ohne Party: Route planen, Ausdrucken, Tour starten (`Weg.schnell`). Der Schritt `karten` steht in `party.js` (`kartenSchritt`), `basteln` entfällt ohne Bastel-Aufgaben.
+- Reihenfolge (UNICORN-478, HPM-2 A2 und A13): Planer → Eure Karten (`Party.nachRoute`) → Party, Material, Einladung … Schnellstart ohne Party ist der Hauptweg (UNICORN-492): Route planen, Ausdrucken, Tour starten (`Weg.schnell`, `plan.weg='schnell'`). Der Schritt `karten` steht in `party.js` (`kartenSchritt`), `basteln` entfällt ohne Bastel-Aufgaben.
 - Gerät je Schatzsuche: Zauberspiegel (Einhorn), Fernrohr (Piraten), Lupe (Dino), Zauberbuch (Ritter).
 - Merge: Ablauf „Mergen“ mergt nach grünen Tests von selbst; Tests laufen nur am PR, nach jeder Veröffentlichung prüft die Generalprobe live.
 - Preise, Kosten und Richtung entscheidet STRAT, nicht dieses Repo.

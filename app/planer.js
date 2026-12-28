@@ -39,7 +39,7 @@
   function routeMelden(immer){
     var k='sj.gemeldet.route.'+thema, schon=false;
     try{ schon=sessionStorage.getItem(k)==='1'; sessionStorage.setItem(k, '1'); }catch(e){}
-    if((immer || !schon) && window.marketer) window.marketer.track('route_planned', {thema:thema});
+    if((immer || !schon) && window.marketer) window.marketer.track('route_planned', SCHNELL ? {thema:thema, weg:'schnell'} : {thema:thema});
   }
   var PLAN_KEY='sj.plan.'+thema;
   var tour=null, plan=null, party=null, osmCache=null, versuch=0, karte=null, ebenen=null, netzLaedt=false, gewaehlt=0;
@@ -238,6 +238,8 @@
   function speichern(){
     plan.stand=new Date().toISOString(); plan.variante=wahl.variante; plan.kinder=wahl.kinder;
     if(tour.druckkarte && draussen()) plan.mitKarte=1; else delete plan.mitKarte;       // danach zuerst die Karten zeigen (UNICORN-478, Party.nachRoute)
+    if(SCHNELL && !party) plan.weg='schnell'; else if(!ZIEL) delete plan.weg;           // Schnellstart: später dort weitermachen, nicht bei der Party (UNICORN-492)
+    delete plan.gedruckt;
     if(wahl.material && !party) plan.material=wahl.material;                         // die Party übernimmt die Wahl (UNICORN-276)
     try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){}
     if(window.Konto) Konto.merken(thema);           // angemeldet: Route geschützt mitspeichern
@@ -406,7 +408,7 @@
   }
   function waehle(i, hinfahren){
     if(vorOrt && vorOrt.i!==i){ vorOrtStopp(); vorOrtStatus(''); }
-    gewaehlt=i; stationZeigen();
+    gewaehlt=i; document.body.classList.remove('nur-weg'); stationZeigen();
     if(hinfahren && karte && karte._loaded && marker[i]) karte.panInside(marker[i].getLatLng(), kartenRand());
   }
 
@@ -682,6 +684,7 @@
     $('zurueck-eingabe').href=zurueckZiel(); $('zurueck-karte').href=zurueckZiel();
     if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
       $('wegweiser').innerHTML=Weg.pfad('route');
+      if(SCHNELL) document.body.classList.add('nur-weg');   // Schnellstart: erst die Karte mit eurem Weg, die Stationskarte kommt beim Antippen (UNICORN-492)
       if(SCHNELL) $('wegweiser').innerHTML=Weg.schnell(1)+'<p class="feld-hinweis" id="ziel-satz">Adresse eintippen, alles ausdrucken, losgehen. Ohne Tablet, ohne Einkauf.</p>';
     }
     segZeichnen(); verbinden();

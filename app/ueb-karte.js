@@ -20,6 +20,9 @@
     '.produkt small{color:var(--leise);font-size:.8rem}\n'+
     '.fahrplan{border-top:1px solid var(--linie);padding:6px 8px}\n'+
     '.fp-karte.solo .fahrplan{border-top:0}\n'+
+    '.fahrplan.kurz .fp{padding:0 7px 0 4px;gap:6px;font-size:.86rem}.fahrplan.kurz ol{gap:0}\n'+
+    '.fp-party{display:flex;align-items:center;min-height:44px;padding:0 10px;color:var(--akzent);font-size:.9rem;font-weight:700;text-decoration:none}\n'+
+    '.fp-party:hover{text-decoration:underline;text-underline-offset:4px}\n'+
     '.fp-stand{margin:0;padding:4px 10px 0;color:var(--leise);font-size:.8rem;line-height:1.3}\n'+
     '.meine .fp-stand{padding-left:8px}\n'+
     '.meine .fp-stand{display:none}   /* steht schon oben in der Karte („Schritt 3 von 9“) */\n'+
@@ -120,6 +123,13 @@
         .concat(rest.map(function(a){ return {titel:Party.fahrplanName(a, pa), link:'party.html?thema='+t.id+'#'+schrittAnker(a.id), fertig:a.fertig, dran:a===n && !vorbei && !ps.routeDran}; }))
         .concat([{titel:'Abschluss', link:vorbei?'party.html?thema='+t.id+'#nach-der-party':'', fertig:ps.stufe==='geschafft', dran:ps.stufe==='abschluss'}]);
     }
+    // Ohne Party zeigt die Leiste den Schnellstart mit seinen drei Schritten (UNICORN-492). Wer die ganze Party plant (Route ohne „weg“), sieht deren Schritte.
+    if(U.schnellDa && U.schnellDa(t) && (!pl || pl.weg==='schnell')){
+      var ort=pl && pl.variante==='c' ? 'drinnen' : 'draussen', kurz=[{titel:'Route', link:'planer.html?thema='+t.id+'&ziel=karten', fertig:!!pl, dran:!pl},
+        {titel:'Ausdrucken', link:pl ? 'papier.html?thema='+t.id+'&schnell=1&ort='+ort : '', fertig:!!(pl && pl.gedruckt), dran:!!pl && !pl.gedruckt},
+        {titel:'Tour starten', link:pl ? 'vorlesen.html?thema='+t.id+'&ort='+ort : '', dran:!!(pl && pl.gedruckt)}];
+      kurz.schnell=true; return kurz;
+    }
     var nr=pl ? Party.nachRoute(t.id, pl) : null, mk=!!U.TOUR[t.id].druckkarte;
     return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl, dran:!pl}]
       .concat(mk ? [{titel:'Karten', link:pl && pl.variante!=='c' ? 'papier.html?thema='+t.id+'&teil=route' : '', fertig:!!(pl && pl.kartenDa), dran:!!nr && nr.titel==='Karten'}] : [])
@@ -130,10 +140,10 @@
     var l=t ? schritte(t) : []; if(!l.length) return '';   // geschafft: Fahrplan wie ohne Party (UNICORN-347, A7)
     var dr=-1; l.forEach(function(x, i){ if(x.dran && dr<0) dr=i; });
     var wo=dr>=0 ? 'Schritt '+(dr+1)+' von '+l.length : l.every(function(x){ return x.fertig; }) ? 'Alle '+l.length+' Schritte erledigt' : '';   // am Handy sieht man nur zweieinhalb Schritte (HPM-8, A7)
-    return '<nav class="fahrplan" data-welt="'+t.id+'" aria-label="Schritte: '+esc(t.titel)+'">'+(wo?'<p class="fp-stand">'+wo+'</p>':'')+'<ol>'+l.map(function(x, i){
+    return '<nav class="fahrplan'+(l.schnell?' kurz':'')+'" data-welt="'+t.id+'" aria-label="Schritte: '+esc(t.titel)+'">'+(wo?'<p class="fp-stand">'+wo+'</p>':'')+'<ol>'+l.map(function(x, i){
       var kl='fp'+(x.fertig?' fertig':'')+(x.dran?' dran':''), innen='<i>'+(x.fertig?HAKEN:(i+1))+'</i>'+esc(x.titel);
       return '<li>'+(x.link ? '<a class="'+kl+'" href="'+esc(x.link)+'"'+(x.dran?' aria-current="step"':'')+'>'+innen+(x.fertig?'<span class="sr">, erledigt</span>':'')+'</a>'
-        : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>'; }).join('')+'</ol></nav>';
+        : '<span class="'+kl+' spaeter">'+innen+'<span class="sr">, kommt später</span></span>')+'</li>'; }).join('')+'</ol>'+(l.schnell ? '<a class="fp-party" data-ganze-party href="'+esc(U.partyWeg(t.id))+'">Ganze Party planen, mit GPS und Tablet</a>' : '')+'</nav>';
   }
   // Karte mit Fahrplan darunter. Die Saison-Kachel bleibt, wie sie ist (a.saison), und bekommt nur den Rahmen und die Leiste.
   function mitFahrplan(karte, t){ var f=fahrplan(t); return karte && f ? '<div class="fp-karte">'+karte+f+'</div>' : karte; }
@@ -181,7 +191,7 @@
       var ew=entwurf(t);   // Entwurf (UNICORN-432): eigene Zeile, Knopf „Party anlegen“, daneben der Papierkorb
       kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel)+'</span>'+onStand(t)+'</span>';
       var nr=Party.nachRoute(t.id); knopf={text:ew ? nr.text : 'Weiter: '+nr.text, ziel:nr.ziel, weg:!!ew};
-      if(U.schnellDa && U.schnellDa(t)) neben='<a class="wm-neben" href="'+esc(U.schnellZiel(t.id))+'">Oder ohne Tablet: ausdrucken und losgehen</a>';
+      if(U.schnellDa && U.schnellDa(t) && (plan(t.id)||{}).weg!=='schnell') neben='<a class="wm-neben" href="'+esc(U.schnellZiel(t.id))+'">Oder ohne Tablet: ausdrucken und losgehen</a>';
     }
     var haupt='<a class="knopf breit m-weiter" data-welt="'+t.id+'" href="'+esc(knopf.ziel)+'">'+esc(knopf.text)+'</a>';
     return '<section class="wm" data-welt="'+t.id+'" aria-label="'+esc(pa ? partyName(pa) : t.titel)+' weitermachen">'+

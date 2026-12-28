@@ -87,7 +87,9 @@
         if(st.stufe==='abschluss') mitParty.push({ id:id, text:'Party gefeiert · als Nächstes: Danke an die Gäste', adresse:'party.html?thema='+id+'#nach-der-party' });
         else if(st.stufe!=='geschafft') mitParty.push({ id:id, text:pa.datum===heute() ? 'Heute ist Partytag' : 'Party geplant', adresse:'party.html?thema='+id });
       }
-      else if(pl && pl.stationen && pl.stationen.length>1) mitRoute.push(pl.mitKarte && !pl.kartenDa && pl.variante!=='c' ? { id:id, text:'Route geplant · als Nächstes: Karten', adresse:'papier.html?thema='+id+'&teil=route' }   // wie Party.nachRoute (UNICORN-478)
+      else if(pl && pl.stationen && pl.stationen.length>1) mitRoute.push(pl.weg==='schnell' ? (pl.gedruckt ? { id:id, text:'Route geplant · als Nächstes: Tour starten', adresse:'vorlesen.html?thema='+id+'&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen') }   // Schnellstart (UNICORN-492)
+          : { id:id, text:'Route geplant · als Nächstes: Ausdrucken', adresse:'papier.html?thema='+id+'&schnell=1&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen') })
+        : pl.mitKarte && !pl.kartenDa && pl.variante!=='c' ? { id:id, text:'Route geplant · als Nächstes: Karten', adresse:'papier.html?thema='+id+'&teil=route' }   // wie Party.nachRoute (UNICORN-478)
         : { id:id, text:'Route geplant · als Nächstes: Party', adresse:'party.html?thema='+id });
     });
     return mitParty.concat(mitRoute);

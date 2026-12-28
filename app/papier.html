@@ -47,7 +47,7 @@
 /* Schnellstart: „Tour starten“ daneben, nach dem Drucken wird es der Hauptknopf */
 #pp-los{flex:none;white-space:nowrap}#pp-los.knopf{flex:1 1 auto;order:2;min-width:0;padding:12px 14px}#pp-los.knopf~.pp-haupt{flex:none}#pp-los.knopf~.pp-haupt p{display:none}#pp-los.knopf~.pp-haupt .textknopf{white-space:nowrap}
 #pp-pdf-reihe{flex:none}#pp-pdf-reihe .textknopf{white-space:nowrap}
-#pp-pdf-text{margin:0 0 2px;font-size:.82rem;text-align:center}#pp-pdf-text:empty{display:none}
+#pp-pdf-text,#pp-link-text{margin:0 0 2px;font-size:.82rem;text-align:center}#pp-pdf-text:empty,#pp-link-text:empty{display:none}#pp-senden{text-align:center}#pp-senden[hidden]{display:none}
 .pp-karten #pp-einseitig{display:none}
 /* Eure Route (UNICORN-478) */
 .pr-karte{display:block;margin:14px 0 6px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 26px var(--schatten-f,rgba(0,0,0,.35))}.pr-karte svg,.pr-wege svg{display:block;width:100%;height:auto}
@@ -262,6 +262,8 @@
     <div class="pp-leiste" id="pr-leiste"><a class="knopf breit" id="pr-weiter">Weiter: Party anlegen</a></div>
   </section>
   <div id="pp-da" hidden>
+    <!-- Schnellstart, Schritt 2 (UNICORN-492): zuerst eure eigene Karte. Ein Tipp darauf springt zu allen Blättern. -->
+    <a class="pr-karte" id="pp-bild" href="#vorschau" aria-label="Alle Blätter ansehen" hidden></a>
     <!-- Karte oder Wegkarten (UNICORN-438, UNICORN-457): Umschalter gleich unter dem Titel, nur auf den Karten-Seiten -->
     <div id="pp-art-wahl" hidden>
       <div class="pp-wahl pp-reiter" role="group" aria-label="Welche Karte?">
@@ -312,6 +314,8 @@
          Textknopf daneben (HPM-2 C5), damit am Handy möglichst viel vom Blatt zu sehen bleibt. Darüber steht, was das PDF gerade tut. -->
     <div class="pp-leiste" id="pp-leiste">
       <p class="leise" id="pp-pdf-text" role="status"></p>
+      <!-- Schnellstart am Handy (UNICORN-492): Der Drucker hängt oft am Rechner. Der Link trägt die Route mit (druck-link.js). -->
+      <div id="pp-senden" hidden><button type="button" class="textknopf" id="pp-link">Drucker am Rechner? Link schicken</button><p class="leise" id="pp-link-text" role="status"></p></div>
       <div class="pp-leiste-reihe">
         <a class="textknopf" id="pp-los" href="vorlesen.html" hidden>Tour starten</a>
         <span id="pp-pdf-reihe" hidden><button type="button" class="textknopf" id="pp-pdf">Als PDF sichern</button></span>
@@ -339,6 +343,7 @@
 <script src="umgebung.js"></script>
 <script src="karte-pdf.js"></script>
 <script src="papier-kern.js"></script>
+<script src="druck-link.js"></script>
 <script src="recht.js"></script>
 <script>
 (function(){
@@ -350,6 +355,9 @@
   var nurKarte=q.get('teil')==='karte';   // „Schatzkarte in A3“ (UNICORN-434): nur die Karte, mit Wahl der Größe
   var umgebung=null, umgStand='', kartenUrl='';
   var tour=null, papier=null, party=Party.lesen(thema), plan=Party.plan(thema), blaetter=[];
+  // Link vom Handy (UNICORN-492): Die Route steht hinter dem „#“. Eine eigene Route auf diesem Gerät bleibt, wie sie ist, gedruckt wird die aus dem Link.
+  var ausLink=window.DruckLink ? DruckLink.lesen(location.hash, thema) : null;
+  if(ausLink){ if(!plan && !party) try{ localStorage.setItem('sj.plan.'+thema, JSON.stringify(ausLink)); }catch(e){} plan=ausLink; }
   var MERK='sj.papier.'+thema;
   function $(id){ return document.getElementById(id); }
   function gemerkt(){ try{ return JSON.parse(localStorage.getItem(MERK)||'null')||{}; }catch(e){ return {}; } }
@@ -363,7 +371,7 @@
   })();
   if(routeAnsicht) ort='a';
   // Schnellstart (UNICORN-478): alle Blätter, ohne Party. Schritt 2 von 3, danach „Tour starten“ (vorlesen.html).
-  var schnell=!selbst && !nurKarte && !routeAnsicht && !partner && (q.get('schnell')==='1' || !party);
+  var schnell=!selbst && !nurKarte && !routeAnsicht && !partner && (q.get('schnell')==='1' || !party), imSchnellstart=schnell && q.get('schnell')==='1' && !party;
   // In Farbe oder Schwarz-Weiß: In Schwarz-Weiß kommen Bögen und Bildkarten blass aufs Papier, zum Anmalen
   var sw=(function(){ var w=q.get('druck'), g=gemerkt().druck; return w==='sw' ? true : w==='farbe' ? false : g==='sw'; })();
   // Schatzkarte: Größe und Straßennamen, gemerkt wie Ort und Druckart
@@ -467,12 +475,27 @@
   }
   // Schnellstart, Schritt 2 von 3: alles auf einmal drucken, dann „Tour starten“. Die Fragen stehen in einer Zeile mit „ändern“.
   var schnellZu=false, gedruckt=false;
+  function handy(){ return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches) || innerWidth<760; }
+  // Dieselbe Zeichnung wie auf dem Blatt, aber mit eigenen Kennungen: Beim Drucken ist sie weg, das Blatt darf nichts von ihr brauchen.
+  function bildZeigen(route){
+    var b=route ? blaetter.filter(function(x){ return x.teil==='schatzkarte'; })[0] : null, a=$('pp-bild'), s=null;
+    if(b){ var d=document.createElement('div'); d.innerHTML=b.html.replace(/(\sid="|url\(#|href="#)/g, '$1v-'); s=d.querySelector('svg.sk-karte'); }
+    a.hidden=!s; if(s){ s.removeAttribute('class'); s.setAttribute('aria-hidden', 'true'); a.replaceChildren(s); }
+  }
+  function linkSchicken(){
+    var l=DruckLink.adresse(plan, thema, location.href.split('#')[0]), t=$('pp-link-text');
+    function fertig(art, satz){ t.textContent=satz; leisteZeigen(); melde('druck_link_geschickt', {art:art}); }
+    if(navigator.share){ navigator.share({title:(tour.titel||'Schatzsuche')+' zum Ausdrucken', url:l}).then(function(){ fertig('teilen', 'Verschickt. Öffnet den Link am Rechner und druckt dort alles aus.'); }, function(){}); return; }
+    function selbst(){ window.prompt('Link kopieren:', l); }
+    try{ navigator.clipboard.writeText(l).then(function(){ fertig('kopiert', 'Link kopiert. Schickt ihn euch per Mail und öffnet ihn am Rechner. Er enthält eure Route.'); }, selbst); }catch(e){ selbst(); }
+  }
   function schnellZeigen(kn, route){
     var t=encodeURIComponent(thema);
     if(!schnellZu){ schnellZu=true; $('pp-einst').classList.remove('immer'); $('pp-einst').open=false; }
     $('pp-einst-kurz').textContent=(ort==='c' ? 'Drinnen' : 'Draußen')+' · '+(sw ? 'Schwarz-Weiß' : 'in Farbe');
     $('pp-wegweiser').innerHTML=Weg.schnell(2, ['planer.html?thema='+t+'&ziel=karten', '', 'vorlesen.html?thema='+t+'&ort='+(ort==='c' ? 'drinnen' : 'draussen')]);
-    kopfZeigen({name:'Alles ausdrucken', kurz:blaetter.length+' Blätter, mehr braucht ihr nicht: '+(ort==='c' ? '' : kn+', '+(zahl('wege') ? 'Wegkarten, ' : ''))+'Karten zum Vorlesen und alles, was die Kinder finden.'});
+    kopfZeigen({name:'Alles ausdrucken', kurz:blaetter.length+' Blätter '+(ort==='c' ? 'zum Vorlesen und Finden.' : 'mit '+kn+(zahl('wege') ? ' und Wegkarten.' : '.'))});
+    bildZeigen(route); $('pp-senden').hidden=!route || !window.DruckLink || !handy(); $('pp-einseitig').textContent='Bitte einseitig drucken.';
     $('pp-los').hidden=false; $('pp-los').href='vorlesen.html?thema='+t+'&ort='+(ort==='c' ? 'drinnen' : 'draussen');
     $('pp-auch').hidden=!!party || !route; $('pp-party').href='party.html?thema='+t;
     if(gedruckt){ $('pp-los').className='knopf'; $('pp-los').textContent='Weiter: Tour starten'; $('pp-alles').className='textknopf'; $('pp-alles').textContent='Nochmal drucken'; }
@@ -525,15 +548,17 @@
   // Marketer (UNICORN-350, UNICORN-457): Druckseite geöffnet, gedruckt, als PDF gesichert. vorlage = was auf den Blättern ist,
   // wie auf druck.html. Ohne Namen, ohne Adresse.
   function vorlage(){ return routeAnsicht ? 'route' : selbst ? 'selbst' : wegeAn() ? 'wegkarten' : nurKarte ? 'karte' : 'papier'; }
-  function melde(n, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, Object.assign({vorlage:vorlage()}, p||{})); }catch(e){} }
+  function melde(n, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, Object.assign({vorlage:vorlage()}, imSchnellstart ? {weg:'schnell'} : {}, p||{})); }catch(e){} }
   function drucken(teil){ passen(); nur(teil); melde('druck_gedruckt', teil ? {teil:teil} : null); window.print(); }   // vorher noch einmal messen: Die Schrift kann inzwischen fertig geladen sein
   window.addEventListener('afterprint', function(){ nur(null); });
-  function nachDruck(){ if(schnell && !gedruckt){ gedruckt=true; schnellZeigen((papier.karte||{}).name||'Schatzkarte', blaetter.some(function(b){ return b.art==='route'; })); leisteZeigen(); } }
+  function gedrucktMerken(){ var pl=Party.plan(thema); if(pl && pl.weg==='schnell' && !pl.gedruckt) try{ pl.gedruckt=1; localStorage.setItem('sj.plan.'+thema, JSON.stringify(pl)); }catch(e){} }   // Schritt 2 erledigt, Party.nachRoute führt danach zu „Tour starten“
+  function nachDruck(){ if(schnell && !gedruckt){ gedruckt=true; gedrucktMerken(); schnellZeigen((papier.karte||{}).name||'Schatzkarte', blaetter.some(function(b){ return b.art==='route'; })); leisteZeigen(); } }
   window.addEventListener('resize', zoomen);
   document.addEventListener('click', function(e){
     var t=e.target.closest ? e.target.closest('button') : null; if(!t) return;
     if(t.id==='pp-alles'){ drucken(null); nachDruck(); }
     else if(t.id==='pp-pdf') pdfSichern();
+    else if(t.id==='pp-link') linkSchicken();
     else if(t.id==='pp-umg-nochmal'){ umgStand=''; umgebungHolen(); }
     else if(t.id && t.id.indexOf('pp-d-')===0) drucken(t.id.slice(5));
     else if(t.hasAttribute('data-ort') && t.getAttribute('data-ort')!==ort){ ort=t.getAttribute('data-ort'); wahlMerken(); zeichnen(); umgebungHolen(); }

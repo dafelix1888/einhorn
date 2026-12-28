@@ -51,7 +51,7 @@ const MJS=`(function(){ var s=document.currentScript;
   await p.leer(); await p.evaluate(()=>Konto.mkMelden('signup')); ok(!('thema' in (await p.ev('signup'))[0]), 'signup auf der Auswahl: kein geratenes Thema');
   await p.goto(B+'wichtel.html'); await p.waitForTimeout(400);
   if(await p.evaluate(()=>!!(window.Konto&&Konto.mkMelden))){ await p.leer(); await p.evaluate(()=>Konto.mkMelden('signup',{herkunft:'wichtel'})); const w=await p.ev('signup'); ok(w.length===1 && !('thema' in w[0]) && w[0].herkunft==='wichtel', 'Wichtel-Bereich unverändert'); }
-  ok(/track\('route_planned', \{thema:thema\}\)/.test(fs.readFileSync(path.join(__dirname,'../app/planer.js'),'utf8')), 'route_planned nennt das Abenteuer (Planer)');
+  ok(/track\('route_planned', SCHNELL \? \{thema:thema, weg:'schnell'\} : \{thema:thema\}\)/.test(fs.readFileSync(path.join(__dirname,'../app/planer.js'),'utf8')), 'route_planned nennt das Abenteuer, im Schnellstart dazu den Weg (Planer, UNICORN-492)');
   ok(errs.length===0, 'keine Seitenfehler '+errs.join());
   console.log(f?f+' FEHLER':'ALLES OK'); await b.close(); process.exit(f?1:0);
 })();
