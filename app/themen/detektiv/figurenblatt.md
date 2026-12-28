@@ -101,7 +101,7 @@ Aus diesen Bildern gesetzt, ohne Erzeugung:
 - `spur` beim Antippen: das gemalte Bild, darüber die gezeichneten Bell-Striche.
 - Katalog-Bild (`cover.webp`): Ausschnitt aus Vorlage A.
 
-Bleiben gezeichnet: `muetze` (Team-Foto, ohne Grund, das Gesicht bleibt frei), `schloss` (springt nach drei Tipps auf) und die zwei Bilder für „Wo spielt ihr?“ in `spielart/`. „Draußen“ ist schon eigen (UNICORN-338), „Drinnen“ wird ein eigenes gezeichnetes Zimmer mit Keksdose statt des Bilds der Piraten.
+Bleiben gezeichnet: `muetze` (Team-Foto, ohne Grund, das Gesicht bleibt frei), und die zwei Bilder für „Wo spielt ihr?“ in `spielart/`. „Draußen“ ist schon eigen (UNICORN-338), „Drinnen“ wird ein eigenes gezeichnetes Zimmer mit Keksdose statt des Bilds der Piraten.
 
 ## Erzeugung
 
@@ -130,7 +130,7 @@ Bleiben gezeichnet: `muetze` (Team-Foto, ohne Grund, das Gesicht bleibt frei), `
 - **Kosten:** 15 Bilder mit Vorlage zu 609 und 6 ohne zu 406 Punkten, zusammen 11.571. Diesmal wurde der volle Schätzpreis abgebucht, nicht die Hälfte wie bei Dino und Piraten. Damit liegt der Lauf 1.071 Punkte über dem Rahmen. Keine Korrektur.
 - **Vorlagen:** Vorlage A für Kommissarin und Schnuffel, Vorlage B für die Verdächtigen, `abdruck` für `schnecke`, `welle` und `herz` (alle drei gleich groß zugeschnitten).
 - **Freigestellt:** `keks` für die Dose, dazu die Figuren. Weil `tour.json` auf `figuren/kruemel.svg` und `figuren/schnuffel.svg` zeigt, steckt das freigestellte Bild als WebP in diesen SVG-Dateien.
-- **Gezeichnet bleiben:** `muetze`, `schloss` und das rote Kreuz in `keiner`. `drinnen.svg` ist ein eigenes Zimmer mit Keksdose. `cover.webp` ist Vorlage A, verkleinert.
+- **Gezeichnet bleiben:** `muetze` und das rote Kreuz in `keiner`. `schloss` ist seit UNICORN-336 gemalt (`schloss-zu`, `schloss-auf`, darüber `code`), dazu die Abendlandschaft `landschaft.webp` (Gasse mit Laternen und Bäckerei, ohne Schrift). `drinnen.svg` ist ein eigenes Zimmer mit Keksdose. `cover.webp` ist Vorlage A, verkleinert.
 - **Kleine Abweichungen:** Neben Samtpfote liegen ein paar goldene Münzen. Der Faden liegt in zwei Bögen. Im freigestellten Bild der Kommissarin ist das Glas der Lupe durchsichtig.
 
 ## Was es nicht gibt

@@ -37,6 +37,9 @@ ok(wahlPics.length===7 && wahlPics.concat(extraPics).every(p=>new RegExp('\\b'+p
   ok(namen.length>=20 && !fehlt.length, 'Figurenblatt: jedes Bild aus bilder.js steht darin'+(fehlt.length?' (fehlt: '+fehlt.join(', ')+')':''));
   ok(/Krümel am Kragen/.test(blatt) && /Blauer Schlafanzug/.test(blatt) && /Katalog-Bild/.test(blatt), 'Figurenblatt: Krümel am Kragen und blauer Schlafanzug auf jedem Bild der Kommissarin, auch im Katalog-Bild');
 }
+// UNICORN-336: gemalte Abendlandschaft wie bei den anderen vier, Schloss an Station 5 („digital“) gemalt statt gezeichnet
+ok(tour.landschaft && tour.landschaft.bild==='themen/detektiv/landschaft.webp' && /^\d+%$/.test(tour.landschaft.x||'') && fs.existsSync(path.join(R,'app',tour.landschaft.bild)), 'Gemalte Landschaft: Eintrag in tour.json, Datei ist da');
+ok(['schloss-zu','schloss-auf'].every(n=>fs.existsSync(path.join(R,'app/themen/detektiv/bilder/'+n+'.webp')) && bilder.includes("'"+n+"'")) && !/schloss:function[^\n]*<path d="M74 122/.test(bilder), 'Schloss gemalt: zu und offen als Bild, keine gezeichnete Form mehr');
 ok(['draussen','drinnen'].every(n=>fs.existsSync(path.join(R,'app/themen/detektiv/spielart/'+n+'.svg'))), 'Bilder für „Wo spielt ihr?“ sind da');
 ok(!/Schnitzeljagd|\bJagd\b|\bRunde\b|Helfer|iPad|Funkel|Einhorn|Regenbogen|Kringel|Pirat|Fernrohr|Spiegel|Zauberbuch|Knochenfeld|Dodo|Einkaufsliste|Bastelliste|Tablet oder Handy|\bHandy\b/.test(alles), 'Keine alten Wörter, nichts aus anderen Themen');
 ok(!/\b(dem|den|das|ein|einem|einen|mein|meinem|meinen|ihn|ihm) Lupe\b/.test(alles), '„Lupe“ ist weiblich: kein falscher Artikel im Text');
