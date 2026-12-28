@@ -4,7 +4,7 @@
 name = "schatzweg-waechter"
 main = "waechter.js"
 compatibility_date = "2026-10-01"
-workers_dev = false
+workers_dev = true   # für das Kontaktformular (POST /kontakt, kontakt.js, UNICORN-503); Adresse in app/config.json bei "kontaktUrl", alles andere antwortet 404
 
 # Zeiten in UTC. :07 alles prüfen, :12 nur die Seiten noch einmal, wenn um :07 etwas nicht antwortete (PBIM-65).
 [triggers]
@@ -17,7 +17,14 @@ enabled = true
 binding = "WAECHTER"
 id = "d07a5c7b1820404b940b344139a90134"
 
+# Kontaktformular: höchstens 3 Nachrichten je Minute und Anschluss
+[[ratelimits]]
+name = "KONTAKT_BREMSE"
+namespace_id = "5030"
+simple = { limit = 3, period = 60 }
+
 [vars]
+KONTAKT_URSPRUENGE = "https://schatzweg.de"
 # Supabase-Projekt marketer, öffentlicher Schlüssel (kein Secret). Er darf nur public.waechter_stand() lesen (server/waechter.sql).
 SUPABASE_URL = "https://efdjomgubucdnvgtuqmp.supabase.co"
 SUPABASE_KEY = "sb_publishable_yXeOAQx8hXIGUmIcXntY9A_zIDGSMmw"

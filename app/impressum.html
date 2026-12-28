@@ -7,7 +7,7 @@
 <style>
 .seite{max-width:40rem}
 .seite h1{margin:24px 0 16px}.seite h2{font-size:1.15rem;margin:28px 0 8px}
-.seite p,.seite li{color:var(--text-weich,#D9D2E8)}.seite a{color:var(--akzent)}
+.seite p,.seite li{color:var(--text-weich,#D9D2E8)}.seite a:not(.knopf){color:var(--akzent)}
 .fehlt{color:var(--leise);font-style:italic}
 </style></head><body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176, UNICORN-205): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
@@ -21,6 +21,7 @@
 <p class="angabe">{{IMPRESSUM_NAME}}<br>{{IMPRESSUM_ANSCHRIFT}}</p>
 <h2>Kontakt</h2>
 <p class="angabe">E-Mail: <a href="mailto:{{IMPRESSUM_EMAIL}}">{{IMPRESSUM_EMAIL}}</a></p>
+<p><a class="knopf leer" href="kontakt.html">Kontaktformular</a></p>
 <h2>Verantwortlich für den Inhalt</h2>
 <p class="angabe">{{IMPRESSUM_NAME}}, Anschrift wie oben</p>
 <h2>Verbraucherstreitbeilegung</h2>
