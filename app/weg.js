@@ -46,20 +46,21 @@
   // Reine Anzeige, keine Links: Zurück und Zuhause bleiben, wie oben beschrieben.
   var WW_CSS='.wegweiser{margin:0 0 12px;font-size:.8rem;font-weight:700;color:var(--leise,#B3A9C4);line-height:1.3}.wegweiser b{color:var(--text,#F5F2FA)}';
   var wwCss=false;
-  function pfad(aktiv){
+  // papier: Beim Anlegen der Party ist „Auf Papier“ gewählt, dann sind es weniger Schritte (UNICORN-506)
+  function pfad(aktiv, papier){
     if(!wwCss && typeof document!=='undefined'){ wwCss=true; var st=document.createElement('style'); st.textContent=WW_CSS; document.head.appendChild(st); }
-    var fp=(root.Party && root.Party.FAHRPLAN) || ['Route','Party'], nr=Math.max(0, fp.indexOf({party:'Party', karten:'Karten'}[aktiv]||'Route'));   // dieselben Schritte wie im Fahrplan der Übersicht
+    var fp=(root.Party && (papier ? root.Party.FAHRPLAN_PAPIER : root.Party.FAHRPLAN)) || ['Route','Party'], nr=Math.max(0, fp.indexOf({party:'Party', karten:'Karten'}[aktiv]||'Route'));   // dieselben Schritte wie im Fahrplan der Übersicht
     return '<p class="wegweiser">Schritt '+(nr+1)+(fp.length>2?' von '+fp.length:'')+' · <b>'+fp[nr]+'</b></p>';
   }
   // Schnellstart (UNICORN-478): drei Schritte, auf jeder der drei Seiten dieselbe Zeile. Erledigte haben einen Haken, davor liegende sind antippbar.
   var SCHNELL=['Route planen','Ausdrucken','Tour starten'];
   var SS_CSS='.schnell{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:0}.schnell li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:.8rem;font-weight:700;line-height:1.2;color:var(--leise,#B3A9C4)}'+
     '.schnell li::before{content:"";height:5px;border-radius:99px;background:var(--linie,#2F2740)}.schnell .fertig::before,.schnell .dran::before{background:var(--akzent,#A78BFA)}.schnell .dran{color:var(--text,#F5F2FA)}.schnell a{color:inherit;text-decoration:none}'+
-    '.schnell-titel{margin:0 0 8px;font-size:.8rem;font-weight:800;color:var(--akzent,#A78BFA)}';
+    '.schnell-titel{margin:0 0 10px;font-size:.95rem}.schnell-titel span{color:var(--akzent,#A78BFA);font-size:.85em}';
   var ssCss=false;
   function schnell(nr, ziele){
     if(!ssCss && typeof document!=='undefined'){ ssCss=true; var st=document.createElement('style'); st.textContent=SS_CSS; document.head.appendChild(st); }
-    return '<p class="schnell-titel">Schnellstart · Schritt '+nr+' von 3</p><ol class="schnell" aria-label="Schnellstart in drei Schritten">'+SCHNELL.map(function(x, i){
+    return '<p class="schnell-titel weg-marke ohne">Ohne Tablet <span>Schnellstart · Schritt '+nr+' von 3</span></p><ol class="schnell" aria-label="Schnellstart in drei Schritten">'+SCHNELL.map(function(x, i){
       var z=(ziele||[])[i], t=(i+1)+'. '+x; return '<li class="'+(i+1<nr ? 'fertig' : i+1===nr ? 'dran' : '')+'"'+(i+1===nr ? ' aria-current="step"' : '')+'>'+(z && i+1!==nr ? '<a href="'+z+'">'+t+'</a>' : t)+'</li>'; }).join('')+'</ol>';
   }
   // Ein Tipp auf einen erledigten Schritt ist ein Schritt zurück, wenn man genau von dort kam. Sonst würde „Zurück“ danach wieder vorwärts führen (UNICORN-496).

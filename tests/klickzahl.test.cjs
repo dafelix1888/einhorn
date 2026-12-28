@@ -45,7 +45,7 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
   const themen=jl('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar' && t.tour && fs.existsSync(path.join(R,t.id,'index.html'))).map(t=>t.id), zahlen={};
   ok(['einhorn','piraten','dino','ritter'].every(t=>themen.includes(t)), 'Geprüft werden alle Schatzsuchen: '+themen.join(', '));
 
-  // 1. Der ganze Weg: Startseite → Schatzsuche → Route → Party → Tour läuft, ohne Konto. Vorausgewählt ist „Auf Papier“ (UNICORN-486), „Mit Tablet“ kostet einen Tipp mehr.
+  // 1. Der ganze Weg: Startseite → Schatzsuche → Route → Party → Tour läuft, ohne Konto. Vorausgewählt ist „Mit Tablet“ (UNICORN-506), „Auf Papier“ kostet einen Tipp mehr.
   await Promise.all(themen.map(t=>[t,false]).concat([['einhorn',true],['ritter',true]]).map(async([thema,tablet])=>{
     const th=thema;
     const p=await geraet(), T=jl('app/themen/'+th+'/tour.json'); let n=0; const weg=[];
@@ -61,8 +61,8 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
       ok(await p.locator('#pr-karte > svg').waitFor({timeout:15000}).then(()=>true, ()=>false), th+': Nach dem Planer seht ihr zuerst eure Route als Karte');
       await tipp('#pr-weiter','Weiter: Party anlegen'); await p.waitForURL('**/party.html**'); await p.waitForSelector('#name');
       await p.fill('#name','Emma'); await p.fill('#alter','6'); await p.fill('#datum', iso(0)); await p.evaluate(()=>{ const s=document.getElementById('start'); s.value='23:30'; s.dispatchEvent(new Event('input',{bubbles:true})); });
-      ok(await p.getAttribute('[data-womit="papier"]','aria-pressed')==='true', th+': „Auf Papier“ ist vorausgewählt');
-      if(tablet) await tipp('[data-womit="tablet"]','Mit Tablet');
+      ok(await p.getAttribute('[data-womit="tablet"]','aria-pressed')==='true', th+': „Mit Tablet“ ist vorausgewählt (UNICORN-506)');
+      if(!tablet) await tipp('[data-womit="papier"]','Auf Papier');
       await tipp('#weiter','Plan erstellen');
       const start=tablet ? T.spiel && T.spiel.geraet || 'Spiegel' : 'Tour';
       ok((await p.innerText('#heute-start'))===start+' starten' && await p.evaluate(()=>document.getElementById('heute-start').getBoundingClientRect().bottom<innerHeight), th+': Partytag, „'+start+' starten“ steht oben, auch wenn noch etwas offen ist');
@@ -74,7 +74,7 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
       ok(await p.evaluate(()=>__zs.state().phase!=='start' && !document.querySelector('dialog[open]')), th+': Die Tour startet sofort, ohne Anmeldung');
     }catch(e){ if(e) ok(false, th+': Weg bricht ab nach „'+weg[weg.length-1]+'“: '+String(e.message).split('\n')[0]); }
     zahlen[th+(tablet?' mit Tablet':'')]=n; const ev=JSON.parse(await p.evaluate(()=>localStorage.getItem('__ev')||'[]'));
-    ok(n<=HOECHSTENS+(tablet?1:0), th+(tablet?' mit Tablet':'')+': '+n+' Tipps von der Startseite bis zum Start ('+weg.join(' → ')+')');
+    ok(n<=HOECHSTENS+(tablet?0:1), th+(tablet?' mit Tablet':'')+': '+n+' Tipps von der Startseite bis zum Start ('+weg.join(' → ')+')');
     ok(['route_planned','party_teil_fertig:wer','party_teil_fertig:fertig','party_created'].concat(tablet?'activated':'papier_tour_gestartet').every(x=>ev.filter(y=>y===x).length===1), th+': Messpunkte je einmal ('+[...new Set(ev)].join(', ')+')');
     ok(p.fehler.length===0, th+': keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   }));

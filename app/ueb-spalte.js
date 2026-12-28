@@ -40,7 +40,7 @@
     '.sb-zeilen dd{margin:0;color:var(--text);min-height:1.4em}\n'+
     '.sb-figuren h4{margin:4px 0 8px;font-size:1rem}\n'+
     '.sb-figuren .figurreihe{display:flex;flex-wrap:wrap;gap:10px}\n'+
-    '.sb-schnell{display:block;margin:4px 0 6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linie);background:var(--karte);color:var(--text);text-decoration:none}.sb-schnell b{display:block;color:var(--akzent)}.sb-schnell span{color:var(--leise);font-size:.92rem}\n'+
+    '.sb-schnell{display:block;margin:4px 0 6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linie);background:var(--karte);color:var(--text);text-decoration:none}.sb-schnell span{display:block;margin-top:4px;color:var(--leise);font-size:.92rem;line-height:1.4}.sb-schnell u{color:var(--akzent);font-weight:700;text-underline-offset:3px}.sb-ohne{border-color:transparent;padding:4px 0 0;background:none}\n'+
     '.sb-mehr{display:inline-flex;align-items:center;min-height:44px;color:var(--akzent);font-weight:700;text-decoration:none}\n'+
     '.sb-fuss{display:flex;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linie);background:var(--panel)}\n'+
     '.sb-fuss .voll{flex:1;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}\n'+
@@ -137,6 +137,7 @@
   function herz(t){ var an=U.merkliste().indexOf(t.id)>=0; return '<button type="button" class="sb-herz" data-merken="'+t.id+'" aria-pressed="'+an+'" aria-label="'+(an?'Gemerkt':'Merken')+'">'+(U.HERZ||'♥')+'</button>'; }
   function html(t){
     var figs=U.figuren().filter(function(f){ return f.themen.indexOf(t)>=0; }), frei=U.verfuegbar(t);
+    var pl=U.plan(t.id), gewaehlt=!!pl && pl.weg!=='schnell';   // Route der ganzen Party: Der Weg ist gewählt (UNICORN-506)
     var namen={fuer:'Für', dauer:'Dauer', aufwand:'Aufwand', kosten:'Kosten'};
     return '<button type="button" class="sb-zu" data-sb-zu aria-label="Steckbrief schließen">'+X+'</button>'+
       '<div class="sb-inhalt" data-welt="'+t.id+'"><div class="sb-medien" data-sb-medien><img src="'+esc2(t.cover)+'" alt="">'+
@@ -144,7 +145,8 @@
       '<h2 class="sb-titel" tabindex="-1">'+esc2(t.titel)+'</h2><p class="sb-geschichte">'+esc2(t.kurz)+'</p>'+
       '<dl class="sb-zeilen" data-steckbrief>'+['fuer','dauer','aufwand','kosten'].map(function(z){ return '<dt>'+namen[z]+'</dt><dd data-zeile="'+z+'"></dd>'; }).join('')+'</dl>'+
       (figs.length ? '<div class="sb-figuren"><h4>Figuren</h4>'+U.figurReihe(figs)+'</div>' : '')+
-      (U.schnellDa && U.schnellDa(t) ? '<a class="sb-schnell" data-ganze-party href="'+esc2(U.partyWeg(t.id))+'"><b>Ganze Party planen</b><span>Mit Einladungen, GPS und sprechender Figur</span></a>' : '')+
+      (U.schnellDa && U.schnellDa(t) ? (gewaehlt ? '' : '<div class="sb-schnell sb-ohne"><b class="weg-marke ohne">Ohne Tablet, ihr lest vor</b><span>Route planen, ausdrucken, losgehen. Ohne Einkauf, ohne Anmeldung.</span></div>')+
+        '<a class="sb-schnell" data-ganze-party href="'+esc2(U.partyWeg(t.id))+'"><b class="weg-marke mit">Mit Tablet, die Figur spricht</b><span><u>Ganze Party planen</u>, mit Einladungen, Checkliste und GPS.</span></a>' : '')+
       '<a class="sb-mehr" href="#/abenteuer/'+t.id+'">Mehr zur Geschichte</a><div data-sb-bescheid-hier></div></div>'+
       '<div class="sb-fuss">'+hauptknopf(t)+herz(t)+'</div>';
   }

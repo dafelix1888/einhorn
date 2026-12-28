@@ -33,19 +33,21 @@ a{color:inherit}
 .held h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1;margin:8px 0 12px;letter-spacing:-.02em}
 .held .wer{font-weight:700;font-size:1.05rem}
 .held .wer span{font-weight:400;opacity:.85}
-@media (max-width:700px){ .held{flex-direction:column;align-items:flex-start;padding-top:24px} .held img{width:180px;height:180px} }
+@media (max-width:700px){ .held{flex-direction:column;align-items:flex-start;padding-top:24px} .held img{width:132px;height:132px} }
 /* Schnellstart (UNICORN-478): drei Schritte auf der Seite jeder Schatzsuche, gleich unter dem Hauptknopf */
 .schnell-box{display:grid;gap:18px;margin:8px 24px 26px;padding:18px;border-radius:22px;background:var(--karte);border:1.5px solid color-mix(in srgb,var(--farbe) 45%,var(--linie))}
 .schnell-box .sb-bild{border-radius:14px;overflow:hidden;background:#fff}.schnell-box .sb-bild img{display:block;width:100%;height:auto}
-.schnell-box .sb-marke{margin:0 0 2px;font-size:.82rem;font-weight:800;color:var(--akzent)}.schnell-box h2{margin:0 0 12px;font-size:1.4rem}
+.schnell-box .weg-marke{margin:0 0 4px}.schnell-box h2{margin:0 0 12px;font-size:1.4rem}
 .schnell-box ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}.schnell-box li{counter-increment:s;position:relative;padding-left:40px;color:var(--leise);line-height:1.4}
 .schnell-box li b{display:block;color:var(--text)}.schnell-box li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--akzent);color:var(--auf-akzent);font-weight:800;font-size:.9rem}
 .schnell-box li.fertig::before{content:"✓";background:var(--gut);color:var(--auf-gut)}
-.schnell-box .sb-ohne{margin:14px 0 14px;font-weight:700}.schnell-box .pille{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:2px solid var(--akzent);color:var(--akzent);font-weight:800}
+.schnell-box .sb-ohne{margin:14px 0 14px;line-height:1.4}.schnell-box .pille{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:2px solid var(--akzent);color:var(--akzent);font-weight:800}
 @media (min-width:760px){.schnell-box{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;max-width:62rem;padding:22px}.schnell-box .sb-bild{order:2}}
 @media (max-width:759px){.schnell-box{margin:4px 16px 24px}.schnell-box .pille{display:flex;justify-content:center}}
 .aktion{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) var(--anteil-rest,22%),var(--panel)),var(--panel) 160px)}
 /* UNICORN-417: oben genau zwei Haupt-Knöpfe als Pillen; ▶ nur, wo wirklich etwas abspielt */
+.wege-zwei{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:18px 48px;margin-bottom:4px}.tuer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}.tuer .weg-marke{font-size:1.1rem}.tuer .bei{margin:0;color:var(--leise);font-size:.95rem;line-height:1.4}
+@media (max-width:640px){.wege-zwei{grid-template-columns:minmax(0,1fr)}.tuer .pille{align-self:stretch;justify-content:center;min-height:48px}.wege-zwei~.abspielen{order:-1}}   /* am Handy zuerst der Trailer, dann die Wahl: beides ohne Scrollen (UNICORN-417) */
 .aktion .voll{font-weight:800;padding:8px 22px}
 .aktion .voll:hover{background:var(--akzent-tief);color:var(--auf-akzent)}
 .aktion .abspielen svg{width:16px;height:16px;margin-right:8px;flex:none}
@@ -217,9 +219,14 @@ a{color:inherit}
   function schnellHtml(t){
     if(!schnellDa(t)) return '';
     var hat=/^papier/.test(schnellZiel(t.id));
-    return '<section class="schnell-box" data-schnell="'+t.id+'"><div class="sb-bild"><img src="../'+t.id+'/muster-wegkarten.webp" alt="Muster: Wegkarten von Station zu Station" loading="lazy" onerror="this.parentNode.remove()"></div><div class="sb-text"><p class="sb-marke">Schnellstart</p><h2>Ausdrucken und losgehen</h2>'+
+    return '<section class="schnell-box" data-schnell="'+t.id+'"><div class="sb-bild"><img src="../'+t.id+'/muster-wegkarten.webp" alt="Muster: Wegkarten von Station zu Station" loading="lazy" onerror="this.parentNode.remove()"></div><div class="sb-text"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><h2>Ausdrucken und losgehen</h2>'+
       '<ol><li'+(hat ? ' class="fertig"' : '')+'><b>Route planen</b> Adresse eintippen, fertig.</li><li><b>Ausdrucken</b> '+esc(t.druckkarte)+', Wegkarten und alles zum Vorlesen.</li><li><b>Tour starten</b> Ihr lest vor, die Kinder folgen den Karten.</li></ol>'+
-      '<p class="sb-ohne">Ohne Tablet, ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (planOffen(t.id) ? 'Weiter: ausdrucken' : 'Noch einmal ausdrucken') : 'Schnellstart')+'</a></div></section>';
+      '<p class="sb-ohne">Ihr braucht nur einen Drucker und eine Schere. Ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (planOffen(t.id) ? 'Weiter: ausdrucken' : 'Noch einmal ausdrucken') : 'Schnellstart')+'</a></div></section>';
+  }
+  // Zwei Wege, gleich gebaut wie im Kopf der Startseite (UNICORN-506): wer erzählt, der Knopf, für wen der Weg passt
+  function tuerenHtml(t){
+    return '<div class="wege-zwei"><div class="tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="pille voll" href="'+ziel(t.id)+'">'+(planOffen(t.id) ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route planen')+'</a><p class="bei">Danach ausdrucken und losgehen. Gut, wenn ihr einfach loslegen wollt.</p></div>'+
+      '<div class="tuer"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="pille" data-ganze-party href="'+partyWeg(t.id)+'">Ganze Party planen</a><p class="bei">Gut, wenn ihr Gäste einladet: mit Einladungen, Checkliste und GPS.</p></div></div>';
   }
   function genitiv(n){ return Party.genitiv(n); }
   function partyName(pa){ return Party.partyTitel(pa, TOUR[pa.thema]); }   // „Maxis Piraten-Party“, wie auf der Party-Seite (UNICORN-380)
@@ -288,13 +295,14 @@ a{color:inherit}
     // Material-Wege (UNICORN-315): dieselben drei Karten und Preise wie im Planer. Eine Party ohne Wahl sieht die Seite wie bisher.
     var pa=party(id), kinderN=(pa && pa.kinder) || (tour ? tour.kinder.standard : 0), wegeDa=!!tour && Party.materialAn(tour), ohneWahl=wegeDa && !!pa && !Party.material(pa, tour);
     var wege=wegeDa && !ohneWahl ? Party.materialWege(pa || {thema:id, kinder:kinderN, ort:p && p.variante==='c' ? 'drinnen' : 'draussen', einkauf:{}, erledigt:{}}, tour) : [], weg=pa ? wege.filter(function(w){ return w.an; })[0] : null;
+    var zweiTueren=schnellDa(t) && (!p || p.weg==='schnell');   // Wer schon die ganze Party plant (Route ohne „weg“), hat gewählt
     var h='<div data-welt="'+t.id+'" style="--farbe:'+t.farbe+'">'+
       '<div class="held"><img src="'+t.cover+'" alt=""><div><div class="art">Schatzsuche'+(verfuegbar(t)?'':' · bald verfügbar')+'</div><h1>'+esc(t.titel)+'</h1>'+
       '<div class="wer">'+esc(t.held)+' <span>· '+esc(t.alter)+' · '+t.stationen+' Stationen · ca. '+t.minuten+' min</span></div></div></div>'+
-      '<div class="aktion">'+
+      '<div class="aktion">'+(zweiTueren ? tuerenHtml(t) :
         // UNICORN-417: Hauptknopf gefüllt, daneben „▶ Trailer ansehen“ (ohne Trailer „▶ Hörprobe“); „Merken“ leiser
         (verfuegbar(t)?'<a class="pille voll" href="'+ziel(id)+'">'+(party(id)?'Zur Party':planOffen(id)?'Weiter: '+Party.nachRoute(id).text:'Route planen')+'</a>'+(party(id)?'<a class="pille" href="spiel.html?thema='+id+'">Spiel öffnen</a>':''):'<button class="pille" disabled>Kommt bald</button>')+
-        (schnellDa(t)?'<a class="pille" data-ganze-party href="'+partyWeg(id)+'">Ganze Party planen</a>':'')+   // zweiter Weg (UNICORN-492)
+        (schnellDa(t)?'<a class="pille" data-ganze-party href="'+partyWeg(id)+'">Ganze Party planen</a>':''))+   // zweiter Weg (UNICORN-492)
         (t.trailer||t.hoerprobe?'<button type="button" class="pille abspielen" id="probe" aria-label="'+probeName(t)+'" title="'+esc((t.trailer?'Trailer: ':'Hörprobe: ')+t.held+' stellt sich vor · '+(t.trailer?(t.trailerSek||40):(t.hoerprobeSek||21))+' Sek.')+'">'+PLAY+'<span>'+(t.trailer?'Trailer ansehen':'Hörprobe')+'</span></button>':'')+
         (verfuegbar(t)&&tour&&!party(id)&&!p?'<a class="pille" href="spiel.html?thema='+id+'&amp;test=1" id="station-testen">Station 1 testen</a>':'')+   // ohne Adresse ausprobieren (UNICORN-447)
         (party(id)?'':'<button class="pille leise'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>')+
@@ -302,7 +310,7 @@ a{color:inherit}
    // UNICORN-252: wer eine Party plant, braucht kein Merken
 
       '</div>'+(verfuegbar(t)&&tour ? '<p class="tour-preis" data-tourpreis role="note" hidden></p>' : '')+schnellHtml(t);   // Preis vor dem Planen (UNICORN-436)
-    h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
+    h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+(schnellDa(t) ? 'Ihr druckt alles aus und lest vor, oder ihr nehmt ein Tablet. ' : '')+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
       '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
       (tour?(wegeDa && !ohneWahl?'':'<span class="fakt">ca. 90 min Vorbereitung</span>')+'<span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+

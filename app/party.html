@@ -231,7 +231,7 @@
 .weg-k.an{border-color:var(--akzent);background:color-mix(in srgb,var(--akzent) 14%,var(--karte))}
 /* Material-Weg (UNICORN-276): drei Karten untereinander, bei „Gemischt“ je Station ein Umschalter */
 .naechstes-titel{margin:18px 0 8px;font-size:1rem}.naechstes{list-style:none;margin:0;padding:0;display:grid;gap:8px}.naechstes a{display:flex;align-items:center;gap:12px;min-height:56px;color:inherit;text-decoration:none}.naechstes img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}.naechstes b,.naechstes small{display:block}.naechstes small{color:var(--leise)}
-.womit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.womit .weg-k{align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;gap:4px;justify-content:flex-start}.womit .weg-k b{font-size:1.02rem}.womit .weg-k small{line-height:1.35;color:var(--leise);font-size:.85rem}
+.womit-frage{margin:0 0 -4px;font-weight:700}.womit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.womit .weg-k{align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;gap:4px;justify-content:flex-start}.womit .weg-k b{font-size:1.02rem}.womit .weg-k small{line-height:1.35;color:var(--leise);font-size:.85rem}
 .mweg{grid-template-columns:1fr;gap:8px;margin:0 0 4px}.mweg .weg-k{display:grid;grid-template-columns:1fr auto;align-items:baseline;text-align:left;gap:2px 10px;padding:10px 14px;min-height:56px;font-size:.95rem;border-radius:14px}.mweg .weg-k small{grid-column:1/-1;color:var(--leise);font-size:.82rem;line-height:1.35}.mweg .weg-k .betrag{font-size:.9rem;white-space:nowrap}.mweg-gruppe{grid-column:1/-1;margin:6px 2px 0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--leise)}.mweg-gruppe:first-child{margin-top:0}
 .mweg-satz{margin:-4px 0 10px}.mweg-st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.mweg-st li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:8px 8px 8px 14px}.mweg-st .t{min-width:0}.mweg-st .t b,.mweg-st .t small{display:block}.mweg-st .t small{color:var(--leise);font-size:.82rem;line-height:1.35}
 .mweg-um{display:flex;flex:none;border:2px solid var(--linie);border-radius:999px;overflow:hidden}.mweg-um button{min-height:44px;min-width:66px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.mweg-um button small{display:block;font-size:.74rem;font-weight:600}.mweg-st li.drei{flex-wrap:wrap}.mweg-st li.drei .t{flex:1 1 100%}.mweg-um.drei{flex:1 1 100%}.mweg-um.drei button{flex:1 1 0;min-width:0;padding:4px 6px;line-height:1.2}.mweg .weg-k small.zeit{color:var(--text);font-weight:600}
@@ -342,13 +342,13 @@
   }
   // Löschhinweis (UNICORN-58): mit Datum konkret, sonst allgemein. Gelöscht wird serverseitig 30 Tage nach dem Termin (alte_partys_loeschen).
   function loeschText(d){ var t=d && Date.parse(d+'T12:00:00'); if(!t) return '30 Tage nach der Feier'; return 'am '+new Date(t+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'})+', 30 Tage nach der Feier,'; }
-  // Womit spielt ihr? (UNICORN-486): „Auf Papier“ ist vorgewählt, „Mit Tablet“ steht offen daneben, ein Tipp wechselt. Die vier Wege mit Tablet stehen danach in der Zeile „Material“.
+  // Womit spielt ihr? (UNICORN-486): „Mit Tablet“ ist vorgewählt (UNICORN-506), „Auf Papier“ steht offen daneben, ein Tipp wechselt. Die vier Wege mit Tablet stehen danach in der Zeile „Material“.
   // Nur wenn das Thema eine Fassung auf Papier hat und der Weg schon gewählt ist (Partys von früher ohne Wahl behalten ihre Zeile).
   function womit(p){ return !!(info && info.papier && Party.materialAn(tour) && Party.material(p, tour)); }
   function womitWahl(p){
     if(!womit(p)) return '';
-    var pa=Party.material(p, tour)==='papier', k=function(id, an, name, text){ return '<button type="button" class="weg-k'+(an?' an':'')+'" data-womit="'+id+'" aria-pressed="'+an+'"><b>'+name+'</b><small>'+text+'</small></button>'; };
-    return '<div class="womit" role="group" aria-label="Womit spielt ihr?">'+k('papier', pa, 'Auf Papier', 'Alles ausdrucken. Ihr lest vor.')+k('tablet', !pa, 'Mit Tablet', esc(FIG())+' spricht und führt. Ein Handy geht auch.')+'</div>';
+    var pa=Party.material(p, tour)==='papier', k=function(id, an, name, text){ return '<button type="button" class="weg-k'+(an?' an':'')+'" data-womit="'+id+'" aria-pressed="'+an+'"><b class="weg-marke '+(id==='papier' ? 'ohne' : 'mit')+'">'+name+'</b><small>'+text+'</small></button>'; };
+    return '<p class="womit-frage" id="womit-frage">Wer erzählt?</p><div class="womit" role="group" aria-labelledby="womit-frage">'+k('papier', pa, 'Auf Papier', 'Alles ausdrucken. Ihr lest vor.')+k('tablet', !pa, 'Mit Tablet', esc(FIG())+' spricht und führt. Ein Handy geht auch.')+'</div>';
   }
   function assistent(){
     var e=entwurf, pl0=Party.plan(thema), mitRoute=!party && pl0 && pl0.variante!=='c' && pl0.stationen && pl0.stationen.length>1, d=e.ort==='draussen';
@@ -356,7 +356,7 @@
     var ex=extraZeigen(e) && tour.extra, bauen=Party.aufbau(e, tour).noetig, v=Party.variante(e), aufw=Party.aufwand ? Party.aufwand(e, tour, pl0) : null, aufPapier=Party.material(e, tour)==='papier';
     var zurueck=party ? '<a class="textknopf" href="party.html?thema='+thema+'" id="zurueck">← Zur Party</a>'
       : '<a class="textknopf" href="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'" data-zurueck="'+(Weg.plan(thema)?'planer.html?thema='+thema:'./')+'">← Zurück</a>';
-    var h=(party ? '' : Weg.pfad('party'))+'<div class="oben">'+zurueck+'</div><div class="stapel" id="anlegen">'+
+    var h=(party ? '' : Weg.pfad('party', aufPapier))+'<div class="oben">'+zurueck+'</div><div class="stapel" id="anlegen">'+
       (mitRoute?routeGeschafft(pl0):'')+'<h1>'+(wirdGeaendert?'Party ändern':'Für wen und wann?')+'</h1>'+
       '<label class="feld"><span>Vorname</span><input id="name" type="text" autocomplete="off" value="'+esc(e.kind.name)+'" placeholder="z. B. Emma"></label>'+
       '<div class="zwei"><label class="feld"><span>Wird</span><input id="alter" type="number" inputmode="numeric" value="'+esc(e.kind.alter||'')+'" placeholder="5"></label>'+
@@ -726,7 +726,7 @@
   function wechselHtml(m, l){ return l && l.length ? '<div class="sa-wechsel" role="status"><b>Wechsel zu „'+esc(Party.materialName(m))+'“</b><ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>' : ''; }
   function materialKarten(p, inParty){
     if(!Party.materialWege) return '';
-    if(!inParty && !wirdGeaendert && !p.material && Party.materialAn(tour)){ p.material=Party.materialVorwahl(tour); if(p.material==='gemischt') p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Auf Papier“ ist vorgewählt (UNICORN-486)
+    if(!inParty && !wirdGeaendert && !p.material && Party.materialAn(tour)){ p.material=Party.materialVorwahl(tour); if(p.material==='gemischt') p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Mit Tablet“ ist vorgewählt, mit „Gemischt“ (UNICORN-506)
     var w=Party.materialWege(p, tour); if(!w.length) return '';
     var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
     return (inParty ? '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2>' : '')+'<p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
@@ -1094,7 +1094,7 @@
       }
       if((b=t.closest('[data-spielart]'))){ felder(); entwurf.ort=b.getAttribute('data-spielart'); if(entwurf.ort==='draussen') entwurf.warDraussen=true; nochmal('[data-spielart="'+entwurf.ort+'"]'); return; }
       if((b=t.closest('[data-womit]'))){ var wt=b.getAttribute('data-womit')==='tablet', war=Party.material(entwurf, tour);
-        if(wt!==(war!=='papier')){ entwurf.material=wt ? (tabletWeg||Party.materialVorwahl(tour, true)) : 'papier'; if(!wt) tabletWeg=war; if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); }
+        if(wt!==(war!=='papier')){ entwurf.material=wt ? (tabletWeg||Party.materialVorwahl(tour)) : 'papier'; if(!wt) tabletWeg=war; if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); }
         nochmal('[data-womit="'+b.getAttribute('data-womit')+'"]'); return; }
       if((b=t.closest('[data-material]'))){ entwurf.material=b.getAttribute('data-material'); if(entwurf.material==='gemischt') entwurf.materialJe=Party.materialJeVoll(entwurf, tour); nochmal('[data-material="'+entwurf.material+'"]'); return; }
       if((b=t.closest('[data-erz-hoer]'))){ erzHoeren(b.getAttribute('data-erz-hoer')); return; }
