@@ -19,6 +19,8 @@ const buecher=fs.readdirSync(W('stimmen/trailer/fassung3')).filter(x=>/^[a-z0-9-
 ok(mit.length>0 && mit.every(t=>buecher.includes(t.id)), 'Trailer im Katalog ('+mit.map(t=>t.id).join(', ')+') haben je ein Drehbuch ('+buecher.join(', ')+')');
 // Tafel 2 je Thema: Bilder aus dem eigenen bilder.js (HPM-2 C1, H2), beim Einhorn wie bisher
 const EINHORN_BILDER=['hufe','erdbeere','horn','bau'];
+// Das vierte Bild ist der Schatz und steht auf der Tafel zuerst und groß (UNICORN-496, Felix 28.12.: „klar, was der Schatz ist“)
+const aufTafel=b=>b.slice(3,4).concat(b.slice(0,3)).join();
 function bilderVon(id){ const box={window:{}}; box.window.window=box.window; require('vm').runInNewContext(R('app/themen/'+id+'/bilder.js'), box); return Object.keys((box.window.THEMA_BILDER||{}).PIC||{}); }
 for(const id of buecher){
   const buch=J('stimmen/trailer/fassung3/'+id+'.json');
@@ -87,6 +89,9 @@ for(const id of F3){
     ok(!/iPad|Gratis|Download|Offline|Druckpaket|Einkaufsliste|Bestellliste|Helfer/i.test(JSON.stringify(T)), id+' '+f.toUpperCase()+': keine Wörter der Sperrliste');
     ok(T[T.length-1].knopf===(R(id==='einhorn' ? 'app/landing.html' : id+'/index.html').match(/data-hauptknopf>([^<]+)</)||[])[1], id+' '+f.toUpperCase()+': Hauptknopf wie auf der Landingpage');
   }
+  // Der Schatz (UNICORN-496): Die Figur sagt ihn im ersten Satz, die Tafel nennt ihn und was die Kinder dafür sammeln
+  { const z=buch.saetze.find(x=>x.id==='ziel'), t=daten3(id,'a').tafeln.find(x=>x.art==='ziel');
+    ok(/^Der Schatz (ist|sind) mein/.test(z.text) && t.kopf==='Das ist der Schatz' && t.text===buch.texte.ziel && /^Dafür sammeln die Kinder /.test(t.klein), id+': Der Trailer sagt, was der Schatz ist („'+t.text+'“)'); }
   // Ein Satz einzeln neu aufgenommen (Feld „aufnahme“, UNICORN-415 26.12.): eigene Datei, Regie = Satz, Zeit in der Datei
   buch.saetze.filter(x=>x.aufnahme).forEach(x=>{ const n=x.aufnahme;
     ok(fs.existsSync(W(n.datei)) && n.zeit[0]<n.zeit[1] && n.regie.replace(/\[[^\]]*\]\s*/g,'').trim()===x.text, id+' Fassung 3: Satz „'+x.id+'“ neu aufgenommen, Datei da, Regie = Satz'); });
@@ -117,18 +122,19 @@ for(const id of F3){
       await p.addInitScript(d=>{ window.TRAILER=d; }, daten(id)); await p.goto(T+'?tafel='+n+'&schicht=beide'); await p.waitForLoadState('networkidle');
       const x=await p.evaluate(()=>{ const cs=getComputedStyle(document.documentElement), pics=[...document.querySelectorAll('.pics [data-bild]')];
         return {thema:document.documentElement.getAttribute('data-thema'), akzent:cs.getPropertyValue('--akzent').trim(), bg:cs.getPropertyValue('--bg').trim(),
-          bogen:document.querySelectorAll('.bogen').length, schmuck:document.querySelectorAll('.schmuckleiste').length, bilder:pics.map(d=>d.dataset.bild), voll:pics.every(d=>d.querySelector('svg')),
+          bogen:document.querySelectorAll('.bogen').length, schmuck:document.querySelectorAll('.schmuckleiste').length, schatz:(()=>{ const e=document.querySelector('.der-schatz'), k=document.querySelector('.pics div:not(.der-schatz)'); return e && k ? {bild:e.dataset.bild, mal:e.getBoundingClientRect().width/k.getBoundingClientRect().width, kopf:(document.querySelector('.kopf')||{}).textContent} : null; })(), bilder:pics.map(d=>d.dataset.bild), voll:pics.every(d=>d.querySelector('svg')),
           figur:[...document.images].every(i=>i.complete && i.naturalWidth>0)}; });
       await p.close(); return Object.assign(x, {geladen, fehler});
     }
+    const gross=(s, b)=>!!s && s.bild===b[3] && s.mal>=3 && s.kopf==='Das ist der Schatz';
     const e1=await tafel('einhorn', 1), e2=await tafel('einhorn', 2);
-    ok(!e1.thema && e1.bogen===1 && !e1.schmuck && e1.figur && JSON.stringify(e2.bilder)===JSON.stringify(EINHORN_BILDER) && e2.voll, 'einhorn: Tafeln wie bisher (Farben, Bogen, Bilder)');
+    ok(!e1.thema && e1.bogen===1 && !e1.schmuck && e1.figur && e2.bilder.join()===aufTafel(EINHORN_BILDER) && e2.voll && gross(e2.schatz, EINHORN_BILDER), 'einhorn: Farben, Bogen und Bilder wie bisher, der Regenbogen groß als Schatz');
     for(const id of buecher.filter(x=>x!=='einhorn')){
       const t1=await tafel(id, 1), t2=await tafel(id, 2), t6=await tafel(id, 6), alle=[t1, t2, t6], buch=J('stimmen/trailer/fassung3/'+id+'.json');
       ok(alle.every(x=>x.thema===id && x.akzent!==e1.akzent && x.bg!==e1.bg), id+': Farbwelt des Themas, kein Einhorn-Lila ('+t1.akzent+' auf '+t1.bg+')');
       ok(alle.every(x=>!x.bogen), id+': kein Regenbogen-Bogen');
       ok(t1.schmuck===1 && t6.schmuck===1, id+': Schmuckform in der Leiste auf Tafel 1 und 6');
-      ok(JSON.stringify(t2.bilder)===JSON.stringify(buch.bilder) && t2.voll && !t2.bilder.some(x=>EINHORN_BILDER.includes(x)), id+': Tafel 2 mit eigenen Bildern ('+t2.bilder.join(', ')+')');
+      ok(t2.bilder.join()===aufTafel(buch.bilder) && t2.voll && gross(t2.schatz, buch.bilder) && !t2.bilder.some(x=>EINHORN_BILDER.includes(x)), id+': Tafel 2 mit eigenen Bildern, der Schatz zuerst und groß ('+t2.bilder.join(', ')+')');
       ok(alle.every(x=>!x.geladen.some(u=>/themen\/einhorn\//.test(u)) && x.figur), id+': lädt nichts vom Einhorn, Figur ist da');
       { const p=await c.newPage(); await p.addInitScript(d=>{ window.TRAILER=d; }, daten(id)); await p.goto(T+'?tafel=1&schicht=vorn'); await p.waitForLoadState('networkidle');
         const hg=await p.evaluate(()=>[document.documentElement, document.body].map(e=>getComputedStyle(e).backgroundColor)); await p.close();

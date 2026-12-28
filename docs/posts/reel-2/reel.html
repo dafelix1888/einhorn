@@ -1,40 +1,44 @@
-<!doctype html><meta charset="utf-8"><title>Reel 2 · 5 Verstecke drinnen (UNICORN-394)</title><style>
+<!doctype html><meta charset="utf-8"><title>Reel 2 · 5 Verstecke drinnen (UNICORN-394, UNICORN-497)</title><style>
 @font-face{font-family:B;src:url(baloo2.woff);font-weight:400 800}
-*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0F0B17;font-family:B;color:#F5F2FA}
-#w{position:absolute;inset:0;background:radial-gradient(900px 760px at 50% 44%,#3a2670,#0F0B17 100%)}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#E8F5FC;font-family:B;color:#12263A}
+/* Frühling (UNICORN-497): Himmel und Wiese wie in Reel 1 und Reel 4 */
+#w{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#BDE5F8 0,#D6EEFA 45%,#F6F2FE 78%)}
+#w::before,#w::after{content:"";position:absolute;width:1500px;height:760px;border-radius:50%}
+#w::before{left:-640px;bottom:-330px;background:#BFE5A9}#w::after{right:-560px;bottom:-420px;background:#A9DB8F}
+.wolke{position:absolute;width:250px;height:74px;border-radius:37px;background:rgba(255,255,255,.7)}.wolke::before{content:"";position:absolute;left:58px;bottom:26px;width:118px;height:118px;border-radius:50%;background:#fff;opacity:.7}
 .abs{position:absolute}
 #karte1{left:60px;right:60px;top:200px;height:260px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:96px;line-height:1.02;letter-spacing:-.5px;text-wrap:balance}
-#karte1 em{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:124px;height:124px;border-radius:50%;background:#FACC15;color:#160C2B;margin-right:26px;padding-top:10px;font-size:88px;vertical-align:middle}
+#karte1 em{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:124px;height:124px;border-radius:50%;background:#FFD23F;color:#12263A;margin-right:26px;padding-top:10px;font-size:88px;vertical-align:middle}
 #buehne{left:110px;top:520px;width:860px;height:960px;perspective:2200px}
-.karte{position:absolute;inset:0;border-radius:56px;background:#F5F2FA;overflow:hidden;transform-origin:50% 0;box-shadow:0 30px 90px rgba(0,0,0,.6);display:none;backface-visibility:hidden}
+.karte{position:absolute;inset:0;border-radius:56px;background:#fff;overflow:hidden;transform-origin:50% 0;box-shadow:0 30px 80px rgba(18,38,58,.28);display:none;backface-visibility:hidden}
 .karte svg{position:absolute;left:0;top:0;width:860px;height:960px}
-.falz{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,12,43,.0),rgba(22,12,43,.55));pointer-events:none}
+.falz{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,38,58,0),rgba(18,38,58,.35));pointer-events:none}
 #punkte{left:0;right:0;top:1530px;display:flex;justify-content:center;gap:26px}
-#punkte i{width:30px;height:30px;border-radius:50%;background:#4a3a6e;display:block}
-#punkte i.an{background:#FACC15}
-#tel{left:110px;top:520px;width:860px;height:1300px;border-radius:64px;border:10px solid #3b3150;background:#0F0B17;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);display:none}
+#punkte i{width:30px;height:30px;border-radius:50%;background:rgba(18,38,58,.22);display:block}
+#punkte i.an{background:#6340C2}
+#tel{left:110px;top:520px;width:860px;height:1300px;border-radius:64px;border:10px solid #34343A;background:#F6F2FE;overflow:hidden;box-shadow:0 30px 80px rgba(18,38,58,.32);display:none}
 #tel img{position:absolute;left:0;top:0;width:840px;display:none}
-.tipp{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(255,255,255,.55);border:4px solid #fff;display:none}
+.tipp{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(18,38,58,.28);border:4px solid #12263A;display:none}
 #raeume{left:90px;right:90px;top:600px;display:none;gap:30px;justify-content:center}
-.raum{width:280px;height:380px;border-radius:44px;background:#F5F2FA;color:#160C2B;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:30px;font-weight:800;font-size:58px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.raum{width:280px;height:380px;border-radius:44px;background:#fff;color:#12263A;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:30px;font-weight:800;font-size:58px;box-shadow:0 20px 50px rgba(18,38,58,.25)}
 .raum svg{width:220px;height:220px;margin-bottom:6px}
-#liste{left:110px;width:860px;top:500px;display:none;background:#F5F2FA;color:#160C2B;border-radius:56px;padding:46px 54px 40px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#liste{left:110px;width:860px;top:500px;display:none;background:#fff;color:#12263A;border-radius:56px;padding:46px 54px 40px;box-shadow:0 30px 80px rgba(18,38,58,.28)}
 #liste div{display:flex;align-items:center;gap:30px;font-weight:700;font-size:64px;line-height:1;height:138px}
-#liste b{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:#7C5BD6;color:#fff;font-size:60px;padding-top:8px;flex:none}
+#liste b{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:#6340C2;color:#fff;font-size:60px;padding-top:8px;flex:none}
 #liste div+div{border-top:3px solid #e4dcf7}
 #merk{left:0;right:0;top:1440px;text-align:center;display:none}
-#merk span{display:inline-flex;align-items:center;gap:22px;background:#FACC15;color:#160C2B;border-radius:60px;padding:14px 46px 4px;font-weight:800;font-size:64px}
-#adresse{left:0;right:0;top:1580px;text-align:center;font-weight:700;font-size:56px;color:#cbbff0;display:none}
-</style><div id="w"></div><div id="karte1" class="abs"></div>
+#merk span{display:inline-flex;align-items:center;gap:22px;background:#FFD23F;color:#12263A;box-shadow:0 10px 30px rgba(18,38,58,.2);border-radius:60px;padding:14px 46px 4px;font-weight:800;font-size:64px}
+#adresse{left:0;right:0;top:1580px;text-align:center;font-weight:700;font-size:56px;color:#12263A;display:none}
+</style><div id="w"><i class="wolke" style="left:-70px;top:430px"></i><i class="wolke" style="right:-60px;top:110px;transform:scale(.85)"></i></div><div id="karte1" class="abs"></div>
 <div id="buehne" class="abs"></div>
 <div id="punkte" class="abs"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="tel" class="abs"><img id="a0" src="app0.png"><img id="a1" src="app1.png"><div class="tipp" id="tp"></div></div>
 <div id="raeume" class="abs"></div>
 <div id="liste" class="abs"></div>
-<div id="merk" class="abs"><span><svg width="54" height="62" viewBox="0 0 24 28"><path d="M4 2h16v24l-8-6-8 6z" fill="#160C2B"/></svg>Speichern</span></div>
+<div id="merk" class="abs"><span><svg width="54" height="62" viewBox="0 0 24 28"><path d="M4 2h16v24l-8-6-8 6z" fill="#12263A"/></svg>Speichern</span></div>
 <div id="adresse" class="abs">schatzweg.de</div>
 <script>
-const $=i=>document.getElementById(i);let Z;
+const $=i=>document.getElementById(i);let Z,M;
 const k=x=>x<0?0:x>1?1:x,ease=x=>{x=k(x);return x*x*(3-2*x);},hopp=x=>{x=k(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);};
 const NS='http://www.w3.org/2000/svg';
 // Der Schatz: ein goldener Stein mit Glanz
@@ -88,9 +92,10 @@ function seek(t){
  $('punkte').style.display=kartenZeit&&t>=z('1')-.05&&t<z('witz')?'flex':'none';[...$('punkte').children].forEach((d,i)=>d.className=i<nr?'an':'');
  // App
  const app=t>=z('raeume')&&t<z('kfs');$('tel').style.display=app?'block':'none';
- if(app){const a=z('raeume'),tp=a+.9;$('a0').style.display=t<tp+.12?'block':'none';$('a1').style.display=t>=tp+.12?'block':'none';
-  $('tel').style.transform=`scale(${.94+.06*hopp((t-a)/.3)})`;const zo=ease((t-tp-.35)/.6);for(const i of['a0','a1']){$(i).style.transformOrigin='603px 700px';$(i).style.transform=`scale(${1+.55*zo})`;}
-  const q=(t-tp)/.45,e=$('tp');e.style.display=q>=-.2&&q<.8?'block':'none';e.style.left=280*840/390+'px';e.style.top=300*840/390+'px';e.style.transform=`scale(${1.25-.5*ease(q*2)+.3*ease(q*2-1)})`;e.style.opacity=q<0?1+q*5:1-ease(q*2-1);}
+ if(app){const a=z('raeume'),tp=a+.75;   // Tipp auf „Räume festlegen“, Stelle aus mass.json
+  $('a0').style.display=t<tp+.12?'block':'none';$('a1').style.display=t>=tp+.12?'block':'none';
+  $('tel').style.transform=`scale(${.94+.06*hopp((t-a)/.3)})`;const zo=ease((t-tp-.35)/.6);for(const i of['a0','a1']){$(i).style.transformOrigin='420px 430px';$(i).style.transform=`scale(${1+.02*zo})`;}
+  const q=(t-tp)/.45,e=$('tp');e.style.display=q>=-.2&&t<tp+.12?'block':'none';e.style.left=M.tipp[0]*840/390+'px';e.style.top=M.tipp[1]*840/390+'px';e.style.transform=`scale(${1.25-.5*ease(q*2)+.3*ease(q*2-1)})`;e.style.opacity=q<0?1+q*5:1-ease(q*2-1);}
  // Räume
  const R=t>=z('kfs')&&t<z('ende');$('raeume').style.display=R?'flex':'none';
  if(R)[...$('raeume').children].forEach((d,i)=>{const w=(t-z('kfs')-[.06,.62,1.1][i]+.08)/.28;d.style.visibility=w>0?'visible':'hidden';d.style.transform=`scale(${hopp(w)}) rotate(${(i-1)*4}deg)`;});
@@ -98,7 +103,7 @@ function seek(t){
  const L=t>=z('ende');$('liste').style.display=L?'block':'none';$('merk').style.display=L?'block':'none';$('adresse').style.display=L?'block':'none';
  if(L){[...$('liste').children].forEach((d,i)=>{const w=(t-z('ende')-i*.12)/.3;d.style.opacity=k(w*2);d.style.transform=`translateX(${-60*(1-ease(w))}px)`;});const m=(t-z('ende')-.9)/.3;$('merk').style.opacity=k(m*2);$('merk').style.transform=`scale(${m<0?.7:hopp(m)})`;$('adresse').style.opacity=k((t-z('ende')-1.4)/.4);}
 }
-(async()=>{Z=await(await fetch('zeiten.json')).json();
+(async()=>{Z=await(await fetch('zeiten.json')).json();M=await(await fetch('mass.json')).json();
  $('buehne').innerHTML=KARTEN.map(K=>`<div class="karte"><svg viewBox="0 0 860 960" xmlns="${NS}">${K.svg}</svg><div class="falz"></div></div>`).join('');
  $('raeume').innerHTML=RAEUME.map(([n,s])=>`<div class="raum">${s}${n}</div>`).join('');
  $('liste').innerHTML=KARTEN.map((K,i)=>`<div><b>${i+1}</b>${K.wort}</div>`).join('');

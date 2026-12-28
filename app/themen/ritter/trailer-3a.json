@@ -2,16 +2,16 @@
  "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
  "thema": "ritter",
  "fassung": "a",
- "sekunden": 42.19,
+ "sekunden": 42.64,
  "tafelSekunden": [
   7.9,
-  7.7,
+  8.15,
   7.85,
   7.77,
   4.29,
   6.68
  ],
- "kb": 2381,
+ "kb": 2430,
  "tafeln": [
   {
    "nr": 1,
@@ -31,14 +31,17 @@
    "nr": 2,
    "art": "ziel",
    "name": "Ziel",
-   "sagt": "Eure Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für meinen Feuer-Trank und finden heraus, was mir wirklich fehlt.",
+   "sagt": "Der Schatz sind meine Goldtaler! Eure Kinder brauen den Feuer-Trank. Brennt mein Feuer wieder, zeigt es ihnen das Versteck.",
    "zeiten": [
     [
-     8.3,
-     15.5
+     0.05,
+     7.7,
+     "stimmen/trailer/fassung3/ritter-schatz.mp3"
     ]
    ],
-   "text": "Das Ziel: Mutproben bestehen und den Feuer-Trank brauen",
+   "kopf": "Das ist der Schatz",
+   "text": "Dodos Goldtaler für alle",
+   "klein": "Dafür sammeln die Kinder sechs Zutaten",
    "chips": [
     "7 Stationen"
    ]

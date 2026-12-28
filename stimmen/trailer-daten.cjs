@@ -48,7 +48,7 @@ function daten3(thema, fassung){
   const kurz=fassung==='a' && !liste.includes('material') && buch.karten;
   const tafel={
     geschichte:()=>({titel:buch.titel, text:T.geschichte}),
-    ziel:()=>({text:T.ziel, chips:[sb.dauer.stationen+' Stationen']}),
+    ziel:()=>({kopf:'Das ist der Schatz', text:T.ziel, klein:T.weg, chips:[sb.dauer.stationen+' Stationen']}),   // der Schatz groß, der Weg dahin klein (UNICORN-496)
     geraet:()=>({text:'Das Tablet wird '+Party.zumGeraet(tour), chips:[sb.zeilen.fuer.split(',')[0], 'etwa '+sb.dauer.minuten+' Minuten'], klein:T.geraet}),
     ort:()=>kurz ? {kopf:'Eure Straße wird zur Schatzkarte', bild:kurz.karte, text:'Adresse eintippen, der Planer legt die Route', chips:['etwa '+a.planenMin+' Min. planen']} : ({kopf:'Zuerst der Ort', karten:[{name:'Draußen', kurz:'Die App legt eine Route durch eure Straße.'}, {name:'Drinnen', kurz:'Ihr spielt in euren Räumen.'}],
       text:'So plant ihr', chips:['etwa '+a.planenMin+' Min. planen']}),

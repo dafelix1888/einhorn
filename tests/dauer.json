@@ -102,6 +102,7 @@
   "namen-thema.test.cjs": 1,
   "navigation.test.cjs": 1,
   "ohne-netz.test.cjs": 5,
+  "papier-ersatz.test.cjs": 1,
   "papier.test.cjs": 35,
   "partner.test.cjs": 1,
   "party-fortschritt.test.cjs": 3,
@@ -216,6 +217,7 @@
   "zahlung.test.cjs": 1,
   "zeiten-je-weg.test.cjs": 1,
   "zum-drucken.test.cjs": 2,
+  "zurueck-wege.test.cjs": 13,
   "zustand.test.cjs": 8,
   "zweites-geraet.test.cjs": 3
 }

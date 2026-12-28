@@ -41,7 +41,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     const lage=()=>k.evaluate(a=>{ const r=a.querySelector('h3').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), a.getBoundingClientRect().height]; });
     const vorher=await lage();
     const ruhe=await k.evaluate(a=>({dauer:(a.querySelector('.k-dauer')||{}).textContent, zeile:a.querySelector('h3+p').textContent}));
-    ok(ruhe.dauer==='0:40' && ruhe.zeile==='3 bis 6 Jahre, kostenlos', 'In Ruhe: „▶ 0:40“ (Trailer Fassung 3, UNICORN-415, gekürzt mit UNICORN-486) unten links, darunter „3 bis 6 Jahre, kostenlos“ ('+ruhe.dauer+' · '+ruhe.zeile+')');
+    ok(ruhe.dauer==='0:42' && ruhe.zeile==='3 bis 6 Jahre, kostenlos', 'In Ruhe: „▶ 0:42“ (Trailer Fassung 3, UNICORN-415, gekürzt mit UNICORN-486) unten links, darunter „3 bis 6 Jahre, kostenlos“ ('+ruhe.dauer+' · '+ruhe.zeile+')');
     const piraten=await p.locator('.desk .kachel[data-kachel="piraten"] h3+p').first().textContent();
     ok(piraten==='4 bis 8 Jahre, vorerst kostenlos', 'Piraten: „4 bis 8 Jahre, vorerst kostenlos“');
     await k.hover(); await p.waitForTimeout(400);

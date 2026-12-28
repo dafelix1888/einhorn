@@ -78,22 +78,22 @@
    "wo": {"a": "An der Haustür", "c": "Wo sich alle treffen"},
    "bild": {"pic": "horn"},
    "loesung": "",
-   "dazu": "Schatzkarte",
-   "bereit": [["Karten", "Schatzkarte und Bildkarte „Funkel“"], ["Bögen", "9 und 10, habt ihr dabei"]],
+   "dazu": {"wege": "", "ohne": "Schatzkarte"},
+   "bereit": [["Karten", {"wege": "Wegkarte 1 und Bildkarte „Funkel“", "ohne": "Schatzkarte und Bildkarte „Funkel“"}], ["Bögen", "9 und 10, habt ihr dabei"]],
    "ablauf": [
     {"art": "euch", "zeilen": [["Zeigen", "Alle Kinder sammeln. Haltet die Bildkarte „Funkel“ hoch."]]},
-    {"art": "vorlesen", "text": "Hallo, ihr Einhorn-Helfer! Ich bin Funkel und wohne im Wald hinter euren Häusern. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Meine Schatzkarte zeigt euch den Weg, und an jeder Station wartet ein Rätsel."},
+    {"art": "vorlesen", "text": "Hallo, ihr Einhorn-Helfer! Ich bin Funkel und wohne im Wald hinter euren Häusern. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Meine Karte zeigt euch den Weg, und an jeder Station wartet ein Rätsel."},
     {"art": "vorlesen", "text": "@say2"},
     {"art": "boegen", "nr": [9, 10], "text": "Zeigt die zwei kleinsten Bögen. Ein Kind sammelt ab jetzt alle Bögen."},
     {"art": "aufgabe", "text": "Bevor ihr Funkel helfen dürft, kommt die Einhorn-Prüfung! Erstens: Wiehert wie ein Einhorn! Zweitens: Scharrt mit dem Huf! Drittens: Wackelt mit dem Horn! Wer das schafft, ist ein echter Einhorn-Helfer."},
-    {"art": "euch", "zeilen": [["Tun", "Macht die Prüfung vor. Das Horn ist die Hand an der Stirn."], ["Weiter", "Wenn alle bestanden haben. Ein Kind bekommt die Schatzkarte."]]}
+    {"art": "euch", "zeilen": [["Tun", "Macht die Prüfung vor. Das Horn ist die Hand an der Stirn."], ["Weiter", {"wege": "Wenn alle bestanden haben.", "ohne": "Wenn alle bestanden haben. Ein Kind bekommt die Schatzkarte."}]]}
    ]
   },
   {
    "wo": {"a": "@digital.wo", "c": "@digital.c.wo"},
    "bild": {"pic": "erdbeere", "farbe": "--blau"},
    "loesung": "Rot",
-   "weg": "Hier bin ich heute Nacht entlanggelaufen und habe meinen Regenbogen gesucht. Folgt meinen Hufspuren auf der Schatzkarte! Nanu, wem gehören denn die kleinen Pfoten daneben?",
+   "weg": "Hier bin ich heute Nacht entlanggelaufen und habe meinen Regenbogen gesucht. Folgt meinen Hufspuren auf der Karte! Nanu, wem gehören denn die kleinen Pfoten daneben?",
    "bereit": [["Karten", "Bildkarte „Erdbeere“"], ["Bögen", "1 und 2, bei etwas Rotem versteckt"]],
    "ablauf": [
     {"art": "euch", "zeilen": [["Zeigen", "Die Bildkarte „Erdbeere“."]]},
@@ -142,10 +142,10 @@
    "weg": "@seek",
    "bereit": [["Karten", "Die drei Spuren und die Bildkarte „Nebel“"]],
    "ablauf": [
-    {"art": "vorlesen", "text": "Psst! Der Dieb hat hier eine Spur hinterlassen. Ihr seht sie nur ganz kurz. Dann kommt der Nebel! Schaut genau hin und merkt sie euch gut."},
-    {"art": "euch", "zeilen": [["Zeigen", "Holt alle Kinder zu euch. Haltet die Spur mit der Pfote hoch und zählt leise bis fünf. Dann legt ihr die Bildkarte „Nebel“ darüber."]]},
-    {"art": "vorlesen", "text": "Der Nebel ist da! Hier sind drei Spuren. Welche habt ihr euch gemerkt? Zeigt darauf!"},
-    {"art": "euch", "zeilen": [["Zeigen", "Mischt die drei Spuren und legt sie nebeneinander hin. Die Kinder beraten sich, dann zeigt ein Kind auf eine Spur."]]},
+    {"art": "vorlesen", "text": "Psst! Der Dieb hat hier eine Spur hinterlassen. Ihr seht sie nur ganz kurz. Dann kommt der Nebel, und alle machen die Augen zu! Schaut genau hin und merkt sie euch gut."},
+    {"art": "euch", "zeilen": [["Zeigen", "Holt alle Kinder zu euch. Haltet die Spur mit der Pfote hoch und zählt leise bis fünf."], ["Nebel", "Haltet die Bildkarte „Nebel“ hoch. Alle halten sich die Hände vor die Augen."], ["Dann", "Mischt die drei Spuren und legt sie nebeneinander hin."]]},
+    {"art": "vorlesen", "text": "Der Nebel ist weg, Augen auf! Hier sind drei Spuren. Welche habt ihr euch gemerkt? Zeigt darauf!"},
+    {"art": "euch", "zeilen": [["Zeigen", "Die Kinder beraten sich, dann zeigt ein Kind auf eine Spur."]]},
     {"art": "bilder", "zeilen": [
      {"karte": "spur-hase", "name": "Hase", "info": "zwei lange Füße", "nein": "@optionen.0.nein"},
      {"karte": "spur-ente", "name": "Ente", "info": "mit Schwimmhaut", "nein": "@optionen.1.nein"},
@@ -182,7 +182,7 @@
     {"art": "euch", "zeilen": [["Vorher", {"a": "Versteckt das Blatt „Fridolins Bau“ in der Nähe, mit dem Bild nach unten. Die blauen Bögen liegen darunter.", "c": "Versteckt das Blatt „Fridolins Bau“ hinter dem Sofa, mit dem Bild nach unten. Die blauen Bögen liegen darunter."}], ["Tun", "Legt das Regenbogen-Blatt hin, auf eine Bank oder auf den Boden."]]},
     {"art": "vorlesen", "text": "@steps.0.say"},
     {"art": "euch", "zeilen": [["Tun", "Die Kinder legen alle Bögen auf das Regenbogen-Blatt. Die Zahlen helfen."], ["Lösung", "Blau fehlt. Die Plätze 7 und 8 sind leer."]]},
-    {"art": "vorlesen", "text": "Blau fehlt! Erinnert ihr euch an die kleinen Pfoten auf der Schatzkarte? Sie führen zu einem grauen Bau. Sucht ihn, er ist ganz in der Nähe!"},
+    {"art": "vorlesen", "text": "Blau fehlt! Erinnert ihr euch an die kleinen Pfoten auf der Karte? Sie führen zu einem grauen Bau. Sucht ihn, er ist ganz in der Nähe!"},
     {"art": "aufgabe", "text": {"a": "@/erzaehler.kern.6.1.a", "c": "@/erzaehler.kern.6.1.c"}},
     {"art": "euch", "zeilen": [["Tun", "Haben die Kinder das Blatt gefunden, klopfen sie an. Dann dreht ein Kind es um."]]},
     {"art": "vorlesen", "text": "@steps.2.say"},
@@ -206,7 +206,7 @@
    {"art": "vorlesen", "nur": "c", "text": "Danke, ihr Einhorn-Helfer. Bis zum nächsten Abenteuer!"}
   ]
  },
- "urkunde": {"hinweis": "Vier Urkunden je Blatt, eine je Kind (UNICORN-478). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
+ "urkunde": {"hinweis": "Eine Urkunde je Kind, jede ein ganzes Blatt A4 (UNICORN-478, UNICORN-496). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
   "malblatt": {
   "name": "Fridolins Bau",
   "titel": "Fridolins Bau",
@@ -219,13 +219,13 @@
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer der Dieb ist.",
-  "geschichte": "Über Nacht ist Funkels Regenbogen verschwunden, und alle Farben sind durcheinander. Die Kinder folgen den Hufspuren auf der Schatzkarte, lösen an sieben Stationen Rätsel und sammeln die Bögen ein. Am Ende finden sie den Dieb: Fridolin, den kleinen Fuchs. Er wollte nur so bunt sein wie ein Einhorn.",
+  "geschichte": "Über Nacht ist Funkels Regenbogen verschwunden, und alle Farben sind durcheinander. Die Kinder folgen den Hufspuren auf ihren Karten, lösen an sieben Stationen Rätsel und sammeln die Bögen ein. Am Ende finden sie den Dieb: Fridolin, den kleinen Fuchs. Er wollte nur so bunt sein wie ein Einhorn.",
   "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
    "wermag": ["Dickes Papier für die Bögen", "Einen Umschlag, in dem ein Kind die Bögen sammelt", "Buntstifte: Dann malen die Kinder das graue Blatt am Ende selbst an", "Etwas Süßes zu den Urkunden"],
   "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
   "minuten": {"farbe": "20", "sw": "45"},
   "vorher": [
-   "Die zehn Bögen und die Urkunden ausschneiden.",
+   "Die zehn Bögen ausschneiden.",
    "Die Bildkarten an den gestrichelten Linien auseinanderschneiden.",
    {"farbe": "", "sw": "Wer mag, malt Bögen und Bildkarten an. Die Farbe steht immer dabei. Ohne Anmalen sagt ihr sie dazu: „Diese Erdbeere ist blau.“"},
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und Bögen.",
@@ -236,7 +236,7 @@
    "Einer liest vor: alles, was bei „Funkel sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
    {"a": "Die Bögen liegen schon an der Station, wenn Funkel nach ihnen fragt. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt. Ein Stein hilft gegen Wind.", "c": "Die Bögen liegen schon an der Station, wenn Funkel nach ihnen fragt. Versteckt alles vor der Party in den Räumen."},
    "Ein Kind sammelt die gefundenen Bögen. An der letzten Station legen alle den Regenbogen zusammen.",
-   "Ein Kind trägt die Schatzkarte, ein anderes die Bögen. Wechselt an jeder Station.",
+   "Ein Kind trägt die Karte, ein anderes die Bögen. Wechselt an jeder Station.",
    "Dauer: {dauer}."
   ],
   "blick": "Die Stationen auf einen Blick"

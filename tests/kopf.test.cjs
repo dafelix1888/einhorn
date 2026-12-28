@@ -163,7 +163,7 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   ok(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && !ohne.filter(m=>/kopf|Kopf/.test(m)).length, 'ohne konto.js: Knopf weg, kein Fehler aus der Kopfzeile');
 
   // Landingpages (MAR-152, HPM-2 G5, UNICORN-364): angemeldet der Buchstabe im Kreis (Klasse „an“), abgemeldet wie bisher; 44 × 44, nichts ragt bei 390 px heraus
-  const LANDING=[['start','/','Euer Konto','Anmelden'],['einhorn','/einhorn/','Euer Konto','Anmelden'],['piraten','/piraten/','Euer Konto','Anmelden'],['dino','/dino/','Euer Konto','Anmelden'],['ritter','/ritter/','Euer Konto','Anmelden'],['wichtel','/wichtel/','Euer Konto','Meine Wichtel']];
+  const LANDING=[['start','/','Meine Abenteuer','Anmelden'],['einhorn','/einhorn/','Euer Konto','Anmelden'],['piraten','/piraten/','Euer Konto','Anmelden'],['dino','/dino/','Euer Konto','Anmelden'],['ritter','/ritter/','Euer Konto','Anmelden'],['wichtel','/wichtel/','Euer Konto','Meine Wichtel']];
   const konto={access_token:'x', refresh_token:'y', expires_at:Math.floor(Date.now()/1000)+3600, email:'eva@example.org', id:'u1'};
   for(const angemeldet of [false, true]){
     const cl=await b.newContext({viewport:{width:390,height:844}});
@@ -174,8 +174,12 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
       await lp.goto(B+url, {waitUntil:'domcontentloaded'}); await lp.waitForSelector('.kopfzeile .kopf-konto'); await lp.waitForTimeout(200);
       const r=await lp.evaluate(()=>{ const k=document.querySelector('.kopfzeile .kopf-konto'), g=k.getBoundingClientRect();
         return {t:k.textContent.trim(), an:k.classList.contains('an'), l:k.getAttribute('aria-label'), ziel:k.getAttribute('href'), marke:document.querySelector('.kopfzeile .kopf-marke').getAttribute('href'), w:Math.round(g.width), h:Math.round(g.height), rechts:g.right, breite:document.documentElement.scrollWidth}; });
-      if(angemeldet) ok(r.t==='E' && r.an && r.l===wort && r.ziel==='/app/#konto' && r.w===44 && r.h===44, 'Landingpage '+t+' angemeldet: Buchstabe „'+r.t+'“, Klasse an, '+r.w+' × '+r.h+', „'+r.l+'“');
+      if(angemeldet) ok(r.t==='E' && r.an && r.l===wort && r.ziel===(t==='start' ? '/app/#/meine' : '/app/#konto') && r.w===44 && r.h===44, 'Landingpage '+t+' angemeldet: Buchstabe „'+r.t+'“, Klasse an, '+r.w+' × '+r.h+', „'+r.l+'“');
       else ok(r.t===fremd && !r.an && r.h>=44, 'Landingpage '+t+' abgemeldet: „'+r.t+'“ ('+r.w+' × '+r.h+')');
+      if(t==='start' && angemeldet){   // Startseite (UNICORN-496): Am Kreis hängt ein Menü, „Euer Konto“ ist dort ein Eintrag
+        await lp.click('#kopf-konto'); const m=await lp.locator('#konto-menue li:not([hidden]) a').evaluateAll(l=>l.map(a=>a.textContent.trim()+' '+a.getAttribute('href')+' '+(a.getBoundingClientRect().height>=44)));
+        ok(m.join('|')==='Meine Abenteuer /app/#/meine true|Einstellungen /app/einstellungen.html true|Euer Konto /app/#konto true', 'Startseite angemeldet: Menü am Kreis mit „Einstellungen“ und „Euer Konto“ ('+m.join(', ')+')');
+        await lp.keyboard.press('Escape'); }
       ok(r.marke==='/', 'Landingpage '+t+': „Schatzweg“ führt zur Startseite ('+r.marke+')');
       ok(r.rechts<=390 && r.breite<=390, 'Landingpage '+t+(angemeldet?' angemeldet':' abgemeldet')+': nichts ragt heraus (Seitenbreite '+r.breite+')');
     }

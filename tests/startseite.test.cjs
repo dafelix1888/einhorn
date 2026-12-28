@@ -45,7 +45,7 @@ ok(!/Material \d+ bis \d+/.test(html), 'keine genauen Beträge je Abenteuer (Fel
 ok(!/fonts\.googleapis|fonts\.gstatic/.test(html), 'keine Schrift von Google');
 ok(/<script src="\/app\/weitermachen\.js"/.test(html), '„Weiter“ liest /app/weitermachen.js');
 // Bilder unterhalb der Straße laden erst beim Scrollen
-const unten=html.slice(html.indexOf('data-abschnitt="was"'));
+const unten=html.slice(html.indexOf('data-abschnitt="schnellstart"'));
 const bilder=[...unten.matchAll(/<img [^>]*>/g)].map(m=>m[0]);
 ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterhalb der Straße mit loading="lazy" ('+bilder.length+')');
 
@@ -66,7 +66,7 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
       return {h1:u('h1'), knopf:u('[data-hauptknopf]'), strasse:document.querySelector('.haus').getBoundingClientRect().top, weiter:document.querySelector('[data-weiter]').hidden}; });
     ok(r.h1<=664 && r.knopf<=664, '390 × 664: Überschrift und Hauptknopf ohne Scrollen ('+Math.round(r.knopf)+' px)');
     ok(r.strasse<664-80, '390 × 664: Anfang der Straße ohne Scrollen (ab '+Math.round(r.strasse)+' px, A11)');
-    ok(r.weiter===true, 'ohne Begonnenes keine Zeile „Weiter“');
+    ok(r.weiter===true, 'ohne Begonnenes nichts zum Weitermachen im Menü');
     // Trailer in jedem Haus
     for(const id of Object.keys(WELT)){
       await p.evaluate(id=>document.querySelector('.haus[data-thema="'+id+'"]').scrollIntoView({inline:'start',block:'center'}), id);
@@ -77,6 +77,10 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
       ok(an && zu, id+': Trailer startet im Haus und schließt, Fokus zurück auf den Knopf');
     }
     await c.close(); }
+  // Kopf (UNICORN-496): Der Hauptknopf steht unter der Überschrift, an derselben linken Kante, und beide Wege sind erklärt
+  for(const [w,h] of [[1440,900],[1024,768],[820,1100],[390,664]]){ const {p,c}=await seite(w,h);
+    const r=await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), u=q('h1'), k=q('[data-hauptknopf]'), n=q('.neben'); return {links:Math.abs(u.left-k.left), luft:k.top-u.bottom, unten:Math.max(k.bottom,n.bottom), h:innerHeight}; });
+    ok(r.links<=2 && r.luft>0 && r.luft<120 && r.unten<=r.h, w+' px: „Ausdrucken und losgehen“ direkt unter der Überschrift ('+Math.round(r.luft)+' px darunter)'); await c.close(); }
   // Breite, Wischen, Tippflächen
   for(const w of [320,390]){
     const {p,c}=await seite(w,700);
@@ -97,7 +101,14 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
       weiter:!document.querySelector('[data-weiter]').hidden,
       ziel:(document.querySelector('[data-weiter] a')||{}).getAttribute('href'), text:document.querySelector('[data-weiter] b').textContent, breit:document.documentElement.scrollWidth}));
     ok(!r.bommi && !r.banner, w+' px Saison: Bommi nur in der Fußzeile, kein Banner oben');
-    ok(r.weiter && r.ziel==='/app/party.html?thema=dino' && /Hannahs Party/.test(r.text), w+' px begonnene Party: „Weiter“ zur Party ('+r.text+')');
+    ok(r.weiter && r.ziel==='/app/party.html?thema=dino' && /Hannahs Party/.test(r.text), w+' px begonnene Party: steht im Menü oben rechts ('+r.text+')');
+    // Begonnenes nur im Menü, nie als Zeile auf der Seite (UNICORN-496, Felix 28.12.)
+    ok(!/Hannah/.test(await p.evaluate(()=>document.body.innerText)) && await p.getAttribute('#kopf-konto','aria-expanded')==='false', w+' px: auf der Seite selbst steht nichts von der Party');
+    await p.click('#kopf-konto');
+    const m=await p.evaluate(()=>{ const e=document.getElementById('konto-menue'), b=e.getBoundingClientRect(), l=[...e.querySelectorAll('li:not([hidden]) a')]; return {offen:!e.hidden, drin:b.left>=0 && b.right<=innerWidth && b.bottom<=innerHeight, l:l.map(a=>a.textContent.trim()), h:l.every(a=>a.getBoundingClientRect().height>=44), an:document.getElementById('kopf-konto').getAttribute('aria-expanded')}; });
+    ok(m.offen && m.drin && m.h && m.an==='true' && m.l.length===3 && /^Meine Abenteuer$/.test(m.l[1]) && m.l[2]==='Anmelden', w+' px: Menü mit Party, „Meine Abenteuer“ und „Anmelden“, alles im Bild ('+m.l.join(' | ')+')');
+    await p.keyboard.press('Escape');
+    ok(await p.evaluate(()=>document.getElementById('konto-menue').hidden && document.activeElement.id==='kopf-konto'), w+' px: Escape schließt das Menü, der Fokus ist wieder oben');
     ok(r.breit<=w, w+' px Saison: nichts ragt heraus');
     await c.close();
   }

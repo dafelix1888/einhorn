@@ -33,7 +33,7 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   const m=await p.locator('.ma .m-zeile[data-welt="piraten"]');
   ok(/Gespielt am \d+\. \w+/.test(await m.innerText()) && /papier\.html\?thema=piraten&schnell=1/.test(await m.locator('.knopf').getAttribute('href')), '„Meine Abenteuer“: Tag und „Ausdrucken“');
   await p.goto(R); await p.waitForTimeout(500);
-  ok(await p.locator('[data-weiter]').isHidden(), 'Startseite: keine Zeile „Weiter“ mehr');
+  ok(!(await p.locator('[data-weiter]:not([hidden])').count()) && !(await p.locator('#kopf-konto.da').count()), 'Startseite: nichts mehr zum Weitermachen im Menü');
   await durch(p, 'vorlesen.html?thema=piraten&ort=draussen'); await p.click('#vl-vor');
   ok(!(await lies(p,'sj.plan.piraten')).geschafft && await p.locator('.vl-start').count()===1, '„Noch einmal“ öffnet die Tour wieder');
 
@@ -55,6 +55,9 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   await p.goto(B+'einstellungen.html'); await p.waitForSelector('[data-es="einhorn"]');
   ok(await p.locator('[data-es="einhorn"] [data-es-auf="druck"]').count()===1 && /Alle Blätter/.test(await p.locator('[data-es="einhorn"] [data-es-auf="druck"] summary').innerText()), 'Einstellungen: Druckdateien auch bei der Party');
   await p.evaluate(d=>{ const x=JSON.parse(localStorage.getItem('sj.party.einhorn')); x.datum=d; localStorage.setItem('sj.party.einhorn', JSON.stringify(x)); }, iso(0));
+  await durch(p, 'vorlesen.html?thema=einhorn&schnell=1&ort=draussen');
+  ok(!(await lies(p,'sj.party.einhorn')).tourEnde && !(await lies(p,'sj.plan.einhorn')).geschafft, 'Schnellstart mit einer Party auf dem Gerät: Die Party bleibt offen (UNICORN-496)');
+  await p.evaluate(()=>localStorage.removeItem('sj.vorlesen.einhorn'));
   await durch(p, 'vorlesen.html?thema=einhorn');
   ok(!!(await lies(p,'sj.party.einhorn')).tourEnde && /#nach-der-party$/.test(await p.locator('.vl-ende .knopf').first().getAttribute('href')), 'Partytag: Tour zu Ende, weiter zum Danke');
   await p.click('.vl-ende .knopf'); await p.waitForSelector('#ohne-danke');

@@ -42,7 +42,7 @@
     if((immer || !schon) && window.marketer) window.marketer.track('route_planned', SCHNELL ? {thema:thema, weg:'schnell'} : {thema:thema});
   }
   var PLAN_KEY='sj.plan.'+thema;
-  var tour=null, plan=null, party=null, osmCache=null, versuch=0, karte=null, ebenen=null, netzLaedt=false, gewaehlt=0;
+  var tour=null, plan=null, party=null, partyDa=null, osmCache=null, versuch=0, karte=null, ebenen=null, netzLaedt=false, gewaehlt=0;
   var wahl={variante:null, rundkurs:false, richtung:'egal', distanz:500, kinder:10, start:null, adresse:''};
 
   function $(id){ return document.getElementById(id); }
@@ -63,8 +63,9 @@
   }
   function draussen(){ return !!(tour.varianten[wahl.variante]||{}).draussen; }
   function km(m){ m=Math.round(m||0); return m>=1000 ? (m/1000).toFixed(1).replace('.',',')+' km' : m+' m'; }
-  // Ohne Herkunft: mit Party zur Party, sonst zur Übersicht, nie auf eine Landingpage, von der man nicht kam (UNICORN-346, HPM-2 A9 Punkt 4).
-  function zurueckZiel(){ return party ? 'party.html?thema='+encodeURIComponent(thema) : './'; }
+  // Ohne Herkunft: im Schnellstart zur Auswahl der Geschichte (nie zur Party, UNICORN-496), sonst mit Party zur Party,
+  // ohne zur Übersicht, nie auf eine Landingpage, von der man nicht kam (UNICORN-346, HPM-2 A9 Punkt 4).
+  function zurueckZiel(){ return SCHNELL ? Weg.start : window.Party && Party.lesen(thema) ? 'party.html?thema='+encodeURIComponent(thema) : './'; }
 
   // ---------- Netz ----------
   function mitZeitlimit(p, ms, text){ return Promise.race([p, new Promise(function(_,nein){ setTimeout(function(){ nein(new Error(text)); }, ms); })]); }
@@ -211,7 +212,8 @@
   // ---------- Zurück-Taste (UNICORN-178): Eingabe und Karte sind je ein Schritt im Verlauf ----------
   // history.state={planer:'eingabe'|'karte', vorher:<Ansicht davor oder null>, tiefe:<eigene Einträge>}.
   // Wechsel durch Tippen: gehe(). Steht die Ziel-Ansicht direkt davor im Verlauf, geht es dorthin zurück, sonst neuer Eintrag.
-  // Die Zurück-Taste (popstate) zeigt die Ansicht aus dem Eintrag. „Zurück“ oben verlässt den Planer über alle eigenen Einträge.
+  // Die Zurück-Taste (popstate) zeigt die Ansicht aus dem Eintrag. „Zurück“ oben macht dasselbe: genau einen Schritt, von der ersten
+  // Ansicht aus dorthin, woher man kam (UNICORN-496; vorher sprang es von der Karte über die Adresse hinweg aus dem Planer).
   function ansicht(){ return kartenAnsicht() ? 'karte' : 'eingabe'; }
   function zustand(){ var s=history.state; return s && (s.planer==='eingabe' || s.planer==='karte') ? s : null; }
   function zeigen(v){ if(v==='karte' && plan && plan.stationen && plan.stationen.length){ if(!kartenAnsicht()) ergebnisZeigen(); } else if(kartenAnsicht()) zeigeEingabe(); }
@@ -226,7 +228,9 @@
     if(history.length>n && window.Weg && Weg.vonSeite()){ history.go(-n); return; }
     location.href=zurueckZiel();
   }
+  function einenSchritt(e){ var s=zustand(); e.preventDefault(); if(s && s.vorher && s.tiefe>0){ history.back(); return; } verlassen(); }
   window.addEventListener('popstate', function(){ var s=zustand(); if(s && tour) zeigen(s.planer); });
+  ['zurueck-eingabe','zurueck-karte'].forEach(function(id){ $(id).href=zurueckZiel(); $(id).addEventListener('click', einenSchritt); });   // sofort, nicht erst wenn die Tour geladen ist: Wer schnell zurücktippt, landete sonst in der Übersicht
 
   // ---------- Speichern und Link ----------
   function planCode(p){                          // kompakt für den Link: ohne Route und Höhenprofil
@@ -238,9 +242,9 @@
   function speichern(){
     plan.stand=new Date().toISOString(); plan.variante=wahl.variante; plan.kinder=wahl.kinder;
     if(tour.druckkarte && draussen()) plan.mitKarte=1; else delete plan.mitKarte;       // danach zuerst die Karten zeigen (UNICORN-478, Party.nachRoute)
-    if(SCHNELL && !party) plan.weg='schnell'; else if(!ZIEL) delete plan.weg;           // Schnellstart: später dort weitermachen, nicht bei der Party (UNICORN-492)
+    if(SCHNELL && !partyDa) plan.weg='schnell'; else if(!ZIEL) delete plan.weg;           // Schnellstart: später dort weitermachen, nicht bei der Party (UNICORN-492)
     delete plan.gedruckt; delete plan.geschafft;                                     // neue Route: Der Schnellstart beginnt wieder bei „Ausdrucken“ (UNICORN-495)
-    if(wahl.material && !party) plan.material=wahl.material;                         // die Party übernimmt die Wahl (UNICORN-276)
+    if(wahl.material && !partyDa) plan.material=wahl.material;                       // die Party übernimmt die Wahl (UNICORN-276)
     try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){}
     if(window.Konto) Konto.merken(thema);           // angemeldet: Route geschützt mitspeichern
   }
@@ -631,8 +635,6 @@
     sheetZiehenEinrichten();
     $('planen').addEventListener('click', planenKlick);
     $('zur-route').addEventListener('click', function(){ gehe('karte'); });
-    $('zurueck-eingabe').addEventListener('click', function(e){ e.preventDefault(); if(plan && plan.stationen && plan.stationen.length){ gehe('karte'); return; } verlassen(); });
-    $('zurueck-karte').addEventListener('click', function(e){ e.preventDefault(); verlassen(); });
     $('start-pille').addEventListener('click', function(){ gehe('eingabe'); });
     $('aendern').addEventListener('click', function(){ gehe('eingabe'); });
     $('liste').addEventListener('click', function(e){ var b=e.target.closest('button[data-i]'); if(b) waehle(+b.getAttribute('data-i'), true); });
@@ -672,7 +674,8 @@
       if(plan.richtung) wahl.richtung=plan.richtung;
       if(plan.start){ wahl.start=plan.start; wahl.adresse=plan.adresse||''; $('adresse').value=wahl.adresse; }
     }
-    party=window.Party && Party.lesen(thema); fussOrdnen();
+    partyDa=window.Party && Party.lesen(thema); party=SCHNELL ? null : partyDa; fussOrdnen();   // Schnellstart: ohne Party, auch wenn eine auf dem Gerät liegt (UNICORN-496)
+    if(SCHNELL && partyDa && !plan) wahl.kinder=partyDa.kinder||wahl.kinder;
     if(party){                                   // Party gibt Variante und Kinder vor, der Planer kümmert sich nur um die Route
       wahl.variante=Party.variante(party); wahl.kinder=party.kinder;
       $('sek-variante').hidden=true; $('sek-kinder').hidden=true;
@@ -681,7 +684,6 @@
     // Draußen ist vorgewählt (UNICORN-478): Das Adressfeld steht gleich da, die Spielart ist eine Zeile mit „ändern“. Wegkarten gibt es nur für draußen.
     if(!party && (!wahl.variante || ZIEL==='wege')) wahl.variante=Spielart.aus('draussen', false);
     if(ZIEL==='wege') $('sek-variante').hidden=true;
-    $('zurueck-eingabe').href=zurueckZiel(); $('zurueck-karte').href=zurueckZiel();
     if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
       $('wegweiser').innerHTML=Weg.pfad('route');
       if(SCHNELL) document.body.classList.add('nur-weg');   // Schnellstart: erst die Karte mit eurem Weg, die Stationskarte kommt beim Antippen (UNICORN-492)
