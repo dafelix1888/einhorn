@@ -15,7 +15,8 @@
 import { wachhalten } from './wach.js';
 
 const AGENT = 'Schatzweg/1.0 (+https://schatzweg.de)';
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+// Ohne maps.mail.ru (VK, Russland): Die Abfrage enthält die Lage des Startpunkts, meist das Zuhause (UNICORN-502, tests/einwilligung.test.cjs)
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const OVERPASS_VERSATZ = 8000, OVERPASS_JE_SERVER = 60000, OVERPASS_GESAMT = 85000, OVERPASS_VERSUCHE = 8, OVERPASS_PAUSE = 1500;   // Gesamt unter dem Zeitlimit des Planers (95 s)
 const POSTPASS = 'https://postpass.geofabrik.de/api/0.2/interpreter', POSTPASS_NACH = 5000, POSTPASS_ZEIT = 40000;
 const OFM = 'https://tiles.openfreemap.org/planet', OFM_SPAETESTENS = 45000, OFM_ZEIT = 25000, OFM_Z = 14;
