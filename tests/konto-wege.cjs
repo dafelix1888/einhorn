@@ -125,7 +125,7 @@ module.exports = async function kontoWege(o) {
       };
       // Karten unter „Weitermachen“ (UNICORN-347): „Weiter“ nennt die Stelle und führt hin
       const zielE = await ziel('.handy .wm[data-welt="einhorn"] a.m-weiter');
-      const zielW = await ziel('.handy .wm[data-welt="wichtel"] a.knopf, .handy .klein-karte[data-welt="wichtel"] a.knopf');   // seit UNICORN-430 klein unter „Auch angefangen“
+      const zielW = await ziel('.handy .wm[data-welt="wichtel"] a.knopf, .handy .klein-karte[data-welt="wichtel"] a.knopf, .handy .geschafft a.g-zeile[data-welt="wichtel"]');   // seit UNICORN-430 klein unter „Auch angefangen“, alles gesehen (Testkonto): Zeile unter „Geschafft“ (UNICORN-495)
       await p.waitForTimeout(800); const kind = /wichtel-kind\.html\?nr=\d/.test(zielW), st = kind ? { ok: true, text: 'Geschichte ' + zielW.slice(-1) } : await wichtelStelle(p), vorb = st.ok;
       await bild(p, 'a9-3-weiter-wichtel');
       w.ergebnis += '; „Weiter“ Einhorn → ' + zielE + '; „Weiter“ → ' + zielW + ' („' + st.text + '“)';
