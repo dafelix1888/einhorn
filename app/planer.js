@@ -173,9 +173,10 @@
     if(r==='egal') return '<span class="r-egal">egal</span>';
     return '<b>'+r+'</b><svg class="r-pfeil" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+WINKEL[r]+'deg)"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   }
-  // Den Material-Weg fragt die Party (UNICORN-446). Bis dahin zeigen die Stationstexte den vorgewählten Weg „Auf Papier“ (UNICORN-316, UNICORN-486);
+  // Den Material-Weg fragt die Party (UNICORN-446). Bis dahin zeigen die Stationstexte den vorgewählten Weg mit Tablet, im Schnellstart und
+  // für die Blätter zum Ausdrucken (?ziel) den Weg „Auf Papier“ (UNICORN-316, UNICORN-486, UNICORN-506);
   // Routen von vorher bringen ihre Wahl noch mit (plan.material), die Party übernimmt sie.
-  function materialVorab(){ return wahl.material || (window.Party && Party.materialVorwahl && Party.materialVorwahl(tour) || undefined); }
+  function materialVorab(){ return wahl.material || (window.Party && Party.materialVorwahl && Party.materialVorwahl(tour, !!ZIEL) || undefined); }
   function materialParty(){ return {thema:thema, kinder:wahl.kinder, ort:Spielart.ort(wahl.variante), ausdrucke:!Spielart.hinweise(wahl.variante), einkauf:{}, erledigt:{}, material:materialVorab()}; }
   function planerText(i){ return window.Party && Party.planerText ? Party.planerText(party||materialParty(), tour, i) : (tour.stationen[i]||{}).planer||{}; }
   // Draußen oder Drinnen (UNICORN-47): Draußen ist vorgewählt, daneben ein Knopf für die andere Spielart. Eine Zeile, damit die Adresse gleich darunter steht (UNICORN-478).
@@ -701,7 +702,7 @@
       $('wegweiser').innerHTML=Weg.pfad('route');
       if(SCHNELL) document.body.classList.add('nur-weg');   // Schnellstart: erst die Karte mit eurem Weg, die Stationskarte kommt beim Antippen (UNICORN-492)
       if(SCHNELL) $('wegweiser').innerHTML=Weg.schnell(1)+'<p class="feld-hinweis" id="ziel-satz">Adresse eintippen, alles ausdrucken, losgehen. Ihr lest vor, die Kinder folgen den Karten.</p>';
-      else if(!ZIEL) $('wegweiser').innerHTML+='<p class="feld-hinweis" id="party-satz">Zuerst eure Route. Danach ladet ihr Gäste ein'+(Party.materialVorwahl(tour)==='papier' ? ' und wählt, wer erzählt: '+Party.figur(tour)+' auf dem Tablet oder ihr selbst' : '')+'.</p>';   // roter Faden der ganzen Party (UNICORN-506)
+      else if(!ZIEL) $('wegweiser').innerHTML+='<p class="feld-hinweis" id="party-satz">Zuerst eure Route. Danach ladet ihr Gäste ein'+(Party.materialVorwahl(tour, true)==='papier' ? ' und wählt, wer erzählt: '+Party.figur(tour)+' auf dem Tablet oder ihr selbst' : '')+'.</p>';   // roter Faden der ganzen Party (UNICORN-506)
     }
     segZeichnen(); verbinden();
     var s=zustand();                             // neu geladen oder aus dem Zurück-Speicher: Ansicht aus dem Verlauf

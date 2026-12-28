@@ -46,9 +46,10 @@
   // Reine Anzeige, keine Links: Zurück und Zuhause bleiben, wie oben beschrieben.
   var WW_CSS='.wegweiser{margin:0 0 12px;font-size:.8rem;font-weight:700;color:var(--leise,#B3A9C4);line-height:1.3}.wegweiser b{color:var(--text,#F5F2FA)}';
   var wwCss=false;
-  function pfad(aktiv){
+  // papier: Beim Anlegen der Party ist „Auf Papier“ gewählt, dann sind es weniger Schritte (UNICORN-506)
+  function pfad(aktiv, papier){
     if(!wwCss && typeof document!=='undefined'){ wwCss=true; var st=document.createElement('style'); st.textContent=WW_CSS; document.head.appendChild(st); }
-    var fp=(root.Party && root.Party.FAHRPLAN) || ['Route','Party'], nr=Math.max(0, fp.indexOf({party:'Party', karten:'Karten'}[aktiv]||'Route'));   // dieselben Schritte wie im Fahrplan der Übersicht
+    var fp=(root.Party && (papier ? root.Party.FAHRPLAN_PAPIER : root.Party.FAHRPLAN)) || ['Route','Party'], nr=Math.max(0, fp.indexOf({party:'Party', karten:'Karten'}[aktiv]||'Route'));   // dieselben Schritte wie im Fahrplan der Übersicht
     return '<p class="wegweiser">Schritt '+(nr+1)+(fp.length>2?' von '+fp.length:'')+' · <b>'+fp[nr]+'</b></p>';
   }
   // Schnellstart (UNICORN-478): drei Schritte, auf jeder der drei Seiten dieselbe Zeile. Erledigte haben einen Haken, davor liegende sind antippbar.

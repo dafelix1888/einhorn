@@ -94,7 +94,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
     const s=await p.evaluate(()=>({h1:document.getElementById('pp-titel').innerText, weg:document.getElementById('pp-wegweiser').innerText, karte:document.querySelectorAll('#pr-karte > svg').length, oben:document.querySelector('#pr-karte svg').getBoundingClientRect().top<innerHeight/2,
       h2:document.getElementById('pr-h-wege').innerText, da:document.getElementById('pp-da').hidden, los:document.getElementById('pr-los').getAttribute('href'), frei:document.documentElement.scrollWidth<=innerWidth}));
     ok(s.h1==='So sieht eure Route aus' && s.karte===1 && s.oben && s.da, 'Danach steht sofort eure Route als Karte da, ohne Druck-Einstellungen');
-    ok(/Schritt 2 von 7 · Karten/.test(s.weg) && s.h2==='Von Station zu Station' && s.frei, 'Schritt 2 heißt „Karten“, darunter die sechs Wegkarten „Von Station zu Station“');
+    ok(/Schritt 2 von 9 · Karten/.test(s.weg) && s.h2==='Von Station zu Station' && s.frei, 'Schritt 2 heißt „Karten“, darunter die sechs Wegkarten „Von Station zu Station“');
     ok(/schnell=1/.test(s.los) && await p.locator('#pr-weiter').innerText()==='Weiter: Party anlegen' && await imBild(p,'#pr-weiter'), '„Weiter: Party anlegen“ fest unten, der Schnellstart als Angebot');
     await p.click('#pr-weiter'); await p.waitForURL('**/party.html**');
     ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.piraten')).kartenDa)===1, 'Der Schritt „Karten“ ist damit erledigt');
@@ -156,7 +156,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
     await p.waitForSelector('#ziel-satz', {state:'attached', timeout:15000}); ok(n===2 && /Schritt 1 von 3/.test(await p.innerText('#wegweiser')), 'Startseite → Geschichte → Adresse: 2 Tipps bis zum Schnellstart');
     await p.goto(W); await p.click('[data-ziel="party_wahl"]'); await p.waitForTimeout(400); ok(Math.abs(await oben('#party'))<60, 'Startseite: „Ganze Party planen“ springt zur Party');
     await p.click('#party [data-geschichte="dino"]'); await p.waitForURL('**/planer.html?thema=dino'); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
-    await p.waitForSelector('#wegweiser .wegweiser', {timeout:15000}); ok(/Schritt 1 von 7/.test(await p.innerText('#wegweiser')), 'Ganze Party: ebenfalls 2 Tipps, Schritt 1 von 7');
+    await p.waitForSelector('#wegweiser .wegweiser', {timeout:15000}); ok(/Schritt 1 von 9/.test(await p.innerText('#wegweiser')), 'Ganze Party: ebenfalls 2 Tipps, Schritt 1 von 9');
     const kl=(await ev(p)).filter(x=>x[0]==='cta_clicked').map(x=>x[1].ziel+':'+x[1].thema).join(); ok(kl==='schnellstart_wahl:,schnellstart:dino,party_wahl:,party:dino', 'Messung trennt beide Wege ('+kl+')');
     for(const th of themen){
       await p.goto(W+th+'/'); const l=await p.evaluate(()=>({cta:[...document.querySelectorAll('main a.cta')].map(a=>a.getAttribute('href')), ganz:[...document.querySelectorAll('main .ganze a')].map(a=>a.getAttribute('href')+a.textContent), danach:document.querySelector('.held .danach').innerText, oben:document.querySelector('.held .ganze a').getBoundingClientRect().top>=document.querySelector('[data-hauptknopf]').getBoundingClientRect().bottom}));

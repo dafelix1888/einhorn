@@ -1,6 +1,6 @@
 // Bildschirmfotos der App für Startseite, Landingpages und Ideen-Seiten (UNICORN-491), aus der echten App mit erfundener Stadt.
 //   start/party.webp                                Party-Seite („Emmas Einhorn-Party“) mit Tablet: Das Bild steht unter „Mit Tablet, die Figur spricht“ (UNICORN-506)
-//   app/landing/2-party.webp                        dieselbe Seite „Auf Papier“, wie vorausgewählt
+//   app/landing/2-party.webp                        dieselbe Seite „Auf Papier“
 //   app/landing/1-planer.webp                       Planer mit fertiger Route
 // app/landing/3-spiegel.webp ist die Ansicht der Kinder, sie sieht immer gleich aus und kommt nicht von hier.
 // Ändert sich das Aussehen der App: im Repo `python3 -m http.server 8765`, dann `node tools/app-bilder.cjs` (kostet nichts, braucht python3 mit PIL).
@@ -36,7 +36,7 @@ const webp=(von, nach)=>execFileSync('python3', ['-I','-c',"import sys; from PIL
 
   await p.goto(U+'party.html?thema=einhorn'); await p.waitForSelector('#name'); await p.waitForTimeout(600);
   await p.fill('#name','Emma'); await p.fill('#alter','5'); await p.fill('#datum','2027-05-15'); await p.click('#weiter'); await p.waitForTimeout(1500);
-  await p.evaluate(()=>{ const k='sj.party.einhorn', x=JSON.parse(localStorage.getItem(k)); x.kinder=8; localStorage.setItem(k, JSON.stringify(x)); });
+  await p.evaluate(()=>{ const k='sj.party.einhorn', x=JSON.parse(localStorage.getItem(k)); x.kinder=8; x.material='papier'; localStorage.setItem(k, JSON.stringify(x)); });
   await p.goto(U+'party.html?thema=einhorn'); await p.waitForTimeout(3500);
   await p.evaluate(()=>{ if(document.activeElement) document.activeElement.blur(); scrollTo(0, 0); }); await p.waitForTimeout(400);
   await p.screenshot({path:TMP+'/party.png'});

@@ -10,6 +10,6 @@ Stand 28.12.2026, gebaut im Chat mit Felix (Bild vom Kopf der Startseite: „man
 - **Ganze Party:** Der Planer sagt, was nach der Route kommt (`#party-satz`). Beim Anlegen heißt die Frage „Wer erzählt?“, die zwei Karten tragen dieselben Zeichen.
 - **Bild:** `start/party.webp` zeigt die Party jetzt mit Tablet („Gemischt“). Vorher stand unter „mit Tablet“ ein Bild mit „Auf Papier“. `tools/app-bilder.cjs` nimmt beide Fassungen auf, `app/landing/2-party.webp` bleibt auf Papier.
 - **Messen:** neu `cta_clicked` mit `ziel` `party_wechsel` und `schnellstart_wechsel` (Weg hinüber auf der Startseite). Viele Wechsel heißen: Der Kopf ist noch nicht klar genug.
-- **Offen, Entscheidung Felix:** Im Weg „Mit Tablet“ ist beim Anlegen der Party weiter „Auf Papier“ vorgewählt (F3, UNICORN-486). Der Satz im Planer kündigt die Wahl an.
-- **Test:** `zwei-wege` (neu), Zeilen in `fast-lane`.
+- **Vorwahl (Felix, 28.12., im Chat):** Eine neue Party beginnt mit „Mit Tablet“ und „Gemischt“ (`Party.materialVorwahl(tour, ohneTablet)`), vorher „Auf Papier“ (UNICORN-486). Damit sind es ohne Party 9 Schritte (`FAHRPLAN`). Wer beim Anlegen „Auf Papier“ tippt, sieht 7 (`FAHRPLAN_PAPIER`). Der Schnellstart und die Blätter zum Ausdrucken (`?ziel=…` im Planer) behalten die Stationstexte „Auf Papier“. Schon angelegte Partys bleiben, wie sie sind.
+- **Test:** `zwei-wege` (neu); Vorwahl und Schrittzahl in `auf-papier`, `klickzahl`, `fahrplan`, `gesamtablauf`, `material-weg`, `fast-lane`, `piraten`.
 - **Falle:** Marketer liefert `start/index.html` und die Landingpages aus eigenen Kopien (MAR-198). Kopf und Türen dort nachziehen, sonst sind sie bei der nächsten Lieferung weg.

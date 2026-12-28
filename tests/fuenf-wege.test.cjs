@@ -26,7 +26,7 @@ const treffer=l=>l.filter(t=>SPERR.some(r=>r.test(t)));
 {
   const w=Party.materialWege(party(), T), g=Party.wegGruppen(w);
   ok(w.map(x=>x.id).join(',')==='digital,selbst,gemischt,kauf,papier' && w.map(x=>x.name).join('|')==='Ganz digital|Alles selbst machen|Gemischt|Alles kaufen|Auf Papier', 'Einhorn: fünf Wege in der Reihenfolge aus F3');
-  ok(g.map(x=>x.titel+':'+x.wege.map(y=>y.id).join('+')).join('|')==='Ohne Tablet:papier|Mit Tablet:digital+selbst+gemischt+kauf', 'Gruppen „Ohne Tablet“ und „Mit Tablet“, die Vorauswahl zuerst (UNICORN-486)');
+  ok(g.map(x=>x.titel+':'+x.wege.map(y=>y.id).join('+')).join('|')==='Ohne Tablet:papier|Mit Tablet:digital+selbst+gemischt+kauf', 'Gruppen „Ohne Tablet“ und „Mit Tablet“, in dieser Reihenfolge (UNICORN-486)');
   ok(w.every(x=>x.kurz && /€/.test(x.preis) && /^ca\. \d+( bis \d+)? Min\. vorbereiten$/.test(x.zeit)), 'Jede Karte: Name, ein Satz, Kosten, Zeit fürs Vorbereiten ('+w.map(x=>x.name+' '+x.preis+', '+x.zeit).join('; ')+')');
   const s=w.find(x=>x.id==='selbst'), k=w.find(x=>x.id==='kauf');
   ok(s.preis==='0 €' && s.min[0]>k.min[0], '„Alles selbst machen“ kostet 0 € und braucht mehr Zeit als „Alles kaufen“ ('+s.zeit+' statt '+k.zeit+')');
@@ -157,7 +157,7 @@ for(const id of themen){
   ok(/Selbermachen/.test(await p.innerText('body')), 'Vorlagen zum Selbermachen öffnen sich');
   // Party anlegen: dieselben Karten mit Zeit (bis UNICORN-446 im Planer)
   const r=await c.newPage(); r.on('pageerror', e=>fe.push(String(e)));
-  await r.goto(B+'party.html?thema=einhorn&neu=1'); await r.click('[data-womit="tablet"]'); await r.waitForSelector('#z-material'); await r.click('#z-material summary');
+  await r.goto(B+'party.html?thema=einhorn&neu=1'); await r.waitForSelector('#z-material'); await r.click('#z-material summary');
   const pk=await r.$$eval('#z-material [data-material]', l=>l.map(b=>b.dataset.material+':'+((b.querySelector('.zeit')||{}).textContent||'')));
   ok(pk.length===5 && pk[2].startsWith('selbst:') && pk.every(x=>/Min\. vorbereiten/.test(x)), 'Party anlegen: dieselben fünf Karten mit Zeit');
   ok(!fe.length, 'Keine Skriptfehler'+(fe.length?' – '+fe.join(' | '):''));

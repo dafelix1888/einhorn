@@ -63,8 +63,10 @@ const PLAN=(th,mehr)=>Object.assign({format:1, thema:th, variante:'a', kinder:7,
       ok(m.length===1 && m[0].art==='ohne' && m[0].zeichen && m[0].t==='Ohne Tablet Schnellstart · Schritt '+nr+' von 3' && await frei(p), 'Schnellstart, Schritt '+nr+': „'+(m[0]||{}).t+'“'); }
     await p.goto(B+'planer.html?thema=piraten'); await p.waitForSelector('#party-satz',{timeout:15000});
     ok(/^Zuerst eure Route\. Danach ladet ihr Gäste ein und wählt, wer erzählt: Käpt’n Kringel auf dem Tablet oder ihr selbst\.$/.test(await p.innerText('#party-satz')) && !(await p.$('.schnell-titel')), 'Ganze Party, Schritt 1: '+await p.innerText('#party-satz'));
+    ok(/Schritt 1 von 9/.test(await p.innerText('.wegweiser')), 'Ganze Party: neun Schritte, mit Material und Tablet');
     ok(await p.evaluate(()=>document.getElementById('adresse').getBoundingClientRect().bottom<innerHeight), 'Ganze Party, Schritt 1: Das Adressfeld steht ohne Scrollen da');
     await p.goto(B+'party.html?thema=ritter'); await p.waitForSelector('[data-womit]'); ok(await p.innerText('#womit-frage')==='Wer erzählt?' && (await marken(p,'.womit')).map(x=>x.art+':'+x.t).join()==='ohne:Auf Papier,mit:Mit Tablet', 'Party anlegen: „Wer erzählt?“ mit denselben Zeichen');
+    ok(await p.getAttribute('[data-womit="tablet"]','aria-pressed')==='true', 'Party anlegen: „Mit Tablet“ ist vorgewählt, wie es der Knopf auf der Startseite verspricht');
     ok(!p.fehler.length, 'Danach: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
   const teile=await Promise.allSettled([start(390,664), start(1440,900), landing(390,664), landing(1440,900), app(), danach()]);
