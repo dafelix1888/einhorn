@@ -153,6 +153,8 @@
 .schritt-ansicht .route-karte{margin:0 0 14px}
 .schritt-ansicht .karte{margin:0 0 10px}
 .schritt-ansicht h2{font-size:1.1rem;margin:18px 0 8px}
+.vorbei{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 16px}.vorbei>div{flex:1 1 240px}
+.zu .kachel.haupt{background:var(--karte);box-shadow:none}.zu .kachel.haupt .k-symbol{background:color-mix(in srgb,var(--f) 18%,var(--karte));color:inherit}   /* Party vorbei: nichts drängt mehr */
 .schritt-fuss{margin-top:20px;padding-top:16px;border-top:1px dashed var(--linie)}
 .fertig-knopf{background:var(--f);color:#160C2B;gap:8px}
 .fertig-knopf svg{width:20px;height:20px}
@@ -623,9 +625,11 @@
     if((offen==='basteln' || offen==='karten') && !l.some(function(a){ return a.id===offen; })) offen=offen==='karten' ? 'basteln' : 'karten';   // gedruckt wird bei „Karten“, ohne Karten bei „Basteln und drucken“ (UNICORN-478)
     l.forEach(function(a, i){ if(a.id===offen) nr=i; });
     if(nr<0 && offen!=='spiel' && !(offen==='namen' && window.Namen)) offen='';
+    // Party vorbei (HPM-2 G2): alle Schritte mit Haken, im Überblick und in jedem Schritt gleich (UNICORN-505)
+    var st=Party.stand(p, tour, pl); if(st.ende) l.forEach(function(a){ a.fertig=true; });
     var wechsel=gezeigt!==offen; gezeigt=offen;
     if(wechsel && offen==='bestellen') mk('material_geoeffnet', {weg:Party.material(p, tour)||undefined});   // Marketer (UNICORN-350)
-    $('seite').innerHTML='<div class="ansicht'+(wechsel?' neu':'')+'">'+(offen==='spiel' ? spielAnsicht(l, p) : offen==='namen' ? namenAnsicht(l, p) : nr<0 ? ueberblick(l, n, tage, p) : schrittAnsicht(l[nr], nr, l, p, pl, tage))+'</div>';
+    $('seite').innerHTML='<div class="ansicht'+(wechsel?' neu':'')+'">'+(offen==='spiel' ? spielAnsicht(l, p) : offen==='namen' ? namenAnsicht(l, p) : nr<0 ? ueberblick(l, n, tage, p, st) : schrittAnsicht(l[nr], nr, l, p, pl, tage, st))+'</div>';
     gefeiert=-1; rueckmeldungZeigen(); feldPassen(); gaesteLaden();
     vgStandZeigen(); vgBeobachten();
   }
@@ -650,7 +654,7 @@
       var r=78-i*8; return '<path class="b'+(a.fertig||alle?' an':'')+(i===gefeiert?' neu':'')+'" pathLength="1" d="M'+(80-r)+' 84A'+r+' '+r+' 0 0 1 '+(80+r)+' 84" style="stroke:'+FARBEN[i%FARBEN.length]+'"/>';
     }).join('')+'</svg>';
   }
-  function ueberblick(l, n, tage, p){
+  function ueberblick(l, n, tage, p, st){
     var fertig=l.filter(function(a){ return a.fertig; }).length, rest=l.length-fertig;
     var cd=tage==null?'':tage>1?'noch '+tage+' Tage':tage===1?'morgen':tage===0?'heute':'';
     var held=(tour.figuren && tour.figuren[0])||{}, wessen=esc(genitiv(held.name||''+FIG()+'')), bild=held.bild||info.heldBild||info.cover;
@@ -658,8 +662,8 @@
     var dat=Party.datum(p);
     // Zustand „Gefeiert“ (UNICORN-75): sobald die Tour auf diesem Gerät zu Ende gespielt ist, sonst zwei Stunden nach Beginn.
     // Dieselbe Regel gilt überall: Stand aus einer Quelle (UNICORN-353, HPM-2 G1, G2).
-    var st=Party.stand(p, tour, Party.plan(thema)), vorbei=st.ende, heuteK=st.heute;
-    if(vorbei){ n=null; cd=''; l.forEach(function(a){ a.fertig=true; }); fertig=l.length; rest=0; }   // nach dem Ende alle Schritte mit Haken (G2)
+    var vorbei=st.ende, heuteK=st.heute;
+    if(vorbei){ n=null; cd=''; }
     var loeschAm=dat && window.Konto && Konto.angemeldet && Konto.angemeldet() ? new Date(dat.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'}) : '';
     // Schließen (UNICORN-495): von selbst mit dem Danke, sonst mit „Ohne Danke abschließen“, spätestens nach 7 Tagen. Die Karte bleibt, das Danke geht auch später noch.
     var zu=st.stufe==='geschafft' ? ZU_SATZ : '<button type="button" class="textknopf klein" id="ohne-danke" style="min-height:44px">Ohne Danke abschließen</button>';
@@ -812,33 +816,35 @@
       '<div class="schritt-fuss"><button type="button" class="knopf breit" data-oeffne="">Fertig</button></div></section>';
   }
   // Ein Schritt als eigene Ansicht: Leiste mit allen Schritten, wozu, Werkzeuge, Abschluss
-  function schrittAnsicht(a, i, l, p, pl, tage){
-    var vor=l[i-1], nach=l[i+1], z=a.fertig?'erledigt':zeit(a, tage), loesbar=a.teile.some(function(x){ return !x.erkannt && !x.nurAuto; });
+  // Ist die Party vorbei (UNICORN-505), steht das oben, mit dem Weg zu einem neuen Datum; abzuhaken gibt es dann nichts mehr.
+  function schrittAnsicht(a, i, l, p, pl, tage, st){
+    var zu=st.ende, vor=l[i-1], nach=l[i+1], z=a.fertig?'erledigt':zeit(a, tage), loesbar=a.teile.some(function(x){ return !x.erkannt && !x.nurAuto; });
     var fertigText=a.id==='route' && p.ort==='drinnen' ? 'Räume stehen fest' : a.id==='basteln' && a.teile.length<2 ? 'Erledigt' : a.id==='karten' && a.teile.length>1 ? 'Alles gedruckt' : a.id==='bestellen' && Party.material(p, tour)==='selbst' ? 'Alles da' : FERTIG_TEXT[a.id]||'Erledigt';   // „Alles selbst machen“: nichts bestellt (UNICORN-359)
     return '<nav class="leiste-oben'+(l.length>6 ? ' viele' : '')+'" aria-label="Schritte"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button><ol class="punkte">'+
       l.map(function(b, j){ return '<li><button type="button" data-oeffne="'+b.id+'" class="'+(b.fertig?'fertig':'')+(b===a?' hier':'')+'" style="--f:'+FARBEN[j%FARBEN.length]+'"'+(b===a?' aria-current="step"':'')+' aria-label="Schritt '+Party.schrittNr(l, j)+': '+esc(b.titel)+(b.fertig?', erledigt':'')+'">'+(b.fertig?HAKEN:symbol(b.id))+'</button></li>'; }).join('')+'</ol></nav>'+
-      '<section class="schritt-ansicht" id="'+anker(a.id)+'" style="--f:'+FARBEN[i%FARBEN.length]+'">'+
+      '<section class="schritt-ansicht'+(zu?' zu':'')+'" id="'+anker(a.id)+'" style="--f:'+FARBEN[i%FARBEN.length]+'">'+
       '<header class="schritt-kopf"><span class="kreis gross">'+symbol(a.id)+'</span><div><div class="marke">Schritt '+Party.schrittNr(l, i)+' von '+(l.length+Party.VOR+Party.NACH)+(z?' · '+esc(z):'')+'</div><h1 tabindex="-1">'+esc(a.titel)+'</h1></div></header>'+
-      '<p class="wozu">'+esc(a.text)+'</p>'+(a.id==='partytag' ? teileListe(a)+schrittInhalt(a, p, pl) : schrittInhalt(a, p, pl)+teileListe(a))+
+      (zu ? '<div class="karte vorbei" id="schon-vorbei"><div><b>'+esc(st.gefeiert)+'</b><br><span class="leise">Diese Party ist vorbei. Feiert ihr noch einmal oder an einem anderen Tag?</span></div><button type="button" class="knopf mittel" id="neues-datum">Neues Datum wählen</button></div>' : '')+
+      '<p class="wozu">'+esc(a.text)+'</p>'+(a.id==='partytag' ? teileListe(a, zu)+schrittInhalt(a, p, pl, zu) : schrittInhalt(a, p, pl, zu)+teileListe(a, zu))+
       '<div class="schritt-fuss">'+(a.id==='karten' && a.teile.length<2
         ? (a.fertig ? '<div class="geschafft"><span class="kreis">'+HAKEN+'</span><b>Angesehen</b></div>' : '')+'<a class="knopf breit" id="karten-los" href="'+esc(a.link)+'">'+esc(a.knopf)+'</a>'   // hakt sich beim Ansehen selbst ab (UNICORN-478)
         : a.fertig
-        ? '<div class="geschafft"><span class="kreis">'+HAKEN+'</span><b>Erledigt</b>'+(loesbar?'<button type="button" class="textknopf" data-umschalten="'+a.id+'">Wieder öffnen</button>':'')+'</div>'
+        ? '<div class="geschafft"><span class="kreis">'+HAKEN+'</span><b>Erledigt</b>'+(loesbar && !zu?'<button type="button" class="textknopf" data-umschalten="'+a.id+'">Wieder öffnen</button>':'')+'</div>'
         : '<button type="button" class="knopf breit fertig-knopf" data-fertig="'+a.id+'">'+HAKEN+esc(fertigText)+'</button>')+
       '<div class="blaettern">'+(vor?'<button type="button" class="textknopf" data-oeffne="'+vor.id+'">← '+esc(vor.titel)+'</button>':'<span></span>')+
       (nach?'<button type="button" class="textknopf weiter" data-oeffne="'+nach.id+'">'+esc(nach.titel)+' →</button>':'')+'</div></div></section>';
   }
   // Teilschritte: einzeln abhakbar, außer die App erkennt sie selbst
-  function teileListe(a){
+  function teileListe(a, zu){   // zu: Party vorbei, alles mit Haken und nichts mehr anzutippen
     if(a.teile.length<2 || a.id==='geraet') return '';   // „Tablet startklar machen“: Die Kacheln und der Knopf unten sagen es schon (UNICORN-447)
     // „Zum Abhaken“ (UNICORN-478): Überschrift, Zähler und eckige Kästchen, damit man die Liste als Checkliste erkennt
-    var hand=a.teile.filter(function(x){ return !x.info; }), ab=hand.filter(function(x){ return x.fertig; }).length;
-    return '<section class="abhaken" aria-label="Zum Abhaken"><div class="abhaken-kopf"><h2>Zum Abhaken</h2><span>'+ab+' von '+hand.length+'</span></div><p class="leise klein">Tippt an, was erledigt ist.</p><ul class="teile">'+a.teile.map(function(x){
-      var selbst=x.auto || x.erkannt;
+    var hand=a.teile.filter(function(x){ return !x.info; }), ab=hand.filter(function(x){ return zu || x.fertig; }).length;
+    return '<section class="abhaken" aria-label="Zum Abhaken"><div class="abhaken-kopf"><h2>Zum Abhaken</h2><span>'+ab+' von '+hand.length+'</span></div>'+(zu ? '' : '<p class="leise klein">Tippt an, was erledigt ist.</p>')+'<ul class="teile">'+a.teile.map(function(x){
+      var selbst=x.auto || x.erkannt, da=zu || x.fertig;
       if(x.info) return '<li class="info"><div><span class="punkt leer"></span>'+(x.uhr?'<span class="uhr">'+x.uhr+'</span>':'')+'<span class="t"><b>'+esc(x.titel)+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+'</span></div></li>';   // nur Uhrzeit, nichts abzuhaken (UNICORN-108)
-      var innen='<span class="punkt '+(x.fertig?'ok':'ring')+'">'+(x.fertig?HAKEN:'')+'</span>'+(x.uhr?'<span class="uhr">'+x.uhr+'</span>':'')+
-        '<span class="t"><b>'+esc(x.titel)+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+(selbst?'<small>'+(x.fertig?'Hat die App erkannt.':'Hakt die App selbst ab.')+'</small>':'')+'</span>';
-      return selbst ? '<li><div>'+innen+'</div></li>' : '<li'+(x.fertig?' class="erledigt"':'')+'><button type="button" role="checkbox" data-teil="'+x.id+'" data-in="'+a.id+'" aria-checked="'+x.fertig+'">'+innen+'</button></li>';
+      var innen='<span class="punkt '+(da?'ok':'ring')+'">'+(da?HAKEN:'')+'</span>'+(x.uhr?'<span class="uhr">'+x.uhr+'</span>':'')+
+        '<span class="t"><b>'+esc(x.titel)+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+(selbst && !zu?'<small>'+(x.fertig?'Hat die App erkannt.':'Hakt die App selbst ab.')+'</small>':'')+'</span>';
+      return selbst || zu ? '<li><div>'+innen+'</div></li>' : '<li'+(x.fertig?' class="erledigt"':'')+'><button type="button" role="checkbox" data-teil="'+x.id+'" data-in="'+a.id+'" aria-checked="'+x.fertig+'">'+innen+'</button></li>';
     }).join('')+'</ul></section>';
   }
   // Kachel: großer Knopf mit Titel und ein, zwei Sätzen (für wen, wann, wie)
@@ -903,7 +909,7 @@
     if(!live || !Konto.angemeldet() || !Konto.mailSetzen || !(p.server && p.server.id) || !(Party.tageBis(p)>0)) return '';
     return '<label class="karte vortag"><span><b>Mail am Tag vor der Party</b><small>'+(p.material==='papier' ? 'Erinnert euch, alles bereitzulegen.' : 'Mit dem Link zu „Startklar“.')+' Abbestellen geht jederzeit.</small></span><input type="checkbox" role="switch" id="vortag-mail"'+(p.vortagMail ? ' checked' : '')+'></label>';
   }
-  function schrittInhalt(a, p, pl){
+  function schrittInhalt(a, p, pl, zu){
     var draussen=p.ort!=='drinnen', live=window.Konto && Konto.aktiv && Konto.aktiv(), h='';
     if(a.id==='bestellen'){
       var ek=Party.einkauf(p, tour), fehlt=ek.filter(function(x){ return !x.fertig; }).length;
@@ -924,7 +930,7 @@
       kachel({id:'ansehen', symbol:'auge', titel:'Einladung ansehen', text:'So sehen die Gast-Eltern die Einladung.'})+
       kachel({href:'druck.html?thema='+thema+'#einladung', symbol:'druck', titel:'Einladung drucken', text:'Dieselbe Einladung auf Papier, zwei Karten pro Blatt. Mit gesicherter Party steht ein QR-Code zum Zusagen drauf.'})+
       '<h2>Wer kommt?</h2><div id="gaeste">'+gaesteHtml()+'</div>'+
-      '<p class="leise klein">Schon anders eingeladen? Dann hak den Schritt unten einfach ab.</p>';
+      (zu ? '' : '<p class="leise klein">Schon anders eingeladen? Dann hakt den Schritt unten einfach ab.</p>');
     if(a.id==='route' && Party.material(p, tour)==='papier') return (draussen ? routeKarte(p, pl) : '')+   // ohne Tablet, ohne GPS (UNICORN-478)
       kachel({href:'papier.html?thema='+thema+(draussen ? '&teil=karte' : ''), haupt:true, symbol:'karten', titel:draussen ? 'Karte zum Ablaufen' : 'Blätter ansehen', text:draussen ? 'Schatzkarte und Wegkarten zu eurer Route. Damit geht ihr den Weg einmal ab.' : 'Das Blatt für Erwachsene sagt, was in welchem Raum liegt.'});
     if(a.id==='route') return draussen ? routeKarte(p, pl)+
@@ -1038,6 +1044,8 @@
   }
   // Schritt geschafft: zurück zum Überblick, der neue Bogen zeichnet sich ein
   function feiern(id){
+    // Seite lag offen, bis die Party vorbei war: im Schritt bleiben, dort steht es jetzt (UNICORN-505). Nur vom Partytag geht es weiter zum Danke.
+    if(offen && id!=='partytag' && Party.stand(party, tour, Party.plan(thema)).ende){ uebersicht(); window.scrollTo(0,0); return; }
     gefeiert=-1; Party.aufgaben(party, tour, Party.plan(thema)).forEach(function(a, i){ if(a.id===id) gefeiert=i; });
     if(offen) zeige('', true); else { uebersicht(); window.scrollTo(0,0); }
   }
@@ -1090,7 +1098,7 @@
         if(!party) mk('party_teil_fertig', {teil:2, name:'fertig'});
         if(entwurf.ort==='draussen') entwurf.warDraussen=true;
         var neuAngelegt=!party;
-        if(Party.tageBis(entwurf)>0){ delete entwurf.tourEnde; delete entwurf.abgeschlossen; }   // verschoben: Die Party ist wieder offen (UNICORN-495)
+        if(Party.tageBis(entwurf)>0){ delete entwurf.tourEnde; delete entwurf.abgeschlossen; if(entwurf.erledigt) delete entwurf.erledigt.danke; }   // verschoben: Die Party ist wieder offen (UNICORN-495), auch das Danke (UNICORN-505)
         party=Party.speichern(entwurf); entwurf=null; vergissEntwurf();
         if(aendernImVerlauf){ aendernImVerlauf=false; nachRueck=true; history.back(); }   // „Party ändern“ aus dem Verlauf nehmen
         uebersicht(); window.scrollTo(0,0); toast(neuAngelegt?'Euer Plan steht.':'Gespeichert.'); return;
@@ -1098,7 +1106,7 @@
       return;
     }
     if(t.closest('#gast-link-2')){ var gh=$('gh'); if(gh){ party.gaesteHinweis=gh.value.trim().slice(0,200); party=Party.speichern(party); } gastLink(); return; }
-    if(t.closest('#aendern')){ ev.preventDefault(); entwurf=JSON.parse(JSON.stringify(party)); vgVonHand=true; wirdGeaendert=true; zeilenAuf={}; try{ history.pushState({aendern:true}, '', '#aendern'); aendernImVerlauf=true; }catch(x){} assistent(); window.scrollTo(0,0); return; }
+    if(t.closest('#aendern') || t.closest('#neues-datum')){ ev.preventDefault(); entwurf=JSON.parse(JSON.stringify(party)); vgVonHand=true; wirdGeaendert=true; zeilenAuf={}; try{ history.pushState({aendern:true}, '', '#aendern'); aendernImVerlauf=true; }catch(x){} assistent(); window.scrollTo(0,0); if(t.closest('#neues-datum')) $('datum').focus({preventScroll:true}); return; }
     if((b=t.closest('[data-fertig]'))){ var fid=b.getAttribute('data-fertig'); party=Party.speichern(Party.abhaken(party, schritt_(fid), true)); feiern(fid); return; }
     if((b=t.closest('[data-teil]'))){
       var sid=b.getAttribute('data-in'), tid=b.getAttribute('data-teil'), war=schritt_(sid).fertig;
