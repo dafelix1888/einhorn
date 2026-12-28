@@ -37,6 +37,7 @@
   "endeTun": "Die eingepackten Kekse gleich verteilen oder zum Abschied mitgeben."
  },
  "schmuck": "themen/detektiv/schmuck.svg",
+ "landschaft": {"bild": "themen/detektiv/landschaft.webp", "x": "58%"},
  "stimmen": { "rollen": "stimmen/rollen-detektiv.json", "live": { "rolle": "kruemel" }, "pakete": { "basis": "../stimmen/pakete/detektiv-basis.json", "index": "../stimmen/pakete/detektiv-index.json" } },
  "figuren": [
   {
