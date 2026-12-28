@@ -166,7 +166,7 @@
   function saisonKarte(){ var x=U.SAISON, tw=x && x.welt && thema(x.welt); return mitFahrplan(saisonHtml(), tw && verfuegbar(tw) ? tw : null); }
   // Noch nicht begonnen: eine Zeile je Abenteuer (Bild, Titel, eine Zeile, ein Knopf). Geschaffte stehen nur unter „Geschafft“.
   function neuZeile(t){
-    var knopf=t.ziel ? 'Ansehen' : 'Route planen', wohin=(U.SAISON && U.SAISON.welt===t.id && U.SAISON.ziel) || t.ziel || 'planer.html?thema='+t.id;   // in der Saison auf die Landingpage wie die Saison-Kachel
+    var knopf=t.ziel ? 'Ansehen' : 'Route planen', wohin=(U.SAISON && U.SAISON.welt===t.id && U.SAISON.ziel) || t.ziel || ziel(t.id);   // in der Saison auf die Landingpage wie die Saison-Kachel
     return '<div class="neu" data-welt="'+t.id+'"><a class="neu-text" href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt="" loading="lazy"><span style="min-width:0"><b>'+esc(t.titel)+'</b>'+
       '<span>'+esc(t.alter)+(t.preis?' · '+esc(t.preis):'')+'</span>'+onStand(t)+'</span></a>'+
       '<a class="knopf klein" data-welt="'+t.id+'" href="'+esc(wohin)+'" aria-label="'+esc(t.titel)+': '+knopf+'">'+knopf+'</a></div>';
@@ -314,10 +314,11 @@
       '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a>'+(la.neben ? '<a class="knopf h-party" href="'+esc(la.neben.ziel)+'">'+esc(la.neben.text)+'</a>' : '')+'<a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a></div>'+
       '</div>'+(t.heldBild?'<img class="h-fig" src="'+esc(t.heldBild)+'" alt="'+esc(t.held||'')+'">':'')+'</div>'+weg(t, st, la)+'</div></section>';
   }
-  function auchHtml(l){
+  function auchHtml(l, titel){
+    titel=titel || 'Auch angefangen';
     var k=window.Karte && Karte.klein; if(!l.length || !k) return '';
     // „Ohne Internet bereit“ (UNICORN-181) unter der Stand-Zeile, wie früher auf der Karte unter „Weitermachen“
-    return '<section class="auch" aria-label="Auch angefangen"><h2 class="sn-titel">Auch angefangen</h2><div class="kk-liste">'+l.map(function(t){ var o=onStand(t), h=k(t); return o ? h.replace(/(<span class="kk-stand">[^<]*<\/span>)/, function(x){ return x+o; }) : h; }).join('')+'</div></section>';
+    return '<section class="auch" aria-label="'+titel+'"><h2 class="sn-titel">'+titel+'</h2><div class="kk-liste">'+l.map(function(t){ var o=onStand(t), h=k(t); return o ? h.replace(/(<span class="kk-stand">[^<]*<\/span>)/, function(x){ return x+o; }) : h; }).join('')+'</div></section>';
   }
   function passtWahl(t){ return (!WAHL.ort || t.orte.indexOf(WAHL.ort)>=0) && (!WAHL.alter || t.altersgruppen.indexOf(WAHL.alter)>=0); }
   // Kacheln der Abenteuer, die noch nicht begonnen sind: spielbare zuerst, dann „Bald“.
@@ -348,7 +349,9 @@
     // Am Handy steht „Nur auf diesem Gerät“ unter der Karte der eigenen Party (UNICORN-459): Die Party ist das Zuhause, der Hinweis Nebensache.
     // Ohne eigene Party bleibt er oben, am Rechner auch (dort steht er neben dem Gruß und drängt nichts weg).
     var hw=handy ? geraetHinweis() : '';
-    return '<div class="start-neu" data-start="'+art+'">'+(t ? heldHtml(t, handy)+hw : hw+werHtml()+sa)+auchHtml(rest)+mehrHtml(wm, art)+geschafftHtml()+meinungKarte()+'</div>';
+    // Schnellstart angefangen, keine Party (UNICORN-492): Weitermachen steht vor „Wer feiert als Nächstes?“
+    var vorn=t ? [] : rest.filter(function(x){ return x.id!=='wichtel' && !party(x.id) && ((window.Party && Party.plan(x.id))||{}).weg==='schnell'; });
+    return '<div class="start-neu" data-start="'+art+'">'+(t ? heldHtml(t, handy)+hw+auchHtml(rest) : vorn.length ? auchHtml(vorn, 'Weitermachen')+hw+werHtml()+sa+auchHtml(rest.filter(function(x){ return vorn.indexOf(x)<0; })) : hw+werHtml()+sa+auchHtml(rest))+mehrHtml(wm, art)+geschafftHtml()+meinungKarte()+'</div>';
   }
   // Auswahl nach Alter und Ort: die Kacheln darunter filtern sofort mit, ohne die Seite neu zu zeichnen.
   if(!window.__werWahl){ window.__werWahl=true;

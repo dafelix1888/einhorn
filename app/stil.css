@@ -81,6 +81,7 @@ body.mit-karte{overflow:hidden;height:100%;overscroll-behavior:none}
 .sheet.zieht{transition:none}
 .sheet.klein{transform:translateY(var(--versatz,0px));overflow:hidden}
 .sheet.klein .sheet-kopf{cursor:pointer}
+.nur-weg .station{display:none}
 .sheet-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sheet-kopf h1{font-size:1.35rem;margin:0;white-space:nowrap}
 .sheet-kopf span{color:var(--leise);font-size:.9rem;text-align:right;transition:color var(--dauer-kurz)}

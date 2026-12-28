@@ -64,7 +64,7 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
   { const {p,c}=await seite(390,664);
     const r=await p.evaluate(()=>{ const u=s=>{ const e=document.querySelector(s); return e?e.getBoundingClientRect().bottom:9999; };
       return {h1:u('h1'), knopf:u('[data-hauptknopf]'), strasse:document.querySelector('.haus').getBoundingClientRect().top, weiter:document.querySelector('[data-weiter]').hidden}; });
-    ok(r.h1<=664 && r.knopf<=664, '390 × 664: Überschrift und „Abenteuer aussuchen“ ohne Scrollen ('+Math.round(r.knopf)+' px)');
+    ok(r.h1<=664 && r.knopf<=664, '390 × 664: Überschrift und Hauptknopf ohne Scrollen ('+Math.round(r.knopf)+' px)');
     ok(r.strasse<664-80, '390 × 664: Anfang der Straße ohne Scrollen (ab '+Math.round(r.strasse)+' px, A11)');
     ok(r.weiter===true, 'ohne Begonnenes keine Zeile „Weiter“');
     // Trailer in jedem Haus

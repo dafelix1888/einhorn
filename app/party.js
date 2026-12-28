@@ -236,8 +236,12 @@
     if(p && !p.fremd && !(p.erledigt||{}).karten){ p.erledigt=p.erledigt||{}; p.erledigt.karten=true; speichern(p); }
   }
   // Was nach dem Planer kommt, solange es noch keine Party gibt: erst die Karten ansehen, dann die Party. „mitKarte“ schreibt der Planer in die Route.
+  // Im Schnellstart geplant (UNICORN-492, „weg“ schreibt der Planer): Dort geht es weiter, erst Ausdrucken, dann Tour starten. Die Party ist nur ein Angebot.
   function nachRoute(thema, pl){
-    pl=pl || plan(thema); var karten=!!(pl && pl.mitKarte && !pl.kartenDa && pl.variante!=='c');
+    pl=pl || plan(thema);
+    if(pl && pl.weg==='schnell'){ var o='&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen');
+      return pl.gedruckt ? {titel:'Tour starten', text:'Tour starten', ziel:'vorlesen.html?thema='+thema+o} : {titel:'Ausdrucken', text:'Ausdrucken', ziel:'papier.html?thema='+thema+'&schnell=1'+o}; }
+    var karten=!!(pl && pl.mitKarte && !pl.kartenDa && pl.variante!=='c');
     return karten ? {titel:'Karten', text:'Karten ansehen', ziel:'papier.html?thema='+thema+'&teil=route'} : {titel:'Party', text:'Party anlegen', ziel:'party.html?thema='+thema};
   }
   function kartenSchritt(p, tour, o){

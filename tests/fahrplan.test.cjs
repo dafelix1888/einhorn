@@ -33,10 +33,10 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     const w=await leiste(p, wo, 'wichtel'), e=await leiste(p, wo, 'einhorn');
     ok(w && w.map(x=>x.t).join(',')==='Auswahl,Material-Weg,Zeitplan,Material,Vorbereiten,Geschichten,Abschluss', name+', neu: Wichtel mit sieben Schritten in fester Reihenfolge, am Ende „Abschluss“ (HPM-2 A2)');
     ok(w && w[0].link==='wichtel.html#auswahl' && w[0].dran && w.slice(1).every(x=>!x.link) && !w.some(x=>x.fertig), name+', neu: ohne Auswahl ist nur „Auswahl“ tippbar, der Rest ist Vorschau (HPM-8)');
-    ok(e && e.map(x=>x.t).join(',')==='Route,Karten,Party,Einladung,Generalprobe,Partytag,Abschluss', name+', neu: Schatzsuche mit Route, Karten, Party, den Party-Schritten für „Auf Papier“ und „Abschluss“ (UNICORN-290, UNICORN-486)');
-    ok(await p.evaluate(a=>[...document.querySelectorAll(a+' .fp-stand')].map(x=>x.textContent).join('|'), wo)==='Schritt 1 von 7|Schritt 1 von 7'+(wo==='.desk'?'|Schritt 1 von 7|Schritt 1 von 7|Schritt 1 von 7':''), name+', neu: „Schritt 1 von 7“ steht an jeder Leiste');   // am Rechner je Schatzsuche eine Karte, also auch Piraten (UNICORN-267) , Dino (UNICORN-283) und Drache (UNICORN-286)
+    ok(e && e.map(x=>x.t).join(',')==='Route,Ausdrucken,Tour starten' && await p.getAttribute(wo+' .fahrplan[data-welt="einhorn"] [data-ganze-party]','href')==='planer.html?thema=einhorn', name+', neu: Schatzsuche mit den drei Schritten des Schnellstarts, darunter „Ganze Party planen“ (UNICORN-492)');
+    ok(await p.evaluate(a=>[...document.querySelectorAll(a+' .fp-stand')].map(x=>x.textContent).join('|'), wo)==='Schritt 1 von 7|Schritt 1 von 3'+(wo==='.desk'?'|Schritt 1 von 3|Schritt 1 von 3|Schritt 1 von 3':''), name+', neu: „Schritt 1 von n“ steht an jeder Leiste, Wichtel 7, Schatzsuchen 3');   // am Rechner je Schatzsuche eine Karte, also auch Piraten (UNICORN-267) , Dino (UNICORN-283) und Drache (UNICORN-286)
     ok(await p.evaluate(a=>{ const x=document.querySelector(a+' .fp-stand'); return !!x && (getComputedStyle(x).display!=='none')===(window.innerWidth<=640); }, wo), name+': „Schritt n von m“ ist nur am Handy zu sehen');
-    ok(e && e[0].link==='planer.html?thema=einhorn' && e[0].dran && e.slice(1).every(x=>!x.link), name+', neu: nur „Route“ ist tippbar, der Rest ist Vorschau');
+    ok(e && e[0].link==='planer.html?thema=einhorn&ziel=karten' && e[0].dran && e.slice(1).every(x=>!x.link), name+', neu: nur „Route“ ist tippbar, der Rest ist Vorschau');
     ok(w && e && w.concat(e).every(x=>x.h>=44), name+': jeder Schritt mindestens 44 px hoch');
     ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), name+': kein seitliches Scrollen der Seite');
     await p.close();
