@@ -2,14 +2,14 @@
 // Ein Baustein für alle Eltern-Seiten, die Startseite und die Landingpages: steht in der Fußzeile, größer nach der Tour und nach der Party.
 // Nie in der Kinder-Ansicht (spiel.html, wichtel-kind.html). Erst der Tipp auf WhatsApp oder E-Mail öffnet die App, vorher geht nichts hinaus.
 // Der Text enthält nie Namen, Adresse oder Datum einer Party. Der Link trägt nur die Herkunft (wie beim Wichtel, UNICORN-233), damit Marketer Empfehlungen zählt.
-// Einbau: Knopf mit data-weitersagen="<ort>", optional data-thema="<thema>". Ohne Skript bleibt der Knopf versteckt ([hidden]).
+// Einbau: Knopf mit data-weitersagen="<ort>", optional data-ws-thema="<thema>". Ohne Skript bleibt der Knopf versteckt ([hidden]).
 (function(root){
   'use strict';
   var d=root.document, BASIS='https://schatzweg.de/';
   var THEMEN={einhorn:'die Einhorn-Schatzsuche', piraten:'die Piraten-Schatzsuche', dino:'die Dino-Schatzsuche', ritter:'die Ritter-Schatzsuche', wichtel:'die Wichtelgeschichten'};
   var NACHHER={'nach-party':1, 'tour-ende':1};
   function thema(k){
-    var t=k && k.getAttribute('data-thema') || (/[?&]thema=([a-z0-9-]+)/.exec(root.location.search)||[])[1] || (/^\/(einhorn|piraten|dino|ritter|wichtel)(\/|$)/.exec(root.location.pathname)||[])[1] || (/^\/app\/wichtel/.test(root.location.pathname) ? 'wichtel' : '');
+    var t=k && k.getAttribute('data-ws-thema') || (/[?&]thema=([a-z0-9-]+)/.exec(root.location.search)||[])[1] || (/^\/(einhorn|piraten|dino|ritter|wichtel)(\/|$)/.exec(root.location.pathname)||[])[1] || (/^\/app\/wichtel/.test(root.location.pathname) ? 'wichtel' : '');
     return THEMEN.hasOwnProperty(t) ? t : '';
   }
   function link(ort, t){ return BASIS+(t ? t+'/' : '')+'?utm_source=empfehlung&utm_campaign=weitersagen&utm_content='+encodeURIComponent(ort||'fuss'); }
@@ -21,8 +21,8 @@
   function melden(ort, weg, t){ try{ if(root.marketer && root.marketer.track) root.marketer.track('schatzweg_shared', {ort:ort, weg:weg, thema:t||'alle'}); }catch(e){} }
 
   // Farben kommen von der Seite (basis.css), mit Ersatzwerten für Seiten ohne sie
-  var STIL='.ws-dlg{border:0;border-radius:24px;padding:24px 20px 20px;max-width:25rem;width:calc(100% - 32px);box-sizing:border-box;background:var(--flaeche,var(--karte,#1F1929));color:var(--text,#F5F2FA);font-family:inherit;box-shadow:0 24px 60px rgba(0,0,0,.4)}'+
-    '.ws-dlg::backdrop{background:rgba(8,5,16,.6)}.ws-dlg h2{margin:0 40px 8px 0;font-size:1.35rem;line-height:1.2}.ws-dlg .ws-text{margin:0 0 16px;font-size:.95rem;line-height:1.45;opacity:.82}'+
+  var STIL='.ws-dlg{border:0;border-radius:24px;padding:24px 20px 20px;max-width:25rem;width:calc(100% - 32px);box-sizing:border-box;background:var(--flaeche,var(--karte,#1F1929));color:var(--text,#F5F2FA);font-family:inherit;box-shadow:0 24px 60px var(--schatten-f,rgba(0,0,0,.4))}'+
+    '.ws-dlg::backdrop{background:var(--schleier,rgba(8,5,16,.6))}.ws-dlg h2{margin:0 40px 8px 0;font-size:1.35rem;line-height:1.2}.ws-dlg .ws-text{margin:0 0 16px;font-size:.95rem;line-height:1.45;opacity:.82}'+
     '.ws-dlg .ws-l{display:grid;gap:10px}.ws-dlg .ws-l a,.ws-dlg .ws-l button{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:52px;padding:10px 18px;border-radius:999px;border:1.5px solid color-mix(in srgb,currentColor 34%,transparent);background:none;color:inherit;font:inherit;font-weight:700;text-decoration:none;text-align:left;cursor:pointer}'+
     '.ws-dlg .ws-l .ws-voll{background:var(--ws-voll,var(--akzent,#A78BFA));color:var(--ws-auf,var(--auf-akzent,#160C2B));border-color:transparent}.ws-dlg svg{flex:none;width:22px;height:22px}'+
     '.ws-dlg .ws-zu{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}'+

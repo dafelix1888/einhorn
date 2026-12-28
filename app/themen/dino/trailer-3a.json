@@ -1,0 +1,121 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
+ "thema": "dino",
+ "fassung": "a",
+ "sekunden": 41.31,
+ "tafelSekunden": [
+  9.22,
+  6.48,
+  6.94,
+  7.55,
+  4.25,
+  6.87
+ ],
+ "kb": 2397,
+ "tafeln": [
+  {
+   "nr": 1,
+   "art": "geschichte",
+   "name": "Geschichte",
+   "sagt": "Guten Tag, ich bin Professorin Knochenfeld! Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen!",
+   "zeiten": [
+    [
+     0.07,
+     8.84
+    ]
+   ],
+   "titel": "Das verlorene Dino-Ei",
+   "text": "Ein Dino-Ei ist verschwunden!"
+  },
+  {
+   "nr": 2,
+   "art": "ziel",
+   "name": "Ziel",
+   "sagt": "Eure Kinder folgen den Spuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft.",
+   "zeiten": [
+    [
+     9.45,
+     15.48
+    ]
+   ],
+   "text": "Das Ziel: den Spuren folgen und das Ei schlüpfen sehen",
+   "chips": [
+    "7 Stationen"
+   ]
+  },
+  {
+   "nr": 3,
+   "art": "geraet",
+   "name": "So läuft es",
+   "sagt": "Das Tablet wird zur Lupe. Ich spreche daraus und führe das Forscher-Team durch eure Straße. Lesen muss niemand.",
+   "zeiten": [
+    [
+     16.08,
+     22.57
+    ]
+   ],
+   "text": "Das Tablet wird zur Lupe",
+   "chips": [
+    "4 bis 8 Jahre",
+    "etwa 55 Minuten"
+   ],
+   "klein": "Die Professorin spricht und führt. Lesen muss niemand."
+  },
+  {
+   "nr": 4,
+   "art": "ort",
+   "name": "Wo?",
+   "sagt": "So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen.",
+   "zeiten": [
+    [
+     0.05,
+     7.15,
+     "stimmen/trailer/fassung3/dino-karten.mp3"
+    ]
+   ],
+   "kopf": "Eure Straße wird zur Schatzkarte",
+   "bild": "../dino/muster-karte.webp",
+   "text": "Adresse eintippen, der Planer legt die Route",
+   "chips": [
+    "etwa 3 Min. planen"
+   ]
+  },
+  {
+   "nr": 5,
+   "art": "papier",
+   "name": "Ohne Tablet",
+   "sagt": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen.",
+   "zeiten": [
+    [
+     7.9,
+     11.7,
+     "stimmen/trailer/fassung3/dino-karten.mp3"
+    ]
+   ],
+   "kopf": "Von Station zu Station",
+   "bild": "../dino/muster-wegkarten.webp",
+   "text": "Ausdrucken, vorlesen, losgehen",
+   "klein": "An jeder Station die nächste Wegkarte",
+   "chips": [
+    "Material 0 €",
+    "20 Min. vorbereiten",
+    "30 Min. ablaufen und verstecken"
+   ]
+  },
+  {
+   "nr": 6,
+   "art": "start",
+   "name": "Start",
+   "sagt": "Probiert es aus, vorerst kostenlos und ohne Konto. Auf geht’s, Forscher-Team!",
+   "zeiten": [
+    [
+     38.08,
+     43
+    ]
+   ],
+   "preis": "Vorerst kostenlos · ohne Konto ausprobieren",
+   "knopf": "Route für eure Straße planen",
+   "adresse": "schatzweg.de"
+  }
+ ]
+}

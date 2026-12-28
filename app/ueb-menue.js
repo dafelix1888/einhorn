@@ -40,7 +40,7 @@
     '.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 8px 14px}\n'+
     '.chip{border:0;background:var(--karte);border-radius:999px;padding:7px 14px;font-size:.92rem;min-height:44px}\n'+
     '.chip:hover{background:var(--hover)}\n'+
-    '.chip[aria-pressed=true]{background:var(--text);color:#111}\n'+
+    '.chip[aria-pressed=true]{background:var(--text);color:var(--panel)}\n'+
     '/* Zeile mit Bild (Meine Abenteuer, Figuren) */\n'+
     '.zeile{display:flex;gap:12px;align-items:center;padding:8px;border-radius:8px;text-decoration:none;width:100%;border:0;background:none;text-align:left}\n'+
     '.zeile:hover{background:var(--hover)}\n'+

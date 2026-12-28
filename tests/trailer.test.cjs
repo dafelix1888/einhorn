@@ -1,8 +1,8 @@
-// Trailer je Schatzsuche (UNICORN-357, HPM-2 A10, Drehbuch HPM-16). Heute: Einhorn. Tafeln je Thema: UNICORN-405.
-// 1. Datei und Daten: app/themen/<thema>/trailer.mp4 (720 × 1280, 35 bis 45 s, höchstens 5 MB) mit Vorschaubild; trailer.json (beim Bau
-//    von stimmen/trailer.cjs geschrieben) hat dieselben Tafeln wie die Rechnung aus den Daten (stimmen/trailer-daten.cjs). Weicht sie ab,
+// Trailer je Schatzsuche (UNICORN-357, HPM-2 A10, Drehbuch HPM-16). Tafeln je Thema: UNICORN-405.
+// 1. Datei und Daten: app/themen/<thema>/trailer-3a.mp4 (720 × 1280, 35 bis 45 s) mit Vorschaubild; trailer-3a.json (beim Bau von
+//    stimmen/trailer.cjs geschrieben) hat dieselben Tafeln wie die Rechnung aus den Daten (stimmen/trailer-daten.cjs). Weicht sie ab,
 //    hat sich der Steckbrief oder ein Weg geändert: neu bauen mit `node stimmen/trailer.cjs <thema>`.
-//    Die Zahlen der Tafeln sind die aus app/steckbrief.js, nur feste Wörter (Wortliste), Reihenfolge der sechs Tafeln wie in A10.
+//    Alle Schatzsuchen haben dieselben sechs Tafeln in derselben Reihenfolge, mit Schatzkarte und Wegkarten (UNICORN-491, Felix 28.12.).
 // 2. App: In der Übersicht und auf der Seite des Abenteuers startet der Abspiel-Knopf den Trailer hochkant über allem; nichts verschiebt
 //    sich (E3); ein Tipp schließt ihn, danach hat der Hauptknopf den Fokus. Fehlt die Datei, spielt die Hörprobe, ohne Fehlermeldung.
 //    Themen ohne Trailer behalten die Hörprobe. Messen: trailer_started, trailer_progress (25, 50, 75), trailer_completed, je mit thema.
@@ -10,59 +10,34 @@ const fs=require('fs'), path=require('path'), {execFileSync}=require('child_proc
 const W=p=>path.join(__dirname,'..',p), R=p=>fs.readFileSync(W(p),'utf8'), J=p=>JSON.parse(R(p));
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
-const S=require(W('app/steckbrief.js')), {daten, daten3, NAMEN}=require(W('stimmen/trailer-daten.cjs'));
+const S=require(W('app/steckbrief.js')), {daten3}=require(W('stimmen/trailer-daten.cjs'));
 
 const katalog=J('app/themen/index.json').themen, mit=katalog.filter(t=>t.trailer);
-// Jedes Thema mit Drehbuch (stimmen/trailer/<thema>.json) wird geprüft, nicht nur das Einhorn (UNICORN-405)
-const buecher=fs.readdirSync(W('stimmen/trailer')).filter(x=>/^[a-z0-9-]+\.json$/.test(x)).map(x=>x.replace('.json','')).sort();
+// Jedes Thema mit Drehbuch (stimmen/trailer/fassung3/<thema>.json) wird geprüft, nicht nur das Einhorn (UNICORN-405)
+const daten=id=>daten3(id, 'a');
+const buecher=fs.readdirSync(W('stimmen/trailer/fassung3')).filter(x=>/^[a-z0-9-]+\.json$/.test(x)).map(x=>x.replace('.json','')).sort();
 ok(mit.length>0 && mit.every(t=>buecher.includes(t.id)), 'Trailer im Katalog ('+mit.map(t=>t.id).join(', ')+') haben je ein Drehbuch ('+buecher.join(', ')+')');
 // Tafel 2 je Thema: Bilder aus dem eigenen bilder.js (HPM-2 C1, H2), beim Einhorn wie bisher
 const EINHORN_BILDER=['hufe','erdbeere','horn','bau'];
 function bilderVon(id){ const box={window:{}}; box.window.window=box.window; require('vm').runInNewContext(R('app/themen/'+id+'/bilder.js'), box); return Object.keys((box.window.THEMA_BILDER||{}).PIC||{}); }
 for(const id of buecher){
-  const buch=J('stimmen/trailer/'+id+'.json');
+  const buch=J('stimmen/trailer/fassung3/'+id+'.json');
   if(id==='einhorn'){ ok(!buch.bilder || JSON.stringify(buch.bilder)===JSON.stringify(EINHORN_BILDER), 'einhorn: Tafel 2 mit Hufen, Erdbeere, Horn, Regenbogen'); continue; }
   const da=bilderVon(id), b=buch.bilder||[];
   ok(b.length===4 && b.every(x=>da.includes(x)), id+': Tafel 2 hat vier Bilder aus themen/'+id+'/bilder.js ('+b.join(', ')+')');
 }
 // „vorn“ bleibt durchsichtig, auch wenn basis.css html[data-thema] einfärbt; sonst deckt die Leiste Bild und Figur zu (UNICORN-401)
 ok(/html,body,html\[data-thema\]\{[^}]*background:transparent/.test(R('stimmen/trailer-tafel.html')), 'Tafel: Schicht „vorn“ ist bei jedem Thema durchsichtig');
-const WEGE=['Ganz digital','Alles selbst machen','Gemischt','Alles kaufen','Auf Papier'];
-for(const t of mit.filter(t=>!/trailer-3a\.mp4$/.test(t.trailer))){   // Fassung 3 im Katalog: geprüft unten (UNICORN-415)
-  const id=t.id, mp4=W('app/'+t.trailer), info=J('app/themen/'+id+'/trailer.json'), d=daten(id);
-  ok(fs.existsSync(mp4) && fs.existsSync(W('app/'+t.trailerBild)), id+': Trailer und Vorschaubild liegen da');
-  const kb=fs.statSync(mp4).size/1024;
-  ok(kb<=5*1024, id+': höchstens 5 MB ('+Math.round(kb)+' KB)');
-  ok(info.sekunden>=35 && info.sekunden<=45, id+': 35 bis 45 Sekunden ('+info.sekunden+')');
-  ok(t.trailerSek===Math.round(info.sekunden), id+': Katalog nennt die Länge ('+t.trailerSek+' s)');
-  try{
-    const p=execFileSync('ffprobe', ['-v','error','-show_entries','stream=width,height,codec_type:format=duration','-of','json', mp4]).toString(), x=JSON.parse(p), v=x.streams.find(s=>s.codec_type==='video');
-    ok(v.width===720 && v.height===1280 && x.streams.some(s=>s.codec_type==='audio') && Math.abs(+x.format.duration-info.sekunden)<0.3, id+': 720 × 1280 mit Ton, Länge wie trailer.json');
-  }catch(e){ console.log('—    ffprobe fehlt, Bildgröße nicht geprüft'); }
-  const buch=J('stimmen/trailer/'+id+'.json');   // UNICORN-385: Regie-Marken nur in der Aufnahme, nie im angezeigten Text
-  ok(!buch.regie || buch.regie.replace(/\[[^\]]*\]\s*/g,'').trim()===buch.saetze.join(' '), id+': Aufnahme-Text ohne Regie-Marken = Sätze');
-  ok(!buch.saetze.concat(info.tafeln.map(x=>x.sagt||'')).some(x=>/\[[^\]]*\]/.test(x)), id+': keine Regie-Marken im angezeigten Text');
-  ok(buch.zeiten.length===buch.saetze.length && buch.zeiten.every((z,i)=>z[0]<z[1] && (!i || buch.zeiten[i-1][1]<=z[0])), id+': eine Zeit je Satz, der Reihe nach');
-  ok(JSON.stringify(info.tafeln)===JSON.stringify(d.tafeln), id+': Tafeln im Video = Rechnung aus den Daten (sonst neu bauen: node stimmen/trailer.cjs '+id+')');
-  ok(d.tafeln.map(x=>x.name).join(',')===NAMEN.join(',') && NAMEN.join(',')==='Geschichte,Ziel,So läuft es,Aufwand,Optionen,Start', id+': sechs Tafeln in der Reihenfolge aus A10');
-  ok(d.tafeln.every(x=>x.text||x.knopf) && d.tafeln.every(x=>x.sagt && x.sagt.length>10), id+': jede Tafel hat Text (ohne Ton verständlich) und einen Satz der Figur');
-  // Zahlen wie im Steckbrief
-  const sb=d.steckbrief, T=d.tafeln, zahl=s=>S.zahlen(s);
-  ok(JSON.stringify(zahl(T[2].chips.join(' ')))===JSON.stringify(zahl(sb.fuer).slice(0,2).concat(zahl(sb.dauer).slice(0,1))), id+': Tafel 3 = Alter und Minuten aus dem Steckbrief ('+T[2].chips.join(', ')+')');
-  ok(JSON.stringify(zahl(T[1].chips.join(' ')))===JSON.stringify(zahl(sb.dauer).slice(1)), id+': Tafel 2 = Stationen aus dem Steckbrief');
-  ok(JSON.stringify(zahl(T[3].reihen.map(r=>r.zahl).join(' ')))===JSON.stringify([d.aufwand.planenMin, ...d.aufwand.vorbereiten, d.aufwand.aufbauenBis]), id+': Tafel 4 = Aufwand über alle Wege, dieselben Daten wie der Steckbrief ('+d.aufwand.planenMin+', '+d.aufwand.vorbereiten.join(' bis ')+', '+d.aufwand.aufbauenBis+' Min.)');
-  const preise=T[4].gruppen.flatMap(g=>g.wege).map(w=>w.preis).join(' '), kosten=zahl(sb.kosten);
-  // Steckbrief nennt seit UNICORN-439 nur die grobe Spanne (volle 10 €); die fertigen Trailer zeigen noch die Beträge der Daten,
-  // die in dieser Spanne liegen müssen. Ein neu gebauter Trailer nennt nur die grobe Spanne (HPM-2 A10).
-  const hoch=Math.max(...zahl(preise)), tief=Math.min(...zahl(preise));
-  ok(hoch<=kosten[1] && kosten[1]-hoch<10 && tief>=kosten[0] && tief-kosten[0]<10 && T[4].klein.includes(kosten[2]+' Kinder'), id+': Tafel 5 = Material-Spanne in der groben Spanne des Steckbriefs ('+preise+' · '+kosten[0]+' bis '+kosten[1]+' €)');
-  const namen=T[4].gruppen.flatMap(g=>g.wege).map(w=>w.name);
-  ok(namen.every(n=>WEGE.includes(n)) && T[4].gruppen.map(g=>g.name).every(n=>/^(Mit|Ohne) Tablet$/.test(n)), id+': Tafel 5 nur feste Wörter ('+namen.join(', ')+')');
-  ok(namen.includes('Auf Papier')===!!t.papier, id+': „Auf Papier“ genau dann, wenn es die Schatzsuche auf Papier gibt');
-  ok(T[5].preis.startsWith(t.preis+' ') && /^(Kostenlos|Vorerst kostenlos)$/.test(t.preis) && T[5].sagt.toLowerCase().includes(t.preis.toLowerCase()), id+': Tafel 6 nennt das Preis-Wort aus dem Katalog ('+t.preis+')');
-  ok(/Tablet/.test(T[2].text) && !/iPad|Gratis|Download|Offline/i.test(JSON.stringify(T)), id+': „Tablet“, keine Wörter der Sperrliste');
-  const knopf=(R(id==='einhorn' ? 'app/landing.html' : id+'/index.html').match(/data-hauptknopf>([^<]+)</)||[])[1];
-  ok(T[5].knopf===knopf, id+': Hauptknopf wie auf der Landingpage („'+T[5].knopf+'“)');
+// Einheitlich: jede spielbare Schatzsuche hat einen Trailer, alle mit denselben Tafeln, gleichen Überschriften und gleicher Form der Zahlen
+{
+  const spielbar=katalog.filter(t=>t.status==='verfuegbar' && t.art!=='geschichten'), form=t=>daten(t.id).tafeln.map(x=>[x.art, x.kopf||'', !!x.bild, (x.chips||[]).map(c=>c.replace(/\d+/g,'n'))]);
+  ok(spielbar.every(t=>/trailer-3a\.mp4$/.test(t.trailer||'')), 'Alle Schatzsuchen im Katalog zeigen den Trailer nach demselben Muster ('+spielbar.map(t=>t.id+' '+t.trailerSek+' s').join(', ')+')');
+  ok(new Set(spielbar.map(t=>JSON.stringify(form(t)))).size===1, 'Gleiche Tafeln, Überschriften und Angaben in allen Trailern ('+form(spielbar[0]).map(x=>x[1]||x[0]).join(' · ')+')');
+  for(const t of spielbar){ const a=daten(t.id), pa=a.tafeln.find(x=>x.art==='papier'), ch=pa.chips;
+    ok(ch[1]===a.aufwand.papier.vorbereiten[0]+' Min. vorbereiten' && ch[2]===a.aufwand.ablaufenMin+' Min. ablaufen und verstecken' && !/\b90\b|aufbauen/.test(JSON.stringify(a.tafeln)), t.id+': zwei getrennte Zeiten, kein „bis 90 Min. aufbauen“ ('+ch.join(' · ')+')');
+    ok(fs.existsSync(W('app/'+t.trailerBild)), t.id+': Vorschaubild liegt da'); }
+  const alt=alleDateien('app').concat(alleDateien('start'), alleDateien('einhorn'), alleDateien('piraten'), alleDateien('dino'), alleDateien('ritter'), ['index.html']).filter(p=>/themen\/(einhorn|piraten|dino|ritter)\/trailer\.mp4/.test(R(p)));
+  ok(!alt.length, 'Keine Seite verweist mehr auf einen Trailer in alter Fassung'+(alt.length?' ('+alt.join(', ')+')':''));
 }
 
 // Fassung 3 (UNICORN-415): Planung Schritt für Schritt. Fassung A ohne, Fassung B mit Druckmappe. Beide liegen fertig da, im Katalog steht
@@ -75,7 +50,8 @@ for(const id of F3){
   ok(buch.regie.replace(/\[[^\]]*\]\s*/g,'').trim()===buch.saetze.map(x=>x.text).join(' '), id+' Fassung 3: Aufnahme-Text ohne Regie-Marken = Sätze');
   ok(buch.zeiten.length===buch.saetze.length && buch.zeiten.every((z,i)=>z[0]<z[1] && (!i || buch.zeiten[i-1][1]<=z[0])), id+' Fassung 3: eine Zeit je Satz, der Reihe nach');
   ok(!/\d/.test(buch.saetze.filter(x=>!['geschichte','ziel','geraet','start'].includes(x.id)).map(x=>x.text).join(' ').replace(/drei Minuten/, '')), id+' Fassung 3: gesprochen nur Angaben, die für alle Schatzsuchen stimmen (keine Zahlen außer „drei Minuten“ planen)');
-  for(const f of ['a','b']){
+  ok((buch.fassungen||{}).a && (id==='einhorn')===!!buch.fassungen.b, id+' Fassung 3: Fassung A im Drehbuch, B mit Druckmappe nur beim Einhorn, bis verkauft wird (UNICORN-416)');
+  for(const f of Object.keys(buch.fassungen)){
     const name='trailer-3'+f, mp4=W('app/themen/'+id+'/'+name+'.mp4'), d=daten3(id, f), T=d.tafeln, art=T.map(t=>t.art), max=f==='a' ? 45 : 90;   // A seit 28.12. kurz (Felix: „ja kürzen“, UNICORN-486), B bleibt lang, bis verkauft wird
     ok(fs.existsSync(mp4) && fs.existsSync(W('app/themen/'+id+'/'+name+'.json')), id+' '+f.toUpperCase()+': '+name+'.mp4 und .json liegen da');
     if(!fs.existsSync(mp4)) continue;
@@ -86,7 +62,7 @@ for(const id of F3){
       const x=JSON.parse(execFileSync('ffprobe', ['-v','error','-show_entries','stream=width,height,codec_type:format=duration','-of','json', mp4]).toString()), v=x.streams.find(s=>s.codec_type==='video');
       ok(v.width===720 && v.height===1280 && x.streams.some(s=>s.codec_type==='audio') && Math.abs(+x.format.duration-info.sekunden)<0.3, id+' '+f.toUpperCase()+': 720 × 1280 mit Ton, Länge wie '+name+'.json');
     }catch(e){ console.log('—    ffprobe fehlt, Bildgröße nicht geprüft'); }
-    ok(JSON.stringify(info.tafeln)===JSON.stringify(T), id+' '+f.toUpperCase()+': Tafeln im Video = Rechnung aus den Daten (sonst neu bauen: node stimmen/trailer.cjs '+id+' 3)');
+    ok(JSON.stringify(info.tafeln)===JSON.stringify(T), id+' '+f.toUpperCase()+': Tafeln im Video = Rechnung aus den Daten (sonst neu bauen: node stimmen/trailer.cjs '+id+' '+f+')');
     ok(art.slice(0,3).join()==='geschichte,ziel,geraet' && art[art.length-1]==='start' && art.every((a,i)=>!i || ART3.indexOf(art[i-1])<ART3.indexOf(a)), id+' '+f.toUpperCase()+': die ersten drei Tafeln vorn, Start am Ende ('+art.join(', ')+')');
     ok(art.includes('druckmappe')===(f==='b'), id+' '+f.toUpperCase()+': Druckmappe '+(f==='b'?'nur hier':'fehlt'));
     ok(art.includes('papier')===!!eintrag.papier, id+' '+f.toUpperCase()+': Tafel „Ohne Tablet“ genau dann, wenn es „Auf Papier“ gibt');
@@ -117,7 +93,7 @@ for(const id of F3){
   // Katalog: Fassung A erst nach Felix' „passt“ (Einhorn: 26.12.), dann mit ihrer Länge; Fassung B nie, bis verkauft wird
   const a3=W('app/themen/'+id+'/trailer-3a.json');
   ok(!/trailer-3b/.test(JSON.stringify(eintrag)) && (!/trailer-3/.test(JSON.stringify(eintrag)) || (eintrag.trailer==='themen/'+id+'/trailer-3a.mp4' && fs.existsSync(a3) && eintrag.trailerSek===Math.round(J('app/themen/'+id+'/trailer-3a.json').sekunden))), id+' Fassung 3: Katalog nennt höchstens Fassung A, mit ihrer Länge ('+eintrag.trailer+', '+eintrag.trailerSek+' s)');
-  if(id==='einhorn') ok(eintrag.trailer==='themen/einhorn/trailer-3a.mp4', 'einhorn: Fassung A steht im Katalog (Felix „A passt“, 26.12.)');
+  ok(eintrag.trailer==='themen/'+id+'/trailer-3a.mp4', id+': Fassung A steht im Katalog');
   const links=alleDateien('app').concat(fs.readdirSync(W('.')).filter(x=>/\.html$/.test(x))).filter(p=>!/\/trailer-3[ab]\.json$/.test(p)).filter(p=>/trailer-3b/.test(R(p)));
   ok(!links.length, id+' Fassung B ist nirgends verlinkt'+(links.length?' · '+links.join(', '):''));
 }
@@ -148,7 +124,7 @@ for(const id of F3){
     const e1=await tafel('einhorn', 1), e2=await tafel('einhorn', 2);
     ok(!e1.thema && e1.bogen===1 && !e1.schmuck && e1.figur && JSON.stringify(e2.bilder)===JSON.stringify(EINHORN_BILDER) && e2.voll, 'einhorn: Tafeln wie bisher (Farben, Bogen, Bilder)');
     for(const id of buecher.filter(x=>x!=='einhorn')){
-      const t1=await tafel(id, 1), t2=await tafel(id, 2), t6=await tafel(id, 6), alle=[t1, t2, t6], buch=J('stimmen/trailer/'+id+'.json');
+      const t1=await tafel(id, 1), t2=await tafel(id, 2), t6=await tafel(id, 6), alle=[t1, t2, t6], buch=J('stimmen/trailer/fassung3/'+id+'.json');
       ok(alle.every(x=>x.thema===id && x.akzent!==e1.akzent && x.bg!==e1.bg), id+': Farbwelt des Themas, kein Einhorn-Lila ('+t1.akzent+' auf '+t1.bg+')');
       ok(alle.every(x=>!x.bogen), id+': kein Regenbogen-Bogen');
       ok(t1.schmuck===1 && t6.schmuck===1, id+': Schmuckform in der Leiste auf Tafel 1 und 6');

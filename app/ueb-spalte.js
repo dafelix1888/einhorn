@@ -31,7 +31,7 @@
     '.sb-medien{position:relative;border-radius:8px;overflow:hidden;background:#000}\n'+
     '.sb-medien img{width:100%;aspect-ratio:1;display:block;object-fit:cover}\n'+
     '.sb-medien video{width:100%;aspect-ratio:9/16;display:block;object-fit:contain;background:#000}\n'+
-    '.sb-spielen{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--akzent);color:var(--auf-akzent);font:700 1rem/1 var(--schrift);cursor:pointer;box-shadow:0 8px 16px rgba(0,0,0,.4)}\n'+
+    '.sb-spielen{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--akzent);color:var(--auf-akzent);font:700 1rem/1 var(--schrift);cursor:pointer;box-shadow:0 8px 16px var(--schatten-f,rgba(0,0,0,.4))}\n'+
     '.sb-spielen svg{width:16px;height:16px}\n'+
     '.jetzt .sb-titel{font-size:1.5rem;margin:14px 0 6px;outline:none}\n'+
     '.sb-geschichte{margin:0 0 12px;color:var(--leise);line-height:1.45}\n'+
@@ -49,8 +49,8 @@
     '.sb-herz[aria-pressed="true"] svg{fill:currentColor}\n'+
     '.sb-schleier{display:none}\n'+
     '@media (max-width:1180px){\n'+
-    '  .raster.mit-steckbrief .jetzt{display:flex;position:fixed;z-index:51;top:8px;right:8px;bottom:8px;width:min(380px,calc(100vw - 16px));box-shadow:0 12px 40px rgba(0,0,0,.6)}\n'+
-    '  .raster.mit-steckbrief~.sb-schleier,.mit-steckbrief .sb-schleier{display:block;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55)}\n'+
+    '  .raster.mit-steckbrief .jetzt{display:flex;position:fixed;z-index:51;top:8px;right:8px;bottom:8px;width:min(380px,calc(100vw - 16px));box-shadow:0 12px 40px var(--schatten-f,rgba(0,0,0,.6))}\n'+
+    '  .raster.mit-steckbrief~.sb-schleier,.mit-steckbrief .sb-schleier{display:block;position:fixed;inset:0;z-index:50;background:var(--schleier,rgba(0,0,0,.55))}\n'+
     '}\n'+
     '@media (max-width:820px){\n'+
     '  .raster.mit-steckbrief .jetzt{top:auto;left:0;right:0;bottom:0;width:auto;max-height:92dvh;border-radius:16px 16px 0 0;animation:sb-hoch var(--dauer-mittel) ease-out}\n'+
@@ -203,7 +203,7 @@
       var b=el.closest('[data-k-trailer]'); if(b){ e.preventDefault(); e.stopPropagation(); oeffnen(b.getAttribute('data-k-trailer'), {von:b.closest('.kachel'), spielen:'kachel'}); return; }
       var k=el.closest('a.kachel[data-kachel]');
       if(k){
-        if(el.closest('[data-merken]')){ e.preventDefault(); return; }   // Herz: merkt index.html (Klick-Weiche), die Kachel bleibt stehen
+        if(el.closest('[data-merken],[data-entwurf-weg],[data-party-weg]')){ e.preventDefault(); return; }   // Herz: merkt index.html (Klick-Weiche), die Kachel bleibt stehen
         if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // neuer Tab: Link wie bisher
         e.preventDefault(); e.stopPropagation(); oeffnen(k.getAttribute('data-kachel'), {von:k}); return;
       }

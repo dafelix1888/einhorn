@@ -5,3 +5,8 @@
 /app/landing.html  /einhorn/  301
 /funkel            /einhorn/  301
 /funkel/           /einhorn/  301
+# Trailer in alter Fassung (bis 28.12.2026, UNICORN-491): Links aus Posts und aus dem Zwischenspeicher führen zur neuen
+/app/themen/einhorn/trailer.mp4  /app/themen/einhorn/trailer-3a.mp4  301
+/app/themen/piraten/trailer.mp4  /app/themen/piraten/trailer-3a.mp4  301
+/app/themen/dino/trailer.mp4     /app/themen/dino/trailer-3a.mp4     301
+/app/themen/ritter/trailer.mp4   /app/themen/ritter/trailer-3a.mp4   301

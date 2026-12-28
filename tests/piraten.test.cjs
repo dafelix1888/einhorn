@@ -383,7 +383,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
 
   // Eigene Farbwelt (UNICORN-246): Nachtmeer mit Türkis auf Eltern-Seiten und im Spiel, Einhorn bleibt Lila
   {
-    const q=await neu();
+    const q=await neu(); await q.context().addInitScript(()=>{ try{ localStorage.setItem('sj.modus','dunkel'); }catch(e){} });   // Farben von vor UNICORN-491; Frühling: tests/modus.test.cjs
     const welt=async (u, name)=>{ await q.goto(B+u); await q.waitForTimeout(400);
       return q.evaluate(n=>{ const h=document.documentElement, s=getComputedStyle(h); return { thema:h.getAttribute('data-thema'), akzent:s.getPropertyValue(n).trim(), grund:getComputedStyle(document.body).backgroundColor, html:s.backgroundColor, leiste:(document.querySelector('meta[name="theme-color"]')||{}).content||'' }; }, name); };
     for(const s of ['party.html','planer.html','bereit.html','druck.html','vorausgeher.html']){
@@ -467,8 +467,10 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
     await q.goto(B+'vorausgeher.html?thema=piraten'); await q.waitForSelector('.fokus', {timeout:8000}).catch(()=>{});
     grund=await stil('.fokus','backgroundImage');
     ok(/gradient/.test(grund) && !LILA.test(grund), 'Vorausgeher Piraten: Karte der nächsten Station ohne Lila');
+    await q.evaluate(()=>localStorage.setItem('sj.modus','dunkel'));   // Farben von vor UNICORN-491
     await q.goto('about:blank'); await q.goto(B+link(gast('einhorn'))); await q.waitForSelector('#bild'); await q.waitForTimeout(300);
-    ok(/59, 42, 100/.test(await stil('body','backgroundImage')) && await stil('.titel p','color')==='rgb(217, 210, 232)', 'Einladung Einhorn bleibt: lila Schein und helle Schrift wie bisher');
+    ok(/59, 42, 100/.test(await stil('body','backgroundImage')) && await stil('.titel p','color')==='rgb(217, 210, 232)', 'Einladung Einhorn im Dunkelmodus: lila Schein und helle Schrift wie bisher');
+    await q.evaluate(()=>localStorage.removeItem('sj.modus'));
     await q.context().close();
   }
 
@@ -491,7 +493,7 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
       const f=Object.keys(tag).filter(k=>k.startsWith(th+'.')).filter(k=>EINHORN.test(tag[k].alles) || tag[k].ids.includes('kreide') || !tag[k].alles.includes('Alle da? Dann '+geraet+' aufwecken.'));
       ok(!f.length, 'Partytag '+th+': keine Kreidespur von der Haustür, keine Tattoos, kein Spiegel; Tourstart nennt '+geraet+(f.length?' ('+f.join(', ')+')':''));
     }
-    ok(tag['piraten.draussen.false'].uhr.aufbau==='14:05' && /Gut eine Stunde vor dem Tourstart baut ihr die Stationen auf\./.test(tag['piraten.draussen.false'].alles), 'Partytag Piraten ohne Vorausgeher: Stationen aufbauen um 14:05, im Text genannt');
+    ok(tag['piraten.draussen.false'].uhr.aufbau==='14:05' && /Ab 14:05 Uhr lauft ihr einmal die Strecke ab und baut die Stationen auf, etwa 30 Minuten\./.test(tag['piraten.draussen.false'].alles), 'Partytag Piraten ohne Vorausgeher: Stationen aufbauen um 14:05, im Text genannt');
     ok(/alle zusammenholen und das Fernrohr aufwecken\./.test(tag['piraten.drinnen.false'].alles), 'Partytag Piraten drinnen: „das Fernrohr aufwecken“');
     ok(tag['einhorn.draussen.true'].ids.includes('kreide') && /Hufe, dann kleine Pfoten\./.test(tag['einhorn.draussen.true'].alles) && /Tattoos verteilen, dann den Zauberspiegel aufwecken\./.test(tag['einhorn.draussen.true'].alles) && tag['einhorn.draussen.false'].uhr.kreide==='13:50',
       'Partytag Einhorn bleibt: Kreidespur mit Hufen und Pfoten, Tattoos, Zauberspiegel');

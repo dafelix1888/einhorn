@@ -46,7 +46,7 @@ for(const id of ['einhorn','piraten','dino','ritter']){
   const t=geladen(id), pap=JSON.parse(fs.readFileSync(path.join(R,'app/themen/'+id+'/papier.json'),'utf8')).erwachsene.minuten, p=party(null,{thema:id});
   ok(t.material.papier && t.material.papier.min.join()===[+pap.farbe,+pap.sw].join(), id+': Minuten für „Auf Papier“ in tour.json wie auf dem Blatt für Erwachsene ('+t.material.papier.min.join(' / ')+')');
   const w=Party.materialWege(p, t).find(x=>x.id==='papier');
-  ok(w && w.min[0]===20+(+pap.farbe) && w.min[1]===20+(+pap.sw), id+': Karte „Auf Papier“ '+(w&&w.zeit)+' (Einladung 5, Generalprobe 15, dazu Drucken und Ausschneiden)');
+  ok(w && w.min[0]===5+(+pap.farbe) && w.min[1]===5+(+pap.sw), id+': Karte „Auf Papier“ '+(w&&w.zeit)+' (Einladung 5, dazu Drucken und Ausschneiden; Ablaufen steht für sich, UNICORN-491)');
   const doppelt=[]; for(const m of ['digital','selbst','gemischt','kauf','papier']) Party.aufgaben(party(m,{thema:id}), geladen(id), null).forEach(a=>{ const z=/(\d+) bis (\d+)/.exec(a.dauer||''); if(z && z[1]===z[2]) doppelt.push(m+' '+a.id+': '+a.dauer); });
   ok(!doppelt.length, id+': keine Spanne mit zweimal derselben Zahl'+(doppelt.length?' – '+doppelt.join(', '):''));
 }

@@ -1,8 +1,8 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F0B17">
+<meta name="theme-color" content="#BDE5F8">
 <title>Druckvorlagen · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, je Aussehen (UNICORN-178, UNICORN-491) */@media screen{html{background:var(--bg,#F6F2FE)}html[data-modus="dunkel"]{background:var(--bg,#0F0B17)}}</style><script src="bewegung.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 .steuer{max-width:44rem;margin:0 auto;padding:16px 18px}
@@ -10,7 +10,7 @@
 .auswahl label{display:flex;gap:8px;align-items:center;background:var(--karte);border-radius:999px;padding:8px 14px;margin:0;font-weight:600}
 .auswahl input{width:20px;height:20px;accent-color:var(--akzent)}
 .vorschau{display:flex;flex-direction:column;align-items:center;gap:24px;padding:12px 0 60px}
-.blatt{width:210mm;height:297mm;background:#fff;color:#241A3D;position:relative;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);transform-origin:top center;font-family:"Trebuchet MS","Avenir Next",Arial,sans-serif}
+.blatt{width:210mm;height:297mm;background:#fff;color:#241A3D;position:relative;overflow:hidden;box-shadow:0 8px 30px var(--schatten-f,rgba(0,0,0,.5));transform-origin:top center;font-family:"Trebuchet MS","Avenir Next",Arial,sans-serif}
 .blatt.quer{width:297mm;height:210mm}
 @media screen and (max-width:900px){ .blatt{zoom:.45} }
 @media screen and (min-width:901px){ .blatt{zoom:.75} }

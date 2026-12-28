@@ -1,0 +1,111 @@
+{
+ "hinweis": "Drehbuch Trailer ritter, sechs Tafeln wie beim Einhorn (UNICORN-491, UNICORN-418, HPM-2 A10; Felix 28.12.: „nicht einheitlich zB in punkto wegkarten“). Die Sätze „geschichte“, „ziel“, „geraet“ und „start“ kommen aus der Aufnahme vom Dezember 2026 (stimmen/trailer/ritter.mp3). Die Sätze „ort“ und „papier“ sind am 28.12.2026 neu aufgenommen, eine Fassung, gleicher Wortlaut wie beim Einhorn (Feld „aufnahme“, eleven_v4, 104 Punkte, Satzgrenzen mit silencedetect gemessen); an ihrer Stelle in „zeiten“ stehen noch die alten Sätze „Für euch Große“ und „Ihr entscheidet“, sie werden nicht mehr genutzt. Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Eine Fassung mit Druckmappe gibt es erst, wenn verkauft wird (UNICORN-416).",
+ "figur": "themen/ritter/figuren/dodo.webp",
+ "bilder": [
+  "graben",
+  "kruemel",
+  "kessel",
+  "feuer"
+ ],
+ "stimme": {
+  "datei": "stimmen/trailer/ritter.mp3",
+  "voice_id": "oxnbzdXqVokeUrUyaExS",
+  "name": "Mortimer",
+  "modell": "eleven_v4"
+ },
+ "titel": "Der Drache ohne Feuer",
+ "karten": {
+  "karte": "../ritter/muster-karte.webp",
+  "wege": "../ritter/muster-wegkarten.webp"
+ },
+ "texte": {
+  "geschichte": "Dodo kann kein Feuer mehr spucken!",
+  "ziel": "Das Ziel: Mutproben bestehen und den Feuer-Trank brauen",
+  "geraet": "Dodo spricht und führt. Lesen müssen die Kinder nicht."
+ },
+ "hauptknopf": "Route für eure Straße planen",
+ "fassungen": {
+  "a": [
+   "geschichte",
+   "ziel",
+   "geraet",
+   "ort",
+   "papier",
+   "start"
+  ]
+ },
+ "saetze": [
+  {
+   "id": "geschichte",
+   "text": "Hallo, ich bin Dodo, der Drache! Ich kann kein Feuer mehr spucken. Es kommt nur noch: Pfff."
+  },
+  {
+   "id": "ziel",
+   "text": "Eure Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für meinen Feuer-Trank und finden heraus, was mir wirklich fehlt."
+  },
+  {
+   "id": "geraet",
+   "text": "Das Tablet wird zum Zauberbuch. Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht."
+  },
+  {
+   "id": "ort",
+   "text": "So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen.",
+   "aufnahme": {
+    "datei": "stimmen/trailer/fassung3/ritter-karten.mp3",
+    "zeit": [
+     0.05,
+     7.32
+    ],
+    "regie": "[friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen."
+   }
+  },
+  {
+   "id": "papier",
+   "text": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen.",
+   "aufnahme": {
+    "datei": "stimmen/trailer/fassung3/ritter-karten.mp3",
+    "zeit": [
+     8.06,
+     11.85
+    ],
+    "regie": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen."
+   }
+  },
+  {
+   "id": "start",
+   "text": "Probiert es aus, vorerst kostenlos und ohne Konto. Auf zur Burg!"
+  }
+ ],
+ "zeiten": [
+  [
+   0.05,
+   7.45
+  ],
+  [
+   8.3,
+   15.5
+  ],
+  [
+   16.4,
+   23.75
+  ],
+  [
+   24.35,
+   31.2
+  ],
+  [
+   31.72,
+   38.42
+  ],
+  [
+   38.78,
+   43.36
+  ]
+ ],
+ "regie": "[cheerfully] Hallo, ich bin Dodo, der Drache! [sadly] Ich kann kein Feuer mehr spucken. [sighs] Es kommt nur noch: Pfff. [pause] [excited] Eure Kinder bestehen sieben kleine Mutproben, sammeln die Zutaten für meinen Feuer-Trank und finden heraus, was mir wirklich fehlt. [pause] [mysteriously] Das Tablet wird zum Zauberbuch. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] [cheerfully] Probiert es aus, vorerst kostenlos und ohne Konto. [shouts] Auf zur Burg!",
+ "pausen": {
+  "vor": 0.2,
+  "nach": 0.3,
+  "schluss": 1.6
+ }
+}

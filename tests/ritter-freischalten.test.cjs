@@ -29,7 +29,7 @@ Object.assign(eintrag, FREIGABE);
   ok(!fremd, 'Detailseite: nichts vom Einhorn'+(fremd ? ' („'+fremd[0]+'“)' : ''));
   ok(/Eure nächste Tour\s+Der Drache ohne Feuer/.test(t), 'Detailseite: „Eure nächste Tour“ bietet den Drachen an, nicht das Einhorn');
   ok(!/Alles in einer Box/.test(t), 'Detailseite: keine Box, solange es für den Drachen keine gibt');
-  { const ti=await p.getAttribute('#probe','title'); ok(/Trailer: Drache Dodo stellt sich vor/.test(ti) && /45 Sek\./.test(ti) && /Trailer ansehen/.test(t), 'Detailseite: „Trailer ansehen“ oben, Hinweis mit Dodo und seiner Länge (UNICORN-403, UNICORN-417)'); }
+  { const ti=await p.getAttribute('#probe','title'); ok(/Trailer: Drache Dodo stellt sich vor/.test(ti) && ti.includes(JSON.parse(fs.readFileSync(path.join(R,'app/themen/index.json'),'utf8')).themen.find(x=>x.id==='ritter').trailerSek+' Sek.') && /Trailer ansehen/.test(t), 'Detailseite: „Trailer ansehen“ oben, Hinweis mit Dodo und seiner Länge (UNICORN-403, UNICORN-417)'); }
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Detailseite: nichts ragt am Handy seitlich heraus');
   const dauer=await p.evaluate(u=>new Promise(r=>{ const a=new Audio(u); a.onloadedmetadata=()=>r(a.duration); a.onerror=()=>r(0); }), FREIGABE.hoerprobe);
   ok(Math.floor(dauer)===FREIGABE.hoerprobeSek, 'Hörprobe lädt und ist '+FREIGABE.hoerprobeSek+' Sekunden lang ('+dauer.toFixed(1)+')');

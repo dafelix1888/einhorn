@@ -148,7 +148,7 @@ for(const id of mitWahl){
     const vor=Party.vorbereitungsListe(tk,Party.variante(pk),8).gruppen.filter(g=>g.art==='station' && g.wer==='Vorausgeher' && g.s>1).map(g=>g.s);
     const soll=vor.join()==='2,3,4,5,6,7' ? '2 bis 7' : vor.slice(0,-1).join(', ')+' und '+vor[vor.length-1], glatt=s=>s.replace(/\d+ von \d+/,'').replace(/die Stationen [\d, undbis]+ aufbauen/g,'X aufbauen').replace(' Die Schatzkiste bleibt bei euch.','');
     ok(glatt(k.text)===glatt(o.text) && k.ids.join()===o.ids.join() && k.bau.text==='die Stationen '+soll, wo+': „Alles kaufen“ nennt nur '+k.bau.text+', sonst wie eine Party ohne Wahl');
-    ok(vorausgeher ? /Vorausgeher startet: Mit der Tasche vorgehen und die Stationen 2 bis 7 aufbauen/.test(o.text) : ort==='drinnen' || /Stationen aufbauen: Mit der Tasche die Stationen 2 bis 7 aufbauen\. Die Schatzkiste/.test(o.text), wo+': Party ohne Wahl wie bisher');
+    ok(vorausgeher ? /Vorausgeher startet: Mit der Tasche vorgehen und die Stationen 2 bis 7 aufbauen/.test(o.text) : ort==='drinnen' || /Stationen aufbauen: Einmal die Strecke ablaufen und mit der Tasche die Stationen 2 bis 7 aufbauen, etwa \d+ Minuten\. Die Schatzkiste/.test(o.text), wo+': Party ohne Wahl wie bisher');
     const fuenf=tagVon(id,'gemischt',alle(id,[5]),mehr);
     ok(!/Kreide|Tattoo|2 bis 7|Schatz verteilen|die Station 5/.test(fuenf.text) && (vorausgeher || ort==='draussen' ? /Station 5 aufbauen/.test(fuenf.text) : !/aufbauen/.test(fuenf.text)), wo+': „Gemischt“, nur Station 5 gekauft: nur sie wird aufgebaut');
   }

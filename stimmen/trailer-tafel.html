@@ -19,7 +19,12 @@
 :root{--rot:#E23A3F;--gelb:#F2B90F;--gruen:#3A9D4B;--blau:#2B6FE0;--lila:#9050C8;--orange:#F28C1B;--hellgruen:#9BCB3C;--tuerkis:#27A7A0;--indigo:#2F2C73;--ink:#241A3D;--gold-a:#EBCB78;--gold-b:#B8862B}
 html,body,html[data-thema]{margin:0;width:720px;height:1280px;overflow:hidden;background:transparent}   /* html[data-thema]: basis.css malt bei Piraten, Dino, Ritter sonst die „vorn“-Schicht deckend (UNICORN-401) */
 body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var(--schrift)}
-.grund{position:absolute;inset:0;background:radial-gradient(130% 60% at 50% 0,color-mix(in srgb,var(--akzent-tief) 50%,var(--bg)) 0,var(--bg) 74%)}
+/* Frühling (UNICORN-491): Himmel und Wiese wie auf der Startseite, darin der Grund des Abenteuers */
+.grund{position:absolute;inset:0;background:linear-gradient(180deg,#BDE5F8 0,color-mix(in srgb,#BDE5F8 45%,var(--bg)) 34%,var(--bg) 66%)}
+.grund::before,.grund::after{content:"";position:absolute;bottom:-150px;width:980px;height:520px;border-radius:50%;background:#A9DB8F}
+.grund::before{left:-420px;background:#BFE5A9}.grund::after{right:-380px;bottom:-230px}
+.wolke{position:absolute;width:190px;height:58px;border-radius:29px;background:rgba(255,255,255,.75)}
+.wolke::before{content:"";position:absolute;left:44px;bottom:20px;width:92px;height:92px;border-radius:50%;background:inherit}
 .bogen{position:absolute;left:50%;top:180px;width:900px;height:450px;margin-left:-450px;border-radius:450px 450px 0 0;opacity:.22;
   background:radial-gradient(circle at 50% 100%,transparent 52%,#3B82F6 52%,#3B82F6 58%,#3FB950 58%,#3FB950 64%,#F2C94C 64%,#F2C94C 70%,#F59E0B 70%,#F59E0B 76%,#EF5A6F 76%,#EF5A6F 82%,transparent 82%)}
 .schmuckleiste{position:absolute;right:32px;top:66px;width:300px;height:26px;background:var(--akzent);-webkit-mask:var(--schmuck) right center/contain no-repeat;mask:var(--schmuck) right center/contain no-repeat}
@@ -29,17 +34,17 @@ body{position:relative;color:var(--text);font-family:"Atkinson Hyperlegible",var
 .marke{position:absolute;left:32px;top:60px;display:flex;align-items:center;gap:14px;font-weight:700;font-size:30px;font-family:var(--schrift-geschichte)}
 .marke span{width:36px;height:36px;border-radius:50%;border:7px solid transparent;box-sizing:border-box;
   background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(#EF5A6F,#F59E0B,#F2C94C,#3FB950,#3B82F6,#8B5CF6,#EF5A6F) border-box}
-.unten{display:block;position:absolute;left:32px;right:32px;bottom:44px;padding:28px 30px;border-radius:32px;background:color-mix(in srgb,var(--bg) 88%,transparent);
-  border:2px solid var(--linie);font-family:var(--schrift-geschichte);font-weight:800;font-size:46px;line-height:1.15;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.unten{display:block;position:absolute;left:32px;right:32px;bottom:44px;padding:28px 30px;border-radius:32px;background:rgba(255,255,255,.95);
+  border:2px solid var(--linie);font-family:var(--schrift-geschichte);font-weight:800;font-size:46px;line-height:1.15;text-align:center;box-shadow:0 18px 40px rgba(18,38,58,.22)}
 .unten small{display:block;font-family:"Atkinson Hyperlegible",var(--schrift);font-weight:400;font-size:30px;line-height:1.3;color:var(--leise);margin-top:12px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:18px}
-.chips span{font-family:"Atkinson Hyperlegible",var(--schrift);font-weight:700;font-size:30px;padding:10px 24px;border-radius:999px;background:var(--hover);border:2px solid var(--linie)}
+.chips span{font-family:"Atkinson Hyperlegible",var(--schrift);font-weight:700;font-size:30px;line-height:1.2;padding:10px 24px;border-radius:999px;background:var(--hover);border:2px solid var(--linie)}
 .gross{position:absolute;left:0;right:0;text-align:center;font-family:var(--schrift-geschichte);font-weight:800;line-height:1.08;padding:0 40px}
-.figur{position:absolute;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5))}
+.figur{position:absolute;filter:drop-shadow(0 20px 30px rgba(18,38,58,.3))}
 .pics{position:absolute;left:60px;right:60px;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
-.pics div{aspect-ratio:1;border-radius:44px;background:#FBF7FF;box-shadow:0 20px 50px rgba(0,0,0,.45);border:6px solid var(--gold-a);display:grid;place-items:center;padding:28px;box-sizing:border-box}
+.pics div{aspect-ratio:1;border-radius:44px;background:#FBF7FF;box-shadow:0 20px 50px rgba(18,38,58,.26);border:6px solid var(--gold-a);display:grid;place-items:center;padding:28px;box-sizing:border-box}
 html[data-thema] .pics div{border-color:var(--akzent)}
-html[data-thema] .rund{border-color:var(--akzent);box-shadow:0 0 0 8px var(--akzent-tief),0 24px 50px rgba(0,0,0,.5)}
+html[data-thema] .rund{border-color:var(--akzent);box-shadow:0 0 0 8px var(--akzent-tief),0 24px 50px rgba(18,38,58,.3)}
 .pics svg{width:100%;height:100%}
 .kopf{position:absolute;left:52px;right:52px;top:150px;font-family:var(--schrift-geschichte);font-weight:800;font-size:60px;line-height:1.12}
 .reihen{position:absolute;left:52px;right:52px;top:270px;display:grid;gap:26px}
@@ -53,8 +58,8 @@ html[data-thema] .rund{border-color:var(--akzent);box-shadow:0 0 0 8px var(--akz
 .weg b{display:block;font-size:36px;font-family:var(--schrift-geschichte);font-weight:800;line-height:1.1}
 .weg span span{display:block;font-size:26px;color:var(--leise);line-height:1.25;margin-top:4px}
 .weg strong{font-family:var(--schrift-geschichte);font-size:40px;white-space:nowrap;color:var(--akzent)}
-.geraet{position:absolute;left:150px;top:120px;width:420px;height:738px;border-radius:48px;background:#0B0812;box-shadow:0 0 0 6px #3A3150,0 30px 70px rgba(0,0,0,.6)}
-.rund{position:absolute;left:180px;top:170px;width:360px;height:360px;border-radius:50%;background:#FBF7FF;border:14px solid var(--gold-a);box-shadow:0 0 0 8px var(--gold-b),0 24px 50px rgba(0,0,0,.5);box-sizing:border-box;display:grid;place-items:center}
+.geraet{position:absolute;left:150px;top:120px;width:420px;height:738px;border-radius:48px;background:#0B0812;box-shadow:0 0 0 6px #3A3150,0 30px 70px rgba(18,38,58,.4)}
+.rund{position:absolute;left:180px;top:170px;width:360px;height:360px;border-radius:50%;background:#FBF7FF;border:14px solid var(--gold-a);box-shadow:0 0 0 8px var(--gold-b),0 24px 50px rgba(18,38,58,.3);box-sizing:border-box;display:grid;place-items:center}
 .rund img{width:78%}
 .knopf{position:absolute;left:52px;right:52px;bottom:200px;display:flex;align-items:center;justify-content:center;min-height:120px;padding:0 30px;border-radius:999px;font-weight:800;
   font-family:var(--schrift-geschichte);font-size:40px;color:var(--auf-akzent);background:var(--akzent);box-shadow:0 10px 0 var(--akzent-tief)}
@@ -73,9 +78,9 @@ html[data-thema] .rund{border-color:var(--akzent);box-shadow:0 0 0 8px var(--akz
 .jeweg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .jeweg span{font-size:25px;padding:6px 16px;border-radius:999px;background:var(--hover);border:2px solid var(--linie)}.jeweg b{font-weight:700}
 .reihen.vier{gap:18px}.reihen.vier div{padding:22px 30px}.reihen.vier b{font-size:50px}.reihen.vier span{font-size:30px;line-height:1.25}
-.wegkarte{position:absolute;left:110px;top:250px;width:500px;height:500px;border-radius:40px;background:#FBF7FF;box-shadow:0 20px 50px rgba(0,0,0,.45);border:6px solid var(--gold-a)}
+.wegkarte{position:absolute;left:110px;top:250px;width:500px;height:500px;border-radius:40px;background:#FBF7FF;box-shadow:0 20px 50px rgba(18,38,58,.26);border:6px solid var(--gold-a)}
 html[data-thema] .wegkarte{border-color:var(--akzent)}
-.kartenbild{position:absolute;left:36px;width:648px;top:350px;border-radius:26px;box-shadow:0 26px 60px rgba(0,0,0,.55)}
+.kartenbild{position:absolute;left:36px;width:648px;top:350px;border-radius:26px;box-shadow:0 26px 60px rgba(18,38,58,.32)}
 .kopf.mitte{text-align:center;top:160px;left:36px;right:36px}
 .adresse{position:absolute;left:0;right:0;bottom:90px;text-align:center;font-weight:800;font-size:52px;font-family:var(--schrift-geschichte)}
 </style></head><body>
@@ -92,7 +97,7 @@ html[data-thema] .wegkarte{border-color:var(--akzent)}
   function pic(id){ return id==='bau' && P.bau ? P.bau(7,7) : P[id] ? P[id]('var(--rot)') : ''; }
   var g='', v='';
   // Hintergrund und Bild (bewegt sich im Schnitt)
-  g+='<div class="grund"></div>';
+  g+='<div class="grund"></div>'+(art==='geschichte' || art==='start' ? '<div class="wolke" style="left:26px;top:430px"></div><div class="wolke" style="right:20px;top:360px;transform:scale(.8)"></div>' : '');
   if(art==='geschichte') g+=bogen('top:330px')+'<div class="gross" style="top:140px;font-size:84px">'+esc(t.titel)+'</div><img class="figur" style="left:110px;top:340px;width:500px'+(D.thema==='einhorn' ? ';-webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 99%);mask-image:linear-gradient(to bottom,#000 84%,transparent 99%)' : '')+'" src="'+esc(D.figur)+'" alt="">';
   if(art==='ziel') g+='<div class="pics" style="top:160px">'+bilder.slice(0,4).map(function(id){ return '<div data-bild="'+esc(id)+'">'+pic(id)+'</div>'; }).join('')+'</div>';
   if(art==='geraet') g+='<div class="geraet" id="schirm"></div>';

@@ -101,12 +101,15 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
     ok(r.breit<=w, w+' px Saison: nichts ragt heraus');
     await c.close();
   }
-  // Hell nur auf der Startseite: die Übersicht nutzt denselben Plattform-Rahmen und bleibt dunkel
+  // Übersicht im Einklang mit der Startseite (UNICORN-491): hell, Kopfzeile in Himmelblau. Im Dunkelmodus bleibt die Startseite hell, die Übersicht wird dunkel.
   { const {p,c}=await seite(1440,900);
     const hell=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
     await p.goto(B+'/app/', {waitUntil:'load'});
-    const dunkel=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
-    ok(hell==='rgb(255, 255, 255)' && dunkel==='rgb(20, 20, 22)', 'Startseite hell ('+hell+'), Übersicht dunkel ('+dunkel+')');
+    const [app, kopf]=await p.evaluate(()=>[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.kopfzeile')).backgroundColor]);
+    ok(hell==='rgb(255, 255, 255)' && app==='rgb(232, 245, 252)' && kopf==='rgb(189, 229, 248)', 'Startseite hell ('+hell+'), Übersicht im selben Himmel ('+app+', Kopfzeile '+kopf+')');
+    await p.evaluate(()=>localStorage.setItem('sj.modus','dunkel')); await p.reload();
+    const dunkel=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor); await p.goto(B+'/', {waitUntil:'load'});
+    ok(dunkel==='rgb(20, 20, 22)' && await p.evaluate(()=>getComputedStyle(document.body).backgroundColor)==='rgb(255, 255, 255)', 'Dunkelmodus: Übersicht dunkel ('+dunkel+'), Startseite bleibt hell');
     await c.close(); }
   await b.close();
   console.log(f?f+' Fehler':'alles ok'); process.exit(f?1:0);

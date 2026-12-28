@@ -1,4 +1,4 @@
-/* Planer im dunklen Stil. Farben, Schrift, Knöpfe und Meldung kommen aus basis.css (UNICORN-173, UNICORN-175). */
+/* Planer. Farben, Schrift, Knöpfe und Meldung kommen aus basis.css (UNICORN-173, UNICORN-175). */
 body{font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}   /* Planer bleibt bei 16 px (UNICORN-173: Angleichen an 17 px später) */
 button:disabled{opacity:.5;cursor:default}
 p{margin:0}
@@ -6,7 +6,7 @@ p{margin:0}
 svg.ico{width:20px;height:20px;flex:0 0 auto}
 
 /* Runde Knöpfe und Pillen */
-.rund{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:0;background:rgba(15,11,23,.88);color:var(--text);display:grid;place-items:center;text-decoration:none;box-shadow:var(--schatten-knopf)}
+.rund{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:0;background:var(--ueber-karte,rgba(15,11,23,.88));color:var(--text);display:grid;place-items:center;text-decoration:none;box-shadow:var(--schatten-knopf)}
 
 /* ---------- Eingabe ---------- */
 .eingabe{max-width:34rem;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 32px;display:flex;flex-direction:column;gap:12px}
@@ -31,7 +31,7 @@ svg.ico{width:20px;height:20px;flex:0 0 auto}
 input[type=text]{font:inherit;color:var(--text);background:var(--panel);border:2px solid var(--linie);border-radius:12px;padding:10px 12px;min-height:48px;flex:1 1 auto;min-width:0;width:100%}
 input[type=text]:focus{border-color:var(--akzent);outline:none}
 .vorschlag-huelle{position:relative}
-.vorschlaege{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:2000;list-style:none;margin:0;padding:6px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.55);max-height:60vh;overflow:auto}
+.vorschlaege{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:2000;list-style:none;margin:0;padding:6px;background:var(--karte);border:1px solid var(--linie);border-radius:14px;box-shadow:0 12px 32px var(--schatten-f,rgba(0,0,0,.55));max-height:60vh;overflow:auto}
 .vorschlaege li{padding:10px 12px;border-radius:10px;cursor:pointer;line-height:1.3}
 .vorschlaege li b{display:block;font-weight:700}
 .vorschlaege li span{color:var(--leise);font-size:.88rem}
@@ -58,23 +58,23 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--akzent)}
 
 /* ---------- Karte und Sheet ---------- */
 body.mit-karte{overflow:hidden;height:100%;overscroll-behavior:none}
-#karte{position:fixed;inset:0;background:#141A17;z-index:0}
-.leaflet-container{background:#141A17;font:inherit}
-.kachel-dunkel{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55)}
-.leaflet-control-attribution{background:rgba(15,11,23,.7)!important;color:var(--leise)!important;font-size:10px}
+#karte{position:fixed;inset:0;background:var(--karte-grund,#141A17);z-index:0}
+.leaflet-container{background:var(--karte-grund,#141A17);font:inherit}
+.kachel-dunkel{filter:var(--karte-filter,invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55))}   /* Frühling: Karte in ihren eigenen Farben, etwas ruhiger (basis.css) */
+.leaflet-control-attribution{background:var(--ueber-karte,rgba(15,11,23,.7))!important;color:var(--leise)!important;font-size:10px}
 .leaflet-control-attribution a{color:var(--leise)!important}
-.leaflet-tooltip{background:var(--karte);color:var(--text);border:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.leaflet-tooltip{background:var(--karte);color:var(--text);border:0;box-shadow:0 2px 8px var(--schatten-f,rgba(0,0,0,.5))}
 .leaflet-tooltip-top:before{border-top-color:var(--karte)}
 .leaflet-tooltip-left:before{border-left-color:var(--karte)}
 .leaflet-tooltip-right:before{border-right-color:var(--karte)}
 .leaflet-tooltip-bottom:before{border-bottom-color:var(--karte)}
 
 .oben-leiste{position:fixed;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));z-index:1000;display:flex;gap:8px;align-items:center}
-.start-pille{flex:1;min-width:0;min-height:44px;border:0;border-radius:999px;background:rgba(15,11,23,.88);color:#D9D2E8;font-size:.92rem;padding:10px 14px;display:flex;align-items:center;gap:8px;text-align:left;box-shadow:var(--schatten-knopf)}
+.start-pille{flex:1;min-width:0;min-height:44px;border:0;border-radius:999px;background:var(--ueber-karte,rgba(15,11,23,.88));color:var(--text-weich,#D9D2E8);font-size:.92rem;padding:10px 14px;display:flex;align-items:center;gap:8px;text-align:left;box-shadow:var(--schatten-knopf)}
 .start-pille span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .start-pille svg{color:var(--leise)}
 
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-width:40rem;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;overscroll-behavior:contain}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-width:40rem;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px var(--schatten-f,rgba(0,0,0,.5));display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;overscroll-behavior:contain}
 .griff{display:block;margin:-10px auto -6px;padding:12px 40px;border:0;background:none;cursor:grab;flex:0 0 auto;touch-action:none}
 .griff::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--linie)}
 .sheet{transition:transform var(--dauer-mittel) ease}
@@ -91,7 +91,7 @@ body.mit-karte{overflow:hidden;height:100%;overscroll-behavior:none}
 .station .ok{color:var(--gut)}
 .station .vor-ort{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--akzent);background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
 .station .vor-ort:disabled{opacity:.7;cursor:wait}
-.station .vor-ort-status{margin:8px 0 0;color:var(--leise);font-size:.88rem}.station .vor-ort-status.warn{color:#F59E0B}
+.station .vor-ort-status{margin:8px 0 0;color:var(--leise);font-size:.88rem}.station .vor-ort-status.warn{color:var(--warn-text,#F59E0B)}
 .station.ersatz{border:2px dashed var(--linie)}
 .station.ersatz .warn{color:var(--achtung);font-weight:700}
 .tipp{color:var(--leise);font-size:.85rem}
@@ -103,7 +103,7 @@ body.mit-karte{overflow:hidden;height:100%;overscroll-behavior:none}
 /* Knöpfe fest am unteren Rand des Blatts (UNICORN-457): Hauptknopf und der Weg zu den Karten bleiben stehen, der Rest rollt darunter durch.
    Der Fuß trägt den unteren Abstand des Blatts selbst, damit darunter nichts durchscheint. */
 .sheet{padding-bottom:0}
-.sheet-fuss{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;margin:0 -18px;padding:0 18px max(18px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -10px 12px -10px rgba(0,0,0,.55)}
+.sheet-fuss{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;margin:0 -18px;padding:0 18px max(18px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -10px 12px -10px var(--schatten-f,rgba(0,0,0,.55))}
 .sheet-fuss .textknopf{align-self:center;justify-content:center;padding:6px 12px;text-align:center}
 /* Am Rechner steht das Blatt links neben der Karte statt darüber (UNICORN-457): Die Route bleibt ganz zu sehen.
    Dieselbe Grenze steht in planer.js (SEITLICH), dort passt sich die Karte dem freien Teil an. */
@@ -143,11 +143,11 @@ details.mehr[open] summary svg{transform:rotate(180deg)}
 
 /* Stations-Marker: 44 px Tippfläche, Kreis innen */
 .pin{background:none;border:0;touch-action:none}
-.pin span{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;color:#fff;border:3px solid var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.6);transition:transform var(--dauer-kurz)}
+.pin span{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;color:#fff;border:3px solid var(--nadel-rand,var(--bg));box-shadow:0 2px 8px rgba(0,0,0,.6);transition:transform var(--dauer-kurz)}
 .pin span svg{width:16px;height:16px}
-.pin.gewaehlt span{transform:scale(1.2);border-color:#fff}
+.pin.gewaehlt span{transform:scale(1.2);border-color:var(--nadel-an,#fff)}
 .pin.ersatz span{background:var(--bg)!important;color:var(--achtung);border:3px dashed var(--achtung)}
-.pin.ersatz.gewaehlt span{outline:2px solid #fff;outline-offset:1px}
+.pin.ersatz.gewaehlt span{outline:2px solid var(--nadel-an,#fff);outline-offset:1px}
 
 body.mit-karte .toast{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 56px)}
 

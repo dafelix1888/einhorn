@@ -52,11 +52,11 @@
     '.g-zeile .m-bogen{width:56px;height:31px;flex:none;margin:0;color:var(--leise)}\n'+
     '.g-zeile b{display:block;color:var(--text)}.g-zeile span span{display:block;color:var(--leise);font-size:.88rem}\n'+
     '.m-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}\n'+
-    '.m-chips span{background:rgba(0,0,0,.28);border-radius:999px;padding:4px 11px;font-size:.84rem;color:var(--text-weich,#D9D2E8);white-space:nowrap}\n'+
+    '.m-chips span{background:var(--mulde,rgba(0,0,0,.28));border-radius:999px;padding:4px 11px;font-size:.84rem;color:var(--text-weich,#D9D2E8);white-space:nowrap}\n'+
     '.m-kopf b{display:block;font-size:1.3rem;line-height:1.15;margin-bottom:3px}\n'+
     '.meine .unter0{display:block;color:var(--leise);font-size:.9rem}\n'+
     '.m-weiter{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:1.05rem;margin-top:14px}\n'+
-    '.meine .dran0{margin-top:10px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.92rem;min-height:48px;text-decoration:none;color:inherit}\n'+
+    '.meine .dran0{margin-top:10px;background:var(--mulde,rgba(0,0,0,.25));border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.92rem;min-height:48px;text-decoration:none;color:inherit}\n'+
     '.meine .dran0 em{font-style:normal;color:var(--leise)}\n'+
     '.meine .dran0 svg{width:20px;height:20px;color:var(--akzent);flex:0 0 auto}\n'+
     '.kompakt{display:flex;align-items:center;gap:10px;background:var(--karte);border-radius:16px;padding:10px 12px 10px 10px}\n'+
@@ -71,12 +71,12 @@
     '.meinung-karte span{display:block;color:var(--leise);font-size:.9rem}\n'+
     '.mk-sterne{display:flex;justify-content:center;gap:2px;margin:8px 0 6px}\n'+
     '.mk-sterne button{width:52px;height:52px;padding:5px;border:0;background:none;color:color-mix(in srgb,var(--leise) 35%,var(--karte));border-radius:14px;cursor:pointer;transition:transform var(--dauer-kurz),color var(--dauer-kurz)}\n'+
-    '.mk-sterne button.an{color:#FFD166}\n'+
-    '.mk-sterne button:hover,.mk-sterne button:focus-visible{color:#FFE3A1}\n'+
+    '.mk-sterne button.an{color:var(--stern,#FFD166)}\n'+
+    '.mk-sterne button:hover,.mk-sterne button:focus-visible{color:var(--stern,#FFE3A1)}\n'+
     '.mk-sterne button:active{transform:scale(1.15)}\n'+
     '.mk-sterne svg{display:block;width:100%;height:100%}\n'+
     '.desk .meinung-karte{max-width:420px}\n'+
-    '.buehne{border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--farbe,#7C5BD6),#2A2140)}\n'+
+    '.buehne{border-radius:18px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe,#7C5BD6) var(--anteil-oben,100%),var(--panel)),var(--buehne-tief,#2A2140))}\n'+
     '.buehne .b-oben{display:flex;gap:14px;align-items:center;padding:14px 14px 0}\n'+
     '.buehne .b-oben > a{flex:0 0 auto}\n'+
     '.buehne .b-oben img{width:112px;height:112px;border-radius:14px;object-fit:cover;display:block}\n'+
@@ -85,14 +85,14 @@
     '.start-k{font-size:1.15rem;margin:4px 0 -8px}.start-k span{color:var(--leise);font-size:.85rem;font-weight:400;margin-left:6px}\n'+
     '.buehne .frei{background:var(--gut);color:var(--auf-gut);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}\n'+
     '.buehne .frei.vorerst{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--gut)}\n'+
-    '.buehne h1{font-size:1.35rem;line-height:1.1;margin:6px 0 4px}\n'+
-    '.buehne p{margin:0;color:#E2DAF2;font-size:.92rem;line-height:1.35}\n'+
+    '.buehne{color:var(--text)}.buehne h1{font-size:1.35rem;line-height:1.1;margin:6px 0 4px}\n'+
+    '.buehne p{margin:0;color:var(--text-weich,#E2DAF2);font-size:.92rem;line-height:1.35}\n'+
     '.buehne .knoepfe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}\n'+
     '.buehne .voll{min-height:48px;display:inline-flex;align-items:center}\n'+
-    '.probeknopf{width:48px;height:48px;border-radius:50%;border:1.5px solid #E2DAF2;background:none;display:grid;place-items:center;flex:0 0 auto}\n'+
+    '.probeknopf{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--text-weich,#E2DAF2);background:none;display:grid;place-items:center;flex:0 0 auto}\n'+
     '.probeknopf svg{width:20px;height:20px}',
   'start-6':
-    '.buehne .klein0{color:#E2DAF2;font-size:.85rem}\n'+
+    '.buehne .klein0{color:var(--text-weich,#E2DAF2);font-size:.85rem}\n'+
     '.reihe-bald h2{font-size:1.15rem;margin:6px 0 12px}\n'+
     '.reihe-bald .band{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}\n'+
     '.reihe-bald a{flex:0 0 130px;text-decoration:none;scroll-snap-align:start}\n'+
@@ -105,7 +105,7 @@
     '.start-neu .weitermachen{margin:0}.wm.sn-held{padding:0;margin:0;border:0}\n'+
     '.start-neu .auch .klein-karte{margin:0}\n'+   // Umbruch am Handy steht im Baustein (app/ueb-karte.js, UNICORN-443)
     '.start-neu .auch .klein-karte .knopf{background:none;color:var(--akzent);border:1.5px solid var(--akzent);padding:0 18px}\n'+
-    '.sn-held{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(90% 140% at 85% 0%,color-mix(in srgb,var(--akzent-tief) 55%,var(--karte)) 0%,var(--karte) 62%)}\n'+
+    '.sn-held{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(90% 140% at 85% 0%,var(--schein-karte,color-mix(in srgb,var(--akzent-tief) 55%,var(--karte))) 0%,var(--karte) 62%)}\n'+
     '.sn-held .h-oben{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;padding:26px 32px 0}\n'+
     '.sn-held .h-text{display:flex;flex-direction:column;gap:16px;padding-bottom:24px;min-width:0}\n'+
     '.sn-held h2{margin:0;font-size:clamp(1.7rem,4.4vw,2.7rem);line-height:1.06;font-weight:900;letter-spacing:-.01em;overflow-wrap:anywhere}\n'+
@@ -117,6 +117,7 @@
     '.sn-held .h-knoepfe{display:flex;flex-wrap:wrap;gap:10px;align-items:center}\n'+
     '.sn-held .h-knoepfe .knopf{box-sizing:border-box;min-height:52px;margin:0;padding:0 26px}   /* .m-weiter bringt sonst 14 px Abstand oben mit (UNICORN-441) */\n'+
     '.sn-held .h-knoepfe .h-party{background:none;color:var(--text);border:1.5px solid var(--rand)}\n'+
+    '.sn-held .h-reihe{display:flex;gap:10px;align-items:center}\n'+   // „Party öffnen“ und Papierkorb (UNICORN-491), am Handy zusammen eine Zeile
     '.sn-held .h-fig{width:clamp(120px,22vw,260px);align-self:end;display:block;margin-bottom:-6px;object-fit:contain}\n'+
     '.sn-held .weg{background:color-mix(in srgb,var(--bg) 70%,transparent);padding:16px 14px 12px}\n'+
     '.weg ol{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}\n'+
@@ -129,7 +130,7 @@
     '.weg .fp.fertig{color:var(--text)}.weg .fp.fertig i{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}\n'+
     '.weg .fp.dran{color:var(--akzent);font-weight:800}.weg .fp.dran i{width:44px;height:44px;margin-top:0;background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent);box-shadow:0 0 0 5px color-mix(in srgb,var(--akzent) 28%,transparent)}\n'+
     '.weg .fp.ziel i{width:100%;max-width:52px;height:44px;margin-top:0;border:0;background:none;border-radius:0}\n'+
-    '.weg .fp.ziel i svg{width:100%;height:30px}.weg .fp.ziel.grau i svg{filter:grayscale(1) brightness(1.3);opacity:.85}\n'+
+    '.weg .fp.ziel i svg{width:100%;height:30px}.weg .fp.ziel.grau i svg{filter:var(--zeichen-grau,grayscale(1) brightness(1.3));opacity:.85}\n'+
     '.weg .fp-stand{display:none}\n'+
     '.weg .wl{display:block;max-width:100%;overflow-wrap:anywhere;line-height:1.15}\n'+
     '.weg .sr,.start-neu .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n'+
@@ -152,7 +153,7 @@
     '  .sn-held .h-oben{grid-template-columns:minmax(0,1fr) 76px;padding:18px 16px 0;gap:8px}.sn-held .h-text{gap:12px;padding-bottom:16px}\n'+
     '  .sn-held h2{font-size:1.6rem}.sn-held .h-fig{width:76px;align-self:start;margin:0}\n'+
     '  .sn-held .wm-stand{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n'+
-    '  .sn-held .h-knoepfe{flex-direction:column;margin-right:-84px}.sn-held .h-knoepfe .knopf{width:100%;box-sizing:border-box;min-height:48px}\n'+
+    '  .sn-held .h-knoepfe{flex-direction:column;margin-right:-84px}.sn-held .h-knoepfe .knopf{width:100%;box-sizing:border-box;min-height:48px}.sn-held .h-reihe{width:100%}.sn-held .h-reihe .knopf{flex:1;width:auto}.sn-held .h-reihe .wm-weg{flex-basis:48px;min-width:48px;min-height:48px}\n'+
     '  .sn-held .weg{padding:10px 6px 8px}\n'+
     '  .weg .wl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n'+
     '  .weg .fp-stand{display:block;margin:0 0 6px 8px;font-size:.85rem;color:var(--leise)}\n'+
@@ -311,7 +312,7 @@
     return '<section class="weitermachen held-reihe" aria-label="Eure nächste Party"><div class="wm sn-held" data-welt="'+t.id+'" data-lage="'+la.art+'"><div class="h-oben"><div class="h-text">'+
       '<div class="wm-kopf"><h2>'+esc(U.partyName(pa))+'</h2><p class="h-wann">'+esc(wann)+'</p><span class="wm-stand">'+esc(st.text)+'</span>'+onStand(t)+'<span class="h-gaeste"'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
       '<p class="h-als"><b>Als Nächstes: '+esc(la.titel)+'</b>'+(la.text?'<span>'+esc(la.text)+'</span>':'')+'</p>'+
-      '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a>'+(la.neben ? '<a class="knopf h-party" href="'+esc(la.neben.ziel)+'">'+esc(la.neben.text)+'</a>' : '')+'<a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a></div>'+
+      '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a>'+(la.neben ? '<a class="knopf h-party" href="'+esc(la.neben.ziel)+'">'+esc(la.neben.text)+'</a>' : '')+'<span class="h-reihe"><a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a>'+U.papierkorb(t)+'</span></div>'+
       '</div>'+(t.heldBild?'<img class="h-fig" src="'+esc(t.heldBild)+'" alt="'+esc(t.held||'')+'">':'')+'</div>'+weg(t, st, la)+'</div></section>';
   }
   function auchHtml(l){

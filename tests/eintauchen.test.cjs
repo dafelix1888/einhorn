@@ -23,9 +23,11 @@ const BEOBACHTEN=()=>{
 };
 
 (async()=>{
-  // 1. Grundfarbe im Kopf = theme-color = Hintergrund der Seite
+  // 1. Grundfarbe im Kopf = Hintergrund der Seite. Übersicht und Party: je Aussehen ein Wert, theme-color ist der Himmel der Kopfzeile (UNICORN-491)
   for(const n of ['index.html','party.html','wichtel.html','wichtel-kind.html']){
-    const t=lies(n), tc=(/<meta name="theme-color" content="([^"]+)">/.exec(t)||[])[1], kopf=(/@media screen\{html\{background:(#[0-9a-fA-F]{6})\}\}/.exec(t)||[])[1];
+    const t=lies(n); if(!/wichtel/.test(n)){ const g=/@media screen\{html\{background:var\(--bg,(#[0-9A-F]{6})\)\}html\[data-modus="dunkel"\]\{background:var\(--bg,(#[0-9A-F]{6})\)\}\}/.exec(t);
+      ok(g && /<meta name="theme-color" content="#BDE5F8">/.test(t) && t.indexOf(g[0])<t.indexOf('</head>'), n+': Grundfarbe je Aussehen steht im Kopf ('+(g||[]).slice(1).join(' / ')+')'); continue; }
+    const tc=(/<meta name="theme-color" content="([^"]+)">/.exec(t)||[])[1], kopf=(/@media screen\{html\{background:(#[0-9a-fA-F]{6})\}\}/.exec(t)||[])[1];
     ok(tc && kopf && tc.toLowerCase()===kopf.toLowerCase() && t.indexOf(kopf)<t.indexOf('</head>'), n+': Grundfarbe '+kopf+' steht im Kopf und passt zu theme-color');
   }
   const b=await chromium.launch();
@@ -35,7 +37,8 @@ const BEOBACHTEN=()=>{
   for(const [n,u] of [['index.html','index.html'],['party.html','party.html?thema=einhorn'],['wichtel.html','wichtel.html'],['wichtel-kind.html','wichtel-kind.html?nr=1']]){
     await p.goto(B+'/app/'+u); await p.waitForTimeout(150);
     const r=await p.evaluate(()=>({body:getComputedStyle(document.body).backgroundColor, html:getComputedStyle(document.documentElement).backgroundColor, tc:document.querySelector('meta[name=theme-color]').content}));
-    ok(hex(r.body)===r.tc.toLowerCase() && hex(r.html)===r.tc.toLowerCase(), n+': <html> und Seite haben dieselbe Grundfarbe ('+hex(r.html)+', '+hex(r.body)+')');
+    const soll={'index.html':'#e8f5fc','party.html':'#f6f2fe'}[n] || r.tc.toLowerCase();
+    ok(hex(r.body)===soll && hex(r.html)===soll && (r.tc.toLowerCase()===soll || r.tc==='#BDE5F8'), n+': <html> und Seite haben dieselbe Grundfarbe ('+hex(r.html)+', '+hex(r.body)+')');
   }
   // Erstes Bild ohne Stil (basis.css kommt 1,5 s zu spät): Grundfarbe stimmt schon
   {

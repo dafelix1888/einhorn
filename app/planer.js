@@ -500,8 +500,8 @@
       ebenen=L.layerGroup().addTo(karte);
     }
     ebenen.clearLayers(); marker=[];
-    heimLinie=plan.heimRoute ? L.polyline(plan.heimRoute,{color:'#4ADE80', weight:4, opacity:.8, dashArray:'2 9', lineCap:'round'}).addTo(ebenen) : null;
-    linie=L.polyline(plan.route||st.map(function(s){ return [s.lat,s.lng]; }),{color:'#A78BFA', weight:5, opacity:.95, dashArray:plan.route?null:'6 8', lineCap:'round'}).addTo(ebenen);
+    heimLinie=plan.heimRoute ? L.polyline(plan.heimRoute,{color:farbwert('--linie-heim','#4ADE80'), weight:4, opacity:.8, dashArray:'2 9', lineCap:'round'}).addTo(ebenen) : null;
+    linie=L.polyline(plan.route||st.map(function(s){ return [s.lat,s.lng]; }),{color:farbwert('--linie-weg','#A78BFA'), weight:5, opacity:.95, dashArray:plan.route?null:'6 8', lineCap:'round'}).addTo(ebenen);
     st.forEach(function(s,i){
       var m=L.marker([s.lat,s.lng],{icon:markerIcon(i,s), draggable:i>0, autoPan:true, title:'Station '+(i+1)+': '+stationTitel(i), keyboard:true, zIndexOffset:i===gewaehlt?1000:0}).addTo(ebenen);
       m.bindTooltip((i+1)+' · '+s.name, {direction:'top'});
@@ -514,6 +514,8 @@
     stationZeigen();
     if(neuEinpassen) setTimeout(einpassen, 50);
   }
+  // Linien auf der Karte zeichnet Leaflet, nicht CSS: Farbwert je Aussehen aus basis.css (UNICORN-491), dunkel der Ersatzwert
+  function farbwert(name, ersatz){ try{ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || ersatz; }catch(e){ return ersatz; } }
   function profilZeichnen(){
     var svg=$('profil'), p=plan.hoehenProfil;
     if(!p || p.length<2){ svg.innerHTML=''; svg.style.display='none'; return; }
@@ -522,8 +524,8 @@
     function x(m){ return m/maxM*600; } function y(h){ return 110-(h-lo)/sp*80; }
     var d='M0,120 '+p.map(function(e){ return 'L'+x(e.m).toFixed(1)+','+y(e.h).toFixed(1); }).join(' ')+' L600,120 Z';
     var marken=plan.stationen.map(function(s,i){ if(s.nachMeter==null||s.hoehe==null) return ''; return '<circle cx="'+x(s.nachMeter).toFixed(1)+'" cy="'+y(s.hoehe).toFixed(1)+'" r="5" fill="'+farbe(i)+'" vector-effect="non-scaling-stroke"/>'; }).join('');
-    svg.innerHTML='<path d="'+d+'" fill="rgba(167,139,250,.18)" stroke="#A78BFA" stroke-width="2" vector-effect="non-scaling-stroke"/>'+marken+
-      '<text x="10" y="20" font-size="15" fill="#B3A9C4">Höhe '+Math.round(lo)+' bis '+Math.round(hi)+' m</text>';
+    svg.innerHTML='<path d="'+d+'" style="fill:color-mix(in srgb,var(--linie-weg,#A78BFA) 18%,transparent);stroke:var(--linie-weg,#A78BFA)" stroke-width="2" vector-effect="non-scaling-stroke"/>'+marken+
+      '<text x="10" y="20" font-size="15" style="fill:var(--leise)">Höhe '+Math.round(lo)+' bis '+Math.round(hi)+' m</text>';
   }
   function startTextZeigen(){
     var form=plan.rundkurs?'Rundkurs':'Hin und zurück', ab=plan.adresse||'eure Haustür';   // Richtung zuerst, damit sie auf dem Handy nicht abgeschnitten wird
