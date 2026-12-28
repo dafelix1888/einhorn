@@ -101,9 +101,10 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(true, 'alter #tour-Link → Spiel');
 
   // 6b) Wichtel begonnen (UNICORN-204): Startadresse → Wichtel-Seite; nur angesehen (Schritt 0) → Landingpage; Party geht vor
-  const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2026-12-01', letzter:'2026-12-24', eigene:{}, vorbNr:null};
+  const tagK=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv');
+  const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:tagK(-10), letzter:tagK(13), eigene:{}, vorbNr:null};   // Finale noch vorn: Wichtel läuft (seit UNICORN-454 endet er mit dem letzten Tag)
   p=await neu({'sj.wichtel':WICHTEL});
-  ok(await startWeiter(p)==='wichtel.html', 'Startadresse mit Wichtel-Stand → Startseite, „Weiter“ → Wichtel-Seite');
+  ok(/^wichtel-kind\.html\?nr=\d$/.test(await startWeiter(p)), 'Startadresse mit Wichtel-Stand → Startseite, „Weiter“ → die Geschichte aus der Stand-Zeile, wie in der Übersicht (UNICORN-454)');
   ok(await p.evaluate(()=>{ const s=document.createElement('script'); s.src='weg.js'; document.head.appendChild(s); return new Promise(r=>{ s.onload=()=>r(Weg.heim()); }); })==='wichtel.html', 'Zuhause mit Wichtel-Stand, ohne Party → Wichtel-Seite');
   p=await neu({'sj.wichtel':Object.assign({}, WICHTEL, {schritt:0})}); await p.goto(W, {referer:W+'ideen/'}); await p.waitForSelector('.haus');   // von der eigenen Seite: auch in der Wichtel-Saison Startseite (UNICORN-212, UNICORN-365)
   ok(/\/(index\.html)?$/.test(new URL(p.url()).pathname), 'Startadresse mit Wichtel nur angesehen (Schritt 0) → Startseite');
@@ -122,9 +123,9 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     await startWeiter(p);
     ok(pfad(p.url())==='party.html?thema=einhorn', 'Startadresse: zuletzt Einhorn benutzt → Einhorn an der letzten Stelle'+wo+' ('+pfad(p.url())+')');
     await p.goto(B+'wichtel.html'); await p.waitForTimeout(150); await startWeiter(p);
-    ok(pfad(p.url()).startsWith('wichtel.html'), 'Startadresse: zuletzt Wichtel benutzt → Wichtel, nicht mehr fest die Party'+wo+' ('+pfad(p.url())+')');
+    ok(/^wichtel(-kind)?\.html/.test(pfad(p.url())), 'Startadresse: zuletzt Wichtel benutzt → Wichtel, nicht mehr fest die Party'+wo+' ('+pfad(p.url())+')');
     const l=await p.evaluate(()=>window.Weitermachen && Weitermachen.liste().map(x=>x.id+'|'+x.adresse+'|'+x.text));
-    ok(l && l.length===2 && /^wichtel\|wichtel\.html\|3 von 8/.test(l[0]) && /^einhorn\|party\.html\?thema=einhorn\|/.test(l[1]), 'Weitermachen.liste: zuletzt Benutztes zuerst, Stelle als Text und Adresse'+wo+' ('+(l||[]).join(' / ')+')');
+    ok(l && l.length===2 && /^wichtel\|wichtel-kind\.html\?nr=\d\|3 von 8/.test(l[0]) && /^einhorn\|party\.html\?thema=einhorn\|/.test(l[1]), 'Weitermachen.liste: zuletzt Benutztes zuerst, Stelle als Text und Adresse'+wo+' ('+(l||[]).join(' / ')+')');
     // 2 Tipps: auf der Einhorn-Seite „Alle Abenteuer“, dann „Weiter“ auf der Wichtel-Karte
     await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('a[href="./"]', {timeout:10000}).catch(()=>{});
     await p.evaluate(()=>{ const a=[...document.querySelectorAll('a[href="./"]')].find(x=>/Alle Abenteuer/.test(x.textContent+(x.getAttribute('aria-label')||''))); if(a) a.click(); });

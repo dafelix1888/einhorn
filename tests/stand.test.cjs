@@ -110,15 +110,25 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   // Gestern, Danke offen: schatzweg.de führt zum Danke
   ok(/party\.html\?thema=einhorn#nach-der-party$/.test(await start({'sj.party.einhorn':party(tagIso(-1))})), 'Gestern: schatzweg.de öffnet das Danke');
 
-  // 5. Wichtel 6 von 8, Tage der offenen Geschichten vorbei (G4)
-  const w=wahl([-24,-20,-16,-13,-10,-7,-4,-1]);
-  d={'sj.wichtel':w, 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
+  // 5. Wichtel 6 von 8, Tage der offenen Geschichten vorbei, das Finale noch vorn (G4)
+  d={'sj.wichtel':wahl([-24,-20,-16,-13,-10,-7,-4,2]), 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
   for(const [name, vp] of [['Handy', HANDY], ['Rechner', RECHNER]]){
     p=await uebersicht(vp, d); t=await text(p);
     ok(/6 von 8 Bommeln · als Nächstes Geschichte 3/.test(t), 'Wichtel 6 von 8, '+name+': „als Nächstes Geschichte 3“ ohne Datum');
     keinAltesDatum(t, 'Wichtel 6 von 8, '+name);
     await p.close();
   }
+  // 5b. Wichtel 6 von 8, Tag der letzten Geschichte vorbei (UNICORN-454, G3): zu Ende, auch ohne alle gesehen
+  const w=wahl([-24,-20,-16,-13,-10,-7,-4,-1]);
+  d={'sj.wichtel':w, 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
+  p=await uebersicht(HANDY, d); t=await text(p);
+  ok(/Schritt 7 von 7 · Abschluss/.test(t) && !/als Nächstes Geschichte 3/.test(t), 'Wichtel 6 von 8, Finale gestern: „Schritt 7 von 7 · Abschluss“, keine Geschichte mehr „als Nächstes“');
+  await p.close();
+  d={'sj.wichtel':wahl([-40,-36,-32,-28,-24,-20,-16,-12]), 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
+  p=await uebersicht(HANDY, d); g=await geschafftZeilen(p, '.handy');
+  ok(g.some(x=>x.welt==='wichtel' && /6 von 8 Bommeln an der Kette/.test(x.text)) && !(await liste(p)).some(x=>x.id==='wichtel'), 'Wichtel 6 von 8, Finale vor 12 Tagen: geschafft, „6 von 8 Bommeln an der Kette“, nicht in Weitermachen');
+  await p.close();
+  ok(!/wichtel/.test(await start(d)), 'Wichtel 6 von 8, Finale vor 12 Tagen: schatzweg.de zeigt keinen Wichtel');
   // 6. Wichtel alle gesehen: ohne Feedback Abschluss offen, mit Feedback geschafft
   d={'sj.wichtel':w, 'sj.wichtel.gespielt':[1,2,3,4,5,6,7,8]};
   p=await uebersicht(HANDY, d); t=await text(p);
