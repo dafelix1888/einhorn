@@ -1,11 +1,9 @@
-  23.6 bis Adresse
-  29.6 Adresse
-  47.2 Karte da
-  52.9 Party
-  65.5 Daten
-  70.8 weiter 1
-  88.7 weiter 2
- 106.6 weiter 3
- 124.6 weiter 4
- 127.6 Plan steht
- 136.1 Einladung geteilt
+   3.1 bis Adresse
+   9.1 Adresse
+  16.8 Karte da
+  24.2 Karten
+  45.0 Party
+  57.6 Daten
+  74.0 Plan erstellen
+  77.0 Plan steht
+  85.5 Einladung geteilt
