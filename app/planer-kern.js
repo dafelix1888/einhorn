@@ -35,21 +35,21 @@
 
   // ---------- Wegenetz ----------
   function netzBauen(osm){
-    var knoten={}, nachbarn={}, wegeAnKnoten={}, nId=0;
+    var netz={knoten:{}, nachbarn:{}, wegeAnKnoten:{}, kanten:[], geteilt:[]}, knoten=netz.knoten, wegeAnKnoten=netz.wegeAnKnoten, wege=[];
     var baenke=[], spielplaetze=[], gipfel=[], querungen={}, zaeune=[], flaechen=[], baeume=[];
     function k(id, lat, lng){ if(!knoten[id]) knoten[id]={id:id, lat:lat, lng:lng}; return knoten[id]; }
-    function kante(a,b,f,weg){ var d=meter(knoten[a],knoten[b])*f; (nachbarn[a]=nachbarn[a]||[]).push({n:b,d:d,weg:weg}); (nachbarn[b]=nachbarn[b]||[]).push({n:a,d:d,weg:weg}); }
     (osm.elements||[]).forEach(function(e){
       var t=e.tags||{};
       if(e.type==='way' && t.highway && e.nodes && e.geometry && e.nodes.length===e.geometry.length){
         var hw=t.highway, fuss=FUSS.test(hw), f=fuss?0.9:GROSS.test(hw)?(t.sidewalk==='no'?3:1.6):1.1;
         if(hw==='steps') f=1.8;
         if(hw==='track' && t.tracktype && /grade[45]/.test(t.tracktype)) f=1.3;
-        var weg={id:e.id, name:t.name||null, highway:hw, fuss:fuss, strasse:STRASSE.test(hw)&&!fuss, querung:t.footway==='crossing'||t.cycleway==='crossing'};
+        var weg={id:e.id, name:t.name||null, highway:hw, fuss:fuss, strasse:STRASSE.test(hw)&&!fuss, querung:t.footway==='crossing'||t.cycleway==='crossing', enden:[e.nodes[0], e.nodes[e.nodes.length-1]], laenge:0};
+        wege.push(weg);
         for(var i=0;i<e.nodes.length;i++){
           k(e.nodes[i], e.geometry[i].lat, e.geometry[i].lon);
           (wegeAnKnoten[e.nodes[i]]=wegeAnKnoten[e.nodes[i]]||[]).push(weg);
-          if(i>0 && e.nodes[i]!==e.nodes[i-1]) kante(e.nodes[i-1], e.nodes[i], f, weg);
+          if(i>0 && e.nodes[i]!==e.nodes[i-1]){ var m=meter(knoten[e.nodes[i-1]], knoten[e.nodes[i]]); weg.laenge+=m; verbinden(netz, e.nodes[i-1], e.nodes[i], m*f, weg); }
         }
         if(weg.querung) e.nodes.forEach(function(id){ querungen[id]=querungen[id]||'Fußgängerüberweg'; });
       } else if(e.type==='way' && t.barrier && e.geometry){
@@ -67,17 +67,61 @@
     });
     // Spielplätze, die nur als Fläche eingetragen sind
     flaechen.forEach(function(f){ if(f.art==='playground') spielplaetze.push({lat:f.lat, lng:f.lng, tags:{name:f.name}}); });
-    return {knoten:knoten, nachbarn:nachbarn, wegeAnKnoten:wegeAnKnoten, baenke:baenke, spielplaetze:spielplaetze, gipfel:gipfel, querungen:querungen, zaeune:zaeune, flaechen:flaechen, baeume:baeume};
+    // Kurze Stichwege ohne Namen, meist zu einer Haustür: Dort beginnt keine Route. Ein Stichweg darf aus mehreren Stücken bestehen.
+    for(var runde=0;runde<3;runde++) wege.forEach(function(w){
+      if(w.stich || w.name || w.laenge>60 || !(w.fuss || w.highway==='service')) return;
+      w.stich=w.enden.some(function(id){ return wegeAnKnoten[id].every(function(x){ return x===w || x.stich; }); });
+    });
+    netz.baenke=baenke; netz.spielplaetze=spielplaetze; netz.gipfel=gipfel; netz.querungen=querungen; netz.zaeune=zaeune; netz.flaechen=flaechen; netz.baeume=baeume;
+    return netz;
+  }
+  function verbinden(netz, a, b, d, weg){
+    var e={a:a, b:b, d:d, weg:weg, hin:{n:b,d:d,weg:weg}, her:{n:a,d:d,weg:weg}};
+    (netz.nachbarn[a]=netz.nachbarn[a]||[]).push(e.hin); (netz.nachbarn[b]=netz.nachbarn[b]||[]).push(e.her); netz.kanten.push(e);
   }
 
-  function naechsterKnoten(netz, p, max){
-    var best=null, bd=max||Infinity;
-    for(var id in netz.knoten){ if(!netz.nachbarn[id]) continue; var d=meter(p, netz.knoten[id]); if(d<bd){ bd=d; best=id; } }
-    return best ? {id:best, d:bd} : null;
+  // ---------- Die nächste Stelle auf einem Weg (UNICORN-504) ----------
+  // Nicht der nächste Kartenpunkt: Eine gerade Straße hat nur an den Ecken Punkte. Wohnt man in der Mitte, war das Ende
+  // eines Gartenwegs bei den Nachbarn näher als die nächste Ecke, und die Route lief quer über die Grundstücke.
+  // p.haustuer: Start der Route. Die Straße aus der Adresse (p.adresse) gewinnt vor einem Weg hinter dem Haus, Stichwege zählen kaum.
+  // dist: nur Wege, die von dort erreichbar sind (aus dijkstra)
+  function naechsteStelle(netz, p, max, dist){
+    var kx=Math.cos(p.lat*RAD)*111195, ky=111195, best=null, adresse=p.haustuer && p.adresse ? strassenwort(p.adresse) : '';
+    netz.kanten.forEach(function(e, i){
+      if(!e || (dist && dist[e.a]===undefined && dist[e.b]===undefined)) return;
+      var a=netz.knoten[e.a], b=netz.knoten[e.b], ax=(a.lng-p.lng)*kx, ay=(a.lat-p.lat)*ky, dx=(b.lng-a.lng)*kx, dy=(b.lat-a.lat)*ky, l=dx*dx+dy*dy;
+      var t=l ? Math.max(0, Math.min(1, -(ax*dx+ay*dy)/l)) : 0, x=ax+t*dx, y=ay+t*dy, d=Math.sqrt(x*x+y*y), wert=d;
+      if(d>=max || (best && d-40>=best.wert)) return;
+      if(p.haustuer){ if(e.weg.stich) wert+=60; if(adresse && e.weg.name && adresse.indexOf(strassenwort(e.weg.name))>=0) wert-=40; }
+      if(best && wert>=best.wert) return;
+      l=Math.sqrt(l); best={i:i, t:t, d:d, wert:wert, id:t*l<Math.min(5, l/2) ? e.a : (1-t)*l<5 ? e.b : null};   // weniger als 5 m neben einer Ecke: die Ecke nehmen
+    });
+    return best;
+  }
+  function strassenwort(s){ return ' '+s.toLowerCase().replace(/stra(ß|ss)e|str\./g, 'str ').replace(/[^a-z0-9äöüß]+/g, ' ').trim()+' '; }
+  // Setzt dort einen Wegpunkt ins Netz: Die Kante wird geteilt. ganzMachen() nimmt alle Teilungen zurück.
+  function aufWeg(netz, p, max, dist){
+    var s=naechsteStelle(netz, p, max, dist); if(!s) return null;
+    if(s.id===null){
+      var e=netz.kanten[s.i], a=netz.knoten[e.a], b=netz.knoten[e.b], v='weg'+netz.geteilt.length;
+      netz.geteilt.push({v:v, e:e, i:s.i, zahl:netz.kanten.length, na:netz.nachbarn[e.a], nb:netz.nachbarn[e.b]});
+      netz.nachbarn[e.a]=netz.nachbarn[e.a].filter(function(x){ return x!==e.hin; }); netz.nachbarn[e.b]=netz.nachbarn[e.b].filter(function(x){ return x!==e.her; });
+      netz.kanten[s.i]=null; netz.knoten[v]={id:v, lat:a.lat+(b.lat-a.lat)*s.t, lng:a.lng+(b.lng-a.lng)*s.t}; netz.wegeAnKnoten[v]=[e.weg];
+      verbinden(netz, e.a, v, e.d*s.t, e.weg); verbinden(netz, v, e.b, e.d*(1-s.t), e.weg);
+      if(dist) dist[v]=Math.min((dist[e.a]===undefined ? Infinity : dist[e.a])+e.d*s.t, (dist[e.b]===undefined ? Infinity : dist[e.b])+e.d*(1-s.t));   // auch zwischen zwei Teilungen erreichbar
+      s.id=v;
+    }
+    return {id:s.id, d:s.d};
+  }
+  function ganzMachen(netz){
+    while(netz.geteilt.length){
+      var g=netz.geteilt.pop(); delete netz.knoten[g.v]; delete netz.nachbarn[g.v]; delete netz.wegeAnKnoten[g.v];
+      netz.nachbarn[g.e.a]=g.na; netz.nachbarn[g.e.b]=g.nb; netz.kanten.length=g.zahl; netz.kanten[g.i]=g.e;
+    }
   }
 
   // Dijkstra mit kleinem Binär-Heap
-  function kante(a,b){ return a<b ? a+'|'+b : b+'|'+a; }
+  function kante(a,b){ a=String(a); b=String(b); return a<b ? a+'|'+b : b+'|'+a; }
   function dijkstra(netz, start, ziel, meiden){                 // meiden: Kanten des Hinwegs, kosten sechsfach
     var dist={}, vor={}, heap=[[0,start]]; dist[start]=0;
     function hoch(i){ while(i>0){ var p=(i-1)>>1; if(heap[p][0]<=heap[i][0]) break; var t=heap[p]; heap[p]=heap[i]; heap[i]=t; i=p; } }
@@ -160,15 +204,15 @@
   function zielKandidaten(netz, dj, start, spec, opt){
     var D=opt.distanz, soll=RICHTUNG[opt.richtung], liste=[];
     function rein(p, art, name, gewicht){
-      var n=naechsterKnoten(netz, p, 60); if(!n || dj.dist[n.id]===undefined) return;
-      var weg=dj.dist[n.id]+n.d; if(weg<D*0.6 || weg>D*1.45) return;
+      var n=naechsteStelle(netz, p, 60, dj.dist); if(!n) return;
+      var e=netz.kanten[n.i], weg=n.d+Math.min(dj.dist[e.a]+e.d*n.t, dj.dist[e.b]+e.d*(1-n.t)); if(weg<D*0.6 || weg>D*1.45) return;
       var richtungOk=soll===undefined ? 1 : Math.max(0, 1-winkelDiff(peilung(start,p), soll)/75);
       if(soll!==undefined && richtungOk<=0) return;
       var s=gewicht*(1-Math.min(1,Math.abs(weg-D)/D))*(0.4+0.6*richtungOk);
       var baum=baeumeNah(netz,p,25), fl=flaecheNah(netz,p,120);
       if(baum) s*=1+Math.min(0.3,baum*0.05);
       if(fl && /park|wood|forest|playground|recreation/.test(fl.art)) s*=1.2;
-      liste.push({punkt:{lat:p.lat,lng:p.lng}, knoten:n.id, art:art, name:name||null, flaeche:fl, weg:weg, score:s, richtungOk:richtungOk});
+      liste.push({punkt:{lat:p.lat,lng:p.lng}, art:art, name:name||null, flaeche:fl, weg:weg, score:s, richtungOk:richtungOk});
     }
     var typ=spec.typ;
     if(typ==='bank'){ netz.baenke.forEach(function(b){ rein(b,'Bank',b.tags.name,1); }); netz.gipfel.forEach(function(g){ rein(g,'Aussichtspunkt',g.tags.name,0.7); }); netz.spielplaetze.forEach(function(s){ rein(s,'Spielplatz',s.tags.name,0.6); }); }
@@ -234,10 +278,10 @@
   }
 
   // ---------- alles zusammen ----------
-  // opt: {start:{lat,lng}, richtung:'N'…|'egal', distanz:m, stationen:[…aus tour.json], hoehen:function(punkte)->Promise, versuch:n}
+  // opt: {start:{lat,lng}, adresse:Text (die Straße darin zählt für den Start), richtung:'N'…|'egal', distanz:m, stationen:[…aus tour.json], hoehen:function(punkte)->Promise, versuch:n}
   function planen(osm, opt){
     var netz=netzBauen(osm);
-    var s=naechsterKnoten(netz, opt.start, 250);
+    var s=aufWeg(netz, {lat:opt.start.lat, lng:opt.start.lng, haustuer:true, adresse:opt.adresse}, 250);
     if(!s) return Promise.reject(new Error('Rund um die Adresse gibt es in OpenStreetMap keine Wege.'));
     var dj=dijkstra(netz, s.id);
     var zielSpec=(opt.stationen[opt.stationen.length-1].ort)||{typ:'bank'};
@@ -245,6 +289,8 @@
     var kand=zielKandidaten(netz, dj, opt.start, zielSpec, zielOpt);
     var soll=RICHTUNG[opt.richtung];
     if(!kand.length) return Promise.reject(new Error('In dieser Richtung und Entfernung gibt es keine passenden Wege. Andere Richtung oder Strecke versuchen.'));
+    kand.forEach(function(z){ z.knoten=aufWeg(netz, z.punkt, 60, dj.dist).id; });   // Route bis zur Bank, nicht nur bis zur nächsten Ecke
+    dj=dijkstra(netz, s.id);
     // jede Kandidaten-Route bewerten: wie viele Stationen finden ihren Ort?
     var routen=kand.map(function(z){ var ids=pfad(dj, z.knoten); return {ziel:z, ids:ids, strecke:streckeAuf(netz, ids)}; })
       .filter(function(r){ return r.ids.length>=opt.stationen.length; });
@@ -311,10 +357,12 @@
             route:ids.map(function(id){ var x=netz.knoten[id]; return [+x.lat.toFixed(6), +x.lng.toFixed(6)]; })};
   }
   // ---------- Route durch feste Punkte (für das Verschieben von Hand) ----------
-  // punkte: [{lat,lng}] in Reihenfolge. Jeder Punkt wird auf den nächsten Weg gezogen,
+  // punkte: [{lat,lng}] in Reihenfolge, der Start mit haustuer:true und adresse. Jeder Punkt wird auf den nächsten Weg gezogen,
   // zwischen zwei Punkten nimmt die Route den kürzesten Fußweg.
+  // Die ids gelten bis zum nächsten Aufruf.
   function routeDurch(netz, punkte){
-    var snap=punkte.map(function(p){ return naechsterKnoten(netz, p, 400); });
+    ganzMachen(netz);
+    var snap=punkte.map(function(p){ return aufWeg(netz, p, 400); });
     if(snap.some(function(x){ return !x; })) return null;
     var ids=[snap[0].id], nach=[0];
     for(var i=1;i<snap.length;i++){

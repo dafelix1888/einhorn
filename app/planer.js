@@ -277,8 +277,9 @@
             route:netz ? route : null, heimRoute:netz && plan.rundkurs ? h.w : null, heimGleich:null,
             luft:!luftTeile ? false : wegTeile ? 'teils' : 'ganz'};
   }
+  function haustuer(){ return {lat:plan.stationen[0].lat, lng:plan.stationen[0].lng, haustuer:true, adresse:plan.adresse}; }   // Start der Route: die eigene Straße, kein Gartenweg (UNICORN-504)
   function neuRechnen(){                         // Route durch die aktuellen Stationen (auch die gerade gezogene)
-    var punkte=plan.stationen.map(function(s,i){ var m=marker[i]; if(m && m._ziehen){ var p=m.getLatLng(); return {lat:p.lat, lng:p.lng}; } return {lat:s.lat, lng:s.lng}; });
+    var punkte=plan.stationen.map(function(s,i){ if(!i) return haustuer(); var m=marker[i]; if(m && m._ziehen){ var p=m.getLatLng(); return {lat:p.lat, lng:p.lng}; } return {lat:s.lat, lng:s.lng}; });
     var r=netz ? PlanerKern.routeDurch(netz, punkte) : null;
     if(!r) return stueckweise(punkte);
     var rw=PlanerKern.rueckweg(netz, r.ids, plan.rundkurs);
@@ -537,6 +538,17 @@
     var form=plan.rundkurs?'Rundkurs':'Hin und zurück', ab=plan.adresse||'eure Haustür';   // Richtung zuerst, damit sie auf dem Handy nicht abgeschnitten wird
     $('start-text').textContent=HIMMEL[plan.richtung] ? 'Richtung '+HIMMEL[plan.richtung]+' · '+form+' · ab '+ab : 'Ab: '+ab+' · '+form;
   }
+  // Routen von früher begannen manchmal am Gartenweg der Nachbarn (UNICORN-504): Route neu durch dieselben Stationen legen.
+  // Erst ab 25 m daneben: Wegen ein paar Metern muss niemand neu drucken.
+  function anfangRichten(){
+    if(!plan.route || !plan.route.length || plan.luft || plan.geschafft || !(plan.stationen && plan.stationen.length>1)) return false;   // schon gespielt: nichts mehr ändern
+    var soll=PlanerKern.routeDurch(netz, [haustuer()]), ist={lat:plan.route[0][0], lng:plan.route[0][1]};
+    if(!soll || PlanerKern.meter(soll.knoten[0], ist)<=25) return false;
+    var r=neuRechnen(); if(!r.knoten) return false;
+    plan.route=r.route; plan.strecke=r.strecke; plan.heimweg=r.heim; plan.heimRoute=r.heimRoute; plan.heimGleich=r.heimGleich;
+    plan.stationen.forEach(function(x,j){ x.nachMeter=r.nach[j]; });
+    return true;
+  }
   function heimNachrechnen(){ var r=neuRechnen(); if(r && !r.luft){ plan.heimweg=r.heim; plan.heimRoute=r.heimRoute; plan.heimGleich=r.heimGleich; } }
   function ergebnisZeigen(){
     var warEingabe=!kartenAnsicht();
@@ -558,7 +570,8 @@
     overpass(PlanerKern.overpassAbfrage(plan.start.lat, plan.start.lng, radius)).then(function(osm){
       osmCache={osm:osm, start:plan.start, distanz:plan.distanz||wahl.distanz, radius:radius}; wahl.start=plan.start;
       netz=PlanerKern.netzBauen(osm);
-      if(plan.heimweg==null || (plan.rundkurs && !plan.heimRoute)){ heimNachrechnen(); speichern(); kartenZeichnen(false); }
+      if(anfangRichten()){ speichern(); listeZeichnen(); kartenZeichnen(false); hoehenNeu(); }
+      else if(plan.heimweg==null || (plan.rundkurs && !plan.heimRoute)){ heimNachrechnen(); speichern(); kartenZeichnen(false); }
       kennzahlenZeigen(plan.strecke, plan.heimweg, plan.luft);
     })['catch'](function(){}).then(function(){ netzLaedt=false; });
   }
@@ -585,7 +598,7 @@
   function rechnen(){
     status('Die Route wird geplant …');
     var vorher=gewaehlt;
-    return PlanerKern.planen(osmCache.osm, {start:osmCache.start, richtung:wahl.richtung, distanz:wahl.distanz, rundkurs:wahl.rundkurs, stationen:tour.stationen, hoehen:hoehen, versuch:versuch})
+    return PlanerKern.planen(osmCache.osm, {start:osmCache.start, richtung:wahl.richtung, distanz:wahl.distanz, adresse:wahl.adresse, rundkurs:wahl.rundkurs, stationen:tour.stationen, hoehen:hoehen, versuch:versuch})
       .then(function(r){
         netz=r.netz;
         plan={format:1, thema:thema, adresse:wahl.adresse, start:osmCache.start, richtung:wahl.richtung, distanz:wahl.distanz, rundkurs:wahl.rundkurs,
