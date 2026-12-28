@@ -10,7 +10,7 @@ await p.waitForSelector('#vorschlaege li[data-i="0"]');await p.waitForTimeout(50
 // Seit UNICORN-478 plant der Planer nach der Adresswahl selbst, ohne „Route planen“ (UNICORN-482)
 await p.click('#vorschlaege li[data-i="0"]');await p.waitForTimeout(150);await S('adr13');await p.waitForTimeout(350);await S('adr14');
 await p.waitForFunction(()=>{const s=document.querySelector('#speichern');return s&&s.offsetParent;},null,{timeout:30000});await p.waitForTimeout(800);
-if(await p.locator('#zieh-tipp-ok').isVisible())await p.click('#zieh-tipp-ok');await p.click('#griff');await p.waitForTimeout(3000);if(await p.locator('#zieh-tipp-ok').isVisible())await p.click('#zieh-tipp-ok');await p.addStyleTag({content:'.kachel-dunkel{filter:invert(1) hue-rotate(180deg) brightness(1.75) contrast(.95) saturate(.9)!important}'});await p.waitForTimeout(3000);
+if(await p.locator('#zieh-tipp-ok').isVisible())await p.click('#zieh-tipp-ok');await p.click('#griff');await p.waitForTimeout(3000);if(await p.locator('#zieh-tipp-ok').isVisible())await p.click('#zieh-tipp-ok');await p.waitForTimeout(3000);
 M.pins=await p.evaluate(()=>[...document.querySelectorAll('.pin')].map(e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2];}));
 M.plan=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.einhorn')).stationen.map(s=>[s.lat,s.lng,s.ort||s.typ||JSON.stringify(s).slice(0,160)]));
 M.bereich=await p.evaluate(()=>{const r=document.querySelector('#sheet').getBoundingClientRect();return r.top;});
