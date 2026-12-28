@@ -838,7 +838,7 @@
   // Die Wegkarten groß (UNICORN-478): Bild, Botschaft, ein Ziel. Das Bild ist ein Muster, dahinter stehen die Karten eurer Route.
   function kartenKachel(papier){
     return '<a class="karten-kachel" id="karten-kachel" href="papier.html?thema='+thema+(papier ? '' : '&teil=route')+'"><img src="../'+thema+'/muster-wegkarten.webp" alt="Muster: Wegkarten, jede zeigt den Weg zur nächsten Station" onerror="this.remove()">'+
-      '<span class="kk-t"><b>Von Station zu Station</b><span>'+(papier ? 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu alle Blätter zum Vorlesen und Finden.' : 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu eure '+esc(tour.druckkarte||'Schatzkarte')+' in A3.')+'</span><span class="pfeil" aria-hidden="true"></span></span></a>';
+      '<span class="kk-t"><b>Von Station zu Station</b><span>'+(papier ? 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu alle Blätter zum Vorlesen und Finden.' : 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu '+(tour.druckkarte==='Stadtplan' ? 'euer großer Stadtplan' : 'eure große '+esc(tour.druckkarte||'Schatzkarte'))+'.')+'</span><span class="pfeil" aria-hidden="true"></span></span></a>';
   }
   function zumDrucken(titel){
     var pl=Party.plan(thema), mitRoute=!tour.druckkarte && party && party.ort!=='drinnen' && pl && pl.stationen && pl.stationen.length>1;   // die Karten stehen im eigenen Schritt (UNICORN-478)
