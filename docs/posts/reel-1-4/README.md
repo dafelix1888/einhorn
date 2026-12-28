@@ -8,4 +8,6 @@ Alles in einen leeren Ordner kopieren (dazu `app/schrift/baloo2.woff` und ein le
 4. `python3 ton.py`: schneidet die Sprecherstimme (`stimme.mp3`) auf die Takte und legt leise Töne dazu (`t1.wav`, `t2.wav`).
 5. Mit ffmpeg zusammensetzen: `h1`/`h2` + `ra` + `rb`, Ton dazu, `loudnorm=I=-15:TP=-1.5`, H.264, 1080 × 1920, 24,4 s.
 
-Andere Zeit auf der Stoppuhr: in `reel.html` die Liste `UHR` und die Zahl 136.1 (Sekunden) ändern.
+Andere Zeit auf der Stoppuhr: in `reel.html` die Liste `UHR` und die Zahl 85.5 (Sekunden) ändern.
+
+UNICORN-482 (28.12.2026): neu aufgenommen mit der gemalten Funkel. Seit UNICORN-478 plant der Planer nach der Adresswahl selbst (kein „Route planen“), nach „Route übernehmen“ kommen erst die Karten, dann die Party; dort „Mit Tablet“ und ein Tipp auf „Plan erstellen“. Gemessen 1:25 statt 2:16.

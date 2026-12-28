@@ -28,9 +28,9 @@ const V=t=>3+(t-8.32)/1.1; // Zeit in der Stimme -> Zeit im Video
 const bilder={};const lade=n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.src='bild/'+n+'.png';bilder[n]=i;$('cam').insertBefore(i,$('pins'));});
 const FARBE=['#9050C8','#E23A3F','#F28C1B','#111','#C2410C','#111','#2B6FE0'];
 const k=(x)=>x<0?0:x>1?1:x,ease=x=>{x=k(x);return x*x*(3-2*x);},hopp=x=>{x=k(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);};
-// echte Zeiten aus der Messung (messung2.txt): Videozeit -> Sekunden auf der Stoppuhr
-const UHR=[[3,0],[5.5,29.6],[6.1,47.2],[12.4,52.9],[14.3,65.5],[17.1,127.6],[18.7,136.1]];
-const uhr=t=>{if(t<=3)return 0;for(let i=1;i<UHR.length;i++)if(t<=UHR[i][0]){const[a,b]=UHR[i-1],[c,d]=UHR[i];return b+(d-b)*(t-a)/(c-a);}return 136.1;};
+// echte Zeiten aus der Messung (messung-zuegig.txt, UNICORN-482): Videozeit -> Sekunden auf der Stoppuhr
+const UHR=[[3,0],[5.5,9.1],[6.1,16.8],[12.4,45.0],[14.3,57.6],[17.1,77.0],[18.7,85.5]];
+const uhr=t=>{if(t<=3)return 0;for(let i=1;i<UHR.length;i++)if(t<=UHR[i][0]){const[a,b]=UHR[i-1],[c,d]=UHR[i];return b+(d-b)*(t-a)/(c-a);}return 85.5;};
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const ENDE=()=>24.4;
 const karten=()=>[[0,F===1?'In 2 Wochen Geburtstag. Kein Plan?':'7 Stationen · 3 Minuten'],[3,'Stoppuhr läuft'],[V(11.92),'7 Stationen in eurer Nähe'],[V(15.5),'Bank'],[V(16.3),'Bank · Spielplatz'],[V(17.4),'Bank · Spielplatz · Ecke'],[V(18.75),'Name'],[V(19.4),'Name, Alter'],[V(20.05),'Name, Alter, Datum'],[V(20.95),'Euer Plan in 6 Schritten'],[V(23.95),'Einladung als Link'],[V(25.6),'Geplant in 3 Minuten'],[V(27.55),'schatzweg.de'],[21.75,'Link in der Bio']];
@@ -50,7 +50,7 @@ function seek(t){document.querySelectorAll('#cam .tipp').forEach(d=>d.style.disp
  const D=[...document.querySelectorAll('.pin')];let n=0,fall=null;D.forEach(d=>d.style.display='none');$('ring').style.display='none';
  const punkte=(ab,takt)=>{bild='karte0';D.forEach((d,j)=>{const w=(t-ab-j*takt)/.32;if(w<0)return;d.style.display='flex';d.style.left=P[j][0]+'px';const f=k(w);d.style.top=P[j][1]-(1-f*f)*320+'px';d.style.transform=f<1?'none':`scale(${1+.25*Math.sin(Math.min(1,(w-1)/.6)*Math.PI)*.8})`;d.style.opacity=k(w*3);});if(t>ab+6*takt+.45){bild='karte7';D.forEach(d=>d.style.display='none');}};
  if(t<3){if(F===2){punkte(.12,.26);kamera(190,330,1.22+.02*t);}}
- else if(t<6.1){const T=(t-3.15)/1.35;let m=Math.round(k(T)*11);bild='adr'+String(m).padStart(2,'0');if(t>4.6)bild='adr12';if(t>5.0)bild='adr13';if(t>5.35)bild='adr14';kamera(195,t<5.35?215:215+215*ease((t-5.35)/.2),1);tipp(t,4.7,M.vorschlag[0],M.vorschlag[1]);tipp(t,5.6,M.planen[0],M.planen[1]);}
+ else if(t<6.1){const T=(t-3.15)/1.35;let m=Math.round(k(T)*11);bild='adr'+String(m).padStart(2,'0');if(t>4.6)bild='adr12';if(t>5.0)bild='adr13';if(t>5.35)bild='adr14';kamera(195,215,1);tipp(t,4.7,M.vorschlag[0],M.vorschlag[1]);}
  else if(t<V(15.42)){punkte(6.15,.3);const e=ease((t-6.1)/2.8);kamera(195,300+20*e,1.05+.13*e);}
  else if(t<V(18.7)){bild='karte7';const S=[[V(15.42),6],[V(16.3),5],[V(17.4),4]];let j=0;while(j<2&&t>=S[j+1][0])j++;const a=j?P[S[j-1][1]]:[195,300],b=P[S[j][1]],e=ease((t-S[j][0])/.35),z=j?2.3:1.18+1.12*e;kamera(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,z);const r=$('ring');r.style.display='block';r.style.left=b[0]+'px';r.style.top=b[1]+'px';r.style.opacity=ease((t-S[j][0]-.15)/.2);r.style.transform=`scale(${1+.08*Math.sin(t*9)})`;}
  else if(t<V(20.95)){const a=V(18.75);let m=Math.min(4,Math.floor((t-a)/.12)+1);if(t>V(19.4)+.1)m=5;if(t>V(20.05)+.1)m=6;if(t<a)m=0;bild='dat'+m;kamera(195,240,1);tipp(t,V(19.4)-.1,...M.alter);tipp(t,V(20.05)-.1,...M.datum);}
@@ -59,7 +59,7 @@ function seek(t){document.querySelectorAll('#cam .tipp').forEach(d=>d.style.disp
  else{bild='plan';y0=330*(1-ease((t-V(27.4))/1.2));kamera(195,215,1);}
  for(const b in bilder){bilder[b].style.display=b===bild?'block':'none';}if(bild)bilder[bild].style.top=-y0+'px';
  // Zahl groß
- const g=t>=V(25.6)&&t<V(27.5);$('gross').style.display=g?'block':'none';if(g){$('gz').textContent=mm(136.1);$('gross').style.transform=`scale(${.7+.3*hopp((t-V(25.6))/.3)})`;$('tel').style.opacity=.35;}else $('tel').style.opacity=1;
+ const g=t>=V(25.6)&&t<V(27.5);$('gross').style.display=g?'block':'none';if(g){$('gz').textContent=mm(85.5);$('gross').style.transform=`scale(${.7+.3*hopp((t-V(25.6))/.3)})`;$('tel').style.opacity=.35;}else $('tel').style.opacity=1;
  if(t>=V(27.55))$('tel').style.top='606px';
 }
 (async()=>{M=await(await fetch('mass.json')).json();const N=[];for(let i=0;i<=14;i++)N.push('adr'+String(i).padStart(2,'0'));for(let i=0;i<=6;i++)N.push('dat'+i);N.push('karte0','karte7','plan','ein0','ein1');await Promise.all(N.map(lade));
