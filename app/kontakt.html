@@ -30,7 +30,7 @@
 <input class="feld-text" type="email" id="k-mail" name="email" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="meldung">
 <label for="k-text">Eure Nachricht</label>
 <textarea class="feld-text" id="k-text" name="text" maxlength="3000" required aria-describedby="meldung"></textarea>
-<div class="falle" aria-hidden="true"><label>Webseite<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="falle" aria-hidden="true"><input type="text" name="zusatz" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
 <button type="submit" class="knopf breit">Nachricht senden</button>
 <p id="meldung" role="alert"></p>
 <p class="leise">Wir nutzen eure Angaben nur, um euch zu antworten. Bitte schreibt keine Namen von Kindern dazu. <a href="datenschutz.html#schreiben">Datenschutz</a></p>
@@ -63,7 +63,7 @@
     if(!t){ sag('Bitte schreibt uns noch eine Nachricht.', text); return; }
     laeuft=true; knopf.disabled=true; knopf.textContent='Wird gesendet …'; sag('');
     fetch('config.json').then(function(r){ return r.json(); }).then(function(c){
-      return fetch(c.kontaktUrl.replace(/\/$/,'')+'/kontakt', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:m, text:t, website:f.elements.website.value})});
+      return fetch(c.kontaktUrl.replace(/\/$/,'')+'/kontakt', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:m, text:t, zusatz:f.elements.zusatz.value})});
     }).then(function(r){
       if(r.ok){ $('an').textContent=m; $('vorher').hidden=true; $('danke').hidden=false; f.reset(); window.scrollTo(0,0); $('danke').querySelector('h1').focus(); return; }
       if(r.status===400) return r.json().then(function(j){ if(j.fehler==='email') sag('Bitte prüft eure E-Mail, sonst können wir nicht antworten.', mail); else sag('Die Nachricht ist leer oder zu lang.', text); });
