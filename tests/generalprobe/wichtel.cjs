@@ -62,6 +62,8 @@ async function codeHolen() {
     await c.route(SUPA + '/auth/v1/otp**', r => { otp.push(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });   // keine echte Mail
     c.on('request', q => { const d = q.postData() || ''; if (q.method() === 'POST' && (q.url().includes(MESSUNG) || /wichtel_|signup/.test(d))) mess.push(d); });   // m.js, sonst Konto.mkMelden
     if (lokal) await c.addInitScript(o => { if (!sessionStorage.getItem('gp')) { sessionStorage.setItem('gp', '1'); for (const k in o) localStorage.setItem(k, o[k]); } }, lokal);
+    // Frage nach Cookies schon mit „Ablehnen“ beantwortet: Der Banner steht nicht im Weg, und Prüfläufe zählen nie bei Google (app/einwilligung.js)
+    await c.addInitScript(() => { try { if (!localStorage.getItem('sj.einwilligung')) localStorage.setItem('sj.einwilligung', JSON.stringify({ v: 1, ja: false, am: new Date().toISOString() })); } catch (e) {} });
     const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message));
     beobachte(p);
     return { c, p, otp, mess };

@@ -56,14 +56,14 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   dienst='erster-aus'; aufrufe=[];
   let r=await anfrage('/overpass', post); await Promise.all(warten);
   const j=await r.json();
-  ok(r.status===200 && /mail\.ru/.test(j.quelle) && r.headers.get('X-Karte')==='dienst', 'Overpass: bei Fehler sofort der zweite Server');
+  ok(r.status===200 && /kumi\.systems/.test(j.quelle) && r.headers.get('X-Karte')==='dienst', 'Overpass: bei Fehler sofort der zweite Server');
   ok(aufrufe.every(a=>/Schatzweg\/1.0/.test(a)), 'meldet sich mit eigenem Namen an');
   r=await anfrage('/overpass', post); ok(r.headers.get('X-Karte')==='cache', 'gleiche Abfrage kommt aus dem Cache');
 
   // erster Server hängt: nach 6 s fragt der Worker den zweiten dazu, der erste wird abgebrochen
   dienst='erster-langsam'; aufrufe=[]; speicher.clear();
   const t0=Date.now(); r=await anfrage('/overpass', {...post, body:Q.replace('900','901')}); const dauer=Date.now()-t0;
-  ok(r.status===200 && /mail\.ru/.test((await r.json()).quelle) && dauer>7500 && dauer<11000, 'Overpass: hängt der erste, gewinnt nach ~8 s der zweite ('+dauer+' ms)');
+  ok(r.status===200 && /kumi\.systems/.test((await r.json()).quelle) && dauer>7500 && dauer<11000, 'Overpass: hängt der erste, gewinnt nach ~8 s der zweite ('+dauer+' ms)');
   ok(abgebrochen===1, 'der hängende Server wird abgebrochen');
   dienst='gut'; r=await anfrage('/overpass', post); await Promise.all(warten);
 
