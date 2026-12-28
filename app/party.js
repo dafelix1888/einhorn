@@ -289,7 +289,7 @@
           text:(o.draussen ? 'Einmal die Strecke ablaufen und die Blätter an die Plätze der Stationen legen. Zu zweit macht das der Vorausgeher kurz vorher.' : 'Die Blätter in den Räumen verstecken, wie das Blatt für Erwachsene sagt.')+' Etwa '+o.auslegen+' Minuten.'});
         a.teile=a.teile.filter(function(x){ return x.id!=='kreide' && x.id!=='vorausgeher' && x.id!=='aufbau'; }).map(function(x){
           var c=kopie(x);
-          if(c.id==='start') c.text='Einer liest die erste Stationskarte vor. Ein Kind trägt die Schatzkarte.';
+          if(c.id==='start') c.text='Einer liest die erste Stationskarte vor. '+(o.draussen ? 'Die Kinder bekommen Wegkarte 1.' : 'Ein Kind trägt die Schatzkarte.');
           if(c.id==='urkunden'){ c.titel='Schatz und Urkunden'; c.text='Zu Hause: Jedes Kind bekommt seine Urkunde. Wer mag, verteilt einen kleinen Schatz.'; }
           return c;
         }).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); });

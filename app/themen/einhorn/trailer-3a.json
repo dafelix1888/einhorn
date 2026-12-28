@@ -2,16 +2,16 @@
  "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
  "thema": "einhorn",
  "fassung": "a",
- "sekunden": 40.4,
+ "sekunden": 41.8,
  "tafelSekunden": [
   8.08,
-  6.05,
+  7.45,
   8.25,
   7.83,
   4.64,
   5.55
  ],
- "kb": 2314,
+ "kb": 2368,
  "tafeln": [
   {
    "nr": 1,
@@ -31,14 +31,17 @@
    "nr": 2,
    "art": "ziel",
    "name": "Ziel",
-   "sagt": "Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück.",
+   "sagt": "Der Schatz ist mein Regenbogen! Eure Kinder folgen meinen Hufspuren und holen ihn Bogen für Bogen zurück.",
    "zeiten": [
     [
-     8.1,
-     13.5
+     0.1,
+     6.9,
+     "stimmen/trailer/fassung3/einhorn-schatz.mp3"
     ]
    ],
-   "text": "Das Ziel: den Hufspuren folgen und den Regenbogen zurückholen",
+   "kopf": "Das ist der Schatz",
+   "text": "Funkels Regenbogen",
+   "klein": "Dafür sammeln die Kinder die bunten Bögen",
    "chips": [
     "7 Stationen"
    ]

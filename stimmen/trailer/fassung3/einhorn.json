@@ -1,5 +1,5 @@
 {
- "hinweis": "Drehbuch Trailer Fassung 3, Einhorn (UNICORN-415). Eine Aufnahme mit Emilia (eleven_v4, Regie-Marken in „regie“), 25.12.2026, 668 Punkte, 77,1 s. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/fassung3/einhorn.mp3, mit silencedetect gemessen. Fassung A ohne Druckmappe, seit 28.12. auf sechs Tafeln und unter 45 s gekürzt (Felix: „ja kürzen“, UNICORN-486): ohne die Sätze „material“, „vorher“ und „partytag“, dafür mit Bildern der Karten, Fassung B mit Druckmappe (bleibt liegen, bis verkauft wird, UNICORN-416). Gesprochen wird nur, was für alle Schatzsuchen stimmt; Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Satz „druckmappe“ am 26.12. einzeln neu aufgenommen (Feld „aufnahme“).",
+ "hinweis": "Drehbuch Trailer Fassung 3, Einhorn (UNICORN-415). Eine Aufnahme mit Emilia (eleven_v4, Regie-Marken in „regie“), 25.12.2026, 668 Punkte, 77,1 s. Zeiten: Anfang und Ende jedes Satzes in stimmen/trailer/fassung3/einhorn.mp3, mit silencedetect gemessen. Fassung A ohne Druckmappe, seit 28.12. auf sechs Tafeln und unter 45 s gekürzt (Felix: „ja kürzen“, UNICORN-486): ohne die Sätze „material“, „vorher“ und „partytag“, dafür mit Bildern der Karten, Fassung B mit Druckmappe (bleibt liegen, bis verkauft wird, UNICORN-416). Gesprochen wird nur, was für alle Schatzsuchen stimmt; Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs). Angezeigt werden nur die Sätze, nie die Regie. Satz „druckmappe“ am 26.12. einzeln neu aufgenommen (Feld „aufnahme“). Der Satz „ziel“ ist am 28.12.2026 neu aufgenommen und sagt zuerst, was der Schatz ist (UNICORN-496, 62 Punkte); das vierte Bild unter „bilder“ ist der Schatz und steht groß auf Tafel 2.",
  "figur": "themen/einhorn/figuren/funkel.svg",
  "stimme": {
   "datei": "stimmen/trailer/fassung3/einhorn.mp3",
@@ -14,10 +14,11 @@
  },
  "texte": {
   "geschichte": "Funkels Regenbogen ist verschwunden!",
-  "ziel": "Das Ziel: den Hufspuren folgen und den Regenbogen zurückholen",
+  "ziel": "Funkels Regenbogen",
   "geraet": "Funkel spricht und führt. Lesen müssen die Kinder nicht.",
   "papierGleich": "Dieselbe Geschichte, dieselben Rätsel. Ihr lest vor.",
-  "papierOhne": "Ohne die kleinen Dinge zum Anfassen und Mitnehmen: Glücksstein, Zaubertafel, Tattoo, Haarreif. Statt der Zaubertafel zeigen die Kinder auf Spuren-Karten."
+  "papierOhne": "Ohne die kleinen Dinge zum Anfassen und Mitnehmen: Glücksstein, Zaubertafel, Tattoo, Haarreif. Statt der Zaubertafel zeigen die Kinder auf Spuren-Karten.",
+  "weg": "Dafür sammeln die Kinder die bunten Bögen"
  },
  "hauptknopf": "Route für eure Straße planen",
  "fassungen": {
@@ -52,7 +53,15 @@
   },
   {
    "id": "ziel",
-   "text": "Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück."
+   "text": "Der Schatz ist mein Regenbogen! Eure Kinder folgen meinen Hufspuren und holen ihn Bogen für Bogen zurück.",
+   "aufnahme": {
+    "datei": "stimmen/trailer/fassung3/einhorn-schatz.mp3",
+    "zeit": [
+     0.1,
+     6.9
+    ],
+    "regie": "[excited] Der Schatz ist mein Regenbogen! [warmly] Eure Kinder folgen meinen Hufspuren und holen ihn Bogen für Bogen zurück."
+   }
   },
   {
    "id": "geraet",
@@ -146,7 +155,7 @@
    76.95
   ]
  ],
- "regie": "[warmly] Hallo, ich bin Funkel, das Einhorn! [sadly] Über Nacht ist mein Regenbogen verschwunden, und alle Farben sind durcheinander. [pause] [excited] Eure Kinder folgen meinen Hufspuren, lösen Farbrätsel und holen den Regenbogen zurück. [pause] [mysteriously] Das Tablet wird zum Zauberspiegel. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Dann das Material: Ganz digital kauft und bastelt ihr nichts. Alles selbst machen kostet nichts, braucht aber Zeit. Alles kaufen ist am bequemsten, aber am teuersten. Oder ihr mischt. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] Vorher sind es kleine Schritte: einladen, Generalprobe, Tablet startklar machen. Nur wer selbst bastelt, braucht einen Nachmittag. [pause] Am Partytag? Ganz digital baut ihr nichts auf. Auf Papier legt ihr ein paar Blätter aus. Sonst geht ein Erwachsener voraus und baut die Stationen auf. [pause] [excited] Neu: die Druckmappe. Alle Blätter fertig gesetzt, und für eure Kinder Wegkarten, die sie von Station zu Station führen. [pause] Oder ihr bestellt sie fertig gedruckt nach Hause. [pause] [cheerfully] Probiert es aus, kostenlos und ohne Konto!",
+ "regie": "[warmly] Hallo, ich bin Funkel, das Einhorn! [sadly] Über Nacht ist mein Regenbogen verschwunden, und alle Farben sind durcheinander. [pause] [excited] Der Schatz ist mein Regenbogen! [warmly] Eure Kinder folgen meinen Hufspuren und holen ihn Bogen für Bogen zurück. [pause] [mysteriously] Das Tablet wird zum Zauberspiegel. [warmly] Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht. [pause] [friendly, calm] So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen. [pause] Dann das Material: Ganz digital kauft und bastelt ihr nichts. Alles selbst machen kostet nichts, braucht aber Zeit. Alles kaufen ist am bequemsten, aber am teuersten. Oder ihr mischt. [pause] Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen. [pause] Vorher sind es kleine Schritte: einladen, Generalprobe, Tablet startklar machen. Nur wer selbst bastelt, braucht einen Nachmittag. [pause] Am Partytag? Ganz digital baut ihr nichts auf. Auf Papier legt ihr ein paar Blätter aus. Sonst geht ein Erwachsener voraus und baut die Stationen auf. [pause] [excited] Neu: die Druckmappe. Alle Blätter fertig gesetzt, und für eure Kinder Wegkarten, die sie von Station zu Station führen. [pause] Oder ihr bestellt sie fertig gedruckt nach Hause. [pause] [cheerfully] Probiert es aus, kostenlos und ohne Konto!",
  "pausen": {
   "vor": 0.3,
   "nach": 0.35,

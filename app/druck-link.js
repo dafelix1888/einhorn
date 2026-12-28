@@ -1,5 +1,5 @@
 // Link zum Drucken (UNICORN-492): Der Schnellstart läuft meist am Handy, der Drucker hängt am Rechner. Der Link trägt die Route
-// hinter dem „#“, sie geht damit an keinen Server. Drin sind Stationen und Weg, keine Adresse, keine Namen, keine Party.
+// hinter dem „#“, sie geht damit an keinen Server. Drin sind Stationen, Weg und Kinderzahl (für die Urkunden, UNICORN-496), keine Adresse, keine Namen, keine Party.
 //   DruckLink.adresse(plan, thema, basis) → papier.html?thema=…&schnell=1&ort=draussen#route=…
 //   DruckLink.lesen(hash, thema)          → Route wie in sj.plan.<thema>, oder null
 (function(root){
@@ -22,7 +22,7 @@
   function adresse(plan, thema, basis){
     var st=plan.stationen||[], u=new URL('papier.html', basis||location.href); u.search='?thema='+encodeURIComponent(thema)+'&schnell=1&ort=draussen';
     u.hash='route='+[packen(st.map(function(s){ return [+s.lat, +s.lng]; })), packen(plan.route), packen(plan.heimRoute),
-      text({n:st.map(function(s){ return s.name||''; }), m:st.map(function(s){ return s.nachMeter==null ? null : Math.round(s.nachMeter); }), l:plan.luft||0, w:Math.round(+plan.strecke||0)})].join('.');
+      text({n:st.map(function(s){ return s.name||''; }), m:st.map(function(s){ return s.nachMeter==null ? null : Math.round(s.nachMeter); }), l:plan.luft||0, w:Math.round(+plan.strecke||0), k:Math.round(+plan.kinder||0)||undefined})].join('.');
     return u.toString();
   }
   // Alles aus dem Link ist Text von außen: nur Zahlen und kurze Ortsnamen kommen durch, sonst gibt es keine Route.
@@ -34,6 +34,7 @@
       var n=Array.isArray(o.n) ? o.n : [], m=Array.isArray(o.m) ? o.m : [];
       var plan={format:1, thema:thema, variante:'a', mitKarte:1, weg:'schnell', strecke:+o.w||0, luft:o.l==='teils' || o.l==='ganz' ? o.l : !!o.l, stand:new Date().toISOString(),
         stationen:st.map(function(p, i){ var s={lat:p[0], lng:p[1], name:String(n[i]==null ? '' : n[i]).slice(0, 80)}; if(typeof m[i]==='number' && isFinite(m[i])) s.nachMeter=m[i]; return s; })};
+      if(typeof o.k==='number' && o.k>=1 && o.k<=30) plan.kinder=Math.round(o.k);
       if(weg.length>1) plan.route=weg; if(heim.length>1) plan.heimRoute=heim;
       return plan;
     }catch(e){ return null; }

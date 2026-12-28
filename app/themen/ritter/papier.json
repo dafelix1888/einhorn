@@ -238,7 +238,7 @@
     "pic": "dodo"
    },
    "loesung": "",
-   "dazu": "Schatzkarte, Kessel-Blatt",
+   "dazu": {"wege": "Kessel-Blatt", "ohne": "Schatzkarte, Kessel-Blatt"},
    "bereit": [
     [
      "Karte",
@@ -310,7 +310,7 @@
      "zeilen": [
       [
        "Weiter",
-       "Ein Kind bekommt die Schatzkarte."
+       {"wege": "", "ohne": "Ein Kind bekommt die Schatzkarte."}
       ]
      ]
     }
@@ -610,6 +610,10 @@
       [
        "Zeigen",
        "Legt die Karte „Burg-Katze“ in die ruhige Ecke, bevor die Kinder da sind."
+      ],
+      [
+       "Ton",
+       "Schnurrt leise wie eine Katze, bevor ihr vorlest."
       ]
      ]
     },
@@ -745,7 +749,7 @@
     {
      "art": "vorlesen",
      "text": [
-      "@steps.4.say",
+      "Achtung, Feuer! … Wusch! Da ist es wieder! Klein und warm. Jetzt ist meine Burg wieder hell. Und ganz in der Nähe liegt mein Schatz!",
       "@/texte.ende"
      ]
     },
@@ -793,7 +797,7 @@
     {"art": "euch", "zeilen": [["Urkunden", "Jedes Kind bekommt eine Urkunde. Den Namen tragt ihr ein."]]}
    ]
  },
- "urkunde": {"hinweis": "Vier Urkunden je Blatt, eine je Kind (UNICORN-478). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
+ "urkunde": {"hinweis": "Eine Urkunde je Kind, jede ein ganzes Blatt A4 (UNICORN-478, UNICORN-496). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, was Dodo wirklich fehlt.",
@@ -806,7 +810,7 @@
   },
   "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
   "vorher": [
-   "Bildkarten, die sechs Zutaten, Taler und Urkunden ausschneiden.",
+   "Bildkarten, die sechs Zutaten und die Taler ausschneiden.",
    {
     "farbe": "",
     "sw": "Wer mag, malt jede Zutat in ihrer Farbe an, die Farbe steht darauf. Die Taler werden gelb."

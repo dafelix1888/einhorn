@@ -27,7 +27,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Weitersagen | `app/weitersagen.js` (WhatsApp, E-Mail, Link; Knopf mit `data-weitersagen`, HPM-2 A14, UNICORN-486) |
 | Tour starten ohne Tablet | `app/vorlesen.html` (Station für Station zum Vorlesen, aus `papier.json`, UNICORN-478) |
 | Schatzkarte in A3 | `app/schatzkarte-kern.js`, `schatzkarte-welten.js` (Aussehen je Geschichte), `umgebung.js`, `karte-pdf.js`, `pergament/` (UNICORN-434) |
-| Wegkarten je Station | `app/wegkarte-kern.js`, Texte in `papier.json` `karte.wege` (UNICORN-438) |
+| Wegkarten je Station | `app/wegkarte-kern.js`, Texte in `papier.json` `karte.wege` (UNICORN-438). Für die Kinder; die große Karte ist draußen für Erwachsene (UNICORN-496) |
 | Wichtel | `app/wichtel*.html`, `wichtel-kern.js`, `wichtel-konto.js`, `wichtel-laden.js` |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
 | Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung3/<id>.json` (UNICORN-491) |
@@ -44,7 +44,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 - Server: Supabase in Frankfurt (Projekt `zauberspiegel`: Login per E-Mail-Code, Tabellen `fehler`, `meinungen`, `feedback`). Stimmen über den Cloudflare Worker.
 - Konto nur für die feiernden Eltern, erst beim Teilen. Planen und spielen geht ohne (UNICORN-447). Gast-Eltern, Vorausgeher und Tablet brauchen nur ihren Link. Eine fremde Party ist auf dem Gerät nur Gast und verdrängt die eigene nie (PBIM-24).
 - Karten von OpenStreetMap (Overpass, Nominatim), Höhen von Open-Meteo, Vorschläge beim Tippen über Photon (Ersatz: OpenPLZ API, UNICORN-447), alles ohne Schlüssel.
-- Klickwege (UNICORN-25, ADR-26): Zuhause ist die eigene Party, sonst die Landingpage; Zurück geht einen Schritt; „Alle Abenteuer“ ist nie Ziel von Zurück.
+- Klickwege (UNICORN-25, ADR-26): Zuhause ist die eigene Party, sonst die Landingpage; Zurück geht einen Schritt; „Alle Abenteuer“ ist nie Ziel von Zurück. Im Schnellstart zählt eine Party auf dem Gerät nicht (`Weg.istSchnell`, UNICORN-496). Begonnenes steht auf der Startseite im Menü oben rechts.
 - Vorauswahl „Auf Papier“ (`Party.materialVorwahl`, UNICORN-486, F3): Fahrplan mit 7 Schritten, mit Tablet 9; Stationstexte im Planer aus `planer.papier`.
 - Reihenfolge (UNICORN-478, HPM-2 A2 und A13): Planer → Eure Karten (`Party.nachRoute`) → Party, Material, Einladung … Schnellstart ohne Party ist der Hauptweg (UNICORN-492): Route planen, Ausdrucken, Tour starten (`Weg.schnell`, `plan.weg='schnell'`). Der Schritt `karten` steht in `party.js` (`kartenSchritt`), `basteln` entfällt ohne Bastel-Aufgaben.
 - Gerät je Schatzsuche: Zauberspiegel (Einhorn), Fernrohr (Piraten), Lupe (Dino), Zauberbuch (Ritter).

@@ -207,11 +207,11 @@
     "pic": "flasche"
    },
    "loesung": "",
-   "dazu": "Seekarte",
+   "dazu": {"wege": "", "ohne": "Seekarte"},
    "bereit": [
     [
      "Karten",
-     "Seekarte und Bildkarte „Flaschenpost“"
+     {"wege": "Wegkarte 1 und Bildkarte „Flaschenpost“", "ohne": "Seekarte und Bildkarte „Flaschenpost“"}
     ],
     [
      "Fetzen",
@@ -261,7 +261,7 @@
      "zeilen": [
       [
        "Weiter",
-       "Ein Kind bekommt die Seekarte."
+       {"wege": "", "ohne": "Ein Kind bekommt die Seekarte."}
       ]
      ]
     }
@@ -345,14 +345,18 @@
    "ablauf": [
     {
      "art": "vorlesen",
-     "text": "Ich zeige euch ein Zeichen, aber nur ganz kurz. Dann kommt der Nebel! Schaut genau hin und merkt es euch gut."
+     "text": "Ich zeige euch ein Zeichen, aber nur ganz kurz. Dann kommt der Nebel, und alle machen die Augen zu! Schaut genau hin und merkt es euch gut."
     },
     {
      "art": "euch",
      "zeilen": [
       [
        "Zeigen",
-       "Haltet die Karte „Krone“ hoch und zählt laut bis drei. Dann weg damit."
+       "Haltet die Karte „Krone“ hoch und zählt laut bis drei."
+      ],
+      [
+       "Nebel",
+       "Ruft: „Der Nebel kommt!“ Alle halten sich die Hände vor die Augen."
       ],
       [
        "Dann",
@@ -362,7 +366,7 @@
     },
     {
      "art": "aufgabe",
-     "text": "Der Nebel ist da! Welches Zeichen habt ihr gesehen? Zeigt darauf!"
+     "text": "Der Nebel ist weg, Augen auf! Welches Zeichen habt ihr gesehen? Zeigt darauf!"
     },
     {
      "art": "bilder",
@@ -438,17 +442,17 @@
      "text": "Schaut auf den Boden! Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!"
     },
     {
-     "art": "vorlesen",
-     "text": "Drei Verdächtige! Die Möwe, der Papagei, der Fisch. Wer hat Scheren, die schnipp-schnapp machen? Wer läuft seitwärts? Zeigt auf jeden einmal!"
-    },
-    {
      "art": "euch",
      "zeilen": [
       [
        "Dann",
-       "Legt die drei Karten hin. Zeigt ein Kind auf eine, lest vor, warum sie es nicht war."
+       "Legt Möwe, Papagei und Fisch Flossi nebeneinander hin."
       ]
      ]
+    },
+    {
+     "art": "vorlesen",
+     "text": "Drei Verdächtige! Die Möwe, der Papagei, der Fisch. Wer hat Scheren, die schnipp-schnapp machen? Wer läuft seitwärts? Zeigt auf jeden einmal!"
     },
     {
      "art": "bilder",
@@ -512,6 +516,7 @@
     ]
    ],
    "ablauf": [
+    {"art": "euch", "zeilen": [["Felsen", "Den Felsen gibt es nur in der Geschichte. Zeigt dorthin, wo niemand steht: Da liegt er."]]},
     {
      "art": "vorlesen",
      "text": "@digital.say"
@@ -521,7 +526,7 @@
      "zeilen": [
       [
        "Tun",
-       "Alle werfen zusammen. Zählt laut mit: Bumm, eins! Bumm, zwei! Bis sieben."
+       "Alle werfen zusammen. Zählt laut mit: Bumm, eins! Bumm, zwei! Bei sieben ruft ihr: „Der Felsen ist weg!“"
       ]
      ]
     },
@@ -543,7 +548,7 @@
     "pic": "krabbe"
    },
    "loesung": "",
-   "weg": "@seek",
+   "weg": [{"text": "@seek"}, {"euch": "Klappert dabei leise mit dem Schlüsselbund."}],
    "bereit": [
     [
      "Karte",
@@ -566,6 +571,7 @@
      ],
      "text": "Ein Kind nimmt Fetzen 6 ganz leise. Danach dürfen alle laut sein."
     },
+    {"art": "euch", "zeilen": [["Krabbe", "Alle schauen auf den Fetzen. Steckt jetzt heimlich die Karte „Krabbe“ ein."]]},
     {
      "art": "vorlesen",
      "text": "@say2"
@@ -610,7 +616,7 @@
     },
     {
      "art": "vorlesen",
-     "text": "@steps.1.say"
+     "text": "Legt alle sieben Fetzen zusammen!"
     },
     {
      "art": "euch",
@@ -623,7 +629,7 @@
     },
     {
      "art": "vorlesen",
-     "text": "@steps.2.say"
+     "text": "Seht ihr das große X? Das X zeigt genau auf diesen Ort! Sucht und grabt! Irgendwo hier liegt mein Schatz."
     },
     {
      "art": "euch",
@@ -682,11 +688,11 @@
     {"art": "euch", "zeilen": [["Urkunden", "Jedes Kind bekommt eine Urkunde. Den Namen tragt ihr ein."]]}
    ]
  },
- "urkunde": {"hinweis": "Vier Urkunden je Blatt, eine je Kind (UNICORN-478). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
+ "urkunde": {"hinweis": "Eine Urkunde je Kind, jede ein ganzes Blatt A4 (UNICORN-478, UNICORN-496). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
  "erwachsene": {
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer die Karte zerschnippelt hat.",
-  "geschichte": "Käpt’n Kringel weiß nicht mehr, wo sein Schatz liegt, und seine Schatzkarte ist in sieben Fetzen zerschnippelt. Die Kinder folgen den Fußspuren auf der Seekarte, lösen an sieben Stationen Rätsel und sammeln die Fetzen ein. Am Ende finden sie die kleine Krabbe Kniffel. Sie wollte nur mitspielen und darf in die Mannschaft. Die Karte ist wieder ganz, und das X zeigt auf die Goldtaler.",
+  "geschichte": "Käpt’n Kringel weiß nicht mehr, wo sein Schatz liegt, und seine Schatzkarte ist in sieben Fetzen zerschnippelt. Die Kinder folgen den Fußspuren auf ihren Karten, lösen an sieben Stationen Rätsel und sammeln die Fetzen ein. Am Ende finden sie die kleine Krabbe Kniffel. Sie wollte nur mitspielen und darf in die Mannschaft. Die Karte ist wieder ganz, und das X zeigt auf die Goldtaler.",
   "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
     "wermag": ["Dickes Papier für Fetzen und Taler", "Eine leere Plastikflasche: Dann steckt Fetzen 1 in einer echten Flaschenpost", "Eine Dose für die Taler"],
   "minuten": {
@@ -696,7 +702,7 @@
   "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
   "vorher": [
    "Die Karte in sieben Fetzen an den gestrichelten Linien schneiden. Die kleine Zahl sagt, welcher Fetzen es ist.",
-   "Die Bildkarten auseinanderschneiden, dann Taler und Urkunden.",
+   "Die Bildkarten auseinanderschneiden, dann die Taler.",
    {
     "farbe": "",
     "sw": "Wer mag, malt die Taler gelb an und die Fetzen bunt."

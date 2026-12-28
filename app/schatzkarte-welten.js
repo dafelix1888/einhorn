@@ -239,7 +239,12 @@
     return o; };
   SZENE.pergament=function(k){ var F=k.F, s=WELTEN.stadtplan.symbole(F, k.ink); return [30,52,120,146].map(function(x, i){ return g(x, 44, 1.6+i%2*.5, berg(k.ink, F('#D8C8A2'))); }).join('')+huegel('M0 62 V46 C40 38 80 44 110 46 C140 48 160 42 180 44 V62Z', F('#DDE0B0'), k.ink)+reihe([[12,58,1.8,'laub'],[70,60,1.6,'laub2'],[96,59,1.8,'laub'],[168,59,1.9,'laub2'],[134,61,1.5,'busch']], s)+g(150, 60, .001, ''); };
 
+  // Siegel mit Bändern (36 × 44) für Einladung und Urkunde: druckschmuck.js und papier-kern.js (UNICORN-496)
+  function siegel(F, akzent, ink){
+    var z='', i; for(i=0;i<20;i++){ var w=i*18*Math.PI/180; z+='<circle cx="'+(18+Math.cos(w)*14.2).toFixed(2)+'" cy="'+(17+Math.sin(w)*14.2).toFixed(2)+'" r="2.5"/>'; }
+    return '<path d="M10 26 L5 42 L11.5 39.5 L15 44 L18 30Z M26 26 L31 42 L24.5 39.5 L21 44 L18 30Z" fill="'+F(akzent)+'" stroke="'+ink+'" stroke-width=".5" stroke-linejoin="round"/><g fill="'+F('#EFC04A')+'" stroke="'+ink+'" stroke-width=".5">'+z+'</g><circle cx="18" cy="17" r="14" fill="'+F('#F6D26B')+'"/><circle cx="18" cy="17" r="11.5" fill="'+F('#FBE49A')+'" stroke="'+ink+'" stroke-width=".4"/><circle cx="18" cy="17" r="10" fill="none" stroke="'+akzent+'" stroke-width=".5" stroke-dasharray=".1 1.4" stroke-linecap="round"/>'+stern(18, 17, 7.5, F(akzent), ink, 0);
+  }
   var API={holen:function(n){ return WELTEN[n] || WELTEN.pergament; }, namen:Object.keys(WELTEN), SPUR:SPUR,
-    szene:function(n, k, nr){ return (SZENE[n]||SZENE.pergament)(k, nr||0); }, teile:{stern:stern, funkeln:funkeln, wolke:wolke, regenbogen:regenbogen, schiff:schiff, burg:burg, vulkan:vulkan, berg:berg, palme:palme, blattgross:blattgross, laub:laub, tanne:tanne, busch:busch, farn:farn, welle:welle, zweig:zweig, bommel:bommel, wichtelhaus:wichtelhaus, schneetanne:schneetanne, seeschlange:seeschlange, seil:seil, knoten:knoten, g:g, FARBIG:FARBIG}};
+    szene:function(n, k, nr){ return (SZENE[n]||SZENE.pergament)(k, nr||0); }, teile:{siegel:siegel, stern:stern, funkeln:funkeln, wolke:wolke, regenbogen:regenbogen, schiff:schiff, burg:burg, vulkan:vulkan, berg:berg, palme:palme, blattgross:blattgross, laub:laub, tanne:tanne, busch:busch, farn:farn, welle:welle, zweig:zweig, bommel:bommel, wichtelhaus:wichtelhaus, schneetanne:schneetanne, seeschlange:seeschlange, seil:seil, knoten:knoten, g:g, FARBIG:FARBIG}};
   if(typeof module!=='undefined' && module.exports) module.exports=API; else wurzel.SchatzWelten=API;
 })(this);

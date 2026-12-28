@@ -86,7 +86,7 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
     const p=await geraet({['sj.plan.'+th]:PLAN(th), ['sj.party.'+th]:PARTY(th,0)});
     await p.goto(B); await p.waitForSelector('.handy .sn-held .h-los');
     ok((await p.innerText('.handy .sn-held .h-los'))===kn && /spiel\.html\?thema=/.test(await p.getAttribute('.handy .sn-held .h-los','href')) && /Noch offen/.test(await p.innerText('.handy .sn-held')), th+': Übersicht am Partytag: „'+kn+'“, Offenes steht dabei');
-    await p.goto(W); await p.waitForSelector('[data-weiter]:not([hidden])'); ok(/Heute ist Partytag/.test(await p.innerText('[data-weiter]')), th+': Startseite: „Heute ist Partytag“');
+    await p.goto(W); await p.waitForSelector('[data-weiter]:not([hidden])', {state:'attached'}); ok(/Heute ist Partytag/.test(await p.innerText('[data-weiter]')), th+': Startseite: „Heute ist Partytag“');
     await p.context().close();
   }));
   { const p=await geraet({'sj.plan.piraten':PLAN('piraten'), 'sj.party.piraten':PARTY('piraten',5)}); await p.goto(B+'party.html?thema=piraten'); await p.waitForSelector('.held');

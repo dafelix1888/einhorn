@@ -2,16 +2,16 @@
  "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
  "thema": "dino",
  "fassung": "a",
- "sekunden": 41.31,
+ "sekunden": 42.68,
  "tafelSekunden": [
   9.22,
-  6.48,
+  7.85,
   6.94,
   7.55,
   4.25,
   6.87
  ],
- "kb": 2397,
+ "kb": 2489,
  "tafeln": [
   {
    "nr": 1,
@@ -31,14 +31,17 @@
    "nr": 2,
    "art": "ziel",
    "name": "Ziel",
-   "sagt": "Eure Kinder folgen den Spuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft.",
+   "sagt": "Der Schatz ist mein Dino-Ei! Eure Kinder folgen den Spuren, bauen ein warmes Nest und sind dabei, wenn es schlüpft.",
    "zeiten": [
     [
-     9.45,
-     15.48
+     0.05,
+     7.45,
+     "stimmen/trailer/fassung3/dino-schatz.mp3"
     ]
    ],
-   "text": "Das Ziel: den Spuren folgen und das Ei schlüpfen sehen",
+   "kopf": "Das ist der Schatz",
+   "text": "Ein Dino-Ei, das schlüpft",
+   "klein": "Dafür sammeln die Kinder sieben Farnblätter",
    "chips": [
     "7 Stationen"
    ]
