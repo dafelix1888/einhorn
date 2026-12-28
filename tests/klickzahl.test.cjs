@@ -52,7 +52,7 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
     const tipp=async(sel,was)=>{ const l=p.locator(sel).first(); await l.waitFor({state:'visible', timeout:15000}); await l.click(); n++; weg.push(was); await p.waitForTimeout(250); };
     try{
       await p.goto(W); await tipp('.haus[data-thema="'+th+'"] a.ganz','Haus'); await p.waitForURL('**/'+th+'/**');
-      await tipp('a.cta[href*="planer"]','Route planen'); await p.waitForURL('**/planer.html**');
+      await tipp('.held .ganze a[href*="planer"]','Ganze Party planen'); await p.waitForURL('**/planer.html**');   // seit UNICORN-492 der zweite Weg, der Hauptknopf ist der Schnellstart (fast-lane.test.cjs)
       ok(await p.evaluate(()=>{ const r=document.getElementById('adresse').getBoundingClientRect(); return r.height>0 && r.bottom<innerHeight; }), th+': Das Adressfeld steht gleich da, „Draußen“ ist vorgewählt (UNICORN-478)');
       await p.fill('#adresse','Musterweg 1'); await tipp('#vorschlaege li[data-i="0"]','Adresse');
       await p.locator('#speichern').waitFor({state:'visible', timeout:20000});
