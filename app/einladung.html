@@ -126,11 +126,15 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
   // Gespeichert werden nur der Vorname des Kindes und ja/nein. WhatsApp bleibt als Zusatz. Ohne Server wie bisher.
   var mitServer=!!(k && window.Konto && Konto.aktiv() && Konto.antwortGeben), AKEY='sj.antwort.'+k, meine=null;
   if(mitServer){ try{ meine=JSON.parse(localStorage.getItem(AKEY)||'null'); }catch(x){} if(meine && !(meine.id && meine.name)) meine=null; }
+  // Randfälle (UNICORN-508): neuer Termin seit der Antwort → noch einmal fragen, der Vorname bleibt stehen. Tag schon vorbei → keine Knöpfe mehr.
+  var neuerTermin=!!(meine && meine.tag && meine.tag!==e.d), heute0=new Date(); heute0.setHours(0,0,0,0);
+  var vorbei=!isNaN(start) && start<heute0;
   function kennungNeu(){ return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
 
   // Antwort-Bereich: erst die zwei Knöpfe, nach dem Tippen eine Bestätigung. Die Antwort geht nur über WhatsApp oder den kopierten Text an die Gastgeber.
   function antwortZeichnen(stand){
     var h;
+    if(vorbei){ $('antwort').innerHTML='<div class="danke" role="status" id="schon-vorbei"><b>Diese Party ist schon vorbei.</b><p class="leise">Neuer Termin? Dann fragt die Gastgeber nach dem neuen Link.</p></div>'; return; }
     if(stand==='ja' && mitServer && meine){
       h='<div class="danke gut" role="status"><b>Schön, '+esc(meine.name)+' ist dabei!</b><p>Die Gastgeber sehen eure Zusage.</p>'+
         '<button type="button" class="kal" id="kal">In den Kalender</button>'+(ja?'<a class="auch" href="'+ja+'" target="_blank" rel="noopener">Auch per WhatsApp schreiben</a>':'')+
@@ -145,7 +149,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
       h='<div class="danke schade" role="status"><b>Schade!</b><p class="leise">'+(ja?'Schickt die Nachricht in WhatsApp ab, dann wissen die Gastgeber Bescheid.':'Schickt den kopierten Text an die Gastgeber, dann wissen sie Bescheid.')+'</p>'+
         '<button type="button" class="zurueck" data-zurueck>Antwort ändern</button></div>';
     } else if(mitServer){
-      h='<div class="wer"><label for="kind">Wer ist eingeladen?</label><input id="kind" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Vorname eures Kindes" value="'+esc(meine?meine.name:'')+'"><p class="fehler" id="kind-f" role="alert"></p></div>'+
+      h=(neuerTermin?'<p id="neuer-termin" style="text-align:center"><b>Neuer Termin: '+esc(datumKurz)+'</b> Kommt ihr?</p>':'')+'<div class="wer"><label for="kind">Wer ist eingeladen?</label><input id="kind" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Vorname eures Kindes" value="'+esc(meine?meine.name:'')+'"><p class="fehler" id="kind-f" role="alert"></p></div>'+
         '<div class="antwort"><button type="button" class="ja" data-sag="1">Wir kommen!</button><button type="button" class="nein" data-sag="0">Wir können leider nicht</button></div>'+
         '<p class="frist">'+(bis?'Bitte bis '+esc(bis)+' Bescheid geben. ':'')+'Der Vorname geht nur an die Gastgeber.</p>';
     } else {
@@ -165,7 +169,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
     '<div id="antwort"></div>'+
     '<div class="fuss"><p class="leise">Selbst bald eine Party? '+esc((tour && tour.titel)||'Schatzweg')+' plant die Schatzsuche für jeden Park und jede Wohnung.</p><a href="'+Weg.landing(String(e.t||'einhorn'), '?utm_source=einladung')+'">So funktioniert Schatzweg</a></div>';
   var bi=$('bild'); bi.addEventListener('error', function(){ if(probeTon) bi.hidden=true; else bi.closest('.spiegel').hidden=true; });   // Bild fehlt: kein kaputtes Bild zeigen
-  antwortZeichnen(mitServer && meine ? (meine.kommt?'ja':'nein') : '');
+  antwortZeichnen(mitServer && meine && !neuerTermin ? (meine.kommt?'ja':'nein') : '');
 
   document.addEventListener('click', function(ev){
     var sg=ev.target.closest('[data-sag]');
@@ -177,7 +181,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
       Array.prototype.forEach.call($('antwort').querySelectorAll('button'), function(x){ x.disabled=true; });
       Konto.antwortGeben(k, kn, nm, kommt).then(function(okay){
         if(okay!==true) throw new Error('abgelehnt');
-        meine={id:kn, name:nm, kommt:kommt}; try{ localStorage.setItem(AKEY, JSON.stringify(meine)); }catch(x){}
+        neuerTermin=false; meine={id:kn, name:nm, kommt:kommt, tag:e.d}; try{ localStorage.setItem(AKEY, JSON.stringify(meine)); }catch(x){}
         antwortZeichnen(kommt?'ja':'nein');
       })['catch'](function(){ mitServer=false; antwortZeichnen(''); toast('Das hat gerade nicht geklappt. Bitte schreibt den Gastgebern direkt.'); });
       return;
