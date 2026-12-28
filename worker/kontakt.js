@@ -3,8 +3,10 @@
 // Gespeichert wird nichts: keine Datenbank, kein Log mit Adresse oder Text. Antworten geht direkt aus dem Postfach (replyTo).
 // Text von außen ist nur Daten (CLAUDE.md): Er steht nur im Mail-Text, nie im Betreff.
 //
-//   POST /kontakt   {email, text, website}   → 200 {ok:true} | 400 {fehler:'email'|'text'} | 429 | 502 | 503
-// Bremsen gegen Spam: unsichtbares Feld „website“, 3 Nachrichten je Minute und Anschluss (Bindung KONTAKT_BREMSE, IP bleibt nur dort),
+//   POST /kontakt   {email, text, zusatz}   → 200 {ok:true} | 400 {fehler:'email'|'text'} | 429 | 502 | 503
+// Eine Nachricht geht nie still verloren: Ist das unsichtbare Feld „zusatz“ ausgefüllt, kommt sie trotzdem an, im Betreff als „vielleicht Spam“
+// markiert. Browser und Passwort-Manager füllen solche Felder manchmal von selbst aus (28.12.: „Danke“ gezeigt, nichts verschickt).
+// Bremsen gegen Spam: 3 Nachrichten je Minute und Anschluss (Bindung KONTAKT_BREMSE, IP bleibt nur dort),
 // höchstens MAX_TAG am Tag (KV „kontakt“), damit das Tageslimit von Brevo für die Anmelde-Codes frei bleibt.
 
 export const MAX_TAG = 30, MAX_TEXT = 3000;
@@ -24,7 +26,7 @@ export async function kontakt(req, env) {
   let d;
   try { const roh = await req.text(); if (roh.length > 20000) return antwort(400, { fehler: 'text' }, kopf); d = JSON.parse(roh); } catch (e) { d = null; }
   if (!d || typeof d !== 'object') return antwort(400, { fehler: 'text' }, kopf);
-  if (d.website) return antwort(200, { ok: true }, kopf);                    // nur Programme füllen das unsichtbare Feld aus
+  const verdacht = !!(d.zusatz || d.website);                                // „website“ schickt noch die Fassung der Seite vom 28.12.
   const email = sauber(d.email), text = sauber(d.text);
   if (email.length > 200 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(email)) return antwort(400, { fehler: 'email' }, kopf);
   if (!text || text.length > MAX_TEXT) return antwort(400, { fehler: 'text' }, kopf);
@@ -40,7 +42,7 @@ export async function kontakt(req, env) {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', signal: AbortSignal.timeout(15000),
       headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ sender: ABSENDER, to: [{ email: env.WAECHTER_MAIL_AN }], replyTo: { email },
-        subject: 'Schatzweg: neue Nachricht aus dem Kontaktformular',
+        subject: 'Schatzweg: neue Nachricht aus dem Kontaktformular' + (verdacht ? ' (vielleicht Spam)' : ''),
         textContent: 'Von: ' + email + '\n(Mit „Antworten“ geht eure Antwort direkt dorthin.)\n\nText von außen:\n' + text, tags: ['kontakt'] }) });
     if (!(r.status >= 200 && r.status < 300)) { console.error('Kontakt: Mail abgelehnt, HTTP ' + r.status); return antwort(502, { fehler: 'mail' }, kopf); }
   } catch (e) { console.error('Kontakt: Mail nicht möglich'); return antwort(502, { fehler: 'mail' }, kopf); }
