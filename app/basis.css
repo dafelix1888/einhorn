@@ -20,6 +20,7 @@
   --schrift:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;   /* Einhorn bleibt bei Avenir Next, sonst sähe man den Wechsel */
   --schrift-geschichte:"Baloo 2","Trebuchet MS","Avenir Next",sans-serif;
   --schritt-1:#EF5A6F; --schritt-2:#F59E0B; --schritt-3:#F2C94C; --schritt-4:#3FB950; --schritt-5:#3B82F6; --schritt-6:#8B5CF6; --schritt-7:#EE6FB0;   /* Farben der Schritte: Regenbogen (UNICORN-363, HPM-2 H2) */
+  --probe-hell:linear-gradient(180deg,#BDE5F8 0 58%,#83C968 58% 100%); --probe-dunkel:linear-gradient(180deg,#141416 0 58%,#2C2C30 58% 100%);   /* Vorschau in „Einstellungen“ → „Aussehen“ (UNICORN-491) */
   color-scheme:dark;
 
   /* Schrift-Stufen, Abstände, Spalte, Ecken: gleich in allen Abenteuern */
@@ -215,6 +216,52 @@
   html[data-thema="wichtel"][data-look="winternacht"]{ --bg:#fff; --panel:#fff; --karte:#fff; --text:var(--blatt-text); --leise:var(--blatt-leise); --linie:var(--blatt-linie); --akzent:var(--blatt-akzent); color-scheme:light; }
 }
 
+/* ---------- Frühling (UNICORN-491, Felix 28.12.): heller Look für alle Eltern-Seiten, Standard ----------
+   Himmel, Wiese und Sonne wie auf der Startseite (Block data-seite="start"). Die dunklen Werte in den Blöcken oben sind der „Dunkelmodus“:
+   <html data-modus="dunkel">, gesetzt von app/modus.js aus localStorage „sj.modus“, umgeschaltet in „Einstellungen“ → „Aussehen“.
+   Ohne Skript und ohne Wahl gilt Frühling. Nicht betroffen: Startseite (eigene Werte), Wichtel (Winternacht), die Bühne der Kinder (spiel.html).
+   Gleich für alle: Schrift, Kopfzeile, Karten, Schatten. Je Abenteuer: Grund, Flächen, Linien, Akzent (HPM-2 C1), Namen wie oben. */
+html:not([data-modus="dunkel"]):not([data-thema="wichtel"]):not([data-seite="start"]){
+  --bg:#F6F2FE; --panel:#FBF9FF; --karte:#FFFFFF; --hover:#ECE5FB; --linie:#D9CFF3;
+  --text:#12263A; --leise:#3B5166; --akzent:#6340C2; --akzent-tief:#4F2FA8; --auf-akzent:#FFFFFF;
+  --gut:#1B6B3A; --auf-gut:#FFFFFF; --achtung:#8A4B06; --auf-achtung:#FFFFFF; --fehler:#B3261E; --auf-fehler:#FFFFFF;
+  --hinweis-bg:color-mix(in srgb,var(--akzent) 9%,#FFFFFF);
+  --gewaehlt-bg:color-mix(in srgb,var(--akzent) 9%,#FFFFFF);
+  --rand:#3B5166;
+  --buehne:var(--bg);
+  --schatten-knopf:0 2px 8px rgba(18,38,58,.16);
+  --schatten-dialog:0 14px 34px rgba(18,38,58,.22);
+  --schatten-f:rgba(18,38,58,.16);        /* Farbe der Schatten, dunkel schwarz */
+  --schleier:rgba(18,38,58,.5);           /* Grund hinter Dialogen */
+  --kopf-grund:#BDE5F8; --kopf-linie:#9FD3EC; --kopf-leise:#24405A;   /* Kopfzeile: der Himmel der Startseite, auf jeder Seite gleich */
+  --ring-mitte:#FFFFFF;
+  --mulde:rgba(255,255,255,.72); --fein:rgba(18,38,58,.045); --fein-2:rgba(18,38,58,.12);   /* vertiefte Fläche, zarte Fläche, Balken */
+  --gut-bg:#E3F4D6; --gut-text:#1B4A31; --gut-linie:#A9D692; --warn-bg:#FFF3D1; --warn-text:#7A4405; --warn-linie:#D99A2B;
+  --schein:color-mix(in srgb,var(--akzent) 11%,#FFFFFF); --schein-tief:#FFFFFF; --text-weich:#2C4258;
+  --pille:color-mix(in srgb,var(--akzent) 9%,#FFFFFF); --route-grund:var(--panel); --ton:var(--akzent); --akzent-hell:var(--akzent);
+  --punkt:color-mix(in srgb,var(--linie) 55%,var(--leise)); --wahl-an:var(--gewaehlt-bg); --karte-grund:#E9F1E4; --stern:#B7791F; --funke:#B7791F;
+  --blase:#FFFFFF; --blase-linie:color-mix(in srgb,var(--akzent) 45%,#FFFFFF); --merk-text:#7A4405; --merk-linie:#D9A441; --stern-leer:#C3D3DF; --zeichen-grau:grayscale(1) brightness(.45) contrast(1.4);
+  --anteil-oben:26%; --anteil-unten:9%; --anteil-rest:4%; --anteil-licht:15%; --buehne-tief:#FFFFFF; --schein-karte:color-mix(in srgb,var(--akzent) 24%,#FFFFFF);   /* wie viel Farbe des Abenteuers in den großen Köpfen der Übersicht steckt */
+  --f-rein:42%;                           /* Schrittfarbe als Schrift: mit Tinte gemischt, damit Gelb und Türkis auf Weiß lesbar sind */
+  --ueber-karte:rgba(255,255,255,.94); --karte-filter:saturate(.85) brightness(1.03); --nadel-rand:#FFFFFF; --nadel-an:#12263A;   /* Planer: Knöpfe über der Karte, Karte selbst, Stationen */
+  --linie-weg:var(--akzent); --linie-heim:#1B6B3A; --route-rand:#FFFFFF; --rg-linie:color-mix(in srgb,var(--akzent) 45%,#FFFFFF);
+  color-scheme:light;
+}
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="piraten"]{ --bg:#E9F7F9; --panel:#F5FCFD; --hover:#D8EFF3; --linie:#B4DBE2; --akzent:#0C6B84; --akzent-tief:#084957; --bogen-2:#B07F2C; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="dino"]{ --bg:#F0F8E8; --panel:#F9FDF5; --hover:#E1F0D4; --linie:#C6DFB1; --akzent:#9F4705; --akzent-tief:#6B3A04; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="ritter"]{ --bg:#FDF2F3; --panel:#FFFAFA; --hover:#F9E3E6; --linie:#EFCCD2; --akzent:#B8123A; --akzent-tief:#7F0D28; --knopf:#B8123A; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="detektiv"]{ --bg:#FCF6EC; --panel:#FFFCF6; --hover:#F4E8D5; --linie:#E6D5BA; --akzent:#1D4ED8; --akzent-tief:#173EAD; }
+/* Plattform: Himmel als Grund, Sonne auf dem Hauptknopf, Links in Tinte wie auf der Startseite */
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"]{ --bg:#E8F5FC; --panel:#FFFFFF; --karte:#FFFFFF; --hover:#E3F2FA; --linie:#B9D3E2; --akzent:#12263A; --akzent-tief:#3B5166;
+  --knopf:#FFD23F; --auf-knopf:#141416; --hinweis-bg:#FFF6D6; --gewaehlt-bg:#E3F2FA; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"] [data-welt="einhorn"]{ --akzent:#6340C2; --akzent-tief:#4F2FA8; --auf-akzent:#FFFFFF; --knopf:#6340C2; --auf-knopf:#FFFFFF; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#B8322A; --akzent-tief:#8F2620; --auf-akzent:#FFFFFF; --knopf:#B8322A; --auf-knopf:#FFFFFF; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"] [data-welt="piraten"]{ --akzent:#0C6B84; --akzent-tief:#084957; --auf-akzent:#FFFFFF; --knopf:#0C6B84; --auf-knopf:#FFFFFF; --bogen-2:#B07F2C; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"] [data-welt="dino"]{ --akzent:#9F4705; --akzent-tief:#6B3A04; --auf-akzent:#FFFFFF; --knopf:#9F4705; --auf-knopf:#FFFFFF; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"] [data-welt="ritter"]{ --akzent:#B8123A; --akzent-tief:#7F0D28; --auf-akzent:#FFFFFF; --knopf:#B8123A; --auf-knopf:#FFFFFF; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"] [data-welt="detektiv"]{ --akzent:#1D4ED8; --akzent-tief:#173EAD; --auf-akzent:#FFFFFF; --knopf:#1D4ED8; --auf-knopf:#FFFFFF; }
+html:not([data-modus="dunkel"]):not([data-seite="start"])[data-thema="plattform"] [data-welt]{ --schein:color-mix(in srgb,var(--akzent) 11%,#FFFFFF); --schein-tief:#FFFFFF; --schein-karte:color-mix(in srgb,var(--akzent) 24%,#FFFFFF); }   /* hier noch einmal, sonst rechnen sie mit dem Akzent der Plattform */
+
 /* ---------- Weniger Bewegung: ein Block für alle Seiten ---------- */
 @media (prefers-reduced-motion:reduce){
   :root{ --dauer-mittel:var(--dauer-kurz); --dauer-lang:var(--dauer-kurz); --dauer-seite:var(--dauer-kurz); }
@@ -350,17 +397,17 @@ button{font:inherit;color:inherit;cursor:pointer}
      <nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a>
      <button type="button" class="kopf-konto">Anmelden</button></nav></header>
    Nicht auf Kinder-Ansichten (Spiel, Bildergeschichte), nicht im Druck. Bleibt bei Seitenwechseln stehen (view-transition-name). */
-.kopfzeile{display:flex;align-items:center;gap:var(--raum-2);height:56px;overflow:hidden;padding:0 var(--raum-4);border-bottom:1px solid var(--linie);background:var(--bg);color:var(--text);font-family:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.2;view-transition-name:kopfzeile}
+.kopfzeile{display:flex;align-items:center;gap:var(--raum-2);height:56px;overflow:hidden;padding:0 var(--raum-4);border-bottom:1px solid var(--kopf-linie,var(--linie));background:var(--kopf-grund,var(--bg));color:var(--text);font-family:"Avenir Next","Trebuchet MS","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.2;view-transition-name:kopfzeile}
 /* Kopfzeile gehört der Plattform: eine Schrift für alle Abenteuer (sonst ist sie bei Bommi je nach Gerät breiter und läuft über) */
 .kopfzeile a{color:var(--text);text-decoration:none}
 .kopf-marke{display:inline-flex;align-items:center;gap:var(--raum-2);min-height:44px;margin-right:auto;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
-.kopf-logo{width:26px;height:26px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle,var(--bg) 0 7px,transparent 7.5px),conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
+.kopf-logo{width:26px;height:26px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle,var(--ring-mitte,var(--bg)) 0 7px,transparent 7.5px),conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
 .kopf-rechts{display:flex;align-items:center;gap:var(--raum-1);flex:0 0 auto}
-.kopfzeile .kopf-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--leise);font-weight:700;white-space:nowrap}
+.kopfzeile .kopf-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--kopf-leise,var(--leise));font-weight:700;white-space:nowrap}
 .kopfzeile .kopf-link:hover{color:var(--text)}
 .kopf-konto{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin:0;padding:0 12px;border:1.5px solid var(--rand);border-radius:var(--ecke-pille);background:none;color:var(--text);font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
 .kopf-konto.an{width:44px;padding:3px;border:0;background:conic-gradient(#E23A3F,#F2B90F,#3A9D4B,#2B6FE0,#9050C8,#E23A3F)}
-.kopf-konto.an>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--bg);font-weight:800;font-size:15px}
+.kopf-konto.an>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ring-mitte,var(--bg));font-weight:800;font-size:15px}
 .kopf-konto:hover:not(.an){background:var(--hover)}
 @media (max-width:379px){ .kopfzeile{padding:0 var(--raum-3)} .kopf-logo{display:none} }
 @media (max-width:339px){ .kopfzeile{gap:var(--raum-1)} .kopf-marke{font-size:14px} .kopfzeile .kopf-link{padding:0 4px;font-size:13px} .kopf-konto{padding:0 10px} }

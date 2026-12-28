@@ -2,7 +2,8 @@
 // Eine Quelle: Die Zahlen kommen aus denselben Daten und Rechnungen wie der Plan der App, nicht aus einer zweiten Liste.
 //   Schatzsuche: Alter und Preis aus app/themen/index.json, Kinderzahl aus tour.kinder, Dauer aus tour.dauer und index.json,
 //     Vorbereiten = Summe der Minuten je Schritt aus Party.aufgaben() (a.min, dieselben Werte wie „ca. 10 Min.“ im Plan), über Party.wegZahlen für jeden Weg der Wahl,
-//     Aufbauen am Partytag aus Party.aufwand(), Material aus Party.materialWege(): niedrigster bis höchster Preis über alle
+//     einmal die Strecke ablaufen und alles verstecken aus Party.ablaufen() (UNICORN-491: steht immer für sich, nie in „vorbereiten“),
+//     Material aus Party.materialWege(): niedrigster bis höchster Preis über alle
 //     Wege, drinnen und draußen. Minuten und Material gelten in jeder Schatzsuche für dieselbe Kinderzahl KINDER (UNICORN-375),
 //     damit man zwei Schatzsuchen vergleichen kann. Die Karten der Wahl rechnen weiter mit der Kinderzahl der Party.
 //   Wichtel: Geschichten und Material aus geschichten.json und material.json über WichtelKern.wegWerte().
@@ -12,7 +13,7 @@
 (function(wurzel){
   'use strict';
   var KINDER=8;   // eine Kinderzahl für alle Schatzsuchen, nur hier (UNICORN-375, HPM-2 A8, A11)
-  var WEGE=['digital','gemischt','kauf'], ORTE=['drinnen','draussen'];
+  var ORTE=['drinnen','draussen'];
   function euro(x){ return Math.round(x)+' €'; }
   function spanne(a, b, e){ return a===b ? a+e : a+' bis '+b+e; }
   function min(l){ return Math.min.apply(null, l); }
@@ -22,41 +23,37 @@
   // Party: window.Party; tour: tour.json; eintrag: der Eintrag aus app/themen/index.json
   function schatzsuche(Party, tour, eintrag){
     var sb=tour.steckbrief||{}, k=tour.kinder||{}, kinder=KINDER, d=tour.dauer||{};
-    var vorbereiten={}, aufbauen={}, alle=[], aufbauAlle=[], mitTablet=[], papier=null;
+    var vorbereiten={}, alle=[], mitTablet=[], papier=null, ablaufen=Party.ablaufen({ort:'draussen'}, null, tour);
     // Vorbereiten je Weg aus Party.wegZahlen, derselben Stelle wie die Karten der Wahl (HPM-2 F6, UNICORN-359): alle Wege, auch „Alles selbst machen“ und „Auf Papier“
     ORTE.forEach(function(o){
       var z=Party.wegZahlen({thema:eintrag.id, ort:o, kinder:kinder, datum:'2027-06-12', uhrzeit:'15:00'}, tour);
       Object.keys(z).forEach(function(w){ vorbereiten[w]=vorbereiten[w]||{}; vorbereiten[w][o]=z[w].min.slice(); alle.push(z[w].min[0], z[w].min[1]); if(w!=='papier') mitTablet.push(z[w].min[0], z[w].min[1]); });
     });
-    WEGE.forEach(function(w){
-      ORTE.forEach(function(o){
-        var p={thema:eintrag.id, ort:o, material:w, kinder:kinder, datum:'2027-06-12', uhrzeit:'15:00'};
-        var auf=Party.aufwand(p, tour, null).vorlaufMin; aufbauen[o]=Math.max(aufbauen[o]||0, auf); aufbauAlle.push(auf);
-      });
-    });
     // Vorausgewählt ist „Auf Papier“ (HPM-2 F3, UNICORN-486): Der Steckbrief nennt zuerst diese Minuten, danach die Spanne mit Tablet
     // (eigene Kopie der Tour: papierMerken setzt ein Kennzeichen, das hier nicht nach außen wirken soll)
     if(eintrag.papier && Party.papierMerken){
-      var tp=Party.papierMerken(Object.assign({}, tour), eintrag), pv=[], pa=[];
+      var tp=Party.papierMerken(Object.assign({}, tour), eintrag), pv=[];
       ORTE.forEach(function(o){ var p={thema:eintrag.id, ort:o, kinder:kinder, datum:'2027-06-12', uhrzeit:'15:00'}, z=Party.wegZahlen(p, tp).papier; if(!z) return;
-        vorbereiten.papier=vorbereiten.papier||{}; vorbereiten.papier[o]=z.min.slice(); pv=pv.concat(z.min); p.material='papier'; pa.push(Party.aufwand(p, tp, null).vorlaufMin); });
-      if(pv.length) papier={vorbereiten:[min(pv), max(pv)], auslegenBis:max(pa)};
+        vorbereiten.papier=vorbereiten.papier||{}; vorbereiten.papier[o]=z.min.slice(); pv=pv.concat(z.min); });
+      if(pv.length) papier={vorbereiten:[min(pv), max(pv)]};   // [farbig gedruckt, schwarz-weiß mit Anmalen]
     }
     var wege={}, summen=[];
     ORTE.forEach(function(o){ Party.materialWege({thema:eintrag.id, ort:o, kinder:kinder}, tour).forEach(function(w){ var x=Math.round(w.summe); summen.push(x); wege[w.id]=Math.max(wege[w.id]||0, x); }); });
     var matVon=min(summen), matBis=max(summen);
-    var alter=alterVon(eintrag.alter), planen=sb.planenMin||3, vVon=min(alle), vBis=max(alle), aBis=max(aufbauAlle);
+    var alter=alterVon(eintrag.alter), planen=sb.planenMin||3, vVon=min(alle), vBis=max(alle);
     var minuten=d.minuten||eintrag.minuten, stationen=(tour.stationen||[]).length||eintrag.stationen;
     var s={id:eintrag.id, art:'schatzsuche',
       fuer:{alter:alter, kinder:[k.min, k.max]},
       dauer:{minuten:minuten, stationen:stationen},
-      aufwand:{planenMin:planen, vorbereitenMin:vorbereiten, vorbereiten:[vVon, vBis], aufbauenMin:aufbauen, aufbauenBis:aBis, papier:papier, mitTablet:[min(mitTablet), max(mitTablet)]},
+      aufwand:{planenMin:planen, vorbereitenMin:vorbereiten, vorbereiten:[vVon, vBis], ablaufenMin:ablaufen, papier:papier, mitTablet:[min(mitTablet), max(mitTablet)]},
       kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], grob:grob([matVon, matBis]), kinder:kinder}};
     s.zeilen={
       fuer:(alter ? alter[0]+' bis '+alter[1]+' Jahre' : eintrag.alter)+', '+k.min+' bis '+k.max+' Kinder',
       dauer:'etwa '+minuten+' Minuten, '+stationen+' Stationen',
-      aufwand:papier ? 'etwa '+planen+' Min. planen, '+spanne(papier.vorbereiten[0], papier.vorbereiten[1], ' Min.')+' vorbereiten auf Papier, '+papier.auslegenBis+' Min. auslegen. Mit Tablet '+spanne(min(mitTablet), max(mitTablet), ' Min.')+' und bis '+aBis+' Min. aufbauen'
-        : 'etwa '+planen+' Min. planen, '+spanne(vVon, vBis, ' Min.')+' vorbereiten'+(aBis ? ', am Partytag bis '+aBis+' Min. aufbauen' : ''),
+      // Zwei Zeiten nebeneinander (Felix 28.12., UNICORN-491): am Tisch vorbereiten, einmal ablaufen und verstecken. Genannt wird der farbige Druck,
+      // Schwarz-Weiß mit Anmalen und die übrigen Wege stehen an den Karten der Wege (F6).
+      aufwand:'etwa '+planen+' Min. planen, '+(papier ? papier.vorbereiten[0]+' Min.' : spanne(vVon, vBis, ' Min.'))+' vorbereiten, '+ablaufen+' Min. ablaufen und verstecken'+
+        (papier ? '. Auf Papier in Farbe. Mit Tablet ab '+min(mitTablet)+' Min.' : ''),
       kosten:kostenZeile(eintrag.preis, [matVon, matBis], kinder, 'machen')};
     return s;
   }

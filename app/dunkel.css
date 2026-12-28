@@ -1,4 +1,4 @@
-/* Dunkler Seitenstil für Party, Druck-Vorschau, Startklar und die übrigen Einhorn-Seiten.
+/* Seitenstil für Party, Druck-Vorschau, Startklar und die übrigen Einhorn-Seiten.
    Farben, Schrift, Knöpfe, Karten, Hinweis und Meldung kommen aus basis.css (UNICORN-173, UNICORN-175). */
 .seite{max-width:44rem;margin:0 auto;padding:16px 18px 64px}
 .oben{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -38,8 +38,8 @@ input:focus{border-color:var(--akzent);outline:none}
 .jetzt-karte .marke{color:var(--leise);font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .jetzt-karte h2{font-size:1.35rem;margin:6px 0 4px}
 .jetzt-karte p{color:var(--text-weich,#D9D2E8);margin:0 0 14px}
-.fertig-karte{background:#123321;border-radius:18px;padding:18px}
-.fertig-karte p{color:#B9E8C9;margin:4px 0 0}
+.fertig-karte{background:var(--gut-bg,#123321);border-radius:18px;padding:18px}
+.fertig-karte p{color:var(--gut-text,#B9E8C9);margin:4px 0 0}
 /* Weg zurück zur Übersicht (Bibliothek) */
 .heim-link{width:44px;height:44px;border-radius:50%;background:var(--karte);color:var(--text)!important;display:grid;place-items:center;flex:0 0 auto}
 .heim-link:hover{background:var(--hover)}

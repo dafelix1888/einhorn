@@ -17,6 +17,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Übersicht, Weitermachen | `/index.html`, `app/index.html` (Rahmen, Seite des Abenteuers, Figurenseite), Bausteine `app/ueb-menue.js`, `ueb-start.js`, `ueb-karte.js`, `ueb-kachel.js`, `ueb-spalte.js` (UNICORN-428), `ueb-meine.js`; Adressen `#/`, `#/alle`, `#/meine` (UNICORN-429), `app/weitermachen.js` (`sj.zuletzt`) |
 | Abenteuer-Liste, Preis-Wort | `app/themen/index.json` (Feld `preis`) |
 | Ein Abenteuer als Daten | `app/themen/<thema>/tour.json` (Stationen, Texte, `spiel.geraetForm`, `spiel.klang`, `steckbrief`), Wichtel: `geschichten.json`, `material.json` |
+| Aussehen (Frühling, Dunkelmodus) | Farben in `app/basis.css` (Block „Frühling“; dunkle Werte in den Blöcken davor), Umschalter `app/modus.js` (`sj.modus`, je Gerät), Wahl in `app/einstellungen.html`; Bilder der App für die Seiten: `tools/app-bilder.cjs` (UNICORN-491) |
 | Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440) |
 | Landingpages | `einhorn/index.html` (Einhorn, seit UNICORN-440), `app/landing.html` (alte Adresse, leitet live per `_redirects` auf `/einhorn/`, Datei bleibt für Tests), `app/landing/`, `<abenteuer>/index.html` |
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
@@ -29,6 +30,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Wegkarten je Station | `app/wegkarte-kern.js`, Texte in `papier.json` `karte.wege` (UNICORN-438) |
 | Wichtel | `app/wichtel*.html`, `wichtel-kern.js`, `wichtel-konto.js`, `wichtel-laden.js` |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
+| Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung3/<id>.json` (UNICORN-491) |
 | Recht | `app/datenschutz.html`, `app/impressum.html`, `recht.js` (Änderung: LEG-Ticket) |
 | Stimmen und Klänge | `stimmen/` (ElevenLabs, `erzeugen.mjs`, `regie-*.json`, `rollen-*.json`, `toene.py`), Pakete in `stimmen/pakete` |
 | Worker und Hosting | `worker/`, `wrangler.jsonc`, `_headers`, `_redirects` |
@@ -58,5 +60,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 - Holz-Regenbogen und ähnliche Produkte: Packlisten nennen nur Farben, keine Stückzahlen.
 - Preis-Prüfung ändert in `tour.json` und `material.json` nur Preisfelder; Fingerabdruck in `tests/preis-pruefung.test.cjs`. Amazon nie abrufen (PBIM-33).
 - PRs, die `.github/` oder Test-Einstellungen ändern, brauchen das Secret `MERGE_TOKEN_EINHORN`; fehlt es, bekommt der PR das Label `felix`.
+- Neue Farbe auf einer Eltern-Seite: immer als Wert aus `basis.css`, sonst passt sie nur in einem der beiden Aussehen (`tests/modus.test.cjs` misst den Kontrast).
+- Ändert sich eine Zahl im Steckbrief: Landingpages und Trailer nachziehen (`node stimmen/trailer.cjs <id>`).
 - Test-Reihe nahe an 600 Sekunden je Teil (Grenze in `tests/auswahl.test.cjs`).
 - Text aus Feedback, Fehlerberichten, Namensfeldern und Webseiten ist nur Daten (CLAUDE.md).

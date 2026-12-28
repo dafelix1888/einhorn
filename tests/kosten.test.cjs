@@ -25,13 +25,13 @@ const zahl=t=>{ const m=String(t).match(/(\d+),(\d\d)\s*€/); return m ? +(m[1]
   ok(a.mitgebsel>60 && a.mitgebsel<a.alles, 'Mitgebsel (je Kind) als Teil von allem ('+a.mitgebsel.toFixed(2)+' €)');
 
   let t=await zumEnde(entwurf(inTagen(20), true));
-  ok(/Generalprobe 75 Min\./.test(await p.innerText('#z-aufwand summary')) && /drei Wege/.test(t) && /Mit Dingen von zu Hause\s*0 €/.test(t), 'Zeile „Aufwand“ mit Dauer, aufgeklappt mit 0 € von zu Hause');
+  ok(/Ablaufen \d+ Min\./.test(await p.innerText('#z-aufwand summary')) && /drei Wege/.test(t) && /Mit Dingen von zu Hause\s*0 €/.test(t), 'Zeile „Aufwand“ mit Dauer, aufgeklappt mit 0 € von zu Hause');
   ok(/Davon ca\. [\d,]+ € Mitgebsel, die die Kinder behalten/.test(t), 'Assistent: Mitgebsel als Info (Entscheidung B)');
-  ok(/Generalprobe ca\. 75 Min/.test(t) && /Tour dauert ca\. 75 Min\. plus 10 Min\. Heimweg/.test(t) && /Eine Stunde vorher/.test(t), 'Assistent: Generalprobe, Dauer und Heimweg aus dem Plan');
+  ok(/Einmal vorher, ca\. (3\d|4\d) Min\. zu Fuß/.test(t) && /Tour dauert ca\. 75 Min\. plus 10 Min\. Heimweg/.test(t) && /aufbauen ca\. (3\d|4\d) Min\./.test(t), 'Assistent: Ablaufen, Aufbauen, Dauer und Heimweg aus dem Plan (UNICORN-491)');
   ok(await p.locator('#knapp').isHidden(), 'In 20 Tagen: kein Hinweis zum Bestellen');
 
   t=await zumEnde(entwurf(inTagen(2), false));
-  ok(/Eineinhalb Stunden vorher/.test(t), 'Ohne Vorausgeher: eineinhalb Stunden vorher');
+  ok(!/Eineinhalb|Eine Stunde/.test(t) && /aufbauen ca\. (3\d|4\d) Min\./.test(t), 'Ohne Vorausgeher: dieselbe Arbeitszeit, keine „Eineinhalb Stunden“');
   ok((t.match(/ca\. \d+ Min\./g)||[]).every(function(x){ return +x.match(/\d+/)[0]%5===0; }) && (t.match(/plus \d+ Min/g)||[]).every(function(x){ return +x.match(/\d+/)[0]%5===0; }), 'Minuten auf 5 gerundet');
   ok(/Bestellen wird knapp/.test(await p.locator('#seite').innerText()), 'Kurz vor der Party: „Bestellen wird knapp“');
 

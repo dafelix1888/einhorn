@@ -43,7 +43,7 @@
     '.meine .fahrplan{border-top:0;padding:10px 0 0;margin:0 -6px}\n'+
     '.fp-karte a:focus-visible,.fahrplan a:focus-visible{outline-offset:-3px}\n'+
     '@media (min-width:641px){ .fp-stand{display:none} .fahrplan ol{flex-wrap:wrap;overflow:visible;gap:2px} .fp{padding:0 10px 0 6px;gap:6px;font-size:.87rem} .fp i{flex-basis:24px;width:24px;height:24px} }\n'+
-    '.meine .fp.dran,.meine a.fp:hover{background:rgba(0,0,0,.28)}',
+    '.meine .fp.dran,.meine a.fp:hover{background:var(--mulde,rgba(0,0,0,.28))}',
   'karte-2':
     '.m-bogen{width:92px;height:auto;flex:0 0 auto;overflow:visible}\n'+
     '/* Regenbogen nur beim Einhorn (UNICORN-328), wie .bogen.eigen auf der Party-Seite */\n'+
@@ -75,7 +75,7 @@
     '.folge .dran .bild{outline:3px solid var(--akzent);outline-offset:-3px}\n'+
     '.folge small{display:block;color:var(--leise);font-weight:400}\n'+
     '.wm-neben{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--leise);font-size:.9rem;font-weight:700;text-decoration:none}\n'+
-    '/* Entwurf löschen (UNICORN-432): Papierkorb neben dem Hauptknopf, nur bei Entwürfen (Route, keine Party) */\n'+
+    '/* Löschen (UNICORN-432, UNICORN-491): Papierkorb neben dem Hauptknopf, bei Entwürfen (Route ohne Party) und bei der eigenen Party */\n'+
     '.wm-reihe{display:flex;gap:8px;align-items:stretch;margin-top:12px}\n'+
     '.wm-reihe .knopf.breit{flex:1;min-width:0;margin-top:0}\n'+
     '.wm-weg{flex:0 0 52px;min-width:52px;min-height:52px;border-radius:999px;border:1.5px solid var(--linie);background:none;color:var(--leise);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}\n'+
@@ -90,7 +90,10 @@
     '.klein-karte .knopf{min-height:44px;flex:0 0 auto}\n'+
     '.klein-karte .wm-weg{flex-basis:44px;min-width:44px;min-height:44px}\n'+
     '.entwurf-weg{display:flex;align-items:center;gap:14px}\n'+
-    '.entwurf-weg button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--akzent);color:var(--auf-akzent);font:inherit;font-weight:700;cursor:pointer}'
+    '.entwurf-weg button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--akzent);color:var(--auf-akzent);font:inherit;font-weight:700;cursor:pointer}\n'+
+    '#party-weg{box-sizing:border-box;width:min(26rem,calc(100vw - 32px));margin:auto;padding:0;border:0;border-radius:18px;background:none;color:var(--text)}\n'+
+    '#party-weg::backdrop{background:var(--schleier,rgba(8,5,16,.66))}\n'+
+    '#party-weg .mb-frage{background:var(--karte);padding:18px;border-radius:18px}'
 });
 (window.UebTeile=window.UebTeile||[]).push(function(U){
   'use strict';
@@ -193,7 +196,7 @@
     var haupt='<a class="knopf breit m-weiter" data-welt="'+t.id+'" href="'+esc(knopf.ziel)+'">'+esc(knopf.text)+'</a>';
     return '<section class="wm" data-welt="'+t.id+'" aria-label="'+esc(pa ? partyName(pa) : t.titel)+' weitermachen">'+
       '<a class="wm-kopf" href="party.html?thema='+t.id+'">'+kopf+'</a>'+
-      (knopf.weg ? '<div class="wm-reihe">'+haupt+muell(t)+'</div>' : haupt)+neben+fahrplan(t)+'</section>';
+      (knopf.weg || eigeneParty(t) ? '<div class="wm-reihe">'+haupt+papierkorb(t)+'</div>' : haupt)+neben+fahrplan(t)+'</section>';
   }
   function weitermachenHtml(l, handy){
     return l.length ? '<section class="weitermachen" aria-label="Weitermachen"><h2>Weitermachen</h2>'+l.map(function(t){ return t.id==='wichtel' ? wmWichtel(t) : wmSchatzsuche(t, handy); }).join('')+'</section>' : '';
@@ -220,6 +223,25 @@
   }
   function laenge(m){ m=Math.round(+m||0); return m<1000 ? m+' m' : (Math.round(m/100)/10).toString().replace('.', ',')+' km'; }
   function entwurfText(pl){ return pl && +pl.strecke>0 ? 'Entwurf, Route '+laenge(pl.strecke) : 'Entwurf, Route geplant'; }
+  // Eigene Party (UNICORN-491, Felix 28.12.: „auf dieser Ansicht direkt löschen“): Papierkorb wie beim Entwurf, aber mit derselben Rückfrage
+  // wie in „Einstellungen“ und auf der Party-Seite (Konto.loeschFrageHtml, Häkchen „Route als Entwurf behalten“). Nie bei einer fremden Party.
+  function eigeneParty(t){ var pa=t && t.id!=='wichtel' ? party(t.id) : null; return pa && !pa.fremd && window.Konto && Konto.loeschFrageHtml && Konto.loeschAusFrage ? pa : null; }
+  function muellParty(t){ return '<button type="button" class="wm-weg" data-party-weg="'+t.id+'" aria-label="Party löschen: '+esc(partyName(party(t.id)))+'">'+MUELL+'</button>'; }
+  function papierkorb(t){ return entwurf(t) ? muell(t) : eigeneParty(t) ? muellParty(t) : ''; }
+  function partyFrage(id){
+    var t=thema(id); if(!eigeneParty(t)) return;
+    var name=partyName(party(id)), d=document.getElementById('party-weg');
+    if(!d){ d=document.createElement('dialog'); d.id='party-weg'; document.body.appendChild(d); }
+    d.innerHTML=Konto.loeschFrageHtml(name);
+    d.onclick=function(ev){ var b=ev.target.closest('[data-mb]');
+      if(ev.target===d || (b && b.getAttribute('data-mb')==='behalten')){ d.close(); return; }
+      if(b && b.getAttribute('data-mb')==='weg') Konto.loeschAusFrage(d, id, U.TOUR[id]).then(function(ok){ if(!ok) return;
+        if(!plan(id)) zuletztSetzen(id, null);   // auch die Route ist weg: schatzweg.de führt nicht mehr dorthin
+        d.close(); neuZeigen(); var m=meldung(); clearTimeout(entwurfLoeschen.t); m.innerHTML='<span>'+esc(name)+' gelöscht.</span>'; m.hidden=false;
+        entwurfLoeschen.t=setTimeout(function(){ m.hidden=true; m.innerHTML=''; }, 5000); }); };
+    if(d.showModal) d.showModal(); else d.setAttribute('open','');
+    try{ d.querySelector('[data-mb="behalten"]').focus(); }catch(e){}
+  }
   function muell(t){ return '<button type="button" class="wm-weg" data-entwurf-weg="'+t.id+'" aria-label="Entwurf löschen: '+esc(t.titel)+'">'+MUELL+'</button>'; }
   function neuZeigen(){ try{ window.dispatchEvent(new CustomEvent('konto', {detail:{art:'entwurf-geloescht'}})); }catch(e){} }
   function zuletztSetzen(id, wert){
@@ -246,7 +268,8 @@
     return true;
   }
   if(!window.__entwurfWeg){ window.__entwurfWeg=true;
-    document.addEventListener('click', function(ev){ var b=ev.target.closest && ev.target.closest('[data-entwurf-weg]'); if(b){ ev.preventDefault(); entwurfLoeschen(b.getAttribute('data-entwurf-weg')); } });
+    document.addEventListener('click', function(ev){ var b=ev.target.closest && ev.target.closest('[data-entwurf-weg]'); if(b){ ev.preventDefault(); entwurfLoeschen(b.getAttribute('data-entwurf-weg')); return; }
+      b=ev.target.closest && ev.target.closest('[data-party-weg]'); if(b){ ev.preventDefault(); partyFrage(b.getAttribute('data-party-weg')); } });
   }
   // Kleine Karte für jedes begonnene Abenteuer (UNICORN-432, für „Meine Abenteuer“ und „Auch angefangen“): Bild, Titel, eine Zeile Stand,
   // ein Knopf, bei Entwürfen dazu der Papierkorb. thema: id oder Thema-Objekt.
@@ -258,8 +281,8 @@
     else { zeile=stand(t)||t.untertitel||''; knopf='Ansehen'; wohin=ziel(t.id); }
     var titel=pa && t.id!=='wichtel' ? partyName(pa) : t.titel;
     return '<div class="klein-karte" data-welt="'+t.id+'"><a class="kk-kopf" href="'+esc(wohin)+'"><img src="'+t.cover+'" alt=""><span><b>'+esc(titel)+'</b><span class="kk-stand">'+esc(zeile)+'</span></span></a>'+
-      '<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+(pl?muell(t):'')+'</div>';
+      '<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+papierkorb(t)+'</div>';
   }
-  if(window.Karte==null) window.Karte={}; window.Karte.klein=klein; window.Karte.entwurf=entwurf; window.Karte.entwurfLoeschen=entwurfLoeschen;
-  return {klein:klein, entwurf:entwurf, entwurfLoeschen:entwurfLoeschen, schritte:schritte, fahrplan:fahrplan, mitFahrplan:mitFahrplan, produktHtml:produktHtml, fahrplanStellen:fahrplanStellen, begonnen:begonnen, wichtelBild:wichtelBild, wmWichtel:wmWichtel, wmSchatzsuche:wmSchatzsuche, weitermachenHtml:weitermachenHtml, miniBogen:miniBogen, schrittAnker:schrittAnker, gaesteStand:gaesteStand, HAKEN:HAKEN, BOGENFARBEN:BOGENFARBEN};
+  if(window.Karte==null) window.Karte={}; window.Karte.klein=klein; window.Karte.entwurf=entwurf; window.Karte.entwurfLoeschen=entwurfLoeschen; window.Karte.papierkorb=papierkorb;
+  return {klein:klein, papierkorb:papierkorb, entwurf:entwurf, entwurfLoeschen:entwurfLoeschen, schritte:schritte, fahrplan:fahrplan, mitFahrplan:mitFahrplan, produktHtml:produktHtml, fahrplanStellen:fahrplanStellen, begonnen:begonnen, wichtelBild:wichtelBild, wmWichtel:wmWichtel, wmSchatzsuche:wmSchatzsuche, weitermachenHtml:weitermachenHtml, miniBogen:miniBogen, schrittAnker:schrittAnker, gaesteStand:gaesteStand, HAKEN:HAKEN, BOGENFARBEN:BOGENFARBEN};
 });

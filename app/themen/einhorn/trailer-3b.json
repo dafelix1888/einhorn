@@ -15,7 +15,7 @@
   11.23,
   5.55
  ],
- "kb": 2894,
+ "kb": 2982,
  "tafeln": [
   {
    "nr": 1,
@@ -113,7 +113,7 @@
        "name": "Ganz digital",
        "kurz": "Nur das Tablet. Nichts kaufen, nichts basteln.",
        "preis": "0 €",
-       "zeit": "30 Min.",
+       "zeit": "15 Min.",
        "dazu": ""
       },
       {
@@ -121,7 +121,7 @@
        "name": "Alles selbst machen",
        "kurz": "Nichts kaufen. Alles wird gedruckt, gebastelt oder kommt von zu Hause.",
        "preis": "0 €",
-       "zeit": "170 Min.",
+       "zeit": "155 Min.",
        "dazu": "Drucker und Bastelsachen von zu Hause"
       },
       {
@@ -129,7 +129,7 @@
        "name": "Gemischt",
        "kurz": "Je Station wählen: Kaufen, Selbst machen oder Digital.",
        "preis": "0 bis rund 170 €",
-       "zeit": "60 Min.",
+       "zeit": "45 Min.",
        "dazu": ""
       },
       {
@@ -137,7 +137,7 @@
        "name": "Alles kaufen",
        "kurz": "Alles bestellt. Nichts basteln.",
        "preis": "rund 170 €",
-       "zeit": "65 Min.",
+       "zeit": "50 Min.",
        "dazu": ""
       }
      ]
@@ -167,7 +167,7 @@
        "name": "Auf Papier",
        "kurz": "Dieselbe Geschichte, dieselben Rätsel. Ihr lest vor.",
        "preis": "0 €",
-       "zeit": "40 bis 65 Min.",
+       "zeit": "25 bis 50 Min.",
        "dazu": "Drucker von zu Hause"
       }
      ]
@@ -200,7 +200,7 @@
     {
      "name": "1 Woche vorher",
      "schritte": [
-      "Generalprobe · 15 Min."
+      "Generalprobe · 30 Min."
      ]
     },
     {
@@ -222,23 +222,23 @@
    "jeWeg": [
     {
      "name": "Ganz digital",
-     "zeit": "30 Min."
+     "zeit": "15 Min."
     },
     {
      "name": "Alles selbst machen",
-     "zeit": "170 Min."
+     "zeit": "155 Min."
     },
     {
      "name": "Gemischt",
-     "zeit": "60 Min."
+     "zeit": "45 Min."
     },
     {
      "name": "Alles kaufen",
-     "zeit": "65 Min."
+     "zeit": "50 Min."
     },
     {
      "name": "Auf Papier",
-     "zeit": "40 bis 65 Min."
+     "zeit": "25 bis 50 Min."
     }
    ],
    "klein": "Minuten für 8 Kinder. Basteln nur bei „Alles selbst machen“."
@@ -261,16 +261,12 @@
      "was": "Ganz digital: nichts aufbauen"
     },
     {
-     "zahl": "15 bis 20 Min.",
-     "was": "Auf Papier: Blätter auslegen"
+     "zahl": "30 Min.",
+     "was": "ablaufen und alles verstecken"
     },
     {
      "zahl": "20 Min.",
-     "was": "vor der Tour startet der Vorausgeher und baut auf"
-    },
-    {
-     "zahl": "75 Min.",
-     "was": "vor der Tour baut ihr ohne Vorausgeher auf"
+     "was": "vor der Tour startet der Vorausgeher"
     }
    ],
    "text": "Aufbauen nur, wo etwas zum Anfassen ist",

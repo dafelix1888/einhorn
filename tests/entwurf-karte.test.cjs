@@ -1,7 +1,8 @@
 // Entwurf löschen (UNICORN-432): Papierkorb auf der Karte eines Entwurfs (Route, keine Party), ein Tipp löscht sofort,
 // 8 Sekunden „Entwurf gelöscht.“ mit „Rückgängig“. Prüft: weg auch nach dem Neuladen, nicht mehr in sj.zuletzt,
 // wieder unter „Noch mehr Abenteuer“; „Rückgängig“ legt Route, Kinderzahl und Haken genau so zurück;
-// kein Papierkorb bei Party, fremder Party und Wichtel; Tastatur und vorgelesene Meldung; Karte.klein.
+// kein Papierkorb bei fremder Party und Wichtel; Tastatur und vorgelesene Meldung; Karte.klein.
+// UNICORN-491: Eigene Party direkt auf Start, „Meine Abenteuer“ und „Alle Abenteuer“ löschen, mit Rückfrage.
 const { chromium } = require('playwright');
 const B=''+(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
@@ -70,11 +71,11 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
 
   // 3. Kein Papierkorb bei Party, fremder Party und Wichtel
   p=await seite({'sj.plan.einhorn':PLAN, 'sj.party.einhorn':PARTY, 'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1]});
-  ok(await p.locator('[data-entwurf-weg]').count()===0 && await p.locator('.wm[data-welt="einhorn"]').count()>0, 'Party: kein Papierkorb');
+  ok(await p.locator('[data-entwurf-weg]').count()===0 && await p.locator('.wm[data-welt="einhorn"]').count()>0, 'Party: kein Papierkorb für Entwürfe, der löscht ohne Rückfrage');
   ok(await p.locator('.klein-karte[data-welt="wichtel"] [data-entwurf-weg]').count()===0 && await p.locator('.klein-karte[data-welt="wichtel"]').count()>0, 'Wichtel: kein Papierkorb');
   await p.close();
   p=await seite({'sj.plan.einhorn':PLAN, 'sj.party.einhorn':Object.assign({}, PARTY, {fremd:true})});
-  ok(await p.locator('[data-entwurf-weg]').count()===0, 'Fremde Party: kein Papierkorb');
+  ok(await p.locator('[data-entwurf-weg],[data-party-weg]').count()===0, 'Fremde Party: kein Papierkorb');
   ok(await p.evaluate(()=>Karte.klein('einhorn').indexOf('data-entwurf-weg')<0), 'Karte.klein: fremde Party ohne Papierkorb');
   await p.close();
 
@@ -92,5 +93,29 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   await p.close();
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
+  // 5. Eigene Party direkt löschen (UNICORN-491): Papierkorb mit Rückfrage auf Start, Meine Abenteuer und Kachel, am Handy und am Rechner
+  const ZWEI={'sj.plan.einhorn':PLAN, 'sj.party.einhorn':PARTY, 'sj.party.piraten':Object.assign({}, PARTY, {thema:'piraten', kind:{name:'Lia', alter:6}, datum:tag(40)}), 'sj.zuletzt':{einhorn:jetzt, piraten:jetzt-1}};
+  for(const [vp, wo] of [[{width:390,height:844}, '.handy'], [{width:1440,height:900}, '.desk']]){
+    p=await seite(ZWEI, vp);
+    const gross=wo+' .sn-held[data-welt="einhorn"] [data-party-weg]', kl=wo+' .klein-karte[data-welt="piraten"] [data-party-weg]';
+    const m=await p.evaluate(([a, b])=>[a, b].map(x=>{ const e=document.querySelector(x), r=e && e.getBoundingClientRect(); return e && {label:e.getAttribute('aria-label'), w:r.width, h:r.height, rechts:r.right}; }), [gross, kl]);
+    ok(m.every(x=>x && /^Party löschen: \S/.test(x.label) && x.w>=44 && x.h>=44 && x.rechts<=vp.width), vp.width+' px: Papierkorb an der großen und an der kleinen Karte, ab 44 px ('+JSON.stringify(m)+')');
+    await p.click(gross); await p.waitForSelector('#party-weg[open]');
+    ok(/Mias .*wirklich löschen\?/.test(await p.textContent('#party-weg')) && await p.evaluate(()=>document.activeElement.getAttribute('data-mb')==='behalten'), vp.width+' px: Rückfrage nennt die Party, Fokus auf „Party behalten“');
+    await p.click('#party-weg [data-mb="behalten"]');
+    ok(await p.evaluate(()=>!document.getElementById('party-weg').open && !!localStorage.getItem('sj.party.einhorn')), vp.width+' px: „Party behalten“ schließt nur');
+    await p.click(gross); await p.check('#party-weg [data-mb-entwurf]'); await p.click('#party-weg [data-mb="weg"]'); await p.waitForSelector(wo+' .klein-karte[data-welt="einhorn"] [data-entwurf-weg]');
+    ok(await p.evaluate(()=>!localStorage.getItem('sj.party.einhorn') && !!localStorage.getItem('sj.plan.einhorn') && /gelöscht/.test(document.getElementById('entwurf-toast').textContent)), vp.width+' px: Party weg, Route bleibt mit Häkchen als Entwurf, Meldung unten');
+    await p.click(wo+' [data-welt="piraten"] [data-party-weg]'); await p.click('#party-weg [data-mb="weg"]'); await p.waitForFunction(()=>!localStorage.getItem('sj.party.piraten')); await p.waitForTimeout(200);
+    ok(await p.evaluate(()=>!('piraten' in JSON.parse(localStorage.getItem('sj.zuletzt')||'{}')) && !document.querySelector('.klein-karte[data-welt="piraten"], .sn-held[data-welt="piraten"]')), vp.width+' px: Party ohne Häkchen ganz weg, auch aus „Zuletzt“');
+    await p.evaluate(()=>{ location.hash='#/alle'; }); await p.waitForSelector('.kachel[data-kachel="einhorn"] [data-entwurf-weg]');
+    await p.click('.kachel[data-kachel="einhorn"] [data-entwurf-weg]'); await p.waitForFunction(()=>!localStorage.getItem('sj.plan.einhorn')); await p.waitForTimeout(200);
+    ok(await p.evaluate(()=>!document.querySelector('.kachel .wm-weg') && !document.querySelector('.raster.mit-steckbrief')), vp.width+' px: „Alle Abenteuer“: Entwurf auf der Kachel gelöscht, der Steckbrief bleibt zu');
+    await p.close();
+  }
+  p=await seite(ZWEI, {width:1440,height:900}); await p.evaluate(()=>{ location.hash='#/meine'; }); await p.waitForSelector('.ma .wm');
+  ok(await p.locator('.ma .wm [data-party-weg]').count()===2, '„Meine Abenteuer“: Papierkorb an jeder laufenden Party');
+  await p.close();
+
   await b.close(); process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -11,7 +11,7 @@
   4.64,
   5.55
  ],
- "kb": 2532,
+ "kb": 2314,
  "tafeln": [
   {
    "nr": 1,
@@ -96,7 +96,8 @@
    "klein": "An jeder Station die nächste Wegkarte",
    "chips": [
     "Material 0 €",
-    "40 bis 65 Min. vorbereiten"
+    "25 Min. vorbereiten",
+    "30 Min. ablaufen und verstecken"
    ]
   },
   {

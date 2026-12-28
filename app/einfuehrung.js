@@ -71,10 +71,10 @@
   }
 
   var CSS=
-  '.einf{--e-fl:var(--surface,var(--karte,#1F1929));--e-tx:var(--ink,var(--text,#F5F2FA));--e-ak:var(--magic,var(--akzent,#A78BFA));--e-aktx:var(--magic-ink,#160C2B);--e-kn:var(--knopf-b,var(--knopf,var(--e-ak)));--e-knt:var(--knopf-ink,var(--auf-knopf,var(--e-aktx)));--e-leise:var(--ink-soft,var(--leise,#B3A9C4));--e-li:var(--line,var(--linie,#2F2740));--e-tint:var(--tint,var(--hover,#2A2236))}'+
-  '.einf-schleier{position:fixed;inset:0;z-index:4000;background:rgba(8,5,14,.72);display:grid;place-items:end center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}'+
+  '.einf{--e-fl:var(--surface,var(--karte,#1F1929));--e-tx:var(--ink,var(--text,#F5F2FA));--e-ak:var(--magic,var(--akzent,#A78BFA));--e-aktx:var(--magic-ink,var(--auf-akzent,#160C2B));--e-kn:var(--knopf-b,var(--knopf,var(--e-ak)));--e-knt:var(--knopf-ink,var(--auf-knopf,var(--e-aktx)));--e-leise:var(--ink-soft,var(--leise,#B3A9C4));--e-li:var(--line,var(--linie,#2F2740));--e-tint:var(--tint,var(--hover,#2A2236))}'+
+  '.einf-schleier{position:fixed;inset:0;z-index:4000;background:var(--schleier,rgba(8,5,14,.72));display:grid;place-items:end center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}'+
   '@media (min-height:640px) and (min-width:560px){.einf-schleier{place-items:center}}'+
-  '.einf-blatt{width:min(440px,100%);max-height:calc(100vh - 24px);overflow:auto;background:var(--e-fl);color:var(--e-tx);border-radius:22px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:1rem;line-height:1.45;text-align:left}'+
+  '.einf-blatt{width:min(440px,100%);max-height:calc(100vh - 24px);overflow:auto;background:var(--e-fl);color:var(--e-tx);border-radius:22px;padding:18px 18px 16px;box-shadow:0 18px 50px var(--schatten-f,rgba(0,0,0,.55));font-size:1rem;line-height:1.45;text-align:left}'+
   '.einf-blatt.breit{width:min(520px,100%)}'+
   '.einf-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}'+
   '.einf-zaehler{font-size:.85rem;color:var(--e-leise);font-weight:700;margin:0}'+
@@ -116,10 +116,10 @@
   '.einf-angebot .einf-zeile{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}'+
   '.einf-angebot button{min-height:44px;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--e-leise);background:none;color:var(--e-tx)}'+
   '.einf-angebot button.einf-ja{background:var(--e-kn);border-color:var(--e-kn);color:var(--e-knt)}'+
-  '.einf-angebot.schwebt{position:fixed;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:30;margin:0 0 0 auto;max-width:400px;border-color:var(--e-ak);box-shadow:0 12px 34px rgba(0,0,0,.55)}'+
+  '.einf-angebot.schwebt{position:fixed;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:30;margin:0 0 0 auto;max-width:400px;border-color:var(--e-ak);box-shadow:0 12px 34px var(--schatten-f,rgba(0,0,0,.55))}'+
   '.einf-angebot.schwebt::before{content:"";position:absolute;right:26px;top:-8px;width:14px;height:14px;background:var(--e-fl);border-left:1px solid var(--e-ak);border-top:1px solid var(--e-ak);transform:rotate(45deg)}'+
   /* Tipp unter „Erwachsene“ */
-  '.einf-tipp{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:40;max-width:min(320px,calc(100vw - 20px));text-align:left;background:var(--e-ak);color:var(--e-aktx);border-radius:16px;padding:10px 14px 6px;font-size:.95rem;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.45)}'+
+  '.einf-tipp{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:40;max-width:min(320px,calc(100vw - 20px));text-align:left;background:var(--e-ak);color:var(--e-aktx);border-radius:16px;padding:10px 14px 6px;font-size:.95rem;line-height:1.35;box-shadow:0 10px 28px var(--schatten-f,rgba(0,0,0,.45))}'+
   '.einf-tipp.pfeil::before{content:"";position:absolute;right:38px;top:-7px;width:14px;height:14px;background:inherit;transform:rotate(45deg)}'+
   '.einf-tipp .einf-tz{display:flex;justify-content:space-between;gap:14px;margin-top:2px}'+
   '.einf-tipp button{min-height:40px;padding:4px 0;background:none;border:0;color:inherit;font:inherit;font-size:.86rem;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'+

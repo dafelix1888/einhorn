@@ -1,9 +1,9 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F0B17">
+<meta name="theme-color" content="#BDE5F8">
 <title>Tour starten · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, je Aussehen (UNICORN-178, UNICORN-491) */@media screen{html{background:var(--bg,#F6F2FE)}html[data-modus="dunkel"]{background:var(--bg,#0F0B17)}}</style><script src="bewegung.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 /* Tour starten ohne Tablet (UNICORN-478): Schritt 3 im Schnellstart. Station für Station, was ein Erwachsener vorliest.
@@ -96,7 +96,7 @@
     var f=(tour.figuren||[])[0]||{};
     return '<section class="vl-ende">'+(f.bild ? '<img src="'+esc(f.bild)+'" alt="">' : '')+'<h1>Geschafft!</h1><p class="leise">Jedes Kind bekommt seine Urkunde. Sie liegt bei euren Blättern.</p>'+
       '<p style="margin:22px 0 0"><a class="textknopf" href="'+ersatz+'">'+(party ? 'Zur Party' : 'Zum Abenteuer')+'</a></p>'+
-      '<div class="vl-weitersagen"><p><b>Hat es Spaß gemacht?</b> Schickt es Eltern weiter, die bald feiern.</p><button type="button" class="knopf leer mittel" data-weitersagen="tour-ende" data-thema="'+t+'">Weitersagen</button></div></section>';   // UNICORN-486
+      '<div class="vl-weitersagen"><p><b>Hat es Spaß gemacht?</b> Schickt es Eltern weiter, die bald feiern.</p><button type="button" class="knopf leer mittel" data-weitersagen="tour-ende" data-ws-thema="'+t+'">Weitersagen</button></div></section>';   // UNICORN-486
   }
   function zeigen(neu){
     n=Math.max(0, Math.min(karten.length+1, neu)); merken();

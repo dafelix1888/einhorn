@@ -101,9 +101,9 @@
    "tour": "themen/piraten/tour.json",
    "hoerprobe": "themen/piraten/hoerprobe.mp3",
    "hoerprobeSek": 18,
-   "trailer": "themen/piraten/trailer.mp4",
+   "trailer": "themen/piraten/trailer-3a.mp4",
    "trailerBild": "themen/piraten/trailer.jpg",
-   "trailerSek": 44
+   "trailerSek": 41
   },
   {
    "id": "dino",
@@ -134,9 +134,9 @@
    "tour": "themen/dino/tour.json",
    "hoerprobe": "themen/dino/hoerprobe.mp3",
    "hoerprobeSek": 15,
-   "trailer": "themen/dino/trailer.mp4",
+   "trailer": "themen/dino/trailer-3a.mp4",
    "trailerBild": "themen/dino/trailer.jpg",
-   "trailerSek": 45
+   "trailerSek": 41
   },
   {
    "id": "weltraum",
@@ -234,9 +234,9 @@
    "tour": "themen/ritter/tour.json",
    "hoerprobe": "themen/ritter/hoerprobe.mp3",
    "hoerprobeSek": 17,
-   "trailer": "themen/ritter/trailer.mp4",
+   "trailer": "themen/ritter/trailer-3a.mp4",
    "trailerBild": "themen/ritter/trailer.jpg",
-   "trailerSek": 45
+   "trailerSek": 42
   }
  ]
 }

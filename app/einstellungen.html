@@ -5,9 +5,9 @@
 <script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141416">
+<meta name="theme-color" content="#BDE5F8">
 <title>Einstellungen · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <style data-teil="menue-2"></style><script src="ueb-menue.js"></script>
 <style>
   /* Seite „Einstellungen“ (UNICORN-433): eine Karte je Party in ihrer Farbwelt, daneben „Euer Konto“. Farben, Schrift, Knöpfe: basis.css */
@@ -63,7 +63,11 @@
   .mb-haken input{width:24px;height:24px;margin:0;accent-color:var(--akzent)}
   .mb-frage-knoepfe{display:flex;gap:10px;flex-wrap:wrap}
   .mb-frage-knoepfe button{flex:1 1 8rem;min-height:44px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;background:var(--akzent);color:var(--auf-akzent)}
-  .mb-frage-knoepfe .mb-weg{background:var(--fehler);color:#1a0808}
+  .mb-frage-knoepfe .mb-weg{background:var(--fehler);color:var(--auf-fehler,#1a0808)}
+  .es-aussehen{margin:16px 0}
+  .es-wahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:34rem}
+  .es-probe{display:block;height:52px;margin:0 30px 6px 0;border-radius:10px;border:1px solid var(--linie)}
+  .es-probe.hell{background:var(--probe-hell)}.es-probe.dunkel{background:var(--probe-dunkel)}
   .es-fuss{text-align:center;margin:28px 0 0;font-size:.9rem}.es-fuss a{color:var(--leise)}
 </style>
 </head>
@@ -75,6 +79,15 @@
 <main>
   <h1 id="einst-titel" tabindex="-1">Einstellungen</h1>
   <div id="einst"><p>Einen Moment …</p></div>
+  <!-- Aussehen (UNICORN-491): „Frühling“ ist Standard, „Dunkelmodus“ sind die Farben bis zum 28.12.2026. Logik: modus.js, Farben: basis.css -->
+  <section class="es-karte es-aussehen" id="es-aussehen" aria-labelledby="es-aussehen-t">
+    <h2 id="es-aussehen-t">Aussehen</h2>
+    <div class="es-wahl" role="group" aria-labelledby="es-aussehen-t">
+      <button type="button" class="wahlkarte" data-modus-wahl="fruehling" aria-pressed="true"><i class="es-probe hell" aria-hidden="true"></i><b>Frühling</b><span class="satz">Hell, wie die Startseite.</span></button>
+      <button type="button" class="wahlkarte" data-modus-wahl="dunkel" aria-pressed="false"><i class="es-probe dunkel" aria-hidden="true"></i><b>Dunkelmodus</b><span class="satz">Dunkel, angenehm am Abend.</span></button>
+    </div>
+    <p class="es-klein">Gilt nur auf diesem Gerät. Das Abenteuer der Kinder sieht immer gleich aus.</p>
+  </section>
   <button type="button" class="es-zeile" id="es-weitersagen" data-weitersagen="einstellungen" hidden><span><b>Schatzweg weitersagen</b><small>Per WhatsApp, E-Mail oder Link</small></span><span class="pf" aria-hidden="true">›</span></button>
   <p class="es-fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
@@ -83,6 +96,16 @@
 <script src="konto.js"></script>
 <script src="kopf.js"></script>
 <script src="weitersagen.js"></script>
+<script>
+// Aussehen umschalten (UNICORN-491): wirkt sofort, ohne neu zu laden
+(function(){
+  'use strict';
+  var box=document.getElementById('es-aussehen'); if(!box || !window.Modus) return;
+  function zeichnen(){ var m=Modus.lesen(); [].forEach.call(box.querySelectorAll('[data-modus-wahl]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-modus-wahl')===m)); }); }
+  box.addEventListener('click', function(ev){ var b=ev.target.closest('[data-modus-wahl]'); if(b){ Modus.setzen(b.getAttribute('data-modus-wahl')); zeichnen(); } });
+  window.addEventListener('storage', zeichnen); zeichnen();
+})();
+</script>
 <script>
 (function(){
   'use strict';

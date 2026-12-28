@@ -1,9 +1,9 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="robots" content="noindex"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F0B17">
+<meta name="theme-color" content="#BDE5F8">
 <title>Vorausgeher · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, je Aussehen (UNICORN-178, UNICORN-491) */@media screen{html{background:var(--bg,#F6F2FE)}html[data-modus="dunkel"]{background:var(--bg,#0F0B17)}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="dunkel.css">
 <style>
@@ -32,9 +32,9 @@
 .hinlegen label:has(input:checked) span{color:var(--leise);text-decoration:line-through}
 .gruppe{color:var(--leise);font-size:.9rem;margin:8px 0 0}
 .weiter{display:block;width:100%;height:60px;border:0;border-radius:999px;background:var(--gut);color:var(--auf-gut);font-weight:800;font-size:1.15rem;margin:4px 0 18px}
-.fertig-karte{background:#123321;border-radius:20px;padding:20px;margin-bottom:14px}
+.fertig-karte{background:var(--gut-bg,#123321);border-radius:20px;padding:20px;margin-bottom:14px}
 .fertig-karte h1{font-size:1.5rem;margin:0 0 6px}
-.fertig-karte p{color:#B9E8C9;margin:0}
+.fertig-karte p{color:var(--gut-text,#B9E8C9);margin:0}
 .danach ol{margin:8px 0 4px;padding-left:20px}.danach li{margin:6px 0;line-height:1.4}.danach .leise{display:block;font-size:.88rem;color:var(--leise)}
 .danach .such-titel{font-weight:700;margin:12px 0 4px}.danach .such{list-style:none;margin:0 0 12px;padding:0}.danach .such li{display:flex;gap:8px;align-items:baseline;margin:4px 0;font-size:.92rem}
 .nr-klein{flex:0 0 22px;height:22px;border-radius:50%;background:var(--linie);display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700}
@@ -45,14 +45,14 @@ details.alle summary svg{width:20px;height:20px;transition:transform var(--dauer
 details.alle[open] summary svg{transform:rotate(180deg)}
 .alle-innen{padding:0 12px 12px}
 #karte{height:46vh;min-height:260px;border-radius:14px;margin-bottom:12px}
-.leaflet-container{background:#17121F}
+.leaflet-container{background:var(--karte-grund,#17121F)}
 .nr-marker{background:var(--akzent-tief);color:#fff;font-weight:800;border-radius:50%;width:34px!important;height:34px!important;margin:-17px 0 0 -17px!important;display:grid;place-items:center;border:3px solid #fff;font-size:15px}
 .nr-marker.fertig{background:#16A34A}
 .nr-marker svg{width:16px;height:16px}
 .ich{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%;background:#38BDF8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(56,189,248,.3)}
 .station{background:var(--panel);border-radius:14px;padding:12px;margin-bottom:8px;display:grid;grid-template-columns:40px 1fr;gap:12px}
 .station.fertig{opacity:.7}
-.station .nr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--akzent-tief)}
+.station .nr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--akzent-tief) 88%,#000);color:#fff}
 .station.fertig .nr{background:#16A34A}
 .station .nr svg{width:18px;height:18px}
 .station b{display:block}
@@ -204,7 +204,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
     var l=stationsListe(), punkte=l.filter(function(s){ return s.lat!=null; });
     if(!punkte.length){ $('karte').outerHTML='<p class="hinweis" style="margin-bottom:12px">Noch keine Route geplant. Die Gastgeber planen sie im Planer.</p>'; karte=false; return; }
     karte=L.map('karte',{zoomControl:true}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(karte);
-    var route=(Party.plan(thema)||{}).route; if(route) L.polyline(route,{color:'#A78BFA', weight:5, opacity:.8}).addTo(karte);
+    var route=(Party.plan(thema)||{}).route; if(route) L.polyline(route,{color:getComputedStyle(document.documentElement).getPropertyValue('--linie-weg').trim()||'#A78BFA', weight:5, opacity:.8}).addTo(karte);
     ebene=L.layerGroup().addTo(karte);
     markerZeichnen(l);
     karte.fitBounds(L.latLngBounds(punkte.map(function(s){ return [s.lat,s.lng]; }).concat(ich?[[ich.lat,ich.lng]]:[])).pad(0.15));

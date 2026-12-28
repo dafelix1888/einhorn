@@ -1,9 +1,9 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="robots" content="noindex"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F0B17">
+<meta name="theme-color" content="#BDE5F8">
 <title>Party planen · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-187) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script><script src="zustand.js"></script><script src="weitermachen.js"></script>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, je Aussehen (UNICORN-187, UNICORN-491) */@media screen{html{background:var(--bg,#F6F2FE)}html[data-modus="dunkel"]{background:var(--bg,#0F0B17)}}</style><script src="bewegung.js"></script><script src="zustand.js"></script><script src="weitermachen.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 .stapel{display:flex;flex-direction:column;gap:14px}
@@ -12,13 +12,13 @@
 .pfeil{width:9px;height:9px;border-right:2px solid var(--leise);border-top:2px solid var(--leise);transform:rotate(45deg);justify-self:end}
 /* Überblick: Regenbogen, ein Satz, die Schritte als Weg */
 .ansicht.neu{animation:bewegung-hoch var(--dauer-mittel) ease}   /* Übersicht → Schritt: einblenden mit 10 px anheben (basis.css) */
-.held{background:radial-gradient(130% 90% at 50% 0,color-mix(in srgb,var(--akzent) 26%,transparent),transparent 70%),var(--panel);border-radius:22px;padding:16px 16px 14px;margin-top:4px}
+.held{background:radial-gradient(130% 90% at 50% 0,color-mix(in srgb,var(--akzent) var(--anteil-licht,26%),transparent),transparent 70%),var(--panel);border-radius:22px;padding:16px 16px 14px;margin-top:4px}
 .held{position:relative}
 .held>h1{font-size:1.45rem;line-height:1.15;margin:0}
 .held>.leise{font-size:.92rem;margin-top:3px}
 .held-zeile{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .held-zeile .textknopf{margin:-12px 0;flex:0 0 auto;font-size:.92rem}   /* Tippfläche 44 px, Zeile bleibt flach */
-.held .countdown{position:absolute;top:-12px;right:14px;transform:rotate(3deg);background:var(--akzent);color:var(--auf-akzent);font-weight:800;border-radius:999px;padding:4px 11px;font-size:.82rem;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.held .countdown{position:absolute;top:-12px;right:14px;transform:rotate(3deg);background:var(--akzent);color:var(--auf-akzent);font-weight:800;border-radius:999px;padding:4px 11px;font-size:.82rem;white-space:nowrap;box-shadow:0 4px 12px var(--schatten-f,rgba(0,0,0,.4))}
 .bogen{position:relative;width:min(196px,58%);margin:6px auto 0}
 .bogen svg{display:block;width:100%;height:auto;overflow:visible}
 .bogen .b{fill:none;stroke-width:6.5;stroke-linecap:round;opacity:.16}
@@ -43,11 +43,11 @@
 .bogen .figur.spielt{animation:wippen .7s ease-in-out infinite}
 .bogen.feier .figur{animation:wippen .5s 1.1s ease-in-out 2}
 @keyframes wippen{50%{transform:translateX(-50%) translateY(-5px) rotate(-4deg)}}
-.funke{position:absolute;font-style:normal;color:#FFE08A;font-size:15px;line-height:1;opacity:0;pointer-events:none;animation:funke 1.1s ease forwards}
+.funke{position:absolute;font-style:normal;color:var(--funke,#FFE08A);font-size:15px;line-height:1;opacity:0;pointer-events:none;animation:funke 1.1s ease forwards}
 @keyframes funke{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.3) rotate(40deg)}100%{opacity:0;transform:scale(.6) rotate(90deg) translateY(-8px)}}
 .sprech{margin:8px 0 0;text-align:center;color:var(--text-weich,#D9D2E8);font-size:.98rem;line-height:1.35}
 .sprech b{color:var(--text)}
-.korb-reihe .korb-balken{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:8px 0 10px;overflow:hidden}.korb-reihe .korb-balken i{display:block;height:100%;background:var(--akzent);border-radius:3px}
+.korb-reihe .korb-balken{height:6px;border-radius:3px;background:var(--fein-2,rgba(255,255,255,.12));margin:8px 0 10px;overflow:hidden}.korb-reihe .korb-balken i{display:block;height:100%;background:var(--akzent);border-radius:3px}
 .korb-reihe .korb-name{display:block;font-size:1.15rem;line-height:1.3;margin-bottom:4px}.korb-reihe small{display:block}
 .stufen{display:flex;gap:10px;margin:0 0 8px}   /* Stufe „Einfach“ oder „Knifflig“ (UNICORN-420), Knöpfe als Pillen (HPM-2 C4) */
 .stufen button{flex:1;min-width:0;min-height:48px;padding:10px 16px;border-radius:var(--ecke-pille,999px);border:2px solid var(--linie,#2F2740);background:var(--karte,#1F1929);color:var(--text);font:inherit;font-weight:800;white-space:nowrap;cursor:pointer}
@@ -78,7 +78,7 @@
 .station::before{content:"";position:absolute;left:21px;top:0;bottom:0;border-left:2px dotted var(--punkt,#43385A)}
 .station:first-child::before{top:50%}.station:last-child::before{bottom:50%}
 .station>button{position:relative;display:grid;grid-template-columns:44px 1fr 12px;gap:12px;align-items:center;width:100%;min-height:48px;padding:2px 6px 2px 0;background:none;border:0;border-radius:18px;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.kreis{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--f);color:var(--f);background:var(--bg);flex:0 0 auto}
+.kreis{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--f);color:color-mix(in srgb,var(--f) var(--f-rein,100%),var(--text));background:var(--bg);flex:0 0 auto}
 .kreis svg{width:22px;height:22px}
 .station.fertig .kreis{background:var(--f);color:#160C2B}
 .station .titel{min-width:0;flex:1}
@@ -98,7 +98,7 @@
 .leiste-oben .textknopf{gap:6px;font-size:.92rem;padding:0;white-space:nowrap}
 .leiste-oben .textknopf span:first-child{font-size:1.5rem;line-height:1;margin-top:-3px}
 .punkte{list-style:none;display:flex;gap:7px;margin:0;padding:0}
-.punkte button{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;background:none;border:2px solid color-mix(in srgb,var(--f) 50%,transparent);color:var(--f)}
+.punkte button{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;background:none;border:2px solid color-mix(in srgb,var(--f) 50%,transparent);color:color-mix(in srgb,var(--f) var(--f-rein,100%),var(--text))}
 .punkte button svg{width:17px;height:17px}
 .punkte button.fertig{background:var(--f);border-color:var(--f);color:#160C2B}
 .punkte button.hier{border-color:var(--f);outline:2px solid var(--f);outline-offset:2px}
@@ -133,12 +133,12 @@
 .karten-kachel .kk-t{display:grid;grid-template-columns:1fr 12px;gap:4px 12px;align-items:center;padding:14px 16px 16px}
 .karten-kachel b{font-size:1.15rem;line-height:1.2}.karten-kachel .kk-t span:not(.pfeil){grid-column:1;color:var(--text-weich,#D9D2E8);font-size:.95rem;line-height:1.4}
 .karten-kachel .pfeil{grid-column:2;grid-row:1/3}
-.teile .uhr{color:var(--f);font-weight:800;min-width:3.1em}
+.teile .uhr{color:color-mix(in srgb,var(--f) var(--f-rein,100%),var(--text));font-weight:800;min-width:3.1em}
 .teile .t b{display:block;font-weight:700}
 .teile small{display:block;color:var(--leise);font-size:.84rem}
 .kachel{display:grid;grid-template-columns:42px 1fr 12px;gap:12px;align-items:center;width:100%;min-height:66px;margin:0 0 10px;padding:12px 14px 12px 12px;background:var(--karte);border:0;border-radius:18px;color:var(--text);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform var(--dauer-kurz)}
 .kachel:active{transform:scale(.985)}
-.k-symbol{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--f) 18%,transparent);color:var(--f)}
+.k-symbol{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--f) 18%,transparent);color:color-mix(in srgb,var(--f) var(--f-rein,100%),var(--text))}
 .k-symbol svg{width:22px;height:22px}
 .k-text b{display:block;font-size:1.05rem;line-height:1.25}
 .k-text span{display:block;color:var(--leise);font-size:.9rem;line-height:1.35;margin-top:2px}
@@ -154,7 +154,7 @@
 .schritt-ansicht .karte{margin:0 0 10px}
 .schritt-ansicht h2{font-size:1.1rem;margin:18px 0 8px}
 .schritt-fuss{margin-top:20px;padding-top:16px;border-top:1px dashed var(--linie)}
-.fertig-knopf{background:var(--f);gap:8px}
+.fertig-knopf{background:var(--f);color:#160C2B;gap:8px}
 .fertig-knopf svg{width:20px;height:20px}
 .geschafft{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px 6px 10px;border-radius:18px;background:color-mix(in srgb,var(--f) 14%,var(--karte))}
 .geschafft .kreis{width:34px;height:34px;border:0;background:var(--f);color:#160C2B}
@@ -190,8 +190,8 @@
   background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--akzent) 28%,transparent),transparent 60%),var(--karte);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--akzent) 28%,transparent);animation:rg-rein var(--dauer-seite) var(--kurve-feder)}
 .route-geschafft svg{flex:none;border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .route-geschafft .leise{display:block;font-size:.92rem;margin-top:4px}#anlegen .route-geschafft,#anlegen h1{margin:0}#anlegen h1{font-size:1.6rem}
-.rg-marke{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.02em;color:#0F2A17;background:var(--gut);border-radius:999px;padding:2px 9px}
-.rg-weg{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round;stroke-linejoin:round;animation:rg-zeichnen 1.1s .15s ease forwards;vector-effect:non-scaling-stroke}
+.rg-marke{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.02em;color:var(--auf-gut);background:var(--gut);border-radius:999px;padding:2px 9px}
+.rg-weg{fill:none;stroke:var(--rg-linie,rgba(255,255,255,.55));stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round;stroke-linejoin:round;animation:rg-zeichnen 1.1s .15s ease forwards;vector-effect:non-scaling-stroke}
 .rg-p{transform-box:fill-box;transform-origin:center;animation:rg-plopp var(--dauer-lang) var(--kurve-feder) both}
 @keyframes rg-zeichnen{to{stroke-dashoffset:0}}@keyframes rg-plopp{from{transform:scale(0)}}@keyframes rg-rein{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.route-geschafft,.rg-p,.rg-weg{animation:none;stroke-dashoffset:0}}
@@ -238,10 +238,10 @@
 .ding .dh{display:block;transition:opacity var(--dauer-mittel)}.ding.aus .dh{opacity:.45}.ding.aus input{opacity:.7}
 .tag-extra{font-style:normal;font-size:.72rem;font-weight:700;color:var(--leise);border:1px solid var(--linie);border-radius:999px;padding:1px 7px;vertical-align:2px}
 .ek-gruppe{font-size:1.05rem;margin:18px 0 2px}.ek-gruppe small{color:var(--leise);font-weight:600}.ek-satz{margin:0 0 8px}
-.ding .sonst{color:#A7F3D0;font-size:.88rem}.ding .wie{font-size:.8rem;color:var(--leise);margin-right:6px}
+.ding .sonst{color:var(--gut-text,#A7F3D0);font-size:.88rem}.ding .wie{font-size:.8rem;color:var(--leise);margin-right:6px}
 .bastel{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.bastel li{background:var(--karte);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
 .bastel .min{grid-row:span 2;align-self:start;min-width:52px;text-align:center;font-weight:800;font-size:.9rem;padding:4px 8px;border-radius:10px;background:color-mix(in srgb,var(--akzent) 18%,transparent);color:var(--akzent)}
-.bastel b{line-height:1.3}.bastel .tag{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--leise);vertical-align:2px}.bastel .tag.n{background:rgba(74,222,128,.18);color:#86EFAC}
+.bastel b{line-height:1.3}.bastel .tag{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--fein-2,rgba(255,255,255,.08));color:var(--leise);vertical-align:2px}.bastel .tag.n{background:var(--gut-bg,rgba(74,222,128,.18));color:var(--gut-text,#86EFAC)}
 .bastel span.o{color:var(--leise);font-size:.88rem;line-height:1.4}.bastel-summe{margin:0 0 10px;font-size:.95rem}
 /* Druckmappe (UNICORN-407): nur bei Schalter test/an, Farben nur aus basis.css (HPM-2 C1) */
 .kauf-satz{margin:0 2px 10px}.kauf-karte{display:grid;gap:8px;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:12px 14px;margin:0 0 12px}
@@ -249,8 +249,8 @@
 .kauf-haken{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:.9rem;font-weight:400;line-height:1.4;cursor:pointer}.kauf-haken input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--akzent)}
 .kauf-tour{margin:14px 0 4px}.kauf-tour h2{margin:0 2px 8px}.kauf-tour .kauf-text b{color:var(--text)}
 .kauf-danke{display:grid;gap:2px}.kauf-danke b{color:var(--gut)}.kauf-danke span{color:var(--leise);font-size:.9rem}.kauf-fehler{margin:0 2px 12px;color:var(--fehler);font-weight:700}
-.tipp-karte{display:grid;gap:6px;background:linear-gradient(130deg,rgba(74,222,128,.14),var(--karte));border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:12px 14px;margin:10px 0}
-.tipp-karte b{color:#86EFAC}.tipp-karte span{color:var(--text);font-size:.92rem;line-height:1.45}.tipp-karte .knopf{justify-self:start;margin-top:4px}
+.tipp-karte{display:grid;gap:6px;background:linear-gradient(130deg,var(--gut-bg,rgba(74,222,128,.14)),var(--karte));border:1px solid var(--gut-linie,rgba(74,222,128,.35));border-radius:16px;padding:12px 14px;margin:10px 0}
+.tipp-karte b{color:var(--gut-text,#86EFAC)}.tipp-karte span{color:var(--text);font-size:.92rem;line-height:1.45}.tipp-karte .knopf{justify-self:start;margin-top:4px}
 .probe-tablet{margin:-2px 2px 12px}
 .hinweis-loeschen{display:flex;gap:10px;align-items:flex-start;margin:4px 0 0;padding:10px 12px;border-radius:14px;background:var(--karte);color:var(--leise);font-size:.88rem;line-height:1.4}
 .hinweis-loeschen svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--akzent)}.hinweis-loeschen b{color:var(--text);font-weight:700}
@@ -269,7 +269,7 @@
 .route-karte b{font-size:1.1rem}
 .route-karte p{margin:4px 0 10px;font-size:.92rem}
 @media (max-width:420px){ .route-karte svg{width:110px;height:76px} }
-.ersatz-hinweis{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.12);font-size:.92rem}
+.ersatz-hinweis{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-bg,rgba(245,158,11,.12));font-size:.92rem}
 </style></head><body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
 <header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
@@ -333,7 +333,7 @@
     var px=st.map(function(p,i){ return [r+(xs[i]-x0)*f+((W-2*r)-(x1-x0)*f)/2, r+(ys[i]-y0)*f+((H-2*r)-(y1-y0)*f)/2]; });
     var weg=px.map(function(q,i){ return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1); }).join(' ')+(pl.rundkurs===true?' Z':'');
     var punkte=px.map(function(q,i){ return i===0 ? '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7" fill="#fff"/><path d="M'+(q[0]-3.5).toFixed(1)+' '+(q[1]+3).toFixed(1)+'v-3.6l3.5-3 3.5 3v3.6z" style="fill:var(--akzent-tief)"/>' :
-      '<circle class="rg-p" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" style="animation-delay:'+(0.25+i*0.12).toFixed(2)+'s;fill:'+(thema==='einhorn' ? REGENBOGEN[(i-1)%7] : FARBEN[(i-1)%6])+'" stroke="#17121F" stroke-width="2"/>'; }).join('');
+      '<circle class="rg-p" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" style="animation-delay:'+(0.25+i*0.12).toFixed(2)+'s;fill:'+(thema==='einhorn' ? REGENBOGEN[(i-1)%7] : FARBEN[(i-1)%6])+';stroke:var(--route-rand,#17121F)" stroke-width="2"/>'; }).join('');
     var km=pl.strecke ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : '';
     return '<div class="route-geschafft"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><path class="rg-weg" d="'+weg+'" pathLength="1"/>'+punkte+'</svg>'+
       '<div><span class="rg-marke">✓ Route gespeichert</span><span class="leise">'+st.length+' Stationen'+(km?' · '+km:'')+'</span></div></div>';
@@ -377,7 +377,7 @@
         (!bauen ? '' : '<div class="schalter"><label for="vorausgeher"><b>Ein Erwachsener geht voraus</b><span>'+(e.helfer<2?'Geht ab zwei Erwachsenen. Mit nur einem wird alles vorher aufgebaut.':'Baut die Stationen kurz vorher auf. Ohne liegt alles schon vorher bereit.')+'</span></label><input type="checkbox" id="vorausgeher"'+(e.vorausgeher?' checked':'')+(e.helfer<2?' disabled':'')+'></div>'))+
       (Erzaehler.gibt(tour) && !aufPapier ? zeile('erz','Liest vor', Erzaehler.name(tour, Erzaehler.wahl(tour, e)),
         '<p class="leise klein">'+FIG()+' erzählt die Geschichte. An jeder Station liest eine zweite Figur den Kindern die Aufgabe vor. Hört rein und sucht eine aus.</p>'+Erzaehler.zeilen(tour, Erzaehler.wahl(tour, e))) : '')+
-      (aufw ? zeile('aufwand','Aufwand', (d?'Generalprobe ':'Durchspielen ')+m5(aufw.tourMin)+' Min.', aufwandKarte(e, aufw), 'ansehen') : '')+
+      (aufw ? zeile('aufwand','Aufwand', aufwandKurz(e, aufw), aufwandKarte(e, aufw), 'ansehen') : '')+
       '</div>'+
       // Viele Kinder (UNICORN-120): mehr Hände an der Straße
       (e.kinder>15 && (e.helfer||2)<3 ? '<p class="leise klein erw-hinweis">Bei mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene mit.'+(strassenStation(tour) ? ' An der Straße hält jeder Erwachsene ein Seil.' : '')+'</p>' : '')+
@@ -397,9 +397,15 @@
   function wertSetzen(id, text){ var b=$('seite').querySelector('#z-'+id+' .vw'); if(b) b.textContent=text; }
   function m5(m){ return Math.max(5, Math.round(m/5)*5); }   // runde Minuten (Felix, 16. November)
   // „Das kommt auf euch zu“ (UNICORN-72): Kosten und Zeit, bevor es losgeht. Gerechnet aus tour.json und dem Plan.
+  // Zwei Zeiten, nie eine große (UNICORN-491): was man am Tisch vorbereitet, und einmal die Strecke ablaufen und alles verstecken
+  function wegAn(e){ return (Party.materialWege ? Party.materialWege(e, tour) : []).filter(function(x){ return x.an; })[0]; }
+  function aufwandKurz(e, a){
+    var w=wegAn(e), m=w && w.min, ab=e.ort==='drinnen' ? 'Räume festlegen' : 'ablaufen';
+    return (m ? 'Vorbereiten '+(m[0]===m[1] ? m[0] : m[0]+' bis '+m[1])+' Min., ' : '')+(m ? ab : ab.charAt(0).toUpperCase()+ab.slice(1))+' '+a.ablaufenMin+' Min.';
+  }
   function aufwandKarte(e, a){
     var draussen=e.ort!=='drinnen';
-    var tour5=m5(a.tourMin), heim5=a.heimMin?m5(a.heimMin):0, weg=(Party.materialWege ? Party.materialWege(e, tour) : []).filter(function(x){ return x.an; })[0];
+    var tour5=m5(a.tourMin), heim5=a.heimMin?m5(a.heimMin):0, weg=wegAn(e), papier=weg && weg.id==='papier';
     return '<div class="summe aufwand">'+
       // Weg gewählt (UNICORN-314): eine Zeile mit dem Preis der Karte. Nur Partys ohne Wahl zeigen die alten drei Wege.
       (weg ? '<div><span>Material</span><b>'+esc(weg.name)+' · '+esc(weg.preis)+'</b></div>' :
@@ -408,8 +414,9 @@
       '<div class="weg"><span>Nur das Nötige bestellen</span><b>ca. '+Party.euro(a.noetig)+'</b></div>'+
       '<div class="weg"><span>Alles bestellen</span><b>ca. '+Party.euro(a.alles)+'</b></div>'+
       (a.mitgebsel?'<p class="aufwand-weg leise">Davon ca. '+Party.euro(a.mitgebsel)+' Mitgebsel, die die Kinder behalten.</p>':''))+
-      '<div><span>Vorbereitung</span><b>'+(draussen?'Generalprobe ca. '+tour5+' Min. zu Fuß':'Einmal durchspielen ca. '+tour5+' Min.')+(a.bastelAlle?', Basteln '+a.bastelNoetig+' bis '+a.bastelAlle+' Min.':'')+'</b></div>'+
-      '<div><span>Am Partytag</span><b>'+(draussen && a.vorlaufMin?(a.vorlaufMin>60?'Eineinhalb Stunden':'Eine Stunde')+' vorher geht es los. ':'')+'Die Tour dauert ca. '+tour5+' Min.'+(heim5?' plus '+heim5+' Min. Heimweg':'')+'</b></div></div>';
+      '<div><span>Vorbereiten</span><b>'+(weg && weg.min ? 'ca. '+(weg.min[0]===weg.min[1] ? weg.min[0] : weg.min[0]+' bis '+weg.min[1])+' Min.'+(papier ? ' drucken, ausschneiden, einladen' : ', verteilt auf die Tage davor') : a.bastelAlle ? 'Basteln '+a.bastelNoetig+' bis '+a.bastelAlle+' Min.' : 'einladen und Tablet startklar machen')+'</b></div>'+
+      '<div><span>'+(draussen?'Strecke ablaufen':'Räume festlegen')+'</span><b>'+(draussen?'Einmal vorher, ca. '+a.ablaufenMin+' Min. zu Fuß':'ca. '+a.ablaufenMin+' Min.')+'</b></div>'+
+      '<div><span>Am Partytag</span><b>'+(draussen && a.versteckenMin?(papier?'Blätter auslegen':'Stationen aufbauen')+' ca. '+a.versteckenMin+' Min. ':'')+'Die Tour dauert ca. '+tour5+' Min.'+(heim5?' plus '+heim5+' Min. Heimweg':'')+'</b></div></div>';
   }
 
   function plus20(s){ var a=String(s||'15:00').split(':'), m=+a[0]*60+ +a[1]+20; return ('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2); }
@@ -477,7 +484,7 @@
   function preisText(x){
     if(x.zuHause) return 'Hat man meist zu Hause';
     if(!x.asin) return x.schaetz!=null ? 'ca. <b class="preis">'+Party.euro(x.schaetz)+'</b>' : '';   // ohne festen Artikel: geschätzt (UNICORN-267)
-    if(x.preis==null || x.summe==null) return x.preis==null ? '<b style="color:#F59E0B">Nicht gefunden: gerade nicht lieferbar</b>' : '';
+    if(x.preis==null || x.summe==null) return x.preis==null ? '<b style="color:var(--warn-text,#F59E0B)">Nicht gefunden: gerade nicht lieferbar</b>' : '';
     return (x.packungen>1?x.packungen+' Packungen':'1 Packung')+(x.packung>1?' à '+x.packung+' Stück':'')+' · <b class="preis">'+Party.euro(x.summe)+'</b>';
   }
   // Reihe für „nacheinander in den Warenkorb“: gespeichert als Liste von Artikel-IDs und Position
@@ -529,7 +536,7 @@
     }
     h+=selbstSuchenBox(ek, waehlbar.length && !r);
     if(weg.length){
-      h+='<div class="karte" style="border:2px solid #B45309;margin-bottom:10px"><b>Nicht gefunden</b><br><span class="leise">'+esc(weg.map(function(x){ return x.name; }).join(', '))+' '+(weg.length>1?'sind':'ist')+' bei Amazon gerade nicht lieferbar und kommt nicht in den Warenkorb.</span>'+
+      h+='<div class="karte" style="border:2px solid var(--warn-linie,#B45309);margin-bottom:10px"><b>Nicht gefunden</b><br><span class="leise">'+esc(weg.map(function(x){ return x.name; }).join(', '))+' '+(weg.length>1?'sind':'ist')+' bei Amazon gerade nicht lieferbar und kommt nicht in den Warenkorb.</span>'+
         '<div class="reihe" style="margin-top:10px">'+weg.map(function(x){ return '<a class="knopf klein leer" href="'+esc(suchLink(x))+'" target="_blank" rel="sponsored noopener">Ähnliche suchen: '+esc(x.name.replace(/\s*\(.*\)/,''))+Partner.stern(suchLink(x))+'</a>'; }).join('')+'</div>'+
         weg.filter(function(x){ return x.hinweis; }).map(function(x){ return '<p class="ersatz-hinweis"><b>'+esc(x.name.replace(/\s*\(.*\)/,''))+':</b> '+esc(x.hinweis)+'</p>'; }).join('')+'</div>';
     }
@@ -566,7 +573,7 @@
     var k=Math.cos(minLa*Math.PI/180), w=Math.max(1e-6,(maxLn-minLn)*k), hh=Math.max(1e-6,maxLa-minLa), s=Math.min(160/w, 100/hh);
     function X(x){ return 12+((x[1]-minLn)*k)*s+(160-w*s)/2; } function Y(x){ return 12+(maxLa-x[0])*s+(100-hh*s)/2; }
     var linie=pts.map(function(x,i){ return (i?'L':'M')+X(x).toFixed(1)+' '+Y(x).toFixed(1); }).join(' ');
-    var heim=pl.heimRoute&&pl.heimRoute.length>1 ? '<path d="'+pl.heimRoute.map(function(x,i){ return (i?'L':'M')+X(x).toFixed(1)+' '+Y(x).toFixed(1); }).join(' ')+'" fill="none" stroke="#4ADE80" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>' : '';
+    var heim=pl.heimRoute&&pl.heimRoute.length>1 ? '<path d="'+pl.heimRoute.map(function(x,i){ return (i?'L':'M')+X(x).toFixed(1)+' '+Y(x).toFixed(1); }).join(' ')+'" fill="none" style="stroke:var(--linie-heim,#4ADE80)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>' : '';
     var punkte=st.map(function(x,i){ var q=[x.lat,x.lng]; return '<circle cx="'+X(q).toFixed(1)+'" cy="'+Y(q).toFixed(1)+'" r="'+(i===0?5:4)+'" style="fill:var('+(i===0?'--text':'--akzent')+')"/>'; }).join('');
     var km=pl.strecke>=1000?(pl.strecke/1000).toFixed(1).replace('.',',')+' km':Math.round(pl.strecke||0)+' m';
     var dauer=window.PlanerKern&&PlanerKern.dauer ? PlanerKern.dauer(tour, pl.strecke||0).gesamt : null;
@@ -734,7 +741,7 @@
   function weitersagenKarte(){
     var andere=alleThemen.filter(function(t){ return t.id!==thema && t.status==='verfuegbar' && t.tour; });
     return '<section class="jetzt-karte" id="weitersagen-karte" aria-label="Weitersagen" style="margin-bottom:14px"><h2>Hat es Spaß gemacht?</h2><p>Bestimmt feiert bald ein anderes Kind. Schickt den Eltern Schatzweg weiter.</p>'+
-      '<div class="reihe"><button type="button" class="knopf leer mittel" data-weitersagen="nach-party" data-thema="'+thema+'">Weitersagen</button></div>'+
+      '<div class="reihe"><button type="button" class="knopf leer mittel" data-weitersagen="nach-party" data-ws-thema="'+thema+'">Weitersagen</button></div>'+
       (andere.length ? '<h3 class="naechstes-titel">Fürs nächste Mal</h3><ul class="naechstes">'+andere.map(function(t){ return '<li><a href="./#/abenteuer/'+esc(t.id)+'"><img src="'+esc(t.cover)+'" alt="" width="56" height="56" loading="lazy"><span><b>'+esc(t.titel)+'</b><small>'+esc(t.alter)+'</small></span></a></li>'; }).join('')+'</ul>' : '')+'</section>';
   }
   function spielZeile(p){

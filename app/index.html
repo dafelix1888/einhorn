@@ -1,8 +1,8 @@
 <!doctype html><html lang="de" data-thema="plattform"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#141416">
+<meta name="theme-color" content="#BDE5F8">
 <title>Schatzweg · Schatzsuchen zum Kindergeburtstag</title>
-<link rel="stylesheet" href="basis.css"><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-187) */@media screen{html{background:#141416}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><style>/* Grundfarbe ab dem ersten Bild, je Aussehen (UNICORN-187, UNICORN-491) */@media screen{html{background:var(--bg,#E8F5FC)}html[data-modus="dunkel"]{background:var(--bg,#141416)}}</style><script src="bewegung.js"></script><script src="zustand.js"></script>
 <style>
 /* Farben, Schrift, Fokus: basis.css (UNICORN-173). Übersicht bleibt bei 16 px. */
 html,body{height:100%}
@@ -27,8 +27,8 @@ a{color:inherit}
 <style data-teil="kachel-2"></style>
 <style>
 /* Detail */
-.held{display:flex;gap:24px;align-items:flex-end;padding:72px 24px 24px;background:linear-gradient(180deg,var(--farbe) 0%,color-mix(in srgb,var(--farbe) 45%,var(--panel)) 100%)}
-.held img{width:232px;height:232px;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.55);flex:0 0 auto}
+.held{display:flex;gap:24px;align-items:flex-end;padding:72px 24px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) var(--anteil-oben,100%),var(--panel)) 0%,color-mix(in srgb,var(--farbe) var(--anteil-unten,45%),var(--panel)) 100%)}
+.held img{width:232px;height:232px;border-radius:6px;box-shadow:0 8px 40px var(--schatten-f,rgba(0,0,0,.55));flex:0 0 auto}
 .held .art{font-size:.9rem;font-weight:600}
 .held h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1;margin:8px 0 12px;letter-spacing:-.02em}
 .held .wer{font-weight:700;font-size:1.05rem}
@@ -44,7 +44,7 @@ a{color:inherit}
 .schnell-box .sb-ohne{margin:14px 0 14px;font-weight:700}.schnell-box .pille{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:2px solid var(--akzent);color:var(--akzent);font-weight:800}
 @media (min-width:760px){.schnell-box{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;max-width:62rem;padding:22px}.schnell-box .sb-bild{order:2}}
 @media (max-width:759px){.schnell-box{margin:4px 16px 24px}.schnell-box .pille{display:flex;justify-content:center}}
-.aktion{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) 22%,var(--panel)),var(--panel) 160px)}
+.aktion{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) var(--anteil-rest,22%),var(--panel)),var(--panel) 160px)}
 /* UNICORN-417: oben genau zwei Haupt-Knöpfe als Pillen; ▶ nur, wo wirklich etwas abspielt */
 .aktion .voll{font-weight:800;padding:8px 22px}
 .aktion .voll:hover{background:var(--akzent-tief);color:var(--auf-akzent)}
@@ -66,13 +66,13 @@ a{color:inherit}
 .folgen{list-style:none;margin:0;padding:0;max-width:60rem}
 .folgen li{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;padding:14px 8px;border-top:1px solid var(--linie);border-radius:6px}
 .folgen li:hover{background:var(--karte)}
-.folgen .nr{width:64px;height:64px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:1.5rem;color:#fff}
+.folgen .nr{width:64px;height:64px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:1.5rem;color:#160C2B}   /* dunkle Zahl: auf Gelb und Grün war Weiß nicht lesbar (C2, UNICORN-491) */
 .folgen b{display:block;font-size:1.05rem}
 .folgen span{color:var(--leise);font-size:.9rem}
 .folgen .zeit{color:var(--leise);font-size:.88rem;white-space:nowrap}
 .figuren{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px}
 .figur{flex:0 0 150px;text-align:center}
-.figur .kreis{width:130px;height:130px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:3rem;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.4);background:radial-gradient(circle at 50% 35%,var(--hover),var(--karte));overflow:hidden;transition:transform var(--dauer-mittel)}
+.figur .kreis{width:130px;height:130px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:3rem;font-weight:800;box-shadow:0 8px 24px var(--schatten-f,rgba(0,0,0,.4));background:radial-gradient(circle at 50% 35%,var(--hover),var(--karte));overflow:hidden;transition:transform var(--dauer-mittel)}
 .figur .kreis img{width:100%;height:100%;object-fit:cover;display:block}
 .figur:hover .kreis{transform:scale(1.04)}
 .figur b{display:block;font-size:.98rem}
@@ -86,7 +86,7 @@ a{color:inherit}
 .figurreihe{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
 .fig-link{flex:0 0 100px;text-align:center;text-decoration:none;border-radius:12px;padding:6px 2px}
 .fig-link:hover{background:var(--karte)}
-.fig-bild{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:2rem;font-weight:800;color:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.fig-bild{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:2rem;font-weight:800;color:#fff;overflow:hidden;box-shadow:0 6px 18px var(--schatten-f,rgba(0,0,0,.4))}
 .fig-bild{background:radial-gradient(circle at 50% 35%,var(--hover),var(--karte))!important}
 .fig-bild img{width:100%;height:100%;object-fit:cover;display:block}
 .fig-bild img.cover{transform:scale(1.4);transform-origin:50% 72%}   /* nur Cover ohne eigenes Bild: auf die Figur zoomen */
@@ -95,7 +95,7 @@ a{color:inherit}
 .zeile .fig-bild{display:grid;width:48px;height:48px;margin:0;font-size:1.2rem;flex:0 0 auto;box-shadow:none}
 .zeile .fig-bild span{display:inline;color:#fff;font-size:inherit}
 .zeile.an{background:var(--hover)}
-.figur-kopf{display:flex;gap:24px;align-items:flex-end;padding:56px 24px 24px;background:linear-gradient(180deg,var(--farbe) 0%,color-mix(in srgb,var(--farbe) 40%,var(--panel)) 100%)}
+.figur-kopf{display:flex;gap:24px;align-items:flex-end;padding:56px 24px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) var(--anteil-oben,100%),var(--panel)) 0%,color-mix(in srgb,var(--farbe) var(--anteil-unten,40%),var(--panel)) 100%)}
 .figur-kopf .fig-bild{width:180px;height:180px;margin:0;font-size:4.5rem;flex:0 0 auto}
 .figur-kopf h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1;margin:8px 0 10px}
 .figur-kopf p{margin:0;max-width:40rem}
@@ -135,7 +135,7 @@ a{color:inherit}
 <style data-teil="meine-1"></style>
 <style>
 .ding-hinweis{display:block;margin-top:6px;font-size:.85rem;color:var(--text);opacity:.85}
-.ding-hinweis.warn{padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.14);opacity:1}
+.ding-hinweis.warn{padding:8px 10px;border-radius:8px;background:var(--warn-bg,rgba(245,158,11,.14));opacity:1}
 /* Weniger Bewegung (UNICORN-174): nur Überblenden, nichts rückt */
 @media (prefers-reduced-motion:reduce){ .spielknopf,.kachel:hover .spielknopf,.kachel:focus-visible .spielknopf{transform:none} .figur:hover .kreis{transform:none} .mk-sterne button:active{transform:none} }
 </style><script src="ueb-kachel.js"></script><script src="ueb-karte.js"></script><script src="ueb-spalte.js"></script><script src="ueb-menue.js"></script><script src="ueb-start.js"></script><script src="ueb-meine.js"></script></head><body>
@@ -294,7 +294,7 @@ a{color:inherit}
         (t.trailer||t.hoerprobe?'<button type="button" class="pille abspielen" id="probe" aria-label="'+probeName(t)+'" title="'+esc((t.trailer?'Trailer: ':'Hörprobe: ')+t.held+' stellt sich vor · '+(t.trailer?(t.trailerSek||40):(t.hoerprobeSek||21))+' Sek.')+'">'+PLAY+'<span>'+(t.trailer?'Trailer ansehen':'Hörprobe')+'</span></button>':'')+
         (verfuegbar(t)&&tour&&!party(id)&&!p?'<a class="pille" href="spiel.html?thema='+id+'&amp;test=1" id="station-testen">Station 1 testen</a>':'')+   // ohne Adresse ausprobieren (UNICORN-447)
         (party(id)?'':'<button class="pille leise'+(gemerkt?' an':'')+'" data-merken="'+id+'">'+(gemerkt?'✓ Gemerkt':'＋ Merken')+'</button>')+
-        (verfuegbar(t)?'<button type="button" class="pille leise" data-weitersagen="abenteuer" data-thema="'+id+'">Weitersagen</button>':'')+   // UNICORN-486
+        (verfuegbar(t)?'<button type="button" class="pille leise" data-weitersagen="abenteuer" data-ws-thema="'+id+'">Weitersagen</button>':'')+   // UNICORN-486
    // UNICORN-252: wer eine Party plant, braucht kein Merken
 
       '</div>'+(verfuegbar(t)&&tour ? '<p class="tour-preis" data-tourpreis role="note" hidden></p>' : '')+schnellHtml(t);   // Preis vor dem Planen (UNICORN-436)

@@ -13,7 +13,7 @@
   "standard": 10
  },
  "zeiten": {
-  "hinweis": "Minuten außerhalb der Schritte (UNICORN-419), geschätzt, noch nicht gestoppt: packen = am Vortag auspacken und nach Stationen sortieren (min je Material-Weg), dazu je Kind eine Geschenktüte füllen (minJeKind, nur wenn der Weg etwas je Kind kauft). auslegen = auf Papier die Blätter an die Stationen legen (draußen) oder vor der Party in den Räumen verstecken (drinnen).",
+  "hinweis": "Minuten außerhalb der Schritte (UNICORN-419), geschätzt, noch nicht gestoppt: packen = am Vortag auspacken und nach Stationen sortieren (min je Material-Weg), dazu je Kind eine Geschenktüte füllen (minJeKind, nur wenn der Weg etwas je Kind kauft). auslegen = auf Papier einmal die Strecke ablaufen und die Blätter an die Stationen legen (draußen, seit UNICORN-491 mit dem Weg; mit Route rechnet Party.ablaufen) oder vor der Party in den Räumen verstecken (drinnen).",
   "packen": {
    "kauf": {
     "min": 15,
@@ -30,7 +30,7 @@
   },
   "auslegen": {
    "drinnen": 15,
-   "draussen": 20
+   "draussen": 30
   }
  },
  "dauer": {

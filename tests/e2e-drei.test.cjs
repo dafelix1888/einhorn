@@ -23,7 +23,7 @@ const PLAN={format:1,thema:'einhorn',variante:'a',kinder:6,stationen:ST.map((s,i
   ok(/ca\. 270 m/.test(kr[1]) && /letzten 100 m/.test(kr[1]), 'Lange Route: nur die letzten 100 m vor Station 2');
   // 91: Dauer je Schritt
   const da=await p.evaluate(([pa, pl, t])=>Party.aufgaben(pa, t, pl).map(a=>a.id+'='+a.dauer).join('|'), [PARTY, PLAN, tour]);
-  ok(/route=ca\. 70 Min\. zu Fuß/.test(da) && /bestellen=ca\. 10 Min\./.test(da) && /basteln=ca\. \d+ bis \d+ Min\./.test(da) && /partytag=ca\. [\d,]+ Std\./.test(da), 'Dauer je Schritt ('+da+')');
+  ok(/route=ca\. (2|3)[05] Min\. zu Fuß/.test(da) && /bestellen=ca\. 10 Min\./.test(da) && /basteln=ca\. \d+ bis \d+ Min\./.test(da) && /partytag=ca\. [\d,]+ Std\./.test(da), 'Dauer je Schritt ('+da+')');
   // 92: Von zu Hause
   const zh=await p.evaluate(([pa, t])=>Party.vonZuHause(pa, t).map(x=>x.x+(x.extra?'*':'')).join('|'), [PARTY, tour]);
   ok(/Buntes Band/.test(zh) && /Powerbank/.test(zh) && /Regenbogen-Snack\*/.test(zh) && !/4 bunte Bänder/.test(zh), 'Von zu Hause: Band, Powerbank, Snack (Extra); 4 bunte Bänder nur mit Extra ('+zh+')');

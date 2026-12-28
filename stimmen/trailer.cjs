@@ -1,29 +1,25 @@
 // Trailer je Schatzsuche bauen (UNICORN-357, HPM-2 A10, Drehbuch HPM-16). Vorbild: stimmen/wichtel-trailer.sh.
-// Aufruf im Repo-Wurzelordner: node stimmen/trailer.cjs einhorn   (braucht ffmpeg und Playwright aus tests/; kostet nichts)
-// Fassung 3 (UNICORN-415): node stimmen/trailer.cjs einhorn 3   baut aus stimmen/trailer/fassung3/<thema>.json beide Fassungen:
-//   app/themen/<thema>/trailer-3a.mp4 (ohne Druckmappe) und trailer-3b.mp4 (mit Druckmappe), je mit .json. Nicht im Katalog, bis Felix „passt“ sagt.
-// Schreibt app/themen/<thema>/trailer.mp4 (720 × 1280), trailer.jpg (Vorschaubild) und trailer.json (Text der Tafeln, Länge).
+// Aufruf im Repo-Wurzelordner: node stimmen/trailer.cjs piraten   (braucht ffmpeg und Playwright; kostet nichts)
+// Baut aus stimmen/trailer/fassung3/<thema>.json je Fassung app/themen/<thema>/trailer-3a.mp4 (720 × 1280, im Katalog) mit trailer-3a.json
+// (Text der Tafeln, Länge) und dem Vorschaubild trailer.jpg. Fassung B (mit Druckmappe) gibt es nur beim Einhorn, sie ist nirgends verlinkt.
+// Nur eine Fassung bauen: node stimmen/trailer.cjs einhorn b
 // Ablauf:
-//  1. Text der Tafeln aus stimmen/trailer-daten.cjs (Steckbrief, Material-Wege, Katalog), Sätze und Zeiten aus stimmen/trailer/<thema>.json.
+//  1. Text der Tafeln aus stimmen/trailer-daten.cjs (Steckbrief, Material-Wege, Katalog), Sätze und Zeiten aus dem Drehbuch.
 //  2. Jede Tafel zweimal mit Playwright zeichnen (stimmen/trailer-tafel.html): „grund“ bekommt eine langsame Fahrt, „vorn“ steht still.
 //  3. Tafel 3: kurze Aufnahme des Spiels (app/spiel.html, Startbild mit dem Gerät, Figur spricht), im Rahmen des Geräts.
-//  4. Ton: jeder Satz der Figur aus der einen Aufnahme ausgeschnitten (ein neu aufgenommener Satz aus seiner eigenen Datei, Feld „aufnahme“ im Drehbuch) und auf seine Tafel gelegt (0,4 s nach Beginn der Tafel).
+//  4. Ton: jeder Satz der Figur aus der einen Aufnahme ausgeschnitten (ein neu aufgenommener Satz aus seiner eigenen Datei, Feld „aufnahme“ im Drehbuch) und auf seine Tafel gelegt.
 // Erst jede Tafel einzeln, dann zusammensetzen (wie beim Wichtel-Trailer: mit allen Quellen in einem Aufruf blieb ffmpeg hängen).
-// Ändert sich der Steckbrief oder ein Weg (z. B. „Alles selbst machen“, UNICORN-359), einfach neu bauen; tests/trailer.test.cjs merkt es.
+// Ändert sich der Steckbrief, ein Weg oder das Aussehen, einfach neu bauen; tests/trailer.test.cjs merkt geänderte Zahlen.
 'use strict';
 const fs=require('fs'), path=require('path'), http=require('http'), os=require('os'), {execFileSync}=require('child_process');
 const W=p=>path.join(__dirname,'..',p);
-const {chromium}=require(W('tests/node_modules/playwright'));
-const {daten, daten3, buch3}=require('./trailer-daten.cjs');
+const {chromium}=(()=>{ try{ return require(W('tests/node_modules/playwright')); }catch(e){ return require('playwright'); } })();
+const {daten3, buch3}=require('./trailer-daten.cjs');
 
 const thema=process.argv[2]||'einhorn';
 if(!/^[a-z0-9-]+$/.test(thema)) throw new Error('Thema fehlt, z. B.: node stimmen/trailer.cjs einhorn');
-const F3=process.argv[3]==='3';
-const buch=F3 ? buch3(thema) : JSON.parse(fs.readFileSync(W('stimmen/trailer/'+thema+'.json'),'utf8'));
-// Je Fassung: Daten, Ziel-Name. Ohne Fassung 3 wie bisher eine Fassung mit sechs Tafeln (ein Satz je Tafel aus buch.zeiten).
-const NUR=process.argv[4]||'';   // node stimmen/trailer.cjs einhorn 3 b: nur Fassung B neu bauen (UNICORN-415, A bleibt wie abgenommen)
-const FASS=F3 ? Object.keys(buch.fassungen).filter(f=>!NUR || f===NUR).map(f=>({D:daten3(thema, f), name:'trailer-3'+f})) : [{D:daten(thema), name:'trailer'}];
-FASS.forEach(x=>x.D.tafeln.forEach((t, i)=>{ if(!x.D.tafeln[i].zeiten) Object.defineProperty(t, 'zeiten', {value:[buch.zeiten[i]], enumerable:false}); }));
+const buch=buch3(thema), NUR=process.argv.slice(3).filter(x=>/^[ab]$/.test(x))[0]||'';
+const FASS=Object.keys(buch.fassungen).filter(f=>!NUR || f===NUR).map(f=>({D:daten3(thema, f), name:'trailer-3'+f}));
 const D=FASS[FASS.length-1].D;   // die längste Fassung: Spielaufnahme und Vorschaubild
 const ZIEL=W('app/themen/'+thema+'/'), TMP=fs.mkdtempSync(path.join(os.tmpdir(),'trailer-'));
 const PA=buch.pausen||{}, VOR=PA.vor??0.4, NACH=PA.nach??0.6, SCHLUSS=PA.schluss??2.0, ZW=PA.zwischen??0.25;   // Sekunden vor und nach jedem Satz, dazu am Ende Zeit für den Hauptknopf (je Drehbuch „pausen“, UNICORN-385)
@@ -43,7 +39,7 @@ function bauen(x, vid, ab){
   for(let i=0;i<N;i++){
     const n=i+1, L=laengen[i], F=Math.round(L*30), out=path.join(dir,'s'+n+'.mp4');
     const fahrt="scale=1440:2560,zoompan=z='1+0.05*on/"+F+"':x='iw/2-(iw/zoom/2)':y='ih*0.4-(ih/zoom*0.4)':d=1:s=720x1280:fps=30";
-    const blende="fade=t=in:st=0:d=0.25,fade=t=out:st="+(L-0.25).toFixed(2)+":d=0.25";
+    const blende="fade=t=in:st=0:d=0.25:color=0xE8F5FC,fade=t=out:st="+(L-0.25).toFixed(2)+":d=0.25:color=0xE8F5FC";   // über hellen Himmel, nicht über Schwarz (UNICORN-491)
     if(art(T[i], i)==='geraet') ff(['-loop','1','-framerate','30','-t',L,'-i',path.join(dir,'t'+n+'-grund.png'),'-ss',ab.toFixed(2),'-i',vid,'-loop','1','-framerate','30','-t',L,'-i',path.join(dir,'t'+n+'-vorn.png'),
       '-filter_complex','[0:v]setsar=1[g];[1:v]fps=30,scale='+SCHIRM.b+':'+SCHIRM.h+',setsar=1[s];[g][s]overlay='+SCHIRM.x+':'+SCHIRM.y+':eof_action=repeat[gs];[gs][2:v]overlay=0:0,'+blende+',format=yuv420p',
       '-t',L,'-an','-c:v','libx264','-preset','veryfast','-crf','16',out]);
@@ -62,9 +58,9 @@ function bauen(x, vid, ab){
 
   ff(['-i',path.join(dir,'bild.mp4'),'-i',path.join(dir,'ton.wav'),'-c:v','libx264','-preset','slow','-crf','26','-profile:v','high','-pix_fmt','yuv420p','-movflags','+faststart',
     '-c:a','aac','-b:a','96k','-ac','1','-t',gesamt,path.join(ZIEL,x.name+'.mp4')]);
-  if(x.name==='trailer') ff(['-i',path.join(dir,'t1-beide.png'),'-q:v','4',path.join(ZIEL,'trailer.jpg')]);
+  if(x.D.fassung==='a') ff(['-i',path.join(dir,'t1-beide.png'),'-q:v','4',path.join(ZIEL,'trailer.jpg')]);
   const kb=Math.round(fs.statSync(path.join(ZIEL,x.name+'.mp4')).size/1024);
-  const aus={hinweis:'Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357'+(F3?', Fassung 3: UNICORN-415':'')+'). Nicht von Hand ändern, neu bauen.', thema}; if(F3) aus.fassung=x.D.fassung;
+  const aus={hinweis:'Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.', thema, fassung:x.D.fassung};
   Object.assign(aus, {sekunden:gesamt, tafelSekunden:laengen, kb, tafeln:T});
   fs.writeFileSync(path.join(ZIEL,x.name+'.json'), JSON.stringify(aus, null, 1)+'\n');
   console.log('Trailer '+thema+': '+gesamt+' s, '+kb+' KB → app/themen/'+thema+'/'+x.name+'.mp4');

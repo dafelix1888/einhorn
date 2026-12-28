@@ -38,7 +38,7 @@ for(const s of EINHORN) ok(!/data-look/.test(lies(s)), s+': Einhorn ohne data-lo
 // Plattform-Rahmen (UNICORN-203): Übersicht und Rechtliches neutral, Einhorn-Seiten auf :root
 const PLATTFORM=['index.html','impressum.html','datenschutz.html'];
 for(const s of EINHORN.filter(s=>!PLATTFORM.includes(s))) ok(!/data-thema=/.test(lies(s).split('<head>')[0]), s+': Einhorn ohne data-thema (Grundwerte auf :root)');
-for(const s of PLATTFORM) ok(/<html lang="de" data-thema="plattform">/.test(lies(s)) && /<meta name="theme-color" content="#141416">/.test(lies(s)), s+': <html data-thema="plattform">, theme-color Graphit');
+for(const s of PLATTFORM) ok(/<html lang="de" data-thema="plattform">/.test(lies(s)) && /<meta name="theme-color" content="#BDE5F8">/.test(lies(s)), s+': <html data-thema="plattform">, theme-color Himmel wie die Startseite (Frühling, UNICORN-491)');
 ok(/\[data-thema="plattform"\]\{[^}]*--bg:#141416[^}]*--akzent:#F4F4F5/.test(lies('basis.css')), 'basis.css: Plattform-Block (Graphit, Akzent weiß)');
 ok(/\[data-thema="plattform"\] \[data-welt="einhorn"\]\{[^}]*--akzent:#A78BFA/.test(lies('basis.css')) && /\[data-thema="plattform"\] \[data-welt="wichtel"\]\{[^}]*--akzent:#f2c66d/.test(lies('basis.css')), 'basis.css: Kacheln behalten den Akzent ihres Abenteuers');
 
@@ -192,7 +192,8 @@ const WEGE=[
 (async()=>{
   const b=await chromium.launch(), fehler=[];
   const c=await b.newContext({viewport:{width:390,height:844}});
-  await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
+  // Der Browser-Teil läuft im Dunkelmodus: Das sind die Farben von vor UNICORN-491, sie bleiben Wert für Wert. Frühling prüft tests/modus.test.cjs.
+  await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; try{ localStorage.setItem('sj.modus','dunkel'); }catch(e){} });
   await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
   const p=await c.newPage(); p.on('pageerror', e=>fehler.push(e.message));
   await p.goto(B+'/app/impressum.html');

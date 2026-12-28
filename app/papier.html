@@ -1,9 +1,9 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="fehler.js"></script>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F0B17">
+<meta name="theme-color" content="#BDE5F8">
 <title>Schatzsuche auf Papier · Schatzweg</title>
-<link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, gleich theme-color (UNICORN-178) */@media screen{html{background:#0F0B17}}</style><script src="bewegung.js"></script>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="welt.js"></script><style>/* Grundfarbe ab dem ersten Bild, je Aussehen (UNICORN-178, UNICORN-491) */@media screen{html{background:var(--bg,#F6F2FE)}html[data-modus="dunkel"]{background:var(--bg,#0F0B17)}}</style><script src="bewegung.js"></script>
 <link rel="stylesheet" href="dunkel.css">
 <style>
 /* Schatzsuche auf Papier (UNICORN-349): oben die Auswahl am Bildschirm, darunter die Blätter. Die Blätter baut papier-kern.js.
@@ -38,7 +38,7 @@
 .pp-einst[open]{padding-bottom:12px}
 .pp-einst.immer{border:0;margin:0;padding:0}.pp-einst.immer>summary{display:none}
 /* Knöpfe fest am unteren Rand: Der Druck-Knopf ist immer zu sehen, das Blatt rollt darunter durch */
-.pp-leiste{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px max(18px,calc(50vw - 22rem + 18px)) max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--linie);box-shadow:0 -10px 24px rgba(0,0,0,.45)}
+.pp-leiste{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px max(18px,calc(50vw - 22rem + 18px)) max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--linie);box-shadow:0 -10px 24px var(--schatten-f,rgba(0,0,0,.45))}
 .pp-leiste[hidden]{display:none}
 .pp-leiste-reihe{display:flex;align-items:center;gap:12px}
 .pp-leiste .pp-haupt{flex:1 1 auto;min-width:0;margin:0;gap:4px 14px}
@@ -50,10 +50,10 @@
 #pp-pdf-text,#pp-link-text{margin:0 0 2px;font-size:.82rem;text-align:center}#pp-pdf-text:empty,#pp-link-text:empty{display:none}#pp-senden{text-align:center}#pp-senden[hidden]{display:none}
 .pp-karten #pp-einseitig{display:none}
 /* Eure Route (UNICORN-478) */
-.pr-karte{display:block;margin:14px 0 6px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.35)}.pr-karte svg,.pr-wege svg{display:block;width:100%;height:auto}
+.pr-karte{display:block;margin:14px 0 6px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 26px var(--schatten-f,rgba(0,0,0,.35))}.pr-karte svg,.pr-wege svg{display:block;width:100%;height:auto}
 .pr-karte:empty{aspect-ratio:297/210;background:var(--karte)}
 .pr-wege{list-style:none;display:flex;gap:12px;margin:12px -18px 4px;padding:2px 18px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:18px;overscroll-behavior-x:contain}
-.pr-wege li{flex:0 0 min(64vw,250px);scroll-snap-align:start}.pr-wege a{display:block;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.pr-wege li{flex:0 0 min(64vw,250px);scroll-snap-align:start}.pr-wege a{display:block;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 20px var(--schatten-f,rgba(0,0,0,.3))}
 .pr-reihe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 26px}
 .pr-schnell{margin:0 0 22px;padding:16px 18px 18px;border-radius:20px;background:var(--karte);border:1.5px solid var(--linie)}.pr-schnell h2{margin:0 0 4px}.pr-schnell p{margin:0 0 12px}.pr-schnell .pr-marke{margin:0 0 2px;font-size:.8rem;font-weight:800;color:var(--akzent)}
 .pr-schnell li b{color:var(--text)}
@@ -64,7 +64,7 @@
 /* ---------- Blatt ---------- */
 .pp-blatt{--pp-s:1;--pp-ton:#5A5073;flex:none;position:relative;overflow:hidden;width:210mm;height:297mm;background:#fff;color:#241A3D;
   font-family:"Baloo 2","Trebuchet MS","Avenir Next",Arial,sans-serif;font-size:10.5pt;line-height:1.4;text-align:left;
-  box-shadow:0 8px 30px rgba(0,0,0,.5);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  box-shadow:0 8px 30px var(--schatten-f,rgba(0,0,0,.5));-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pp-blatt.quer{width:297mm;height:210mm}
 .pp-blatt.aus{display:none}
 .pp-blatt.a3k{width:420mm;height:297mm}

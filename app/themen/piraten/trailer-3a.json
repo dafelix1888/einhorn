@@ -1,0 +1,121 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
+ "thema": "piraten",
+ "fassung": "a",
+ "sekunden": 41.46,
+ "tafelSekunden": [
+  8.3,
+  5.87,
+  7.67,
+  7.8,
+  4.3,
+  7.52
+ ],
+ "kb": 2372,
+ "tafeln": [
+  {
+   "nr": 1,
+   "art": "geschichte",
+   "name": "Geschichte",
+   "sagt": "Ahoi, ich bin Käpt’n Kringel! Ich habe vergessen, wo mein Schatz liegt. Und meine Schatzkarte ist zerschnippelt!",
+   "zeiten": [
+    [
+     0.05,
+     7.7
+    ]
+   ],
+   "titel": "Käpt’n Kringels Schatz",
+   "text": "Die Schatzkarte ist zerschnippelt!"
+  },
+  {
+   "nr": 2,
+   "art": "ziel",
+   "name": "Ziel",
+   "sagt": "Eure Kinder suchen die Kartenfetzen, finden heraus, wer geschnippelt hat, und heben den Schatz.",
+   "zeiten": [
+    [
+     8.69,
+     13.91
+    ]
+   ],
+   "text": "Das Ziel: alle Kartenfetzen finden und den Schatz heben",
+   "chips": [
+    "7 Stationen"
+   ]
+  },
+  {
+   "nr": 3,
+   "art": "geraet",
+   "name": "So läuft es",
+   "sagt": "Das Tablet wird zum Fernrohr. Ich spreche daraus und führe die Kinder durch eure Straße. Lesen müssen sie nicht.",
+   "zeiten": [
+    [
+     14.84,
+     21.86
+    ]
+   ],
+   "text": "Das Tablet wird zum Fernrohr",
+   "chips": [
+    "4 bis 8 Jahre",
+    "etwa 60 Minuten"
+   ],
+   "klein": "Kringel spricht und führt. Lesen müssen die Kinder nicht."
+  },
+  {
+   "nr": 4,
+   "art": "ort",
+   "name": "Wo?",
+   "sagt": "So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen.",
+   "zeiten": [
+    [
+     0.1,
+     7.25,
+     "stimmen/trailer/fassung3/piraten-karten.mp3"
+    ]
+   ],
+   "kopf": "Eure Straße wird zur Schatzkarte",
+   "bild": "../piraten/muster-karte.webp",
+   "text": "Adresse eintippen, der Planer legt die Route",
+   "chips": [
+    "etwa 3 Min. planen"
+   ]
+  },
+  {
+   "nr": 5,
+   "art": "papier",
+   "name": "Ohne Tablet",
+   "sagt": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen.",
+   "zeiten": [
+    [
+     8.2,
+     11.85,
+     "stimmen/trailer/fassung3/piraten-karten.mp3"
+    ]
+   ],
+   "kopf": "Von Station zu Station",
+   "bild": "../piraten/muster-wegkarten.webp",
+   "text": "Ausdrucken, vorlesen, losgehen",
+   "klein": "An jeder Station die nächste Wegkarte",
+   "chips": [
+    "Material 0 €",
+    "30 Min. vorbereiten",
+    "30 Min. ablaufen und verstecken"
+   ]
+  },
+  {
+   "nr": 6,
+   "art": "start",
+   "name": "Start",
+   "sagt": "Probiert es aus, vorerst kostenlos und ohne Konto. Leinen los!",
+   "zeiten": [
+    [
+     38.13,
+     43.2
+    ]
+   ],
+   "preis": "Vorerst kostenlos · ohne Konto ausprobieren",
+   "knopf": "Route für eure Straße planen",
+   "adresse": "schatzweg.de"
+  }
+ ]
+}

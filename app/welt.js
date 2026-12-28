@@ -7,7 +7,7 @@
   var html=document.documentElement;
   function leiste(){                           // Farbe der Browser-Leiste = Grund der Seite
     try{
-      var s=getComputedStyle(html), f=(s.getPropertyValue('--bg')||s.getPropertyValue('--ground')||'').trim();
+      var s=getComputedStyle(html), f=(s.getPropertyValue('--kopf-grund')||s.getPropertyValue('--bg')||s.getPropertyValue('--ground')||'').trim();
       var m=document.querySelector('meta[name="theme-color"]');
       if(m && /^#[0-9a-f]{3,8}$/i.test(f)) m.setAttribute('content', f);
     }catch(e){}

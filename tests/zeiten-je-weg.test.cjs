@@ -10,7 +10,8 @@ vm.runInNewContext(fs.readFileSync(W('app/party.js'),'utf8'), box);
 const P=box.Party, S=require(W('app/steckbrief.js'));
 const themen=J('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar' && t.art!=='geschichten').map(t=>t.id);
 const party=(id,o,m,k)=>({thema:id, ort:o, material:m, kinder:k||8, datum:'2027-06-12', uhrzeit:'15:00', erledigt:{}, einkauf:{}});
-const summe=l=>l.reduce((s,a)=>s+(a.min?a.min[0]:0)+(a.teile||[]).reduce((t,x)=>t+(x.min?x.min[0]:0),0),0);
+// Ohne „route“ (Generalprobe): Ablaufen steht seit UNICORN-491 überall für sich, nie in „vorbereiten“
+const summe=l=>l.filter(a=>a.id!=='route').reduce((s,a)=>s+(a.min?a.min[0]:0)+(a.teile||[]).reduce((t,x)=>t+(x.min?x.min[0]:0),0),0);
 ok(themen.length>=4, 'Schatzsuchen: '+themen.join(', '));
 for(const id of themen){
   const tour=J('app/themen/'+id+'/tour.json'), Z=tour.zeiten||{};
@@ -30,7 +31,7 @@ for(const id of themen){
     }
     // Auf Papier: Blätter auslegen ist ein eigener Teilschritt am Partytag und zählt als Aufbauen
     const tp=Object.assign({}, tour, {__papier:true}), p=party(id,o,'papier'), l=P.aufgaben(p, tp, null), aus=l.find(a=>a.id==='partytag').teile.find(x=>x.id==='auslegen');
-    ok(aus && aus.uhr && /Etwa \d+ Minuten/.test(aus.text) && P.aufwand(p, tp, null).vorlaufMin===Z.auslegen[o] && Z.auslegen[o]>0, id+' '+o+' Auf Papier: „'+(aus||{}).titel+'“ um '+(aus||{}).uhr+', '+Z.auslegen[o]+' Min. aufbauen');
+    ok(aus && aus.uhr && /Etwa \d+ Minuten/.test(aus.text) && P.aufwand(p, tp, null).vorlaufMin===Z.auslegen[o] && Z.auslegen[o]>0 && P.aufwand(p, tp, null).versteckenMin===Z.auslegen[o], id+' '+o+' Auf Papier: „'+(aus||{}).titel+'“ um '+(aus||{}).uhr+', '+Z.auslegen[o]+' Min. aufbauen');
   }
   // Mehr Kinder, mehr Geschenktüten: Packen bei „Alles kaufen“ wächst mit der Kinderzahl, wenn der Weg etwas je Kind kauft
   const k3=P.zusatzZeiten(party(id,'draussen','kauf',3), tour), k30=P.zusatzZeiten(party(id,'draussen','kauf',30), tour);
@@ -38,6 +39,16 @@ for(const id of themen){
   // Steckbrief liest dieselben Zahlen
   const sb=S.schatzsuche(P, tour, J('app/themen/index.json').themen.find(t=>t.id===id));
   ok(sb.aufwand.vorbereitenMin.kauf.draussen[0]===P.wegZahlen({thema:id, ort:'draussen', kinder:S.KINDER}, tour).kauf.min[0], id+': Steckbrief „Alles kaufen“ draußen = Karte der Wahl');
+}
+// UNICORN-491 (Felix 28.12.): zwei Zeiten statt „bis 90 Min. aufbauen“. Ablaufen und verstecken: ohne Route 30 Min., mit Route aus ihrer Länge, drinnen 15.
+{
+  const tour=J('app/themen/einhorn/tour.json'), pl=m=>({strecke:m, stationen:[1,2,3,4,5,6,7]});
+  ok(P.ablaufen({ort:'draussen'}, null, tour)===30 && P.ablaufen({ort:'drinnen'}, null, tour)===15, 'Ablaufen und verstecken: ohne Route 30 Min., drinnen 15');
+  ok(P.ablaufen({ort:'draussen'}, pl(1200), tour)===30 && P.ablaufen({ort:'draussen'}, Object.assign(pl(1200), {heimweg:700}), tour)===40, 'Mit Route: 1,2 km 30 Min., mit 700 m Heimweg 40 Min.');
+  for(const id of themen){ const t=J('app/themen/'+id+'/tour.json'), l=P.aufgaben(party(id,'draussen','kauf'), t, null), r=l.find(a=>a.id==='route'), sb=S.schatzsuche(P, t, J('app/themen/index.json').themen.find(x=>x.id===id));
+    ok(r.min[0]===30 && sb.aufwand.ablaufenMin===30 && /30 Min\. ablaufen und verstecken/.test(sb.zeilen.aufwand) && !/aufbauen|90/.test(sb.zeilen.aufwand), id+': Plan und Steckbrief nennen 30 Min. ablaufen und verstecken, kein „bis 90 Min. aufbauen“ ('+sb.zeilen.aufwand+')');
+    const bau=P.aufgaben(Object.assign(party(id,'draussen','kauf'), {vorausgeher:false, helfer:1}), t, null).find(a=>a.id==='partytag');
+    ok(!/Eineinhalb|90 Minuten/.test(bau.text) && /etwa 30 Minuten/.test(bau.text), id+': ohne Vorausgeher nennt der Partytag Uhrzeit und etwa 30 Minuten ('+bau.text.slice(0,140)+' …)'); }
 }
 console.log(f ? f+' Fehler' : 'Zeiten je Weg: alles gut');
 process.exit(f?1:0);

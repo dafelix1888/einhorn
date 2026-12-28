@@ -6,12 +6,12 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 const PLAN={format:1, thema:'einhorn', stationen:[{lat:53.55,lng:9.99},{lat:53.551,lng:9.991},{lat:53.552,lng:9.992}], strecke:900, adresse:'Musterweg 1', start:{lat:53.55,lng:9.99}};
 const PARTY={format:1, thema:'einhorn', kind:{name:'Mia', alter:5}, datum:'2030-06-01', start:'15:00', kinder:6, helfer:2, vorausgeher:false, ort:'draussen', planB:true, ausdrucke:true, erledigt:{}, einkauf:{}};
 
-// 1) Grundfarbe gleich theme-color steht vor allen Skripten und Stilen außer basis.css (kein heller Blitz beim Seitenwechsel)
+// 1) Grundfarbe je Aussehen (Frühling, Dunkelmodus; UNICORN-491) steht vor allen Skripten und Stilen außer basis.css (kein heller Blitz beim Seitenwechsel)
 for(const f of ['planer','bereit','druck','vorausgeher']){
   const s=fs.readFileSync(path.join(__dirname,'..','app',f+'.html'),'utf8');
   const tc=(s.match(/<meta name="theme-color" content="([^"]+)"/)||[])[1];
-  const bg=(s.match(/@media screen\{html\{background:([^}]+)\}\}/)||[])[1];
-  ok(tc && bg && tc.toLowerCase()===bg.toLowerCase(), f+'.html: Grundfarbe ab dem ersten Bild gleich theme-color ('+tc+' / '+bg+')');
+  const bg=(s.match(/@media screen\{html\{background:([^}]+)\}html\[data-modus="dunkel"\]\{background:([^}]+)\}\}/)||[]).slice(1).join(' / ');
+  ok(tc==='#BDE5F8' && bg==='var(--bg,#F6F2FE) / var(--bg,#0F0B17)' && s.indexOf('modus.js')<s.indexOf('basis.css'), f+'.html: Grundfarbe ab dem ersten Bild in beiden Aussehen, Leiste wie die Kopfzeile ('+tc+' · '+bg+')');
 }
 
 (async()=>{
