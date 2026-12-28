@@ -1,7 +1,8 @@
 // Stufe eines Abenteuers aus einer Quelle (UNICORN-353, HPM-2 G1 bis G4): window.Stand. Steht hier, weil Startadresse und
 // Landingpages diese Datei schon laden; ohne Dateien, ohne tour.json. Den ganzen Stand (Zeile, Zählung, „Weiter“) bauen
 // Party.stand (party.js) und WichtelKern.stand (wichtel-kern.js) darauf auf; alle Seiten zeigen nur, was diese liefern.
-// Stufen: „laeuft“, „abschluss“ (zu Ende, Danke bzw. Abschluss noch offen, höchstens 7 Tage), „geschafft“.
+// Stufen: „laeuft“, „abschluss“ (nur Party: gefeiert, das Danke an die Gäste noch offen, höchstens 7 Tage), „geschafft“.
+// Was durchgeklickt ist, schließt sich von selbst (UNICORN-495): Wichtel nach der letzten Geschichte, Schnellstart nach der letzten Station.
 (function(wurzel){
   'use strict';
   var TAG=864e5, STUNDEN=2, TAGE=7, LOESCHEN=30;
@@ -12,7 +13,8 @@
   function plusIso(s, n){ var d=new Date((tagNr(s)+n)*TAG); return d.toISOString().slice(0,10); }
   function lang(s){ var t=s.split('-'); return (+t[2])+'. '+MONATE[+t[1]-1]; }
   // Schatzsuche (G2): zu Ende, wenn die Tour auf diesem Gerät beendet ist (tourEnde), sonst zwei Stunden nach Beginn.
-  // Danach Abschluss offen, bis das Danke an die Gäste verschickt ist (erledigt.danke), höchstens 7 Tage nach der Party.
+  // Danach Abschluss offen, bis das Danke an die Gäste verschickt ist (erledigt.danke) oder die Eltern ohne Danke abschließen
+  // (abgeschlossen, UNICORN-495), höchstens 7 Tage nach der Party.
   function party(p, jetzt){
     jetzt=+(jetzt||Date.now());
     if(!p || !iso(p.datum)) return { stufe:'laeuft', ende:false };
@@ -20,8 +22,17 @@
     var ende=!!p.tourEnde || jetzt>beginn+STUNDEN*36e5;
     if(!ende) return { stufe:'laeuft', ende:false };
     var danke=!!(p.erledigt && p.erledigt.danke), nach=tagNr(heuteIso(jetzt))-tagNr(p.datum);
-    return { stufe: !danke && nach<=TAGE ? 'abschluss' : 'geschafft', ende:true, danke:danke,
+    return { stufe: !danke && !p.abgeschlossen && nach<=TAGE ? 'abschluss' : 'geschafft', ende:true, danke:danke,
       gefeiert:'Gefeiert am '+lang(p.datum), loeschen:'wird am '+lang(plusIso(p.datum, LOESCHEN))+' gelöscht' };
+  }
+  // Schnellstart ohne Party (UNICORN-495): läuft, bis die letzte Station vorgelesen ist (vorlesen.html schreibt plan.geschafft), dann „geschafft“.
+  // Ausdrucken geht immer, auch danach. Route ohne Schnellstart (Entwurf): null.
+  function schnell(pl){
+    if(!pl || pl.weg!=='schnell') return null;
+    var ort='&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen'), r={ drucken:'papier.html?thema='+pl.thema+'&schnell=1'+ort, tour:'vorlesen.html?thema='+pl.thema+ort };
+    if(pl.geschafft){ var d=new Date(pl.geschafft); r.stufe='geschafft'; r.ende=true; r.text='Gespielt'+(isNaN(d) ? '' : ' am '+lang(heuteIso(d))); r.weiter={text:'Ausdrucken', ziel:r.drucken}; }
+    else { r.stufe='laeuft'; r.ende=false; r.titel=pl.gedruckt ? 'Tour starten' : 'Ausdrucken'; r.text='als Nächstes: '+r.titel; r.weiter={text:r.titel, ziel:pl.gedruckt ? r.tour : r.drucken}; }
+    return r;
   }
   // Gewählte Geschichten: die Auswahl plus 1 und 8 (wie WichtelKern.auswahl). Ohne Auswahl alle acht.
   function nummern(wahl){
@@ -29,16 +40,15 @@
     return Object.keys(m).map(Number);
   }
   // Wichtel (G2, G3): zu Ende, wenn alle gewählten Geschichten gesehen sind oder der Tag der letzten gewählten Geschichte
-  // (Finale, Nr. 8) vorbei ist (UNICORN-454). Abschluss offen bis zum Feedback (sj.wichtel.feedback), höchstens 7 Tage nach
-  // diesem Tag (liegt der Tag noch vorn, zählt er trotzdem). Offene Geschichten bleiben auf der Wichtel-Seite abspielbar.
+  // (Finale, Nr. 8) vorbei ist (UNICORN-454). Dann ist sie sofort geschafft (Felix, 28.12., UNICORN-495): Es gibt nichts mehr abzuhaken,
+  // die Frage nach dem Feedback steht weiter auf der Wichtel-Seite. Offene Geschichten bleiben dort abspielbar.
   // finale: Tag der letzten Geschichte, wie der Zeitplan ihn rechnet (wichtelStand); ohne Angabe eigene[8], sonst letzter.
-  function wichtel(wahl, gespielt, feedback, heute, finale){
+  function wichtel(wahl, gespielt, heute, finale){
     var g=(gespielt||[]).map(Number), nrs=nummern(wahl), n=nrs.filter(function(x){ return g.indexOf(x)>=0; }).length;
     var letzter=iso(finale) ? finale : wahl && wahl.eigene && iso(wahl.eigene[8]) ? wahl.eigene[8] : wahl && iso(wahl.letzter) ? wahl.letzter : null;
     var vorbei=!!letzter && iso(heute) && heute>letzter;
     if(n<nrs.length && !vorbei) return { stufe:'laeuft', ende:false, gesehen:n, von:nrs.length };
-    var frist=!letzter || !iso(heute) || tagNr(heute)-tagNr(letzter)<=TAGE;
-    return { stufe: !feedback && frist ? 'abschluss' : 'geschafft', ende:true, gesehen:n, von:nrs.length };
+    return { stufe:'geschafft', ende:true, gesehen:n, von:nrs.length };
   }
   // ---------- Wichtel-Zeitplan und Stand (UNICORN-454, G1) ----------
   // Steht hier statt in wichtel-kern.js, damit die Startadresse (Seite von Marketer, lädt nur diese Datei) denselben Stand
@@ -86,8 +96,8 @@
     return { gespielt:n, von:von, text:n+' von '+von+(von===1?' Bommel':' Bommeln'), fertig: von>0 && n===von };
   }
   // Stand für Startadresse, Übersicht, Kachel und Weitermachen (UNICORN-183, UNICORN-353, UNICORN-454 G1 bis G4). Braucht nur
-  // sj.wichtel, sj.wichtel.gespielt und sj.wichtel.feedback, keine Dateien. Noch nichts begonnen: null. Kein Tag aus der Vergangenheit (G4).
-  function wichtelStand(wahl, gespielt, heute, feedback){
+  // sj.wichtel und sj.wichtel.gespielt, keine Dateien. Noch nichts begonnen: null. Kein Tag aus der Vergangenheit (G4).
+  function wichtelStand(wahl, gespielt, heute){
     var g=(gespielt||[]).map(Number).filter(function(n){ return n>=1 && n<=8; });
     var hatWahl=!!(wahl && wahl.nr && gueltig(wahl.erster) && gueltig(wahl.letzter));
     if(!hatWahl && !g.length && !(wahl && +wahl.schritt>0)) return null;
@@ -97,13 +107,11 @@
       zeilen=nrs.map(function(nr){ var e=wahl.eigene && wahl.eigene[nr]; return { nr:nr, datum: gueltig(e)?e:auto[nr] }; });
     }
     var fin=zeilen ? zeilen[zeilen.length-1].datum : null;   // Finale (Nr. 8) steht immer am Ende
-    var st=wichtel(hatWahl ? wahl : null, g, !!feedback, heute, fin);
+    var st=wichtel(hatWahl ? wahl : null, g, heute, fin);
     var weiter={text:'Weiter', ziel:'wichtel.html'};
     if(st.ende){
-      var r={ stufe:st.stufe, ende:true, gespielt:st.gesehen, von:st.von, naechste:null, voll:true };
-      if(st.stufe==='abschluss'){ r.text='Schritt 7 von 7 · Abschluss'; r.weiter={text:'Weiter: Abschluss', ziel:'wichtel.html#vorbereiten'}; }
-      else { r.text=st.gesehen>=st.von ? 'Alle '+st.von+' Bommel an der Kette' : st.gesehen+' von '+st.von+' Bommeln an der Kette'; r.weiter={text:'Ansehen', ziel:'wichtel.html'}; }   // echte Zahl
-      return r;
+      return { stufe:st.stufe, ende:true, gespielt:st.gesehen, von:st.von, naechste:null, voll:true, weiter:{text:'Ansehen', ziel:'wichtel.html'},
+        text:st.gesehen>=st.von ? 'Alle '+st.von+' Bommel an der Kette' : st.gesehen+' von '+st.von+' Bommeln an der Kette' };   // echte Zahl
     }
     if(!hatWahl){
       if(g.length) return { stufe:'laeuft', ende:false, gespielt:g.length, von:8, text:g.length+' von 8 Bommeln', weiter:weiter };
@@ -126,7 +134,7 @@
     if(routeFehlt) return { routeFehlt:true, papier:!!papier, text:'Weiter: Route planen, dann Tour starten', ziel:'planer.html?thema='+t };
     return { routeFehlt:false, papier:!!papier, text:'Tour starten', ziel:(papier ? 'vorlesen.html' : 'spiel.html')+'?thema='+t };
   }
-  var S={ party:party, wichtel:wichtel, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
+  var S={ party:party, schnell:schnell, wichtel:wichtel, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
   if(typeof module!=='undefined' && module.exports) module.exports.Stand=S; else wurzel.Stand=S;
 })(this);
 
@@ -152,11 +160,11 @@
   function S(){ return wurzel.Stand || null; }
   // Wichtel begonnen: nach „Los geht's“ (Schritt > 0) oder schon etwas gespielt.
   function wichtel(){
-    var w=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[], fb=!!lies('sj.wichtel.feedback');
+    var w=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[];
     if(!(w && +w.schritt>0) && !(Array.isArray(g) && g.length)) return null;
     // Text und Ziel aus Stand.wichtelStand wie in der Übersicht (UNICORN-454, G1), auch auf der Startadresse ohne wichtel-kern.js.
     var text='Begonnen', adresse='wichtel.html', st=null;
-    if(S()){ try{ st=S().wichtelStand(w, g, heute(), fb); if(st && st.text) text=st.text; if(st && st.weiter && st.weiter.ziel) adresse=st.weiter.ziel; }catch(e){} }
+    if(S()){ try{ st=S().wichtelStand(w, g, heute()); if(st && st.text) text=st.text; if(st && st.weiter && st.weiter.ziel) adresse=st.weiter.ziel; }catch(e){} }
     if(st && st.stufe==='geschafft') return null;
     return { id:'wichtel', titel:'Wichtel Bommi', text:text, adresse:adresse };
   }
@@ -177,10 +185,12 @@
         else if(st.stufe!=='geschafft' && pa.datum===heute() && S()) mitParty.push({ id:id, text:'Heute ist Partytag', adresse:S().partytag(pa, pl).ziel });   // wie Party.stand (UNICORN-454)
         else if(st.stufe!=='geschafft') mitParty.push({ id:id, text:'Party geplant', adresse:'party.html?thema='+id });
       }
-      else if(pl && pl.stationen && pl.stationen.length>1) mitRoute.push(pl.weg==='schnell' ? (pl.gedruckt ? { id:id, text:'Route geplant · als Nächstes: Tour starten', adresse:'vorlesen.html?thema='+id+'&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen') }   // Schnellstart (UNICORN-492)
-          : { id:id, text:'Route geplant · als Nächstes: Ausdrucken', adresse:'papier.html?thema='+id+'&schnell=1&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen') })
-        : pl.mitKarte && !pl.kartenDa && pl.variante!=='c' ? { id:id, text:'Route geplant · als Nächstes: Karten', adresse:'papier.html?thema='+id+'&teil=route' }   // wie Party.nachRoute (UNICORN-478)
+      else if(pl && pl.stationen && pl.stationen.length>1){
+        // Schnellstart (UNICORN-492): die nächste Stelle, geschafft steht er nicht mehr hier (UNICORN-495)
+        var sn=S() && S().schnell(Object.assign({}, pl, {thema:id})); if(sn){ if(!sn.ende) mitRoute.push({ id:id, text:'Route geplant · '+sn.text, adresse:sn.weiter.ziel }); return; }
+        mitRoute.push(pl.mitKarte && !pl.kartenDa && pl.variante!=='c' ? { id:id, text:'Route geplant · als Nächstes: Karten', adresse:'papier.html?thema='+id+'&teil=route' }   // wie Party.nachRoute (UNICORN-478)
         : { id:id, text:'Route geplant · als Nächstes: Party', adresse:'party.html?thema='+id });
+      }
     });
     return mitParty.concat(mitRoute);
   }

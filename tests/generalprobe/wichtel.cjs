@@ -531,14 +531,16 @@ async function codeHolen() {
   // Zurückfinden (UNICORN-204, Regel A0): schatzweg.de und Saison-Kachel in drei Zuständen. Wichtel begonnen = Schritt > 0.
   // Die Kachel gibt es erst ab dem Start (UNICORN-146); bis dahin ist ihr Teil offen.
   await schritt('Zurückfinden: schatzweg.de und Saison-Kachel', async () => {
-    const W = JSON.stringify({ schritt: 5, paket: 'ganz', nr: [1, 2, 3, 4, 5, 6, 7, 8], szenario: 'gemischt', erster: '2026-12-01', letzter: '2026-12-24', eigene: {}, vorbNr: null });
+    // Tage immer um heute herum: Ist der letzte Tag vorbei, ist der Wichtel geschafft und steht nicht mehr unter „Weiter“ (UNICORN-495)
+    const tag = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    const W = JSON.stringify({ schritt: 5, paket: 'ganz', nr: [1, 2, 3, 4, 5, 6, 7, 8], szenario: 'gemischt', erster: tag(-5), letzter: tag(18), eigene: {}, vorbNr: null });
     const P = JSON.stringify({ format: 1, thema: 'einhorn', kind: { name: 'Mia', alter: 5 }, datum: '2030-06-01', start: '15:00', kinder: 6, erledigt: {}, einkauf: {} });
     // Seit UNICORN-440 (HPM-2 A9 Punkt 3, A11): schatzweg.de zeigt allen die Startseite, auch in der Saison. Wer etwas begonnen hat,
     // sieht oben die Zeile „Weiter“; ihr Ziel ist die Stelle (start). Abgemeldet ohne Stand: keine Zeile.
     // Seit UNICORN-430: mit Party steht Bommi als Kachel unter „Wer feiert als Nächstes?“ (Ziel Landingpage oder App), begonnen als kleine Karte
     // unter „Auch angefangen“, deren Knopf zur nächsten Geschichte oder zu „Vorbereiten“ führt.
     // Seit 25.12.2026 („nurBegonnen“ im Katalog): Bommi steht in der Übersicht nur, wenn er begonnen ist (Ziel null = keine Kachel).
-    const faelle = [['abgemeldet', {}, null, null], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, null], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(\.html)?(\?|#|$)/, /^wichtel(-kind)?\.html([?#]|$)/]];   // Cloudflare kürzt .html weg (UNICORN-206)
+    const faelle = [['abgemeldet', {}, null, null], ['Einhorn-Party', { 'sj.party.einhorn': P }, /\/app\/party(\.html)?\?thema=einhorn/, null], ['Wichtel begonnen', { 'sj.wichtel': W }, /\/app\/wichtel(-kind)?(\.html)?(\?|#|$)/, /^wichtel(-kind)?\.html([?#]|$)/]];   // Cloudflare kürzt .html weg (UNICORN-206)
     let kachel = 0;
     for (const [name, daten, start, ziel] of faelle) {
       const G = await geraet(daten);

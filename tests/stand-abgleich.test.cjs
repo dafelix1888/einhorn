@@ -49,12 +49,10 @@ const ROUTE={format:1,thema:'einhorn',variante:'a',kinder:8,strecke:800,statione
     'Wichtel läuft: / und /app/ mit gleicher Stand-Zeile und gleichem Ziel ('+(s&&s.text)+' → '+(s&&s.ziel)+' | '+(u.karte&&u.karte.text)+' → '+(u.karte&&u.karte.ziel)+')');
   ok(s && s.sw<=390 && u.sw<=390, 'Wichtel läuft: 390 px, nichts ragt heraus');
 
-  // 2. Wichtel 6 von 8, Finale vor 3 Tagen: Abschluss offen, auf beiden gleich
+  // 2. Wichtel 6 von 8, Finale vor 3 Tagen: sofort geschafft, auf beiden gleich (UNICORN-495)
   d={'sj.wichtel':wahl([-24,-20,-16,-13,-10,-7,-5,-3]), 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
   s=await start(d); u=await uebersicht(d, 'wichtel');
-  ok(u.karte && s && s.text===u.karte.text && s.ziel===u.karte.ziel && s.text==='Schritt 7 von 7 · Abschluss' && /wichtel\.html#vorbereiten$/.test(s.ziel),
-    'Wichtel 6 von 8, Finale vor 3 Tagen: „Abschluss offen“ auf / und /app/ gleich ('+(s&&s.text)+' → '+(s&&s.ziel)+' | '+(u.karte&&u.karte.text)+')');
-  ok(u.karte && !/als Nächstes Geschichte/.test(u.karte.text), 'Wichtel 6 von 8, Finale vorbei: keine Geschichte mehr „als Nächstes“');
+  ok(!s && !u.karte && u.geschafft.length===1 && /6 von 8 Bommeln an der Kette/.test(u.geschafft[0]), 'Wichtel 6 von 8, Finale vor 3 Tagen: / ohne Zeile „Weiter“, /app/ unter „Geschafft“ ('+u.geschafft.join(' | ')+')');
 
   // 3. Wichtel 6 von 8, Finale vor 12 Tagen: geschafft, nur unter „Geschafft“ mit der echten Zahl
   d={'sj.wichtel':wahl([-40,-36,-32,-28,-24,-20,-16,-12]), 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
@@ -62,12 +60,10 @@ const ROUTE={format:1,thema:'einhorn',variante:'a',kinder:8,strecke:800,statione
   ok(!s, 'Wichtel 6 von 8, Finale vor 12 Tagen: / zeigt keinen Wichtel-Block');
   ok(!u.karte && u.geschafft.length===1 && /6 von 8 Bommeln an der Kette/.test(u.geschafft[0]), 'Wichtel 6 von 8, Finale vor 12 Tagen: keine Karte unter „Weitermachen“, „6 von 8 Bommeln an der Kette“ unter „Geschafft“ ('+u.geschafft.join(' | ')+')');
 
-  // 4. Wichtel alle gesehen, Finale gestern: Abschluss offen; mit Feedback geschafft, „Alle 8 Bommel an der Kette“
+  // 4. Wichtel alle gesehen, Finale gestern: geschafft ohne Feedback, „Alle 8 Bommel an der Kette“ (UNICORN-495)
   d={'sj.wichtel':wahl([-24,-20,-16,-13,-10,-7,-4,-1]), 'sj.wichtel.gespielt':[1,2,3,4,5,6,7,8]};
-  s=await start(d); u=await uebersicht(d, 'wichtel');
-  ok(u.karte && s && s.text===u.karte.text && s.ziel===u.karte.ziel && s.text==='Schritt 7 von 7 · Abschluss', 'Wichtel alle gesehen: / und /app/ gleich ('+(s&&s.text)+')');
-  d['sj.wichtel.feedback']=1; u=await uebersicht(d, 'wichtel');
-  ok(!(await start(d)) && !u.karte && u.geschafft.length===1 && /Alle 8 Bommel an der Kette/.test(u.geschafft[0]), 'Wichtel alle gesehen, mit Feedback: geschafft, „Alle 8 Bommel an der Kette“');
+  u=await uebersicht(d, 'wichtel');
+  ok(!(await start(d)) && !u.karte && u.geschafft.length===1 && /Alle 8 Bommel an der Kette/.test(u.geschafft[0]), 'Wichtel alle gesehen: geschafft, „Alle 8 Bommel an der Kette“');
 
   // 5. Party heute mit Route: überall „Heute ist Partytag“, „Weiter“ überall zum selben Ziel
   d={'sj.party.einhorn':party(tagIso(0)), 'sj.plan.einhorn':ROUTE};

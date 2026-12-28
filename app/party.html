@@ -272,7 +272,7 @@
 .ersatz-hinweis{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-bg,rgba(245,158,11,.12));font-size:.92rem}
 </style></head><body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
-<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main class="seite" id="seite"><div class="zustand-laedt" role="status" aria-label="Lädt …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i><i class="z-karte"></i></div></main>
 <div class="toast" id="toast" hidden></div>
 <script src="planer-kern.js"></script>
@@ -661,9 +661,11 @@
     var st=Party.stand(p, tour, Party.plan(thema)), vorbei=st.ende, heuteK=st.heute;
     if(vorbei){ n=null; cd=''; l.forEach(function(a){ a.fertig=true; }); fertig=l.length; rest=0; }   // nach dem Ende alle Schritte mit Haken (G2)
     var loeschAm=dat && window.Konto && Konto.angemeldet && Konto.angemeldet() ? new Date(dat.getTime()+30*864e5).toLocaleDateString('de-DE',{day:'numeric', month:'long'}) : '';
+    // Schließen (UNICORN-495): von selbst mit dem Danke, sonst mit „Ohne Danke abschließen“, spätestens nach 7 Tagen. Die Karte bleibt, das Danke geht auch später noch.
+    var zu=st.stufe==='geschafft' ? ZU_SATZ : '<button type="button" class="textknopf klein" id="ohne-danke" style="min-height:44px">Ohne Danke abschließen</button>';
     if(vorbei) h+='<section class="jetzt-karte" id="nach-der-party" aria-label="Nach der Party" style="margin-bottom:14px"><div class="marke">Nach der Party</div><h2>Danke an die Gäste</h2>'+
       '<p>Schickt den Gast-Eltern ein Danke mit '+genitiv(FIG())+' Urkunde für jedes Kind.'+(Party.material(p, tour)==='papier' ? '' : ' Das Gruppenfoto teilt ihr direkt aus dem Spiel („Gruppenfoto mit Rahmen“).')+'</p>'+
-      '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+(window.Bescheid?Bescheid.karte('nach-party'):'')+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>'+weitersagenKarte();
+      '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+zu+wertFrage(p)+(window.Bescheid?Bescheid.karte('nach-party'):'')+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>'+weitersagenKarte();
     // Partytag (UNICORN-446): ganz oben die Tour starten, daneben prüfen. Was noch offen ist, steht dabei und in der Liste darunter.
     if(heuteK){
       h+='<section class="jetzt-karte heute-karte" id="heute" aria-label="Heute"><div class="marke">Heute</div><h2>Heute ist Partytag</h2>'+
@@ -1050,6 +1052,9 @@
   function schritt_(id){ return Party.aufgaben(party, tour, Party.plan(thema)).filter(function(a){ return a.id===id; })[0]; }
   function bereit(f){ if(window.Konto) Konto.bereit(thema, f); else f(); }      // mit Server: erst geschützt speichern, dann teilen
   // Danke verschickt (UNICORN-353, G3): in der Party gemerkt, dann hat „Abschluss“ seinen Haken und die Party steht unter „Geschafft“.
+  // Abgeschlossen (UNICORN-495): Satz statt Knopf, ohne die Seite neu zu zeichnen
+  var ZU_SATZ='<p class="leise klein" id="party-zu" role="status" tabindex="-1" style="margin:10px 0 0">Abgeschlossen. Eure Party steht jetzt unter „Geschafft“.</p>';
+  function zuZeigen(fokus){ var b=$('ohne-danke'); if(!b) return; b.outerHTML=ZU_SATZ; if(fokus) $('party-zu').focus(); }
   function dankeLink(){ party.erledigt=party.erledigt||{}; if(!party.erledigt.danke){ party.erledigt.danke=true; party=Party.speichern(party); } bereit(function(){ teilen(Party.dankeLink(party, Party.plan(thema)), 'Danke fürs Mitfeiern', 'Danke-Link kopiert. In die Eltern-Gruppe schicken.'); }); }
   function rueckmeldungZeigen(){                     // Rückmeldungen der Gast-Eltern (nur mit Server)
     if(!window.Konto || !$('rueckmeldung')) return;
@@ -1085,6 +1090,7 @@
         if(!party) mk('party_teil_fertig', {teil:2, name:'fertig'});
         if(entwurf.ort==='draussen') entwurf.warDraussen=true;
         var neuAngelegt=!party;
+        if(Party.tageBis(entwurf)>0){ delete entwurf.tourEnde; delete entwurf.abgeschlossen; }   // verschoben: Die Party ist wieder offen (UNICORN-495)
         party=Party.speichern(entwurf); entwurf=null; vergissEntwurf();
         if(aendernImVerlauf){ aendernImVerlauf=false; nachRueck=true; history.back(); }   // „Party ändern“ aus dem Verlauf nehmen
         uebersicht(); window.scrollTo(0,0); toast(neuAngelegt?'Euer Plan steht.':'Gespeichert.'); return;
@@ -1161,7 +1167,8 @@
       el.href=URL.createObjectURL(blob); el.download=thema+'-party.ics'; document.body.appendChild(el); el.click(); el.remove(); toast('Kalenderdatei erstellt. Öffnen, dann landen alle Termine im Kalender.'); return;
     }
     if(t.closest('#teilen')){ bereit(function(){ teilen(linkFuersTablet(), partyTitel(party), 'Link kopiert. Auf dem Tablet öffnen.'); }); return; }
-    if(t.closest('#danke-link')){ dankeLink(); return; }
+    if(t.closest('#danke-link')){ dankeLink(); zuZeigen(); return; }
+    if(t.closest('#ohne-danke')){ party.abgeschlossen=new Date().toISOString(); party=Party.speichern(party); zuZeigen(true); return; }
     if(t.closest('#ansehen')){ bereit(function(){ location.href=Party.einladungsLink(party, Party.plan(thema)); }); return; }
     if(t.closest('#vg-link')){ bereit(function(){ teilen(Party.vorausgeherLink(party, Party.plan(thema)), 'Vorausgeher: '+partyTitel(party), 'Link kopiert. An den Vorausgeher schicken.'); }); return; }
     if(t.closest('#gast-link')){ var gh2=$('gh'); if(gh2 && gh2.value.trim().slice(0,200)!==Party.gaesteHinweis(party)){ party.gaesteHinweis=gh2.value.trim().slice(0,200); party=Party.speichern(party); } gastLink(); return; }

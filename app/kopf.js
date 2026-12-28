@@ -1,6 +1,7 @@
 // Kopfzeile für alle Eltern-Seiten (UNICORN-176): links „Schatzweg“, rechts „Alle Abenteuer“ und der Konto-Knopf.
+// „Schatzweg“ mit dem Zeichen führt auf jeder Seite zur Startseite schatzweg.de, angemeldet oder nicht (Felix, 28.12., UNICORN-495): href="../".
 // Die Zeile steht statisch im HTML (Stil: .kopfzeile in basis.css), dieses Skript verdrahtet nur den Konto-Knopf:
-//   angemeldet       Kreis mit dem Anfangsbuchstaben der E-Mail, führt zur Seite „Einstellungen“ (UNICORN-433)
+//   angemeldet       Kreis mit dem Anfangsbuchstaben der E-Mail, öffnet das Fenster „Euer Konto“ (UNICORN-495). Die Seite „Einstellungen“ steht im Menü der Übersicht
 //   nicht angemeldet „Anmelden“, öffnet das Anmelde-Fenster (oder Kopf.anmelden, wenn die Seite das setzt)
 //   ohne Server      Knopf ausgeblendet
 // Läuft ohne Konto, ohne Server und ohne window.Bewegung und wirft nie eine Ausnahme. Einbinden nach konto.js.
@@ -25,7 +26,7 @@
       b.hidden=false;
       if(s){
         var span=document.createElement('span'); span.textContent=String(s.email||'?').charAt(0).toUpperCase();
-        b.classList.add('an'); b.setAttribute('aria-label','Einstellungen'); b.textContent=''; b.appendChild(span);
+        b.classList.add('an'); b.setAttribute('aria-label','Euer Konto'); b.textContent=''; b.appendChild(span);
       } else {
         b.classList.remove('an'); b.removeAttribute('aria-label'); b.textContent='Anmelden';
       }
@@ -36,15 +37,13 @@
     try{
       if(!k.angemeldet() && typeof K.anmelden==='function'){ K.anmelden(); return; }
       if(!k.angemeldet()){
-        var th=thema(), pa=root.Party && root.Party.lesen ? root.Party.lesen(th) : null;
-        if(pa) k.bereit(th);                      // Party auf dem Gerät: gleich mit sichern
-        else k.fenster(th, {titel:'Anmelden', vorteile:false, text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, dann sind eure Partys auch auf diesem Gerät.', wer:'<b>Eure</b> E-Mail-Adresse', fertig:'Angemeldet.'});
+        k.anmelden(thema());   // Party auf dem Gerät: gleich mit sichern
         return;
       }
       k.bereich();
     }catch(e){ try{ if(root.FehlerMelden) root.FehlerMelden('Kopfzeile: '+(e && e.message), 'kopf.js'); }catch(x){} }
   }
-  // Heimkehren (UNICORN-187): „Schatzweg“ und „Alle Abenteuer“ springen zurück zur Übersicht, aus der man gekommen ist
+  // Heimkehren (UNICORN-187): „Alle Abenteuer“ springt zurück zur Übersicht, aus der man gekommen ist
   // (gleiche Stelle, Bild der Kachel wandert zurück), statt sie neu zu laden. Nur mit Navigation API und nur, wenn die
   // Übersicht (ohne #/abenteuer/…) vorher in diesem Tab offen war; sonst normaler Link.
   function istUebersicht(u){ try{ var x=new URL(u, location.href); return x.origin===location.origin && /\/app\/(index\.html)?$/.test(x.pathname) && /^(#\/?)?$/.test(x.hash); }catch(e){ return false; } }
@@ -58,7 +57,7 @@
   }
   function heim(ev){
     if(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    var a=ev.target && ev.target.closest && ev.target.closest('.kopfzeile a.kopf-marke, .kopfzeile a.kopf-link');
+    var a=ev.target && ev.target.closest && ev.target.closest('.kopfzeile a.kopf-link');
     if(!a || /\/app\/(index\.html)?$/.test(location.pathname) || !istUebersicht(a.href)) return;   // in der Übersicht selbst: normaler Link
     var e=frueher(); if(!e) return;
     ev.preventDefault();

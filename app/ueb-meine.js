@@ -1,5 +1,5 @@
 // Übersicht, Baustein „meine“: Seite „Meine Abenteuer“ (#/meine, UNICORN-429).
-// Vier Abschnitte in dieser Reihenfolge: „Läuft“ (Party oder Wichtel, mit Fortschritt und einem Hauptknopf), „Entwürfe“
+// Vier Abschnitte in dieser Reihenfolge: „Läuft“ (Party, Schnellstart oder Wichtel, mit Fortschritt und einem Hauptknopf), „Entwürfe“
 // (Route ohne Party, kleine Karte mit Papierkorb, UNICORN-441), „Gemerkt“, „Geschafft“. Leere Abschnitte fehlen, gibt es gar nichts: ein Satz.
 // Jedes Abenteuer steht hier genau einmal. Stand, Zählung und „Weiter“ kommen aus Party.stand und WichtelKern.stand (G1):
 // „Läuft“ nimmt dieselben Karten wie „Weitermachen“ (wmSchatzsuche, wmWichtel aus ueb-karte.js).
@@ -26,8 +26,8 @@
   function abschnitt(titel, inhalt){ return inhalt ? '<section aria-label="'+titel+'"><h2>'+titel+'</h2>'+inhalt+'</section>' : ''; }
   // Was in welchen Abschnitt gehört. Ein Abenteuer kommt genau einmal vor: Läuft vor Entwurf vor Geschafft vor Gemerkt.
   function gruppen(){
-    var laeuft=U.begonnen().filter(function(t){ return t.id==='wichtel' || !!party(t.id); }), schon=laeuft.slice();
-    var entwuerfe=U.THEMEN.filter(function(t){ return verfuegbar(t) && hatTour(t) && plan(t.id) && !party(t.id) && schon.indexOf(t)<0; }); schon=schon.concat(entwuerfe);
+    var laeuft=U.begonnen().filter(function(t){ return t.id==='wichtel' || !!party(t.id) || (plan(t.id)||{}).weg==='schnell'; }), schon=laeuft.slice();
+    var entwuerfe=U.THEMEN.filter(function(t){ return verfuegbar(t) && hatTour(t) && U.planOffen(t.id) && !party(t.id) && schon.indexOf(t)<0; }); schon=schon.concat(entwuerfe);
     var fertig=U.THEMEN.filter(function(t){ return verfuegbar(t) && geschafft(t) && schon.indexOf(t)<0; }); schon=schon.concat(fertig);
     var ml=merkliste(), gemerkt=U.THEMEN.filter(function(t){ return ml.indexOf(t.id)>=0 && schon.indexOf(t)<0; });
     return {laeuft:laeuft, entwuerfe:entwuerfe, gemerkt:gemerkt, geschafft:fertig};
@@ -40,8 +40,8 @@
       zeile(t, (plan(t.id).strecke ? 'Route '+km(plan(t.id).strecke) : 'Drinnen')+', noch keine Party', Party.nachRoute(t.id).text, Party.nachRoute(t.id).ziel, 'planer.html?thema='+t.id); }).join(''));
     h+=abschnitt('Gemerkt', g.gemerkt.map(function(t){
       return zeile(t, t.alter+(verfuegbar(t) ? (t.preis ? ' · '+t.preis : '') : ' · bald verfügbar'), '', '', '#/abenteuer/'+t.id); }).join(''));
-    h+=abschnitt('Geschafft', g.geschafft.map(function(t){ var pa=party(t.id), z=t.ziel || 'party.html?thema='+t.id;
-      return zeile(t, (pa ? partyName(pa)+' · ' : '')+'gefeiert', 'Ansehen', z, z); }).join(''));
+    h+=abschnitt('Geschafft', g.geschafft.map(function(t){ var pa=t.id==='wichtel' ? null : party(t.id), st=U.standVon(t);   // Zeile, Knopf und Ziel aus dem Stand (G1): Schnellstart „Ausdrucken“, sonst „Ansehen“ (UNICORN-495)
+      return zeile(t, pa ? partyName(pa)+' · gefeiert' : st.text, pa ? 'Ansehen' : st.weiter.text, st.weiter.ziel, st.weiter.ziel); }).join(''));
     if(!h) h='<p class="m-nichts">Noch nichts angefangen. Eure Partys stehen hier, sobald ihr eine plant.</p><a class="pille voll" href="#/alle">Abenteuer aussuchen</a>';
     $('haupt').innerHTML='<div class="seite-m ma"><h1>Meine Abenteuer</h1>'+h+'</div>';
     if(U.fahrplanStellen) U.fahrplanStellen();

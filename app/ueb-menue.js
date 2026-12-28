@@ -83,7 +83,6 @@ window.UebMenue={
   function bibZeichnen(){
     var s=seite();
     [].forEach.call(document.querySelectorAll('.menue [data-m]'), function(a){ if(a.getAttribute('data-m')===s) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-    var m=document.querySelector('.kopfzeile .kopf-marke'); if(m){ if(s==='start') m.setAttribute('aria-current','page'); else m.removeAttribute('aria-current'); }
   }
   // ---------- Seite „Alle Abenteuer“ (#/alle): alle Kacheln, Filter, am Handy die Suche oben ----------
   function alleKacheln(){

@@ -139,8 +139,8 @@ a{color:inherit}
 /* Weniger Bewegung (UNICORN-174): nur Überblenden, nichts rückt */
 @media (prefers-reduced-motion:reduce){ .spielknopf,.kachel:hover .spielknopf,.kachel:focus-visible .spielknopf{transform:none} .figur:hover .kreis{transform:none} .mk-sterne button:active{transform:none} }
 </style><script src="ueb-kachel.js"></script><script src="ueb-karte.js"></script><script src="ueb-spalte.js"></script><script src="ueb-menue.js"></script><script src="ueb-start.js"></script><script src="ueb-meine.js"></script></head><body>
-<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js. Hier zeigt alles auf die Übersicht selbst. -->
-<header class="kopfzeile"><a class="kopf-marke" href="#/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><label class="suche kopf-suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" data-suche type="search" placeholder="Welches Abenteuer sucht ihr?" aria-label="Abenteuer suchen"></label><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="#/alle">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js. „Alle Abenteuer“ zeigt hier auf die Übersicht selbst, „Schatzweg“ auf die Startseite (UNICORN-495). -->
+<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><label class="suche kopf-suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="suche" data-suche type="search" placeholder="Welches Abenteuer sucht ihr?" aria-label="Abenteuer suchen"></label><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="#/alle">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <div class="raster ohne-jetzt">
   <!-- Menü (UNICORN-429): links, am Handy als Leiste unten. Inhalt, Stil und aktiver Punkt: app/ueb-menue.js (UNICORN-445) -->
   <nav class="flaeche menue" aria-label="Menü" data-menue></nav><script>UebMenue.fuellen()</script>
@@ -188,24 +188,28 @@ a{color:inherit}
   // Eine Quelle je Abenteuer (UNICORN-353, HPM-2 G1): Party.stand und WichtelKern.stand. Geschafft steht nur unter „Geschafft“.
   function standVon(t){
     if(!t) return null;
-    if(t.id==='wichtel'){ var W=window.WichtelKern; if(!W || !W.stand) return null; try{ return W.stand(lies('sj.wichtel'), lies('sj.wichtel.gespielt'), heuteIso(), !!lies('sj.wichtel.feedback')); }catch(e){ return null; } }
+    if(t.id==='wichtel'){ var W=window.WichtelKern; if(!W || !W.stand) return null; try{ return W.stand(lies('sj.wichtel'), lies('sj.wichtel.gespielt'), heuteIso()); }catch(e){ return null; } }
     var pa=hatTour(t) && party(t.id);
     if(pa && TOUR[t.id]){ try{ return Party.stand(pa, TOUR[t.id], plan(t.id)); }catch(e){ return null; } }
-    return null;
+    // Schnellstart, zu Ende gespielt (UNICORN-495): geschafft. Läuft er noch, zeigt ihn die Route (planOffen, Party.nachRoute).
+    var sn=!pa && hatTour(t) && window.Stand && Stand.schnell ? Stand.schnell(plan(t.id)) : null;
+    return sn && sn.ende ? sn : null;
   }
+  // Route, mit der es noch weitergeht: ohne den schon gespielten Schnellstart
+  function planOffen(id){ var p=plan(id), sn=p && window.Stand && Stand.schnell ? Stand.schnell(p) : null; return sn && sn.ende ? null : p; }
   function geschafft(t){ var s=standVon(t); return !!(s && s.stufe==='geschafft'); }
   function stand(t){
     var s=standVon(t);
     if(s) return s.stufe==='geschafft' ? '' : s.text;   // zählt wie der Fahrplan darunter (UNICORN-290)
     if(!hatTour(t)) return '';
-    return !party(t.id) && plan(t.id) ? 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel : '';
+    return !party(t.id) && planOffen(t.id) ? 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel : '';
   }
   // Stand „Ohne Internet“ klein unter dem Stand (UNICORN-181): nur wenn die letzte Prüfung auf diesem Gerät fertig war.
   function onStand(t){ var O=window.OhneNetz; return O && O.bereit && O.bereit(t.id) ? '<span class="on-stand">'+esc(O.KACHEL)+'</span>' : ''; }
   function party(id){ return Party.lesen(id); }
   // Eine Reihenfolge wie auf der Landingpage (UNICORN-25, UNICORN-478): erst Route, dann die Karten ansehen, dann Party.
   // Ohne Party ist der Schnellstart der Hauptweg, die ganze Party steht als zweiter Weg daneben (UNICORN-492).
-  function ziel(id){ return party(id) ? 'party.html?thema='+id : plan(id) ? Party.nachRoute(id).ziel : 'planer.html?thema='+id+(schnellDa(thema(id)) ? '&ziel=karten' : ''); }
+  function ziel(id){ return party(id) ? 'party.html?thema='+id : planOffen(id) ? Party.nachRoute(id).ziel : 'planer.html?thema='+id+(schnellDa(thema(id)) ? '&ziel=karten' : ''); }
   function partyWeg(id){ return plan(id) ? 'party.html?thema='+id : 'planer.html?thema='+id; }
   // Schnellstart (UNICORN-478): Route planen, ausdrucken, Tour starten. Ohne Tablet und ohne Party, für jede Schatzsuche mit Blättern zum Ausdrucken.
   function schnellDa(t){ return !!(t && t.papier && t.druckkarte && verfuegbar(t) && !party(t.id)); }
@@ -215,7 +219,7 @@ a{color:inherit}
     var hat=/^papier/.test(schnellZiel(t.id));
     return '<section class="schnell-box" data-schnell="'+t.id+'"><div class="sb-bild"><img src="../'+t.id+'/muster-wegkarten.webp" alt="Muster: Wegkarten von Station zu Station" loading="lazy" onerror="this.parentNode.remove()"></div><div class="sb-text"><p class="sb-marke">Schnellstart</p><h2>Ausdrucken und losgehen</h2>'+
       '<ol><li'+(hat ? ' class="fertig"' : '')+'><b>Route planen</b> Adresse eintippen, fertig.</li><li><b>Ausdrucken</b> '+esc(t.druckkarte)+', Wegkarten und alles zum Vorlesen.</li><li><b>Tour starten</b> Ihr lest vor, die Kinder folgen den Karten.</li></ol>'+
-      '<p class="sb-ohne">Ohne Tablet, ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? 'Weiter: ausdrucken' : 'Schnellstart')+'</a></div></section>';
+      '<p class="sb-ohne">Ohne Tablet, ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (planOffen(t.id) ? 'Weiter: ausdrucken' : 'Noch einmal ausdrucken') : 'Schnellstart')+'</a></div></section>';
   }
   function genitiv(n){ return Party.genitiv(n); }
   function partyName(pa){ return Party.partyTitel(pa, TOUR[pa.thema]); }   // „Maxis Piraten-Party“, wie auf der Party-Seite (UNICORN-380)
@@ -289,7 +293,7 @@ a{color:inherit}
       '<div class="wer">'+esc(t.held)+' <span>· '+esc(t.alter)+' · '+t.stationen+' Stationen · ca. '+t.minuten+' min</span></div></div></div>'+
       '<div class="aktion">'+
         // UNICORN-417: Hauptknopf gefüllt, daneben „▶ Trailer ansehen“ (ohne Trailer „▶ Hörprobe“); „Merken“ leiser
-        (verfuegbar(t)?'<a class="pille voll" href="'+ziel(id)+'">'+(party(id)?'Zur Party':p?'Weiter: '+Party.nachRoute(id).text:'Route planen')+'</a>'+(party(id)?'<a class="pille" href="spiel.html?thema='+id+'">Spiel öffnen</a>':''):'<button class="pille" disabled>Kommt bald</button>')+
+        (verfuegbar(t)?'<a class="pille voll" href="'+ziel(id)+'">'+(party(id)?'Zur Party':planOffen(id)?'Weiter: '+Party.nachRoute(id).text:'Route planen')+'</a>'+(party(id)?'<a class="pille" href="spiel.html?thema='+id+'">Spiel öffnen</a>':''):'<button class="pille" disabled>Kommt bald</button>')+
         (schnellDa(t)?'<a class="pille" data-ganze-party href="'+partyWeg(id)+'">Ganze Party planen</a>':'')+   // zweiter Weg (UNICORN-492)
         (t.trailer||t.hoerprobe?'<button type="button" class="pille abspielen" id="probe" aria-label="'+probeName(t)+'" title="'+esc((t.trailer?'Trailer: ':'Hörprobe: ')+t.held+' stellt sich vor · '+(t.trailer?(t.trailerSek||40):(t.hoerprobeSek||21))+' Sek.')+'">'+PLAY+'<span>'+(t.trailer?'Trailer ansehen':'Hörprobe')+'</span></button>':'')+
         (verfuegbar(t)&&tour&&!party(id)&&!p?'<a class="pille" href="spiel.html?thema='+id+'&amp;test=1" id="station-testen">Station 1 testen</a>':'')+   // ohne Adresse ausprobieren (UNICORN-447)
@@ -422,14 +426,14 @@ a{color:inherit}
     suche=el.value.trim().toLowerCase(); [].forEach.call(document.querySelectorAll('[data-suche]'), function(x){ if(x!==el) x.value=el.value; });
     if(menueSeite()!=='alle') location.hash='#/alle'; else alleKacheln(); });
   window.addEventListener('hashchange', function(){ $('ton').pause(); Trailer.zu(true); zeigen(); });
-  // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). Anmelden öffnet hier mit dem Thema der eigenen Party, angemeldet geht es zu „Einstellungen“ (UNICORN-433).
+  // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). Anmelden öffnet hier mit dem Thema der eigenen Party, angemeldet das Fenster „Euer Konto“ (UNICORN-495).
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
   if(window.Kopf) Kopf.thema=meinThema;
   // „Anmelden“ auf der Startseite (UNICORN-446): führt mit #anmelden hierher, das Fenster ist gleich offen
   function gleichAnmelden(){
-    if(location.hash!=='#anmelden') return;
+    if(!/^#(anmelden|konto)$/.test(location.hash)) return;   // #konto (UNICORN-495): der Kreis auf Startseite und Landingpages
     try{ history.replaceState(history.state, '', location.pathname+location.search); }catch(e){}
-    var b=document.querySelector('.kopfzeile .kopf-konto'); if(b && window.Konto && Konto.aktiv() && !Konto.angemeldet()) b.click();
+    var b=document.querySelector('.kopfzeile .kopf-konto'); if(b && window.Konto && Konto.aktiv()) b.click();
   }
   // „geholt“ (UNICORN-458): Eine Party kam aus dem Konto aufs Gerät. Dann zeigt auch die Seite eines Abenteuers „Weiter“ statt „Party planen“,
   // außer dort läuft gerade ein Trailer oder eine Hörprobe.
@@ -475,7 +479,7 @@ a{color:inherit}
   // Bausteine der Übersicht (UNICORN-428): app/ueb-*.js. Sie bekommen die Helfer und den Zustand über U.
   var passt, kachel, schritte, fahrplan, mitFahrplan, produktHtml, fahrplanStellen, begonnen, wichtelBild, wmWichtel, wmSchatzsuche, weitermachenHtml, miniBogen, schrittAnker, gaesteStand, HAKEN, BOGENFARBEN, vorbereitung, jetztHtml, bibZeichnen, neuZeile, nochMehrHtml, inSaison, saisonHtml, saisonKarte, startZeigen, geraetHinweis, handyHtml, baldUndFiguren, geschafftHtml, meinungKarte, STERN, menueSeite, alleZeigen, alleKacheln, meineZeigen;
   (function(){
-    var U={}, h={'$':$, schnellDa:schnellDa, schnellZiel:schnellZiel, partyWeg:partyWeg, FIG_FARBEN:FIG_FARBEN, MERK:MERK, PAUSE:PAUSE, PLAY:PLAY, boxHtml:boxHtml, countdown:countdown, dauerMin:dauerMin, detailZeigen:detailZeigen, esc:esc, figBild:figBild, figur:figur, figurReihe:figurReihe, figurZeigen:figurZeigen, figuren:figuren, gaesteHolen:gaesteHolen, genitiv:genitiv, geschafft:geschafft, hatTour:hatTour, heuteIso:heuteIso, hoeren:hoeren, j:j, katalogLaden:katalogLaden, km:km, leerHtml:leerHtml, lies:lies, materialAbschnitt:materialAbschnitt, meinThema:meinThema, merkliste:merkliste, onStand:onStand, ortText:ortText, party:party, partyName:partyName, plan:plan, preisKlasse:preisKlasse, probeKnoepfe:probeKnoepfe, probeName:probeName, sichtbar:sichtbar, slug:slug, stand:stand, standVon:standVon, stelleZurueck:stelleZurueck, tabletWird:tabletWird, thema:thema, verfuegbar:verfuegbar, weiterGetippt:weiterGetippt, zeigen:zeigen, ziel:ziel, zielLink:zielLink};
+    var U={}, h={'$':$, schnellDa:schnellDa, schnellZiel:schnellZiel, partyWeg:partyWeg, planOffen:planOffen, FIG_FARBEN:FIG_FARBEN, MERK:MERK, PAUSE:PAUSE, PLAY:PLAY, boxHtml:boxHtml, countdown:countdown, dauerMin:dauerMin, detailZeigen:detailZeigen, esc:esc, figBild:figBild, figur:figur, figurReihe:figurReihe, figurZeigen:figurZeigen, figuren:figuren, gaesteHolen:gaesteHolen, genitiv:genitiv, geschafft:geschafft, hatTour:hatTour, heuteIso:heuteIso, hoeren:hoeren, j:j, katalogLaden:katalogLaden, km:km, leerHtml:leerHtml, lies:lies, materialAbschnitt:materialAbschnitt, meinThema:meinThema, merkliste:merkliste, onStand:onStand, ortText:ortText, party:party, partyName:partyName, plan:plan, preisKlasse:preisKlasse, probeKnoepfe:probeKnoepfe, probeName:probeName, sichtbar:sichtbar, slug:slug, stand:stand, standVon:standVon, stelleZurueck:stelleZurueck, tabletWird:tabletWird, thema:thema, verfuegbar:verfuegbar, weiterGetippt:weiterGetippt, zeigen:zeigen, ziel:ziel, zielLink:zielLink};
     for(var k in h) U[k]=h[k];
     Object.defineProperty(U,'THEMEN',{get:function(){ return THEMEN; }}); Object.defineProperty(U,'TOUR',{get:function(){ return TOUR; }}); Object.defineProperty(U,'SAISON',{get:function(){ return SAISON; }}); Object.defineProperty(U,'suche',{get:function(){ return suche; }}); Object.defineProperty(U,'filter',{get:function(){ return filter; }});
     (window.UebTeile||[]).forEach(function(f){ var r=f(U); for(var n in r) U[n]=r[n]; });

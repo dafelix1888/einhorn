@@ -202,7 +202,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><span class="nav-lang"><a class="kopf-link" href="#abenteuer">Abenteuer</a><a class="kopf-link" href="#schnellstart">Schnellstart</a><a class="kopf-link" href="#party">Ganze Party</a><a class="kopf-link" href="#kosten">Kosten</a></span><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/#anmelden">Anmelden</a></nav></header>
 <script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App. Liest nur sj.konto aus dem Gerät, lädt kein Konto. */
 !function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
-  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Abenteuer'); }
+  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.href='/app/#konto'; kk.setAttribute('aria-label','Euer Konto'); }
 }catch(e){} }();</script>
 
 <div class="rand weiter-zeile" data-weiter hidden><section class="weiter" aria-label="Weitermachen"><p><b></b><span></span></p><a class="pille" href="/app/" data-ziel="weiter">Weiter</a></section></div>

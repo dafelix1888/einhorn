@@ -31,10 +31,10 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
     ok(r.breit<=390, th+': nichts ragt bei 390 px heraus ('+r.breit+')');
     ok(!r.leiste0 && r.stellen.every(Boolean) && !r.leisteEnde && r.impressumFrei, th+': beim Lesen ist an drei Stellen ein Knopf zum Planer im Bild, am Anfang und am Ende keine Leiste');
     ok(!fe.length, th+': keine Skriptfehler '+fe.join(' | '));
-    // angemeldet: Konto-Kreis führt zu den Einstellungen
+    // angemeldet: Konto-Kreis öffnet „Euer Konto“ auf der Übersicht (UNICORN-495)
     await p.evaluate(()=>localStorage.setItem('sj.konto', JSON.stringify({refresh_token:'x', email:'test@example.com'}))); await p.reload({waitUntil:'load'});
     const k=await p.evaluate(()=>{ const a=document.getElementById('kopf-konto'); return {href:a.getAttribute('href'), an:a.classList.contains('an'), t:a.textContent}; });
-    ok(k.an && k.href==='/app/einstellungen.html' && k.t==='T', th+': angemeldet führt der Konto-Kreis zu den Einstellungen ('+k.href+')');
+    ok(k.an && k.href==='/app/#konto' && k.t==='T', th+': angemeldet öffnet der Konto-Kreis „Euer Konto“ ('+k.href+')');
     await c.close();
   }));
   await b.close(); console.log(fehler ? fehler+' Fehler' : 'Alles grün'); process.exit(fehler?1:0);

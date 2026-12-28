@@ -198,7 +198,7 @@
   function dran(zeilen, heute){ return K().dran(zeilen, heute); }
   function naechste(zeilen, heute, gespielt){ return K().naechste(zeilen, heute, gespielt); }
   function fortschritt(zeilen, gespielt){ return K().fortschritt(zeilen, gespielt); }
-  function stand(wahl, gespielt, heute, feedback){ return K().wichtelStand(wahl, gespielt, heute, feedback); }
+  function stand(wahl, gespielt, heute){ return K().wichtelStand(wahl, gespielt, heute); }
 
   function euro(x){ return x.toFixed(2).replace('.',',').replace(',00','')+' €'; }
   function etwa(x){ return 'etwa '+Math.max(1, Math.round(x))+' €'; }   // glatter Betrag für Summen, wie auf der Landingpage (UNICORN-217)

@@ -18,7 +18,7 @@ ok(seiten.length===12, seiten.length+' Ideen-Seiten (UNICORN-409)');
       const k=document.querySelector('header.kopfzeile'); if(!k) return null;
       const a=[...k.querySelectorAll('a')];
       return { hoch:Math.round(k.getBoundingClientRect().height), oben:Math.round(k.getBoundingClientRect().top),
-        marke:a.some(x=>/Schatzweg/.test(x.textContent) && x.getAttribute('href')==='/app/'),
+        marke:a.some(x=>/Schatzweg/.test(x.textContent) && x.getAttribute('href')==='/'),
         alle:a.some(x=>/Alle Abenteuer/.test(x.textContent) && x.getAttribute('href')==='/app/'),
         klein:a.filter(x=>x.getBoundingClientRect().height<44).length, breit:document.documentElement.scrollWidth,
         // MAR-104 (UNICORN-237): eine Schrift, kein zweites „Schatzweg“ unter der Kopfzeile, Fußzeile „Schatzweg · Impressum · Datenschutz“ je 44 px
@@ -29,7 +29,7 @@ ok(seiten.length===12, seiten.length+' Ideen-Seiten (UNICORN-409)');
     ok(!!r, s+': Kopfzeile da');
     if(!r){ await p.close(); continue; }
     ok(r.oben===0 && r.hoch===56, s+': Kopfzeile oben, 56 px ('+r.hoch+')');
-    ok(r.marke && r.alle, s+': „Schatzweg“ und „Alle Abenteuer“ führen zu /app/');
+    ok(r.marke && r.alle, s+': „Schatzweg“ führt zur Startseite (UNICORN-495), „Alle Abenteuer“ zu /app/');
     ok(r.klein===0, s+': Links in der Kopfzeile mindestens 44 px hoch');
     ok(r.breit<=320, s+': 320 px ohne seitliches Scrollen ('+r.breit+')');
     ok(new Set(r.schrift).size===1 && /Avenir Next/.test(r.schrift[0]), s+': eine Schrift für Kopfzeile, Text und Knöpfe');

@@ -239,7 +239,7 @@
     plan.stand=new Date().toISOString(); plan.variante=wahl.variante; plan.kinder=wahl.kinder;
     if(tour.druckkarte && draussen()) plan.mitKarte=1; else delete plan.mitKarte;       // danach zuerst die Karten zeigen (UNICORN-478, Party.nachRoute)
     if(SCHNELL && !party) plan.weg='schnell'; else if(!ZIEL) delete plan.weg;           // Schnellstart: später dort weitermachen, nicht bei der Party (UNICORN-492)
-    delete plan.gedruckt;
+    delete plan.gedruckt; delete plan.geschafft;                                     // neue Route: Der Schnellstart beginnt wieder bei „Ausdrucken“ (UNICORN-495)
     if(wahl.material && !party) plan.material=wahl.material;                         // die Party übernimmt die Wahl (UNICORN-276)
     try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){}
     if(window.Konto) Konto.merken(thema);           // angemeldet: Route geschützt mitspeichern

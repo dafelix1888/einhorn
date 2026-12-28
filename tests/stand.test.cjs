@@ -122,22 +122,18 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   const w=wahl([-24,-20,-16,-13,-10,-7,-4,-1]);
   d={'sj.wichtel':w, 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
   p=await uebersicht(HANDY, d); t=await text(p);
-  ok(/Schritt 7 von 7 · Abschluss/.test(t) && !/als Nächstes Geschichte 3/.test(t), 'Wichtel 6 von 8, Finale gestern: „Schritt 7 von 7 · Abschluss“, keine Geschichte mehr „als Nächstes“');
+  g=await geschafftZeilen(p, '.handy');
+  ok(!/Abschluss/.test(t) && !/als Nächstes Geschichte 3/.test(t) && g.some(x=>x.welt==='wichtel' && /6 von 8 Bommeln an der Kette/.test(x.text)), 'Wichtel 6 von 8, Finale gestern: sofort unter „Geschafft“, keine Geschichte mehr „als Nächstes“, kein „Abschluss“ (UNICORN-495)');
   await p.close();
   d={'sj.wichtel':wahl([-40,-36,-32,-28,-24,-20,-16,-12]), 'sj.wichtel.gespielt':[1,2,4,5,6,8]};
   p=await uebersicht(HANDY, d); g=await geschafftZeilen(p, '.handy');
   ok(g.some(x=>x.welt==='wichtel' && /6 von 8 Bommeln an der Kette/.test(x.text)) && !(await liste(p)).some(x=>x.id==='wichtel'), 'Wichtel 6 von 8, Finale vor 12 Tagen: geschafft, „6 von 8 Bommeln an der Kette“, nicht in Weitermachen');
   await p.close();
   ok(!/wichtel/.test(await start(d)), 'Wichtel 6 von 8, Finale vor 12 Tagen: schatzweg.de zeigt keinen Wichtel');
-  // 6. Wichtel alle gesehen: ohne Feedback Abschluss offen, mit Feedback geschafft
+  // 6. Wichtel alle gesehen: geschafft, sofort und ohne Feedback (Felix, 28.12., UNICORN-495)
   d={'sj.wichtel':w, 'sj.wichtel.gespielt':[1,2,3,4,5,6,7,8]};
-  p=await uebersicht(HANDY, d); t=await text(p);
-  ok(/Schritt 7 von 7 · Abschluss/.test(t) && !(await geschafftZeilen(p, '.handy')).length, 'Wichtel 8 von 8, gestern das Finale: „Schritt 7 von 7 · Abschluss“');
-  ok((await liste(p)).some(x=>x.id==='wichtel'), 'Wichtel, Abschluss offen: steht in Weitermachen');
-  await p.close();
-  d['sj.wichtel.feedback']=1;
   p=await uebersicht(HANDY, d); g=await geschafftZeilen(p, '.handy');
-  ok(g.some(x=>x.welt==='wichtel' && /Alle 8 Bommel an der Kette/.test(x.text) && x.h>=44), 'Wichtel mit Feedback: Zeile unter „Geschafft“ mit „Alle 8 Bommel an der Kette“');
+  ok(g.some(x=>x.welt==='wichtel' && /Alle 8 Bommel an der Kette/.test(x.text) && x.h>=44), 'Wichtel 8 von 8: Zeile unter „Geschafft“ mit „Alle 8 Bommel an der Kette“');
   ok(!(await liste(p)).some(x=>x.id==='wichtel') && !(await p.locator('.handy .fahrplan[data-welt="wichtel"]').count()), 'Wichtel geschafft: nicht in Weitermachen, kein Fahrplan');
   await p.close();
   ok(!/wichtel\.html/.test(await start(d)), 'Wichtel geschafft: schatzweg.de öffnet Wichtel nicht');

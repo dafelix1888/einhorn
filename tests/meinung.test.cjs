@@ -57,7 +57,7 @@ const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
   pruefe(/Danke für euer Feedback/.test(await a.locator('.handy .meinung-karte').innerText()) && await a.locator('.handy .mk-sterne button.an').count()===4, 'Karte bedankt sich und zeigt die Sterne');
 
   // Über „Einstellungen“ (UNICORN-433): ohne Sterne geht nichts raus, nur Sterne ohne Text gehen
-  await a.goto(B+'einstellungen.html'); await a.waitForSelector('#einst [data-mb="meinung"]'); await a.click('[data-mb="meinung"]');   // Konto-Knopf in der Kopfzeile (UNICORN-176) await a.waitForSelector('.mg');
+  await a.goto(B+'einstellungen.html'); await a.waitForSelector('#es-meinung'); await a.click('#es-meinung');   // Konto-Knopf in der Kopfzeile (UNICORN-176) await a.waitForSelector('.mg');
   pruefe(await an(a)===0, '„Einstellungen“ öffnet das Feedback ohne Vorauswahl');
   await a.click('[data-mg="senden"]');
   pruefe(/Sterne wählen/.test(await a.locator('.mg .fehler').innerText()) && meinungen.length===1, 'Ohne Sterne wird nichts geschickt');
@@ -91,7 +91,7 @@ const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
   // Elternstimmen (UNICORN-320, LEG-12): Häkchen nur angemeldet und nach dem Partytag, nie vorausgewählt, erst mit Text
   const e=await geraet(); await e.setViewportSize({width:390,height:844}); await e.goto(B+'index.html');
   const auf=async()=>{ if(await e.locator('.kd-fertig').count()) await e.waitForTimeout(1700);   // schließt von selbst
-    await e.goto(B+'einstellungen.html'); await e.waitForSelector('#einst [data-mb="meinung"]'); const vor=gefragt; await e.click('[data-mb="meinung"]'); await e.waitForSelector('.mg');
+    await e.goto(B+'einstellungen.html'); await e.waitForSelector('#es-meinung'); const vor=gefragt; await e.click('#es-meinung'); await e.waitForSelector('.mg');
     if(await e.evaluate(()=>!!localStorage.getItem('sj.konto'))) for(let i=0;i<40 && gefragt===vor;i++) await e.waitForTimeout(50); await e.waitForTimeout(150); await e.click('.mg-sterne [data-stern="5"]'); await e.fill('#mg-text','Das war ein toller Tag.'); };
   const haken=()=>e.locator('#mg-ja:visible').count();
   await auf(); pruefe(await haken()===0 && gefragt===0, 'Ohne Anmeldung: kein Häkchen, keine Anfrage');

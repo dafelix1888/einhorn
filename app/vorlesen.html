@@ -44,9 +44,9 @@
 .vl .pp-wegkarte{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--karte)}
 .vl-leiste{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(18px,calc(50vw - 20rem + 18px)) max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--linie)}
 .vl-leiste .reihe{display:flex;align-items:center;gap:14px;margin:0}.vl-leiste .knopf{flex:1 1 auto}
-.vl-ende{text-align:center;padding-top:24px}.vl-ende img{width:150px;height:auto}
+.vl-weitersagen{margin-top:30px}.vl-ende{text-align:center;padding-top:24px}.vl-ende img{width:150px;height:auto}
 </style></head><body>
-<header class="kopfzeile"><a class="kopf-marke" href="./"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main class="vl" id="vl">
   <div class="oben"><a href="./" id="zurueck">← Zurück</a><a class="heim-link" data-heim href="./" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a></div>
   <div id="vl-weg"></div>
@@ -92,10 +92,27 @@
     var N=(tour.stationen||[]).length;
     return '<ol class="vl-nav" aria-label="Stationen">'+karten.map(function(k, i){ return '<li><button type="button" data-n="'+(i+1)+'" class="'+(i+1<n ? 'war' : '')+'"'+(i+1===n ? ' aria-current="step"' : '')+' aria-label="'+(i<N ? 'Station '+(i+1) : 'Zum Schluss')+'"><span>'+(i<N ? i+1 : '★')+'</span></button></li>'; }).join('')+'</ol><article id="vl-station"></article>';
   }
+  // Letzte Station vorgelesen: Die Tour schließt sich von selbst (Felix, 28.12., UNICORN-495). Eigene Party: wie am Ende auf dem Tablet
+  // (tourEnde), aber erst ab dem Partytag, vorher blättern die Eltern nur durch. Ohne Party: der Schnellstart ist geschafft.
+  // „Noch einmal“ öffnet sie wieder. Liefert 'party', 'schnell' oder ''.
+  function abschliessen(fertig){
+    var pa=Party.lesen(thema), jetzt=new Date().toISOString();
+    if(pa){
+      if(pa.fremd || !(Party.tageBis(pa)<=0)) return '';
+      if(fertig ? !pa.tourEnde : pa.tourEnde){ if(fertig) pa.tourEnde=jetzt; else delete pa.tourEnde; Party.speichern(pa); if(window.Konto && Konto.merken) try{ Konto.merken(thema); }catch(e){} }
+      return 'party';
+    }
+    var pl=Party.plan(thema); if(!pl) return '';
+    if(fertig){ pl.weg='schnell'; pl.geschafft=jetzt; } else delete pl.geschafft;
+    try{ localStorage.setItem('sj.plan.'+thema, JSON.stringify(pl)); }catch(e){}
+    return 'schnell';
+  }
+  var zu='';
   function endeHtml(){
     var f=(tour.figuren||[])[0]||{};
     return '<section class="vl-ende">'+(f.bild ? '<img src="'+esc(f.bild)+'" alt="">' : '')+'<h1>Geschafft!</h1><p class="leise">Jedes Kind bekommt seine Urkunde. Sie liegt bei euren Blättern.</p>'+
-      '<p style="margin:22px 0 0"><a class="textknopf" href="'+ersatz+'">'+(party ? 'Zur Party' : 'Zum Abenteuer')+'</a></p>'+
+      (zu==='schnell' ? '<p class="leise" id="vl-zu">Die Tour liegt jetzt unter „Geschafft“ in <a href="./#/meine">Meine Abenteuer</a>. Ausdrucken geht dort jederzeit wieder.</p>' : '')+
+      '<p style="margin:22px 0 0">'+(zu==='party' ? '<a class="knopf" href="party.html?thema='+t+'#nach-der-party">Weiter: Danke an die Gäste</a>' : '<a class="textknopf" href="'+ersatz+'">'+(party ? 'Zur Party' : 'Zum Abenteuer')+'</a>')+'</p>'+
       '<div class="vl-weitersagen"><p><b>Hat es Spaß gemacht?</b> Schickt es Eltern weiter, die bald feiern.</p><button type="button" class="knopf leer mittel" data-weitersagen="tour-ende" data-ws-thema="'+t+'">Weitersagen</button></div></section>';   // UNICORN-486
   }
   function zeigen(neu){
@@ -111,10 +128,10 @@
   $('vl-weiter').addEventListener('click', function(){
     if(n>karten.length){ location.href='./'; return; }
     if(n===0) melde('papier_tour_gestartet', {ort:innen ? 'drinnen' : 'draussen'});
-    if(n===karten.length) melde('papier_tour_beendet');
+    if(n===karten.length){ melde('papier_tour_beendet'); zu=abschliessen(true); }
     zeigen(n+1);
   });
-  $('vl-vor').addEventListener('click', function(){ zeigen(n>karten.length ? 0 : n-1); });
+  $('vl-vor').addEventListener('click', function(){ if(n>karten.length){ abschliessen(false); zu=''; zeigen(0); } else zeigen(n-1); });
   document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('[data-n]'); if(b) zeigen(+b.getAttribute('data-n')); });
 
   function json(u){ return fetch(u).then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error(u+': '+r.status); return r.json(); }); }

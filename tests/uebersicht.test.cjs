@@ -22,8 +22,7 @@ const wahl={schritt:5,paket:'ganz',nr:[1,2,3,4,5,6,7,8],erster:'2026-12-01',letz
 ok(W.stand(null,[], '2026-12-01')===null, 'Stand neu: keiner');
 ok(W.stand(wahl,[], '2026-11-28').text==='Geplant · Geschichte 1 am Di 1.12.', 'Stand geplant');
 ok(W.stand(wahl,[1,2,3], '2026-12-08').text==='3 von 8 Bommeln · weiter mit Geschichte 4 am Fr 11.12.', 'Stand 3 gespielt');
-ok(W.stand(wahl,[1,2,3,4,5,6,7,8], '2026-12-24').text==='Schritt 7 von 7 · Abschluss', 'Stand fertig, Abschluss offen (UNICORN-353)');
-ok(W.stand(wahl,[1,2,3,4,5,6,7,8], '2026-12-24', true).text==='Alle 8 Bommel an der Kette', 'Stand fertig mit Feedback: geschafft');
+ok(W.stand(wahl,[1,2,3,4,5,6,7,8], '2026-12-24').text==='Alle 8 Bommel an der Kette' && W.stand(wahl,[1,2,3,4,5,6,7,8], '2026-12-24').stufe==='geschafft', 'Stand fertig: sofort geschafft, ohne „Abschluss“ (UNICORN-495)');
 ok(W.stand({schritt:2},[], '2026-12-24').text==='Begonnen · weiter mit der Auswahl', 'Stand begonnen ohne Zeitplan');
 
 const d=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
@@ -114,8 +113,8 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
 
   // Ende der Saison (UNICORN-345, HPM-10): am 26.12. noch Saison-Kachel, ab 27.12. keine mehr, Wichtel steht in der Liste mit Stand
   p=await neu({width:1024,height:768}, {heute:'2026-12-26', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
-  { const sa=await saison(p), k=await kachelText(p), w=await wmWichtel(p, '.desk');
-    ok(!sa && !k && w && /^wichtel/.test(w.kopf) && /Schritt 7 von 7 · Abschluss/.test(w.stand), '26.12., begonnen, Finale am 24.12. vorbei: Karte unter „Weitermachen“ mit „Abschluss“ (UNICORN-454)'); }
+  { const sa=await saison(p), k=await kachelText(p), w=await wmWichtel(p, '.desk'), g=await p.evaluate(()=>(document.querySelector('.desk .geschafft .g-zeile[data-welt="wichtel"]')||{}).textContent||'');
+    ok(!sa && !k && !w && /3 von 8 Bommeln an der Kette/.test(g), '26.12., begonnen, Finale am 24.12. vorbei: unter „Geschafft“, keine Saison-Kachel, nicht unter „Weitermachen“ (UNICORN-495)'); }
   await p.close();
   for(const vp of [{width:1024,height:768},{width:390,height:844}]){
     p=await neu(vp, {heute:'2026-12-27', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
@@ -123,7 +122,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
       const w=[...document.querySelectorAll('a')].filter(a=>a.offsetParent!==null && !a.closest('.kacheln') && /Wichtel Bommi/.test(a.textContent));   // „Alle Abenteuer“ am Rechner ist der ganze Katalog
       return {saison:v, n:w.length, href:w[0]&&w[0].getAttribute('href'), text:w[0]&&w[0].innerText}; });
     ok(r.saison===0, vp.width+' px, 27.12.: keine Saison-Kachel');
-    ok(r.n===1 && /^wichtel/.test(r.href||'') && /Schritt 7 von 7 · Abschluss/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal in der Liste, mit Abschluss-Stand, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
+    ok(r.n===1 && /^wichtel/.test(r.href||'') && /3 von 8 Bommeln an der Kette/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal da, unter „Geschafft“, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
     await p.close();
   }
   p=await neu({width:1024,height:768}, {heute:'2026-12-27'});

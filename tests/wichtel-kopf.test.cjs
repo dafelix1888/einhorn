@@ -1,6 +1,6 @@
 // Eltern-Seite wie die Schnitzeljagd (UNICORN-163, HPM-1): oben „Schatzweg“, Schrift ohne Serifen wie die Landingpage;
 // nur die Briefe von Oma Mooswinkel und die Kinder-Ansicht bleiben Buchschrift; im Druck keine Kopfzeile.
-// Seit UNICORN-176 ist es die gemeinsame Kopfzeile aller Eltern-Seiten: „Schatzweg“ führt zur Übersicht (./) statt zu /wichtel/.
+// Seit UNICORN-176 ist es die gemeinsame Kopfzeile aller Eltern-Seiten, seit UNICORN-495 führt „Schatzweg“ zur Startseite (../).
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
 const B=(process.env.BASIS||'http://localhost:8765');
@@ -8,7 +8,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
 const s=fs.readFileSync(path.join(__dirname,'..','app/wichtel.html'),'utf8');
 const georgia=s.split('\n').filter(z=>z.includes('Georgia'));
 ok(georgia.length===1 && /^\s*\.brief, \.druck-brief \{/.test(georgia[0]), 'wichtel.html: Georgia nur im Brief-Stil');
-ok(s.includes('<a class="kopf-marke" href="./">') && !s.includes('marke-sw'), 'wichtel.html: gemeinsame Kopfzeile „Schatzweg“ führt zur Übersicht (UNICORN-176)');
+ok(s.includes('<a class="kopf-marke" href="../">') && !s.includes('marke-sw'), 'wichtel.html: gemeinsame Kopfzeile „Schatzweg“ führt zur Startseite (UNICORN-495)');
 ok(fs.readFileSync(path.join(__dirname,'..','app/wichtel-kind.html'),'utf8').includes('Georgia'), 'Kinder-Ansicht bleibt Buchschrift');
 (async()=>{
   const b=await chromium.launch();
@@ -28,8 +28,8 @@ ok(fs.readFileSync(path.join(__dirname,'..','app/wichtel-kind.html'),'utf8').inc
   await p.emulateMedia({media:'print'});
   ok(!(await marke.isVisible()), 'Druck: keine Kopfzeile');
   await p.emulateMedia({media:'screen'});
-  await marke.click(); await p.waitForURL(/\/app\/$/);
-  ok(true, 'Tippen auf „Schatzweg“ führt zur Übersicht (UNICORN-176)');
+  await marke.click(); await p.waitForURL(B+'/');
+  ok(true, 'Tippen auf „Schatzweg“ führt zur Startseite (UNICORN-495)');
   await b.close();
   if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');
 })().catch(e=>{ console.log('FEHLER '+e.message); process.exit(1); });

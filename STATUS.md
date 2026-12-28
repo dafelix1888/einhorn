@@ -29,6 +29,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Schatzkarte in A3 | `app/schatzkarte-kern.js`, `schatzkarte-welten.js` (Aussehen je Geschichte), `umgebung.js`, `karte-pdf.js`, `pergament/` (UNICORN-434) |
 | Wegkarten je Station | `app/wegkarte-kern.js`, Texte in `papier.json` `karte.wege` (UNICORN-438) |
 | Wichtel | `app/wichtel*.html`, `wichtel-kern.js`, `wichtel-konto.js`, `wichtel-laden.js` |
+| Kopfzeile, Einstellungen | `app/kopf.js` („Schatzweg“ → Startseite, Kreis → Fenster „Euer Konto“), `app/einstellungen.html` (Karten je Abenteuer aus `app/konto.js`, UNICORN-495) |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
 | Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung3/<id>.json` (UNICORN-491) |
 | Recht | `app/datenschutz.html`, `app/impressum.html`, `recht.js` (Änderung: LEG-Ticket) |

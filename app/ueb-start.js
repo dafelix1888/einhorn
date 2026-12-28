@@ -164,7 +164,8 @@
 (window.UebTeile=window.UebTeile||[]).push(function(U){
   'use strict';
   var $=U['$'], BOGENFARBEN=U.BOGENFARBEN, PLAY=U.PLAY, begonnen=U.begonnen, esc=U.esc, fahrplan=U.fahrplan, fahrplanStellen=U.fahrplanStellen, figurReihe=U.figurReihe, figuren=U.figuren, geschafft=U.geschafft, hatTour=U.hatTour, jetztHtml=U.jetztHtml, kachel=U.kachel, leerHtml=U.leerHtml, lies=U.lies, miniBogen=U.miniBogen, mitFahrplan=U.mitFahrplan, onStand=U.onStand, party=U.party, partyName=U.partyName, passt=U.passt, preisKlasse=U.preisKlasse, probeName=U.probeName, produktHtml=U.produktHtml, sichtbar=U.sichtbar, stand=U.stand, standVon=U.standVon, thema=U.thema, verfuegbar=U.verfuegbar, weitermachenHtml=U.weitermachenHtml, zeigen=U.zeigen, ziel=U.ziel;
-  function saisonKarte(){ var x=U.SAISON, tw=x && x.welt && thema(x.welt); return mitFahrplan(saisonHtml(), tw && verfuegbar(tw) ? tw : null); }
+  function saisonKarte(){ var x=U.SAISON, tw=x && x.welt && thema(x.welt); if(tw && geschafft(tw)) return '';   // geschafft steht schon unter „Geschafft“ (UNICORN-495)
+    return mitFahrplan(saisonHtml(), tw && verfuegbar(tw) ? tw : null); }
   // Noch nicht begonnen: eine Zeile je Abenteuer (Bild, Titel, eine Zeile, ein Knopf). Geschaffte stehen nur unter „Geschafft“.
   function neuZeile(t){
     var knopf=t.ziel ? 'Ansehen' : 'Route planen', wohin=(U.SAISON && U.SAISON.welt===t.id && U.SAISON.ziel) || t.ziel || ziel(t.id);   // in der Saison auf die Landingpage wie die Saison-Kachel
@@ -258,6 +259,7 @@
     return '<section class="reihe-bald geschafft" aria-label="Geschafft"><h2>Geschafft</h2>'+l.map(function(t){
       var st=standVon(t), pa=t.id==='wichtel' ? null : party(t.id), zeichen;
       if(pa) zeichen=miniBogen(st.aufgaben, t.id);
+      else if(t.id!=='wichtel') zeichen=miniBogen([1,2,3,4,5,6,7].map(function(){ return {fertig:true}; }), t.id);   // Schnellstart (UNICORN-495): sieben Stationen
       else { zeichen='<svg class="m-bogen" viewBox="0 0 160 88" aria-hidden="true"><path d="M8 20Q80 70 152 20" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>';
         for(var i=0;i<st.von;i++){ var x=16+i*(128/Math.max(1,st.von-1)), y=20+25*(1-Math.pow((x-80)/72,2)); zeichen+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="11" style="fill:'+BOGENFARBEN[i%6]+'"/>'; }
         zeichen+='</svg>'; }

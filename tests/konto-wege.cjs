@@ -142,10 +142,12 @@ module.exports = async function kontoWege(o) {
       await p.goto(mit(basis + '/app/wichtel.html'));
       await p.waitForSelector('section[data-schritt]:not([hidden])', { timeout: 15000 });
       await w.tipp(p, '#kopf-konto, .kopfzeile .kopf-konto');
-      await w.tipp(p, '#einst [data-konto="abmelden"], dialog[open] [data-konto="abmelden"]');   // Seite „Einstellungen“ (UNICORN-433)
+      await w.tipp(p, 'dialog[open] [data-konto="abmelden"], #einst [data-konto="abmelden"]');   // Fenster „Euer Konto“ (UNICORN-495)
       await p.waitForFunction(() => !Konto.angemeldet(), null, { timeout: 15000 });
       const nachAbmelden = await p.evaluate(() => ((JSON.parse(localStorage.getItem('sj.wichtel') || 'null') || {}).nr || []).length);
+      await p.waitForSelector('.kd-abgemeldet', { timeout: 15000 }).catch(() => {});
       await p.keyboard.press('Escape').catch(() => {});
+      await p.waitForURL(u => /\/app\/(index\.html)?$/.test(new URL(u).pathname), { timeout: 5000 }).catch(() => {});   // zu: Die Seite zeigt den Stand nicht mehr, es geht zur Übersicht
       await p.goto(mit(basis + '/app/wichtel.html')); await p.waitForTimeout(1000);
       await w.tipp(p, '#kopf-konto, .kopfzeile button:has-text("Anmelden")');
       if (!(await sichtbar(p, '#kd-mail'))) await w.tipp(p, 'dialog[open] [data-konto="anmelden"], dialog[open] button:has-text("Anmelden")');
