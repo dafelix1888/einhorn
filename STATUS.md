@@ -46,7 +46,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 - Konto nur für die feiernden Eltern, erst beim Teilen. Planen und spielen geht ohne (UNICORN-447). Gast-Eltern, Vorausgeher und Tablet brauchen nur ihren Link. Eine fremde Party ist auf dem Gerät nur Gast und verdrängt die eigene nie (PBIM-24).
 - Karten von OpenStreetMap (Overpass, Nominatim), Höhen von Open-Meteo, Vorschläge beim Tippen über Photon (Ersatz: OpenPLZ API, UNICORN-447), alles ohne Schlüssel.
 - Klickwege (UNICORN-25, ADR-26): Zuhause ist die eigene Party, sonst die Landingpage; Zurück geht einen Schritt; „Alle Abenteuer“ ist nie Ziel von Zurück. Im Schnellstart zählt eine Party auf dem Gerät nicht (`Weg.istSchnell`, UNICORN-496). Begonnenes steht auf der Startseite im Menü oben rechts.
-- Vorauswahl „Auf Papier“ (`Party.materialVorwahl`, UNICORN-486, F3): Fahrplan mit 7 Schritten, mit Tablet 9; Stationstexte im Planer aus `planer.papier`.
+- Vorauswahl der ganzen Party: „Mit Tablet“, „Gemischt“ (`Party.materialVorwahl`, UNICORN-506, F3): Fahrplan mit 9 Schritten, auf Papier 7. Im Schnellstart „Auf Papier“, Stationstexte im Planer aus `planer.papier`.
 - Reihenfolge (UNICORN-478, HPM-2 A2 und A13): Planer → Eure Karten (`Party.nachRoute`) → Party, Material, Einladung … Schnellstart ohne Party ist der Hauptweg (UNICORN-492): Route planen, Ausdrucken, Tour starten (`Weg.schnell`, `plan.weg='schnell'`). Der Schritt `karten` steht in `party.js` (`kartenSchritt`), `basteln` entfällt ohne Bastel-Aufgaben.
 - Gerät je Schatzsuche: Zauberspiegel (Einhorn), Fernrohr (Piraten), Lupe (Dino), Zauberbuch (Ritter).
 - Merge: Ablauf „Mergen“ mergt nach grünen Tests von selbst; Tests laufen nur am PR, nach jeder Veröffentlichung prüft die Generalprobe live.

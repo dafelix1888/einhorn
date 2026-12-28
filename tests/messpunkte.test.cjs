@@ -30,7 +30,6 @@ const SITZUNG={access_token:'a', refresh_token:'r', ablauf:Date.now()+36e5, emai
     const p=await seite({'sj.plan.einhorn':{format:1,thema:'einhorn',variante:'c',kinder:7,stationen:[],strecke:0}});
     await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
     await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum','2027-03-01');
-    await p.click('[data-womit="tablet"]');   // „Auf Papier“ ist vorausgewählt (UNICORN-486), dort gibt es nichts zu besorgen
     for(let i=0;i<4;i++){ const w=p.locator('#weiter'); if(!(await w.count())) break; await w.click(); await p.waitForTimeout(250); }
     const teile=await p.ev('party_teil_fertig');
     ok(teile.map(x=>x.name).join()==='wer,fertig' && teile.every(x=>x.thema==='einhorn'), 'party_teil_fertig: je einmal „wer“ (alles ausgefüllt) und „fertig“, mit thema ('+JSON.stringify(teile.map(x=>x.name))+')');

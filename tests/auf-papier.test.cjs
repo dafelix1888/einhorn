@@ -28,7 +28,7 @@ for(const id of mitPapier){
   ok(w.map(x=>x.id).join(',')===mt.concat('papier').join(',') && z.name==='Auf Papier' && z.gruppe==='ohne' && z.preis==='0 €' && z.kurz && !w.some(x=>x.an),
     id+': '+w.length+' Karten, „Auf Papier“ zuletzt, ohne Kosten, nichts vorgewählt');
   ok(g.map(x=>x.titel+':'+x.wege.map(y=>y.id).join('+')).join('|')==='Ohne Tablet:papier|Mit Tablet:'+mt.join('+'), id+': zuerst „Ohne Tablet“, dann „Mit Tablet“ (HPM-2 B3, F3, UNICORN-486)');
-  ok(Party.materialVorwahl(geladen(id))==='papier' && Party.materialVorwahl(geladen(id),true)==='gemischt', id+': vorausgewählt ist „Auf Papier“, mit Tablet „Gemischt“');
+  ok(Party.materialVorwahl(geladen(id))==='gemischt' && Party.materialVorwahl(geladen(id),true)==='papier', id+': vorausgewählt ist „Gemischt“ mit Tablet, im Schnellstart „Auf Papier“ (UNICORN-506)');
 }
 for(const id of ohnePapier){
   const w=Party.materialWege(party(id), geladen(id));
@@ -116,7 +116,9 @@ if(mitPapier.length){
     await p.goto(B+'party.html?thema='+id); await p.waitForSelector('[data-womit]', {timeout:10000});
     const womit=()=>p.$$eval('[data-womit]', l=>l.map(x=>x.dataset.womit+(x.getAttribute('aria-pressed')==='true'?'*':'')).join(','));
     const da=s=>p.locator(s).count();
-    ok(await womit()==='papier*,tablet' && !(await da('#z-material')) && !(await da('#z-erz')) && /Ein Handy geht auch/.test(await p.innerText('.womit')), id+' Party anlegen: „Auf Papier“ ist vorausgewählt, „Mit Tablet“ steht offen daneben, keine Zeile „Material“ oder „Liest vor“ (UNICORN-486)');
+    ok(await womit()==='papier,tablet*' && await da('#z-material')===1 && /Schritt 3 von 9/.test(await p.innerText('.wegweiser')), id+' Party anlegen: „Mit Tablet“ ist vorausgewählt, 9 Schritte (UNICORN-506)');
+    await p.click('[data-womit="papier"]'); await p.waitForTimeout(150);
+    ok(await womit()==='papier*,tablet' && !(await da('#z-material')) && !(await da('#z-erz')) && /Ein Handy geht auch/.test(await p.innerText('.womit')) && /Schritt 3 von 7/.test(await p.innerText('.wegweiser')), id+' Party anlegen: „Auf Papier“ ist ein Tipp, keine Zeile „Material“ oder „Liest vor“, nur 7 Schritte');
     await p.click('#z-spielart summary'); await p.waitForTimeout(200);
     ok(/gedruckten Blätter/.test(await p.innerText('#z-spielart')) && await breit(), id+' Party anlegen: „Dazu braucht ihr“ nennt die Blätter');
     await p.click('[data-womit="tablet"]'); await p.waitForSelector('#z-material'); await p.click('#z-material summary'); await p.waitForTimeout(150);

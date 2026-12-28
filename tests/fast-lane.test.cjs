@@ -55,7 +55,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
       await p.goto(B+'planer.html?thema='+th+'&ziel=karten'); await p.waitForSelector('#ziel-satz', {state:'attached', timeout:20000}); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
       const s0=await p.evaluate(()=>({karten:document.querySelectorAll('[data-spielart]').length, satz:document.getElementById('ziel-satz').innerText, adr:document.getElementById('adresse').getBoundingClientRect().bottom<innerHeight}));
       ok(s0.karten===1 && s0.adr, th+': Das Adressfeld steht gleich da, ohne die Frage „Wo spielt ihr?“');
-      ok(await leiste()==='1. Route planen* | 2. Ausdrucken | 3. Tour starten' && /Ohne Tablet/.test(s0.satz), th+': Schritt 1 von 3, die drei Schritte stehen da ('+s0.satz+')');
+      ok(await leiste()==='1. Route planen* | 2. Ausdrucken | 3. Tour starten' && /Ihr lest vor/.test(s0.satz) && /^Ohne Tablet Schnellstart · Schritt 1 von 3$/.test((await p.innerText('.schnell-titel')).replace(/\s+/g,' ').trim()), th+': Schritt 1 von 3, „Ohne Tablet“ und die drei Schritte stehen da ('+s0.satz+')');
       await p.fill('#adresse','Musterweg 1'); await tipp('#vorschlaege li[data-i="0"]','Adresse');
       await p.locator('#speichern').waitFor({state:'visible', timeout:25000});
       ok(await p.locator('#speichern').textContent()==='Weiter: ausdrucken' && await imBild(p,'#speichern') && await imBild(p,'#anders') && !(await p.$('#schatzkarte')), th+': ein Ausgang, „Weiter: ausdrucken“, bei 390 × 664 ohne Scrollen zu sehen');
@@ -94,7 +94,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
     const s=await p.evaluate(()=>({h1:document.getElementById('pp-titel').innerText, weg:document.getElementById('pp-wegweiser').innerText, karte:document.querySelectorAll('#pr-karte > svg').length, oben:document.querySelector('#pr-karte svg').getBoundingClientRect().top<innerHeight/2,
       h2:document.getElementById('pr-h-wege').innerText, da:document.getElementById('pp-da').hidden, los:document.getElementById('pr-los').getAttribute('href'), frei:document.documentElement.scrollWidth<=innerWidth}));
     ok(s.h1==='So sieht eure Route aus' && s.karte===1 && s.oben && s.da, 'Danach steht sofort eure Route als Karte da, ohne Druck-Einstellungen');
-    ok(/Schritt 2 von 7 · Karten/.test(s.weg) && s.h2==='Von Station zu Station' && s.frei, 'Schritt 2 heißt „Karten“, darunter die sechs Wegkarten „Von Station zu Station“');
+    ok(/Schritt 2 von 9 · Karten/.test(s.weg) && s.h2==='Von Station zu Station' && s.frei, 'Schritt 2 heißt „Karten“, darunter die sechs Wegkarten „Von Station zu Station“');
     ok(/schnell=1/.test(s.los) && await p.locator('#pr-weiter').innerText()==='Weiter: Party anlegen' && await imBild(p,'#pr-weiter'), '„Weiter: Party anlegen“ fest unten, der Schnellstart als Angebot');
     await p.click('#pr-weiter'); await p.waitForURL('**/party.html**');
     ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.piraten')).kartenDa)===1, 'Der Schritt „Karten“ ist damit erledigt');
@@ -156,7 +156,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
     await p.waitForSelector('#ziel-satz', {state:'attached', timeout:15000}); ok(n===2 && /Schritt 1 von 3/.test(await p.innerText('#wegweiser')), 'Startseite → Geschichte → Adresse: 2 Tipps bis zum Schnellstart');
     await p.goto(W); await p.click('[data-ziel="party_wahl"]'); await p.waitForTimeout(400); ok(Math.abs(await oben('#party'))<60, 'Startseite: „Ganze Party planen“ springt zur Party');
     await p.click('#party [data-geschichte="dino"]'); await p.waitForURL('**/planer.html?thema=dino'); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
-    await p.waitForSelector('#wegweiser .wegweiser', {timeout:15000}); ok(/Schritt 1 von 7/.test(await p.innerText('#wegweiser')), 'Ganze Party: ebenfalls 2 Tipps, Schritt 1 von 7');
+    await p.waitForSelector('#wegweiser .wegweiser', {timeout:15000}); ok(/Schritt 1 von 9/.test(await p.innerText('#wegweiser')), 'Ganze Party: ebenfalls 2 Tipps, Schritt 1 von 9');
     const kl=(await ev(p)).filter(x=>x[0]==='cta_clicked').map(x=>x[1].ziel+':'+x[1].thema).join(); ok(kl==='schnellstart_wahl:,schnellstart:dino,party_wahl:,party:dino', 'Messung trennt beide Wege ('+kl+')');
     for(const th of themen){
       await p.goto(W+th+'/'); const l=await p.evaluate(()=>({cta:[...document.querySelectorAll('main a.cta')].map(a=>a.getAttribute('href')), ganz:[...document.querySelectorAll('main .ganze a')].map(a=>a.getAttribute('href')+a.textContent), danach:document.querySelector('.held .danach').innerText, oben:document.querySelector('.held .ganze a').getBoundingClientRect().top>=document.querySelector('[data-hauptknopf]').getBoundingClientRect().bottom}));
@@ -165,7 +165,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
       ok(await p.getAttribute('.aktion a.voll','href')==='planer.html?thema='+th+'&ziel=karten' && await p.getAttribute('.aktion [data-ganze-party]','href')==='planer.html?thema='+th, th+': Seite des Abenteuers: Hauptknopf Schnellstart, daneben die ganze Party');
     }
     await p.goto(B); await p.waitForSelector('.handy .fahrplan');
-    ok(/^Schritt 1 von 3/.test(await p.innerText('.handy .fahrplan')) && await p.getAttribute('.handy .buehne a.voll','href')==='planer.html?thema=einhorn&ziel=karten' && await p.getAttribute('.handy [data-ganze-party]','href')==='planer.html?thema=einhorn' && await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Übersicht: drei Schritte statt sieben, darunter „Ganze Party planen“');
+    ok(/^Ohne Tablet, ihr lest vor\s+Schritt 1 von 3/.test(await p.innerText('.handy .fahrplan')) && await p.getAttribute('.handy .buehne a.voll','href')==='planer.html?thema=einhorn&ziel=karten' && await p.getAttribute('.handy [data-ganze-party]','href')==='planer.html?thema=einhorn' && await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Übersicht: drei Schritte statt sieben, darunter „Ganze Party planen“');
     ok(p.fehler.length===0, 'Zwei Wege: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
 

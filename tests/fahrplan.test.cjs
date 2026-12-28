@@ -101,11 +101,11 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   {
     const c=await br.newContext({viewport:HANDY}); const q=await c.newPage(); q.on('pageerror', x=>fehler.push('erster Weg: '+x.message));
     await q.goto(B+'planer.html?thema=einhorn'); await q.evaluate(()=>localStorage.clear()); await q.reload(); await q.waitForSelector('.wegweiser');
-    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 1 von 7 · Route', 'Planer: „Schritt 1 von 7 · Route“ statt eigener Leiste');
+    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 1 von 9 · Route', 'Planer: „Schritt 1 von 9 · Route“ statt eigener Leiste');
     await q.evaluate(x=>localStorage.setItem('sj.plan.einhorn', JSON.stringify(x)), plan);
     await q.goto(B+'party.html?thema=einhorn'); await q.waitForSelector('.wegweiser');
     const t=await q.locator('#seite').innerText();
-    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 3 von 7 · Party' && !/Teil \d von/.test(t) && (t.match(/Schritt \d+ von/g)||[]).length===1, 'Party anlegen: „Schritt 3 von 7 · Party“, eine Seite ohne eigene Teile (nur ein Schrittzähler, UNICORN-446)');
+    ok((await q.locator('.wegweiser').innerText()).trim()==='Schritt 3 von 9 · Party' && !/Teil \d von/.test(t) && (t.match(/Schritt \d+ von/g)||[]).length===1, 'Party anlegen: „Schritt 3 von 9 · Party“, eine Seite ohne eigene Teile (nur ein Schrittzähler, UNICORN-446)');
     await c.close();
   }
   // 6. Schritt ohne Route: heißt trotzdem „Generalprobe“ (ein Name je Schritt)

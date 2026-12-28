@@ -39,6 +39,7 @@ a{color:inherit}
 .innen{max-width:1344px;margin:0 auto}
 .pille{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 28px;border:0;border-radius:var(--ecke-pille);font:inherit;font-weight:800;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .pille.hell{background:var(--sonne);color:var(--text)}
+.pille.rahmen{border:2px solid var(--text);background:none;color:var(--text)}.pille.rahmen:hover{background:var(--bg);filter:none}
 .ws-dlg{--ws-voll:var(--sonne);--ws-auf:var(--text)}
 .pille:hover{filter:brightness(1.08)}
 .pille:active,.trailer:active{transform:scale(.97)}
@@ -65,9 +66,12 @@ a{color:inherit}
 /* Kopf (UNICORN-496, geprüft mit den UI-Skills): Satz und Knopf stehen unter der Überschrift, da liest das Auge weiter; vorher rechts daneben. */
 .kopf-teil{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-top:40px;padding-bottom:26px}
 .kopf-teil h1{font-size:57px;line-height:1.05;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
-.kopf-teil .seite{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 36px;align-items:center;justify-items:start}
-.kopf-teil .unter{grid-column:1/-1;margin-bottom:12px;font-size:18px;color:var(--text);text-wrap:pretty}
-.kopf-teil .pille{grid-area:2/1}.kopf-teil .neben{grid-area:2/2}.kopf-teil .bei{grid-area:3/1;font-size:15px}
+/* Zwei Wege nebeneinander, gleich gebaut (UNICORN-506): wer erzählt, der Knopf, für wen der Weg passt. */
+.kopf-teil .seite{display:grid;grid-template-columns:repeat(2,minmax(0,350px));gap:0 72px}
+.kopf-teil .unter{grid-column:1/-1;margin-bottom:22px;font-size:18px;color:var(--text);text-wrap:pretty}
+.tuer{position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.tuer+.tuer::before{content:"";position:absolute;left:-38px;top:4px;height:128px;width:4px;background:repeating-linear-gradient(180deg,var(--weg) 0 9px,transparent 9px 17px)}
+.tuer .weg-marke{font-size:21px}.tuer .bei{font-size:16px;line-height:1.4;text-wrap:pretty}
 
 /* Die Straße: vier Häuser, am Handy zum Wischen */
 .strasse{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -152,9 +156,10 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 .fuss ul a,.fuss ul button{display:flex;align-items:center;min-height:44px;color:var(--fuss-leise);text-decoration:none}
 .fuss ul button{border:0;background:none;padding:0;font:inherit;cursor:pointer}.fuss ul button[hidden]{display:none}.fuss ul a:hover,.fuss ul button:hover{color:var(--auf-fuss);text-decoration:underline}
 
-/* Zwei Wege (UNICORN-492): gelb der Schnellstart, daneben (am Handy darunter) die ganze Party. Beide springen zur Wahl der Geschichte, von dort ist es ein Tipp bis zur Adresse. */
-.neben{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:5px;text-decoration-thickness:2px}
-.zweit{display:contents}.zweit p{grid-area:3/2;font-size:15px;color:var(--text)}
+/* Zwei Wege (UNICORN-492): gelb der Schnellstart, daneben (am Handy darunter) die ganze Party. Beide springen zur Wahl der Geschichte, von dort ist es ein Tipp bis zur Adresse.
+   Dort steht dieselbe Marke wie im Kopf und am Ende der Weg hinüber zum anderen (UNICORN-506). */
+.innen>.weg-marke{margin-bottom:8px;font-size:19px}
+.hinueber{margin-top:16px;color:var(--text)}.hinueber a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:4px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .karten-teil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 64px;align-items:center}
 .kartenband{position:relative;padding:0 14% 11% 0}
@@ -167,7 +172,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 .schnell .st{padding-right:32px}
 .frage{margin:16px 0 12px;font-size:20px;font-weight:800}
 .schnell .schritte{margin-top:34px}
-.ablauf .h2{margin-bottom:0}.ablauf .satz{max-width:900px}.ablauf .frage{margin-top:28px}.ablauf .schritte{margin-top:44px}
+.ablauf .h2{margin-bottom:0}.ablauf .satz{max-width:900px}.ablauf .frage{margin-top:28px}.ablauf .schritte{margin-top:32px}
 .welche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .welche a{display:flex;align-items:center;gap:12px;min-height:76px;padding:8px 16px 8px 10px;box-sizing:border-box;border:2px solid var(--linie);border-radius:18px;background:var(--karte);text-decoration:none;line-height:1.25}
 .welche a:hover{border-color:var(--text)}
@@ -185,7 +190,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 }
 @media (max-width:719px){
   .rand{padding-left:18px;padding-right:18px}.himmel .kopfzeile{height:56px;padding:0 16px;font-size:14px}.himmel .kopf-marke{font-size:17px}
-  .kopf-teil h1{font-size:33px;line-height:1.08}.kopf-teil .unter{font-size:17px}.kopf-teil{gap:16px;padding-top:18px;padding-bottom:8px}
+  .kopf-teil h1{font-size:33px;line-height:1.08}.kopf-teil .unter{font-size:17px}.kopf-teil{gap:12px;padding-top:14px;padding-bottom:4px}
   .strasse{grid-template-columns:repeat(4,238px)}
   .schild{padding:16px 14px 28px 18px}.schild h3{font-size:19px}.schild .kurz{font-size:15px}
   .abs{padding-top:52px;padding-bottom:52px}.ablauf{padding-bottom:52px}.satz{font-size:21px}.h2{font-size:28px}
@@ -196,7 +201,8 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
   .konto-menue{right:12px;top:54px}.kopf-konto.da:not(.an){width:44px;padding:0}.kopf-konto.da:not(.an) .wort{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.kopf-konto .zeichen{display:block}
   .bald-teil .innen,.bald{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:719px){.kopf-teil .seite{display:flex;flex-direction:column;align-items:stretch;gap:8px}.kopf-teil .unter{margin-bottom:6px}.kopf-teil .bei{display:none}.kopf-teil .zweit{display:block}.kopf-teil .zweit p{margin-top:-6px}.karten-teil{grid-template-columns:minmax(0,1fr)}.schnell{width:auto;margin:0 -12px;padding:26px 18px 24px;border-radius:22px}.schnell .schritte{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.schnell .schritt{grid-template-columns:44px minmax(0,1fr);gap:14px}.schnell .schritt .nr{grid-column:1;grid-row:1;margin:0;align-items:flex-start}.schnell .schritt .st{grid-column:2;grid-row:1;padding:0}.welche{gap:10px}.welche a{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px 12px}}
+@media (max-width:719px){.kopf-teil .seite{grid-template-columns:minmax(0,1fr);gap:0}.kopf-teil .unter{margin-bottom:12px}.tuer{align-items:stretch;gap:7px}.tuer+.tuer{margin-top:16px}.tuer+.tuer::before{content:none}.tuer .neben{min-height:48px}.tuer .weg-marke{font-size:19px}.tuer .bei{font-size:15px;line-height:1.35}.karten-teil{grid-template-columns:minmax(0,1fr)}.schnell{width:auto;margin:0 -12px;padding:26px 18px 24px;border-radius:22px}.schnell .schritte{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.schnell .schritt{grid-template-columns:44px minmax(0,1fr);gap:14px}.schnell .schritt .nr{grid-column:1;grid-row:1;margin:0;align-items:flex-start}.schnell .schritt .st{grid-column:2;grid-row:1;padding:0}.welche{gap:10px}.welche a{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px 12px}}
+@media (max-width:359px){.kopf-teil h1{font-size:28px}.tuer .weg-marke,.innen>.weg-marke{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
@@ -221,7 +227,9 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 
 <div class="rand kopf-teil" data-abschnitt="oben">
 <h1>Fertige Schatzsuchen zum Kindergeburtstag, in eurer Straße</h1>
-<div class="seite"><p class="unter">Adresse eintippen, und eure Straße wird zur Schatzkarte. Ihr lest vor, die Kinder suchen.</p><a class="pille hell" href="#schnellstart" data-ziel="schnellstart_wahl" data-hauptknopf>Ausdrucken und losgehen</a><p class="bei">ohne Tablet, ohne Einkauf, ohne Anmeldung</p><div class="zweit"><a class="neben" href="#party" data-ziel="party_wahl">Ganze Party planen</a><p>mit Einladungen, GPS und sprechender Figur</p></div></div>
+<div class="seite"><p class="unter">Adresse eintippen, und eure Straße wird zur Schatzkarte. Ihr wählt, wer erzählt.</p>
+<div class="tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="pille hell" href="#schnellstart" data-ziel="schnellstart_wahl" data-hauptknopf>Ausdrucken und losgehen</a><p class="bei">Gut, wenn ihr einfach loslegen wollt: ohne Einkauf, ohne Anmeldung.</p></div>
+<div class="tuer"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="pille rahmen neben" href="#party" data-ziel="party_wahl">Ganze Party planen</a><p class="bei">Gut, wenn ihr Gäste einladet: mit Einladungen, Checkliste und GPS.</p></div></div>
 </div>
 
 <h2 id="abenteuer" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">Abenteuer zum Kindergeburtstag</h2>
@@ -274,15 +282,16 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 </div>
 </div>
 
-<section id="schnellstart" class="rand abs" data-abschnitt="schnellstart"><div class="innen schnell"><h2 class="h2">Ausdrucken und losgehen</h2>
+<section id="schnellstart" class="rand abs" data-abschnitt="schnellstart"><div class="innen schnell"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><h2 class="h2">Ausdrucken und losgehen</h2>
 <p class="frage">Welche Geschichte soll es sein?</p>
 <ul class="welche"><li><a href="/app/planer.html?thema=einhorn&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="einhorn"><img src="/app/themen/einhorn/figuren/funkel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Einhorn</b><span>3 bis 6 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=piraten&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="piraten"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Piraten</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=dino&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="dino"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Dino</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=ritter&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="ritter"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Ritter</b><span>4 bis 8 Jahre</span></span></a></li></ul>
-<p class="klein">Ohne Tablet, ohne Einkauf, ohne Anmeldung.</p>
+<p class="klein">Ihr braucht nur einen Drucker und eine Schere. Ohne Einkauf, ohne Anmeldung.</p>
 <ol class="schritte">
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Route planen</h3><p>Adresse eintippen. Der Planer legt sieben Stationen in eure Nachbarschaft.</p></div></li>
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Ausdrucken</h3><p>Schatzkarte, Wegkarten und alles zum Vorlesen und Finden. Mehr braucht ihr nicht.</p></div></li>
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b></div><div class="st"><h3>Tour starten</h3><p>Ihr lest vor, die Kinder folgen den Karten von Station zu Station.</p></div></li>
 </ol>
+<p class="hinueber">Soll die Figur selbst sprechen? <a href="#party" data-ziel="party_wechsel">Ganze Party planen, mit Tablet</a></p>
 </div></section>
 
 <section id="karten" class="rand abs" data-abschnitt="karten"><div class="innen">
@@ -292,10 +301,11 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 </div></section>
 
 <section id="party" class="rand ablauf" data-abschnitt="ablauf"><div class="innen">
-<h2 class="h2">Ganze Party planen</h2>
-<p class="satz">Mit Einladungen und einer Checkliste bis zum Partytag. Am Tag selbst spricht die Figur aus dem Tablet und führt die Kinder per GPS von Station zu Station.</p>
+<p class="weg-marke mit">Mit Tablet, die Figur spricht</p><h2 class="h2">Ganze Party planen</h2>
+<p class="satz">Gut, wenn ihr Gäste einladet: mit Einladungen und einer Checkliste bis zum Partytag. Am Tag selbst spricht die Figur aus dem Tablet und führt die Kinder per GPS von Station zu Station.</p>
 <p class="frage">Welche Geschichte soll es sein?</p>
 <ul class="welche"><li><a href="/app/planer.html?thema=einhorn" data-ziel="party" data-geschichte="einhorn"><img src="/app/themen/einhorn/figuren/funkel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Einhorn</b><span>3 bis 6 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=piraten" data-ziel="party" data-geschichte="piraten"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Piraten</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=dino" data-ziel="party" data-geschichte="dino"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Dino</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=ritter" data-ziel="party" data-geschichte="ritter"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Ritter</b><span>4 bis 8 Jahre</span></span></a></li></ul>
+<p class="hinueber">Lieber ohne Tablet? <a href="#schnellstart" data-ziel="schnellstart_wechsel">Ausdrucken und losgehen</a></p>
 <ol class="schritte">
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Planen</h3><p>Adresse eintippen, der Planer legt sieben Stationen durch eure Straße. Das dauert etwa 3 Minuten.</p></div><div class="schirm"><img src="/app/landing/1-planer.webp" alt="Der Planer zeigt eine Route mit sieben Stationen" width="390" height="844" loading="lazy" decoding="async"></div></li>
 <li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Vorbereiten</h3><p>Name und Datum eintragen, Gäste per Link einladen. Die Checkliste zeigt, was als Nächstes dran ist.</p></div><div class="schirm"><img src="/start/party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>

@@ -210,7 +210,6 @@ ok(/Tablet \(in der Geschichte: [^)]*Zauberbuch[,)]/.test(lies('CLAUDE.md')), 'W
   await p.evaluate(pl=>localStorage.setItem('sj.plan.ritter', JSON.stringify(pl)), PLAN);
   await p.goto(B+'party.html?thema=ritter'); await p.waitForSelector('#name');
   await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum', new Date(Date.now()+12*864e5).toISOString().slice(0,10));
-  await p.locator('[data-womit="tablet"]').click();   // „Auf Papier“ ist vorausgewählt (UNICORN-486), hier geht es um die Dinge fürs Tablet
   for(let i=0;i<4 && await p.locator('#weiter').count();i++){ await p.click('#weiter'); await p.waitForTimeout(400); }
   await p.waitForSelector('.held', {timeout:8000}).catch(()=>{});
   const party=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.ritter')||'null'));
