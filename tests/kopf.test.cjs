@@ -23,6 +23,7 @@ const SEITEN=[
   ['wichtel-feedback.html', '/app/wichtel-feedback.html?m=1', '#senden'],
   // Rechtliches und der Abbestell-Link aus der Mail (UNICORN-205): auch direkt geöffnet 1 Tipp zur Übersicht (Regel A0)
   ['impressum.html', '/app/impressum.html', 'h1'],
+  ['kontakt.html', '/app/kontakt.html', 'h1'],
   ['datenschutz.html', '/app/datenschutz.html', 'h1'],
   ['abbestellen.html', '/app/abbestellen.html', '#titel'],
   ['bescheid.html', '/app/bescheid.html?bestaetigen=testtoken123', '#titel'],   // UNICORN-114

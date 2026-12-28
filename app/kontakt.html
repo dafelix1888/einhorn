@@ -1,0 +1,78 @@
+<!doctype html><html lang="de" data-thema="plattform"><head><meta charset="utf-8"><script src="fehler.js"></script><script src="weg.js" defer></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#BDE5F8">
+<title>Kontakt · Schatzweg</title>
+<script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
+<link rel="stylesheet" href="dunkel.css">
+<style>
+.seite{max-width:36rem}
+.seite h1{margin:24px 0 8px}.seite a{color:var(--akzent)}
+#formular{margin:20px 0 0}
+#formular label{display:block;margin:0 0 6px;font-weight:700}
+#formular .feld-text{display:block;box-sizing:border-box;width:100%;margin:0 0 18px;padding:12px 14px;min-height:48px;border:1.5px solid var(--rand);border-radius:var(--ecke-feld);background:var(--panel);color:var(--text);font:inherit;font-size:1.05rem}
+#formular textarea.feld-text{min-height:11rem;resize:vertical;line-height:1.45}
+#formular .feld-text:focus-visible{outline:3px solid var(--akzent);outline-offset:1px}
+#formular .feld-text[aria-invalid=true]{border-color:var(--fehler)}
+.falle{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#meldung{margin:12px 0 0;min-height:1.5em}
+.leise{color:var(--leise);font-size:.95rem}
+</style></head><body>
+<!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176, UNICORN-205): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
+<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<main class="seite">
+<p><a href="impressum.html" data-zurueck="impressum.html">← Zurück</a></p>
+<!-- Kontaktformular (UNICORN-503): geht über worker/kontakt.js als E-Mail an uns, gespeichert wird nichts -->
+<div id="vorher">
+<h1>Schreibt uns</h1>
+<p>Habt ihr eine Frage, oder klappt etwas nicht? Wir antworten euch per E-Mail.</p>
+<form id="formular" class="karte" novalidate>
+<label for="k-mail">Eure E-Mail</label>
+<input class="feld-text" type="email" id="k-mail" name="email" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="meldung">
+<label for="k-text">Eure Nachricht</label>
+<textarea class="feld-text" id="k-text" name="text" maxlength="3000" required aria-describedby="meldung"></textarea>
+<div class="falle" aria-hidden="true"><label>Webseite<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<button type="submit" class="knopf breit">Nachricht senden</button>
+<p id="meldung" role="alert"></p>
+<p class="leise">Wir nutzen eure Angaben nur, um euch zu antworten. Bitte schreibt keine Namen von Kindern dazu. <a href="datenschutz.html#schreiben">Datenschutz</a></p>
+</form>
+</div>
+<div id="danke" class="karte" hidden>
+<h1 tabindex="-1">Danke für eure Nachricht</h1>
+<p>Sie ist bei uns angekommen. Wir antworten an <b id="an"></b>.</p>
+<p><a class="knopf" href="./">Alle Abenteuer</a></p>
+</div>
+</main>
+<script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script src="recht.js"></script>
+<script>
+(function(){
+  'use strict';
+  function $(id){ return document.getElementById(id); }
+  var f=$('formular'), mail=$('k-mail'), text=$('k-text'), knopf=f.querySelector('button'), laeuft=false;
+  var SONST=' Oder schreibt an hallo@schatzweg.de.';
+  function sag(t, feld){
+    $('meldung').textContent=t;
+    [mail,text].forEach(function(x){ if(x===feld) x.setAttribute('aria-invalid','true'); else x.removeAttribute('aria-invalid'); });
+    if(feld) feld.focus();
+  }
+  f.addEventListener('submit', function(ev){
+    ev.preventDefault(); if(laeuft) return;
+    var m=mail.value.trim(), t=text.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ sag('Bitte prüft eure E-Mail, sonst können wir nicht antworten.', mail); return; }
+    if(!t){ sag('Bitte schreibt uns noch eine Nachricht.', text); return; }
+    laeuft=true; knopf.disabled=true; knopf.textContent='Wird gesendet …'; sag('');
+    fetch('config.json').then(function(r){ return r.json(); }).then(function(c){
+      return fetch(c.kontaktUrl.replace(/\/$/,'')+'/kontakt', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:m, text:t, website:f.elements.website.value})});
+    }).then(function(r){
+      if(r.ok){ $('an').textContent=m; $('vorher').hidden=true; $('danke').hidden=false; f.reset(); window.scrollTo(0,0); $('danke').querySelector('h1').focus(); return; }
+      if(r.status===400) return r.json().then(function(j){ if(j.fehler==='email') sag('Bitte prüft eure E-Mail, sonst können wir nicht antworten.', mail); else sag('Die Nachricht ist leer oder zu lang.', text); });
+      if(r.status===429){ sag('Gerade kommen sehr viele Nachrichten an. Bitte versucht es später noch einmal.'+SONST); return; }
+      throw new Error(r.status);
+    })['catch'](function(){ sag('Das hat nicht geklappt. Eure Nachricht steht noch da, bitte noch einmal versuchen.'+SONST); })
+      .then(function(){ laeuft=false; knopf.disabled=false; knopf.textContent='Nachricht senden'; });
+  });
+  if(window.Kopf) Kopf.thema='einhorn';
+})();
+</script>
+</body></html>

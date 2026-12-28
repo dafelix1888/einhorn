@@ -9,6 +9,9 @@
 // Mail über Brevo; Schlüssel (BREVO_API_KEY) und Empfänger (WAECHTER_MAIL_AN) nur als Secret, nie im Repo.
 // Zustand (was schon gemeldet ist) im KV-Speicher WAECHTER, Schlüssel „stand“.
 
+// Dazu das Kontaktformular der App (POST /kontakt, UNICORN-503): kontakt.js, weil Mail-Schlüssel und Empfänger hier schon liegen.
+import { kontakt } from './kontakt.js';
+
 export const SEITEN = ['https://schatzweg.de/', 'https://schatzweg.de/app/'];
 export const NACHPRUEFUNG = '12 * * * *';   // 5 Minuten nach der Hauptprüfung: nur die Seiten noch einmal
 export const MAX_MAILS_TAG = 12;
@@ -141,5 +144,8 @@ export default {
   async scheduled(ereignis, env, ctx) {
     ctx.waitUntil(pruefen(env, ereignis.cron === NACHPRUEFUNG ? 'nach' : 'haupt'));
   },
-  async fetch() { return new Response('Nicht gefunden', { status: 404 }); },
+  async fetch(req, env) {
+    if (new URL(req.url).pathname === '/kontakt') return kontakt(req, env);
+    return new Response('Nicht gefunden', { status: 404 });
+  },
 };
