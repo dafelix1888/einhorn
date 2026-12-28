@@ -1,0 +1,9 @@
+# UNICORN-454: Stand-Abgleich Teil 2 (Wichtel-Ende, Startseite, Partytag)
+
+Stand 28.12.2026, Unicorn-Lauf, aus HPM-14 (Regeln G1 bis G4 in HPM-2).
+
+- **Wichtel endet mit dem letzten Tag (G3):** `Stand.wichtel` in `app/weitermachen.js` meldet „zu Ende“, wenn alle gewählten Geschichten gesehen sind **oder** der Tag der letzten Geschichte (Finale, Nr. 8) vorbei ist. Danach wie bisher bis 7 Tage „Abschluss offen“, dann „geschafft“. Unter „Geschafft“ steht die echte Zahl („6 von 8 Bommeln an der Kette“, nur bei allen „Alle 8 Bommel an der Kette“). Offene Geschichten bleiben auf der Wichtel-Seite abspielbar.
+- **Eine Stelle rechnet den Wichtel-Stand (G1):** Zeitplan und Stand (`advent`, `auswahl`, `tage`, `dran`, `naechste`, `fortschritt`, `kurz`, `wichtelStand`) stehen jetzt in `app/weitermachen.js` (`window.Stand`). `WichtelKern` reicht sie nur weiter. Grund: Die Startseite `/` ist Marketers Seite (`start/index.html`) und lädt nur `weitermachen.js`; so zeigt sie dieselbe Stand-Zeile und dasselbe Ziel wie die Übersicht.
+- **Falle:** Jede Seite mit `wichtel-kern.js` braucht vorher oder daneben `weitermachen.js` (neu in `wichtel-kind.html`). Fehlt sie, wirft `WichtelKern.tage` usw. „weitermachen.js fehlt“.
+- **Partytag überall (G1):** `Stand.partytag(p, plan, papier)` sagt, wohin „Weiter“ am Partytag führt: draußen ohne Route in den Planer („Weiter: Route planen, dann Tour starten“), „Auf Papier“ ins Vorlesen, sonst ins Spiel. `Party.stand` nutzt es, die Startadresse auch. Am Partytag ist im Fahrplan „Partytag“ dran (vorletzter Schritt), die Stand-Zeile heißt „Heute ist Partytag“, auch ohne Route. Die Karte „Heute“ auf der Party-Seite hat die Überschrift „Heute ist Partytag“.
+- **Test:** `tests/stand-abgleich.test.cjs` vergleicht je Stand Text und Ziel auf `/`, `/app/` und der Party-Seite. `stand` und `uebersicht` auf die neue Regel angepasst.

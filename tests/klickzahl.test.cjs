@@ -93,7 +93,7 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
     ok(!await p.locator('#heute').count() && await p.locator('.station.dran').count()===1, 'Vor dem Partytag: keine Heute-Karte, „Als Nächstes“ wie bisher');
     await p.evaluate(()=>{ const x=JSON.parse(localStorage.getItem('sj.party.piraten')); x.datum=new Date().toLocaleDateString('sv'); x.material='papier'; localStorage.setItem('sj.party.piraten', JSON.stringify(x)); });
     await p.reload(); await p.waitForSelector('#heute'); ok(/Tour starten/.test(await p.innerText('#heute-start')) && /vorlesen\.html/.test(await p.getAttribute('#heute-start','href')), 'Partytag „Auf Papier“: „Tour starten“ öffnet das Vorlesen statt das Gerät');
-    await p.evaluate(()=>{ localStorage.removeItem('sj.plan.piraten'); }); await p.reload(); await p.waitForSelector('.held'); ok(!await p.locator('#heute').count(), 'Partytag draußen ohne Route: erst die Route, kein „starten“');
+    await p.evaluate(()=>{ localStorage.removeItem('sj.plan.piraten'); }); await p.reload(); await p.waitForSelector('#heute'); ok((await p.innerText('#heute-start'))==='Weiter: Route planen, dann Tour starten' && /planer\.html\?thema=piraten$/.test(await p.getAttribute('#heute-start','href')), 'Partytag draußen ohne Route: Heute-Karte, der Knopf führt erst zur Route (UNICORN-454)');
     await p.context().close(); }
 
   // 3. Tablet-Link: zuerst „Startklar“, ohne Anmeldung; ist alles geprüft oder läuft die Tour, gleich ins Spiel

@@ -3,22 +3,13 @@
 (function(wurzel){
   'use strict';
   var TAG=86400000;
-  var WOCHE=['So','Mo','Di','Mi','Do','Fr','Sa'];
   function d(iso){ var t=iso.split('-'); return new Date(Date.UTC(+t[0], +t[1]-1, +t[2])); }
   function iso(dt){ return dt.toISOString().slice(0,10); }
   function plus(s, n){ return iso(new Date(d(s).getTime()+n*TAG)); }
-  function abstand(a, b){ return Math.round((d(b)-d(a))/TAG); }
-  function kurz(s){ var x=d(s); return WOCHE[x.getUTCDay()]+' '+x.getUTCDate()+'.'+(x.getUTCMonth()+1)+'.'; }
   function gueltig(s){ return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(d(s)); }
 
   // Saison: bis Heiligabend dieses Jahr, danach das nächste.
   function saison(heute){ var j=+heute.slice(0,4); return heute.slice(5)>'12-24' ? j+1 : j; }
-
-  // Vier Adventssonntage: der vierte ist der letzte Sonntag vor dem 25. Dezember.
-  function advent(jahr){
-    var w=d(jahr+'-12-24'), vierter=iso(new Date(w.getTime()-w.getUTCDay()*TAG));
-    return [plus(vierter,-21), plus(vierter,-14), plus(vierter,-7), vierter];
-  }
 
   function paket(material, name){ var p=material.pakete[name]; return p ? p.nr.slice() : []; }
   // Welches Paket passt genau zur Auswahl (sonst null = eigene Auswahl).
@@ -27,25 +18,6 @@
     for(var k in material.pakete) if(material.pakete[k].nr.join(',')===s) return k;
     return null;
   }
-  // Nr. 1 und Nr. 8 sind immer dabei.
-  function auswahl(nrs){
-    var m={1:true,8:true}; (nrs||[]).forEach(function(n){ n=+n; if(n>=1 && n<=8) m[n]=true; });
-    return Object.keys(m).map(Number).sort(function(a,b){return a-b;});
-  }
-
-  // Tage verteilen: gleichmäßig vom ersten bis zum letzten Tag, oder (Advent) erster Tag und dann die Adventssonntage.
-  function tage(nrs, o){
-    var n=nrs.length, erg={}, erster=o.erster, letzter=o.letzter;
-    if(o.sonntage){
-      var so=advent(+erster.slice(0,4)).filter(function(s){ return s>erster; });
-      if(so.length>=n-1){ erg[nrs[0]]=erster; for(var i=1;i<n;i++) erg[nrs[i]]=so[so.length-(n-1)+i-1]; return erg; }
-    }
-    if(letzter<erster) letzter=erster;
-    var span=abstand(erster, letzter);
-    for(var j=0;j<n;j++) erg[nrs[j]] = n===1 ? erster : plus(erster, Math.round(j*span/(n-1)));
-    return erg;
-  }
-
   // Was je Geschichte gekauft und was gebastelt wird.
   function kaufListe(material, szenario){
     if(szenario==='kaufen') return material.artikel.map(function(a){ return a.id; });
@@ -143,26 +115,7 @@
     else if(neu.bis && neu.bis===alt.bis) l.push('Bestellen bis bleibt '+kurz(neu.bis));
     return l;
   }
-  // Welche Geschichte als Nächstes aufgebaut wird (Hauptknopf in „Vorbereiten“): morgen, sonst heute, sonst die nächste
-  // noch nicht gespielte ab heute, sonst die erste nicht gespielte. Alles gespielt: null.
-  function naechste(zeilen, heute, gespielt){
-    var g=(gespielt||[]).map(Number), offen=zeilen.filter(function(z){ return g.indexOf(z.nr)<0; });
-    if(!offen.length) return null;
-    var d=dran(offen, heute);
-    return d.morgen || d.heute || offen.filter(function(z){ return z.datum>=heute; })[0] || offen[0];
-  }
 
-  // Eltern-Ansicht (UNICORN-142). Gespielt = letztes Bild der Bildergeschichte geöffnet (sj.wichtel.gespielt, UNICORN-143).
-  function fortschritt(zeilen, gespielt){
-    var g=(gespielt||[]).map(Number), n=zeilen.filter(function(z){ return g.indexOf(z.nr)>=0; }).length, von=zeilen.length;
-    return { gespielt:n, von:von, text:n+' von '+von+(von===1?' Bommel':' Bommeln'), fertig: von>0 && n===von };
-  }
-  // Was heute und morgen dran ist (morgen = heute Abend aufbauen).
-  function dran(zeilen, heute){
-    var m=plus(heute, 1), r={ heute:null, morgen:null };
-    zeilen.forEach(function(z){ if(z.datum===heute && !r.heute) r.heute=z; if(z.datum===m && !r.morgen) r.morgen=z; });
-    return r;
-  }
   // Vorbereitungs-Seite einer Geschichte: Aufbau in drei Schritten plus fester Bommel-Schritt, Material zum gewählten Weg, Mitmach-Aufgabe, Brief.
   function vorbereitung(zeile, g){
     g=g||{};
@@ -235,35 +188,17 @@
     return { daten:daten, hochladen:!gleich, vomKonto:vomKonto };
   }
 
-  // Stand für Übersicht, Kachel und Weitermachen (UNICORN-183, UNICORN-353 G1 bis G4). Braucht nur sj.wichtel, sj.wichtel.gespielt
-  // und sj.wichtel.feedback, keine Dateien, damit die Übersicht ihn sofort zeigt (ohne Springen). Noch nichts begonnen: null.
-  // stufe aus stand.js: „laeuft“, „abschluss“ (alle gesehen, Abschluss offen) oder „geschafft“. Kein Tag aus der Vergangenheit (G4).
-  function stand(wahl, gespielt, heute, feedback){
-    var S=wurzel.Stand || (typeof require==='function' ? require('./weitermachen.js').Stand : null);
-    var g=(gespielt||[]).map(Number).filter(function(n){ return n>=1 && n<=8; });
-    var hatWahl=!!(wahl && wahl.nr && gueltig(wahl.erster) && gueltig(wahl.letzter));
-    if(!hatWahl && !g.length && !(wahl && +wahl.schritt>0)) return null;
-    var st=S ? S.wichtel(hatWahl ? wahl : null, g, !!feedback, heute) : {stufe:'laeuft', ende:false};
-    var weiter={text:'Weiter', ziel:'wichtel.html'};
-    if(st.ende){
-      var r={ stufe:st.stufe, ende:true, gespielt:st.gesehen, von:st.von, naechste:null, voll:true };
-      if(st.stufe==='abschluss'){ r.text='Schritt 7 von 7 · Abschluss'; r.weiter={text:'Weiter: Abschluss', ziel:'wichtel.html#vorbereiten'}; }
-      else { r.text='Alle '+st.von+' Bommel an der Kette'; r.weiter={text:'Ansehen', ziel:'wichtel.html'}; }
-      return r;
-    }
-    if(!hatWahl){
-      if(g.length) return { stufe:'laeuft', ende:false, gespielt:g.length, von:8, text:g.length+' von 8 Bommeln', weiter:weiter };
-      return { stufe:'laeuft', ende:false, gespielt:0, von:8, text:'Begonnen · weiter mit der Auswahl', weiter:weiter };
-    }
-    var nrs=auswahl(wahl.nr), auto=tage(nrs, { erster:wahl.erster, letzter:wahl.letzter, sonntage: wahl.paket==='advent' });
-    var zeilen=nrs.map(function(nr){ var e=wahl.eigene && wahl.eigene[nr]; return { nr:nr, datum: gueltig(e)?e:auto[nr] }; });
-    var f=fortschritt(zeilen, g), n=naechste(zeilen, heute, g), alt=n && gueltig(heute) && n.datum<heute;
-    var wann=n ? (alt ? 'als Nächstes Geschichte '+n.nr : 'weiter mit Geschichte '+n.nr+' am '+kurz(n.datum)) : '';
-    var text=!f.gespielt && n ? (alt ? 'Geplant · als Nächstes Geschichte '+n.nr : 'Geplant · Geschichte '+n.nr+' am '+kurz(n.datum)) : f.text+(wann ? ' · '+wann : '');
-    // „Weiter“ öffnet die Geschichte, die die Stand-Zeile nennt, in der Kinder-Ansicht (UNICORN-347, HPM-2 A9 Punkt 6)
-    if(n) weiter={text:'Weiter: Geschichte '+n.nr+' ansehen', ziel:'wichtel-kind.html?nr='+n.nr};
-    return { stufe:'laeuft', ende:false, gespielt:f.gespielt, von:f.von, text:text, naechste: n ? n.nr : null, nummern:nrs, weiter:weiter };
-  }
+  // Zeitplan und Stand stehen in weitermachen.js (Stand, UNICORN-454): eine Stelle rechnet, Startadresse und Übersicht zeigen
+  // dasselbe. Hier nur weitergereicht; die Seiten laden weitermachen.js vor oder neben dieser Datei.
+  function K(){ var S=wurzel.Stand || (typeof require==='function' ? require('./weitermachen.js').Stand : null); if(!S) throw new Error('weitermachen.js fehlt'); return S; }
+  function kurz(s){ return K().kurz(s); }
+  function advent(jahr){ return K().advent(jahr); }
+  function auswahl(nrs){ return K().auswahl(nrs); }
+  function tage(nrs, o){ return K().tage(nrs, o); }
+  function dran(zeilen, heute){ return K().dran(zeilen, heute); }
+  function naechste(zeilen, heute, gespielt){ return K().naechste(zeilen, heute, gespielt); }
+  function fortschritt(zeilen, gespielt){ return K().fortschritt(zeilen, gespielt); }
+  function stand(wahl, gespielt, heute, feedback){ return K().wichtelStand(wahl, gespielt, heute, feedback); }
 
   function euro(x){ return x.toFixed(2).replace('.',',').replace(',00','')+' €'; }
   function etwa(x){ return 'etwa '+Math.max(1, Math.round(x))+' €'; }   // glatter Betrag für Summen, wie auf der Landingpage (UNICORN-217)

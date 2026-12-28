@@ -115,7 +115,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // Ende der Saison (UNICORN-345, HPM-10): am 26.12. noch Saison-Kachel, ab 27.12. keine mehr, Wichtel steht in der Liste mit Stand
   p=await neu({width:1024,height:768}, {heute:'2026-12-26', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
   { const sa=await saison(p), k=await kachelText(p), w=await wmWichtel(p, '.desk');
-    ok(!sa && !k && w && /^wichtel/.test(w.kopf) && /3 von 8 Bommeln/.test(w.stand), '26.12., begonnen: Karte unter „Weitermachen“ führt mit Stand in den Wichtel-Bereich'); }
+    ok(!sa && !k && w && /^wichtel/.test(w.kopf) && /Schritt 7 von 7 · Abschluss/.test(w.stand), '26.12., begonnen, Finale am 24.12. vorbei: Karte unter „Weitermachen“ mit „Abschluss“ (UNICORN-454)'); }
   await p.close();
   for(const vp of [{width:1024,height:768},{width:390,height:844}]){
     p=await neu(vp, {heute:'2026-12-27', speicher:{'sj.wichtel':wahl,'sj.wichtel.gespielt':[1,2,3]}});
@@ -123,7 +123,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
       const w=[...document.querySelectorAll('a')].filter(a=>a.offsetParent!==null && !a.closest('.kacheln') && /Wichtel Bommi/.test(a.textContent));   // „Alle Abenteuer“ am Rechner ist der ganze Katalog
       return {saison:v, n:w.length, href:w[0]&&w[0].getAttribute('href'), text:w[0]&&w[0].innerText}; });
     ok(r.saison===0, vp.width+' px, 27.12.: keine Saison-Kachel');
-    ok(r.n===1 && /^wichtel/.test(r.href||'') && /3 von 8 Bommeln/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal in der Liste, mit Stand, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
+    ok(r.n===1 && /^wichtel/.test(r.href||'') && /Schritt 7 von 7 · Abschluss/.test(r.text||''), vp.width+' px, 27.12.: Wichtel einmal in der Liste, mit Abschluss-Stand, führt in den Wichtel-Bereich ('+r.n+', '+r.href+')');
     await p.close();
   }
   p=await neu({width:1024,height:768}, {heute:'2026-12-27'});

@@ -666,7 +666,7 @@
       '<div class="reihe"><button type="button" class="knopf mittel" id="danke-link">Danke-Link schicken</button>'+(meinungDa()?'<button type="button" class="knopf leer mittel" data-meinung-auf="nach-party">Feedback zur App</button>':'')+'</div>'+wertFrage(p)+(window.Bescheid?Bescheid.karte('nach-party'):'')+'<p class="leise" id="rueckmeldung" style="margin:10px 0 0" hidden></p>'+(loeschAm?'<p class="leise klein" style="margin:10px 0 0">Eure Party wird am '+esc(loeschAm)+' gelöscht, 30 Tage nach der Feier.</p>':'')+'</section>'+weitersagenKarte();
     // Partytag (UNICORN-446): ganz oben die Tour starten, daneben prüfen. Was noch offen ist, steht dabei und in der Liste darunter.
     if(heuteK){
-      h+='<section class="jetzt-karte heute-karte" id="heute" aria-label="Heute"><div class="marke">Heute</div><h2>Heute ist es so weit!</h2>'+
+      h+='<section class="jetzt-karte heute-karte" id="heute" aria-label="Heute"><div class="marke">Heute</div><h2>Heute ist Partytag</h2>'+
         '<p>Die Tour startet um '+esc(heuteK.uhr)+' Uhr.'+(heuteK.offen.length ? ' Noch offen: '+esc(heuteK.offen.join(', '))+'. Starten könnt ihr trotzdem.' : '')+'</p>'+
         '<div class="reihe"><a class="knopf" id="heute-start" href="'+esc(heuteK.ziel)+'">'+esc(heuteK.text)+'</a><a class="knopf leer" id="heute-pruefen" href="'+esc(heuteK.neben.ziel)+'">'+esc(heuteK.neben.text)+'</a></div>'+
         (heuteK.papier ? '' : '<p class="leise klein heute-geraet">Spielen die Kinder auf einem anderen Gerät? <button type="button" class="textknopf klein" data-oeffne="geraet">Link fürs Tablet</button></p>')+'</section>';
