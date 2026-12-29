@@ -48,6 +48,7 @@
   "entwurf.test.cjs": 8,
   "erinnerung-nach-party.test.cjs": 1,
   "erinnerung-vor-party.test.cjs": 1,
+  "erklaer.test.cjs": 9,
   "erzaehler-figuren.test.cjs": 1,
   "fahrplan.test.cjs": 14,
   "fast-lane.test.cjs": 11,
@@ -119,6 +120,7 @@
   "piraten-selbst.test.cjs": 1,
   "piraten-varianten-tour.test.cjs": 14,
   "piraten.test.cjs": 207,
+  "planer-ort.test.cjs": 4,
   "planer-station.test.cjs": 6,
   "planer.test.cjs": 10,
   "preis-pruefliste.test.cjs": 1,
@@ -235,6 +237,5 @@
   "zurueck-wege.test.cjs": 13,
   "zustand.test.cjs": 8,
   "zwei-wege.test.cjs": 8,
-  "zweites-geraet.test.cjs": 3,
-  "planer-ort.test.cjs": 4
+  "zweites-geraet.test.cjs": 3
 }

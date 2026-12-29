@@ -1,0 +1,85 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "schnell",
+ "thema": "einhorn",
+ "sekunden": 26.43,
+ "kb": 4468,
+ "pruefung": {
+  "sekunden": 26.43,
+  "laengsterStillstand": 0.6,
+  "blitzeJeSekunde": 1,
+  "lufs": -14.6,
+  "spitzeDb": -2.7
+ },
+ "szenen": [
+  {
+   "name": "gedruckt",
+   "von": 0
+  },
+  {
+   "name": "dannlos",
+   "von": 0.996
+  },
+  {
+   "name": "euch",
+   "von": 1.875
+  },
+  {
+   "name": "wege",
+   "von": 5.625
+  },
+  {
+   "name": "lesen",
+   "von": 7.5
+  },
+  {
+   "name": "was",
+   "von": 9.844
+  },
+  {
+   "name": "papier",
+   "von": 11.074
+  },
+  {
+   "name": "aus",
+   "von": 14.766
+  },
+  {
+   "name": "sort",
+   "von": 15.762
+  },
+  {
+   "name": "hin",
+   "von": 16.348
+  },
+  {
+   "name": "klick",
+   "von": 17.813
+  },
+  {
+   "name": "gleich",
+   "von": 20.039
+  },
+  {
+   "name": "tuer",
+   "von": 21.563
+  },
+  {
+   "name": "eins",
+   "von": 22.734
+  },
+  {
+   "name": "ab",
+   "von": 24.082
+  }
+ ],
+ "saetze": [
+  "Alles gedruckt? Dann los!",
+  "Das Blatt für Erwachsene und die Schatzkarte sind nur für euch.",
+  "Die Wegkarten bekommen die Kinder. Von den Stationskarten lest ihr vor.",
+  "Und mein Regenbogen? Zehn Bögen, auch aus Papier! Ihr braucht nur eine Schere.",
+  "Ausschneiden, sortieren, an die Stationen legen.",
+  "Müsst ihr hier weiterklicken? Nein! Am Handy steht dasselbe.",
+  "Alle an die Haustür, Wegkarte eins, und los!"
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "hinweis": "Drehbuch Erklärvideo party/ritter (UNICORN-516, Felix 29.12.2026). Eine durchgehende Aufnahme (Mortimer, eleven_v4), nicht beschleunigt. Felder wie in stimmen/trailer/fassung4 (dort erklärt). Neu planen nach einer neuen Aufnahme: python3 stimmen/trailer-bau/ton.py plan party/ritter. Zahlen und Namen auf den Tafeln kommen aus den Daten (stimmen/erklaer-daten.cjs).",
+ "titel": "Der Drache ohne Feuer",
+ "stimme": {"voice_id": "oxnbzdXqVokeUrUyaExS", "name": "Mortimer", "modell": "eleven_v4"},
+ "texte": {
+  "ab": "LOS!"
+ },
+ "saetze": [
+  {"id": "hallo", "text": "Eure Party steht! So läuft der große Tag."},
+  {"id": "geraet", "text": "Das Tablet wird zum Zauberbuch. Ich spreche und führe, ihr müsst nichts vorlesen."},
+  {"id": "karten", "text": "Karten drucken? Schön, aber kein Muss."},
+  {"id": "liste", "text": "Was ihr sonst braucht, steht auf eurer Packliste, Station für Station."},
+  {"id": "vorher", "text": "Am Tag davor: Tablet startklar machen."},
+  {"id": "voraus", "text": "Am Partytag geht einer voraus und legt alles hin."},
+  {"id": "los", "text": "Dann alle an die Haustür, Zauberbuch aufwecken, los!"}
+ ],
+ "aufnahme": {
+  "haupt": {"datei": "stimmen/erklaer/party/ritter.mp3", "regie": "[excited] [speaking quickly, lively and warm] Eure Party steht! So läuft der große Tag. [short pause] Das Tablet wird zum Zauberbuch. Ich spreche und führe, ihr müsst nichts vorlesen. [short pause] Karten drucken? Schön, aber kein Muss. Was ihr sonst braucht, steht auf eurer Packliste, Station für Station. [short pause] Am Tag davor: Tablet startklar machen. Am Partytag geht einer voraus und legt alles hin. [short pause] Dann alle an die Haustür, Zauberbuch aufwecken, los!"}
+ },
+ "musik": {"datei": "stimmen/trailer/fassung4/ritter-musik.mp3", "versatz": 0.018, "grundton": 9, "moll": true, "schneller": 1.0, "schlaege": 49, "nachklang": 1.6, "leiser": -3},
+ "phrasen": [
+  {"tafel": "hallo", "k": "steht", "quelle": "haupt", "von": 0.015, "bis": 1.167, "anker": 0.025, "schlag": 0.0, "halbe": 5.5, "tempo": 1.0, "text": "Eure Party steht!", "worte": [["Eure", 0.083, 0.323], ["Party", 0.403, 0.723], ["steht!", 0.843, 1.323]]},
+  {"tafel": "hallo", "k": "tag", "quelle": "haupt", "von": 1.238, "bis": 2.82, "anker": 0.16, "schlag": 2.75, "halbe": 7.5, "tempo": 1.0, "text": "So läuft der große Tag.", "worte": [["So", 1.523, 1.683], ["läuft", 1.763, 1.923], ["der", 2.003, 2.083], ["große", 2.163, 2.403], ["Tag.", 2.483, 2.963]]},
+  {"tafel": "geraet", "k": "tablet", "quelle": "haupt", "von": 2.985, "bis": 4.85, "anker": 0.16, "schlag": 6.5, "halbe": 8.0, "tempo": 1.0, "text": "Das Tablet wird zum Zauberbuch.", "worte": [["Das", 3.34, 3.363], ["Tablet", 3.443, 3.763], ["wird", 3.803, 3.923], ["zum", 3.963, 4.163], ["Zauberbuch.", 4.243, 5.003]]},
+  {"tafel": "geraet", "k": "ich", "quelle": "haupt", "von": 5.003, "bis": 6.285, "anker": 0.16, "schlag": 10.5, "halbe": 5.5, "tempo": 1.0, "text": "Ich spreche und führe,", "worte": [["Ich", 5.203, 5.283], ["spreche", 5.363, 5.683], ["und", 5.763, 5.843], ["führe,", 5.923, 6.283]]},
+  {"tafel": "geraet", "k": "nichts", "quelle": "haupt", "von": 6.29, "bis": 7.447, "anker": 0.058, "schlag": 13.25, "halbe": 5.5, "tempo": 1.0, "text": "ihr müsst nichts vorlesen.", "worte": [["ihr", 6.323, 6.403], ["müsst", 6.443, 6.643], ["nichts", 6.723, 6.923], ["vorlesen.", 6.963, 7.603]]},
+  {"tafel": "karten", "k": "frage", "quelle": "haupt", "von": 7.855, "bis": 8.53, "anker": 0.058, "schlag": 16.0, "halbe": 4.25, "tempo": 1.0, "text": "Karten drucken?", "worte": [["Karten", 7.912, 8.163], ["drucken?", 8.203, 8.643]]},
+  {"tafel": "karten", "k": "muss", "quelle": "haupt", "von": 8.748, "bis": 9.915, "anker": 0.107, "schlag": 18.125, "halbe": 5.75, "tempo": 1.0, "text": "Schön, aber kein Muss.", "worte": [["Schön,", 8.803, 9.203], ["aber", 9.283, 9.443], ["kein", 9.483, 9.603], ["Muss.", 9.683, 10.283]]},
+  {"tafel": "liste", "k": "liste", "quelle": "haupt", "von": 9.97, "bis": 12.21, "anker": 0.16, "schlag": 21.0, "halbe": 10.0, "tempo": 1.0, "text": "Was ihr sonst braucht, steht auf eurer Packliste,", "worte": [["Was", 10.323, 10.403], ["ihr", 10.483, 10.563], ["sonst", 10.643, 10.803], ["braucht,", 10.883, 11.256], ["steht", 11.31, 11.403], ["auf", 11.443, 11.523], ["eurer", 11.563, 11.763], ["Packliste,", 11.843, 12.403]]},
+  {"tafel": "liste", "k": "stat", "quelle": "haupt", "von": 12.218, "bis": 13.59, "anker": 0.16, "schlag": 26.0, "halbe": 8.0, "tempo": 1.0, "text": "Station für Station.", "worte": [["Station", 12.483, 12.883], ["für", 12.963, 13.043], ["Station.", 13.523, 14.021]]},
+  {"tafel": "vorher", "k": "vortag", "quelle": "haupt", "von": 14.013, "bis": 15.002, "anker": 0.02, "schlag": 30.0, "halbe": 4.5, "tempo": 1.0, "text": "Am Tag davor:", "worte": [["Am", 14.145, 14.163], ["Tag", 14.243, 14.323], ["davor:", 14.403, 15.083]]},
+  {"tafel": "vorher", "k": "klar", "quelle": "haupt", "von": 15.082, "bis": 16.527, "anker": 0.052, "schlag": 32.25, "halbe": 6.5, "tempo": 1.0, "text": "Tablet startklar machen.", "worte": [["Tablet", 15.123, 15.443], ["startklar", 15.523, 15.923], ["machen.", 16.003, 16.616]]},
+  {"tafel": "voraus", "k": "voraus", "quelle": "haupt", "von": 16.558, "bis": 18.12, "anker": 0.022, "schlag": 35.5, "halbe": 7.0, "tempo": 1.0, "text": "Am Partytag geht einer voraus", "worte": [["Am", 16.67, 16.723], ["Partytag", 16.883, 17.283], ["geht", 17.323, 17.443], ["einer", 17.483, 17.683], ["voraus", 17.763, 18.083]]},
+  {"tafel": "voraus", "k": "legt", "quelle": "haupt", "von": 18.12, "bis": 19.1, "anker": 0.16, "schlag": 39.0, "halbe": 6.0, "tempo": 1.0, "text": "und legt alles hin.", "worte": [["und", 18.163, 18.243], ["legt", 18.323, 18.563], ["alles", 18.643, 18.883], ["hin.", 19.163, 19.453]]},
+  {"tafel": "los", "k": "tuer", "quelle": "haupt", "von": 19.48, "bis": 20.777, "anker": 0.022, "schlag": 42.0, "halbe": 6.25, "tempo": 1.0, "text": "Dann alle an die Haustür,", "worte": [["Dann", 19.523, 19.763], ["alle", 19.843, 19.923], ["an", 20.003, 20.083], ["die", 20.123, 20.163], ["Haustür,", 20.243, 20.923]]},
+  {"tafel": "los", "k": "wach", "quelle": "haupt", "von": 20.88, "bis": 22.005, "anker": 0.103, "schlag": 45.125, "halbe": 5.25, "tempo": 1.0, "text": "Zauberbuch aufwecken,", "worte": [["Zauberbuch", 20.963, 21.443], ["aufwecken,", 21.523, 22.123]]},
+  {"tafel": "los", "k": "ab", "quelle": "haupt", "von": 22.05, "bis": 22.578, "anker": 0.03, "schlag": 47.75, "halbe": 2.5, "tempo": 1.0, "text": "los!", "worte": [["los!", 22.163, 22.723]]}
+ ],
+ "buehne": {
+  "ruf": [[0, 580, 185], ["Feuer", 580, 240]],
+  "weg": {"wort": "weg", "max": 220},
+  "nah": {"h": 1000, "x": 400, "y": 850},
+  "stand": 450,
+  "schluss": {"h": 440, "x": 8, "y": 440},
+  "schatz": "bilder/schatz.webp",
+  "stationen": ["bilder/dodo.webp", "bilder/graben.webp", "bilder/sternkruemel.webp", "bilder/glut.webp", "bilder/flug.webp", "bilder/katze.webp", "bilder/topf.webp"]
+ }
+}

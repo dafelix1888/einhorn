@@ -1,0 +1,85 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "schnell",
+ "thema": "ritter",
+ "sekunden": 24.57,
+ "kb": 4373,
+ "pruefung": {
+  "sekunden": 24.57,
+  "laengsterStillstand": 0.6,
+  "blitzeJeSekunde": 1,
+  "lufs": -14.6,
+  "spitzeDb": -2.7
+ },
+ "szenen": [
+  {
+   "name": "gedruckt",
+   "von": 0
+  },
+  {
+   "name": "dannlos",
+   "von": 0.996
+  },
+  {
+   "name": "euch",
+   "von": 1.875
+  },
+  {
+   "name": "wege",
+   "von": 5.625
+  },
+  {
+   "name": "lesen",
+   "von": 7.617
+  },
+  {
+   "name": "was",
+   "von": 9.844
+  },
+  {
+   "name": "papier",
+   "von": 11.074
+  },
+  {
+   "name": "aus",
+   "von": 13.594
+  },
+  {
+   "name": "sort",
+   "von": 14.121
+  },
+  {
+   "name": "hin",
+   "von": 15
+  },
+  {
+   "name": "klick",
+   "von": 16.406
+  },
+  {
+   "name": "gleich",
+   "von": 18.633
+  },
+  {
+   "name": "tuer",
+   "von": 20.156
+  },
+  {
+   "name": "eins",
+   "von": 21.211
+  },
+  {
+   "name": "ab",
+   "von": 22.324
+  }
+ ],
+ "saetze": [
+  "Alles gedruckt? Dann los!",
+  "Das Blatt für Erwachsene und die Schatzkarte sind nur für euch.",
+  "Die Wegkarten bekommen die Kinder. Von den Stationskarten lest ihr vor.",
+  "Und die sechs Zutaten? Auch aus Papier! Ihr braucht nur eine Schere.",
+  "Ausschneiden, sortieren, an die Stationen legen.",
+  "Müsst ihr hier weiterklicken? Nein! Am Handy steht dasselbe.",
+  "Alle an die Haustür, Wegkarte eins, und los!"
+ ]
+}

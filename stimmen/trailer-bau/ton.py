@@ -15,7 +15,8 @@ LAUTHEIT = -14.5                      # LUFS, für alle Trailer gleich
 rng = np.random.default_rng(5)        # fester „Zufall“: gleicher Bau, gleicher Ton
 
 
-def drehbuch(t): return json.load(open(W(f'stimmen/trailer/fassung4/{t}.json'), encoding='utf-8'))
+def pfad(t): return W(f'stimmen/erklaer/{t}.json' if '/' in t else f'stimmen/trailer/fassung4/{t}.json')      # „schnell/ritter“ = Erklärvideo (UNICORN-516), „ritter“ = Trailer
+def drehbuch(t): return json.load(open(pfad(t), encoding='utf-8'))
 
 
 def lade(f, af='', kan=1):
@@ -67,7 +68,7 @@ def plan(t):
 
 def schreiben(t, B):                  # Drehbuch lesbar: je Phrase, Satz und Aufnahme eine Zeile
     eine = lambda x: json.dumps(x, ensure_ascii=False); block = lambda k, v: f' "{k}": ' + ('[\n' + ',\n'.join('  ' + eine(q) for q in v) + '\n ]' if isinstance(v, list) else '{\n' + ',\n'.join(f'  "{a}": {eine(q)}' for a, q in v.items()) + '\n }' if k in ('texte', 'aufnahme', 'buehne') else eine(v))
-    open(W(f'stimmen/trailer/fassung4/{t}.json'), 'w', encoding='utf-8').write('{\n' + ',\n'.join(block(k, v) for k, v in B.items()) + '\n}\n')
+    open(pfad(t), 'w', encoding='utf-8').write('{\n' + ',\n'.join(block(k, v) for k, v in B.items()) + '\n}\n')
 
 
 # ---------- Stimme ----------
@@ -176,17 +177,20 @@ def mix(t, ordner):
     # Musik etwas schneller (Tonhöhe steigt mit), dazu eine dumpfe Fassung für die Momente, in denen etwas fehlt
     basis = f"atrim=start={MU['versatz']},asetpts=PTS-STARTPTS,asetrate={int(48000 * MU['schneller'])},aresample={SR}"; fuell = lambda x: np.pad(x, ((0, max(0, N - len(x))), (0, 0)))[:N]
     mu = fuell(lade(W(MU['datei']), 'aresample=48000,' + basis, 2)); du = fuell(lade(W(MU['datei']), 'aresample=48000,' + basis + ',lowpass=f=420,lowpass=f=420', 2)); g = db(-19.8) / np.sqrt((mu[:20 * SR] ** 2).mean()); mu *= g; du *= g * 1.25
-    wg = next(w[1] for w in ph['weg']['worte'] if w[0].lower().startswith(B['buehne']['weg']['wort'])); ab = A('weg') if 'pfff' in ph else wg
-    d = kurve((0, 0), (ab - .02, 0), (ab + .04, 1), (A('bande') - .03, 1), (A('bande') + .02, 0), (A('schatz') - .01, 0), (A('schatz') + .05, .85), (A('ist') - .02, .85), (A('ist') + .015, 0), (G, 0))[:, None]; m = mu * (1 - d) + du * d
-    if 'pfff' in ph: a, b = A('pfff'), A('weg'); m *= kurve((0, 1), (a - .01, 1), (a + .03, 0), (b - .02, 0), (b + .03, 1), (G, 1))[:, None]     # Dodos Feuer geht aus: Musik weg
-    z = A('zack'); m *= kurve((0, 1), (z - .44, 1), (z - .3, .42), (z - .02, .3), (z, 1.12), (Z['schluss'], 1.12), (G, 1))[:, None]
+    erkl = 'weg' not in ph      # Erklärvideo: ruhigere Musik, keine Stelle, an der etwas fehlt
+    if erkl: d = np.zeros((N, 1)); mu *= db(MU.get('leiser', -2.5)); m = mu.copy()
+    else:
+     wg = next(w[1] for w in ph['weg']['worte'] if w[0].lower().startswith(B['buehne']['weg']['wort'])); ab = A('weg') if 'pfff' in ph else wg
+     d = kurve((0, 0), (ab - .02, 0), (ab + .04, 1), (A('bande') - .03, 1), (A('bande') + .02, 0), (A('schatz') - .01, 0), (A('schatz') + .05, .85), (A('ist') - .02, .85), (A('ist') + .015, 0), (G, 0))[:, None]; m = mu * (1 - d) + du * d
+     if 'pfff' in ph: a, b = A('pfff'), A('weg'); m *= kurve((0, 1), (a - .01, 1), (a + .03, 0), (b - .02, 0), (b + .03, 1), (G, 1))[:, None]     # Dodos Feuer geht aus: Musik weg
+     z = A('zack'); m *= kurve((0, 1), (z - .44, 1), (z - .3, .42), (z - .02, .3), (z, 1.12), (Z['schluss'], 1.12), (G, 1))[:, None]
     # Musik und Geräusche weichen der Stimme
     e = np.clip(np.sqrt(np.convolve(v ** 2, np.ones(1200) / 1200, 'same')) / db(-20), 0, 1); h = 48; ein, aus = 1 - np.exp(-h / (.02 * SR)), 1 - np.exp(-h / (.17 * SR)); y = 0.; gl = []
     for q in e[:N // h * h].reshape(-1, h).max(1): y += (q - y) * (ein if q > y else aus); gl.append(y)
     weich = np.interp(np.arange(N), np.arange(len(gl)) * h, gl); m *= db(-10.5 * weich)[:, None]
     grund = 261.63 * 2 ** (MU['grundton'] / 12) * MU['schneller'] / 2; grund /= 2 if grund > 200 else 1; s = np.zeros((N + 3 * SR, 2))
     for q in M:
-        x = klang(q, INSTRUMENT.get(t, glocke), grund, MU['moll']) * q['l']; i = max(0, int(q['t'] * SR)); p = q.get('p', 0); k = min(len(x), len(s) - i)
+        x = klang(q, INSTRUMENT.get(t.split('/')[-1], glocke), grund, MU['moll']) * q['l']; i = max(0, int(q['t'] * SR)); p = q.get('p', 0); k = min(len(x), len(s) - i)
         s[i:i + k, 0] += x[:k] * np.cos((p + 1) * np.pi / 4) * 1.414; s[i:i + k, 1] += x[:k] * np.sin((p + 1) * np.pi / 4) * 1.414
     x = v[:, None] + m + s[:N] * db(-6.5 * weich)[:, None] * .82; n = int(.16 * SR); x[-n:] *= np.linspace(1, 0, n)[:, None]; k = int(.03 * SR); x[:k] *= np.linspace(0, 1, k)[:, None] ** .7   # kurz einblenden: Ein voller Schlag im ersten AAC-Block übersteuert
     roh = O('mix.f32'); x.astype(np.float32).tofile(roh)

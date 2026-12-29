@@ -32,6 +32,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Kopfzeile, Einstellungen | `app/kopf.js` („Schatzweg“ → Startseite, Kreis → Fenster „Euer Konto“), `app/einstellungen.html` (Karten je Abenteuer aus `app/konto.js`, UNICORN-495) |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
 | Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung4/<id>.json`; Aufnahme der App, Ton und Bühne in `stimmen/trailer-bau/` (UNICORN-507). Fassung B mit Druckmappe: `stimmen/trailer-b.cjs`. Zurück-Taste schließt nur den Film: `app/film-zurueck.js` (UNICORN-512) |
+| Erklärvideos | `app/themen/<id>/erklaer-<weg>.mp4`, gebaut von `stimmen/erklaer.cjs`; in der App `app/erklaer.js` (UNICORN-516) |
 | Recht | `app/datenschutz.html`, `app/impressum.html`, `recht.js` (Änderung: LEG-Ticket), Cookie-Banner `app/einwilligung.js` (UNICORN-502), Kontaktformular `app/kontakt.html`, `worker/kontakt.js` (UNICORN-503) |
 | Stimmen und Klänge | `stimmen/` (ElevenLabs, `erzeugen.mjs`, `start-paket.mjs` = kleines Paket für „Station 1 testen“, UNICORN-512, `regie-*.json`, `rollen-*.json`, `toene.py`), Pakete in `stimmen/pakete` |
 | Worker und Hosting | `worker/`, `wrangler.jsonc`, `_headers`, `_redirects` |
