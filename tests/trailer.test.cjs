@@ -163,8 +163,8 @@ for(const id of buecher){
     ok(zu.zu && /voll|abenteuer|party/.test(zu.fokus||''), 'Ein Tipp schließt ihn, danach hat der Hauptknopf den Fokus ('+zu.fokus+')');
     await k.click(); await p.waitForTimeout(200);
     await p.evaluate(()=>document.querySelector('#trailer-fenster video').dispatchEvent(new Event('ended')));
-    const ende=await p.evaluate(()=>({zu:document.getElementById('trailer-fenster').hidden, m:window.gemessen.some(x=>x[0]==='trailer_completed' && x[1].thema==='einhorn')}));
-    ok(ende.zu && ende.m, 'Am Ende: zu, „trailer_completed“ gemessen');
+    const ende=await p.evaluate(()=>({wege:[...document.querySelectorAll('#trailer-fenster .film-ende a')].map(a=>a.textContent).join('|'), m:window.gemessen.some(x=>x[0]==='trailer_completed' && x[1].thema==='einhorn')}));
+    ok(ende.wege==='Route für eure Straße planen|Ganze Party planen' && ende.m, 'Am Ende: die zwei Wege als Knöpfe (UNICORN-525), „trailer_completed“ gemessen');
     ok(!fehler.length, 'Übersicht ohne Skriptfehler'+(fehler.length?' · '+fehler[0]:''));
     await c.close();
   }

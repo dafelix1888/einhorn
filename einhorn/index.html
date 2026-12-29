@@ -242,16 +242,18 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
   })();
   /* weiter:ende */
   /* trailer:anfang (MAR-164, gebaut mit docs/research/mar-164/trailer_bauen.py) */
-  // Trailer (HPM-2 A10): Nebenknopf „Trailer ansehen“ an der Figur. Hochkant über allem, ein Tipp oder das Ende schließt
-  // ihn, danach hat der Hauptknopf den Fokus. Messen wie in der App (gestartet, 25/50/75 %, zu Ende), mit thema und ort.
+  // Trailer (HPM-2 A10): Nebenknopf „Trailer ansehen“ an der Figur. Hochkant über allem, ein Tipp schließt ihn, danach hat der
+  // Hauptknopf den Fokus. Am Ende stehen Hauptknopf und „Ganze Party planen“ auf dem letzten Bild (/app/film-ende.js, UNICORN-525). Messen wie in der App (gestartet, 25/50/75 %, zu Ende), mit thema und ort.
   // Fehlt die Datei, spielt die Hörprobe. Steht noch die Hörprobe, sieht der Schnipsel im Katalog der App nach.
   (function(){
     var knopf=main.querySelector('[data-hauptknopf]'); if(!knopf) return;
     var vorn=knopf.getAttribute('href'), thema=(/[?&]thema=([a-z0-9-]+)/.exec(vorn)||[])[1], app=vorn.replace(/planer\.html.*$/,'');
-    var f=null, v=null, b=null, gemeldet={}, gestartet=false;
+    var f=null, v=null, b=null, ende=null, gemeldet={}, gestartet=false;
     function melden(n,p){ p=p||{}; p.thema=thema; p.ort='landing'; track(n,p); }
     // Die Zurück-Taste schließt nur den Film (UNICORN-512, /app/film-zurueck.js): weg() macht ihn zu, der Fokus geht zurück zum Trailer-Knopf
-    function weg(){ if(!f||f.hidden) return false; v.pause(); f.hidden=true; document.documentElement.style.overflow=''; return true; }
+    function wege(){ var a=main.querySelector('.held .ganze a'), w=function(k,m){ return {text:k.textContent.trim(),href:k.getAttribute('href'),weg:m,ziel:k.getAttribute('data-ziel')||'planer'}; }, zwei=a&&a.getClientRects().length;
+      return zwei?[w(knopf,'ohne'),w(a,'mit')]:[w(knopf,'')]; }   // wer schon angefangen hat, sieht nur „Weiter“
+    function weg(){ if(!f||f.hidden) return false; v.pause(); if(ende) ende.weg(); f.hidden=true; document.documentElement.style.overflow=''; return true; }
     function zu(still){
       if(!weg()) return;
       var danach=function(){ if(still===true) return; try{ knopf.scrollIntoView({block:'center'}); knopf.focus({preventScroll:true}); }catch(e){} };
@@ -263,15 +265,16 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
       f.innerHTML='<video playsinline preload="none"></video><span class="zu-hinweis">Tippen zum Schließen</span>';
       document.body.appendChild(f); v=f.querySelector('video');
       f.addEventListener('click',function(){ zu(); });
-      document.addEventListener('keydown',function(e){ if(!f.hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){ e.preventDefault(); zu(); } });
+      ende=window.FilmEnde&&FilmEnde.fuer(f,v,wege,function(w){ track('cta_clicked',{label:w.text,ziel:w.ziel,ort:'trailer'}); });
+      document.addEventListener('keydown',function(e){ if(!f.hidden&&(e.key==='Escape'||!f.classList.contains('am-ende')&&(e.key==='Enter'||e.key===' '))){ e.preventDefault(); zu(); } });
       v.addEventListener('playing',function(){ if(!gestartet){ gestartet=true; gemeldet={}; melden('trailer_started'); } });   // erst, wenn Bild läuft
       v.addEventListener('timeupdate',function(){ var d=v.duration; if(!d||!isFinite(d)) return;
         [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s&&!gemeldet[s]){ gemeldet[s]=true; melden('trailer_progress',{prozent:s}); } }); });
-      v.addEventListener('ended',function(){ melden('trailer_completed'); zu(); });
+      v.addEventListener('ended',function(){ if(!gemeldet.ende){ gemeldet.ende=true; melden('trailer_completed'); } if(!(ende&&ende.zeigen())) zu(); });
       v.addEventListener('error',function(){ zu(true); var h=b&&b.dataset.src; if(h){ var au=b._a||(b._a=new Audio(h)); au.play(); track('hoerprobe_played'); } });
     }
     main.addEventListener('click',function(e){
-      var k=e.target.closest('.trailer'); if(!k) return; b=k; gestartet=false; if(!f) bauen();
+      var k=e.target.closest('.trailer'); if(!k) return; b=k; gestartet=false; if(!f) bauen(); if(ende) ende.weg();
       v.setAttribute('aria-label',k.getAttribute('aria-label')||'Trailer'); if(k.dataset.bild) v.poster=k.dataset.bild;
       if(v.getAttribute('src')!==k.dataset.trailer) v.setAttribute('src',k.dataset.trailer); else v.currentTime=0;
       f.hidden=false; document.documentElement.style.overflow='hidden';
@@ -356,6 +359,7 @@ html.js .zeig.sichtbar,html.js .figur.sichtbar{opacity:1;transform:none}
 </script>
 <script src="/app/funkel-buehne.js" defer></script>
 <script src="/app/film-zurueck.js" defer></script>
+<script src="/app/film-ende.js" defer></script>
 <script src="/app/einwilligung.js" defer></script>
 <script src="/app/weitersagen.js" defer></script>
 </body>

@@ -159,12 +159,13 @@ for(const s of SEITEN){
   pruef(s,'C1', !FARBE.test(wurzel), 'C1 keine eigenen Farbwerte in :root');
 }
 
-// 4. Im Browser, Handy 390 px
+// 4. Im Browser, Handy 390 px. Vier Seiten nebeneinander (UNICORN-525): dieselben Prüfungen in weniger als der halben Zeit, die Reihe stand an der Grenze (tests/auswahl.test.cjs).
+const nebeneinander=async(liste,tun)=>{ const rest=[...liste]; await Promise.all([1,2,3,4].map(async()=>{ while(rest.length) await tun(rest.shift()); })); };
 (async()=>{
   const b=await chromium.launch();
   const c=await b.newContext({viewport:{width:390,height:844}});
   await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
-  for(const s of geprueft){
+  await nebeneinander(geprueft, async s=>{
     const p=await c.newPage();
     await p.goto(B+'/'+s, {waitUntil:'load'}); await p.waitForTimeout(400);
     const r=await p.evaluate(()=>{
@@ -191,19 +192,18 @@ for(const s of SEITEN){
     pruef(s,'C4', r.klein.length===0, 'C4 Knöpfe mindestens 44 px'+(r.klein.length?' – '+r.klein.slice(0,4).map(k=>'„'+k.t+'“ '+k.h+' px').join(', '):''));
     pruef(s,'C7', r.breit<=390, 'C7 kein seitliches Scrollen ('+r.breit+' px)');
     await p.close();
-  }
+  });
   // C7 auch auf den Kinder-Ansichten, 375 und 390 px (UNICORN-258: Ring um den Spiegel ragte heraus)
   const kinderThemen=[...new Set([...themen.map(t=>t.id), ...Object.keys(ABENTEUER).filter(id=>ABENTEUER[id].thema)])].map(id=>({id}));
-  for(const t of kinderThemen){
-    const k=(ABENTEUER[t.id]||{}).kinder; if(!k) continue;
-    for(const w of [375,390]){
+  await nebeneinander(kinderThemen.flatMap(t=>[375,390].map(w=>[t,w])), async([t,w])=>{
+    const k=(ABENTEUER[t.id]||{}).kinder; if(k){
       const p=await c.newPage(); await p.setViewportSize({width:w,height:844});
       await p.goto(B+'/'+k+'?thema='+t.id, {waitUntil:'load'}); await p.waitForTimeout(400);
       const breit=await p.evaluate(()=>document.documentElement.scrollWidth);
       ok(breit<=w, k+'?thema='+t.id+': C7 kein seitliches Scrollen bei '+w+' px ('+breit+' px)');
       await p.close();
     }
-  }
+  });
   // C1 mit geplanter Party (UNICORN-328): kein Einhorn-Lila auf Übersicht und Party-Seite anderer Abenteuer, Nebentext dort ab 4,5 : 1 (C2).
   // Auch die Kreise der Schritte zählen mit: Seit UNICORN-363 hat jedes Abenteuer eigene Farben. Themen im Bau gelten hier als spielbar, damit sie vor dem Freischalten geprüft sind.
   const lilaIn=()=>{
@@ -222,7 +222,7 @@ for(const s of SEITEN){
     }
     return [...funde];
   };
-  const stand=async (id, seite)=>{
+  const stand=async (id, seite, da)=>{
     const t=JSON.parse(R('app/themen/'+id+'/tour.json')), cc=await b.newContext({viewport:{width:390,height:844}, reducedMotion:'reduce'});
     await cc.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
     await cc.route('**/themen/index.json*', r=>{ const j=JSON.parse(R('app/themen/index.json')); j.themen.forEach(x=>{ if(x.id===id){ x.status='verfuegbar'; x.tour='themen/'+id+'/tour.json'; } }); return r.fulfill({json:j}); });
@@ -230,12 +230,12 @@ for(const s of SEITEN){
     await p.evaluate(([id,n])=>{ localStorage.setItem('sj.einfuehrung','fertig');
       localStorage.setItem('sj.plan.'+id, JSON.stringify({format:1,thema:id,variante:'a',kinder:6,strecke:900,stationen:Array.from({length:n},(_,i)=>({lat:53.55+i*0.001,lng:10+(i%3)*0.001,name:'Ort '+i}))}));
       localStorage.setItem('sj.party.'+id, JSON.stringify({format:1,thema:id,kind:{name:'Mia',alter:6},kinder:6,datum:new Date(Date.now()+30*864e5).toISOString().slice(0,10),start:'15:00',ort:'draussen',material:'kauf',erledigt:{},einkauf:{}})); }, [id, t.stationen.length]);
-    await p.goto(B+'/app/'+seite); await p.waitForTimeout(600); return {p, cc};
+    await p.goto(B+'/app/'+seite); await p.waitForSelector(da, {timeout:10000}).catch(()=>{}); await p.waitForTimeout(400); return {p, cc};   // erst wenn die Ansicht da ist, sonst rot unter Last
   };
   const eigene=alleThemen.filter(t=>t.id!=='einhorn' && t.id!=='wichtel' && fs.existsSync(W('app/themen/'+t.id+'/tour.json'))).map(t=>t.id).filter(id=>id!=='probe');
   ok(['piraten','dino','ritter'].every(x=>eigene.includes(x)), 'C1 mit Party: Piraten, Dino und Ritter sind dabei ('+eigene.join(', ')+')');
-  for(const id of eigene) for(const [name, seite, da] of [['Übersicht','','.handy .wm'],['Überblick','party.html?thema='+id,'.held'],['„Material besorgen“','party.html?thema='+id+'#einkauf','.schritt-ansicht'],['„So spielt ihr“','party.html?thema='+id+'#so-spielt-ihr','#so-spielt-ihr'],['„Generalprobe“','party.html?thema='+id+'#s-route','.route-karte']]){
-    const {p, cc}=await stand(id, seite), sicht=await p.isVisible(da), l=await p.evaluate(lilaIn);
+  await nebeneinander(eigene.flatMap(id=>[['Übersicht','','.handy .wm'],['Überblick','party.html?thema='+id,'.held'],['„Material besorgen“','party.html?thema='+id+'#einkauf','.schritt-ansicht'],['„So spielt ihr“','party.html?thema='+id+'#so-spielt-ihr','#so-spielt-ihr'],['„Generalprobe“','party.html?thema='+id+'#s-route','.route-karte']].map(x=>[id,...x])), async([id, name, seite, da])=>{
+    const {p, cc}=await stand(id, seite, da), sicht=await p.isVisible(da), l=await p.evaluate(lilaIn);
     ok(sicht && !l.length, 'C1 '+id+' '+name+': kein Einhorn-Lila'+(sicht?'':' – '+da+' fehlt')+(l.length?' – '+l.slice(0,5).join(', '):''));
     if(!seite){
       const k=await p.evaluate(()=>{
@@ -250,8 +250,8 @@ for(const s of SEITEN){
       ok(/form-/.test(k.zeichen) && !k.boegen, 'H4 '+id+' Übersicht: eigenes Zeichen ('+k.zeichen+'), keine Bögen (UNICORN-355)');
     }
     await cc.close();
-  }
-  { const {p, cc}=await stand('einhorn',''), n=await p.evaluate(()=>new Set([...document.querySelectorAll('.handy .wm .m-bogen path')].map(e=>getComputedStyle(e).stroke)).size);
+  });
+  { const {p, cc}=await stand('einhorn','','.handy .wm .m-bogen path'), n=await p.evaluate(()=>new Set([...document.querySelectorAll('.handy .wm .m-bogen path')].map(e=>getComputedStyle(e).stroke)).size);
     ok(n===6 && (await p.evaluate(lilaIn)).length>0, 'C1 Einhorn: Regenbogen und Lila bleiben (die Prüfung findet Lila, wenn es da ist)'); await cc.close(); }
   await b.close();
   if(f){ console.log(f+' Fehler'); process.exit(1); } else console.log('alles ok');
