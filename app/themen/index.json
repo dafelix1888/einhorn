@@ -40,6 +40,7 @@
    "trailer": "themen/einhorn/trailer-3a.mp4",
    "trailerBild": "themen/einhorn/trailer.jpg",
    "trailerSek": 30,
+   "erklaer": {"schnell": 26, "party": 27, "digital": 19},
    "box": "Haarreifen, Holz-Regenbogen, Glückssteine, Zaubertafeln und Sticker",
    "preis": "Kostenlos",
    "tour": "themen/einhorn/tour.json",
@@ -103,7 +104,8 @@
    "hoerprobeSek": 18,
    "trailer": "themen/piraten/trailer-3a.mp4",
    "trailerBild": "themen/piraten/trailer.jpg",
-   "trailerSek": 30
+   "trailerSek": 30,
+   "erklaer": {"schnell": 27, "party": 27, "digital": 19}
   },
   {
    "id": "dino",
@@ -136,7 +138,8 @@
    "hoerprobeSek": 15,
    "trailer": "themen/dino/trailer-3a.mp4",
    "trailerBild": "themen/dino/trailer.jpg",
-   "trailerSek": 30
+   "trailerSek": 30,
+   "erklaer": {"schnell": 25, "party": 26, "digital": 18}
   },
   {
    "id": "weltraum",
@@ -236,7 +239,8 @@
    "hoerprobeSek": 17,
    "trailer": "themen/ritter/trailer-3a.mp4",
    "trailerBild": "themen/ritter/trailer.jpg",
-   "trailerSek": 29
+   "trailerSek": 29,
+   "erklaer": {"schnell": 25, "party": 25, "digital": 18}
   }
  ]
 }

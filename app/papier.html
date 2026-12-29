@@ -268,6 +268,8 @@
   </section>
   <div id="pp-da" hidden>
     <!-- Schnellstart, Schritt 2 (UNICORN-492): zuerst eure eigene Karte. Ein Tipp darauf springt zu allen Blättern. -->
+    <!-- Erklärvideo (UNICORN-516): was die Blätter sind, was mit den Teilen passiert und dass am Handy nichts mehr zu tun ist -->
+    <div id="pp-film"></div>
     <a class="pr-karte" id="pp-bild" href="#vorschau" aria-label="Alle Blätter ansehen" hidden></a>
     <!-- Karte oder Wegkarten (UNICORN-438, UNICORN-457): Umschalter gleich unter dem Titel, nur auf den Karten-Seiten -->
     <div id="pp-art-wahl" hidden>
@@ -355,6 +357,8 @@
 <script src="karte-pdf.js"></script>
 <script src="papier-kern.js"></script>
 <script src="druck-link.js"></script>
+<script src="film-zurueck.js"></script>
+<script src="erklaer.js"></script>
 <script src="recht.js"></script>
 <script>
 (function(){
@@ -512,6 +516,12 @@
     if(b){ var d=document.createElement('div'); d.innerHTML=b.html.replace(/(\sid="|url\(#|href="#)/g, '$1v-'); s=d.querySelector('svg.sk-karte'); }
     a.hidden=!s; if(s){ s.removeAttribute('class'); s.setAttribute('aria-hidden', 'true'); a.replaceChildren(s); }
   }
+  // Erklärvideo (UNICORN-516): nur, wo es stimmt, also draußen und mit Wegkarten auf den Blättern. Nach dem Drucken rückt es ins Bild.
+  function filmZeigen(){
+    if(!window.Erklaer) return; var da=ort!=='c' && zahl('wege')>0, p=$('pp-film');
+    Erklaer.karte(p, da ? {thema:thema, weg:'schnell', titel:gedruckt ? 'Alles gedruckt? So geht es los' : 'So geht es nach dem Drucken', jetzt:gedruckt, danach:function(){ var k=$(gedruckt ? 'pp-los' : 'pp-alles'); try{ k.focus({preventScroll:true}); }catch(e){} }} : null);
+    if(da && gedruckt && p.getBoundingClientRect().top<0) p.scrollIntoView({block:'start'});
+  }
   function linkSchicken(){
     var l=DruckLink.adresse(plan, thema, location.href.split('#')[0]), t=$('pp-link-text');
     function fertig(art, satz){ t.textContent=satz; leisteZeigen(); melde('druck_link_geschickt', {art:art}); }
@@ -529,6 +539,7 @@
     bildZeigen(route); $('pp-senden').hidden=!route || !window.DruckLink || !handy(); $('pp-einseitig').textContent='Bitte einseitig drucken.';
     $('pp-los').hidden=false; $('pp-los').href='vorlesen.html?thema='+t+'&schnell=1&ort='+(ort==='c' ? 'drinnen' : 'draussen');
     $('pp-auch').hidden=!!party || !route; $('pp-party').href='party.html?thema='+t;
+    filmZeigen();
     if(gedruckt){ $('pp-los').className='knopf'; $('pp-los').textContent='Weiter: Tour starten'; $('pp-alles').className='textknopf'; $('pp-alles').textContent='Nochmal drucken'; }
   }
   // Leiste unten (UNICORN-457): nur da, wenn es etwas zu drucken gibt. Die Seite lässt unten so viel Platz, wie die Leiste hoch ist.

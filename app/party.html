@@ -285,6 +285,8 @@
 <script src="erzaehler.js"></script>
 <script src="einfuehrung.js"></script>
 <script src="weg.js"></script>
+<script src="film-zurueck.js"></script>
+<script src="erklaer.js"></script>
 <script src="konto.js"></script>
 <script src="bescheid.js"></script>
 <script src="kopf.js"></script>
@@ -638,7 +640,7 @@
     var wechsel=gezeigt!==offen; gezeigt=offen;
     if(wechsel && offen==='bestellen') mk('material_geoeffnet', {weg:Party.material(p, tour)||undefined});   // Marketer (UNICORN-350)
     $('seite').innerHTML='<div class="ansicht'+(wechsel?' neu':'')+'">'+(offen==='spiel' ? spielAnsicht(l, p) : offen==='namen' ? namenAnsicht(l, p) : nr<0 ? ueberblick(l, n, tage, p, st) : schrittAnsicht(l[nr], nr, l, p, pl, tage, st))+'</div>';
-    gefeiert=-1; gezeigtTag=heute()+st.ende; rueckmeldungZeigen(); feldPassen(); gaesteLaden();
+    filmZeigen(p); gefeiert=-1; gezeigtTag=heute()+st.ende; rueckmeldungZeigen(); feldPassen(); gaesteLaden();
     vgStandZeigen(); vgBeobachten();
   }
   // Fortschritt in Worten je Thema (UNICORN-280). Felder: wegFett, wegSatz (noch nichts erledigt), neu (gerade ein Schritt geschafft),
@@ -701,7 +703,7 @@
       (n || vorbei || heuteK ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
     if(window.Kauf && !vorbei) h+=Kauf.tourHtml();   // Tour freischalten (UNICORN-436): nur Piraten, Dino, Ritter ab dem Stichtag, bei Schalter test/an
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
-    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+Party.schmuck(tour)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
+    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+(vorbei?'':FILM)+Party.schmuck(tour)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
       if(a.id==='einladen' && gt) z=gt;
       return '<li class="station'+(a.fertig?' fertig':'')+(a===n?' dran':'')+'" style="--f:'+FARBEN[i%FARBEN.length]+'"><button type="button" data-oeffne="'+a.id+'">'+
@@ -758,6 +760,9 @@
       '<div class="reihe"><button type="button" class="knopf leer mittel" data-weitersagen="nach-party" data-ws-thema="'+thema+'">Weitersagen</button></div>'+
       (andere.length ? '<h3 class="naechstes-titel">Fürs nächste Mal</h3><ul class="naechstes">'+andere.map(function(t){ return '<li><a href="./#/abenteuer/'+esc(t.id)+'"><img src="'+esc(t.cover)+'" alt="" width="56" height="56" loading="lazy"><span><b>'+esc(t.titel)+'</b><small>'+esc(t.alter)+'</small></span></a></li>'; }).join('')+'</ul>' : '')+'</section>';
   }
+  // Erklärvideo „So läuft der große Tag“ (UNICORN-516): im Überblick und beim Partytag. Welche Fassung passt, weiß Erklaer.wegFuer
+  var FILM='<div id="film"></div>';
+  function filmZeigen(p){ var e=$('film'), w=e && window.Erklaer ? Erklaer.wegFuer(p, Party, tour) : ''; if(w) Erklaer.karte(e, {thema:thema, weg:w, titel:'So läuft der große Tag'}); }
   function spielZeile(p){
     var f=Erzaehler.gibt(tour) && Party.material(p, tour)!=='papier' ? Erzaehler.wahl(tour, p) : null;   // auf Papier liest kein Erzähler vor
     return '<button type="button" class="spiel-zeile" data-oeffne="spiel"><span class="sz-bild">'+(f?'<img src="'+esc(Erzaehler.bild(tour, f))+'" alt="">':symbol('start'))+'</span>'+
@@ -834,7 +839,7 @@
       '<section class="schritt-ansicht'+(zu?' zu':'')+'" id="'+anker(a.id)+'" style="--f:'+FARBEN[i%FARBEN.length]+'">'+
       '<header class="schritt-kopf"><span class="kreis gross">'+symbol(a.id)+'</span><div><div class="marke">Schritt '+Party.schrittNr(l, i)+' von '+(l.length+Party.VOR+Party.NACH)+(z?' · '+esc(z):'')+'</div><h1 tabindex="-1">'+esc(a.titel)+'</h1></div></header>'+
       (zu ? '<div class="karte vorbei" id="schon-vorbei"><div><b>'+esc(st.gefeiert)+'</b><br><span class="leise">Diese Party ist vorbei. Feiert ihr noch einmal oder an einem anderen Tag?</span></div><button type="button" class="knopf mittel" id="neues-datum">Neues Datum wählen</button></div>' : '')+
-      '<p class="wozu">'+esc(a.text)+'</p>'+(a.id==='partytag' ? teileListe(a, zu)+schrittInhalt(a, p, pl, zu) : schrittInhalt(a, p, pl, zu)+teileListe(a, zu))+
+      '<p class="wozu">'+esc(a.text)+'</p>'+(a.id==='partytag' && !zu ? FILM : '')+(a.id==='partytag' ? teileListe(a, zu)+schrittInhalt(a, p, pl, zu) : schrittInhalt(a, p, pl, zu)+teileListe(a, zu))+
       '<div class="schritt-fuss">'+(a.id==='karten' && a.teile.length<2
         ? (a.fertig ? '<div class="geschafft"><span class="kreis">'+HAKEN+'</span><b>Angesehen</b></div>' : '')+'<a class="knopf breit" id="karten-los" href="'+esc(a.link)+'">'+esc(a.knopf)+'</a>'   // hakt sich beim Ansehen selbst ab (UNICORN-478)
         : a.fertig

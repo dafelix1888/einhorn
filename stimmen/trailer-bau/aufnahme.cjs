@@ -4,7 +4,7 @@
 // Im Trailer wird vor den Augen aus der einen die andere.
 //   const M = await aufnehmen(browser, 'http://localhost:1234', 'einhorn', ordner)   → {planer, karte, tablet} (Maße für die Bühne)
 'use strict';
-const fs=require('fs'), path=require('path'), S=require('../../docs/posts/reel-1-4/stadt.cjs');
+const fs=require('fs'), path=require('path'), {execFileSync}=require('child_process'), S=require('../../docs/posts/reel-1-4/stadt.cjs');
 const W=p=>path.join(__dirname,'../..',p), SK=require(W('app/schatzkarte-kern.js')), K_B=1588, K_H=1123, UMLAND=420;   // Schatzkarte in Bildpunkten (A3 quer); die Stadtkarte geht ringsum weiter
 
 // Häuser je Straßenblock, an derselben Stelle wie auf den Kacheln der erfundenen Stadt
@@ -28,7 +28,7 @@ function stadtplan(plan){ const L=SK.lage(plan,7), f=K_B/420, q=p=>[+(p[0]*f).to
     else { const breit=art==='tertiary'; s+=`<polyline points="${p}" fill="none" stroke="${oben ? (breit?'#f7fabf':'#fff') : '#c9c4bd'}" stroke-width="${((oben ? (breit?9:7) : (breit?11.4:9.2))*px).toFixed(1)}" stroke-linejoin="round"/>`; } }
   return {svg:s+'</svg>', masse:{gedreht:L.nord!==0, umland:UMLAND, stationen:L.stationen.map(q), weg:L.weg.map(q)}}; }
 
-async function aufnehmen(b, basis, thema, D, erklaer){   // erklaer: 'schnell' oder 'party', für die Erklärvideos (UNICORN-516)
+async function aufnehmen(b, basis, thema, D, erklaer){   // erklaer: 'schnell', 'party' oder 'digital', für die Erklärvideos (UNICORN-516)
   const U=basis+'/app/', um=fs.readFileSync(W('app/umgebung.js'),'utf8'), O=n=>path.join(D,n), fehler=[];
   async function fenster(breite, hoehe, dichte, speicher, handy){
     const c=await b.newContext({viewport:{width:breite,height:hoehe}, deviceScaleFactor:dichte, locale:'de-DE', timezoneId:'Europe/Berlin', serviceWorkers:'block', ...(handy ? {hasTouch:true, isMobile:true} : {})});
@@ -81,6 +81,11 @@ async function aufnehmen(b, basis, thema, D, erklaer){   // erklaer: 'schnell' o
     await p.evaluate(()=>[...document.querySelectorAll('body *')].forEach(e=>{ if(/fixed|sticky/.test(getComputedStyle(e).position)) e.style.setProperty('display','none','important'); }));
     const B=t=>p.locator('#vorschau .pp-blatt[data-teil="'+t+'"]'); await B('erwachsene').first().screenshot({path:O('erwachsene.png')}); await B('stationen').nth(1).screenshot({path:O('station.png')}); await B('urkunden').first().screenshot({path:O('urkunde.png')}); await B('bildkarten').first().screenshot({path:O('bildkarten.png')});
     const D0=B(DINGE[0]).first(); await D0.screenshot({path:O('dinge.png')}); const R=await D0.boundingBox();
+    // Piraten und Dino: an den gestrichelten Linien geschnitten, also Rechtecke direkt vom Blatt. Fetzen liegen wie in app/papier-kern.js (RAHMEN, reihen), Farnblätter in ihrem Kästchen
+    if(thema==='piraten'||thema==='dino'){ const mm=R.width/210, q=1.4, K=thema==='dino' ? await D0.evaluate((bl,w)=>{ const o=bl.getBoundingClientRect(); return [...bl.querySelectorAll(w)].map(g=>{ const r=g.getBoundingClientRect(); return [r.x-o.x,r.y-o.y,r.width,r.height]; }); }, DINGE[1])
+        : require('../../app/themen/piraten/papier.json').fetzen.reihen.flatMap((sp,z,A)=>Array.from({length:sp},(_,c)=>[(8+c*194/sp)*mm, (8+z*281/A.length)*mm, 194/sp*mm, 281/A.length*mm]));
+      K.forEach(([x,y,b,h],i)=>{ execFileSync('ffmpeg', ['-nostdin','-loglevel','error','-y','-i',O('dinge.png'),'-vf','crop='+[(b-2)*q,(h-2)*q,(x+1)*q,(y+1)*q].map(Math.round).join(':'),O('ding'+(i+1)+'.png')]); teile.push({b, h, x:x+b/2, y:y+h/2}); });
+      teile.blatt=[R.width,R.height]; await c.close(); return; }
     const n=await D0.locator(DINGE[1]).count(); await p.addStyleTag({content:'html,body,body *{background:transparent!important;box-shadow:none!important}.__weg{visibility:hidden!important}'});
     for(let i=0;i<n;i++){ const r=await D0.evaluate((bl,[q,i])=>{ const G=[...bl.querySelectorAll(q)], g=G[i], svg=g.ownerSVGElement; document.querySelectorAll('.__weg').forEach(e=>e.classList.remove('__weg')); [...document.querySelectorAll('body *')].forEach(e=>{ if(!g.contains(e) && e!==g) e.classList.add('__weg'); }); g.style.visibility='visible'; g.querySelectorAll('*').forEach(e=>e.style.visibility='visible'); const r=g.getBoundingClientRect(); return {x:r.x-3,y:r.y-3,width:r.width+6,height:r.height+6}; },[DINGE[1],i]);
       await p.screenshot({path:O('ding'+(i+1)+'.png'), clip:{x:r.x, y:r.y+0, width:r.width, height:r.height}, omitBackground:true}); teile.push({b:r.width, h:r.height, x:r.x-R.x+r.width/2, y:r.y-R.y+r.height/2}); await D0.evaluate((bl,[q,i])=>{ const g=bl.querySelectorAll(q)[i]; g.style.visibility=''; g.querySelectorAll('*').forEach(e=>e.style.visibility=''); },[DINGE[1],i]); }
@@ -88,11 +93,12 @@ async function aufnehmen(b, basis, thema, D, erklaer){   // erklaer: 'schnell' o
   const seiten=async ()=>{ const {c, p}=await fenster(390, 780, 2, speicher, true), M={}; await p.addInitScript(()=>{ window.print=()=>window.dispatchEvent(new Event('afterprint')); });
     if(erklaer==='schnell'){ await p.goto(U+'papier.html?thema='+thema+'&schnell=1&ort=draussen'); await p.waitForSelector('#pp-alles'); await p.waitForTimeout(1500); await p.click('#pp-alles'); await p.waitForTimeout(700); M.weiter=await mitte(p,'#pp-los'); await p.screenshot({path:O('druck.png')});
       await p.click('#pp-los'); await p.waitForSelector('#vl-weiter'); await p.waitForTimeout(700); await p.click('#vl-weiter'); await p.waitForTimeout(400); await p.click('#vl-weiter'); await p.waitForTimeout(500); await p.evaluate(()=>scrollTo(0,0)); await p.screenshot({path:O('handy.png')}); }
-    else { await p.goto(U+'party.html?thema='+thema); await p.waitForSelector('#name'); await p.fill('#name','Emma'); await p.fill('#alter','6'); await p.fill('#datum','2027-05-29'); await p.locator('button:has-text("Mit Tablet")').first().click(); await p.waitForTimeout(300); await p.click('#weiter'); await p.waitForTimeout(3000);
+    else { await p.goto(U+'party.html?thema='+thema); await p.waitForSelector('#name'); await p.fill('#name','Emma'); await p.fill('#alter','6'); await p.fill('#datum','2027-05-29'); await p.locator('button:has-text("Mit Tablet")').first().click(); await p.waitForTimeout(300); await p.click('#weiter'); await p.waitForTimeout(erklaer==='digital' ? 1200 : 3000);
+      if(erklaer==='digital'){ await p.evaluate(()=>{ const k='sj.party.'+new URLSearchParams(location.search).get('thema'), q=JSON.parse(localStorage.getItem(k)); q.material='digital'; q.materialJe={}; localStorage.setItem(k, JSON.stringify(q)); }); await p.reload(); await p.waitForTimeout(2500); }
       await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300); M.planHoehe=await p.evaluate(()=>document.documentElement.scrollHeight); await p.screenshot({path:O('plan.png'), fullPage:true}); const seite=async (id,name)=>{ await p.goto(U+'party.html?thema='+thema+'#s-'+id); await p.reload(); await p.waitForTimeout(900); await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(250); await p.screenshot({path:O(name)}); };
       await seite('geraet','startklar.png'); await seite('partytag','partytag.png'); await p.evaluate(()=>{ const e=[...document.querySelectorAll('h2,h3,summary,b')].find(x=>/^Packliste/.test(x.textContent.trim())); scrollTo(0, e ? e.getBoundingClientRect().top+scrollY-16 : 600); }); await p.waitForTimeout(250); const y0=await p.evaluate(()=>scrollY), voll=await p.evaluate(()=>document.documentElement.scrollHeight); await p.screenshot({path:O('packliste.png'), fullPage:true, clip:{x:0,y:y0,width:390,height:Math.min(1500,voll-y0)}}); M.packliste=Math.min(1500,voll-y0); }
     await c.close(); return M; };
-  if(erklaer){ const [tb,seite]=await Promise.all([erklaer==='party' ? spiel() : null, seiten(), karten(), blaetter(), strasse()]);
+  if(erklaer){ const [tb,seite]=await Promise.all([erklaer!=='schnell' ? spiel() : null, seiten(), karten(), blaetter(), strasse()]);
     const fremd=fehler.filter(x=>!/clientWidth/.test(x)); if(fremd.length) console.log('Hinweis, Seitenfehler bei der Aufnahme: '+[...new Set(fremd)].join(' | '));
     return {karte:SP.masse, tablet:tb, seite, dinge:teile.slice(), dingeBlatt:teile.blatt}; }
 

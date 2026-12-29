@@ -1,0 +1,85 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "schnell",
+ "thema": "piraten",
+ "sekunden": 26.9,
+ "kb": 4795,
+ "pruefung": {
+  "sekunden": 26.9,
+  "laengsterStillstand": 0.53,
+  "blitzeJeSekunde": 1,
+  "lufs": -14.6,
+  "spitzeDb": -2.8
+ },
+ "szenen": [
+  {
+   "name": "gedruckt",
+   "von": 0
+  },
+  {
+   "name": "dannlos",
+   "von": 1.055
+  },
+  {
+   "name": "euch",
+   "von": 2.109
+  },
+  {
+   "name": "wege",
+   "von": 5.625
+  },
+  {
+   "name": "lesen",
+   "von": 7.734
+  },
+  {
+   "name": "was",
+   "von": 10.313
+  },
+  {
+   "name": "papier",
+   "von": 12.012
+  },
+  {
+   "name": "aus",
+   "von": 14.766
+  },
+  {
+   "name": "sort",
+   "von": 15.293
+  },
+  {
+   "name": "hin",
+   "von": 16.23
+  },
+  {
+   "name": "klick",
+   "von": 17.813
+  },
+  {
+   "name": "gleich",
+   "von": 20.215
+  },
+  {
+   "name": "tuer",
+   "von": 21.797
+  },
+  {
+   "name": "eins",
+   "von": 22.91
+  },
+  {
+   "name": "ab",
+   "von": 24.023
+  }
+ ],
+ "saetze": [
+  "Alles gedruckt? Dann los!",
+  "Das Blatt für Erwachsene und die Seekarte sind nur für euch.",
+  "Die Wegkarten bekommen die Kinder. Von den Stationskarten lest ihr vor.",
+  "Und die sieben Kartenfetzen? Auch aus Papier! Ihr braucht nur eine Schere.",
+  "Ausschneiden, sortieren, an die Stationen legen.",
+  "Müsst ihr hier weiterklicken? Nein! Am Handy steht dasselbe.",
+  "Alle an die Haustür, Wegkarte eins, und Leinen los!"
+ ]
+}

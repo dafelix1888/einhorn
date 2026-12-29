@@ -1,0 +1,85 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "schnell",
+ "thema": "dino",
+ "sekunden": 24.57,
+ "kb": 4288,
+ "pruefung": {
+  "sekunden": 24.57,
+  "laengsterStillstand": 0.63,
+  "blitzeJeSekunde": 1,
+  "lufs": -14.6,
+  "spitzeDb": -2.9
+ },
+ "szenen": [
+  {
+   "name": "gedruckt",
+   "von": 0
+  },
+  {
+   "name": "dannlos",
+   "von": 1.172
+  },
+  {
+   "name": "euch",
+   "von": 2.109
+  },
+  {
+   "name": "wege",
+   "von": 5.859
+  },
+  {
+   "name": "lesen",
+   "von": 7.676
+  },
+  {
+   "name": "was",
+   "von": 9.844
+  },
+  {
+   "name": "papier",
+   "von": 11.309
+  },
+  {
+   "name": "aus",
+   "von": 13.828
+  },
+  {
+   "name": "sort",
+   "von": 14.59
+  },
+  {
+   "name": "hin",
+   "von": 15.176
+  },
+  {
+   "name": "klick",
+   "von": 16.641
+  },
+  {
+   "name": "gleich",
+   "von": 18.691
+  },
+  {
+   "name": "tuer",
+   "von": 20.156
+  },
+  {
+   "name": "eins",
+   "von": 21.211
+  },
+  {
+   "name": "ab",
+   "von": 22.324
+  }
+ ],
+ "saetze": [
+  "Alles gedruckt? Dann los!",
+  "Das Blatt für Erwachsene und die Schatzkarte sind nur für euch.",
+  "Die Wegkarten bekommen die Kinder. Von den Stationskarten lest ihr vor.",
+  "Und die sieben Farnblätter? Auch aus Papier! Ihr braucht nur eine Schere.",
+  "Ausschneiden, sortieren, an die Stationen legen.",
+  "Müsst ihr hier weiterklicken? Nein! Am Handy steht dasselbe.",
+  "Alle an die Haustür, Wegkarte eins, und los!"
+ ]
+}
