@@ -27,7 +27,7 @@
     '.ws-dlg .ws-l .ws-voll{background:var(--ws-voll,var(--akzent,#A78BFA));color:var(--ws-auf,var(--auf-akzent,#160C2B));border-color:transparent}.ws-dlg svg{flex:none;width:22px;height:22px}'+
     '.ws-dlg .ws-zu{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}'+
     '.ws-dlg :focus-visible,.ws-fuss:focus-visible{outline:3px solid currentColor;outline-offset:2px}.ws-dlg .ws-ok{margin:12px 0 0;min-height:1.4em;font-size:.92rem;text-align:center}'+
-    '.ws-fuss{font:inherit;color:inherit;background:none;border:0;padding:0 8px;min-height:44px;cursor:pointer;text-decoration:underline;display:inline-flex;align-items:center}'+
+    '.ws-fuss{font:inherit;color:inherit;background:none;border:0;padding:0 8px;min-height:44px;cursor:pointer;text-decoration:underline;display:inline-flex;align-items:center}@media(max-width:480px){.ws-punkt{display:none}}'+
     '@media(max-width:599px){.ws-dlg{margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}';
   function svg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
   var ZEICHEN={blase:svg('<path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.7z"/><path d="M9 11h6M9 14h4"/>'), brief:svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>'),
@@ -56,12 +56,18 @@
     dlg.querySelector('[data-weg="mail"]').href='mailto:?subject='+encodeURIComponent('Schatzsuche für den Kindergeburtstag')+'&body='+encodeURIComponent(ganz);
     if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
   }
+  d.addEventListener('click', function(e){ var k=e.target.closest && e.target.closest('[data-ws-feedback]'); if(k && feedbackGeht()) root.Konto.meinung({wo:'fuss', thema:thema(k)||'einhorn'}); });
   d.addEventListener('click', function(e){ var k=e.target.closest && e.target.closest('[data-weitersagen]'); if(!k) return; e.preventDefault(); oeffnen(k.getAttribute('data-weitersagen')||'fuss', thema(k)); });
-  // Fußzeile: überall, wo Impressum und Datenschutz stehen
+  // Fußzeile: überall, wo Impressum und Datenschutz stehen. „Feedback“ steht auf den Seiten für die feiernden Eltern daneben (UNICORN-520),
+  // wenn der Server da ist. Nicht auf der Übersicht (dort im Menü, ueb-menue.js), nicht bei Gästen und nicht bei Bommi: Dort gibt es eigene Fragen.
+  var FEEDBACK=/\/app\/(planer|party|papier|vorlesen|bereit)(\.html)?$/;
+  function feedbackGeht(){ try{ return FEEDBACK.test(root.location.pathname) && !!(root.Konto && root.Konto.meinung && root.Konto.aktiv()); }catch(e){ return false; } }
   function fuss(){
     [].forEach.call(d.querySelectorAll('nav[aria-label="Rechtliches"]'), function(n){
       if(n.querySelector('[data-weitersagen]')) return; var k=d.createElement('button'); k.type='button'; k.className='ws-fuss'; k.setAttribute('data-weitersagen','fuss'); k.textContent='Weitersagen';
-      if(/·/.test(n.textContent)) n.appendChild(d.createTextNode(' · ')); n.appendChild(k);
+      var punkt=/·/.test(n.textContent); if(punkt) n.appendChild(d.createTextNode(' · ')); n.appendChild(k);
+      if(!feedbackGeht()) return; var f=d.createElement('button'); f.type='button'; f.className='ws-fuss'; f.setAttribute('data-ws-feedback',''); f.textContent='Feedback';
+      if(punkt){ var z=d.createElement('span'); z.className='ws-punkt'; z.textContent=' · '; n.appendChild(z); } n.appendChild(d.createTextNode(' ')); n.appendChild(f);   // am Handy steht „Feedback“ in der zweiten Zeile, dort ohne Punkt
     });
     [].forEach.call(d.querySelectorAll('[data-weitersagen][hidden]'), function(k){ k.hidden=false; });
     if(!d.getElementById('ws-stil')){ var s=d.createElement('style'); s.id='ws-stil'; s.textContent=STIL.slice(STIL.indexOf('.ws-fuss{'), STIL.indexOf('@media(max-width:599px)')); d.head.appendChild(s); }

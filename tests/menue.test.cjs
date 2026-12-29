@@ -1,4 +1,5 @@
-// Menü der Übersicht (UNICORN-429): links nur „Start“, „Alle Abenteuer“, „Meine Abenteuer“, unten „Einstellungen“, am Handy als
+// Menü der Übersicht (UNICORN-429): links „Start“, „Alle Abenteuer“, „Meine Abenteuer“, unten „Feedback geben“, „Weitersagen“ und
+// „Einstellungen“ (UNICORN-520, am Handy zusammen hinter „Mehr“, geprüft in meine-abenteuer.test.cjs), am Handy als
 // Leiste unten. Eigene Adressen #/, #/alle, #/meine; Zurück führt genau einen Schritt zurück (E4). Eine begonnene Tour steht auf
 // keiner dieser Seiten zweimal, ist von jeder in höchstens 2 Tipps offen (A9) und zeigt überall denselben Stand (G1).
 const { chromium } = require('playwright');
@@ -33,10 +34,11 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
       seitwaerts:document.documentElement.scrollWidth-document.documentElement.clientWidth };
   });
 
-  for(const [wo, vp] of [['Rechner', RECHNER], ['Handy', HANDY]]){
-    for(const [hash, titel] of [['#/','Start'], ['#/alle','Alle Abenteuer'], ['#/meine','Meine Abenteuer']]){
+  // Die sechs Fälle laufen gleichzeitig, jeder in seinem eigenen Kontext (spart Testzeit, ADR-30)
+  const FAELLE=[['Rechner', RECHNER], ['Handy', HANDY]].flatMap(([wo, vp])=>[['#/','Start'], ['#/alle','Alle Abenteuer'], ['#/meine','Meine Abenteuer']].map(([hash, titel])=>[wo, vp, hash, titel]));
+  await Promise.all(FAELLE.map(async([wo, vp, hash, titel])=>{
       const p=await seite(vp, DATEN, hash), r=await zaehlen(p), s=wo+' '+hash;
-      ok(r.menuePunkte.join('|')==='Start|Alle Abenteuer|Meine Abenteuer|Einstellungen', s+': Menü mit genau vier Punkten ('+r.menuePunkte.join(', ')+')');
+      ok(r.menuePunkte.join('|')==='Start|Alle Abenteuer|Meine Abenteuer|'+(wo==='Handy' ? 'Mehr' : 'Feedback geben|Weitersagen|Einstellungen'), s+': Menü mit genau diesen Punkten ('+r.menuePunkte.join(', ')+')');
       ok(!/Mia|Kringel|Dino|Party|Gemerkt|Charaktere/.test(r.menue) && r.menueLinks.every(h=>!/party|planer|abenteuer\//.test(h)), s+': im Menü steht keine Tour und kein Filter');
       ok(r.aktiv===titel, s+': „'+titel+'“ ist im Menü markiert ('+r.aktiv+')');
       ok(r.kopf===1 && r.alteZeile===0, s+': eine Kopfzeile, keine zweite Zeile, keine Liste links');
@@ -44,7 +46,7 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
       ok(r.entwurf<=1 && r.weiterP<=1, s+': der Entwurf steht höchstens einmal da ('+r.entwurf+'×)');
       ok(r.seitwaerts<=0, s+': nichts ragt seitlich heraus ('+r.seitwaerts+')');
       if(wo==='Handy'){
-        const l=await p.evaluate(()=>{ const n=document.querySelector('.menue'), nr=n.getBoundingClientRect(), pk=[...n.querySelectorAll('.mn-punkt')].map(e=>e.getBoundingClientRect());
+        const l=await p.evaluate(()=>{ const n=document.querySelector('.menue'), nr=n.getBoundingClientRect(), pk=[...n.querySelectorAll('.mn-punkt')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
           scrollTo(0, document.documentElement.scrollHeight); document.body.scrollTop=document.body.scrollHeight; const letzt=[...document.querySelectorAll('#recht-fuss a, #haupt a, #haupt button')].pop().getBoundingClientRect();
           return {unten:Math.round(innerHeight-nr.bottom), fest:getComputedStyle(n).position, min:Math.min(...pk.map(r=>r.height)), breit:Math.round(nr.width), deckt:Math.round(letzt.bottom-nr.top)}; });
         ok(l.fest==='fixed' && l.unten===0 && l.breit===390, s+': Menü als Leiste unten');
@@ -52,11 +54,11 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
         ok(l.deckt<=0, s+': die Leiste verdeckt nichts, ganz unten bleibt alles frei ('+l.deckt+')');
       }
       await p.context().close();
-    }
-  }
+  }));
 
+  const faelle=[];   // laufen am Ende gleichzeitig, jeder in seinem eigenen Kontext
   // Stand überall aus derselben Quelle (G1): Karte auf Start, Karte unter „Meine Abenteuer“, Kachel unter „Alle Abenteuer“
-  { const p=await seite(RECHNER, DATEN, '#/');
+  faelle.push(async()=>{ const p=await seite(RECHNER, DATEN, '#/');
     const start=await p.locator('.desk .wm[data-welt="einhorn"] .wm-stand').innerText();
     const quelle=await p.evaluate(()=>Party.stand(Party.lesen('einhorn'), null, JSON.parse(localStorage.getItem('sj.plan.einhorn'))).text).catch(()=>null);
     await p.click('.menue [data-m="meine"]'); await p.waitForSelector('.ma');
@@ -78,30 +80,31 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
     const f=await p.evaluate(()=>({an:document.querySelector('#haupt [data-f="drinnen"]').getAttribute('aria-pressed'), n:document.querySelectorAll('#alle-kacheln .kachel').length}));
     ok(f.an==='true' && f.n>0, 'Filter „Drinnen“ auf „Alle Abenteuer“ ('+f.n+' Kacheln)');
     await p.click('#haupt [data-f="alle"]');
-    await p.context().close(); }
+    await p.context().close(); });
 
   // „Meine Abenteuer“: Abschnitte in der richtigen Reihenfolge, jedes Abenteuer einmal; ohne alles ein Satz
-  { const p=await seite(RECHNER, DATEN, '#/meine');
+  faelle.push(async()=>{ const p=await seite(RECHNER, DATEN, '#/meine');
     const r=await p.evaluate(()=>[...document.querySelectorAll('.ma > section')].map(s=>({h:s.querySelector(':scope > h2').textContent, w:[...s.querySelectorAll('[data-welt]')].map(x=>x.dataset.welt).filter((x,i,a)=>a.indexOf(x)===i)})));
     ok(r.map(x=>x.h).join('|')==='Läuft|Entwürfe|Gemerkt', 'Meine: Läuft, Entwürfe, Gemerkt; leere Abschnitte fehlen ('+r.map(x=>x.h).join(', ')+')');
     ok(JSON.stringify(r.map(x=>x.w))==='[["einhorn"],["piraten"],["dino"]]', 'Meine: Party unter „Läuft“, Route ohne Party unter „Entwürfe“, Gemerktes unter „Gemerkt“');
-    await p.context().close(); }
-  { const p=await seite(HANDY, {}, '#/meine');
+    await p.context().close(); });
+  faelle.push(async()=>{ const p=await seite(HANDY, {}, '#/meine');
     const t=await p.locator('.ma').innerText();
     ok(/Noch nichts angefangen/.test(t) && !(await p.locator('.ma section').count()), 'Meine ohne alles: ein Satz, keine Abschnitte');
-    await p.context().close(); }
+    await p.context().close(); });
 
   // A9: jedes begonnene Abenteuer ist von jeder Seite in höchstens 2 Tipps offen
-  for(const [hash, wege] of [['#/', ['.desk .wm[data-welt="einhorn"] a.m-weiter']], ['#/meine', ['.ma .wm[data-welt="einhorn"] a.m-weiter']], ['#/alle', ['#alle-kacheln .kachel[data-welt="einhorn"]', '#jetzt .sb-fuss a.voll']]]){   // Kachel öffnet den Steckbrief, sein Hauptknopf die Party (UNICORN-431)
+  faelle.push(...[['#/', ['.desk .wm[data-welt="einhorn"] a.m-weiter']], ['#/meine', ['.ma .wm[data-welt="einhorn"] a.m-weiter']], ['#/alle', ['#alle-kacheln .kachel[data-welt="einhorn"]', '#jetzt .sb-fuss a.voll']]].map(([hash, wege])=>async()=>{   // Kachel öffnet den Steckbrief, sein Hauptknopf die Party (UNICORN-431)
     const p=await seite(RECHNER, DATEN, hash);
     for(const sel of wege){ await p.waitForSelector(sel); await Promise.all([p.waitForURL(()=>true).catch(()=>{}), p.locator(sel).first().click()]); await p.waitForTimeout(300); }
     ok(/party\.html\?thema=einhorn/.test(p.url()), hash+': Party in '+wege.length+' Tipp'+(wege.length>1?'s':'')+' offen ('+p.url().split('/').pop()+')');
     await p.context().close();
-  }
-  { const p=await seite(RECHNER, DATEN, '#/meine');
+  }));
+  faelle.push(async()=>{ const p=await seite(RECHNER, DATEN, '#/meine');
     await Promise.all([p.waitForURL(/party\.html/).catch(()=>{}), p.click('.ma .klein-karte[data-welt="piraten"] a.knopf')]);
     ok(/party\.html\?thema=piraten/.test(p.url()), 'Meine: Entwurf in 1 Tipp zur Party ('+p.url().split('/').pop()+')');
-    await p.context().close(); }
+    await p.context().close(); });
+  await Promise.all(faelle.map(f=>f()));
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?': '+errs.slice(0,2).join(' / '):''));
   await b.close();
