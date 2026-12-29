@@ -54,7 +54,7 @@ var PIC={
 };
 // Forscher-Hut fürs Team-Foto (UNICORN-294): ohne Grund, sitzt in der Kamera über den Köpfen
 PIC.hut=function(){ return '<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Forscher-Hut"><image href="'+ORT+'hut.webp" x="4" y="40" width="192" height="132"/></svg>'; };
-window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/dino/landschaft.webp', 'themen/dino/figuren/knochenfeld.webp', 'themen/dino/figuren/knochenfeld-mund.webp', 'themen/dino/figuren/knochenfeld-lider.webp'])};
+window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/dino/landschaft.webp', 'themen/dino/figuren/knochenfeld.webp', 'themen/dino/figuren/knochenfeld-mund.webp', 'themen/dino/figuren/knochenfeld-lider.webp', 'themen/dino/figuren/pieps-mund.webp'])};
 // Alle Bilder gleich beim Öffnen holen: So liegen sie für unterwegs ohne Internet bereit (der Service Worker hebt sie auf).
 if(typeof Image==='function') window.THEMA_BILDER.DATEIEN.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=n; });
 })();

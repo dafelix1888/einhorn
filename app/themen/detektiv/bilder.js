@@ -48,7 +48,7 @@ var PIC={
     for(k=0;k<n;k++) o+=keks(P[k%P.length][0], P[k%P.length][1], 40);
     return '<svg class="pic dose'+(n>=m ? ' voll' : '')+'" viewBox="0 0 200 200" role="img" aria-label="Keksdose, '+(n>=m ? 'alle Kekse sind wieder da' : n+' von '+m+' Keksen')+'">'+teil('dose', 0, 0, 200)+o+(n>=m ? '<path d="M24 60 l-8 -10 M20 84 h-13 M176 60 l8 -10 M180 84 h13" stroke="#F2B90F" stroke-width="6"'+STRICH+'/>' : '')+'</svg>'; }
 };
-window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/detektiv/landschaft.webp'])};
+window.THEMA_BILDER={PIC:PIC, SPUR:{}, DATEIEN:FOTOS.map(function(n){ return ORT+n+'.webp'; }).concat(['themen/detektiv/landschaft.webp', 'themen/detektiv/figuren/schnuffel.svg'])};
 // Bilder vorladen, damit sie in der Lupe gleich da sind
 if(typeof Image==='function') FOTOS.forEach(function(n){ var b=new Image(); b.decoding='async'; b.src=ORT+n+'.webp'; });
 })();

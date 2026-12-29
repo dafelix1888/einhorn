@@ -52,7 +52,8 @@
    "name": "Dackel Schnuffel",
    "rolle": "Der Gehilfe",
    "text": "Langer Dackel mit zu großer Mütze. Weiß alles, aber die Kommissarin versteht nur „Wuff“.",
-   "bild": "themen/detektiv/figuren/schnuffel.svg"
+   "bild": "themen/detektiv/figuren/schnuffel.svg",
+   "auftritt": { "ecke": true }
   }
  ],
  "varianten": {

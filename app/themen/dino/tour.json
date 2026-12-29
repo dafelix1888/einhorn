@@ -64,7 +64,8 @@
  "figuren": [
   { "id": "knochenfeld", "name": "Professorin Knochenfeld", "rolle": "Hauptfigur", "text": "Klein, wirbelig, mit viel zu großem Forscher-Hut. Verwechselt links und rechts. Spricht aus ihrer Lupe.", "bild": "themen/dino/figuren/knochenfeld.webp", "modell": "themen/dino/figuren/knochenfeld.js" },
   { "id": "langhals", "name": "Mama Langhals", "rolle": "Die Dino-Mama", "text": "Ein riesiger, sanfter Dino. Brummt nur und meint es gut.", "bild": "themen/dino/figuren/langhals.webp" },
-  { "id": "pieps", "name": "Pieps", "rolle": "Das Dino-Baby", "text": "Piepst aus dem Ei und schlüpft am Ende.", "bild": "themen/dino/figuren/pieps.webp" }
+  { "id": "pieps", "name": "Pieps", "rolle": "Das Dino-Baby", "text": "Piepst aus dem Ei und schlüpft am Ende.", "bild": "themen/dino/figuren/pieps.webp",
+    "auftritt": { "ecke": false, "mund": { "box": [248, 175, 297, 213], "stufen": 7, "lacht": true }, "imBild": { "pieps": [13.35, 22.42, 173.7], "ei": true } } }
  ],
  "varianten": {
   "a": { "name": "Draußen", "kurz": "Ihr lauft durch eure Straße, das Tablet führt per GPS.", "braucht": "Kreide, Kissen oder Handtücher und einen Vorausgeher. Ohne Vorausgeher baut ihr vor der Party selbst auf, die App zeigt euch, was wohin kommt", "bild": "draussen", "draussen": true },

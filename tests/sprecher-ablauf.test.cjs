@@ -13,7 +13,7 @@ await p.goto('http://localhost:8765/app/spiel.html?thema=einhorn'+(IND?'&ort=dri
 await p.evaluate(()=>{ window.LOG=[]; window.__hoer=function(w,k,t){ LOG.push({w:w,k:k,t:t}); return true; }; });
 const out=[]; let n=0;
 const st=()=>p.evaluate(()=>{ const s=__zs.state(); return {ph:s.phase,i:s.idx,s:s.step,spur:s.spur||''}; });
-async function tipp(sel, name){ await p.evaluate(()=>LOG.length=0); const s0=await st(); await p.evaluate(q=>document.querySelector(q).click(), sel); let vor=0; for(let w=0; w<8; w++){ await p.waitForTimeout(2000); const n=await p.evaluate(()=>LOG.length); if(n===vor) break; vor=n; }   /* warten, bis 2 s niemand mehr spricht */ const l=await p.evaluate(()=>LOG.slice()); out.push({tipp:name, st:s0, l}); }
+async function tipp(sel, name){ await p.evaluate(()=>LOG.length=0); const s0=await st(); await p.evaluate(q=>document.querySelector(q).click(), sel); await p.evaluate(()=>{ window.RUHE={n:-1, t:0}; }); await p.waitForFunction(()=>{ if(LOG.length!==RUHE.n) RUHE={n:LOG.length, t:performance.now()}; return performance.now()-RUHE.t>2000; }, null, {timeout:20000, polling:50});   /* warten, bis 2 s niemand mehr spricht (UNICORN-523: gezählt ab dem letzten Satz, vorher in festen Schritten von 2 s) */ const l=await p.evaluate(()=>LOG.slice()); out.push({tipp:name, st:s0, l}); }
 async function vis(sel){ return p.locator(sel).first().isVisible().catch(()=>false); }
 const JA={3:'sonne',4:'fuchs'};
 for(let guard=0; guard<80; guard++){

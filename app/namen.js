@@ -278,7 +278,7 @@
   }
   function stopp(){
     if(kette && kette.au) try{ kette.au.pause(); }catch(e){}
-    var war=!!kette; kette=null; markieren(null); untertitel(null);
+    var war=!!kette; kette=null; markieren(null); untertitel(null); nebenZeigen(null);
     var f=F(); if(f && war) f.still();
     var h=$('nm-haupt'); if(h && war) h.innerHTML=hauptHtml();
   }
@@ -294,12 +294,32 @@
     if(t.b64) huelle(t.k, t.b64);
     var au; try{ au=new Audio(t.src || 'data:audio/mpeg;base64,'+t.b64); }catch(e){ stopp(); return; }
     kette.au=au; var meine=kette;
-    au.addEventListener('playing', function(){
-      var f=F(); if(!f || kette!==meine) return;
-      f.sprich(function(){ if(au.paused) return 0; var h=huellen[t.k]; if(!h) return zuckeln(); var i=Math.floor((au.currentTime+0.03)*60); return i<h.length ? (h[i]||0) : 0; });
-    });
-    au.addEventListener('ended', function(){ if(kette!==meine) return; var f=F(); if(f) f.still(); kette.i++; setTimeout(weiter, t.name ? 350 : 250); });
+    var pegel=function(){ if(au.paused) return 0; var h=huellen[t.k]; if(!h) return zuckeln(); var i=Math.floor((au.currentTime+0.03)*60); return i<h.length ? (h[i]||0) : 0; };
+    au.addEventListener('playing', function(){ if(kette===meine) werSpricht(t, au, pegel, function(){ return kette===meine && kette.au===au && !au.ended; }); });
+    au.addEventListener('ended', function(){ if(kette!==meine) return; nebenZeigen(null); var f=F(); if(f) f.still(); kette.i++; setTimeout(weiter, t.name ? 350 : 250); });
     var p=au.play(); if(p && p['catch']) p['catch'](function(e){ if(kette!==meine) return; stopp(); if(t.src && !(e && e.name==='NotAllowedError')) sagen('Die Hörprobe braucht Internet.'); });
+  }
+  // Zwei Figuren in einem Satz (UNICORN-523, wie im Spiel): „teile“ der Aufnahme sagt, wer ab wann spricht. Die andere Figur kommt dazu, solange hört die Hauptfigur zu.
+  function nebenZeigen(fig){
+    var z=document.querySelector('#namen-karte .nm-funkel'), b=z && z.querySelector('.nm-neben'); if(!z) return null;
+    if(!fig){ if(b) b.classList.remove('da'); return null; }
+    if(!b){ b=document.createElement('img'); b.className='nm-neben'; b.alt=''; z.appendChild(b); }
+    if(b.getAttribute('src')!==fig.bild) b.src=fig.bild;
+    void b.offsetWidth; b.classList.add('da'); return b;
+  }
+  function werSpricht(t, au, pegel, an){
+    var jetzt=null, b=null, ruhig=!!(root.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+    (function schau(){
+      if(!an()) return;
+      var r=t.rolle||'', f=F(); (t.teile||[]).forEach(function(x){ if(au.currentTime>=x[1]) r=x[0]; });
+      if(r!==jetzt){
+        jetzt=r; var n=r && r!==haupt().id ? (tour.figuren||[]).filter(function(x){ return x.id===r && x.auftritt; })[0] : null;
+        b=nebenZeigen(n && n.auftritt.ecke ? n : null);
+        if(f){ if(n) f.hoeren(); else f.sprich(pegel); }
+      }
+      if(b && !ruhig) b.style.transform='scale('+(1+pegel()*.06).toFixed(3)+')';
+      if(t.teile || b) requestAnimationFrame(schau);
+    })();
   }
   function nameTeile(m){
     var t=stand && stand.texte || {}, l=[{k:'n.'+m.stelle, b64:audio[m.stelle], text:t[m.stelle]||'', moment:m.stelle, name:true}];
@@ -324,7 +344,7 @@
     if(spielt() && aktiv===stelle){ stopp(); return; }
     var b=document.querySelector('[data-namen-ganz="'+stelle+'"]'); if(b) b.textContent='Lädt …';
     paketLaden().then(function(c){
-      var g=function(k){ return k && c[k] && c[k].b64 ? {k:'g.'+k, b64:c[k].b64, text:geschichte(k), moment:m.stelle, name:false} : null; };
+      var g=function(k){ return k && c[k] && c[k].b64 ? {k:'g.'+k, b64:c[k].b64, text:geschichte(k), moment:m.stelle, name:false, rolle:c[k].rolle, teile:c[k].teile} : null; };
       spiele([g(m.davor)].concat(nameTeile(m), [g(m.danach)]));
       if(b) b.textContent='▶ Mit Geschichte';
     }, function(){ if(b) b.textContent='▶ Mit Geschichte'; fehler='Die Geschichte braucht Internet.'; teilweise(); });
@@ -362,6 +382,7 @@
     '.nm-funkel::before{content:"";position:absolute;inset:12% 8% 4%;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.38),rgba(167,139,250,0) 68%);transition:transform var(--dauer-lang) ease,opacity var(--dauer-lang) ease;opacity:.7}'+
     '.nm-buehne.spricht .nm-funkel::before{transform:scale(1.14);opacity:1}'+
     '.nm-funkel img{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;transition:opacity var(--dauer-lang) ease}.nm-funkel.bereit img{opacity:0}'+
+    '.nm-funkel img.nm-neben{inset:auto auto 2% -24%;width:66%;height:66%;opacity:0;transform-origin:50% 100%;transition:opacity var(--dauer-kurz) ease;z-index:1}.nm-funkel img.nm-neben.da{opacity:1}'+
     '.nm-funkel .f3d{position:absolute;left:5%;top:8%;width:90%;height:90%}.nm-funkel.bereit .f3d{-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 99%);mask-image:linear-gradient(to bottom,#000 86%,transparent 99%)}.nm-funkel .f3d canvas{width:100%;height:100%;display:block}'+
     '.nm-blase-gross{position:relative;width:100%;box-sizing:border-box;background:var(--blase,#2A2040);border:1.5px solid var(--blase-linie,rgba(167,139,250,.5));border-radius:18px;padding:12px 16px;min-height:3.2em}'+
     '.nm-blase-gross::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:var(--blase-linie,rgba(167,139,250,.5))}'+
