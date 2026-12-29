@@ -2,6 +2,8 @@
 // Landingpages und der Seite des Abenteuers gleich die ganze Seite. Der Film ist dafür ein eigener Schritt im Verlauf, wie der Steckbrief.
 //   FilmZurueck.auf(weg)     beim Öffnen; weg() macht den Film nur zu und lässt alles, wo es ist (läuft bei der Zurück-Taste)
 //   FilmZurueck.zu(danach)   beim Schließen per Knopf, Tipp, Escape oder am Ende; danach() läuft, wenn der Verlauf wieder stimmt
+//   FilmZurueck.weiter(href) vom Film auf eine andere Seite (Knöpfe am Ende, app/film-ende.js, UNICORN-525): Die neue Seite nimmt den Platz des
+//                            Films im Verlauf ein, „Zurück“ führt von dort gleich auf die Seite mit dem Trailer-Knopf
 // Öffnet jemand den nächsten Film, während noch einer läuft, gilt derselbe Schritt weiter: auf() einfach noch einmal rufen.
 // Fehlt diese Datei, schließen die Filme wie früher, nur ohne Zurück-Taste.
 (function(root){
@@ -22,9 +24,13 @@
     offen=null; danach=f||null;
     if(h.state && h.state.film) h.back(); else fertig();
   }
+  function weiter(href){
+    var weg=offen, film=h.state && h.state.film; offen=null; danach=null; if(weg) weg(); fertig();
+    if(film) root.location.replace(href); else root.location.href=href;
+  }
   root.addEventListener('popstate', function(){
     if(offen){ var weg=offen; offen=null; weg(); fertig(); return; }   // Zurück-Taste
     if(roll) fertig();                                                 // unser eigenes h.back() aus zu()
   });
-  root.FilmZurueck={auf:auf, zu:zu};
+  root.FilmZurueck={auf:auf, zu:zu, weiter:weiter};
 })(window);

@@ -158,6 +158,7 @@ a{color:inherit}
 <script src="wichtel-kern.js"></script>
 <script src="ohne-netz.js"></script>
 <script src="film-zurueck.js"></script>
+<script src="film-ende.js"></script>
 <script>
 (function(){
   'use strict';
@@ -402,24 +403,31 @@ a{color:inherit}
     if(a.getAttribute('data-id')!==t.id){ a.src=t.hoerprobe; a.setAttribute('data-id', t.id); }
     a.play()['catch'](function(){}); }
   function probeName(t){ return t.trailer ? 'Trailer ansehen' : 'Hörprobe abspielen'; }
-  // Trailer (UNICORN-357, HPM-2 A10): hochkant über allem. Ein Tipp (oder das Ende) schließt ihn, danach steht der Hauptknopf des
-  // Abenteuers im Blick und hat den Fokus. Fehlt die Datei, spielt die Hörprobe, ohne Fehlermeldung.
+  // Trailer (UNICORN-357, HPM-2 A10): hochkant über allem. Ein Tipp schließt ihn, danach steht der Hauptknopf des Abenteuers im Blick
+  // und hat den Fokus. Am Ende stehen die zwei Wege als Knöpfe auf dem letzten Bild (film-ende.js, UNICORN-525). Fehlt die Datei, spielt die Hörprobe, ohne Fehlermeldung.
   // Messen wie beim Wichtel-Trailer (UNICORN-231): gestartet, 25/50/75 %, zu Ende; mit thema und ort 'app'.
   var Trailer=(function(){
-    var f=null, v=null, t=null, von=null, gemeldet={};
+    var f=null, v=null, t=null, von=null, ende=null, gemeldet={};
     function track(n, p){ p.thema=t.id; p.ort='app'; if(window.marketer && window.marketer.track){ try{ window.marketer.track(n, p); }catch(e){} } }
+    // Dieselben Ziele wie auf der Seite des Abenteuers. Wer schon eine Party oder die Route dafür hat, sieht nur, wo es weitergeht. Wichtel hat ein eigenes Ziel.
+    function wege(t){
+      if(!verfuegbar(t) || t.ziel) return []; var p=plan(t.id), pa=party(t.id), offen=planOffen(t.id);
+      if(pa || !schnellDa(t) || (p && p.weg!=='schnell')) return [{text:pa ? 'Zur Party' : offen ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route für eure Straße planen', href:ziel(t.id), weg:'', ziel:pa || offen ? 'weiter' : 'planer'}];
+      return [{text:offen ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route für eure Straße planen', href:ziel(t.id), weg:'ohne', ziel:'schnellstart'}, {text:'Ganze Party planen', href:partyWeg(t.id), weg:'mit', ziel:'party'}];
+    }
     function bauen(){
       f=document.createElement('div'); f.id='trailer-fenster'; f.hidden=true; f.setAttribute('role','dialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-label','Trailer');
       f.innerHTML='<video playsinline preload="none"></video><span class="zu-hinweis">Tippen zum Schließen</span>'; document.body.appendChild(f); v=f.querySelector('video');
       f.addEventListener('click', zu);
-      document.addEventListener('keydown', function(e){ if(!f.hidden && (e.key==='Escape' || e.key==='Enter' || e.key===' ')){ e.preventDefault(); zu(); } });
+      ende=window.FilmEnde && FilmEnde.fuer(f, v, function(){ return wege(t); }, function(w){ if(window.marketer && window.marketer.track) window.marketer.track('cta_clicked', {thema:t.id, ziel:w.ziel, label:w.text, ort:'trailer'}); });
+      document.addEventListener('keydown', function(e){ if(!f.hidden && (e.key==='Escape' || !f.classList.contains('am-ende') && (e.key==='Enter' || e.key===' '))){ e.preventDefault(); zu(); } });
       v.addEventListener('play', function(){ if(v.currentTime<0.5){ gemeldet={}; track('trailer_started', {}); } });
       v.addEventListener('timeupdate', function(){ var d=v.duration; if(!d || !isFinite(d)) return; [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s && !gemeldet[s]){ gemeldet[s]=true; track('trailer_progress', {prozent:s}); } }); });
-      v.addEventListener('ended', function(){ track('trailer_completed', {}); zu(); });
+      v.addEventListener('ended', function(){ if(!gemeldet.ende){ gemeldet.ende=true; track('trailer_completed', {}); } if(!(ende && ende.zeigen())) zu(); });
       v.addEventListener('error', function(){ var x=t; zu(true); if(x) hoeren(x); });
     }
     function zeigen(thema, knopf){
-      if(!f) bauen(); t=thema; von=knopf;
+      if(!f) bauen(); if(ende) ende.weg(); t=thema; von=knopf;
       v.setAttribute('aria-label', 'Trailer: '+thema.held+' stellt sich vor'); if(thema.trailerBild) v.poster=thema.trailerBild;
       if(v.getAttribute('data-id')!==thema.id){ v.src=thema.trailer; v.setAttribute('data-id', thema.id); }
       else v.currentTime=0;
@@ -428,7 +436,7 @@ a{color:inherit}
       var p=v.play(); if(p && p['catch']) p['catch'](function(){});
       try{ f.focus(); }catch(e){}
     }
-    function weg(){ if(!f || f.hidden) return false; v.pause(); f.hidden=true; document.documentElement.style.overflow=''; return true; }   // nur zu, alles bleibt, wo es ist (Zurück-Taste, UNICORN-512)
+    function weg(){ if(!f || f.hidden) return false; v.pause(); if(ende) ende.weg(); f.hidden=true; document.documentElement.style.overflow=''; return true; }   // nur zu, alles bleibt, wo es ist (Zurück-Taste, UNICORN-512)
     function zu(still){
       if(!weg()) return;
       var danach=function(){

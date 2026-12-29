@@ -485,3 +485,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .erklaer-fenster video{display:block;height:100%;max-height:100dvh;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:var(--buehne)}
 .erklaer-zu{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border:0;border-radius:var(--ecke-pille,999px);font-family:inherit;font-size:1rem;font-weight:700;line-height:1;color:#fff;background:rgba(0,0,0,.72);cursor:pointer}
 .erklaer-pause{position:absolute;left:50%;top:50%;width:0;height:0;transform:scale(2.6)}.erklaer-pause[hidden]{display:none}
+/* Die zwei Wege am Ende eines Trailers (UNICORN-525, app/film-ende.js). Gehört zum Film und sieht deshalb in jedem Abenteuer und auch im Dunkelmodus
+   gleich aus: Gelb und Dunkelblau wie der gemalte Knopf im letzten Bild. --film-h ist die Höhe des Bildes (9:16, ganz zu sehen); der gemalte Knopf liegt
+   in allen Trailern bei 72,6 % davon, das Blatt deckt ihn und alles darunter zu. */
+.film-ende,.film-tipp,.film-noch{--film-h:min(100vh,177.78vw);--film-h:min(100dvh,177.78vw);--film-b:calc(var(--film-h)*.5625);position:absolute;box-sizing:border-box;z-index:1}
+.film-tipp{left:50%;top:calc(50% + var(--film-h)*.226);width:calc(var(--film-b)*.92);height:calc(var(--film-h)*.115);transform:translate(-50%,-50%);border-radius:var(--ecke-pille,999px);cursor:pointer}
+.film-ende{--text:#12263A;left:50%;bottom:0;width:min(100%,max(var(--film-b),340px));min-height:calc(50% - var(--film-h)*.158);margin-left:calc(min(100%,max(var(--film-b),340px))/-2);padding:clamp(16px,2.6vh,24px) 18px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#FFFFFF;color:var(--text);font-family:var(--schrift);display:flex;flex-direction:column;gap:clamp(14px,2.4vh,22px);cursor:default;text-align:left}
+.film-weg{display:flex;flex-direction:column;gap:6px}.film-weg:only-child{margin:auto 0}.film-weg .weg-marke{font-size:16px}
+.film-knopf{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;padding:6px 18px;border:2px solid #12263A;border-radius:var(--ecke-pille,999px);color:#12263A;font-size:17px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none}
+.film-knopf.haupt{min-height:54px;border-color:#FFD23F;background:#FFD23F}.film-knopf:hover{filter:brightness(1.06)}.film-knopf:not(.haupt):hover{background:#E8F5FC;filter:none}.film-knopf:active{transform:scale(.98)}
+.film-ende :focus-visible{outline:3px solid #12263A;outline-offset:3px}
+.film-noch{left:12px;top:calc(12px + env(safe-area-inset-top));min-height:46px;padding:0 14px;border:0;border-radius:var(--ecke-pille,999px);background:#141416;color:#FFFFFF;font:700 15px/1 var(--schrift);cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.film-ende{animation:film-ende-auf var(--dauer-lang) cubic-bezier(.2,.8,.2,1) both}@keyframes film-ende-auf{from{transform:translateY(100%)}}}

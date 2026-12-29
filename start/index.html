@@ -129,7 +129,7 @@ a{color:inherit}
 .linie.ende span{width:120px;height:4px;background:repeating-linear-gradient(90deg,var(--weg) 0 12px,transparent 12px 22px)}
 .linie.ende svg{width:26px;height:26px;stroke:var(--fehler)}
 .st{padding-right:48px;flex:1 0 auto}
-.st h3{margin-bottom:6px;font-size:24px;font-weight:800}
+.st h4{margin:0 0 6px;font-size:24px;line-height:1.2;font-weight:800}
 .st p{color:var(--text-weich);text-wrap:pretty}
 .schirm{margin-top:24px;width:260px;height:400px;box-sizing:border-box;border:7px solid var(--rand-tief);border-bottom:0;border-radius:34px 34px 0 0;overflow:hidden;background:var(--kino)}
 .schirm img{display:block;width:100%;height:auto}
@@ -179,20 +179,32 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 .kartenband img+img{position:absolute;right:0;bottom:0;width:50%;transform:rotate(3deg)}
 .karten-teil figcaption{margin-top:12px}
 .weiter-band{padding-top:20px;padding-bottom:64px}.weiter-band .innen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}.weiter-band .satz{margin:8px 0 0}.weiter-band .pille[hidden]{display:none}
-.schnell{padding:40px 44px 36px;border-radius:28px;background:var(--himmel-hell);box-sizing:border-box}
-#schnellstart{padding-bottom:0}#party{scroll-margin-top:28px}
-.schnell .st{padding-right:32px}
-.frage{margin:16px 0 12px;font-size:20px;font-weight:800}
-.schnell .schritte{margin-top:34px}
-.ablauf .h2{margin-bottom:0}.ablauf .satz{max-width:900px}.ablauf .frage{margin-top:28px}.ablauf .schritte{margin-top:32px}
-.welche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.welche a{display:flex;align-items:center;gap:12px;min-height:76px;padding:8px 16px 8px 10px;box-sizing:border-box;border:2px solid var(--linie);border-radius:18px;background:var(--karte);text-decoration:none;line-height:1.25}
-.welche a:hover{border-color:var(--text)}
-.welche img{flex:none;width:60px;height:60px;object-fit:contain;display:block}
-.welche b{display:block;font-size:18px}.welche span span{color:var(--leise);font-size:15px}
-.schnell .klein{margin-top:16px}
+/* Die Wahl der Geschichte (UNICORN-525, Felix 29.12.: „da muss ich zu lange überlegen“). Wer oben einen Weg tippt, landet hier: Die Frage ist die Überschrift,
+   gelb sind nur die vier Knöpfe, und die Figuren hüpfen einmal der Reihe nach. Vorher stand der Name des Wegs noch einmal groß da, die Geschichten sahen aus
+   wie Kärtchen zum Lesen, und die bunten Zahlen darunter zogen den Blick an. Die ganze Karte ist der Link, .los ist nur gezeichnet. */
+.schnell{padding:36px 44px 32px;border-radius:28px;background:var(--himmel-hell);box-sizing:border-box}
+.schnell.wiese{background:var(--wiese-hell)}
+#schnellstart{padding-bottom:0}#schnellstart,#party{scroll-margin-top:28px}#schnellstart{scroll-margin-top:-48px}
+.frage{text-wrap:balance}.dann{margin-top:6px;font-size:18px;color:var(--text-weich)}
+.welche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.welche li{display:flex;min-width:0}
+.welche a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 14px 14px;box-sizing:border-box;border-radius:22px;background:linear-gradient(color-mix(in srgb,var(--akzent) 38%,var(--karte)) 132px,var(--karte) 132px);color:var(--text);text-align:center;text-decoration:none;box-shadow:0 2px 0 var(--linie);transition:transform .18s,box-shadow .18s}
+.welche img{display:block;width:120px;height:120px;margin-top:12px;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%}
+.welche .wer{margin:10px 0 12px;line-height:1.25}.welche b{display:block;font-size:22px;font-weight:800}.welche .wer span{color:var(--leise);font-size:16px}
+.welche .los{display:flex;align-items:center;justify-content:center;gap:8px;align-self:stretch;min-height:50px;margin-top:auto;border-radius:var(--ecke-pille);background:var(--sonne);font-size:17px;font-weight:800;white-space:nowrap}
+.welche .los svg{flex:none;width:18px;height:18px;transition:transform .18s}
+.welche a:hover{transform:translateY(-3px);box-shadow:0 10px 22px var(--schatten,rgba(0,0,0,.18))}.welche a:hover .los{filter:brightness(1.06)}.welche a:hover .los svg{transform:translateX(3px)}.welche a:active{transform:scale(.985)}
+.welche a:focus-visible{border-radius:22px}
+@media (prefers-reduced-motion:no-preference){.welche.da img{animation:huepf .52s cubic-bezier(.3,.7,.3,1) both}.welche.da li:nth-child(2) img{animation-delay:.11s}.welche.da li:nth-child(3) img{animation-delay:.22s}.welche.da li:nth-child(4) img{animation-delay:.33s}@keyframes huepf{0%,100%{transform:none}22%{transform:scale(1.07,.92)}55%{transform:translateY(-16px)}82%{transform:scale(1.04,.96)}}}
+/* Die drei Schritte darunter erklären nur: kleine Zahlen ohne Farbe, damit sie nicht wie der nächste Knopf aussehen */
+.so-gehts{margin-top:22px;padding-top:22px;border-top:2px solid var(--linie)}.so-gehts h3{font-size:18px;font-weight:800}
+.so-gehts .schritte{margin-top:14px}.so-gehts .nr{margin-bottom:8px}.so-gehts .nr b{width:30px;height:30px;box-sizing:border-box;border:2px solid var(--linie);background:var(--karte);color:var(--leise);font-size:15px;font-weight:800}.so-gehts .linie{height:2px;background:repeating-linear-gradient(90deg,var(--linie) 0 8px,transparent 8px 15px)}
+.so-gehts .st{padding-right:32px}.so-gehts .st h4{margin-bottom:2px;font-size:17px}.so-gehts .st p{font-size:16px;line-height:1.45}.so-gehts .klein{margin-top:14px}
+.party-weg{padding-top:52px}.party-weg .satz{max-width:900px;margin-top:12px;font-size:21px}.party-weg .schritte{margin-top:32px}
+.schild .route{position:relative;z-index:2;min-height:48px;padding:0 22px;font-size:16px;white-space:nowrap}
 
-@media (max-width:1180px){.karten-teil{gap:28px 36px}.welche{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){.karten-teil{gap:28px 36px}}
+@media (max-width:899px){.welche{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1180px){.kopf-teil h1{font-size:46px}.nav-lang{display:none!important}.schild{padding-left:24px}.rand{padding-left:24px;padding-right:24px}.himmel .kopfzeile{padding:0 24px}.wolken{display:none}}
 @media (max-width:1000px){
   .kopf-teil .seite{grid-column:1/-1}.start-film{grid-row:1;width:112px;margin-left:24px;border-width:4px;border-radius:18px}.start-film span{bottom:6px;gap:6px;min-height:30px;padding:0 12px 0 10px}.start-film small{display:none}.start-film svg{width:10px;height:10px;padding:0;border-radius:0;background:none;fill:currentColor}
@@ -214,7 +226,9 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
   .konto-menue{right:12px;top:54px}.kopf-konto.da:not(.an){width:44px;padding:0}.kopf-konto.da:not(.an) .wort{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.kopf-konto .zeichen{display:block}
   .bald-teil .innen,.bald{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:719px){.kopf-teil h1,.tuer{grid-column:1/-1}.kopf-teil .seite{display:contents}.kopf-teil .unter{grid-column:1;margin-bottom:0;align-self:center}.start-film{grid-row:2;width:84px;height:68px;aspect-ratio:auto;margin-left:12px;border-width:3px;border-radius:16px}.start-film span{bottom:3px;gap:5px;min-height:24px;padding:0 9px 0 8px;font-size:13px}.tuer{align-items:stretch;gap:7px}.tuer+.tuer{margin-top:2px}.tuer+.tuer::before{content:none}.tuer .neben{min-height:48px}.tuer .weg-marke{font-size:19px}.tuer .bei{font-size:15px;line-height:1.35}.karten-teil{grid-template-columns:minmax(0,1fr)}.schnell{width:auto;margin:0 -12px;padding:26px 18px 24px;border-radius:22px}.schnell .schritte{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.schnell .schritt{grid-template-columns:44px minmax(0,1fr);gap:14px}.schnell .schritt .nr{grid-column:1;grid-row:1;margin:0;align-items:flex-start}.schnell .schritt .st{grid-column:2;grid-row:1;padding:0}.welche{gap:10px}.welche a{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px 12px}}
+@media (max-width:719px){.kopf-teil h1,.tuer{grid-column:1/-1}.kopf-teil .seite{display:contents}.kopf-teil .unter{grid-column:1;margin-bottom:0;align-self:center}.start-film{grid-row:2;width:84px;height:68px;aspect-ratio:auto;margin-left:12px;border-width:3px;border-radius:16px}.start-film span{bottom:3px;gap:5px;min-height:24px;padding:0 9px 0 8px;font-size:13px}.tuer{align-items:stretch;gap:7px}.tuer+.tuer{margin-top:2px}.tuer+.tuer::before{content:none}.tuer .neben{min-height:48px}.tuer .weg-marke{font-size:19px}.tuer .bei{font-size:15px;line-height:1.35}.karten-teil{grid-template-columns:minmax(0,1fr)}.schnell{width:auto;margin:0 -12px;padding:26px 18px 24px;border-radius:22px}.schnell .schritte{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.schnell .schritt{grid-template-columns:30px minmax(0,1fr);gap:12px}.schnell .schritt .nr{grid-column:1;grid-row:1;margin:0;align-items:flex-start}.schnell .schritt .st{grid-column:2;grid-row:1;padding:0}#schnellstart{scroll-margin-top:-40px}#party{scroll-margin-top:12px}.dann{margin-top:4px;font-size:16px}.welche{gap:10px;margin-top:14px}.welche a{padding:0 8px 8px;border-radius:18px;background:linear-gradient(color-mix(in srgb,var(--akzent) 38%,var(--karte)) 82px,var(--karte) 82px)}.welche img{width:76px;height:76px;margin-top:6px}.welche .wer{margin:6px 0 8px}.welche b{font-size:18px}.welche .wer span{font-size:15px}.welche .los{min-height:46px;font-size:16px;gap:6px}.party-weg{padding-top:36px}.party-weg .satz{font-size:18px}.schild .route{padding:0 18px}}
+/* Erster Besuch am Handy: Unten steht noch die Cookie-Frage (184 px). Dann rücken die Karten zusammen, damit alle vier Knöpfe darüber zu sehen sind (UNICORN-525). */
+@media (max-width:719px) and (max-height:760px){.ew-offen .dann{display:none}.ew-offen #schnellstart{scroll-margin-top:-58px}.ew-offen #party{scroll-margin-top:-6px}.ew-offen .welche a{background:linear-gradient(color-mix(in srgb,var(--akzent) 38%,var(--karte)) 60px,var(--karte) 60px)}.ew-offen .welche img{width:56px;height:56px;margin-top:4px}.ew-offen .welche .wer{margin:4px 0 6px}.ew-offen .welche .los{min-height:44px}}
 @media (max-width:359px){.kopf-teil h1{font-size:28px}.tuer .weg-marke,.innen>.weg-marke{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -257,7 +271,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <button type="button" class="trailer" data-trailer="/app/themen/einhorn/trailer-3a.mp4" data-bild="/app/themen/einhorn/trailer.jpg" aria-label="Trailer ansehen: Funkels Regenbogen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:30</button>
 </div>
 <div class="schild"><h3><a class="ganz" href="/einhorn/">Funkels Regenbogen</a></h3><p class="meta">Einhorn, 3 bis 6 Jahre</p><p class="kurz">Funkels Regenbogen ist weg! Die Kinder folgen den Hufspuren und holen ihn zurück.</p>
-<div class="unten"><span class="preis">Kostenlos</span></div></div>
+<div class="unten"><a class="pille hell route" href="/app/planer.html?thema=einhorn&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="einhorn" data-ort="haus" aria-label="Route planen: Funkels Regenbogen">Route planen</a><span class="preis">Kostenlos</span></div></div>
 </article>
 <article class="haus" data-welt="piraten" data-thema="piraten">
 <div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path transform="translate(28 30) scale(1.1)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path transform="translate(268 46) scale(0.85)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path d="M-1 236C40 214 80 206 126 214S208 244 256 246 330 250 361 234V334H-1z" fill="#A9DB8F"></path><path d="M-1 288C50 268 96 266 150 276S258 300 300 296 344 294 361 286V334H-1z" fill="#94D07A"></path><rect x="-3.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="0" cy="240" r="21" fill="#F7A9C4"></circle><circle cx="2" cy="258" r="15" fill="#F28DB0"></circle><g fill="#FFFFFF"><circle cx="-7" cy="232" r="3"></circle><circle cx="8" cy="245" r="3"></circle><circle cx="-3" cy="260" r="2.6"></circle></g><rect x="356.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="360" cy="238" r="21" fill="#4FA552"></circle><circle cx="358" cy="258" r="16" fill="#3E9146"></circle><g fill="#E5484D"><circle cx="352" cy="232" r="3"></circle><circle cx="368" cy="246" r="3"></circle><circle cx="357" cy="261" r="3"></circle></g><path d="M180 46V6" stroke="#7A5230" stroke-width="4" stroke-linecap="round"></path><path d="M182 8c16-7 26 8 46 1v24c-20 7-30-8-46-1z" fill="#0B1D24"></path><path d="m199 14 13 13m0-13-13 13" stroke="#F3E3BC" stroke-width="3.500" stroke-linecap="round"></path>
@@ -270,7 +284,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <button type="button" class="trailer" data-trailer="/app/themen/piraten/trailer-3a.mp4" data-bild="/app/themen/piraten/trailer.jpg" aria-label="Trailer ansehen: Käpt’n Kringels Schatz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:30</button>
 </div>
 <div class="schild"><h3><a class="ganz" href="/piraten/">Käpt’n Kringels Schatz</a></h3><p class="meta">Piraten, 4 bis 8 Jahre</p><p class="kurz">Die Schatzkarte ist in sieben Fetzen. Wer alle findet, hebt Kringels Kiste.</p>
-<div class="unten"><span class="preis">Vorerst kostenlos</span></div></div>
+<div class="unten"><a class="pille hell route" href="/app/planer.html?thema=piraten&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="piraten" data-ort="haus" aria-label="Route planen: Käpt’n Kringels Schatz">Route planen</a><span class="preis">Vorerst kostenlos</span></div></div>
 </article>
 <article class="haus" data-welt="dino" data-thema="dino">
 <div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path transform="translate(36 26) scale(0.95)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path transform="translate(272 14) scale(1.1)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path d="M-1 236C40 214 80 206 126 214S208 244 256 246 330 250 361 234V334H-1z" fill="#A9DB8F"></path><path d="M-1 288C50 268 96 266 150 276S258 300 300 296 344 294 361 286V334H-1z" fill="#94D07A"></path><rect x="-3.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="0" cy="238" r="21" fill="#4FA552"></circle><circle cx="-2" cy="258" r="16" fill="#3E9146"></circle><g fill="#E5484D"><circle cx="-8" cy="232" r="3"></circle><circle cx="8" cy="246" r="3"></circle><circle cx="-3" cy="261" r="3"></circle></g><rect x="356.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="360" cy="240" r="21" fill="#F7A9C4"></circle><circle cx="362" cy="258" r="15" fill="#F28DB0"></circle><g fill="#FFFFFF"><circle cx="353" cy="232" r="3"></circle><circle cx="368" cy="245" r="3"></circle><circle cx="357" cy="260" r="2.6"></circle></g><rect x="30" y="140" width="300" height="192" fill="#8C5C22"></rect><path d="M8 124 180 42l172 82z" fill="#C98A35"></path>
@@ -281,7 +295,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <button type="button" class="trailer" data-trailer="/app/themen/dino/trailer-3a.mp4" data-bild="/app/themen/dino/trailer.jpg" aria-label="Trailer ansehen: Das verlorene Dino-Ei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:30</button>
 </div>
 <div class="schild"><h3><a class="ganz" href="/dino/">Das verlorene Dino-Ei</a></h3><p class="meta">Dino, 4 bis 8 Jahre</p><p class="kurz">Ein Dino-Ei ist verschwunden. Riesige Spuren führen die Kinder bis zum warmen Nest.</p>
-<div class="unten"><span class="preis">Vorerst kostenlos</span></div></div>
+<div class="unten"><a class="pille hell route" href="/app/planer.html?thema=dino&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="dino" data-ort="haus" aria-label="Route planen: Das verlorene Dino-Ei">Route planen</a><span class="preis">Vorerst kostenlos</span></div></div>
 </article>
 <article class="haus" data-welt="ritter" data-thema="ritter">
 <div class="haus-flaeche"><svg class="haus-bild" aria-hidden="true" focusable="false" viewBox="0 0 360 412"><path transform="translate(206 30) scale(1.15)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path transform="translate(300 66) scale(0.7)" d="M10 30a12 12 0 0 1 1-24 17 17 0 0 1 32-3 13 13 0 0 1 17 11 8 8 0 0 1-1 16z" fill="#FFFFFF"></path><path d="M-1 236C40 214 80 206 126 214S208 244 256 246 330 250 361 234V334H-1z" fill="#A9DB8F"></path><path d="M-1 288C50 268 96 266 150 276S258 300 300 296 344 294 361 286V334H-1z" fill="#94D07A"></path><rect x="-3.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="0" cy="240" r="21" fill="#F7A9C4"></circle><circle cx="2" cy="258" r="15" fill="#F28DB0"></circle><g fill="#FFFFFF"><circle cx="-7" cy="232" r="3"></circle><circle cx="8" cy="245" r="3"></circle><circle cx="-3" cy="260" r="2.6"></circle></g><rect x="356.5" y="258" width="7" height="76" fill="#8A5A3B"></rect><circle cx="360" cy="238" r="21" fill="#4FA552"></circle><circle cx="358" cy="258" r="16" fill="#3E9146"></circle><g fill="#E5484D"><circle cx="352" cy="232" r="3"></circle><circle cx="368" cy="246" r="3"></circle><circle cx="357" cy="261" r="3"></circle></g><path d="M72 332V100h28v14h30v-14h28v14h30v-14h28v14h30v-14h28v14h30v-14h28v232z" fill="#A5314F"></path><rect x="24" y="82" width="74" height="250" fill="#7E2340"></rect><rect x="16" y="70" width="90" height="22" fill="#912B4A"></rect><path d="M10 72 61 4l51 68z" fill="#4F1527"></path>
@@ -293,21 +307,28 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <button type="button" class="trailer" data-trailer="/app/themen/ritter/trailer-3a.mp4" data-bild="/app/themen/ritter/trailer.jpg" aria-label="Trailer ansehen: Der Drache ohne Feuer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Trailer 0:29</button>
 </div>
 <div class="schild"><h3><a class="ganz" href="/ritter/">Der Drache ohne Feuer</a></h3><p class="meta">Ritter, 4 bis 8 Jahre</p><p class="kurz">Drache Dodo macht nur noch „Pfff“. Die Kinder brauen ihm einen Feuer-Trank.</p>
-<div class="unten"><span class="preis">Vorerst kostenlos</span></div></div>
+<div class="unten"><a class="pille hell route" href="/app/planer.html?thema=ritter&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="ritter" data-ort="haus" aria-label="Route planen: Der Drache ohne Feuer">Route planen</a><span class="preis">Vorerst kostenlos</span></div></div>
 </article>
 </div>
 </div>
 
-<section id="schnellstart" class="rand abs" data-abschnitt="schnellstart"><div class="innen schnell"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><h2 class="h2">Ausdrucken und losgehen</h2>
-<p class="frage">Welche Geschichte soll es sein?</p>
-<ul class="welche"><li><a href="/app/planer.html?thema=einhorn&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="einhorn"><img src="/app/themen/einhorn/figuren/funkel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Einhorn</b><span>3 bis 6 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=piraten&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="piraten"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Piraten</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=dino&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="dino"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Dino</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=ritter&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="ritter"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Ritter</b><span>4 bis 8 Jahre</span></span></a></li></ul>
-<p class="klein">Ihr braucht nur einen Drucker und eine Schere. Ohne Einkauf, ohne Anmeldung.</p>
-<ol class="schritte">
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Route planen</h3><p>Adresse eintippen. Der Planer legt sieben Stationen in eure Nachbarschaft.</p></div></li>
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Ausdrucken</h3><p>Schatzkarte, Wegkarten und alles zum Vorlesen und Finden. Mehr braucht ihr nicht.</p></div></li>
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b></div><div class="st"><h3>Tour starten</h3><p>Ihr lest vor, die Kinder folgen den Karten von Station zu Station.</p></div></li>
-</ol>
+<section id="schnellstart" class="rand abs" data-abschnitt="schnellstart"><div class="innen schnell"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p>
+<h2 class="h2 frage">Welche Geschichte soll es sein?</h2>
+<p class="dann">Danach tippt ihr nur noch eure Adresse ein.</p>
+<ul class="welche">
+<li><a href="/app/planer.html?thema=einhorn&amp;ziel=karten" data-welt="einhorn" data-ziel="schnellstart" data-geschichte="einhorn" data-ort="wahl"><img src="/app/themen/einhorn/figuren/funkel.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Einhorn</b> <span>3 bis 6 Jahre</span></span> <span class="los">Route planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+<li><a href="/app/planer.html?thema=piraten&amp;ziel=karten" data-welt="piraten" data-ziel="schnellstart" data-geschichte="piraten" data-ort="wahl"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Piraten</b> <span>4 bis 8 Jahre</span></span> <span class="los">Route planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+<li><a href="/app/planer.html?thema=dino&amp;ziel=karten" data-welt="dino" data-ziel="schnellstart" data-geschichte="dino" data-ort="wahl"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Dino</b> <span>4 bis 8 Jahre</span></span> <span class="los">Route planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+<li><a href="/app/planer.html?thema=ritter&amp;ziel=karten" data-welt="ritter" data-ziel="schnellstart" data-geschichte="ritter" data-ort="wahl"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Ritter</b> <span>4 bis 8 Jahre</span></span> <span class="los">Route planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+</ul>
 <p class="hinueber">Soll die Figur selbst sprechen? <a href="#party" data-ziel="party_wechsel">Ganze Party planen, mit Tablet</a></p>
+<div class="so-gehts"><h3>Ausdrucken und losgehen in drei Schritten</h3>
+<ol class="schritte">
+<li class="schritt"><div class="nr"><b aria-hidden="true">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h4>Route planen</h4><p>Adresse eintippen. Der Planer legt sieben Stationen in eure Nachbarschaft.</p></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h4>Ausdrucken</h4><p>Schatzkarte, Wegkarten und alles zum Vorlesen und Finden. Mehr braucht ihr nicht.</p></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true">3</b></div><div class="st"><h4>Tour starten</h4><p>Ihr lest vor, die Kinder folgen den Karten von Station zu Station.</p></div></li>
+</ol>
+<p class="klein">Ihr braucht nur einen Drucker und eine Schere. Ohne Einkauf, ohne Anmeldung.</p></div>
 </div></section>
 
 <section id="karten" class="rand abs" data-abschnitt="karten"><div class="innen">
@@ -316,16 +337,24 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <figure><div class="kartenband"><img src="/piraten/muster-karte.webp" alt="Muster einer Seekarte mit sieben Stationen in einer erfundenen Straße" width="1588" height="1124" loading="lazy" decoding="async"><img src="/piraten/muster-wegkarten.webp" alt="Muster von zwei Wegkarten, jede zeigt den Weg zur nächsten Station" width="1124" height="794" loading="lazy" decoding="async"></div><figcaption class="klein">Muster mit erfundenen Straßen. Auf euren Karten sind es eure.</figcaption></figure></div>
 </div></section>
 
-<section id="party" class="rand ablauf" data-abschnitt="ablauf"><div class="innen">
-<p class="weg-marke mit">Mit Tablet, die Figur spricht</p><h2 class="h2">Ganze Party planen</h2>
-<p class="satz">Gut, wenn ihr Gäste einladet: mit Einladungen und einer Checkliste bis zum Partytag. Am Tag selbst spricht die Figur aus dem Tablet und führt die Kinder per GPS von Station zu Station.</p>
-<p class="frage">Welche Geschichte soll es sein?</p>
-<ul class="welche"><li><a href="/app/planer.html?thema=einhorn" data-ziel="party" data-geschichte="einhorn"><img src="/app/themen/einhorn/figuren/funkel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Einhorn</b><span>3 bis 6 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=piraten" data-ziel="party" data-geschichte="piraten"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Piraten</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=dino" data-ziel="party" data-geschichte="dino"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Dino</b><span>4 bis 8 Jahre</span></span></a></li><li><a href="/app/planer.html?thema=ritter" data-ziel="party" data-geschichte="ritter"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="60" height="60" loading="lazy" decoding="async"><span><b>Ritter</b><span>4 bis 8 Jahre</span></span></a></li></ul>
+<section id="party" class="rand ablauf" data-abschnitt="ablauf"><div class="innen schnell wiese">
+<p class="weg-marke mit">Mit Tablet, die Figur spricht</p>
+<h2 class="h2 frage">Welche Geschichte feiert ihr?</h2>
+<p class="dann">Erst die Route, dann ladet ihr Gäste ein.</p>
+<ul class="welche">
+<li><a href="/app/planer.html?thema=einhorn" data-welt="einhorn" data-ziel="party" data-geschichte="einhorn" data-ort="wahl"><img src="/app/themen/einhorn/figuren/funkel.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Einhorn</b> <span>3 bis 6 Jahre</span></span> <span class="los">Party planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+<li><a href="/app/planer.html?thema=piraten" data-welt="piraten" data-ziel="party" data-geschichte="piraten" data-ort="wahl"><img src="/app/themen/piraten/figuren/kringel.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Piraten</b> <span>4 bis 8 Jahre</span></span> <span class="los">Party planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+<li><a href="/app/planer.html?thema=dino" data-welt="dino" data-ziel="party" data-geschichte="dino" data-ort="wahl"><img src="/app/themen/dino/figuren/knochenfeld.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Dino</b> <span>4 bis 8 Jahre</span></span> <span class="los">Party planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+<li><a href="/app/planer.html?thema=ritter" data-welt="ritter" data-ziel="party" data-geschichte="ritter" data-ort="wahl"><img src="/app/themen/ritter/figuren/dodo.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span class="wer"><b>Ritter</b> <span>4 bis 8 Jahre</span></span> <span class="los">Party planen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></a></li>
+</ul>
 <p class="hinueber">Lieber ohne Tablet? <a href="#schnellstart" data-ziel="schnellstart_wechsel">Ausdrucken und losgehen</a></p>
+</div>
+<div class="innen party-weg"><h3 class="h2">Ganze Party planen in drei Schritten</h3>
+<p class="satz">Mit Einladungen und einer Checkliste bis zum Partytag. Am Tag selbst spricht die Figur aus dem Tablet und führt die Kinder per GPS von Station zu Station.</p>
 <ol class="schritte">
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Planen</h3><p>Adresse eintippen, der Planer legt sieben Stationen durch eure Straße. Das dauert etwa 3 Minuten.</p></div><div class="schirm"><img src="/app/landing/1-planer.webp" alt="Der Planer zeigt eine Route mit sieben Stationen" width="390" height="844" loading="lazy" decoding="async"></div></li>
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h3>Vorbereiten</h3><p>Name und Datum eintragen, Gäste per Link einladen. Die Checkliste zeigt, was als Nächstes dran ist.</p></div><div class="schirm"><img src="/start/party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>
-<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b><span aria-hidden="true" class="linie ende"><span></span><svg viewBox="0 0 26 26" fill="none"><path d="M4 4l18 18M22 4 4 22" stroke-width="6" stroke-linecap="round"/></svg></span></div><div class="st"><h3>Feiern</h3><p>Funkel oder Käpt’n Kringel spricht, das GPS öffnet jede Station. Ein Handy geht auch, und wer mag, liest selbst vor. 7 Stationen, etwa 50 bis 60 Minuten.</p></div><div class="schirm"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Einhorn Funkel am Partytag" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-1)">1</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h4>Planen</h4><p>Adresse eintippen, der Planer legt sieben Stationen durch eure Straße. Das dauert etwa 3 Minuten.</p></div><div class="schirm"><img src="/app/landing/1-planer.webp" alt="Der Planer zeigt eine Route mit sieben Stationen" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-3)">2</b><span aria-hidden="true" class="linie"></span></div><div class="st"><h4>Vorbereiten</h4><p>Name und Datum eintragen, Gäste per Link einladen. Die Checkliste zeigt, was als Nächstes dran ist.</p></div><div class="schirm"><img src="/start/party.webp" alt="Die Party-Seite mit den nächsten Schritten" width="390" height="844" loading="lazy" decoding="async"></div></li>
+<li class="schritt"><div class="nr"><b aria-hidden="true" style="background:var(--schritt-4)">3</b><span aria-hidden="true" class="linie ende"><span></span><svg viewBox="0 0 26 26" fill="none"><path d="M4 4l18 18M22 4 4 22" stroke-width="6" stroke-linecap="round"/></svg></span></div><div class="st"><h4>Feiern</h4><p>Funkel oder Käpt’n Kringel spricht, das GPS öffnet jede Station. Ein Handy geht auch, und wer mag, liest selbst vor. 7 Stationen, etwa 50 bis 60 Minuten.</p></div><div class="schirm"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Einhorn Funkel am Partytag" width="390" height="844" loading="lazy" decoding="async"></div></li>
 </ol></div></section>
 
 <section class="rand abs" data-abschnitt="was"><div class="innen zwei">
@@ -411,11 +440,20 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
   // Klicks messen: Haus, Knopf oder Link mit Ziel
   document.addEventListener('click',function(e){
     var h=e.target.closest('.ganz'); if(h){ track('cta_clicked',{ziel:'landing',thema:h.closest('.haus').dataset.thema,label:h.textContent}); return; }
-    var a=e.target.closest('a[data-ziel]'); if(a) track('cta_clicked',{ziel:a.dataset.ziel,thema:a.dataset.thema||a.dataset.geschichte||'',label:a.textContent.trim()});
+    var a=e.target.closest('a[data-ziel]'); if(!a) return;
+    var p={ziel:a.dataset.ziel,thema:a.dataset.thema||a.dataset.geschichte||'',label:a.textContent.replace(/\s+/g,' ').trim()}; if(a.dataset.ort) p.ort=a.dataset.ort; track('cta_clicked',p);   // ort: haus, wahl oder trailer (UNICORN-525)
+  });
+
+  // Weg gewählt: Sind die vier Geschichten im Bild, hüpfen die Figuren einmal der Reihe nach. Das zeigt, wo es weitergeht (UNICORN-525).
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href="#schnellstart"],a[href="#party"]'), l=a&&document.querySelector(a.getAttribute('href')+' .welche'); if(!l||!window.IntersectionObserver) return;
+    l.classList.remove('da'); new IntersectionObserver(function(x,o){ if(x.some(function(y){ return y.isIntersecting; })){ o.disconnect(); l.classList.add('da'); } },{threshold:.7}).observe(l);
   });
 
   // Trailer der Häuser und der Start-Trailer im Kopf (UNICORN-519): spielt über dem ganzen Bildschirm wie auf den Landingpages, ein Knopf oder
-  // Escape schließt, danach hat der Trailer-Knopf wieder den Fokus. Immer nur einer.
+  // Escape schließt, danach hat der Trailer-Knopf wieder den Fokus. Immer nur einer. Am Ende bleibt das letzte Bild stehen und die zwei Wege dieser Geschichte
+  // liegen als echte Knöpfe darauf (/app/film-ende.js, UNICORN-525). Der Start-Trailer nennt keine Geschichte: Er geht zu, darunter stehen die vier Häuser.
+  function wege(thema){ var l='/app/planer.html?thema='+thema; return thema?[{text:'Route für eure Straße planen',href:l+'&ziel=karten',weg:'ohne',ziel:'schnellstart'},{text:'Ganze Party planen',href:l,weg:'mit',ziel:'party'}]:[]; }
   var offen=null;
   function weg(){
     if(!offen) return; var o=offen; offen=null;
@@ -434,7 +472,9 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
       v.addEventListener('playing',function(){ if(!gestartet){ gestartet=true; melden('trailer_started'); } });
       v.addEventListener('timeupdate',function(){ var d=v.duration; if(!d||!isFinite(d)) return;
         [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s&&!gemeldet[s]){ gemeldet[s]=true; melden('trailer_progress',{prozent:s}); } }); });
-      v.addEventListener('ended',function(){ melden('trailer_completed'); zu(); });
+      var ende=window.FilmEnde&&FilmEnde.fuer(f,v,function(){ return wege(thema); },function(w){ track('cta_clicked',{ziel:w.ziel,thema:thema,label:w.text,ort:'trailer'}); });
+      v.addEventListener('play',function(){ v.controls=true; });
+      v.addEventListener('ended',function(){ if(!gemeldet.ende){ gemeldet.ende=true; melden('trailer_completed'); } v.controls=false; if(!(ende&&ende.zeigen())) zu(); });
       f.querySelector('.zu').addEventListener('click',zu);
       f.addEventListener('cancel',function(e){ e.preventDefault(); zu(); });
       document.body.appendChild(f); if(f.showModal) f.showModal(); else f.setAttribute('open',''); html.style.overflow='hidden'; offen={film:f,knopf:k}; if(window.FilmZurueck) FilmZurueck.auf(weg);
@@ -445,6 +485,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 })();
 </script>
 <script src="/app/film-zurueck.js" defer></script>
+<script src="/app/film-ende.js" defer></script>
 <script src="/app/einwilligung.js" defer></script>
 <script src="/app/weitersagen.js" defer></script>
 </body>

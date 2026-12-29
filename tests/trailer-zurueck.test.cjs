@@ -32,7 +32,7 @@ const FAELLE=[['', '.haus[data-thema="piraten"] .trailer', '.film', '.film .zu',
     const haupt=await p.evaluate(()=>{ const a=document.activeElement, r=a.getBoundingClientRect(); return a.matches('[data-hauptknopf], a.voll') && r.top>=0 && r.bottom<=innerHeight; });
     ok(z.url===vor.url && !(await p.locator(film).count()) && (adresse ? haupt : /trailer/.test(z.fokus)), name+': Schließen per Tipp geht wie bisher, der Fokus steht auf '+(adresse ? 'dem Hauptknopf, der im Bild ist' : 'dem Trailer-Knopf'));
     await k.click(); await p.waitForSelector(film); await p.keyboard.press('Escape'); await p.waitForTimeout(250); ok(!(await p.locator(film).count()), name+': Escape schließt auch');
-    await k.click(); await p.waitForSelector(film); await p.evaluate(s=>document.querySelector(s+' video').dispatchEvent(new Event('ended')), film); await p.waitForTimeout(250); ok(!(await p.locator(film).count()), name+': am Ende geht er zu');
+    await k.click(); await p.waitForSelector(film); await p.evaluate(s=>document.querySelector(s+' video').dispatchEvent(new Event('ended')), film); await p.waitForTimeout(250); ok(await p.locator(film+' .film-ende a').count()===2, name+': am Ende bleibt das Bild stehen, mit den zwei Wegen (UNICORN-525)'); await zurueck(p); ok(!(await p.locator(film).count()), name+': Zurück schließt ihn auch dann');
     ok(await p.evaluate(()=>history.scrollRestoration)==='auto', name+': danach merkt sich der Browser die Stelle wieder selbst');
     await p.goBack({waitUntil:'load'}).catch(()=>{}); ok(/impressum\.html$/.test(p.url()), name+': Nach viermal Trailer führt einmal Zurück zur Seite davor, nichts bleibt im Verlauf hängen'); await p.context().close();
   }));

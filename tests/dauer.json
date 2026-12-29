@@ -1,5 +1,5 @@
 {
-  "abenteuer-regeln.test.cjs": 38,
+  "abenteuer-regeln.test.cjs": 20,
   "abenteuer-seite.test.cjs": 7,
   "abmelden.test.cjs": 5,
   "actions-minuten.test.cjs": 1,
@@ -55,6 +55,7 @@
   "fehler.test.cjs": 3,
   "feier.test.cjs": 45,
   "figur-thema.test.cjs": 10,
+  "film-ende.test.cjs": 7,
   "foto-band.test.cjs": 2,
   "fremde-party.test.cjs": 13,
   "fuenf-wege.test.cjs": 6,
@@ -157,7 +158,7 @@
   "start-gross.test.cjs": 4,
   "start-kompakt.test.cjs": 1,
   "startseite-saison.test.cjs": 6,
-  "startseite.test.cjs": 9,
+  "startseite.test.cjs": 15,
   "status-groesse.test.cjs": 1,
   "steckbrief-kachel.test.cjs": 13,
   "steckbrief.test.cjs": 1,
