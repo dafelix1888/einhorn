@@ -18,7 +18,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Abenteuer-Liste, Preis-Wort | `app/themen/index.json` (Feld `preis`) |
 | Ein Abenteuer als Daten | `app/themen/<thema>/tour.json` (Stationen, Texte, `spiel.geraetForm`, `spiel.klang`, `steckbrief`), Wichtel: `geschichten.json`, `material.json` |
 | Aussehen (Frühling, Dunkelmodus) | Farben in `app/basis.css` (Block „Frühling“; dunkle Werte in den Blöcken davor), Umschalter `app/modus.js` (`sj.modus`, je Gerät), Wahl in `app/einstellungen.html`; Bilder der App für die Seiten: `tools/app-bilder.cjs` (UNICORN-491) |
-| Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440) |
+| Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440). Platz für den Start-Trailer: `.start-film`, noch `hidden` (UNICORN-519) |
 | Landingpages | `einhorn/index.html` (Einhorn, seit UNICORN-440), `app/landing.html` (alte Adresse, leitet live per `_redirects` auf `/einhorn/`, Datei bleibt für Tests), `app/landing/`, `<abenteuer>/index.html` |
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
 | Party (Schritte, Material, Gäste) | `app/party.html`, `party.js` (`MIN` je Schritt), `steckbrief.js` |
