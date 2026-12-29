@@ -111,46 +111,50 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   pruefe(await a.locator('.buehne').count()===0 && await a.locator('.neu[data-welt="einhorn"]').count()===0 && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer nicht noch einmal groß oder unter „Noch mehr Abenteuer“');
   pruefe(await a.locator('.handy .wm[data-welt="einhorn"]').evaluate(e=>e.getBoundingClientRect().top<window.innerHeight*0.25), 'Party-Karte steht ganz oben');   // seit UNICORN-430 groß, mit Weg: es zählt, wo sie anfängt
   pruefe((await a.locator('.kopfzeile .kopf-konto').innerText()).trim()==='E', 'Kreis zeigt den Anfangsbuchstaben der E-Mail');   // Konto-Knopf in der Kopfzeile (UNICORN-176)
-  // Kreis → Fenster „Euer Konto“ (UNICORN-495). Menü → Seite „Einstellungen“ (UNICORN-433): Karte je Party, Links und Mails zugeklappt,
+  // Kreis → Fenster „Euer Konto“ (UNICORN-495). Menü → „Einstellungen“ mit den Mails, „Meine Abenteuer“ mit Karte je Party, „Ausdrucken“ und „Links teilen“ zugeklappt (UNICORN-520),
   // „Link teilen“ gibt den bestehenden Link, „Neuer Link“ hinter „⋯“
   await a.click('.kopfzeile .kopf-konto'); await a.waitForSelector('.kd-konto');
   pruefe(/Euer Konto/.test(await a.locator('.kd-konto').innerText()) && /Angemeldet als\s*eltern@test\.de/.test(await a.locator('.kd-konto').innerText()), 'Kreis öffnet „Euer Konto“ mit der Adresse');
   await a.click('.kd-konto [data-mb="zu"]'); await a.waitForFunction(()=>!document.querySelector('dialog.konto-dlg[open]'));
-  await Promise.all([a.waitForURL(/\/app\/einstellungen\.html$/), a.click('.menue [data-m="einstellungen"]')]); await a.waitForSelector('#einst [data-es="einhorn"]');
+  await a.click('.menue .mn-mehr'); await Promise.all([a.waitForURL(/\/app\/einstellungen\.html$/), a.click('.mn-blatt a[href="einstellungen.html"]')]); await a.waitForSelector('#mails [data-es="einhorn"]');
   const mb=await a.locator('main').innerText();
-  pruefe(/Einstellungen/.test(mb) && /Emmas Party/.test(mb) && !/Angemeldet als|Mein Bereich/.test(mb), '„Einstellungen“ zeigt die Party, nicht das Konto');
-  pruefe(/Zum Ausdrucken/.test(mb) && /Links teilen\s*Gast-Eltern, Vorausgeher, Tablet/.test(mb) && /Mails\s*Keine Mail/.test(mb) && await a.locator('[data-es-teilen]').count()===3 && !(await a.locator('[data-es-teilen="gast"]').isVisible()) && /Am .+ löschen wir diese Party von selbst\./.test(mb), 'Party-Karte: Ausdrucken, Links und Mails zugeklappt, Löschdatum');
-  await a.click('[data-es="einhorn"] [data-es-auf="links"] summary'); await a.waitForSelector('[data-es-teilen="gast"]', {state:'visible'});
-  pruefe(await a.locator('[data-konto-neu]').count()===0 && /Einladung teilen/.test(await a.locator('[data-es-teilen="gast"]').innerText()) && await a.locator('[data-es-teilen="gast"]').evaluate(e=>!e.classList.contains('leer')), '„Neuer Link“ versteckt, „Einladung teilen“ gefüllt vorn');
+  pruefe(/Einstellungen/.test(mb) && /Mails\s*Emmas Party/.test(mb) && !/Angemeldet als|Mein Bereich|Ausdrucken\n|löschen wir diese Party/.test(mb), '„Einstellungen“ zeigt die Mails zur Party, nicht das Konto und keine Abenteuer-Karte');
   pruefe(!(await a.isChecked('[data-es-nachher]')), 'Mail am Morgen nach der Party: nicht vorausgewählt');
+  await a.click('.menue [data-m="meine"]'); await a.waitForSelector('.ma [data-ma="einhorn"]');
+  pruefe(await a.locator('[data-ma="einhorn"] [data-ma-auf][aria-expanded="false"]').count()===2 && await a.locator('[data-ma-teilen]').count()===3 && !(await a.locator('[data-ma-teilen="gast"]').isVisible()) && /Am .+ löschen wir diese Party von selbst\./.test(await a.locator('[data-ma="einhorn"]').innerText()), 'Party-Karte: Ausdrucken und Links zugeklappt, Löschdatum');
+  await a.click('[data-ma="einhorn"] [data-ma-auf="links"]'); await a.waitForSelector('[data-ma-teilen="gast"]', {state:'visible'});
+  pruefe(await a.locator('[data-konto-neu]').count()===0 && /Einladung teilen/.test(await a.locator('[data-ma-teilen="gast"]').innerText()) && await a.locator('[data-ma-teilen="gast"]').evaluate(e=>!e.classList.contains('leer')), '„Neuer Link“ versteckt, „Einladung teilen“ gefüllt vorn');
   {
     const vorher=JSON.stringify(Object.keys(db.links).sort());
     await a.evaluate(()=>{ window.__geteilt=[]; navigator.share=o=>{ window.__geteilt.push(o.url); return Promise.resolve(); }; });
-    for(const r of ['gast','vorausgeher','spiel']) await a.click('[data-es-teilen="'+r+'"]');
+    for(const r of ['gast','vorausgeher','spiel']) await a.click('[data-ma-teilen="'+r+'"]');
     const g=await a.evaluate(()=>{ const p=Party.lesen('einhorn'), pl=Party.plan('einhorn'); return {u:window.__geteilt, soll:[Party.einladungsLink(p,pl), Party.vorausgeherLink(p,pl), Party.spielLink(p,pl)], k:p.server.k}; });
     pruefe(g.u.length===3 && g.u.join()===g.soll.join() && g.u[0].endsWith('k='+g.k.gast) && g.u[1].endsWith('k='+g.k.vorausgeher) && g.u[2].endsWith('k='+g.k.spiel), '„Link teilen“ gibt die bestehenden Links weiter');
     await a.waitForTimeout(300);
     pruefe(JSON.stringify(Object.keys(db.links).sort())===vorher, '„Link teilen“ macht nie einen neuen Link');
   }
-  await a.click('[data-es="einhorn"] [data-es-mehr="vorausgeher"]');
-  pruefe(await a.locator('[data-es-mehr="vorausgeher"]').getAttribute('aria-expanded')==='true' && await a.locator('[data-konto-neu="vorausgeher"]').count()===1 && /Link in falsche Hände geraten\? Ein neuer Link sperrt den alten\./.test(await a.locator('.es-neu').innerText()) && await a.locator('[data-es-teilen="gast"]').isVisible(), '„⋯“ zeigt „Neuer Link“ mit Satz, die Zeile bleibt offen');
+  await a.click('[data-ma="einhorn"] [data-ma-mehr="vorausgeher"]');
+  pruefe(await a.locator('[data-ma-mehr="vorausgeher"]').getAttribute('aria-expanded')==='true' && await a.locator('[data-konto-neu="vorausgeher"]').count()===1 && /Link in falsche Hände geraten\? Ein neuer Link sperrt den alten\./.test(await a.locator('.ma-neu').innerText()) && await a.locator('[data-ma-teilen="gast"]').isVisible(), '„⋯“ zeigt „Neuer Link“ mit Satz, die Zeile bleibt offen');
   {
     const alt=await a.evaluate(()=>Party.lesen('einhorn').server.k.vorausgeher);
     a.once('dialog', d=>d.accept()); await a.click('[data-konto-neu="vorausgeher"]'); await a.waitForFunction(k=>Party.lesen('einhorn').server.k.vorausgeher!==k, alt, {timeout:8000}).catch(()=>{});
     pruefe(await a.evaluate(k=>Party.lesen('einhorn').server.k.vorausgeher!==k, alt) && !db.links[alt], '„Neuer Link“ sperrt den alten');
+    await a.waitForFunction(()=>/Neuer Link gemacht/.test((document.querySelector('[data-ma-ok]')||{}).textContent||''), null, {timeout:5000}).catch(()=>{});
+    pruefe(await a.locator('[data-ma-ok]').isVisible() && /Der alte geht nicht mehr/.test(await a.locator('[data-ma-ok]').innerText()), 'Danach bleibt das Fach offen und sagt es');
   }
-  // Zwei Partys: jede hat ihre Karte, die nächste zuerst
+  // Zwei Partys: jede hat ihre Karte. Bei den Mails steht die nächste zuerst
   {
     const d2=new Date(Date.now()+40*864e5).toISOString().slice(0,10);
     await a.evaluate(([p,d2])=>{ localStorage.setItem('sj.party.piraten', JSON.stringify({...p, thema:'piraten', kind:{name:'Ben',alter:6}, datum:d2})); }, [party, d2]);
-    await a.reload(); await a.waitForSelector('#einst [data-es="piraten"]');
-    const k=await a.locator('#einst [data-es]').evaluateAll(l=>l.map(e=>e.getAttribute('data-es')));
-    pruefe(k.join()==='einhorn,piraten', 'Zwei Partys: zwei Karten, die nächste zuerst');
-    pruefe(await a.locator('[data-es="piraten"]').getAttribute('data-welt')==='piraten' && /Bens Party/.test(await a.locator('[data-es="piraten"]').innerText()) && await a.locator('[data-es="piraten"] [data-konto="anmelden"]').count()===1 && await a.locator('[data-es="einhorn"] [data-es-teilen]').count()===3, 'Jede Karte in ihrer Farbwelt; nicht gesicherte Party bietet „Party sichern“');
+    await a.goto(B+'einstellungen.html'); await a.waitForSelector('#mails [data-es="piraten"]');
+    const k=await a.locator('#mails [data-es]').evaluateAll(l=>l.map(e=>e.getAttribute('data-es')));
+    pruefe(k.join()==='einhorn,piraten', 'Zwei Partys: zwei Gruppen Mails, die nächste zuerst');
+    pruefe(await a.locator('[data-es="piraten"] [data-konto="anmelden"]').innerText()==='Party sichern' && await a.locator('[data-es="piraten"] input').count()===0, 'Nicht gesicherte Party: „Party sichern“ statt Schalter');
+    await a.goto(B+'index.html#/meine'); await a.waitForSelector('.ma .wm[data-welt="piraten"]');
+    await a.click('[data-ma="piraten"] [data-ma-auf="links"]');
+    pruefe(await a.locator('.ma .wm').count()===2 && /Bens Piraten-Party/.test(await a.locator('.ma .wm[data-welt="piraten"]').innerText()) && await a.locator('[data-ma="piraten"] [data-konto="anmelden"]').count()===1 && await a.locator('[data-ma="piraten"] [data-ma-teilen]').count()===0 && await a.locator('[data-ma="einhorn"] [data-ma-teilen]').count()===3, 'Jede Karte in ihrer Farbwelt; nicht gesicherte Party bietet „Party sichern“ statt Links');
     const vp=a.viewportSize(); await a.setViewportSize({width:390, height:844}); await a.waitForTimeout(200);
-    pruefe(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('#einst *')].every(x=>{ const r=x.getBoundingClientRect(); return !r.width || (r.left>=0 && r.right<=innerWidth+0.5); })), '390 px: alles untereinander, nichts ragt heraus');
-    const sp=await a.locator('#einst .es-partys').boundingBox(), ko=await a.locator('#es-aussehen').boundingBox();
-    pruefe(ko.y>=sp.y+sp.height-1, '390 px: „Aussehen“ unter den Abenteuern');
+    pruefe(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('.ma .ma-wz, .ma .ma-wz *')].every(x=>{ const r=x.getBoundingClientRect(); return !r.width || (r.left>=0 && r.right<=innerWidth+0.5); })), '390 px: alles untereinander, nichts ragt heraus');
     if(process.env.BILD) await a.screenshot({path:process.env.BILD, fullPage:true});
     await a.setViewportSize(vp);
     await a.evaluate(()=>localStorage.removeItem('sj.party.piraten'));
@@ -164,8 +168,10 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   pruefe(await n.locator('.handy .wm[data-welt="einhorn"]').count()===0 && (await n.locator('.kopfzeile .kopf-konto').innerText()).trim()==='Anmelden', 'Ohne Party: Abenteuer groß, Knopf „Anmelden“ (UNICORN-176)');
   await n.click('.kopfzeile .kopf-konto'); await n.waitForSelector('dialog.konto-dlg[open] #kd-mail');
   pruefe(true, '„Anmelden“ öffnet gleich das Anmelde-Fenster');
-  await n.goto(B+'einstellungen.html'); await n.waitForSelector('#einst .es-leer');
-  pruefe(/kein Konto/.test(await n.locator('#einst').innerText()) && /Noch nichts angefangen/.test(await n.locator('#einst').innerText()) && await n.locator('#einst [data-konto="anmelden"]').count()===1, 'Einstellungen ohne Anmeldung und ohne Party: erklären und Anmelden anbieten');
+  await n.goto(B+'einstellungen.html'); await n.waitForSelector('#mails [data-konto="anmelden"]'); pruefe(/braucht ihr ein Konto/.test(await n.locator('#mails').innerText()) && await n.locator('#mails input').count()===0, 'Einstellungen ohne Anmeldung: Mails erklären das Konto und bieten „Anmelden“ an');
+  await n.goto(B+'index.html#/meine'); await n.waitForSelector('.ma');
+  pruefe(/Noch nichts angefangen/.test(await n.locator('.ma').innerText()) && await n.locator('.ma [data-konto="anmelden"]').count()===1, 'Meine Abenteuer ohne Anmeldung und ohne Party: ein Satz und „Anmelden“');
+  await n.click('.ma [data-konto="anmelden"]'); await n.waitForSelector('dialog.konto-dlg[open] #kd-mail'); pruefe(true, '„Anmelden“ unter „Meine Abenteuer“ öffnet das Anmelde-Fenster');
 
   // Server kennt die Funktion nicht (oder kein Netz): alter Weg über WhatsApp bleibt
   ohneAntwortFunktion=true;

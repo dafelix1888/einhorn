@@ -121,10 +121,10 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
     const k=await p.locator('.kd-konto').innerText();
     ok(p.url()===vorher && /Euer Konto/.test(k) && /eva@example\.org/.test(k) && /Abmelden/.test(k) && !/Mail am|Links teilen|Ausdrucken/.test(k), s+': Kreis öffnet „Euer Konto“ mit Adresse und „Abmelden“, sonst nichts');
   }
-  // „Einstellungen“ ist etwas anderes: Abenteuer, Aussehen, Feedback, kein Konto
-  await p.goto(B+'/app/einstellungen.html'); await p.waitForSelector('#einst .es-karte');
+  // „Einstellungen“ ist etwas anderes: Aussehen, Mails, dieses Gerät. Kein Konto und keine Abenteuer (UNICORN-520)
+  await p.goto(B+'/app/einstellungen.html'); await p.waitForSelector('#mails:not([hidden])');
   const es=await p.locator('main').innerText();
-  ok(/Eure Abenteuer/.test(es) && /Aussehen/.test(es) && !/Euer Konto|Abmelden|eva@example/.test(es), '„Einstellungen“: Abenteuer und Aussehen, kein Konto und kein „Abmelden“');
+  ok(/Aussehen/.test(es) && /Mails/.test(es) && /Dieses Gerät/.test(es) && !/Eure Abenteuer|Geschafft|Euer Konto|Abmelden|eva@example/.test(es), '„Einstellungen“: Aussehen, Mails, dieses Gerät, keine Abenteuer, kein Konto und kein „Abmelden“');
   // Startseite und Landingpages führen mit #konto in dasselbe Fenster
   await p.goto(B+'/app/#konto'); await p.waitForSelector('dialog.konto-dlg[open] .kd-konto', {timeout:8000});
   ok(new URL(p.url()).hash==='', '/app/#konto öffnet „Euer Konto“');

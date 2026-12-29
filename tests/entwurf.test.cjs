@@ -72,14 +72,14 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
     await p.context().close();
   }
 
-  // 3. Einstellungen (UNICORN-433): mit Häkchen bleibt die Route als Entwurf
+  // 3. Meine Abenteuer (UNICORN-520, vorher „Einstellungen“): mit Häkchen bleibt die Route als Entwurf
   {
     const p=await geraet(); await vorbereiten(p, true);
-    await p.goto(B+'einstellungen.html'); await p.waitForSelector('#einst [data-es="einhorn"] [data-mb="loeschen"]');
-    await p.click('[data-mb="loeschen"]');
-    pruefe(/Emmas Party wirklich löschen\? Die Links der Gäste gehen dann nicht mehr\./.test(await p.locator('.mb-frage').innerText()), 'Einstellungen: dieselbe Rückfrage');
+    await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma [data-party-weg="einhorn"]');
+    await p.click('.ma [data-party-weg="einhorn"]');
+    pruefe(/Emmas (Einhorn-)?Party wirklich löschen\? Die Links der Gäste gehen dann nicht mehr\./.test(await p.locator('.mb-frage').innerText()), 'Meine Abenteuer: dieselbe Rückfrage');
     await p.locator('.mb-frage [data-mb-entwurf]').check(); await p.click('[data-mb="weg"]'); await p.waitForTimeout(600);
-    pruefe(/Emmas Party gelöscht/.test(await p.locator('#einst').innerText()) && await p.locator('[data-es="einhorn"]').count()===0, 'Einstellungen: Karte weg, Satz „gelöscht“');
+    pruefe(/Emmas (Einhorn-)?Party gelöscht/.test(await p.locator('#entwurf-toast').innerText()) && await p.locator('.ma .m-laeuft').count()===0 && await p.locator('.ma .klein-karte[data-welt="einhorn"]').count()===1, 'Meine Abenteuer: Party weg, Satz „gelöscht“, die Route steht unter „Entwürfe“');
     await p.goto(B); await p.waitForTimeout(400);
     const s=await stand(p);
     pruefe(!s.party && !!s.plan && Object.keys(db.parties).length===0, 'Mit Häkchen: nur die Party weg, Route bleibt');
@@ -95,12 +95,12 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
     let s=await stand(p);
     pruefe(!!s.party && !!s.plan && !!s.liste && Object.keys(db.parties).length===1, 'Party-Seite, Serverfehler: nichts verschwindet');
     pruefe(/Hat gerade nicht geklappt\. Bitte gleich noch einmal\./.test(await p.locator('#loesch-frage').innerText()) && await p.locator('#loesch-frage [data-mb="weg"]').isEnabled(), 'Party-Seite: Satz erscheint, Knöpfe gehen wieder');
-    await p.goto(B+'einstellungen.html'); await p.waitForSelector('#einst [data-es="einhorn"] [data-mb="loeschen"]');
-    await p.click('#einst [data-mb="loeschen"]'); await p.click('#einst [data-mb="weg"]'); await p.waitForTimeout(600);
+    await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma [data-party-weg="einhorn"]');
+    await p.click('.ma [data-party-weg="einhorn"]'); await p.click('#party-weg [data-mb="weg"]'); await p.waitForTimeout(600);
     s=await stand(p);
-    pruefe(!!s.party && !!s.plan && /Hat gerade nicht geklappt\. Bitte gleich noch einmal\./.test(await p.locator('#einst .mb-frage').innerText()), 'Einstellungen, Serverfehler: nichts verschwindet, Satz erscheint');
+    pruefe(!!s.party && !!s.plan && /Hat gerade nicht geklappt\. Bitte gleich noch einmal\./.test(await p.locator('#party-weg .mb-frage').innerText()), 'Meine Abenteuer, Serverfehler: nichts verschwindet, Satz erscheint');
     serverKaputt=false;
-    await p.click('#einst [data-mb="weg"]'); await p.waitForTimeout(800);
+    await p.click('#party-weg [data-mb="weg"]'); await p.waitForTimeout(800);
     pruefe(Object.keys(db.parties).length===0, 'Noch einmal tippen: klappt');
     await p.context().close();
   }

@@ -30,7 +30,8 @@ Von Felix gewünscht (29.12.2026, [UNICORN-510](https://fepu.atlassian.net/brows
 | 12 | **Gibt es das für jedes Abenteuer?** Zeigt ein Knopf auf eine Aufnahme, ein Bild oder einen Text, der nur bei einem da ist? | Hörprobe mit „Emma“ blieb bei Piraten, Dino und Ritter stumm, ohne ein Wort (UNICORN-511) | `tests/hoerprobe-emma.test.cjs` |
 | 13 | **Woanders als gedacht:** Eltern tippen zu Hause auf dem Sofa, was für draußen gemeint ist? Lässt es sich zurücknehmen? | „Station 5 hier setzen“ zog die Station ans Sofa, ohne Rückfrage und ohne Rückgängig (UNICORN-512) | `tests/planer-station.test.cjs` |
 | 14 | **Kurzer Bildschirm** (390 × 664, Leisten des Browsers sichtbar): Ist der Hauptknopf zu sehen, verdeckt ihn nichts? | Cookie-Frage über dem Hauptknopf, im Spiel lag er 190 px unter dem Rand (UNICORN-512, UNICORN-513) | `tests/einwilligung.test.cjs`, `tests/spiel-anzeige.test.cjs` |
-| 15 | **Ton und Bild:** Wer gerade spricht, ist der auch zu sehen, und bewegt nur der den Mund? Auch, wenn zwei Figuren in einem Satz sprechen? | Rabe Rupert war nur zu hören, dazu bewegte Dodo den Mund; bei Pieps und Schnuffel genauso (UNICORN-523) | `tests/nebenfiguren.test.cjs` |
+| 15 | **Echte Daten sind lückenhaft:** Was passiert, wenn in der Karte ein kurzes Stück fehlt, gesperrt oder anders eingetragen ist? Gibt es eine Grenze, ab der das Ergebnis Unsinn ist? | Ein Stück Einfahrt fehlte im Wegenetz: 1,1 km Heimweg statt 250 m, ohne Obergrenze für den Umweg (UNICORN-518) | `tests/heimweg-direkt.test.cjs` |
+| 16 | **Ton und Bild:** Wer gerade spricht, ist der auch zu sehen, und bewegt nur der den Mund? Auch, wenn zwei Figuren in einem Satz sprechen? | Rabe Rupert war nur zu hören, dazu bewegte Dodo den Mund; bei Pieps und Schnuffel genauso (UNICORN-523) | `tests/nebenfiguren.test.cjs` |
 
 ## Fallen beim Testen
 

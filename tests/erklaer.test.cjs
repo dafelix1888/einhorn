@@ -1,5 +1,5 @@
 // Erklärvideos „So geht es jetzt weiter“ (UNICORN-516, Felix 29.12.2026): je Schatzsuche drei Fassungen aus stimmen/erklaer.cjs.
-// 1. Drehbuch und Datei: 720 × 1280 mit Ton, schnell und party 20 bis 30 s, Stimme höchstens ×1,05, Sätze wie beim Bau, Länge wie im Katalog.
+// 1. Drehbuch und Datei: 720 × 1280 mit Ton, schnell und party 20 bis 30 s, Stimme ohne Zeitraffer (UNICORN-517) und dieselbe wie im Trailer (UNICORN-521), Sätze wie beim Bau, Länge wie im Katalog.
 //    Was gesagt wird, stimmt mit den Daten: Zahl der Teile, Name der Karte, Name des Geräts, Stationen des Vorausgehers. „digital“ redet nicht von Dingen, die es dort nicht gibt.
 // 2. App: Schnellstart (papier.html) und Party-Plan (party.html) zeigen genau die Fassung, die zur Party passt, und keine, wo sie nicht stimmt
 //    (drinnen, ohne Route, ohne Netz, Party vorbei). Schließen, Zurück-Taste, Escape, Ende, Datei lädt nicht, kurzer Bildschirm.
@@ -18,7 +18,8 @@ for(const {id, erklaer} of mit) for(const weg of WEGE){
   const n=weg+'/'+id, d=daten(n), z=zeiten(n), text=buch(n).saetze.map(s=>s.text).join(' '), datei='app/themen/'+id+'/erklaer-'+weg, m=mp4(datei+'.mp4'), bau=J(datei+'.json'), klein=text.toLowerCase();
   ok(m.b===720 && m.h===1280 && m.ton && m.sofort && m.mb<6 && Math.abs(m.sekunden-z.gesamt)<0.1 && Math.round(m.sekunden)===erklaer[weg] && (weg==='digital' ? m.sekunden>=15 && m.sekunden<=22 : m.sekunden>=20 && m.sekunden<=30) && fs.existsSync(W(datei+'.jpg')),
     n+': Datei 720 × 1280 mit Ton, '+m.sekunden.toFixed(1)+' s wie im Katalog ('+erklaer[weg]+'), '+m.mb.toFixed(1)+' MB, mit Vorschaubild');
-  ok(bau.saetze.join('|')===buch(n).saetze.map(s=>s.text).join('|') && buch(n).phrasen.every(p=>p.tempo<=1.05) && buch(n).phrasen.map(p=>p.text).join(' ')===text && !SPERRE.test(text+JSON.stringify(d.texte)), n+': gebaut aus genau diesem Drehbuch, Stimme nicht beschleunigt, keine gesperrten Wörter');
+  const trailer=J('stimmen/trailer/fassung4/'+id+'.json').stimme; ok(buch(n).stimme.voice_id===trailer.voice_id, n+': dieselbe Stimme wie im Trailer ('+trailer.name+')');
+  ok(bau.saetze.join('|')===buch(n).saetze.map(s=>s.text).join('|') && buch(n).phrasen.every(p=>p.tempo===1) && buch(n).phrasen.map(p=>p.text).join(' ')===text && !SPERRE.test(text+JSON.stringify(d.texte)), n+': gebaut aus genau diesem Drehbuch, Stimme nicht beschleunigt, keine gesperrten Wörter');
   if(weg==='schnell') ok(new RegExp('\\b'+ZAHL[d.legt.length]+'\\b').test(klein) && text.includes(d.karte) && /weiterklicken\? Nein!/.test(text) && /Wegkarten bekommen die Kinder/.test(text) && J('app/themen/'+id+'/papier.json').erwachsene && /Schere/.test(JSON.stringify(J('app/themen/'+id+'/papier.json').erwachsene)),
     n+': '+ZAHL[d.legt.length]+' Teile und „'+d.karte+'“ wie in papier.json, nur eine Schere nötig');
   else ok(text.includes('Das Tablet wird '+d.zum+'.') && text.includes(d.geraet+' aufwecken') && /Tablet startklar machen/.test(text), n+': „Das Tablet wird '+d.zum+'“ wie in der App');
