@@ -2,11 +2,11 @@
  "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
  "weg": "party",
  "thema": "dino",
- "sekunden": 26.43,
- "kb": 4212,
+ "sekunden": 24.57,
+ "kb": 3877,
  "pruefung": {
-  "sekunden": 26.43,
-  "laengsterStillstand": 0.9,
+  "sekunden": 24.57,
+  "laengsterStillstand": 0.73,
   "blitzeJeSekunde": 0.5,
   "lufs": -14.6,
   "spitzeDb": -2.8
@@ -18,51 +18,51 @@
   },
   {
    "name": "tag",
-   "von": 1.406
+   "von": 1.289
   },
   {
    "name": "tablet",
-   "von": 3.516
+   "von": 3.047
   },
   {
    "name": "nichts",
-   "von": 6.269
+   "von": 5.684
   },
   {
    "name": "karten",
-   "von": 7.969
+   "von": 7.031
   },
   {
    "name": "liste",
-   "von": 10.547
+   "von": 9.375
   },
   {
    "name": "vortag",
-   "von": 14.531
+   "von": 13.125
   },
   {
    "name": "voraus",
-   "von": 17.344
+   "von": 15.703
   },
   {
    "name": "spuren",
-   "von": 19.102
+   "von": 17.461
   },
   {
    "name": "legt",
-   "von": 20.098
+   "von": 18.516
   },
   {
    "name": "tuer",
-   "von": 21.797
+   "von": 20.156
   },
   {
    "name": "wach",
-   "von": 23.262
+   "von": 21.504
   },
   {
    "name": "ab",
-   "von": 24.316
+   "von": 22.5
   }
  ],
  "saetze": [

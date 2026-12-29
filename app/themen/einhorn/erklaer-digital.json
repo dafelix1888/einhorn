@@ -2,12 +2,12 @@
  "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
  "weg": "digital",
  "thema": "einhorn",
- "sekunden": 18.93,
- "kb": 3094,
+ "sekunden": 18.47,
+ "kb": 3074,
  "pruefung": {
-  "sekunden": 18.93,
-  "laengsterStillstand": 1.03,
-  "blitzeJeSekunde": 0.5,
+  "sekunden": 18.47,
+  "laengsterStillstand": 0.93,
+  "blitzeJeSekunde": 1,
   "lufs": -14.6,
   "spitzeDb": -2.8
  },
@@ -18,15 +18,15 @@
   },
   {
    "name": "tag",
-   "von": 1.523
+   "von": 1.289
   },
   {
    "name": "tablet",
-   "von": 3.281
+   "von": 2.813
   },
   {
    "name": "nichts",
-   "von": 6.445
+   "von": 6.269
   },
   {
    "name": "karten",
@@ -38,15 +38,15 @@
   },
   {
    "name": "tuer",
-   "von": 13.828
+   "von": 13.594
   },
   {
    "name": "wach",
-   "von": 15.352
+   "von": 15
   },
   {
    "name": "ab",
-   "von": 16.758
+   "von": 16.113
   }
  ],
  "saetze": [
