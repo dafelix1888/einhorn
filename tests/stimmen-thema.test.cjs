@@ -104,6 +104,27 @@ globalThis.fetch = async (url, o) => {
   fs.rmSync(T, { recursive: true, force: true });
 }
 
+// 5a. Hörprobe mit „Emma“ (UNICORN-514): in einer Kopie, ohne Netz und ohne Guthaben. Eine Aufnahme je Thema, mit Stimme und Modell der Namens-Sätze,
+// erst abgelegt, dann angeglichen (fehlt ffmpeg, geht die bezahlte Aufnahme nicht verloren). Zweiter Lauf und Themen ohne Eintrag kosten nichts.
+{
+  const os = require('os'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'hoerprobe-')), log = path.join(T, 'abrufe.txt'), da = (n) => path.join(T, 'app/themen/piraten/namen-beispiel.' + n);
+  for (const d of ['stimmen', 'app/themen/piraten', 'app/themen/detektiv', 'bin']) fs.mkdirSync(path.join(T, d), { recursive: true });
+  for (const f of ['stimmen/beispiel.mjs', 'app/themen/piraten/tour.json', 'app/themen/detektiv/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
+  fs.writeFileSync(path.join(T, 'bin/ffmpeg'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(T, 'attrappe.mjs'), `import { appendFileSync } from 'node:fs';
+globalThis.fetch = async (url, o) => { appendFileSync(${JSON.stringify(log)}, JSON.stringify([String(url), JSON.parse(o.body)]) + '\\n'); return { ok: true, arrayBuffer: async () => Buffer.alloc(3000, 7) }; };
+`);
+  const probe = (thema, schluessel) => spawnSync('node', ['--import', path.join(T, 'attrappe.mjs'), 'stimmen/beispiel.mjs', '--thema', thema], { cwd: T, encoding: 'utf8', env: Object.assign({}, process.env, { ELEVENLABS_API_KEY: schluessel, PATH: path.join(T, 'bin') + path.delimiter + process.env.PATH }) });
+  const abrufe = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((z) => JSON.parse(z)) : [], ns = tour.namenSaetze;
+  const ohne = probe('piraten', ''); ok(ohne.status === 1 && /ELEVENLABS_API_KEY fehlt/.test(ohne.stderr) && !abrufe().length, 'Hörprobe: ohne Schlüssel bricht sie ab, bevor sie etwas aufnimmt');
+  const l1 = probe('piraten', 'kein-echter-schluessel'), a = abrufe();
+  ok(l1.status === 0 && a.length === 1 && a[0][0].includes('/text-to-speech/' + ns.stimme + '?') && a[0][1].model_id === ns.modell && JSON.stringify(a[0][1].voice_settings) === JSON.stringify(ns.einstellungen) && a[0][1].text.split('Emma').length === 5, 'Hörprobe: eine Aufnahme, Stimme und Modell wie beim eigenen Namen');
+  ok(/nicht angeglichen/.test(l1.stdout) && fs.statSync(da('mp3')).size === 3000 && JSON.parse(fs.readFileSync(da('json'), 'utf8')).name === 'Emma', 'Hörprobe: scheitert ffmpeg, bleibt die bezahlte Aufnahme liegen');
+  const l2 = probe('piraten', 'kein-echter-schluessel'), l3 = probe('detektiv', 'kein-echter-schluessel');
+  ok(/aktuell, nichts zu tun/.test(l2.stdout) && /keine Hörprobe eingetragen/.test(l3.stdout) && l3.status === 0 && abrufe().length === 1, 'Hörprobe: zweiter Lauf und ein Thema ohne Eintrag kosten nichts');
+  fs.rmSync(T, { recursive: true, force: true });
+}
+
 // 5b. Zwei Stimmen in einem Satz (UNICORN-283): Pieps spricht mitten im Satz der Professorin. Ohne Netz und ohne Guthaben, in einer Kopie.
 {
   const os = require('os');

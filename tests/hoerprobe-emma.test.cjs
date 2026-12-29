@@ -18,6 +18,10 @@ const ohne=themen.filter(th=>!da(th,'namen-beispiel.mp3')); ok(!ohne.length, 'Je
 const skript=(...a)=>spawnSync(process.execPath, [path.join(__dirname,'../stimmen/beispiel.mjs'), ...a, '--neu'], {encoding:'utf8', env:{PATH:process.env.PATH}});
 for(const th of themen){ const r=skript('--thema',th), j=da(th,'namen-beispiel.json') ? JSON.parse(fs.readFileSync(path.join(T,th,'namen-beispiel.json'),'utf8')) : {};
   ok(r.status===0 && /Hörprobe aktuell/.test(r.stdout) && j.name==='Emma' && (j.text||'').split('Emma').length===5 && !/[{}\[\]]/.test(j.text), th+': Aufnahme passt zu Text und Stimme der Namens-Sätze ('+r.stdout.trim().slice(0,60)+')'); }
+// 1c. Alle gleich laut (Käpt’n Kringel kam 9 dB lauter aus der Aufnahme als Funkel). Braucht ffmpeg, sonst übersprungen.
+if(spawnSync('ffmpeg',['-version']).status===0){ const laut=themen.map(th=>{ const e=spawnSync('ffmpeg',['-hide_banner','-nostats','-i',path.join(T,th,'namen-beispiel.mp3'),'-af','loudnorm=print_format=json','-f','null','-'],{encoding:'utf8'}).stderr||'', z=n=>+(new RegExp('"'+n+'" : "(-?[\\d.]+)"').exec(e)||[])[1]; return {th, i:z('input_i'), tp:z('input_tp')}; });
+  ok(laut.every(x=>Math.abs(x.i+20)<=1.2 && x.tp<=-.9), 'Alle Hörproben gleich laut, −20 LUFS ± 1, Spitzen unter −1 dB ('+laut.map(x=>x.th+' '+x.i).join(', ')+')'); }
+else console.log('übersprungen: Lautstärke, ffmpeg fehlt');
 ok(skript('--thema','detektiv').status===0 && /nichts zu tun/.test(skript('--thema','detektiv').stdout), 'Detektiv ohne Eintrag: Das Skript nimmt nichts auf, kostet nichts');
 ok([['--thema','../einhorn'],['--thema'],['--thema','gibtsnicht']].every(a=>skript(...a).status===1), 'Falsches Thema: Das Skript hört auf, bevor es etwas aufnimmt');
 
