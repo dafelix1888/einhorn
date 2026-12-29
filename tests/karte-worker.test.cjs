@@ -24,7 +24,7 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   const wert=(s)=>fld(4,2,str(1,s));
   const ebene=(name,keys,werte,feats)=>fld(3,2,[...fld(15,0,vi(2)), ...str(1,name), ...feats.flat(), ...keys.flatMap(k=>str(3,k)), ...werte.flatMap(wert), ...fld(5,0,vi(4096))]);
   const MVT=Buffer.from([
-    ...ebene('transportation',['class','subclass'],['path','footway','minor'],[ merkmal([0,0,1,1],2,[[100,2000],[2048,2048],[3000,2048]]), merkmal([0,2],2,[[2048,2048],[2048,1000]]) ]),
+    ...ebene('transportation',['class','subclass','service','access'],['path','footway','minor','service','driveway','no'],[ merkmal([0,0,1,1],2,[[100,2000],[2048,2048],[3000,2048]]), merkmal([0,2],2,[[2048,2048],[2048,1000]]), merkmal([0,3,2,4],2,[[2048,1000],[3000,2048]]), merkmal([0,3,2,4,3,5],2,[[100,2000],[2048,1000]]) ]),
     ...ebene('poi',['class','subclass','name'],['playground','playground','Spielplatz Mitte'],[ merkmal([0,0,1,1,2,2],1,[[2100,2100]]) ])]);
   const ARGS={}; let photon='gut';
   const PLZ=[{name:'1. Hafenstr.',postalCode:'21079',locality:'Hamburg',suburb:'Heimfeld'},{name:'Hafenstr.',postalCode:'20359',locality:'Hamburg',suburb:'St. Pauli'}];
@@ -93,6 +93,7 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   ok(r.status===200 && r.headers.get('X-Quelle')==='postpass' && d1>4500 && d1<7500, 'Overpass hängt: nach ~5 s gewinnt Postpass ('+d1+' ms)');
   ok(abgebrochen>=1, 'Overpass wird nach dem Treffer abgebrochen');
   ok(/postpass_line/.test(decodeURIComponent(ARGS.pp)) && /ST_DWithin/.test(decodeURIComponent(ARGS.pp)) && /'footway'/.test(decodeURIComponent(ARGS.pp)) && /9\.900000,53\.500000/.test(decodeURIComponent(ARGS.pp)), 'Postpass bekommt SQL mit Mitte, Umkreis und Wegearten');
+  ok(!/driveway/.test(decodeURIComponent(ARGS.pp)) && !/'access'/.test(decodeURIComponent(ARGS.pp)) && /'foot',''\) NOT IN \('no','private'\)/.test(decodeURIComponent(ARGS.pp)), 'Postpass liefert auch Einfahrten, wie Overpass: Was ein Weg ist, entscheidet der Planer (UNICORN-518)');
   const wa=o.elements.find(e=>e.id===11), wb=o.elements.find(e=>e.id===12), zeb=o.elements.find(e=>e.tags&&e.tags.crossing==='zebra');
   ok(wa && wb && wa.nodes[1]===wb.nodes[0] && wa.geometry.length===3, 'Postpass → Overpass-Format: gemeinsamer Punkt hat dieselbe Knoten-ID');
   ok(zeb && zeb.id===wa.nodes[1] && o.elements.some(e=>e.center && e.tags.leisure==='park') && o.elements.some(e=>e.type==='node'&&e.tags.amenity==='bench'), 'Zebrastreifen auf dem Wegknoten, Park als Fläche, Bank als Punkt');
@@ -108,8 +109,10 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
   const wege=o.elements.filter(e=>e.type==='way'&&e.nodes);
   ok(r.status===200 && r.headers.get('X-Quelle')==='openfreemap' && d1<2000, 'Overpass lehnt ab, Postpass scheitert: sofort OpenFreeMap ('+d1+' ms, '+ARGS.ofm+' Kacheln)');
   ok(wege.some(w=>w.tags.highway==='footway') && wege.some(w=>w.tags.highway==='residential') && o.elements.some(e=>e.type==='node'&&e.tags.leisure==='playground'&&e.tags.name==='Spielplatz Mitte'), 'Vektorkachel → Fußweg, Wohnstraße, Spielplatz mit Namen');
+  const ein=wege.filter(w=>w.tags.service==='driveway'); ok(ein.some(w=>!w.tags.access) && ein.some(w=>w.tags.access==='no') && ein.every(w=>w.tags.highway==='service'), 'Vektorkachel → Einfahrt mit ihren Angaben (UNICORN-518)');
   netz=PK.netzBauen(o);
   ok(Object.keys(netz.nachbarn).some(k=>netz.nachbarn[k].length>=3), 'Wege aus der Kachel treffen sich an einem gemeinsamen Knoten');
+  ok(ein.some(w=>!w.tags.access && netz.kanten.some(e=>e.weg.id===w.id)) && ein.every(w=>!w.tags.access || !netz.kanten.some(e=>e.weg.id===w.id)), 'Planer nimmt davon die durchgehende Einfahrt, die gesperrte nicht');
   const g=wege[0].geometry[0]; ok(Math.abs(g.lat-53.55)<0.05 && Math.abs(g.lon-9.99)<0.05, 'Kachel-Koordinaten landen am richtigen Ort ('+g.lat.toFixed(4)+', '+g.lon.toFixed(4)+')');
   let alt=[...speicher.values()].find(v=>v.headers['x-quelle']==='openfreemap');
   ok(alt && alt.headers['x-frisch']==='86400', 'OpenFreeMap-Antwort gilt nur 1 Tag');

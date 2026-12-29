@@ -562,11 +562,13 @@
   }
   // Routen von früher begannen manchmal am Gartenweg der Nachbarn (UNICORN-504): Route neu durch dieselben Stationen legen.
   // Erst ab 25 m daneben: Wegen ein paar Metern muss niemand neu drucken.
-  function anfangRichten(){
+  // Genauso, wenn die Route oder der Heimweg einen unnötigen Umweg macht, ab 100 m (UNICORN-518).
+  function wegRichten(){
     if(!plan.route || !plan.route.length || plan.luft || plan.geschafft || !(plan.stationen && plan.stationen.length>1)) return false;   // schon gespielt: nichts mehr ändern
     var soll=PlanerKern.routeDurch(netz, [haustuer()]), ist={lat:plan.route[0][0], lng:plan.route[0][1]};
-    if(!soll || PlanerKern.meter(soll.knoten[0], ist)<=25) return false;
-    var r=neuRechnen(); if(!r.knoten) return false;
+    var r=neuRechnen(); if(!soll || !r.knoten) return false;
+    var kuerzer=plan.strecke-r.strecke>=100 || (plan.heimweg!=null && r.heim!=null && plan.heimweg-r.heim>=100 && r.strecke-plan.strecke<100);
+    if(PlanerKern.meter(soll.knoten[0], ist)<=25 && !kuerzer) return false;
     plan.route=r.route; plan.strecke=r.strecke; plan.heimweg=r.heim; plan.heimRoute=r.heimRoute; plan.heimGleich=r.heimGleich;
     plan.stationen.forEach(function(x,j){ x.nachMeter=r.nach[j]; });
     return true;
@@ -591,8 +593,8 @@
     netzLaedt=true;
     overpass(PlanerKern.overpassAbfrage(plan.start.lat, plan.start.lng, radius)).then(function(osm){
       osmCache={osm:osm, start:plan.start, distanz:plan.distanz||wahl.distanz, radius:radius}; wahl.start=plan.start;
-      netz=PlanerKern.netzBauen(osm);
-      if(anfangRichten()){ speichern(); listeZeichnen(); kartenZeichnen(false); hoehenNeu(); }
+      netz=PlanerKern.netzBauen(osm, {lat:plan.start.lat, lng:plan.start.lng, radius:radius});
+      if(wegRichten()){ speichern(); listeZeichnen(); kartenZeichnen(false); hoehenNeu(); }
       else if(plan.heimweg==null || (plan.rundkurs && !plan.heimRoute)){ heimNachrechnen(); speichern(); kartenZeichnen(false); }
       kennzahlenZeigen(plan.strecke, plan.heimweg, plan.luft);
     })['catch'](function(){}).then(function(){ netzLaedt=false; });
@@ -620,7 +622,7 @@
   function rechnen(){
     status('Die Route wird geplant …');
     var vorher=gewaehlt;
-    return PlanerKern.planen(osmCache.osm, {start:osmCache.start, richtung:wahl.richtung, distanz:wahl.distanz, adresse:wahl.adresse, rundkurs:wahl.rundkurs, stationen:tour.stationen, hoehen:hoehen, versuch:versuch})
+    return PlanerKern.planen(osmCache.osm, {start:osmCache.start, radius:osmCache.radius, richtung:wahl.richtung, distanz:wahl.distanz, adresse:wahl.adresse, rundkurs:wahl.rundkurs, stationen:tour.stationen, hoehen:hoehen, versuch:versuch})
       .then(function(r){
         netz=r.netz;
         plan={format:1, thema:thema, adresse:wahl.adresse, start:osmCache.start, richtung:wahl.richtung, distanz:wahl.distanz, rundkurs:wahl.rundkurs,
