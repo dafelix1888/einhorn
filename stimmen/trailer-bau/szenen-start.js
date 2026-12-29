@@ -37,12 +37,12 @@ export async function bauen(){
       popp(kl,t,t0+.1,{y:566,r:-3,hoch:-60}); popp(gr,t,tz-.04,{y:706+4*Math.sin(t*9),r:3,s:1+.02*Math.sin((t-tz)/takt*Math.PI*2)}); fr.forEach((e,i)=>popp(e,t,tz+.1+i*.09,{x:e.p[0],y:e.p[1]+10*Math.sin(t*6+i),r:e.p[2]})); }; });
 
   // ───────── 8 Vier Schatzsuchen: ein Haus nach dem anderen, mit Titel
-  szene('auswahl',A('auswahl'),'hoch',(s,t0)=>{ const h=himmel(s), ts=w('auswahl','Schatz',.2), tk=w('auswahl','Kinder',.55), k1=wort(s,T.auswahl.kopf[0],640,128,'gelb'), k2=wort(s,T.auswahl.kopf[1],640,84), ab=[0,1,2,3].map(i=>t0+.04+i*takt/2);
+  szene('auswahl',A('auswahl'),'hoch',(s,t0)=>{ const h=himmel(s), ts=w('auswahl','Schatz',.2), tk=w('auswahl','Kinder',.55), k1=wort(s,T.auswahl.kopf[0],640,128,'gelb'), k2=wort(s,T.auswahl.kopf[1],640,84), ab=[0,1,2,3].map(i=>t0+.03+i*takt/3);
     const HS=T.auswahl.titel.map((x,i)=>{ const e=teil(s,'',`<img src="/aufnahme/piraten/haus-${x.id}.png" style="width:352px;height:403px">`); e.style.width='352px'; e.style.height='403px'; const n=pille(s,x.titel,'',28); n.style.padding='12px 18px 9px'; return {e,n}; }), C=T.auswahl.chips.map(c=>pille(s,c,'gelb',35));
-    ab.forEach((x,i)=>{ sfx(x,'stempel',.8,i%2?.4:-.4); sfx(x,'ton',.8,0,{ton:i*2}); }); sfx(ts,'schlag',.6); C.forEach((c,i)=>sfx(tk+.35+i*.16,'plopp',.7,i?.3:-.3,{ton:i+2}));
+    ab.forEach((x,i)=>{ sfx(x,'stempel',.8,i%2?.4:-.4); sfx(x,'ton',.8,0,{ton:i*2}); }); sfx(ts,'schlag',.6); C.forEach((c,i)=>sfx(tk+.02+i*.14,'plopp',.7,i?.3:-.3,{ton:i+2}));
     return t=>{ h(t); popp(k1,t,t0-.02,{y:164,r:-2,hoch:-60}); popp(k2,t,tk-.05,{y:268,hoch:-40});
       HS.forEach(({e,n},i)=>{ const u=feder(t-ab[i]+.05,2.3,8), x=i%2?541:179, y=i<2?536:936, wipp=t>ab[3]+.3?Math.abs(Math.sin((t-t0)/takt*Math.PI+(i%3?1.57:0)))*9:0; setz(e,{x,y:y+(1-u)*220-wipp,sx:.6+.4*u,sy:(.4+.6*u)*(1+wipp*.002),o:t<ab[i]-.05?0:1}); popp(n,t,ab[i]+.12,{x:i%2?534:181,y:y+172,r:i%2?1.5:-1.5}); });
-      C.forEach((c,i)=>popp(c,t,tk+.35+i*.16,{x:[168,500][i],y:1206,r:i?2:-2,hoch:50})); }; });
+      C.forEach((c,i)=>popp(c,t,tk+.02+i*.14,{x:[168,500][i],y:1206,r:i?2:-2,hoch:50})); }; });
 
   // ───────── 9 und 10 Adresse eintippen, „Zack!“: die echte App mit der Karte der Piraten, Kringel spricht
   szene('adresse',A('adresse'),'hoch',W.piraten.adresse,'piraten'); szene('karte',A('zack'),'stich',W.piraten.karte,'piraten');
@@ -73,14 +73,15 @@ export async function bauen(){
       P.forEach((e,i)=>popp(e,t,i?tk-.03:t0+.02,{y:PW.length>1?[466,588][i]:540,r:-3,hoch:50})); popp(ko,t,tn-.03,{y:716,r:2}); popp(ad,t,ta+.02,{x:424,y:868,hoch:60}); popp(rg,t,ta+.1,{x:112,y:870,dr:-200}); popp(kn,t,tb,{y:1020,hoch:80,s:1+(t>tb+.4?.035*Math.max(0,Math.sin((t-tb)/takt*Math.PI*2)):0)});
       KI.forEach((b,n)=>b(t,takt,0,feder(t-t0-.2-n*.06,1.8,6))); }; });
 
-  // ───────── 13 Wer macht die Kerzen an? Dodo pustet, nur Rauch, dann brennt es doch
-  szene('kerzen',A('kerzen'),'rechts',(s,t0)=>{ const td=A('ich'), tp=A('puste'), tl=Z.licht, h=himmel(s), tw=w('kerzen','die',.45), k1=wort(s,T.kerzen.worte[0],600,112), k2=wort(s,T.kerzen.worte[1],640,132,'gelb'), fu=spricht(s,'einhorn',500), to=teil(s,'',TORTE), dodo=spricht(s,'ritter',680);
-    const X=[126,184,242,300,358], KZ=X.map((x,i)=>{ const e=teil(s); e.style.cssText+=`width:18px;height:92px;border-radius:7px;background:repeating-linear-gradient(160deg,${KERZEN[i]} 0 14px,#fff 14px 22px)`; return e; }), FL=X.map(()=>teil(s,'',flamme)), an=X.map((x,i)=>tl+(X.length-1-i)*takt/8), tf=tl+takt, maul=[452,850];
-    sfx(t0,'wusch',.7); sfx(td-.02,'stampf',.8,.4); sfx(tp,'pfff',1); an.forEach((x,i)=>sfx(x,'ton',.9,0,{ton:7-i})); sfx(tl,'feuer',.8); sfx(tl,'schlag',1.1); sfx(tl+.05,'jubel',.8); sfx(tl,'funkeln',1);
+  // ───────── 13 Wer macht die Kerzen an? Dodo pustet, nur Rauch, dann rutscht ihm doch ein Feuerstrahl heraus: Sein Feuer ist wieder da
+  szene('kerzen',A('kerzen'),'rechts',(s,t0)=>{ const td=A('ich'), tp=A('puste'), tl=Z.licht, h=himmel(s), tw=w('kerzen','die',.45), k1=wort(s,T.kerzen.worte[0],600,112), k2=wort(s,T.kerzen.worte[1],640,132,'gelb'), fu=spricht(s,'einhorn',500), to=teil(s,'',TORTE), dodo=spricht(s,'ritter',680), fl=bild(s,'themen/ritter/bilder/flamme.webp',300,446), ich=wort(s,PH.ich.text,300,170,'gelb');
+    const X=[126,184,242,300,358], KZ=X.map((x,i)=>{ const e=teil(s); e.style.cssText+=`width:18px;height:92px;border-radius:7px;background:repeating-linear-gradient(160deg,${KERZEN[i]} 0 14px,#fff 14px 22px)`; return e; }), FL=X.map(()=>teil(s,'',flamme)), an=X.map((x,i)=>tl+.1+(X.length-1-i)*takt/7), tf=tl+takt*1.1, maul=[452,850];
+    sfx(t0,'wusch',.7); sfx(td-.02,'stampf',.8,.4); sfx(td,'plopp',.7,.4,{ton:4}); sfx(tp,'pfff',1); an.forEach((x,i)=>sfx(x,'ton',.9,0,{ton:7-i})); sfx(tl-.02,'feuer',1.1); sfx(tl,'schlag',1.1); sfx(tl+.05,'jubel',.8); sfx(tl,'funkeln',1);
     return t=>{ h(t); const u=feder(t-t0-.05,2,7), hops=t>td-.05?Math.sin(klemm((t-td+.05)/.3)*Math.PI)*70:0, luft=t>tp-.18&&t<tp?anteil(t,tp-.18,tp):0, froh=t>=tl?Math.abs(Math.sin((t-tl)/takt*Math.PI))*26:0, v=stoss(t,td+.22,12,.25);
       popp(k1,t,t0+.02,{y:178,r:-2,hoch:-60}); popp(k2,t,tw-.03,{y:306,r:2,hoch:-40}); setz(to,{x:242+v[0],y:1096+v[1]+(1-u)*300,s:1}); KZ.forEach((e,i)=>setz(e,{x:X[i]+v[0],y:950+(1-u)*300+v[1]}));
       FL.forEach((e,i)=>{ const q=t-an[i]; setz(e,{x:X[i],y:872-(q>0?6*Math.exp(-6*q):0),sx:q<0?0:feder(q+.04,2.6,8)*(1+.07*Math.sin(t*27+i*2)),sy:q<0?0:feder(q+.04,2.4,7)*(1+.1*Math.sin(t*21+i)),r:4*Math.sin(t*13+i)}); });
-      fu.male(t,{lid:t>tp&&t<tl?0:-1}); setz(fu,{x:mix(-240,150,u),y:mix(760,706,u)-froh,r:-4+3*Math.sin(t*5),s:.92}); dodo.male(t,{offen:t>=tp&&t<tp+.3?.8:luft?.15:t>=tl?.6:-1,lid:t>=tp&&t<tl-.1?1:-1}); setz(dodo,{x:618+luft*22-(t>=tp&&t<tp+.3?14:0),y:mix(1500,972,u)-hops-froh*.7,s:1+.03*luft,r:(t>=tp&&t<tl?-4:0)+1.5*Math.sin(t*4)});
+      fu.male(t,{lid:t>tp&&t<tl?0:-1}); setz(fu,{x:mix(-240,150,u),y:mix(760,706,u)-froh,r:-4+3*Math.sin(t*5),s:.92}); dodo.male(t,{offen:t>=tp&&t<tp+.3?.8:luft?.15:t>=tl-.03&&t<tl+.5?1:t>=tl+.5?.6:-1,lid:t>=tp&&t<tl-.1?1:t>=tl?0:-1}); setz(dodo,{x:618+luft*22-(t>=tp&&t<tp+.3?14:0),y:mix(1500,972,u)-hops-froh*.7,s:1+.03*luft,r:(t>=tp&&t<tl?-4:t>=tl&&t<tl+.5?-7:0)+1.5*Math.sin(t*4)});
+      const lang=raus((t-tl+.03)/.12)*(1-io(anteil(t,tl+.42,tl+.62)))*(1+.08*Math.sin(t*23)); setz(fl,{x:maul[0]+14-160*lang,y:maul[1]+16-5*Math.sin(t*19),sx:.5*(1+.08*Math.sin(t*31)),sy:.74*lang,r:-94,o:t>tl-.03&&lang>.02?1:0}); popp(ich,t,td-.03,{x:560,y:t<tp?486:486-40*raus((t-tp)/.3),r:6,o:1-anteil(t,tp+.05,tp+.25)});
       for(let i=0;i<6;i++) wolke(t,tp+.02+i*.06,maul[0]-20-i*44-110*(t-tp),maul[1]-i*16-60*(t-tp),26+i*8,'#EEF2F5',8,.75);
       knall(t,tf,{x:250,y:800,n:46,art:'stern',farben:Q.BUNT,kraft:1500,dauer:1.1,ring:120,von:10,bis:170}); regen(t,tf-.1,tf+1,{n:70,v:900}); if(t>tf) funkeln(t,[[90,820,28,0],[430,760,32,.4],[250,740,26,.7]]); }; });
 
