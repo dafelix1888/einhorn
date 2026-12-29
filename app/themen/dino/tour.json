@@ -343,6 +343,7 @@
  "fortschritt": {"form": "nest", "finaleAb": 1, "wegFett": "Das Nest ist noch ganz dünn!", "wegSatz": "Mit jedem Schritt legt ihr ein Farnblatt hinein.", "erstes": "Das erste Farnblatt!", "neu": "Wieder ein Farnblatt!", "teil": "Farnblatt", "teile": "Farnblätter", "stand": "{f} von {l} Farnblättern liegen im Nest.", "dann": "ist das Nest fertig", "da": "Das Nest ist fertig", "alle": "Alle Farnblätter liegen im Nest!"},
  "namenSaetze": {
   "version": 1,
+  "beispiel": true,
   "hinweis": "Professorin Knochenfeld kennt das Kind (UNICORN-379, Muster UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Knochenfelds ElevenLabs-Stimme, dieselbe wie in stimmen/rollen-dino.json. Seit UNICORN-391 Lisa mit eleven_v4. „pronomen“ für Texte wie „Sie sagt …“. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
   "stimme": "p2Wol3C7j3rHbfOrbL18",
   "modell": "eleven_v4",

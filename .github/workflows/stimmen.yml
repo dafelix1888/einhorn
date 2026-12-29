@@ -55,11 +55,12 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           VERLAUF_STUNDEN: ${{ inputs.verlauf_stunden || '0' }}
         run: node stimmen/erzeugen.mjs --thema "$THEMA"
-      - name: Hörprobe für „Funkel kennt …“ (nur wenn geändert)
-        if: (success() || failure()) && env.THEMA == 'einhorn'
+      # Für jedes Thema (UNICORN-514), aber nur, wo „beispiel“ in tour.json steht und sich Text oder Stimme geändert haben.
+      - name: Hörprobe „… kennt Emma“ (nur wenn geändert)
+        if: success() || failure()
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: node stimmen/beispiel.mjs
+        run: node stimmen/beispiel.mjs --thema "$THEMA"
       - name: Stimmen in Pakete für die App aufteilen
         if: (success() || failure()) && env.THEMA == 'einhorn'
         run: node stimmen/aufteilen.mjs
@@ -72,16 +73,18 @@ jobs:
           path: |
             stimmen/pakete
             funkel-stimme.json
+            app/themen/*/namen-beispiel.*
           retention-days: 7
           if-no-files-found: ignore
       - name: Neue Stimmen-Datei einchecken
         if: success() || failure()
         run: |
-          if git diff --quiet -- funkel-stimme.json stimmen/pakete && [ -z "$(git status --porcelain stimmen/pakete app/themen/einhorn/namen-beispiel.mp3 app/themen/einhorn/namen-beispiel.json)" ]; then echo "Keine Änderung."; exit 0; fi
+          PROBE="app/themen/$THEMA/namen-beispiel"
+          if git diff --quiet -- funkel-stimme.json stimmen/pakete && [ -z "$(git status --porcelain stimmen/pakete "$PROBE.mp3" "$PROBE.json")" ]; then echo "Keine Änderung."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add funkel-stimme.json stimmen/pakete
-          git add app/themen/einhorn/namen-beispiel.mp3 app/themen/einhorn/namen-beispiel.json 2>/dev/null || true
+          git add "$PROBE.mp3" "$PROBE.json" 2>/dev/null || true
           git commit -m "Stimmen neu erzeugt"
           # Andere Themen checken gleichzeitig ein: vor dem Push neu aufsetzen, bis zu dreimal (UNICORN-384).
           # Auf einem Branch (PBIM-74) auf denselben Branch, nicht auf main: Die Aufnahmen gehören dann zum Pull Request.

@@ -1,7 +1,7 @@
-// Hörprobe mit „Emma“ (UNICORN-511, Felix 29. Dezember): Der Knopf steht nur da, wo es die Aufnahme gibt. Vorher blieb er bei
-// Piraten, Dino und Ritter stumm, ohne Meldung. Ohne Netz sagt die Seite, woran es liegt.
-// Gibt es für ein Abenteuer eine Aufnahme: „beispiel“ in tour.json unter „namenSaetze“ setzen und beide Dateien dazulegen.
-const fs=require('fs'), path=require('path');
+// Hörprobe mit „Emma“ (UNICORN-511, UNICORN-514, Felix 29. Dezember): Jede freigeschaltete Schatzsuche hat eine, in der Stimme ihrer Figur.
+// Der Knopf steht nur da, wo es die Aufnahme gibt. Vorher blieb er bei Piraten, Dino und Ritter stumm. Ohne Netz sagt die Seite, woran es liegt.
+// Neue Aufnahme: „beispiel“: true in tour.json unter „namenSaetze“, dann „Stimmen erzeugen“ mit dem Thema auf dem Branch starten.
+const fs=require('fs'), path=require('path'), { spawnSync }=require('child_process');
 const { chromium }=require('playwright');
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/', T=path.join(__dirname,'../app/themen');
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
@@ -13,7 +13,13 @@ for(const th of fs.readdirSync(T).filter(n=>da(n,'tour.json'))){
   const an=!!(tour(th).namenSaetze||{}).beispiel, ton=da(th,'namen-beispiel.mp3'), text=da(th,'namen-beispiel.json');
   ok(an===ton && an===text, th+': '+(an ? 'Aufnahme eingetragen und vorhanden' : 'keine Aufnahme, nichts eingetragen'));
 }
-ok(themen.some(th=>da(th,'namen-beispiel.mp3')), 'Mindestens eine Schatzsuche hat eine Hörprobe');
+const ohne=themen.filter(th=>!da(th,'namen-beispiel.mp3')); ok(!ohne.length, 'Jede freigeschaltete Schatzsuche hat eine Hörprobe'+(ohne.length ? ', es fehlt: '+ohne.join(', ') : ' ('+themen.join(', ')+')'));
+// 1b. Die Aufnahme passt zu den Sätzen von heute: Ändert jemand Text oder Stimme, braucht es eine neue. Fremde Namen nimmt das Skript nicht an.
+const skript=(...a)=>spawnSync(process.execPath, [path.join(__dirname,'../stimmen/beispiel.mjs'), ...a, '--neu'], {encoding:'utf8', env:{PATH:process.env.PATH}});
+for(const th of themen){ const r=skript('--thema',th), j=da(th,'namen-beispiel.json') ? JSON.parse(fs.readFileSync(path.join(T,th,'namen-beispiel.json'),'utf8')) : {};
+  ok(r.status===0 && /Hörprobe aktuell/.test(r.stdout) && j.name==='Emma' && (j.text||'').split('Emma').length===5 && !/[{}\[\]]/.test(j.text), th+': Aufnahme passt zu Text und Stimme der Namens-Sätze ('+r.stdout.trim().slice(0,60)+')'); }
+ok(skript('--thema','detektiv').status===0 && /nichts zu tun/.test(skript('--thema','detektiv').stdout), 'Detektiv ohne Eintrag: Das Skript nimmt nichts auf, kostet nichts');
+ok([['--thema','../einhorn'],['--thema'],['--thema','gibtsnicht']].every(a=>skript(...a).status===1), 'Falsches Thema: Das Skript hört auf, bevor es etwas aufnimmt');
 
 const iso=n=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const party=th=>({format:1, thema:th, kind:{name:'Mia', alter:6}, datum:iso(9), start:'15:00', kinder:7, helfer:2, vorausgeher:true, ort:'drinnen', planB:true, ausdrucke:true, material:'gemischt', erledigt:{}, einkauf:{}});
