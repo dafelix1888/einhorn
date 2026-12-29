@@ -72,7 +72,7 @@ export async function bauen(){
 
   // ───────── 1d Wer?: Frage an die Eltern
   szene('wer',A('wer'),'stich',(s,t0)=>{ const g=strahlen(s,'var(--a3)','var(--a1)','50% 60%'), f=spricht(s,K.nah.h*1.02), W=T.geschichte.frage.map((x,i)=>wort(s,x,590,150,i?'gelb':'')), fr=[230,170,200,150].map((px,i)=>wort(s,'?',200,px,i%2?'':'gelb'));
-    const ort=[[92,560,-18],[640,520,16],[70,860,-10],[655,800,14]]; sfx(t0,'wusch',.5); ort.forEach((p,i)=>sfx(t0+.08+i*.13,'plopp',.5,i%2?.55:-.55,{ton:i}));
+    const ort=[[102,560,-18],[640,520,16],[70,860,-10],[655,800,14]]; sfx(t0,'wusch',.5); ort.forEach((p,i)=>sfx(t0+.08+i*.13,'plopp',.5,i%2?.55:-.55,{ton:i}));
     return t=>{ g(t,360,800,-30); f.male(t); const u=raus((t-t0)/.24); setz(f,{x:K.nah.x,y:K.nah.y+60,s:mix(1.22,1.06,u)+.05*(t-t0),r:mix(9,-4,u)+2*Math.sin(t*6)});
       ort.forEach((p,i)=>popp(fr[i],t,t0+.08+i*.13,{x:p[0],y:p[1]+10*Math.sin(t*6+i),r:p[2]})); W.forEach((e,i)=>popp(e,t,t0-.03+i*.16,{y:[206,342][i],r:[-2,2][i],hoch:-60})); }; });
 
