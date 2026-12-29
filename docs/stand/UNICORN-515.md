@@ -10,4 +10,6 @@ Felix: „das einzige ist jetzt noch die stimme, die etwas zu künstlich beschle
 - **Test `trailer`:** fällt durch, wenn ein Trailer mehrere Tempi hat, schneller als ×1,05 ist oder zwischen den Tafeln keine Luft lässt.
 - **Falle:** Passt ein neuer Text nicht, bricht `plan` ab. Dann flotter aufnehmen oder Text kürzen, nie im Schnitt beschleunigen.
 - Die alten Aufnahmen `stimmen/trailer/fassung4/*-fragen.mp3` werden nicht mehr benutzt.
-- **Kosten:** rund 2.900 Punkte bei ElevenLabs (sieben Aufnahmen; je zwei für Piraten, Einhorn und Ritter, weil der erste Durchgang zu lang war).
+- **Gegenhören:** Ein Modell mit Gehör schreibt jeden Trailer Wort für Wort richtig mit. Seine Note fürs Tempo schwankt bei fast gleicher Tonspur um zwei Punkte, sie taugt nur im Schnitt (alt 3,7, neu 5,0 von 10). Verlässlich sind Tempo und Pausen aus dem Drehbuch.
+- **Randfälle:** Satz zu lang für den Platz, mehrere Tempi, keine Luft zwischen den Tafeln, Szene länger als 4,5 Sekunden, Text ragt aus dem Bild (`tests/trailer.test.cjs`)
+- **Kosten:** rund 3.700 Punkte bei ElevenLabs laut Zähler des Kontos (74.152 auf 77.851 von 136.654): sieben Aufnahmen, je zwei für Piraten, Einhorn und Ritter, weil der erste Durchgang zu lang war, dazu elfmal Gegenhören.
