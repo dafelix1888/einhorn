@@ -1,0 +1,59 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "digital",
+ "thema": "einhorn",
+ "sekunden": 18.93,
+ "kb": 3094,
+ "pruefung": {
+  "sekunden": 18.93,
+  "laengsterStillstand": 1.03,
+  "blitzeJeSekunde": 0.5,
+  "lufs": -14.6,
+  "spitzeDb": -2.8
+ },
+ "szenen": [
+  {
+   "name": "steht",
+   "von": 0
+  },
+  {
+   "name": "tag",
+   "von": 1.523
+  },
+  {
+   "name": "tablet",
+   "von": 3.281
+  },
+  {
+   "name": "nichts",
+   "von": 6.445
+  },
+  {
+   "name": "karten",
+   "von": 7.734
+  },
+  {
+   "name": "vortag",
+   "von": 10.781
+  },
+  {
+   "name": "tuer",
+   "von": 13.828
+  },
+  {
+   "name": "wach",
+   "von": 15.352
+  },
+  {
+   "name": "ab",
+   "von": 16.758
+  }
+ ],
+ "saetze": [
+  "Eure Party steht! So läuft der große Tag.",
+  "Das Tablet wird zum Zauberspiegel. Ich spreche und führe, ihr müsst nichts vorlesen.",
+  "Karten drucken? Schön, aber kein Muss.",
+  "Am Tag davor: Tablet startklar machen.",
+  "Dann alle an die Haustür, Zauberspiegel aufwecken, los!"
+ ]
+}

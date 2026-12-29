@@ -93,12 +93,13 @@ function daten3(thema, fassung){
 }
 
 // Zeiten für Bühne und Ton: jede Phrase beginnt auf ihrem Schlag („anker“ = erste laute Silbe, sitzt 20 ms nach dem Schlag). Musik: 128 Schläge je Minute.
-function zeiten4(thema){
-  const B=buch4(thema), M=B.musik, s=60/128/M.schneller, r=(x,n)=>+x.toFixed(n);
+function zeiten4(thema){ return zeitenAus(buch4(thema), thema); }
+function zeitenAus(B, thema){   // auch für die Erklärvideos (stimmen/erklaer-daten.cjs)
+  const M=B.musik, s=60/128/M.schneller, r=(x,n)=>+x.toFixed(n);
   const phrasen=B.phrasen.map(x=>{ const ab=Math.max(0, x.von-0.012), start=x.schlag*s, ein=Math.max(0, start-(x.anker+x.von-ab)/x.tempo+0.02), z=q=>r(ein+(q-0.05-ab)/x.tempo, 3);   // Wortzeiten von ElevenLabs liegen rund 50 ms zu spät (am Spektrogramm gemessen)
     return {k:x.k, tafel:x.tafel, text:x.text, start:r(start,4), laenge:r(x.halbe*s/2,4), ein:r(ein,4), worte:x.worte.map(w=>[w[0], z(w[1]), z(w[2])])}; });
   return {thema, schlag:s, schluss:r(M.schlaege*s,4), gesamt:r(M.schlaege*s+M.nachklang,3), phrasen};
 }
 
-module.exports={daten4, buch4, zeiten4, daten3, buch3, ART3};
+module.exports={daten4, buch4, zeiten4, zeitenAus, grund, daten3, buch3, ART3};
 if(require.main===module) console.log(JSON.stringify(process.argv[3]==='b' ? daten3(process.argv[2], 'b') : daten4(process.argv[2]||'einhorn'), null, 1));

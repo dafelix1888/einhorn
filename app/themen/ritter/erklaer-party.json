@@ -1,0 +1,69 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "party",
+ "thema": "ritter",
+ "sekunden": 24.57,
+ "kb": 3873,
+ "pruefung": {
+  "sekunden": 24.57,
+  "laengsterStillstand": 0.4,
+  "blitzeJeSekunde": 0.5,
+  "lufs": -14.6,
+  "spitzeDb": -2.7
+ },
+ "szenen": [
+  {
+   "name": "steht",
+   "von": 0
+  },
+  {
+   "name": "tag",
+   "von": 1.289
+  },
+  {
+   "name": "tablet",
+   "von": 3.047
+  },
+  {
+   "name": "nichts",
+   "von": 6.211
+  },
+  {
+   "name": "karten",
+   "von": 7.5
+  },
+  {
+   "name": "liste",
+   "von": 9.844
+  },
+  {
+   "name": "vortag",
+   "von": 14.063
+  },
+  {
+   "name": "voraus",
+   "von": 16.641
+  },
+  {
+   "name": "tuer",
+   "von": 19.688
+  },
+  {
+   "name": "wach",
+   "von": 21.152
+  },
+  {
+   "name": "ab",
+   "von": 22.383
+  }
+ ],
+ "saetze": [
+  "Eure Party steht! So läuft der große Tag.",
+  "Das Tablet wird zum Zauberbuch. Ich spreche und führe, ihr müsst nichts vorlesen.",
+  "Karten drucken? Schön, aber kein Muss.",
+  "Was ihr sonst braucht, steht auf eurer Packliste, Station für Station.",
+  "Am Tag davor: Tablet startklar machen.",
+  "Am Partytag geht einer voraus und legt alles hin.",
+  "Dann alle an die Haustür, Zauberbuch aufwecken, los!"
+ ]
+}

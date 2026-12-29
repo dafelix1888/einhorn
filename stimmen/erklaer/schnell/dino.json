@@ -1,0 +1,53 @@
+{
+ "hinweis": "Drehbuch Erklärvideo schnell/dino (UNICORN-516, Felix 29.12.2026). Eine durchgehende Aufnahme (Lisa, eleven_v4), nicht beschleunigt. Felder wie in stimmen/trailer/fassung4 (dort erklärt). Neu planen nach einer neuen Aufnahme: python3 stimmen/trailer-bau/ton.py plan schnell/dino. Zahlen und Namen auf den Tafeln kommen aus den Daten (stimmen/erklaer-daten.cjs).",
+ "titel": "Das verlorene Dino-Ei",
+ "stimme": {"voice_id": "p2Wol3C7j3rHbfOrbL18", "name": "Lisa", "modell": "eleven_v4"},
+ "texte": {
+  "was": ["Die sieben", "Farnblätter?"],
+  "dinge": "Farnblätter",
+  "ab": "LOS!"
+ },
+ "saetze": [
+  {"id": "hallo", "text": "Alles gedruckt? Dann los!"},
+  {"id": "euch", "text": "Das Blatt für Erwachsene und die Schatzkarte sind nur für euch."},
+  {"id": "kinder", "text": "Die Wegkarten bekommen die Kinder. Von den Stationskarten lest ihr vor."},
+  {"id": "dinge", "text": "Und die sieben Farnblätter? Auch aus Papier! Ihr braucht nur eine Schere."},
+  {"id": "legen", "text": "Ausschneiden, sortieren, an die Stationen legen."},
+  {"id": "handy", "text": "Müsst ihr hier weiterklicken? Nein! Am Handy steht dasselbe."},
+  {"id": "los", "text": "Alle an die Haustür, Wegkarte eins, und los!"}
+ ],
+ "aufnahme": {
+  "haupt": {"datei": "stimmen/erklaer/schnell/dino.mp3", "regie": "[excited] [speaking quickly, lively and warm] Alles gedruckt? Dann los! [short pause] Das Blatt für Erwachsene und die Schatzkarte sind nur für euch. Die Wegkarten bekommen die Kinder. Von den Stationskarten lest ihr vor. [short pause] Und die sieben Farnblätter? Auch aus Papier! Ihr braucht nur eine Schere. Ausschneiden, sortieren, an die Stationen legen. [short pause] Müsst ihr hier weiterklicken? Nein! Am Handy steht dasselbe. [short pause] Alle an die Haustür, Wegkarte eins, und los!"}
+ },
+ "musik": {"datei": "stimmen/trailer/fassung4/dino-musik.mp3", "versatz": 0, "grundton": 9, "moll": false, "schneller": 1.0, "schlaege": 49, "nachklang": 1.6, "leiser": -3},
+ "phrasen": [
+  {"tafel": "hallo", "k": "gedruckt", "quelle": "haupt", "von": 0.028, "bis": 1.105, "anker": 0.02, "schlag": 0.0, "halbe": 5.0, "tempo": 1.0, "text": "Alles gedruckt?", "worte": [["Alles", 0.083, 0.323], ["gedruckt?", 0.403, 0.963]]},
+  {"tafel": "hallo", "k": "dannlos", "quelle": "haupt", "von": 1.117, "bis": 1.838, "anker": 0.02, "schlag": 2.5, "halbe": 4.0, "tempo": 1.0, "text": "Dann los!", "worte": [["Dann", 1.123, 1.283], ["los!", 1.363, 1.803]]},
+  {"tafel": "euch", "k": "erw", "quelle": "haupt", "von": 2.005, "bis": 3.295, "anker": 0.16, "schlag": 4.5, "halbe": 5.5, "tempo": 1.0, "text": "Das Blatt für Erwachsene", "worte": [["Das", 2.43, 2.483], ["Blatt", 2.523, 2.723], ["für", 2.803, 2.883], ["Erwachsene", 2.963, 3.523]]},
+  {"tafel": "euch", "k": "plan", "quelle": "haupt", "von": 3.295, "bis": 4.295, "anker": 0.02, "schlag": 7.25, "halbe": 4.5, "tempo": 1.0, "text": "und die Schatzkarte", "worte": [["und", 3.563, 3.603], ["die", 3.683, 3.763], ["Schatzkarte", 3.843, 4.403]]},
+  {"tafel": "euch", "k": "nur", "quelle": "haupt", "von": 4.295, "bis": 5.61, "anker": 0.035, "schlag": 9.5, "halbe": 6.0, "tempo": 1.0, "text": "sind nur für euch.", "worte": [["sind", 4.483, 4.643], ["nur", 4.683, 4.803], ["für", 4.883, 5.043], ["euch.", 5.083, 5.656]]},
+  {"tafel": "kinder", "k": "wege", "quelle": "haupt", "von": 5.652, "bis": 7.37, "anker": 0.033, "schlag": 12.5, "halbe": 7.75, "tempo": 1.0, "text": "Die Wegkarten bekommen die Kinder.", "worte": [["Die", 5.71, 5.763], ["Wegkarten", 5.816, 6.243], ["bekommen", 6.363, 6.563], ["die", 6.643, 6.723], ["Kinder.", 6.763, 7.403]]},
+  {"tafel": "kinder", "k": "lesen", "quelle": "haupt", "von": 7.425, "bis": 9.21, "anker": 0.058, "schlag": 16.375, "halbe": 9.25, "tempo": 1.0, "text": "Von den Stationskarten lest ihr vor.", "worte": [["Von", 7.443, 7.523], ["den", 7.603, 7.683], ["Stationskarten", 7.723, 8.483], ["lest", 8.563, 8.723], ["ihr", 8.763, 8.883], ["vor.", 8.963, 9.533]]},
+  {"tafel": "dinge", "k": "was", "quelle": "haupt", "von": 9.578, "bis": 10.793, "anker": 0.015, "schlag": 21.0, "halbe": 6.25, "tempo": 1.0, "text": "Und die sieben Farnblätter?", "worte": [["Und", 9.603, 9.683], ["die", 9.763, 9.843], ["sieben", 9.883, 10.083], ["Farnblätter?", 10.163, 11.083]]},
+  {"tafel": "dinge", "k": "papier", "quelle": "haupt", "von": 11.053, "bis": 12.165, "anker": 0.018, "schlag": 24.125, "halbe": 5.0, "tempo": 1.0, "text": "Auch aus Papier!", "worte": [["Auch", 11.123, 11.283], ["aus", 11.363, 11.443], ["Papier!", 11.483, 12.19]]},
+  {"tafel": "dinge", "k": "schere", "quelle": "haupt", "von": 12.193, "bis": 13.31, "anker": 0.045, "schlag": 26.625, "halbe": 5.75, "tempo": 1.0, "text": "Ihr braucht nur eine Schere.", "worte": [["Ihr", 12.216, 12.283], ["braucht", 12.323, 12.563], ["nur", 12.59, 12.643], ["eine", 12.723, 12.883], ["Schere.", 12.963, 13.563]]},
+  {"tafel": "legen", "k": "aus", "quelle": "haupt", "von": 13.525, "bis": 14.245, "anker": 0.033, "schlag": 29.5, "halbe": 3.25, "tempo": 1.0, "text": "Ausschneiden,", "worte": [["Ausschneiden,", 13.603, 14.203]]},
+  {"tafel": "legen", "k": "sort", "quelle": "haupt", "von": 14.245, "bis": 14.815, "anker": 0.03, "schlag": 31.125, "halbe": 2.5, "tempo": 1.0, "text": "sortieren,", "worte": [["sortieren,", 14.243, 14.843]]},
+  {"tafel": "legen", "k": "hin", "quelle": "haupt", "von": 14.815, "bis": 15.955, "anker": 0.052, "schlag": 32.375, "halbe": 6.25, "tempo": 1.0, "text": "an die Stationen legen.", "worte": [["an", 14.883, 14.963], ["die", 15.003, 15.043], ["Stationen", 15.283, 15.603], ["legen.", 15.923, 16.253]]},
+  {"tafel": "handy", "k": "klick", "quelle": "haupt", "von": 16.273, "bis": 17.525, "anker": 0.03, "schlag": 35.5, "halbe": 5.75, "tempo": 1.0, "text": "Müsst ihr hier weiterklicken?", "worte": [["Müsst", 16.323, 16.483], ["ihr", 16.51, 16.563], ["hier", 16.643, 16.803], ["weiterklicken?", 16.843, 17.723]]},
+  {"tafel": "handy", "k": "nein", "quelle": "haupt", "von": 17.672, "bis": 18.365, "anker": 0.028, "schlag": 38.375, "halbe": 3.0, "tempo": 1.0, "text": "Nein!", "worte": [["Nein!", 17.763, 18.456]]},
+  {"tafel": "handy", "k": "gleich", "quelle": "haupt", "von": 18.37, "bis": 19.615, "anker": 0.055, "schlag": 39.875, "halbe": 6.25, "tempo": 1.0, "text": "Am Handy steht dasselbe.", "worte": [["Am", 18.51, 18.563], ["Handy", 18.643, 18.803], ["steht", 18.883, 19.043], ["dasselbe.", 19.176, 19.853]]},
+  {"tafel": "los", "k": "tuer", "quelle": "haupt", "von": 19.858, "bis": 20.87, "anker": 0.025, "schlag": 43.0, "halbe": 4.5, "tempo": 1.0, "text": "Alle an die Haustür,", "worte": [["Alle", 19.923, 20.083], ["an", 20.123, 20.163], ["die", 20.243, 20.323], ["Haustür,", 20.363, 20.923]]},
+  {"tafel": "los", "k": "eins", "quelle": "haupt", "von": 20.87, "bis": 21.85, "anker": 0.107, "schlag": 45.25, "halbe": 4.75, "tempo": 1.0, "text": "Wegkarte eins,", "worte": [["Wegkarte", 20.963, 21.443], ["eins,", 21.523, 21.923]]},
+  {"tafel": "los", "k": "ab", "quelle": "haupt", "von": 21.968, "bis": 22.615, "anker": 0.03, "schlag": 47.625, "halbe": 2.75, "tempo": 1.0, "text": "und los!", "worte": [["und", 22.003, 22.163], ["los!", 22.363, 22.803]]}
+ ],
+ "buehne": {
+  "ruf": [["Donner", 580, 210], [["Donner", 0.4], 600, 230]],
+  "weg": {"wort": "weg", "max": 220},
+  "nah": {"h": 1000, "x": 372, "y": 850},
+  "stand": 470,
+  "schluss": {"h": 450, "x": 6, "y": 458},
+  "schatz": "bilder/pieps.webp",
+  "stationen": ["bilder/vitrine.webp", "bilder/schritte.webp", "bilder/riesig.webp", "bilder/fips.webp", "bilder/lava.webp", null, "bilder/ei.webp"]
+ }
+}

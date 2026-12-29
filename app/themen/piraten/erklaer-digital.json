@@ -1,0 +1,59 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "digital",
+ "thema": "piraten",
+ "sekunden": 18.93,
+ "kb": 3332,
+ "pruefung": {
+  "sekunden": 18.93,
+  "laengsterStillstand": 0.8,
+  "blitzeJeSekunde": 0.5,
+  "lufs": -14.6,
+  "spitzeDb": -2.7
+ },
+ "szenen": [
+  {
+   "name": "steht",
+   "von": 0
+  },
+  {
+   "name": "tag",
+   "von": 1.289
+  },
+  {
+   "name": "tablet",
+   "von": 3.516
+  },
+  {
+   "name": "nichts",
+   "von": 6.504
+  },
+  {
+   "name": "karten",
+   "von": 7.969
+  },
+  {
+   "name": "vortag",
+   "von": 10.547
+  },
+  {
+   "name": "tuer",
+   "von": 13.359
+  },
+  {
+   "name": "wach",
+   "von": 14.824
+  },
+  {
+   "name": "ab",
+   "von": 16.055
+  }
+ ],
+ "saetze": [
+  "Eure Party steht! So läuft der große Tag.",
+  "Das Tablet wird zum Fernrohr. Ich spreche und führe, ihr müsst nichts vorlesen.",
+  "Karten drucken? Schön, aber kein Muss.",
+  "Am Tag davor: Tablet startklar machen.",
+  "Dann alle an die Haustür, Fernrohr aufwecken, und Leinen los!"
+ ]
+}

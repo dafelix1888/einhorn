@@ -37,14 +37,15 @@ ok(spielbar.every(t=>t.trailer==='themen/'+t.id+'/trailer-3a.mp4'), 'Alle Schatz
 
 // 1. und 2. Drehbuch und Datei je Schatzsuche
 const KLANG=R('stimmen/trailer-bau/ton.py');
+ok(!/(rubberband|atempo)=/.test(KLANG), 'Der Schnitt dehnt und staucht die Stimme nicht: Schon ×1,05 klingt hohl wie in einem leeren Raum (UNICORN-517)');
 for(const id of buecher){
   const buch=buch4(id), P=buch.phrasen, eintrag=katalog.find(t=>t.id===id), d=daten4(id), T=d.tafeln, t=a=>T.find(x=>x.art===a), Z=zeiten4(id), satz=a=>woerter(buch.saetze.find(x=>x.id===a).text);
   ok(P.every(p=>woerter(buch.aufnahme[p.quelle].regie).includes(woerter(p.text))) && Object.values(buch.aufnahme).every(a=>da(a.datei)) && da(buch.musik.datei), id+': jede Phrase steht so in ihrer Aufnahme, Stimme und Musik liegen da');
   ok(buch.saetze.every(s=>woerter(P.filter(p=>p.tafel===s.id).map(p=>p.text).join(' '))===woerter(s.text)) && buch.saetze.map(s=>s.id).join()==='geschichte,ziel,geraet,ort,papier,start', id+': Phrasen ergeben die sechs Sätze ('+P.length+' Phrasen)');
   ok(P[0].schlag===0 && P.every((p,i)=>p.schlag+p.halbe/2===(i+1<P.length ? P[i+1].schlag : buch.musik.schlaege) && p.von<p.bis), id+': lückenlos auf dem Takt');
-  // Stimme klingt nicht vorgespult (UNICORN-515): eine Aufnahme, überall dasselbe Tempo, höchstens ×1,05, und an jeder neuen Tafel holt die Figur Luft
-  const halb=30/128/buch.musik.schneller, luft=i=>P[i].halbe*halb-(P[i].bis-P[i].von)/P[i].tempo, tafelLuft=P.map((p,i)=>i+1<P.length && P[i+1].tafel!==p.tafel ? luft(i) : null).filter(x=>x!==null);
-  ok(new Set(P.map(p=>p.tempo)).size===1 && P[0].tempo>=1 && P[0].tempo<=1.05 && new Set(P.map(p=>p.quelle)).size===1 && tafelLuft.length===5 && tafelLuft.reduce((a,b)=>a+b,0)>=0.3, id+': eine Aufnahme, gleichmäßig ×'+P[0].tempo+' gesprochen, Luft zwischen den Tafeln '+tafelLuft.map(x=>Math.round(x*1000)).join('/')+' ms');
+  // Stimme klingt nicht vorgespult (UNICORN-515) und nicht hohl (UNICORN-517): eine Aufnahme, kein Zeitraffer, und an jeder neuen Tafel holt die Figur Luft
+  const halb=30/128/buch.musik.schneller, luft=i=>P[i].halbe*halb-(P[i].bis-P[i].von), tafelLuft=P.map((p,i)=>i+1<P.length && P[i+1].tafel!==p.tafel ? luft(i) : null).filter(x=>x!==null);
+  ok(P.every(p=>p.tempo===1) && new Set(P.map(p=>p.quelle)).size===1 && tafelLuft.length===5 && tafelLuft.reduce((a,b)=>a+b,0)>=0.3, id+': eine Aufnahme ohne Zeitraffer, Luft zwischen den Tafeln '+tafelLuft.map(x=>Math.round(x*1000)).join('/')+' ms');
   // Gesprochene Zahlen stimmen mit dem Steckbrief überein, sonst neu aufnehmen
   ok(/sieben stationen/.test(satz('ziel')) && t('ziel').zahl===7 && /drei minuten/.test(satz('ort')) && d.aufwand.planenMin===3 && /null euro/.test(satz('papier')) && !d.kosten.material.papier && t('papier').chips[0]==='Material 0 €' && (t('ziel').klein.match(/(sechs|sieben) .*/)||['']).every(x=>satz('ziel').includes(woerter(x))), id+': „Sieben Stationen“, „drei Minuten“, „Null Euro“ und was die Kinder sammeln: gesprochen wie geschrieben');
   ok(satz('start').startsWith(woerter(eintrag.preis)+' und ohne konto auf schatzweg de') && t('start').preis.startsWith(eintrag.preis+' · '), id+': Preis-Wort „'+eintrag.preis+'“ gesprochen und geschrieben, ohne „wann“ oder „wie viel“');

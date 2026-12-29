@@ -18,7 +18,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Abenteuer-Liste, Preis-Wort | `app/themen/index.json` (Feld `preis`) |
 | Ein Abenteuer als Daten | `app/themen/<thema>/tour.json` (Stationen, Texte, `spiel.geraetForm`, `spiel.klang`, `steckbrief`), Wichtel: `geschichten.json`, `material.json` |
 | Aussehen (Frühling, Dunkelmodus) | Farben in `app/basis.css` (Block „Frühling“; dunkle Werte in den Blöcken davor), Umschalter `app/modus.js` (`sj.modus`, je Gerät), Wahl in `app/einstellungen.html`; Bilder der App für die Seiten: `tools/app-bilder.cjs` (UNICORN-491) |
-| Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440) |
+| Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440). Platz für den Start-Trailer: `.start-film`, noch `hidden` (UNICORN-519) |
 | Landingpages | `einhorn/index.html` (Einhorn, seit UNICORN-440), `app/landing.html` (alte Adresse, leitet live per `_redirects` auf `/einhorn/`, Datei bleibt für Tests), `app/landing/`, `<abenteuer>/index.html` |
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
 | Party (Schritte, Material, Gäste) | `app/party.html`, `party.js` (`MIN` je Schritt), `steckbrief.js` |
@@ -32,6 +32,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Kopfzeile, Einstellungen | `app/kopf.js` („Schatzweg“ → Startseite, Kreis → Fenster „Euer Konto“), `app/einstellungen.html` (Karten je Abenteuer aus `app/konto.js`, UNICORN-495) |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
 | Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung4/<id>.json`; Aufnahme der App, Ton und Bühne in `stimmen/trailer-bau/` (UNICORN-507). Fassung B mit Druckmappe: `stimmen/trailer-b.cjs`. Zurück-Taste schließt nur den Film: `app/film-zurueck.js` (UNICORN-512) |
+| Erklärvideos | `app/themen/<id>/erklaer-<weg>.mp4`, gebaut von `stimmen/erklaer.cjs`; in der App `app/erklaer.js` (UNICORN-516) |
 | Recht | `app/datenschutz.html`, `app/impressum.html`, `recht.js` (Änderung: LEG-Ticket), Cookie-Banner `app/einwilligung.js` (UNICORN-502), Kontaktformular `app/kontakt.html`, `worker/kontakt.js` (UNICORN-503) |
 | Stimmen und Klänge | `stimmen/` (ElevenLabs, `erzeugen.mjs`, `start-paket.mjs` = kleines Paket für „Station 1 testen“, UNICORN-512, `regie-*.json`, `rollen-*.json`, `toene.py`), Pakete in `stimmen/pakete` |
 | Worker und Hosting | `worker/`, `wrangler.jsonc`, `_headers`, `_redirects` |

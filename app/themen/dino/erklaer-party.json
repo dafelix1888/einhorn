@@ -1,0 +1,77 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "party",
+ "thema": "dino",
+ "sekunden": 26.43,
+ "kb": 4212,
+ "pruefung": {
+  "sekunden": 26.43,
+  "laengsterStillstand": 0.9,
+  "blitzeJeSekunde": 0.5,
+  "lufs": -14.6,
+  "spitzeDb": -2.8
+ },
+ "szenen": [
+  {
+   "name": "steht",
+   "von": 0
+  },
+  {
+   "name": "tag",
+   "von": 1.406
+  },
+  {
+   "name": "tablet",
+   "von": 3.516
+  },
+  {
+   "name": "nichts",
+   "von": 6.269
+  },
+  {
+   "name": "karten",
+   "von": 7.969
+  },
+  {
+   "name": "liste",
+   "von": 10.547
+  },
+  {
+   "name": "vortag",
+   "von": 14.531
+  },
+  {
+   "name": "voraus",
+   "von": 17.344
+  },
+  {
+   "name": "spuren",
+   "von": 19.102
+  },
+  {
+   "name": "legt",
+   "von": 20.098
+  },
+  {
+   "name": "tuer",
+   "von": 21.797
+  },
+  {
+   "name": "wach",
+   "von": 23.262
+  },
+  {
+   "name": "ab",
+   "von": 24.316
+  }
+ ],
+ "saetze": [
+  "Eure Party steht! So läuft der große Tag.",
+  "Das Tablet wird zur Lupe. Ich spreche und führe, ihr müsst nichts vorlesen.",
+  "Karten drucken? Schön, aber kein Muss.",
+  "Was ihr sonst braucht, steht auf eurer Packliste, Station für Station.",
+  "Am Tag davor: Tablet startklar machen.",
+  "Am Partytag geht einer voraus, malt die Riesen-Spuren und legt alles hin.",
+  "Dann alle an die Haustür, Lupe aufwecken, los!"
+ ]
+}

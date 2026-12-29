@@ -1,0 +1,73 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
+ "weg": "party",
+ "thema": "einhorn",
+ "sekunden": 26.9,
+ "kb": 4015,
+ "pruefung": {
+  "sekunden": 26.9,
+  "laengsterStillstand": 0.73,
+  "blitzeJeSekunde": 0.5,
+  "lufs": -14.6,
+  "spitzeDb": -2.8
+ },
+ "szenen": [
+  {
+   "name": "steht",
+   "von": 0
+  },
+  {
+   "name": "tag",
+   "von": 1.523
+  },
+  {
+   "name": "tablet",
+   "von": 3.281
+  },
+  {
+   "name": "nichts",
+   "von": 6.445
+  },
+  {
+   "name": "karten",
+   "von": 7.734
+  },
+  {
+   "name": "liste",
+   "von": 10.313
+  },
+  {
+   "name": "vortag",
+   "von": 14.297
+  },
+  {
+   "name": "kreide",
+   "von": 17.109
+  },
+  {
+   "name": "voraus",
+   "von": 19.395
+  },
+  {
+   "name": "tuer",
+   "von": 21.797
+  },
+  {
+   "name": "wach",
+   "von": 23.32
+  },
+  {
+   "name": "ab",
+   "von": 24.727
+  }
+ ],
+ "saetze": [
+  "Eure Party steht! So läuft der große Tag.",
+  "Das Tablet wird zum Zauberspiegel. Ich spreche und führe, ihr müsst nichts vorlesen.",
+  "Karten drucken? Schön, aber kein Muss.",
+  "Was ihr sonst braucht, steht auf eurer Packliste, Station für Station.",
+  "Am Tag davor: Tablet startklar machen.",
+  "Am Partytag malt ihr die Kreidespur, einer geht voraus und legt alles hin.",
+  "Dann alle an die Haustür, Zauberspiegel aufwecken, los!"
+ ]
+}

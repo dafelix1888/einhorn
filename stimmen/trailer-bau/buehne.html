@@ -51,6 +51,7 @@ body{position:relative;color:var(--tinte);font-family:"Baloo 2",sans-serif;font-
 <div id="welt"></div><canvas id="teilchen" width="720" height="1280"></canvas>
 <div id="leiste"></div><div id="marke"><span class="b-ring" style="width:32px;height:32px"></span>Schatzweg</div>
 <script type="module">
-import {bauen} from '/stimmen/trailer-bau/szenen.js';
+// ?art=erklaer: Erklärvideos (UNICORN-516), sonst der Trailer
+const {bauen}=await import(new URLSearchParams(location.search).get('art')==='erklaer' ? '/stimmen/trailer-bau/szenen-erklaer.js' : '/stimmen/trailer-bau/szenen.js');
 bauen().then(s=>{ window.seek=s; window.bereit=true; }).catch(e=>{ window.fehler=String(e&&e.stack||e); console.error(e); });
 </script></body></html>
