@@ -15,11 +15,22 @@
   // Schatzsuche (G2): zu Ende, wenn die Tour auf diesem Gerät beendet ist (tourEnde), sonst zwei Stunden nach Beginn.
   // Danach Abschluss offen, bis das Danke an die Gäste verschickt ist (erledigt.danke) oder die Eltern ohne Danke abschließen
   // (abgeschlossen, UNICORN-495), höchstens 7 Tage nach der Party.
+  // „Tour startet“ später als „Gäste kommen“ (bis 4 Stunden, wie Party.tourUhr): Die zwei Stunden zählen ab dem Tourstart (UNICORN-508).
+  function minuten(s){ var t=/^(\d{2}):(\d{2})$/.exec(s||''); return t ? +t[1]*60+ +t[2] : null; }
+  // Gespielt (UNICORN-508): am Partytag oder danach. Am Tag davor nur, bis der Partytag da ist (vorgezogen, sonst war es eine Probe).
+  // Noch früher haben die Eltern nur durchgetippt, und nach einem neuen Datum gehört das alte Ende zur alten Feier.
+  function gespielt(p, heute){
+    if(!p.tourEnde) return false;
+    var d=new Date(p.tourEnde); if(isNaN(d)) return true;
+    var vor=tagNr(p.datum)-tagNr(heuteIso(d));
+    return vor<=0 || (vor===1 && (heute<p.datum || !!p.abgeschlossen || !!(p.erledigt && p.erledigt.danke)));
+  }
   function party(p, jetzt){
     jetzt=+(jetzt||Date.now());
     if(!p || !iso(p.datum)) return { stufe:'laeuft', ende:false };
-    var beginn=new Date(p.datum+'T'+(/^\d{2}:\d{2}$/.test(p.start||'') ? p.start : '15:00')+':00').getTime();
-    var ende=!!p.tourEnde || jetzt>beginn+STUNDEN*36e5;
+    var von=minuten(p.start)!=null ? p.start : '15:00', warten=minuten(p.tourStart)==null ? 0 : minuten(p.tourStart)-minuten(von);
+    var beginn=new Date(p.datum+'T'+von+':00').getTime()+(warten>0 && warten<=240 ? warten*6e4 : 0);
+    var ende=gespielt(p, heuteIso(jetzt)) || jetzt>beginn+STUNDEN*36e5;
     if(!ende) return { stufe:'laeuft', ende:false };
     var danke=!!(p.erledigt && p.erledigt.danke), nach=tagNr(heuteIso(jetzt))-tagNr(p.datum);
     return { stufe: !danke && !p.abgeschlossen && nach<=TAGE ? 'abschluss' : 'geschafft', ende:true, danke:danke,

@@ -445,14 +445,19 @@
   function felder(){                              // Eingaben in den Entwurf, ohne Prüfung
     var e=entwurf; if(!e || !$('name')) return;
     e.kind.name=$('name').value.trim().replace(/\s+/g,' ').slice(0,30); if(e.kind.name) e.kind.name=e.kind.name.charAt(0).toUpperCase()+e.kind.name.slice(1);
-    e.kind.alter=Math.round(+$('alter').value)||null; e.datum=$('datum').value; e.start=$('start').value||'15:00';
+    e.kind.alter=Math.round(+$('alter').value)||null; e.datum=datumGut($('datum').value) ? $('datum').value : ''; e.start=$('start').value||'15:00';
     var ts=$('tourstart').value; e.tourStart=ts && ts>=e.start && ts!==plus20(e.start) ? ts : undefined;
   }
   // Was noch fehlt; keine Altersgrenze (UNICORN-52). Seit UNICORN-459 alle Felder auf einmal: [erstes Feld, Satz, alle Felder].
   // Fehlt nur eins, bleibt der bekannte Satz. Fehlen mehrere, nennt ein Satz sie zusammen, statt sie nacheinander zu melden.
+  // Datum in der Vergangenheit (UNICORN-508): Der Kalender sperrt es, eintippen geht trotzdem. Sonst stünde die neue Party sofort unter „Nach der Party“.
+  // Geprüft wird nur ein neuer Tag: Wer an einer gefeierten Party den Namen ändert, wird nicht aufgehalten.
+  function datumGut(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'') && !isNaN(new Date(s+'T12:00:00')); }
+  function neuerTag(e){ return !party || !wirdGeaendert || datumNeu || e.datum!==party.datum; }
+  function schonVorbei(e){ return !!(window.Stand && Stand.party({datum:e.datum, start:e.start, tourStart:e.tourStart}).ende); }
   function felderFehler(){
     var e=entwurf, l=[]; if(!e.kind.name) l.push(['name','Bitte den Vornamen eingeben.','Vorname']); if(!e.kind.alter) l.push(['alter','Bitte das Alter eingeben.','Alter']); if(!e.datum) l.push(['datum','Bitte ein Datum wählen.','Datum']);
-    if(!l.length) return null;
+    if(!l.length) return neuerTag(e) && schonVorbei(e) ? ['datum', e.datum===heute() ? 'Heute um '+e.start+' Uhr ist schon vorbei. Bitte einen anderen Tag oder eine spätere Uhrzeit wählen.' : 'Dieser Tag ist schon vorbei. Bitte ein Datum ab heute wählen.'] : null;
     var w=l.map(function(x){ return x[2]; });
     return [l[0][0], l.length===1 ? l[0][1] : 'Es fehlen noch: '+w.slice(0,-1).join(', ')+' und '+w[w.length-1]+'.', l.map(function(x){ return x[0]; })];
   }
@@ -606,7 +611,7 @@
   function symbol(id){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SYMBOL[id]||'')+'</svg>'; }
   var FERTIG_TEXT={karten:'Karten angesehen', bestellen:'Alles da oder bestellt', einladen:'Einladung ist raus', route:'Route passt', basteln:'Gebastelt und gedruckt', geraet:'Tablet ist startklar', partytag:'Alles erledigt'};
   var FUNKEN=[[4,36,0],[22,8,.15],[50,-6,.3],[78,8,.45],[96,36,.6]].map(function(f){ return '<i class="funke" style="left:'+f[0]+'%;top:'+f[1]+'%;animation-delay:'+(0.9+f[2]).toFixed(2)+'s">✦</i>'; }).join('');
-  var gezeigt=null, gefeiert=-1, ueberblickY=0, schrittImVerlauf=false, hoer=null, sichernGemeldet=false;
+  var datumNeu=false, gezeigtTag='', gezeigt=null, gefeiert=-1, ueberblickY=0, schrittImVerlauf=false, hoer=null, sichernGemeldet=false;
   // Ereignis an Marketer (UNICORN-350): über Konto.mkMelden, das thema und nach der Anmeldung familie dazugibt
   function mk(n, pr){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, Object.assign({thema:thema}, pr||{})); }catch(e){} }
   function anker(id){ return {einladen:'einladung', bestellen:'einkauf', spiel:'so-spielt-ihr', namen:'namen'}[id] || 's-'+id; }
@@ -621,6 +626,8 @@
     return tage!=null && tage<=1 ? 'jetzt' : tage!=null && tage<=7 ? 'diese Woche' : 'in der Woche davor';
   }
   function uebersicht(){
+    if(party.fremd){ fremdAnsicht(); return; }    // fremde Party nie zum Bearbeiten, auch nicht über eine Adresse mit Schritt (UNICORN-508)
+    if(!datumGut(party.datum)){ aendern(true); fehlerZeigen(felderFehler()); return; }   // Party ohne lesbares Datum: gleich danach fragen statt Fehlerseite
     var p=party, pl=Party.plan(thema), l=Party.aufgaben(p, tour, pl), n=Party.naechste(l), tage=Party.tageBis(p), nr=-1;
     if((offen==='basteln' || offen==='karten') && !l.some(function(a){ return a.id===offen; })) offen=offen==='karten' ? 'basteln' : 'karten';   // gedruckt wird bei „Karten“, ohne Karten bei „Basteln und drucken“ (UNICORN-478)
     l.forEach(function(a, i){ if(a.id===offen) nr=i; });
@@ -630,7 +637,7 @@
     var wechsel=gezeigt!==offen; gezeigt=offen;
     if(wechsel && offen==='bestellen') mk('material_geoeffnet', {weg:Party.material(p, tour)||undefined});   // Marketer (UNICORN-350)
     $('seite').innerHTML='<div class="ansicht'+(wechsel?' neu':'')+'">'+(offen==='spiel' ? spielAnsicht(l, p) : offen==='namen' ? namenAnsicht(l, p) : nr<0 ? ueberblick(l, n, tage, p, st) : schrittAnsicht(l[nr], nr, l, p, pl, tage, st))+'</div>';
-    gefeiert=-1; rueckmeldungZeigen(); feldPassen(); gaesteLaden();
+    gefeiert=-1; gezeigtTag=heute()+st.ende; rueckmeldungZeigen(); feldPassen(); gaesteLaden();
     vgStandZeigen(); vgBeobachten();
   }
   // Fortschritt in Worten je Thema (UNICORN-280). Felder: wegFett, wegSatz (noch nichts erledigt), neu (gerade ein Schritt geschafft),
@@ -1097,16 +1104,21 @@
         var f=uebernehmen(); if(f){ fehlerZeigen(f); return; }
         if(!party) mk('party_teil_fertig', {teil:2, name:'fertig'});
         if(entwurf.ort==='draussen') entwurf.warDraussen=true;
-        var neuAngelegt=!party;
-        if(Party.tageBis(entwurf)>0){ delete entwurf.tourEnde; delete entwurf.abgeschlossen; if(entwurf.erledigt) delete entwurf.erledigt.danke; }   // verschoben: Die Party ist wieder offen (UNICORN-495), auch das Danke (UNICORN-505)
+        var neuAngelegt=!party, war=!!(party && datumGut(party.datum) && Party.stand(party, tour, Party.plan(thema)).ende), tagNeu=neuerTag(entwurf);
+        if(tagNeu){ delete entwurf.tourEnde; delete entwurf.abgeschlossen; if(entwurf.erledigt) delete entwurf.erledigt.danke; }   // verschoben, auch auf heute: Die Party ist wieder offen (UNICORN-495), auch das Danke (UNICORN-505)
+        // Nach der Feier ein neuer Tag (UNICORN-508): Was am Tag hängt, ist wieder offen. Material, Route und Gebasteltes bleiben abgehakt, alte Zusagen zählen nicht mehr.
+        if(war && tagNeu){
+          Party.aufgaben(entwurf, tour, Party.plan(thema)).forEach(function(a){ if(a.id==='einladen' || a.id==='geraet' || a.id==='partytag') Party.abhaken(entwurf, a, false); });
+          entwurf.antwortenAb=new Date().toISOString(); try{ localStorage.removeItem('sj.gaeste.'+thema); }catch(x){}
+        }
         party=Party.speichern(entwurf); entwurf=null; vergissEntwurf();
         if(aendernImVerlauf){ aendernImVerlauf=false; nachRueck=true; history.back(); }   // „Party ändern“ aus dem Verlauf nehmen
-        uebersicht(); window.scrollTo(0,0); toast(neuAngelegt?'Euer Plan steht.':'Gespeichert.'); return;
+        uebersicht(); window.scrollTo(0,0); toast(neuAngelegt?'Euer Plan steht.':war && tagNeu?'Neues Datum gespeichert. Bitte ladet noch einmal ein.':'Gespeichert.'); return;
       }
       return;
     }
     if(t.closest('#gast-link-2')){ var gh=$('gh'); if(gh){ party.gaesteHinweis=gh.value.trim().slice(0,200); party=Party.speichern(party); } gastLink(); return; }
-    if(t.closest('#aendern') || t.closest('#neues-datum')){ ev.preventDefault(); entwurf=JSON.parse(JSON.stringify(party)); vgVonHand=true; wirdGeaendert=true; zeilenAuf={}; try{ history.pushState({aendern:true}, '', '#aendern'); aendernImVerlauf=true; }catch(x){} assistent(); window.scrollTo(0,0); if(t.closest('#neues-datum')) $('datum').focus({preventScroll:true}); return; }
+    if(t.closest('#aendern') || t.closest('#neues-datum')){ ev.preventDefault(); try{ history.pushState({aendern:true}, '', '#aendern'); aendernImVerlauf=true; }catch(x){} aendern(!!t.closest('#neues-datum')); return; }
     if((b=t.closest('[data-fertig]'))){ var fid=b.getAttribute('data-fertig'); party=Party.speichern(Party.abhaken(party, schritt_(fid), true)); feiern(fid); return; }
     if((b=t.closest('[data-teil]'))){
       var sid=b.getAttribute('data-in'), tid=b.getAttribute('data-teil'), war=schritt_(sid).fertig;
@@ -1209,7 +1221,21 @@
   });
   document.addEventListener('input', function(ev){ if(ev.target.id==='gh') feldPassen(); });
   // zurück aus WhatsApp oder vom anderen Tab: Gästeliste auffrischen
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden && party && !entwurf) gaesteLaden(); });
+  // Lag die Seite über Nacht oder bis nach der Feier offen, stimmen Tage und Knöpfe nicht mehr: neu zeichnen (UNICORN-508)
+  document.addEventListener('visibilitychange', function(){ if(document.hidden || !party || entwurf || party.fremd) return;
+    if(gezeigtTag && gezeigtTag!==heute()+Party.stand(party, tour, Party.plan(thema)).ende) neuLesen(); else gaesteLaden(); });
+  // In einem zweiten Tab geändert oder gelöscht (UNICORN-508): neuen Stand übernehmen, sonst holt der nächste Tipp hier die alte Party zurück.
+  // „server“ und „geaendert“ schreibt konto.js beim Sichern, dafür springt nichts.
+  function kern(p){ var c=Object.assign({}, p); delete c.server; delete c.geaendert; return JSON.stringify(c); }
+  function neuLesen(){
+    var a=document.activeElement, tippt=!!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('seite').contains(a)), y=window.scrollY;
+    if(!tippt){ uebersicht(); window.scrollTo(0, y); }
+  }
+  window.addEventListener('storage', function(ev){
+    if((ev.key && ev.key!=='sj.party.'+thema) || entwurf || !party) return;
+    var neuP=Party.lesen(thema); if(!neuP){ location.reload(); return; }
+    var anders=kern(neuP)!==kern(party); party=neuP; if(anders) neuLesen();
+  });
   // zurück aus dem Planer oder der Druckseite (Seite kam aus dem Zwischenspeicher): Stand neu lesen
   window.addEventListener('pageshow', function(ev){ if(ev.persisted && party && !entwurf){ party=Party.lesen(thema)||party; if(party.fremd) fremdAnsicht(); else uebersicht(); } });
   document.addEventListener('change', function(ev){
@@ -1262,6 +1288,12 @@
   function merkeEntwurf(){ try{ if(entwurf && !party) sessionStorage.setItem(EKEY, JSON.stringify({e:entwurf})); }catch(e){} }
   function vergissEntwurf(){ try{ sessionStorage.removeItem(EKEY); }catch(e){} }
   function entwurfLesen(){ try{ var g=JSON.parse(sessionStorage.getItem(EKEY)); return g && g.e && g.e.kind ? g.e : null; }catch(e){ return null; } }
+  // „Party ändern“. Mit neuesDatum ist das Feld leer: Der alte Tag geht nicht noch einmal, und der Kalender öffnet sich im heutigen Monat (UNICORN-508).
+  function aendern(neuesDatum){
+    entwurf=JSON.parse(JSON.stringify(party)); datumNeu=!!neuesDatum; if(datumNeu) entwurf.datum='';
+    vgVonHand=true; wirdGeaendert=true; zeilenAuf={}; assistent(); window.scrollTo(0,0);
+    if(datumNeu) $('datum').focus({preventScroll:true});
+  }
   function aendernZu(){                           // „← Zur Party“ beim Ändern: ohne Speichern zurück
     Erzaehler.still(); entwurf=null; if(aendernImVerlauf){ aendernImVerlauf=false; nachRueck=true; history.back(); } uebersicht(); window.scrollTo(0,0);
   }

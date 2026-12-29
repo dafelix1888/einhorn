@@ -479,7 +479,9 @@
       anfrage('/rest/v1/antworten?select=kennung,name,kommt,geaendert&party_id=eq.'+id+'&order=geaendert.asc', {token:t}),
       anfrage('/rest/v1/links?select=geoeffnet&rolle=eq.gast&party_id=eq.'+id, {token:t})]);
     }).then(function(r){
-      var l=(r[0]||[]).map(function(x){ return {kennung:String(x.kennung), name:String(x.name||''), kommt:!!x.kommt}; });
+      // Neues Datum nach der Feier (UNICORN-508): Antworten von davor galten der alten Party und zählen nicht mehr mit
+      var ab=Date.parse((lies('sj.party.'+thema)||{}).antwortenAb||'')||0;
+      var l=(r[0]||[]).filter(function(x){ return !ab || !(Date.parse(x.geaendert)<ab); }).map(function(x){ return {kennung:String(x.kennung), name:String(x.name||''), kommt:!!x.kommt}; });
       var g={id:id, liste:l, ja:l.filter(function(x){ return x.kommt; }).length, nein:l.filter(function(x){ return !x.kommt; }).length,
         geoeffnet:(r[1] && r[1][0] && +r[1][0].geoeffnet)||0, zeit:Date.now()};
       schreib('sj.gaeste.'+thema, g); return g;
