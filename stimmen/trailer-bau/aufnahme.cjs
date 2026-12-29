@@ -28,7 +28,7 @@ function stadtplan(plan){ const L=SK.lage(plan,7), f=K_B/420, q=p=>[+(p[0]*f).to
     else { const breit=art==='tertiary'; s+=`<polyline points="${p}" fill="none" stroke="${oben ? (breit?'#f7fabf':'#fff') : '#c9c4bd'}" stroke-width="${((oben ? (breit?9:7) : (breit?11.4:9.2))*px).toFixed(1)}" stroke-linejoin="round"/>`; } }
   return {svg:s+'</svg>', masse:{gedreht:L.nord!==0, umland:UMLAND, stationen:L.stationen.map(q), weg:L.weg.map(q)}}; }
 
-async function aufnehmen(b, basis, thema, D){
+async function aufnehmen(b, basis, thema, D, erklaer){   // erklaer: 'schnell' oder 'party', für die Erklärvideos (UNICORN-516)
   const U=basis+'/app/', um=fs.readFileSync(W('app/umgebung.js'),'utf8'), O=n=>path.join(D,n), fehler=[];
   async function fenster(breite, hoehe, dichte, speicher, handy){
     const c=await b.newContext({viewport:{width:breite,height:hoehe}, deviceScaleFactor:dichte, locale:'de-DE', timezoneId:'Europe/Berlin', serviceWorkers:'block', ...(handy ? {hasTouch:true, isMobile:true} : {})});
@@ -74,6 +74,27 @@ async function aufnehmen(b, basis, thema, D){
   const strasse=async ()=>{ const {c, p}=await fenster(1280, 900, 2); await p.goto(basis+'/start/index.html'); await p.waitForSelector('.haus[data-thema]'); await p.waitForTimeout(700);
     await p.addStyleTag({content:'html,body,main,section,header,div,ul,li,article{background:transparent!important;box-shadow:none!important}*{transition:none!important;animation:none!important}'});
     for(const t of ['einhorn','piraten','dino','ritter']) await p.locator('.haus[data-thema="'+t+'"] .haus-flaeche').first().screenshot({path:O('haus-'+t+'.png'), omitBackground:true}); await c.close(); };
+
+  // 6. Erklärvideos (UNICORN-516): die Blätter des Schnellstarts, die Teile zum Ausschneiden einzeln, dazu die Seiten der App am Handy
+  const DINGE={ritter:['zutaten','g.pp-zutat'], einhorn:['boegen','path.pp-bogen'], piraten:['fetzen','g.pp-fetzen'], dino:['sammeln','g.pp-sammel']}[thema], teile=[];
+  const blaetter=async ()=>{ const {c, p}=await fenster(1000, 1500, 1.4, speicher); await p.goto(U+'papier.html?thema='+thema+'&schnell=1&ort=draussen'); await p.waitForSelector('.pp-blatt.pp-karte',{state:'attached'}); await p.waitForTimeout(1200);
+    await p.evaluate(()=>[...document.querySelectorAll('body *')].forEach(e=>{ if(/fixed|sticky/.test(getComputedStyle(e).position)) e.style.setProperty('display','none','important'); }));
+    const B=t=>p.locator('#vorschau .pp-blatt[data-teil="'+t+'"]'); await B('erwachsene').first().screenshot({path:O('erwachsene.png')}); await B('stationen').nth(1).screenshot({path:O('station.png')}); await B('urkunden').first().screenshot({path:O('urkunde.png')}); await B('bildkarten').first().screenshot({path:O('bildkarten.png')});
+    const D0=B(DINGE[0]).first(); await D0.screenshot({path:O('dinge.png')}); const R=await D0.boundingBox();
+    const n=await D0.locator(DINGE[1]).count(); await p.addStyleTag({content:'html,body,body *{background:transparent!important;box-shadow:none!important}.__weg{visibility:hidden!important}'});
+    for(let i=0;i<n;i++){ const r=await D0.evaluate((bl,[q,i])=>{ const G=[...bl.querySelectorAll(q)], g=G[i], svg=g.ownerSVGElement; document.querySelectorAll('.__weg').forEach(e=>e.classList.remove('__weg')); [...document.querySelectorAll('body *')].forEach(e=>{ if(!g.contains(e) && e!==g) e.classList.add('__weg'); }); g.style.visibility='visible'; g.querySelectorAll('*').forEach(e=>e.style.visibility='visible'); const r=g.getBoundingClientRect(); return {x:r.x-3,y:r.y-3,width:r.width+6,height:r.height+6}; },[DINGE[1],i]);
+      await p.screenshot({path:O('ding'+(i+1)+'.png'), clip:{x:r.x, y:r.y+0, width:r.width, height:r.height}, omitBackground:true}); teile.push({b:r.width, h:r.height, x:r.x-R.x+r.width/2, y:r.y-R.y+r.height/2}); await D0.evaluate((bl,[q,i])=>{ const g=bl.querySelectorAll(q)[i]; g.style.visibility=''; g.querySelectorAll('*').forEach(e=>e.style.visibility=''); },[DINGE[1],i]); }
+    teile.blatt=[R.width,R.height]; await c.close(); };
+  const seiten=async ()=>{ const {c, p}=await fenster(390, 780, 2, speicher, true), M={}; await p.addInitScript(()=>{ window.print=()=>window.dispatchEvent(new Event('afterprint')); });
+    if(erklaer==='schnell'){ await p.goto(U+'papier.html?thema='+thema+'&schnell=1&ort=draussen'); await p.waitForSelector('#pp-alles'); await p.waitForTimeout(1500); await p.click('#pp-alles'); await p.waitForTimeout(700); M.weiter=await mitte(p,'#pp-los'); await p.screenshot({path:O('druck.png')});
+      await p.click('#pp-los'); await p.waitForSelector('#vl-weiter'); await p.waitForTimeout(700); await p.click('#vl-weiter'); await p.waitForTimeout(400); await p.click('#vl-weiter'); await p.waitForTimeout(500); await p.evaluate(()=>scrollTo(0,0)); await p.screenshot({path:O('handy.png')}); }
+    else { await p.goto(U+'party.html?thema='+thema); await p.waitForSelector('#name'); await p.fill('#name','Emma'); await p.fill('#alter','6'); await p.fill('#datum','2027-05-29'); await p.locator('button:has-text("Mit Tablet")').first().click(); await p.waitForTimeout(300); await p.click('#weiter'); await p.waitForTimeout(3000);
+      await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300); M.planHoehe=await p.evaluate(()=>document.documentElement.scrollHeight); await p.screenshot({path:O('plan.png'), fullPage:true}); const seite=async (id,name)=>{ await p.goto(U+'party.html?thema='+thema+'#s-'+id); await p.reload(); await p.waitForTimeout(900); await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(250); await p.screenshot({path:O(name)}); };
+      await seite('geraet','startklar.png'); await seite('partytag','partytag.png'); await p.evaluate(()=>{ const e=[...document.querySelectorAll('h2,h3,summary,b')].find(x=>/^Packliste/.test(x.textContent.trim())); scrollTo(0, e ? e.getBoundingClientRect().top+scrollY-16 : 600); }); await p.waitForTimeout(250); const y0=await p.evaluate(()=>scrollY), voll=await p.evaluate(()=>document.documentElement.scrollHeight); await p.screenshot({path:O('packliste.png'), fullPage:true, clip:{x:0,y:y0,width:390,height:Math.min(1500,voll-y0)}}); M.packliste=Math.min(1500,voll-y0); }
+    await c.close(); return M; };
+  if(erklaer){ const [tb,seite]=await Promise.all([erklaer==='party' ? spiel() : null, seiten(), karten(), blaetter(), strasse()]);
+    const fremd=fehler.filter(x=>!/clientWidth/.test(x)); if(fremd.length) console.log('Hinweis, Seitenfehler bei der Aufnahme: '+[...new Set(fremd)].join(' | '));
+    return {karte:SP.masse, tablet:tb, seite, dinge:teile.slice(), dingeBlatt:teile.blatt}; }
 
   const [tablet]=await Promise.all([spiel(), karten(), lesen(), strasse()]);
   const fremd=fehler.filter(x=>!/clientWidth/.test(x)); if(fremd.length) console.log('Hinweis, Seitenfehler bei der Aufnahme: '+[...new Set(fremd)].join(' | '));
