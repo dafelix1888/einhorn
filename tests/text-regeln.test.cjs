@@ -20,6 +20,8 @@ const WORTLISTE=[   // [altes Wort, stattdessen] – Tabelle „Wortliste“ in 
   [/Einkaufsliste/, 'Material'],
   [/Bastelliste/, 'Packliste oder Basteln'],
   [/Download/, '„Alles herunterladen“ und „Ohne Internet“ (UNICORN-181)'],
+  [/Bereit-?Check/, '„Startklar“ (UNICORN-513)'],
+  [/\bCharaktere?n?\b/, 'Figur, Figuren (UNICORN-513)'],
 ];
 const SPERRLISTE=[   // Wörter, die nie auf dem Bildschirm stehen (HPM-2 B1/B2)
   [/\biPad\b/, 'Tablet (UNICORN-107)'],

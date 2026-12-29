@@ -20,7 +20,7 @@ async function mock(route){
   return j(401,{message:'permission denied'});
 }
 let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(!ok) fehler++; }
-const HINWEIS='Feedback zu Story-Wünschen, Charakteren usw. gerne hier';
+const HINWEIS='Was gefällt euch, was fehlt? Welche Geschichten und Figuren wünscht ihr euch?';
 
 (async()=>{
   const b=await chromium.launch(), errs=[];

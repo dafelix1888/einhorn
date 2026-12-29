@@ -24,6 +24,7 @@
 .pp-wahl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
 .pp-wahl .knopf[aria-pressed=true]{background:var(--gewaehlt-bg);border-color:var(--akzent)}
 .pp-satz{margin:0}
+.pp-zaehler{margin:8px 0 6px}.pp-zaehler button{color:var(--text);cursor:pointer}.pp-zaehler button:disabled{opacity:.4;cursor:default}
 .pp-haupt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 6px}
 .pp-haupt p{flex:1 1 15rem;margin:0;font-size:var(--groesse-2)}
 /* Karte oder Wegkarten: zwei gleich breite Reiter unter dem Titel (UNICORN-457) */
@@ -138,7 +139,7 @@
 .pp-karte .pp-zeichen svg{width:9.6mm;height:9.6mm}
 .pp-karte .pp-vor>div{position:relative;padding:calc(1.5mm*var(--pp-s)) 3.4mm calc(1.8mm*var(--pp-s));border:.35mm solid var(--pp-akzent);border-radius:3.5mm;background:var(--pp-hell)}
 .pp-karte .pp-vor>div::before{content:"";position:absolute;left:-1.75mm;top:3.6mm;width:3mm;height:3mm;border-left:.35mm solid var(--pp-akzent);border-bottom:.35mm solid var(--pp-akzent);background:var(--pp-hell);transform:rotate(45deg)}
-.pp-karte .pp-vor .pp-marke{margin-bottom:0;color:var(--pp-akzent)}
+.pp-karte .pp-vor .pp-marke{margin-bottom:0;color:color-mix(in srgb,var(--pp-akzent) 85%,#000)}   /* kleine Schrift auf hellem Grund: Kontrast über 4,5 (UNICORN-513) */
 .pp-karte .pp-vor p{line-height:1.33}
 .pp-karte .pp-aufgabe>div{border-style:dashed;border-width:.5mm;background:#fff}
 .pp-karte .pp-aufgabe>div::before{display:none}
@@ -289,6 +290,12 @@
         <button type="button" class="knopf leer klein" data-ort="a" aria-pressed="false">Draußen</button>
         <button type="button" class="knopf leer klein" data-ort="c" aria-pressed="false">Drinnen</button>
       </div>
+      <!-- Schnellstart (UNICORN-512): Niemand hat nach der Kinderzahl gefragt, gedruckt wird aber je Kind eine Urkunde -->
+      <div id="pp-kinder-wahl" hidden>
+        <p class="pp-frage" id="pp-frage-kinder">Wie viele Kinder?</p>
+        <div class="zaehler pp-zaehler" role="group" aria-labelledby="pp-frage-kinder"><button type="button" data-kinder="-1" aria-label="Weniger Kinder">–</button><b id="pp-kinder" aria-live="polite"></b><button type="button" data-kinder="1" aria-label="Mehr Kinder">+</button></div>
+        <p class="leise pp-satz">Je Kind eine Urkunde, den Namen schreibt ihr dazu.</p>
+      </div>
       <div id="pp-karte-wahl" hidden>
         <p class="pp-frage" id="pp-frage-groesse">Wie groß?</p>
         <div class="pp-wahl" id="pp-wahl-wege" role="group" aria-labelledby="pp-frage-groesse" hidden>
@@ -384,7 +391,22 @@
   var art=q.get('art')==='wege' ? 'wege' : 'ganz', wegmass=gemerkt().wegmass==='a4' ? 'a4' : 'a5';
   function mitWegkarten(){ return !!(papier && tour && PapierKern.mitWegen({papier:papier, tour:tour, plan:plan, ort:ort})); }   // dann ist die Schatzkarte für Erwachsene (UNICORN-496)
   function wegeAn(){ return nurKarte && art==='wege' && !!(papier && papier.karte && papier.karte.wege); }
-  function wahlMerken(){ merken({wegmass:wegmass, ort:ort, druck:sw ? 'sw' : 'farbe', groesse:groesse, namen:namen ? 'mit' : 'ohne'}); }
+  function wahlMerken(){ merken({wegmass:wegmass, ort:ort, druck:sw ? 'sw' : 'farbe', groesse:groesse, namen:namen ? 'mit' : 'ohne', kinder:kinderGemerkt||undefined}); }
+  // Wie viele Kinder (UNICORN-512)? Mit Party zählt die Party, sonst die Route: Dort steht die Zahl schon, sie geht im Link zum Rechner mit und
+  // eine spätere Party beginnt damit. Ohne Route merkt sie sich dieses Gerät.
+  var kinderGemerkt=+gemerkt().kinder||0, kinderUhr=null;
+  function kinderZahl(){ var t=(tour && tour.kinder)||{}; return Math.max(t.min||1, Math.min(t.max||30, Math.round((!schnell && party && +party.kinder) || (plan && +plan.kinder) || kinderGemerkt || t.standard || 8))); }
+  function kinderSetzen(d){
+    var t=(tour && tour.kinder)||{}, n=Math.max(t.min||1, Math.min(t.max||30, kinderZahl()+d)); if(n===kinderZahl()) return;
+    if(plan){ plan.kinder=n; var da=Party.plan(thema); if(da && da.stand===plan.stand) try{ da.kinder=n; localStorage.setItem('sj.plan.'+thema, JSON.stringify(da)); }catch(e){} }   // eine andere eigene Route bleibt, wie sie ist
+    else { kinderGemerkt=n; wahlMerken(); }
+    kinderZeigen(); clearTimeout(kinderUhr); kinderUhr=setTimeout(kinderFertig, 350);   // erst neu zeichnen, wenn niemand mehr tippt
+  }
+  function kinderFertig(){ if(!kinderUhr) return; clearTimeout(kinderUhr); kinderUhr=null; zeichnen(); }
+  function kinderZeigen(){
+    var n=kinderZahl(), t=tour.kinder||{}; $('pp-kinder-wahl').hidden=!schnell || !papier.urkunde; $('pp-kinder').textContent=n;
+    $('pp-kinder-wahl').querySelector('[data-kinder="-1"]').disabled=n<=(t.min||1); $('pp-kinder-wahl').querySelector('[data-kinder="1"]').disabled=n>=(t.max||30);
+  }
   // Umgebung der Route für die Schatzkarte: Häuser, Straßen, Wasser und Wald über den Karten-Worker. Ohne sie zeigt die Karte nur den Weg.
   function umgebungHolen(){
     var b=ort==='a' && plan && tour && papier && papier.karte ? SchatzKarte.ausschnitt(plan, (tour.stationen||[]).length) : null;
@@ -454,7 +476,8 @@
   }
   function zeichnen(){
     if(routeAnsicht){ routeZeigen(); return; }
-    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : '', wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : ''});
+    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : '', wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl()});
+    kinderZeigen();
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-druck]'), function(k){ k.setAttribute('aria-pressed', (k.getAttribute('data-druck')==='sw')===sw ? 'true' : 'false'); });
@@ -499,9 +522,10 @@
   function schnellZeigen(kn, route){
     var t=encodeURIComponent(thema);
     if(!schnellZu){ schnellZu=true; $('pp-einst').classList.remove('immer'); $('pp-einst').open=false; }
-    $('pp-einst-kurz').textContent=(ort==='c' ? 'Drinnen' : 'Draußen')+' · '+(sw ? 'Schwarz-Weiß' : 'in Farbe');
+    var urk=zahl('urkunden');
+    $('pp-einst-kurz').textContent=(ort==='c' ? 'Drinnen' : 'Draußen')+' · '+(sw ? 'Schwarz-Weiß' : 'in Farbe')+(urk ? ' · '+urk+' Kinder' : '');
     $('pp-wegweiser').innerHTML=Weg.schnell(2, ['planer.html?thema='+t+'&ziel=karten', '', 'vorlesen.html?thema='+t+'&schnell=1&ort='+(ort==='c' ? 'drinnen' : 'draussen')]);
-    kopfZeigen({name:'Alles ausdrucken', kurz:blaetter.length+' Blätter '+(ort==='c' ? 'zum Vorlesen und Finden.' : 'mit '+kn+(zahl('wege') ? ' und Wegkarten.' : '.'))});
+    kopfZeigen({name:'Alles ausdrucken', kurz:blaetter.length+' Blätter '+(ort==='c' ? 'zum Vorlesen und Finden' : 'mit '+kn+(zahl('wege') ? ' und Wegkarten' : ''))+(urk ? ', davon '+urk+' Urkunden.' : '.')});
     bildZeigen(route); $('pp-senden').hidden=!route || !window.DruckLink || !handy(); $('pp-einseitig').textContent='Bitte einseitig drucken.';
     $('pp-los').hidden=false; $('pp-los').href='vorlesen.html?thema='+t+'&schnell=1&ort='+(ort==='c' ? 'drinnen' : 'draussen');
     $('pp-auch').hidden=!!party || !route; $('pp-party').href='party.html?thema='+t;
@@ -556,7 +580,7 @@
   // wie auf druck.html. Ohne Namen, ohne Adresse.
   function vorlage(){ return routeAnsicht ? 'route' : selbst ? 'selbst' : wegeAn() ? 'wegkarten' : nurKarte ? 'karte' : 'papier'; }
   function melde(n, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(n, Object.assign({vorlage:vorlage()}, imSchnellstart ? {weg:'schnell'} : {}, p||{})); }catch(e){} }
-  function drucken(teil){ passen(); nur(teil); melde('druck_gedruckt', teil ? {teil:teil} : null); window.print(); }   // vorher noch einmal messen: Die Schrift kann inzwischen fertig geladen sein
+  function drucken(teil){ kinderFertig(); passen(); nur(teil); melde('druck_gedruckt', teil ? {teil:teil} : null); window.print(); }   // vorher noch einmal messen: Die Schrift kann inzwischen fertig geladen sein
   window.addEventListener('afterprint', function(){ nur(null); });
   function gedrucktMerken(){ var pl=Party.plan(thema); if(pl && pl.weg==='schnell' && !pl.gedruckt) try{ pl.gedruckt=1; localStorage.setItem('sj.plan.'+thema, JSON.stringify(pl)); }catch(e){} }   // Schritt 2 erledigt, Party.nachRoute führt danach zu „Tour starten“
   function nachDruck(){ if(schnell && !gedruckt){ gedruckt=true; gedrucktMerken(); schnellZeigen((papier.karte||{}).name||'Schatzkarte', blaetter.some(function(b){ return b.art==='route'; })); leisteZeigen(); } }
@@ -568,6 +592,7 @@
     else if(t.id==='pp-link') linkSchicken();
     else if(t.id==='pp-umg-nochmal'){ umgStand=''; umgebungHolen(); }
     else if(t.id && t.id.indexOf('pp-d-')===0) drucken(t.id.slice(5));
+    else if(t.hasAttribute('data-kinder')) kinderSetzen(+t.getAttribute('data-kinder'));
     else if(t.hasAttribute('data-ort') && t.getAttribute('data-ort')!==ort){ ort=t.getAttribute('data-ort'); wahlMerken(); zeichnen(); umgebungHolen(); }
     else if(t.hasAttribute('data-druck') && (t.getAttribute('data-druck')==='sw')!==sw){ sw=!sw; wahlMerken(); zeichnen(); }
     else if(t.hasAttribute('data-groesse') && t.getAttribute('data-groesse')!==groesse){ groesse=t.getAttribute('data-groesse'); wahlMerken(); zeichnen(); }

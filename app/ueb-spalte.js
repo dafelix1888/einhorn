@@ -7,9 +7,12 @@
     '/* rechte Spalte */\n'+
     '.jetzt{padding:16px}\n'+
     '.jetzt h2{font-size:1.05rem;margin:0 0 14px}\n'+
-    '.jetzt .cover{width:100%;aspect-ratio:1;border-radius:8px;display:block}\n'+
-    '.jetzt h3{font-size:1.5rem;margin:14px 0 2px}\n'+
-    '.jetzt .unter{color:var(--leise);margin:0 0 14px}\n'+
+    '/* „Eure nächste Tour“ und „Eure Party“ stehen unter der Mitte (.mobil-jetzt): kleines Bild neben Titel und Stand. Ohne eigene Regel war das Bild 600 px breit (UNICORN-511). */\n'+
+    '.mj-kopf{display:flex;align-items:center;gap:14px;min-width:0}\n'+
+    '.mj-kopf .cover{flex:0 0 auto;width:104px;height:104px;object-fit:cover;border-radius:12px;display:block}\n'+
+    '.mj-kopf>div{min-width:0;overflow-wrap:anywhere}\n'+
+    '.mj-kopf h3{font-size:1.35rem;line-height:1.15;margin:0 0 4px}\n'+
+    '.mobil-jetzt .unter{color:var(--leise);margin:0}\n'+
     '.box{background:var(--karte);border-radius:10px;padding:14px;margin-top:12px}\n'+
     '.box h4{margin:0 0 10px;font-size:1rem}\n'+
     '.werte{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n'+
@@ -21,8 +24,7 @@
   'spalte-2':
     '.mobil-jetzt{display:none}\n'+
     '@media (max-width:1180px){ .mobil-jetzt{display:block} }\n'+
-    '.jetzt .dran b{display:block;font-size:1.05rem}\n'+
-    '.jetzt .dran a{color:var(--akzent);font-weight:800;text-decoration:none}\n'+
+    '.mobil-jetzt .dran b{display:block;font-size:1.05rem}\n'+
     '/* Steckbrief (UNICORN-431): rechte Spalte, beim Laden zu; die Mitte nutzt den Platz. Am Handy ein Blatt von unten. */\n'+
     '/* zu = .raster.ohne-jetzt (Stil in index.html, UNICORN-429), offen = .mit-steckbrief */\n'+
     '.jetzt.sb{padding:0;display:flex;flex-direction:column;overflow:hidden;position:relative}\n'+
@@ -70,12 +72,17 @@
     Party.vorbereitungsListe(tour, v, kinder).schluessel.forEach(function(k){ n++; if(haken[k]) fertig++; });   // nach Station (UNICORN-67)
     return {n:n, fertig:fertig};
   }
+  // Kopf des Blocks: Bild (führt ans Ziel, wenn es eines gibt), Titel und eine Zeile darunter
+  function kopfZeile(t, titel, unter, ziel){
+    var b='<img class="cover" src="'+t.cover+'" alt="" width="104" height="104" loading="lazy">';
+    return '<div class="mj-kopf">'+(ziel ? '<a href="'+ziel+'" aria-label="'+esc(titel)+'">'+b+'</a>' : b)+'<div><h3>'+esc(titel)+'</h3><p class="unter">'+unter+'</p></div></div>';
+  }
   function jetztHtml(){
     // Geschaffte Party (G3): rechts der Einstieg wie ohne Party. Abschluss offen: „Eure Party“, nie „Eure nächste Party“ (G4).
     var tp=U.THEMEN.filter(function(x){ return party(x.id) && U.TOUR[x.id] && !geschafft(x); })[0];
     if(tp){
       var pa=party(tp.id), st=standVon(tp), n=st.naechste, ab=st.stufe==='abschluss', erl=st.erledigt;
-      return '<h2>'+(st.ende?'Eure Party':'Eure nächste Party')+'</h2><a href="party.html?thema='+tp.id+'"><img class="cover" src="'+tp.cover+'" alt=""></a><h3>'+esc(partyName(pa))+'</h3><p class="unter">'+esc(Party.datumText(Party.datum(pa)))+', '+esc(pa.start)+' Uhr · '+esc(countdown(pa))+'</p>'+
+      return '<h2>'+(st.ende?'Eure Party':'Eure nächste Party')+'</h2>'+kopfZeile(tp, partyName(pa), esc(Party.datumText(Party.datum(pa)))+', '+esc(pa.start)+' Uhr · '+esc(countdown(pa)), 'party.html?thema='+tp.id)+
         '<div class="box dran"><h4>'+(n||ab||st.heute?'Jetzt dran':'Alles vorbereitet')+'</h4>'+(ab?'<b>Danke an die Gäste</b><p class="unter" style="margin:4px 0 0">'+esc(st.text)+'</p>':st.heute?'<b>'+esc(st.titel)+'</b><p class="unter" style="margin:4px 0 0">'+esc(st.text)+'</p>':n?'<b>'+esc(st.titel)+'</b><p class="unter" style="margin:4px 0 0">'+esc(n.kurz||n.text||'')+'</p>':'<p class="unter" style="margin:0">Am Partytag nur noch „Startklar“ öffnen.</p>')+
           (ab?'':'<div class="balken"><i style="width:'+Math.round(erl/st.von*100)+'%"></i></div><p class="unter" style="margin:0">'+erl+' von '+st.von+' Schritten erledigt</p>')+'</div>'+
         '<div class="knopfreihe"><a class="voll" href="'+esc(ab||st.heute?st.weiter.ziel:'party.html?thema='+tp.id)+'">'+esc(ab||st.heute?st.weiter.text:'Zur Party')+'</a>'+(st.ende?'':st.heute?'<a class="pille" href="party.html?thema='+tp.id+'">Zur Party</a>':'<a class="pille" href="bereit.html?thema='+tp.id+'">Startklar</a>')+'</div>';
@@ -84,18 +91,20 @@
     if(!t){
       // Nie die Schatzsuche, die gerade geschafft ist (UNICORN-347): vorn steht, was die Familie noch nicht gespielt hat.
       var alle=U.THEMEN.filter(verfuegbar).filter(hatTour), neu=alle.filter(function(x){ return !geschafft(x); }), offen=neu.length ? neu : alle, hier=(location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1];
+      if(hier && thema(hier) && !verfuegbar(thema(hier))) return '';   // Seite eines Abenteuers, das erst kommt: kein Vorschlag für ein anderes (UNICORN-511)
       var e=offen.filter(function(x){ return x.id===hier; })[0] || offen[0];   // auf der Detailseite das Abenteuer, das gerade offen ist (UNICORN-267)
-      return '<h2>Eure nächste Tour</h2><img class="cover" src="'+e.cover+'" alt=""><h3>'+esc(e.titel)+'</h3><p class="unter">Noch nicht geplant</p>'+
+      return '<h2>Eure nächste Tour</h2>'+kopfZeile(e, e.titel, 'Noch nicht geplant')+
         '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Adresse eintippen, alles ausdrucken, losgehen. Wer mag, macht daraus die ganze Party mit Einladungen, GPS und Tablet.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Route planen</a></div></div>';
     }
-    var p=plan(t.id), vb=vorbereitung(t,p), tour=U.TOUR[t.id]||{};
+    var p=plan(t.id), tour=U.TOUR[t.id]||{}, schnell=p.weg==='schnell';   // Schnellstart: ohne Tablet, ohne Einkauf, also keine Checkliste und keine Kinderzahl, nach der niemand gefragt hat (UNICORN-511)
+    var vb=schnell ? null : vorbereitung(t,p);
     var variante=(tour.varianten && tour.varianten[p.variante||'a'] || {}).name||'';
-    return '<h2>Eure nächste Tour</h2><a href="#/abenteuer/'+t.id+'"><img class="cover" src="'+t.cover+'" alt=""></a><h3>'+esc(t.titel)+'</h3><p class="unter">'+esc(variante)+(p.adresse?' · ab '+esc(p.adresse):'')+'</p>'+
+    return '<h2>Eure nächste Tour</h2>'+kopfZeile(t, t.titel, esc(variante)+(p.adresse?' · ab '+esc(p.adresse):''), '#/abenteuer/'+t.id)+
       '<div class="box"><h4>Tour</h4><div class="werte">'+
         (p.strecke?'<div><span>Bis zum Ziel</span><b>'+km(p.strecke)+'</b></div>':'<div><span>Ort</span><b>Drinnen</b></div>')+
         '<div><span>Dauer</span><b>ca. '+dauerMin(t,p)+' min</b></div>'+
         (p.heimweg!=null?'<div><span>'+(p.rundkurs?'Heimweg (Runde)':'Heimweg')+'</span><b>'+km(p.heimweg)+'</b></div>':'')+
-        '<div><span>Kinder</span><b>'+(p.kinder||tour.kinder&&tour.kinder.standard||'–')+'</b></div>'+
+        (schnell?'':'<div><span>Kinder</span><b>'+(p.kinder||tour.kinder&&tour.kinder.standard||'–')+'</b></div>')+
       '</div></div>'+
       (vb?'<div class="box"><h4>Vorbereitung</h4><div class="balken"><i style="width:'+Math.round(vb.fertig/Math.max(1,vb.n)*100)+'%"></i></div><p class="unter" style="margin:0">'+vb.fertig+' von '+vb.n+' nötigen Dingen erledigt</p><div class="knopfreihe"><a class="pille" href="spiel.html?thema='+t.id+'#einrichten">Checkliste</a></div></div>':'')+
       '<div class="knopfreihe"><a class="voll" href="'+(party(t.id)?'party.html?thema='+t.id:Party.nachRoute(t.id).ziel)+'">'+(party(t.id)?'Weiter zur Party':'Weiter: '+Party.nachRoute(t.id).text)+'</a><a class="pille" href="planer.html?thema='+t.id+'">Route ändern</a></div>';

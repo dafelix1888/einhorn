@@ -336,7 +336,7 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 <div class="fragen" data-abschnitt="fragen"><h2 class="h2">Häufige Fragen</h2>
 <details open><summary>Brauchen wir ein Konto?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Nein. Ausprobieren, planen und spielen geht ohne. Nur wenn ihr Einladung oder Links teilt, meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details>
 <details><summary>Für welches Alter?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Funkels Regenbogen für 3 bis 6 Jahre, Piraten, Dino und Ritter für 4 bis 8 Jahre.</p></details>
-<details><summary>Was brauchen wir am Partytag?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Auf Papier nur die gedruckten Blätter. Mit Tablet reicht ein Gerät mit Mobilfunk, ein Handy geht auch. Der Bereit-Check prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
+<details><summary>Was brauchen wir am Partytag?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Auf Papier nur die gedruckten Blätter. Mit Tablet reicht ein Gerät mit Mobilfunk, ein Handy geht auch. „Startklar“ prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
 <details><summary>Und wenn es regnet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Jede Schatzsuche geht auch drinnen, zu Hause.</p></details>
 <details><summary>Geht es ohne Tablet?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ja. Mit dem <a href="#schnellstart">Schnellstart</a> druckt ihr alles aus, lest vor, und die Kinder folgen den Karten.</p></details>
 </div>
@@ -400,14 +400,15 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
 
   // Trailer im Haus: spielt im Haus, ein Knopf oder Escape schließt, danach hat der Trailer-Knopf wieder den Fokus. Immer nur einer.
   var offen=null;
-  function zu(){
+  function weg(){
     if(!offen) return; var o=offen; offen=null;
     o.film.querySelector('video').pause(); o.film.remove(); try{ o.knopf.focus({preventScroll:true}); }catch(e){}
   }
+  function zu(){ if(!offen) return; weg(); if(window.FilmZurueck) FilmZurueck.zu(); }   // die Zurück-Taste schließt nur den Film (UNICORN-512, /app/film-zurueck.js)
   document.addEventListener('keydown',function(e){ if(offen&&e.key==='Escape') zu(); });
   document.querySelectorAll('.haus .trailer').forEach(function(k){
     k.addEventListener('click',function(){
-      zu();
+      weg();
       var haus=k.closest('.haus'), thema=haus.dataset.thema, flaeche=haus, gemeldet={}, gestartet=false;
       var f=document.createElement('div'); f.className='film'; f.setAttribute('role','dialog'); f.setAttribute('aria-label',k.getAttribute('aria-label'));
       f.innerHTML='<video playsinline controls preload="auto"></video><button type="button" class="zu" aria-label="Trailer schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
@@ -418,13 +419,14 @@ details p{padding:0 36px 20px 0;color:var(--text-weich);text-wrap:pretty}
         [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s&&!gemeldet[s]){ gemeldet[s]=true; melden('trailer_progress',{prozent:s}); } }); });
       v.addEventListener('ended',function(){ melden('trailer_completed'); zu(); });
       f.querySelector('.zu').addEventListener('click',zu);
-      flaeche.appendChild(f); offen={film:f,knopf:k};
+      flaeche.appendChild(f); offen={film:f,knopf:k}; if(window.FilmZurueck) FilmZurueck.auf(weg);
       var p=v.play(); if(p&&p['catch']) p['catch'](function(){});
       try{ f.querySelector('.zu').focus({preventScroll:true}); }catch(e){}
     });
   });
 })();
 </script>
+<script src="/app/film-zurueck.js" defer></script>
 <script src="/app/einwilligung.js" defer></script>
 <script src="/app/weitersagen.js" defer></script>
 </body>

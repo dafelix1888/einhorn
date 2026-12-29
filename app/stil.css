@@ -154,6 +154,7 @@ body.mit-karte .toast{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 
 
 /* Planer: Tipp zum Verschieben der Stationen (UNICORN-58), fest im Blatt */
 .zieh-tipp{margin:12px 0 0;font-size:.92rem;line-height:1.35}
+.rueck-zeile{display:flex;align-items:center;gap:4px 14px;margin:0}   /* nach dem Verschieben steht hier „Rückgängig“ (UNICORN-512) */
 /* Impressum und Datenschutz im Planer (UNICORN-228): klein, Tippfläche 44 px hoch */
 .recht-zeile{text-align:center;font-size:.85rem;color:var(--leise)}
 .recht-zeile a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}

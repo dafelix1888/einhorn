@@ -48,6 +48,8 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
     ok(!alt.length, name+': kein Datum vor heute hinter „weiter“ oder „als Nächstes“'+(alt.length?' ('+alt.join(' | ')+')':''));
   };
 
+  // Die gestellten Stände (1 bis 6) laufen neben den Zeichen je Schatzsuche unten her, jeder in seinem eigenen Kontext (UNICORN-512)
+  const staende=(async()=>{
   // 1. Party in 10 Tagen, nichts erledigt, noch keine Route: läuft, Schritt 1 von 10 (UNICORN-478: Die Route kommt vor allem anderen)
   let d={'sj.party.einhorn':party(tagIso(10))}, p=await uebersicht(HANDY, d), h=await handyParty(p);
   ok(h && h.stand.startsWith('Schritt 1 von 10 · ') && /in 10 Tagen/.test(h.kopf) && h.dran===0 && h.weiter==='Weiter: Route planen' && h.ziel==='planer.html?thema=einhorn', 'In 10 Tagen: Handy „Schritt 1 von 10“, zuerst die Route');
@@ -138,6 +140,8 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   await p.close();
   ok(!/wichtel\.html/.test(await start(d)), 'Wichtel geschafft: schatzweg.de öffnet Wichtel nicht');
 
+  })();
+
   // Eigenes Zeichen je Schatzsuche (UNICORN-355, HPM-2 H2 bis H4): Schatzkarte, Nest, Kessel, Keksdose. Ein Teil je Schritt (6 oder 7, „Ganz digital“ 5; seit UNICORN-478 mit „Eure Karten“, ohne leeren Schritt „Basteln“),
   // gefüllt so viele wie erledigt, nach dem Ende alle. Gleich auf Party-Seite, Übersicht und unter „Geschafft“. Einhorn behält den Regenbogen.
   const FORM={piraten:'schatzkarte', dino:'nest', ritter:'kessel', detektiv:'keksdose'};
@@ -145,7 +149,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
     if(!s) return null; const r=f.getBoundingClientRect();
     return {cls:s.getAttribute('class')||'', teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length, b:z.querySelectorAll('.b').length,
       fig:[r.width, r.height], breit:document.documentElement.scrollWidth, satz:document.querySelector('.held .sprech').innerText}; });
-  for(const th in FORM){
+  await Promise.all(Object.keys(FORM).map(async th=>{   // die vier Schatzsuchen gleichzeitig, jede in ihrem eigenen Kontext (UNICORN-512)
     const T=require('../app/themen/'+th+'/tour.json').fortschritt, mk=(datum, e, x)=>({['sj.party.'+th]:party(datum, '15:00', Object.assign({thema:th, erledigt:e}, x||{}))});
     const N=th==='piraten' ? 7 : 6;   // nur bei Piraten gibt es etwas zu basteln, sonst entfällt der Schritt (UNICORN-478)
     for(const [name, d, n, an] of [['0 Schritte', mk(tagIso(10), {}), N, 0], ['2 Schritte', mk(tagIso(10), {bestellen:true, einladen:true}), N, 2],
@@ -159,15 +163,16 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
         const m=await p.evaluate(w=>{ const s=document.querySelector('.handy .wm[data-welt="'+w+'"] svg.m-bogen'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; }, th);
         ok(m && m.cls.includes('form-'+FORM[th]) && m.teile===N && m.an===2, 'H2 '+th+' Übersicht: dasselbe Zeichen, 2 von '+N); await p.close(); }
     }
-    if(th==='detektiv') continue;   // Detektiv ist noch nicht freigeschaltet, steht nicht unter „Geschafft“
+    if(th==='detektiv') return;   // Detektiv ist noch nicht freigeschaltet, steht nicht unter „Geschafft“
     const p=await uebersicht(HANDY, mk(tagIso(-24), {}));
     const g=await p.evaluate(w=>{ const s=document.querySelector('.handy .geschafft .g-zeile[data-welt="'+w+'"] svg'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; }, th);
     ok(g && g.cls.includes('form-'+FORM[th]) && g.teile>=5 && g.an===g.teile, 'G2 '+th+' „Geschafft“: Zeichen ganz gefüllt'+(g?' ('+g.an+'/'+g.teile+')':''));
     await p.close();
-  }
+  }));
   { const p=await seite(HANDY, {'sj.party.einhorn':party(tagIso(10), '15:00', {erledigt:{bestellen:true, einladen:true}})}, B+'party.html?thema=einhorn'), k=await kopf(p);
     ok(k && !/form-/.test(k.cls) && k.b===7 && /Bögen/.test(k.satz), 'Einhorn bleibt beim Regenbogen, ein Bogen je Schritt'); await p.close(); }
 
+  await staende;
   ok(!fehler.length, 'Keine Seitenfehler'+(fehler.length?': '+fehler.slice(0,3).join(' | '):''));
   await br.close();
   console.log(f ? f+' FEHLER' : 'ALLES OK'); process.exit(f?1:0);

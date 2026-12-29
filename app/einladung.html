@@ -20,8 +20,10 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
 .titel .von{color:var(--leise);font-size:.9rem;font-weight:600}
 .titel h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1.05;margin:4px 0 8px}
 .titel p{margin:0;color:var(--text-weich,#D9D2E8)}
-.kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.kacheln div{background:var(--karte);border-radius:12px;padding:10px 6px;overflow-wrap:anywhere}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.kacheln>*{background:var(--karte);border-radius:12px;padding:10px 6px;overflow-wrap:break-word;color:inherit;text-decoration:none}
+/* „Wo“ über die ganze Breite (UNICORN-512): In der schmalen Spalte brach die Adresse mitten im Wort um. Ein Tipp öffnet die Karten-App. */
+.kacheln .wo{grid-column:1/-1;padding:12px 14px;hyphens:manual}.kacheln .wo b{font-size:1.05rem;text-wrap:balance}.kacheln .wo small{color:var(--akzent);font-weight:700;margin-top:2px}
 .kacheln span{display:block;color:var(--leise);font-size:.78rem}
 .kacheln small{display:block;font-size:.85rem}
 .mit{margin:0;text-align:center;color:var(--leise);font-size:.92rem}
@@ -161,10 +163,22 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
     $('antwort').innerHTML=h;
   }
 
+  // Karten-App des Geräts: iPhone und iPad Apple Karten, Android die eingestellte, sonst OpenStreetMap. Nur, wenn dort eine Adresse steht (mit Zahl), nicht bei „Bei uns zu Hause“.
+  function kartenLink(ort){
+    var w=encodeURIComponent(ort), ua=navigator.userAgent;
+    if(/iP(hone|ad|od)/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) return 'https://maps.apple.com/?q='+w;
+    return /Android/.test(ua) ? 'geo:0,0?q='+w : 'https://www.openstreetmap.org/search?query='+w;
+  }
+  function woHtml(){
+    var ort=String(e.w||'').trim(); if(!ort) return '';
+    var l=kartenLink(ort);
+    return /\d/.test(ort) ? '<a class="wo" id="wo" href="'+esc(l)+'"'+(/^geo:/.test(l) ? '' : ' target="_blank" rel="noopener"')+'><span>Wo</span><b>'+esc(ort)+'</b><small>Auf der Karte ansehen</small></a>' : '<div class="wo" id="wo"><span>Wo</span><b>'+esc(ort)+'</b></div>';
+  }
+
   $('seite').innerHTML=
     '<div class="spiegel"><div class="ring"><div'+(eigen?' class="figur"':'')+'><img id="bild" src="'+esc(bild)+'" alt="'+esc(figur+(zusatz?', '+zusatz:''))+'"></div></div>'+(probeTon?'<button type="button" id="probe" aria-label="'+esc(gruss)+'">'+PLAY+'</button>':'')+'</div>'+
     '<div class="titel"><div class="von">'+esc(figur)+' lädt ein</div><h1>'+esc(name)+' wird '+esc(alter)+'!</h1><p>'+esc(Party.themaText(tour,'einladung'))+'</p></div>'+
-    '<div class="kacheln"><div><span>Wann</span><b>'+esc(datumKurz)+'</b><small>'+esc(e.s)+' Uhr</small></div><div><span>Wo</span><b>'+esc(e.w)+'</b></div><div><span>Abholen</span><b>'+esc(e.b)+'</b><small>Uhr</small></div></div>'+
+    '<div class="kacheln"><div><span>Wann</span><b>'+esc(datumKurz)+'</b><small>'+esc(e.s)+' Uhr</small></div><div><span>Abholen</span><b>'+esc(e.b)+'</b><small>Uhr</small></div>'+woHtml()+'</div>'+
     (hinweis?'<div class="mit"><b>Bitte mitbringen und beachten</b><br>'+esc(hinweis)+'</div>':'')+
     '<div id="antwort"></div>'+
     '<div class="fuss"><p class="leise">Selbst bald eine Party? '+esc((tour && tour.titel)||'Schatzweg')+' plant die Schatzsuche für jeden Park und jede Wohnung.</p><a href="'+Weg.landing(String(e.t||'einhorn'), '?utm_source=einladung')+'">So funktioniert Schatzweg</a></div>';

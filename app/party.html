@@ -146,7 +146,7 @@
 .kachel.haupt .k-symbol{background:var(--f);color:#160C2B}
 .kachel.haupt .k-text span{color:var(--text-weich,#D9D2E8)}
 .kachel.haupt .pfeil{border-color:var(--text)}
-.feld-karte{background:var(--karte);border-radius:18px;padding:14px;margin:0 0 10px}
+.feld-karte{background:var(--karte);border-radius:18px;padding:14px;margin:0 0 10px}.feld-karte .feld input{font-weight:400}
 .feld-karte label{display:block;font-weight:700;margin:0 0 8px}
 .feld-karte textarea{display:block;width:100%;min-height:3.6em;font:inherit;line-height:1.4;color:var(--text);background:var(--panel);border:2px solid var(--linie);border-radius:12px;padding:10px 12px;resize:none;overflow:hidden}
 .feld-karte p{margin:8px 0 0}
@@ -205,6 +205,7 @@
 .feld span{display:block;font-weight:700;margin-bottom:6px}
 .zaehlzeile{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--karte);border-radius:14px;padding:10px 14px}
 .zaehlzeile .zaehler button{border:0;background:var(--hover);color:var(--text);font-size:1.4rem}
+.zaehlzeile>span small{display:block;color:var(--leise);font-size:.85rem;font-weight:400;line-height:1.3}   /* zählt mit: je Kind eine Urkunde (UNICORN-513) */
 .zaehlzeile .zaehler b{font-size:1.3rem;min-width:2rem}
 .orte{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .orte button{text-align:left;background:var(--karte);border:2px solid var(--linie);border-radius:14px;padding:14px;min-height:44px}
@@ -361,7 +362,7 @@
       '<label class="feld"><span>Vorname</span><input id="name" type="text" autocomplete="off" value="'+esc(e.kind.name)+'" placeholder="z. B. Emma"></label>'+
       '<div class="zwei"><label class="feld"><span>Wird</span><input id="alter" type="number" inputmode="numeric" value="'+esc(e.kind.alter||'')+'" placeholder="5"></label>'+
       '<label class="feld"><span>Datum</span><input id="datum" type="date" min="'+heute()+'" value="'+esc(e.datum||'')+'"></label></div>'+
-      '<div class="zaehlzeile"><b>Kinder</b><div class="zaehler"><button type="button" data-z="kinder" data-d="-1" aria-label="Weniger Kinder">–</button><b aria-live="polite">'+e.kinder+'</b><button type="button" data-z="kinder" data-d="1" aria-label="Mehr Kinder">+</button></div></div>'+
+      '<div class="zaehlzeile"><span><b>Kinder</b><small>mit Geburtstagskind</small></span><div class="zaehler"><button type="button" data-z="kinder" data-d="-1" aria-label="Weniger Kinder">–</button><b aria-live="polite">'+e.kinder+'</b><button type="button" data-z="kinder" data-d="1" aria-label="Mehr Kinder">+</button></div></div>'+
       womitWahl(e)+
       '<div class="voreins" role="group" aria-label="Schon voreingestellt">'+
       // Gäste kommen und Tour startet getrennt (UNICORN-108); Dauer aus dem Plan (UNICORN-84)
@@ -794,6 +795,7 @@
   }
   // Hörprobe eines Erzählers; ohne Netz ein kurzer Hinweis statt Stille
   function erzHoeren(f){ Erzaehler.hoeren(tour, f, function(){ toast('Die Hörprobe braucht Internet.'); }); }
+  if(window.Namen) Namen.sagen=toast;   // Hörprobe mit „Emma“: dieselbe Meldung (UNICORN-511)
   // „Funkel kennt …“ im Überblick (UNICORN-33): sichtbar, sobald es Namens-Sätze geben kann
   function namenPille(l, p){
     var x=null; l.forEach(function(a){ a.teile.forEach(function(t){ if(t.id==='namen') x=t; }); });
@@ -801,17 +803,17 @@
     var n=esc(p.kind.name);
     return '<button type="button" class="namen-pille'+(x.fertig?' da':'')+'" data-oeffne="namen">'+
       '<span class="ton" aria-hidden="true">'+(x.fertig?HAKEN:TON)+'</span>'+
-      '<span class="t">'+(x.fertig?'<b>'+FIG()+' kennt '+n+'</b><small>Sagt den Namen dreimal laut · anhören</small>':'<b>'+FIG()+' sagt „'+n+'“</b><small>Sagt den Namen laut · Hörprobe</small>')+'</span>'+
+      '<span class="t">'+(x.fertig?'<b>'+FIG()+' kennt '+n+'</b><small>Sagt den Namen dreimal laut · anhören</small>':'<b>'+FIG()+' sagt „'+n+'“</b><small>'+(Namen.beispielDa(tour) ? 'Sagt den Namen laut · Hörprobe' : 'Sagt den Namen dreimal laut')+'</small>')+'</span>'+
       '<span class="weiter" aria-hidden="true">›</span></button>';
   }
   // „Funkel kennt …“ in „So spielt ihr“ (UNICORN-54): was es ist, Hörprobe mit Beispielnamen, Weg zum Einsprechen
   function namenBlock(l, p){
     var x=null; l.forEach(function(a){ a.teile.forEach(function(t){ if(t.id==='namen') x=t; }); });
     if(!x || !window.Namen) return '';
-    var n=esc(p.kind.name||'das Kind'), wessen=p.kind.name?genitiv(n):'den';
+    var n=esc(p.kind.name||'das Kind'), wessen=p.kind.name?genitiv(n):'den', probe=Namen.beispielDa(tour);   // ohne Aufnahme kein Knopf, der stumm bleibt (UNICORN-511)
     return '<h2 id="namen-block">'+FIG()+' sagt '+wessen+' Namen</h2>'+
-      '<p class="leise klein" style="margin:-4px 0 10px">'+FIG()+' spricht '+n+' in der Tour dreimal mit Namen an: an der Haustür, beim Schatz (mit Alter) und zum Abschied zu Hause. '+(x.fertig?'Die Sätze sind eingesprochen.':'Hört rein, wie das klingt, dann sprecht ihr die Sätze mit '+(p.kind.name?genitiv(n):'dem')+' Namen ein.')+'</p>'+
-      '<div class="namen-zeile"><button type="button" class="knopf mittel leer" data-namen-beispiel>▶ Hörprobe mit „'+esc(Namen.BEISPIEL)+'“</button>'+
+      '<p class="leise klein" style="margin:-4px 0 10px">'+FIG()+' spricht '+n+' in der Tour dreimal mit Namen an: an der Haustür, beim Schatz (mit Alter) und zum Abschied zu Hause. '+(x.fertig?'Die Sätze sind eingesprochen.':probe?'Hört rein, wie das klingt, dann sprecht ihr die Sätze mit '+(p.kind.name?genitiv(n):'dem')+' Namen ein.':'Einmal einsprechen, dann hört ihr, wie das klingt.')+'</p>'+
+      '<div class="namen-zeile">'+(probe?'<button type="button" class="knopf mittel leer" data-namen-beispiel="'+thema+'">▶ Hörprobe mit „'+esc(Namen.BEISPIEL)+'“</button>':'')+
       '<button type="button" class="knopf mittel'+(x.fertig?' leer':'')+'" data-oeffne="namen">'+(x.fertig?'Eigene Sätze anhören':'Mit „'+n+'“ einsprechen')+'</button></div>';
   }
   // „Funkel kennt …“ als eigener Moment (UNICORN-56): Funkel spricht, Zeitstrahl der Tour, ganzer Text je Stelle
@@ -928,8 +930,8 @@
     }
     if(a.id==='einladen') return '<div class="feld-karte">'+
         // Treffpunkt und Abholzeit direkt hier (UNICORN-94), Abholzeit aus der geplanten Dauer vorgeschlagen (UNICORN-84)
-        '<div class="zwei"><label class="feld"><span>Treffpunkt</span><input id="ein-treff" type="text" maxlength="80" value="'+esc(Party.treffpunkt(p, Party.plan(thema)))+'"></label>'+
-        '<label class="feld"><span>Abholen um</span><input id="ein-abholen" type="time" step="300" value="'+esc(Party.abholen(p, Party.plan(thema), tour))+'"></label></div>'+
+        '<label class="feld"><span>Treffpunkt</span><input id="ein-treff" type="text" maxlength="80" value="'+esc(Party.treffpunkt(p, Party.plan(thema)))+'"></label>'+   // ganze Breite, sonst ist die eigene Adresse nicht zu lesen (UNICORN-513)
+        '<div class="zwei"><label class="feld"><span>Abholen um</span><input id="ein-abholen" type="time" step="300" value="'+esc(Party.abholen(p, Party.plan(thema), tour))+'"></label></div>'+
         '<p class="leise klein">Gäste kommen um '+esc(p.start)+' Uhr, die Tour startet um '+esc(Party.tourUhr(p,0))+' Uhr.'+(p.abholen?'':' Abholzeit aus eurer Route vorgeschlagen.')+'</p>'+
         '<label for="gh">Bitte mitbringen und beachten</label><textarea id="gh" rows="2" maxlength="200" placeholder="z. B. Regenhose, warme Mütze, Wechselsocken">'+esc(Party.gaesteHinweis(p))+'</textarea>'+
         '<p class="leise klein">Steht auf der Einladung, im Link und auf dem Ausdruck.</p></div>'+

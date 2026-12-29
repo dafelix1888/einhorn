@@ -19,6 +19,7 @@
 //   node stimmen/erzeugen.mjs --digital --digital-alle   (Sätze der Fassung „digital“ für Funkel und Kakapups zeigen, kostet nichts)
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { startPaket } from './start-paket.mjs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
@@ -321,6 +322,7 @@ writeFileSync(ziel, JSON.stringify(aus));
 if (!EINHORN) {          // Index wie stimmen/aufteilen.mjs: Spiel und Bereit-Check laden nur, was fehlt oder neu ist
   const index = { basis: Object.fromEntries(Object.keys(aus.clips).sort().map((k) => [k, aus.clips[k].h || ''])) };
   writeFileSync(WURZEL + 'stimmen/pakete/' + THEMA + '-index.json', JSON.stringify(index, null, 1) + '\n');
+  startPaket(THEMA);     // für „Station 1 testen“ (UNICORN-512)
 }
 console.log(`\nFertig: ${neu} neu erzeugt (davon ${ausVerlauf} Teile aus dem Verlauf, ohne Punkte), ${geteilt} geteilt, ${behalten} unverändert, ${saetze.length} Sätze insgesamt.`);
 if (fehlerListe.length) fehler(fehlerListe.length + ' Sätze fehlen (das Übrige ist gespeichert): ' + fehlerListe.join(' | '));

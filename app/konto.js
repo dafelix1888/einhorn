@@ -1025,7 +1025,7 @@
     mg={sterne:Math.max(0, Math.min(5, Math.round(+opt.sterne||0))), wo:opt.wo||'', stand:opt.stand||partyStand(opt.thema||aktuellesThema)};
     dlg.innerHTML='<div class="mg"><button class="kd-zu" type="button" data-mb="zu" aria-label="Schließen">×</button><h2>Wie gefällt euch Schatzweg?</h2>'+
       '<div class="mg-sterne" role="radiogroup" aria-label="Sterne von 1 bis 5">'+sterneHtml(mg.sterne)+'</div><p class="mg-wort" aria-live="polite">'+STERN_WORT[mg.sterne]+'</p>'+
-      '<textarea id="mg-text" rows="4" maxlength="1000" aria-label="Euer Feedback" placeholder="Feedback zu Story-Wünschen, Charakteren usw. gerne hier"></textarea>'+
+      '<textarea id="mg-text" rows="4" maxlength="1000" aria-label="Euer Feedback" placeholder="Was gefällt euch, was fehlt? Welche Geschichten und Figuren wünscht ihr euch?"></textarea>'+
       '<p class="fehler" role="alert"></p><button class="los" type="button" data-mg="senden">Abschicken</button>'+
       '<p class="mg-klein">'+OHNE_NAMEN+'</p></div>';
     meinungOffen=true;

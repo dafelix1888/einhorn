@@ -16,6 +16,7 @@ const lies = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'regie-'));
 fs.mkdirSync(path.join(T, 'stimmen'));
 fs.copyFileSync(path.join(R, 'stimmen/erzeugen.mjs'), path.join(T, 'stimmen/erzeugen.mjs'));
+fs.copyFileSync(path.join(R, 'stimmen/start-paket.mjs'), path.join(T, 'stimmen/start-paket.mjs'));
 fs.symlinkSync(path.join(R, 'app'), path.join(T, 'app'));
 fs.mkdirSync(path.join(T, 'stimmen/pakete'));
 fs.copyFileSync(path.join(R, 'tests/daten/regie-dino-basis.json'), path.join(T, 'stimmen/pakete/dino-basis.json'));

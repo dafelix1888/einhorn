@@ -1,0 +1,30 @@
+// Zurück-Taste bei offenem Trailer schließt nur den Film (UNICORN-512, Felix 29. Dezember). Vorher verließ man auf der Startseite, den
+// Landingpages und der Seite des Abenteuers gleich die ganze Seite. Der Film ist dafür ein eigener Schritt im Verlauf, wie der Steckbrief.
+//   FilmZurueck.auf(weg)     beim Öffnen; weg() macht den Film nur zu und lässt alles, wo es ist (läuft bei der Zurück-Taste)
+//   FilmZurueck.zu(danach)   beim Schließen per Knopf, Tipp, Escape oder am Ende; danach() läuft, wenn der Verlauf wieder stimmt
+// Öffnet jemand den nächsten Film, während noch einer läuft, gilt derselbe Schritt weiter: auf() einfach noch einmal rufen.
+// Fehlt diese Datei, schließen die Filme wie früher, nur ohne Zurück-Taste.
+(function(root){
+  'use strict';
+  var h=root.history, offen=null, danach=null, roll=null;
+  function fertig(){
+    try{ if(roll) h.scrollRestoration=roll; }catch(e){}
+    roll=null; var f=danach; danach=null; if(f) f();
+  }
+  function auf(weg){
+    if(offen){ offen=weg; return; }
+    offen=weg; danach=null;
+    // „manual“, solange der Film läuft: Sonst springt die Seite beim Schließen an die Stelle von vorher statt zum Hauptknopf
+    try{ roll=roll||h.scrollRestoration; h.scrollRestoration='manual'; h.pushState({film:1}, ''); }catch(e){}
+  }
+  function zu(f){
+    if(!offen){ if(f) f(); return; }
+    offen=null; danach=f||null;
+    if(h.state && h.state.film) h.back(); else fertig();
+  }
+  root.addEventListener('popstate', function(){
+    if(offen){ var weg=offen; offen=null; weg(); fertig(); return; }   // Zurück-Taste
+    if(roll) fertig();                                                 // unser eigenes h.back() aus zu()
+  });
+  root.FilmZurueck={auf:auf, zu:zu};
+})(window);

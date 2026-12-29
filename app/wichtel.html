@@ -242,7 +242,7 @@
     <video class="bild" id="trailer" data-eintauchen src="themen/wichtel/trailer.mp4" poster="themen/wichtel/einstieg.jpg" controls playsinline preload="none" aria-label="Bommi stellt sich vor (Trailer, 28 Sekunden)"></video>
     <h1 tabindex="-1">Wichtel Bommi zieht bei euch ein</h1>
     <p>8 Wichtelgeschichten statt 24 Tage Stress. Bommi erzählt jede Geschichte selbst im Video, danach blättert ihr die Bildergeschichte durch.</p>
-    <p class="leise">In zwei Minuten stellt ihr euren Dezember zusammen und wisst, was ihr bis wann braucht.</p>
+    <p class="leise" id="start-wann">In zwei Minuten stellt ihr euren Dezember zusammen und wisst, was ihr bis wann braucht.</p>
     <div class="unten"><span></span><button class="knopf" id="los" type="button">Los geht's</button></div>
   </section>
 
@@ -434,6 +434,9 @@
   var zuletzt=null;
   function merken(){ try{ localStorage.setItem(SCHLUESSEL, JSON.stringify(wahl)); }catch(e){}
     var k=kern(wahl); if(zuletzt!==null && k!==zuletzt && window.WichtelKonto) WichtelKonto.geaendert(); zuletzt=k; }
+
+  // Nach dem Advent (UNICORN-513): „euren Dezember“ passt vom 27. Dezember bis Ende Oktober nicht. Derselbe Satz wie auf /wichtel/ (MAR-176).
+  (function(){ var t=heute().slice(5); if(t>='12-27' || t<'11-01') $('start-wann').textContent='Bommi kommt im Advent wieder. Wer mag, plant den nächsten Dezember schon jetzt, in zwei Minuten.'; })();
 
   function neu(){
     var j=WK.saison(heute());

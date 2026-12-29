@@ -66,7 +66,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
         return {t, h1:document.getElementById('pp-titel').innerText, kurz:document.getElementById('pp-kurz').innerText, zu:!e.open, einst:document.getElementById('pp-einst-kurz').innerText, auch:!document.getElementById('pp-auch').hidden, frei:document.documentElement.scrollWidth<=innerWidth, n:document.querySelectorAll('#vorschau .pp-blatt').length}; });
       ok(/schnell=1/.test(p.url()) && s2.h1==='Alles ausdrucken' && await leiste()==='1. Route planen | 2. Ausdrucken* | 3. Tour starten', th+': Schritt 2 von 3, „Alles ausdrucken“');
       ok(s2.t.schatzkarte===1 && s2.t.wege===3 && s2.t.stationen===8 && s2.t.erwachsene===1 && s2.t.urkunden>=1 && s2.kurz.includes(s2.n+' Blätter') && s2.kurz.includes(kn), th+': alles auf einmal: Karte, Wegkarten, Stationskarten, Urkunden ('+s2.n+' Blätter)');
-      ok(s2.zu && s2.einst==='Draußen · in Farbe' && s2.auch && s2.frei, th+': Einstellungen in einer Zeile, Party nur als Angebot, nichts ragt heraus');
+      ok(s2.zu && /^Draußen · in Farbe · \d+ Kinder$/.test(s2.einst) && s2.auch && s2.frei, th+': Einstellungen in einer Zeile, Party nur als Angebot, nichts ragt heraus');
       ok(await imBild(p,'#pp-alles') && await imBild(p,'#pp-los') && await p.evaluate(()=>document.getElementById('pp-los').className)==='textknopf', th+': „Alles drucken“ ist der Hauptknopf, „Tour starten“ steht daneben');
       await tipp('#pp-alles','Alles drucken');
       const s3=await p.evaluate(()=>({druck:window.__druck, los:document.getElementById('pp-los').className, text:document.getElementById('pp-los').textContent, noch:document.getElementById('pp-alles').className}));
@@ -120,7 +120,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
   const drinnen=async()=>{
     const p=await geraet();
     await p.goto(B+'planer.html?thema=dino&ziel=karten'); await p.click('[data-spielart="drinnen"]'); await p.waitForURL('**/papier.html**'); await blaetterDa(p);
-    ok(/schnell=1/.test(p.url()) && /ort=drinnen/.test(p.url()) && await p.locator('#pp-einst-kurz').innerText()==='Drinnen · in Farbe' && await p.locator('#vorschau [data-teil="wege"]').count()===0, 'Drinnen: gleich zu den Blättern, ohne Route und ohne Wegkarten');
+    ok(/schnell=1/.test(p.url()) && /ort=drinnen/.test(p.url()) && /^Drinnen · in Farbe · \d+ Kinder$/.test(await p.locator('#pp-einst-kurz').innerText()) && await p.locator('#vorschau [data-teil="wege"]').count()===0, 'Drinnen: gleich zu den Blättern, ohne Route und ohne Wegkarten');
     await p.goto(B+'vorlesen.html?thema=dino&ort=drinnen'); await p.locator('#vl-weiter').click();
     for(let i=1;i<3;i++) await p.locator('#vl-weiter').click();
     await p.reload(); await p.locator('.vl-nav [aria-current]').waitFor({timeout:15000});

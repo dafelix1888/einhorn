@@ -6,7 +6,7 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   const b=await chromium.launch(), c=await b.newContext({viewport:{width:393,height:852}, geolocation:{latitude:53.5600, longitude:10.0000, accuracy:40}, permissions:['geolocation']});
   await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
   await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
-  const p=await c.newPage(); const pf=[]; p.on('pageerror', e=>pf.push(e.message));
+  const p=await c.newPage(); const pf=[]; p.on('pageerror', e=>pf.push(e.message)); p.on('dialog', d=>d.accept());   // hier liegt die Station gut 1 km weg: Der Planer fragt nach (UNICORN-512, tests/planer-station.test.cjs)
   await p.goto(S+'/app/');
   await p.evaluate(()=>{ localStorage.clear();
     const st=[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*0.0008, lng:10.0+i*0.0004, name:'Ort '+i, nachMeter:i*100, gefunden:true}));

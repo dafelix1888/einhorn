@@ -60,7 +60,7 @@ ok(w.status === 1, '--thema nimmt nur einfache Namen');
   const os = require('os');
   const T = fs.mkdtempSync(path.join(os.tmpdir(), 'stimmen-'));
   for (const d of ['stimmen/pakete', 'app/themen/piraten', 'bin']) fs.mkdirSync(path.join(T, d), { recursive: true });
-  for (const f of ['stimmen/erzeugen.mjs', 'app/spiel.html', 'app/party.js', 'app/themen/piraten/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
+  for (const f of ['stimmen/erzeugen.mjs', 'stimmen/start-paket.mjs', 'app/spiel.html', 'app/party.js', 'app/themen/piraten/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
   const r2 = JSON.parse(JSON.stringify(rollen)); for (const f of Object.values(r2.figuren)) f.voice_id = 'probe-stimme';
   fs.writeFileSync(path.join(T, 'stimmen/rollen-piraten.json'), JSON.stringify(r2));
   // ffmpeg-Attrappe (reicht die Aufnahme durch) und fetch-Attrappe (zählt die Aufrufe, liefert Probe-Daten): nichts geht ins Netz
@@ -96,6 +96,8 @@ globalThis.fetch = async (url, o) => {
   ok(dk && paket.clips[dk].b64 === paket.clips[dk.replace(/kauf$/, 'digital')].b64 && paket.clips[dk].h === paket.clips[dk.replace(/kauf$/, 'digital')].h, 'Probelauf: gleicher Satz in „digital“ und „kauf“ teilt sich eine Aufnahme (' + dk + ')');
   ok(Buffer.from(paket.clips[schl[0]].b64, 'base64').toString().startsWith(texte[0]), 'Probelauf: Aufnahme gehört zum Satz ihres Schlüssels');
   ok(ix.basis && schl.every((k) => ix.basis[k] === paket.clips[k].h), 'Probelauf: Index nennt jede Aufnahme mit ihrer Fassung, wie beim Einhorn');
+  const sp0 = fs.existsSync(path.join(T, 'stimmen/pakete/piraten-start.json')) ? JSON.parse(fs.readFileSync(path.join(T, 'stimmen/pakete/piraten-start.json'), 'utf8')).clips : {};
+  ok(Object.keys(sp0).join() === 'start,s0.a,s0.b.digital' && Object.keys(sp0).every((k) => sp0[k].h === paket.clips[k].h), 'Probelauf: das kleine Paket für „Station 1 testen“ entsteht gleich mit (UNICORN-512)');
   const l2 = probe();
   ok(l2.status === 0 && abrufe().length === a1.length && /0 neu erzeugt/.test(l2.stdout), 'Probelauf: zweiter Lauf erzeugt nichts neu');
   ok(!fs.existsSync(path.join(R, 'stimmen/pakete/piraten-basis.json')) || stimmeDa, 'Probelauf: im Repo selbst ist nichts entstanden');
@@ -108,7 +110,7 @@ globalThis.fetch = async (url, o) => {
   const rd = JSON.parse(fs.readFileSync(path.join(R, 'stimmen/rollen-dino.json'), 'utf8'));
   const T = fs.mkdtempSync(path.join(os.tmpdir(), 'stimmen-teile-'));
   for (const d of ['stimmen/pakete', 'app/themen/dino', 'bin']) fs.mkdirSync(path.join(T, d), { recursive: true });
-  for (const f of ['stimmen/erzeugen.mjs', 'app/spiel.html', 'app/party.js', 'app/themen/dino/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
+  for (const f of ['stimmen/erzeugen.mjs', 'stimmen/start-paket.mjs', 'app/spiel.html', 'app/party.js', 'app/themen/dino/tour.json']) fs.copyFileSync(path.join(R, f), path.join(T, f));
   const schreib = (r) => fs.writeFileSync(path.join(T, 'stimmen/rollen-dino.json'), JSON.stringify(r));
   fs.writeFileSync(path.join(T, 'bin/ffmpeg'), '#!/bin/sh\ncat\n', { mode: 0o755 });
   const log = path.join(T, 'abrufe.txt');

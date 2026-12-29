@@ -1,4 +1,4 @@
-// Übersicht spricht mit „ihr“ wie die Abenteuer (UNICORN-214, HPM-2 Regel D1). Bommi steht bei „Charaktere“.
+// Übersicht spricht mit „ihr“ wie die Abenteuer (UNICORN-214, HPM-2 Regel D1). Bommi steht nicht bei „Figuren“.
 // Solange Wichtel in der Saison-Kachel steht, zählt „Jetzt spielbar“ ihn nicht mit (Einhorn, Piraten, Dino und Drache = 4, UNICORN-286).
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
@@ -28,6 +28,6 @@ ok(/Wie gefällt euch Schatzweg\?/.test(konto) && !/gefällt dir/.test(konto), '
   const sk=(await p.textContent('.start-k')).trim();
   ok(saison===0 && /Jetzt spielbar/.test(sk) && /(^|\D)4 Abenteuer/.test(sk), 'Keine Saison-Kachel (Wichtel nur begonnen), „Jetzt spielbar“ zählt nur Einhorn, Piraten, Dino und Drache: „4 Abenteuer“ ('+sk+')');
   const figuren=await p.locator('.handy .figurreihe .fig-link b').allTextContents();
-  ok(figuren.length>=4 && figuren.indexOf('Bommi')<0, 'Bommi nicht bei „Charaktere“ ('+figuren.slice(0,3).join(', ')+')');
+  ok(figuren.length>=4 && figuren.indexOf('Bommi')<0, 'Bommi nicht bei „Figuren“ ('+figuren.slice(0,3).join(', ')+')');
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+pf.join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0); })();

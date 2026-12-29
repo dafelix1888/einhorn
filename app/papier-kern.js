@@ -269,7 +269,7 @@
   function urkunden(k){
     if(!k.papier.urkunde || k.partner) return [];
     welt(k);
-    var n=Math.max(1, +((k.plan||{}).kinder) || ((k.tour.kinder||{}).standard) || 8), l=[], i, satz=T('@/texte.urkunde', k, {}), frei=(k.papier.karte||{}).figur;   // Figur ohne Hintergrund, wie auf der Karte
+    var n=Math.max(1, k.kinder || +((k.plan||{}).kinder) || ((k.tour.kinder||{}).standard) || 8), l=[], i, satz=T('@/texte.urkunde', k, {}), frei=(k.papier.karte||{}).figur;   // Figur ohne Hintergrund, wie auf der Karte
     for(i=0;i<n;i++) l.push({teil:'urkunden', quer:false, format:'A4', html:blatt('urkunden', 'A4', 'A4', rahmen(k, 210, 297)+szene(k, 1, 'pp-urk-szene')+
       '<svg class="pp-voll" viewBox="0 0 210 297" aria-hidden="true"><g transform="translate(105 17) scale(2.05)">'+schild(k, 'Urkunde', [], 0, 0, 62)+'</g><svg x="150" y="184" width="36" height="44" viewBox="0 0 36 44">'+Welten.teile.siegel(k.F, k.W.akzent, k.ink)+'</svg></svg>'+
       '<div class="pp-urk-bild">'+(frei && frei.datei ? bild({datei:frei.datei, name:k.figur}, k) : hauptfigur(k))+'</div><h2>Urkunde</h2><p class="pp-urk-name"></p><p class="pp-urk-satz">'+esc(satz)+'</p><p class="pp-urk-dank"><b>'+esc(k.figur||'')+'</b>sagt Danke!</p>',
@@ -507,7 +507,7 @@
   }
   function blaetter(tour, papier, opt){
     opt=opt||{};
-    var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}, thema:opt.thema||tour.id||'', umgebung:opt.umgebung||null, strassen:!!opt.strassen, fuer:opt.fuer||'', karteFormat:opt.karteFormat||'', wegeFormat:opt.wegeFormat||'a5'};
+    var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}, thema:opt.thema||tour.id||'', umgebung:opt.umgebung||null, strassen:!!opt.strassen, fuer:opt.fuer||'', karteFormat:opt.karteFormat||'', wegeFormat:opt.wegeFormat||'a5', kinder:+opt.kinder||0};
     k.mitWegen=mitWegen(k);
     if(opt.teil==='karte') return schatzkarte(k);
     if(opt.teil==='wege') return wegkarten(k);

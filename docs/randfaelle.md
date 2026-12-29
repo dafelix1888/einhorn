@@ -27,6 +27,9 @@ Von Felix gewünscht (29.12.2026, [UNICORN-510](https://fepu.atlassian.net/brows
 | 9 | **Zweites Fenster, zweites Gerät, Seite lag über Nacht offen?** | Im anderen Tab gelöschte Party kam beim nächsten Tipp zurück (UNICORN-508) | `tests/party-datum.test.cjs`, `tests/abmelden.test.cjs` |
 | 10 | **Kein Netz, Server sagt nein oder antwortet nicht?** Steht ein klarer Satz da, geht nichts verloren? | | `tests/zustand.test.cjs`, `tests/ohne-netz.test.cjs`, `tests/haenger.test.cjs` |
 | 11 | **Der Browser tut etwas von selbst:** Felder ausfüllen, alte Seite aus dem Speicher? | Browser füllte das Spam-Feld aus, die Nachricht ging verloren, die Seite sagte „Danke“ (UNICORN-503) | `tests/kontakt.test.cjs` |
+| 12 | **Gibt es das für jedes Abenteuer?** Zeigt ein Knopf auf eine Aufnahme, ein Bild oder einen Text, der nur bei einem da ist? | Hörprobe mit „Emma“ blieb bei Piraten, Dino und Ritter stumm, ohne ein Wort (UNICORN-511) | `tests/hoerprobe-emma.test.cjs` |
+| 13 | **Woanders als gedacht:** Eltern tippen zu Hause auf dem Sofa, was für draußen gemeint ist? Lässt es sich zurücknehmen? | „Station 5 hier setzen“ zog die Station ans Sofa, ohne Rückfrage und ohne Rückgängig (UNICORN-512) | `tests/planer-station.test.cjs` |
+| 14 | **Kurzer Bildschirm** (390 × 664, Leisten des Browsers sichtbar): Ist der Hauptknopf zu sehen, verdeckt ihn nichts? | Cookie-Frage über dem Hauptknopf, im Spiel lag er 190 px unter dem Rand (UNICORN-512, UNICORN-513) | `tests/einwilligung.test.cjs`, `tests/spiel-anzeige.test.cjs` |
 
 ## Fallen beim Testen
 
