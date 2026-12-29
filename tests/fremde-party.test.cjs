@@ -78,13 +78,14 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   const nl=await f.evaluate(()=>Konto.neuerLink('einhorn','gast').then(()=>'ja', ()=>'nein'));
   pruefe(nl==='nein', '„Neuer Link“ für fremde Party gesperrt');
 
-  // Einstellungen und Party-Seite zeigen sie als fremd
+  // „Meine Abenteuer“ und Party-Seite zeigen sie als fremd
   await f.goto(B+'party.html?thema=einhorn'); await f.waitForTimeout(600);
   pruefe(/gehört jemand anderem/.test(await f.locator('#seite').innerText()), 'Party-Seite: fremde Party, nichts bearbeiten');
-  await f.goto(B+'einstellungen.html'); await f.waitForSelector('#einst [data-es="einhorn"]');   // Seite „Einstellungen“ (UNICORN-433)
-  const mb=await f.locator('#einst').innerText();
-  pruefe(/Über einen Link geöffnet/i.test(mb) && !/Neuer Link|Link teilen|Einladung teilen/.test(mb) && !/Gäste/.test(mb) && await f.locator('[data-es-mehr]').count()===0, 'Einstellungen: fremd, keine Links, keine Gäste');
-  await f.click('[data-konto="eigene"]'); await f.waitForTimeout(900);
+  await f.goto(B+'einstellungen.html'); await f.waitForSelector('#mails p'); pruefe(!/Leos Party/.test(await f.locator('main').innerText()) && await f.locator('[data-es]').count()===0, 'Einstellungen: keine Mails für eine fremde Party');
+  await f.goto(B+'index.html#/meine'); await f.waitForSelector('.ma .wm[data-welt="einhorn"]');   // seit UNICORN-520 stehen die Karten hier
+  const mb=await f.locator('.ma').innerText();
+  pruefe(/Über einen Link geöffnet/i.test(mb) && !/Neuer Link|Link teilen|Einladung teilen/.test(mb) && !/Gäste/.test(mb) && await f.locator('[data-ma-auf], [data-ma-mehr], .ma .wm-weg').count()===0, 'Meine Abenteuer: fremd, keine Links, keine Gäste, kein Papierkorb');
+  await f.click('.ma [data-konto="eigene"]'); await f.waitForTimeout(900);
   const zurueck=await f.evaluate(()=>({p:Party.lesen('einhorn'), l:localStorage.getItem('sj.link.einhorn')}));
   pruefe(zurueck.p.kind.name==='Emma' && !zurueck.p.fremd && zurueck.p.server.id===fServer.id && !zurueck.l, '„Meine eigene Party öffnen“: Emma wieder da');
 

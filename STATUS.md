@@ -14,10 +14,10 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 
 | Bereich | Dateien |
 |---|---|
-| Übersicht, Weitermachen | `/index.html`, `app/index.html` (Rahmen, Seite des Abenteuers, Figurenseite), Bausteine `app/ueb-menue.js`, `ueb-start.js`, `ueb-karte.js`, `ueb-kachel.js`, `ueb-spalte.js` (UNICORN-428), `ueb-meine.js`; Adressen `#/`, `#/alle`, `#/meine` (UNICORN-429), `app/weitermachen.js` (`sj.zuletzt`) |
+| Übersicht, Weitermachen | `/index.html`, `app/index.html` (Rahmen, Seite des Abenteuers, Figurenseite), Bausteine `app/ueb-menue.js`, `ueb-start.js`, `ueb-karte.js`, `ueb-kachel.js`, `ueb-spalte.js` (UNICORN-428), `ueb-meine.js` (alle Abenteuer mit Ausdrucken, Links, Löschen, UNICORN-520); Adressen `#/`, `#/alle`, `#/meine` (UNICORN-429), `app/weitermachen.js` (`sj.zuletzt`) |
 | Abenteuer-Liste, Preis-Wort | `app/themen/index.json` (Feld `preis`) |
 | Ein Abenteuer als Daten | `app/themen/<thema>/tour.json` (Stationen, Texte, `spiel.geraetForm`, `spiel.klang`, `steckbrief`), Wichtel: `geschichten.json`, `material.json` |
-| Aussehen (Frühling, Dunkelmodus) | Farben in `app/basis.css` (Block „Frühling“; dunkle Werte in den Blöcken davor), Umschalter `app/modus.js` (`sj.modus`, je Gerät), Wahl in `app/einstellungen.html`; Bilder der App für die Seiten: `tools/app-bilder.cjs` (UNICORN-491) |
+| Aussehen (Frühling, Dunkelmodus, wie das Gerät) | Farben in `app/basis.css` (Block „Frühling“; dunkle Werte in den Blöcken davor), Umschalter `app/modus.js` (`sj.modus`, je Gerät), Wahl in `app/einstellungen.html`; Bilder der App für die Seiten: `tools/app-bilder.cjs` (UNICORN-491) |
 | Startseite | `start/index.html` von Marketer, `/index.html` = dieselbe Seite plus kleine Weiche (`#tour`), Farben in `app/basis.css` (UNICORN-440). Platz für den Start-Trailer: `.start-film`, noch `hidden` (UNICORN-519) |
 | Landingpages | `einhorn/index.html` (Einhorn, seit UNICORN-440), `app/landing.html` (alte Adresse, leitet live per `_redirects` auf `/einhorn/`, Datei bleibt für Tests), `app/landing/`, `<abenteuer>/index.html` |
 | Planer (Route, Karte) | `app/planer.html`, `planer.js`, `planer-kern.js`, `weg.js` |
@@ -29,7 +29,7 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Schatzkarte in A3 | `app/schatzkarte-kern.js`, `schatzkarte-welten.js` (Aussehen je Geschichte), `umgebung.js`, `karte-pdf.js`, `pergament/` (UNICORN-434) |
 | Wegkarten je Station | `app/wegkarte-kern.js`, Texte in `papier.json` `karte.wege` (UNICORN-438). Für die Kinder; die große Karte ist draußen für Erwachsene (UNICORN-496) |
 | Wichtel | `app/wichtel*.html`, `wichtel-kern.js`, `wichtel-konto.js`, `wichtel-laden.js` |
-| Kopfzeile, Einstellungen | `app/kopf.js` („Schatzweg“ → Startseite, Kreis → Fenster „Euer Konto“), `app/einstellungen.html` (Karten je Abenteuer aus `app/konto.js`, UNICORN-495) |
+| Kopfzeile, Einstellungen | `app/kopf.js` („Schatzweg“ → Startseite, Kreis → Fenster „Euer Konto“), `app/einstellungen.html` (Aussehen, Mails, dieses Gerät; keine Abenteuer), „Feedback“ und „Weitersagen“ im Menü `app/ueb-menue.js`, am Handy hinter „Mehr“ (UNICORN-520) |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
 | Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung4/<id>.json`; Aufnahme der App, Ton und Bühne in `stimmen/trailer-bau/` (UNICORN-507). Fassung B mit Druckmappe: `stimmen/trailer-b.cjs`. Zurück-Taste schließt nur den Film: `app/film-zurueck.js` (UNICORN-512) |
 | Erklärvideos | `app/themen/<id>/erklaer-<weg>.mp4`, gebaut von `stimmen/erklaer.cjs`; in der App `app/erklaer.js` (UNICORN-516) |

@@ -1,4 +1,5 @@
-// Menü der Übersicht (UNICORN-429): links nur „Start“, „Alle Abenteuer“, „Meine Abenteuer“, unten „Einstellungen“, am Handy als
+// Menü der Übersicht (UNICORN-429): links „Start“, „Alle Abenteuer“, „Meine Abenteuer“, unten „Feedback geben“, „Weitersagen“ und
+// „Einstellungen“ (UNICORN-520, am Handy zusammen hinter „Mehr“, geprüft in meine-abenteuer.test.cjs), am Handy als
 // Leiste unten. Eigene Adressen #/, #/alle, #/meine; Zurück führt genau einen Schritt zurück (E4). Eine begonnene Tour steht auf
 // keiner dieser Seiten zweimal, ist von jeder in höchstens 2 Tipps offen (A9) und zeigt überall denselben Stand (G1).
 const { chromium } = require('playwright');
@@ -36,7 +37,7 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
   for(const [wo, vp] of [['Rechner', RECHNER], ['Handy', HANDY]]){
     for(const [hash, titel] of [['#/','Start'], ['#/alle','Alle Abenteuer'], ['#/meine','Meine Abenteuer']]){
       const p=await seite(vp, DATEN, hash), r=await zaehlen(p), s=wo+' '+hash;
-      ok(r.menuePunkte.join('|')==='Start|Alle Abenteuer|Meine Abenteuer|Einstellungen', s+': Menü mit genau vier Punkten ('+r.menuePunkte.join(', ')+')');
+      ok(r.menuePunkte.join('|')==='Start|Alle Abenteuer|Meine Abenteuer|'+(wo==='Handy' ? 'Mehr' : 'Feedback geben|Weitersagen|Einstellungen'), s+': Menü mit genau diesen Punkten ('+r.menuePunkte.join(', ')+')');
       ok(!/Mia|Kringel|Dino|Party|Gemerkt|Charaktere/.test(r.menue) && r.menueLinks.every(h=>!/party|planer|abenteuer\//.test(h)), s+': im Menü steht keine Tour und kein Filter');
       ok(r.aktiv===titel, s+': „'+titel+'“ ist im Menü markiert ('+r.aktiv+')');
       ok(r.kopf===1 && r.alteZeile===0, s+': eine Kopfzeile, keine zweite Zeile, keine Liste links');
@@ -44,7 +45,7 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
       ok(r.entwurf<=1 && r.weiterP<=1, s+': der Entwurf steht höchstens einmal da ('+r.entwurf+'×)');
       ok(r.seitwaerts<=0, s+': nichts ragt seitlich heraus ('+r.seitwaerts+')');
       if(wo==='Handy'){
-        const l=await p.evaluate(()=>{ const n=document.querySelector('.menue'), nr=n.getBoundingClientRect(), pk=[...n.querySelectorAll('.mn-punkt')].map(e=>e.getBoundingClientRect());
+        const l=await p.evaluate(()=>{ const n=document.querySelector('.menue'), nr=n.getBoundingClientRect(), pk=[...n.querySelectorAll('.mn-punkt')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
           scrollTo(0, document.documentElement.scrollHeight); document.body.scrollTop=document.body.scrollHeight; const letzt=[...document.querySelectorAll('#recht-fuss a, #haupt a, #haupt button')].pop().getBoundingClientRect();
           return {unten:Math.round(innerHeight-nr.bottom), fest:getComputedStyle(n).position, min:Math.min(...pk.map(r=>r.height)), breit:Math.round(nr.width), deckt:Math.round(letzt.bottom-nr.top)}; });
         ok(l.fest==='fixed' && l.unten===0 && l.breit===390, s+': Menü als Leiste unten');

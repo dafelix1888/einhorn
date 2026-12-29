@@ -10,83 +10,54 @@
 <script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <style data-teil="menue-2"></style><script src="ueb-menue.js"></script>
 <style>
-  /* Seite „Einstellungen“ (UNICORN-433, UNICORN-495): links je Abenteuer eine Karte in seiner Farbwelt, alle gleich gebaut, rechts was für die ganze App gilt.
-     Wer angemeldet ist, steht im Fenster „Euer Konto“ (Kreis oben rechts), nicht hier. Farben, Schrift, Knöpfe: basis.css */
-  /* Menü wie auf der Übersicht (UNICORN-445): links, am Handy als Leiste unten (Stil und Inhalt: ueb-menue.js) */
-  main{max-width:1040px;width:100%;margin:0 auto;padding:28px 16px 40px;box-sizing:border-box;min-width:0}
+  /* Seite „Einstellungen“ (UNICORN-433, UNICORN-520): nur, was für die ganze App oder dieses Gerät gilt. Aussehen, Mails, dieses Gerät.
+     Abenteuer (Ausdrucken, Links, Löschen) stehen unter „Meine Abenteuer“ (ueb-meine.js), das Konto im Fenster am Kreis oben rechts,
+     Feedback und Weitersagen im Menü (ueb-menue.js). Farben, Schrift, Knöpfe: basis.css */
+  /* Menü und weiße Fläche wie auf der Übersicht (UNICORN-445), damit beim Wechsel nichts springt; am Handy das Menü als Leiste unten */
+  main{background:var(--panel);border-radius:10px;padding:20px 24px 32px;box-sizing:border-box;min-width:0;margin:8px}
+  @media (max-width:520px){ main{padding:16px} }
   @media (min-width:821px){
     .es-raster{display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;padding:8px;align-items:start}
     .es-raster > .menue{position:sticky;top:8px;height:calc(100vh - 72px);box-sizing:border-box;background:var(--panel);border-radius:10px;overflow:auto}
-    .es-raster > main{padding-top:20px}
+    .es-raster > main{margin:0;min-height:calc(100vh - 72px)}
     .es-fuss{display:none}   /* am Rechner stehen Impressum und Datenschutz unten im Menü */
   }
-  h1{font-size:2rem;font-weight:800;margin:0 0 18px}
+  h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:4px 0 16px}
   h1:focus{outline:none}
-  .es-zwei{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
-  .es-partys{display:flex;flex-direction:column;gap:16px;min-width:0}
-  @media (max-width:820px){ .es-zwei{grid-template-columns:minmax(0,1fr)} }
-  .es-karte{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:16px;min-width:0}
-  .es-karte[data-welt]{border-top:4px solid var(--akzent)}
-  .es-karte h2{font-size:1.2rem;margin:0 0 12px}
-  .es-karte h3{font-size:1rem;margin:4px 0 8px}
+  .es-liste{display:flex;flex-direction:column;gap:14px;max-width:720px}
+  .es-karte{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:16px;min-width:0;scroll-margin-top:16px}
+  .es-karte h2{font-size:1.2rem;margin:0 0 6px}
   .es-karte p{margin:0 0 10px;color:var(--leise);line-height:1.4}
-  .es-h{font-size:1.2rem;margin:0 0 12px}
-  .es-partys + .es-h{margin-top:28px}
-  .es-app{display:flex;flex-direction:column;gap:16px;min-width:0}
-  .es-app .es-zeile:last-child{margin-bottom:0}
-  .es-kopf{display:flex;align-items:center;gap:12px;min-height:56px;margin:0 0 12px;color:inherit;text-decoration:none;border-radius:12px}
-  .es-kopf img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto}
-  .es-name{flex:1 1 auto;min-width:0}
-  .es-name b{display:block;font-size:1.2rem;line-height:1.25;color:var(--text);overflow-wrap:anywhere}
-  .es-name span{display:block;margin-top:2px;color:var(--leise);line-height:1.35}
-  .es-kopf .pf{flex:0 0 auto;color:var(--leise);margin-right:12px}
-  a.es-kopf:hover b{text-decoration:underline;text-underline-offset:4px}
-  .es-zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--hover);color:var(--text);text-decoration:none;width:100%;box-sizing:border-box;border:0;font:inherit;text-align:left;cursor:pointer}
-  .es-zeile > span{min-width:0}
-  .es-zeile b{display:block}.es-zeile small{display:block;color:var(--leise);font-size:.9rem;line-height:1.3}
-  .es-zeile .mail{overflow-wrap:anywhere}
-  .es-zeile .pf{flex:0 0 auto;color:var(--leise)}
-  /* Zeile zum Aufklappen: zu eine Zeile wie jede andere, der Pfeil zeigt nach unten, offen nach oben */
-  .es-auf{margin:0 0 8px}
-  .es-auf>summary{margin:0;list-style:none}.es-auf>summary::-webkit-details-marker{display:none}
-  .es-auf>summary .pf{transform:rotate(90deg);transition:transform var(--dauer-kurz,.2s)}
-  .es-auf[open]>summary .pf{transform:rotate(-90deg)}
-  .es-innen{margin:8px 0 14px 12px;padding:0 0 0 12px;border-left:3px solid var(--linie)}
-  .es-innen>:last-child{margin-bottom:0}
-  @media (prefers-reduced-motion:reduce){ .es-auf>summary .pf{transition:none} }
-  a.es-zeile:focus-visible,summary.es-zeile:focus-visible,a.es-kopf:focus-visible,button.es-zeile:focus-visible{outline:3px solid var(--text);outline-offset:2px}
-  .es-schalter input{flex:0 0 auto;width:24px;height:24px;margin:0;accent-color:var(--akzent)}
-  .es-link{margin:0 0 8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--hover)}
-  .es-link-zeile{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .es-link-zeile p{flex:1 1 12rem;margin:0;min-width:0}
-  .es-link-zeile b{display:block;color:var(--text)}.es-link-zeile span{display:block;font-size:.9rem}
-  .es-mehr{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:0;background:none;color:var(--leise);cursor:pointer}
-  .es-mehr[aria-expanded="true"]{background:var(--karte);color:var(--text)}
-  .es-neu{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--linie)}
-  .es-neu span{flex:1 1 12rem;color:var(--leise);font-size:.9rem}
-  .es-ok{color:var(--gut)!important;font-weight:600}.es-ok:empty{display:none}
-  .es-ok .textknopf{min-height:44px;margin-left:6px}
-  .es-leer .es-klein{margin:18px 0 10px!important}
-  .es-meldung{margin:0 0 14px!important}
-  .fehler{color:var(--fehler);margin:0 0 8px;font-size:.92rem}.fehler:empty{display:none}
-  .es-loeschen{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 16px;margin:4px 0 -8px}
-  .es-loeschen.fragt{display:block;margin:12px 0 0}
-  .es-loeschen > p{flex:1 1 12rem;margin:0;font-size:.9rem}
-  .es-loeschen .textknopf{min-height:44px;padding:10px 0;background:none;border:0;color:var(--fehler);font:inherit;font-weight:700;cursor:pointer}
-  .es-klein{font-size:.9rem;margin:10px 0 0!important}
-  .es-karte .knopf{max-width:100%}
-  .es-sichern{margin:12px 0 10px!important}
-  .mb-frage{padding:12px 14px;border-radius:14px;border:1px solid var(--fehler);background:var(--hover)}
-  .mb-frage p{color:var(--text)}
-  .mb-haken{display:flex;gap:10px;align-items:center;min-height:44px;margin:0 0 6px;cursor:pointer}
-  .mb-haken input{width:24px;height:24px;margin:0;accent-color:var(--akzent)}
-  .mb-frage-knoepfe{display:flex;gap:10px;flex-wrap:wrap}
-  .mb-frage-knoepfe button{flex:1 1 8rem;min-height:44px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;background:var(--akzent);color:var(--auf-akzent)}
-  .mb-frage-knoepfe .mb-weg{background:var(--fehler);color:var(--auf-fehler,#1a0808)}
-  .es-wahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .es-karte>:last-child{margin-bottom:0}
+  /* Aussehen */
+  .es-wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 0}
+  @media (max-width:560px){ .es-wahl{grid-template-columns:minmax(0,1fr);gap:8px}
+    .es-wahl .wahlkarte{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;align-items:center}.es-wahl .es-probe{grid-row:1 / span 2;height:44px;margin:0} }
   .es-probe{display:block;height:52px;margin:0 30px 6px 0;border-radius:10px;border:1px solid var(--linie)}
   .es-probe.hell{background:var(--probe-hell)}.es-probe.dunkel{background:var(--probe-dunkel)}
-  .es-fuss{text-align:center;margin:28px 0 0;font-size:.9rem}.es-fuss a{color:var(--leise)}
+  .es-probe.geraet{position:relative;overflow:hidden;background:var(--probe-hell)}.es-probe.geraet::after{content:"";position:absolute;inset:0;background:var(--probe-dunkel);clip-path:polygon(100% 0,100% 100%,0 100%)}
+  .es-klein{font-size:.9rem;margin:10px 0 0!important}
+  /* Mails: je Party eine Gruppe, je Mail ein Schalter */
+  .es-gruppe{margin:14px 0 0}.es-gruppe+.es-gruppe{padding-top:14px;border-top:1px solid var(--linie)}
+  .es-wer{display:flex;align-items:center;gap:12px;margin:0 0 8px}.es-wer img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 auto}
+  .es-wer b{display:block;line-height:1.25;color:var(--text);overflow-wrap:anywhere}.es-wer span span{display:block;color:var(--leise);font-size:.9rem}
+  .es-zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--hover);color:var(--text);text-decoration:none;width:100%;box-sizing:border-box;border:0;font:inherit;text-align:left;cursor:pointer}
+  .es-zeile:last-child,.es-gruppe .es-schalter:nth-last-child(2){margin-bottom:0}.es-zeile>span{min-width:0}
+  .es-karte .fehler:not(:empty){margin-top:8px}
+  .es-zeile b{display:block}.es-zeile small{display:block;color:var(--leise);font-size:.9rem;line-height:1.3}
+  .es-zeile .pf{flex:0 0 auto;color:var(--leise)}
+  .es-schalter input{flex:0 0 auto;width:24px;height:24px;margin:0;accent-color:var(--akzent)}
+  a.es-zeile:focus-visible,button.es-zeile:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+  .es-karte .fehler{color:var(--fehler);margin:0 0 8px;font-size:.92rem}.es-karte .fehler:empty{display:none}
+  .es-geraet .es-zeile:first-of-type{margin-top:10px}
+  .es-weg b{color:var(--fehler)}
+  /* Rückfrage „Alles von diesem Gerät löschen“ */
+  .es-frage{box-sizing:border-box;width:min(27rem,calc(100vw - 32px));margin:auto;border:0;border-radius:20px;padding:22px 20px 20px;background:var(--karte);color:var(--text)}
+  .es-frage::backdrop{background:var(--schleier,rgba(8,5,16,.66))}
+  .es-frage h2{margin:0 0 10px;font-size:1.25rem;line-height:1.25}.es-frage p{margin:0 0 10px;line-height:1.45}.es-frage ul{margin:0 0 12px;padding-left:1.2em;line-height:1.5}
+  .es-frage .knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}.es-frage .knoepfe button{flex:1 1 9rem}
+  .es-frage .es-rot{background:var(--fehler);color:var(--auf-fehler,#1a0808)}
+  .es-fuss{text-align:center;margin:28px 0 0;font-size:.9rem}.es-fuss a{color:var(--leise);display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -96,24 +67,28 @@
 <nav class="menue" aria-label="Menü" data-menue></nav><script>UebMenue.fuellen()</script>
 <main>
   <h1 id="einst-titel" tabindex="-1">Einstellungen</h1>
-  <div class="es-zwei">
-  <div id="einst"><p>Einen Moment …</p></div>
-  <div class="es-app">
-  <!-- Aussehen (UNICORN-491): „Frühling“ ist Standard, „Dunkelmodus“ sind die Farben bis zum 28.12.2026. Logik: modus.js, Farben: basis.css -->
+  <div class="es-liste">
+  <!-- Aussehen (UNICORN-491, UNICORN-520): „Frühling“ ist Standard, „Dunkelmodus“ sind die Farben bis zum 28.12.2026, „Wie euer Gerät“ wechselt mit. Logik: modus.js, Farben: basis.css -->
   <section class="es-karte es-aussehen" id="es-aussehen" aria-labelledby="es-aussehen-t">
     <h2 id="es-aussehen-t">Aussehen</h2>
     <div class="es-wahl" role="group" aria-labelledby="es-aussehen-t">
       <button type="button" class="wahlkarte" data-modus-wahl="fruehling" aria-pressed="true"><i class="es-probe hell" aria-hidden="true"></i><b>Frühling</b><span class="satz">Hell, wie die Startseite.</span></button>
       <button type="button" class="wahlkarte" data-modus-wahl="dunkel" aria-pressed="false"><i class="es-probe dunkel" aria-hidden="true"></i><b>Dunkelmodus</b><span class="satz">Dunkel, angenehm am Abend.</span></button>
+      <button type="button" class="wahlkarte" data-modus-wahl="geraet" aria-pressed="false"><i class="es-probe geraet" aria-hidden="true"></i><b>Wie euer Gerät</b><span class="satz">Hell oder dunkel, es wechselt mit.</span></button>
     </div>
     <p class="es-klein">Gilt nur auf diesem Gerät. Das Abenteuer der Kinder sieht immer gleich aus.</p>
   </section>
-  <section class="es-karte" id="es-schatzweg" aria-labelledby="es-schatzweg-t">
-    <h2 id="es-schatzweg-t">Schatzweg</h2>
-    <button type="button" class="es-zeile" id="es-meinung" data-mb="meinung" hidden><span><b>Feedback geben</b><small>Sterne und ein paar Worte</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-    <button type="button" class="es-zeile" id="es-weitersagen" data-weitersagen="einstellungen" hidden><span><b>Schatzweg weitersagen</b><small>Per WhatsApp, E-Mail oder Link</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  <!-- Mails (UNICORN-254, UNICORN-447, UNICORN-520): alle Schalter an einer Stelle, je Party und für Bommi. Nie vorausgewählt (LEG-3) -->
+  <section class="es-karte" id="mails" aria-labelledby="es-mails-t" hidden>
+    <h2 id="es-mails-t">Mails</h2>
+    <div id="es-mails"></div>
   </section>
-  </div>
+  <section class="es-karte es-geraet" id="geraet" aria-labelledby="es-geraet-t">
+    <h2 id="es-geraet-t">Dieses Gerät</h2>
+    <button type="button" class="es-zeile" data-einwilligung hidden><span><b>Cookies</b><small id="es-cookies">Für die Statistik auf der Startseite. In der App gibt es keine.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button type="button" class="es-zeile es-weg" id="es-alles-weg"><span><b>Alles von diesem Gerät löschen</b><small>Zum Beispiel, wenn das Tablet nur geliehen ist. Wir fragen vorher nach.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </section>
+  <p class="es-klein es-wo">Ausdrucken, Links teilen und einzelne Abenteuer löschen: unter <a href="./#/meine">Meine Abenteuer</a>.</p>
   </div>
   <p class="es-fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
@@ -134,18 +109,131 @@
 })();
 </script>
 <script>
+// Was von einem Abenteuer auf diesem Gerät liegt, für „Mails“ und „Alles löschen“
+var Hier=(function(){
+  'use strict';
+  function lies(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function themen(art){ var l=[]; try{ for(var i=0;i<localStorage.length;i++){ var m=new RegExp('^sj\\.'+art+'\\.([a-z0-9-]+)$').exec(localStorage.key(i)||''); if(m) l.push(m[1]); } }catch(e){} return l; }
+  function sitzung(){ return window.Konto && Konto.aktiv() ? Konto.sitzung() : null; }
+  function partys(){ return themen('party').map(function(th){ return Party.lesen(th); }).filter(function(p){ return p && p.thema; }); }
+  function wichtel(){                          // Stand von Bommi wie in der Übersicht, null = nicht begonnen
+    var d=new Date(), h=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    try{ return Stand.wichtelStand(lies('sj.wichtel'), lies('sj.wichtel.gespielt'), h); }catch(e){ return null; }
+  }
+  // Titel und Bild je Abenteuer. „da“ ist erfüllt, sobald sie geladen sind oder es nicht klappt (kein Netz: Die Seite geht auch ohne)
+  var titel={}, da=Promise.resolve().then(function(){ return fetch('themen/index.json'); }).then(function(r){ return r.json(); }).then(function(j){
+    ((j && j.themen)||[]).forEach(function(t){ if(t && t.id) titel[t.id]={titel:t.titel, cover:t.cover}; }); })['catch'](function(){});
+  return {lies:lies, esc:esc, themen:themen, sitzung:sitzung, partys:partys, wichtel:wichtel, titel:titel, da:da};
+})();
+// ---------- Mails (UNICORN-520) ----------
+// Bis zum Partytag je gesicherte Party zwei Schalter, bei Bommi einer, solange noch eine Geschichte kommt. Ohne Häkchen keine Mail.
 (function(){
   'use strict';
-  var el=document.getElementById('einst');
-  if(!window.Konto || !Konto.einstellungen){ el.innerHTML='<p>Das hat gerade nicht geklappt. Bitte die Seite neu laden.</p>'; return; }
-  // Kopfzeile: „Anmelden“ mit dem Thema der nächsten Party
-  if(window.Kopf) Kopf.thema=function(){ var b=el.querySelector('[data-es]'); return b ? b.getAttribute('data-es') : 'einhorn'; };
-  Konto.einstellungen(el);
-  // Feedback zur App (UNICORN-30): nur mit Server, dieselbe Herkunft „bereich“ wie bisher
-  var fb=document.getElementById('es-meinung');
-  if(Konto.aktiv()){ fb.hidden=false; fb.addEventListener('click', function(){ var b=el.querySelector('[data-es]'); Konto.meinung({wo:'bereich', thema:b ? b.getAttribute('data-es') : 'einhorn'}); }); }
-  if(Konto.nachholen) Konto.nachholen();   // zweites Gerät, dort schon angemeldet: Partys aus dem Konto holen (UNICORN-458)
+  var box=document.getElementById('mails'), el=document.getElementById('es-mails'), esc=Hier.esc, FEHLER='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
+  function schalter(id, extra, name, unter, an){ return '<label class="es-zeile es-schalter"><span><b>'+name+'</b><small>'+unter+'</small></span><input type="checkbox" role="switch" id="'+id+'"'+extra+(an ? ' checked' : '')+'></label>'; }
+  function wer(th, name, unter){ var t=Hier.titel[th]||{}; return '<div class="es-wer">'+(t.cover ? '<img src="'+esc(t.cover)+'" alt="">' : '')+'<span><b>'+esc(name)+'</b><span>'+esc(unter)+'</span></span></div>'; }
+  function anmelden(th, wort){ return '<button type="button" class="knopf klein" data-konto="anmelden" data-konto-thema="'+esc(th)+'">'+wort+'</button>'; }
+  function zeichnen(){
+    if(!window.Konto || !Konto.aktiv()){ box.hidden=true; return; }
+    box.hidden=false;
+    var s=Hier.sitzung(), w=Hier.wichtel(), l=Hier.partys().filter(function(p){ var t=Party.tageBis(p); return !p.fremd && t!=null && t>=0; }).sort(function(a, b){ return Party.datum(a)-Party.datum(b); });
+    if(w && w.ende) w=null;
+    var th=l[0] ? l[0].thema : 'einhorn';
+    if(!s){ el.innerHTML='<p>Wir erinnern euch auf Wunsch am Tag vor der Party und am Morgen danach. Dafür braucht ihr ein Konto, dann schaltet ihr hier jede Mail einzeln an und aus.</p>'+anmelden(th, 'Anmelden'); return; }
+    var h=l.map(function(p){
+      var t=esc(p.thema), kopf=wer(p.thema, Konto.parteiName(p), Party.datumText(Party.datum(p))+', '+p.start+' Uhr'+((Hier.titel[p.thema]||{}).titel ? ' · '+Hier.titel[p.thema].titel : ''));
+      if(!(p.server && p.server.id)) return '<div class="es-gruppe" data-es="'+t+'">'+kopf+'<p>Liegt noch nur auf diesem Gerät. Gesichert könnt ihr hier Mails anschalten.</p>'+anmelden(p.thema, 'Party sichern')+'</div>';
+      return '<div class="es-gruppe" data-es="'+t+'">'+kopf+
+        schalter('mb-vortag-'+t, ' data-es-vortag', 'Mail am Tag vor der Party', (p.material==='papier' ? 'Erinnert euch, alles bereitzulegen.' : 'Mit dem Link zu „Startklar“.')+' Abbestellen geht jederzeit.', p.vortagMail)+
+        schalter('mb-nachher-'+t, ' data-es-nachher', 'Mail am Morgen nach der Party', 'Mit dem Danke-Link und der Frage, wie es war. Abbestellen geht jederzeit.', p.nachherMail)+'<p class="fehler" role="status" data-es-f></p></div>';
+    }).join('');
+    if(w) h+='<div class="es-gruppe" data-es-wichtel>'+wer('wichtel', 'Wichtel Bommi', w.text)+
+      schalter('mb-erinnern', '', 'Mail am Vorabend', 'Bommi erinnert euch vor jeder Geschichte. Abbestellen geht jederzeit.', Hier.lies('sj.wichtel.erinnern'))+'<p class="fehler" role="status" id="mb-erinnern-f"></p></div>';
+    el.innerHTML=h || '<p>Gerade gibt es nichts zu erinnern. Sobald ihr eine Party plant und sichert, wählt ihr hier, welche Mails ihr bekommt.</p>';
+  }
+  el.addEventListener('change', function(ev){
+    var cb=ev.target, k=cb.closest('[data-es]'), th=k && k.getAttribute('data-es'), feld=cb.hasAttribute('data-es-nachher') ? 'nachherMail' : cb.hasAttribute('data-es-vortag') ? 'vortagMail' : '';
+    if(th && feld){
+      var f=k.querySelector('[data-es-f]'); f.textContent='';
+      Konto.mailSetzen(th, feld, cb.checked)['catch'](function(){ cb.checked=!!((Party.lesen(th)||{})[feld]); f.textContent=FEHLER; });
+    } else if(cb.id==='mb-erinnern'){
+      var fe=document.getElementById('mb-erinnern-f'); fe.textContent='';
+      Promise.resolve(Konto.wichtelErinnern(cb.checked)).then(function(ok){ if(ok!==false) return;
+        cb.checked=!cb.checked; try{ localStorage.setItem('sj.wichtel.erinnern', JSON.stringify(cb.checked)); }catch(e){} fe.textContent=FEHLER; });
+    }
+  });
+  // Neu zeichnen, wenn sich im Konto oder in einem anderen Tab etwas ändert (Party gelöscht, Datum verschoben)
+  window.addEventListener('konto', function(ev){ if(/^(angemeldet|abgemeldet|geholt|party-geloescht|eigene)$/.test((ev.detail||{}).art||'')) zeichnen(); });
+  window.addEventListener('storage', function(ev){ if(!ev.key || /^sj\.(party|wichtel|konto$)/.test(ev.key)) zeichnen(); });
+  if(window.Kopf) Kopf.thema=function(){ var p=Hier.partys().filter(function(x){ return !x.fremd; })[0]; return p ? p.thema : 'einhorn'; };   // Kopfzeile: „Anmelden“ mit dem Thema der eigenen Party
+  zeichnen();
+  Hier.da.then(function(){ zeichnen(); if(location.hash==='#mails') box.scrollIntoView(); });
+  if(window.Konto && Konto.nachholen) Konto.nachholen();   // zweites Gerät, dort schon angemeldet: Partys aus dem Konto holen (UNICORN-458)
+})();
+// ---------- Dieses Gerät: Cookies und „Alles löschen“ (UNICORN-520) ----------
+(function(){
+  'use strict';
+  var dlg=null, laeuft=false, esc=Hier.esc;   // laeuft: es wird gesichert oder gelöscht, das Fenster bleibt offen
+  function cookies(){
+    var x=Hier.lies('sj.einwilligung'), e=document.getElementById('es-cookies');
+    e.textContent='Für die Statistik auf der Startseite'+(x && typeof x.ja==='boolean' ? (x.ja ? ': erlaubt.' : ': abgelehnt.') : '.')+' In der App gibt es keine.';
+  }
+  document.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('[data-ew]')) setTimeout(cookies, 0); }); cookies();
+  function name(th){ return (Hier.titel[th]||{}).titel || 'Route'; }
+  // Was danach wirklich weg ist, weil es nur hier liegt: Party ohne Konto, Route ohne Party, Wichtel ohne Konto
+  function nurHier(){
+    var s=Hier.sitzung(), l=[], w=Hier.wichtel();
+    Hier.partys().forEach(function(p){ if(!p.fremd && !(s && p.server && p.server.id)) l.push(Konto.parteiName(p)); });
+    Hier.themen('plan').forEach(function(th){ var pl=Party.plan(th); if(!Party.lesen(th) && pl && (pl.stationen||[]).length>1) l.push((pl.weg==='schnell' ? 'Schnellstart: ' : 'Entwurf: ')+name(th)); });
+    if(w && !s) l.push('Wichtel Bommi');
+    return l;
+  }
+  function liste(l){ return '<ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
+  function zeigen(titel, text, ja){
+    if(!dlg){ dlg=document.createElement('dialog'); dlg.className='es-frage'; dlg.setAttribute('aria-labelledby','es-frage-t'); document.body.appendChild(dlg);
+      dlg.addEventListener('click', function(ev){ if(!laeuft && (ev.target===dlg || ev.target.closest('[data-es-behalten]'))) dlg.close(); });
+      dlg.addEventListener('cancel', function(ev){ if(laeuft) ev.preventDefault(); }); }
+    laeuft=false;
+    dlg.innerHTML='<h2 id="es-frage-t">'+titel+'</h2>'+text+'<div class="knoepfe"><button type="button" class="knopf leer" data-es-behalten>Behalten</button><button type="button" class="knopf es-rot" data-es-jetzt>'+ja+'</button></div>';
+    if(!dlg.open) dlg.showModal(); dlg.querySelector('[data-es-behalten]').focus();
+    return dlg.querySelector('[data-es-jetzt]');
+  }
+  // Alles, was Schatzweg im Browser abgelegt hat: Angaben (sj.…), Aufnahmen und Stimmen (IndexedDB), Heruntergeladenes (Speicher des Service Workers)
+  function leeren(){
+    function weg(s){ try{ for(var i=s.length-1;i>=0;i--){ var k=s.key(i); if(/^sj[.:-]/.test(k||'')) s.removeItem(k); } }catch(e){} }
+    weg(localStorage); weg(sessionStorage);
+    var jobs=[];
+    try{ jobs.push((indexedDB.databases ? indexedDB.databases() : Promise.resolve([])).then(function(l){ return l.map(function(d){ return d.name; }); }, function(){ return []; }).then(function(l){
+      Object.keys(Hier.titel).forEach(function(t){ if(l.indexOf('sj.'+t)<0) l.push('sj.'+t); });   // ältere Browser zählen ihre Datenbanken nicht auf
+      return Promise.all(l.filter(function(n){ return /^sj\./.test(n||''); }).map(function(n){ return new Promise(function(ok){ var q=indexedDB.deleteDatabase(n); q.onsuccess=q.onerror=q.onblocked=function(){ ok(); }; }); })); })); }catch(e){}
+    try{ if(window.caches) jobs.push(caches.keys().then(function(l){ return Promise.all(l.filter(function(k){ return /^(schnitzeljagd-|wichtel-)/.test(k); }).map(function(k){ return caches['delete'](k); })); })); }catch(e){}
+    return Promise.race([Promise.all(jobs)['catch'](function(){}), new Promise(function(ok){ setTimeout(ok, 4000); })]);   // hängt etwas, geht es trotzdem weiter
+  }
+  function sperren(b, wort){ laeuft=true; [].forEach.call(dlg.querySelectorAll('button'), function(x){ x.disabled=true; }); b.textContent=wort; }
+  function jetzt(b){ sperren(b, 'Wird gelöscht …'); leeren().then(function(){ location.replace('./#/'); }); }
+  function fragen(){
+    var s=Hier.sitzung(), l=nurHier();
+    var b=zeigen('Alles von diesem Gerät löschen?', (l.length ? '<p>Das hier liegt nur auf diesem Gerät und ist danach weg:</p>'+liste(l) : '')+
+      (s ? '<p>Ihr werdet abgemeldet. Was im Konto liegt, bleibt dort und ist nach dem Anmelden wieder da.</p>' : l.length ? '' : '<p>Alle Angaben, Aufnahmen und Heruntergeladenes verschwinden aus diesem Browser.</p>'), 'Alles löschen');
+    b.onclick=function(){
+      if(!s){ jetzt(b); return; }
+      // Angemeldet: letzte Änderungen erst ins Konto. Klappt das nicht (kein Netz), noch einmal fragen, bevor sie verloren gehen.
+      var vorher=Hier.partys().filter(function(p){ return !p.fremd && p.server && p.server.id; }).map(function(p){ return 'party:'+p.thema; }); if(Hier.wichtel()) vorher.push('wichtel');
+      sperren(b, 'Wird gesichert …');
+      Konto.abmeldenAufraeumen().then(function(erg){
+        window.dispatchEvent(new CustomEvent('konto', {detail:{art:'abgemeldet'}}));
+        var offen=erg.bleibt.filter(function(x){ return vorher.indexOf(x)>=0; }).map(function(x){ return x==='wichtel' ? 'Wichtel Bommi' : Konto.parteiName(Party.lesen(x.slice(6))); });
+        if(!offen.length){ jetzt(b); return; }
+        var c=zeigen('Trotzdem löschen?', '<p>Kein Netz? Die letzten Änderungen ließen sich gerade nicht im Konto sichern:</p>'+liste(offen)+'<p>Ihr seid abgemeldet, sie liegen noch auf diesem Gerät.</p>', 'Trotzdem löschen');
+        c.onclick=function(){ jetzt(c); };
+      });
+    };
+  }
+  // Die Liste nennt die Abenteuer beim Namen: höchstens anderthalb Sekunden auf die Titel warten
+  document.getElementById('es-alles-weg').addEventListener('click', function(){ Promise.race([Hier.da, new Promise(function(ok){ setTimeout(ok, 1500); })]).then(function(){ if(!dlg || !dlg.open) fragen(); }); });
 })();
 </script>
+<script src="einwilligung.js" data-nur="einstellungen"></script>
 </body>
 </html>
