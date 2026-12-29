@@ -87,6 +87,7 @@
   "lesen-messen.test.cjs": 1,
   "live-pruefung.test.cjs": 1,
   "mail-link.test.cjs": 7,
+  "mail-neues-datum.test.cjs": 4,
   "marketer.test.cjs": 4,
   "material-liste.test.cjs": 2,
   "material-variante.test.cjs": 23,
