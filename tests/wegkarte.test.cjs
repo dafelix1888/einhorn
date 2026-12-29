@@ -88,8 +88,9 @@ ok(sw.includes("'./wegkarte-kern.js'"), 'Service Worker hält wegkarte-kern.js v
     let s=await lage(); ok(s.h1==='Eure Wegkarten' && s.n===3 && s.k===6 && s.frei && s.kn.every(x=>x[1]) && s.kn.some(x=>x[0]==='Zwei je Blatt') && !s.kn.some(x=>x[0]==='A3'), name+': „Je Station eine“: sechs Karten auf drei Blättern, Knöpfe groß genug');
     await p.click('#pp-alles'); ok(await p.evaluate(()=>window.__druck)===1, name+': „Wegkarten drucken“ öffnet das Druckfenster');
     if(name==='Tablet quer'){
-      const [dl]=await Promise.all([p.waitForEvent('download', {timeout:90000}), p.click('#pp-pdf')]), roh=fs.readFileSync(await dl.path()).toString('latin1'); ok(dl.suggestedFilename()==='Wegkarten-A5.pdf' && (roh.match(/MediaBox\[0 0 841\.89 595\.28\]/g)||[]).length===3, '„Als PDF sichern“: '+dl.suggestedFilename()+', drei Blätter A4 quer');
+      const [dl]=await Promise.all([p.waitForEvent('download', {timeout:90000}), p.click('#pp-pdf')]), roh=fs.readFileSync(await dl.path()).toString('latin1'); ok(dl.suggestedFilename()==='Seekarte-und-Wegkarten.pdf' && seiten(roh)==='1191x842,842x595,842x595,842x595' && /Count 4/.test(roh), '„Als PDF sichern“ (UNICORN-461): '+dl.suggestedFilename()+', Karte A3 quer und drei Blätter A4 quer ('+seiten(roh)+')');
       await p.click('[data-wegmass="a4"]'); s=await lage(); ok(s.n===6, 'Wahl „Eine je Blatt“: sechs Blätter');
+      { const [dl]=await Promise.all([p.waitForEvent('download', {timeout:90000}), p.click('#pp-pdf')]), roh=fs.readFileSync(await dl.path()).toString('latin1'); ok(seiten(roh)==='1191x842,'+Array(6).fill('595x842').join(), 'PDF mit „Eine je Blatt“: Karte und sechs Blätter A4 hochkant ('+seiten(roh)+')'); }
       // Text bleibt in seinen Kästen
       const raus=await p.evaluate(()=>{ const r=e=>e.getBoundingClientRect(), l=[]; document.querySelectorAll('#vorschau .sk-karte').forEach((k,i)=>{ const K=r(k), kas=[...k.querySelectorAll('.wk-schritt,.wk-tipp')].map(r); k.querySelectorAll('text').forEach(t=>{ const b=r(t); if(!b.width) return; if(b.left<K.left || b.right>K.right || b.bottom>K.bottom) l.push(i+1+': '+t.textContent); const d=kas.find(q=>b.left+b.width/2>q.left && b.left+b.width/2<q.right && b.top+b.height/2>q.top && b.top+b.height/2<q.bottom); if(d && (b.left<d.left-1 || b.right>d.right+1)) l.push(i+1+': '+t.textContent); }); }); return l; }); ok(!raus.length, 'Kein Text ragt aus seinem Kasten'+(raus.length ? ' ('+raus.slice(0,3).join(' | ')+')' : ''));
       await p.goto(B+'/app/papier.html?thema=ritter'); await p.waitForSelector('#vorschau .pp-blatt[data-passt]', {state:'attached'}); await p.waitForTimeout(600);
@@ -101,7 +102,28 @@ ok(sw.includes("'./wegkarte-kern.js'"), 'Service Worker hält wegkarte-kern.js v
     ok(/Plant sie zuerst/.test(await p.locator('#pp-route').innerText()) && await p.locator('#pp-planen').isVisible() && !(await p.locator('#pp-alles').isVisible()), name+': ohne Route: Satz und Weg zum Planer');
     await c.close();
   }
+  // Teilen am Handy (UNICORN-461): erster Tipp baut, der zweite schickt die PDF-Datei ins Teilen-Menü. Leiste bleibt einzeilig.
+  { const c=await br.newContext({viewport:{width:390,height:664}, acceptDownloads:true});
+    await c.route(x=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(x.toString()) && !/^(data|blob):/.test(x.toString()), r=>r.abort());
+    await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; window.__mk=[]; navigator.canShare=d=>!!(d && d.files && d.files.length); navigator.share=d=>{ window.__geteilt=(d.files||[]).map(f=>f.name+'|'+f.type+'|'+(f.size>100000)); return Promise.resolve(); }; });
+    const p=await c.newPage(); p.on('pageerror', e=>errs.push(e.message)); let lade=0; p.on('download', ()=>lade++);
+    await p.goto(B+'/app/impressum.html'); await p.evaluate(pl=>{ localStorage.setItem('sj.plan.piraten', JSON.stringify(pl)); localStorage.setItem('sj.party.piraten', JSON.stringify({format:1,thema:'piraten',kind:{name:'Mia',alter:6},datum:'2030-06-15',start:'15:00',kinder:6,helfer:2,ort:'draussen',erledigt:{}})); }, plan('piraten'));
+    await p.goto(B+'/app/papier.html?thema=piraten&teil=karte'); await p.waitForSelector('#vorschau .pp-halt', {state:'attached'});
+    const leiste=()=>p.evaluate(()=>{ const r=document.querySelector('.pp-leiste-reihe'), k=[...r.querySelectorAll('button,a')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect()); return {eine:k.every(b=>Math.abs(b.top-k[0].top)<30), frei:document.documentElement.scrollWidth<=innerWidth && k.every(b=>b.right<=innerWidth && b.left>=0)}; });
+    let l=await leiste(); ok(l.eine && l.frei, 'Handy 390 × 664: Leiste unten einzeilig, nichts ragt heraus');
+    await p.click('#pp-pdf'); await p.waitForFunction(()=>document.getElementById('pp-pdf').textContent==='PDF teilen', null, {timeout:90000}).catch(()=>{});
+    ok(await p.locator('#pp-pdf').innerText()==='PDF teilen' && /PDF teilen/.test(await p.locator('#pp-pdf-text').innerText()) && lade===0, 'Handy: erster Tipp baut das PDF, der Knopf heißt dann „PDF teilen“');
+    l=await leiste(); ok(l.eine && l.frei, 'Handy: mit „PDF teilen“ bleibt die Leiste einzeilig');
+    await p.click('#pp-pdf'); const g=await p.evaluate(()=>window.__geteilt);
+    ok(Array.isArray(g) && g.length===1 && g[0]==='Seekarte-und-Wegkarten.pdf|application/pdf|true', 'Handy: zweiter Tipp teilt eine PDF-Datei ('+g+')');
+    await p.evaluate(()=>{ navigator.share=()=>Promise.reject(Object.assign(new Error('weg'), {name:'AbortError'})); }); await p.click('#pp-pdf'); await p.waitForTimeout(300);
+    ok(lade===0 && await p.locator('#pp-pdf').innerText()==='PDF teilen', 'Handy: Teilen abgebrochen: kein Download, „PDF teilen“ bleibt');
+    await p.evaluate(()=>{ navigator.share=()=>Promise.reject(Object.assign(new Error('kaputt'), {name:'NotAllowedError'})); }); await p.click('#pp-pdf'); await p.waitForTimeout(1500);
+    ok(lade===1, 'Handy: Teilen klappt nicht: Das PDF wird stattdessen gespeichert');
+    await p.click('[data-art="wege"]'); ok(await p.locator('#pp-pdf').innerText()==='Als PDF sichern', 'Andere Wahl: Das PDF wird neu gebaut');
+    await c.close(); }
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?' ('+errs.slice(0,3).join(' | ')+')':''));
   await br.close(); ende();
 })();
+function seiten(pdf){ return [...pdf.matchAll(/\/MediaBox\[0 0 ([\d.]+) ([\d.]+)\]/g)].map(m=>Math.round(m[1])+'x'+Math.round(m[2])).join(); }
 function ende(){ console.log(f?f+' Fehler':'Alles ok'); process.exit(f?1:0); }
