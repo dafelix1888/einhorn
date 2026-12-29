@@ -85,8 +85,8 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
   // „Meine Abenteuer“: Abschnitte in der richtigen Reihenfolge, jedes Abenteuer einmal; ohne alles ein Satz
   faelle.push(async()=>{ const p=await seite(RECHNER, DATEN, '#/meine');
     const r=await p.evaluate(()=>[...document.querySelectorAll('.ma > section')].map(s=>({h:s.querySelector(':scope > h2').textContent, w:[...s.querySelectorAll('[data-welt]')].map(x=>x.dataset.welt).filter((x,i,a)=>a.indexOf(x)===i)})));
-    ok(r.map(x=>x.h).join('|')==='Läuft|Entwürfe|Gemerkt', 'Meine: Läuft, Entwürfe, Gemerkt; leere Abschnitte fehlen ('+r.map(x=>x.h).join(', ')+')');
-    ok(JSON.stringify(r.map(x=>x.w))==='[["einhorn"],["piraten"],["dino"]]', 'Meine: Party unter „Läuft“, Route ohne Party unter „Entwürfe“, Gemerktes unter „Gemerkt“');
+    ok(r.map(x=>x.h).join('|')==='Angefangen|Gemerkt', 'Meine: Angefangen, Gemerkt (UNICORN-530); leere Abschnitte fehlen ('+r.map(x=>x.h).join(', ')+')');
+    ok(JSON.stringify(r.map(x=>x.w))==='[["einhorn","piraten"],["dino"]]', 'Meine: Party und danach die Route ohne Party unter „Angefangen“, Gemerktes unter „Gemerkt“');
     await p.context().close(); });
   faelle.push(async()=>{ const p=await seite(HANDY, {}, '#/meine');
     const t=await p.locator('.ma').innerText();

@@ -138,9 +138,9 @@ const ROH=/HTTP|Error|undefined|Failed|fetch|JSON|tour\.json/;
     ok(/Nichts gefunden/.test(t) && /zzqx<b>/.test(t), 'Suche ohne Treffer: Satz mit dem Suchwort (sicher) ('+t.replace(/\s+/g,' ')+')');
     await p.click('#haupt [data-leer="suche-weg"] [data-zustand="los"]');
     ok((await p.inputValue('#suche'))==='' && !!(await p.$('#haupt .kachel')), 'Knopf „Alle Abenteuer zeigen“: Suche leer, Kacheln wieder da');
-    // „Meine Abenteuer“ (UNICORN-429): mit Party kein leerer Zustand, die Party steht unter „Läuft“ (leer: tests/menue.test.cjs)
+    // „Meine Abenteuer“ (UNICORN-429): mit Party kein leerer Zustand, die Party steht unter „Angefangen“ (leer: tests/menue.test.cjs)
     await p.click('.menue [data-m="meine"]'); await p.waitForSelector('#haupt .ma');
-    ok(/Läuft/.test(await p.locator('#haupt .ma').innerText()) && !(await p.$('#haupt .ma .m-nichts')), 'Meine Abenteuer mit Party: „Läuft“, kein leerer Satz');
+    ok(/Angefangen/.test(await p.locator('#haupt .ma').innerText()) && !(await p.$('#haupt .ma .m-nichts')), 'Meine Abenteuer mit Party: „Angefangen“, kein leerer Satz');
     await c.close(); }
   // ---------- Wichtel: Fehler nach dem Muster ----------
   for(const art of ['500','weg']){

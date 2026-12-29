@@ -157,7 +157,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
       let p=await seite(HANDY, d, B+'party.html?thema='+th), k=await kopf(p);
       ok(k && k.cls.includes('form-'+FORM[th]) && !k.b && k.teile===n && k.an===an, 'H2 '+th+' '+name+', Party-Seite: '+FORM[th]+' mit '+an+' von '+n+' Teilen, keine Bögen'+(k?' ('+k.an+'/'+k.teile+')':''));
       ok(k && k.breit<=390 && k.fig[0]>=44 && k.fig[1]>=44, th+' '+name+': bei 390 px ragt nichts heraus, Figur mindestens 44 × 44');
-      ok(k && (k.satz.includes(T.teil) || k.satz.includes(T.teile) || k.satz.includes(T.da)), 'H3 '+th+' '+name+': Satz nennt dasselbe wie das Bild ('+(k?k.satz.slice(0,60):'')+')');
+      ok(k && (an && an<n ? k.satz.includes(an+' von '+n+' Schritten geschafft') && k.satz.includes(T.dann) : k.satz.includes(T.teil) || k.satz.includes(T.teile) || k.satz.includes(T.da)), 'H3 '+th+' '+name+': Satz nennt dieselbe Zahl und dasselbe Ziel wie das Bild (UNICORN-532; '+(k?k.satz.slice(0,60):'')+')');
       await p.close();
       if(name==='2 Schritte' && th!=='detektiv'){ p=await uebersicht(HANDY, d);   // Detektiv ist noch nicht freigeschaltet
         const m=await p.evaluate(w=>{ const s=document.querySelector('.handy .wm[data-welt="'+w+'"] svg.m-bogen'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; }, th);
@@ -170,7 +170,7 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
     await p.close();
   }));
   { const p=await seite(HANDY, {'sj.party.einhorn':party(tagIso(10), '15:00', {erledigt:{bestellen:true, einladen:true}})}, B+'party.html?thema=einhorn'), k=await kopf(p);
-    ok(k && !/form-/.test(k.cls) && k.b===7 && /Bögen/.test(k.satz), 'Einhorn bleibt beim Regenbogen, ein Bogen je Schritt'); await p.close(); }
+    ok(k && !/form-/.test(k.cls) && k.b===7 && /Regenbogen/.test(k.satz), 'Einhorn bleibt beim Regenbogen, ein Bogen je Schritt'); await p.close(); }
 
   await staende;
   ok(!fehler.length, 'Keine Seitenfehler'+(fehler.length?': '+fehler.slice(0,3).join(' | '):''));

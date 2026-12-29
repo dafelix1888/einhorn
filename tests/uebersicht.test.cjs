@@ -74,7 +74,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   // Stand auf der Kachel = sj.wichtel.gespielt (drei Stände) und Stand der Schatzsuche (drei Stände)
   const faelle=[
     [{}, null, null],
-    [{'sj.wichtel':wahl, 'sj.plan.einhorn':plan}, 'Geplant · Geschichte 1 am Di 1.12.', /^(Route geplant|Entwurf, Route)/],
+    [{'sj.wichtel':wahl, 'sj.plan.einhorn':plan}, 'Geplant · Geschichte 1 am Di 1.12.', /^(Route geplant|Entwurf, )/],
     [{'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3], 'sj.party.einhorn':party, 'sj.plan.einhorn':plan}, '3 von 8 Bommeln · weiter mit Geschichte 4 am Fr 11.12.', /^Schritt \d+ von 10 · als Nächstes: /],
   ];
   for(const [sp, wErw, eErw] of faelle){

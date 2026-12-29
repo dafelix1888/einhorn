@@ -249,11 +249,21 @@
   }
 
   // ---------- Namen und Sprechbausteine ----------
-  var WEIBLICH=/(straße|strasse|allee|chaussee|gasse|promenade|brücke|zeile|wiese|koppel|bahn|aue|heide|treppe|twiete)$/i;
+  var WEIBLICH=/(straße|strasse|allee|chaussee|gasse|promenade|brücke|zeile|wiese|koppel|bahn|aue|heide|treppe|twiete|reihe|höhe|stiege|kehre|trift)$/i;
   var SAECHLICH=/(ufer|feld|tal|moor|holz|gehege)$/i;
+  // Namen, die selbst schon einen Ort nennen („Bei der Alten Kate“), bleiben ganz (UNICORN-531, vorher „Am Bei der Alten Kate“)
+  var EIGENER_ORT=/^(an|am|auf|im|in|zum|zur|beim|bei|hinter|vor|unter|über|neben|zwischen|vorm|hinterm|unterm)\s/i;
+  // „Alter Markt“ → „am Alten Markt“, „Lange Reihe“ → „an der Langen Reihe“. Nur echte Eigenschaftswörter: „Hamburger Straße“ bleibt, wie sie ist.
+  var EIGENSCHAFT=/^((?:alt|neu|groß|klein|lang|kurz|hoh|breit|schmal|ober|unter|mittler|vorder|hinter|inner|äußer|grün|rot|weiß|schwarz|blau|gelb|golden|krumm|steil|tief|still|schön|hohl|kalt|warm|trocken|nass|spitz|rund|heilig|nördlich|südlich|östlich|westlich|erst|zweit|dritt)(?:er|es|e))\s+(?=\S)/i;
   function praeposition(name){
     if(!name) return null;
-    if(/^(an der|am|auf der|im|in der|zum|zur|beim)\b/i.test(name)) return {an:name, zu:name};
+    if(EIGENER_ORT.test(name)) return {an:name, zu:name};
+    var e=EIGENSCHAFT.exec(name);
+    if(e){
+      var gebeugt=e[1].replace(/(er|es|e)$/i, 'en')+name.slice(e[1].length), weiblich=/e$/i.test(e[1]);
+      if(!weiblich && /(park|wald|garten|hain|forst)$/i.test(name)) return {an:'im '+gebeugt, zu:'in den '+gebeugt};
+      return weiblich ? {an:'an der '+gebeugt, zu:'zur '+gebeugt} : {an:'am '+gebeugt, zu:'zum '+gebeugt};
+    }
     if(/(park|wald|garten|hain|forst|gehölz)$/i.test(name)) return {an:'im '+name, zu:'in den '+name};
     if(WEIBLICH.test(name)) return {an:'an der '+name, zu:'zur '+name};
     if(SAECHLICH.test(name)) return {an:'am '+name, zu:'zum '+name};

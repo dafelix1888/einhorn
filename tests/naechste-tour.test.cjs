@@ -33,7 +33,7 @@ const party=(th,x)=>Object.assign({format:1, thema:th, kind:{name:'Maximiliane',
       const p=await auf('#/abenteuer/'+bald[0], {'sj.plan.einhorn':plan('einhorn'), 'sj.party.einhorn':party('einhorn')}), l=await lage(p); ok(l && /Eure nächste Party/.test(l.text), bald[0]+' mit eigener Party: Die eigene Party steht weiter da'); await p.context().close(); },
     ...themen.map(th=>async()=>{ // 3. Schnellstart und ganze Party
       const s=await auf('#/abenteuer/'+th, {['sj.plan.'+th]:plan(th,{weg:'schnell'})}), l=await lage(s);
-      ok(klein(l) && !/Vorbereitung|nötigen Dingen|Checkliste|Kinder/.test(l.text) && /Bis zum Ziel 800 m/.test(l.text) && l.kn[0]==='Weiter: Ausdrucken' && !(await s.locator('.mobil-jetzt a[href*="spiel.html"]').count()), th+' Schnellstart: Strecke und „Weiter: Ausdrucken“, keine Checkliste, kein Weg ins Tablet-Spiel'); await s.context().close();
+      ok(klein(l) && !/Vorbereitung|nötigen Dingen|Checkliste|Kinder/.test(l.text) && /Bis zum Ziel 800 m/.test(l.text) && l.kn.join()==='Route ändern' && !(await s.locator('.mobil-jetzt a[href*="spiel.html"]').count()), th+' Schnellstart: Strecke und „Route ändern“, „Weiter“ steht schon oben (UNICORN-530), keine Checkliste, kein Weg ins Tablet-Spiel'); await s.context().close();
       const g=await auf('#/abenteuer/'+th, {['sj.plan.'+th]:plan(th)}), m=await lage(g);
       ok(klein(m) && /Vorbereitung 0 von \d+ nötigen Dingen erledigt Checkliste/.test(m.text) && /Kinder 7/.test(m.text), th+' Route für die ganze Party: Checkliste und Kinderzahl bleiben'); await g.context().close(); })
   ]; await Promise.all(Array.from({length:4}, async()=>{ while(liste.length) await liste.shift()(); }));   // vier Seiten gleichzeitig, sonst reicht die Zeit unter Last nicht

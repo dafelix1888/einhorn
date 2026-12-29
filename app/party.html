@@ -421,7 +421,7 @@
       (a.mitgebsel?'<p class="aufwand-weg leise">Davon ca. '+Party.euro(a.mitgebsel)+' Mitgebsel, die die Kinder behalten.</p>':''))+
       '<div><span>Vorbereiten</span><b>'+(weg && weg.min ? 'ca. '+(weg.min[0]===weg.min[1] ? weg.min[0] : weg.min[0]+' bis '+weg.min[1])+' Min.'+(papier ? ' drucken, ausschneiden, einladen' : ', verteilt auf die Tage davor') : a.bastelAlle ? 'Basteln '+a.bastelNoetig+' bis '+a.bastelAlle+' Min.' : 'einladen und Tablet startklar machen')+'</b></div>'+
       '<div><span>'+(draussen?'Strecke ablaufen':'Räume festlegen')+'</span><b>'+(draussen?'Einmal vorher, ca. '+a.ablaufenMin+' Min. zu Fuß':'ca. '+a.ablaufenMin+' Min.')+'</b></div>'+
-      '<div><span>Am Partytag</span><b>'+(draussen && a.versteckenMin?(papier?'Blätter auslegen':'Stationen aufbauen')+' ca. '+a.versteckenMin+' Min. ':'')+'Die Tour dauert ca. '+tour5+' Min.'+(heim5?' plus '+heim5+' Min. Heimweg':'')+'</b></div></div>';
+      '<div><span>Am Partytag</span><b>'+(draussen && a.versteckenMin?(papier?'Blätter auslegen ca. ':e.vorausgeher && e.helfer>=2?'Der Vorausgeher startet 20 Min. vor euch und baut unterwegs auf, ca. ':'Stationen aufbauen ca. ')+a.versteckenMin+' Min. ':'')+'Die Tour dauert ca. '+tour5+' Min.'+(heim5?' plus '+heim5+' Min. Heimweg':'')+'</b></div></div>';
   }
 
   function plus20(s){ var a=String(s||'15:00').split(':'), m=+a[0]*60+ +a[1]+20; return ('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2); }
@@ -647,12 +647,13 @@
   // teil/teile („Noch 1 Kartenfetzen“), stand mit {f} und {l}, dann („…, dann ist die Karte wieder ganz“), da (ganzer Satz), alle.
   var NEUTRAL={wegFett:'Noch {l} Schritte bis zur Party.', wegSatz:'Fangt an, womit ihr wollt. Nichts ist gesperrt.', neu:'Geschafft!', teil:'Schritt', teile:'Schritte',
     stand:'{f} von {l} Schritten erledigt.', dann:'ist alles vorbereitet', da:'Alles ist vorbereitet', alle:'Alles vorbereitet!'};
+  function schritteFertig(n, von){ return n+' von '+von+' Schritten geschafft.'; }
   function fortschrittSatz(F, vorbei, geradeEben, fertig, rest, alleN){
-    var t=function(x){ return esc(String(x||'').replace('{f}', fertig).replace('{l}', alleN)); }, noch='Noch '+rest+' '+t(rest===1?F.teil:F.teile);
+    var t=function(x){ return esc(String(x||'').replace('{f}', fertig).replace('{l}', alleN)); }, noch='Noch '+rest;   // gezählt werden Schritte: Farnblätter, Zutaten und Fetzen zählt nur das Spiel, dort sind es sieben (UNICORN-532)
     if(vorbei) return '<b>Gefeiert!</b>'+(F===NEUTRAL ? '' : ' '+t(F.da)+'.');
     if(geradeEben) return '<b>'+t(fertig===1 && F.erstes || F.neu)+'</b> '+(rest ? noch+', dann '+t(F.dann)+'.' : t(F.da)+'.');
     if(!fertig) return '<b>'+t(F.wegFett)+'</b> '+t(F.wegSatz);
-    if(rest) return '<b>'+esc(Party.zeichenStand(F, fertig, alleN))+'</b> '+noch+', dann '+t(F.dann)+'.';
+    if(rest) return '<b>'+schritteFertig(fertig, alleN)+'</b> '+noch+', dann '+t(F.dann)+'.';
     return '<b>'+t(F.alle)+'</b> Am Partytag öffnet ihr nur noch „Startklar“.';
   }
   // Regenbogen: außen der erste Schritt, innen der Partytag. Erledigte Bögen leuchten, der neueste zeichnet sich ein.
@@ -690,9 +691,9 @@
     }
     // Der Satz zum Fortschritt kommt aus dem Thema (UNICORN-280): tour.fortschritt. Einhorn bleibt beim Regenbogen, ohne Angabe ein neutraler Satz.
     var FS=tour.id==='einhorn' ? null : (tour.fortschritt || NEUTRAL);
-    var satz = FS ? fortschrittSatz(FS, vorbei, gefeiert>=0, fertig, rest, l.length) : vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+(rest===1?' Bogen':' Bögen')+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')
+    var satz = FS ? fortschrittSatz(FS, vorbei, gefeiert>=0, fertig, rest, l.length) : vorbei ? '<b>Gefeiert!</b> '+wessen+' Regenbogen ist wieder da.' : gefeiert>=0 ? '<b>'+FARBNAMEN[gefeiert%FARBNAMEN.length]+' leuchtet!</b> '+(rest ? 'Noch '+rest+', dann ist '+wessen+' Regenbogen wieder da.' : wessen+' Regenbogen ist wieder da.')
       : !fertig ? '<b>'+wessen+' Regenbogen ist weg!</b> Mit jedem Schritt holt ihr einen Bogen zurück.'
-      : rest ? '<b>'+fertig+' von '+l.length+' Bögen leuchten.</b> Noch '+rest+', dann ist '+wessen+' Regenbogen wieder da.'
+      : rest ? '<b>'+schritteFertig(fertig, l.length)+'</b> Noch '+rest+', dann ist '+wessen+' Regenbogen wieder da.'
       : '<b>Alle Bögen leuchten!</b> Am Partytag öffnet ihr nur noch „Startklar“.';
     h+='<section class="held" aria-label="'+fertig+' von '+l.length+' Schritten erledigt">'+
       (cd?'<span class="countdown">'+cd+'</span>':'')+'<h1>'+esc(partyTitel(p))+'</h1><div class="leise held-zeile"><span>'+esc(Party.datumText(Party.datum(p)))+' · '+esc(p.start)+' · '+p.kinder+' Kinder</span><a class="textknopf" href="#" id="aendern">Ändern</a></div>'+
@@ -712,6 +713,8 @@
         '<span class="pfeil" aria-hidden="true"></span></button></li>';
     }).join('')+'</ol>'+(vorbei?'':FILM)+   // unter den Schritten: Die sechs passen weiter auf einen Bildschirm (tests/gesamtablauf.test.cjs)
       '<p class="leise klein" style="margin:10px 2px 0">Die Reihenfolge ist nur ein Vorschlag. Jeder Schritt geht jederzeit.</p>'+
+      // Oben in jedem Schritt steht „Schritt 4 von 9“, hier stehen nur die offenen: Der Satz sagt, woher die übrigen kommen (UNICORN-532)
+      (vorbei ? '' : '<p class="leise klein" id="schritte-alle" style="margin:6px 2px 0">Wo ihr spielt und wer feiert, habt ihr schon geklärt. Nach der Feier kommt noch das Danke an die Gäste. Zusammen sind es '+(l.length+Party.VOR+Party.NACH)+' Schritte.</p>')+
       '<button type="button" class="textknopf klein" id="kalender">Alle Termine in den Kalender</button>'+(vorbei?'</details>':'');
     var kk=window.Konto?Konto.karte(thema):'';
     if(kk && !sichernGemeldet && /data-konto="anmelden"/.test(kk)){ sichernGemeldet=true; mk('sichern_angeboten'); }   // Marketer: einmal je Seitenaufruf (UNICORN-350)
@@ -731,19 +734,22 @@
     if(!Party.materialWege) return '';
     if(!inParty && !wirdGeaendert && !p.material && Party.materialAn(tour)){ p.material=Party.materialVorwahl(tour); if(p.material==='gemischt') p.materialJe=Party.materialJeVoll(p, tour); }   // neue Party: „Mit Tablet“ ist vorgewählt, mit „Gemischt“ (UNICORN-506)
     var w=Party.materialWege(p, tour); if(!w.length) return '';
-    var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [];
+    var m=Party.material(p, tour), st=inParty && m==='gemischt' ? Party.materialStationen(p, tour) : [], ohnePapier=!inParty && womit(p);   // beim Anlegen fragt „Wer erzählt?“ nach Papier oder Tablet, hier nicht noch einmal (UNICORN-532)
+    // „Gemischt“ beginnt überall mit „Kaufen“. Solange das so ist, sagt es der Satz, sonst wirkt „0 bis 53 €“ wie halb gekauft (UNICORN-532)
+    var alles=m==='gemischt' ? w.filter(function(x){ return x.id==='gemischt' && x.spanne; })[0] : null;
+    var stand=alles ? '<p class="leise klein mweg-satz" data-gemischt-stand>Gerade steht jede Station auf „Kaufen“, zusammen rund '+alles.spanne[1]+' €. '+(inParty ? 'Tippt unten an, was ihr selbst macht oder digital spielt.' : 'Was ihr selbst macht oder digital spielt, wählt ihr danach unter „So spielt ihr“.')+'</p>' : '';
     return (inParty ? '<h2 id="material-weg" class="mweg-titel">Material-Weg</h2>' : '')+'<p class="leise klein mweg-satz">Preise für '+p.kinder+' Kinder, ohne Versand.'+(m?'':' Noch nicht gewählt: Die Tour läuft wie bisher.')+'</p>'+
-      '<div class="wege mweg" role="group" aria-label="Material-Weg">'+Party.wegGruppen(w).map(function(g){ return (g.titel ? '<p class="mweg-gruppe">'+esc(g.titel)+'</p>' : '')+g.wege.map(function(x){   // „Mit Tablet“, „Ohne Tablet“ (HPM-2 F3)
+      '<div class="wege mweg" role="group" aria-label="Material-Weg">'+(ohnePapier ? [{titel:'', wege:w.filter(function(x){ return x.id!=='papier'; })}] : Party.wegGruppen(w)).map(function(g){ return (g.titel ? '<p class="mweg-gruppe">'+esc(g.titel)+'</p>' : '')+g.wege.map(function(x){   // „Mit Tablet“, „Ohne Tablet“ (HPM-2 F3)
         return '<button type="button" class="weg-k'+(x.an?' an':'')+'" data-material="'+x.id+'" aria-pressed="'+x.an+'"><b>'+esc(x.name)+'</b><span class="betrag">'+esc(x.preis)+'</span><small>'+esc(x.kurz)+'</small>'+(x.zeit?'<small class="zeit">'+esc(x.zeit)+'</small>':'')+'</button>';
       }).join(''); }).join('')+'</div>'+
-      (st.length ? '<ul class="mweg-st" aria-label="Je Station">'+st.map(function(s){
+      stand+(st.length ? (st.some(function(s){ return (s.wahlen||[]).some(function(o){ return o.wert==='schon dabei'; }); }) ? '<p class="leise klein mweg-satz">„schon dabei“: Das Ding ist bei einer anderen Station mitgezählt.</p>' : '')+'<ul class="mweg-st" aria-label="Je Station">'+st.map(function(s){
         // „Kaufen“, „Selbst machen“, „Digital“ mit Preis oder Minuten an jeder Möglichkeit (UNICORN-359, HPM-2 F3)
         var wl=s.wahlen || [{id:'kauf', name:'Kaufen', wert:s.preis}, {id:'digital', name:'Digital', wert:'0 €'}];
         var um=s.waehlbar ? '<span class="mweg-um'+(wl.length>2?' drei':'')+'" role="group" aria-label="Station '+s.s+'">'+wl.map(function(o){
           return '<button type="button" data-mstation="'+s.i+'" data-wahl="'+o.id+'" aria-pressed="'+(s.wahl===o.id)+'">'+esc(o.name)+(o.wert?'<small>'+esc(o.wert)+'</small>':'')+'</button>'; }).join('')+'</span>' : '';
         return '<li'+(wl.length>2 && s.waehlbar?' class="drei"':'')+'><span class="t"><b>Station '+s.s+(s.name?' · '+esc(s.name):'')+'</b><small>'+(s.waehlbar ? esc(s.dinge.join(', ')) : 'Nur mit dem Tablet. Hier gibt es nichts zu kaufen.')+'</small></span>'+um+'</li>';
       }).join('')+'</ul>' : '')+
-      (inParty ? '<div id="material-wechsel">'+materialWechsel+'</div>' : m==='gemischt' ? '<p class="leise klein mweg-satz">Je Station wählt ihr später unter „So spielt ihr“.</p>' : '');
+      (inParty ? '<div id="material-wechsel">'+materialWechsel+'</div>' : m==='gemischt' && !alles ? '<p class="leise klein mweg-satz">Je Station wählt ihr später unter „So spielt ihr“.</p>' : '');
   }
   // Stufe (UNICORN-420): nur bei Abenteuern mit Block „knifflig“. Vorschlag aus „Wird“, ein Tipp ändert und speichert sie.
   function stufeZeile(p){
@@ -949,8 +955,8 @@
       kachel({href:'papier.html?thema='+thema+(draussen ? '&teil=karte' : ''), haupt:true, symbol:'karten', titel:draussen ? 'Karte zum Ablaufen' : 'Blätter ansehen', text:draussen ? 'Schatzkarte und Wegkarten zu eurer Route. Damit geht ihr den Weg einmal ab.' : 'Das Blatt für Erwachsene sagt, was in welchem Raum liegt.'});
     if(a.id==='route') return draussen ? routeKarte(p, pl)+
       // Eine Generalprobe statt zwei Läufen (UNICORN-76): hier ist sie, nicht mehr am Vortag
-      ((pl && pl.stationen && pl.stationen.length) ? kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!Party.probeStand(p, pl).gelaufen, symbol:'start', titel:'Generalprobe starten', text:'Lauft die Tour einmal ab wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.'})+
-        '<p class="leise klein probe-tablet">Nehmt das Gerät, das bei der Party '+esc(Party.geraet(tour, 'der'))+' ist. Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem Tablet, öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“.</p>' : '')+
+      ((pl && pl.stationen && pl.stationen.length) ? kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!Party.probeStand(p, pl).gelaufen, symbol:'start', titel:'Generalprobe starten', text:'Am Ende seht ihr, wo es gut lief und wo noch nicht.'})+
+        '<p class="leise klein probe-tablet">Jedes Gerät misst GPS etwas anders. Spielt ihr auf einem anderen Gerät, öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“.</p>' : '')+
       kachel({id:'einf-gps', symbol:'auge', titel:'So öffnen sich die Stationen', text:'Am Ziel von selbst. Die kurze Einführung zeigt, was ihr tut, wenn eine Station zu früh oder gar nicht öffnet.'}) :
       kachel({href:'spiel.html?thema='+thema+'#einrichten', haupt:true, symbol:'liste', titel:'Liste öffnen', text:'Zeigt, welche Station in welchen Raum kommt und was dort hingehört.'});
     if(a.id==='karten'){
@@ -1292,9 +1298,18 @@
   });
   // ---------- Klickwege (UNICORN-25): Entwurf überlebt Zurück und Neuladen, „Party ändern“ ist ein Schritt im Verlauf ----------
   var aendernImVerlauf=false, nachRueck=false, EKEY='sj.entwurf.'+thema;
-  function merkeEntwurf(){ try{ if(entwurf && !party) sessionStorage.setItem(EKEY, JSON.stringify({e:entwurf})); }catch(e){} }
+  function merkeEntwurf(){ try{ if(entwurf && !party) sessionStorage.setItem(EKEY, JSON.stringify({e:entwurf, v:(Party.plan(thema)||{}).variante||''})); }catch(e){} }
   function vergissEntwurf(){ try{ sessionStorage.removeItem(EKEY); }catch(e){} }
-  function entwurfLesen(){ try{ var g=JSON.parse(sessionStorage.getItem(EKEY)); return g && g.e && g.e.kind ? g.e : null; }catch(e){ return null; } }
+  // v: die Spielart des Planers, als der Entwurf gemerkt wurde. Hat der Planer seitdem drinnen und draußen getauscht, gilt seine Wahl, alles andere
+  // bleibt (UNICORN-529: Name eingetippt, zurück, „Lieber drinnen“, und die Party stand weiter auf „Draußen“).
+  function entwurfLesen(){
+    try{
+      var g=JSON.parse(sessionStorage.getItem(EKEY)); if(!g || !g.e || !g.e.kind) return null;
+      var v=(Party.plan(thema)||{}).variante||'';
+      if(g.v!=null && v && v!==g.v){ g.e.ort=Spielart.ort(v); g.e.ausdrucke=!Spielart.hinweise(v); }
+      return g.e;
+    }catch(e){ return null; }
+  }
   // „Party ändern“. Mit neuesDatum ist das Feld leer: Der alte Tag geht nicht noch einmal, und der Kalender öffnet sich im heutigen Monat (UNICORN-508).
   function aendern(neuesDatum){
     entwurf=JSON.parse(JSON.stringify(party)); datumNeu=!!neuesDatum; if(datumNeu) entwurf.datum='';

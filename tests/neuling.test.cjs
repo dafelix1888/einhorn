@@ -1,0 +1,153 @@
+// Funde aus dem Neuling-Durchgang (Felix, 29. Dezember 2026, UNICORN-529 bis UNICORN-534): Angaben, die nicht stimmten, Entwürfe,
+// die man nicht wiederfand, Längen, die nur den Hinweg meinten, Aufgaben auf Papier mit Lücken. Jeder Fall war vorher rot.
+const { chromium }=require('playwright'), fs=require('fs'), path=require('path');
+const W=process.env.BASIS||'http://localhost:8765', B=W+'/app/', R=path.join(__dirname,'..');
+let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
+const lies=n=>JSON.parse(fs.readFileSync(path.join(R,'app/themen',n),'utf8')), THEMEN=['einhorn','piraten','dino','ritter'];
+
+// ---------- Ohne Browser: Straßennamen im Satz (UNICORN-531) ----------
+const K=require('../app/planer-kern.js');
+[['Bei der Alten Kate','Bei der Alten Kate'],['Hinter den Höfen','Hinter den Höfen'],['Alter Markt','am Alten Markt'],['Lange Reihe','an der Langen Reihe'],['Neues Tor','am Neuen Tor'],['Alter Park','im Alten Park'],
+ ['Hamburger Straße','an der Hamburger Straße'],['Altenaer Straße','an der Altenaer Straße'],['Neustraße','an der Neustraße'],['Kirchweg','am Kirchweg'],['Am Markt','Am Markt']]
+  .forEach(([n,an])=>ok(K.praeposition(n).an===an, '„'+n+'“ → „'+K.praeposition(n).an+'“'));
+
+// ---------- Ohne Browser: Blätter (UNICORN-534) ----------
+{ const P=lies('piraten/papier.json'), D=lies('dino/papier.json'), t=x=>JSON.stringify(x);
+  ok(P.stationen[2].bereit[1][1].a.includes('nicht zu sehen') && P.stationen[2].bereit[1][1].c.includes('nicht zu sehen'), 'Piraten, Station 3: Das Schild mit der Krone ist vom Rätsel aus nicht zu sehen, draußen und drinnen');
+  ok([P,D].every(x=>/Ecke Richtung Station 5/.test(t(x.stationen[3]))), 'Piraten und Dino, Station 4: „nächste Ecke“ heißt Richtung Station 5');
+  ok(D.stationen[6].bereit.some(z=>z[0]==='Urkunden'), 'Dino, Station 7: Die Urkunden stehen unter „Das liegt bereit“');
+  ok(!/Schlüsselbund/.test(t(P)), 'Piraten: Zum Klappern reicht, was da ist');
+  ok(THEMEN.every(x=>{ const e=lies(x+'/papier.json').erwachsene; return /Stift/.test(t(e.braucht)) && /ohne Einladen/.test(e.vorherTitel); }), 'Blatt für Erwachsene: Schere und Stift, die Minuten zählen das Einladen nicht mit'); }
+// ---------- Ohne Browser: gleicher Knopf, gleicher Weg (UNICORN-533) ----------
+{ const alle=[].concat(...fs.readdirSync(path.join(R,'ideen')).filter(n=>/\.html$/.test(n)).map(n=>'ideen/'+n), THEMEN.map(t=>t+'/index.html'));
+  const falsch=alle.filter(n=>[...fs.readFileSync(path.join(R,n),'utf8').matchAll(/<a\b[^>]*href="([^"]*planer\.html[^"]*)"[^>]*>(?:<[^>]+>)*Route für eure Straße planen/g)].some(m=>!/ziel=karten/.test(m[1])));
+  ok(alle.length>14 && !falsch.length, '„Route für eure Straße planen“ führt auf allen '+alle.length+' Seiten in den Schnellstart'+(falsch.length?': '+falsch.join(', '):''));
+  const ohne=['index.html','start/index.html','app/index.html'].concat(THEMEN.map(t=>t+'/index.html')).filter(n=>/nur einen Drucker und eine Schere/.test(fs.readFileSync(path.join(R,n),'utf8')));
+  ok(!ohne.length, 'Überall „einen Drucker, eine Schere und einen Stift“'+(ohne.length?': '+ohne.join(', '):'')); }
+
+// ---------- Browser ----------
+const L0=53.55, G0=9.95;
+const st=i=>({lat:+(L0+i*0.0007).toFixed(6), lng:G0, name:['Haustür','Ecke am Kirchweg','Übergang am Kirchweg','Zaun an der Hagener Allee','Kreuzung an der Hagener Allee','Wegpunkt am Alten Markt','Bank am Alten Markt'][i], nachMeter:i*70, gefunden:true});
+const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:8, adresse:'Musterweg 1, Musterstadt', start:{lat:L0,lng:G0}, richtung:'egal', distanz:500, rundkurs:false, strecke:412, heimweg:412, stand:'2026-12-29T10:00:00Z', stationen:[0,1,2,3,4,5,6].map(st), route:[0,1,2,3,4,5,6].map(i=>[st(i).lat,G0])}, x);
+const innen=t=>({format:1, thema:t, variante:'c', kinder:6, stationen:[], strecke:0, weg:'schnell', stand:'2026-12-29T10:00:00Z'});
+const tag=n=>{ const d=new Date(Date.now()+n*864e5); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
+const party=(t,x)=>Object.assign({format:1, thema:t, kind:{name:'Mia',alter:6}, datum:tag(20), start:'15:00', kinder:6, helfer:2, vorausgeher:true, ort:'draussen', planB:true, ausdrucke:true, material:'gemischt', erledigt:{}, einkauf:{}}, x);
+function nachbarschaft(){
+  const N=9, el=[], lat=i=>L0+(i-4)*0.00076, lng=j=>G0+(j-4)*0.00128, nid=(i,j)=>1000+i*N+j; let id=1;
+  for(let i=0;i<N;i++){ const a=[], g=[], a2=[], g2=[]; for(let j=0;j<N;j++){ a.push(nid(i,j)); g.push({lat:lat(i),lon:lng(j)}); a2.push(nid(j,i)); g2.push({lat:lat(j),lon:lng(i)}); }
+    el.push({type:'way', id:id++, nodes:a, geometry:g, tags:{highway:'residential', name:'Weg '+String.fromCharCode(65+i)}}, {type:'way', id:id++, nodes:a2, geometry:g2, tags:{highway:i%3?'residential':'footway', name:'Gasse '+(i+1)}}); }
+  for(let i=0;i<N;i+=2) for(let j=0;j<N;j+=3) el.push({type:'node', id:5000+i*N+j, lat:lat(i), lon:lng(j), tags:{highway:'crossing', crossing:'zebra'}});
+  [[1,1],[2,6],[5,2],[6,7],[7,4],[3,3]].forEach(([i,j],k)=>el.push({type:'node', id:6000+k, lat:lat(i)+0.00008, lon:lng(j)+0.0002, tags:{amenity:'bench'}}));
+  el.push({type:'node', id:7001, lat:lat(5)+0.0002, lon:lng(5)+0.0004, tags:{leisure:'playground', name:'Spielplatz Mitte'}}, {type:'way', id:8001, center:{lat:lat(6), lon:lng(3)}, tags:{leisure:'park', name:'Stadtpark'}});
+  return {version:0.6, elements:el};
+}
+(async()=>{
+  const b=await chromium.launch(), err=[];
+  const auf=async(daten, o)=>{ o=o||{};
+    const c=await b.newContext({viewport:{width:o.breit||390, height:o.hoch||844}, hasTouch:true, reducedMotion:'reduce', timezoneId:'Europe/Berlin'}); c.setDefaultTimeout(20000);
+    const j=(r,x)=>r.fulfill({contentType:'application/json', headers:{'Access-Control-Allow-Origin':'*'}, body:JSON.stringify(x)}), fragen=[];
+    await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r=>{ const u=new URL(r.request().url());
+      if(/\/adresse$/.test(u.pathname)){ fragen.push(u.searchParams.get('q')); return j(r, (o.adressen||{})[u.searchParams.get('q')]||[]); }
+      if(/overpass|interpreter/.test(u.pathname)) return j(r, nachbarschaft()); if(/hoehe$/.test(u.pathname)) return j(r, {elevation:u.searchParams.get('latitude').split(',').map(()=>10)}); return r.abort(); });
+    await c.addInitScript(d=>{ window.KONTO_TEST={url:'',key:''}; if(!/^http/.test(location.protocol)) return; if(!localStorage.getItem('__da')){ localStorage.setItem('__da','1'); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); } }, daten||{});
+    const p=await c.newPage(); p.fragen=fragen; p.on('pageerror', e=>err.push(e.message)); return p; };
+  const plan0=(p,t)=>p.evaluate(t=>JSON.parse(localStorage.getItem('sj.plan.'+t)||'null'), t);
+  const zeile=(p,n)=>p.evaluate(n=>{ const s=[...document.querySelectorAll('.voreins summary')].filter(x=>x.innerText.trim().startsWith(n))[0]; return s ? s.innerText.replace(/\s+/g,' ') : ''; }, n);
+
+  const faelle=[
+    async()=>{   // UNICORN-529: „Lieber drinnen“ nach einem Besuch auf der Party-Seite
+      const p=await auf({'sj.plan.ritter':plan('ritter')});
+      await p.goto(B+'party.html?thema=ritter'); await p.fill('#name','Toni'); await p.click('[data-z="kinder"][data-d="1"]'); ok(/Draußen/.test(await zeile(p,'Spielart')), 'Party angelegt: zuerst „Draußen“ wie im Planer');
+      await p.goto(B+'planer.html?thema=ritter'); await p.click('#start-pille'); await p.click('#spielart-aendern'); await p.waitForURL(/party/); await p.waitForSelector('#name');
+      ok(/Spielart Drinnen/.test(await zeile(p,'Spielart')) && await p.inputValue('#name')==='Toni' && await p.locator('.zaehlzeile b[aria-live]').first().innerText()==='9', 'Danach im Planer „Lieber drinnen“: Die Party ist drinnen, Name und Kinderzahl sind noch da');
+      await p.reload(); await p.waitForSelector('#name'); ok(/Spielart Drinnen/.test(await zeile(p,'Spielart')), 'Neu geladen: bleibt drinnen');
+      await p.evaluate(()=>{ [...document.querySelectorAll('.voreins summary')].filter(x=>/^Spielart/.test(x.innerText.trim()))[0].click(); }); await p.click('[data-spielart="draussen"]'); await p.reload(); await p.waitForSelector('#name');
+      ok(/Spielart Draußen/.test(await zeile(p,'Spielart')), 'Auf der Party-Seite selbst gewechselt: Diese Wahl gilt, der Planer überschreibt sie nicht'); await p.context().close(); },
+    async()=>{   // UNICORN-529: Schnellstart drinnen ohne Gerät und Adresse; mit Tablet bleibt der alte Satz
+      const p=await auf(); for(const t of THEMEN){ await p.goto(B+'planer.html?thema='+t+'&ziel=karten&ort=drinnen'); await p.waitForSelector('.wahl-zeile'); await p.waitForSelector('#ziel-satz');
+        const x=await p.innerText('main, body'); ok(/Jeder Raum ist eine Station/.test(x) && !/Station öffnen|GPS|Adresse|im Spiegel|im Fernrohr|in der Lupe|im Zauberbuch/.test(x), t+' Schnellstart drinnen: kein Gerät, kein GPS, keine Adresse'); }
+      await p.goto(B+'planer.html?thema=piraten&ort=drinnen'); await p.waitForSelector('.wahl-zeile'); await p.waitForFunction(()=>/Fernrohr/.test(document.getElementById('drinnen').innerText)); ok(true, 'Ganze Party drinnen: „Station öffnen“ im Fernrohr steht weiter da');
+      // UNICORN-531: Länge
+      const kurz=async u=>{ await p.goto(B+u); await p.waitForSelector('#strecke-kurz:not(:empty)'); return [await p.innerText('#strecke-kurz'), await p.textContent('#distanz-hinweis')]; };
+      const e=await kurz('planer.html?thema=einhorn&ort=draussen'), d=await kurz('planer.html?thema=dino&ort=draussen');
+      ok(/500 m bis zum Ziel/.test(e[0]) && /800 m bis zum Ziel/.test(d[0]), 'Strecke: „500 m bis zum Ziel“ und „800 m bis zum Ziel“');
+      ok(/gut 500 m/.test(e[1]) && /Ab 4 Jahren gehen gut 800 m\. Mit Kleineren lieber 500 m\./.test(d[1]), 'Der Rat passt zur Voreinstellung: „'+d[1]+'“');
+      await p.evaluate(()=>{ document.getElementById('sek-strecke').open=true; document.querySelector('#form [data-f="true"]').click(); }); ok(/1,6 km ganze Runde/.test(await p.innerText('#strecke-kurz')) && /1,6 km/.test(await p.innerText('#distanz-hinweis')), 'Rundkurs: „1,6 km ganze Runde“'); await p.context().close(); },
+    async()=>{   // UNICORN-529: Adresse
+      const treffer=[{lat:String(L0), lon:String(G0), display_name:'Marktplatz, Musterstadt, Deutschland'}];
+      const p=await auf({}, {adressen:{'Marktplatz, Musterstadt':treffer, 'Rathausplatz 1, Musterstadt':[{lat:String(L0), lon:String(G0), display_name:'Rathausplatz, Musterstadt, Deutschland'}], 'Hof 3, Musterstadt':[{lat:String(L0), lon:String(G0), display_name:'3, Hof, Musterstadt, Deutschland'}]}});
+      const los=async a=>{ await p.goto(B+'planer.html?thema=einhorn&ziel=karten'); await p.evaluate(()=>localStorage.removeItem('sj.plan.einhorn')); await p.reload(); await p.waitForSelector('.wahl-zeile'); await p.fill('#adresse', a); await p.keyboard.press('Escape'); await p.click('#planen'); };
+      await los('Unbekannt 7, Musterstadt'); await p.waitForFunction(()=>/finden wir nicht/.test(document.getElementById('status').textContent)); let s=await p.innerText('#status');
+      ok(!/den Ort dazu/.test(s) && p.fragen.includes('Unbekannt, Musterstadt'), 'Unbekannt mit Ort: kein Rat „Ort dazuschreiben“, vorher noch ohne Hausnummer gesucht');
+      await los('Unbekannt 7'); await p.waitForFunction(()=>/finden wir nicht/.test(document.getElementById('status').textContent)); s=await p.innerText('#status'); ok(/den Ort dazu/.test(s), 'Unbekannt ohne Ort: „Schreibt den Ort dazu“');
+      for(const [a,erwartet,wie] of [['Marktplatz 1, Musterstadt',true,'nur ohne Hausnummer gefunden'],['Rathausplatz 1, Musterstadt',true,'Suche kennt nur die Straße'],['Hof 3, Musterstadt',false,'Hausnummer gefunden']]){
+        await los(a); await p.waitForSelector('.pin', {state:'attached'}); await p.waitForTimeout(80); const x=await p.innerText('body'); ok(/Eure Hausnummer kennt die Karte nicht/.test(x)===erwartet, a+' ('+wie+'): Hinweis zur Hausnummer '+(erwartet?'steht da':'fehlt')); }
+      // UNICORN-530 und 531: Kennzahlen, neue Route, vorige Route
+      ok(/bis zum Ziel · etwa \d+ Min\./.test(await p.innerText('#k-kurz')) && /Heimweg .+ · etwa \d+ Min\./.test(await p.innerText('#k-heimweg')), 'Kopf der Karte: '+await p.innerText('#k-kurz')+' / '+await p.innerText('#k-heimweg'));
+      const eins=await plan0(p,'einhorn'); ok(await p.isHidden('#rueck-zeile'), 'Erste Route: noch nichts zurückzuholen');
+      await p.evaluate(()=>{ const x=JSON.parse(localStorage.getItem('sj.plan.einhorn')); x.gedruckt=1; x.kinder=11; localStorage.setItem('sj.plan.einhorn', JSON.stringify(x)); }); await p.reload(); await p.waitForSelector('.pin', {state:'attached'});
+      const vorher=await plan0(p,'einhorn'); await p.waitForTimeout(500); await p.click('#anders'); await p.waitForFunction(()=>!document.getElementById('rueck-zeile').hidden);
+      const zwei=await plan0(p,'einhorn'); ok(JSON.stringify(zwei.route)!==JSON.stringify(vorher.route) && !zwei.gedruckt && /Vorige Route zurückholen/.test(await p.innerText('#rueck-zeile')), '„Andere Route“: neue Route da, „Vorige Route zurückholen“ steht im Blatt');
+      await p.click('#rueckgaengig'); const drei=await plan0(p,'einhorn');
+      ok(JSON.stringify(drei.route)===JSON.stringify(eins.route) && drei.gedruckt===1 && await p.isHidden('#rueck-zeile') && await p.isVisible('#zieh-tipp'), 'Zurückgeholt: dieselbe Route, schon gedruckt bleibt gedruckt');
+      ok((await p.locator('#sheet').innerText()).match(/verschieben/g).length===1 && !/Lila: Hinweg/.test(await p.textContent('#sheet')), 'Genau ein Satz zum Verschieben, keine Farbe „Lila“, die es nur beim Einhorn gibt'); await p.context().close(); },
+    async()=>{   // UNICORN-529: Seite des Abenteuers nennt dieselbe grobe Spanne wie die Landingpage
+      const p=await auf(); for(const t of THEMEN){ await p.goto(B+'#/abenteuer/'+t); await p.waitForSelector('#material .weg-preis'); const m=await p.innerText('#material');
+        const l=fs.readFileSync(path.join(R,t,'index.html'),'utf8').match(/bis rund (\d+) €/)[1]; const z=[...m.matchAll(/bis rund (\d+) €/g)].map(x=>x[1]);
+        ok(z.length===2 && z.every(x=>x===l) && !/\bab \d+ €/.test(m) && /8 Kinder/.test(m), t+': „bis rund '+l+' €“ für 8 Kinder wie auf der Landingpage'); await p.goto('about:blank'); }
+      const k=lies('index.json').themen.find(x=>x.id==='ritter').kurz; ok(/sechs Zutaten/.test(k) && /siebte/.test(k) && !/[Ll]achen/.test(k) && /sechs Zutaten/.test(fs.readFileSync(path.join(R,'ritter/index.html'),'utf8')), 'Ritter: sechs Zutaten, die siebte bleibt ein Geheimnis'); await p.context().close(); },
+    async()=>{   // UNICORN-529: nur durchgeblättert ist nicht gespielt
+      const p=await auf({'sj.plan.dino':plan('dino',{weg:'schnell',gedruckt:1})}); await p.clock.install({time:new Date()});
+      const durch=async()=>{ await p.goto('about:blank'); await p.goto(B+'vorlesen.html?thema=dino&schnell=1&ort=draussen'); await p.waitForSelector('#vl-weiter:visible'); await p.click('#vl-weiter'); await p.click('.vl-nav [data-n="8"]'); };
+      await durch(); await p.click('#vl-weiter'); ok(await p.isVisible('#vl-frage') && !(await plan0(p,'dino')).geschafft && await p.isHidden('#vl-leiste'), 'In Sekunden durchgetippt: „Habt ihr schon gespielt?“, noch nichts geschlossen');
+      await p.reload(); await p.waitForSelector('#vl-frage'); ok(await p.isHidden('#vl-leiste'), 'Neu geladen: Die Frage steht noch da'); await durch(); await p.click('#vl-weiter'); await p.click('#vl-nein'); await p.waitForURL(/#\/meine/); await p.waitForSelector('.ma');
+      ok(!(await plan0(p,'dino')).geschafft && await p.locator('.ma [aria-label="Angefangen"] [data-welt="dino"]').count()>0, '„Nein, nur angesehen“: Die Tour steht weiter unter „Angefangen“');
+      await durch(); await p.click('#vl-weiter'); await p.click('#vl-ja'); ok(!!(await plan0(p,'dino')).geschafft && /Geschafft!/.test(await p.innerText('h1')) && await p.isVisible('#vl-zu'), '„Ja, wir haben gespielt“: geschafft');
+      await p.click('#vl-vor'); ok(!(await plan0(p,'dino')).geschafft, '„Noch einmal“ öffnet sie wieder');
+      await durch(); await p.clock.fastForward(21*6e4); await p.click('#vl-weiter'); ok(!(await p.locator('#vl-frage').count()) && !!(await plan0(p,'dino')).geschafft, 'Nach 21 Minuten: ohne Frage geschafft'); await p.context().close();
+      const q=await auf({'sj.party.dino':party('dino',{material:'papier'}), 'sj.plan.dino':plan('dino')}); await q.goto(B+'vorlesen.html?thema=dino'); await q.waitForSelector('#vl-weiter:visible'); await q.click('#vl-weiter'); await q.click('.vl-nav [data-n="8"]'); await q.click('#vl-weiter');
+      ok(!(await q.locator('#vl-frage').count()) && !(await q.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.dino')).tourEnde)), 'Party in 20 Tagen durchgeblättert: keine Frage, nichts geschlossen, wie bisher'); await q.context().close(); },
+    async()=>{   // UNICORN-530: Entwurf für drinnen, ein Wort, ein Knopf je Ziel
+      const p=await auf({'sj.plan.piraten':innen('piraten'), 'sj.plan.dino':plan('dino',{mitKarte:1}), 'sj.plan.einhorn':plan('einhorn',{weg:'schnell'})});
+      await p.goto(B+'#/meine'); await p.waitForSelector('.ma section'); const t=await p.innerText('.ma');
+      ok(/Angefangen/.test(t) && !/Läuft|Entwürfe/.test(t) && await p.locator('.ma>section').count()===1, 'Meine Abenteuer: ein Abschnitt „Angefangen“ für alle drei');
+      ok(/Schnellstart, drinnen/.test(t) && !/Käpt’n Kringels Schatz\s*Route geplant/.test(t) && /412 m bis zum Ziel/.test(t), 'Drinnen heißt „drinnen“, draußen steht „412 m bis zum Ziel“');
+      const doppelt=await p.evaluate(()=>[...document.querySelectorAll('.ma .wm, .ma .klein-karte')].map(k=>{ const h=[...k.querySelectorAll('a.knopf, a.ma-chip, a.kk-knopf, .kk-reihe a')].map(a=>a.getAttribute('href')); return h.length-new Set(h).size; })); ok(doppelt.length===3 && doppelt.every(n=>n===0), 'Keine Karte hat zwei Knöpfe mit demselben Ziel');
+      ok(await p.locator('.ma [data-entwurf-weg="piraten"]').count()===1, 'Der Entwurf für drinnen hat einen Papierkorb'); await p.click('.ma [data-entwurf-weg="piraten"]'); ok(!(await plan0(p,'piraten')) && !(await p.locator('.ma [data-welt="piraten"]').count()), 'Ein Tipp löscht ihn');
+      await p.click('[data-entwurf-zurueck]'); ok((await plan0(p,'piraten')).variante==='c' && await p.locator('.ma [data-entwurf-weg="piraten"]').count()===1, '„Rückgängig“ holt ihn zurück');
+      await p.goto(B); await p.waitForSelector('.handy .auch'); const a=await p.evaluate(()=>[...document.querySelectorAll('.handy .auch')].map(s=>[s.getAttribute('aria-label'), [...s.querySelectorAll('[data-welt]')].map(x=>x.dataset.welt).sort().join()]));
+      ok(a.length===1 && a[0][0]==='Weitermachen' && /dino,.*einhorn,.*piraten|dino,einhorn,piraten/.test([...new Set(a[0][1].split(','))].join()), 'Start: alle drei unter „Weitermachen“ ('+JSON.stringify(a)+')');
+      await p.goto(W+'/'); await p.click('#kopf-konto'); await p.waitForSelector('#konto-menue [data-weiter]'); const m=await p.innerText('#konto-menue'); ok(/Käpt’n Kringels Schatz\s*Drinnen · als Nächstes: Ausdrucken/.test(m), 'Startseite, Menü oben rechts: auch der Entwurf für drinnen');
+      // Seite eines Abenteuers
+      await p.goto('about:blank'); await p.goto(B+'#/abenteuer/dino'); await p.waitForSelector('.aktion'); const s=await p.innerText('body'); ok(!/Funkels Regenbogen/.test(s), 'Dino-Seite: nichts vom Einhorn unter „Eure nächste Tour“');
+      const w=await p.evaluate(()=>[...document.querySelectorAll('#haupt a')].filter(x=>x.offsetParent && /^Weiter/.test(x.innerText.trim())).map(x=>x.innerText.trim())); ok(w.length===1, 'Dino-Seite mit Party-Entwurf: genau ein „Weiter“ ('+w.join(' | ')+')');
+      await p.goto('about:blank'); await p.goto(B+'#/abenteuer/einhorn'); await p.waitForSelector('.aktion'); ok(!/Danach ausdrucken und losgehen/.test(await p.innerText('.wege-zwei')) && /Danach geht es los/.test(await p.innerText('.wege-zwei')), 'Unter „Weiter: Ausdrucken“ steht, was danach kommt');
+      // Landingpages: der Nebenknopf bleibt auf demselben Weg
+      for(const [t,ziel,name] of [['dino','/app/planer.html?thema=dino','Route ändern'],['einhorn','/app/planer.html?thema=einhorn&ziel=karten','Route ändern'],['piraten','/app/planer.html?thema=piraten&ziel=karten','Planung ändern']]){ await p.goto(W+'/'+t+'/'); await p.waitForSelector('.held .vorn', {state:'attached'}); const v=p.locator('.held .vorn'), h=(await p.textContent('[data-hauptknopf]')).trim();
+        ok(await v.getAttribute('href')===ziel && (await v.textContent()).trim()===name && /^Weiter: \S/.test(h), 'Landingpage '+t+': „'+h+'“ und „'+name+'“ → '+ziel); } await p.context().close(); },
+    async()=>{   // UNICORN-532: Party
+      const p=await auf({'sj.plan.dino':plan('dino',{mitKarte:1,kartenDa:1})}); await p.goto(B+'party.html?thema=dino'); await p.waitForSelector('#name');
+      await p.evaluate(()=>{ [...document.querySelectorAll('.voreins summary')].filter(x=>/^(Material|Aufwand)/.test(x.innerText.trim())).forEach(x=>x.click()); });
+      ok(await p.locator('.womit [data-womit="papier"]').count()===1 && !(await p.locator('.voreins [data-material="papier"]').count()) && await p.locator('.voreins [data-material]').count()===4, 'Anlegen: „Auf Papier“ nur unter „Wer erzählt?“, unter „Material“ vier Wege mit Tablet');
+      ok(/jede Station auf „Kaufen“, zusammen rund \d+ €/.test(await p.innerText('[data-gemischt-stand]')) && /startet 20 Min\. vor euch und baut unterwegs auf/.test(await p.innerText('.aufwand')), '„Gemischt“ sagt, dass alles auf „Kaufen“ steht; der Aufbau passt zum Vorsprung');
+      await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum',tag(20)); await p.click('#weiter'); await p.waitForSelector('.sprech');
+      ok(/^1 von 6 Schritten geschafft\. Noch 5, dann ist das Nest fertig\.$/.test((await p.innerText('.sprech')).trim()) && /Zusammen sind es 9 Schritte/.test(await p.innerText('#schritte-alle')) && /Danke an die Gäste/.test(await p.innerText('#schritte-alle')), 'Überblick zählt Schritte, nicht Farnblätter, und erklärt die neun');
+      await p.goto(B+'party.html?thema=dino#so-spielt-ihr'); await p.waitForSelector('.mweg-st'); ok(await p.locator('[data-material="papier"]').count()===1 && /„schon dabei“: /.test(await p.innerText('body')) && await p.locator('[data-gemischt-stand]').count()===1, 'So spielt ihr: ganze Liste, „schon dabei“ erklärt');
+      await p.locator('.mweg-um [data-wahl="digital"]').first().click(); ok(!(await p.locator('[data-gemischt-stand]').count()), 'Eine Station digital: Der Satz „jede Station auf Kaufen“ ist weg');
+      await p.goto(B+'party.html?thema=dino#s-route'); await p.waitForSelector('.probe-tablet'); const g=await p.innerText('#seite'); ok(g.match(/wie am Partytag/g).length===1 && g.match(/Abstand zur Station/g).length===1, 'Generalprobe: jeder Satz einmal');
+      const u=await p.evaluate(()=>fetch('themen/dino/tour.json').then(r=>r.json()).then(t=>{ const a=Party.aufgaben(Party.lesen('dino'), t, Party.plan('dino')).filter(x=>x.id==='partytag')[0]; return [a.text, a.teile.filter(x=>x.id==='urkunden')[0].text]; }));
+      ok(/an der letzten Station/.test(u[1]) && !/Zu Hause: Schatz/.test(u[1]) && /baut unterwegs auf/.test(u[0]), 'Partytag: Schatz an der letzten Station, Urkunden zu Hause, Vorausgeher baut unterwegs auf');
+      ok(!/Einsprechen ist frei/.test(fs.readFileSync(path.join(R,'app/namen.js'),'utf8')), 'Einsprechen: kein Satz, der nach späteren Kosten klingt'); await p.context().close(); },
+    async()=>{   // UNICORN-533 und 534: Station 1 testen, Druckseite, Vorlesen
+      const p=await auf({'sj.plan.einhorn':plan('einhorn',{weg:'schnell'})}); await p.goto(B+'papier.html?thema=einhorn&schnell=1&ort=draussen'); await p.waitForSelector('#pp-liste a, #pp-liste button');
+      ok(await p.isVisible('#pp-kinder-wahl') && !(await p.evaluate(()=>document.getElementById('pp-einst').open)) && /Wie viele Kinder\?\s*Je Kind eine Urkunde/.test(await p.innerText('#pp-kinder-wahl')), 'Druckseite: „Wie viele Kinder?“ steht offen da');
+      const l=await p.innerText('#pp-liste'); ok(['zuerst lesen','für euch: alle Stationen','für die Kinder: der Weg','zum Vorlesen','zum Zeigen','je Kind eine'].every(x=>l.includes(x)), 'Zum Ausdrucken: Jede Karte sagt, wofür sie ist');
+      const karten=await p.evaluate(()=>[...document.querySelectorAll('#vorschau [data-teil="stationen"] .pp-wo')].map(x=>x.textContent)); ok(karten[3]==='Zaun an der Hagener Allee' && karten[0]==='An der Haustür', 'Stationskarte 4 nennt die Stelle aus der Route: „'+karten[3]+'“');
+      await p.goto(B+'vorlesen.html?thema=einhorn&schnell=1&ort=draussen'); await p.waitForSelector('#vl-weiter:visible'); await p.click('#vl-weiter'); await p.click('.vl-nav [data-n="4"]');
+      ok(/Zaun an der Hagener Allee/.test(await p.innerText('#vl-station .pp-wo')) && await p.evaluate(()=>[...document.querySelectorAll('a,button')].filter(x=>x.offsetParent && /Zurück/.test(x.innerText)).length)===1, 'Vorlesen: Stelle aus der Route, nur ein „Zurück“');
+      await p.click('#vl-karte'); await p.waitForURL(/papier\.html.*teil=karte/); await p.goBack(); await p.waitForSelector('.vl-nav [aria-current]'); ok(await p.getAttribute('.vl-nav [aria-current]','data-n')==='4', 'Karte ansehen und zurück: wieder Station 4');
+      await p.goto(B+'vorlesen.html?thema=piraten&schnell=1&ort=drinnen'); await p.waitForSelector('.vl-vorher'); ok(!/behaltet ihr in der Hand\./.test(await p.innerText('.vl-vorher')), 'Drinnen: kein Satz, der der Stationskarte 1 widerspricht'); await p.click('#vl-weiter'); ok(!(await p.locator('#vl-karte').count()), 'Drinnen gibt es keinen Knopf zur Karte'); await p.context().close(); },
+  ];
+  await Promise.all([0,1,2,3].map(async()=>{ for(let x; x=faelle.shift();) try{ await x(); }catch(e){ ok(false, 'Abbruch: '+String(e.message).slice(0,300)); } }));
+  ok(!err.length, 'Keine Skriptfehler'+(err.length?': '+err.slice(0,3).join(' | '):'')); await b.close(); console.log(f ? '\n'+f+' FEHLER' : '\nalles ok'); process.exit(f?1:0);
+})();

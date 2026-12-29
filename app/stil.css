@@ -85,6 +85,7 @@ body.mit-karte{overflow:hidden;height:100%;overscroll-behavior:none}
 .sheet-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sheet-kopf h1{font-size:1.35rem;margin:0;white-space:nowrap}
 .sheet-kopf span{color:var(--leise);font-size:.9rem;text-align:right;transition:color var(--dauer-kurz)}
+.sheet-kopf .k-zeilen{display:flex;flex-direction:column;gap:2px}.sheet-kopf small{color:var(--leise);font-size:.85rem;line-height:1.3;text-align:right}.sheet-kopf small:empty{display:none}
 .sheet-kopf.zieht span{color:var(--akzent);font-weight:700}
 .station{background:var(--karte);border-radius:14px;padding:12px 14px;border:2px solid transparent}
 .station b{display:block}

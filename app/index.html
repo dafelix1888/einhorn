@@ -206,7 +206,7 @@ a{color:inherit}
     var s=standVon(t);
     if(s) return s.stufe==='geschafft' ? '' : s.text;   // zählt wie der Fahrplan darunter (UNICORN-290)
     if(!hatTour(t)) return '';
-    return !party(t.id) && planOffen(t.id) ? 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel : '';
+    return !party(t.id) && planOffen(t.id) ? (plan(t.id).variante==='c' ? 'Drinnen' : 'Route geplant')+' · als Nächstes: '+Party.nachRoute(t.id).titel : '';
   }
   // Stand „Ohne Internet“ klein unter dem Stand (UNICORN-181): nur wenn die letzte Prüfung auf diesem Gerät fertig war.
   function onStand(t){ var O=window.OhneNetz; return O && O.bereit && O.bereit(t.id) ? '<span class="on-stand">'+esc(O.KACHEL)+'</span>' : ''; }
@@ -217,17 +217,17 @@ a{color:inherit}
   function partyWeg(id){ return plan(id) ? 'party.html?thema='+id : 'planer.html?thema='+id; }
   // Schnellstart (UNICORN-478): Route planen, ausdrucken, Tour starten. Ohne Tablet und ohne Party, für jede Schatzsuche mit Blättern zum Ausdrucken.
   function schnellDa(t){ return !!(t && t.papier && t.druckkarte && verfuegbar(t) && !party(t.id)); }
-  function schnellZiel(id){ var pl=plan(id); return pl && pl.stationen && pl.stationen.length>1 ? 'papier.html?thema='+id+'&schnell=1&ort=draussen' : 'planer.html?thema='+id+'&ziel=karten'; }
+  function schnellZiel(id){ var pl=plan(id), innen=!!pl && pl.variante==='c'; return pl && (innen || pl.stationen && pl.stationen.length>1) ? 'papier.html?thema='+id+'&schnell=1&ort='+(innen ? 'drinnen' : 'draussen') : 'planer.html?thema='+id+'&ziel=karten'; }
   function schnellHtml(t){
     if(!schnellDa(t)) return '';
     var hat=/^papier/.test(schnellZiel(t.id));
     return '<section class="schnell-box" data-schnell="'+t.id+'"><div class="sb-bild"><img src="../'+t.id+'/muster-wegkarten.webp" alt="Muster: Wegkarten von Station zu Station" loading="lazy" onerror="this.parentNode.remove()"></div><div class="sb-text"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><h2>Ausdrucken und losgehen</h2>'+
       '<ol><li'+(hat ? ' class="fertig"' : '')+'><b>Route planen</b> Adresse eintippen, fertig.</li><li><b>Ausdrucken</b> '+esc(t.druckkarte)+', Wegkarten und alles zum Vorlesen.</li><li><b>Tour starten</b> Ihr lest vor, die Kinder folgen den Karten.</li></ol>'+
-      '<p class="sb-ohne">Ihr braucht nur einen Drucker und eine Schere. Ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (planOffen(t.id) ? 'Weiter: ausdrucken' : 'Noch einmal ausdrucken') : 'Schnellstart')+'</a></div></section>';
+      '<p class="sb-ohne">Ihr braucht nur einen Drucker, eine Schere und einen Stift. Ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (!planOffen(t.id) ? 'Noch einmal ausdrucken' : plan(t.id).weg==='schnell' ? 'Weiter: Ausdrucken' : 'Lieber ohne Tablet: alles ausdrucken') : 'Route planen')+'</a></div></section>';
   }
   // Zwei Wege, gleich gebaut wie im Kopf der Startseite (UNICORN-506): wer erzählt, der Knopf, für wen der Weg passt
   function tuerenHtml(t){
-    return '<div class="wege-zwei"><div class="tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="pille voll" href="'+ziel(t.id)+'">'+(planOffen(t.id) ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route planen')+'</a><p class="bei">Danach ausdrucken und losgehen. Gut, wenn ihr einfach loslegen wollt.</p></div>'+
+    return '<div class="wege-zwei"><div class="tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="pille voll" href="'+ziel(t.id)+'">'+(planOffen(t.id) ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route planen')+'</a><p class="bei">'+(planOffen(t.id) ? (plan(t.id).gedruckt ? 'Ihr lest vor, die Kinder ziehen von Station zu Station.' : 'Danach geht es los: Ihr lest vor, die Kinder ziehen von Station zu Station.') : 'Danach ausdrucken und losgehen. Gut, wenn ihr einfach loslegen wollt.')+'</p></div>'+
       '<div class="tuer"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="pille" data-ganze-party href="'+partyWeg(t.id)+'">Ganze Party planen</a><p class="bei">Gut, wenn ihr Gäste einladet: mit Einladungen, Checkliste und GPS.</p></div></div>';
   }
   function genitiv(n){ return Party.genitiv(n); }
@@ -283,10 +283,17 @@ a{color:inherit}
   // ---------- Detailseite ----------
   function boxHtml(t, tour){ return '<div class="paket"><div><b>Alles in einer Box</b><span>'+esc(t.box)+' für '+tour.kinder.standard+' Kinder.</span></div><button class="pille" disabled>Bald im Shop</button></div>'; }
   // „Material“ mit den drei Wegen (UNICORN-315): ohne Party alle drei mit Preis, mit Party nur der gewählte. Keine Artikel, kein Warenkorb: Die Liste steht in der Party.
+  // Vor der Party nur die grobe Spanne wie auf der Landingpage: 8 Kinder, draußen und drinnen der teurere, oben auf volle 10 € (HPM-2 F6, UNICORN-529).
+  function grobeWege(id, tour){
+    var m={}, l=null;
+    ['draussen','drinnen'].forEach(function(o){ var w=Party.materialWege({thema:id, kinder:8, ort:o, einkauf:{}, erledigt:{}}, tour); l=l||w; w.forEach(function(x){ m[x.id]=Math.max(m[x.id]||0, x.summe||0); }); });
+    var bis=function(x){ return Math.ceil(x/10)*10; };
+    return (l||[]).map(function(w){ var x=m[w.id]; return Object.assign({}, w, {preis:!x ? '0 €' : w.id==='gemischt' ? '0 bis rund '+bis(x)+' €' : 'bis rund '+bis(x)+' €'}); });
+  }
   function materialAbschnitt(id, wege, weg, kinder){
     var h='<section class="abschnitt-d" id="material"><h2>Material</h2>', satz='<p class="hinweis-klein">Preise für '+kinder+' Kinder, ohne Versand. Können sich ändern.';
     function ding(w, text, mehr){ return '<div class="ding" data-weg="'+w.id+'"><div><b>'+esc(w.name)+'</b><span>'+esc(text)+'</span></div><em class="weg-preis">'+esc(w.preis)+'</em>'+(mehr||'')+'</div>'; }
-    if(!weg) return h+'<div class="ausruestung">'+wege.map(function(w){ return ding(w, w.kurz); }).join('')+'</div>'+satz+' Den Weg wählt ihr beim Planen.</p>';
+    if(!weg) return h+'<div class="ausruestung">'+grobeWege(id, TOUR[id]).map(function(w){ return ding(w, w.kurz); }).join('')+'</div><p class="hinweis-klein">Grob gerundet für 8 Kinder, ohne Versand. Vieles ist optional und lässt sich leicht selbst machen. Den Weg wählt ihr beim Planen, dort stehen auch die genauen Beträge für eure Kinderzahl.</p>';
     if(!weg.artikel) return h+'<div class="ausruestung">'+ding(weg, weg.id==='papier' ? 'Ihr braucht nur die gedruckten Blätter.' : 'Ihr braucht nur das Tablet.')+'</div>';
     return h+'<div class="ausruestung">'+ding(weg, weg.kurz)+'</div>'+satz+'</p><a class="pille" style="margin-top:10px;display:inline-flex;align-items:center;min-height:44px" href="party.html?thema='+id+'#s-bestellen">Material besorgen</a>';
   }

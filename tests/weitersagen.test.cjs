@@ -70,6 +70,7 @@ const PARTY = (t, dazu) => Object.assign({ format: 1, thema: t, kind: { name: 'Z
   p = await seite({ 'sj.plan.piraten': PLAN('piraten') }); await p.goto(W + '/app/vorlesen.html?thema=piraten'); await p.waitForTimeout(700);
   ok(await p.locator('[data-weitersagen="tour-ende"]').count() === 0 || !(await p.locator('[data-weitersagen="tour-ende"]').isVisible()), 'Beim Vorlesen steht „Weitersagen“ nicht im Weg');
   for (let i = 0; i < 12 && !(await p.locator('[data-weitersagen="tour-ende"]').count() && await p.locator('[data-weitersagen="tour-ende"]').isVisible()); i++) { if (!(await p.locator('#vl-weiter').isVisible())) break; await p.click('#vl-weiter'); await p.waitForTimeout(150); }
+  if (await p.locator('#vl-ja').count()) await p.click('#vl-ja');   // in Sekunden durchgetippt: die Seite fragt nach (UNICORN-529)
   await p.click('[data-weitersagen="tour-ende"]'); d = await dialog(p); ok(d && /unsere eigene Straße/.test(d.wa) && /schatzweg\.de\/piraten\//.test(d.wa), 'Ende der Tour auf Papier: „Weitersagen“ mit dem Satz für danach'); await p.context().close();
 
   ok(!fehler.length, 'Keine Fehler auf den Seiten ' + fehler.slice(0, 3).join(' | '));

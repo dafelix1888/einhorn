@@ -156,7 +156,7 @@ for(const id of mitWahl){
   ok(/Tattoos verteilen/.test(e([1]).text) && !/Kreide|Vorausgeher/.test(e([1]).text), 'Einhorn, nur Station 1 gekauft: Tattoos ja, Kreidespur und Vorausgeher nein');
   ok(/Kreidespur malen/.test(e([2]).text) && !/Tattoo/.test(e([2]).text) && /Station 2 aufbauen/.test(e([2]).text), 'Einhorn, nur Station 2 gekauft: Kreidespur ja, Tattoos nein');
   ok(!/Vorausgeher|aufbauen/.test(e([3]).text), 'Einhorn, nur Station 3 gekauft, draußen: Das Seil trägt die Gruppe, kein Vorausgeher');
-  ok(/die Stationen 4 und 7 aufbauen/.test(e([4,7]).text) && /Schatz verteilen, jedes Kind/.test(e([4,7]).text), 'Einhorn, Stationen 4 und 7 gekauft: beide genannt, Schatz wird verteilt');
+  ok(/die Stationen 4 und 7 aufbauen/.test(e([4,7]).text) && /Schatz finden die Kinder an der letzten Station\. Zu Hause bekommt jedes Kind/.test(e([4,7]).text), 'Einhorn, Stationen 4 und 7 gekauft: beide genannt, Schatz an der letzten Station');
   const st3=tourVon('einhorn').stationen[2], p3=party('einhorn','gemischt',alle('einhorn',[3]));
   ok(Party.vorOrt(p3, st3, null, tourVon('einhorn'))===st3.vorOrt && Party.vorOrt(party('einhorn'), st3, null, tourVon('einhorn'))===st3.vorOrtEiner, 'Einhorn an der Straße: gewartet wird nur, wenn wirklich ein Vorausgeher unterwegs ist');
 }
@@ -263,7 +263,7 @@ for(const id of mitWahl){
   await r.evaluate(()=>{ localStorage.clear(); sessionStorage.clear(); localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'c',stationen:[],strecke:0})); });
   await r.goto(B+'party.html?thema=einhorn'); await r.waitForSelector('[data-womit]'); ok(await r.getAttribute('[data-womit="tablet"]','aria-pressed')==='true' && !!(await r.$('#z-material')), 'Einhorn, neue Party: „Mit Tablet“ ist vorgewählt (UNICORN-506)');
   await r.click('#z-material summary');
-  ok((await r.$$eval('#z-material [data-material]', l=>l.map(b=>b.dataset.material).join(',')))==='papier,digital,selbst,gemischt,kauf' && await r.getAttribute('#z-material [data-material="gemischt"]','aria-pressed')==='true', 'Einhorn: vier Karten mit Tablet und „Auf Papier“ (UNICORN-349, UNICORN-359), „Gemischt“ ist vorgewählt');
+  ok((await r.$$eval('#z-material [data-material]', l=>l.map(b=>b.dataset.material).join(',')))==='digital,selbst,gemischt,kauf' && await r.locator('.womit [data-womit="papier"]').count()===1 && await r.getAttribute('#z-material [data-material="gemischt"]','aria-pressed')==='true', 'Einhorn: vier Karten mit Tablet, „Auf Papier“ unter „Wer erzählt?“ (UNICORN-359, UNICORN-532), „Gemischt“ ist vorgewählt');
   await r.click('#z-material [data-material="digital"]'); await r.waitForTimeout(250);
   ok(/Ganz digital · 0 €/.test(await r.innerText('#z-material summary')) && !(await r.textContent('#z-spielart [data-spielart="drinnen"] small')).includes(tourVon('einhorn').varianten.c.braucht), 'Einhorn: „Ganz digital“ für 0 €, „Dazu braucht ihr“ folgt der Wahl');
   // UNICORN-314: Assistent, Party und Startklar folgen dem Weg. UNICORN-315: Abenteuer-Seite nennt dieselben Preise wie der Planer.
@@ -320,8 +320,9 @@ for(const id of mitWahl){
   for(const id of mitWahl.filter(weltweit)){
     await r.goto(B+'index.html'); await r.evaluate(()=>localStorage.clear());
     let t=await oeffne('index.html#/abenteuer/'+id,'#material .ding');
-    const soll=Party.materialWege({thema:id,kinder:tourVon(id).kinder.standard,ort:'draussen',einkauf:{},erledigt:{}},Party.papierMerken(tourVon(id),katalog.find(t=>t.id===id))), lies3=()=>r.$$eval('#material [data-weg]',l=>l.map(x=>x.querySelector('b').textContent+'='+x.querySelector('.weg-preis').textContent).join('|'));
-    ok((await lies3()).split('|').sort().join('|')===soll.map(w=>w.name+'='+w.preis).sort().join('|') && /Den Weg wählt ihr beim Planen/.test(t) && !/Warenkorb|90 min Vorbereitung/.test(t) && !(await r.$('a[rel~="sponsored"]')), id+': Abenteuer-Seite ohne Party nennt die Wege mit den Preisen des Planers, kein Warenkorb');
+    const wege8=ort=>Party.materialWege({thema:id,kinder:8,ort,einkauf:{},erledigt:{}},Party.papierMerken(tourVon(id),katalog.find(t=>t.id===id))), drin=wege8('drinnen'),
+      soll=wege8('draussen').map(w=>{ const x=Math.max(w.summe, (drin.find(y=>y.id===w.id)||{}).summe||0), g='bis rund '+Math.ceil(x/10)*10+' €'; return {name:w.name, preis:!x ? '0 €' : w.id==='gemischt' ? '0 '+g : g}; }), lies3=()=>r.$$eval('#material [data-weg]',l=>l.map(x=>x.querySelector('b').textContent+'='+x.querySelector('.weg-preis').textContent).join('|'));
+    ok((await lies3()).split('|').sort().join('|')===soll.map(w=>w.name+'='+w.preis).sort().join('|') && /Den Weg wählt ihr beim Planen/.test(t) && !/Warenkorb|90 min Vorbereitung/.test(t) && !(await r.$('a[rel~="sponsored"]')), id+': Abenteuer-Seite ohne Party nennt die Wege mit der groben Spanne für 8 Kinder (HPM-2 F6, UNICORN-529), kein Warenkorb');
     ok(await r.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), id+': Abenteuer-Seite: nichts ragt seitlich heraus');
     if(process.env.BILD){ await (await r.$('#material')).scrollIntoViewIfNeeded(); await r.screenshot({path:process.env.BILD.replace('.png','-abenteuer.png')}); }
     const mit=async(m,je)=>{ await setze('sj.party.'+id,Object.assign(party(id,m,je),{kinder:10}),'localStorage'); return oeffne('index.html#/abenteuer/'+id,'#info'); };

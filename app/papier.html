@@ -31,6 +31,7 @@
 .pp-reiter{flex-wrap:nowrap;margin:14px 0 8px}
 .pp-reiter .knopf{flex:1 1 0;min-width:0}
 /* Wie gedruckt wird: eine Zeile mit „ändern“, wie „Strecke“ im Planer */
+.pp-kinder-offen{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 0}.pp-kinder-offen[hidden]{display:none}.pp-kinder-offen small{display:block;color:var(--leise);font-size:var(--groesse-2);line-height:1.35}.pp-kinder-offen .pp-zaehler{flex:none;margin:0}
 .pp-einst{margin:10px 0 0;border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
 .pp-einst summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none}
 .pp-einst summary::-webkit-details-marker{display:none}
@@ -269,6 +270,12 @@
   <div id="pp-da" hidden>
     <!-- Schnellstart, Schritt 2 (UNICORN-492): zuerst eure eigene Karte. Ein Tipp darauf springt zu allen Blättern. -->
     <a class="pr-karte" id="pp-bild" href="#vorschau" aria-label="Alle Blätter ansehen" hidden></a>
+    <!-- Schnellstart (UNICORN-512, UNICORN-534): Niemand hat nach der Kinderzahl gefragt, gedruckt wird aber je Kind eine Urkunde.
+         Die Frage steht offen vor dem Drucken, nicht hinter „ändern“. -->
+    <div class="pp-kinder-offen" id="pp-kinder-wahl" hidden>
+      <span><b id="pp-frage-kinder">Wie viele Kinder?</b><small>Je Kind eine Urkunde, den Namen schreibt ihr dazu.</small></span>
+      <div class="zaehler pp-zaehler" role="group" aria-labelledby="pp-frage-kinder"><button type="button" data-kinder="-1" aria-label="Weniger Kinder">–</button><b id="pp-kinder" aria-live="polite"></b><button type="button" data-kinder="1" aria-label="Mehr Kinder">+</button></div>
+    </div>
     <!-- Erklärvideo (UNICORN-516): was die Blätter sind, was mit den Teilen passiert und dass am Handy nichts mehr zu tun ist. Nach dem Drucken rückt es über die Karte. -->
     <div id="pp-film"></div>
     <!-- Karte oder Wegkarten (UNICORN-438, UNICORN-457): Umschalter gleich unter dem Titel, nur auf den Karten-Seiten -->
@@ -291,12 +298,6 @@
       <div class="pp-wahl" role="group" aria-labelledby="pp-frage">
         <button type="button" class="knopf leer klein" data-ort="a" aria-pressed="false">Draußen</button>
         <button type="button" class="knopf leer klein" data-ort="c" aria-pressed="false">Drinnen</button>
-      </div>
-      <!-- Schnellstart (UNICORN-512): Niemand hat nach der Kinderzahl gefragt, gedruckt wird aber je Kind eine Urkunde -->
-      <div id="pp-kinder-wahl" hidden>
-        <p class="pp-frage" id="pp-frage-kinder">Wie viele Kinder?</p>
-        <div class="zaehler pp-zaehler" role="group" aria-labelledby="pp-frage-kinder"><button type="button" data-kinder="-1" aria-label="Weniger Kinder">–</button><b id="pp-kinder" aria-live="polite"></b><button type="button" data-kinder="1" aria-label="Mehr Kinder">+</button></div>
-        <p class="leise pp-satz">Je Kind eine Urkunde, den Namen schreibt ihr dazu.</p>
       </div>
       <div id="pp-karte-wahl" hidden>
         <p class="pp-frage" id="pp-frage-groesse">Wie groß?</p>
@@ -497,8 +498,9 @@
     if(nurKarte){ karteZeigen(kn, route); umgZeigen(); passen(); leisteZeigen(); return; }
     var zeilen=(selbst ? PapierKern.selbstTeile(papier) : PapierKern.teile(papier)).filter(function(t){ return zahl(t.id); }).map(function(t){
       var n=zahl(t.id), karten=(papier.karten||[]).length;
-      var fuer=!zahl('wege') || partner ? '' : t.id==='schatzkarte' ? ', für euch' : t.id==='wege' ? ', für die Kinder' : ''; if(t.id==='urkunden') fuer=', je Kind eine';   // UNICORN-496
-      return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:fuer ? (n===1 ? '1 Seite' : n+' Seiten')+fuer : t.id==='bildkarten' && !partner ? n+' Seiten, '+karten+' Karten' : '', aktion:'drucken'};
+      // Sechs Blätter heißen Karte: Jede Zeile sagt, wofür sie ist (UNICORN-496, UNICORN-534)
+      var fuer=partner ? '' : t.id==='schatzkarte' ? (zahl('wege') ? ', für euch: alle Stationen' : ', mit euren Stationen') : {erwachsene:', zuerst lesen', wege:', für die Kinder: der Weg', stationen:', zum Vorlesen', bildkarten:', zum Zeigen: '+karten+' Bilder', urkunden:', je Kind eine'}[t.id]||'';
+      return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:fuer ? (n===1 ? '1 Seite' : n+' Seiten')+fuer : '', aktion:'drucken'};
     });
     if(!selbst) zeilen.splice(2, 0, {id:'pp-a3', name:kn+' in A3', seitenText:zahl('wege') ? 'groß, für euch' : 'groß, zum Aufhängen', href:'papier.html?thema='+encodeURIComponent(thema)+'&teil=karte', aktion:'oeffnen', neu:false});
     if(party && !selbst && !imSchnellstart) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});

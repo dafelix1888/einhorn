@@ -693,7 +693,12 @@ body.schluss .top{position:relative;z-index:7}
 body.test .foot,body.test .pillen{display:none}
 .test-bild{width:min(56vw,240px);height:min(56vw,240px)}.test-bild>*{display:block;width:100%;height:100%;object-fit:contain}
 .test-zu{text-decoration:none}.test-zu[hidden]{display:none}
-.test-wege{display:grid;gap:8px;justify-items:center;width:100%;max-width:420px}.test-wege .btn.primary{width:100%;text-decoration:none;text-align:center}
+.test-wege{display:grid;gap:8px;justify-items:center;width:100%;max-width:420px}.test-wege .btn.primary,.test-wege a.btn.quiet{width:100%;text-decoration:none;text-align:center;box-sizing:border-box}#abschluss #test-schnell{border:2px solid var(--magic);background:none;color:var(--ink);padding:14px 18px;opacity:1}
+/* Marken der zwei Wege wie in basis.css (UNICORN-506), das Spiel lädt basis.css nicht */
+.test-wege .weg-marke{justify-self:start;display:flex;align-items:center;gap:8px;margin:0;color:inherit;font-weight:700}.test-wege .weg-marke.ohne{margin-top:8px}
+.test-wege .weg-marke::before{content:"";flex:none;width:1.25em;height:1.25em;background:currentColor;-webkit-mask:var(--zeichen) center/contain no-repeat;mask:var(--zeichen) center/contain no-repeat}
+.test-wege .weg-marke.ohne{--zeichen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 2.5H14L19 7.5v14H3.5zM13.5 2.5V8H19M7.5 12.5h7.5M7.5 16.5h7.5'/%3E%3C/svg%3E")}
+.test-wege .weg-marke.mit{--zeichen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 20.5H3.5A1.5 1.5 0 0 1 2 19V5a1.5 1.5 0 0 1 1.5-1.5H14A1.5 1.5 0 0 1 15.5 5v14a1.5 1.5 0 0 1-1.5 1.5zM8 17.2h1.5M18.7 9.7a4 4 0 0 1 0 4.6M21.3 7.5a8 8 0 0 1 0 9'/%3E%3C/svg%3E")}
 #test-titel{outline:0}
 @media (prefers-reduced-motion:reduce){ .ab-bogen .arc.plopp,.ab-bogen svg.zeichen.plopp{animation:none} }
 .probe-chip{font-family:var(--font-display);font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:999px;background:#4ADE80;color:#062B12}
@@ -3759,7 +3764,9 @@ function testSchluss(){
   el.innerHTML='<div class="ab-mitte"><h2 class="ab-oben" id="test-titel" tabindex="-1">Station 1 geschafft!</h2>'+(ARCS.length ? '<div class="ab-bogen" id="abschluss-bogen">'+bogenSVG(a, null, 'bogen')+'</div><p class="ab-zahl">'+FORTSCHRITT.text.schweben(n, ARCS.length)+'</p>' : '<div class="test-bild" aria-hidden="true">'+PIC.figur()+'</div>')+'</div>'+   // ohne Zeichen winkt die Figur
    
     '<p class="ab-satz test-satz">Am Partytag zeigt '+esc(GER_DER_KLEIN)+' jetzt den Weg zur nächsten Station, in eurer eigenen Straße.</p>'+
-    '<div class="test-wege"><a class="btn primary" id="test-planen" href="planer.html?thema='+th+'">Route für eure Straße planen</a><button type="button" class="btn quiet" id="test-nochmal">Station 1 noch einmal</button></div>';
+    // Beide Wege wie am Ende des Trailers. Zuerst der mit Tablet: Den haben die Eltern gerade erlebt. „Route für eure Straße planen“ führt wie überall in den Schnellstart (UNICORN-533).
+    '<div class="test-wege"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="btn primary" id="test-planen" href="planer.html?thema='+th+'">Ganze Party planen</a>'+
+    (TOUR.druckkarte ? '<p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="btn quiet" id="test-schnell" href="planer.html?thema='+th+'&amp;ziel=karten">Route für eure Straße planen</a>' : '')+'<button type="button" class="btn quiet" id="test-nochmal">Station 1 noch einmal</button></div>';
   el.setAttribute('aria-label','Station 1 geschafft'); el.hidden=false; document.body.classList.add('schluss');
   signal('zauber'); konfetti(110, .5, .3); abschlussPloppen(); try{ window.scrollTo(0,0); $('test-titel').focus({preventScroll:true}); }catch(e){}
   $('test-nochmal').addEventListener('click', function(){ testFertig=false; state.phase='start'; state.idx=0; state.step=0; erzSchon={}; render(); });

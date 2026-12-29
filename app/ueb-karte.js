@@ -191,7 +191,7 @@
       knopf={text:st.weiter.text, ziel:st.weiter.ziel};
     } else {
       var ew=entwurf(t);   // Entwurf (UNICORN-432): eigene Zeile, Knopf „Party anlegen“, daneben der Papierkorb
-      kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel)+'</span>'+onStand(t)+'</span>';
+      kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : stand(t))+'</span>'+onStand(t)+'</span>';
       var nr=Party.nachRoute(t.id); knopf={text:ew ? nr.text : 'Weiter: '+nr.text, ziel:nr.ziel, weg:!!ew};
       var sn=schnellStand(t); if(sn) ziel0=sn.drucken;   // Schnellstart: der Kopf führt zu den Blättern, nie zu „Party anlegen“ (A13, UNICORN-495)
       if(sn && ew && ew.gedruckt && !unten) neben='<a class="wm-neben" href="'+esc(sn.drucken)+'">Noch einmal ausdrucken</a>';
@@ -223,11 +223,11 @@
   var MUELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
   function entwurf(t){
     if(!t || t.id==='wichtel' || party(t.id)) return null;   // nie bei einer Party, auch nicht bei einer fremden
-    var pl=plan(t.id); return pl && pl.stationen && pl.stationen.length>1 ? pl : null;
+    var pl=plan(t.id); return pl && ((pl.stationen && pl.stationen.length>1) || pl.variante==='c') ? pl : null;   // drinnen gibt es keine Stationen auf der Karte (UNICORN-530)
   }
   function laenge(m){ m=Math.round(+m||0); return m<1000 ? m+' m' : (Math.round(m/100)/10).toString().replace('.', ',')+' km'; }
   // Ein Schnellstart ist kein Entwurf (UNICORN-495): Er heißt überall „Schnellstart“.
-  function entwurfText(pl){ var w=pl && pl.weg==='schnell' ? 'Schnellstart' : 'Entwurf'; return pl && +pl.strecke>0 ? w+', Route '+laenge(pl.strecke) : w+(pl && pl.variante==='c' ? ', drinnen' : ', Route geplant'); }
+  function entwurfText(pl){ var w=pl && pl.weg==='schnell' ? 'Schnellstart' : 'Entwurf'; return pl && pl.variante==='c' ? w+', drinnen' : pl && +pl.strecke>0 ? w+', '+laenge(pl.strecke)+' bis zum Ziel' : w+', Route geplant'; }
   function schnellStand(t){ return !party(t.id) && window.Stand && Stand.schnell ? Stand.schnell(plan(t.id)) : null; }
   // Eigene Party (UNICORN-491, Felix 28.12.: „auf dieser Ansicht direkt löschen“): Papierkorb wie beim Entwurf, aber mit derselben Rückfrage
   // wie auf der Party-Seite (Konto.loeschFrageHtml, Häkchen „Route als Entwurf behalten“). Nie bei einer fremden Party.
