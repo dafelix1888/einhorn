@@ -3,13 +3,13 @@
  "thema": "piraten",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 5262,
+ "kb": 5238,
  "pruefung": {
   "sekunden": 29.93,
   "laengsterStillstand": 0.53,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
-  "spitzeDb": -2.9
+  "spitzeDb": -3
  },
  "szenen": [
   {
@@ -26,7 +26,7 @@
   },
   {
    "name": "bande",
-   "von": 3.906
+   "von": 4.021
   },
   {
    "name": "schatz",
@@ -34,11 +34,11 @@
   },
   {
    "name": "sieben",
-   "von": 7.295
+   "von": 7.353
   },
   {
    "name": "sammeln",
-   "von": 8.387
+   "von": 8.444
   },
   {
    "name": "tablet",
@@ -70,7 +70,7 @@
   },
   {
    "name": "material",
-   "von": 23.61
+   "von": 23.667
   },
   {
    "name": "start",

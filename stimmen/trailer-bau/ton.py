@@ -29,8 +29,8 @@ def schlag(B): return 60 / 128 / B['musik']['schneller']      # alle vier Stück
 
 # ---------- Planen: Tafeln und „zack!“ auf den Schlag, alles andere so, wie es gesprochen ist (Raster 1/8 Schlag, 58 ms) ----------
 # UNICORN-515 (Felix: „etwas zu künstlich beschleunigt“): Die Aufnahme ist von sich aus flott. Der Schnitt nimmt ein einziges Tempo je Trailer, höchstens
-# TEMPO_MAX, und lässt die Pausen der Aufnahme stehen. Reicht der Platz nicht, werden zuerst Pausen kürzer, nie einzelne Sätze schneller.
-TEMPO_MAX, TAFELPAUSE = 1.05, .2
+# TEMPO_MAX, und lässt die Pausen dort, wo die Stimme sie gemacht hat. Reicht der Platz nicht, werden alle Pausen gleichmäßig kürzer, nie einzelne Sätze schneller.
+TEMPO_MAX, TAFELPAUSE = 1.05, .1
 
 
 def plan(t):
@@ -40,8 +40,8 @@ def plan(t):
         e = hl[x['quelle']]; laut = np.percentile(e, 95); a, b = round(x['von'] / dt), round(x['bis'] / dt); s = e[a:b] > laut - 38; a, b = a + max(0, int(np.argmax(s)) - 3), b - max(0, int(np.argmax(s[::-1])) - 8)
         seg = e[a:b]; x['von'], x['bis'], x['anker'] = round(a * dt, 3), round(b * dt, 3), round(min(.16, int(np.argmax(seg > seg.max() - 11)) * dt), 3)
         D.append((len(seg) - min(20, int(np.argmax(seg[::-1] > laut - 34)))) * dt)      # hörbare Länge: Vom leisen Ausklang dürfen höchstens 50 ms in die Pause ragen
-    G = [0 if i + 1 == len(P) else max(TAFELPAUSE, min(.34, P[i + 1]['von'] - x['bis'])) if x['tafel'] != P[i + 1]['tafel'] else max(0, min(.26, P[i + 1]['von'] - x['von'] - D[i])) for i, x in enumerate(P)]
-    f = min(TEMPO_MAX, max(1.0, sum(D) / (N * V - sum(G))))
+    G = [0 if i + 1 == len(P) else max(0 if x['tafel'] == P[i + 1]['tafel'] else TAFELPAUSE, min(.4, P[i + 1]['von'] - x['von'] - D[i])) for i, x in enumerate(P)]; wie = [round(1000 * g) for g in G]
+    f = min(TEMPO_MAX, max(1.0, (sum(D) + sum(G)) / (N * V))); frei = N * V - sum(max(d / f, x.get('mindestens', 0)) for x, d in zip(P, D)); G = [g * min(1, max(0, frei) / sum(G)) for g in G]
     LAENGST = 4.47 / V                # „Mit Tablet“ ist eine einzige Szene, sie darf höchstens 4,5 Sekunden stehen (tests/trailer.test.cjs); m = ihr Beginn
     beste = None
     for start, aufschlag in ((8, 0), (4, 6), (2, 14)):      # Tafeln am liebsten auf ganze Schläge; klingt es sonst gehetzt, auf halbe oder Viertel
@@ -51,8 +51,8 @@ def plan(t):
             for (p, m), (c, _) in Z[-1].items():
                 if p % raster or (m and x['tafel'] != 'geraet' and p - m > LAENGST): continue
                 n = (p if neue else m) if x['tafel'] == 'geraet' else 0
-                for k in range(max(2, math.ceil((d - .006) / V)), math.ceil((d + .7) / V)):
-                    leer, q = k * V - d, (p + k, n); w = c + ((leer - g) / .07) ** 2 * (1 if leer > g else 3 if i + 1 < len(P) and P[i + 1]['tafel'] != x['tafel'] else .6)      # an der neuen Tafel wird zuletzt gespart
+                for k in range(max(2, math.ceil((max(d, x.get('mindestens', 0)) - .006) / V)), math.ceil((d + .7) / V)):
+                    leer, q = k * V - d, (p + k, n); w = c + ((leer - g) / .07) ** 2 * (1 if leer > g else 1.6)
                     if q[0] <= N and (q not in neu or w < neu[q][0]): neu[q] = (w, ((p, m), k))
             Z.append(neu)
         if (N, 0) in Z[-1] and (beste is None or Z[-1][N, 0][0] + aufschlag < beste[0]): beste = (Z[-1][N, 0][0] + aufschlag, Z, start)
@@ -60,7 +60,7 @@ def plan(t):
     _, Z, start = beste; q = (N, 0)
     for i in range(len(P), 0, -1):
         q, k = Z[i][q][1]; P[i - 1].update(schlag=q[0] / 8, halbe=k / 4, tempo=round(f, 3))
-    return B, start, [round(1000 * (x['halbe'] * V * 4 - d / f)) for x, d in zip(P, D)], [round(1000 * g) for g in G]
+    return B, start, [round(1000 * (x['halbe'] * V * 4 - d / f)) for x, d in zip(P, D)], wie
 
 
 def schreiben(t, B):                  # Drehbuch lesbar: je Phrase, Satz und Aufnahme eine Zeile
