@@ -21,7 +21,7 @@ require(path.join(wurzel, 'app/namen-kern.js')); const K = globalThis.NamenKern;
 const s = K.stimme(ns, { voice_id: ns.stimme, modell: 'eleven_multilingual_v2', einstellungen: {}, vorweg: '<break time="0.3s" /> ' });
 ok(s && s.voice_id === EMILIA && s.modell === 'eleven_v4' && s.vorweg === '' && s.stille === 300, 'Namens-Sätze: ohne <break>, dafür Stille vorweg');
 const b = fs.readFileSync(path.join(wurzel, 'stimmen/beispiel.mjs'), 'utf8');
-ok(/f\.modell \|\| rollen\.modell/.test(b) && /model_id: MODELL/.test(b), 'Hörprobe nimmt Funkels Modell');
+ok(/text-to-speech\/\$\{ns\.stimme\}/.test(b) && /model_id: ns\.modell/.test(b) && /voice_settings: ns\.einstellungen/.test(b), 'Hörprobe nimmt Stimme, Modell und Einstellungen der Namens-Sätze (UNICORN-514)');
 const neu = execFileSync('node', ['stimmen/erzeugen.mjs', '--neu'], { cwd: wurzel, encoding: 'utf8' });
 const zeilen = neu.split('\n').filter((z) => /^neu:/.test(z));
 const fremd = zeilen.filter((z) => !/^neu:\s+(\S+\s+funkel|e\.rudi\.s\S+\.digital\s+rudi)\s/.test(z));

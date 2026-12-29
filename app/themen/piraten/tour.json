@@ -1495,6 +1495,7 @@
  },
  "namenSaetze": {
   "version": 1,
+  "beispiel": true,
   "hinweis": "Käpt’n Kringel kennt das Kind (UNICORN-266): nur {name} als Variable, neutral formuliert. „stimme“ ist Kringels ElevenLabs-Stimme. Seit UNICORN-390 Rufus mit eleven_v4, wie Kringel in stimmen/rollen-piraten.json. Jede Textänderung erzeugt neue Aufnahmen (Credits).",
   "stimme": "6H3bSMYtaOIq4PGDaXum",
   "modell": "eleven_v4",
