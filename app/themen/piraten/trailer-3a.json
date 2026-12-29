@@ -3,13 +3,13 @@
  "thema": "piraten",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 5238,
+ "kb": 5283,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.53,
+  "laengsterStillstand": 0.43,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
-  "spitzeDb": -3
+  "spitzeDb": -2.8
  },
  "szenen": [
   {
@@ -18,15 +18,15 @@
   },
   {
    "name": "weg",
-   "von": 0.862
+   "von": 0.804
   },
   {
    "name": "wer",
-   "von": 2.528
+   "von": 2.585
   },
   {
    "name": "bande",
-   "von": 4.021
+   "von": 3.964
   },
   {
    "name": "schatz",
@@ -38,7 +38,7 @@
   },
   {
    "name": "sammeln",
-   "von": 8.444
+   "von": 8.387
   },
   {
    "name": "tablet",
@@ -46,35 +46,35 @@
   },
   {
    "name": "adresse",
-   "von": 15.625
+   "von": 15.395
   },
   {
    "name": "karte",
-   "von": 16.544
+   "von": 16.314
   },
   {
    "name": "papier",
-   "von": 19.991
+   "von": 19.531
   },
   {
    "name": "druck",
-   "von": 21.887
+   "von": 21.312
   },
   {
    "name": "versteck",
-   "von": 22.289
+   "von": 21.714
   },
   {
    "name": "los",
-   "von": 23.035
+   "von": 22.576
   },
   {
    "name": "material",
-   "von": 23.667
+   "von": 23.323
   },
   {
    "name": "start",
-   "von": 25.276
+   "von": 25.046
   }
  ],
  "tafeln": [

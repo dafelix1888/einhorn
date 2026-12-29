@@ -3,13 +3,13 @@
  "thema": "dino",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 5026,
+ "kb": 5028,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.57,
+  "laengsterStillstand": 0.5,
   "blitzeJeSekunde": 1.5,
   "lufs": -14.6,
-  "spitzeDb": -2.5
+  "spitzeDb": -2.6
  },
  "szenen": [
   {
@@ -18,63 +18,63 @@
   },
   {
    "name": "weg",
-   "von": 0.862
+   "von": 0.747
   },
   {
    "name": "wer",
-   "von": 2.355
+   "von": 2.183
   },
   {
    "name": "bande",
-   "von": 3.217
+   "von": 2.987
   },
   {
    "name": "schatz",
-   "von": 4.825
+   "von": 4.366
   },
   {
    "name": "sieben",
-   "von": 6.779
+   "von": 6.376
   },
   {
    "name": "sammeln",
-   "von": 7.813
+   "von": 7.41
   },
   {
    "name": "tablet",
-   "von": 10.57
+   "von": 10.11
   },
   {
    "name": "adresse",
-   "von": 14.936
+   "von": 14.476
   },
   {
    "name": "karte",
-   "von": 15.855
+   "von": 15.395
   },
   {
    "name": "papier",
-   "von": 19.072
+   "von": 18.842
   },
   {
    "name": "druck",
-   "von": 21.082
+   "von": 20.68
   },
   {
    "name": "versteck",
-   "von": 21.484
+   "von": 21.082
   },
   {
    "name": "los",
-   "von": 22.059
+   "von": 21.657
   },
   {
    "name": "material",
-   "von": 23.035
+   "von": 22.633
   },
   {
    "name": "start",
-   "von": 24.816
+   "von": 24.357
   }
  ],
  "tafeln": [

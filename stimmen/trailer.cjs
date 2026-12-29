@@ -2,7 +2,7 @@
 // (UNICORN-507, Felix 28.12.2026: „catchier, etwas schneller, mehr salesy … die sind aktuell etwas schläfrig“).
 // Aufruf im Repo-Wurzelordner, kostet nichts: node stimmen/trailer.cjs piraten      ohne Namen: alle mit Drehbuch
 //   node stimmen/trailer.cjs piraten --probe <ordner> 0.5      nur Bilder ansehen, eines alle 0,5 Sekunden
-// Braucht Playwright, ffmpeg (mit rubberband) und python3 mit numpy. Rund eine Minute je Schatzsuche.
+// Braucht Playwright, ffmpeg und python3 mit numpy. Rund eine Minute je Schatzsuche.
 // Schreibt app/themen/<thema>/trailer-3a.mp4 (720 × 1280, der Name bleibt, er steht im Katalog), trailer-3a.json (Tafeln, Szenen, Prüfwerte) und trailer.jpg.
 // Drehbuch: stimmen/trailer/fassung4/<thema>.json (Sätze, Aufnahmen, Schnitt auf den Takt, Bühne). Texte und Zahlen: stimmen/trailer-daten.cjs.
 // Ablauf:

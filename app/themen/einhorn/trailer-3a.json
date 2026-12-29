@@ -3,13 +3,13 @@
  "thema": "einhorn",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 4896,
+ "kb": 4912,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.67,
+  "laengsterStillstand": 0.43,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
-  "spitzeDb": -2.3
+  "spitzeDb": -2.2
  },
  "szenen": [
   {
@@ -18,59 +18,59 @@
   },
   {
    "name": "weg",
-   "von": 0.747
+   "von": 0.689
   },
   {
    "name": "wer",
-   "von": 2.183
+   "von": 2.24
   },
   {
    "name": "bande",
-   "von": 3.332
+   "von": 3.389
   },
   {
    "name": "schatz",
-   "von": 4.825
+   "von": 5.055
   },
   {
    "name": "sieben",
-   "von": 6.836
+   "von": 7.238
   },
   {
    "name": "sammeln",
-   "von": 7.927
+   "von": 8.444
   },
   {
    "name": "tablet",
-   "von": 10.11
+   "von": 10.8
   },
   {
    "name": "adresse",
-   "von": 14.476
+   "von": 15.165
   },
   {
    "name": "karte",
-   "von": 15.625
+   "von": 16.085
   },
   {
    "name": "papier",
-   "von": 18.842
+   "von": 19.531
   },
   {
    "name": "druck",
-   "von": 20.852
-  },
-  {
-   "name": "versteck",
    "von": 21.312
   },
   {
+   "name": "versteck",
+   "von": 21.714
+  },
+  {
    "name": "los",
-   "von": 22.174
+   "von": 22.518
   },
   {
    "name": "material",
-   "von": 22.978
+   "von": 23.208
   },
   {
    "name": "start",

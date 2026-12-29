@@ -1,5 +1,7 @@
 # UNICORN-515: Trailer-Stimmen klingen nicht mehr beschleunigt (29.12.2026)
 
+**Überholt in Teilen (UNICORN-517):** kein Zeitraffer mehr, auch nicht ×1,05, und neue Stimmen.
+
 Felix: „das einzige ist jetzt noch die stimme, die etwas zu künstlich beschleunigt wirkt … die dauer und das was erzählt wird ist genau richtig“.
 
 - **Ursache:** In Fassung 4 (UNICORN-507) waren die Aufnahmen beim Schneiden beschleunigt, im Schnitt um 9 bis 14 %, einzelne Sätze bis 28 %. Das Tempo sprang von Satz zu Satz, und zwischen den Sätzen lag nirgends Luft.
