@@ -2,13 +2,13 @@
  "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (Fassung 4, UNICORN-507). Nicht von Hand ändern, neu bauen.",
  "thema": "start",
  "sekunden": 29.93,
- "kb": 4708,
+ "kb": 4733,
  "pruefung": {
   "sekunden": 29.93,
   "laengsterStillstand": 0.03,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
-  "spitzeDb": -2.6
+  "spitzeDb": -2.7
  },
  "szenen": [
   {
