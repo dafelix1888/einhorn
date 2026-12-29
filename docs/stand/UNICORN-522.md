@@ -14,7 +14,7 @@ Stand 29.12.2026, gebaut im Chat mit Felix („noch einen initialen starttrailer
 - **Falle:** Seit UNICORN-519 hängt der Trailer-Knopf am Haus der Startseite. `aufnahme.cjs` blendet ihn für die Bilder der Häuser aus, sonst steht er in jedem neu gebauten Trailer.
 - **Falle:** `setz()` macht jedes Element sichtbar. Wer etwas im Stapel verstecken will, nimmt `display`, nicht `visibility`.
 - **Messen:** `trailer_started` und die übrigen mit `ort: 'start'` und leerem `thema`.
-- **Gegenhören:** Ein Modell mit Gehör hat jedes Wort richtig mitgeschrieben, keine abgeschnittenen Laute, keine Knackser, der Musikwechsel klingt gewollt. Danach geändert: der Feuerstrahl (vorher gingen die Kerzen ohne Grund an) und Alter und Ort früher im Bild. **Falle:** Der Zähler des Kontos stieg danach um rund 3.000 Punkte, obwohl der Knoten 32 als Preis nennt. Vor dem nächsten Mal `estimate_only` und den Zähler prüfen.
+- **Gegenhören:** Ein Modell mit Gehör hat jedes Wort richtig mitgeschrieben, keine abgeschnittenen Laute, keine Knackser, der Musikwechsel klingt gewollt. Danach geändert: der Feuerstrahl (vorher gingen die Kerzen ohne Grund an) und Alter und Ort früher im Bild. 32 Punkte laut Abrechnung des Knotens.
 - **Marketer** hat eine eigene Kopie von `start/index.html` (MAR-201): Der Knopf `.start-film` ist jetzt sichtbar.
 
 **Randfälle:** fünf Bildschirmgrößen mit Start-Trailer, Text ragt aus dem Bild, eine Schatzsuche mehr oder weniger, Sprecher fallen sich ins Wort, Länge am Knopf passt nicht zum Film (tests/trailer.test.cjs, tests/startseite.test.cjs)

@@ -48,7 +48,7 @@ def plan(t):
         if x.get('halt'): x['mindestens'] = round(d + .75 * x['halt'], 3)
     frei = N * V - sum(max(d, x.get('mindestens', 0)) for x, d in zip(P, D)); U = [TAFELPAUSE if i + 1 < len(P) and (x['tafel'], x['quelle']) != (P[i + 1]['tafel'], P[i + 1]['quelle']) else 0 for i, x in enumerate(P)]
     eng = min(1, max(0, frei - sum(U)) / max(1e-9, sum(G) - sum(U))); G = [max(u + (g - u) * eng, x.get('halt', 0)) for g, u, x in zip(G, U, P)]      # Luftholen zwischen den Tafeln zuerst, den Rest teilen sich die übrigen Pausen
-    LAENGST = 4.47 / V                # „Mit Tablet“ ist eine einzige Szene, sie darf höchstens 4,5 Sekunden stehen (tests/trailer.test.cjs); m = ihr Beginn
+    LAENGST = N if '/' in t else 4.47 / V      # Im Trailer ist „Mit Tablet“ eine einzige Szene, sie darf höchstens 4,5 Sekunden stehen (tests/trailer.test.cjs); m = ihr Beginn. Im Erklärvideo sind es mehrere
     beste = None
     for start, aufschlag in ((8, 0), (4, 6), (2, 14)):
         if start < B['musik'].get('raster', 2): continue      # „raster“: 4 = mindestens halbe Schläge (Start-Trailer: Mit der Tafel wechselt auch die Musik)

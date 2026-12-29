@@ -101,10 +101,9 @@ function postpassSql(m) {
   const nah = box + ' AND ST_DWithin(geom::geography,' + p + '::geography,' + r + ')';
   return [
     "SELECT 'w' AS k, osm_id, tags, geom FROM postpass_line WHERE tags->>'highway' IN (" + liste(HW) + ") AND " + nah +
-      " AND coalesce(tags->>'access','') NOT IN ('private','no') AND coalesce(tags->>'foot','') NOT IN ('no','private')" +
-      " AND coalesce(tags->>'service','') NOT IN ('parking_aisle','driveway','drive-through')",
+      " AND coalesce(tags->>'foot','') NOT IN ('no','private')",   // Einfahrten und gesperrte Wege kommen mit, der Planer entscheidet (UNICORN-518)
     "SELECT 'n', osm_id, tags, geom FROM postpass_point WHERE (tags->>'highway' IN ('crossing','traffic_signals') OR tags->>'amenity'='bench' OR tags->>'leisure'='playground' OR tags->>'natural'='peak' OR tags->>'tourism'='viewpoint') AND " + nah,
-    "SELECT 'z', osm_id, tags, geom FROM postpass_line WHERE tags->>'barrier' IN ('fence','hedge','wall') AND " + nah,
+    "SELECT 'z', osm_id, tags, geom FROM postpass_line WHERE (tags->>'barrier' IN ('fence','hedge','wall','retaining_wall','city_wall') OR (tags->>'waterway' IN ('stream','river','canal','ditch','drain') AND tags->>'tunnel' IS NULL)) AND " + nah,
     "SELECT 'f', osm_id, tags, ST_PointOnSurface(geom) FROM postpass_polygon WHERE (tags->>'leisure' IN ('park','playground') OR tags->>'natural'='wood' OR tags->>'landuse' IN ('forest','meadow','grass','recreation_ground')) AND " + nah,
     "(SELECT 't', osm_id, '{}'::jsonb, geom FROM postpass_point WHERE tags->>'natural'='tree' AND " + nah + " LIMIT 3000)",
   ].join(' UNION ALL ');
@@ -198,11 +197,12 @@ async function openfreemap(m, signal) {
     (e.transportation || []).forEach((f) => {
       if (f.typ !== 2) return;
       const p = f.p, hw = p.class === 'path' ? (OMT_PFAD.test(p.subclass) ? p.subclass : 'path') : OMT_WEG[p.class];
-      if (!hw || p.brunnel === 'tunnel' || p.access === 'no' || /^(parking_aisle|driveway|drive-through)$/.test(p.service || '')) return;
+      if (!hw || p.brunnel === 'tunnel' || /^(no|private)$/.test(p.foot || '')) return;
+      const mehr = {}; ['name', 'access', 'foot', 'service'].forEach((k) => { if (p[k]) mehr[k] = p[k]; }); if (p.brunnel === 'bridge') mehr.bridge = 'yes';   // was man gehen darf, entscheidet der Planer (UNICORN-518)
       f.teile.forEach((l) => {
         const g = l.map((c) => zuGrad(c[0], c[1], f.ausdehnung, OFM_Z));
         if (l.length < 2 || !g.some(nah)) return;
-        el.push({ type: 'way', id: ++wegId, tags: { highway: hw, ...(p.name ? { name: p.name } : {}) }, nodes: l.map((c) => id(c[0] + ',' + c[1])), geometry: g.map((q) => ({ lat: q.lat, lon: q.lon })) });
+        el.push({ type: 'way', id: ++wegId, tags: { highway: hw, ...mehr }, nodes: l.map((c) => id(c[0] + ',' + c[1])), geometry: g.map((q) => ({ lat: q.lat, lon: q.lon })) });
       });
     });
     (e.poi || []).forEach((f) => {
