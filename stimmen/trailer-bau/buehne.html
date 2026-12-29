@@ -13,6 +13,9 @@
 :root{--tinte:#12263A;--sonne:#FFD23F;--gold-a:#EBCB78;--gold-b:#B8862B;
   --a1:var(--akzent);--a2:color-mix(in oklab,var(--akzent) 62%,white);--a3:color-mix(in oklab,var(--akzent) 80%,black);--hauch:color-mix(in oklab,var(--akzent) 12%,white)}
 html[data-thema="dino"]{--a1:#2C7A3C;--a2:#7CC46A;--a3:#1E5A2B}
+/* Start-Trailer der Plattform (UNICORN-522): vier Welten in einem Film, jede Szene oder Kachel trägt ihre mit data-welt */
+#welt [data-welt]{--a1:var(--akzent);--a2:color-mix(in oklab,var(--akzent) 62%,white);--a3:color-mix(in oklab,var(--akzent) 80%,black);--hauch:color-mix(in oklab,var(--akzent) 12%,white)}
+#welt [data-welt="dino"]{--a1:#2C7A3C;--a2:#7CC46A;--a3:#1E5A2B}
 *{box-sizing:border-box}
 html,body,html[data-thema]{margin:0;width:720px;height:1280px;overflow:hidden;background:#BDE5F8}
 body{position:relative;color:var(--tinte);font-family:"Baloo 2",sans-serif;font-weight:800}
@@ -51,7 +54,7 @@ body{position:relative;color:var(--tinte);font-family:"Baloo 2",sans-serif;font-
 <div id="welt"></div><canvas id="teilchen" width="720" height="1280"></canvas>
 <div id="leiste"></div><div id="marke"><span class="b-ring" style="width:32px;height:32px"></span>Schatzweg</div>
 <script type="module">
-// ?art=erklaer: Erklärvideos (UNICORN-516), sonst der Trailer
-const {bauen}=await import(new URLSearchParams(location.search).get('art')==='erklaer' ? '/stimmen/trailer-bau/szenen-erklaer.js' : '/stimmen/trailer-bau/szenen.js');
+// ?art=erklaer: Erklärvideos (UNICORN-516), ?art=start: Start-Trailer der Plattform (UNICORN-522), sonst der Trailer einer Schatzsuche
+const art=new URLSearchParams(location.search).get('art'), {bauen}=await import('/stimmen/trailer-bau/'+({erklaer:'szenen-erklaer.js',start:'szenen-start.js'}[art]||'szenen.js'));
 bauen().then(s=>{ window.seek=s; window.bereit=true; }).catch(e=>{ window.fehler=String(e&&e.stack||e); console.error(e); });
 </script></body></html>

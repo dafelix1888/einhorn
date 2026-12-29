@@ -1,0 +1,207 @@
+{
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (Fassung 4, UNICORN-507). Nicht von Hand ändern, neu bauen.",
+ "thema": "start",
+ "sekunden": 29.93,
+ "kb": 4708,
+ "pruefung": {
+  "sekunden": 29.93,
+  "laengsterStillstand": 0.03,
+  "blitzeJeSekunde": 1,
+  "lufs": -14.6,
+  "spitzeDb": -2.6
+ },
+ "szenen": [
+  {
+   "name": "ruf",
+   "von": 0
+  },
+  {
+   "name": "weg",
+   "von": 0.632
+  },
+  {
+   "name": "ruf_p",
+   "von": 2.068
+  },
+  {
+   "name": "weg_p",
+   "von": 2.93
+  },
+  {
+   "name": "weg_d",
+   "von": 4.825
+  },
+  {
+   "name": "weg_r",
+   "von": 6.664
+  },
+  {
+   "name": "frage",
+   "von": 8.502
+  },
+  {
+   "name": "auswahl",
+   "von": 10.34
+  },
+  {
+   "name": "adresse",
+   "von": 12.868
+  },
+  {
+   "name": "karte",
+   "von": 13.787
+  },
+  {
+   "name": "wege",
+   "von": 17.004
+  },
+  {
+   "name": "start",
+   "von": 20.91
+  },
+  {
+   "name": "kerzen",
+   "von": 24.586
+  },
+  {
+   "name": "schluss",
+   "von": 28.493
+  }
+ ],
+ "tafeln": [
+  {
+   "nr": 1,
+   "art": "hilfe",
+   "sagt": "Hilfe! Mein Regenbogen ist weg! Potz Kringel! Meine Schatzkarte ist zerschnippelt! Und mein Dino-Ei ist weg! Und mein Feuer! Pfff.",
+   "welten": [
+    {
+     "id": "einhorn",
+     "ruf": [
+      "HILFE!"
+     ],
+     "fehlt": [
+      "Mein Regenbogen ist",
+      "WEG!"
+     ]
+    },
+    {
+     "id": "piraten",
+     "ruf": [
+      "POTZ",
+      "KRINGEL!"
+     ],
+     "fehlt": [
+      "Meine Schatzkarte ist",
+      "ZERSCHNIPPELT!"
+     ]
+    },
+    {
+     "id": "dino",
+     "ruf": [
+      "DONNER-",
+      "KNOCHEN!"
+     ],
+     "fehlt": [
+      "Mein Dino-Ei ist",
+      "WEG!"
+     ]
+    },
+    {
+     "id": "ritter",
+     "ruf": [
+      "ACHTUNG,",
+      "FEUER!"
+     ],
+     "fehlt": [
+      "Mein Feuer ist",
+      "WEG!"
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "art": "frage",
+   "sagt": "Wem helft ihr zuerst?",
+   "worte": [
+    "Wem helft ihr",
+    "zuerst?"
+   ]
+  },
+  {
+   "nr": 3,
+   "art": "auswahl",
+   "sagt": "Vier Schatzsuchen zum Kindergeburtstag!",
+   "kopf": [
+    "4 Schatzsuchen",
+    "zum Kindergeburtstag"
+   ],
+   "titel": [
+    {
+     "id": "einhorn",
+     "titel": "Funkels Regenbogen"
+    },
+    {
+     "id": "piraten",
+     "titel": "Käpt’n Kringels Schatz"
+    },
+    {
+     "id": "dino",
+     "titel": "Das verlorene Dino-Ei"
+    },
+    {
+     "id": "ritter",
+     "titel": "Der Drache ohne Feuer"
+    }
+   ],
+   "chips": [
+    "3 bis 8 Jahre",
+    "draußen oder drinnen"
+   ]
+  },
+  {
+   "nr": 4,
+   "art": "ort",
+   "sagt": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!",
+   "text": "Adresse eintippen …",
+   "ausruf": "Zack!",
+   "kopf": "Eure Straße wird zur Schatzkarte",
+   "chips": [
+    "etwa 3 Min. planen"
+   ]
+  },
+  {
+   "nr": 5,
+   "art": "wege",
+   "sagt": "Mit Tablet? Dann sprechen wir! Ohne Tablet? Dann lest ihr vor!",
+   "mit": {
+    "marke": "Mit Tablet",
+    "text": "Wir sprechen!"
+   },
+   "ohne": {
+    "marke": "Ohne Tablet",
+    "text": "Ihr lest vor!"
+   }
+  },
+  {
+   "nr": 6,
+   "art": "start",
+   "sagt": "Vorerst kostenlos und ohne Konto, auf schatzweg.de.",
+   "preis": "Vorerst kostenlos",
+   "konto": "ohne Konto ausprobieren",
+   "knopf": "Sucht euch eine Geschichte aus",
+   "adresse": "schatzweg.de"
+  },
+  {
+   "nr": 7,
+   "art": "kerzen",
+   "sagt": "Und wer macht die Kerzen an? Ich! Pfff.",
+   "worte": [
+    "Und wer macht",
+    "die Kerzen an?"
+   ],
+   "knopf": "Sucht euch eine Geschichte aus",
+   "adresse": "schatzweg.de"
+  }
+ ]
+}

@@ -85,8 +85,9 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
   // Trailer ohne Scrollen (UNICORN-519, Felix 29.12.): vorher lag der Knopf am Rechner 246 px und am Handy 386 px unter dem Rand.
   // Der Platz für den Start-Trailer der Plattform: heute unsichtbar und ohne Anfrage ins Leere; mit Video passt trotzdem alles auf den ersten Bildschirm.
   const FILM=fs.existsSync(W('start/trailer.mp4')), PLATZ=html.match(/<button type="button" class="start-film"[^>]*>/)[0];
-  ok(/ hidden>$/.test(PLATZ)===!FILM && (!FILM || fs.existsSync(W('start/trailer.jpg'))), FILM ? 'Start-Trailer: Video und Bild da, Platz sichtbar' : 'Start-Trailer: noch kein Video, der Platz ist versteckt');
-  await Promise.all([false,true].flatMap(mit=>[[1440,800],[1280,640],[1024,700],[768,1024],[390,664],[320,700]].map(async([w,h])=>{
+  const LAENGE=FILM ? Math.round(J('start/trailer.json').sekunden) : 0;
+  ok(/ hidden>$/.test(PLATZ)===!FILM && (!FILM || ['trailer.jpg','trailer-klein.jpg'].every(x=>fs.existsSync(W('start/'+x))) && html.includes('Trailer <small>'+Math.floor(LAENGE/60)+':'+String(LAENGE%60).padStart(2,'0')+'</small>')), FILM ? 'Start-Trailer: Video und Bilder da, Platz sichtbar, Länge '+LAENGE+' s wie im Film' : 'Start-Trailer: noch kein Video, der Platz ist versteckt');
+  await Promise.all((FILM?[true]:[false,true]).flatMap(mit=>[[1440,800],[1280,640],[1024,700],[768,1024],[390,664],[320,700]].map(async([w,h])=>{
     const {p,c}=await seite(w,h), leer=[]; p.on('request',r=>{ if(/\/start\/trailer\./.test(r.url())) leer.push(r.url()); });
     if(!FILM && !mit){ await p.reload({waitUntil:'load'}); await p.waitForTimeout(300); }
     if(mit) await p.evaluate(()=>{ document.querySelector('.start-film').hidden=false; });

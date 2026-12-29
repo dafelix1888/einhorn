@@ -3,6 +3,7 @@
 // Aufruf im Repo-Wurzelordner, kostet nichts: node stimmen/trailer.cjs piraten      ohne Namen: alle mit Drehbuch
 //   node stimmen/trailer.cjs piraten --probe <ordner> 0.5      nur Bilder ansehen, eines alle 0,5 Sekunden
 // Braucht Playwright, ffmpeg und python3 mit numpy. Rund eine Minute je Schatzsuche.
+//   node stimmen/trailer.cjs start      Start-Trailer der ganzen Plattform (UNICORN-522): Szenen in szenen-start.js, Drehbuch in stimmen/trailer/start, schreibt start/trailer.mp4, .json, .jpg und trailer-klein.jpg
 // Schreibt app/themen/<thema>/trailer-3a.mp4 (720 × 1280, der Name bleibt, er steht im Katalog), trailer-3a.json (Tafeln, Szenen, Prüfwerte) und trailer.jpg.
 // Drehbuch: stimmen/trailer/fassung4/<thema>.json (Sätze, Aufnahmen, Schnitt auf den Takt, Bühne). Texte und Zahlen: stimmen/trailer-daten.cjs.
 // Ablauf:
@@ -16,13 +17,13 @@
 const fs=require('fs'), path=require('path'), http=require('http'), os=require('os'), {execFileSync, spawn}=require('child_process');
 const W=p=>path.join(__dirname,'..',p);
 const {chromium}=(()=>{ try{ return require(W('tests/node_modules/playwright')); }catch(e){ return require('playwright'); } })();
-const {daten4, buch4, zeiten4}=require('./trailer-daten.cjs'), {aufnehmen}=require('./trailer-bau/aufnahme.cjs');
+const {START, WELTEN, buchStart, datenStart, zeitenStart, daten4, buch4, zeiten4}=require('./trailer-daten.cjs'), {aufnehmen}=require('./trailer-bau/aufnahme.cjs');
 const FPS=30, SEITEN=Math.max(1, Math.min(4, os.cpus().length));
 const GRENZEN={laengsterStillstand:1.2, blitzeJeSekunde:3, spitzeDb:-1, mb:6};   // Blitze: höchstens drei je Sekunde (WCAG 2.3.1)
 
 const arg=process.argv.slice(2), pi=arg.indexOf('--probe'), PROBE=pi<0 ? null : {ordner:path.resolve(arg[pi+1]), abstand:+arg[pi+2]||0.5}, namen=pi<0 ? arg : arg.slice(0,pi);
 if(namen.some(x=>!/^[a-z0-9-]+$/.test(x))) throw new Error('Aufruf: node stimmen/trailer.cjs einhorn');
-const THEMEN=namen.length ? namen : fs.readdirSync(W('stimmen/trailer/fassung4')).filter(x=>/\.json$/.test(x)).map(x=>x.replace('.json',''));
+const THEMEN=namen.length ? namen : fs.readdirSync(W('stimmen/trailer/fassung4')).filter(x=>/\.json$/.test(x)).map(x=>x.replace('.json','')).concat(START);
 
 const ff=a=>execFileSync('ffmpeg', ['-nostdin','-loglevel','error','-y'].concat(a), {stdio:'inherit'}), ton=(...a)=>execFileSync('python3', [W('stimmen/trailer-bau/ton.py')].concat(a), {maxBuffer:1e7}).toString();
 const TYP={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.woff':'font/woff','.mp3':'audio/mpeg','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
@@ -32,15 +33,19 @@ async function server(ordner){ const s=http.createServer((q,r)=>{ const u=decode
   await new Promise(r=>s.listen(0, r)); return {url:'http://localhost:'+s.address().port, zu:()=>s.close()}; }
 
 async function buehne(b, url, thema){ const p=await b.newPage({viewport:{width:720, height:1280}}); p.on('pageerror', e=>{ throw e; }); await p.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
-  await p.goto(url+'/stimmen/trailer-bau/buehne.html?thema='+thema); await p.waitForFunction(()=>window.bereit||window.fehler, null, {timeout:60000}); const fehler=await p.evaluate(()=>window.fehler); if(fehler) throw new Error('Bühne '+thema+': '+fehler); return p; }
+  await p.goto(url+'/stimmen/trailer-bau/buehne.html?'+(thema===START ? 'art=start&thema=plattform' : 'thema='+thema)); await p.waitForFunction(()=>window.bereit||window.fehler, null, {timeout:60000}); const fehler=await p.evaluate(()=>window.fehler); if(fehler) throw new Error('Bühne '+thema+': '+fehler); return p; }
+
+// Aufnahmen aus der App: beim Start-Trailer aus allen vier Schatzsuchen, je ein Unterordner, zwei zugleich
+async function aufnahmen(b, url, thema, TMP){ if(thema!==START) return aufnehmen(b, url, thema, TMP);
+  const welten={}; for(let i=0;i<WELTEN.length;i+=2) await Promise.all(WELTEN.slice(i,i+2).map(async id=>{ const d=path.join(TMP,id); fs.mkdirSync(d); welten[id]=await aufnehmen(b, url, id, d); })); return {welten}; }
 
 async function bauen(b, thema){
-  const t0=Date.now(), TMP=fs.mkdtempSync(path.join(os.tmpdir(),'trailer-'+thema+'-')), O=n=>path.join(TMP,n), S=await server(TMP), daten=daten4(thema), zeit=zeiten4(thema);
+  const t0=Date.now(), TMP=fs.mkdtempSync(path.join(os.tmpdir(),'trailer-'+thema+'-')), O=n=>path.join(TMP,n), S=await server(TMP), ganz=thema===START, daten=ganz ? datenStart() : daten4(thema), zeit=ganz ? zeitenStart() : zeiten4(thema);
   try{
     // 1. und 2. gleichzeitig: Aufnahmen aus der App, Stimme auf dem Takt
     fs.writeFileSync(O('zeit.json'), JSON.stringify(zeit)); const stimme=new Promise((ok,nein)=>spawn('python3', [W('stimmen/trailer-bau/ton.py'),'stimme',thema,TMP], {stdio:'inherit'}).on('close', c=>c ? nein(new Error('ton.py stimme '+thema)) : ok()));
-    const [masse]=await Promise.all([aufnehmen(b, S.url, thema, TMP), stimme]);
-    fs.writeFileSync(O('film.json'), JSON.stringify(Object.assign({daten, zeit:JSON.parse(fs.readFileSync(O('zeit.json'),'utf8')), buehne:buch4(thema).buehne}, masse)));
+    const [masse]=await Promise.all([aufnahmen(b, S.url, thema, TMP), stimme]);
+    fs.writeFileSync(O('film.json'), JSON.stringify(Object.assign({daten, zeit:JSON.parse(fs.readFileSync(O('zeit.json'),'utf8')), buehne:ganz ? Object.fromEntries(WELTEN.map(id=>[id, buch4(id).buehne])) : buch4(thema).buehne}, masse)));
     const p=await buehne(b, S.url, thema), {marken, szenen}=await p.evaluate(()=>({marken:window.MARKEN, szenen:window.SZENEN}));
     fs.writeFileSync(O('marken.json'), JSON.stringify(marken));
     const foto=async (t, datei, quality=86)=>{ await p.evaluate(t=>window.seek(t), t); await p.screenshot({path:datei, type:'jpeg', quality}); };
@@ -60,9 +65,10 @@ async function bauen(b, thema){
     const pruefung=JSON.parse(ton('pruefen', O('trailer.mp4'))), kb=Math.round(fs.statSync(O('trailer.mp4')).size/1024);
     const zuViel=['laengsterStillstand','blitzeJeSekunde','spitzeDb'].filter(k=>pruefung[k]>GRENZEN[k]).concat(kb>GRENZEN.mb*1024 ? ['mb'] : []);
     if(zuViel.length) throw new Error(thema+' nicht übernommen, Grenze überschritten bei '+zuViel.join(', ')+': '+JSON.stringify(Object.assign({kb}, pruefung))+' ('+O('trailer.mp4')+')');
-    const ruf=zeit.phrasen[0]; await foto(ruf.start+ruf.laenge-0.12, O('trailer.jpg'), 74);   // Vorschaubild: Figur mit fertigem Ruf
-    const ZIEL=W('app/themen/'+thema+'/'), aus={hinweis:'Beim Bau geschrieben von stimmen/trailer.cjs (Fassung 4, UNICORN-507). Nicht von Hand ändern, neu bauen.', thema, fassung:'a', sekunden:+(N/FPS).toFixed(2), kb, pruefung, szenen, tafeln:daten.tafeln};
-    fs.copyFileSync(O('trailer.mp4'), ZIEL+'trailer-3a.mp4'); fs.copyFileSync(O('trailer.jpg'), ZIEL+'trailer.jpg'); fs.writeFileSync(ZIEL+'trailer-3a.json', JSON.stringify(aus, null, 1)+'\n');
+    const ruf=ganz ? zeit.phrasen.find(p=>p.k==='frage') : zeit.phrasen[0]; await foto(ruf.start+ruf.laenge-0.12, O('trailer.jpg'), 74);   // Vorschaubild: Figur mit fertigem Ruf, beim Start-Trailer alle vier
+    const ZIEL=W(ganz ? 'start/' : 'app/themen/'+thema+'/'), NAME=ganz ? 'trailer' : 'trailer-3a', aus={hinweis:'Beim Bau geschrieben von stimmen/trailer.cjs (Fassung 4, UNICORN-507). Nicht von Hand ändern, neu bauen.', thema, ...(ganz ? {} : {fassung:'a'}), sekunden:+(N/FPS).toFixed(2), kb, pruefung, szenen, tafeln:daten.tafeln};
+    fs.copyFileSync(O('trailer.mp4'), ZIEL+NAME+'.mp4'); fs.copyFileSync(O('trailer.jpg'), ZIEL+'trailer.jpg'); if(ganz) ff(['-i',O('trailer.jpg'),'-vf','scale=360:-2','-q:v','5',ZIEL+'trailer-klein.jpg']);   // klein: Knopf im Kopf der Startseite
+    fs.writeFileSync(ZIEL+NAME+'.json', JSON.stringify(aus, null, 1)+'\n');
     console.log('Trailer '+thema+': '+aus.sekunden+' s, '+(kb/1024).toFixed(1)+' MB, '+JSON.stringify(pruefung)+', gebaut in '+Math.round((Date.now()-t0)/1000)+' s'); fs.rmSync(TMP, {recursive:true, force:true});
   } finally { S.zu(); }
 }
