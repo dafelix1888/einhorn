@@ -59,7 +59,8 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
     const vorschlag=await p.locator('#vorschlaege li[data-i]').count();
     if(vorschlagNehmen) await p.click('#vorschlaege li[data-i="0"]');   // plant gleich (UNICORN-446)
     else await p.click('#planen');
-    await p.waitForFunction(()=>{ try{ const pl=JSON.parse(localStorage.getItem('sj.plan.einhorn')||'null'); return !!(document.querySelector('#speichern') && document.querySelector('#speichern').offsetParent); }catch(e){ return false; } }, null, {timeout:30000}).catch(()=>{});
+    // Fertig: Der Knopf ist da, oder die Seite sagt, dass die Kartendienste überlastet sind (vorher wartete dieser Fall jedes Mal 30 Sekunden)
+    await p.waitForFunction(()=>{ const k=document.querySelector('#speichern'); return !!(k && k.offsetParent) || /überlastet/.test((document.querySelector('#status')||{}).innerText||''); }, null, {timeout:30000}).catch(()=>{});
     const status=await p.locator('#status').innerText().catch(()=>'');
     const sichtbar=await p.locator('#speichern').isVisible().catch(()=>false);
     let stationen=0, info=null;
@@ -83,7 +84,8 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
     return {log, vorschlag, status, sichtbar, stationen, url:p.url(), ev, info, zurueck};
   }
 
-  const a=await lauf(true, false, false, false, true);
+  // Fünf Durchgänge gleichzeitig, jeder in seinem eigenen Browser-Kontext (UNICORN-512, die Reihe kürzen: UNICORN-436)
+  const [a, v, h, x, f]=await Promise.all([lauf(true, false, false, false, true), lauf(true, true), lauf(true, false, true), lauf(false, false, false, true), lauf(false)]);
   ok(a.vorschlag>0, 'Vorschläge beim Tippen');
   ok(a.sichtbar, 'Route geplant'+(a.sichtbar?'':' (Status: '+a.status+')'));
   ok(a.stationen===7, 'Route hat 7 Stationen ('+a.stationen+')');
@@ -94,21 +96,17 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
   ok(a.log.includes('karte/overpass') && !a.log.includes('overpass') && !a.log.includes('nominatim'), 'Karten-Worker wird zuerst gefragt ('+[...new Set(a.log)].join(', ')+')');
 
   // Vorschlag gewählt: Die Route wird ohne weiteren Tipp geplant (UNICORN-446), Kartendaten nur einmal geholt (UNICORN-7)
-  const v=await lauf(true, true);
   ok(v.sichtbar && v.stationen===7, 'Tipp auf den Vorschlag plant gleich: Route mit 7 Stationen, ohne „Route planen“');
   ok(v.info && /^Station \d/.test(v.info.titel) && v.info.was.length>20 && /^Passt gut: /.test(v.info.ort), 'Station antippen: was dort passiert und welcher Ort passt (UNICORN-64)');
   ok(v.info && v.info.tippZu && v.info.liste===14, 'Tipp zugeklappt hinter dem Info-Knopf, Liste je Station mit „was“ und „Passt gut“, bei „Gemischt“ ohne „Versteckt“ (UNICORN-316)');
   ok(v.log.filter(x=>x==='karte/overpass').length===1, 'Kartendaten nur einmal geholt ('+v.log.filter(x=>x==='karte/overpass').length+')');
 
   // Worker antwortet nicht: nach der Geduld fragt der Planer zusätzlich direkt, die erste Antwort gewinnt
-  const h=await lauf(true, false, true);
   ok(h.sichtbar && h.stationen===7 && h.log.includes('overpass'), 'Worker hängt: Planer fragt nach kurzer Zeit direkt und plant trotzdem');
 
   // Alles überlastet: verständliche Meldung statt ewigem Warten
-  const x=await lauf(false, false, false, true);
   ok(!x.sichtbar && /überlastet/.test(x.status), 'alle Kartendienste überlastet: klare Meldung ('+x.status.slice(0,60)+')');
 
-  const f=await lauf(false);
   ok(f.sichtbar && f.stationen===7, 'Worker aus: Planer weicht auf die Dienste direkt aus');
   ok(f.log.includes('overpass') && f.log.includes('nominatim'), 'Worker aus: direkte Anfragen ('+[...new Set(f.log)].join(', ')+')');
 

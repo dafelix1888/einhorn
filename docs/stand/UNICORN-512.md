@@ -1,0 +1,16 @@
+# UNICORN-512: Sieben Stolperstellen aus dem Durchklicken
+
+Stand 29.12.2026, gebaut im Chat mit Felix, zusammen mit UNICORN-511 und UNICORN-513.
+
+- **Cookie-Frage (`app/einwilligung.js`):** am Handy 28 % statt 41 % des Bildschirms, am Rechner eine Karte unten rechts. Kein Inhalt ist weg: wer, wozu, Cookies, USA, freiwillig, jederzeit änderbar und die Links stehen gleich da (muss man vor dem Ja wissen, Art. 7 Abs. 3 DSGVO); Tag Manager und die Stelle „Cookie-Einstellungen“ hinter „Mehr dazu“. `FASSUNG` bleibt 1, es kommt nichts Neues dazu.
+- **Hauptknopf der Landingpages:** Verdeckt die Frage ihn, zeigt die Leiste der Seite (`.bleib`, MAR-188) ihn direkt darüber. Das macht allein `einwilligung.js` (`knopfFrei`, Klassen `ew-offen` und `ew-knopf` am `<html>`, `--ew-hoehe`), die Landingpages sind dafür nicht geändert.
+- **Planer am Handy:** Nach jedem Tipp auf eine Station rückt die Karte so, dass sie im freien Teil liegt (`insBild`). Vorher wuchs das Blatt darüber.
+- **„Station 5 hier setzen“:** ab 150 m Abstand (`WEIT`) fragt der Planer nach. „Rückgängig“ nach dem Setzen und nach dem Ziehen, bis zu zehn Schritte (`merkeStand`, `rueckgaengig`), eine neue Route leert die Liste. Im Schnellstart fehlt der Knopf: Ohne Tablet misst niemand den Abstand.
+- **Einladung:** „Wo“ über die ganze Breite. Steht dort eine Zahl, ist es ein Link: iPhone Apple Karten, Android `geo:`, sonst OpenStreetMap. Der Datenschutz nennt das (Abschnitt 5).
+- **Urkunden:** „So wird gedruckt“ fragt im Schnellstart „Wie viele Kinder?“. Die Zahl steht in `plan.kinder`, geht im Link zum Rechner mit und ist die Vorgabe für eine spätere Party. Mit Party zählt die Party.
+- **„Station 1 testen“ bei schwachem Netz:** `stimmen/pakete/<thema>-start.json` (gut 300 KB) statt 3 bis 7 MB, aus denselben Aufnahmen, gebaut von `stimmen/start-paket.mjs` am Ende von `erzeugen.mjs` und `aufteilen.mjs`. Gemessen bei 5 Mbit/s: Funkel spricht nach 5 statt 12 Sekunden, und mit der eigenen Stimme.
+- **Trailer:** Die Zurück-Taste schließt nur den Film, auf Startseite, vier Landingpages und in der App (`app/film-zurueck.js`, eigener Schritt im Verlauf). Fehlt die Datei, schließen die Filme wie früher.
+- **Falle:** Liefert Marketer Startseite oder Landingpages neu, müssen die Zeile `<script src="/app/film-zurueck.js" defer></script>` und die Aufrufe `FilmZurueck.auf` und `.zu` darin stehen. `tests/trailer-zurueck.test.cjs` wird sonst rot.
+- **Testreihe gekürzt** (Grenze 610 Sekunden je Teil, UNICORN-436): `planer` 10 statt 61 Sekunden, `stand` 22 statt 44, unabhängige Teile laufen gleichzeitig, geprüft wird dasselbe. Neue Tests öffnen höchstens vier Seiten auf einmal, sonst reicht unter Last die Zeit nicht.
+- **Nicht dabei:** `app/landing.html` (alte Adresse, leitet live um) bleibt, wie sie war.
+- **Randfälle:** 320 bis 1280 px, „Mehr dazu“ auf und zu, Antwort gegeben, zu Hause getippt, abgebrochen, zweimal zurück, neu geladen, Text statt Adresse, HTML im Treffpunkt, 3 und 30 Kinder, Drucken direkt nach dem Tippen, Route aus fremdem Link, Paket fehlt, nächster Trailer bei offenem Film (`tests/einwilligung.test.cjs`, `tests/planer-station.test.cjs`, `tests/einladung-wo.test.cjs`, `tests/urkunden-zahl.test.cjs`, `tests/stimme-gleich.test.cjs`, `tests/trailer-zurueck.test.cjs`)

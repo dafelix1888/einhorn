@@ -31,9 +31,9 @@ Plattform Schatzweg für Kindergeburtstage: Schatzsuchen mit sprechendem Gerät 
 | Wichtel | `app/wichtel*.html`, `wichtel-kern.js`, `wichtel-konto.js`, `wichtel-laden.js` |
 | Kopfzeile, Einstellungen | `app/kopf.js` („Schatzweg“ → Startseite, Kreis → Fenster „Euer Konto“), `app/einstellungen.html` (Karten je Abenteuer aus `app/konto.js`, UNICORN-495) |
 | Konto, Kauf | `app/konto.js`, `kauf.js`, `server/supabase.sql` (Gesamtstand), `supabase/` (spielt sich nach dem Merge selbst ein, UNICORN-414) |
-| Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung4/<id>.json`; Aufnahme der App, Ton und Bühne in `stimmen/trailer-bau/` (UNICORN-507). Fassung B mit Druckmappe: `stimmen/trailer-b.cjs` |
+| Trailer | `app/themen/<id>/trailer-3a.mp4`, gebaut von `stimmen/trailer.cjs` aus `stimmen/trailer/fassung4/<id>.json`; Aufnahme der App, Ton und Bühne in `stimmen/trailer-bau/` (UNICORN-507). Fassung B mit Druckmappe: `stimmen/trailer-b.cjs`. Zurück-Taste schließt nur den Film: `app/film-zurueck.js` (UNICORN-512) |
 | Recht | `app/datenschutz.html`, `app/impressum.html`, `recht.js` (Änderung: LEG-Ticket), Cookie-Banner `app/einwilligung.js` (UNICORN-502), Kontaktformular `app/kontakt.html`, `worker/kontakt.js` (UNICORN-503) |
-| Stimmen und Klänge | `stimmen/` (ElevenLabs, `erzeugen.mjs`, `regie-*.json`, `rollen-*.json`, `toene.py`), Pakete in `stimmen/pakete` |
+| Stimmen und Klänge | `stimmen/` (ElevenLabs, `erzeugen.mjs`, `start-paket.mjs` = kleines Paket für „Station 1 testen“, UNICORN-512, `regie-*.json`, `rollen-*.json`, `toene.py`), Pakete in `stimmen/pakete` |
 | Worker und Hosting | `worker/`, `wrangler.jsonc`, `_headers`, `_redirects` |
 | Abläufe | `.github/workflows/` (tests, mergen, cloudflare, generalprobe, stimmen, actions-minuten, schluessel-suche, supabase-wach, praxis) |
 | Regeln und Tests | `docs/abenteuer-regeln.md` (HPM-2), `tests/` (Playwright, `node tests/alle.cjs`) |

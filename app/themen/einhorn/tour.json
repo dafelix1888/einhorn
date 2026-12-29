@@ -91,8 +91,8 @@
   {
    "id": "fridolin",
    "name": "Fridolin",
-   "rolle": "Der „Dieb“",
-   "text": "Ein kleiner Fuchs, der so bunt sein wollte wie ein Einhorn. Am Ende ein Freund.",
+   "rolle": "Der kleine Fuchs",
+   "text": "Er wäre gern so bunt wie ein Einhorn. Am Ende ein Freund.",
    "bild": "themen/einhorn/figuren/fridolin.webp"
   },
   {
@@ -4266,6 +4266,7 @@
  },
  "namenSaetze": {
   "version": 1,
+  "beispiel": true,
   "stimme": "ghgFyr7gmpr57xyTgX9q",
   "modell": "eleven_v4",
   "einstellungen": {

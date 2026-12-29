@@ -61,7 +61,9 @@
     if(!a || /\/app\/(index\.html)?$/.test(location.pathname) || !istUebersicht(a.href)) return;   // in der Übersicht selbst: normaler Link
     var e=frueher(); if(!e) return;
     ev.preventDefault();
-    try{ root.navigation.traverseTo(e.key).finished['catch'](function(){ location.href=a.href; }); }catch(x){ location.href=a.href; }
+    // Der Eintrag kann inzwischen weg sein („Invalid key“): dann der normale Link. Kommt eine andere Navigation dazwischen, gilt die.
+    // „committed“ und „finished“ scheitern beide; ohne beide Fänger stand der Fehler in der Konsole (UNICORN-513).
+    try{ var n=root.navigation.traverseTo(e.key); n.committed['catch'](function(){}); n.finished['catch'](function(x){ if(!x || x.name!=='AbortError') location.href=a.href; }); }catch(x){ location.href=a.href; }
   }
   K.heim=heim;
   try{

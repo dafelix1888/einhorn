@@ -120,11 +120,11 @@
     '.sn-held .h-reihe{display:flex;gap:10px;align-items:center}\n'+   // „Party öffnen“ und Papierkorb (UNICORN-491), am Handy zusammen eine Zeile
     '.sn-held .h-fig{width:clamp(120px,22vw,260px);align-self:end;display:block;margin-bottom:-6px;object-fit:contain}\n'+
     '.sn-held .weg{background:color-mix(in srgb,var(--bg) 70%,transparent);padding:16px 14px 12px}\n'+
-    '.weg ol{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}\n'+
-    '.weg ol::before,.weg ol::after{content:"";position:absolute;top:21px;left:calc(50% / var(--n));height:0;border-top:3px dotted var(--rand);right:calc(50% / var(--n))}\n'+
+    '.weg ol{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));overflow:visible}\n'+   // hier rollt nichts; „auto“ aus .fahrplan schnitt den Ring um den aktuellen Schritt oben ab (UNICORN-513)
+    '.weg ol::before,.weg ol::after{content:"";position:absolute;top:21px;left:calc(50% / var(--n));height:0;border-top:3px dotted var(--rand);right:calc(100% / var(--n))}\n'+   // endet vor dem Zeichen, statt durch es hindurch zu laufen
     '.weg ol::after{border-top:4px solid var(--akzent);right:auto;width:calc((100% - 100% / var(--n)) * var(--bis))}\n'+
     '.weg li{position:relative;z-index:1;min-width:0;display:flex;justify-content:center}\n'+
-    '.weg .fp{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;min-width:44px;max-width:100%;hyphens:auto;text-decoration:none;color:var(--leise);font-size:.82rem;font-weight:600;text-align:center}\n'+
+    '.weg .fp{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;min-width:44px;max-width:100%;padding:0;hyphens:auto;text-decoration:none;color:var(--leise);font-size:.82rem;font-weight:600;text-align:center}\n'+
     '.weg .fp i{font-style:normal;flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:4px;box-sizing:border-box;border-radius:50%;background:var(--karte);border:2px solid var(--rand);color:var(--text);font-weight:800}\n'+
     '.weg .fp i svg{width:18px;height:18px}\n'+
     '.weg .fp.fertig{color:var(--text)}.weg .fp.fertig i{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}\n'+
@@ -154,7 +154,7 @@
     '  .sn-held h2{font-size:1.6rem}.sn-held .h-fig{width:76px;align-self:start;margin:0}\n'+
     '  .sn-held .wm-stand{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n'+
     '  .sn-held .h-knoepfe{flex-direction:column;margin-right:-84px}.sn-held .h-knoepfe .knopf{width:100%;box-sizing:border-box;min-height:48px}.sn-held .h-reihe{width:100%}.sn-held .h-reihe .knopf{flex:1;width:auto}.sn-held .h-reihe .wm-weg{flex-basis:48px;min-width:48px;min-height:48px}\n'+
-    '  .sn-held .weg{padding:10px 6px 8px}\n'+
+    '  .sn-held .weg{padding:10px 10px 8px}.weg .fp.ziel i{max-width:min(36px,9vw)}\n'+
     '  .weg .wl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n'+
     '  .weg .fp-stand{display:block;margin:0 0 6px 8px;font-size:.85rem;color:var(--leise)}\n'+
     '  .weg .fp i{width:30px;height:30px;font-size:.85rem}.weg .fp.dran i{width:38px;height:38px}\n'+
@@ -209,7 +209,7 @@
       '<div class="chips" style="margin:0 0 18px">'+chips.map(function(c){ return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(U.filter===c[0])+'">'+c[1]+'</button>'; }).join('')+'</div>'+
       (l.length?'<div class="kacheln">'+da.concat(bald).map(kachel).join('')+'</div>':'')+
       (!l.length?leerHtml('suche-weg', 'Nichts gefunden', U.suche ? 'Zu „'+$('suche').value.trim()+'“ gibt es noch kein Abenteuer.' : 'Zu diesem Filter gibt es noch kein Abenteuer.', 'Alle Abenteuer zeigen'):'')+
-      (!U.suche && U.filter==='alle'?'<h2 class="abschnitt">Charaktere</h2>'+figurReihe(figuren()):'')+
+      (!U.suche && U.filter==='alle'?'<h2 class="abschnitt">Figuren</h2>'+figurReihe(figuren()):'')+
       '<div class="mobil-jetzt" style="margin-top:30px">'+jetztHtml()+'</div>'+
       (!U.suche?meinungKarte():'')+
     '</div></div>';
@@ -250,7 +250,7 @@
     var baldHtml=bald.length ? '<section class="reihe-bald"><h2>Bald auf Schatzweg</h2><p class="bald-unter">'+bald.length+' weitere Abenteuer sind in Arbeit. Tippt drauf und schaut, was kommt.</p><div class="band">'+bald.map(function(x){
       return '<a href="#/abenteuer/'+x.id+'"><img src="'+x.cover+'" alt="" loading="lazy"><b>'+esc(x.titel)+'</b><span>'+esc(x.alter)+'</span></a>';
     }).join('')+'</div></section>' : '';
-    return baldHtml+'<section class="reihe-bald"><h2>Charaktere</h2>'+figurReihe(figuren())+'</section>'+meinungKarte();
+    return baldHtml+'<section class="reihe-bald"><h2>Figuren</h2>'+figurReihe(figuren())+'</section>'+meinungKarte();
   }
   // „Geschafft“ (UNICORN-353, HPM-2 G3): je geschafftem Abenteuer eine Zeile unter den Abenteuern, Zeichen ganz gefüllt,
   // ein Tipp öffnet die Eltern-Seite. Kein Hauptknopf, kein Fahrplan.

@@ -63,7 +63,7 @@
  "stimmen": { "rollen": "stimmen/rollen-dino.json", "live": { "rolle": "knochenfeld" }, "pakete": { "basis": "../stimmen/pakete/dino-basis.json", "index": "../stimmen/pakete/dino-index.json" } },
  "figuren": [
   { "id": "knochenfeld", "name": "Professorin Knochenfeld", "rolle": "Hauptfigur", "text": "Klein, wirbelig, mit viel zu großem Forscher-Hut. Verwechselt links und rechts. Spricht aus ihrer Lupe.", "bild": "themen/dino/figuren/knochenfeld.webp", "modell": "themen/dino/figuren/knochenfeld.js" },
-  { "id": "langhals", "name": "Mama Langhals", "rolle": "Die Auflösung", "text": "Ein riesiger, sanfter Dino. Sie hat das Ei geholt, weil es im Museum zu kalt war. Brummt nur.", "bild": "themen/dino/figuren/langhals.webp" },
+  { "id": "langhals", "name": "Mama Langhals", "rolle": "Die Dino-Mama", "text": "Ein riesiger, sanfter Dino. Brummt nur und meint es gut.", "bild": "themen/dino/figuren/langhals.webp" },
   { "id": "pieps", "name": "Pieps", "rolle": "Das Dino-Baby", "text": "Piepst aus dem Ei und schlüpft am Ende.", "bild": "themen/dino/figuren/pieps.webp" }
  ],
  "varianten": {

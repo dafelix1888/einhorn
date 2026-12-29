@@ -5,6 +5,7 @@
 // So lädt ein Gerät nur, was es braucht, statt aller 33 MB.
 //   node stimmen/aufteilen.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { startPaket } from './start-paket.mjs';
 const WURZEL = new URL('..', import.meta.url).pathname;
 const alle = JSON.parse(readFileSync(WURZEL + 'funkel-stimme.json', 'utf8'));
 const pakete = {};
@@ -20,3 +21,4 @@ for (const [p, inhalt] of Object.entries(pakete)) {
   console.log(`${p}: ${Object.keys(index[p]).length} Sätze, ${(JSON.stringify(inhalt).length / 1e6).toFixed(1)} MB`);
 }
 writeFileSync(WURZEL + 'stimmen/pakete/einhorn-index.json', JSON.stringify(index, null, 1) + '\n');
+startPaket('einhorn');   // für „Station 1 testen“ (UNICORN-512)

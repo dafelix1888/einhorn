@@ -103,8 +103,8 @@
   {
    "id": "kniffel",
    "name": "Kniffel",
-   "rolle": "Der „Dieb“",
-   "text": "Eine kleine Krabbe, die die Karte zerschnippelt hat, weil sie mitspielen wollte. Am Ende in der Mannschaft.",
+   "rolle": "Die kleine Krabbe",
+   "text": "Sie würde so gern mitspielen. Am Ende gehört sie zur Mannschaft.",
    "bild": "themen/piraten/figuren/kniffel.webp"
   }
  ],

@@ -102,9 +102,11 @@
     if(!t) return '<p class="nm-sprech leer">Tragt den Vornamen ein, dann zeigt '+esc(wer())+', was '+er()+' sagt.</p>';
     return '<p class="nm-sprech">„'+mitName(t.gruss||'')+'“</p>';
   }
-  // Hörprobe mit Beispielnamen (UNICORN-54): fest erzeugt (stimmen/beispiel.mjs), kostet beim Anhören nichts
+  // Hörprobe mit Beispielnamen (UNICORN-54): fest erzeugt (stimmen/beispiel.mjs), kostet beim Anhören nichts.
+  // Nur wo die Aufnahme liegt (namenSaetze.beispiel in tour.json, UNICORN-511), sonst stünde da ein Knopf, der stumm bleibt.
   var BEISPIEL='Emma';
-  function beispielKnopf(){ return '<button type="button" class="knopf mittel leer nm-beispiel" data-namen-beispiel>'+(spielt() && aktiv==='beispiel'?'■ Stopp':'▶ Hörprobe mit „'+BEISPIEL+'“')+'</button>'; }
+  function beispielDa(t){ t=t||tour; return !!(t && t.namenSaetze && t.namenSaetze.beispiel); }
+  function beispielKnopf(){ return !beispielDa() ? '' : '<button type="button" class="knopf mittel leer nm-beispiel" data-namen-beispiel>'+(spielt() && aktiv==='beispiel'?'■ Stopp':'▶ Hörprobe mit „'+BEISPIEL+'“')+'</button>'; }
   function hauptHtml(){
     return hauptKnopf()+(mitTon() ? '' : beispielKnopf());
   }
@@ -134,7 +136,7 @@
     if(!root.Konto || !Konto.aktiv() || !p) return '';
     var e=eingabe(), n=anzeigeName();
     var bild=haupt().bild;
-    return '<div class="nm-buehne"><div class="nm-funkel">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'</div>'+
+    return '<div class="nm-buehne"><div class="nm-funkel'+(mitTon() || beispielDa() ? ' hoerbar' : '')+'">'+(bild?'<img src="'+String(bild).replace(/"/g,'&quot;')+'" alt="">':'')+'</div>'+
         '<div class="nm-blase-gross" id="nm-untertitel" aria-live="polite">'+untertitelHtml()+'</div></div>'+
       '<p class="nm-intro" id="nm-intro">'+introText(n)+'</p>'+
       '<label class="namen-feld">Vorname<input id="namen-name" maxlength="'+K.NAME_LAENGE+'" autocomplete="off" value="'+esc(e.name)+'"></label>'+
@@ -166,7 +168,8 @@
   function zeichnen(){ var e=$('namen-karte'); if(e){ e.innerHTML=innen(); f3dEinsetzen(); markieren(aktiv); } }
   // Beim Tippen nur Sätze und Knöpfe neu, die Felder behalten den Fokus
   function teilweise(){
-    var set=function(id, h){ var e=$(id); if(e) e.innerHTML=h; };
+    var set=function(id, h){ var e=$(id); if(e) e.innerHTML=h; }, fu=document.querySelector('#namen-karte .nm-funkel');
+    if(fu) fu.classList.toggle('hoerbar', mitTon() || beispielDa());
     set('nm-untertitel', untertitelHtml()); set('nm-intro', introText(anzeigeName())); set('nm-haupt', hauptHtml());
     set('nm-strahl', strahlHtml()); set('namen-texte', momenteHtml()); set('namen-unten', anpassenHtml());
     var f=$('namen-fehler'); if(f){ f.textContent=fehler; f.hidden=!fehler; }
@@ -296,7 +299,7 @@
       f.sprich(function(){ if(au.paused) return 0; var h=huellen[t.k]; if(!h) return zuckeln(); var i=Math.floor((au.currentTime+0.03)*60); return i<h.length ? (h[i]||0) : 0; });
     });
     au.addEventListener('ended', function(){ if(kette!==meine) return; var f=F(); if(f) f.still(); kette.i++; setTimeout(weiter, t.name ? 350 : 250); });
-    var p=au.play(); if(p && p['catch']) p['catch'](function(){ if(kette===meine) stopp(); });
+    var p=au.play(); if(p && p['catch']) p['catch'](function(e){ if(kette!==meine) return; stopp(); if(t.src && !(e && e.name==='NotAllowedError')) sagen('Die Hörprobe braucht Internet.'); });
   }
   function nameTeile(m){
     var t=stand && stand.texte || {}, l=[{k:'n.'+m.stelle, b64:audio[m.stelle], text:t[m.stelle]||'', moment:m.stelle, name:true}];
@@ -327,9 +330,12 @@
     }, function(){ if(b) b.textContent='▶ Mit Geschichte'; fehler='Die Geschichte braucht Internet.'; teilweise(); });
   }
 
+  // Kein Ton trotz Tipp (kein Netz): ein Satz statt Stille (UNICORN-511). In der Karte über dem Hauptknopf, sonst sagt es die Seite (Namen.sagen).
+  function sagen(t){ if($('namen-fehler')){ fehler=t; teilweise(); } else if(root.Namen.sagen) root.Namen.sagen(t); }
   var beispielText=null;
   function beispiel(th){
     if(spielt() && aktiv==='beispiel'){ stopp(); return; }
+    if(fehler && $('namen-fehler')){ fehler=''; teilweise(); }
     var ordner='themen/'+encodeURIComponent(th||thema||'einhorn')+'/';
     var los=function(){ spiele([{k:'beispiel', src:ordner+'namen-beispiel.mp3', text:beispielText||'', moment:'beispiel', name:false}]); };
     if(beispielText!=null){ los(); return; }
@@ -339,8 +345,8 @@
     var t=ev.target; if(!t.closest) return;
     var g=t.closest('[data-namen-ganz]'); if(g){ ganzAnhoeren(g.getAttribute('data-namen-ganz')); return; }
     if(t.closest('[data-namen-alle]')){ alleAnhoeren(); return; }
-    if(t.closest('[data-namen-beispiel]')){ beispiel(); return; }
-    if(t.closest('#namen-karte .nm-funkel')){ if(mitTon()) alleAnhoeren(); else beispiel(); return; }
+    var bk=t.closest('[data-namen-beispiel]'); if(bk){ beispiel(bk.getAttribute('data-namen-beispiel')); return; }
+    if(t.closest('#namen-karte .nm-funkel')){ if(mitTon()) alleAnhoeren(); else if(beispielDa()) beispiel(); return; }
     var l=t.closest('[data-namen-los]'); if(l && !l.disabled) erzeugen(l.getAttribute('data-namen-los'));
   });
   document.addEventListener('input', function(ev){
@@ -352,7 +358,7 @@
   stil.textContent=
     '#namen-karte{background:transparent;padding:0;border:0}'+
     '.nm-buehne{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 12px}'+
-    '.nm-funkel{position:relative;width:min(210px,56vw);aspect-ratio:1;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
+    '.nm-funkel{position:relative;width:min(210px,56vw);aspect-ratio:1;-webkit-tap-highlight-color:transparent}.nm-funkel.hoerbar{cursor:pointer}'+
     '.nm-funkel::before{content:"";position:absolute;inset:12% 8% 4%;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.38),rgba(167,139,250,0) 68%);transition:transform var(--dauer-lang) ease,opacity var(--dauer-lang) ease;opacity:.7}'+
     '.nm-buehne.spricht .nm-funkel::before{transform:scale(1.14);opacity:1}'+
     '.nm-funkel img{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;transition:opacity var(--dauer-lang) ease}.nm-funkel.bereit img{opacity:0}'+
@@ -383,5 +389,5 @@
     '.namen-fehler{color:var(--fehler,#F87171);margin:4px 0 10px}#namen{scroll-margin-top:84px}'+
     '@media (prefers-reduced-motion:reduce){.nm-p.nm-name,.nm-funkel::before{transition:none}}';
   document.head.appendChild(stil);
-  root.Namen={karte:karte, still:stopp, beispiel:beispiel, BEISPIEL:BEISPIEL};
+  root.Namen={karte:karte, still:stopp, beispiel:beispiel, beispielDa:beispielDa, BEISPIEL:BEISPIEL, sagen:null};
 })(this);

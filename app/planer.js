@@ -302,7 +302,18 @@
       marker.forEach(function(m,i){ if(m._ziehen) m.setTooltipContent((i+1)+' · nach '+km(r.nach[i])); });
     });
   }
+  // ---------- Rückgängig (UNICORN-512): Eine gezogene oder vor Ort gesetzte Station lässt sich zurücknehmen, auch mehrere nacheinander ----------
+  var zuletzt=[];
+  function merkeStand(i){ zuletzt.push({i:i, plan:JSON.stringify(plan)}); if(zuletzt.length>10) zuletzt.shift(); rueckZeigen(); }
+  function rueckZeigen(){ var l=zuletzt[zuletzt.length-1]; $('rueck-zeile').hidden=!l; $('zieh-tipp').hidden=!!l; if(l) $('rueck-text').textContent='Station '+(l.i+1)+' verschoben.'; }
+  function rueckgaengig(){
+    var l=zuletzt.pop(); if(!l) return;
+    vorOrtStopp(); vorOrtStatus(''); plan=JSON.parse(l.plan); gewaehlt=l.i;
+    speichern(); listeZeichnen(); kartenZeichnen(false); rueckZeigen();
+    toast('Station '+(l.i+1)+' ist wieder an ihrem Platz · '+km(plan.strecke)); insBild(l.i);
+  }
   function nachZiehen(i){                        // losgelassen: auf den Weg setzen, Namen, Strecke, Höhen übernehmen
+    merkeStand(i);
     var r=neuRechnen(), s=plan.stationen[i];
     if(r && r.knoten){
       var k=r.knoten[i], o=PlanerKern.ortAm(netz, k.id);
@@ -351,8 +362,14 @@
       vorOrtSetzen(i, b.lat, b.lng, b.acc);
     }, 25000);
   }
+  var WEIT=150;                                  // Meter: So weit weg steht niemand, der die Station vor Ort setzt, eher zu Hause auf dem Sofa (UNICORN-512)
   function vorOrtSetzen(i, lat, lng, acc){
     var s=plan.stationen[i]; if(!s) return;
+    var weg=PlanerKern.meter({lat:lat, lng:lng}, s);
+    if(weg>WEIT && !confirm('Ihr seid gerade '+km(weg)+' von Station '+(i+1)+' weg. Soll die Station wirklich hierher?')){
+      zeichneVorOrtKnopf(); vorOrtStatus('Nicht gesetzt. Geht zur Station und tippt dort noch einmal.', true); return;
+    }
+    merkeStand(i);
     if(marker[i]){ marker[i].setLatLng([lat,lng]); marker[i]._ziehen=true; }
     var r=neuRechnen(); if(marker[i]) marker[i]._ziehen=false;
     if(r && r.knoten){
@@ -365,14 +382,14 @@
     if(r) plan.stationen.forEach(function(x,j){ x.nachMeter=r.nach[j]; });
     var weiter=i+1<plan.stationen.length ? i+1 : i;
     gewaehlt=weiter; speichern(); listeZeichnen(); kartenZeichnen(false);
-    try{ if(karte && karte._loaded) karte.panTo([lat,lng]); }catch(e){}
     vorOrtStatus('Station '+(i+1)+' sitzt jetzt genau hier (±'+Math.round(acc)+' m).'+(weiter!==i?' Weiter zu Station '+(weiter+1)+'.':' Das war die letzte Station.'));
     toast(plan.luft==='teils' ? 'Station '+(i+1)+' gesetzt. Sie liegt außerhalb der Karte, Strecke dort als Luftlinie.' : 'Station '+(i+1)+' vor Ort gesetzt');
+    insBild(i);
     if(r && r.route) hoehenNeu();
   }
   function zeichneVorOrtKnopf(){
     var b=$('hier-setzen'); if(!b) return;
-    var i=gewaehlt; b.hidden=!(i>0); b.disabled=false;
+    var i=gewaehlt; b.hidden=!(i>0) || SCHNELL; b.disabled=false;   // Schnellstart: ohne Tablet misst niemand den Abstand, Ziehen reicht (UNICORN-512)
     b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg> Station '+(i+1)+' hier setzen';
   }
   function hoehenNeu(){                          // Höhenprofil zur neuen Route nachladen
@@ -412,10 +429,14 @@
     Array.prototype.forEach.call($('liste').querySelectorAll('button[data-i]'), function(b){ b.setAttribute('aria-current', String(+b.getAttribute('data-i')===i)); });
     if(!vorOrt) zeichneVorOrtKnopf();
   }
-  function waehle(i, hinfahren){
+  function waehle(i){
     if(vorOrt && vorOrt.i!==i){ vorOrtStopp(); vorOrtStatus(''); }
-    gewaehlt=i; document.body.classList.remove('nur-weg'); stationZeigen();
-    if(hinfahren && karte && karte._loaded && marker[i]) karte.panInside(marker[i].getLatLng(), kartenRand());
+    gewaehlt=i; document.body.classList.remove('nur-weg'); stationZeigen(); insBild(i);
+  }
+  // Das Blatt wächst mit dem Text der Station: Die Karte rückt so weit, dass die Station im freien Teil liegt (UNICORN-512; vorher lag sie darunter)
+  function insBild(i){
+    var rand=kartenRand(), t=$('toast'); if(!t.hidden) rand.paddingTopLeft[1]=Math.max(rand.paddingTopLeft[1], t.getBoundingClientRect().bottom+25);   // steht oben gerade eine Meldung, dann darunter
+    try{ if(karte && karte._loaded && marker[i]) karte.panInside(marker[i].getLatLng(), rand); }catch(e){}
   }
 
   // ---------- Liste, Karte, Profil ----------
@@ -513,7 +534,7 @@
     st.forEach(function(s,i){
       var m=L.marker([s.lat,s.lng],{icon:markerIcon(i,s), draggable:i>0, autoPan:true, title:'Station '+(i+1)+': '+stationTitel(i), keyboard:true, zIndexOffset:i===gewaehlt?1000:0}).addTo(ebenen);
       m.bindTooltip((i+1)+' · '+s.name, {direction:'top'});
-      m.on('click', function(){ waehle(i, false); if(sheetKlein()) sheetSetzen(false); });
+      m.on('click', function(){ waehle(i); if(sheetKlein()) sheetSetzen(false); });
       m.on('dragstart', function(){ m._ziehen=true; gewaehlt=i; stationZeigen(); m.openTooltip(); $('sheet-kopf').classList.add('zieht'); });
       m.on('drag', liveAktualisieren);
       m.on('dragend', function(){ $('sheet-kopf').classList.remove('zieht'); nachZiehen(i); m._ziehen=false; });
@@ -605,7 +626,7 @@
         plan={format:1, thema:thema, adresse:wahl.adresse, start:osmCache.start, richtung:wahl.richtung, distanz:wahl.distanz, rundkurs:wahl.rundkurs,
               strecke:r.strecke, stationen:r.stationen, route:r.route, hoehenProfil:r.hoehenProfil, varianten:r.varianten,
               heimweg:r.heimweg, heimRoute:r.heimRoute, heimGleich:r.heimGleich};
-        speichern(); status('');
+        zuletzt=[]; rueckZeigen(); speichern(); status('');
         ergebnisZeigen.schon=false; gewaehlt=vorher; if(kartenAnsicht()) ergebnisZeigen(); else gehe('karte');   // von der Eingabe: neuer Schritt im Verlauf
         toast((r.varianten>1?'Route '+(r.versuch+1)+' von '+r.varianten+'. ':'')+'Auf diesem Gerät gespeichert.');
       })['catch'](function(e){ status(fehlerText(e), true); });
@@ -646,12 +667,13 @@
       }, function(){ status('Standort nicht erlaubt. Bitte die Adresse eintippen.', true); }, {enableHighAccuracy:true, timeout:15000});
     });
     $('hier-setzen').addEventListener('click', function(){ vorOrtStart(gewaehlt); });
+    $('rueckgaengig').addEventListener('click', rueckgaengig);
     sheetZiehenEinrichten();
     $('planen').addEventListener('click', planenKlick);
     $('zur-route').addEventListener('click', function(){ gehe('karte'); });
     $('start-pille').addEventListener('click', function(){ gehe('eingabe'); });
     $('aendern').addEventListener('click', function(){ gehe('eingabe'); });
-    $('liste').addEventListener('click', function(e){ var b=e.target.closest('button[data-i]'); if(b) waehle(+b.getAttribute('data-i'), true); });
+    $('liste').addEventListener('click', function(e){ var b=e.target.closest('button[data-i]'); if(b) waehle(+b.getAttribute('data-i')); });
     $('anders').addEventListener('click', function(){
       if(!osmCache){ if(netzLaedt) toast('Die Wege laden noch. Gleich nochmal tippen.'); else gehe('eingabe'); return; }
       var b=this; b.disabled=true; b.textContent='Moment …'; versuch++;
@@ -701,6 +723,7 @@
     // Eine Party gibt die Spielart vor, die Wegkarten gibt es nur draußen: dann zählt die Adresse nicht.
     if(!party && ZIEL!=='wege' && /^(drinnen|draussen)$/.test(q.get('ort')||'')) wahl.variante=Spielart.aus(q.get('ort'), wahl.variante==='b');
     if(ZIEL==='wege') $('sek-variante').hidden=true;
+    if(SCHNELL) $('tipp-geraet').hidden=true;    // kein Tablet, kein GPS: der Rat zum Gerät passt hier nicht (UNICORN-512)
     if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
       $('wegweiser').innerHTML=Weg.pfad('route');
       if(SCHNELL) document.body.classList.add('nur-weg');   // Schnellstart: erst die Karte mit eurem Weg, die Stationskarte kommt beim Antippen (UNICORN-492)

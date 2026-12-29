@@ -84,7 +84,7 @@ a{color:inherit}
 .summe-box .leise{color:var(--leise)}
 .summe-box .betrag{font-size:1.6rem;font-weight:800;display:block;line-height:1.1}
 .summe-box small{display:block;color:var(--leise);font-size:.82rem;margin-top:4px}
-/* Charaktere */
+/* Figuren */
 .figurreihe{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
 .fig-link{flex:0 0 100px;text-align:center;text-decoration:none;border-radius:12px;padding:6px 2px}
 .fig-link:hover{background:var(--karte)}
@@ -157,6 +157,7 @@ a{color:inherit}
 <script src="kopf.js"></script>
 <script src="wichtel-kern.js"></script>
 <script src="ohne-netz.js"></script>
+<script src="film-zurueck.js"></script>
 <script>
 (function(){
   'use strict';
@@ -238,7 +239,7 @@ a{color:inherit}
   }
   function ortText(t){ return t.orte.map(function(o){ return o==='draussen'?'draußen':'drinnen'; }).join(' & '); }
 
-  // ---------- Charaktere ----------
+  // ---------- Figuren ----------
   function slug(n){ return String(n).toLowerCase().replace(/[äöüß]/g,function(c){ return {'ä':'ae','ö':'oe','ü':'ue','ß':'ss'}[c]; }).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
   // Alle Figuren über alle Themen: aus tour.json, sonst die Hauptfigur aus dem Katalog. Gleiche id = gleiche Figur.
   function figuren(){
@@ -272,9 +273,9 @@ a{color:inherit}
   function figurZeigen(id){
     var f=figur(id); if(!f){ location.hash='#/'; return; }
     var andere=figuren().filter(function(x){ return x.id!==f.id; });
-    $('haupt').innerHTML='<div style="--farbe:'+f.farbe+'"><div class="figur-kopf">'+figBild(f)+'<div><div class="art">Charakter · '+esc(f.haupt?'Hauptfigur':f.rolle)+'</div><h1>'+esc(f.name)+'</h1>'+(f.text?'<p>'+esc(f.text)+'</p>':'')+'</div></div>'+
+    $('haupt').innerHTML='<div style="--farbe:'+f.farbe+'"><div class="figur-kopf">'+figBild(f)+'<div><div class="art">Figur · '+esc(f.haupt?'Hauptfigur':f.rolle)+'</div><h1>'+esc(f.name)+'</h1>'+(f.text?'<p>'+esc(f.text)+'</p>':'')+'</div></div>'+
       '<section class="abschnitt-d"><h2>'+(f.themen.length>1?'Kommt vor in '+f.themen.length+' Abenteuern':'Kommt vor in')+'</h2><div class="kacheln">'+f.themen.map(kachel).join('')+'</div></section>'+
-      '<section class="abschnitt-d" style="padding-bottom:30px"><h2>Weitere Charaktere</h2>'+figurReihe(andere)+'</section></div>';
+      '<section class="abschnitt-d" style="padding-bottom:30px"><h2>Weitere Figuren</h2>'+figurReihe(andere)+'</section></div>';
     $('haupt').scrollTop=0;
   }
 
@@ -288,6 +289,17 @@ a{color:inherit}
     if(!weg.artikel) return h+'<div class="ausruestung">'+ding(weg, weg.id==='papier' ? 'Ihr braucht nur die gedruckten Blätter.' : 'Ihr braucht nur das Tablet.')+'</div>';
     return h+'<div class="ausruestung">'+ding(weg, weg.kurz)+'</div>'+satz+'</p><a class="pille" style="margin-top:10px;display:inline-flex;align-items:center;min-height:44px" href="party.html?thema='+id+'#s-bestellen">Material besorgen</a>';
   }
+  // Titel der letzten Station (UNICORN-513): Alle Schritte hintereinander verrieten die Auflösung („Eine Farbe fehlt · Wo ist Blau? · Fridolin!“).
+  // Es bleibt der erste Schritt, in dem keine Figur beim Namen steht.
+  function stationName(tour, s, i){
+    if(s.title) return s.title;
+    var l=(s.steps||[]).map(function(x){ return x.title; }).filter(Boolean), namen=[];
+    tour.figuren.forEach(function(f){ if(f.rolle!=='Hauptfigur') namen=namen.concat(f.name.split(/[^A-Za-zÄÖÜäöüß]+/).filter(function(w){ return w.length>3; })); });
+    return l.filter(function(t){ return !namen.some(function(n){ return t.indexOf(n)>=0; }); })[0] || l[0] || 'Station '+(i+1);
+  }
+  // „Mehr anzeigen“ nur, wenn der Text wirklich gekürzt ist (UNICORN-513): Bei kurzen Texten stand der Knopf da und änderte nichts
+  function mehrPruefen(){ var i=$('info'), m=$('mehr'); if(i && m && i.classList.contains('zu')) m.hidden=i.scrollHeight<=i.clientHeight+2; }
+  window.addEventListener('resize', mehrPruefen); if(document.fonts && document.fonts.ready) document.fonts.ready.then(mehrPruefen);
   function detailZeigen(id){
     var t=KATALOG.filter(function(x){ return x.id===id; })[0]; if(!t || !t.nurBegonnen && !sichtbar(t)){ location.hash='#/'; return; }   // alte Adresse #/abenteuer/wichtel geht weiter
     if(t.ziel && verfuegbar(t)){ location.replace(t.ziel); return; }   // eigenes Ziel (Wichtel): direkt hinein, ohne Zwischenseite
@@ -318,7 +330,7 @@ a{color:inherit}
     if(tour){
       var plan0=tour.zeitplan.stationen;
       h+='<section class="abschnitt-d">'+Party.schmuck(tour)+'<h2>Stationen</h2><ol class="folgen">'+tour.stationen.map(function(s,i){
-        var titel=s.title||(s.steps?s.steps.map(function(x){ return x.title; }).join(' · '):'');
+        var titel=stationName(tour, s, i);
         var ort=p && p.stationen && p.stationen[i] && p.stationen[i].name ? p.stationen[i].name : (i===0?'An der Haustür':s.wo);
         return '<li><span class="nr" style="background:'+FIG_FARBEN[i%FIG_FARBEN.length]+'">'+(i+1)+'</span><div><b>'+esc(titel)+'</b><span>'+esc(ort)+'</span></div><span class="zeit">ab Min. '+plan0[i]+'</span></li>';
       }).join('')+'</ol></section>';
@@ -347,8 +359,8 @@ a{color:inherit}
     } else {
       h+='<section class="abschnitt-d"><h2>Was euch erwartet</h2><p class="info">Eine Geschichte mit eigenen Figuren und Stimmen, Rätsel auf dem Tablet und eine Route, die sich an jeden Ort anpasst. Merkt euch das Abenteuer, dann seht ihr es in eurer Liste, sobald es da ist.</p></section>';
     }
-    h+='<div class="mobil-jetzt abschnitt-d" style="padding-bottom:30px">'+jetztHtml()+'</div></div>';
-    $('haupt').innerHTML=h; $('haupt').scrollTop=0;
+    var jetzt=jetztHtml(); h+=(jetzt ? '<div class="mobil-jetzt abschnitt-d" style="padding-bottom:30px">'+jetzt+'</div>' : '')+'</div>';
+    $('haupt').innerHTML=h; $('haupt').scrollTop=0; mehrPruefen();
     if(window.Kauf) Kauf.preisZeigen(document.querySelector('[data-tourpreis]'), id, document.querySelector('[data-preis]'));
   }
 
@@ -412,15 +424,20 @@ a{color:inherit}
       if(v.getAttribute('data-id')!==thema.id){ v.src=thema.trailer; v.setAttribute('data-id', thema.id); }
       else v.currentTime=0;
       f.hidden=false; document.documentElement.style.overflow='hidden';
+      if(window.FilmZurueck) FilmZurueck.auf(function(){ weg(); try{ von.focus({preventScroll:true}); }catch(e){} });
       var p=v.play(); if(p && p['catch']) p['catch'](function(){});
       try{ f.focus(); }catch(e){}
     }
+    function weg(){ if(!f || f.hidden) return false; v.pause(); f.hidden=true; document.documentElement.style.overflow=''; return true; }   // nur zu, alles bleibt, wo es ist (Zurück-Taste, UNICORN-512)
     function zu(still){
-      if(!f || f.hidden) return; v.pause(); f.hidden=true; document.documentElement.style.overflow='';
-      if(still===true) return;
-      // Hauptknopf: auf der Seite des Abenteuers der große Knopf, in der Übersicht der Knopf der Karte
-      var k=document.querySelector('#haupt .aktion a.voll') || (von && von.closest('section') && von.closest('section').querySelector('a.voll, a[href^="#/abenteuer/"]'));
-      if(k){ try{ k.scrollIntoView({block:'center'}); k.focus({preventScroll:true}); }catch(e){} }
+      if(!weg()) return;
+      var danach=function(){
+        if(still===true) return;
+        // Hauptknopf: auf der Seite des Abenteuers der große Knopf, in der Übersicht der Knopf der Karte
+        var k=document.querySelector('#haupt .aktion a.voll') || (von && von.closest('section') && von.closest('section').querySelector('a.voll, a[href^="#/abenteuer/"]'));
+        if(k){ try{ k.scrollIntoView({block:'center'}); k.focus({preventScroll:true}); }catch(e){} }
+      };
+      if(window.FilmZurueck) FilmZurueck.zu(danach); else danach();
     }
     return {zeigen:zeigen, zu:zu};
   })();

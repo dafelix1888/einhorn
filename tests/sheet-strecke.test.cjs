@@ -22,7 +22,7 @@ function gitter(){
     return r.abort();
   });
   await c.route(/\/config\.json$/, r=>r.fulfill({status:200, contentType:'application/json', body:'{}'}));
-  const p=await c.newPage(); const pf=[]; p.on('pageerror', e=>pf.push(e.message));
+  const p=await c.newPage(); const pf=[]; p.on('pageerror', e=>pf.push(e.message)); p.on('dialog', d=>d.accept());   // Station 20 km weg gesetzt: Der Planer fragt nach (UNICORN-512)
   await p.goto(S+'/app/');
   await p.evaluate(()=>{ localStorage.clear();
     const st=[0,1,2,3,4,5,6].map(i=>({lat:53.55+i*0.001, lng:10.0+i*0.0012, name:'Ort '+i, nachMeter:i*100, gefunden:true}));
