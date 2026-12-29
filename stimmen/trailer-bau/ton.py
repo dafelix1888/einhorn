@@ -28,9 +28,10 @@ def schlag(B): return 60 / 128 / B['musik']['schneller']      # alle vier Stück
 
 
 # ---------- Planen: Tafeln und „zack!“ auf den Schlag, alles andere so, wie es gesprochen ist (Raster 1/8 Schlag, 58 ms) ----------
-# UNICORN-515 (Felix: „etwas zu künstlich beschleunigt“): Die Aufnahme ist von sich aus flott. Der Schnitt nimmt ein einziges Tempo je Trailer, höchstens
-# TEMPO_MAX, und lässt die Pausen dort, wo die Stimme sie gemacht hat. Reicht der Platz nicht, werden alle Pausen gleichmäßig kürzer, nie einzelne Sätze schneller.
-TEMPO_MAX, TAFELPAUSE = 1.05, .1
+# UNICORN-515 (Felix: „etwas zu künstlich beschleunigt“): Die Aufnahme ist von sich aus flott, die Pausen bleiben dort, wo die Stimme sie gemacht hat. Reicht der
+# Platz nicht, werden alle Pausen gleichmäßig kürzer, nie die Sätze schneller.
+# UNICORN-517 (Felix: „hohles Hallen im Hintergrund“): gar kein Zeitraffer mehr. Schon ×1,05 mit rubberband verwischt die Stimme so, dass sie nach leerem Raum klingt.
+TAFELPAUSE = .1
 
 
 def plan(t):
@@ -41,26 +42,27 @@ def plan(t):
         seg = e[a:b]; x['von'], x['bis'], x['anker'] = round(a * dt, 3), round(b * dt, 3), round(min(.16, int(np.argmax(seg > seg.max() - 11)) * dt), 3)
         D.append((len(seg) - min(20, int(np.argmax(seg[::-1] > laut - 34)))) * dt)      # hörbare Länge: Vom leisen Ausklang dürfen höchstens 50 ms in die Pause ragen
     G = [0 if i + 1 == len(P) else max(0 if x['tafel'] == P[i + 1]['tafel'] else TAFELPAUSE, min(.4, P[i + 1]['von'] - x['von'] - D[i])) for i, x in enumerate(P)]; wie = [round(1000 * g) for g in G]
-    f = min(TEMPO_MAX, max(1.0, (sum(D) + sum(G)) / (N * V))); frei = N * V - sum(max(d / f, x.get('mindestens', 0)) for x, d in zip(P, D)); G = [g * min(1, max(0, frei) / sum(G)) for g in G]
+    frei = N * V - sum(max(d, x.get('mindestens', 0)) for x, d in zip(P, D)); U = [TAFELPAUSE if i + 1 < len(P) and x['tafel'] != P[i + 1]['tafel'] else 0 for i, x in enumerate(P)]
+    eng = min(1, max(0, frei - sum(U)) / max(1e-9, sum(G) - sum(U))); G = [u + (g - u) * eng for g, u in zip(G, U)]      # Luftholen zwischen den Tafeln zuerst, den Rest teilen sich die übrigen Pausen
     LAENGST = 4.47 / V                # „Mit Tablet“ ist eine einzige Szene, sie darf höchstens 4,5 Sekunden stehen (tests/trailer.test.cjs); m = ihr Beginn
     beste = None
     for start, aufschlag in ((8, 0), (4, 6), (2, 14)):      # Tafeln am liebsten auf ganze Schläge; klingt es sonst gehetzt, auf halbe oder Viertel
         Z = [{(0, 0): (0, None)}]
         for i, x in enumerate(P):
-            neu = {}; d = D[i] / f; g = G[i]; neue = i == 0 or P[i - 1]['tafel'] != x['tafel']; raster = start if neue else min(4, start) if x['k'] == 'zack' else 1
+            neu = {}; d = D[i]; g = G[i]; neue = i == 0 or P[i - 1]['tafel'] != x['tafel']; raster = start if neue else min(4, start) if x['k'] == 'zack' else 1
             for (p, m), (c, _) in Z[-1].items():
                 if p % raster or (m and x['tafel'] != 'geraet' and p - m > LAENGST): continue
                 n = (p if neue else m) if x['tafel'] == 'geraet' else 0
                 for k in range(max(2, math.ceil((max(d, x.get('mindestens', 0)) - .006) / V)), math.ceil((d + .7) / V)):
-                    leer, q = k * V - d, (p + k, n); w = c + ((leer - g) / .07) ** 2 * (1 if leer > g else 1.6)
+                    leer, q = k * V - d, (p + k, n); w = c + ((leer - g) / .07) ** 2 * (1 if leer > g else 5 if U[i] else 1.6)
                     if q[0] <= N and (q not in neu or w < neu[q][0]): neu[q] = (w, ((p, m), k))
             Z.append(neu)
         if (N, 0) in Z[-1] and (beste is None or Z[-1][N, 0][0] + aufschlag < beste[0]): beste = (Z[-1][N, 0][0] + aufschlag, Z, start)
-    if beste is None: raise SystemExit(f'{t}: Die Sätze passen nicht in {B["musik"]["schlaege"]} Schläge, flotter aufnehmen (nicht im Schnitt beschleunigen)')
+    if beste is None: raise SystemExit(f'{t}: Die Sätze passen nicht in {B["musik"]["schlaege"]} Schläge, flotter aufnehmen (nicht im Schnitt beschleunigen, das hallt)')
     _, Z, start = beste; q = (N, 0)
     for i in range(len(P), 0, -1):
-        q, k = Z[i][q][1]; P[i - 1].update(schlag=q[0] / 8, halbe=k / 4, tempo=round(f, 3))
-    return B, start, [round(1000 * (x['halbe'] * V * 4 - d / f)) for x, d in zip(P, D)], wie
+        q, k = Z[i][q][1]; P[i - 1].update(schlag=q[0] / 8, halbe=k / 4, tempo=1)
+    return B, start, [round(1000 * (x['halbe'] * V * 4 - d)) for x, d in zip(P, D)], wie
 
 
 def schreiben(t, B):                  # Drehbuch lesbar: je Phrase, Satz und Aufnahme eine Zeile
@@ -74,22 +76,22 @@ def stimme(t, ordner):
     P = list(zip(B['phrasen'], Z['phrasen'], strict=True)); teile = []
     for x, p in P:                    # Was ohne Pause gesprochen ist, bleibt ein Stück (UNICORN-515): keine Naht mitten im Redefluss
         v = teile[-1][-1][0] if teile else None
-        if v and v['quelle'] == x['quelle'] and v['tempo'] == x['tempo'] and v['tafel'] == x['tafel'] and 0 <= x['von'] - v['bis'] < .02: teile[-1].append((x, p))
+        if v and v['quelle'] == x['quelle'] and v['tafel'] == x['tafel'] and 0 <= x['von'] - v['bis'] < .02: teile[-1].append((x, p))
         else: teile.append([(x, p)])
     pegel = lambda s: (lambda e: np.sqrt((e[e > e.max() * .12] ** 2).mean()))(np.sqrt((s[:len(s) // 480 * 480].reshape(-1, 480) ** 2).mean(1) + 1e-12)); S = []
-    for T in teile: x = T[0][0]; a0 = max(0, x['von'] - .012); S.append(lade_schnitt(W(B['aufnahme'][x['quelle']]['datei']), a0, T[-1][0]['bis'] - a0 + .03, x['tempo']))
+    for T in teile: x = T[0][0]; a0 = max(0, x['von'] - .012); S.append(lade_schnitt(W(B['aufnahme'][x['quelle']]['datei']), a0, T[-1][0]['bis'] - a0 + .03))
     tafel = {k: np.exp(np.mean([np.log(pegel(s)) for T, s in zip(teile, S) if T[0][0]['tafel'] == k])) for k in {x['tafel'] for x, _ in P}}
     for T, s in zip(teile, S):        # Lautheit halb je Stück, halb je Tafel: verständlich über der Musik, aber die Betonung der Aufnahme bleibt
         x, p = T[0]; g = 10 ** (-17.5 / 20) / np.sqrt(pegel(s) * tafel[x['tafel']]) * {'pfff': .62, 'ruf': 1.12, 'ist': 1.12, 'ende': 1.12, 'zack': 1.12}.get(x['k'], 1) * x.get('lauter', 1)
         i = int(p['ein'] * SR); y[i:i + len(s)] += s * g
-    e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, 'same') + 1e-9); z = 10 ** (-17.5 / 20); y *= np.convolve(np.where(e > z, (z / e) ** .45, 1), np.ones(480) / 480, 'same')   # sanft verdichten
+    e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, 'same') + 1e-9); z = 10 ** (-17.5 / 20); y *= np.convolve(np.where(e > z, (z / e) ** .25, 1), np.ones(480) / 480, 'same')   # nur leicht verdichten: Stärker hebt es den Ausklang der Sätze an, das klingt nach Raum (UNICORN-517)
     y *= min(1, .89 / np.abs(y).max()); np.save(os.path.join(ordner, 'stimme.npy'), y.astype(np.float32))
     h = SR // 60; m = len(y) // h; v = np.sqrt((y[:m * h].reshape(m, h) ** 2).mean(1)); v = np.clip(v / np.percentile(v[v > .01], 92), 0, 1)   # Mund der Figur, 60 Werte je Sekunde
     Z['huelle'] = [round(float(q), 2) for q in v]; json.dump(Z, open(zeit, 'w', encoding='utf-8'), ensure_ascii=False)
 
 
-def lade_schnitt(f, a, dauer, tempo):
-    v = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-ss', f'{a:.4f}', '-t', f'{dauer:.4f}', '-i', f, '-af', f'aresample={SR},highpass=f=85,' + (f'rubberband=tempo={tempo:.4f}:formant=preserved:transients=mixed:pitchq=quality,' if tempo > 1.004 else '') + 'adeclick', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-']
+def lade_schnitt(f, a, dauer):          # bewusst ohne rubberband oder atempo (UNICORN-517)
+    v = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-ss', f'{a:.4f}', '-t', f'{dauer:.4f}', '-i', f, '-af', f'aresample={SR},highpass=f=85,adeclick', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-']
     x = np.frombuffer(subprocess.run(v, capture_output=True, check=True).stdout, np.float32).astype(np.float64)
     n, m = int(.006 * SR), int(.03 * SR); x[:n] *= np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m) ** 2; return x
 
@@ -215,7 +217,7 @@ if __name__ == '__main__':
     was = sys.argv[1] if len(sys.argv) > 1 else ''
     if was == 'plan':
         t = sys.argv[2]; B, start, pause, wie = plan(t); schreiben(t, B); print(f'{t}: Tafeln auf {dict([(8, "ganze"), (4, "halbe"), (2, "Viertel-")])[start]} Schläge')
-        for x, a, b in zip(B['phrasen'], pause, wie): print(f"{x['tafel']:<11}{x['k']:<9}Schlag {x['schlag']:>6}  ×{x['tempo']:.2f}  Pause {a:>4} ms (Aufnahme {b:>4})  {x['text']}")
+        for x, a, b in zip(B['phrasen'], pause, wie): print(f"{x['tafel']:<11}{x['k']:<9}Schlag {x['schlag']:>6}  Pause {a:>4} ms (Aufnahme {b:>4})  {x['text']}")
     elif was in ('stimme', 'mix'): {'stimme': stimme, 'mix': mix}[was](sys.argv[2], sys.argv[3])
     elif was == 'pruefen': print(json.dumps(pruefen(sys.argv[2])))
     else: raise SystemExit('Aufruf: ton.py plan|stimme|mix|pruefen …')
