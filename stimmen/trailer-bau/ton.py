@@ -45,7 +45,7 @@ def plan(t):
     G = [0 if i + 1 == len(P) else max(0 if x['tafel'] == P[i + 1]['tafel'] else TAFELPAUSE, min(.4, P[i + 1]['von'] - x['von'] - D[i])) for i, x in enumerate(P)]; wie = [round(1000 * g) for g in G]
     frei = N * V - sum(max(d, x.get('mindestens', 0)) for x, d in zip(P, D)); U = [TAFELPAUSE if i + 1 < len(P) and x['tafel'] != P[i + 1]['tafel'] else 0 for i, x in enumerate(P)]
     eng = min(1, max(0, frei - sum(U)) / max(1e-9, sum(G) - sum(U))); G = [u + (g - u) * eng for g, u in zip(G, U)]      # Luftholen zwischen den Tafeln zuerst, den Rest teilen sich die übrigen Pausen
-    LAENGST = 4.47 / V                # „Mit Tablet“ ist eine einzige Szene, sie darf höchstens 4,5 Sekunden stehen (tests/trailer.test.cjs); m = ihr Beginn
+    LAENGST = N if '/' in t else 4.47 / V      # Im Trailer ist „Mit Tablet“ eine einzige Szene, sie darf höchstens 4,5 Sekunden stehen (tests/trailer.test.cjs); m = ihr Beginn. Im Erklärvideo sind es mehrere
     beste = None
     for start, aufschlag in ((8, 0), (4, 6), (2, 14)):      # Tafeln am liebsten auf ganze Schläge; klingt es sonst gehetzt, auf halbe oder Viertel
         Z = [{(0, 0): (0, None)}]
