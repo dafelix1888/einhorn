@@ -2,14 +2,14 @@
  "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
  "weg": "digital",
  "thema": "dino",
- "sekunden": 18,
- "kb": 3143,
+ "sekunden": 17.07,
+ "kb": 3005,
  "pruefung": {
-  "sekunden": 18,
+  "sekunden": 17.07,
   "laengsterStillstand": 0.93,
   "blitzeJeSekunde": 0.5,
   "lufs": -14.6,
-  "spitzeDb": -2.7
+  "spitzeDb": -2.9
  },
  "szenen": [
   {
@@ -22,31 +22,31 @@
   },
   {
    "name": "tablet",
-   "von": 3.281
+   "von": 3.047
   },
   {
    "name": "nichts",
-   "von": 6.035
+   "von": 5.684
   },
   {
    "name": "karten",
-   "von": 7.734
+   "von": 7.031
   },
   {
    "name": "vortag",
-   "von": 10.547
+   "von": 9.844
   },
   {
    "name": "tuer",
-   "von": 13.359
+   "von": 12.656
   },
   {
    "name": "wach",
-   "von": 14.824
+   "von": 14.004
   },
   {
    "name": "ab",
-   "von": 15.879
+   "von": 15
   }
  ],
  "saetze": [

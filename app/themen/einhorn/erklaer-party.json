@@ -2,14 +2,14 @@
  "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
  "weg": "party",
  "thema": "einhorn",
- "sekunden": 26.9,
- "kb": 4015,
+ "sekunden": 26.43,
+ "kb": 4041,
  "pruefung": {
-  "sekunden": 26.9,
-  "laengsterStillstand": 0.73,
-  "blitzeJeSekunde": 0.5,
+  "sekunden": 26.43,
+  "laengsterStillstand": 0.67,
+  "blitzeJeSekunde": 1,
   "lufs": -14.6,
-  "spitzeDb": -2.8
+  "spitzeDb": -2.9
  },
  "szenen": [
   {
@@ -18,15 +18,15 @@
   },
   {
    "name": "tag",
-   "von": 1.523
+   "von": 1.289
   },
   {
    "name": "tablet",
-   "von": 3.281
+   "von": 2.813
   },
   {
    "name": "nichts",
-   "von": 6.445
+   "von": 6.269
   },
   {
    "name": "karten",
@@ -34,11 +34,11 @@
   },
   {
    "name": "liste",
-   "von": 10.313
+   "von": 10.547
   },
   {
    "name": "vortag",
-   "von": 14.297
+   "von": 14.531
   },
   {
    "name": "kreide",
@@ -46,19 +46,19 @@
   },
   {
    "name": "voraus",
-   "von": 19.395
+   "von": 19.512
   },
   {
    "name": "tuer",
-   "von": 21.797
+   "von": 21.563
   },
   {
    "name": "wach",
-   "von": 23.32
+   "von": 22.969
   },
   {
    "name": "ab",
-   "von": 24.727
+   "von": 24.082
   }
  ],
  "saetze": [

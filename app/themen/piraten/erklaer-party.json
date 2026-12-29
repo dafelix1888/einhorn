@@ -2,11 +2,11 @@
  "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
  "weg": "party",
  "thema": "piraten",
- "sekunden": 26.9,
- "kb": 4381,
+ "sekunden": 25.03,
+ "kb": 4175,
  "pruefung": {
-  "sekunden": 26.9,
-  "laengsterStillstand": 0.5,
+  "sekunden": 25.03,
+  "laengsterStillstand": 0.73,
   "blitzeJeSekunde": 1.5,
   "lufs": -14.6,
   "spitzeDb": -2.7
@@ -18,47 +18,47 @@
   },
   {
    "name": "tag",
-   "von": 1.289
+   "von": 1.113
   },
   {
    "name": "tablet",
-   "von": 3.516
+   "von": 3.047
   },
   {
    "name": "nichts",
-   "von": 6.504
+   "von": 5.684
   },
   {
    "name": "karten",
-   "von": 7.969
+   "von": 7.031
   },
   {
    "name": "liste",
-   "von": 10.313
+   "von": 9.141
   },
   {
    "name": "vortag",
-   "von": 14.297
+   "von": 13.125
   },
   {
    "name": "voraus",
-   "von": 16.875
+   "von": 15.703
   },
   {
    "name": "schatz",
-   "von": 19.746
+   "von": 18.223
   },
   {
    "name": "tuer",
-   "von": 21.328
+   "von": 19.688
   },
   {
    "name": "wach",
-   "von": 22.793
+   "von": 21.035
   },
   {
    "name": "ab",
-   "von": 24.023
+   "von": 22.266
   }
  ],
  "saetze": [

@@ -2,14 +2,14 @@
  "hinweis": "Beim Bau geschrieben von stimmen/erklaer.cjs (UNICORN-516). Nicht von Hand ändern, neu bauen.",
  "weg": "schnell",
  "thema": "dino",
- "sekunden": 24.57,
- "kb": 4288,
+ "sekunden": 23.63,
+ "kb": 4166,
  "pruefung": {
-  "sekunden": 24.57,
-  "laengsterStillstand": 0.63,
+  "sekunden": 23.63,
+  "laengsterStillstand": 0.67,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
-  "spitzeDb": -2.9
+  "spitzeDb": -2.7
  },
  "szenen": [
   {
@@ -18,59 +18,59 @@
   },
   {
    "name": "dannlos",
-   "von": 1.172
+   "von": 0.879
   },
   {
    "name": "euch",
-   "von": 2.109
+   "von": 1.641
   },
   {
    "name": "wege",
-   "von": 5.859
+   "von": 5.156
   },
   {
    "name": "lesen",
-   "von": 7.676
+   "von": 6.973
   },
   {
    "name": "was",
-   "von": 9.844
+   "von": 9.141
   },
   {
    "name": "papier",
-   "von": 11.309
+   "von": 10.43
   },
   {
    "name": "aus",
-   "von": 13.828
+   "von": 13.125
   },
   {
    "name": "sort",
-   "von": 14.59
+   "von": 14.004
   },
   {
    "name": "hin",
-   "von": 15.176
+   "von": 14.707
   },
   {
    "name": "klick",
-   "von": 16.641
+   "von": 15.938
   },
   {
    "name": "gleich",
-   "von": 18.691
+   "von": 17.988
   },
   {
    "name": "tuer",
-   "von": 20.156
+   "von": 19.453
   },
   {
    "name": "eins",
-   "von": 21.211
+   "von": 20.508
   },
   {
    "name": "ab",
-   "von": 22.324
+   "von": 21.445
   }
  ],
  "saetze": [
