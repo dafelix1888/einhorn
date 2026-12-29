@@ -13,7 +13,7 @@ const fs=require('fs'), path=require('path');
 const W=p=>path.join(__dirname,'..',p), R=p=>fs.readFileSync(W(p),'utf8'), J=p=>JSON.parse(R(p)), da=p=>fs.existsSync(W(p));
 const WURZEL=process.env.BASIS||'http://localhost:8765', B=WURZEL+'/app/';
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
-const {daten4, buch4, zeiten4, daten3, buch3}=require(W('stimmen/trailer-daten.cjs'));
+const {daten4, buch4, zeiten4, daten3, buch3, datenStart, buchStart, zeitenStart, WELTEN}=require(W('stimmen/trailer-daten.cjs'));
 
 const katalog=J('app/themen/index.json').themen, mit=katalog.filter(t=>t.trailer), spielbar=katalog.filter(t=>t.status==='verfuegbar' && t.art!=='geschichten');
 const buecher=fs.readdirSync(W('stimmen/trailer/fassung4')).filter(x=>/^[a-z0-9-]+\.json$/.test(x)).map(x=>x.replace('.json','')).sort();
@@ -64,6 +64,22 @@ for(const id of buecher){
   const S=info.szenen||[], ende=i=>i+1<S.length ? S[i+1].von : info.sekunden; ok(S.filter(x=>x.von<5).length>=4 && S.slice(0,-1).every((x,i)=>ende(i)-x.von<=4.5), id+': vier Szenen in den ersten fünf Sekunden, keine länger als 4,5 s ('+S.length+' Szenen)');
 }
 
+// Start-Trailer der ganzen Plattform (UNICORN-522): alle vier Figuren, eine Frage. Steht im Kopf der Startseite (tests/startseite.test.cjs)
+{
+  const buch=buchStart(), P=buch.phrasen, d=datenStart(), T=d.tafeln, t=a=>T.find(x=>x.art===a), Z=zeitenStart(), satz=a=>woerter(buch.saetze.find(x=>x.id===a).text), info=J('start/trailer.json'), m=mp4('start/trailer.mp4'), q=info.pruefung;
+  ok(P.every(p=>woerter(buch.aufnahme[p.quelle].regie).includes(woerter(p.text))) && Object.values(buch.aufnahme).every(a=>da(a.datei)) && buch.musik.stuecke.every(x=>da(x[1]) && P.some(p=>p.k===x[0])), 'Start: jede Phrase steht so in ihrer Aufnahme, Stimmen und Musik liegen da');
+  ok(buch.saetze.every(s=>woerter(P.filter(p=>p.tafel===s.id).map(p=>p.text).join(' '))===woerter(s.text)) && P[0].schlag===0 && P.every((p,i)=>p.schlag+p.halbe/2===(i+1<P.length ? P[i+1].schlag : buch.musik.schlaege) && p.von<p.bis), 'Start: Phrasen ergeben die Sätze, lückenlos auf dem Takt ('+P.length+' Phrasen)');
+  const halb=30/128/buch.musik.schneller, luft=P.map((p,i)=>i+1<P.length && P[i+1].quelle!==p.quelle ? p.halbe*halb-(p.bis-p.von) : null).filter(x=>x!==null);
+  ok(P.every(p=>p.tempo===1) && WELTEN.every(id=>new Set(P.filter(p=>p.wer===id).map(p=>p.quelle)).size===1) && luft.every(x=>x>=0) && luft.reduce((a,b)=>a+b,0)>=1, 'Start: alle vier sprechen, je eine Aufnahme ohne Zeitraffer, niemand fällt dem anderen ins Wort');
+  ok(d.anzahl===4 && WELTEN.length===4 && spielbar.every(x=>WELTEN.includes(x.id)) && /^vier schatzsuchen/.test(satz('auswahl')) && /drei minuten/.test(satz('ort')) && d.planenMin===3, 'Start: „Vier Schatzsuchen“ und „drei Minuten“ stimmen mit dem Katalog, sonst neu aufnehmen');
+  ok(satz('start')===woerter(t('start').preis)+' und ohne konto auf schatzweg de' && t('start').preis===(spielbar.every(x=>x.preis==='Kostenlos')?'Kostenlos':'Vorerst kostenlos') && !SPERRE.test(JSON.stringify(T)) && !/\d/.test(buch.saetze.map(s=>s.text).join('')), 'Start: Preis-Wort „'+t('start').preis+'“, weil es nicht für alle „Kostenlos“ heißt (HPM-2 B1)');
+  ok(t('wege').mit.marke==='Mit Tablet' && t('wege').ohne.marke==='Ohne Tablet' && /^mit tablet dann sprechen wir ohne tablet dann lest ihr vor$/.test(satz('wege')), 'Start: zwei Wege wie auf der Startseite (UNICORN-506)');
+  ok(m.b===720 && m.h===1280 && m.ton && m.sofort && m.kb<=6*1024 && m.kb===info.kb && m.sekunden>=26 && m.sekunden<=32 && Math.abs(m.sekunden-info.sekunden)<0.2 && Math.abs(Z.gesamt-info.sekunden)<0.1, 'Start: 720 × 1280 mit Ton, '+info.sekunden+' s, '+(m.kb/1024).toFixed(1)+' MB, startet ohne ganzes Laden');
+  ok(JSON.stringify(info.tafeln)===JSON.stringify(T), 'Start: Tafeln im Video = Rechnung aus den Daten (sonst neu bauen: node stimmen/trailer.cjs start)');
+  ok(q.laengsterStillstand<=1.2 && q.blitzeJeSekunde<=3 && q.lufs>=-16 && q.lufs<=-13 && q.spitzeDb<=-1, 'Start: nie länger als 1,2 s still, höchstens drei Blitze je Sekunde, Lautheit wie die anderen ('+JSON.stringify(q)+')');
+  const S=info.szenen; ok(S.filter(x=>x.von<5).length>=4 && S.every((x,i)=>(i+1<S.length ? S[i+1].von : info.sekunden)-x.von<=4.5), 'Start: vier Szenen in den ersten fünf Sekunden, keine länger als 4,5 s ('+S.length+' Szenen)');
+}
+
 // 4. Fassung B (UNICORN-415): ruhig, mit Druckmappe, nirgends verlinkt
 {
   const id='einhorn', buch=buch3(id), eintrag=katalog.find(t=>t.id===id), d=daten3(id,'b'), T=d.tafeln, art=T.map(t=>t.art), REIHE=['geschichte','ziel','geraet','ort','material','papier','vorher','partytag','druckmappe','start'], info=J('app/themen/einhorn/trailer-3b.json'), m=mp4('app/themen/einhorn/trailer-3b.mp4');
@@ -99,10 +115,11 @@ for(const id of buecher){
     const c=await b.newContext({viewport:{width:720, height:1280}}), BILD=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64');
     const stationen=[[420,300],[560,340],[700,300],[820,420],[760,560],[600,640],[460,760]], masse=id=>({planer:{adresse:[150,250], vorschlag:[190,305]}, karte:{gedreht:id==='einhorn', umland:420, stationen, weg:stationen}, tablet:{hoehe:360, mitte:[300,330]}});
     let grundfarbe='';
-    for(const id of ['einhorn'].concat(buecher.filter(x=>x!=='einhorn'))){
+    for(const id of ['einhorn'].concat(buecher.filter(x=>x!=='einhorn'), 'start')){
+      const ganz=id==='start', DATEN=ganz ? datenStart() : daten4(id), film=ganz ? {daten:DATEN, zeit:zeitenStart(), buehne:Object.fromEntries(WELTEN.map(w=>[w, buch4(w).buehne])), welten:Object.fromEntries(WELTEN.map(w=>[w, masse(w)]))} : Object.assign({daten:DATEN, zeit:zeiten4(id), buehne:buch4(id).buehne}, masse(id));
       const p=await c.newPage(), geladen=[], fehler=[]; p.on('request', q=>geladen.push(q.url())); p.on('pageerror', e=>fehler.push(e.message)); p.on('console', m=>m.type()==='error' && fehler.push(m.text()));
-      await p.route('**/aufnahme/**', r=>/film\.json$/.test(r.request().url()) ? r.fulfill({json:Object.assign({daten:daten4(id), zeit:zeiten4(id), buehne:buch4(id).buehne}, masse(id))}) : /\.svg$/.test(r.request().url()) ? r.fulfill({contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'}) : r.fulfill({contentType:'image/png', body:BILD}));
-      await p.goto(WURZEL+'/stimmen/trailer-bau/buehne.html?thema='+id); await p.waitForFunction(()=>window.bereit||window.fehler, null, {timeout:30000});
+      await p.route('**/aufnahme/**', r=>/film\.json$/.test(r.request().url()) ? r.fulfill({json:film}) : /\.svg$/.test(r.request().url()) ? r.fulfill({contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'}) : r.fulfill({contentType:'image/png', body:BILD}));
+      await p.goto(WURZEL+'/stimmen/trailer-bau/buehne.html?'+(ganz ? 'art=start&thema=plattform' : 'thema='+id)); await p.waitForFunction(()=>window.bereit||window.fehler, null, {timeout:30000});
       const x=await p.evaluate(()=>{ if(window.fehler) return {fehler:window.fehler};
         // Text, der gerade still steht, muss ganz im Bild sein. Eine Zeile „steht“, wenn sie sich in 0,07 s kaum bewegt.
         const alle=[...document.querySelectorAll('.b-wort,.b-pille,.b-tafel,.b-aufkleber')], raus=new Set(), gesehen=new Set(), lage=()=>alle.map(e=>{ if(!e.offsetParent && getComputedStyle(e.closest('.b-szene')).display==='none' || e.style.visibility==='hidden' || +e.style.opacity<.9) return null; const r=e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
@@ -110,11 +127,11 @@ for(const id of buecher){
         const cs=getComputedStyle(document.documentElement); return {thema:document.documentElement.dataset.thema||'', akzent:cs.getPropertyValue('--akzent').trim(), raus:[...raus], nie:alle.filter((e,i)=>!gesehen.has(i)).map(e=>e.textContent), texte:alle.map(e=>e.textContent), marken:window.MARKEN, szenen:window.SZENEN, schrift:document.fonts.check('800 40px "Baloo 2"')}; });
       if(x.fehler){ ok(false, id+': Bühne startet nicht · '+x.fehler); await p.close(); continue; }
       if(id==='einhorn') grundfarbe=x.akzent;
-      ok(!fehler.length && x.schrift && x.thema===(id==='einhorn'?'':id) && (id==='einhorn' || x.akzent!==grundfarbe), id+': Bühne läuft durch, ohne Skriptfehler, in der Farbwelt des Themas ('+x.akzent+')'+(fehler.length?' · '+fehler[0]:''));
-      ok(!geladen.some(u=>/themen\/([a-z]+)\//.test(u) && u.match(/themen\/([a-z]+)\//)[1]!==id && !/bilder\.css/.test(u)), id+': lädt nichts von einem anderen Abenteuer');
+      ok(!fehler.length && x.schrift && x.thema===(ganz?'plattform':id==='einhorn'?'':id) && (id==='einhorn' || x.akzent!==grundfarbe), id+': Bühne läuft durch, ohne Skriptfehler, in der Farbwelt des Themas ('+x.akzent+')'+(fehler.length?' · '+fehler[0]:''));
+      if(!ganz) ok(!geladen.some(u=>/themen\/([a-z]+)\//.test(u) && u.match(/themen\/([a-z]+)\//)[1]!==id && !/bilder\.css/.test(u)), id+': lädt nichts von einem anderen Abenteuer');
       ok(!x.raus.length && !x.nie.length, id+': alle '+x.texte.length+' Texte kommen vor und stehen ganz im Bild'+(x.raus.length?' · '+x.raus.slice(0,3).join(' | '):'')+(x.nie.length?' · nie zu sehen: '+x.nie.join(', '):''));
-      const D=alleTexte(daten4(id)).map(woerter), fremd=x.texte.filter(t=>!D.some(d=>d.includes(woerter(t))) && !/^(\?|[1-7]|Pfff\.|Pieps!|!|etwa3 Min\.planen)$/.test(t)); ok(!fremd.length, id+': jeder Text kommt aus den Daten'+(fremd.length?' · nicht: '+fremd.join(', '):''));
-      const info=J('app/themen/'+id+'/trailer-3a.json'); ok(JSON.stringify(x.szenen)===JSON.stringify(info.szenen), id+': Schnitte im Video = Drehbuch (sonst neu bauen: node stimmen/trailer.cjs '+id+')');
+      const D=alleTexte(DATEN).map(woerter), fremd=x.texte.filter(t=>!D.some(d=>d.includes(woerter(t))) && !/^(\?|[1-7]|Pfff\.|Pieps!|!|etwa3 Min\.planen)$/.test(t)); ok(!fremd.length, id+': jeder Text kommt aus den Daten'+(fremd.length?' · nicht: '+fremd.join(', '):''));
+      const info=J(ganz ? 'start/trailer.json' : 'app/themen/'+id+'/trailer-3a.json'); ok(JSON.stringify(x.szenen)===JSON.stringify(info.szenen), id+': Schnitte im Video = Drehbuch (sonst neu bauen: node stimmen/trailer.cjs '+id+')');
       const stumm=[...new Set(x.marken.map(m=>m.s))].filter(s=>!KLANG.includes("s == '"+s+"'") && !KLANG.includes("'"+s+"': (")); ok(x.marken.length>50 && !stumm.length, id+': '+x.marken.length+' Geräusche, alle in ton.py bekannt'+(stumm.length?' · fehlt: '+stumm.join(', '):''));
       await p.close();
     }

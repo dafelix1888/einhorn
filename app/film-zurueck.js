@@ -25,7 +25,11 @@
     if(h.state && h.state.film) h.back(); else fertig();
   }
   function weiter(href){
-    var weg=offen, film=h.state && h.state.film; offen=null; danach=null; if(weg) weg(); fertig();
+    var weg=offen, film=h.state && h.state.film; offen=null; danach=null; if(weg) weg();
+    if(href.indexOf('#')>=0 && href.split('#')[0]===root.location.href.split('#')[0]){   // Stelle auf derselben Seite (Start-Trailer): erst den Film aus dem Verlauf, dann dorthin
+      danach=function(){ setTimeout(function(){ root.location.hash=href.split('#')[1]; }, 0); };   // einen Moment später, sonst setzt der Browser nach dem Zurückgehen die alte Stelle wieder
+      if(film) h.back(); else fertig(); return; }
+    fertig();
     if(film) root.location.replace(href); else root.location.href=href;
   }
   root.addEventListener('popstate', function(){

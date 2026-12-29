@@ -6,6 +6,7 @@ Stand 29.12.2026, gebaut im Chat mit Felix („auf der startseite muss ich zu we
 - **Knopf am Haus:** Er hängt jetzt oben an der Fassade (`.trailer` in `.haus-flaeche`, `start/index.html`), in allen vier Häusern auf einer Höhe. Rundes Fenster (Einhorn), mittleres Bullauge (Piraten) und Blatt-Wappen (Dino) saßen genau dort und sind dafür weg. Das Preis-Wort bleibt unten im Schild.
 - **Kopf knapper:** weniger Luft über und unter Überschrift und Wegen, am Rechner 38 px, am Handy 24 px. Sätze und Knöpfe sind dieselben, der Satz unter der Überschrift ist am Handy 16 statt 17 px groß.
 - **Film im Vollbild:** Der Trailer spielt über dem ganzen Bildschirm wie auf den Landingpages. Im Haus wäre er sonst zur Hälfte unter dem Rand gewesen. Das ist Teil 2 aus UNICORN-487, für die Startseite. Offen bleibt dort der Knopf zum Planer am Ende des Trailers.
+- **Seit UNICORN-522 gibt es den Film**, der Platz ist sichtbar. Der nächste Punkt beschreibt den Stand davor.
 - **Platz für den Start-Trailer:** `.start-film` im Kopf, am Rechner rechts neben Überschrift und Wegen, am Handy klein neben dem Satz. Er trägt `hidden`: Niemand sieht ihn, nichts wird geladen, nichts verschiebt sich.
 - **Einschalten, sobald es das Video gibt:** hochkant wie die anderen (720 × 1280, HPM-2 C8)
   1. `start/trailer.mp4` und `start/trailer.jpg` ablegen
