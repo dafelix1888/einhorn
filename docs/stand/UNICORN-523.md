@@ -32,6 +32,6 @@ Derselbe Fehler steckte in der Party-Karte „Dodo kennt …“ („Mit Geschich
 
 ## Tests
 
-`tests/nebenfiguren.test.cjs` (neu, auf dem alten Stand rot): alle Stellen mit den echten Aufnahmen im Browser. Er prüft außerdem für jede Geschichte, auch für neue, dass jede Figur mit eigener Stimme auftreten kann. `tests/stimmen-thema.test.cjs`: Zeiten beim Aufnehmen. Damit die Testreihe unter ihrer Grenze bleibt, zählt `tests/sprecher-ablauf.test.cjs` die zwei stillen Sekunden jetzt ab dem letzten Satz statt in festen Schritten (98 statt 132 Sekunden, gleiche Prüfungen).
+`tests/nebenfiguren.test.cjs` (neu, auf dem alten Stand rot): alle Stellen mit den echten Aufnahmen im Browser. Er prüft außerdem für jede Geschichte, auch für neue, dass jede Figur mit eigener Stimme auftreten kann. `tests/stimmen-thema.test.cjs`: Zeiten beim Aufnehmen. Damit die Testreihe unter ihrer Grenze bleibt, zählt `tests/sprecher-ablauf.test.cjs` die zwei stillen Sekunden jetzt ab dem letzten Satz statt in festen Schritten (98 statt 132 Sekunden, gleiche Prüfungen). `tests/spiel-anzeige.test.cjs` wurde ab und zu rot, auch auf main: Beim Einblenden misst der Browser den 60 px hohen Hauptknopf mit 59,99997 px. Gemessen wird jetzt auf Zehntel gerundet.
 
 **Randfälle:** Stopp mitten im Satz, ältere Aufnahme auf dem Gerät, keine Aufnahme (Computerstimme), „weniger Bewegung“, Handy 390 × 664, Figur steht schon auf dem Bild, Figur soll geheim bleiben, Piraten bleiben wie sie waren (tests/nebenfiguren.test.cjs)
