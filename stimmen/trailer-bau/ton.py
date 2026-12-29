@@ -15,7 +15,7 @@ LAUTHEIT = -14.5                      # LUFS, für alle Trailer gleich
 rng = np.random.default_rng(5)        # fester „Zufall“: gleicher Bau, gleicher Ton
 
 
-def pfad(t): return W(f'stimmen/erklaer/{t}.json' if '/' in t else f'stimmen/trailer/fassung4/{t}.json')      # „schnell/ritter“ = Erklärvideo (UNICORN-516), „ritter“ = Trailer
+def pfad(t): return W('stimmen/trailer/start/start.json' if t == 'start' else f'stimmen/erklaer/{t}.json' if '/' in t else f'stimmen/trailer/fassung4/{t}.json')      # „schnell/ritter“ = Erklärvideo (UNICORN-516), „start“ = Start-Trailer (UNICORN-522), „ritter“ = Trailer
 def drehbuch(t): return json.load(open(pfad(t), encoding='utf-8'))
 
 
@@ -33,6 +33,7 @@ def schlag(B): return 60 / 128 / B['musik']['schneller']      # alle vier Stück
 # Platz nicht, werden alle Pausen gleichmäßig kürzer, nie die Sätze schneller.
 # UNICORN-517 (Felix: „hohles Hallen im Hintergrund“): gar kein Zeitraffer mehr. Schon ×1,05 mit rubberband verwischt die Stimme so, dass sie nach leerem Raum klingt.
 TAFELPAUSE = .1
+WECHSEL = .12                         # Luft, wenn die nächste Figur spricht (Start-Trailer, mehrere Aufnahmen)
 
 
 def plan(t):
@@ -42,19 +43,23 @@ def plan(t):
         e = hl[x['quelle']]; laut = np.percentile(e, 95); a, b = round(x['von'] / dt), round(x['bis'] / dt); s = e[a:b] > laut - 38; a, b = a + max(0, int(np.argmax(s)) - 3), b - max(0, int(np.argmax(s[::-1])) - 8)
         seg = e[a:b]; x['von'], x['bis'], x['anker'] = round(a * dt, 3), round(b * dt, 3), round(min(.16, int(np.argmax(seg > seg.max() - 11)) * dt), 3)
         D.append((len(seg) - min(20, int(np.argmax(seg[::-1] > laut - 34)))) * dt)      # hörbare Länge: Vom leisen Ausklang dürfen höchstens 50 ms in die Pause ragen
-    G = [0 if i + 1 == len(P) else max(0 if x['tafel'] == P[i + 1]['tafel'] else TAFELPAUSE, min(.4, P[i + 1]['von'] - x['von'] - D[i])) for i, x in enumerate(P)]; wie = [round(1000 * g) for g in G]
-    frei = N * V - sum(max(d, x.get('mindestens', 0)) for x, d in zip(P, D)); U = [TAFELPAUSE if i + 1 < len(P) and x['tafel'] != P[i + 1]['tafel'] else 0 for i, x in enumerate(P)]
-    eng = min(1, max(0, frei - sum(U)) / max(1e-9, sum(G) - sum(U))); G = [u + (g - u) * eng for g, u in zip(G, U)]      # Luftholen zwischen den Tafeln zuerst, den Rest teilen sich die übrigen Pausen
+    G = [0 if i + 1 == len(P) else max(0 if x['tafel'] == P[i + 1]['tafel'] else TAFELPAUSE, WECHSEL if P[i + 1]['quelle'] != x['quelle'] else min(.4, P[i + 1]['von'] - x['von'] - D[i])) for i, x in enumerate(P)]; wie = [round(1000 * g) for g in G]
+    for x, d in zip(P, D):            # „halt“: Sekunden, die das Bild nach dem Satz noch stehen soll, höchstens ein Viertel weniger
+        if x.get('halt'): x['mindestens'] = round(d + .75 * x['halt'], 3)
+    frei = N * V - sum(max(d, x.get('mindestens', 0)) for x, d in zip(P, D)); U = [TAFELPAUSE if i + 1 < len(P) and (x['tafel'], x['quelle']) != (P[i + 1]['tafel'], P[i + 1]['quelle']) else 0 for i, x in enumerate(P)]
+    eng = min(1, max(0, frei - sum(U)) / max(1e-9, sum(G) - sum(U))); G = [max(u + (g - u) * eng, x.get('halt', 0)) for g, u, x in zip(G, U, P)]      # Luftholen zwischen den Tafeln zuerst, den Rest teilen sich die übrigen Pausen
     LAENGST = N if '/' in t else 4.47 / V      # Im Trailer ist „Mit Tablet“ eine einzige Szene, sie darf höchstens 4,5 Sekunden stehen (tests/trailer.test.cjs); m = ihr Beginn. Im Erklärvideo sind es mehrere
     beste = None
-    for start, aufschlag in ((8, 0), (4, 6), (2, 14)):      # Tafeln am liebsten auf ganze Schläge; klingt es sonst gehetzt, auf halbe oder Viertel
+    for start, aufschlag in ((8, 0), (4, 6), (2, 14)):
+        if start < B['musik'].get('raster', 2): continue      # „raster“: 4 = mindestens halbe Schläge (Start-Trailer: Mit der Tafel wechselt auch die Musik)
+        # Tafeln am liebsten auf ganze Schläge; klingt es sonst gehetzt, auf halbe oder Viertel
         Z = [{(0, 0): (0, None)}]
         for i, x in enumerate(P):
-            neu = {}; d = D[i]; g = G[i]; neue = i == 0 or P[i - 1]['tafel'] != x['tafel']; raster = start if neue else min(4, start) if x['k'] == 'zack' else 1
+            neu = {}; d = D[i]; g = G[i]; neue = i == 0 or P[i - 1]['tafel'] != x['tafel']; raster = start if neue else min(4, start) if x['k'] == 'zack' or P[i - 1]['quelle'] != x['quelle'] else 1
             for (p, m), (c, _) in Z[-1].items():
                 if p % raster or (m and x['tafel'] != 'geraet' and p - m > LAENGST): continue
                 n = (p if neue else m) if x['tafel'] == 'geraet' else 0
-                for k in range(max(2, math.ceil((max(d, x.get('mindestens', 0)) - .006) / V)), math.ceil((d + .7) / V)):
+                for k in range(max(2, math.ceil((max(d, x.get('mindestens', 0)) - .006) / V)), math.ceil((d + x.get('halt', 0) + .7) / V)):
                     leer, q = k * V - d, (p + k, n); w = c + ((leer - g) / .07) ** 2 * (1 if leer > g else 5 if U[i] else 1.6)
                     if q[0] <= N and (q not in neu or w < neu[q][0]): neu[q] = (w, ((p, m), k))
             Z.append(neu)
@@ -175,10 +180,17 @@ def mix(t, ordner):
     B = drehbuch(t); MU = B['musik']; O = lambda n: os.path.join(ordner, n); Z = json.load(open(O('zeit.json'))); M = json.load(open(O('marken.json'))); ph = {p['k']: p for p in Z['phrasen']}; A = lambda k: ph[k]['start']; G = Z['gesamt']; N = int(G * SR)
     v = np.load(O('stimme.npy')).astype(float)[:N]; v = np.pad(v, (0, N - len(v))); db = lambda x: 10 ** (x / 20); kurve = lambda *P: np.interp(np.arange(N) / SR, [p[0] for p in P], [p[1] for p in P])
     # Musik etwas schneller (Tonhöhe steigt mit), dazu eine dumpfe Fassung für die Momente, in denen etwas fehlt
-    basis = f"atrim=start={MU['versatz']},asetpts=PTS-STARTPTS,asetrate={int(48000 * MU['schneller'])},aresample={SR}"; fuell = lambda x: np.pad(x, ((0, max(0, N - len(x))), (0, 0)))[:N]
-    mu = fuell(lade(W(MU['datei']), 'aresample=48000,' + basis, 2)); du = fuell(lade(W(MU['datei']), 'aresample=48000,' + basis + ',lowpass=f=420,lowpass=f=420', 2)); g = db(-19.8) / np.sqrt((mu[:20 * SR] ** 2).mean()); mu *= g; du *= g * 1.25
+    basis = lambda versatz: f"aresample=48000,atrim=start={versatz},asetpts=PTS-STARTPTS,asetrate={int(48000 * MU['schneller'])},aresample={SR}"; fuell = lambda x: np.pad(x, ((0, max(0, N - len(x))), (0, 0)))[:N]
+    stueck = lambda datei, versatz, af='': fuell(lade(W(datei), basis(versatz) + af, 2)); pegel = lambda x: db(-19.8) / np.sqrt((x[:20 * SR] ** 2).mean()); mehrere = 'stuecke' in MU
+    if not mehrere: mu = stueck(MU['datei'], MU['versatz']); du = stueck(MU['datei'], MU['versatz'], ',lowpass=f=420,lowpass=f=420'); g = pegel(mu); mu *= g; du *= g * 1.25
     erkl = 'weg' not in ph      # Erklärvideo: ruhigere Musik, keine Stelle, an der etwas fehlt
-    if erkl: d = np.zeros((N, 1)); mu *= db(MU.get('leiser', -2.5)); m = mu.copy()
+    if mehrere:                 # Start-Trailer (UNICORN-522): Jeder Hilferuf hat die Musik seiner Welt. Alle Stücke haben 128 Schläge je Minute und laufen von Anfang an mit, der Wechsel liegt auf dem Takt
+        m = np.zeros((N, 2)); ab = [A(k) for k, _, _ in MU['stuecke']] + [G]; r = int(.012 * SR)
+        for (_, f, versatz), a, b in zip(MU['stuecke'], ab, ab[1:]):
+            x = stueck(f, versatz); i, j = int(a * SR), min(N, int(b * SR) + r); q = x[i:j] * pegel(x); q[:r] *= np.linspace(0, 1, r)[:, None]; q[-r:] *= np.linspace(1, 0, r)[:, None]; m[i:j] += q
+        for a, b in ((A('pfff'), A('frage')), (A('puste'), Z['licht'])): m *= kurve((0, 1), (a - .01, 1), (a + .03, 0), (b - .02, 0), (b, 1), (G + 1, 1))[:, None]     # Dodo pustet: Musik weg, bis die nächste Szene oder die Kerze da ist
+        z = A('zack'); m *= kurve((0, 1), (z - .44, 1), (z - .3, .42), (z - .02, .3), (z, 1.12), (Z['schluss'], 1.12), (G, 1))[:, None]
+    elif erkl: d = np.zeros((N, 1)); mu *= db(MU.get('leiser', -2.5)); m = mu.copy()
     else:
      wg = next(w[1] for w in ph['weg']['worte'] if w[0].lower().startswith(B['buehne']['weg']['wort'])); ab = A('weg') if 'pfff' in ph else wg
      d = kurve((0, 0), (ab - .02, 0), (ab + .04, 1), (A('bande') - .03, 1), (A('bande') + .02, 0), (A('schatz') - .01, 0), (A('schatz') + .05, .85), (A('ist') - .02, .85), (A('ist') + .015, 0), (G, 0))[:, None]; m = mu * (1 - d) + du * d

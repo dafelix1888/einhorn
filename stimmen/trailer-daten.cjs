@@ -101,5 +101,26 @@ function zeitenAus(B, thema){   // auch für die Erklärvideos (stimmen/erklaer-
   return {thema, schlag:s, schluss:r(M.schlaege*s,4), gesamt:r(M.schlaege*s+M.nachklang,3), phrasen};
 }
 
-module.exports={daten4, buch4, zeiten4, zeitenAus, grund, daten3, buch3, ART3};
-if(require.main===module) console.log(JSON.stringify(process.argv[3]==='b' ? daten3(process.argv[2], 'b') : daten4(process.argv[2]||'einhorn'), null, 1));
+// Start-Trailer der ganzen Plattform (UNICORN-522, Felix 29.12.2026): alle vier Figuren rufen um Hilfe, die Eltern suchen aus. Drehbuch in stimmen/trailer/start/start.json,
+// Rufe und „weg!“ mit Maßen aus den vier Trailern (fassung4). Zahlen, Titel, Alter und Preis-Wort kommen aus dem Katalog: Kommt eine Schatzsuche dazu, passt „Vier“ nicht mehr und der Test wird rot.
+const START='start', WELTEN=['einhorn','piraten','dino','ritter'];
+function buchStart(){ return J('stimmen/trailer/start/start.json'); }
+function datenStart(){
+  const buch=buchStart(), T=buch.texte, G=J('app/themen/index.json').themen.filter(t=>t.status==='verfuegbar' && t.art!=='geschichten'), alter=G.flatMap(t=>t.alter.match(/\d+/g).map(Number)), planen=Math.max(...G.map(t=>grund(t.id).sb.aufwand.planenMin));
+  const preis=G.every(t=>t.preis==='Kostenlos') ? 'Kostenlos' : 'Vorerst kostenlos';   // gilt „vorerst“ für eine, sagt es der Trailer (HPM-2 B1)
+  const tafel={
+    hilfe:{welten:WELTEN.map(id=>({id, ruf:buch4(id).texte.ruf, fehlt:buch4(id).texte.fehlt}))},
+    frage:{worte:T.frage},
+    auswahl:{kopf:[G.length+' Schatzsuchen', T.anlass], titel:G.map(t=>({id:t.id, titel:t.titel})), chips:[Math.min(...alter)+' bis '+Math.max(...alter)+' Jahre', T.wo]},
+    ort:{text:'Adresse eintippen …', ausruf:'Zack!', kopf:'Eure Straße wird zur Schatzkarte', chips:['etwa '+planen+' Min. planen']},
+    wege:{mit:{marke:'Mit Tablet', text:T.mit}, ohne:{marke:'Ohne Tablet', text:T.ohne}},
+    start:{preis, konto:'ohne Konto ausprobieren', knopf:buch.hauptknopf, adresse:'schatzweg.de'},
+    kerzen:{worte:T.kerzen, knopf:buch.hauptknopf, adresse:'schatzweg.de'},
+  };
+  return {thema:START, titel:buch.titel, planenMin:planen, anzahl:G.length, tafeln:buch.saetze.map((s,i)=>Object.assign({nr:i+1, art:s.id, sagt:s.text}, tafel[s.id]))};
+}
+function zeitenStart(){ const B=buchStart(), Z=zeitenAus(B, START), wer=Object.fromEntries(B.phrasen.map(p=>[p.k, p.wer])), p=B.phrasen.find(x=>x.k==='puste'); Z.phrasen.forEach(x=>{ x.wer=wer[x.k]; });
+  Z.licht=+(Math.ceil((p.schlag+1)*2)/2*Z.schlag).toFixed(4); return Z; }   // die Kerze geht auf einem halben Schlag an, frühestens einen Schlag nach dem Pusten
+
+module.exports={START, WELTEN, buchStart, datenStart, zeitenStart, daten4, buch4, zeiten4, zeitenAus, grund, daten3, buch3, ART3};
+if(require.main===module) console.log(JSON.stringify(process.argv[2]===START ? datenStart() : process.argv[3]==='b' ? daten3(process.argv[2], 'b') : daten4(process.argv[2]||'einhorn'), null, 1));
