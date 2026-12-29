@@ -36,9 +36,9 @@ const FAELLE=[['', '.haus[data-thema="piraten"] .trailer', '.film', '.film .zu',
     ok(await p.evaluate(()=>history.scrollRestoration)==='auto', name+': danach merkt sich der Browser die Stelle wieder selbst');
     await p.goBack({waitUntil:'load'}).catch(()=>{}); ok(/impressum\.html$/.test(p.url()), name+': Nach viermal Trailer führt einmal Zurück zur Seite davor, nichts bleibt im Verlauf hängen'); await p.context().close();
   }));
-  { // Startseite: gleich den nächsten Trailer, ohne den ersten zu schließen
-    const p=await auf('', 1280, 900); await p.locator('.haus[data-thema="piraten"] .trailer').click(); await p.waitForSelector('.film'); await p.locator('.haus[data-thema="dino"] .trailer').click(); await p.waitForTimeout(200);
-    ok(await p.locator('.film').count()===1 && await p.locator('.haus[data-thema="dino"] .film').count()===1, 'Startseite: Es läuft immer nur ein Film'); await zurueck(p);
+  { // Startseite: gleich den nächsten Trailer, ohne den ersten zu schließen. Seit UNICORN-519 füllt der Film den Bildschirm, mit der Maus geht das nicht mehr, der Baustein muss es trotzdem können
+    const p=await auf('', 1280, 900); await p.locator('.haus[data-thema="piraten"] .trailer').click(); await p.waitForSelector('.film'); await p.evaluate(()=>document.querySelector('.haus[data-thema="dino"] .trailer').click()); await p.waitForTimeout(200);
+    ok(await p.locator('.film').count()===1 && /\/dino\//.test(await p.getAttribute('.film video','src')), 'Startseite: Es läuft immer nur ein Film'); await zurueck(p);
     ok(!(await p.locator('.film').count()) && p.url()===W, 'Startseite: Zurück schließt den zweiten Film, die Seite bleibt'); await p.goBack({waitUntil:'load'}).catch(()=>{}); ok(/impressum/.test(p.url()), 'Startseite: danach einmal Zurück zur Seite davor'); await p.context().close(); }
   { // Ohne den Baustein (alte Fassung im Zwischenspeicher): Der Film schließt trotzdem
     const p=await auf('piraten/'); await p.evaluate(()=>{ delete window.FilmZurueck; }); await p.locator('.held .trailer').click(); await p.waitForSelector(LAND); await p.locator(LAND).click(); await p.waitForTimeout(150); ok(!(await p.locator(LAND).count()), 'Fehlt der Baustein, schließt der Film wie früher'); await p.context().close(); }

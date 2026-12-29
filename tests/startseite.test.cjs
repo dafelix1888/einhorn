@@ -4,7 +4,8 @@
 //    Steckbrief.grob: auf volle 10 €, unten ab, oben auf; HPM-2 A8, UNICORN-439); ändern sich
 //    die Beträge so, dass der Satz nicht mehr stimmt, schlägt der Test an, und Marketer zieht den Satz nach (MAR-Ticket).
 // 2. Browser: 390 × 664 Überschrift und Hauptknopf auf dem ersten Bildschirm; 320 und 390 px ragt nichts heraus,
-//    die Straße wischt seitlich; Knöpfe ≥ 44 px; jeder Trailer startet im Haus und lässt sich schließen;
+//    die Straße wischt seitlich; Knöpfe ≥ 44 px; jeder Trailer-Knopf ist ohne Scrollen im Bild, der Film füllt den Bildschirm und lässt sich
+//    schließen; der Platz für den Start-Trailer ist nur zu sehen, wenn es das Video gibt (UNICORN-519);
 //    Bommi nur in der Fußzeile, auch in der Saison (saison in index.json), kein Schnee mehr (MAR-182); am Handy ist der Anfang der Straße
 //    auf dem ersten Bildschirm (A11); die Übersicht /app/ bleibt dunkel; „Weiter“ nur mit begonnener Party; keine Schrift von außen.
 const fs=require('fs'), path=require('path'), vm=require('vm');
@@ -71,16 +72,33 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
     for(const id of Object.keys(WELT)){
       await p.evaluate(id=>document.querySelector('.haus[data-thema="'+id+'"]').scrollIntoView({inline:'start',block:'center'}), id);
       await p.click('.haus[data-thema="'+id+'"] .trailer');
-      const an=await p.evaluate(id=>{ const v=document.querySelector('.haus[data-thema="'+id+'"] .film video'); return !!v && /trailer(-3a)?\.mp4$/.test(v.getAttribute('src')); }, id);
-      await p.click('.haus[data-thema="'+id+'"] .film .zu');
+      const an=await p.evaluate(id=>{ const v=document.querySelector('.film video'), r=v&&v.getBoundingClientRect(); return !!v && new RegExp('/'+id+'/trailer(-3a)?\\.mp4$').test(v.getAttribute('src')) && r.top===0 && r.left===0 && r.width===innerWidth && r.height===innerHeight; }, id);
+      await p.click('.film .zu');
       const zu=await p.evaluate(()=>!document.querySelector('.film') && document.activeElement.classList.contains('trailer'));
-      ok(an && zu, id+': Trailer startet im Haus und schließt, Fokus zurück auf den Knopf');
+      ok(an && zu, id+': Trailer füllt den Bildschirm und schließt, Fokus zurück auf den Knopf');
     }
     await c.close(); }
   // Kopf (UNICORN-496): Der Hauptknopf steht unter der Überschrift, an derselben linken Kante, und beide Wege sind erklärt
   for(const [w,h] of [[1440,900],[1024,768],[820,1100],[390,664]]){ const {p,c}=await seite(w,h);
     const r=await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), u=q('h1'), k=q('[data-hauptknopf]'), n=q('.neben'); return {links:Math.abs(u.left-k.left), luft:k.top-u.bottom, unten:Math.max(k.bottom,n.bottom), h:innerHeight}; });
     ok(r.links<=2 && r.luft>0 && r.luft<120 && r.unten<=r.h, w+' px: „Ausdrucken und losgehen“ direkt unter der Überschrift ('+Math.round(r.luft)+' px darunter)'); await c.close(); }
+  // Trailer ohne Scrollen (UNICORN-519, Felix 29.12.): vorher lag der Knopf am Rechner 246 px und am Handy 386 px unter dem Rand.
+  // Der Platz für den Start-Trailer der Plattform: heute unsichtbar und ohne Anfrage ins Leere; mit Video passt trotzdem alles auf den ersten Bildschirm.
+  const FILM=fs.existsSync(W('start/trailer.mp4')), PLATZ=html.match(/<button type="button" class="start-film"[^>]*>/)[0];
+  ok(/ hidden>$/.test(PLATZ)===!FILM && (!FILM || fs.existsSync(W('start/trailer.jpg'))), FILM ? 'Start-Trailer: Video und Bild da, Platz sichtbar' : 'Start-Trailer: noch kein Video, der Platz ist versteckt');
+  await Promise.all([false,true].flatMap(mit=>[[1440,800],[1280,640],[1024,700],[768,1024],[390,664],[320,700]].map(async([w,h])=>{
+    const {p,c}=await seite(w,h), leer=[]; p.on('request',r=>{ if(/\/start\/trailer\./.test(r.url())) leer.push(r.url()); });
+    if(!FILM && !mit){ await p.reload({waitUntil:'load'}); await p.waitForTimeout(300); }
+    if(mit) await p.evaluate(()=>{ document.querySelector('.start-film').hidden=false; });
+    const r=await p.evaluate(()=>{ const q=e=>e.getBoundingClientRect(), k=[...document.querySelectorAll('.haus .trailer')].map(q).filter(b=>b.left<innerWidth), s=document.querySelector('.start-film'), f=q(s), stoert=[...document.querySelectorAll('h1,.kopf-teil .unter,.kopf-teil .pille,.weg-marke')].filter(e=>e.closest('.kopf-teil')).some(e=>{ const x=document.createRange(); x.selectNodeContents(e); const b=x.getBoundingClientRect(); return b.right>f.left && b.left<f.right && b.bottom>f.top && b.top<f.bottom; });
+      return {n:k.length, unten:Math.round(Math.max(...k.map(b=>b.bottom))), haupt:q(document.querySelector('[data-hauptknopf]')).bottom<=innerHeight, breit:document.documentElement.scrollWidth, film:!s.hidden && f.width>=44 && f.height>=44 && f.top>=0 && f.right<=innerWidth && f.bottom<=innerHeight && !stoert}; });
+    ok(r.n>=1 && r.unten<=h && r.haupt && r.breit<=w, w+' × '+h+(mit?' mit Start-Trailer':'')+': Trailer-Knöpfe ohne Scrollen ('+r.n+' Häuser, bis '+r.unten+' px)');
+    if(mit) ok(r.film, w+' × '+h+': Start-Trailer im Kopf, ganz im Bild, verdeckt nichts');
+    else if(!FILM) ok(!r.film && !leer.length, w+' × '+h+': vom Start-Trailer ist nichts zu sehen und nichts wird geladen');
+    if(mit && (w===1440||w===390)){ await p.route(/\/start\/trailer\./, x=>x.abort()); await p.click('.start-film');
+      const v=await p.getAttribute('.film video','src'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+      ok(v==='/start/trailer.mp4' && !(await p.locator('.film').count()) && await p.evaluate(()=>document.activeElement.className)==='start-film', w+' px: Start-Trailer öffnet im selben Fenster, Escape schließt, Fokus zurück'); }
+    await c.close(); })));
   // Breite, Wischen, Tippflächen
   for(const w of [320,390]){
     const {p,c}=await seite(w,700);
