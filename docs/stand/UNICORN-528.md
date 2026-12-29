@@ -12,6 +12,7 @@ Stand 29.12.2026, gebaut im Chat mit Felix („der trailer ist zu gequetscht in 
 - **Nicht verraten:** wer es war (Fridolin, Kniffel, Mama Langhals) und was Dodo wirklich fehlt. Der Test sucht danach.
 - **Wo:** Szenen in `stimmen/trailer-bau/szenen-aufgaben.js`, Sätze, Texte und Stationen im Drehbuch (`texte.eins/zwei/drei`, `aufgaben`). Das Schild „Station 2 · Die blaue Erdbeere“ nimmt den Titel aus `tour.json`: Ändert er sich, wird `tests/trailer.test.cjs` rot, dann neu bauen (`node stimmen/trailer.cjs <id>`, kostet nichts).
 - **Aufnahmen:** je Figur eine neue, gleiche Stimmen (Livia, Frederick, Elinor, Mortimer), gleich beim ersten Mal passend, ohne Zeitraffer. ElevenLabs: 2.355 Punkte.
+- **Gegenhören:** Ein Modell mit Gehör hat alle vier Wort für Wort richtig mitgeschrieben, keine Knackser, alle Bilder passen, und es konnte Geschichte und Aufgaben nacherzählen. Rund 31 Punkte je Trailer; beim Start zeigt ElevenLabs 2.999 als vorgemerkten Höchstbetrag an, abgerechnet wird der kleine.
 - **Falle:** Der Start-Trailer sprach Kringel aus `fassung4/piraten.mp3`. Diese Aufnahme liegt jetzt eigens unter `stimmen/trailer/start/kringel.mp3`, sonst hätte der nächste Bau des Start-Trailers falsche Sätze geschnitten.
 - **Falle:** Kinder von hinten haben in `bausteine.js` keine Beine. `laeufer()` in `szenen-aufgaben.js` hängt sie an, damit sie laufen und springen können.
 - **Falle:** Marketer hat eine eigene Kopie von `start/index.html` (MAR-201): Knopf `.start-film` und die Größen der Überschrift dort nachziehen.
