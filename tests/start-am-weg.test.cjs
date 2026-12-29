@@ -67,7 +67,9 @@ const groesse=n=>JSON.stringify([Object.keys(n.knoten).length, Object.keys(n.nac
   ok(d && Math.abs(d.strecke-210)<=2 && d.nach.map(x=>Math.round(x/10)).join()==='0,5,9,21', 'Mehrere Stationen auf einem Straßenstück: Strecke stimmt ('+(d&&d.strecke)+' m, '+(d&&d.nach.join(', '))+')');
   const heim=K.rueckweg(netz, d.ids, false), runde=K.rueckweg(netz, d.ids, true);
   ok(heim.gleich>.99 && Math.abs(heim.laenge-210)<=2, 'Heimweg auf demselben Weg zählt als derselbe Weg ('+Math.round(heim.gleich*100)+' %)');
-  ok(runde.gleich<.2, 'Rundkurs meidet den Hinweg auch auf geteilten Straßenstücken ('+Math.round(runde.gleich*100)+' %)');
+  ok(runde.laenge===heim.laenge, 'Rundkurs: 210 m direkt heim statt 654 m im Kreis (UNICORN-518, '+runde.laenge+' m)');
+  d=K.routeDurch(netz, [tuer, G(100,3), G(203,-150)]); const ring=K.rueckweg(netz, d.ids, true);
+  ok(ring.gleich<.01 && Math.abs(ring.laenge-540)<=2, 'Rundkurs meidet den Hinweg auch auf geteilten Straßenstücken, wenn es sich lohnt ('+ring.laenge+' m, '+Math.round(ring.gleich*100)+' %)');
   for(let i=0;i<60;i++) d=K.routeDurch(netz, [tuer, G(2,-100+i), G(150-i,3)]);
   ok(Object.keys(netz.knoten).length<=JSON.parse(vorher)[0]+3, 'Langes Ziehen macht das Wegenetz nicht größer');
   K.routeDurch(netz, [G(0,0), G(200,0)]);
