@@ -703,14 +703,14 @@
       (n || vorbei || heuteK ? '' : '<a class="knopf breit" href="bereit.html?thema='+thema+'" style="margin-top:12px">Startklar öffnen</a>')+'</section>';
     if(window.Kauf && !vorbei) h+=Kauf.tourHtml();   // Tour freischalten (UNICORN-436): nur Piraten, Dino, Ritter ab dem Stichtag, bei Schalter test/an
     var gz=window.Konto && Konto.gaesteGemerkt ? Konto.gaesteGemerkt(thema) : null, gt=gz?Konto.gaesteKurz(gz):'';
-    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+(vorbei?'':FILM)+Party.schmuck(tour)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
+    h+=(vorbei?'<details class="vorbereitung-zu"><summary class="weg-titel">Vorbereitung ansehen</summary>':'')+spielZeile(p)+Party.schmuck(tour)+'<h2 class="weg-titel">Eure Schritte bis zur Party</h2><ol class="weg">'+l.map(function(a, i){
       var z=a.fertig?'erledigt':zeit(a, tage);
       if(a.id==='einladen' && gt) z=gt;
       return '<li class="station'+(a.fertig?' fertig':'')+(a===n?' dran':'')+'" style="--f:'+FARBEN[i%FARBEN.length]+'"><button type="button" data-oeffne="'+a.id+'">'+
         '<span class="kreis">'+(a.fertig?HAKEN:symbol(a.id))+'</span>'+
         '<span class="titel">'+(a===n?'<em class="dran-marke">Als Nächstes</em>':'')+'<b>'+esc(a.titel)+'</b><span class="zeile2"><span class="zeit'+(z==='wird knapp'?' knapp':'')+'"'+(a.id==='einladen'?' id="gaeste-kurz"':'')+'>'+esc(z)+'</span>'+(a.dauer?'<span class="dauer"> · '+esc(a.dauer)+'</span>':'')+'</span></span>'+
         '<span class="pfeil" aria-hidden="true"></span></button></li>';
-    }).join('')+'</ol>'+
+    }).join('')+'</ol>'+(vorbei?'':FILM)+   // unter den Schritten: Die sechs passen weiter auf einen Bildschirm (tests/gesamtablauf.test.cjs)
       '<p class="leise klein" style="margin:10px 2px 0">Die Reihenfolge ist nur ein Vorschlag. Jeder Schritt geht jederzeit.</p>'+
       '<button type="button" class="textknopf klein" id="kalender">Alle Termine in den Kalender</button>'+(vorbei?'</details>':'');
     var kk=window.Konto?Konto.karte(thema):'';
@@ -760,7 +760,7 @@
       '<div class="reihe"><button type="button" class="knopf leer mittel" data-weitersagen="nach-party" data-ws-thema="'+thema+'">Weitersagen</button></div>'+
       (andere.length ? '<h3 class="naechstes-titel">Fürs nächste Mal</h3><ul class="naechstes">'+andere.map(function(t){ return '<li><a href="./#/abenteuer/'+esc(t.id)+'"><img src="'+esc(t.cover)+'" alt="" width="56" height="56" loading="lazy"><span><b>'+esc(t.titel)+'</b><small>'+esc(t.alter)+'</small></span></a></li>'; }).join('')+'</ul>' : '')+'</section>';
   }
-  // Erklärvideo „So läuft der große Tag“ (UNICORN-516): im Überblick und beim Partytag. Welche Fassung passt, weiß Erklaer.wegFuer
+  // Erklärvideo „So läuft der große Tag“ (UNICORN-516): im Überblick unter den Schritten und beim Partytag. Welche Fassung passt, weiß Erklaer.wegFuer
   var FILM='<div id="film"></div>';
   function filmZeigen(p){ var e=$('film'), w=e && window.Erklaer ? Erklaer.wegFuer(p, Party, tour) : ''; if(w) Erklaer.karte(e, {thema:thema, weg:w, titel:'So läuft der große Tag'}); }
   function spielZeile(p){

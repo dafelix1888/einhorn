@@ -4,8 +4,8 @@ Felix, 29.12.2026: An der Stelle „Alles gedruckt“ im Schnellstart ein kurzes
 
 ## Wo es in der App steht
 
-- **Schnellstart** (`app/papier.html`, Schritt 2 von 3): Zeile unter dem Satz, vor dem Drucken „So geht es nach dem Drucken“, danach „Alles gedruckt? So geht es los“. Am Ende des Videos ist „Weiter: Tour starten“ dran.
-- **Party-Plan** (`app/party.html`): Zeile „So läuft der große Tag“ im Überblick und beim Schritt „Partytag“.
+- **Schnellstart** (`app/papier.html`, Schritt 2 von 3): vor dem Drucken unter eurer Karte („So geht es nach dem Drucken“), danach rückt die Zeile über die Karte und heißt „Alles gedruckt? So geht es los“. Am Ende des Videos ist „Weiter: Tour starten“ dran.
+- **Party-Plan** (`app/party.html`): Zeile „So läuft der große Tag“ im Überblick direkt unter den sechs Schritten (die passen damit weiter auf einen Bildschirm) und beim Schritt „Partytag“ oben.
 - Baustein `app/erklaer.js`, Stil `.erklaer` in `app/basis.css`. Welche Videos es gibt und wie lange sie dauern: `app/themen/index.json`, Feld `erklaer`.
 - `Erklaer.wegFuer` wählt die Fassung: „Auf Papier“ → `schnell`, echtes Material → `party`, „Ganz digital“ → `digital`. Drinnen, ohne Route, ohne Netz und nach der Party steht nichts da.
 - Messen: `erklaer_started` und `erklaer_completed`, je mit `thema` und `weg`. Neue Namen, die vorhandenen Ereignisse sind unverändert.

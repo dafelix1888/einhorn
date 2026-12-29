@@ -268,9 +268,9 @@
   </section>
   <div id="pp-da" hidden>
     <!-- Schnellstart, Schritt 2 (UNICORN-492): zuerst eure eigene Karte. Ein Tipp darauf springt zu allen Blättern. -->
-    <!-- Erklärvideo (UNICORN-516): was die Blätter sind, was mit den Teilen passiert und dass am Handy nichts mehr zu tun ist -->
-    <div id="pp-film"></div>
     <a class="pr-karte" id="pp-bild" href="#vorschau" aria-label="Alle Blätter ansehen" hidden></a>
+    <!-- Erklärvideo (UNICORN-516): was die Blätter sind, was mit den Teilen passiert und dass am Handy nichts mehr zu tun ist. Nach dem Drucken rückt es über die Karte. -->
+    <div id="pp-film"></div>
     <!-- Karte oder Wegkarten (UNICORN-438, UNICORN-457): Umschalter gleich unter dem Titel, nur auf den Karten-Seiten -->
     <div id="pp-art-wahl" hidden>
       <div class="pp-wahl pp-reiter" role="group" aria-label="Welche Karte?">
@@ -518,7 +518,8 @@
   }
   // Erklärvideo (UNICORN-516): nur, wo es stimmt, also draußen und mit Wegkarten auf den Blättern. Nach dem Drucken rückt es ins Bild.
   function filmZeigen(){
-    if(!window.Erklaer) return; var da=ort!=='c' && zahl('wege')>0, p=$('pp-film');
+    if(!window.Erklaer) return; var da=ort!=='c' && zahl('wege')>0, p=$('pp-film'), b=$('pp-bild');
+    if(gedruckt && p.nextElementSibling!==b) b.parentNode.insertBefore(p, b);   // vorher steht eure Karte zuerst (UNICORN-492)
     Erklaer.karte(p, da ? {thema:thema, weg:'schnell', titel:gedruckt ? 'Alles gedruckt? So geht es los' : 'So geht es nach dem Drucken', jetzt:gedruckt, danach:function(){ var k=$(gedruckt ? 'pp-los' : 'pp-alles'); try{ k.focus({preventScroll:true}); }catch(e){} }} : null);
     if(da && gedruckt && p.getBoundingClientRect().top<0) p.scrollIntoView({block:'start'});
   }
