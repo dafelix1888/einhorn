@@ -697,6 +697,9 @@
     }
     // Draußen ist vorgewählt (UNICORN-478): Das Adressfeld steht gleich da, die Spielart ist eine Zeile mit „ändern“. Wegkarten gibt es nur für draußen.
     if(!party && (!wahl.variante || ZIEL==='wege')) wahl.variante=Spielart.aus('draussen', false);
+    // ?ort=drinnen oder ?ort=draussen (UNICORN-460, Regen-Seite MAR-190): Die Adresse wählt die Spielart vor, auch gegen die letzte Wahl.
+    // Eine Party gibt die Spielart vor, die Wegkarten gibt es nur draußen: dann zählt die Adresse nicht.
+    if(!party && ZIEL!=='wege' && /^(drinnen|draussen)$/.test(q.get('ort')||'')) wahl.variante=Spielart.aus(q.get('ort'), wahl.variante==='b');
     if(ZIEL==='wege') $('sek-variante').hidden=true;
     if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
       $('wegweiser').innerHTML=Weg.pfad('route');

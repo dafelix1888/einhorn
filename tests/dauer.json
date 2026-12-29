@@ -225,5 +225,6 @@
   "zurueck-wege.test.cjs": 13,
   "zustand.test.cjs": 8,
   "zwei-wege.test.cjs": 8,
-  "zweites-geraet.test.cjs": 3
+  "zweites-geraet.test.cjs": 3,
+  "planer-ort.test.cjs": 4
 }
