@@ -1,0 +1,53 @@
+{
+ "hinweis": "Drehbuch Start-Trailer der ganzen Plattform (UNICORN-522, Felix 29.12.2026: „initialer starttrailer für die gesamte plattform“). Vier Figuren, vier Aufnahmen (eleven_v4, 29.12.2026); Kringel spricht aus seiner Aufnahme im Piraten-Trailer. „wer“ = wer spricht, „halt“ = Sekunden, die das Bild nach dem Satz stehen bleibt, sonst wie stimmen/trailer/fassung4. Musik: jeder Hilferuf in der Musik seiner Welt, danach die vom Einhorn. Neu planen: python3 stimmen/trailer-bau/ton.py plan start. Bauen: node stimmen/trailer.cjs start.",
+ "titel": "Wem helft ihr zuerst?",
+ "stimmen": {"einhorn": {"voice_id": "Utm9RYMyBhvkjOgvnWNB", "name": "Livia", "modell": "eleven_v4"}, "piraten": {"voice_id": "uVKHymY7OYMd6OailpG5", "name": "Frederick", "modell": "eleven_v4"}, "dino": {"voice_id": "gDQfVolj9RbmXgumLcOq", "name": "Elinor", "modell": "eleven_v4"}, "ritter": {"voice_id": "oxnbzdXqVokeUrUyaExS", "name": "Mortimer", "modell": "eleven_v4"}},
+ "texte": {
+  "frage": ["Wem helft ihr", "zuerst?"],
+  "anlass": "zum Kindergeburtstag",
+  "wo": "draußen oder drinnen",
+  "mit": "Wir sprechen!",
+  "ohne": "Ihr lest vor!",
+  "kerzen": ["Und wer macht", "die Kerzen an?"]
+ },
+ "hauptknopf": "Sucht euch eine Geschichte aus",
+ "saetze": [
+  {"id": "hilfe", "text": "Hilfe! Mein Regenbogen ist weg! Potz Kringel! Meine Schatzkarte ist zerschnippelt! Und mein Dino-Ei ist weg! Und mein Feuer! Pfff."},
+  {"id": "frage", "text": "Wem helft ihr zuerst?"},
+  {"id": "auswahl", "text": "Vier Schatzsuchen zum Kindergeburtstag!"},
+  {"id": "ort", "text": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!"},
+  {"id": "wege", "text": "Mit Tablet? Dann sprechen wir! Ohne Tablet? Dann lest ihr vor!"},
+  {"id": "start", "text": "Vorerst kostenlos und ohne Konto, auf schatzweg.de."},
+  {"id": "kerzen", "text": "Und wer macht die Kerzen an? Ich! Pfff."}
+ ],
+ "aufnahme": {
+  "funkel": {"datei": "stimmen/trailer/start/funkel.mp3", "regie": "[speaking very quickly] [happy, warm, natural] Hilfe, mein Regenbogen ist weg! Wem helft ihr zuerst? [curious, playful] Und wer macht die Kerzen an?"},
+  "kringel": {"datei": "stimmen/trailer/fassung4/piraten.mp3", "regie": "[lively] [talking quickly and naturally, like chatting with friends] Potz Kringel! Meine Schatzkarte ist zerschnippelt! Wer findet meinen Schatz? Eure Geburtstagsbande! Der Schatz? Meine Goldtaler! Sieben Stationen, sieben Kartenfetzen und das X zeigt, wo sie liegen. Mit Tablet? Dann spreche ich. Ich erzähle, ich führe und ihr feiert mit. Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte. Ohne Tablet? Dann lest ihr vor. Ausdrucken, verstecken, losgehen. Material? Null Euro! [warmly] Vorerst kostenlos und ohne Konto auf schatzweg.de. Leinen los!"},
+  "knochenfeld": {"datei": "stimmen/trailer/start/knochenfeld.mp3", "regie": "[lively] [talking quickly and naturally, like chatting with friends] Und mein Dino-Ei ist weg! Vier Schatzsuchen zum Kindergeburtstag! Ohne Tablet? Dann lest ihr vor."},
+  "dodo": {"datei": "stimmen/trailer/start/dodo.mp3", "regie": "[speaking very quickly] [happy, warm, natural] Und mein Feuer! [exhales] Pfff. Mit Tablet? Dann sprechen wir. [proudly] Ich! [exhales] Pfff."}
+ },
+ "musik": {"stuecke": [["ruf", "stimmen/trailer/fassung4/einhorn-musik.mp3", 0], ["ruf_p", "stimmen/trailer/fassung4/piraten-musik.mp3", 0], ["weg_d", "stimmen/trailer/fassung4/dino-musik.mp3", 0], ["weg_r", "stimmen/trailer/fassung4/ritter-musik.mp3", 0.018], ["frage", "stimmen/trailer/fassung4/einhorn-musik.mp3", 0]], "schneller": 1.02, "schlaege": 64, "grundton": 0, "moll": false, "nachklang": 0.509, "raster": 4},
+ "phrasen": [
+  {"tafel": "hilfe", "k": "ruf", "wer": "einhorn", "quelle": "funkel", "von": 0.045, "bis": 0.64, "anker": 0.055, "schlag": 0.0, "halbe": 2.75, "tempo": 1, "text": "Hilfe!", "worte": [["Hilfe,", 0.083, 0.603]]},
+  {"tafel": "hilfe", "k": "weg", "wer": "einhorn", "quelle": "funkel", "von": 0.64, "bis": 1.995, "anker": 0.052, "schlag": 1.375, "halbe": 6.25, "tempo": 1, "text": "Mein Regenbogen ist weg!", "worte": [["mein", 0.723, 0.883], ["Regenbogen", 0.963, 1.443], ["ist", 1.523, 1.683], ["weg!", 1.763, 2.123]]},
+  {"tafel": "hilfe", "k": "ruf_p", "wer": "piraten", "quelle": "kringel", "von": 0.03, "bis": 0.84, "anker": 0.018, "schlag": 4.5, "halbe": 3.75, "tempo": 1, "text": "Potz Kringel!", "worte": [["Potz", 0.09, 0.321], ["Kringel!", 0.359, 0.86]]},
+  {"tafel": "hilfe", "k": "weg_p", "wer": "piraten", "quelle": "kringel", "von": 0.853, "bis": 2.578, "anker": 0.16, "schlag": 6.375, "halbe": 8.25, "tempo": 1, "text": "Meine Schatzkarte ist zerschnippelt!", "worte": [["Meine", 0.923, 1.091], ["Schatzkarte", 1.175, 1.679], ["ist", 1.763, 1.847], ["zerschnippelt!", 1.931, 2.603]]},
+  {"tafel": "hilfe", "k": "weg_d", "wer": "dino", "quelle": "knochenfeld", "von": 0.05, "bis": 1.69, "anker": 0.007, "schlag": 10.5, "halbe": 8.0, "tempo": 1, "text": "Und mein Dino-Ei ist weg!", "worte": [["Und", 0.095, 0.255], ["mein", 0.335, 0.575], ["Dino-Ei", 0.615, 1.135], ["ist", 1.255, 1.375], ["weg!", 1.495, 1.855]]},
+  {"tafel": "hilfe", "k": "weg_r", "wer": "ritter", "quelle": "dodo", "von": 0.05, "bis": 1.2, "anker": 0.007, "schlag": 14.5, "halbe": 5.75, "tempo": 1, "text": "Und mein Feuer!", "worte": [["Und", 0.083, 0.243], ["mein", 0.323, 0.483], ["Feuer!", 0.643, 1.163]]},
+  {"tafel": "hilfe", "k": "pfff", "wer": "ritter", "quelle": "dodo", "von": 1.353, "bis": 1.74, "anker": 0.01, "schlag": 17.375, "halbe": 2.25, "tempo": 1, "text": "Pfff.", "worte": [["Pfff.", 1.4, 1.73]]},
+  {"tafel": "frage", "k": "frage", "wer": "einhorn", "quelle": "funkel", "von": 2.303, "bis": 3.48, "anker": 0.055, "schlag": 18.5, "halbe": 8.0, "tempo": 1, "text": "Wem helft ihr zuerst?", "worte": [["Wem", 2.35, 2.483], ["helft", 2.523, 2.723], ["ihr", 2.776, 2.883], ["zuerst?", 2.923, 3.603]], "halt": 0.6, "mindestens": 1.605},
+  {"tafel": "auswahl", "k": "auswahl", "wer": "dino", "quelle": "knochenfeld", "von": 1.943, "bis": 4.15, "anker": 0.16, "schlag": 22.5, "halbe": 11.0, "tempo": 1, "text": "Vier Schatzsuchen zum Kindergeburtstag!", "worte": [["Vier", 2.0, 2.335], ["Schatzsuchen", 2.415, 2.975], ["zum", 3.028, 3.135], ["Kindergeburtstag!", 3.175, 4.255]], "halt": 0.4, "mindestens": 2.485},
+  {"tafel": "ort", "k": "adresse", "wer": "piraten", "quelle": "kringel", "von": 15.885, "bis": 16.8, "anker": 0.015, "schlag": 28.0, "halbe": 4.0, "tempo": 1, "text": "Adresse eintippen,", "worte": [["Adresse", 15.945, 16.248], ["eintippen,", 16.324, 16.818]]},
+  {"tafel": "ort", "k": "zack", "wer": "piraten", "quelle": "kringel", "von": 16.805, "bis": 17.198, "anker": 0.033, "schlag": 30.0, "halbe": 2.25, "tempo": 1, "text": "zack!", "worte": [["zack!", 16.88, 17.223]]},
+  {"tafel": "ort", "k": "karte", "wer": "piraten", "quelle": "kringel", "von": 17.31, "bis": 19.883, "anker": 0.022, "schlag": 31.125, "halbe": 11.75, "tempo": 1, "text": "In drei Minuten wird eure Straße zur Schatzkarte!", "worte": [["In", 17.375, 17.522], ["drei", 17.559, 17.669], ["Minuten", 17.742, 18.036], ["wird", 18.109, 18.256], ["eure", 18.329, 18.549], ["Straße", 18.66, 18.917], ["zur", 18.953, 19.063], ["Schatzkarte.", 19.137, 19.908]]},
+  {"tafel": "wege", "k": "mit", "wer": "ritter", "quelle": "dodo", "von": 2.078, "bis": 2.78, "anker": 0.03, "schlag": 37.0, "halbe": 5.0, "tempo": 1, "text": "Mit Tablet?", "worte": [["Mit", 2.12, 2.243], ["Tablet?", 2.35, 2.963]]},
+  {"tafel": "wege", "k": "wir", "wer": "ritter", "quelle": "dodo", "von": 3.225, "bis": 4.035, "anker": 0.045, "schlag": 39.5, "halbe": 4.0, "tempo": 1, "text": "Dann sprechen wir!", "worte": [["Dann", 3.28, 3.363], ["sprechen", 3.403, 3.763], ["wir.", 3.803, 4.203]]},
+  {"tafel": "wege", "k": "ohne", "wer": "dino", "quelle": "knochenfeld", "von": 4.378, "bis": 5.183, "anker": 0.01, "schlag": 41.5, "halbe": 4.0, "tempo": 1, "text": "Ohne Tablet?", "worte": [["Ohne", 4.415, 4.655], ["Tablet?", 4.75, 5.415]]},
+  {"tafel": "wege", "k": "ihr", "wer": "dino", "quelle": "knochenfeld", "von": 5.35, "bis": 6.218, "anker": 0.058, "schlag": 43.5, "halbe": 4.0, "tempo": 1, "text": "Dann lest ihr vor!", "worte": [["Dann", 5.43, 5.535], ["lest", 5.62, 5.775], ["ihr", 5.8, 5.935], ["vor.", 5.99, 6.495]]},
+  {"tafel": "start", "k": "preis", "wer": "piraten", "quelle": "kringel", "von": 25.82, "bis": 27.87, "anker": 0.103, "schlag": 45.5, "halbe": 9.25, "tempo": 1, "text": "Vorerst kostenlos und ohne Konto,", "worte": [["Vorerst", 25.88, 26.305], ["kostenlos", 26.39, 26.985], ["und", 27.113, 27.24], ["ohne", 27.325, 27.495], ["Konto", 27.58, 27.92]]},
+  {"tafel": "start", "k": "auf", "wer": "piraten", "quelle": "kringel", "von": 27.87, "bis": 29.297, "anker": 0.02, "schlag": 50.125, "halbe": 6.75, "tempo": 1, "text": "auf schatzweg.de.", "worte": [["auf", 27.92, 28.063], ["schatzweg.de.", 28.134, 29.31]]},
+  {"tafel": "kerzen", "k": "kerzen", "wer": "einhorn", "quelle": "funkel", "von": 3.797, "bis": 5.39, "anker": 0.015, "schlag": 53.5, "halbe": 8.0, "tempo": 1, "text": "Und wer macht die Kerzen an?", "worte": [["Und", 3.843, 4.083], ["wer", 4.163, 4.323], ["macht", 4.403, 4.563], ["die", 4.603, 4.643], ["Kerzen", 4.723, 5.123], ["an?", 5.203, 5.683]]},
+  {"tafel": "kerzen", "k": "ich", "wer": "ritter", "quelle": "dodo", "von": 4.303, "bis": 4.88, "anker": 0.12, "schlag": 57.5, "halbe": 3.25, "tempo": 1, "text": "Ich!", "worte": [["Ich!", 4.35, 4.923]]},
+  {"tafel": "kerzen", "k": "puste", "wer": "ritter", "quelle": "dodo", "von": 5.065, "bis": 5.4, "anker": 0.03, "schlag": 59.125, "halbe": 9.75, "tempo": 1, "text": "Pfff.", "worte": [["Pfff.", 5.1, 5.38]], "lauter": 0.62, "halt": 1.9, "mindestens": 1.76}
+ ]
+}
