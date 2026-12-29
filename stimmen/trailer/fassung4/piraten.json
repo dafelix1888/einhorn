@@ -1,0 +1,64 @@
+{
+ "hinweis": "Drehbuch Trailer piraten, Fassung 4 (UNICORN-507, Felix 28.12.2026: „catchier, etwas schneller, mehr salesy … die sind aktuell etwas schläfrig“). Zwei Aufnahmen mit Rufus (eleven_v4, 28.12.2026, je eine Fassung): „haupt“ und „fragen“ (drei Sätze als Frage und Antwort neu, weil sie abfielen). „phrasen“ schneidet daraus: „von“/„bis“ in Sekunden in der Aufnahme, „schlag“ = Beginn im Takt der Musik, „halbe“ = Länge in halben Schlägen, „tempo“ = wie viel schneller, „lauter“ = Pegel dieser Phrase. Nicht benutzte Sätze der Aufnahme stehen nur noch in „regie“. Neu planen nach einer neuen Aufnahme: python3 stimmen/trailer-bau/ton.py plan piraten. Zahlen stehen nur auf den Tafeln und kommen aus den Daten (stimmen/trailer-daten.cjs).",
+ "titel": "Käpt’n Kringels Schatz",
+ "figur": "Kringel",
+ "stimme": {"voice_id": "6H3bSMYtaOIq4PGDaXum", "name": "Rufus", "modell": "eleven_v4"},
+ "texte": {
+  "ruf": ["POTZ", "KRINGEL!"],
+  "fehlt": ["Meine Schatzkarte ist", "ZERSCHNIPPELT!"],
+  "frage": ["Wer findet", "meinen Schatz?"],
+  "antwort": ["Eure", "Geburtstags-", "bande!"],
+  "ziel": "Kringels Goldtaler für alle",
+  "weg": "Dafür sammeln die Kinder sieben Kartenfetzen"
+ },
+ "hauptknopf": "Route für eure Straße planen",
+ "saetze": [
+  {"id": "geschichte", "text": "Potz Kringel! Meine Schatzkarte ist zerschnippelt! Wer findet meinen Schatz? Eure Geburtstagsbande!"},
+  {"id": "ziel", "text": "Der Schatz? Meine Goldtaler! Sieben Stationen, sieben Kartenfetzen, und das X zeigt, wo sie liegen!"},
+  {"id": "geraet", "text": "Mit Tablet? Dann spreche ich! Ich erzähle, ich führe, und ihr feiert mit!"},
+  {"id": "ort", "text": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!"},
+  {"id": "papier", "text": "Ohne Tablet? Dann lest ihr vor! Ausdrucken, verstecken, losgehen! Material? Null Euro!"},
+  {"id": "start", "text": "Vorerst kostenlos und ohne Konto, auf schatzweg.de. Leinen los!"}
+ ],
+ "aufnahme": {
+  "haupt": {"datei": "stimmen/trailer/fassung4/piraten.mp3", "regie": "[shouting] Potz Kringel! [outraged] Meine Schatzkarte ist zerschnippelt! [curious] Wer findet meinen Schatz? [excited] Eure Geburtstagsbande, direkt vor eurer Haustür! [pause] [proudly] Der Schatz sind meine Goldtaler! [excited] [fast] Sieben Stationen, sieben Kartenfetzen, und das X zeigt, wo sie liegen! [pause] [warmly] Mit Tablet spreche ich! [fast] Ich erzähle, ich führe, und ihr feiert mit! [pause] [excited] [fast] Adresse eintippen, und zack! In drei Minuten wird eure Straße zur Schatzkarte! [pause] [mischievously] Ohne Tablet lest ihr vor. [fast] Ausdrucken, verstecken, losgehen! [surprised] Material? [happy] Null Euro! [pause] [excited] Vorerst kostenlos und ohne Konto, auf schatzweg.de. [shouting] Leinen los!"},
+  "fragen": {"datei": "stimmen/trailer/fassung4/piraten-fragen.mp3", "regie": "[excited] Der Schatz? [shouting] [joyful] Meine GOLDTALER! [pause] [excited] Mit Tablet? [laughing] [excited] Dann spreche ICH! [pause] [excited] Ohne Tablet? [cheering] Dann lest IHR vor!"}
+ },
+ "musik": {"datei": "stimmen/trailer/fassung4/piraten-musik.mp3", "schneller": 1.05, "versatz": 0, "schlaege": 64, "grundton": 2, "moll": false},
+ "phrasen": [
+  {"tafel": "geschichte", "k": "ruf", "quelle": "haupt", "von": 0.118, "bis": 1.46, "anker": 0.005, "schlag": 0.0, "halbe": 5.0, "tempo": 1.202, "text": "Potz Kringel!", "worte": [["Potz", 0.08, 0.48], ["Kringel!", 0.56, 1.32]]},
+  {"tafel": "geschichte", "k": "weg", "quelle": "haupt", "von": 1.54, "bis": 3.672, "anker": 0.085, "schlag": 2.5, "halbe": 8.0, "tempo": 1.194, "text": "Meine Schatzkarte ist zerschnippelt!", "worte": [["Meine", 1.657, 1.84], ["Schatzkarte", 2.0, 2.56], ["ist", 2.64, 2.8], ["zerschnippelt!", 2.92, 3.88]]},
+  {"tafel": "geschichte", "k": "wer", "quelle": "haupt", "von": 4.19, "bis": 5.543, "anker": 0.045, "schlag": 6.5, "halbe": 5.0, "tempo": 1.212, "text": "Wer findet meinen Schatz?", "worte": [["Wer", 4.24, 4.4], ["findet", 4.48, 4.8], ["meinen", 4.84, 5.04], ["Schatz?", 5.12, 5.64]]},
+  {"tafel": "geschichte", "k": "bande", "quelle": "haupt", "von": 5.848, "bis": 7.397, "anker": 0.003, "schlag": 9.0, "halbe": 6.0, "tempo": 1.157, "text": "Eure Geburtstagsbande!", "worte": [["Eure", 5.907, 6.16], ["Geburtstagsbande,", 6.24, 7.32]]},
+  {"tafel": "ziel", "k": "schatz", "quelle": "fragen", "von": 0.118, "bis": 0.888, "anker": 0.018, "schlag": 12.0, "halbe": 3.0, "tempo": 1.15, "text": "Der Schatz?", "worte": []},
+  {"tafel": "ziel", "k": "ist", "quelle": "fragen", "von": 1.235, "bis": 2.66, "anker": 0.12, "schlag": 13.5, "halbe": 5.5, "tempo": 1.161, "text": "Meine Goldtaler!", "worte": []},
+  {"tafel": "ziel", "k": "sieben", "quelle": "haupt", "von": 12.515, "bis": 13.625, "anker": 0.018, "schlag": 16.25, "halbe": 4.5, "tempo": 1.105, "text": "Sieben Stationen,", "worte": [["Sieben", 12.64, 12.88], ["Stationen,", 12.96, 13.72]]},
+  {"tafel": "ziel", "k": "weg2", "quelle": "haupt", "von": 13.63, "bis": 14.87, "anker": 0.045, "schlag": 18.5, "halbe": 4.5, "tempo": 1.234, "text": "sieben Kartenfetzen,", "worte": [["sieben", 13.76, 14.08], ["Kartenfetzen,", 14.12, 14.92]]},
+  {"tafel": "ziel", "k": "x", "quelle": "haupt", "von": 14.945, "bis": 16.602, "anker": 0.007, "schlag": 20.75, "halbe": 6.5, "tempo": 1.142, "text": "und das X zeigt, wo sie liegen!", "worte": [["und", 14.96, 15.04], ["das", 15.16, 15.28], ["X", 15.52, 15.6], ["zeigt,", 15.68, 15.973], ["wo", 16.027, 16.08], ["sie", 16.16, 16.24], ["liegen!", 16.32, 17.0]]},
+  {"tafel": "geraet", "k": "mit", "quelle": "fragen", "von": 3.305, "bis": 4.46, "anker": 0.025, "schlag": 24.0, "halbe": 5.0, "tempo": 1.035, "text": "Mit Tablet?", "worte": []},
+  {"tafel": "geraet", "k": "ich", "quelle": "fragen", "von": 5.213, "bis": 6.43, "anker": 0.02, "schlag": 26.5, "halbe": 5.0, "tempo": 1.09, "text": "Dann spreche ich!", "worte": []},
+  {"tafel": "geraet", "k": "fuehre", "quelle": "haupt", "von": 19.115, "bis": 21.622, "anker": 0.018, "schlag": 29.0, "halbe": 10.0, "tempo": 1.123, "text": "Ich erzähle, ich führe, und ihr feiert mit!", "worte": [["Ich", 19.257, 19.28], ["erzähle,", 19.36, 19.88], ["ich", 19.92, 20.08], ["führe,", 20.16, 20.52], ["und", 20.56, 20.72], ["ihr", 20.8, 20.96], ["feiert", 21.04, 21.36], ["mit!", 21.48, 21.92]]},
+  {"tafel": "ort", "k": "adresse", "quelle": "haupt", "von": 22.24, "bis": 23.205, "anker": 0.013, "schlag": 34.0, "halbe": 4.0, "tempo": 1.081, "text": "Adresse eintippen,", "worte": [["Adresse", 22.611, 22.64], ["eintippen,", 22.72, 23.24]]},
+  {"tafel": "ort", "k": "zack", "quelle": "haupt", "von": 23.44, "bis": 23.88, "anker": 0.02, "schlag": 36.0, "halbe": 2.0, "tempo": 1.0, "text": "zack!", "worte": [["zack!", 23.52, 23.96]]},
+  {"tafel": "ort", "k": "karte", "quelle": "haupt", "von": 23.933, "bis": 26.735, "anker": 0.025, "schlag": 37.0, "halbe": 12.0, "tempo": 1.046, "text": "In drei Minuten wird eure Straße zur Schatzkarte!", "worte": [["In", 24.0, 24.16], ["drei", 24.2, 24.4], ["Minuten", 24.48, 24.8], ["wird", 24.88, 25.04], ["eure", 25.12, 25.36], ["Straße", 25.48, 25.76], ["zur", 25.84, 26.0], ["Schatzkarte!", 26.04, 27.0]]},
+  {"tafel": "papier", "k": "ohne", "quelle": "fragen", "von": 7.05, "bis": 7.888, "anker": 0.02, "schlag": 43.0, "halbe": 3.0, "tempo": 1.251, "text": "Ohne Tablet?", "worte": []},
+  {"tafel": "papier", "k": "ihr", "quelle": "fragen", "von": 8.56, "bis": 9.89, "anker": 0.052, "schlag": 44.5, "halbe": 5.0, "tempo": 1.192, "text": "Dann lest ihr vor!", "worte": []},
+  {"tafel": "papier", "k": "druck", "quelle": "haupt", "von": 29.36, "bis": 29.925, "anker": 0.005, "schlag": 47.0, "halbe": 2.0, "tempo": 1.266, "text": "Ausdrucken,", "worte": [["Ausdrucken,", 29.44, 29.96]]},
+  {"tafel": "papier", "k": "versteck", "quelle": "haupt", "von": 29.93, "bis": 30.61, "anker": 0.003, "schlag": 48.0, "halbe": 2.5, "tempo": 1.219, "text": "verstecken,", "worte": [["verstecken,", 30.0, 30.68]]},
+  {"tafel": "papier", "k": "los", "quelle": "haupt", "von": 30.615, "bis": 31.268, "anker": 0.02, "schlag": 49.25, "halbe": 2.5, "tempo": 1.17, "text": "losgehen!", "worte": [["losgehen!", 30.72, 31.53]]},
+  {"tafel": "papier", "k": "material", "quelle": "haupt", "von": 31.518, "bis": 32.285, "anker": 0.037, "schlag": 50.5, "halbe": 3.0, "tempo": 1.145, "text": "Material?", "worte": [["Material?", 31.6, 32.52]]},
+  {"tafel": "papier", "k": "null", "quelle": "haupt", "von": 32.485, "bis": 33.453, "anker": 0.015, "schlag": 52.0, "halbe": 4.0, "tempo": 1.084, "text": "Null Euro!", "worte": [["Null", 32.64, 32.88], ["Euro!", 32.96, 33.767]]},
+  {"tafel": "start", "k": "preis", "quelle": "haupt", "von": 33.75, "bis": 35.975, "anker": 0.068, "schlag": 54.0, "halbe": 8.5, "tempo": 1.173, "text": "Vorerst kostenlos und ohne Konto,", "worte": [["Vorerst", 33.84, 34.32], ["kostenlos", 34.36, 34.96], ["und", 35.08, 35.2], ["ohne", 35.28, 35.52], ["Konto,", 35.56, 36.04]]},
+  {"tafel": "start", "k": "auf", "quelle": "haupt", "von": 36.015, "bis": 37.61, "anker": 0.022, "schlag": 58.25, "halbe": 6.5, "tempo": 1.099, "text": "auf schatzweg.de.", "worte": [["auf", 36.08, 36.24], ["schatzweg.de.", 36.32, 37.851]]},
+  {"tafel": "start", "k": "ende", "quelle": "haupt", "von": 37.81, "bis": 38.935, "anker": 0.08, "schlag": 61.5, "halbe": 5.0, "tempo": 1.008, "text": "Leinen los!", "worte": [["Leinen", 37.92, 38.32], ["los!", 38.4, 39.12]]}
+ ],
+ "buehne": {
+  "ruf": [["Potz", 430, 190], ["Kringel", 600, 230]],
+  "weg": {"wort": "zerschnippelt", "max": 210},
+  "nah": {"h": 980, "x": 360, "y": 850},
+  "stand": 450,
+  "schluss": {"h": 440, "x": 0, "y": 462},
+  "schatz": "bilder/truhe-offen.webp",
+  "stationen": ["bilder/flasche.webp", "bilder/planke.webp", "bilder/krone.webp", "bilder/spuren.webp", "bilder/kugel.webp", null, "bilder/sandx.webp"]
+ }
+}

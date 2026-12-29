@@ -1,84 +1,143 @@
 {
- "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (UNICORN-357, Fassung 3: UNICORN-415). Nicht von Hand ändern, neu bauen.",
+ "hinweis": "Beim Bau geschrieben von stimmen/trailer.cjs (Fassung 4, UNICORN-507). Nicht von Hand ändern, neu bauen.",
  "thema": "dino",
  "fassung": "a",
- "sekunden": 42.68,
- "tafelSekunden": [
-  9.22,
-  7.85,
-  6.94,
-  7.55,
-  4.25,
-  6.87
+ "sekunden": 29.93,
+ "kb": 5025,
+ "pruefung": {
+  "sekunden": 29.93,
+  "laengsterStillstand": 0.6,
+  "blitzeJeSekunde": 1,
+  "lufs": -14.6,
+  "spitzeDb": -3
+ },
+ "szenen": [
+  {
+   "name": "ruf",
+   "von": 0
+  },
+  {
+   "name": "weg",
+   "von": 1.563
+  },
+  {
+   "name": "wer",
+   "von": 2.79
+  },
+  {
+   "name": "bande",
+   "von": 3.571
+  },
+  {
+   "name": "schatz",
+   "von": 4.911
+  },
+  {
+   "name": "sieben",
+   "von": 7.031
+  },
+  {
+   "name": "sammeln",
+   "von": 8.036
+  },
+  {
+   "name": "tablet",
+   "von": 10.268
+  },
+  {
+   "name": "adresse",
+   "von": 14.286
+  },
+  {
+   "name": "karte",
+   "von": 15.179
+  },
+  {
+   "name": "papier",
+   "von": 18.304
+  },
+  {
+   "name": "druck",
+   "von": 20.313
+  },
+  {
+   "name": "versteck",
+   "von": 20.982
+  },
+  {
+   "name": "los",
+   "von": 21.54
+  },
+  {
+   "name": "material",
+   "von": 22.098
+  },
+  {
+   "name": "start",
+   "von": 23.661
+  }
  ],
- "kb": 2489,
  "tafeln": [
   {
    "nr": 1,
    "art": "geschichte",
    "name": "Geschichte",
-   "sagt": "Guten Tag, ich bin Professorin Knochenfeld! Aus dem Museum ist ein Dino-Ei verschwunden. Riesige Fußspuren führen nach draußen!",
-   "zeiten": [
-    [
-     0.07,
-     8.84
-    ]
+   "sagt": "Donnerknochen! Mein Dino-Ei ist weg! Wer findet es? Eure Geburtstagsbande!",
+   "ruf": [
+    "DONNER-",
+    "KNOCHEN!"
    ],
-   "titel": "Das verlorene Dino-Ei",
-   "text": "Ein Dino-Ei ist verschwunden!"
+   "fehlt": [
+    "Mein Dino-Ei ist",
+    "WEG!"
+   ],
+   "frage": [
+    "Wer",
+    "findet es?"
+   ],
+   "antwort": [
+    "Eure",
+    "Geburtstags-",
+    "bande!"
+   ]
   },
   {
    "nr": 2,
    "art": "ziel",
    "name": "Ziel",
-   "sagt": "Der Schatz ist mein Dino-Ei! Eure Kinder folgen den Spuren, bauen ein warmes Nest und sind dabei, wenn es schlüpft.",
-   "zeiten": [
-    [
-     0.05,
-     7.45,
-     "stimmen/trailer/fassung3/dino-schatz.mp3"
-    ]
-   ],
+   "sagt": "Der Schatz? Mein Dino-Ei! Sieben Stationen, sieben Farnblätter, und knack: Es schlüpft!",
+   "frage": "Der Schatz?",
    "kopf": "Das ist der Schatz",
    "text": "Ein Dino-Ei, das schlüpft",
    "klein": "Dafür sammeln die Kinder sieben Farnblätter",
-   "chips": [
-    "7 Stationen"
-   ]
+   "zahl": 7,
+   "einheit": "Stationen"
   },
   {
    "nr": 3,
    "art": "geraet",
    "name": "So läuft es",
-   "sagt": "Das Tablet wird zur Lupe. Ich spreche daraus und führe das Forscher-Team durch eure Straße. Lesen muss niemand.",
-   "zeiten": [
-    [
-     16.08,
-     22.57
-    ]
+   "sagt": "Mit Tablet? Dann spreche ich! Ich erzähle, ich führe, und ihr feiert mit!",
+   "marke": "Mit Tablet",
+   "kopf": "Das Tablet wird zur Lupe",
+   "worte": [
+    "erzählt",
+    "führt",
+    "ihr feiert mit!"
    ],
-   "text": "Das Tablet wird zur Lupe",
    "chips": [
     "4 bis 8 Jahre",
     "etwa 55 Minuten"
-   ],
-   "klein": "Die Professorin spricht und führt. Lesen muss niemand."
+   ]
   },
   {
    "nr": 4,
    "art": "ort",
    "name": "Wo?",
-   "sagt": "So plant ihr, in drei Minuten. Draußen legt die App eine Route durch eure Straße. Drinnen spielt ihr in euren Räumen.",
-   "zeiten": [
-    [
-     0.05,
-     7.15,
-     "stimmen/trailer/fassung3/dino-karten.mp3"
-    ]
-   ],
+   "sagt": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!",
+   "text": "Adresse eintippen …",
+   "ausruf": "Zack!",
    "kopf": "Eure Straße wird zur Schatzkarte",
-   "bild": "../dino/muster-karte.webp",
-   "text": "Adresse eintippen, der Planer legt die Route",
    "chips": [
     "etwa 3 Min. planen"
    ]
@@ -87,18 +146,16 @@
    "nr": 5,
    "art": "papier",
    "name": "Ohne Tablet",
-   "sagt": "Es geht auch ohne Tablet: Blätter ausdrucken und selbst vorlesen.",
-   "zeiten": [
-    [
-     7.9,
-     11.7,
-     "stimmen/trailer/fassung3/dino-karten.mp3"
-    ]
-   ],
+   "sagt": "Ohne Tablet? Dann lest ihr vor! Ausdrucken, verstecken, losgehen! Material? Null Euro!",
+   "marke": "Ohne Tablet",
    "kopf": "Von Station zu Station",
-   "bild": "../dino/muster-wegkarten.webp",
-   "text": "Ausdrucken, vorlesen, losgehen",
-   "klein": "An jeder Station die nächste Wegkarte",
+   "text": "Ihr lest vor!",
+   "worte": [
+    "Ausdrucken",
+    "Verstecken",
+    "Losgehen!"
+   ],
+   "frage": "Material?",
    "chips": [
     "Material 0 €",
     "20 Min. vorbereiten",
@@ -109,13 +166,7 @@
    "nr": 6,
    "art": "start",
    "name": "Start",
-   "sagt": "Probiert es aus, vorerst kostenlos und ohne Konto. Auf geht’s, Forscher-Team!",
-   "zeiten": [
-    [
-     38.08,
-     43
-    ]
-   ],
+   "sagt": "Vorerst kostenlos und ohne Konto, auf schatzweg.de. Auf geht’s, Forscher-Team!",
    "preis": "Vorerst kostenlos · ohne Konto ausprobieren",
    "knopf": "Route für eure Straße planen",
    "adresse": "schatzweg.de"
