@@ -60,15 +60,21 @@ function messen(nurFlach){
     await q.goto(B+'/app/party.html?thema=piraten');
     await p.goto(B+'/app/einstellungen.html'); await p.waitForSelector('#es-aussehen');
     const wahl=()=>p.evaluate(()=>[...document.querySelectorAll('[data-modus-wahl]')].map(x=>x.querySelector('b').textContent+':'+x.getAttribute('aria-pressed')).join(' '));
-    ok(await wahl()==='Frühling:true Dunkelmodus:false', 'Einstellungen: „Aussehen“ mit „Frühling“ (gewählt) und „Dunkelmodus“');
+    ok(await wahl()==='Frühling:true Dunkelmodus:false Wie euer Gerät:false', 'Einstellungen: „Aussehen“ mit „Frühling“ (gewählt), „Dunkelmodus“ und „Wie euer Gerät“');
     await p.click('[data-modus-wahl="dunkel"]'); let x=await farben(p);
-    ok(x.modus==='dunkel' && x.bg==='rgb(20, 20, 22)' && x.tc==='#141416' && await wahl()==='Frühling:false Dunkelmodus:true', 'Ein Tipp: sofort dunkel, ohne neu zu laden ('+JSON.stringify(x)+')');
+    ok(x.modus==='dunkel' && x.bg==='rgb(20, 20, 22)' && x.tc==='#141416' && await wahl()==='Frühling:false Dunkelmodus:true Wie euer Gerät:false', 'Ein Tipp: sofort dunkel, ohne neu zu laden ('+JSON.stringify(x)+')');
     await q.waitForTimeout(300); x=await farben(q); ok(x.modus==='dunkel' && x.bg==='rgb(8, 20, 28)', 'Ein anderer offener Tab zieht mit ('+x.bg+')');
     await p.goto(B+'/piraten/'); x=await farben(p); ok(x.bg==='rgb(8, 20, 28)' && x.kopf==='rgb(8, 20, 28)', 'Dunkelmodus: Landingpage in den bisherigen Farben ('+x.bg+')');
     await p.goto(B+'/'); ok(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor)==='rgb(255, 255, 255)', 'Startseite bleibt Frühling');
     await p.goto(B+'/app/wichtel.html'); const w1=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor); await p.goto(B+'/app/spiel.html?thema=piraten&probe=1'); const s1=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
     await p.goto(B+'/app/einstellungen.html'); await p.click('[data-modus-wahl="fruehling"]');
     ok(!(await farben(p)).modus && await p.evaluate(()=>localStorage.getItem('sj.modus'))===null, 'Zurück auf „Frühling“');
+    // „Wie euer Gerät“ (UNICORN-520): folgt dem Gerät, auch wenn es bei offener Seite umschaltet. Ohne diese Wahl ändert das Gerät nichts.
+    await p.emulateMedia({colorScheme:'dark'}); await p.waitForTimeout(100); ok(!(await farben(p)).modus, 'Gerät dunkel, Wahl „Frühling“: bleibt hell');
+    await p.click('[data-modus-wahl="geraet"]'); x=await farben(p); ok(x.modus==='dunkel' && x.tc==='#141416' && await wahl()==='Frühling:false Dunkelmodus:false Wie euer Gerät:true', '„Wie euer Gerät“ bei dunklem Gerät: sofort dunkel');
+    await p.emulateMedia({colorScheme:'light'}); await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-modus'), null, {timeout:3000}).catch(()=>{}); x=await farben(p); ok(!x.modus && x.tc==='#BDE5F8', 'Gerät schaltet auf hell: die offene Seite zieht mit');
+    await p.emulateMedia({colorScheme:'dark'}); await p.goto(B+'/piraten/'); ok((await farben(p)).modus==='dunkel', 'Gilt auch auf den Landingpages');
+    await p.emulateMedia({colorScheme:null}); await p.goto(B+'/app/einstellungen.html'); await p.click('[data-modus-wahl="fruehling"]');
     await p.goto(B+'/app/wichtel.html'); const w2=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor); await p.goto(B+'/app/spiel.html?thema=piraten&probe=1'); const s2=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
     ok(w1===w2 && w1==='rgb(29, 23, 18)' && s1===s2, 'Wichtel (Winternacht) und die Bühne der Kinder sind in beiden Aussehen gleich ('+w1+', '+s1+')');
     await c.close();

@@ -56,9 +56,10 @@ const HINWEIS='Was gefällt euch, was fehlt? Welche Geschichten und Figuren wün
   pruefe(await a.locator('dialog.konto-dlg[open]').count()===0, 'Fenster schließt von selbst');
   pruefe(/Danke für euer Feedback/.test(await a.locator('.handy .meinung-karte').innerText()) && await a.locator('.handy .mk-sterne button.an').count()===4, 'Karte bedankt sich und zeigt die Sterne');
 
-  // Über „Einstellungen“ (UNICORN-433): ohne Sterne geht nichts raus, nur Sterne ohne Text gehen
-  await a.goto(B+'einstellungen.html'); await a.waitForSelector('#es-meinung'); await a.click('#es-meinung');   // Konto-Knopf in der Kopfzeile (UNICORN-176) await a.waitForSelector('.mg');
-  pruefe(await an(a)===0, '„Einstellungen“ öffnet das Feedback ohne Vorauswahl');
+  // Über das Menü (UNICORN-520, vorher „Einstellungen“): ohne Sterne geht nichts raus, nur Sterne ohne Text gehen
+  const menue=async p=>{ if(await p.locator('.menue .mn-mehr').isVisible()){ await p.click('.menue .mn-mehr'); await p.click('.mn-blatt [data-mn="feedback"]'); } else await p.click('.menue [data-mn="feedback"]'); };
+  await a.goto(B+'einstellungen.html'); await a.waitForSelector('#es-aussehen'); await menue(a);   // Konto-Knopf in der Kopfzeile (UNICORN-176) await a.waitForSelector('.mg');
+  pruefe(await an(a)===0, '„Feedback geben“ im Menü öffnet das Feedback ohne Vorauswahl');
   await a.click('[data-mg="senden"]');
   pruefe(/Sterne wählen/.test(await a.locator('.mg .fehler').innerText()) && meinungen.length===1, 'Ohne Sterne wird nichts geschickt');
   await a.click('.mg-sterne [data-stern="2"]'); await a.click('[data-mg="senden"]'); await a.waitForSelector('.kd-fertig');
@@ -70,6 +71,7 @@ const HINWEIS='Was gefällt euch, was fehlt? Welche Geschichten und Figuren wün
   await a.evaluate(d=>{ localStorage.setItem('sj.party.einhorn', JSON.stringify({format:1,thema:'einhorn',kind:{name:'Mia',alter:5},datum:d,start:'15:00',kinder:6,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{}}));
     localStorage.setItem('sj.plan.einhorn', JSON.stringify({format:1,thema:'einhorn',variante:'a',kinder:6,adresse:'Teststraße 1',strecke:1200,stationen:[{lat:53.5,lng:9.9,name:'Haustür'},{lat:53.501,lng:9.901,name:'Ecke'}]})); }, d);
   await a.goto(B+'party.html?thema=einhorn'); await a.waitForSelector('.held');
+  await a.click('[data-ws-feedback]'); await a.waitForSelector('.mg'); pruefe(true, 'Party-Seite: „Feedback“ steht auch in der Fußzeile'); await a.click('.mg [data-mb="zu"]');
   await a.click('[data-meinung-auf="party"]'); await a.waitForSelector('.mg');
   serverKaputt=true; await a.click('.mg-sterne [data-stern="5"]'); await a.fill('#mg-text','Toll'); await a.click('[data-mg="senden"]');
   await a.waitForFunction(()=>/nicht geklappt/.test(document.querySelector('.mg .fehler').textContent), null, {timeout:5000}).catch(()=>{});
@@ -86,12 +88,13 @@ const HINWEIS='Was gefällt euch, was fehlt? Welche Geschichten und Figuren wün
   const o=await geraet(false); await o.goto(B+'index.html'); await o.waitForSelector('.handy');
   pruefe(await o.locator('.meinung-karte').count()===0, 'Ohne Server: keine Feedback-Karte');
   // Ohne Server ist der Konto-Knopf der Kopfzeile ausgeblendet (UNICORN-176), damit gibt es auch dort keinen Weg zum Feedback
-  pruefe(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && await o.locator('[data-mb="meinung"]').count()===0, 'Ohne Server: kein Konto-Knopf, kein Feedback-Einstieg');
+  pruefe(await o.locator('.kopfzeile .kopf-konto').evaluate(e=>e.hidden) && await o.locator('[data-mn="feedback"]:visible, [data-ws-feedback]').count()===0, 'Ohne Server: kein Konto-Knopf, kein Feedback-Einstieg');
+  if(await o.locator('.menue .mn-mehr').isVisible()){ await o.click('.menue .mn-mehr'); pruefe(await o.locator('.mn-blatt [data-mn="feedback"]').count()===0 && await o.locator('.mn-blatt [data-weitersagen]').count()===1, 'Ohne Server: „Mehr“ ohne Feedback, mit Weitersagen'); }
 
   // Elternstimmen (UNICORN-320, LEG-12): Häkchen nur angemeldet und nach dem Partytag, nie vorausgewählt, erst mit Text
   const e=await geraet(); await e.setViewportSize({width:390,height:844}); await e.goto(B+'index.html');
   const auf=async()=>{ if(await e.locator('.kd-fertig').count()) await e.waitForTimeout(1700);   // schließt von selbst
-    await e.goto(B+'einstellungen.html'); await e.waitForSelector('#es-meinung'); const vor=gefragt; await e.click('#es-meinung'); await e.waitForSelector('.mg');
+    await e.goto(B+'einstellungen.html'); await e.waitForSelector('#es-aussehen'); const vor=gefragt; await menue(e); await e.waitForSelector('.mg');
     if(await e.evaluate(()=>!!localStorage.getItem('sj.konto'))) for(let i=0;i<40 && gefragt===vor;i++) await e.waitForTimeout(50); await e.waitForTimeout(150); await e.click('.mg-sterne [data-stern="5"]'); await e.fill('#mg-text','Das war ein toller Tag.'); };
   const haken=()=>e.locator('#mg-ja:visible').count();
   await auf(); pruefe(await haken()===0 && gefragt===0, 'Ohne Anmeldung: kein Häkchen, keine Anfrage');

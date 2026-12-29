@@ -1,7 +1,7 @@
-// Fertige Touren schließen sich von selbst, und „Einstellungen“ zeigt jedes Abenteuer gleich (Felix, 28.12.2026, UNICORN-495, HPM-2 G2, G3):
+// Fertige Touren schließen sich von selbst, und „Meine Abenteuer“ zeigt jedes gleich (Felix, 28.12.2026, UNICORN-495, HPM-2 G2, G3):
 //   1. Schnellstart: nach der letzten Station im Vorlesen steht er unter „Geschafft“, Ausdrucken geht weiter, „Noch einmal“ öffnet ihn wieder.
 //   2. Party auf Papier: Durchblättern vor dem Partytag beendet nichts, am Partytag geht es zum Danke. „Ohne Danke abschließen“ schließt sie.
-//   3. Einstellungen: Schnellstart mit direktem Weg zu den Druckdateien, Löschen mit „Rückgängig“. Auf Papier kein Link fürs Tablet.
+//   3. Meine Abenteuer (UNICORN-520, vorher „Einstellungen“): Schnellstart mit direktem Weg zu den Druckdateien, Löschen mit „Rückgängig“. Auf Papier kein Link fürs Tablet.
 //   4. Party vorbei (UNICORN-505, G2): Auch im einzelnen Schritt gilt alles als erledigt, statt des gelben Knopfs steht dort „Neues Datum wählen“.
 const { chromium } = require('playwright');
 const R=(process.env.BASIS||'http://localhost:8765')+'/', B=R+'app/';
@@ -31,21 +31,22 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   await start(p);
   ok(await p.locator('.handy .geschafft .g-zeile[data-welt="piraten"]').count()===1 && !(await p.locator('.handy .klein-karte[data-welt="piraten"], .handy .wm[data-welt="piraten"]').count()) && !(await p.evaluate(()=>Weitermachen.liste().length)), 'Start: unter „Geschafft“, nicht mehr unter „Weitermachen“');
   await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma');
-  const m=await p.locator('.ma .m-zeile[data-welt="piraten"]');
-  ok(/Gespielt am \d+\. \w+/.test(await m.innerText()) && /papier\.html\?thema=piraten&schnell=1/.test(await m.locator('.knopf').getAttribute('href')), '„Meine Abenteuer“: Tag und „Ausdrucken“');
+  const m=await p.locator('.ma [aria-label="Geschafft"] .klein-karte[data-welt="piraten"]');
+  ok(/Gespielt am \d+\. \w+/.test(await m.innerText()) && /papier\.html\?thema=piraten&schnell=1/.test(await m.locator('[data-ma-druck]').getAttribute('href')), '„Meine Abenteuer“: Tag und „Ausdrucken“');
   await p.goto(R); await p.waitForTimeout(500);
   ok(!(await p.locator('[data-weiter]:not([hidden])').count()) && !(await p.locator('#kopf-konto.da').count()), 'Startseite: nichts mehr zum Weitermachen im Menü');
   await durch(p, 'vorlesen.html?thema=piraten&ort=draussen'); await p.click('#vl-vor');
   ok(!(await lies(p,'sj.plan.piraten')).geschafft && await p.locator('.vl-start').count()===1, '„Noch einmal“ öffnet die Tour wieder');
 
-  // 3. Einstellungen mit Schnellstart
-  await p.goto(B+'einstellungen.html'); await p.waitForSelector('[data-es-route="piraten"]');
-  const k=p.locator('[data-es-route="piraten"]');
-  ok(/Schnellstart · Route 1,2 km/.test(await k.innerText()) && await k.locator('[data-es-druck]').isVisible() && await k.locator('[data-es-druck]').getAttribute('href')==='papier.html?thema=piraten&schnell=1&ort=draussen', 'Einstellungen: Schnellstart mit eigener Karte, Druckdateien mit einem Tipp');
-  await k.locator('[data-es-druck]').click(); await p.waitForSelector('#pp-liste li', {state:'attached'}); ok(await p.locator('#pp-alles').isVisible(), 'Dort steht „Alles drucken“');
-  await p.goto(B+'einstellungen.html'); await p.click('[data-es-route-weg="piraten"]');
-  ok(!(await lies(p,'sj.plan.piraten')) && /gelöscht/.test(await p.locator('.es-meldung').innerText()) && await p.locator('.es-leer').count()===1, 'Löschen: weg, mit Satz');
-  await p.click('[data-es-zurueck]');
+  // 3. „Meine Abenteuer“ mit Schnellstart
+  await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma .wm[data-welt="piraten"]');
+  const k=p.locator('.ma .wm[data-welt="piraten"]');
+  ok(/Schnellstart, Route 1,2 km/.test(await k.innerText()) && await k.locator('[data-ma-druck]').isVisible() && await k.locator('[data-ma-druck]').getAttribute('href')==='papier.html?thema=piraten&schnell=1&ort=draussen', 'Meine Abenteuer: Schnellstart mit eigener Karte, Druckdateien mit einem Tipp');
+  ok((await k.innerText()).split('Ausdrucken').length===3 && !/ausdrucken/.test(await k.innerText()), '„Ausdrucken“ nur im Fahrplan und als Werkzeug, kein drittes Mal');
+  await k.locator('[data-ma-druck]').click(); await p.waitForSelector('#pp-liste li', {state:'attached'}); ok(await p.locator('#pp-alles').isVisible(), 'Dort steht „Alles drucken“');
+  await p.goto(B+'index.html#/meine'); await p.click('.ma [data-entwurf-weg="piraten"]');
+  ok(!(await lies(p,'sj.plan.piraten')) && /Schnellstart gelöscht/.test(await p.locator('#entwurf-toast').innerText()) && /Noch nichts angefangen/.test(await p.locator('.ma').innerText()), 'Löschen: weg, mit Satz');
+  await p.click('[data-entwurf-zurueck]');
   ok((await lies(p,'sj.plan.piraten')||{}).weg==='schnell' && await k.count()===1, '„Rückgängig“ holt sie zurück');
   await p.context().close();
 
@@ -53,8 +54,9 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   p=await auf({'sj.party.einhorn':party(5), 'sj.plan.einhorn':plan('einhorn')});
   await durch(p, 'vorlesen.html?thema=einhorn');
   ok(!(await lies(p,'sj.party.einhorn')).tourEnde, 'Party in 5 Tagen: Durchblättern beendet nichts');
-  await p.goto(B+'einstellungen.html'); await p.waitForSelector('[data-es="einhorn"]');
-  ok(await p.locator('[data-es="einhorn"] [data-es-auf="druck"]').count()===1 && /Alle Blätter/.test(await p.locator('[data-es="einhorn"] [data-es-auf="druck"] summary').innerText()), 'Einstellungen: Druckdateien auch bei der Party');
+  await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma [data-ma="einhorn"]');
+  await p.click('[data-ma="einhorn"] [data-ma-auf="druck"]');
+  ok(/Alle Blätter[\s\S]*Einladung und Urkunden/.test(await p.locator('[data-ma="einhorn"] [data-ma-fach="druck"]').innerText()), 'Meine Abenteuer: Druckdateien auch bei der Party');
   await p.evaluate(d=>{ const x=JSON.parse(localStorage.getItem('sj.party.einhorn')); x.datum=d; localStorage.setItem('sj.party.einhorn', JSON.stringify(x)); }, iso(0));
   await durch(p, 'vorlesen.html?thema=einhorn&schnell=1&ort=draussen');
   ok(!(await lies(p,'sj.party.einhorn')).tourEnde && !(await lies(p,'sj.plan.einhorn')).geschafft, 'Schnellstart mit einer Party auf dem Gerät: Die Party bleibt offen (UNICORN-496)');
@@ -67,14 +69,14 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   ok(!!(await lies(p,'sj.party.einhorn')).abgeschlossen && await p.locator('#party-zu').count()===1 && await p.locator('#danke-link').count()===1, 'Abgeschlossen, das Danke geht trotzdem noch');
   await start(p);
   ok(await p.locator('.handy .geschafft .g-zeile[data-welt="einhorn"]').count()===1, 'Start: Party unter „Geschafft“');
-  await p.goto(B+'einstellungen.html'); await p.waitForSelector('[data-es="einhorn"]');
-  ok(!(await p.locator('[data-es="einhorn"] [data-es-auf="links"], [data-es="einhorn"] [data-konto="anmelden"]').count()) && /Geschafft/.test(await p.locator('#einst').innerText()), 'Einstellungen: unter „Geschafft“, ohne Links');
+  await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma [data-ma="einhorn"]');
+  ok(!(await p.locator('[data-ma="einhorn"] [data-ma-auf="links"], [data-ma="einhorn"] [data-konto="anmelden"]').count()) && await p.locator('.ma [aria-label="Geschafft"] [data-ma="einhorn"] [data-ma-ansehen]').count()===1, 'Meine Abenteuer: unter „Geschafft“ mit „Ansehen“, ohne Links');
   await p.context().close();
 
   // Auf Papier gibt es kein Tablet: gesicherte Party mit zwei Links statt drei
   p=await auf({'sj.konto':{access_token:'x', refresh_token:'y', ablauf:Date.now()+36e5, email:'eva@example.org', id:'u1'}, 'sj.party.einhorn':party(5, {server:{id:'p1', owner:'u1', k:{gast:'a', vorausgeher:'b', spiel:'c'}}}), 'sj.plan.einhorn':plan('einhorn')});
-  await p.goto(B+'einstellungen.html'); await p.waitForSelector('[data-es-auf="links"]');
-  ok((await p.locator('[data-es-teilen]').evaluateAll(l=>l.map(e=>e.getAttribute('data-es-teilen')))).join()==='gast,vorausgeher', 'Auf Papier: kein Link fürs Tablet');
+  await p.goto(B+'index.html#/meine'); await p.click('[data-ma-auf="links"]');
+  ok((await p.locator('[data-ma-teilen]').evaluateAll(l=>l.map(e=>e.getAttribute('data-ma-teilen')))).join()==='gast,vorausgeher', 'Auf Papier: kein Link fürs Tablet');
   await p.context().close();
 
   // 4. Party vorbei: Der Schritt weiß es auch. Vorher stand dort „Einladung ist raus“, und der Tipp sprang zu „Nach der Party“.

@@ -63,7 +63,7 @@ const iso=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv', {timeZone:'Eu
   { const p=await geraet({'sj.konto':KONTO, 'sj.party.dino':PARTY('dino',{server:SERVER}), 'sj.plan.dino':PLAN('dino')}); await p.goto(B+'party.html?thema=dino#s-geraet'); await p.waitForSelector('#vortag-mail');
     ok(!(await p.isChecked('#vortag-mail')), 'Mail am Tag vorher: nie vorausgewählt'); p.gesendet.length=0; await p.click('#vortag-mail'); await p.waitForTimeout(500);
     ok(p.gesendet.length>0 && /^\d{4}-/.test(p.gesendet[p.gesendet.length-1].vortag_mail_seit||''), 'Häkchen geht mit Zeitpunkt auf den Server');
-    await p.goto(B+'einstellungen.html'); await p.waitForSelector('[data-es-auf="mails"]'); ok(/Am Tag davor/.test(await p.innerText('[data-es-auf="mails"] summary')), '„Mails“ nennt zugeklappt, welche an ist'); await p.click('[data-es-auf="mails"] summary'); await p.waitForSelector('[data-es-vortag]'); ok(await p.isChecked('[data-es-vortag]') && !(await p.isChecked('[data-es-nachher]')), 'Derselbe Schalter unter „Einstellungen“, die Mail danach bleibt aus');
+    await p.goto(B+'einstellungen.html'); await p.waitForSelector('#mails [data-es="dino"] [data-es-vortag]'); ok(await p.isChecked('[data-es-vortag]') && !(await p.isChecked('[data-es-nachher]')), 'Derselbe Schalter unter „Einstellungen“ → „Mails“, die Mail danach bleibt aus');
     await p.click('[data-es-vortag]'); await p.waitForTimeout(500); ok(p.gesendet[p.gesendet.length-1].vortag_mail_seit===null, 'Abwählen geht auch auf den Server'); ok(!p.fehler.length, 'keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close(); }
 
   // 4. Adressvorschläge aus dem Ersatz-Verzeichnis (ohne Koordinaten): Tipp sucht die Adresse und plant; ganz ohne Dienst steht ein Hinweis da
