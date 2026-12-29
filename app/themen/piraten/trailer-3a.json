@@ -3,13 +3,13 @@
  "thema": "piraten",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 5283,
+ "kb": 4731,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.43,
-  "blitzeJeSekunde": 1,
+  "laengsterStillstand": 0.23,
+  "blitzeJeSekunde": 0.5,
   "lufs": -14.6,
-  "spitzeDb": -2.8
+  "spitzeDb": -2.7
  },
  "szenen": [
   {
@@ -18,63 +18,55 @@
   },
   {
    "name": "weg",
-   "von": 0.804
+   "von": 0.919
   },
   {
    "name": "wer",
-   "von": 2.585
+   "von": 2.93
   },
   {
    "name": "bande",
-   "von": 3.964
+   "von": 4.308
+  },
+  {
+   "name": "pruefung",
+   "von": 5.974
+  },
+  {
+   "name": "ruft",
+   "von": 8.329
+  },
+  {
+   "name": "planke",
+   "von": 10.11
+  },
+  {
+   "name": "kanone",
+   "von": 11.374
+  },
+  {
+   "name": "frage",
+   "von": 13.327
+  },
+  {
+   "name": "drei",
+   "von": 14.763
   },
   {
    "name": "schatz",
-   "von": 5.515
+   "von": 18.382
   },
   {
    "name": "sieben",
-   "von": 7.353
+   "von": 20.393
   },
   {
    "name": "sammeln",
-   "von": 8.387
-  },
-  {
-   "name": "tablet",
-   "von": 11.259
-  },
-  {
-   "name": "adresse",
-   "von": 15.395
-  },
-  {
-   "name": "karte",
-   "von": 16.314
-  },
-  {
-   "name": "papier",
-   "von": 19.531
-  },
-  {
-   "name": "druck",
-   "von": 21.312
-  },
-  {
-   "name": "versteck",
-   "von": 21.714
-  },
-  {
-   "name": "los",
-   "von": 22.576
-  },
-  {
-   "name": "material",
-   "von": 23.323
+   "von": 21.427
   },
   {
    "name": "start",
-   "von": 25.046
+   "von": 24.357
   }
  ],
  "tafeln": [
@@ -103,8 +95,62 @@
   },
   {
    "nr": 2,
+   "art": "eins",
+   "name": "Aufgabe 1",
+   "sagt": "Erst die Piraten-Prüfung: ein Auge zu, und alle rufen: Arrr!",
+   "stationen": [
+    1
+   ],
+   "schilder": [
+    "Station 1 · Die Flaschenpost"
+   ],
+   "texte": [
+    "Die Piraten-",
+    "Prüfung",
+    "Ein Auge zu!",
+    "Und alle rufen:",
+    "ARRR!"
+   ]
+  },
+  {
+   "nr": 3,
+   "art": "zwei",
+   "name": "Aufgabe 2",
+   "sagt": "Dann über die Planke! Und die Kanone laden: Bumm!",
+   "stationen": [
+    2,
+    5
+   ],
+   "schilder": [
+    "Station 2 · Die Planke",
+    "Station 5 · Kanonenkugeln"
+   ],
+   "texte": [
+    "Über die Planke!",
+    "BUMM!"
+   ]
+  },
+  {
+   "nr": 4,
+   "art": "drei",
+   "name": "Rätsel",
+   "sagt": "Wer hat geschnippelt? Drei Verdächtige! Die Möwe? Der Papagei? Der Fisch?",
+   "stationen": [
+    4
+   ],
+   "schilder": [
+    "Station 4 · Wer war das?"
+   ],
+   "texte": [
+    "Wer hat",
+    "geschnippelt?",
+    "Drei Verdächtige!"
+   ]
+  },
+  {
+   "nr": 5,
    "art": "ziel",
-   "name": "Ziel",
+   "name": "Schatz",
    "sagt": "Der Schatz? Meine Goldtaler! Sieben Stationen, sieben Kartenfetzen, und das X zeigt, wo sie liegen!",
    "frage": "Der Schatz?",
    "kopf": "Das ist der Schatz",
@@ -114,60 +160,11 @@
    "einheit": "Stationen"
   },
   {
-   "nr": 3,
-   "art": "geraet",
-   "name": "So läuft es",
-   "sagt": "Mit Tablet? Dann spreche ich! Ich erzähle, ich führe, und ihr feiert mit!",
-   "marke": "Mit Tablet",
-   "kopf": "Das Tablet wird zum Fernrohr",
-   "worte": [
-    "erzählt",
-    "führt",
-    "ihr feiert mit!"
-   ],
-   "chips": [
-    "4 bis 8 Jahre",
-    "etwa 60 Minuten"
-   ]
-  },
-  {
-   "nr": 4,
-   "art": "ort",
-   "name": "Wo?",
-   "sagt": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!",
-   "text": "Adresse eintippen …",
-   "ausruf": "Zack!",
-   "kopf": "Eure Straße wird zur Schatzkarte",
-   "chips": [
-    "etwa 3 Min. planen"
-   ]
-  },
-  {
-   "nr": 5,
-   "art": "papier",
-   "name": "Ohne Tablet",
-   "sagt": "Ohne Tablet? Dann lest ihr vor! Ausdrucken, verstecken, losgehen! Material? Null Euro!",
-   "marke": "Ohne Tablet",
-   "kopf": "Von Station zu Station",
-   "text": "Ihr lest vor!",
-   "worte": [
-    "Ausdrucken",
-    "Verstecken",
-    "Losgehen!"
-   ],
-   "frage": "Material?",
-   "chips": [
-    "Material 0 €",
-    "30 Min. vorbereiten",
-    "30 Min. ablaufen und verstecken"
-   ]
-  },
-  {
    "nr": 6,
    "art": "start",
    "name": "Start",
-   "sagt": "Vorerst kostenlos und ohne Konto, auf schatzweg.de. Leinen los!",
-   "preis": "Vorerst kostenlos · ohne Konto ausprobieren",
+   "sagt": "Mit Tablet oder auf Papier, vorerst kostenlos auf schatzweg.de. Leinen los!",
+   "preis": "Vorerst kostenlos · mit Tablet oder auf Papier",
    "knopf": "Route für eure Straße planen",
    "adresse": "schatzweg.de"
   }

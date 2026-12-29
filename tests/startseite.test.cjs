@@ -110,6 +110,7 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
       return {n:k.length, unten:Math.round(Math.max(...k.map(b=>b.bottom))), haupt:q(document.querySelector('[data-hauptknopf]')).bottom<=innerHeight, breit:document.documentElement.scrollWidth, film:!s.hidden && f.width>=44 && f.height>=44 && f.top>=0 && f.right<=innerWidth && f.bottom<=innerHeight && !stoert}; });
     ok(r.n>=1 && r.unten<=h && r.haupt && r.breit<=w, w+' × '+h+(mit?' mit Start-Trailer':'')+': Trailer-Knöpfe ohne Scrollen ('+r.n+' Häuser, bis '+r.unten+' px)');
     if(mit) ok(r.film, w+' × '+h+': Start-Trailer im Kopf, ganz im Bild, verdeckt nichts');
+    if(mit && w<720) ok(await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), f=q('.start-film'), n=q('.tuer+.tuer .bei'), h=q('.haus'), k=q('[data-hauptknopf]'); return f.width>=k.width-1 && f.height>=56 && f.top>=n.bottom && f.bottom<=h.top+12 && [...document.querySelectorAll('.start-film .dabei img')].filter(i=>i.offsetWidth).length>=2; }), w+' × '+h+': Start-Trailer hat am Handy eine eigene Zeile, so breit wie der Hauptknopf (UNICORN-528, Felix: „zu gequetscht in der ecke“)');
     else if(!FILM) ok(!r.film && !leer.length, w+' × '+h+': vom Start-Trailer ist nichts zu sehen und nichts wird geladen');
     if(mit && (w===1440||w===390)){ await p.route(/\/start\/trailer\./, x=>x.abort()); await p.click('.start-film');
       const v=await p.getAttribute('.film video','src'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
