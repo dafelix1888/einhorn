@@ -14,7 +14,8 @@ ok(OEFFENTLICH.length>=19 && themen.length>=5, OEFFENTLICH.length+' öffentliche
 for(const s of OEFFENTLICH) ok(lies(s).split(TAG).length===2, s+': einwilligung.js genau einmal eingebunden');
 const APP=fs.readdirSync(path.join(R,'app')).filter(n=>/\.(html|js)$/.test(n) && n!=='einwilligung.js');
 ok(APP.filter(n=>/googletagmanager|GTM-[A-Z0-9]+|gtag\(/.test(lies('app/'+n))).length===0, 'Kein Google-Schnipsel in einer anderen Datei der App');
-ok(APP.filter(n=>/einwilligung\.js/.test(lies('app/'+n))).join()==='datenschutz.html' && lies('app/datenschutz.html').includes('<script src="einwilligung.js" data-nur="einstellungen"></script>'), 'In der App nur auf der Datenschutz-Seite, dort nur der Knopf');
+const NUR_KNOPF=['datenschutz.html','einstellungen.html'];   // „Einstellungen“ → „Dieses Gerät“ → „Cookies“ (UNICORN-520)
+ok(APP.filter(n=>/src="[^"]*einwilligung\.js/.test(lies('app/'+n))).join()===NUR_KNOPF.join() && NUR_KNOPF.every(n=>lies('app/'+n).split('einwilligung.js"').length===2 && lies('app/'+n).includes('<script src="einwilligung.js" data-nur="einstellungen"></script>')), 'In der App nur auf Datenschutz und Einstellungen, dort nur der Knopf, nie der Tag Manager');
 ok(OEFFENTLICH.every(s=>!/googletagmanager/.test(lies(s))), 'Kein Tag Manager fest im HTML (er käme sonst vor der Einwilligung)');
 
 // 2. Datenschutz sagt dasselbe wie der Code

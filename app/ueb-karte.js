@@ -171,7 +171,7 @@
     return r;
   }
   function wichtelBild(n){ return n===1 ? 'themen/wichtel/muster/g1-bild1.jpg' : 'themen/wichtel/g'+n+'/g'+n+'-bild1.jpg'; }
-  function wmWichtel(t){
+  function wmWichtel(t, unten){   // unten: Werkzeuge auf „Meine Abenteuer“ (ueb-meine.js, UNICORN-520)
     var st=standVon(t), g=(lies('sj.wichtel.gespielt')||[]).map(Number), nrs=st.nummern || [];
     var folge=nrs.length ? '<ol class="folge" aria-label="Eure Geschichten">'+nrs.map(function(n){
       var gs=g.indexOf(n)>=0, dr=n===st.naechste, k=gs?'gesehen':dr?'dran':'';
@@ -181,9 +181,9 @@
     return '<section class="wm" data-welt="wichtel" aria-label="'+esc(t.titel)+' weitermachen">'+
       '<a class="wm-kopf" href="wichtel.html"><img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(st.text)+'</span>'+onStand(t)+'</span></a>'+
       '<a class="knopf breit" data-welt="wichtel" href="'+esc(st.weiter.ziel)+'">'+esc(st.weiter.text)+'</a>'+folge+fahrplan(t)+   // Fahrplan bleibt (A7)
-      '<a class="wm-neben" href="wichtel.html">Plan und Material ansehen</a></section>';
+      '<a class="wm-neben" href="wichtel.html">Plan und Material ansehen</a>'+(unten||'')+'</section>';
   }
-  function wmSchatzsuche(t, handy){
+  function wmSchatzsuche(t, handy, unten){
     var pa=party(t.id), st=pa ? standVon(t) : null, kopf, knopf, neben='', gt=gaesteStand(t.id), ziel0='party.html?thema='+t.id;
     if(pa && st){
       kopf=miniBogen(st.aufgaben, t.id)+'<span><b>'+esc(partyName(pa))+'</b><span>'+esc(Party.datumText(Party.datum(pa))+' · '+pa.start+' Uhr · '+countdown(pa))+'</span>'+
@@ -194,13 +194,13 @@
       kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel)+'</span>'+onStand(t)+'</span>';
       var nr=Party.nachRoute(t.id); knopf={text:ew ? nr.text : 'Weiter: '+nr.text, ziel:nr.ziel, weg:!!ew};
       var sn=schnellStand(t); if(sn) ziel0=sn.drucken;   // Schnellstart: der Kopf führt zu den Blättern, nie zu „Party anlegen“ (A13, UNICORN-495)
-      if(sn && ew && ew.gedruckt) neben='<a class="wm-neben" href="'+esc(sn.drucken)+'">Noch einmal ausdrucken</a>';
+      if(sn && ew && ew.gedruckt && !unten) neben='<a class="wm-neben" href="'+esc(sn.drucken)+'">Noch einmal ausdrucken</a>';
       else if(U.schnellDa && U.schnellDa(t) && !sn) neben='<a class="wm-neben" href="'+esc(U.schnellZiel(t.id))+'">Oder ohne Tablet: ausdrucken und losgehen</a>';
     }
     var haupt='<a class="knopf breit m-weiter" data-welt="'+t.id+'" href="'+esc(knopf.ziel)+'">'+esc(knopf.text)+'</a>';
     return '<section class="wm" data-welt="'+t.id+'" aria-label="'+esc(pa ? partyName(pa) : t.titel)+' weitermachen">'+
       '<a class="wm-kopf" href="'+esc(ziel0)+'">'+kopf+'</a>'+
-      (knopf.weg || eigeneParty(t) ? '<div class="wm-reihe">'+haupt+papierkorb(t)+'</div>' : haupt)+neben+fahrplan(t)+'</section>';
+      (knopf.weg || eigeneParty(t) ? '<div class="wm-reihe">'+haupt+papierkorb(t)+'</div>' : haupt)+neben+fahrplan(t)+(unten||'')+'</section>';
   }
   function weitermachenHtml(l, handy){
     return l.length ? '<section class="weitermachen" aria-label="Weitermachen"><h2>Weitermachen</h2>'+l.map(function(t){ return t.id==='wichtel' ? wmWichtel(t) : wmSchatzsuche(t, handy); }).join('')+'</section>' : '';
@@ -230,7 +230,7 @@
   function entwurfText(pl){ var w=pl && pl.weg==='schnell' ? 'Schnellstart' : 'Entwurf'; return pl && +pl.strecke>0 ? w+', Route '+laenge(pl.strecke) : w+(pl && pl.variante==='c' ? ', drinnen' : ', Route geplant'); }
   function schnellStand(t){ return !party(t.id) && window.Stand && Stand.schnell ? Stand.schnell(plan(t.id)) : null; }
   // Eigene Party (UNICORN-491, Felix 28.12.: „auf dieser Ansicht direkt löschen“): Papierkorb wie beim Entwurf, aber mit derselben Rückfrage
-  // wie in „Einstellungen“ und auf der Party-Seite (Konto.loeschFrageHtml, Häkchen „Route als Entwurf behalten“). Nie bei einer fremden Party.
+  // wie auf der Party-Seite (Konto.loeschFrageHtml, Häkchen „Route als Entwurf behalten“). Nie bei einer fremden Party.
   function eigeneParty(t){ var pa=t && t.id!=='wichtel' ? party(t.id) : null; return pa && !pa.fremd && window.Konto && Konto.loeschFrageHtml && Konto.loeschAusFrage ? pa : null; }
   function muellParty(t){ return '<button type="button" class="wm-weg" data-party-weg="'+t.id+'" aria-label="Party löschen: '+esc(partyName(party(t.id)))+'">'+MUELL+'</button>'; }
   function papierkorb(t){ return entwurf(t) ? muell(t) : eigeneParty(t) ? muellParty(t) : ''; }
@@ -248,7 +248,7 @@
     if(d.showModal) d.showModal(); else d.setAttribute('open','');
     try{ d.querySelector('[data-mb="behalten"]').focus(); }catch(e){}
   }
-  function muell(t){ return '<button type="button" class="wm-weg" data-entwurf-weg="'+t.id+'" aria-label="Entwurf löschen: '+esc(t.titel)+'">'+MUELL+'</button>'; }
+  function muell(t){ return '<button type="button" class="wm-weg" data-entwurf-weg="'+t.id+'" aria-label="'+((plan(t.id)||{}).weg==='schnell' ? 'Schnellstart' : 'Entwurf')+' löschen: '+esc(t.titel)+'">'+MUELL+'</button>'; }
   function neuZeigen(){ try{ window.dispatchEvent(new CustomEvent('konto', {detail:{art:'entwurf-geloescht'}})); }catch(e){} }
   function zuletztSetzen(id, wert){
     try{ var z=JSON.parse(localStorage.getItem('sj.zuletzt')||'{}')||{}; if(wert==null) delete z[id]; else z[id]=wert; localStorage.setItem('sj.zuletzt', JSON.stringify(z)); }catch(e){}
@@ -260,11 +260,11 @@
   }
   function entwurfLoeschen(id){
     var t=thema(id); if(!entwurf(t) || !window.Party || !Party.planLoeschen) return false;
-    var tour=U.TOUR[id], z=null; try{ z=(JSON.parse(localStorage.getItem('sj.zuletzt')||'{}')||{})[id]; }catch(e){}
+    var tour=U.TOUR[id], wort=(plan(id)||{}).weg==='schnell' ? 'Schnellstart' : 'Entwurf', z=null; try{ z=(JSON.parse(localStorage.getItem('sj.zuletzt')||'{}')||{})[id]; }catch(e){}
     var was=Party.planLoeschen(id, tour); zuletztSetzen(id, null);   // schatzweg.de führt dann nicht mehr dorthin
     neuZeigen();
     var m=meldung(); clearTimeout(entwurfLoeschen.t);
-    m.innerHTML='<span>Entwurf gelöscht.</span><button type="button" data-entwurf-zurueck>Rückgängig</button>'; m.hidden=false;
+    m.innerHTML='<span>'+wort+' gelöscht.</span><button type="button" data-entwurf-zurueck>Rückgängig</button>'; m.hidden=false;
     m.querySelector('button').onclick=function(){
       clearTimeout(entwurfLoeschen.t); Party.planZurueck(id, was); if(z!=null) zuletztSetzen(id, z); m.hidden=true; m.innerHTML=''; neuZeigen();
       var b=document.querySelector('[data-entwurf-weg="'+id+'"]'); if(b) try{ b.focus(); }catch(e){}
@@ -278,17 +278,17 @@
       b=ev.target.closest && ev.target.closest('[data-party-weg]'); if(b){ ev.preventDefault(); partyFrage(b.getAttribute('data-party-weg')); } });
   }
   // Kleine Karte für jedes begonnene Abenteuer (UNICORN-432, für „Meine Abenteuer“ und „Auch angefangen“): Bild, Titel, eine Zeile Stand,
-  // ein Knopf, bei Entwürfen dazu der Papierkorb. thema: id oder Thema-Objekt.
-  function klein(th){
+  // ein Knopf, bei Entwürfen dazu der Papierkorb. thema: id oder Thema-Objekt. unten: Werkzeuge auf „Meine Abenteuer“ (UNICORN-520), über die ganze Breite.
+  function klein(th, unten){
     var t=typeof th==='string' ? thema(th) : th; if(!t) return '';
     var pa=party(t.id), pl=entwurf(t), st=standVon(t), sn=schnellStand(t), zeile, knopf, wohin, druck='';
     if(pl){ var nr=Party.nachRoute(t.id, pl); zeile=entwurfText(pl); knopf=nr.text; wohin=nr.ziel;
-      if(sn && pl.gedruckt) druck='<a class="kk-druck" href="'+esc(sn.drucken)+'" aria-label="'+esc(t.titel)+': noch einmal ausdrucken">Ausdrucken</a>'; }   // schon gedruckt: Der Knopf startet die Tour, die Blätter bleiben einen Tipp weit weg
+      if(sn && pl.gedruckt && !unten) druck='<a class="kk-druck" href="'+esc(sn.drucken)+'" aria-label="'+esc(t.titel)+': noch einmal ausdrucken">Ausdrucken</a>'; }   // schon gedruckt: Der Knopf startet die Tour, die Blätter bleiben einen Tipp weit weg
     else if(st && st.weiter){ zeile=st.text||stand(t)||''; knopf=st.weiter.text; wohin=st.weiter.ziel; }
     else { zeile=stand(t)||t.untertitel||''; knopf='Ansehen'; wohin=ziel(t.id); }
     var titel=pa && t.id!=='wichtel' ? partyName(pa) : t.titel;
     return '<div class="klein-karte" data-welt="'+t.id+'"><a class="kk-kopf" href="'+esc(wohin)+'"><img src="'+t.cover+'" alt=""><span><b>'+esc(titel)+'</b><span class="kk-stand">'+esc(zeile)+'</span></span></a>'+
-      druck+'<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+papierkorb(t)+'</div>';
+      druck+'<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+papierkorb(t)+(unten||'')+'</div>';
   }
   if(window.Karte==null) window.Karte={}; window.Karte.klein=klein; window.Karte.entwurf=entwurf; window.Karte.entwurfLoeschen=entwurfLoeschen; window.Karte.papierkorb=papierkorb;
   return {klein:klein, papierkorb:papierkorb, entwurf:entwurf, entwurfLoeschen:entwurfLoeschen, schritte:schritte, fahrplan:fahrplan, mitFahrplan:mitFahrplan, produktHtml:produktHtml, fahrplanStellen:fahrplanStellen, begonnen:begonnen, wichtelBild:wichtelBild, wmWichtel:wmWichtel, wmSchatzsuche:wmSchatzsuche, weitermachenHtml:weitermachenHtml, miniBogen:miniBogen, schrittAnker:schrittAnker, gaesteStand:gaesteStand, HAKEN:HAKEN, BOGENFARBEN:BOGENFARBEN};
