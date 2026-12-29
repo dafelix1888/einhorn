@@ -72,7 +72,7 @@ export async function bauen(){
 
   // ───────── 1d Wer?: Frage an die Eltern
   szene('wer',A('wer'),'stich',(s,t0)=>{ const g=strahlen(s,'var(--a3)','var(--a1)','50% 60%'), f=spricht(s,K.nah.h*1.02), W=T.geschichte.frage.map((x,i)=>wort(s,x,590,150,i?'gelb':'')), fr=[230,170,200,150].map((px,i)=>wort(s,'?',200,px,i%2?'':'gelb'));
-    const ort=[[92,560,-18],[640,520,16],[70,860,-10],[655,800,14]]; sfx(t0,'wusch',.5); ort.forEach((p,i)=>sfx(t0+.08+i*.13,'plopp',.5,i%2?.55:-.55,{ton:i}));
+    const ort=[[102,560,-18],[640,520,16],[70,860,-10],[655,800,14]]; sfx(t0,'wusch',.5); ort.forEach((p,i)=>sfx(t0+.08+i*.13,'plopp',.5,i%2?.55:-.55,{ton:i}));
     return t=>{ g(t,360,800,-30); f.male(t); const u=raus((t-t0)/.24); setz(f,{x:K.nah.x,y:K.nah.y+60,s:mix(1.22,1.06,u)+.05*(t-t0),r:mix(9,-4,u)+2*Math.sin(t*6)});
       ort.forEach((p,i)=>popp(fr[i],t,t0+.08+i*.13,{x:p[0],y:p[1]+10*Math.sin(t*6+i),r:p[2]})); W.forEach((e,i)=>popp(e,t,t0-.03+i*.16,{y:[206,342][i],r:[-2,2][i],hoch:-60})); }; });
 
@@ -164,7 +164,7 @@ export async function bauen(){
   szene('papier',A('ohne'),'rechts',(s,t0)=>{ const ti=A('ihr'), h=himmel(s), w3=blatt(s,'wegkarte3.png',330,451), w2=blatt(s,'wegkarte2.png',330,451), w1=blatt(s,'wegkarte1.png',350,478), le=blatt(s,'lesen.png',470,665), mk=pille(s,T.papier.marke,'gelb weg-marke ohne'), kopf=kopfzeile(s,teilen(T.papier.kopf),158,660,88,'dunkel'), lv=wort(s,T.papier.text,600,140,'gelb');
     sfx(t0,'papier',1); sfx(t0,'wusch',.6); sfx(ti,'schlag',.7); sfx(ti,'papier',.6);
     return t=>{ h(t); const U=i=>feder(t-t0-i*.07+.05,1.9,6.5), vor=io(anteil(t,ti-.05,ti+.3)), l=feder(t-t0-.12,1.9,6.5); setz(w3,{x:mix(1000,572,U(2)),y:mix(1300,770,U(2)),r:mix(60,15,U(2))}); setz(w2,{x:mix(1000,500,U(1)),y:mix(1300,740,U(1)),r:mix(50,7,U(1))}); setz(w1,{x:mix(1000,430,U(0)),y:mix(1300,730,U(0)),r:mix(40,0,U(0))});
-      setz(le,{x:mix(-500,mix(232,318,vor),l),y:mix(1200,mix(800,745,vor),l),r:mix(-50,mix(-8,-3,vor),l),s:mix(1,1.16,vor)}); popp(mk,t,t0+.1,{x:190,y:372,r:-7,s:1.1}); kopf(t,t0+.02); popp(lv,t,ti+.05,{y:1140,r:-3,hoch:80}); }; });
+      setz(le,{x:mix(-500,mix(232,318,vor),l),y:mix(1200,mix(800,745,vor),l),r:mix(-50,mix(-8,-3,vor),l),s:mix(1,1.16,vor)}); popp(mk,t,t0+.1,{x:206,y:372,r:-7,s:1.1}); kopf(t,t0+.02); popp(lv,t,ti+.05,{y:1140,r:-3,hoch:80}); }; });
 
   // ───────── 5b Ausdrucken, verstecken, losgehen: drei Wörter, drei Bilder
   szene('druck',A('druck'),'stich',(s,t0)=>{ const g=strahlen(s), wo=wort(s,T.papier.worte[0],610,170), bl=blatt(s,'wegkarte3.png',370,506), dr=teil(s,'',Q.DRUCKER); sfx(t0,'drucker',.9); sfx(t0,'schlag',.6);

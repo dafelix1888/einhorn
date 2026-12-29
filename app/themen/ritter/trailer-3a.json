@@ -3,10 +3,10 @@
  "thema": "ritter",
  "fassung": "a",
  "sekunden": 29.03,
- "kb": 4803,
+ "kb": 4810,
  "pruefung": {
   "sekunden": 29.03,
-  "laengsterStillstand": 0.47,
+  "laengsterStillstand": 0.4,
   "blitzeJeSekunde": 1,
   "lufs": -14.6,
   "spitzeDb": -2.9
@@ -18,67 +18,67 @@
   },
   {
    "name": "pfff",
-   "von": 1.228
+   "von": 1.321
   },
   {
    "name": "weg",
-   "von": 2.12
+   "von": 2.068
   },
   {
    "name": "wer",
-   "von": 3.348
+   "von": 3.159
   },
   {
    "name": "bande",
-   "von": 4.018
+   "von": 4.136
   },
   {
    "name": "schatz",
-   "von": 5.357
+   "von": 5.515
   },
   {
    "name": "sieben",
-   "von": 7.255
+   "von": 7.238
   },
   {
    "name": "sammeln",
-   "von": 8.036
+   "von": 8.215
   },
   {
    "name": "tablet",
-   "von": 10.714
+   "von": 11.719
   },
   {
    "name": "adresse",
-   "von": 14.732
-  },
-  {
-   "name": "karte",
    "von": 15.625
   },
   {
+   "name": "karte",
+   "von": 16.544
+  },
+  {
    "name": "papier",
-   "von": 18.75
+   "von": 19.531
   },
   {
    "name": "druck",
-   "von": 20.536
+   "von": 21.255
   },
   {
    "name": "versteck",
-   "von": 21.094
+   "von": 21.657
   },
   {
    "name": "los",
-   "von": 21.652
+   "von": 22.461
   },
   {
    "name": "material",
-   "von": 22.21
+   "von": 23.093
   },
   {
    "name": "start",
-   "von": 23.661
+   "von": 24.586
   }
  ],
  "tafeln": [
