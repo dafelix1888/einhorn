@@ -1119,7 +1119,7 @@ comment on table public.einstellungen is 'Schalter der App (UNICORN-406). „bez
 create table if not exists public.kaeufe (
   id          uuid primary key default gen_random_uuid(),
   party_id    uuid references public.parties(id) on delete set null,   -- Belege bleiben 10 Jahre (§ 147 AO, LEG-16)
-  owner       uuid not null references auth.users(id) on delete cascade,
+  owner       uuid references auth.users(id) on delete set null,          -- leer, wenn das Konto gelöscht ist (UNICORN-539)
   produkt     text not null references public.produkte(id),
   thema       text check (thema is null or thema ~ '^[a-z0-9-]{1,40}$'),  -- für das feste PDF je Schatzsuche
   betrag      integer not null,          -- Cent, vom Server aus produkte übernommen
@@ -1141,6 +1141,13 @@ drop policy if exists "eigene Käufe" on public.kaeufe;
 create policy "eigene Käufe" on public.kaeufe for select to authenticated using (owner = auth.uid());
 revoke all on public.kaeufe from anon, authenticated;
 grant select on public.kaeufe to authenticated;
+
+-- Konto selbst löschen (UNICORN-539, Auftrag von Felix, 30. Dezember): Löscht die Function „konto“ ein Konto, geht alles mit, was daran
+-- hängt. Nur Belege für Käufe bleiben (10 Jahre, § 147 AO, LEG-16), dann ohne Verbindung zum Konto. Vorher hätte das Löschen eines
+-- Kontos sie mitgenommen. Die eigenen Käufe liest weiter nur, wem sie gehören: Zeilen ohne Konto sieht niemand außer dem Server.
+alter table public.kaeufe alter column owner drop not null;
+alter table public.kaeufe drop constraint if exists kaeufe_owner_fkey;
+alter table public.kaeufe add constraint kaeufe_owner_fkey foreign key (owner) references auth.users(id) on delete set null;
 
 -- Druckpaket als PDF: privater Speicher, Links nur über die Function (10 Minuten gültig)
 insert into storage.buckets (id, name, public) values ('druck', 'druck', false) on conflict (id) do nothing;

@@ -60,6 +60,13 @@ Adresse und Schlüssel im Worker sind die öffentlichen aus `app/konto.js`; `tes
 
 Gibt dem Workflow „Generalprobe“ einen Anmelde-Code für das feste Testkonto `generalprobe@schatzweg.de`, ohne Postfach und ohne Schlüssel: Der Lauf zeigt einen Ausweis von GitHub (OIDC, nur `generalprobe.yml` auf `main`), die Funktion prüft ihn und erzeugt den Code mit dem eingebauten Service-Schlüssel. Es geht keine Mail raus. Einspielen mit JWT-Prüfung aus (`verify_jwt=false`), die Funktion prüft selbst.
 
+## Edge Function `konto` (UNICORN-539)
+
+Eltern löschen ihr Konto selbst: „Einstellungen“ → „Konto“ → „Konto löschen“. Die Function löscht nur das Konto, dem die mitgeschickte Anmeldung gehört, nie eine Kennung aus der Anfrage. Partys, Links, Antworten, Rückmeldungen, Namens-Sätze und der Wichtel-Plan hängen in der Datenbank am Konto und gehen mit; Belege in `kaeufe` bleiben ohne Konto stehen. Neue Tabelle mit Daten eines Kontos: immer `references auth.users(id) on delete cascade`, sonst scheitert das Löschen oder es bleibt etwas liegen (`tests/konto-loeschen.test.cjs` prüft jede Tabelle mit Spalte `owner`).
+
+- Einspielen mit JWT-Prüfung aus (`verify_jwt=false`), die Function prüft selbst. Keine eigenen Secrets.
+- Regeln in `konto-kern.js`.
+
 ## Edge Function `zahlung` (UNICORN-406)
 
 Bezahlung nach dem Bauplan `docs/bezahlung.md`. Aufrufe `stand`, `kasse`, `download` und der Webhook des Anbieters (`?von=stripe`). Die Regeln stehen in `zahlung-kern.js`, `tests/zahlung.test.cjs` prüft sie mit nachgestellten Meldungen des Anbieters, ohne Konto.
