@@ -64,7 +64,10 @@ for(const t of mitKarte){
   ok(/Musterweg/.test(text) && /Kartendaten © OpenStreetMap/.test(text) && /OpenMapTiles/.test(text) && (h.match(/<path/g)||[]).length>300, t.id+': echte Umgebung mit Straßennamen und Quelle');
   { const W=SW.holen(pa.karte.welt), g=(h.match(new RegExp('<g fill="'+W.gruen+'" fill-rule="evenodd">([\\s\\S]*?)</g>'))||[])[1]||''; ok((g.match(/<path/g)||[]).length===u.gruen.length && u.gruen.length>=2, t.id+': jede Wiese ein eigener Pfad, kein heller Streifen an der Kachelnaht'); }
   ok(!/<img src=x/.test(h) && !/undefined|NaN|\[object/.test(h) && !/Geheimweg/.test(text), t.id+': Namen aus der Karte sind nur Text, kein „undefined“');
-  ok(!VERRAT[t.id].test(text), t.id+': Die Karte verrät die Auflösung nicht');
+  // Mit Route ist die Karte für Erwachsene, dort heißen die Stationen wie im Planer („Die schlafende Krabbe“, UNICORN-547). Sonst verrät sie nichts, die Karte der Kinder (ohne Route, drinnen) gar nichts.
+  const namen=tour.stationen.map(s=>s.title||s.name), ohneNamen=namen.reduce((x,n)=>x.split(n).join(' '), text), kinder=[m('a3',{plan:null}), m('a3',{ort:'c'})].map(k=>PK.klartext(k[0].html));
+  ok(namen.every(n=>text.includes(n)) && !VERRAT[t.id].test(ohneNamen), t.id+': Die Karte für Erwachsene nennt die Stationen wie im Planer, sonst verrät sie nichts');
+  ok(kinder.every(k=>!VERRAT[t.id].test(k)), t.id+': Die Karte der Kinder verrät die Auflösung nicht, ohne Route und drinnen');
   ok(!/Musterweg/.test(PK.klartext(m('a3',{strassen:false})[0].html)), t.id+': ohne Straßennamen, wenn gewünscht');
   const zwei=m('2a4'), eins=m('a4'); ok(zwei.length===2 && zwei.every(x=>x.format==='A4' && /class="pp-halt"/.test(x.html)) && eins.length===1 && eins[0].format==='A4', t.id+': auch als zwei Blätter A4 oder ein Blatt A4');
   const s=m('a3',{sw:true})[0].html; ok(!/pergament\/papier\.webp/.test(s) && !s.includes(SW.holen(pa.karte.welt).land), t.id+': Schwarz-Weiß zum Ausmalen ohne Papier und Farbflächen');

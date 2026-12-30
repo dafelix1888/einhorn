@@ -7,7 +7,7 @@
 // Jedes Thema nennt seine Teile in papier.json (UNICORN-366): „teile“ (Reihenfolge, Standard wie beim Einhorn),
 // „figurBild“ (Figur auf Karte und Blättern, sonst zeichen.vorlesen), „ton“ (Farbe der Karten ohne Bogen),
 // „fetzen“ (Schatzkarte in Fetzen und Blatt zum Zusammenlegen), „taler“ (Blatt mit Talern zum Ausschneiden),
-// „karte.welt“ (Name aus schatzkarte-welten.js), „karte.figur“, „karte.begleiter“, „karte.stationen“ (eigener Titel, eigenes Bild oder „geheim“), „druckart“ (Satz zur Wahl Farbe oder Schwarz-Weiß),
+// „karte.welt“ (Name aus schatzkarte-welten.js), „karte.figur“, „karte.begleiter“, „karte.stationen“ (eigenes Bild, „geheim“ oder eigener Titel für die Karte der Kinder), „druckart“ (Satz zur Wahl Farbe oder Schwarz-Weiß),
 // „sammeln“ (Teile zum Ausschneiden und ein Blatt, auf das sie am Ende kommen; Dino: Farnblätter und Nest-Blatt, UNICORN-361),
 // „zutaten“ (Zutaten zum Ausschneiden und Kessel-Blatt zum Auflegen, Ritter, UNICORN-367).
 //   PapierKern.text(wert, tour, station, ort, sw)  „@feld“ = Feld der Station in tour.json, „@/feld“ = Feld der Tour,
@@ -202,11 +202,11 @@
     return {teil:'stationen', quer:false, format:k.partner?'A5':'A4', html:blatt('stationen', 'A4', 'A5', k.partner ? '<div class="pp-skala">'+innen+'</div>' : innen, {klasse:(k.partner?'a5 ':'')+'pp-karte', name:o.fuss, stil:stil(k, ton(o.ps, k.papier))})};
   }
   function stationen(k){
-    var S=k.tour.stationen||[], PS=k.papier.stationen||[], n=S.length, out=[];
+    var S=k.tour.stationen||[], PS=k.papier.stationen||[], n=S.length, wo=orte(k, true), out=[];
     S.forEach(function(st, i){
       var ps=PS[i]||{}, kk=Object.assign({}, k, {st:st, wegkarte:i<n-1 && mitWegen(k) ? i+1 : 0}), next=PS[i+1], nst=S[i+1];
       out.push(stationsKarte(kk, {ps:ps, nr:i+1, fuss:'Station '+(i+1)+' von '+n,
-        titel:T(ps.titel||'@title', k, st), wo:stelle(ps, st, i, kk),
+        titel:T(ps.titel||'@title', k, st), wo:wo[i],
         weg:next && next.weg!==false ? (Array.isArray(next.weg) ? next.weg : [{text:next.weg||'@seek'}]).map(function(w){ return {wer:w.wer, text:T(w.text, k, nst), euch:w.euch ? T(w.euch, k, nst) : ''}; }).filter(function(w){ return w.text || w.euch; }) : [], wegZu:i+2}));
     });
     var sl=k.papier.schluss;
@@ -285,17 +285,17 @@
   function kartenName(k, mitArtikel){ var n=(k.papier.karte||{}).name||'Schatzkarte'; return mitArtikel ? (n==='Stadtplan' ? 'Der ' : 'Die ')+n : n; }
   function erwachsene(k){
     var e=k.papier.erwachsene; if(!e) return [];
-    var S=k.tour.stationen||[], PS=k.papier.stationen||[];
+    var S=k.tour.stationen||[], PS=k.papier.stationen||[], wo=orte(k, true, passtTabelle);
     function li(l){ return (l||[]).map(function(x){ var t=T(x, k, {}).replace('{dauer}', dauer(k.tour, k.ort)); return t ? '<li>'+esc(t)+'</li>' : ''; }).join(''); }
     var reihen=S.map(function(st, i){
       var ps=PS[i]||{}, nr=[], fz=[], sm=[], zt=[]; (ps.ablauf||[]).forEach(function(b){ if(b.art==='boegen') nr=nr.concat(b.nr||[]); if(b.art==='fetzen') fz=fz.concat(b.nr||[]); if(b.art==='sammeln') sm=sm.concat(b.nr||[]); if(b.art==='zutat') zt=zt.concat(b.nr||[]); });
       var ka=(k.papier.karten||[]).filter(function(x){ return x.st===i+1; }).map(function(x){ return x.liste||x.name; }).concat(T(ps.dazu, k, st)||[]).concat(k.mitWegen && i<S.length-1 ? ['Wegkarte '+(i+1)] : []);
-      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(T(ps.wo, k, st))+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length || fz.length || sm.length || zt.length ? '<span class="pp-chips">'+chips(nr, k.papier)+fetzenChips(fz)+sammelChips(sm)+zutatChips(zt, k.papier)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
+      return '<tr><th scope="row"><b>'+(i+1)+'</b>'+esc(T(ps.titel||'@title', k, st))+'</th><td>'+esc(wo[i])+'</td><td>'+esc(ka.join(', ')||'–')+'</td><td>'+(nr.length || fz.length || sm.length || zt.length ? '<span class="pp-chips">'+chips(nr, k.papier)+fetzenChips(fz)+sammelChips(sm)+zutatChips(zt, k.papier)+'</span>' : '–')+'</td><td>'+esc(ps.loesung||'–')+'</td></tr>';
     }).join('');
     var innen=rahmen(k, 210, 297)+'<div class="pp-rand"><header class="pp-kopf"><div class="pp-bild pp-figur">'+hauptfigur(k)+'</div><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div></header>'+
       '<div class="pp-inhalt pp-erw"><p class="pp-gesch">'+esc(e.geschichte||'')+'</p>'+
       '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul>'+(e.wermag ? '<p class="pp-wermag"><b>Wer mag, nimmt dazu:</b> '+esc(e.wermag.map(function(x){ return T(x, k, {}); }).filter(Boolean).join(' · '))+'</p>' : '')+'<h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})))+'</h3><ol>'+li((e.vorher||[]).concat(k.mitWegen ? ['Die Wegkarten auseinanderschneiden. Karte 1 kommt zu Station 1, Karte 2 zu Station 2 und so weiter.'] : []))+'</ol></div>'+
-      '<div><h3>'+esc(e.amTagTitel||'So läuft es')+'</h3><ul>'+li((k.mitWegen ? [kartenName(k, true)+' ist für euch: Darauf seht ihr alle Stationen. Die Kinder bekommen nur die Wegkarten.'] : []).concat(e.amTag||[]))+'</ul></div></div>'+
+      '<div><h3>'+esc(e.amTagTitel||'So läuft es')+'</h3><ul>'+li((k.mitWegen ? [kartenName(k, true)+' ist für euch. Darauf und unten in der Tabelle steht, wo jede Station liegt. Passt ein Platz nicht, nehmt eine Stelle gleich daneben. Die Kinder bekommen nur die Wegkarten.'] : []).concat(e.amTag||[]))+'</ul></div></div>'+
       '<h3>'+esc(e.blick||'Die Stationen')+'</h3><table class="pp-tab"><thead><tr><th scope="col">Station</th><th scope="col">Wo</th><th scope="col">Karten und Blätter</th><th scope="col">'+esc(e.spalteTeile||'Bögen')+'</th><th scope="col">Lösung</th></tr></thead><tbody>'+reihen+'</tbody></table></div>'+
       fuss(k, e.titel)+'</div>';
     return [{teil:'erwachsene', quer:false, format:'A4', html:blatt('erwachsene', 'A4', 'A4', innen, {klasse:'pp-karte', name:e.titel, stil:stil(k, LEISE)})}];
@@ -309,22 +309,46 @@
     if(out.length>hoechstens){ out=out.slice(0, hoechstens); out[hoechstens-1]=out[hoechstens-1].slice(0, max-2)+' …'; }
     return out;
   }
-  // Ort einer Station auf der Karte: mit Straßennamen der Name aus dem Planer („An der Schulstraße“), sonst der Platz aus der Geschichte
-  function ortText(ps, st, plan, i, k){
-    var name=k.strassen && plan && plan.stationen && plan.stationen[i] ? String(plan.stationen[i].name||'') : '', wo=T(ps.wo, k, st) || (typeof st.wo==='string' ? st.wo : '');
-    if(i===0 || !/\s(an|am|auf|im|in|bei|zum|zur|hinter|vor|unter|über|neben|zwischen)\s/i.test(name)) return wo;
-    name=name.replace(/^(Wegpunkt|Letzte Station)\s+/, '');
-    return name.charAt(0).toUpperCase()+name.slice(1);
+  // ---------- Wo liegt die Station? (UNICORN-534, UNICORN-547) ----------
+  // Draußen mit Route der Ort aus dem Planer: „Zaun an der Lindenallee“, ohne Straßennamen „Zaun, nach etwa 480 m“. Heißen zwei gleich, bekommen beide die
+  // Strecke dazu. Fand der Planer nichts Passendes („Wegpunkt“), steht dort der Platz aus der Geschichte mit der Strecke: Dort in der Nähe sucht ihr ihn.
+  // Selbst gesetzte Stationen nennt der Planer nach der Geschichte („Kanonenkugeln an der Lindenallee“), hier heißen sie „Eure Stelle“.
+  // Ohne Route und drinnen steht nur der Platz aus der Geschichte da.
+  var ORT_ART=/^(Ecke|Zaun|Kreuzung|Übergang|Hügel|Spielplatz|Bank|Aussichtspunkt|Wegpunkt|Letzte Station)(?:\s+(.+))?$/, ORT_STRASSE=/^.*\s((?:an|am|auf|im|in|bei|beim|zum|zur|hinter|vor|unter|über|neben|zwischen)\s.+)$/i;
+  // Ist ein Ort zu lang für seinen Platz, steht dort die Art mit der Strecke („Kreuzung, nach etwa 530 m“), auf der Stationskarte bleibt er ganz.
+  function passtKarte(t){ var z=umbrechen(t, 33, 99); return z.length<3 && z.every(function(x){ return x.length<=33; }); }   // Liste auf der gemalten Karte: zwei Zeilen zu 33 Zeichen (schatzkarte-kern.js)
+  function passtTabelle(t){ return t.length<=50; }   // Tabelle auf dem Blatt für Erwachsene, sonst wird das Blatt zu voll
+  function meterText(k, i){   // Strecke vom Start bis zur Station; fehlt sie (Route über einen Link), aus der Route gemessen
+    var st=k.plan.stationen, m=st[i].nachMeter, n=(k.tour.stationen||[]).length, j, e;
+    if(typeof m!=='number' || !isFinite(m)) for(m=0, j=0;j<i;j++){ e=SchatzKarte.etappe(k.plan, n, j); if(!e) return ''; m+=e.laenge; }
+    return m>0 ? 'nach etwa '+Math.max(10, Math.round(m/10)*10)+' m' : '';
   }
-  // Auf der Stationskarte und beim Vorlesen steht die Stelle aus der eigenen Route („Zaun an der Lindenallee“), ohne Route der Platz aus der Geschichte (UNICORN-534)
-  function stelle(ps, st, i, k){ return ortText(ps, st, k.ort==='c' ? null : k.plan, i, {strassen:true, ort:k.ort, sw:k.sw, papier:k.papier, tour:k.tour, st:k.st}); }
+  // strassen: Straßennamen zeigen. passt: Prüfung, ob der Text an seinen Platz passt
+  function orte(k, strassen, passt){
+    var S=k.tour.stationen||[], PS=k.papier.stationen||[], geplant=k.ort!=='c' && !!k.plan && !!SchatzKarte.lage(k.plan, S.length);
+    var l=S.map(function(st, i){
+      var wo=T((PS[i]||{}).wo, k, st) || (typeof st.wo==='string' ? st.wo : ''); if(!geplant || i===0) return {text:wo};
+      var name=String(k.plan.stationen[i].name||'').trim(), eigen=String(st.name||''), t, art='', wohin='', m=meterText(k, i);
+      if(eigen && (name+' ').indexOf(eigen+' ')===0){ art='Eure Stelle'; wohin=name.slice(eigen.length).trim(); }
+      else if((t=ORT_ART.exec(name))){ art=/^(Wegpunkt|Letzte Station)$/.test(t[1]) ? '' : t[1]; wohin=t[2]||''; }
+      else if((t=ORT_STRASSE.exec(name))){ art='Eure Stelle'; wohin=t[1]; }
+      if(!strassen) wohin='';
+      if(!wohin) return {text:m ? (art||wo)+', '+m : wo};
+      return {text:art ? art+' '+wohin : wohin.charAt(0).toUpperCase()+wohin.slice(1), m:m, kurz:m ? (art||'Am Weg')+', '+m : ''};
+    });
+    return l.map(function(o, i){
+      var t=o.m && l.some(function(x, j){ return j!==i && x.text===o.text; }) ? o.text+', '+o.m : o.text;
+      return passt && o.kurz && !passt(t) ? o.kurz : t;
+    });
+  }
+  // Die Karte für Erwachsene nennt jede Station wie Planer und Blätter. Eigene Titel („Der letzte Ort“) stehen nur auf der Karte für die Kinder (UNICORN-547).
   function kartenDaten(k){
-    var ka=k.papier.karte||{}, S=k.tour.stationen||[], PS=k.papier.stationen||[], eigen=ka.stationen||{}, neben=ka.nebenspur && ((k.bilder||{}).SPUR||{})[ka.nebenspur];
-    return {welt:ka.welt, titel:ka.titel, unter:mitWegen(k) ? 'Für Erwachsene: eure ganze Route auf einen Blick.' : ka.unter, liste:ka.liste, platz:ka.platz, heimweg:ka.heimweg, kreuz:ka.kreuz, sw:k.sw, strassen:!!k.strassen, fuer:k.fuer||'',
+    var ka=k.papier.karte||{}, S=k.tour.stationen||[], PS=k.papier.stationen||[], eigen=ka.stationen||{}, fuerErwachsene=mitWegen(k), wo=orte(k, k.strassen, passtKarte), neben=ka.nebenspur && ((k.bilder||{}).SPUR||{})[ka.nebenspur];
+    return {welt:ka.welt, titel:ka.titel, unter:fuerErwachsene ? 'Für Erwachsene: eure ganze Route auf einen Blick.' : ka.unter, liste:ka.liste, platz:ka.platz, heimweg:ka.heimweg, kreuz:ka.kreuz, sw:k.sw, strassen:!!k.strassen, fuer:k.fuer||'',
       plan:k.ort==='c' ? null : k.plan, umgebung:k.umgebung||null, ordner:'themen/'+(k.tour.id||k.thema||'')+'/', figur:ka.figur ? (ka.figur.bild ? Object.assign({}, ka.figur, {svg:bild(ka.figur.bild, k)}) : ka.figur) : null, begleiter:ka.begleiter||[],
       nebenspur:neben ? String(neben).replace(/^<g>|<\/g>$/g, '') : '',
       stationen:S.map(function(st, i){ var ps=PS[i]||{}, e=eigen[String(i+1)]||{}, b=e.geheim ? '' : bild(e.bild||ps.bild, k);   // „geheim“: ein Fragezeichen statt des Bilds, damit die Karte nichts verrät
-        return {titel:T(e.titel||ps.titel||'@title', k, st)||st.name||'', ort:ortText(ps, st, k.ort==='c' ? null : k.plan, i, k), bild:b, geheim:!!e.geheim, voll:/<image/.test(b)}; })};
+        return {titel:T((!fuerErwachsene && e.titel)||ps.titel||'@title', k, st)||st.name||'', ort:wo[i], bild:b, geheim:!!e.geheim, voll:/<image/.test(b)}; })};
   }
   // Blattformate: 'a4' (eine Seite, gedreht wie die anderen Querblätter), 'a3' (eine Seite A3 quer), '2a4' (zwei Seiten A4 hochkant zum Zusammenkleben)
   function schatzkarte(k){

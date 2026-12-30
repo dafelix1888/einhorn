@@ -151,7 +151,7 @@
     "papier": {"was": "Ihr zeigt kurz Ruperts Rezept, dann ist das Buch zu. Die Kinder zeigen auf den Sternen-Krümel. Am Baum oder Zaun liegt Zutat 3.", "ort": "Ein Baum oder ein Zaun, an den ihr die Zutat legt."},
     "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an. Am Baum oder Zaun steckt Zutat 3.", "ort": "Ein Baum oder ein Zaun, an den ihr eine Zutat stecken könnt.",
     "digital": { "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an und stehen selbst wie ein Stern. Dann fliegt Zutat 3 in den Kessel im Zauberbuch.", "ort": "Eine ruhige Stelle am Weg." },
-    "offen": { "was": "Rupert zeigt im Zauberbuch kurz eine Zutat, dann klappt er das Buch zu. Die Kinder tippen den Sternen-Krümel an. Danach gibt es Zutat 3.", "ort": "Eine ruhige Stelle am Weg." } },
+    "offen": { "was": "Rabe Rupert zeigt kurz eine Zutat aus seinem Rezept. Erkennen die Kinder den Sternen-Krümel wieder, gibt es Zutat 3.", "ort": "Eine ruhige Stelle am Weg, am besten mit einem Baum oder Zaun." } },
    "digital": {
     "after": "Richtig, der Sternen-Krümel! Der mit den Zacken. Macht euch alle groß wie ein Stern: Arme und Beine weit auseinander! Dann fliegt er in den Kessel.",
     "go": "Alle sind Sterne!",
@@ -169,7 +169,7 @@
    "seek": "Feuer ist rot. Vielleicht hilft uns etwas Rotes! Achtung, Feuer! … Pfff. Wieder nichts.",
    "title": "Die rote Glut",
    "say": "Sucht etwas Rotes! Eine Blume, eine Tür, eine Mütze. Alles, was rot ist, hat ein kleines bisschen Glut.",
-   "task": "Hier ist Zutat 4 versteckt, sie ist rot. Die Kinder suchen sie, dann kommt sie in den Kessel. Dann „Gefunden“ tippen.",
+   "task": "Hier ist Zutat 4 versteckt, sie ist rot. Die Kinder suchen sie, dann kommt sie in den Kessel. Nichts Rotes in der Nähe? Dann ist die Zutat selbst das Rote. Danach „Gefunden“ tippen.",
    "go": "Gefunden",
    "ort": { "typ": "weg", "anteil": 0.5 },
    "ansage": "Etwas Rotes findet ihr {an}.",
@@ -180,7 +180,7 @@
     "offen": { "was": "Die Kinder suchen etwas Rotes. Danach gibt es Zutat 4." } },
    "digital": {
     "fangen": { "farbe": "rot", "go": "Gefunden" },
-    "task": "Die Kinder suchen irgendetwas Rotes in der Nähe und zeigen darauf, ohne loszulaufen. Ein Erwachsener hält das Zauberbuch davor, bis der Zauberkreis rot ist. Dann „Gefunden“ tippen, das geht immer. Zutat 4 fliegt in den Kessel im Zauberbuch."
+    "task": "Die Kinder suchen irgendetwas Rotes in der Nähe und zeigen darauf, ohne loszulaufen. Ein Erwachsener hält das Zauberbuch davor, bis der Zauberkreis rot ist. Dann „Gefunden“ tippen, das geht immer, auch wenn nichts Rotes in der Nähe ist. Zutat 4 fliegt in den Kessel im Zauberbuch."
    },
    "kauf": {}
   },
@@ -227,7 +227,7 @@
     "papier": {"was": "Auf der Karte schläft die Burg-Katze. Die Kinder schleichen vorbei und flüstern in den Kessel. Am Ende liegt Zutat 6."},
     "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern in den Kessel. Am Ende liegt Zutat 6.", "ort": "Eine ruhige Ecke, zum Beispiel an einer Hecke.",
     "digital": { "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern hinein. Dann fliegt Zutat 6 in den Kessel im Zauberbuch." },
-    "offen": { "was": "Die Burg-Katze schläft im Zauberbuch. Die Kinder schleichen und flüstern. Danach gibt es Zutat 6." } },
+    "offen": { "was": "Die Burg-Katze schläft. Die Kinder schleichen und flüstern. Danach gibt es Zutat 6." } },
    "digital": {
     "task": "Auf Zehenspitzen gehen, jedes Kind flüstert einmal ins Zauberbuch: „Feuer, komm zurück.“ Dann „Alle haben geflüstert“ tippen.",
     "danachTask": "Die Katze schläft weiter. Jetzt dürfen alle laut sein und jubeln. Dann „Alle jubeln!“ tippen, Zutat 6 fliegt in den Kessel im Zauberbuch."
@@ -238,6 +238,7 @@
    "name": "Der Feuer-Trank",
    "wo": "Letzter Ort, Bank oder Baum",
    "kind": "finale",
+   "title": "Der Feuer-Trank",
    "arc": "sieben",
    "seek": "Flügel hoch, Schwanz gerade, weiter geht’s! Am letzten Ort kochen wir den Feuer-Trank.",
    "steps": [
@@ -459,7 +460,7 @@
     "w2": { "a": [["Tun", "Weiterlaufen, Rupert sucht im Rezept"]] },
     "2.0": { "a": [["Tun", "Wie ein Stern stehen: Arme und Beine weit auseinander"], ["Weiter", "„Alle sind Sterne!“ tippen"], ["Bekommen", "Zutat 3 fliegt in den Kessel im Zauberbuch"]] },
     "w3": { "a": [["Entdecken", "Was ist hier alles rot?"]] },
-    "3.0": { "a": [["Finden", "Irgendetwas Rotes in der Nähe"], ["Tun", "Nur zeigen, nicht hinlaufen"], ["Tun", "Das Zauberbuch davorhalten, bis der Kreis rot ist"], ["Weiter", "„Gefunden“ tippen, das geht immer"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
+    "3.0": { "a": [["Finden", "Irgendetwas Rotes in der Nähe"], ["Tun", "Nur zeigen, nicht hinlaufen"], ["Tun", "Das Zauberbuch davorhalten, bis der Kreis rot ist"], ["Weiter", "„Gefunden“ tippen, das geht immer, auch ohne etwas Rotes"], ["Bekommen", "Zutat 4 fliegt in den Kessel im Zauberbuch"]] },
     "w4": { "a": [["Tun", "Zum Landeplatz laufen"]] },
     "4.0": { "a": [["Tun", "Einen Kreis fliegen, weich landen, den Wind fangen"], ["Tun", "Auf das Zauberbuch pusten"], ["Weiter", "„Wind gefangen!“ tippen"], ["Bekommen", "Zutat 5 fliegt in den Kessel im Zauberbuch"]] },
     "w5": { "a": [["Tun", "Leise schleichen"]] },

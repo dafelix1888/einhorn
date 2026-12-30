@@ -151,7 +151,7 @@
     "papier": {"was": "Ihr zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder zeigen auf die runde, riesige Spur. Am Baum oder Zaun liegt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr das Farnblatt legt."},
     "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Am Baum oder Zaun steckt Farnblatt 3.", "ort": "Ein Baum oder ein Zaun, an den ihr ein Farnblatt stecken könnt.",
     "digital": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an und zeigen mit den Armen, wie groß sie ist. Dann kommt Farnblatt 3 in die Lupe.", "ort": "Eine ruhige Stelle am Weg." },
-    "offen": { "was": "Die Lupe zeigt kurz eine Spur, dann fegt Sand darüber. Die Kinder tippen die runde, riesige Spur an. Danach gibt es Farnblatt 3.", "ort": "Eine ruhige Stelle am Weg." } },
+    "offen": { "was": "Die Kinder sehen kurz eine Spur, dann fegt Sand darüber. Erkennen sie die runde, riesige Spur wieder, gibt es Farnblatt 3.", "ort": "Eine ruhige Stelle am Weg, am besten mit einem Baum oder Zaun." } },
    "digital": {
     "after": "Richtig, rund und riesig! Das ist unsere Spur. Zeigt mit den Armen, wie groß sie ist! Dann kommt das nächste Farnblatt in meine Lupe.",
     "go": "So groß!",
@@ -187,7 +187,7 @@
     "papier": {"was": "Drei Karten zeigen drei Verdächtige, aber keiner war es. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4."},
     "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, an der Ecke liegt Farnblatt 4.", "ort": "Eine Wegkreuzung mit einer Ecke, an der ihr das Farnblatt versteckt.",
     "digital": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals, und Farnblatt 4 kommt in die Lupe.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." },
-    "offen": { "was": "In der Lupe stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle mit langem Hals. Danach gibt es Farnblatt 4.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." } },
+    "offen": { "was": "Es gibt drei Verdächtige, aber keiner war es. Dann laufen alle mit langem Hals. Danach gibt es Farnblatt 4.", "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann." } },
    "digital": {
     "dann": "Alle laufen mit langem Hals (ein Arm nach oben) ein Stück weiter. Dann „Geschafft!“ tippen, Farnblatt 4 kommt in die Lupe."
    },
@@ -252,6 +252,7 @@
    "name": "Das warme Nest",
    "wo": "Letzter Ort, Bank oder Baum",
    "kind": "finale",
+   "title": "Das warme Nest",
    "arc": "sieben",
    "seek": "Hut auf, Lupe hoch, weiter geht’s! Am letzten Ort ist Platz für ein großes Nest.",
    "steps": [

@@ -5,6 +5,7 @@
 // Mit Browser (Handy und Tablet quer): 21 bis 27 Blätter, nichts läuft über, Schrift beim Vorlesen mindestens 12 pt,
 // „Drucken“ je Teil, Wahl draußen/drinnen und Farbe/Schwarz-Weiß, Regeln C4 und C7, alles auf A4 hochkant im PDF,
 // Größen für einen Druckpartner (A3, A5, A6) mit ?format=partner.
+// Orte und Namen (UNICORN-547): Karte, Blätter und Vorlesen nennen den Ort aus der eigenen Route, jede Station heißt für Erwachsene überall gleich.
 // Piraten (UNICORN-366): derselbe Druck-Baustein mit eigenen Teilen (Kartenfetzen, Blatt zum Zusammenlegen, Goldtaler).
 // Ritter (UNICORN-367): sechs Zutaten zum Ausschneiden, Kessel-Blatt zum Auflegen, Goldtaler.
 const fs=require('fs'), path=require('path');
@@ -313,6 +314,45 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
   ok(k.art==='muster' && (k.html.match(/class="pp-huf"/g)||[]).length>20 && rPapier.karte.welt==='ritter' && k.html.includes(SW.holen('ritter').banner) && /Dodos Schatzkarte/.test(PK.klartext(k.html)), 'Ritter: Schatzkarte mit Hufspuren und Rahmen in Ritter-Farbe');
   const t=rDr.find(b=>b.teil==='taler'); ok(t.anzahl===36 && /36 Taler/.test(PK.klartext(t.html)), 'Ritter: 36 Goldtaler'); }
 
+// ---------- Ein Name je Station, der echte Ort, Lücken in den Aufgaben (UNICORN-547) ----------
+// Erfundene Straßen. Zwei gleiche Orte, einer ohne Straße, einer nicht gefunden („Wegpunkt“), ein sehr langer Name, einer von Hand gesetzt, das Ziel ohne Bank.
+const ORTE=['Haustür','Ecke an der Musterstraße','Übergang','Wegpunkt','Kreuzung an der Bürgermeister-Mustermann-Straße','Ecke an der Musterstraße','Letzte Station'];
+const eigen=(id, namen, mehr)=>({format:1, thema:id, variante:'a', kinder:6, strecke:790, stationen:namen.map((name,i)=>Object.assign({lat:+(53.55+i*.0012).toFixed(6), lng:9.95, name}, mehr===false ? {} : {nachMeter:[0,128,267,399,532,648,1238][i]})), route:namen.map((_,i)=>[+(53.55+i*.0012).toFixed(6), 9.95])});
+const VIER=['einhorn','piraten','dino','ritter'], SPIEGEL=/Tablet|Spiegel|Fernrohr|Lupe|Zauberbuch|tippen|Bildschirm/i;
+for(const id of VIER){
+  const t=json('themen/'+id+'/tour.json'), pa=json('themen/'+id+'/papier.json'), w={}; new Function('window', lies('themen/'+id+'/bilder.js'))(w);
+  const bau=o=>{ const l=PK.blaetter(t, pa, Object.assign({bilder:w.THEMA_BILDER, ort:'a', thema:id, strassen:true}, o)), h=l.find(b=>b.teil==='schatzkarte').html, kx=[...h.matchAll(/class="sk-(name|ort)"[^>]*>([^<]*)</g)], karte=[];
+    kx.forEach(m=>{ if(m[1]==='name') karte.push({name:m[2], zeilen:[]}); else karte[karte.length-1].zeilen.push(m[2]); }); karte.forEach(x=>{ x.ort=x.zeilen.join(' '); });
+    return {karte, st:l.filter(b=>b.teil==='stationen').slice(0,7).map(b=>({name:PK.klartext((/<h2>([\s\S]*?)<\/h2>/.exec(b.html)||[])[1]||''), ort:PK.klartext((/<p class="pp-wo">([\s\S]*?)<\/p>/.exec(b.html)||[])[1]||''), text:PK.klartext(b.html)})),
+      erw:[...l[0].html.matchAll(/<th scope="row"><b>\d<\/b>([^<]*)<\/th><td>([^<]*)<\/td>/g)].map(m=>({name:PK.klartext(m[1]), ort:PK.klartext(m[2])})), blatt:PK.klartext(l[0].html), l}; };
+  const gesch=t.stationen.map((s,i)=>PK.text(pa.stationen[i].wo, t, s, 'a')), mit=bau({plan:eigen(id, ORTE)}), ohne=bau({}), drin=bau({ort:'c', plan:eigen(id, ORTE)}), namen=l=>l.map(x=>x.name).join('|'), orteVon=l=>l.map(x=>x.ort);
+  const soll=['An der Haustür','Ecke an der Musterstraße, nach etwa 130 m','Übergang, nach etwa 270 m',gesch[3]+', nach etwa 400 m','Kreuzung an der Bürgermeister-Mustermann-Straße','Ecke an der Musterstraße, nach etwa 650 m',gesch[6]+', nach etwa 1240 m'];
+  ok(orteVon(mit.st).join('|')===soll.join('|') && orteVon(mit.erw).join('|')===soll.join('|'), id+': Stationskarten, Vorlesen und Blatt für Erwachsene nennen den Ort aus der Route, auch ohne Straße, zwei gleiche mit der Strecke'+(orteVon(mit.erw).join('|')===soll.join('|') ? '' : ' – '+orteVon(mit.erw).join(' | ')));
+  ok(orteVon(mit.karte).join('|')===soll.join('|') && mit.karte.every(x=>x.zeilen.length<=2 && x.zeilen.every(z=>z.length<=33 && !/…/.test(z))), id+': die gemalte Karte nennt dieselben Orte, in höchstens zwei Zeilen und nichts gekürzt');
+  const kurz=bau({plan:eigen(id, ORTE), strassen:false});
+  ok(!/straße/i.test(orteVon(kurz.karte).slice(1).join().replace(gesch[3],'')) && kurz.karte[1].ort==='Ecke, nach etwa 130 m' && kurz.karte[5].ort==='Ecke, nach etwa 650 m' && kurz.karte[4].ort==='Kreuzung, nach etwa 530 m', id+': Karte ohne Straßennamen: „'+kurz.karte[1].ort+'“ und „'+kurz.karte[5].ort+'“');
+  // Von Hand gesetzt: Der Planer nennt den Ort nach der Geschichte. Sehr lange Straße doppelt: auf der Karte bleibt die Strecke
+  const hand=bau({plan:eigen(id, t.stationen.map((s,i)=>i===0 ? 'Haustür' : i===2 ? s.name : i===3 ? 'Alter Name an der Lindenallee' : i>4 ? 'Kreuzung an der Bürgermeister-Mustermann-Straße' : s.name+' an der Lindenallee'+(i===4 ? ' Nord' : '')))});
+  ok(hand.st[2].ort==='Eure Stelle, nach etwa 270 m' && hand.st[4].ort==='Eure Stelle an der Lindenallee Nord' && hand.st[1].ort==='Eure Stelle an der Lindenallee, nach etwa 130 m' && hand.st[3].ort==='Eure Stelle an der Lindenallee, nach etwa 400 m', id+': von Hand gesetzt heißt „Eure Stelle“, nicht „'+t.stationen[4].name+' an der …“');
+  ok(hand.karte[5].ort==='Kreuzung, nach etwa 650 m' && hand.karte[6].ort==='Kreuzung, nach etwa 1240 m' && hand.erw[5].ort==='Kreuzung, nach etwa 650 m' && /Mustermann-Straße, nach etwa 650 m$/.test(hand.st[5].ort), id+': zu lang für Karte und Tabelle: dort ohne Straße, auf der Stationskarte ganz');
+  // Route über einen Link ohne Strecken: aus der Route gemessen. Ohne Route und drinnen: der Platz aus der Geschichte, der Satz zum Suchen bleibt
+  const link=bau({plan:eigen(id, ORTE, false)}); ok(/^Übergang, nach etwa 2[67]0 m$/.test(link.st[2].ort) && link.st[1].ort!==link.st[5].ort, id+': Route ohne gespeicherte Strecken: '+link.st[2].ort);
+  ok(orteVon(ohne.st).join('|')===gesch.join('|') && orteVon(ohne.erw).join('|')===gesch.join('|') && orteVon(drin.st).join('|')===t.stationen.map((s,i)=>PK.text(pa.stationen[i].wo, t, s, 'c')).join('|') && !/nach etwa \d/.test(ohne.blatt+drin.blatt+orteVon(ohne.karte.concat(drin.karte)).join()), id+': ohne Route und drinnen bleibt der Platz aus der Geschichte');
+  ok(!/Sucht für jede Station/.test(mit.blatt) && /Die (Schatz|See)karte ist für euch\. Darauf und unten in der Tabelle steht, wo jede Station liegt/.test(mit.blatt) && /Sucht für jede Station einen Platz/.test(ohne.blatt) && /Legt fest, welcher Raum/.test(drin.blatt) && ![ohne,drin].some(x=>/wo jede Station liegt/.test(x.blatt)), id+': „Sucht für jede Station einen Platz“ nur, wenn die Plätze noch fehlen');
+  // Ein Name je Station: Der Planer nimmt „title“, sonst den ersten Schritt, die Seite des Abenteuers ebenso
+  const planer=t.stationen.map(s=>s.title||(s.steps&&s.steps[0]&&s.steps[0].title)||s.name), helfer=t.figuren.filter(x=>x.rolle!=='Hauptfigur').flatMap(x=>x.name.split(/[^A-Za-zÄÖÜäöüß]+/)).filter(x=>x.length>3);
+  ok([mit.karte, mit.st, mit.erw, ohne.st, ohne.erw, drin.erw].every(l=>namen(l)===planer.join('|')), id+': jede Station heißt auf der Karte für Erwachsene, den Blättern und beim Vorlesen wie im Planer ('+planer[6]+')'+(namen(mit.karte)===planer.join('|') ? '' : ' – Karte: '+namen(mit.karte)));
+  ok(!!t.stationen[6].title && !helfer.some(x=>planer[6].includes(x)), id+': der Name der letzten Station verrät niemanden (A12)');
+  ok((id==='piraten' || id==='dino') ? [ohne,drin].every(x=>x.karte[6].name==='Der letzte Ort' && !/Krabbe|Kniffel|\bNest\b/.test(namen(x.karte))) : true, id+': die Karte für die Kinder verrät weiter nichts');
+  // „offen“ steht im Planer, solange Papier oder Tablet nicht gewählt ist
+  const offen=t.stationen.map((s,i)=>[i+1, (Object.assign({}, s.planer, s.planer.offen).was+' '+Object.assign({}, s.planer, s.planer.offen).ort).match(SPIEGEL)]).filter(x=>x[1]);
+  ok(!offen.length, id+': Planer nennt kein Gerät, solange Papier oder Tablet offen ist'+(offen.length ? ' – '+offen.map(x=>'Station '+x[0]+' „'+x[1][0]+'“').join(', ') : ''));
+  if(!pa.taler) ok(/Der Schatz am Ende sind die Urkunden\. Wer mag, legt für jedes Kind etwas Süßes dazu\./.test(ohne.blatt) && /Wer mag, nimmt dazu: Etwas Süßes/.test(ohne.blatt) && /Schatz [^.]*\. ?[^.]*Wer mag, (gibt|legt) etwas Süßes dazu/.test(PK.klartext(ohne.l.filter(b=>b.teil==='stationen').slice(-2).map(b=>b.html).join(' '))), id+': der Tipp „etwas Süßes“ steht auf dem Blatt für Erwachsene und beim Schatz, freiwillig');
+  if(id==='dino') ok(ohne.st.concat(drin.st).filter(x=>/Urkunden/.test(x.text)).length===2 && [ohne,drin].every(x=>/Urkunden für jedes Kind eine, auch bei euch in der Tasche/.test(x.st[6].text) && /Holt die Urkunden aus der Tasche/.test(x.st[6].text) && !/Neben dem Nest/.test(x.st[6].text)), 'dino, Station 7: Die Urkunden kommen aus der Tasche, nicht zugleich neben dem Nest');
+  if(id==='ritter') ok([ohne,drin].every(x=>/Nichts Rotes in der Nähe\? Dann ist die Zutat selbst das Rote\./.test(x.st[3].text)) && /Nichts Rotes in der Nähe\?/.test(t.stationen[3].task) && /auch wenn nichts Rotes in der Nähe ist/.test(t.stationen[3].digital.task), 'ritter, Station 4: klar, was gilt, wenn nichts Rotes in der Nähe ist, auf Papier und mit Tablet');
+  if(id==='einhorn') ok([t.stationen[0], t.stationen[0].digital].every(x=>x.task.indexOf('Das Horn ist die Hand an der Stirn')>x.task.indexOf('mit dem Horn wackeln')), 'einhorn, Station 1 mit Tablet: gewackelt wird mit der Hand an der Stirn, das Horn gibt es erst danach');
+}
+
 (async()=>{
   let chromium; try{ ({chromium}=require('playwright')); }catch(e){ console.log('ohne Playwright: Browser-Teil übersprungen'); return ende(); }
   const b=await chromium.launch(), errs=[];
@@ -485,6 +525,24 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     ok(d.length===21 && d.every(x=>x.b===210 && x.h===297 && x.ueber<=0), 'Dino Druck: 21 Blätter A4 hochkant, kein Text läuft über');
     let pdf=null; try{ pdf=await p.pdf({preferCSSPageSize:true}); }catch(e){}
     if(pdf){ const s=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m=>Math.round(m[3])+'x'+Math.round(m[4])); ok(s.length===21 && s.every(x=>x==='595x842'), 'Dino PDF: 21 Seiten, alle A4 hochkant'); }
+    await c.close(); }
+
+  // Orte aus der eigenen Route (UNICORN-547): Karte und Blätter fassen auch lange Namen, in Schwarz-Weiß ist das Blatt für Erwachsene am vollsten
+  { const [c, p]=await neu({width:390,height:664});
+    const zeigen=async(id, namen, seite)=>{ await p.goto(B+'/app/impressum.html'); await p.evaluate(([id, pl])=>localStorage.setItem('sj.plan.'+id, JSON.stringify(pl)), [id, eigen(id, namen)]); await p.goto(B+'/app/'+seite+'?thema='+id+'&schnell=1&ort=draussen&druck=sw'); };
+    const blaetterDa=async()=>{ await p.waitForSelector('#vorschau .pp-blatt[data-passt]', {state:'attached'}); await p.evaluate(()=>document.fonts.ready); };
+    const voll=()=>p.evaluate(()=>[...document.querySelectorAll('#vorschau .pp-blatt[data-passt]')].filter(x=>x.dataset.passt!=='ja').map(x=>x.getAttribute('aria-label')));
+    for(const id of VIER){
+      await zeigen(id, ORTE, 'papier.html'); await blaetterDa();
+      const m=await p.evaluate(()=>{ const t=[...document.querySelectorAll('#vorschau [data-teil="schatzkarte"] .sk-karte .sk-name, #vorschau [data-teil="schatzkarte"] .sk-karte .sk-ort')].map(x=>{ const b=x.getBBox(); return {rechts:b.x+b.width, y:+x.getAttribute('y')}; });
+        return {n:t.length, raus:t.filter(b=>b.rechts>321+76-1.5).length, drauf:t.filter((b,i)=>i && b.y-t[i-1].y<3.6).length, frei:document.documentElement.scrollWidth<=innerWidth}; }), v=await voll();   // die Rolle ist 76 mm breit (LISTE in schatzkarte-kern.js)
+      ok(m.n>=17 && !m.raus && !m.drauf && m.frei && !v.length, id+': lange Orte bleiben auf der Rolle der Karte ('+m.n+' Zeilen), alle Blätter passen auf A4'+(m.raus||m.drauf||v.length ? ' – '+JSON.stringify(m)+' zu voll: '+v.join(', ') : ''));
+    }
+    await zeigen('einhorn', ORTE.map((n,i)=>i ? 'Kreuzung an der Bürgermeister-Mustermann-Straße' : n), 'papier.html'); await blaetterDa(); const v=await voll();
+    ok(!v.length, 'einhorn, der engste Fall: sechsmal dieselbe lange Straße, jedes Blatt passt'+(v.length ? ' – zu voll: '+v.join(', ') : ''));
+    await zeigen('piraten', ORTE, 'vorlesen.html'); await p.click('#vl-weiter'); await p.click('.vl-nav [data-n="7"]');
+    const l=await p.evaluate(()=>[document.querySelector('#vl-station h2').textContent, document.querySelector('#vl-station .pp-wo').textContent, document.documentElement.scrollWidth<=innerWidth]);
+    ok(l[0]==='Der Schatz' && /, nach etwa 1240 m$/.test(l[1]) && l[2], 'Piraten, Vorlesen, Station 7: „'+l[0]+'“, '+l[1]);
     await c.close(); }
 
   ok(!errs.length, 'Keine Skriptfehler'+(errs.length?' ('+errs.slice(0,3).join(' | ')+')':''));

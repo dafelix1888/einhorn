@@ -579,7 +579,6 @@
    ]
   },
   {
-   "titel": "@name",
    "wo": {
     "a": "@wo",
     "c": "@/varianten.c.st.6.wo"
@@ -711,7 +710,7 @@
    "Fetzen 1 zusammenrollen: Er ist die Flaschenpost.",
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Fetzen.",
    {
-    "a": "Sucht für jede Station einen Platz. Sind auf der Seekarte Zeilen frei, tragt ihn dort ein.",
+    "a": {"wege": "", "ohne": "Sucht für jede Station einen Platz. Sind auf der Seekarte Zeilen frei, tragt ihn dort ein."},
     "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Seekarte ein."
    }
   ],

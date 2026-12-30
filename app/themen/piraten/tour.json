@@ -172,7 +172,7 @@
      "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Nach der Piraten-Prüfung bekommt jedes Kind Kopftuch oder Augenklappe, und Fetzen 1 kommt ins Fernrohr."
     },
     "offen": {
-     "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost ins Fernrohr."
+     "was": "Kringel stellt sich vor, seine Schatzkarte ist in sieben Fetzen zerschnippelt. Nach der Piraten-Prüfung kommt Fetzen 1 aus der Flaschenpost."
     }
    },
    "digital": {
@@ -212,7 +212,7 @@
      "was": "Alle balancieren über eine Kreide-Linie, die Planke. Dann kommt Fetzen 2 ins Fernrohr."
     },
     "offen": {
-     "was": "Alle balancieren über eine Linie am Boden, die Planke. Dann kommt Fetzen 2 ins Fernrohr.",
+     "was": "Alle balancieren über eine Linie am Boden, die Planke. Danach gibt es Fetzen 2.",
      "ort": "Ein gerades Stück Gehweg."
     }
    },
@@ -287,8 +287,8 @@
      "ort": "Eine ruhige Stelle am Weg."
     },
     "offen": {
-     "was": "Das Fernrohr zeigt kurz ein Zeichen, dann kommt Nebel. Die Kinder tippen die Krone an und setzen sich mit den Händen selbst eine auf. Dann kommt Fetzen 3 ins Fernrohr.",
-     "ort": "Eine ruhige Stelle am Weg."
+     "was": "Die Kinder sehen kurz ein Zeichen, dann kommt der Nebel. Erkennen sie die Krone wieder, gibt es Fetzen 3.",
+     "ort": "Eine ruhige Stelle am Weg, am besten mit einem Baum oder Zaun."
     }
    },
    "digital": {
@@ -370,7 +370,7 @@
      "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
     },
     "offen": {
-     "was": "Im Fernrohr stehen drei Verdächtige. Die Kinder tippen sie an und hören, warum es keiner war. Dann laufen alle seitwärts wie eine Krabbe, und Fetzen 4 kommt ins Fernrohr.",
+     "was": "Es gibt drei Verdächtige, aber keiner war es. Dann laufen alle seitwärts wie eine Krabbe. Danach gibt es Fetzen 4.",
      "ort": "Eine Wegkreuzung, an der die Gruppe in Ruhe stehen bleiben kann."
     }
    },
@@ -408,7 +408,7 @@
      "was": "Alle werfen weiche Bälle in einen Eimer, bis sieben drin sind. Dann kommt Fetzen 5 ins Fernrohr."
     },
     "offen": {
-     "was": "Alle werfen zusammen sieben Kanonenkugeln. Dann kommt Fetzen 5 ins Fernrohr."
+     "was": "Alle werfen zusammen sieben Kanonenkugeln. Danach gibt es Fetzen 5."
     }
    },
    "digital": {
@@ -453,7 +453,7 @@
      "was": "Eine Krabbe (Kuscheltier) schläft. Die Kinder schleichen hin und streicheln sie, dann kommt Fetzen 6 ins Fernrohr."
     },
     "offen": {
-     "was": "Eine Krabbe schläft. Alle schleichen ganz leise, dann kommt Fetzen 6 ins Fernrohr."
+     "was": "Eine Krabbe schläft. Alle schleichen ganz leise. Danach gibt es Fetzen 6."
     }
    },
    "digital": {
@@ -471,6 +471,7 @@
    "name": "Der Schatz",
    "wo": "Letzter Ort, Bank oder Baum",
    "kind": "finale",
+   "title": "Der Schatz",
    "arc": "sieben",
    "seek": "Anker hoch, Segel setzen, weiter geht’s! Zum letzten Ort, da ist die Krabbe hingelaufen.",
    "steps": [
@@ -516,7 +517,7 @@
      "versteck": "Schatzkiste unter Decke oder Laub, obendrauf die Krabbe"
     },
     "offen": {
-     "was": "Kniffel sagt sorry und darf in die Mannschaft. Im Fernrohr ist die Karte ganz, und alle graben nach dem Schatz.",
+     "was": "Kniffel sagt sorry und darf in die Mannschaft. Die Karte ist wieder ganz, und alle graben nach dem Schatz.",
      "ort": "Ein Platz zum Sitzen am Ende des Wegs."
     }
    },
