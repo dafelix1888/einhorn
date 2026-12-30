@@ -1,5 +1,6 @@
 // Funde aus dem Neuling-Durchgang (Felix, 29. Dezember 2026, UNICORN-529 bis UNICORN-534): Angaben, die nicht stimmten, Entwürfe,
 // die man nicht wiederfand, Längen, die nur den Hinweg meinten, Aufgaben auf Papier mit Lücken. Jeder Fall war vorher rot.
+// Dazu UNICORN-543 (30. Dezember): neue Route über eine Party oder einen Schnellstart, Orte ohne Platz, Strecke und Dauer mit Heimweg.
 const { chromium }=require('playwright'), fs=require('fs'), path=require('path');
 const W=process.env.BASIS||'http://localhost:8765', B=W+'/app/', R=path.join(__dirname,'..');
 let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
@@ -49,7 +50,15 @@ function nachbarschaft(){
   el.push({type:'node', id:7001, lat:lat(5)+0.0002, lon:lng(5)+0.0004, tags:{leisure:'playground', name:'Spielplatz Mitte'}}, {type:'way', id:8001, center:{lat:lat(6), lon:lng(3)}, tags:{leisure:'park', name:'Stadtpark'}});
   return {version:0.6, elements:el};
 }
+// ---------- Ohne Browser: Stationen, die Platz brauchen (UNICORN-543) ----------
+const orte=async()=>{
+  const wofuer=t=>lies(t+'/tour.json').stationen.map((s,i)=>K.brauchtPlatz(s) ? (i+1)+' '+K.brauchtPlatz(s) : '').filter(Boolean).join();
+  ok(wofuer('piraten')==='5 zum Werfen' && wofuer('dino')==='5 zum Hüpfen' && wofuer('ritter')==='5 zum Laufen' && wofuer('einhorn')==='', 'Platz brauchen: Piraten '+wofuer('piraten')+', Dino '+wofuer('dino')+', Ritter '+wofuer('ritter')+', Einhorn keine');
+  const los=osm=>K.planen(osm, {start:{lat:L0,lng:G0}, richtung:'egal', distanz:500, stationen:lies('piraten/tour.json').stationen}), leer={elements:nachbarschaft().elements.filter(x=>x.type!=='way' || x.nodes)}, a=(await los(leer)).stationen[4];
+  const wiese=(await los({elements:leer.elements.concat({type:'way', id:8900, center:{lat:a.lat, lon:a.lng}, tags:{landuse:'meadow'}})})).stationen[4], rasen=(await los({elements:leer.elements.concat({type:'way', id:8900, center:{lat:a.lat, lon:a.lng}, tags:{landuse:'grass'}})})).stationen[4];
+  ok(!a.platz && a.gefunden && wiese.platz==='Wiese' && wiese.hinweis==='Wiese' && !rasen.platz, 'Station 5 an der Ecke hat keinen Platz, an einer Wiese schon, an einem Rasenstreifen nicht'); };
 (async()=>{
+  await orte();
   const b=await chromium.launch(), err=[];
   const auf=async(daten, o)=>{ o=o||{};
     const c=await b.newContext({viewport:{width:o.breit||390, height:o.hoch||844}, hasTouch:true, reducedMotion:'reduce', timezoneId:'Europe/Berlin'}); c.setDefaultTimeout(20000);
@@ -80,7 +89,10 @@ function nachbarschaft(){
       const e=await kurz('planer.html?thema=einhorn&ort=draussen'), d=await kurz('planer.html?thema=dino&ort=draussen');
       ok(/500 m bis zum Ziel/.test(e[0]) && /800 m bis zum Ziel/.test(d[0]), 'Strecke: „500 m bis zum Ziel“ und „800 m bis zum Ziel“');
       ok(/gut 500 m/.test(e[1]) && /Ab 4 Jahren gehen gut 800 m\. Mit Kleineren lieber 500 m\./.test(d[1]), 'Der Rat passt zur Voreinstellung: „'+d[1]+'“');
-      await p.evaluate(()=>{ document.getElementById('sek-strecke').open=true; document.querySelector('#form [data-f="true"]').click(); }); ok(/1,6 km ganze Runde/.test(await p.innerText('#strecke-kurz')) && /1,6 km/.test(await p.innerText('#distanz-hinweis')), 'Rundkurs: „1,6 km ganze Runde“'); await p.context().close(); },
+      await p.evaluate(()=>{ document.getElementById('sek-strecke').open=true; document.querySelector('#form [data-f="true"]').click(); }); ok(/1,6 km ganze Runde/.test(await p.innerText('#strecke-kurz')) && /1,6 km/.test(await p.innerText('#distanz-hinweis')), 'Rundkurs: „1,6 km ganze Runde“');
+      // UNICORN-543: der ganze Weg mit Heimweg und die Dauer für beides, 40 Minuten Spielen und 1,6 km mit 35 m je Minute
+      const rund=await p.innerText('#strecke-ganz'); await p.click('#form [data-f="false"]'); const hin=await p.innerText('#strecke-ganz'); await p.evaluate(()=>{ const d=document.getElementById('distanz'); d.value=300; d.dispatchEvent(new Event('input')); }); const kleiner=await p.innerText('#strecke-ganz');
+      ok(hin==='Mit Heimweg 1,6 km · etwa 1 Std. 30' && rund==='Mit Heimweg etwa 1 Std. 30' && kleiner==='Mit Heimweg 600 m · etwa 55 Min.', 'Eingabe: „'+hin+'“, Rundkurs „'+rund+'“, 300 m „'+kleiner+'“'); await p.context().close(); },
     async()=>{   // UNICORN-529: Adresse
       const treffer=[{lat:String(L0), lon:String(G0), display_name:'Marktplatz, Musterstadt, Deutschland'}];
       const p=await auf({}, {adressen:{'Marktplatz, Musterstadt':treffer, 'Rathausplatz 1, Musterstadt':[{lat:String(L0), lon:String(G0), display_name:'Rathausplatz, Musterstadt, Deutschland'}], 'Hof 3, Musterstadt':[{lat:String(L0), lon:String(G0), display_name:'3, Hof, Musterstadt, Deutschland'}]}});
@@ -91,14 +103,52 @@ function nachbarschaft(){
       for(const [a,erwartet,wie] of [['Marktplatz 1, Musterstadt',true,'nur ohne Hausnummer gefunden'],['Rathausplatz 1, Musterstadt',true,'Suche kennt nur die Straße'],['Hof 3, Musterstadt',false,'Hausnummer gefunden']]){
         await los(a); await p.waitForSelector('.pin', {state:'attached'}); await p.waitForTimeout(80); const x=await p.innerText('body'); ok(/Eure Hausnummer kennt die Karte nicht/.test(x)===erwartet, a+' ('+wie+'): Hinweis zur Hausnummer '+(erwartet?'steht da':'fehlt')); }
       // UNICORN-530 und 531: Kennzahlen, neue Route, vorige Route
-      ok(/bis zum Ziel · etwa \d+ Min\./.test(await p.innerText('#k-kurz')) && /Heimweg .+ · etwa \d+ Min\./.test(await p.innerText('#k-heimweg')), 'Kopf der Karte: '+await p.innerText('#k-kurz')+' / '+await p.innerText('#k-heimweg'));
+      ok(/bis zum Ziel · etwa \d+ Min\./.test(await p.innerText('#k-kurz')) && /^Mit Heimweg .+ · etwa (\d+ Min\.|\d Std\.( [1-5]0)?)$/.test(await p.innerText('#k-heimweg')), 'Kopf der Karte: '+await p.innerText('#k-kurz')+' / '+await p.innerText('#k-heimweg'));
       const eins=await plan0(p,'einhorn'); ok(await p.isHidden('#rueck-zeile'), 'Erste Route: noch nichts zurückzuholen');
       await p.evaluate(()=>{ const x=JSON.parse(localStorage.getItem('sj.plan.einhorn')); x.gedruckt=1; x.kinder=11; localStorage.setItem('sj.plan.einhorn', JSON.stringify(x)); }); await p.reload(); await p.waitForSelector('.pin', {state:'attached'});
-      const vorher=await plan0(p,'einhorn'); await p.waitForTimeout(500); await p.click('#anders'); await p.waitForFunction(()=>!document.getElementById('rueck-zeile').hidden);
+      const vorher=await plan0(p,'einhorn'); await p.waitForTimeout(500); await p.click('#anders'); await p.click('dialog[open] [data-pl="neu"]'); await p.waitForFunction(()=>!document.getElementById('rueck-zeile').hidden);   // schon gedruckt: fragt erst (UNICORN-543)
+     
       const zwei=await plan0(p,'einhorn'); ok(JSON.stringify(zwei.route)!==JSON.stringify(vorher.route) && !zwei.gedruckt && /Vorige Route zurückholen/.test(await p.innerText('#rueck-zeile')), '„Andere Route“: neue Route da, „Vorige Route zurückholen“ steht im Blatt');
       await p.click('#rueckgaengig'); const drei=await plan0(p,'einhorn');
       ok(JSON.stringify(drei.route)===JSON.stringify(eins.route) && drei.gedruckt===1 && await p.isHidden('#rueck-zeile') && await p.isVisible('#zieh-tipp'), 'Zurückgeholt: dieselbe Route, schon gedruckt bleibt gedruckt');
       ok((await p.locator('#sheet').innerText()).match(/verschieben/g).length===1 && !/Lila: Hinweg/.test(await p.textContent('#sheet')), 'Genau ein Satz zum Verschieben, keine Farbe „Lila“, die es nur beim Einhorn gibt'); await p.context().close(); },
+    async()=>{   // UNICORN-543: Party fertig angelegt, dann von der Startseite eine andere Adresse
+      const p=await auf({'sj.party.einhorn':party('einhorn',{erledigt:{karten:true, einladen:true}, erz:'rudi', erzSelbst:true}), 'sj.plan.einhorn':plan('einhorn',{kartenDa:1, mitKarte:1, erz:'rudi', erzSelbst:true})}, {hoch:664, adressen:{'Nebenweg 2, Musterstadt':[{lat:String(L0+.0006), lon:String(G0+.001), display_name:'2, Nebenweg, Musterstadt'}]}});
+      const alles=()=>p.evaluate(()=>JSON.stringify([localStorage.getItem('sj.plan.einhorn'), localStorage.getItem('sj.party.einhorn')])), stand=()=>p.evaluate(async()=>{ const t=await (await fetch('themen/einhorn/tour.json')).json(), pa=Party.lesen('einhorn'), pl=Party.plan('einhorn'); return {ein:JSON.stringify(Party.einladungsDaten(pa, pl)), karten:Party.aufgaben(pa, t, pl).filter(a=>a.id==='karten')[0].fertig, w:Party.treffpunkt(pa, pl)}; });
+      const frage=p.locator('dialog.pl-frage[open]'), zu=()=>frage.waitFor({state:'detached'}).catch(()=>{}), neu=async()=>{ await p.fill('#adresse','Nebenweg 2, Musterstadt'); await p.keyboard.press('Escape'); await p.click('#planen'); await frage.waitFor({timeout:4000}); };
+      const wege=p.waitForResponse(/\/overpass$/); await p.goto(B+'planer.html?thema=einhorn&ziel=wahl'); await p.waitForSelector('.pin', {state:'attached'}); await wege; await p.click('#start-pille'); await p.waitForSelector('#adresse', {state:'visible'});
+      const vorher=await alles(), s0=await stand(); await neu(); const t=await frage.innerText();
+      ok(/Mias Party/.test(t) && /Einladung ändern sich dann Treffpunkt und Abholzeit/.test(t) && /schon raus/.test(t) && await frage.locator('button').allInnerTexts().then(x=>x.join('|'))==='Alte behalten|Neue Route nehmen', 'Party da, neue Adresse: fragt vorher und nennt Treffpunkt und Abholzeit');
+      ok(await frage.evaluate(d=>{ const r=d.getBoundingClientRect(); return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight && d.scrollWidth<=d.clientWidth && [...d.querySelectorAll('button')].every(x=>x.offsetHeight>=44) && document.activeElement.textContent==='Alte behalten'; }), 'Die Frage passt auf 390 × 664, „Alte behalten“ ist vorgewählt');
+      const gleich=async()=>{ await zu(); await p.waitForFunction(()=>document.getElementById('adresse').value==='Musterweg 1, Musterstadt', null, {timeout:4000}).catch(()=>{}); return await alles()===vorher && (await stand()).ein===s0.ein && !(await frage.count()) && await p.isVisible('#adresse') && await p.inputValue('#adresse')==='Musterweg 1, Musterstadt'; };
+      await p.keyboard.press('Escape'); const g1=await gleich(); await neu(); await p.evaluate(()=>history.back()); const g2=await gleich(); await neu(); await frage.locator('[data-pl="alt"]').click(); const g3=await gleich();
+      ok(g1 && g2 && g3, 'Escape, Zurück-Taste und „Alte behalten“: Route, Party und Einladung byte-gleich, die Seite bleibt ('+[g1,g2,g3]+')');
+      await neu(); await frage.locator('[data-pl="neu"]').click(); await p.waitForFunction(()=>!document.getElementById('ergebnis').hidden); const s1=await stand(), eins=await plan0(p,'einhorn');
+      ok(s0.karten && !s1.karten && s1.w==='Nebenweg 2, Musterstadt' && eins.erz==='rudi', '„Neue Route nehmen“: neuer Treffpunkt, „Eure Karten“ ist wieder offen, wer erzählt bleibt');
+      await p.click('#anders'); await p.waitForFunction(r=>JSON.stringify(JSON.parse(localStorage.getItem('sj.plan.einhorn')).route)!==r, JSON.stringify(eins.route)); ok(!(await frage.count()), 'Danach „Andere Route“: keine zweite Frage auf dieser Seite');
+      await p.click('#rueckgaengig'); await p.click('#rueckgaengig'); const s2=await stand(), z=await plan0(p,'einhorn'); ok(s2.karten && s2.ein===s0.ein && z.kartenDa===1 && JSON.stringify(z.route)===JSON.stringify(JSON.parse(JSON.parse(vorher)[0]).route) && await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.party.einhorn')).erledigt.karten)===true, 'Vorige Route zurückgeholt: Einladung und „Eure Karten“ wie vorher');
+      // Weit in der Vorbereitung: Gedrucktes zählte auch als „Karten angesehen“. Auf Papier gehen Drucken und Ausschneiden wieder auf. Selbst Eingetragenes bleibt.
+      for(const [x,satz,wie] of [[{erledigt:{drucken:true}, treffpunkt:'Am See', abholen:'18:00'}, /bleiben, wie ihr sie eingetragen habt/, 'Gedrucktes, eigener Treffpunkt'], [{material:'papier', erledigt:{drucken:true, basteln:true, 'schritt.karten':true}}, /gedruckten Karten passen dann nicht mehr/, 'Party auf Papier']]){
+        await p.evaluate(([pa,pl])=>{ localStorage.setItem('sj.party.einhorn', pa); localStorage.setItem('sj.plan.einhorn', pl); }, [JSON.stringify(party('einhorn',x)), JSON.stringify(plan('einhorn'))]);
+        const w=p.waitForResponse(/\/overpass$/); await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('.pin', {state:'attached'}); await w; const a=await stand(); await p.waitForTimeout(100); await p.click('#anders'); await frage.waitFor({timeout:4000}); const f1=await frage.innerText(); await frage.locator('[data-pl="neu"]').click(); await p.waitForSelector('#rueck-zeile:not([hidden])'); const c=await stand(); await p.click('#rueckgaengig');
+        ok(satz.test(f1) && a.karten && !c.karten && (await stand()).karten, wie+': passender Satz, Karten offen, nach dem Zurückholen wieder erledigt'); }
+      await p.context().close(); },
+    async()=>{   // UNICORN-543: Schnellstart, noch nichts begonnen, Orte und Sätze
+      const treffer=[{lat:String(L0), lon:String(G0), display_name:'3, Hof, Musterstadt'}], p=await auf({}, {hoch:664, adressen:{'Hof 3, Musterstadt':treffer}}), frage=p.locator('dialog.pl-frage[open]');
+      const route=async()=>JSON.stringify((await plan0(p,'piraten')).route), anders=async()=>{ const r=await route(); await p.click('#anders'); await p.waitForFunction(r=>JSON.stringify(JSON.parse(localStorage.getItem('sj.plan.piraten')).route)!==r || document.querySelector('dialog[open]'), r); return await frage.count() ? 'Frage' : 'neu'; };
+      const laden=async()=>{ const w=p.waitForResponse(/\/overpass$/); await p.goto(B+'planer.html?thema=piraten&ziel=karten'); await p.waitForSelector('.pin', {state:'attached'}); await w; await p.waitForTimeout(100); };
+      await p.goto(B+'planer.html?thema=piraten&ziel=karten'); await p.waitForSelector('.wahl-zeile'); await p.fill('#adresse','Hof 3, Musterstadt'); await p.keyboard.press('Escape'); await p.click('#planen'); await p.waitForSelector('.pin', {state:'attached'});
+      const toast=await p.innerText('#toast'); ok(/^Route 1 von \d+\. Gefällt sie euch\?$/.test(toast) && !/gespeichert/i.test(await p.innerText('body')), 'Neue Route: „'+toast+'“, kein Satz sagt „gespeichert“');
+      const st5=async()=>{ await p.evaluate(()=>{ document.getElementById('mehr').open=true; document.querySelector('#liste button[data-i="4"]').click(); }); return {text:await p.innerText('#st-text'), alle:await p.innerText('#zusammenfassung'), zeile:await p.innerText('#liste button[data-i="4"]'), platz:(await plan0(p,'piraten')).stationen[4].platz}; };
+      const arten={}; for(let i=0;i<3;i++){ const x=await st5(); arten[x.platz ? 'frei' : 'eng']=x; if(await anders()!=='neu') break; }
+      ok(arten.eng && /^Braucht Platz zum Werfen\. Liegt (an einer Ecke|direkt am Weg): Zieht sie auf eine Wiese oder einen Platz\./.test(arten.eng.text) && /braucht mehr Platz \(Station 5\)/.test(arten.eng.alle) && !/alle Orte passen/.test(arten.eng.alle) && /Braucht mehr Platz/.test(arten.eng.zeile), 'Kanonenkugeln an der Ecke: „'+(arten.eng||{}).text.split('\n')[0]+'“ / '+(arten.eng||{}).alle);
+      ok(!(await frage.count()), 'Noch nicht übernommen: mehrmals „Andere Route“ ohne Frage'); await laden(); ok(await anders()==='neu', 'Auch nach neuem Laden ohne Frage');
+      await p.evaluate(()=>{ const x=JSON.parse(localStorage.getItem('sj.plan.piraten')); x.gedruckt=1; localStorage.setItem('sj.plan.piraten', JSON.stringify(x)); }); ok(await anders()==='Frage' && /Eure gedruckten Karten/.test(await frage.innerText()), 'Im anderen Tab schon gedruckt: Der Planer fragt'); await p.keyboard.press('Escape'); await p.waitForFunction(()=>!(history.state||{}).frage);
+      await p.click('#speichern'); await p.waitForURL(/papier\.html/); await laden(); ok(await anders()==='Frage' && !/Einladung|Party/.test(await frage.innerText()) && /Karten gedruckt/.test(await frage.innerText()), 'Schnellstart übernommen: jetzt fragt der Planer, ohne ein Wort von der Einladung');
+      await p.reload(); await p.waitForSelector('.pin', {state:'attached'}); ok(!(await frage.count()) && await p.isVisible('#anders'), 'Neu geladen, während die Frage offen war: Die Karte ist da, die Frage weg');
+      // Von Hand gesetzt gilt. Eine übernommene Route, deren Karten niemand gesehen hat, ist noch nichts Begonnenes.
+      await p.evaluate(x=>localStorage.setItem('sj.plan.piraten', x), JSON.stringify(plan('piraten',{stationen:[0,1,2,3,4,5,6].map(i=>Object.assign(st(i), i===4 ? {verschoben:true} : {}))}))); await laden(); const h=await st5(); ok(/alle Orte passen zur Geschichte/.test(h.alle) && !/Braucht Platz/.test(h.text), 'Von Hand gesetzt: Alle Orte passen'); ok(await anders()==='neu', 'Entwurf ohne gewählten Weg und ohne Karten: keine Frage');
+      await p.context().close(); },
     async()=>{   // UNICORN-529: Seite des Abenteuers nennt dieselbe grobe Spanne wie die Landingpage
       const p=await auf(); for(const t of THEMEN){ await p.goto(B+'#/abenteuer/'+t); await p.waitForSelector('#material .weg-preis'); const m=await p.innerText('#material');
         const l=fs.readFileSync(path.join(R,t,'index.html'),'utf8').match(/bis rund (\d+) €/)[1]; const z=[...m.matchAll(/bis rund (\d+) €/g)].map(x=>x[1]);

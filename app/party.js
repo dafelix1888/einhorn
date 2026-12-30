@@ -265,7 +265,7 @@
       text:(o.draussen ? 'Alles, was ihr braucht, kommt aus dem Drucker: '+name+', Wegkarten, Stationskarten zum Vorlesen und die Fundstücke.' : 'Alles, was ihr braucht, kommt aus dem Drucker: Stationskarten zum Vorlesen, Rätselbilder und die Fundstücke.')+' Auf A4, in Farbe oder Schwarz-Weiß.',
       knopf:'Alles ansehen und drucken', link:'papier.html?thema='+t, teile:[{id:'drucken', titel:'Alles gedruckt'}, {id:'basteln', titel:'Ausgeschnitten und nach Stationen sortiert'}]};
     return {id:'karten', tag:-14, titel:'Eure Karten', kurz:name+' und Wegkarten eurer Route', text:'So sieht eure Route aus: '+die+' mit allen Stationen und sechs Wegkarten, die von Station zu Station führen. Das Tablet zeigt den Weg auch ohne sie. Ausgedruckt haben die Kinder etwas in der Hand.',
-      knopf:'Karten ansehen und drucken', link:'papier.html?thema='+t+'&teil=route', teile:[{id:'karten', titel:'Karten angesehen', erkannt:!!(o.pl && o.pl.kartenDa) || !!(p.erledigt||{}).drucken || !!(p.erledigt||{})['schritt.basteln']}]};
+      knopf:'Karten ansehen und drucken', link:'papier.html?thema='+t+'&teil=route', teile:[{id:'karten', titel:'Karten angesehen', erkannt:!!(o.pl && o.pl.kartenDa) || (p.erledigt||{}).karten!==false && (!!(p.erledigt||{}).drucken || !!(p.erledigt||{})['schritt.basteln'])}]};   // false: Der Planer hat eine neue Route gelegt (UNICORN-543)
   }
   // Schritte auf Papier (UNICORN-349): ein Erwachsener liest von den gedruckten Karten vor. Die Blätter stehen auf papier.html.
   function papierSchritte(l, p, tour, o){
