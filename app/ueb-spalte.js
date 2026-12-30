@@ -150,7 +150,7 @@
   function herz(t){ var an=U.merkliste().indexOf(t.id)>=0; return '<button type="button" class="sb-herz" data-merken="'+t.id+'" aria-pressed="'+an+'" aria-label="'+(an?'Gemerkt':'Merken')+'">'+(U.HERZ||'♥')+'</button>'; }
   function html(t){
     var figs=U.figuren().filter(function(f){ return f.themen.indexOf(t)>=0; }), frei=U.verfuegbar(t);
-    var pl=U.plan(t.id), gewaehlt=!!pl && pl.weg!=='schnell';   // Route der ganzen Party: Der Weg ist gewählt (UNICORN-506)
+    var pl=U.plan(t.id), gewaehlt=!!pl && pl.weg!=='schnell' && !pl.offen;   // Route der ganzen Party: Der Weg ist gewählt (UNICORN-506)
     var namen={fuer:'Für', dauer:'Dauer', aufwand:'Aufwand', kosten:'Kosten'};
     return '<button type="button" class="sb-zu" data-sb-zu aria-label="Steckbrief schließen">'+X+'</button>'+
       '<div class="sb-inhalt" data-welt="'+t.id+'"><div class="sb-medien" data-sb-medien><img src="'+esc2(t.cover)+'" alt="">'+

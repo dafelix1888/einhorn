@@ -20,7 +20,7 @@ Aufbau wie `docs/detektiv/drehbuch-skizze.md`: Tour mit 7 Stationen, Generalprob
 | Titel | Mission Mondkäse (wie der Teaser in `app/themen/index.json`, id `weltraum`) |
 | Untertitel | Eine Weltraum-Schatzsuche mit Funkgerät |
 | Lernfeld | Mathe: zählen, schätzen und messen, Mengen, Formen, ordnen, plus und minus, teilen |
-| Für | Kinder von 5 bis 9, zwei Stufen. Der Teaser sagt seit 30.12.2026 „3 bis 6 Jahre“ (Felix, UNICORN-538): vor dem Bau klären, ob „Knifflig“ bleibt und was Dreijährige hier machen |
+| Für | Kinder von 5 bis 9, zwei Stufen. Felix, 30.12.2026 (UNICORN-540): Die Lern-Schatzsuchen bleiben für Ältere, der Teaser sagt „5 bis 9 Jahre“ |
 | Dauer | etwa 60 Minuten, draußen oder drinnen |
 | Das Tablet in der Geschichte | das Funkgerät |
 | Die Kinder sind | die Crew |
@@ -208,7 +208,7 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste und Felix�
 - **Stufen (UNICORN-420, fertig):** alle Texte unter „Knifflig“, an Station 3 und 4 auch andere Antworten und ein anderes Bild.
 - **Bilder, etwa 18:** Robo (normal, verzählt sich, jubelnd), Mimi (dicke Backen, winkend), Kalle, Kurt, Mond in Stufen, Startrampe, Krater, Sternbild mit fünf, zwei Sternhaufen mit sechs und sieben, Wolke, Biss im Käse, Abdrücke im Staub, Lämpchen, Käseberg, Tresor, Crew-Ausweis. Erst ein Figurenblatt.
 - **Stimmen:** Robo spricht alles, Mimi einen Satz. Erst der fertige Text, dann eine Aufnahme je Satz. Die Liste kommt aus `node stimmen/erzeugen.mjs --thema weltraum --liste`. „Knifflig“ braucht etwa ein Dutzend eigene Sätze.
-- **Katalog:** Der Eintrag `weltraum` nennt heute 6 Stationen und 3 bis 6 Jahre (Felix, UNICORN-538, vorher 6 bis 10). Beim Freischalten auf 7 Stationen ändern, Alter vorher klären, mit MAR-Ticket für Teaser und Landingpage.
+- **Katalog:** Der Eintrag `weltraum` nennt heute 6 Stationen und 5 bis 9 Jahre (UNICORN-540). Beim Freischalten auf 7 Stationen ändern, mit MAR-Ticket für Teaser und Landingpage.
 
 ## Entschieden (Strategist, 26. Dezember 2026)
 

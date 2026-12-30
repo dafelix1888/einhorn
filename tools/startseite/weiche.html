@@ -1,0 +1,8 @@
+<!-- Weiche (UNICORN-365, UNICORN-440): nur noch alte Spiel-Links (#tour, #einrichten) ins Spiel. Keine Umleitung zur Saison
+     oder ins letzte Abenteuer mehr: Begonnenes steht im Menü oben rechts (Weitermachen.liste(), UNICORN-496).
+     Sonst ist diese Datei gleich start/index.html, beide baut tools/startseite.cjs (UNICORN-540); tests/startseite-saison.test.cjs vergleicht sie. -->
+<meta name="p:domain_verify" content="5900d82e8c30209b6434239af7b2c5e2"/>
+<script>
+(function(){ var h=location.hash; if(/^#(tour|einrichten)$/.test(h)) location.replace('/app/spiel.html?thema=einhorn'+h); })();
+</script>
+<!-- /Weiche -->

@@ -32,7 +32,7 @@
   // Schnellstart (UNICORN-496): ohne Party, auch wenn auf dem Gerät eine liegt. Kein Weg führt von hier in den Party-Bereich.
   // start: die Auswahl der Geschichte auf der Startseite, das Ersatzziel für „Zurück“ aus Schritt 1.
   function istSchnell(){ var q=new URLSearchParams(location.search); return q.get('schnell')==='1' || q.get('ziel')==='karten'; }
-  var START='../#schnellstart';
+  var START='../#geschichten';
   // Links mit data-heim bekommen das Zuhause-Ziel, Links mit data-zurueck="<Ersatz>" gehen einen Schritt zurück.
   function verdrahten(thema){
     var t=thema || new URLSearchParams(location.search).get('thema') || null;

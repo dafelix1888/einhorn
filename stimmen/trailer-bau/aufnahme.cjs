@@ -1,4 +1,4 @@
-// Aufnahmen aus der echten App für die Trailer (UNICORN-507): Planer, Spiel auf dem Tablet, Schatzkarte, Wegkarten, Vorlese-Blatt, Häuser der Startseite.
+// Aufnahmen aus der echten App für die Trailer (UNICORN-507): Planer, Spiel auf dem Tablet, Schatzkarte, Wegkarten, Vorlese-Blatt, die vier Häuser.
 // Alles in der erfundenen Stadt aus docs/posts/reel-1-4/stadt.cjs: keine echte Adresse, kein Netz, kostet nichts.
 // Aus derselben Route kommen die nüchterne Stadtkarte (stadtplan.svg) und die gemalte Schatzkarte (schatzkarte.jpg), beide deckungsgleich:
 // Im Trailer wird vor den Augen aus der einen die andere.
@@ -70,10 +70,8 @@ async function aufnehmen(b, basis, thema, D, erklaer){   // erklaer: 'schnell', 
   const lesen=async ()=>{ const {c, p}=await fenster(1000, 1500, 1.4, speicher); await p.goto(U+'papier.html?thema='+thema); await p.waitForSelector('.pp-blatt.pp-karte',{state:'attached'}); await p.waitForTimeout(1200);
     await p.evaluate(()=>[...document.querySelectorAll('body *')].forEach(e=>{ if(/fixed|sticky/.test(getComputedStyle(e).position)) e.style.setProperty('display','none','important'); })); await p.locator('.pp-blatt.pp-karte').nth(1).screenshot({path:O('lesen.png')}); await c.close(); };
 
-  // 5. Häuser der Startseite, freigestellt, ohne den Trailer-Knopf (hängt seit UNICORN-519 am Haus)
-  const strasse=async ()=>{ const {c, p}=await fenster(1280, 900, 2); await p.goto(basis+'/start/index.html'); await p.waitForSelector('.haus[data-thema]'); await p.waitForTimeout(700);
-    await p.addStyleTag({content:'html,body,main,section,header,div,ul,li,article{background:transparent!important;box-shadow:none!important}*{transition:none!important;animation:none!important}.trailer{display:none!important}'});
-    for(const t of ['einhorn','piraten','dino','ritter']) await p.locator('.haus[data-thema="'+t+'"] .haus-flaeche').first().screenshot({path:O('haus-'+t+'.png'), omitBackground:true}); await c.close(); };
+  // 5. Die vier Häuser, freigestellt. Bis UNICORN-540 kamen sie von der Startseite, seither liegen sie fertig in haeuser/
+  const strasse=async ()=>{ for(const t of ['einhorn','piraten','dino','ritter']) fs.copyFileSync(path.join(__dirname,'haeuser','haus-'+t+'.png'), O('haus-'+t+'.png')); };
 
   // 6. Erklärvideos (UNICORN-516): die Blätter des Schnellstarts, die Teile zum Ausschneiden einzeln, dazu die Seiten der App am Handy
   const DINGE={ritter:['zutaten','g.pp-zutat'], einhorn:['boegen','path.pp-bogen'], piraten:['fetzen','g.pp-fetzen'], dino:['sammeln','g.pp-sammel']}[thema], teile=[];
