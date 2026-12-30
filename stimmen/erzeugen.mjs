@@ -13,6 +13,8 @@
 // Zwei Stimmen in einem Satz (UNICORN-283): „teile“ in stimmen/rollen-<thema>.json teilt einen Satz auf mehrere Figuren auf:
 //   "s6.f2": [ { "rolle": "a", "text": "…" }, { "rolle": "b", "text": "…" }, { "rolle": "b", "text": "Pieps!", "laut": true } ]
 // Die Teile ergeben zusammen genau den Satz; nur „laut“ kommt dazu (zu hören, steht aber nicht im Text). Jeder Teil ist eine eigene Aufnahme, abgelegt wird eine Datei.
+// Neben der Aufnahme steht dann, wer ab welcher Sekunde dran ist: "teile": [["a", 0], ["b", 6.5]]. Das Spiel zeigt danach die richtige Figur (UNICORN-523).
+// Spricht eine Figur neu mit, braucht sie in tour.json unter „figuren“ den Eintrag „auftritt“ (tests/nebenfiguren.test.cjs).
 // Gleicher Text mit gleicher Stimme (z. B. „s0.b.digital“ und „s0.b.kauf“) wird nur einmal aufgenommen und unter beiden Schlüsseln abgelegt.
 // Regie (UNICORN-384): stimmen/regie-<thema>.json mit Regieanweisungen in [eckigen Klammern] je Satz; gesprochen nur bei Figuren mit
 //   "regie": true, Modell je Figur mit "modell" (z. B. "eleven_v4") in stimmen/rollen*.json. Ohne beides bleibt jeder Fingerabdruck gleich.
@@ -198,7 +200,10 @@ const stimmeVon = (t) => {
   return f.modell || f.regie ? [...grund, { modell: f.modell || MODELL, regie: t.sprich || '' }] : grund;
 };
 const PAUSE = 300;     // ms zwischen zwei Teilen mit verschiedenen Stimmen
-const fassungVon = (s) => createHash('sha256').update(JSON.stringify(s.teile ? ['teile', PAUSE, teileVon(s).map(stimmeVon), MODELL, FORMAT] : [...stimmeVon(teileVon(s)[0]), MODELL, FORMAT])).digest('hex').slice(0, 16);
+// Sätze mit mehreren Stimmen enden auf „-t“: Fassung mit Zeiten (UNICORN-523). So holen Geräte mit einer älteren Aufnahme die neue von selbst.
+const fassungVon = (s) => createHash('sha256').update(JSON.stringify(s.teile ? ['teile', PAUSE, teileVon(s).map(stimmeVon), MODELL, FORMAT] : [...stimmeVon(teileVon(s)[0]), MODELL, FORMAT])).digest('hex').slice(0, 16) + (s.teile ? '-t' : '');
+// Wer ab welcher Sekunde der fertigen Aufnahme spricht: Die Teile haben feste 128 kbit/s, ihre Länge steckt also in der Größe. Gewechselt wird mit Beginn der Pause.
+const zeitenVon = (s, stuecke) => { let t = VORLAUF / 1000; return s.teile.map((x, i) => { const ab = i ? Math.round((t - PAUSE / 1000) * 100) / 100 : 0; t += stuecke[i].length * 8 / 128000; return [x.rolle, ab]; }); };
 
 function mitPause(mp3) {       // Stille hinter einen Teil hängen; ohne Xing-Kopf, damit sich die Teile aneinanderreihen lassen
   const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-af', `apad=pad_dur=${PAUSE / 1000}`, '-c:a', 'libmp3lame', '-b:a', '128k', '-ar', '44100', '-ac', '1', '-write_xing', '0', '-id3v2_version', '0', '-f', 'mp3', 'pipe:1'], { input: mp3, maxBuffer: 64 * 1024 * 1024 });
@@ -292,10 +297,12 @@ for (const s of saetze) {
     stuecke.push(Buffer.from(await r.arrayBuffer()));
   }
   if (abgelehnt) { fehlerListe.push(abgelehnt); if (vorher) aus.clips[s.key] = vorher; continue; }
-  let mp3 = s.teile ? Buffer.concat(stuecke.map(mitPause)) : stuecke[0];
+  const mitStille = s.teile ? stuecke.map(mitPause) : stuecke;
+  let mp3 = s.teile ? Buffer.concat(mitStille) : stuecke[0];
   const gepolstert = mitVorlauf(mp3);
   if (gepolstert) mp3 = gepolstert;
   aus.clips[s.key] = { type: 'audio/mpeg', b64: mp3.toString('base64'), rate: f.tempo || 1, h: fassung, rolle: s.rolle, vorlauf: gepolstert ? VORLAUF : 0 };
+  if (s.teile) aus.clips[s.key].teile = zeitenVon(s, mitStille);
   if (gepolstert) fertig.set(fassung, aus.clips[s.key]);
   neu++;
   console.log(`neu: ${s.key} (${s.rolle}, ${Math.round(mp3.length / 1024)} KB)`);

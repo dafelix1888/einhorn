@@ -110,6 +110,16 @@ body.m-laufen .spiegel-ecke:not(.funkel-gross) .kompass{transition:opacity .3s e
 .kaka .kk-extra{opacity:0;transform-origin:120px 80px;transform-box:view-box}
 .kaka.pupst .kk-extra{animation:kkExtra 1.6s ease-out forwards}
 @keyframes kkExtra{0%{opacity:0;transform:translateY(16px) scale(.5)}25%{opacity:1;transform:translateY(0) scale(1.1)}75%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:translateY(-12px)}}
+/* Nebenfigur, die selbst spricht (UNICORN-523, z. B. Rabe Rupert): Sie steht links, die Hauptfigur hört rechts daneben zu. Bei der Lupe umgekehrt, dort steht die Hauptfigur links. */
+.kaka.neben{left:-3%;bottom:-3%;width:66%;aspect-ratio:1}
+.kaka.neben .kk-kopf{transform-origin:300px 570px}
+.spiegel-ecke[data-geraet="lupe"] .kaka.neben{left:auto;right:0;bottom:2%;width:52%;transform-origin:70% 100%}
+.spiegel-ecke.neben-da .mirror-pic,.spiegel-ecke.neben-da .kompass{opacity:.12}
+.stage.bild-bleibt .spiegel-ecke.neben-da .mirror-pic{opacity:1}
+.stage .spiegel-ecke.neben-da .funkel3d,body.m-laufen .spiegel-ecke.neben-da:not(.funkel-gross) .funkel3d{opacity:1;transform:translate(5%,5%) scale(.6);transition:transform .45s cubic-bezier(.3,1.35,.45,1),opacity .2s ease}
+.stage .spiegel-ecke[data-geraet="lupe"].neben-da .funkel3d,body.m-laufen .spiegel-ecke[data-geraet="lupe"].neben-da:not(.funkel-gross) .funkel3d{transform:translate(-4%,5%) scale(.6)}
+.mirror-pic svg.nb-spricht{transform-origin:50% 90%}
+@media (prefers-reduced-motion:reduce){ .stage .spiegel-ecke.neben-da .funkel3d,body.m-laufen .spiegel-ecke.neben-da:not(.funkel-gross) .funkel3d{transition:none} }
 .erz-wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:6px 0 4px}
 .erz-k{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:16px;background:var(--surface);padding:8px 8px 10px;font:inherit;color:var(--ink);cursor:pointer;text-align:center;line-height:1.2}
 .erz-k[aria-pressed="true"]{border-color:var(--magic);box-shadow:0 0 0 3px rgba(var(--magic-tief-rgb),.18)}
@@ -1938,7 +1948,7 @@ var tonLaeuft=false, tonGen=0, tonTimer=null;
 function tonEnde(){ tonLaeuft=false; try{ $('mirror').classList.remove('spricht'); }catch(e){} f3dStill(); sprechKnopf(); }
 var erzSchon={};                         // Erzähler-Sätze, die schon von selbst kamen (UNICORN-125)
 var erzFolgt=false;                      // Funkel ist fertig, der Erzähler kommt gleich
-function sprichtGerade(){ var k=$('kaka'); return tonLaeuft || erzFolgt || !!tonTimer || !!(k && k.classList.contains('da')); }
+function sprichtGerade(){ var k=$('kaka'); return tonLaeuft || erzFolgt || !!tonTimer || !!(k && !nebenDa && k.classList.contains('da')); }
 function sprechKnopf(){                  // ein Knopf, der immer zu dem passt, was gerade zu hören ist
   var b=$('btn-speak'), n=$('btn-nochmal'); if(!b) return;
   sprechEndeFokus();
@@ -1992,7 +2002,7 @@ function b64von(buf){ var a=new Uint8Array(buf), s='', i; for(i=0;i<a.length;i+=
 function b64zu(s){ var r=atob(s), a=new Uint8Array(r.length); for(var i=0;i<r.length;i++) a[i]=r.charCodeAt(i); return a.buffer; }
 function clipsExport(){
   var o={version:1, rate:state.recRate, clips:{}}, n=0;
-  Object.keys(clips).forEach(function(k){ o.clips[k]={type:clips[k].type, b64:b64von(clips[k].buf)}; if(typeof clips[k].rate==='number') o.clips[k].rate=clips[k].rate; if(clips[k].h) o.clips[k].h=clips[k].h; n++; });
+  Object.keys(clips).forEach(function(k){ o.clips[k]={type:clips[k].type, b64:b64von(clips[k].buf)}; if(typeof clips[k].rate==='number') o.clips[k].rate=clips[k].rate; if(clips[k].h) o.clips[k].h=clips[k].h; if(clips[k].teile) o.clips[k].teile=clips[k].teile; n++; });
   if(!n){ toast('Noch keine Aufnahmen vorhanden.'); return; }
   var blob=new Blob([JSON.stringify(o)],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download=STIMME_DATEI; document.body.appendChild(a); a.click(); a.remove();
@@ -2010,6 +2020,7 @@ function clipsImport(o, nurFehlende){        // Aufnahmen aus einer Datei übern
     if(typeof c.rate==='number') neu.rate=c.rate;
     if(c.h) neu.h=c.h;
     if(c.rolle) neu.rolle=c.rolle;
+    if(c.teile) neu.teile=c.teile;                        // wer ab welcher Sekunde spricht (UNICORN-523)
     try{ dbPut(k,neu); n++; }catch(e){}
   });
   return n;
@@ -2082,8 +2093,21 @@ function f3dPegel(key, c, zeit){
   return function(){ var h=huellen[key]; if(!h) return zuckeln(); var i=Math.floor((zeit()+0.03)*60); return i<h.length ? (h[i]||0) : 0; };
 }
 var sprecherHinweis=null;
+var sprechGen=0;
 function f3dSprich(key, c, zeit){        // zeit(): Sekunden im Satz
-  var F=f3d(), rolle=(c && c.rolle) || sprecherHinweis || HAUPT_ROLLE;
+  var g=++sprechGen, teile=c && c.teile, n=-1;
+  if(!teile || !teile.length){ rolleSpricht((c && c.rolle) || sprecherHinweis || HAUPT_ROLLE, key, c, zeit); return; }
+  (function schau(){                     // zwei Stimmen in einem Satz (UNICORN-523): teile=[[rolle, ab Sekunde], …], gezeigt wird, wer gerade dran ist
+    if(g!==sprechGen) return;
+    var t=zeit(), i=0; while(i+1<teile.length && t>=teile[i+1][1]) i++;
+    if(i!==n){ n=i; rolleSpricht(teile[i][0], key, c, zeit); }
+    if(i+1<teile.length) setTimeout(schau, 50);
+  })();
+}
+function rolleSpricht(rolle, key, c, zeit){
+  var F=f3d();
+  bildStill(); if(nebenDa && nebenDa!==rolle) kakaWeg();
+  if(NEBEN[rolle]){ if(F) F.hoeren(); nebenSpricht(rolle, f3dPegel(key, c, zeit)); return; }
   if(!F){ if(figurBild) f3dGross(rolle===HAUPT_ROLLE); return; }   // nur Bild: rückt beim Sprechen trotzdem groß
   if(ERZ[rolle]){ F.hoeren(); kakaMund(f3dPegel(key, c, zeit)); return; }
   if(rolle==='geraeusch'){ F.hoeren(); return; }
@@ -2099,7 +2123,57 @@ function f3dGross(an){                    // spricht Funkel, rückt sie groß in
   if(an) e.classList.add('funkel-gross');
   else f3dZurueckTimer=setTimeout(function(){ f3dZurueckTimer=null; e.classList.remove('funkel-gross'); }, 1600);
 }
-function f3dStill(){ var F=f3d(); if(F) F.still(); f3dGross(false); kakaMund(null); }
+function f3dStill(){ var F=f3d(); sprechGen++; if(F) F.still(); f3dGross(false); kakaMund(null); bildStill(); if(nebenDa) nebenGeht(); }
+
+/* ---------- Nebenfiguren (UNICORN-523) ----------
+   Rupert, Pieps und Schnuffel sprechen an einzelnen Stellen selbst. Wie man sie dann sieht, steht in tour.json „figuren“ → „auftritt“:
+   ecke: true = sie kommt neben die Hauptfigur; false = nur zu hören, solange sie nicht im Bild der Station ist (Pieps piepst im Versteck).
+   imBild: Stationsbilder, auf denen sie schon zu sehen ist. [x, y, Breite] = Platz des Figurenbilds darin (Bild = 200 breit): Dort bewegt sich ihr Mund. true = das Bild wackelt (Ei).
+   mund, lider: Streifen <bild>-mund.webp und <bild>-lider.webp, gerechnet mit tools/figur-mund/neben.py. */
+var NEBEN={}, nebenDa='', nebenTimer=null, bildGen=0, bildDa=null, RUHIG=!!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+(TOUR.figuren||[]).forEach(function(f){ if(f.auftritt && f.id!==HAUPT_ROLLE) NEBEN[f.id]=f; });
+function nebenTeil(f, art){               // Mund oder Lider als Streifen, gezeigt wird immer eine Stufe (kkStufe)
+  var m=f.auftritt[art==='mund' ? 'mund' : 'lider']; if(!m) return '';
+  var b=m.box, w=b[2]-b[0], h=b[3]-b[1];
+  return '<svg x="'+b[0]+'" y="'+b[1]+'" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><image class="'+(art==='mund' ? 'kk-mund-innen' : 'kk-lid')+'" data-stufen="'+m.stufen+'" data-h="'+(h+4)+'" data-p="2" href="'+f.bild.replace(/\.\w+$/, '-'+art+'.webp')+'" width="'+w+'" height="'+(h+4)*m.stufen+'" preserveAspectRatio="none" visibility="hidden"/></svg>';
+}
+function nebenSpricht(rolle, pegel){
+  var f=NEBEN[rolle], el=$('kaka'), e=$('spiegel-ecke');
+  if(nebenTimer){ clearTimeout(nebenTimer); nebenTimer=null; }
+  if(f3dZurueckTimer){ clearTimeout(f3dZurueckTimer); f3dZurueckTimer=null; }   // die Hauptfigur bleibt so groß, wie sie gerade dasteht
+  if(imBild(rolle)){ bildSpricht(rolle, pegel); return; }
+  if(!f.auftritt.ecke || !el) return;     // die Hauptfigur lauscht, der Mund bleibt zu
+  if(!el.querySelector('svg.kk[data-figur="'+rolle+'"]')) el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 600 600" class="kk" data-figur="'+rolle+'"><g class="kk-kopf"><image class="kk-bild" href="'+f.bild+'" width="600" height="600"/>'+nebenTeil(f, 'mund')+nebenTeil(f, 'lider')+'</g></svg>');
+  e.classList.remove('funkel-gross'); e.classList.add('neben-da');
+  if(nebenDa!==rolle){ nebenDa=rolle; kakaZeigen(rolle); el.classList.add('neben'); void el.offsetWidth; el.classList.add('da'); kakaAnimieren(); }
+  kakaMund(pegel);
+}
+function nebenGeht(){ clearTimeout(nebenTimer); nebenTimer=setTimeout(function(){ nebenTimer=null; if(nebenDa) kakaWeg(); }, 1200); }   // nach dem letzten Wort noch kurz stehen bleiben
+function imBild(rolle){                   // Steht sie schon auf dem Bild im Gerät? Dann nie ein zweites Mal daneben
+  var mp=$('mirror-pic'), wo=NEBEN[rolle].auftritt.imBild; if(!wo || mp.hidden) return null;
+  var l=mp.querySelectorAll('svg.pic image');
+  for(var i=0;i<l.length;i++){ var n=/([\w-]+)\.webp$/.exec(l[i].getAttribute('href')||''); if(n && wo[n[1]]) return {svg:l[i].closest('svg.pic'), lage:wo[n[1]]}; }
+  return null;
+}
+function bildSpricht(rolle, pegel){
+  var g=++bildGen, f=NEBEN[rolle], m=0, M=f.auftritt.mund||{};
+  (function bild(t){
+    if(g!==bildGen) return;
+    if(!bildDa || !bildDa.svg.isConnected){                // neu gezeichnet: noch einmal ansetzen
+      bildDa=imBild(rolle);
+      if(bildDa){ bildDa.svg.classList.add('nb-spricht'); if(bildDa.lage.length && !bildDa.svg.querySelector('.nb-mund')){ bildDa.svg.insertAdjacentHTML('beforeend', '<g class="nb-mund" transform="translate('+bildDa.lage[0]+' '+bildDa.lage[1]+') scale('+(bildDa.lage[2]/600)+')">'+nebenTeil(f, 'mund')+'</g>'); } }
+    }
+    var p=0; try{ p=Math.max(0, Math.min(1, pegel()||0)); }catch(e){}
+    m+=(p-m)*(p>m?.6:.3);
+    if(bildDa){
+      var mi=bildDa.svg.querySelector('.nb-mund .kk-mund-innen'), s=Math.round(m*7.3);
+      if(mi) kkStufe(mi, M.lacht ? (s>=M.stufen ? 0 : s+1) : s);       // lacht: Das Grundbild ist ganz offen, der Streifen geht von zu nach auf (wie bei Kringel)
+      if(!RUHIG) bildDa.svg.style.transform = bildDa.lage.length ? 'scale('+(1+m*.03).toFixed(4)+')' : 'rotate('+(Math.sin(t/45)*m*3).toFixed(2)+'deg) scale('+(1+m*.05).toFixed(4)+')';
+    }
+    requestAnimationFrame(bild);
+  })(performance.now());
+}
+function bildStill(){ bildGen++; if(!bildDa) return; var s=bildDa.svg, mi=s.querySelector('.nb-mund .kk-mund-innen'); s.style.transform=''; s.classList.remove('nb-spricht'); if(mi) kkStufe(mi, 0); bildDa=null; }
 
 /* ---------- Kakapups auftreten lassen ---------- */
 var kakaGen=0, kakaPegel=null, kakaLaeuft=false, kakaTimers=[], kakaAnimGen=0;
@@ -2138,7 +2212,7 @@ function kakaAnimieren(){                // Mund, Blinzeln, Wackeln
 }
 // Gemalte Erzähler (UNICORN-456): Bilder erst holen, wenn die Figur dran ist; Mund und Lider sind Streifen, gezeigt wird immer eine Stufe (0: das Grundbild)
 function kkLaden(wo){ [].forEach.call(wo.querySelectorAll('image[data-href]'), function(i){ i.setAttribute('href', i.getAttribute('data-href')); i.removeAttribute('data-href'); }); }
-function kkStufe(i, k){ k=Math.max(0, Math.min(+i.getAttribute('data-stufen'), k)); if(i._k===k) return; i._k=k; if(k) i.setAttribute('y', (-(k-1)*i.getAttribute('data-h')-i.getAttribute('data-p')).toFixed(2)); i.setAttribute('visibility', k ? 'visible' : 'hidden'); }
+function kkStufe(i, k){ if(!i) return; k=Math.max(0, Math.min(+i.getAttribute('data-stufen'), k)); if(i._k===k) return; i._k=k; if(k) i.setAttribute('y', (-(k-1)*i.getAttribute('data-h')-i.getAttribute('data-p')).toFixed(2)); i.setAttribute('visibility', k ? 'visible' : 'hidden'); }
 function pupsSynth(){                    // Notfall-Pups, falls die Geräusch-Datei fehlt
   try{ if(!actx) return; var t=actx.currentTime, o=actx.createOscillator(), l=actx.createOscillator(), lg=actx.createGain(), f=actx.createBiquadFilter(), g=actx.createGain();
     o.type='sawtooth'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(55,t+.6);
@@ -2157,16 +2231,20 @@ function gagTon(fig, cb){                // Auftritts-Geräusch: Kakapups pupst,
   if(clips['g.'+fig] && spielClip('g.'+fig, cb)) return;
   klang([392,523]); setTimeout(cb, 500);
 }
-function kakaWeg(){ var el=$('kaka'); if(!el) return; el.classList.remove('da','pupst','haufen'); kakaMund(null); sprechKnopf(); setTimeout(function(){ if(!el.classList.contains('da')) el.hidden=true; }, 450); }
+function kakaWeg(){ var el=$('kaka'); if(!el) return; nebenDa=''; $('spiegel-ecke').classList.remove('neben-da'); el.classList.remove('da','pupst','haufen'); kakaMund(null); sprechKnopf(); setTimeout(function(){ if(!el.classList.contains('da')) el.hidden=true; }, 450); }
+function kakaZeigen(fig){                // diese Figur aus #kaka, alle anderen aus
+  var el=$('kaka');
+  el.querySelectorAll('svg.kk').forEach(function(v){ if(v.getAttribute('data-figur')===fig) v.removeAttribute('hidden'); else v.setAttribute('hidden',''); });   // SVG kennt .hidden nicht, nur das Attribut
+  kakaLaeuft=false;
+  el.hidden=false; el.classList.remove('pupst','haufen','neben');
+}
 function kakaAuftritt(satz){             // reinploppen, pupsen, Häufchen legen, vorlesen, wieder gehen
   var el=$('kaka'); if(!el || !satz) return;
   if(window.__hoer && window.__hoer('Erzähler', satz.key, satz.text)){ erzFolgt=false; sprechKnopf(); return; }
   var g=++kakaGen; sprechBeginn();
   var e=$('spiegel-ecke'); if(e) e.classList.remove('funkel-gross');   // Funkel macht Platz
   var fig=satz.fig||'kakapups';
-  el.querySelectorAll('svg.kk').forEach(function(v){ if(v.getAttribute('data-figur')===fig) v.removeAttribute('hidden'); else v.setAttribute('hidden',''); });   // SVG kennt .hidden nicht, nur das Attribut
-  kakaLaeuft=false;
-  el.hidden=false; el.classList.remove('pupst','haufen'); void el.offsetWidth; el.classList.add('da'); kakaAnimieren();
+  kakaZeigen(fig); void el.offsetWidth; el.classList.add('da'); kakaAnimieren();
   erzFolgt=false; tonLaeuft=true; sprechKnopf();
   kakaNach(550, g, function(){
     el.classList.add('pupst');

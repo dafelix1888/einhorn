@@ -155,6 +155,10 @@ globalThis.fetch = async (url, o) => {
   ok(l.status === 0 && a.filter((x) => x.startsWith(rd.figuren.pieps.voice_id + '|')).length === 3 && Object.values(rd.teile).flat().every((t) => a.includes(rd.figuren[t.rolle].voice_id + '|' + t.text)), 'Zwei Stimmen: jeder Teil mit der Stimme seiner Figur (' + anz + ' Teile)' + (l.status ? ' ' + l.stderr.slice(0, 300) : ''));
   const clip = l.status === 0 ? Buffer.from(JSON.parse(fs.readFileSync(path.join(T, 'stimmen/pakete/dino-basis.json'), 'utf8')).clips['s6.f2'].b64, 'base64').toString() : '';
   ok((clip.match(/<[^>]+>/g) || []).join(' ') === rd.teile['s6.f2'].map((t) => '<' + t.text + '>').join(' '), 'Zwei Stimmen: eine Datei, Teile in der richtigen Reihenfolge');
+  { // Wer ab welcher Sekunde spricht, steht neben der Aufnahme (UNICORN-523): 0,25 s Vorlauf, 128 kbit/s, Wechsel mit Beginn der 0,3 s Pause
+    const p = l.status === 0 ? JSON.parse(fs.readFileSync(path.join(T, 'stimmen/pakete/dino-basis.json'), 'utf8')).clips : {}, sek = (t) => (Buffer.byteLength('<' + t.text + '>') + 2000) * 8 / 128000;
+    const passt = Object.entries(rd.teile).every(([k, t]) => { let z = .25; return p[k] && /-t$/.test(p[k].h) && p[k].teile.length === t.length && t.every((x, i) => { const soll = i ? z - .3 : 0; z += sek(x); return p[k].teile[i][0] === x.rolle && Math.abs(p[k].teile[i][1] - soll) < .011; }); });
+    ok(passt && !Object.keys(p).some((k) => !rd.teile[k] && (p[k].teile || /-t$/.test(p[k].h))), 'Zwei Stimmen: Zeiten stehen neben der Aufnahme, Sätze mit einer Stimme bleiben, wie sie waren'); }
   const l2 = probe();
   ok(l2.status === 0 && abrufe().length === a.length && /0 neu erzeugt/.test(l2.stdout), 'Zwei Stimmen: zweiter Lauf erzeugt nichts neu');
   fs.rmSync(T, { recursive: true, force: true });
