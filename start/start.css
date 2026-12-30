@@ -33,6 +33,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .konto-menue a:hover{background:var(--himmel-hell)}.konto-menue [data-weiter] a{padding:8px}
 .konto-menue [data-weiter]+li:not([data-weiter]){margin-top:8px;padding-top:8px;border-top:1px solid var(--linie)}
 .konto-menue img{flex:none;width:52px;height:52px;border-radius:10px;object-fit:contain;background:var(--himmel)}
+.konto-menue{max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}.konto-menue.viele [data-weiter] a{padding:5px 8px}.konto-menue.viele img{width:40px;height:40px}.konto-menue.viele p{line-height:1.2}
 .konto-menue p{min-width:0;line-height:1.3}.konto-menue b{display:block;font-weight:800}.konto-menue p span{color:var(--leise);font-size:15px;font-weight:400}
 
 /* Erster Bildschirm */

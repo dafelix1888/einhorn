@@ -24,9 +24,10 @@
   }
   window.addEventListener('DOMContentLoaded',function(){
     var W=window.Weitermachen, kk=$('#kopf-konto'), m=$('#konto-menue'), l=[]; if(!kk||!m) return;
-    try{ l=W&&W.liste?W.liste().filter(function(x){ return x&&x.adresse; }).slice(0,3):[]; }catch(e){}
+    try{ l=W&&W.liste?W.liste().filter(function(x){ return x&&x.adresse; }):[]; }catch(e){}   // alle, keine Grenze: Das vierte Abenteuer fehlte hier ohne Hinweis (UNICORN-548)
     var an=kk.classList.contains('an'), muster=$('[data-weiter]',m);
     if(!an&&!l.length) return;
+    m.classList.toggle('viele',l.length>3);   // enger, damit fünf Begonnene auf 390 × 664 passen
     l.forEach(function(x,i){
       var z=i?muster.cloneNode(true):muster, a=$('a',z), titel=titelVon(x), alt=$('img',z); if(alt) alt.remove();
       $('b',z).textContent=titel; $('p span',z).textContent=x.text||'';
