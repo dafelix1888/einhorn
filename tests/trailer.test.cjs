@@ -1,4 +1,5 @@
 // Trailer je Schatzsuche (UNICORN-357, HPM-2 A10), Fassung 4: rund 30 Sekunden, animiert, mit Musik (UNICORN-507, Felix 28.12.2026).
+// Inhalt seit UNICORN-528 (Felix 29.12.): Geschichte und Aufgaben der Kinder. Allgemeines über Schatzweg erzählt der Start-Trailer.
 // 1. Drehbuch: stimmen/trailer/fassung4/<thema>.json. Was gesprochen wird, steht auch in der Aufnahme, liegt lückenlos auf dem Takt und passt zu den
 //    Zahlen im Steckbrief. Alle Schatzsuchen haben dieselben sechs Tafeln in derselben Reihenfolge (UNICORN-491, Felix 28.12.).
 // 2. Datei: app/themen/<thema>/trailer-3a.mp4 (720 × 1280, 26 bis 32 s) mit Vorschaubild; trailer-3a.json (beim Bau geschrieben) hat dieselben Tafeln und
@@ -30,8 +31,11 @@ function mp4(p){ const b=fs.readFileSync(W(p)), finde=n=>b.indexOf(Buffer.from(n
 ok(mit.length>0 && mit.every(t=>buecher.includes(t.id)), 'Trailer im Katalog ('+mit.map(t=>t.id).join(', ')+') haben je ein Drehbuch ('+buecher.join(', ')+')');
 ok(spielbar.every(t=>t.trailer==='themen/'+t.id+'/trailer-3a.mp4'), 'Alle Schatzsuchen im Katalog zeigen den Trailer nach demselben Muster ('+spielbar.map(t=>t.id+' '+t.trailerSek+' s').join(', ')+')');
 { // Einheitlich: gleiche Tafeln, gleiche Überschriften, gleiche Form der Angaben; das Gerät heißt je Schatzsuche anders
-  const form=id=>daten4(id).tafeln.map(x=>[x.art, x.art==='geraet' ? x.kopf.split(' ').slice(0,3).join(' ') : x.kopf||'', x.marke||'', (x.worte||[]).join(), (x.chips||[]).map(c=>c.replace(/\d+/g,'n'))]);
-  ok(new Set(buecher.map(id=>JSON.stringify(form(id)))).size===1, 'Gleiche Tafeln, Überschriften und Angaben in allen Trailern ('+form('einhorn').map(x=>x[1]||x[0]).join(' · ')+')');
+  const form=id=>daten4(id).tafeln.map(x=>[x.art, x.name, x.kopf||'', x.frage && typeof x.frage==='string' ? x.frage : '', x.einheit||'']);
+  ok(new Set(buecher.map(id=>JSON.stringify(form(id)))).size===1, 'Gleiche Tafeln in gleicher Reihenfolge in allen Trailern ('+form('einhorn').map(x=>x[1]).join(' · ')+')');
+  // Was der Start-Trailer schon sagt, wiederholen sie nicht, und die Aufgaben sind in jedem Trailer andere (UNICORN-528, Felix 29.12.)
+  const auf=buecher.map(id=>daten4(id).tafeln.filter(x=>/^(eins|zwei|drei)$/.test(x.art)).map(x=>woerter(x.sagt)));
+  ok(new Set(auf.flat()).size===3*buecher.length && buecher.every(id=>!/adresse|schatzkarte wird|zur schatzkarte|ausdrucken|null euro|ich erzähle/.test(woerter(buch4(id).saetze.map(x=>x.text).join(' ')))), 'Jeder Trailer erzählt eigene Aufgaben und nichts Allgemeines über Adresse, Karte und Material');
   const alt=['app','start','einhorn','piraten','dino','ritter'].flatMap(d=>alleDateien(d)).concat('index.html').filter(p=>/themen\/(einhorn|piraten|dino|ritter)\/trailer\.mp4/.test(R(p)));
   ok(!alt.length, 'Keine Seite verweist mehr auf einen Trailer in alter Fassung'+(alt.length?' ('+alt.join(', ')+')':'')); }
 
@@ -41,17 +45,21 @@ ok(!/(rubberband|atempo)=/.test(KLANG), 'Der Schnitt dehnt und staucht die Stimm
 for(const id of buecher){
   const buch=buch4(id), P=buch.phrasen, eintrag=katalog.find(t=>t.id===id), d=daten4(id), T=d.tafeln, t=a=>T.find(x=>x.art===a), Z=zeiten4(id), satz=a=>woerter(buch.saetze.find(x=>x.id===a).text);
   ok(P.every(p=>woerter(buch.aufnahme[p.quelle].regie).includes(woerter(p.text))) && Object.values(buch.aufnahme).every(a=>da(a.datei)) && da(buch.musik.datei), id+': jede Phrase steht so in ihrer Aufnahme, Stimme und Musik liegen da');
-  ok(buch.saetze.every(s=>woerter(P.filter(p=>p.tafel===s.id).map(p=>p.text).join(' '))===woerter(s.text)) && buch.saetze.map(s=>s.id).join()==='geschichte,ziel,geraet,ort,papier,start', id+': Phrasen ergeben die sechs Sätze ('+P.length+' Phrasen)');
+  ok(buch.saetze.every(s=>woerter(P.filter(p=>p.tafel===s.id).map(p=>p.text).join(' '))===woerter(s.text)) && buch.saetze.map(s=>s.id).join()==='geschichte,eins,zwei,drei,ziel,start', id+': Phrasen ergeben die sechs Sätze ('+P.length+' Phrasen)');
   ok(P[0].schlag===0 && P.every((p,i)=>p.schlag+p.halbe/2===(i+1<P.length ? P[i+1].schlag : buch.musik.schlaege) && p.von<p.bis), id+': lückenlos auf dem Takt');
   // Stimme klingt nicht vorgespult (UNICORN-515) und nicht hohl (UNICORN-517): eine Aufnahme, kein Zeitraffer, und an jeder neuen Tafel holt die Figur Luft
   const halb=30/128/buch.musik.schneller, luft=i=>P[i].halbe*halb-(P[i].bis-P[i].von), tafelLuft=P.map((p,i)=>i+1<P.length && P[i+1].tafel!==p.tafel ? luft(i) : null).filter(x=>x!==null);
   ok(P.every(p=>p.tempo===1) && new Set(P.map(p=>p.quelle)).size===1 && tafelLuft.length===5 && tafelLuft.reduce((a,b)=>a+b,0)>=0.3, id+': eine Aufnahme ohne Zeitraffer, Luft zwischen den Tafeln '+tafelLuft.map(x=>Math.round(x*1000)).join('/')+' ms');
   // Gesprochene Zahlen stimmen mit dem Steckbrief überein, sonst neu aufnehmen
-  ok(/sieben stationen/.test(satz('ziel')) && t('ziel').zahl===7 && /drei minuten/.test(satz('ort')) && d.aufwand.planenMin===3 && /null euro/.test(satz('papier')) && !d.kosten.material.papier && t('papier').chips[0]==='Material 0 €' && (t('ziel').klein.match(/(sechs|sieben) .*/)||['']).every(x=>satz('ziel').includes(woerter(x))), id+': „Sieben Stationen“, „drei Minuten“, „Null Euro“ und was die Kinder sammeln: gesprochen wie geschrieben');
-  ok(satz('start').startsWith(woerter(eintrag.preis)+' und ohne konto auf schatzweg de') && t('start').preis.startsWith(eintrag.preis+' · '), id+': Preis-Wort „'+eintrag.preis+'“ gesprochen und geschrieben, ohne „wann“ oder „wie viel“');
+  ok(/sieben stationen/.test(satz('ziel')) && t('ziel').zahl===7 && (t('ziel').klein.match(/(sechs|sieben) .*/)||['']).every(x=>satz('ziel').includes(woerter(x))), id+': „Sieben Stationen“ und was die Kinder sammeln: gesprochen wie geschrieben');
+  // Mehr als die Hälfte gehört der Geschichte und den Aufgaben, die Titel der Stationen stimmen, die Auflösung bleibt offen (HPM-2 A12)
+  const aufgaben=['eins','zwei','drei'].map(t), tour=J('app/themen/'+id+'/tour.json'), ab=P.find(p=>p.tafel==='start').schlag/buch.musik.schlaege, spielen=(P.find(p=>p.tafel==='ziel').schlag-P.find(p=>p.tafel==='eins').schlag)/buch.musik.schlaege;
+  ok(aufgaben.every(x=>x.stationen.length && x.schilder.every((s,i)=>s==='Station '+x.stationen[i]+' · '+tour.stationen[x.stationen[i]-1].title) && x.stationen.every(n=>n<7)) && ab>=.75 && spielen>=.35, id+': '+Math.round(ab*100)+' % Geschichte, davon '+Math.round(spielen*100)+' % Aufgaben der Kinder ('+aufgaben.flatMap(x=>x.schilder).join(', ')+')');
+  const LOESUNG={einhorn:/fridolin|fuchs/i, piraten:/kniffel|krabbe/i, dino:/langhals|mama/i, ritter:/lachen|lacht|seifenblasen/i}[id]; ok(!LOESUNG || !LOESUNG.test(alleTexte(T).join(' ')), id+': verrät nicht, wie es ausgeht');
+  ok(satz('start').startsWith('mit tablet oder auf papier '+woerter(eintrag.preis)+' auf schatzweg de') && t('start').preis===eintrag.preis+' · mit Tablet oder auf Papier', id+': Preis-Wort „'+eintrag.preis+'“ gesprochen und geschrieben, ohne „wann“ oder „wie viel“');
   ok(/^der schatz mein/.test(satz('ziel')) && t('ziel').kopf==='Das ist der Schatz' && t('ziel').text===buch.texte.ziel && /^Dafür sammeln die Kinder /.test(t('ziel').klein), id+': Der Trailer sagt, was der Schatz ist („'+t('ziel').text+'“, UNICORN-496)');
-  ok(/^mit tablet dann spreche ich/.test(satz('geraet')) && t('geraet').marke==='Mit Tablet' && /^ohne tablet dann lest ihr vor/.test(satz('papier')) && t('papier').marke==='Ohne Tablet', id+': zwei Wege wie auf der Startseite, „Mit Tablet“ und „Ohne Tablet“ (UNICORN-506)');
-  ok(t('papier').chips.slice(1).join()===[d.aufwand.papier.vorbereiten[0]+' Min. vorbereiten', d.aufwand.ablaufenMin+' Min. ablaufen und verstecken'].join() && t('ort').chips.join()==='etwa '+d.aufwand.planenMin+' Min. planen', id+': Minuten wie im Steckbrief ('+t('ort').chips.concat(t('papier').chips).join(' · ')+')');
+
+
   ok(!SPERRE.test(JSON.stringify(T)) && !/\d/.test(buch.saetze.map(s=>s.text).join('')) && t('start').knopf===hauptknopf(id), id+': keine Wörter der Sperrliste, Hauptknopf wie auf der Landingpage');
   const bild=buch.buehne.stationen; ok(bild.length===7 && bild.filter(x=>!x).length<=1 && bild.concat(buch.buehne.schatz).filter(Boolean).every(x=>da('app/themen/'+id+'/'+x)), id+': sieben Bilder der Stationen und der Schatz aus themen/'+id+' (höchstens eine Station bleibt „?“)');
 
@@ -163,8 +171,8 @@ for(const id of buecher){
     ok(zu.zu && /voll|abenteuer|party/.test(zu.fokus||''), 'Ein Tipp schließt ihn, danach hat der Hauptknopf den Fokus ('+zu.fokus+')');
     await k.click(); await p.waitForTimeout(200);
     await p.evaluate(()=>document.querySelector('#trailer-fenster video').dispatchEvent(new Event('ended')));
-    const ende=await p.evaluate(()=>({zu:document.getElementById('trailer-fenster').hidden, m:window.gemessen.some(x=>x[0]==='trailer_completed' && x[1].thema==='einhorn')}));
-    ok(ende.zu && ende.m, 'Am Ende: zu, „trailer_completed“ gemessen');
+    const ende=await p.evaluate(()=>({wege:[...document.querySelectorAll('#trailer-fenster .film-ende a')].map(a=>a.textContent).join('|'), m:window.gemessen.some(x=>x[0]==='trailer_completed' && x[1].thema==='einhorn')}));
+    ok(ende.wege==='Route für eure Straße planen|Ganze Party planen' && ende.m, 'Am Ende: die zwei Wege als Knöpfe (UNICORN-525), „trailer_completed“ gemessen');
     ok(!fehler.length, 'Übersicht ohne Skriptfehler'+(fehler.length?' · '+fehler[0]:''));
     await c.close();
   }

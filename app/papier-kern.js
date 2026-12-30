@@ -189,7 +189,10 @@
   function stil(k, farbe){ welt(k); return '--pp-ton:'+farbe+';--pp-akzent:'+(k.sw ? '#2B2B2B' : k.W.akzent)+';--pp-hell:'+(k.sw ? '#fff' : k.W.akzentHell)+";--pp-titel:'"+k.W.schrift+"'"; }
   // ---------- Stationskarten ----------
   function stationsKarte(k, o){
-    var bereit=(o.ps.bereit||[]).length ? '<div class="pp-bereit">'+marke('Das liegt bereit')+zeilen(o.ps.bereit, k)+'</div>' : '';
+    // Die Wegkarte zur nächsten Station gehört dazu, außer der Text nennt sie schon (UNICORN-534)
+    var da=(o.ps.bereit||[]).slice();
+    if(k.wegkarte && !da.some(function(z){ return /Wegkarte/.test(z[0]+' '+(T(z[1], k)||'')); })) da.push(['Wegkarte', k.wegkarte+', für den Weg zu Station '+(k.wegkarte+1)]);
+    var bereit=da.length ? '<div class="pp-bereit">'+marke('Das liegt bereit')+zeilen(da, k)+'</div>' : '';
     welt(k);
     var innen=rahmen(k, 210, 297)+'<div class="pp-rand"><header class="pp-kopf"><div class="pp-bild">'+bild(o.ps.bild, k)+'</div><div class="pp-nr">'+(o.nr==null ? STERN : esc(o.nr))+'</div><div class="pp-kopf-t"><h2>'+esc(o.titel)+'</h2>'+
       (o.wo ? '<p class="pp-wo">'+esc(o.wo)+'</p>' : '')+'</div></header>'+
@@ -203,7 +206,7 @@
     S.forEach(function(st, i){
       var ps=PS[i]||{}, kk=Object.assign({}, k, {st:st, wegkarte:i<n-1 && mitWegen(k) ? i+1 : 0}), next=PS[i+1], nst=S[i+1];
       out.push(stationsKarte(kk, {ps:ps, nr:i+1, fuss:'Station '+(i+1)+' von '+n,
-        titel:T(ps.titel||'@title', k, st), wo:T(ps.wo, k, st),
+        titel:T(ps.titel||'@title', k, st), wo:stelle(ps, st, i, kk),
         weg:next && next.weg!==false ? (Array.isArray(next.weg) ? next.weg : [{text:next.weg||'@seek'}]).map(function(w){ return {wer:w.wer, text:T(w.text, k, nst), euch:w.euch ? T(w.euch, k, nst) : ''}; }).filter(function(w){ return w.text || w.euch; }) : [], wegZu:i+2}));
     });
     var sl=k.papier.schluss;
@@ -309,10 +312,12 @@
   // Ort einer Station auf der Karte: mit Straßennamen der Name aus dem Planer („An der Schulstraße“), sonst der Platz aus der Geschichte
   function ortText(ps, st, plan, i, k){
     var name=k.strassen && plan && plan.stationen && plan.stationen[i] ? String(plan.stationen[i].name||'') : '', wo=T(ps.wo, k, st) || (typeof st.wo==='string' ? st.wo : '');
-    if(i===0 || !/\s(an|am|auf|im|in|bei|zum|zur|An|Am|Auf|Im|In|Zum|Zur)\s/.test(name)) return wo;
+    if(i===0 || !/\s(an|am|auf|im|in|bei|zum|zur|hinter|vor|unter|über|neben|zwischen)\s/i.test(name)) return wo;
     name=name.replace(/^(Wegpunkt|Letzte Station)\s+/, '');
     return name.charAt(0).toUpperCase()+name.slice(1);
   }
+  // Auf der Stationskarte und beim Vorlesen steht die Stelle aus der eigenen Route („Zaun an der Lindenallee“), ohne Route der Platz aus der Geschichte (UNICORN-534)
+  function stelle(ps, st, i, k){ return ortText(ps, st, k.ort==='c' ? null : k.plan, i, {strassen:true, ort:k.ort, sw:k.sw, papier:k.papier, tour:k.tour, st:k.st}); }
   function kartenDaten(k){
     var ka=k.papier.karte||{}, S=k.tour.stationen||[], PS=k.papier.stationen||[], eigen=ka.stationen||{}, neben=ka.nebenspur && ((k.bilder||{}).SPUR||{})[ka.nebenspur];
     return {welt:ka.welt, titel:ka.titel, unter:mitWegen(k) ? 'Für Erwachsene: eure ganze Route auf einen Blick.' : ka.unter, liste:ka.liste, platz:ka.platz, heimweg:ka.heimweg, kreuz:ka.kreuz, sw:k.sw, strassen:!!k.strassen, fuer:k.fuer||'',

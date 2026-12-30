@@ -7,7 +7,7 @@
 //    die Straße wischt seitlich; Knöpfe ≥ 44 px; jeder Trailer-Knopf ist ohne Scrollen im Bild, der Film füllt den Bildschirm und lässt sich
 //    schließen; der Platz für den Start-Trailer ist nur zu sehen, wenn es das Video gibt (UNICORN-519);
 //    Bommi nur in der Fußzeile, auch in der Saison (saison in index.json), kein Schnee mehr (MAR-182); am Handy ist der Anfang der Straße
-//    auf dem ersten Bildschirm (A11); die Übersicht /app/ bleibt dunkel; „Weiter“ nur mit begonnener Party; keine Schrift von außen.
+//    auf dem ersten Bildschirm (A11); jedes Haus hat einen Knopf in den Schnellstart, nach der Wahl des Wegs trägt jede Geschichte einen Knopf (UNICORN-525); die Übersicht /app/ bleibt dunkel; „Weiter“ nur mit begonnener Party; keine Schrift von außen.
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const { chromium } = require('playwright');
 const SEITE='start/index.html', ADRESSE='/start/';
@@ -32,6 +32,8 @@ for(const id of Object.keys(WELT)){
   ok(k.includes('<p class="meta">'+WELT[id][0]+', '+t.alter+'</p>'), id+': Alter „'+t.alter+'“');
   ok(k.includes('<span class="preis">'+t.preis+'</span>'), id+': Preis-Wort „'+t.preis+'“');
   ok(k.includes('src="/app/'+t.heldBild+'"'), id+': Figur');
+  ok(k.includes('href="/app/planer.html?thema='+id+'&amp;ziel=karten" data-ziel="schnellstart" data-geschichte="'+id+'" data-ort="haus" aria-label="Route planen: '+t.titel+'">Route planen</a>'), id+': Knopf „Route planen“ im Haus (UNICORN-525)');
+  for(const [weg,mehr,wort] of [['schnellstart','&amp;ziel=karten','Route planen'],['party','','Party planen']]){ const w=(html.split('<section id="'+weg+'"')[1]||'').split('</section>')[0].match(new RegExp('<a href="/app/planer\\.html\\?thema='+id+mehr+'"[^>]*>.*?</a>')); ok(!!w && w[0].includes('<b>'+WELT[id][0]+'</b> <span>'+t.alter+'</span>') && w[0].includes('<span class="los">'+wort+'<svg'), id+': in der Wahl zu #'+weg+' mit Alter und Knopf „'+wort+'“'); }
   const sek=t.trailerSek||0;
   ok(!!t.trailer && k.includes('data-trailer="/app/'+t.trailer+'"') && k.includes('Trailer '+Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0')), id+': Trailer '+t.trailer+' ('+Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0')+')');
   hoechst[id]=S.schatzsuche(box.Party, J('app/themen/'+id+'/tour.json'), t).kosten.spanne[1];
@@ -52,8 +54,8 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
 
 (async()=>{
   const b=await chromium.launch();
-  async function seite(breite, hoehe, {advent=false, party=false}={}){
-    const c=await b.newContext({viewport:{width:breite,height:hoehe}});
+  async function seite(breite, hoehe, {advent=false, party=false, frage=false}={}){
+    const c=await b.newContext({viewport:{width:breite,height:hoehe}}); if(frage) await c.addInitScript(()=>{ window.EINWILLIGUNG_TEST=1; });
     await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
     await c.route('**/themen/index.json*', r=>{ const j=J('app/themen/index.json'); j.saison=Object.assign({}, j.saison||{}, advent?{ab:'2000-01-01',bis:'2999-01-01'}:{ab:'2000-01-01',bis:'2000-01-02'}); return r.fulfill({json:j}); });
     const p=await c.newPage();
@@ -82,6 +84,20 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
   for(const [w,h] of [[1440,900],[1024,768],[820,1100],[390,664]]){ const {p,c}=await seite(w,h);
     const r=await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), u=q('h1'), k=q('[data-hauptknopf]'), n=q('.neben'); return {links:Math.abs(u.left-k.left), luft:k.top-u.bottom, unten:Math.max(k.bottom,n.bottom), h:innerHeight}; });
     ok(r.links<=2 && r.luft>0 && r.luft<120 && r.unten<=r.h, w+' px: „Ausdrucken und losgehen“ direkt unter der Überschrift ('+Math.round(r.luft)+' px darunter)'); await c.close(); }
+  // Weg gewählt (UNICORN-525, Felix 29.12.: „dann muss ich erstmal zu lange überlegen, dass ich jetzt auf einhorn, piraten klicken muss“): Die Frage ist die
+  // Überschrift, alle vier Geschichten stehen samt Knopf ohne Scrollen da, und gelb ist in der Fläche nur, was man antippen kann. Die Figuren hüpfen danach einmal.
+  await Promise.all([[1440,800],[1280,640],[1024,700],[768,1024],[390,664],[360,640]].flatMap(([w,h])=>['schnellstart','party'].map(async weg=>{ const {p,c}=await seite(w,h);
+    await p.click(weg==='party' ? '.neben' : '[data-hauptknopf]'); await p.waitForSelector('#'+weg+' .welche.da',{timeout:8000}).catch(()=>{}); await p.waitForFunction(()=>{ const y=scrollY, a=window._y===y; window._y=y; return a; },null,{polling:150}); 
+    const r=await p.evaluate(weg=>{ const q=e=>e.getBoundingClientRect(), k=document.querySelector('#'+weg+' .schnell')||document.querySelector('#'+weg+'.schnell'), los=[...k.querySelectorAll('.los')], f=k.querySelector('.frage'), x=document.createElement('i'); x.style.backgroundColor='var(--sonne)'; k.appendChild(x); const gelb=getComputedStyle(x).backgroundColor; x.remove();
+      return {n:los.length, drin:los.every(e=>q(e).top>=0 && q(e).bottom<=innerHeight && q(e).height>=44), frage:f.tagName+q(f).top, frageDa:q(f).top>=0, unten:Math.round(Math.max(...los.map(e=>q(e).bottom))), gelb:[...k.querySelectorAll('*')].filter(e=>getComputedStyle(e).backgroundColor===gelb).every(e=>e.closest('a')), bunt:[...k.querySelectorAll('.nr b')].some(e=>getComputedStyle(e).backgroundColor!=='rgb(255, 255, 255)'), da:!!k.querySelector('.welche.da'), gross:parseFloat(getComputedStyle(f).fontSize)>=28, breit:document.documentElement.scrollWidth<=innerWidth}; }, weg);
+    ok(r.n===4 && r.drin && r.frageDa && r.gross && r.breit, w+' × '+h+', '+weg+': Frage und alle vier Knöpfe ohne Scrollen (bis '+r.unten+' px)');
+    ok(r.gelb && !r.bunt && r.da, w+' × '+h+', '+weg+': gelb sind nur die Knöpfe, die Schritte sind leise, die Figuren melden sich'); await c.close(); })));
+  // Erster Besuch am Handy: Die Cookie-Frage steht noch unten, trotzdem sind alle vier Knöpfe darüber zu sehen (Randfall 14)
+  await Promise.all(['schnellstart','party'].map(async weg=>{ const {p,c}=await seite(390,664,{frage:true}); await p.waitForSelector('.ew:not([hidden])'); await p.click(weg==='party' ? '.neben' : '[data-hauptknopf]'); await p.waitForSelector('#'+weg+' .welche.da');
+    await p.evaluate(()=>new Promise(fertig=>{ let y=-1, still=0; const ende=performance.now()+4000, i=setInterval(()=>{ still=scrollY===y?still+1:0; y=scrollY; if(still>=4 || performance.now()>ende){ clearInterval(i); fertig(); } }, 60); }));   // erst messen, wenn das weiche Rollen steht: Feste 200 ms reichten auf GitHub nicht (UNICORN-528)
+    const r=await p.evaluate(weg=>{ const oben=document.querySelector('.ew').getBoundingClientRect().top, l=[...document.querySelectorAll('#'+weg+' .los')].map(e=>e.getBoundingClientRect()); return {n:l.length, unten:Math.round(Math.max(...l.map(x=>x.bottom))), oben:Math.round(oben), top:Math.min(...l.map(x=>x.top))}; }, weg);
+    ok(r.n===4 && r.unten<=r.oben && r.top>=0, 'Offene Cookie-Frage, 390 × 664, '+weg+': alle vier Knöpfe darüber ('+r.unten+' von '+r.oben+' px)'); await c.close(); }));
+  { const {p,c}=await seite(1440,900); await p.click('.haus[data-thema="dino"] .route'); await p.waitForURL('**/app/planer.html?thema=dino&ziel=karten'); ok(true, 'Knopf im Haus führt direkt in den Schnellstart, der Rest des Hauses weiter zur Seite'); await c.close(); }
   // Trailer ohne Scrollen (UNICORN-519, Felix 29.12.): vorher lag der Knopf am Rechner 246 px und am Handy 386 px unter dem Rand.
   // Der Platz für den Start-Trailer der Plattform: heute unsichtbar und ohne Anfrage ins Leere; mit Video passt trotzdem alles auf den ersten Bildschirm.
   const FILM=fs.existsSync(W('start/trailer.mp4')), PLATZ=html.match(/<button type="button" class="start-film"[^>]*>/)[0];
@@ -95,6 +111,7 @@ ok(bilder.length>=6 && bilder.every(b=>/loading="lazy"/.test(b)), 'Bilder unterh
       return {n:k.length, unten:Math.round(Math.max(...k.map(b=>b.bottom))), haupt:q(document.querySelector('[data-hauptknopf]')).bottom<=innerHeight, breit:document.documentElement.scrollWidth, film:!s.hidden && f.width>=44 && f.height>=44 && f.top>=0 && f.right<=innerWidth && f.bottom<=innerHeight && !stoert}; });
     ok(r.n>=1 && r.unten<=h && r.haupt && r.breit<=w, w+' × '+h+(mit?' mit Start-Trailer':'')+': Trailer-Knöpfe ohne Scrollen ('+r.n+' Häuser, bis '+r.unten+' px)');
     if(mit) ok(r.film, w+' × '+h+': Start-Trailer im Kopf, ganz im Bild, verdeckt nichts');
+    if(mit && w<720) ok(await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), f=q('.start-film'), n=q('.tuer+.tuer .bei'), h=q('.haus'), k=q('[data-hauptknopf]'); return f.width>=k.width-1 && f.height>=56 && f.top>=n.bottom && f.bottom<=h.top+12 && [...document.querySelectorAll('.start-film .dabei img')].filter(i=>i.offsetWidth).length>=2; }), w+' × '+h+': Start-Trailer hat am Handy eine eigene Zeile, so breit wie der Hauptknopf (UNICORN-528, Felix: „zu gequetscht in der ecke“)');
     else if(!FILM) ok(!r.film && !leer.length, w+' × '+h+': vom Start-Trailer ist nichts zu sehen und nichts wird geladen');
     if(mit && (w===1440||w===390)){ await p.route(/\/start\/trailer\./, x=>x.abort()); await p.click('.start-film');
       const v=await p.getAttribute('.film video','src'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);

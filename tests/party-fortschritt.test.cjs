@@ -23,9 +23,9 @@ for(const t of ['piraten','dino','ritter']){
   let t=await kopf('einhorn');
   ok(/Funkels Regenbogen ist weg!/.test(t) && /Mit jedem Schritt holt ihr einen Bogen zurück\./.test(t), 'Einhorn: Wort für Wort wie bisher');
   t=await kopf('einhorn', false, {'schritt.einladen':true});
-  ok(/1 von 7 Bögen leuchten\./.test(t) && /dann ist Funkels Regenbogen wieder da\./.test(t), 'Einhorn mit einem Schritt: „1 von 7 Bögen leuchten.“');
+  ok(/1 von 7 Schritten geschafft\. Noch 6,/.test(t) && /dann ist Funkels Regenbogen wieder da\./.test(t), 'Einhorn mit einem Schritt: „1 von 7 Schritten geschafft“, dahinter der Regenbogen (UNICORN-532)');
   t=await kopf('piraten', false, {'schritt.einladen':true});
-  ok(/1 von 7 Kartenfetzen ist da\./.test(t) && /Noch 6 Kartenfetzen, dann ist die Schatzkarte wieder ganz\./.test(t) && !/Regenbogen|Bögen/.test(t), 'Piraten mit einem Schritt: Kartenfetzen');
+  ok(/1 von 7 Schritten geschafft\. Noch 6, dann ist die Schatzkarte wieder ganz\./.test(t) && !/Regenbogen|Bögen/.test(t), 'Piraten mit einem Schritt: Schritte gezählt, dahinter die Schatzkarte');
   t=await kopf('dino', true);
   ok(/Noch 6 Schritte bis zur Party\./.test(t) && !/Regenbogen|Bögen|\bBogen\b/.test(t), 'Thema ohne eigenen Satz: neutraler Satz, kein Regenbogen');
   await br.close();

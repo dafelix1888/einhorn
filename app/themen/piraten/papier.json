@@ -337,8 +337,8 @@
     [
      "Schild",
      {
-      "a": "Das Schild mit der Krone lehnt an einem Baum oder Zaun in der Nähe, dahinter Fetzen 3.",
-      "c": "Das Schild mit der Krone lehnt an einer Tür, dahinter Fetzen 3."
+      "a": "Das Schild mit der Krone lehnt ein paar Schritte weiter hinter einem Baum oder Zaun, vom Rätsel aus nicht zu sehen. Dahinter liegt Fetzen 3.",
+      "c": "Das Schild mit der Krone lehnt hinter einer Tür, vom Rätsel aus nicht zu sehen. Dahinter liegt Fetzen 3."
      }
     ]
    ],
@@ -422,7 +422,7 @@
     [
      "Fetzen",
      {
-      "a": "4, an der nächsten Ecke",
+      "a": "4, an der nächsten Ecke Richtung Station 5",
       "c": "4, in der nächsten Ecke"
      }
     ]
@@ -489,7 +489,7 @@
      "nr": [
       4
      ],
-     "text": "An der nächsten Ecke liegt Fetzen 4.",
+     "text": {"a": "An der nächsten Ecke Richtung Station 5 liegt Fetzen 4. Ihr seid dann schon ein Stück auf dem Weg.", "c": "In der nächsten Ecke liegt Fetzen 4."},
      "zeilen": [
       [
        "Weiter",
@@ -548,7 +548,7 @@
     "pic": "krabbe"
    },
    "loesung": "",
-   "weg": [{"text": "@seek"}, {"euch": "Klappert dabei leise mit dem Schlüsselbund."}],
+   "weg": [{"text": "@seek"}, {"euch": "Klappert dabei leise, mit Schlüsseln, Münzen oder den Fingernägeln."}],
    "bereit": [
     [
      "Karte",
@@ -657,6 +657,7 @@
   }
  ],
  "schluss": {
+  "bereit": [["Urkunden", "für jedes Kind eine, bei euch in der Tasche"]],
   "titel": "Zum Schluss",
   "wo": {
    "a": "Auf dem Heimweg",
@@ -693,13 +694,13 @@
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer die Karte zerschnippelt hat.",
   "geschichte": "Käpt’n Kringel weiß nicht mehr, wo sein Schatz liegt, und seine Schatzkarte ist in sieben Fetzen zerschnippelt. Die Kinder folgen den Fußspuren auf ihren Karten, lösen an sieben Stationen Rätsel und sammeln die Fetzen ein. Am Ende finden sie die kleine Krabbe Kniffel. Sie wollte nur mitspielen und darf in die Mannschaft. Die Karte ist wieder ganz, und das X zeigt auf die Goldtaler.",
-  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
+  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden und ein Stift für die Namen. Mehr braucht ihr nicht."],
     "wermag": ["Dickes Papier für Fetzen und Taler", "Eine leere Plastikflasche: Dann steckt Fetzen 1 in einer echten Flaschenpost", "Eine Dose für die Taler"],
   "minuten": {
    "farbe": "25",
    "sw": "40"
   },
-  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
+  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten ohne Einladen",
   "vorher": [
    "Die Karte in sieben Fetzen an den gestrichelten Linien schneiden. Die kleine Zahl sagt, welcher Fetzen es ist.",
    "Die Bildkarten auseinanderschneiden, dann die Taler.",
@@ -721,7 +722,7 @@
     "a": "Die Fetzen liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt. Ein Stein hilft gegen Wind.",
     "c": "Die Fetzen liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
    },
-   "Das Schild mit der Krone lehnt an Station 3. Die Karte „Kanonenkugeln“ liegt an Station 5 auf Fetzen 5.",
+   "Das Schild mit der Krone lehnt an Station 3 außer Sicht, sonst verrät es die Lösung. Die Karte „Kanonenkugeln“ liegt an Station 5 auf Fetzen 5.",
    "An der letzten Station sitzt Kniffel auf Fetzen 7. Die Taler sind in der Nähe versteckt.",
    "Dauer: {dauer}."
   ],

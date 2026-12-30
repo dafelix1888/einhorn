@@ -766,6 +766,7 @@
   }
  ],
  "schluss": {
+  "bereit": [["Urkunden", "für jedes Kind eine, bei euch in der Tasche"]],
   "titel": "Zum Schluss",
   "wo": {
    "a": "Auf dem Heimweg",
@@ -802,13 +803,13 @@
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, was Dodo wirklich fehlt.",
   "geschichte": "Drache Dodo kann kein Feuer mehr spucken, es kommt nur noch „Pfff“. Rabe Rupert kennt ein Rezept für einen Feuer-Trank. Die Kinder werden Ritter, bestehen an sieben Stationen kleine Mutproben und sammeln sechs Zutaten im Kessel. Am Ende fehlt die siebte Zutat: ein Lachen. Dodo war so lange allein, dass er es vergessen hatte. Die Kinder bringen ihn zum Lachen, sein Feuer ist wieder da, und der Schatz liegt bereit.",
-  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
+  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden und ein Stift für die Namen. Mehr braucht ihr nicht."],
     "wermag": ["Dickes Papier für Zutaten und Taler", "Einen Kochtopf als Kessel und einen Kochlöffel zum Rühren", "Seifenblasen für den letzten Ort", "Eine Dose für die Taler"],
   "minuten": {
    "farbe": "25",
    "sw": "40"
   },
-  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
+  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten ohne Einladen",
   "vorher": [
    "Bildkarten, die sechs Zutaten und die Taler ausschneiden.",
    {

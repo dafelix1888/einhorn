@@ -45,6 +45,7 @@
 .vl .pp-wegkarte{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--karte)}
 .vl-leiste{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(18px,calc(50vw - 20rem + 18px)) max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--linie)}
 .vl-leiste .reihe{display:flex;align-items:center;gap:14px;margin:0}.vl-leiste .knopf{flex:1 1 auto}
+.vl-karte{margin:18px 0 0}.vl-karte .textknopf{padding-left:0;text-align:left}.vl-frage-knoepfe{display:flex;flex-direction:column;gap:12px;max-width:22rem;margin:24px auto 0}
 .vl-weitersagen{margin-top:30px}.vl-ende{text-align:center;padding-top:24px}.vl-ende img{width:150px;height:auto}
 </style></head><body>
 <header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
@@ -75,8 +76,13 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function melde(e, p){ if(window.Konto && Konto.mkMelden) try{ Konto.mkMelden(e, Object.assign({thema:thema}, p||{})); }catch(x){} }
   // Wo ihr steht, bleibt zwölf Stunden gemerkt: Handy gesperrt oder Seite neu geladen, und es geht an derselben Station weiter
+  // Kurz durchgetippt ist nicht gespielt (UNICORN-529): Von „Los“ bis zum Schluss dauert die Tour etwa 50 Minuten. Unter 20 Minuten fragt die Seite,
+  // ob ihr schon gespielt habt, sonst stünde eine nur angesehene Tour unter „Geschafft“.
+  var KURZ=20*6e4;
+  function los(){ try{ var g=JSON.parse(localStorage.getItem(KEY)||'null'); return g && +g.los || 0; }catch(e){ return 0; } }
+  var losZeit=los();
   function gemerkt(){ try{ var g=JSON.parse(localStorage.getItem(KEY)||'null'); return g && Date.now()-g.zeit<432e5 ? +g.n||0 : 0; }catch(e){ return 0; } }
-  function merken(){ try{ if(n>0 && n<=karten.length) localStorage.setItem(KEY, JSON.stringify({n:n, zeit:Date.now()})); else localStorage.removeItem(KEY); }catch(e){} }
+  function merken(){ try{ if(n>0 && n<=karten.length) localStorage.setItem(KEY, JSON.stringify({n:n, zeit:Date.now(), los:losZeit||undefined})); else localStorage.removeItem(KEY); }catch(e){} }
   // Schnellstart (UNICORN-496): ohne Party, auch wenn eine auf dem Gerät liegt. Ein Schritt zurück ist dann „Ausdrucken“, nie die Party.
   var schnell=q.get('schnell')==='1' || !party;
   var fertig=schnell ? './#/abenteuer/'+t : 'party.html?thema='+t, drucken='papier.html?thema='+t+(schnell ? '&schnell=1' : '')+'&ort='+(innen ? 'drinnen' : 'draussen'), ersatz=q.get('schnell')==='1' ? drucken : fertig;
@@ -93,13 +99,15 @@
     var a=((tour.zeiten||{}).auslegen||{})[innen ? 'drinnen' : 'draussen'], kn=(papier.karte||{}).name||'Schatzkarte', wege=!innen && PapierKern.mitWegen({papier:papier, tour:tour, plan:plan, ort:'a'});
     return '<section class="vl-start"><h1>Tour starten</h1><p class="leise">'+esc(tour.titel)+'. Ihr lest vor, die Kinder folgen den Karten. Dasselbe steht auf euren Stationskarten, das Handy darf also auch in der Tasche bleiben.</p><ol class="vl-vorher">'+
       '<li><b>'+(innen ? 'Blätter verstecken' : 'Blätter auslegen')+'</b><span>Was an welche Station gehört, sagt das Blatt für Erwachsene.'+(a ? ' Etwa '+a+' Minuten.' : '')+'</span></li>'+
-      '<li><b>'+(wege ? 'Wegkarte 1 bereithalten' : 'Station 1 bereithalten')+'</b><span>'+(wege ? 'An jeder Station bekommen die Kinder die nächste. '+(kn==='Stadtplan' ? 'Der ' : 'Die ')+esc(kn)+' mit allen Stationen bleibt bei euch.' : 'Die Karten für Station 1 behaltet ihr in der Hand.')+'</span></li>'+
+      '<li><b>'+(wege ? 'Wegkarte 1 bereithalten' : 'Station 1 bereithalten')+'</b><span>'+(wege ? 'An jeder Station bekommen die Kinder die nächste. '+(kn==='Stadtplan' ? 'Der ' : 'Die ')+esc(kn)+' mit allen Stationen bleibt bei euch.' : 'Was dort liegt und was ihr in der Hand behaltet, steht gleich oben auf der Karte.')+'</span></li>'+
       '<li><b>'+(innen ? 'Alle zusammenholen' : 'Alle an die Haustür')+'</b><span>Dann geht es los, etwa '+esc((tour.dauer||{}).minuten||50)+' Minuten.</span></li></ol>'+
       '<p style="margin:16px 0 0"><a class="textknopf" href="'+drucken+'">Noch nicht gedruckt? Alles ausdrucken</a></p></section>';
   }
+  // Die eigene Karte mit allen Stationen, nur mit einer Route für draußen. Zurück führt an dieselbe Station (sie ist gemerkt).
+  function eureKarte(){ return !innen && n<=(tour.stationen||[]).length && !!(plan && plan.stationen && plan.stationen.length>1); }
   function stationHtml(){
     var N=(tour.stationen||[]).length;
-    return '<ol class="vl-nav" aria-label="Stationen">'+karten.map(function(k, i){ return '<li><button type="button" data-n="'+(i+1)+'" class="'+(i+1<n ? 'war' : '')+'"'+(i+1===n ? ' aria-current="step"' : '')+' aria-label="'+(i<N ? 'Station '+(i+1) : 'Zum Schluss')+'"><span>'+(i<N ? i+1 : '★')+'</span></button></li>'; }).join('')+'</ol><article id="vl-station"></article>';
+    return '<ol class="vl-nav" aria-label="Stationen">'+karten.map(function(k, i){ return '<li><button type="button" data-n="'+(i+1)+'" class="'+(i+1<n ? 'war' : '')+'"'+(i+1===n ? ' aria-current="step"' : '')+' aria-label="'+(i<N ? 'Station '+(i+1) : 'Zum Schluss')+'"><span>'+(i<N ? i+1 : '★')+'</span></button></li>'; }).join('')+'</ol><article id="vl-station"></article>'+(eureKarte() ? '<p class="vl-karte"><a class="textknopf" id="vl-karte" href="papier.html?thema='+t+'&teil=karte&ort=draussen">Wo ist das? Eure '+esc((papier.karte||{}).name||'Schatzkarte')+' ansehen</a></p>' : '');
   }
   // Letzte Station vorgelesen: Die Tour schließt sich von selbst (Felix, 28.12., UNICORN-495). Eigene Party: wie am Ende auf dem Tablet
   // (tourEnde), aber erst ab dem Partytag, vorher blättern die Eltern nur durch. Ohne Party: der Schnellstart ist geschafft.
@@ -121,14 +129,24 @@
     var pa=Party.lesen(thema), pl=Party.plan(thema);
     return pa ? (!schnell && !pa.fremd && pa.tourEnde ? 'party' : '') : pl && pl.geschafft ? 'schnell' : '';
   }
+  // Würde „Geschafft“ jetzt etwas schließen? Vor dem Partytag, bei einer fremden Party und ohne Route nicht: Dann gibt es auch nichts zu fragen.
+  function offen(){
+    var pa=Party.lesen(thema), pl=Party.plan(thema);
+    return pa ? !schnell && !pa.fremd && Party.tageBis(pa)<=0 && !pa.tourEnde : !!pl && !pl.geschafft;
+  }
+  function frageHtml(f){
+    return '<section class="vl-ende" id="vl-frage">'+(f.bild ? '<img src="'+esc(f.bild)+'" alt="">' : '')+'<h1>Habt ihr schon gespielt?</h1><p class="leise">Das ging schnell. Wer nur alles ansehen wollte, findet die Tour weiter unter „Meine Abenteuer“.</p>'+
+      '<p class="vl-frage-knoepfe"><button type="button" class="knopf" id="vl-ja">Ja, wir haben gespielt</button><button type="button" class="knopf leer" id="vl-nein">Nein, nur angesehen</button></p></section>';
+  }
   function endeHtml(){
     var f=(tour.figuren||[])[0]||{}, zu=geschlossen();
+    if(offen()) return frageHtml(f);
     return '<section class="vl-ende">'+(f.bild ? '<img src="'+esc(f.bild)+'" alt="">' : '')+'<h1>Geschafft!</h1><p class="leise">Jedes Kind bekommt seine Urkunde. Sie liegt bei euren Blättern.</p>'+
       (zu==='schnell' ? '<p class="leise" id="vl-zu">Die Tour liegt jetzt unter „Geschafft“ in <a href="./#/meine">Meine Abenteuer</a>. Ausdrucken geht dort jederzeit wieder.</p>' : '')+
       '<p style="margin:22px 0 0">'+(zu==='party' ? '<a class="knopf" href="party.html?thema='+t+'#nach-der-party">Weiter: Danke an die Gäste</a>' : '<a class="textknopf" href="'+fertig+'">'+(schnell ? 'Zum Abenteuer' : 'Zur Party')+'</a>')+'</p>'+
       '<div class="vl-weitersagen"><p><b>Hat es Spaß gemacht?</b> Schickt es Eltern weiter, die bald feiern.</p><button type="button" class="knopf leer mittel" data-weitersagen="tour-ende" data-ws-thema="'+t+'">Weitersagen</button></div></section>';   // UNICORN-486
   }
-  // Jede Station ist ein Schritt im Verlauf (UNICORN-496, HPM-2 E4): Die Zurück-Taste, „← Zurück“ oben und „Zurück“ unten machen
+  // Jede Station ist ein Schritt im Verlauf (UNICORN-496, HPM-2 E4): Die Zurück-Taste und „← Zurück“ oben machen
   // dasselbe, genau einen Schritt. Vorher warf die Zurück-Taste mitten in der Tour auf die Druckseite zurück.
   function stand(){ var s=history.state; return s && typeof s.vl==='number' ? s : null; }
   function gehe(neu){
@@ -145,18 +163,24 @@
     $('vl-inhalt').innerHTML=n===0 ? startHtml() : n>karten.length ? endeHtml() : stationHtml();
     if(n>0 && n<=karten.length) $('vl-station').replaceChildren.apply($('vl-station'), karten[n-1].map(function(e){ return e.cloneNode(true); }));
     var N=(tour.stationen||[]).length;
-    $('vl-leiste').hidden=false; $('vl-vor').hidden=n===0; $('vl-vor').textContent=n>karten.length ? 'Noch einmal' : 'Zurück';
+    // Unten kein zweites „Zurück“: „← Zurück“ oben und die Zurück-Taste gehen eine Station zurück (UNICORN-534)
+    $('vl-leiste').hidden=n>karten.length && offen(); $('vl-vor').hidden=n<=karten.length; $('vl-vor').textContent='Noch einmal';
     $('vl-weiter').textContent=n===0 ? 'Los: Station 1' : n<N ? 'Weiter: Station '+(n+1) : n<karten.length ? 'Weiter: zum Schluss' : n===karten.length ? 'Geschafft' : 'Alle Abenteuer';
     window.scrollTo(0, 0);
   }
   $('vl-weiter').addEventListener('click', function(){
     if(n>karten.length){ location.href='./'; return; }
-    if(n===0) melde('papier_tour_gestartet', {ort:innen ? 'drinnen' : 'draussen'});
-    if(n===karten.length){ melde('papier_tour_beendet'); abschliessen(true); }
+    if(n===0){ losZeit=Date.now(); melde('papier_tour_gestartet', {ort:innen ? 'drinnen' : 'draussen'}); }
+    if(n===karten.length && !(offen() && (!losZeit || Date.now()-losZeit<KURZ))){ melde('papier_tour_beendet'); abschliessen(true); }
     gehe(n+1);
   });
-  $('vl-vor').addEventListener('click', function(){ if(n>karten.length){ abschliessen(false); gehe(0); } else gehe(n-1); });
-  document.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('[data-n]'); if(b) gehe(+b.getAttribute('data-n')); });
+  $('vl-vor').addEventListener('click', function(){ abschliessen(false); gehe(0); });
+  document.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('[data-n], #vl-ja, #vl-nein'); if(!b) return;
+    if(b.id==='vl-ja'){ melde('papier_tour_beendet'); abschliessen(true); zeigen(n); return; }
+    if(b.id==='vl-nein'){ location.href=schnell ? './#/meine' : fertig; return; }
+    gehe(+b.getAttribute('data-n'));
+  });
 
   function json(u){ return fetch(u).then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error(u+': '+r.status); return r.json(); }); }
   function bilder(){ return new Promise(function(fertig){ var s=document.createElement('script'); s.src='themen/'+thema+'/bilder.js'; s.onload=s.onerror=function(){ fertig(); }; document.head.appendChild(s); }); }

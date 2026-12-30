@@ -102,8 +102,9 @@ for(const t of mitKarte){
     if(name==='Tablet quer'){
       let d=null; try{ d=box(await p.pdf({preferCSSPageSize:true, printBackground:true})); }catch(e){} if(d) ok(d==='1191x842', 'Druck: eine Seite A3 quer ('+d+')');
       const [dl]=await Promise.all([p.waitForEvent('download', {timeout:60000}), p.click('#pp-pdf')]), roh=fs.readFileSync(await dl.path());
-      ok(dl.suggestedFilename()==='Seekarte-A3.pdf' && /MediaBox\[0 0 1190\.55 841\.89\]/.test(roh.toString('latin1')) && roh.length>300000, '„Als PDF sichern“: '+dl.suggestedFilename()+', '+Math.round(roh.length/1024)+' KB');
+      ok(dl.suggestedFilename()==='Seekarte-und-Wegkarten.pdf' && box(roh)==='1191x842,842x595,842x595,842x595' && roh.length>300000, '„Als PDF sichern“: '+dl.suggestedFilename()+', Karte A3 quer und Wegkarten ('+box(roh)+', '+Math.round(roh.length/1024)+' KB)');
       await p.click('[data-groesse="2a4"]'); ok(await p.locator('#vorschau .pp-blatt').count()===2, 'Wahl „Zwei Blätter A4“: zwei Blätter');
+      { const [dl]=await Promise.all([p.waitForEvent('download', {timeout:60000}), p.click('#pp-pdf')]), roh=fs.readFileSync(await dl.path()); ok(box(roh)==='595x842,595x842,842x595,842x595,842x595', 'PDF mit „Zwei Blätter A4“: zwei A4 hochkant, dann die Wegkarten ('+box(roh)+')'); }
       try{ d=box(await p.pdf({preferCSSPageSize:true, printBackground:true})); }catch(e){ d=null; } if(d) ok(d==='595x842,595x842', 'Druck: zwei Seiten A4 hochkant ('+d+')');
       await p.click('[data-namen="ohne"]'); ok(!(await p.evaluate(()=>/Musterweg/.test(document.querySelector('#vorschau').textContent))), 'Wahl „Straßennamen: Ohne“ wirkt');
       await p.reload(); await p.waitForSelector('#vorschau .sk-quelle', {state:'attached', timeout:15000}).catch(()=>{}); ok(await p.locator('#vorschau .pp-blatt').count()===2 && await p.locator('[data-namen="ohne"]').getAttribute('aria-pressed')==='true', 'Wahl bleibt nach dem Neuladen');

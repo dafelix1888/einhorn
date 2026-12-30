@@ -158,7 +158,7 @@ ok(pSt(pDr,0).includes(ps[0].say) && pSt(pDr,0).includes(ps[0].say2) && pSt(pDr,
   'Piraten: Kringels Sätze kommen aus tour.json (Station 1, 3, 4, 6, 7)');
 ok(pSt(pDr,0).includes(ps[1].digital.seek) && pSt(pDr,1).includes(ps[2].seek) && pSt(pDr,5).includes(ps[6].seek), 'Piraten: Jede Karte endet mit dem Satz für den Weg (Station 2 ohne Kreide-Linie)');
 ok(/Flur/.test(pSt(pDi,1)) && !/Flur/.test(pSt(pDr,1)) && /Küche/.test(pSt(pDi,3)), 'Piraten: drinnen die Räume aus tour.json (Flur, Küche)');
-ok(/Anker, Fisch und Krone/.test(pSt(pDr,2)) && /an einer Tür/.test(pSt(pDi,2)) && /an einem Baum/.test(pSt(pDr,2)), 'Piraten Station 3: Schild mit der Krone draußen am Baum, drinnen an einer Tür');
+ok(/Anker, Fisch und Krone/.test(pSt(pDr,2)) && /hinter einer Tür/.test(pSt(pDi,2)) && /hinter einem Baum/.test(pSt(pDr,2)) && /nicht zu sehen/.test(pSt(pDr,2)), 'Piraten Station 3: Schild mit der Krone draußen hinter einem Baum, drinnen hinter einer Tür, vom Rätsel aus nicht zu sehen');
 { const z=i=>pPapier.stationen[i].ablauf.find(b=>b.art==='bilder').zeilen;
   ok(ps[2].optionen.filter(o=>o.id!=='keiner').every(o=>{ const r=z(2).find(x=>x.karte===o.id); return r && !!r.richtig===!!o.ja; }) && pPapier.stationen[2].loesung==='Die Krone', 'Piraten Station 3: dieselbe Lösung wie im Spiel (Krone)');
   ok(ps[3].optionen.filter(o=>o.id!=='keiner').every(o=>{ const r=z(3).find(x=>x.karte===o.id); return r && !r.richtig; }) && ps[3].optionen.find(o=>o.ja).id==='keiner' && /Keiner von denen/.test(pSt(pDr,3)), 'Piraten Station 4: alle drei Verdächtigen falsch, Lösung „Keiner von denen“ wie im Spiel'); }
@@ -187,7 +187,7 @@ ok(pPapier.karten.every(k=>typeof pFenster.THEMA_BILDER.PIC[k.bild.pic]==='funct
   ok(draussen.find(b=>b.teil==='schatzkarte').html.includes(KREUZ), 'Einhorn: Schatzkarte weiter mit Kreuz am Ziel');
   // Die vier Kleinigkeiten
   const s1=pSt(pDr,0), s4=pSt(pDr,3), s3=pSt(pDr,2), s5=pSt(pDr,4), e=PK.klartext(pDr[0].html), ei=PK.klartext(pDi[0].html);
-  ok(/lehnt an Station 3/.test(e) && !/Klebeband|Wäscheklammer/.test(e+ei) && /lehnt an einem Baum oder Zaun/.test(s3), 'Piraten: Das Kronen-Schild lehnt, es braucht nichts zum Aufhängen (UNICORN-478)');
+  ok(/lehnt an Station 3/.test(e) && !/Klebeband|Wäscheklammer/.test(e+ei) && /lehnt ein paar Schritte weiter hinter einem Baum oder Zaun/.test(s3), 'Piraten: Das Kronen-Schild lehnt, es braucht nichts zum Aufhängen (UNICORN-478)');
   ok(pPapier.karten.find(k=>k.id==='kugel').name==='Kanonenkugeln' && !/„Kanone“/.test(e+s5) && /„Kanonenkugeln“/.test(s5), 'Piraten: Bildkarte heißt „Kanonenkugeln“ wie die Station');
   ok(s1.lastIndexOf('Weiter')>s1.indexOf('Ein Stück von meiner Schatzkarte'), 'Piraten Station 1: „Weiter“ steht am Ende der Karte');
   const spurSatz='Diese Spuren gehen nicht geradeaus. Die gehen seitwärts!';   // im Spiel „Schaut in mein Fernrohr!“, auf Papier „Schaut auf den Boden!“, dort liegt die Karte (UNICORN-455)
@@ -334,7 +334,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     ok(bild.kn.length>=9 && bild.kn.every(k=>k[0]>=44 && k[1]>=44), name+': '+bild.kn.length+' Knöpfe mindestens 44 × 44 px (C4)');
     ok(bild.kopf && bild.recht===2, name+': Kopfzeile, Impressum und Datenschutz (A5, A6)');
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===8 && /Urkunden\s*10 Seiten/.test(zeilen[7]) && /Blatt für Erwachsene\s*1 Seite/.test(zeilen[0]) && /Schatzkarte in A3/.test(zeilen[2]) && /Öffnen/.test(zeilen[2]) && /Stationskarten\s*8 Seiten/.test(zeilen[3]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]) && /Fridolins Bau/.test(zeilen[6]) && zeilen.every((z,i)=>i===2 || /Drucken/.test(z)), name+': „Zum Ausdrucken“ mit sieben Teilen, Seitenzahl und der Schatzkarte in A3');
+    ok(zeilen.length===8 && /Urkunden\s*10 Seiten/.test(zeilen[7]) && /Blatt für Erwachsene\s*1 Seite/.test(zeilen[0]) && /Schatzkarte in A3/.test(zeilen[2]) && /Öffnen/.test(zeilen[2]) && /Stationskarten\s*8 Seiten/.test(zeilen[3]) && /Bildkarten\s*3 Seiten, zum Zeigen: 12 Bilder/.test(zeilen[4]) && /Fridolins Bau/.test(zeilen[6]) && zeilen.every((z,i)=>i===2 || /Drucken/.test(z)), name+': „Zum Ausdrucken“ mit sieben Teilen, Seitenzahl und der Schatzkarte in A3');
     ok(/Alles drucken \(27 Seiten\)/.test(await p.locator('#pp-alles').innerText()) && await p.locator('#pp-planen').isVisible(), name+': „Alles drucken (27 Seiten)“, ohne Route der Weg zum Planer');
 
     // Drucken: ein Teil, dann alles
@@ -414,7 +414,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Piraten '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===8 && /Seekarte in A3/.test(zeilen[2]) && /Karte in 7 Fetzen/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]) && /Bildkarten\s*3 Seiten, 12 Karten/.test(zeilen[4]), 'Piraten '+name+': „Zum Ausdrucken“ mit sieben Teilen, darunter Fetzen und Goldtaler');
+    ok(zeilen.length===8 && /Seekarte in A3/.test(zeilen[2]) && /Karte in 7 Fetzen/.test(zeilen[5]) && /Goldtaler/.test(zeilen[6]) && /Bildkarten\s*3 Seiten, zum Zeigen: 12 Bilder/.test(zeilen[4]), 'Piraten '+name+': „Zum Ausdrucken“ mit sieben Teilen, darunter Fetzen und Goldtaler');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Piraten '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/gelb an/.test(document.querySelector('#vorschau').textContent));
@@ -465,7 +465,7 @@ ok(rPapier.zutaten.liste.every((z,i)=>z.nr===i+1 && PK.text(z.was, rTour, {}, 'a
     let m=await masse(p);
     ok(m.length===9 && m.every(x=>x.passt==='ja' && x.s>=0.86 && x.s<=1.14), 'Dino '+name+': Jede Karte passt auf ihr Blatt, Schrift beim Vorlesen 12 bis 16 pt'+(m.every(x=>x.passt==='ja')?'':' – zu voll: '+m.filter(x=>x.passt!=='ja').map(x=>x.name).join(', ')));
     const zeilen=await p.locator('#pp-liste .zd-zeile').allInnerTexts();
-    ok(zeilen.length===7 && /Farnblätter und Nest-Blatt\s*2 Seiten/.test(zeilen[5]) && /Bildkarten\s*3 Seiten, 9 Karten/.test(zeilen[4]) && /Urkunden\s*6 Seiten/.test(zeilen[6]), 'Dino '+name+': „Zum Ausdrucken“ mit allen Teilen, darunter Farnblätter, Nest-Blatt und Urkunden');
+    ok(zeilen.length===7 && /Farnblätter und Nest-Blatt\s*2 Seiten/.test(zeilen[5]) && /Bildkarten\s*3 Seiten, zum Zeigen: 9 Bilder/.test(zeilen[4]) && /Urkunden\s*6 Seiten/.test(zeilen[6]), 'Dino '+name+': „Zum Ausdrucken“ mit allen Teilen, darunter Farnblätter, Nest-Blatt und Urkunden');
     const bild=await p.evaluate(()=>({sw:document.documentElement.scrollWidth, iw:innerWidth}));
     ok(bild.sw<=bild.iw, 'Dino '+name+': nichts ragt seitlich heraus (C7)');
     await p.click('[data-druck="sw"]'); await p.waitForFunction(()=>/grün an/.test(document.querySelector('#vorschau').textContent));

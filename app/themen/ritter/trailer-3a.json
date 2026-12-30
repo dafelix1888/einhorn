@@ -3,11 +3,11 @@
  "thema": "ritter",
  "fassung": "a",
  "sekunden": 29.03,
- "kb": 4854,
+ "kb": 4463,
  "pruefung": {
   "sekunden": 29.03,
-  "laengsterStillstand": 0.17,
-  "blitzeJeSekunde": 1,
+  "laengsterStillstand": 0.13,
+  "blitzeJeSekunde": 0.5,
   "lufs": -14.6,
   "spitzeDb": -2.9
  },
@@ -18,67 +18,59 @@
   },
   {
    "name": "pfff",
-   "von": 1.206
+   "von": 1.436
   },
   {
    "name": "weg",
-   "von": 1.723
+   "von": 2.068
   },
   {
    "name": "wer",
-   "von": 2.872
+   "von": 3.619
   },
   {
    "name": "bande",
-   "von": 4.079
+   "von": 4.768
+  },
+  {
+   "name": "rezept",
+   "von": 6.434
+  },
+  {
+   "name": "laut",
+   "von": 8.732
+  },
+  {
+   "name": "graben",
+   "von": 10.8
+  },
+  {
+   "name": "leise",
+   "von": 12.408
+  },
+  {
+   "name": "merkt",
+   "von": 14.706
+  },
+  {
+   "name": "nebel",
+   "von": 15.912
   },
   {
    "name": "schatz",
-   "von": 5.515
+   "von": 17.463
   },
   {
    "name": "sieben",
-   "von": 7.353
+   "von": 19.416
   },
   {
    "name": "sammeln",
-   "von": 8.444
-  },
-  {
-   "name": "tablet",
-   "von": 12.178
-  },
-  {
-   "name": "adresse",
-   "von": 15.855
-  },
-  {
-   "name": "karte",
-   "von": 16.774
-  },
-  {
-   "name": "papier",
-   "von": 19.761
-  },
-  {
-   "name": "druck",
-   "von": 21.255
-  },
-  {
-   "name": "versteck",
-   "von": 21.657
-  },
-  {
-   "name": "los",
-   "von": 22.461
-  },
-  {
-   "name": "material",
-   "von": 23.035
+   "von": 20.45
   },
   {
    "name": "start",
-   "von": 24.586
+   "von": 24.127
   }
  ],
  "tafeln": [
@@ -107,8 +99,60 @@
   },
   {
    "nr": 2,
+   "art": "eins",
+   "name": "Aufgabe 1",
+   "sagt": "Im Rezept steht: ein Löwen-Gebrüll! Also brüllt, so laut ihr könnt!",
+   "stationen": [
+    1
+   ],
+   "schilder": [
+    "Station 1 · Der Ritterschlag"
+   ],
+   "texte": [
+    "Im Rezept steht:",
+    "Löwen-Gebrüll!",
+    "ROAAAR!"
+   ]
+  },
+  {
+   "nr": 3,
+   "art": "zwei",
+   "name": "Aufgabe 2",
+   "sagt": "Springt über den Burggraben! Und psst, die Burg-Katze schläft!",
+   "stationen": [
+    2,
+    6
+   ],
+   "schilder": [
+    "Station 2 · Über den Burggraben",
+    "Station 6 · Die schlafende Burg-Katze"
+   ],
+   "texte": [
+    "Hopp!",
+    "Psst!"
+   ]
+  },
+  {
+   "nr": 4,
+   "art": "drei",
+   "name": "Rätsel",
+   "sagt": "Merkt euch das Rezept! Schnell, das Buch klappt zu!",
+   "stationen": [
+    3
+   ],
+   "schilder": [
+    "Station 3 · Ruperts Rezept"
+   ],
+   "texte": [
+    "Merkt euch",
+    "das Rezept!",
+    "Klapp!"
+   ]
+  },
+  {
+   "nr": 5,
    "art": "ziel",
-   "name": "Ziel",
+   "name": "Schatz",
    "sagt": "Der Schatz? Meine Goldtaler! Sieben Stationen, sechs Zutaten, und wusch: Mein Feuer zeigt euch das Versteck!",
    "frage": "Der Schatz?",
    "kopf": "Das ist der Schatz",
@@ -118,60 +162,11 @@
    "einheit": "Stationen"
   },
   {
-   "nr": 3,
-   "art": "geraet",
-   "name": "So läuft es",
-   "sagt": "Mit Tablet? Dann spreche ich! Ich erzähle, ich führe, und ihr feiert mit!",
-   "marke": "Mit Tablet",
-   "kopf": "Das Tablet wird zum Zauberbuch",
-   "worte": [
-    "erzählt",
-    "führt",
-    "ihr feiert mit!"
-   ],
-   "chips": [
-    "4 bis 8 Jahre",
-    "etwa 55 Minuten"
-   ]
-  },
-  {
-   "nr": 4,
-   "art": "ort",
-   "name": "Wo?",
-   "sagt": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!",
-   "text": "Adresse eintippen …",
-   "ausruf": "Zack!",
-   "kopf": "Eure Straße wird zur Schatzkarte",
-   "chips": [
-    "etwa 3 Min. planen"
-   ]
-  },
-  {
-   "nr": 5,
-   "art": "papier",
-   "name": "Ohne Tablet",
-   "sagt": "Ohne Tablet? Dann lest ihr vor! Ausdrucken, verstecken, losgehen! Material? Null Euro!",
-   "marke": "Ohne Tablet",
-   "kopf": "Von Station zu Station",
-   "text": "Ihr lest vor!",
-   "worte": [
-    "Ausdrucken",
-    "Verstecken",
-    "Losgehen!"
-   ],
-   "frage": "Material?",
-   "chips": [
-    "Material 0 €",
-    "30 Min. vorbereiten",
-    "30 Min. ablaufen und verstecken"
-   ]
-  },
-  {
    "nr": 6,
    "art": "start",
    "name": "Start",
-   "sagt": "Vorerst kostenlos und ohne Konto, auf schatzweg.de. Auf zur Burg!",
-   "preis": "Vorerst kostenlos · ohne Konto ausprobieren",
+   "sagt": "Mit Tablet oder auf Papier, vorerst kostenlos auf schatzweg.de. Auf zur Burg!",
+   "preis": "Vorerst kostenlos · mit Tablet oder auf Papier",
    "knopf": "Route für eure Straße planen",
    "adresse": "schatzweg.de"
   }

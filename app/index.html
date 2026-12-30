@@ -158,6 +158,7 @@ a{color:inherit}
 <script src="wichtel-kern.js"></script>
 <script src="ohne-netz.js"></script>
 <script src="film-zurueck.js"></script>
+<script src="film-ende.js"></script>
 <script>
 (function(){
   'use strict';
@@ -205,7 +206,7 @@ a{color:inherit}
     var s=standVon(t);
     if(s) return s.stufe==='geschafft' ? '' : s.text;   // zählt wie der Fahrplan darunter (UNICORN-290)
     if(!hatTour(t)) return '';
-    return !party(t.id) && planOffen(t.id) ? 'Route geplant · als Nächstes: '+Party.nachRoute(t.id).titel : '';
+    return !party(t.id) && planOffen(t.id) ? (plan(t.id).variante==='c' ? 'Drinnen' : 'Route geplant')+' · als Nächstes: '+Party.nachRoute(t.id).titel : '';
   }
   // Stand „Ohne Internet“ klein unter dem Stand (UNICORN-181): nur wenn die letzte Prüfung auf diesem Gerät fertig war.
   function onStand(t){ var O=window.OhneNetz; return O && O.bereit && O.bereit(t.id) ? '<span class="on-stand">'+esc(O.KACHEL)+'</span>' : ''; }
@@ -216,17 +217,17 @@ a{color:inherit}
   function partyWeg(id){ return plan(id) ? 'party.html?thema='+id : 'planer.html?thema='+id; }
   // Schnellstart (UNICORN-478): Route planen, ausdrucken, Tour starten. Ohne Tablet und ohne Party, für jede Schatzsuche mit Blättern zum Ausdrucken.
   function schnellDa(t){ return !!(t && t.papier && t.druckkarte && verfuegbar(t) && !party(t.id)); }
-  function schnellZiel(id){ var pl=plan(id); return pl && pl.stationen && pl.stationen.length>1 ? 'papier.html?thema='+id+'&schnell=1&ort=draussen' : 'planer.html?thema='+id+'&ziel=karten'; }
+  function schnellZiel(id){ var pl=plan(id), innen=!!pl && pl.variante==='c'; return pl && (innen || pl.stationen && pl.stationen.length>1) ? 'papier.html?thema='+id+'&schnell=1&ort='+(innen ? 'drinnen' : 'draussen') : 'planer.html?thema='+id+'&ziel=karten'; }
   function schnellHtml(t){
     if(!schnellDa(t)) return '';
     var hat=/^papier/.test(schnellZiel(t.id));
     return '<section class="schnell-box" data-schnell="'+t.id+'"><div class="sb-bild"><img src="../'+t.id+'/muster-wegkarten.webp" alt="Muster: Wegkarten von Station zu Station" loading="lazy" onerror="this.parentNode.remove()"></div><div class="sb-text"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><h2>Ausdrucken und losgehen</h2>'+
       '<ol><li'+(hat ? ' class="fertig"' : '')+'><b>Route planen</b> Adresse eintippen, fertig.</li><li><b>Ausdrucken</b> '+esc(t.druckkarte)+', Wegkarten und alles zum Vorlesen.</li><li><b>Tour starten</b> Ihr lest vor, die Kinder folgen den Karten.</li></ol>'+
-      '<p class="sb-ohne">Ihr braucht nur einen Drucker und eine Schere. Ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (planOffen(t.id) ? 'Weiter: ausdrucken' : 'Noch einmal ausdrucken') : 'Schnellstart')+'</a></div></section>';
+      '<p class="sb-ohne">Ihr braucht nur einen Drucker, eine Schere und einen Stift. Ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (!planOffen(t.id) ? 'Noch einmal ausdrucken' : plan(t.id).weg==='schnell' ? 'Weiter: Ausdrucken' : 'Lieber ohne Tablet: alles ausdrucken') : 'Route planen')+'</a></div></section>';
   }
   // Zwei Wege, gleich gebaut wie im Kopf der Startseite (UNICORN-506): wer erzählt, der Knopf, für wen der Weg passt
   function tuerenHtml(t){
-    return '<div class="wege-zwei"><div class="tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="pille voll" href="'+ziel(t.id)+'">'+(planOffen(t.id) ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route planen')+'</a><p class="bei">Danach ausdrucken und losgehen. Gut, wenn ihr einfach loslegen wollt.</p></div>'+
+    return '<div class="wege-zwei"><div class="tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="pille voll" href="'+ziel(t.id)+'">'+(planOffen(t.id) ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route planen')+'</a><p class="bei">'+(planOffen(t.id) ? (plan(t.id).gedruckt ? 'Ihr lest vor, die Kinder ziehen von Station zu Station.' : 'Danach geht es los: Ihr lest vor, die Kinder ziehen von Station zu Station.') : 'Danach ausdrucken und losgehen. Gut, wenn ihr einfach loslegen wollt.')+'</p></div>'+
       '<div class="tuer"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="pille" data-ganze-party href="'+partyWeg(t.id)+'">Ganze Party planen</a><p class="bei">Gut, wenn ihr Gäste einladet: mit Einladungen, Checkliste und GPS.</p></div></div>';
   }
   function genitiv(n){ return Party.genitiv(n); }
@@ -282,10 +283,17 @@ a{color:inherit}
   // ---------- Detailseite ----------
   function boxHtml(t, tour){ return '<div class="paket"><div><b>Alles in einer Box</b><span>'+esc(t.box)+' für '+tour.kinder.standard+' Kinder.</span></div><button class="pille" disabled>Bald im Shop</button></div>'; }
   // „Material“ mit den drei Wegen (UNICORN-315): ohne Party alle drei mit Preis, mit Party nur der gewählte. Keine Artikel, kein Warenkorb: Die Liste steht in der Party.
+  // Vor der Party nur die grobe Spanne wie auf der Landingpage: 8 Kinder, draußen und drinnen der teurere, oben auf volle 10 € (HPM-2 F6, UNICORN-529).
+  function grobeWege(id, tour){
+    var m={}, l=null;
+    ['draussen','drinnen'].forEach(function(o){ var w=Party.materialWege({thema:id, kinder:8, ort:o, einkauf:{}, erledigt:{}}, tour); l=l||w; w.forEach(function(x){ m[x.id]=Math.max(m[x.id]||0, x.summe||0); }); });
+    var bis=function(x){ return Math.ceil(x/10)*10; };
+    return (l||[]).map(function(w){ var x=m[w.id]; return Object.assign({}, w, {preis:!x ? '0 €' : w.id==='gemischt' ? '0 bis rund '+bis(x)+' €' : 'bis rund '+bis(x)+' €'}); });
+  }
   function materialAbschnitt(id, wege, weg, kinder){
     var h='<section class="abschnitt-d" id="material"><h2>Material</h2>', satz='<p class="hinweis-klein">Preise für '+kinder+' Kinder, ohne Versand. Können sich ändern.';
     function ding(w, text, mehr){ return '<div class="ding" data-weg="'+w.id+'"><div><b>'+esc(w.name)+'</b><span>'+esc(text)+'</span></div><em class="weg-preis">'+esc(w.preis)+'</em>'+(mehr||'')+'</div>'; }
-    if(!weg) return h+'<div class="ausruestung">'+wege.map(function(w){ return ding(w, w.kurz); }).join('')+'</div>'+satz+' Den Weg wählt ihr beim Planen.</p>';
+    if(!weg) return h+'<div class="ausruestung">'+grobeWege(id, TOUR[id]).map(function(w){ return ding(w, w.kurz); }).join('')+'</div><p class="hinweis-klein">Grob gerundet für 8 Kinder, ohne Versand. Vieles ist optional und lässt sich leicht selbst machen. Den Weg wählt ihr beim Planen, dort stehen auch die genauen Beträge für eure Kinderzahl.</p>';
     if(!weg.artikel) return h+'<div class="ausruestung">'+ding(weg, weg.id==='papier' ? 'Ihr braucht nur die gedruckten Blätter.' : 'Ihr braucht nur das Tablet.')+'</div>';
     return h+'<div class="ausruestung">'+ding(weg, weg.kurz)+'</div>'+satz+'</p><a class="pille" style="margin-top:10px;display:inline-flex;align-items:center;min-height:44px" href="party.html?thema='+id+'#s-bestellen">Material besorgen</a>';
   }
@@ -402,24 +410,31 @@ a{color:inherit}
     if(a.getAttribute('data-id')!==t.id){ a.src=t.hoerprobe; a.setAttribute('data-id', t.id); }
     a.play()['catch'](function(){}); }
   function probeName(t){ return t.trailer ? 'Trailer ansehen' : 'Hörprobe abspielen'; }
-  // Trailer (UNICORN-357, HPM-2 A10): hochkant über allem. Ein Tipp (oder das Ende) schließt ihn, danach steht der Hauptknopf des
-  // Abenteuers im Blick und hat den Fokus. Fehlt die Datei, spielt die Hörprobe, ohne Fehlermeldung.
+  // Trailer (UNICORN-357, HPM-2 A10): hochkant über allem. Ein Tipp schließt ihn, danach steht der Hauptknopf des Abenteuers im Blick
+  // und hat den Fokus. Am Ende stehen die zwei Wege als Knöpfe auf dem letzten Bild (film-ende.js, UNICORN-525). Fehlt die Datei, spielt die Hörprobe, ohne Fehlermeldung.
   // Messen wie beim Wichtel-Trailer (UNICORN-231): gestartet, 25/50/75 %, zu Ende; mit thema und ort 'app'.
   var Trailer=(function(){
-    var f=null, v=null, t=null, von=null, gemeldet={};
+    var f=null, v=null, t=null, von=null, ende=null, gemeldet={};
     function track(n, p){ p.thema=t.id; p.ort='app'; if(window.marketer && window.marketer.track){ try{ window.marketer.track(n, p); }catch(e){} } }
+    // Dieselben Ziele wie auf der Seite des Abenteuers. Wer schon eine Party oder die Route dafür hat, sieht nur, wo es weitergeht. Wichtel hat ein eigenes Ziel.
+    function wege(t){
+      if(!verfuegbar(t) || t.ziel) return []; var p=plan(t.id), pa=party(t.id), offen=planOffen(t.id);
+      if(pa || !schnellDa(t) || (p && p.weg!=='schnell')) return [{text:pa ? 'Zur Party' : offen ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route für eure Straße planen', href:ziel(t.id), weg:'', ziel:pa || offen ? 'weiter' : 'planer'}];
+      return [{text:offen ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route für eure Straße planen', href:ziel(t.id), weg:'ohne', ziel:'schnellstart'}, {text:'Ganze Party planen', href:partyWeg(t.id), weg:'mit', ziel:'party'}];
+    }
     function bauen(){
       f=document.createElement('div'); f.id='trailer-fenster'; f.hidden=true; f.setAttribute('role','dialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-label','Trailer');
       f.innerHTML='<video playsinline preload="none"></video><span class="zu-hinweis">Tippen zum Schließen</span>'; document.body.appendChild(f); v=f.querySelector('video');
       f.addEventListener('click', zu);
-      document.addEventListener('keydown', function(e){ if(!f.hidden && (e.key==='Escape' || e.key==='Enter' || e.key===' ')){ e.preventDefault(); zu(); } });
+      ende=window.FilmEnde && FilmEnde.fuer(f, v, function(){ return wege(t); }, function(w){ if(window.marketer && window.marketer.track) window.marketer.track('cta_clicked', {thema:t.id, ziel:w.ziel, label:w.text, ort:'trailer'}); });
+      document.addEventListener('keydown', function(e){ if(!f.hidden && (e.key==='Escape' || !f.classList.contains('am-ende') && (e.key==='Enter' || e.key===' '))){ e.preventDefault(); zu(); } });
       v.addEventListener('play', function(){ if(v.currentTime<0.5){ gemeldet={}; track('trailer_started', {}); } });
       v.addEventListener('timeupdate', function(){ var d=v.duration; if(!d || !isFinite(d)) return; [25,50,75].forEach(function(s){ if(v.currentTime/d*100>=s && !gemeldet[s]){ gemeldet[s]=true; track('trailer_progress', {prozent:s}); } }); });
-      v.addEventListener('ended', function(){ track('trailer_completed', {}); zu(); });
+      v.addEventListener('ended', function(){ if(!gemeldet.ende){ gemeldet.ende=true; track('trailer_completed', {}); } if(!(ende && ende.zeigen())) zu(); });
       v.addEventListener('error', function(){ var x=t; zu(true); if(x) hoeren(x); });
     }
     function zeigen(thema, knopf){
-      if(!f) bauen(); t=thema; von=knopf;
+      if(!f) bauen(); if(ende) ende.weg(); t=thema; von=knopf;
       v.setAttribute('aria-label', 'Trailer: '+thema.held+' stellt sich vor'); if(thema.trailerBild) v.poster=thema.trailerBild;
       if(v.getAttribute('data-id')!==thema.id){ v.src=thema.trailer; v.setAttribute('data-id', thema.id); }
       else v.currentTime=0;
@@ -428,7 +443,7 @@ a{color:inherit}
       var p=v.play(); if(p && p['catch']) p['catch'](function(){});
       try{ f.focus(); }catch(e){}
     }
-    function weg(){ if(!f || f.hidden) return false; v.pause(); f.hidden=true; document.documentElement.style.overflow=''; return true; }   // nur zu, alles bleibt, wo es ist (Zurück-Taste, UNICORN-512)
+    function weg(){ if(!f || f.hidden) return false; v.pause(); if(ende) ende.weg(); f.hidden=true; document.documentElement.style.overflow=''; return true; }   // nur zu, alles bleibt, wo es ist (Zurück-Taste, UNICORN-512)
     function zu(still){
       if(!weg()) return;
       var danach=function(){

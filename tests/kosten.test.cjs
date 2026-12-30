@@ -27,7 +27,7 @@ const zahl=t=>{ const m=String(t).match(/(\d+),(\d\d)\s*€/); return m ? +(m[1]
   let t=await zumEnde(entwurf(inTagen(20), true));
   ok(/Ablaufen \d+ Min\./.test(await p.innerText('#z-aufwand summary')) && /drei Wege/.test(t) && /Mit Dingen von zu Hause\s*0 €/.test(t), 'Zeile „Aufwand“ mit Dauer, aufgeklappt mit 0 € von zu Hause');
   ok(/Davon ca\. [\d,]+ € Mitgebsel, die die Kinder behalten/.test(t), 'Assistent: Mitgebsel als Info (Entscheidung B)');
-  ok(/Einmal vorher, ca\. (3\d|4\d) Min\. zu Fuß/.test(t) && /Tour dauert ca\. 75 Min\. plus 10 Min\. Heimweg/.test(t) && /aufbauen ca\. (3\d|4\d) Min\./.test(t), 'Assistent: Ablaufen, Aufbauen, Dauer und Heimweg aus dem Plan (UNICORN-491)');
+  ok(/Einmal vorher, ca\. (3\d|4\d) Min\. zu Fuß/.test(t) && /Tour dauert ca\. 75 Min\. plus 10 Min\. Heimweg/.test(t) && /startet 20 Min\. vor euch und baut unterwegs auf, ca\. (3\d|4\d) Min\./.test(t), 'Assistent: Ablaufen, Aufbauen, Dauer und Heimweg aus dem Plan (UNICORN-491)');
   ok(await p.locator('#knapp').isHidden(), 'In 20 Tagen: kein Hinweis zum Bestellen');
 
   t=await zumEnde(entwurf(inTagen(2), false));

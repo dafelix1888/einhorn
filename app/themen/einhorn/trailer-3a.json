@@ -3,13 +3,13 @@
  "thema": "einhorn",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 4912,
+ "kb": 4300,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.43,
-  "blitzeJeSekunde": 1,
+  "laengsterStillstand": 0.5,
+  "blitzeJeSekunde": 0.5,
   "lufs": -14.6,
-  "spitzeDb": -2.2
+  "spitzeDb": -2.5
  },
  "szenen": [
   {
@@ -18,7 +18,7 @@
   },
   {
    "name": "weg",
-   "von": 0.689
+   "von": 0.632
   },
   {
    "name": "wer",
@@ -26,55 +26,47 @@
   },
   {
    "name": "bande",
-   "von": 3.389
+   "von": 3.504
   },
   {
-   "name": "schatz",
+   "name": "alles",
    "von": 5.055
   },
   {
+   "name": "falsch",
+   "von": 6.779
+  },
+  {
+   "name": "hand",
+   "von": 9.651
+  },
+  {
+   "name": "leise",
+   "von": 12.408
+  },
+  {
+   "name": "frage",
+   "von": 14.706
+  },
+  {
+   "name": "spur",
+   "von": 15.855
+  },
+  {
+   "name": "schatz",
+   "von": 18.842
+  },
+  {
    "name": "sieben",
-   "von": 7.238
+   "von": 21.025
   },
   {
    "name": "sammeln",
-   "von": 8.444
-  },
-  {
-   "name": "tablet",
-   "von": 10.8
-  },
-  {
-   "name": "adresse",
-   "von": 15.165
-  },
-  {
-   "name": "karte",
-   "von": 16.085
-  },
-  {
-   "name": "papier",
-   "von": 19.531
-  },
-  {
-   "name": "druck",
-   "von": 21.312
-  },
-  {
-   "name": "versteck",
-   "von": 21.714
-  },
-  {
-   "name": "los",
-   "von": 22.518
-  },
-  {
-   "name": "material",
-   "von": 23.208
+   "von": 22.231
   },
   {
    "name": "start",
-   "von": 24.816
+   "von": 24.586
   }
  ],
  "tafeln": [
@@ -102,8 +94,64 @@
   },
   {
    "nr": 2,
+   "art": "eins",
+   "name": "Aufgabe 1",
+   "sagt": "Alles ist durcheinander! Eine blaue Erdbeere? Ruft laut: Rot!",
+   "stationen": [
+    2
+   ],
+   "schilder": [
+    "Station 2 · Die blaue Erdbeere"
+   ],
+   "texte": [
+    "Alles ist",
+    "durcheinander!",
+    "Was stimmt hier nicht?",
+    "ROT!"
+   ]
+  },
+  {
+   "nr": 3,
+   "art": "zwei",
+   "name": "Aufgabe 2",
+   "sagt": "Hand in Hand über die Regenbogenbrücke: klipp, klopp! Und leise, die Wolke schläft!",
+   "stationen": [
+    3,
+    6
+   ],
+   "schilder": [
+    "Station 3 · Die Regenbogenbrücke",
+    "Station 6 · Der lila Frosch"
+   ],
+   "texte": [
+    "Hand in Hand!",
+    "Klipp,",
+    "klopp!",
+    "Psst!"
+   ]
+  },
+  {
+   "nr": 4,
+   "art": "drei",
+   "name": "Rätsel",
+   "sagt": "Wer war der Dieb? Merkt euch seine Spur! Schnell, da kommt der Nebel!",
+   "stationen": [
+    5
+   ],
+   "schilder": [
+    "Station 5 · Wer war das?"
+   ],
+   "texte": [
+    "Wer war",
+    "der Dieb?",
+    "Merkt euch die Spur!",
+    "Nebel!"
+   ]
+  },
+  {
+   "nr": 5,
    "art": "ziel",
-   "name": "Ziel",
+   "name": "Schatz",
    "sagt": "Der Schatz? Mein Regenbogen! Sieben Stationen, Bogen für Bogen, bis er wieder strahlt!",
    "frage": "Der Schatz?",
    "kopf": "Das ist der Schatz",
@@ -113,60 +161,11 @@
    "einheit": "Stationen"
   },
   {
-   "nr": 3,
-   "art": "geraet",
-   "name": "So läuft es",
-   "sagt": "Mit Tablet? Dann spreche ich! Ich erzähle, ich führe, und ihr feiert mit!",
-   "marke": "Mit Tablet",
-   "kopf": "Das Tablet wird zum Zauberspiegel",
-   "worte": [
-    "erzählt",
-    "führt",
-    "ihr feiert mit!"
-   ],
-   "chips": [
-    "3 bis 6 Jahre",
-    "etwa 50 Minuten"
-   ]
-  },
-  {
-   "nr": 4,
-   "art": "ort",
-   "name": "Wo?",
-   "sagt": "Adresse eintippen, zack! In drei Minuten wird eure Straße zur Schatzkarte!",
-   "text": "Adresse eintippen …",
-   "ausruf": "Zack!",
-   "kopf": "Eure Straße wird zur Schatzkarte",
-   "chips": [
-    "etwa 3 Min. planen"
-   ]
-  },
-  {
-   "nr": 5,
-   "art": "papier",
-   "name": "Ohne Tablet",
-   "sagt": "Ohne Tablet? Dann lest ihr vor! Ausdrucken, verstecken, losgehen! Material? Null Euro!",
-   "marke": "Ohne Tablet",
-   "kopf": "Von Station zu Station",
-   "text": "Ihr lest vor!",
-   "worte": [
-    "Ausdrucken",
-    "Verstecken",
-    "Losgehen!"
-   ],
-   "frage": "Material?",
-   "chips": [
-    "Material 0 €",
-    "25 Min. vorbereiten",
-    "30 Min. ablaufen und verstecken"
-   ]
-  },
-  {
    "nr": 6,
    "art": "start",
    "name": "Start",
-   "sagt": "Kostenlos und ohne Konto, auf schatzweg.de. Hufe hoch, los geht’s!",
-   "preis": "Kostenlos · ohne Konto ausprobieren",
+   "sagt": "Mit Tablet oder auf Papier, kostenlos auf schatzweg.de. Hufe hoch, los geht’s!",
+   "preis": "Kostenlos · mit Tablet oder auf Papier",
    "knopf": "Route für eure Straße planen",
    "adresse": "schatzweg.de"
   }

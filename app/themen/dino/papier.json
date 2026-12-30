@@ -390,7 +390,7 @@
     [
      "Farnblatt",
      {
-      "a": "4, an der nächsten Ecke",
+      "a": "4, an der nächsten Ecke Richtung Station 5",
       "c": "4, in der Ecke des nächsten Zimmers"
      }
     ]
@@ -454,7 +454,7 @@
       4
      ],
      "text": {
-      "a": "An der nächsten Ecke liegt Farnblatt 4.",
+      "a": "An der nächsten Ecke Richtung Station 5 liegt Farnblatt 4. Ihr seid dann schon ein Stück auf dem Weg.",
       "c": "In der Ecke des nächsten Zimmers liegt Farnblatt 4."
      },
      "zeilen": [
@@ -610,6 +610,10 @@
     [
      "Karte",
      "Pieps, bei euch in der Tasche"
+    ],
+    [
+     "Urkunden",
+     "für jedes Kind eine, auch in der Tasche"
     ]
    ],
    "ablauf": [
@@ -720,13 +724,13 @@
   "titel": "Blatt für Erwachsene",
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer das Ei geholt hat.",
   "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf ihren Karten, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
-  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden. Mehr braucht ihr nicht."],
+  "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden und ein Stift für die Namen. Mehr braucht ihr nicht."],
     "wermag": ["Dickes Papier für Farnblätter und Nest-Blatt", "Kissen als Steine in der Lava", "Einen Filzstift für einen Dino-Fuß auf jeder Hand", "Kekse zu den Urkunden"],
   "minuten": {
    "farbe": "15",
    "sw": "30"
   },
-  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten",
+  "vorherTitel": "Vorbereiten, etwa {minuten} Minuten ohne Einladen",
   "vorher": [
    "Die sieben Farnblätter an den gestrichelten Linien ausschneiden. Die kleine Zahl sagt, welches es ist.",
    "Die Bildkarten auseinanderschneiden. Die Karte „Pieps“ knapp am Bild, sie kommt später auf das Ei.",
@@ -751,7 +755,7 @@
     "a": "An Station 6 liegen unter der Hecke die Karte „Mama Langhals“ und das Nest-Blatt, mit dem Bild nach unten.",
     "c": "An Station 6 liegen unter dem Tisch die Karte „Mama Langhals“ und das Nest-Blatt, mit dem Bild nach unten."
    },
-   "Die Karte „Pieps“ habt ihr bis zum Schluss bei euch.",
+   "Die Karte „Pieps“ und die Urkunden habt ihr bis zum Schluss bei euch.",
    "Dauer: {dauer}."
   ],
   "blick": "Die Stationen",

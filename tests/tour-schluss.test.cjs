@@ -17,15 +17,16 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
     const p=await c.newPage(); p.on('pageerror', e=>err.push(p.url().split('/').pop()+': '+e.message)); return p; };
   const lies=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'), k);
   const durch=async(p, url)=>{ await p.goto(B+url); await p.waitForSelector('.vl-start');
-    for(let i=0;i<20 && !(await p.locator('.vl-ende').count());i++){ await p.click('#vl-weiter'); await p.waitForTimeout(30); } };
+    for(let i=0;i<20 && !(await p.locator('.vl-ende').count());i++){ await p.click('#vl-weiter'); await p.waitForTimeout(30); }
+    if(await p.locator('#vl-frage').count()) await p.click('#vl-ja'); };   // im Test in Sekunden durchgetippt: „Ja, wir haben gespielt“ (UNICORN-529)
   const start=async p=>{ await p.goto(B+'index.html#/'); await p.waitForSelector('#haupt .handy', {state:'attached'}); await p.waitForTimeout(500); };
 
   // 1. Schnellstart
   let p=await auf({'sj.plan.piraten':plan('piraten', {weg:'schnell', gedruckt:1})});
   await start(p);
-  ok(/Schnellstart, Route 1,2 km/.test(await p.locator('.handy .klein-karte[data-welt="piraten"]').innerText()) && /papier\.html\?thema=piraten&schnell=1/.test(await p.locator('.handy .klein-karte[data-welt="piraten"] .kk-druck').getAttribute('href')), 'Läuft und ist gedruckt: heißt „Schnellstart“, „Ausdrucken“ neben „Tour starten“');
+  ok(/Schnellstart, 1,2 km bis zum Ziel/.test(await p.locator('.handy .klein-karte[data-welt="piraten"]').innerText()) && /papier\.html\?thema=piraten&schnell=1/.test(await p.locator('.handy .klein-karte[data-welt="piraten"] .kk-druck').getAttribute('href')), 'Läuft und ist gedruckt: heißt „Schnellstart“, „Ausdrucken“ neben „Tour starten“');
   await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma .m-laeuft');
-  ok(await p.locator('.ma .m-laeuft .wm[data-welt="piraten"]').count()===1 && !/party\.html/.test(await p.locator('.ma .wm-kopf').getAttribute('href')) && !/Entwürfe/.test(await p.locator('.ma').innerText()), '„Meine Abenteuer“: Schnellstart unter „Läuft“, nicht unter „Entwürfe“, führt nie zu „Party anlegen“');
+  ok(await p.locator('.ma .m-laeuft .wm[data-welt="piraten"]').count()===1 && !/party\.html/.test(await p.locator('.ma .wm-kopf').getAttribute('href')) && /Angefangen/.test(await p.locator('.ma').innerText()), '„Meine Abenteuer“: Schnellstart unter „Angefangen“, führt nie zu „Party anlegen“');
   await durch(p, 'vorlesen.html?thema=piraten&ort=draussen');
   ok(!!(await lies(p,'sj.plan.piraten')).geschafft && /unter „Geschafft“/.test(await p.locator('#vl-zu').innerText()), 'Nach der letzten Station: von selbst geschafft, der Satz sagt, wo die Tour liegt');
   await start(p);
@@ -41,7 +42,7 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   // 3. „Meine Abenteuer“ mit Schnellstart
   await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma .wm[data-welt="piraten"]');
   const k=p.locator('.ma .wm[data-welt="piraten"]');
-  ok(/Schnellstart, Route 1,2 km/.test(await k.innerText()) && await k.locator('[data-ma-druck]').isVisible() && await k.locator('[data-ma-druck]').getAttribute('href')==='papier.html?thema=piraten&schnell=1&ort=draussen', 'Meine Abenteuer: Schnellstart mit eigener Karte, Druckdateien mit einem Tipp');
+  ok(/Schnellstart, 1,2 km bis zum Ziel/.test(await k.innerText()) && await k.locator('[data-ma-druck]').isVisible() && await k.locator('[data-ma-druck]').getAttribute('href')==='papier.html?thema=piraten&schnell=1&ort=draussen', 'Meine Abenteuer: Schnellstart mit eigener Karte, Druckdateien mit einem Tipp');
   ok((await k.innerText()).split('Ausdrucken').length===3 && !/ausdrucken/.test(await k.innerText()), '„Ausdrucken“ nur im Fahrplan und als Werkzeug, kein drittes Mal');
   await k.locator('[data-ma-druck]').click(); await p.waitForSelector('#pp-liste li', {state:'attached'}); ok(await p.locator('#pp-alles').isVisible(), 'Dort steht „Alles drucken“');
   await p.goto(B+'index.html#/meine'); await p.click('.ma [data-entwurf-weg="piraten"]');

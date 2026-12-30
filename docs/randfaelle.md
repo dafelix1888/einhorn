@@ -18,7 +18,7 @@ Von Felix gewünscht (29.12.2026, [UNICORN-510](https://fepu.atlassian.net/brows
 |---|---|---|---|
 | 1 | **Zeit:** Tag vorbei, heute mit vergangener Uhrzeit, kurz vor und kurz nach der Grenze, Jahr nur halb getippt? | Neue Party mit dem Datum von gestern stand sofort unter „Nach der Party“ (UNICORN-508) | `tests/party-datum.test.cjs` |
 | 2 | **Zustand vorbei:** Weiß es jede Ansicht, auch der einzelne Schritt? | Überblick sagte „gefeiert“, der Schritt bot „Einladung ist raus“ an (UNICORN-505) | `tests/tour-schluss.test.cjs`, `tests/stand.test.cjs`, `tests/stand-abgleich.test.cjs` |
-| 3 | **Noch einmal von vorn:** Was muss zurückgesetzt werden, was bleibt? Haken, Antworten der Gäste, Mails? | Neues Datum, aber Einladung galt als verschickt und alte Zusagen zählten mit (UNICORN-508) | `tests/party-datum.test.cjs` |
+| 3 | **Noch einmal von vorn:** Was muss zurückgesetzt werden, was bleibt? Haken, Antworten der Gäste, Mails? | Neues Datum, aber Einladung galt als verschickt und alte Zusagen zählten mit (UNICORN-508), die Mail nach der Feier kam kein zweites Mal (UNICORN-509) | `tests/party-datum.test.cjs`, `tests/mail-neues-datum.test.cjs` |
 | 4 | **Zu früh oder nur ausprobiert:** Eltern tippen alles einmal durch? | Tour zehn Tage vorher durchgetippt, danach „Gefeiert am …“ in der Zukunft (UNICORN-508) | `tests/party-datum.test.cjs` |
 | 5 | **Leer, halb, kaputt, alt:** Feld fehlt, Daten auf dem Gerät von einer früheren Fassung? | Party ohne Datum: Fehlerseite ohne Ausweg (UNICORN-508) | `tests/party-datum.test.cjs`, `tests/stolperstellen.test.cjs` |
 | 6 | **Kleinster und größter Wert:** 3 und 30 Kinder, sehr langer Name, sehr jung und sehr alt? | | `tests/kinder-30.test.cjs`, `tests/alter.test.cjs` |

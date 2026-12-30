@@ -123,7 +123,7 @@ if(mitPapier.length){
     ok(/gedruckten Blätter/.test(await p.innerText('#z-spielart')) && await breit(), id+' Party anlegen: „Dazu braucht ihr“ nennt die Blätter');
     await p.click('[data-womit="tablet"]'); await p.waitForSelector('#z-material'); await p.click('#z-material summary'); await p.waitForTimeout(150);
     const pr=await p.$$eval('#z-material .mweg > *', l=>l.map(x=>x.classList.contains('mweg-gruppe') ? '#'+x.textContent : x.dataset.material+(x.getAttribute('aria-pressed')==='true'?'*':'')));
-    ok(await womit()==='papier,tablet*' && pr.join(',')==='#Ohne Tablet,papier,#Mit Tablet,'+MIT(geladen(id)).map(x=>x==='gemischt'?x+'*':x).join(','), id+' Party anlegen: „Mit Tablet“ startet mit „Gemischt“, dieselben Gruppen und Karten ('+pr.join(',')+')');
+    ok(await womit()==='papier,tablet*' && pr.join(',')===MIT(geladen(id)).map(x=>x==='gemischt'?x+'*':x).join(','), id+' Party anlegen: „Mit Tablet“ startet mit „Gemischt“, unter „Material“ nur die Wege mit Tablet, „Auf Papier“ steht schon unter „Wer erzählt?“ (UNICORN-532; '+pr.join(',')+')');
     await p.click('#z-material [data-material="digital"]'); await p.click('[data-womit="papier"]'); await p.waitForTimeout(150); await p.click('[data-womit="tablet"]'); await p.waitForSelector('#z-material');
     ok(/Ganz digital/.test(await p.innerText('#z-material summary')), id+' Party anlegen: hin und her behält den gewählten Weg mit Tablet');
   }

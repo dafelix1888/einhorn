@@ -113,7 +113,7 @@
   function hauptKnopf(){
     var max=(stand&&stand.max)||3;
     if(!angemeldet()) return '<button type="button" class="knopf breit" data-konto="anmelden">Party sichern und einsprechen</button>'+
-      '<p class="leise nm-info">Zum Einsprechen sichert ihr die Party mit eurer E-Mail. Kein Passwort. Das erste Einsprechen ist frei.</p>';
+      '<p class="leise nm-info">Zum Einsprechen sichert ihr die Party mit eurer E-Mail. Kein Passwort. Einsprechen kostet nichts, und ihr könnt es bis zu '+(window.NamenKern ? {1:'einmal',2:'zweimal',3:'dreimal'}[NamenKern.MAX_NEU]||NamenKern.MAX_NEU+'-mal' : 'dreimal')+' neu machen.</p>';
     if(!stand) return '<p class="leise nm-info">Lädt …</p>';
     var aus=laeuft?' disabled':'';
     // Vorher sagen, was passiert (UNICORN-54, Rückmeldung Felix): Funkel spricht jetzt mit dem echten Namen, nach etwa 10 Sekunden zu hören

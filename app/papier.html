@@ -31,6 +31,7 @@
 .pp-reiter{flex-wrap:nowrap;margin:14px 0 8px}
 .pp-reiter .knopf{flex:1 1 0;min-width:0}
 /* Wie gedruckt wird: eine Zeile mit „ändern“, wie „Strecke“ im Planer */
+.pp-kinder-offen{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 0}.pp-kinder-offen[hidden]{display:none}.pp-kinder-offen small{display:block;color:var(--leise);font-size:var(--groesse-2);line-height:1.35}.pp-kinder-offen .pp-zaehler{flex:none;margin:0}
 .pp-einst{margin:10px 0 0;border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
 .pp-einst summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none}
 .pp-einst summary::-webkit-details-marker{display:none}
@@ -269,6 +270,12 @@
   <div id="pp-da" hidden>
     <!-- Schnellstart, Schritt 2 (UNICORN-492): zuerst eure eigene Karte. Ein Tipp darauf springt zu allen Blättern. -->
     <a class="pr-karte" id="pp-bild" href="#vorschau" aria-label="Alle Blätter ansehen" hidden></a>
+    <!-- Schnellstart (UNICORN-512, UNICORN-534): Niemand hat nach der Kinderzahl gefragt, gedruckt wird aber je Kind eine Urkunde.
+         Die Frage steht offen vor dem Drucken, nicht hinter „ändern“. -->
+    <div class="pp-kinder-offen" id="pp-kinder-wahl" hidden>
+      <span><b id="pp-frage-kinder">Wie viele Kinder?</b><small>Je Kind eine Urkunde, den Namen schreibt ihr dazu.</small></span>
+      <div class="zaehler pp-zaehler" role="group" aria-labelledby="pp-frage-kinder"><button type="button" data-kinder="-1" aria-label="Weniger Kinder">–</button><b id="pp-kinder" aria-live="polite"></b><button type="button" data-kinder="1" aria-label="Mehr Kinder">+</button></div>
+    </div>
     <!-- Erklärvideo (UNICORN-516): was die Blätter sind, was mit den Teilen passiert und dass am Handy nichts mehr zu tun ist. Nach dem Drucken rückt es über die Karte. -->
     <div id="pp-film"></div>
     <!-- Karte oder Wegkarten (UNICORN-438, UNICORN-457): Umschalter gleich unter dem Titel, nur auf den Karten-Seiten -->
@@ -291,12 +298,6 @@
       <div class="pp-wahl" role="group" aria-labelledby="pp-frage">
         <button type="button" class="knopf leer klein" data-ort="a" aria-pressed="false">Draußen</button>
         <button type="button" class="knopf leer klein" data-ort="c" aria-pressed="false">Drinnen</button>
-      </div>
-      <!-- Schnellstart (UNICORN-512): Niemand hat nach der Kinderzahl gefragt, gedruckt wird aber je Kind eine Urkunde -->
-      <div id="pp-kinder-wahl" hidden>
-        <p class="pp-frage" id="pp-frage-kinder">Wie viele Kinder?</p>
-        <div class="zaehler pp-zaehler" role="group" aria-labelledby="pp-frage-kinder"><button type="button" data-kinder="-1" aria-label="Weniger Kinder">–</button><b id="pp-kinder" aria-live="polite"></b><button type="button" data-kinder="1" aria-label="Mehr Kinder">+</button></div>
-        <p class="leise pp-satz">Je Kind eine Urkunde, den Namen schreibt ihr dazu.</p>
       </div>
       <div id="pp-karte-wahl" hidden>
         <p class="pp-frage" id="pp-frage-groesse">Wie groß?</p>
@@ -478,9 +479,11 @@
     $('pr-weiter').textContent=w.text; $('pr-weiter').href=w.ziel;
     $('pr').hidden=false; umgZeigen(); document.body.style.paddingBottom=($('pr-leiste').offsetHeight+12)+'px';
   }
+  function blattWahl(teil){ return {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:teil, wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl()}; }
   function zeichnen(){
     if(routeAnsicht){ routeZeigen(); return; }
-    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : '', wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl()});
+    pdfDatei=null; pdfKnopf();   // andere Wahl: das fertige PDF passt nicht mehr (UNICORN-461)
+    blaetter=PapierKern.blaetter(tour, papier, blattWahl(selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : ''));
     kinderZeigen();
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
@@ -497,8 +500,9 @@
     if(nurKarte){ karteZeigen(kn, route); umgZeigen(); passen(); leisteZeigen(); return; }
     var zeilen=(selbst ? PapierKern.selbstTeile(papier) : PapierKern.teile(papier)).filter(function(t){ return zahl(t.id); }).map(function(t){
       var n=zahl(t.id), karten=(papier.karten||[]).length;
-      var fuer=!zahl('wege') || partner ? '' : t.id==='schatzkarte' ? ', für euch' : t.id==='wege' ? ', für die Kinder' : ''; if(t.id==='urkunden') fuer=', je Kind eine';   // UNICORN-496
-      return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:fuer ? (n===1 ? '1 Seite' : n+' Seiten')+fuer : t.id==='bildkarten' && !partner ? n+' Seiten, '+karten+' Karten' : '', aktion:'drucken'};
+      // Sechs Blätter heißen Karte: Jede Zeile sagt, wofür sie ist (UNICORN-496, UNICORN-534)
+      var fuer=partner ? '' : t.id==='schatzkarte' ? (zahl('wege') ? ', für euch: alle Stationen' : ', mit euren Stationen') : {erwachsene:', zuerst lesen', wege:', für die Kinder: der Weg', stationen:', zum Vorlesen', bildkarten:', zum Zeigen: '+karten+' Bilder', urkunden:', je Kind eine'}[t.id]||'';
+      return {id:'pp-d-'+t.id, name:t.name, seiten:n, seitenText:fuer ? (n===1 ? '1 Seite' : n+' Seiten')+fuer : '', aktion:'drucken'};
     });
     if(!selbst) zeilen.splice(2, 0, {id:'pp-a3', name:kn+' in A3', seitenText:zahl('wege') ? 'groß, für euch' : 'groß, zum Aufhängen', href:'papier.html?thema='+encodeURIComponent(thema)+'&teil=karte', aktion:'oeffnen', neu:false});
     if(party && !selbst && !imSchnellstart) zeilen.push({id:'pp-urkunden', name:'Urkunden und Einladung', seitenText:'mit Namen aus eurer Party', href:'druck.html?thema='+encodeURIComponent(thema), aktion:'oeffnen', neu:false});
@@ -577,13 +581,32 @@
     var s=$('pp-seite')||document.head.appendChild(Object.assign(document.createElement('style'), {id:'pp-seite'}));
     s.textContent='@page{size:'+(!wege && groesse==='a3' ? 'A3 landscape' : 'A4')+';margin:0}';
   }
+  // Ein PDF für alle Karten (UNICORN-461): zuerst die Karte, dann die Wegkarten, jede in der gewählten Größe. Am Handy geht es
+  // ins Teilen-Menü. Der Bau dauert länger, als ein Tipp das Teilen erlaubt: erster Tipp baut, der zweite („PDF teilen“) teilt.
+  var pdfDatei=null;
+  function pdfKnopf(){ var k=$('pp-pdf'); if(k) k.textContent=pdfDatei ? 'PDF teilen' : 'Als PDF sichern'; }
+  function kannTeilen(f){ try{ return !!(navigator.canShare && navigator.share && navigator.canShare({files:[f]})); }catch(e){ return false; } }
+  function pdfSeiten(){
+    var kw=papier.karte && papier.karte.wege, teile=kw ? ['karte', 'wege'] : [wegeAn() ? 'wege' : 'karte'], t=document.createElement('template');
+    return teile.reduce(function(l, teil){ return l.concat(PapierKern.blaetter(tour, papier, blattWahl(teil)).map(function(b){
+      t.innerHTML=b.html; var s=t.content.querySelector('svg'), a3=b.format==='A3';
+      return s ? {svg:s.outerHTML, b:a3 ? 420 : b.quer ? 297 : 210, h:a3 ? 297 : b.quer ? 210 : 297, teil:b.teil} : null;
+    }).filter(Boolean)); }, []);
+  }
   function pdfSichern(){
-    var k=$('pp-pdf'), t=$('pp-pdf-text'), wege=wegeAn(), kn=wege ? 'Wegkarten' : (papier.karte||{}).name||'Schatzkarte'; if(k.disabled) return;
+    var k=$('pp-pdf'), t=$('pp-pdf-text'), kn=(papier.karte||{}).name||'Schatzkarte'; if(k.disabled) return;
+    if(pdfDatei){ var f=pdfDatei;   // zweiter Tipp: teilen
+      navigator.share({files:[f], title:f.name}).then(function(){ t.textContent='Geteilt. Druckt das PDF am Rechner oder im Copyshop.'; melde('pdf_gesichert', {vorlage:'alle', geteilt:1}); }, function(e){ if(e && e.name!=='AbortError'){ KartePdf.sichern(f, f.name); t.textContent='Fertig. Das PDF ist gespeichert.'; } });
+      return;
+    }
     k.disabled=true; t.textContent='Das PDF wird gebaut. Einen Moment …';
-    var S=Array.prototype.map.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ return b.querySelector('svg').outerHTML; });   // so wie in der Vorschau
-    var hoch=wege ? wegmass==='a4' : groesse==='2a4', a3=!wege && groesse==='a3', b=hoch ? 210 : a3 ? 420 : 297, h=hoch ? 297 : a3 ? 297 : 210;
-    KartePdf.machen(S.map(function(s){ return {svg:s, b:b, h:h}; }), {titel:wege ? kn : (papier.karte||{}).titel||kn}).then(function(f){ KartePdf.sichern(f, kn+'-'+(wege ? wegmass.toUpperCase() : {a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf'); t.textContent='Fertig. Das PDF ist gespeichert.'; melde('pdf_gesichert', {groesse:wege ? wegmass : groesse}); },
-      function(e){ if(window.Zustand && Zustand.melden) Zustand.melden(e, 'karte-pdf.js'); t.textContent='Das hat nicht geklappt. Tippt auf „'+kn+' drucken“ und dort auf „Als PDF sichern“.'; }).then(function(){ k.disabled=false; });
+    var S=pdfSeiten(), w=S.some(function(s){ return s.teil==='wege'; }), ka=S.some(function(s){ return s.teil!=='wege'; });
+    var name=(ka && w ? kn+'-und-Wegkarten' : w ? 'Wegkarten-'+wegmass.toUpperCase() : kn+'-'+{a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf';
+    KartePdf.machen(S, {titel:ka && w ? kn+' und Wegkarten' : w ? 'Wegkarten' : (papier.karte||{}).titel||kn}).then(function(blob){
+      var f=typeof File==='function' ? new File([blob], name, {type:'application/pdf'}) : null;
+      if(f && kannTeilen(f)){ pdfDatei=f; pdfKnopf(); t.textContent='Das PDF ist fertig ('+S.length+' Seiten). Tippt auf „PDF teilen“.'; return; }
+      KartePdf.sichern(blob, name); t.textContent='Fertig. Das PDF ist gespeichert ('+S.length+' Seiten).'; melde('pdf_gesichert', {vorlage:ka && w ? 'alle' : vorlage(), groesse:groesse, wegmass:wegmass});
+    }, function(e){ if(window.Zustand && Zustand.melden) Zustand.melden(e, 'karte-pdf.js'); t.textContent='Das hat nicht geklappt. Tippt auf „'+(wegeAn() ? 'Wegkarten' : kn)+' drucken“ und dort auf „Als PDF sichern“.'; }).then(function(){ k.disabled=false; });
   }
 
   // Drucken: alles oder nur ein Teil. Was nicht gedruckt wird, ist solange ausgeblendet.
