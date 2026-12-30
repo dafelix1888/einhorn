@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .himmel .kopf-konto:not(.an){border-color:var(--text)}
 .kopf-konto.da{position:relative}.kopf-konto .zeichen{display:none;width:22px;height:22px}
 .kopf-konto[aria-expanded=true]:not(.an){background:var(--bg)}
-.konto-menue{position:absolute;right:48px;top:68px;z-index:20;width:min(360px,calc(100vw - 24px));padding:8px;border-radius:18px;background:var(--bg);box-shadow:0 14px 34px var(--schatten,rgba(0,0,0,.18))}
+.konto-menue{position:absolute;right:48px;top:68px;z-index:20;width:min(360px,calc(100vw - 24px));padding:8px;border-radius:18px;background:var(--bg);box-shadow:0 14px 34px color-mix(in srgb,var(--text) 18%,transparent)}
 .konto-menue a{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 12px;border-radius:12px;font-weight:700;text-decoration:none}
 .konto-menue a:hover{background:var(--himmel-hell)}.konto-menue [data-weiter] a{padding:8px}
 .konto-menue [data-weiter]+li:not([data-weiter]){margin-top:8px;padding-top:8px;border-top:1px solid var(--linie)}
