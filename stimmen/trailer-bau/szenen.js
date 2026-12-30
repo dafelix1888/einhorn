@@ -3,15 +3,17 @@
 // (stimmen/trailer/fassung4/<thema>.json, Feld „buehne“). Hier steht kein Satz und keine Zahl.
 // Jede Szene meldet mit sfx() auch ihre Geräusche an, so stehen Bild und Ton an einer Stelle (Namen in ton.py, klang()).
 import * as Q from './bausteine.js';
-import {werkzeug,teilen,bogenPfad} from './szenen-teile.js';   // Ruf, „weg!“, Adresse und „Zack!“ teilt sich der Trailer mit dem Start-Trailer (szenen-start.js)
+import {werkzeug,bogenPfad} from './szenen-teile.js';   // Ruf und „weg!“ teilt sich der Trailer mit dem Start-Trailer (szenen-start.js)
+import {aufgaben} from './szenen-aufgaben.js';
 const {el,teil,setz,bild,wort,strahlen,himmel,figur,bande,strasse,knall,regen,funkeln,wolke,stoss,wurf,klemm,anteil,raus,rein,io,feder,mix}=Q;
 
 export async function bauen(){
   const F=await (await fetch('/aufnahme/film.json')).json(), D=F.daten, Z=F.zeit, K=F.buehne, TH=D.thema, takt=Z.schlag, huelle=Z.huelle||[], AUF='/aufnahme/', TP='themen/'+TH+'/';
   const T={}, PH={}; D.tafeln.forEach(t=>{ T[t.art]=t; }); Z.phrasen.forEach(p=>{ PH[p.k]=p; });
   const FIG=await Q.figurLaden(TH), [truheZu,truheOffen]=TH==='piraten' ? await Promise.all(['truhe-zu','truhe-offen'].map(n=>Q.freistellen(TP+'bilder/'+n+'.webp'))) : [];
+  const FREI=Object.fromEntries(await Promise.all(({piraten:['kugel'],ritter:['buchoffen','buchzu','katze']}[TH]||[]).map(async n=>[n,await Q.freistellen(TP+'bilder/'+n+'.webp')])));   // Bilder ohne Papiergrund für szenen-aufgaben.js
   const welt=document.getElementById('welt'), S=[], MARKEN=[];
-  const {A,L,w,sfx,spricht,pille,tafel,blatt,popp,kopfzeile,FARBEN,ruf,weg,adresse,karte}=werkzeug({TH,AUF,PH,K,T,F,takt,huelle,FIG,MARKEN});
+  const {A,L,w,sfx,spricht,pille,tafel,popp,FARBEN,ruf,weg}=werkzeug({TH,AUF,PH,K,T,F,takt,huelle,FIG,MARKEN});
   // art = Übergang: links, rechts, hoch (schieben), iris (Kreis), stich (Ruck nach vorn)
   const szene=(name,von,art,mach)=>{ const sec=el(welt,'section','b-szene'); sec.dataset.name=name; S.push({name,von,art,sec,male:mach(sec,von)}); };
   // ───────── 1a Ruf: ganz nah, großes Wort (szenen-teile.js)
@@ -40,7 +42,7 @@ export async function bauen(){
     sfx(t0+.02,'jubel',.7); sfx(t0,'wusch',.6); sfx(tg,'schlag',.8);
     return t=>{ h(t); str(t,t0); B(t,takt,0,feder(t-t0+.1,1.9,6.5)); W.forEach((e,i)=>popp(e,t,ab[i],{y:[166,284,434][i],r:[-3,-3,3][i],hoch:-50})); regen(t,t0-.1,t0+1.2,{n:80,farben:FARBEN,v:900}); }; });
 
-  // ───────── 2a Der Schatz? Die Karte mit dem Fragezeichen dreht sich um
+  // ───────── 5a Der Schatz? Die Karte mit dem Fragezeichen dreht sich um
   szene('schatz',A('schatz'),'iris',(s,t0)=>{ const ti=A('ist'), g=strahlen(s,'#F2B632','#FFF1B8','50% 54%'), hin=teil(s,'b-karte','<div style="width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle,var(--a2),var(--a1));color:#fff;font-size:330px;line-height:1;text-shadow:0 14px 0 rgba(0,0,0,.22)">?</div>'), vor=teil(s,'b-karte','<img src="'+TP+K.schatz+'">');
     [hin,vor].forEach(e=>{ e.style.width=e.style.height='530px'; }); const k1=wort(s,T.ziel.frage,540,120), k2=wort(s,T.ziel.kopf,640,120), ta=tafel(s,T.ziel.text,600,54), gold=TH==='piraten'||TH==='ritter';
     sfx(t0,'wusch',.6); sfx(t0+.02,'trommel',.7,0,{dauer:ti-t0}); sfx(ti,'schlag',1); sfx(ti,'funkeln',1); sfx(ti+.02,gold?'muenzen':'pling',.8);
@@ -48,7 +50,7 @@ export async function bauen(){
       setz(hin,{x:360+zit*.4,y:690,s:k,r:zit*.4-2,ry,o:ry<90?1:0}); setz(vor,{y:690,s:k,r:2,ry:ry-180,o:ry>=90?1:0}); setz(k1,{y:236,s:t<ti-.04?feder(t-t0+.05,2.8,8):0,r:-3}); popp(k2,t,ti-.01,{y:236,r:-2,hoch:-40}); popp(ta,t,ti+.2,{y:1090,hoch:70});
       knall(t,ti,{y:690,n:64,art:gold?'taler':TH==='dino'?'blatt':'stern',farben:FARBEN,kraft:1500,g0:12,g1:28,dauer:1.35,ring:200}); if(t>ti) funkeln(t,[[120,470,30,0],[610,500,36,.3],[96,900,26,.55],[640,880,30,.8],[360,372,24,.45]]); }; });
 
-  // ───────── 2b Sieben Stationen: ein Bild je Station, im Tempo der Silben. Station ohne Bild: Fragezeichen
+  // ───────── 5b Sieben Stationen: ein Bild je Station, im Tempo der Silben. Station ohne Bild: Fragezeichen
   szene('sieben',A('sieben'),'stich',(s,t0)=>{ const g=strahlen(s), n=T.ziel.zahl, dt=L('sieben')*.95/n, P=K.stationen.slice(0,n), wo=wort(s,T.ziel.einheit,600,150), Nr=P.map((p,i)=>wort(s,String(i+1),260,260,'gelb'));
     const Kt=P.map(p=>{ const e=teil(s,'b-klein',p ? '<img src="'+TP+p+'">' : '<div style="width:100%;height:100%;border-radius:20px;display:grid;place-items:center;background:var(--hauch);color:var(--a1);font-size:230px;line-height:1">?</div>'); e.style.width=e.style.height='410px'; return e; });
     P.forEach((p,i)=>sfx(t0+i*dt,'karte7',.75,i%2?.35:-.35,{ton:i}));
@@ -56,7 +58,7 @@ export async function bauen(){
       Kt.forEach((e,i)=>{ const ab=t0+i*dt-.05, u=raus((t-ab)/.15), seite=i%2?1:-1; setz(e,{x:360+(1-u)*seite*620+(wurf(i)-.5)*60,y:690+(1-u)*-160+(wurf(i+3)-.5)*50,s:mix(1.35,1,u),r:(wurf(i+5)-.5)*22+(1-u)*seite*40,o:t<ab?0:1}); });
       Nr.forEach((e,i)=>setz(e,{y:300,s:i===jetzt?.86+.14*feder(t-(t0+i*dt)+.04,3.5,10):0,r:-4})); }; });
 
-  // ───────── 2c Sammeln bis zum Schatz, je Schatzsuche ein eigenes Bild
+  // ───────── 5c Sammeln bis zum Schatz, je Schatzsuche ein eigenes Bild
   const SAMMELN={
     einhorn(s,t0){ s.style.background='radial-gradient(circle at 50% 54%,#F0EEFA 0,#F0EEFA 52%,#C9C0EE 100%)'; const ts=w('weg2','wieder',.62), grau=bild(s,TP+'bilder/bau-grau.webp',900,900,'b-weich'), bunt=bild(s,TP+'bilder/bau-bunt.webp',900), f=spricht(s,560), R=[96,140,182,222,262,302,338], tb=R.map((r,i)=>t0+.02+i*(ts-t0)/6.2);
       tb.forEach((x,i)=>sfx(x,'ton',.8,0,{ton:i})); sfx(ts,'funkeln',1); sfx(ts,'schlag',.8); sfx(ts+.1,'jubel',.55);
@@ -83,58 +85,25 @@ export async function bauen(){
         knall(t,tw,{x:353,y:820,n:50,art:'funke',farben:['#FFD23F','#FF7A3D','#fff'],kraft:1500,von:30,bis:150,g0:8,g1:20,dauer:1,schwere:500}); knall(t,tv,{y:560,n:46,art:'taler',kraft:1500,g0:16,g1:32,von:20,bis:160,dauer:1.4,schwere:2300,ring:150}); }; }};
   szene('sammeln',A('weg2'),'',(s,t0)=>{ const male=SAMMELN[TH](s,t0), kl=tafel(s,T.ziel.klein,620,42); return t=>{ male(t); popp(kl,t,t0+.04,{y:236,hoch:-90}); }; });
 
-  // ───────── 3 Mit Tablet: das Gerät wacht auf, die Figur spricht daraus
-  szene('tablet',A('mit'),'links',(s,t0)=>{ const ti=A('ich'), tf=A('fuehre'), h=himmel(s), M=F.tablet, k=.93, B=600*k, H=800*k, KOPF=teilen(T.geraet.kopf);
-    const dev=teil(s,'',`<div style="position:relative;width:${B+44}px;height:${H+44}px;border-radius:54px;background:#101318;box-shadow:0 0 0 3px #3A4350,0 40px 90px rgba(18,38,58,.5)"><div style="position:absolute;left:22px;top:22px;width:${B}px;height:${H}px;border-radius:34px;overflow:hidden;background:#05070B"><img src="${AUF}tablet.png" style="position:absolute;inset:0;width:100%;height:100%"><div class="platz" style="position:absolute;inset:0"></div><div class="aus" style="position:absolute;inset:0;background:#05070B"></div><div class="glanz" style="position:absolute;left:-60%;top:-20%;width:50%;height:150%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)"></div></div></div>`);
-    const f=spricht(dev.querySelector('.platz'),M.hoehe*k), aus=dev.querySelector('.aus'), glanz=dev.querySelector('.glanz'), kopf=kopfzeile(s,KOPF,158,660,78,'dunkel'), mk=pille(s,T.geraet.marke,'gelb weg-marke mit'), W=T.geraet.worte.map((x,i)=>i===2 ? wort(s,x,600,118,'gelb') : pille(s,x,'akz',44)), C=T.geraet.chips.map(c=>pille(s,c,'',34)), tw=[w('fuehre','erzähle',.1),w('fuehre','führe',.42),w('fuehre','ihr',.66)];
-    const B2=bande(s,[{i:3,x:70,y:1196,s:1.02,ph:.1,hut:1},{i:0,x:652,y:1198,s:1.04,ph:.6},{i:4,x:214,y:1226,s:1.1,ph:.42},{i:2,x:508,y:1228,s:1.12,ph:.85,hut:1},{i:1,x:362,y:1250,s:1.2,ph:0,hut:TH!=='piraten'}],TH);
-    f.style.webkitMaskImage=f.style.maskImage='linear-gradient(#000 88%,transparent 99%)'; sfx(tw[2],'jubel',.7); sfx(tw[2],'schlag',.6); sfx(t0,'wusch',.8); sfx(ti-.05,'an',.9); sfx(ti,'funkeln',.6); tw.forEach((x,i)=>sfx(x,'plopp',.8,[-.4,.4,0][i],{ton:i+2}));
-    return t=>{ h(t); const u=feder(t-t0+.05,1.9,6), an=t>=ti-.05, z=io(anteil(t,tf-.1,tf+.35)), g=raus((t-t0)/.45), fest=raus(anteil(t,tw[2]-.08,tw[2]+.22)), ruck=[0,1,2].reduce((a,i)=>a+(t>tw[i]-.03 ? .055*Math.exp(-8*(t-tw[i]+.03)) : 0),0), kipp=[-1,1,0].reduce((a,q,i)=>t>tw[i]-.03 ? q*2.2*Math.exp(-3*(t-tw[i]+.03)) : a,0);   // Ruck und Kippen bei jedem Wort
-      setz(dev,{y:mix(1500,700,u)-z*18-fest*26,s:mix(mix(.86,.93,z),.9,fest)+.012*(t-t0)+ruck,ry:mix(-62,0,g)+3*Math.sin(t*1.7)*(1-z),r:mix(14,0,g)+kipp});
-      aus.style.opacity=an?1-raus((t-ti+.05)/.14):.94; glanz.style.left=mix(-60,150,anteil(t,ti-.05,ti+.45))+'%'; f.male(t); setz(f,{x:M.mitte[0]*k,y:M.mitte[1]*k-5*Math.sin(t*6),s:1+.05*f.laut(t),r:-1.5+2.5*Math.sin(t*3.3)});
-      if(an) funkeln(t,[[90,420,30,0],[640,470,34,.35],[110,980,26,.7],[610,1000,28,.5]]); knall(t,ti-.05,{y:600,n:26,art:'stern',farben:['#FFD23F','#fff'],kraft:1200,dauer:.8,schwere:300,ring:300}); kopf(t,ti-.02); popp(mk,t,t0+.12,{x:178,y:330,r:-7,s:1.08});
-      W.forEach((e,i)=>popp(e,t,tw[i]-.03,{x:[196,452,360][i],y:[1098,1098,912][i],o:i<2?1-anteil(t,tw[2]-.06,tw[2]):1,r:[-4,3,-4][i],hoch:i===2?60:0})); C.forEach((c,i)=>popp(c,t,tf+.3+i*.14,{x:[190,520][i],y:1218}));
-      if(t>tw[2]-.1){ B2(t,takt,0,feder(t-tw[2]+.1,1.9,6.5)); regen(t,tw[2]-.05,tw[2]+1,{n:70,farben:FARBEN,v:900}); } else B2(t,takt,900,0); }; });
-
-  // ───────── 4 Adresse eintippen, „Zack!“ (szenen-teile.js)
-  szene('adresse',A('adresse'),'hoch',adresse);
-  szene('karte',A('zack'),'stich',karte);
-
-  // ───────── 5a Ohne Tablet: ihr lest vor
-  szene('papier',A('ohne'),'rechts',(s,t0)=>{ const ti=A('ihr'), h=himmel(s), w3=blatt(s,'wegkarte3.png',330,451), w2=blatt(s,'wegkarte2.png',330,451), w1=blatt(s,'wegkarte1.png',350,478), le=blatt(s,'lesen.png',470,665), mk=pille(s,T.papier.marke,'gelb weg-marke ohne'), kopf=kopfzeile(s,teilen(T.papier.kopf),158,660,88,'dunkel'), lv=wort(s,T.papier.text,600,140,'gelb');
-    sfx(t0,'papier',1); sfx(t0,'wusch',.6); sfx(ti,'schlag',.7); sfx(ti,'papier',.6);
-    return t=>{ h(t); const U=i=>feder(t-t0-i*.07+.05,1.9,6.5), vor=io(anteil(t,ti-.05,ti+.3)), l=feder(t-t0-.12,1.9,6.5); setz(w3,{x:mix(1000,572,U(2)),y:mix(1300,770,U(2)),r:mix(60,15,U(2))}); setz(w2,{x:mix(1000,500,U(1)),y:mix(1300,740,U(1)),r:mix(50,7,U(1))}); setz(w1,{x:mix(1000,430,U(0)),y:mix(1300,730,U(0)),r:mix(40,0,U(0))});
-      setz(le,{x:mix(-500,mix(232,318,vor),l),y:mix(1200,mix(800,745,vor),l),r:mix(-50,mix(-8,-3,vor),l),s:mix(1,1.16,vor)}); popp(mk,t,t0+.1,{x:206,y:372,r:-7,s:1.1}); kopf(t,t0+.02); popp(lv,t,ti+.05,{y:1140,r:-3,hoch:80}); }; });
-
-  // ───────── 5b Ausdrucken, verstecken, losgehen: drei Wörter, drei Bilder
-  szene('druck',A('druck'),'stich',(s,t0)=>{ const g=strahlen(s), wo=wort(s,T.papier.worte[0],610,170), bl=blatt(s,'wegkarte3.png',370,506), dr=teil(s,'',Q.DRUCKER); sfx(t0,'drucker',.9); sfx(t0,'schlag',.6);
-    return t=>{ g(t,360,800,26); const u=raus((t-t0)/.5), y=mix(520,1010,Math.floor(u*7)/14+u*.5); setz(bl,{y}); bl.style.clipPath=`inset(${Math.max(0,(735-y+253)/5.06)}% 0 0 0)`; setz(dr,{x:360+Math.sin(t*70)*2.4*(1-u),y:640,s:.94+.06*feder(t-t0+.05,3,9)}); popp(wo,t,t0-.02,{y:270,r:-4,hoch:-70}); }; });
-  szene('versteck',A('versteck'),'stich',(s,t0)=>{ const h=himmel(s), wo=wort(s,T.papier.worte[1],610,170,'gelb'), bl=blatt(s,'wegkarte2.png',300,410), bu=teil(s,'',Q.BUSCH), au=teil(s,'',Q.AUGEN); sfx(t0,'wusch',.7); sfx(t0+.3,'rascheln',.9);
-    return t=>{ h(t); const u=io(anteil(t,t0+.02,t0+.36)), n=Math.max(0,t-t0-.3), q=Math.exp(-7*n)*Math.sin(n*34)*.05; setz(bl,{x:mix(560,392,u),y:mix(520,860,u),r:mix(30,-9,u),s:mix(1.1,1,u)}); setz(bu,{y:1040,sx:1+q,sy:1-q}); setz(au,{x:300,y:1010,s:t<t0+.36?0:1.35*feder(t-t0-.34,3,9)}); popp(wo,t,t0-.02,{y:270,r:3,hoch:-70}); }; });
-  szene('los',A('los'),'stich',(s,t0)=>{ const h=himmel(s), str=strasse(s,TH), wo=wort(s,T.papier.worte[2],600,190), B=bande(s,[{i:5,x:92,y:1176,s:1.02,ph:.2,hut:1},{i:4,x:634,y:1180,s:1.04,ph:.7},{i:1,x:252,y:1236,s:1.2,ph:.45},{i:0,x:474,y:1240,s:1.22,ph:.95,hut:1}],TH); sfx(t0,'schlag',.7); sfx(t0,'rennen',.9); sfx(t0+.03,'jubel',.6);
-    return t=>{ h(t); str(t,t0,1); B(t,takt*.62,20-(t-t0)*46,1); popp(wo,t,t0-.02,{y:280,r:-4,hoch:-70}); }; });
-
-  // ───────── 5c Material? 0 €
-  szene('material',A('material'),'stich',(s,t0)=>{ const tn=A('null'), g=strahlen(s,'#7CC7EC','#E4F5FD'), [mat,...zeiten]=T.papier.chips, k1=wort(s,T.papier.frage,590,170,'dunkel'), schild=teil(s,'',Q.ETIKETT), fr=wort(s,'?',300,330), nu=wort(s,mat.replace(/^Material\s*/,''),470,300), C=zeiten.map((c,i)=>pille(s,c,'',i?34:42));
-    sfx(t0,'wusch',.6); C.forEach((c,i)=>sfx(t0+.12+i*.2,'plopp',.7,i?.3:-.3,{ton:i+1})); sfx(tn,'kasse',1); sfx(tn,'schlag',1.1); sfx(tn+.04,'jubel',.35);
-    return t=>{ g(t,360,690,20); popp(k1,t,t0-.02,{y:250,r:-3,hoch:-70}); const v=stoss(t,tn,20,.35), auf=t>=tn-.03; setz(schild,{x:360+v[0],y:650+v[1],s:(.6+.4*feder(t-t0+.05,2.3,7))*(auf?1+.14*Math.exp(-7*(t-tn))*Math.cos((t-tn)*20):1),r:auf?-5+Math.sin(t*5)*2:Math.sin(t*14)*5});
-      setz(fr,{x:372,y:668,s:auf?0:1+.05*Math.sin(t*16),r:6*Math.sin(t*12)}); setz(nu,{x:378+v[0],y:668+v[1],s:auf?.35+.65*feder(t-tn+.06,2.4,6.5):0,r:-5}); C.forEach((c,i)=>popp(c,t,t0+.12+i*.2,{y:[1010,1110][i],hoch:60})); knall(t,tn,{y:650,n:56,farben:FARBEN,kraft:1700,dauer:1.2,ring:220}); }; });
+  // ───────── 2 bis 4 Was die Kinder machen: je Schatzsuche eigene Bilder (szenen-aufgaben.js, UNICORN-528)
+  aufgaben({TH,TP,T,A,L,w,sfx,spricht,pille,popp,FARBEN,takt,FIG,FREI}).forEach(o=>szene(o.name,A(o.name),o.art,o.mach));
 
   // ───────── 6 Start: Preis, Adresse, Knopf, Finale. Bleibt stehen und füllt sich
-  szene('start',A('preis'),'iris',(s,t0)=>{ const ta=A('auf'), te=A('ende'), tz=Z.schluss, [preis,konto]=T.start.preis.split(' · '), pw=preis.split(' '), zwei=pw.length>1, tk=w('preis','kostenlos',.22), to=w('preis','ohne',.5), tb=to+.3, tt=ta+.62, g=strahlen(s,'var(--a1)','var(--a2)','50% 30%');
+  szene('start',A('preis'),'iris',(s,t0)=>{ const tv=A('auf'), ta=w('auf','schatzweg',.55), te=A('ende'), tz=Z.schluss, [preis,konto]=T.start.preis.split(' · '), pw=preis.split(' '), zwei=pw.length>1, tk=w('auf','kostenlos',.25), to=t0+.16, tb=t0+.62, tt=tb+.75, g=strahlen(s,'var(--a1)','var(--a2)','50% 30%');
     const me=teil(s,'','<div style="width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,#fff,var(--hauch));border:16px solid var(--gold-a);box-shadow:0 0 0 9px var(--gold-b),0 26px 60px rgba(18,38,58,.45)"></div>'), kap=teil(s,'','<div style="position:relative;width:640px;height:760px"></div>'), f=spricht(kap.firstChild,K.schluss.h); kap.style.clipPath='path("M0 0 H640 V480 H519 A199 199 0 0 1 121 480 H0 Z")';   // Figur schaut oben aus dem Medaillon
     const P=pw.map((q,i)=>wort(s,q,zwei&&!i?420:640,zwei?(i?160:104):180,'gelb')), ko=pille(s,konto,'',40), ad=wort(s,T.start.adresse,486,128), rg=teil(s,'','<span class="b-ring" style="width:88px;height:88px;box-shadow:0 0 0 9px #fff,0 8px 20px rgba(18,38,58,.35)"></span>'), kn=teil(s,'b-vorn',`<div style="display:flex;align-items:center;justify-content:center;width:630px;height:126px;border-radius:999px;background:var(--sonne);color:var(--tinte);font-size:43px;box-shadow:0 12px 0 #D9A400,0 26px 50px rgba(18,38,58,.4);padding-top:6px">${T.start.knopf}</div>`), fi=teil(s,'b-vorn',Q.FINGER);
     const B=bande(s,[{i:3,x:60,y:1372,s:1.02,ph:.1,hut:1},{i:0,x:662,y:1372,s:1.02,ph:.6},{i:4,x:212,y:1392,s:1.06,ph:.42},{i:2,x:512,y:1392,s:1.06,ph:.85,hut:1},{i:1,x:362,y:1404,s:1.1,ph:0}],TH);
-    sfx(t0,'wusch',.7); sfx(t0,'schlag',.9); sfx(to,'plopp',.9,0,{ton:3}); sfx(ta+.02,'schlag',.8); sfx(tb+.02,'plopp',.9,0,{ton:5}); sfx(tt+.18,'klick',1); sfx(te,'wusch',.5); sfx(tz-.12,'jubel',.9); sfx(tz,'schlag',1.2); sfx(tz,'funkeln',1);
+    sfx(t0,'wusch',.7); sfx(t0,'schlag',.9); sfx(to,'plopp',.9,0,{ton:3}); sfx(tk,'schlag',.9); sfx(ta+.02,'plopp',.8,0,{ton:6}); sfx(tb+.02,'plopp',.9,0,{ton:5}); sfx(tt+.18,'klick',1); sfx(te,'wusch',.5); sfx(tz-.12,'jubel',.9); sfx(tz,'schlag',1.2); sfx(tz,'funkeln',1);
     return t=>{ g(t,360,360,20); const huepf=t>=te?Math.abs(Math.sin((t-te)/takt*Math.PI))*34*(1-anteil(t,tz,tz+.4)):Math.abs(Math.sin(t/takt*Math.PI))*8, m=feder(t-t0+.05,2.1,6.5)*(1+(t>tz?.05*Math.exp(-5*(t-tz))*Math.cos((t-tz)*20):0)), puls=1+(t>tb+.4?.045*Math.max(0,Math.sin((t-ta)/takt*Math.PI*2)):0), q=anteil(t,tt-.25,tt+.15), ab=anteil(t,tt+.35,tt+.6), druck=t>tt+.1&&t<tt+.3;
       setz(me,{y:334,s:m}); setz(kap,{y:334-100*m,s:m}); f.male(t,{offen:t>tz+.05?.5:-1}); setz(f,{x:320+K.schluss.x,y:K.schluss.y-huepf*.7,s:1+.03*f.laut(t),r:4*Math.sin(t*6)*(t>te?1.4:1)});
-      P.forEach((e,i)=>popp(e,t,(i?tk-.03:t0-.02),{y:zwei?[590,694][i]:650,r:-3,hoch:50})); popp(ko,t,to-.03,{y:zwei?800:778,r:2}); popp(kn,t,tb,{y:926,s:druck?.95:puls,hoch:80}); popp(ad,t,ta+.02,{x:424,y:1062,hoch:60}); popp(rg,t,ta+.1,{x:112,y:1064,dr:-200});
+      P.forEach((e,i)=>popp(e,t,(i||!zwei?tk-.03:tv-.03),{y:zwei?[590,694][i]:650,r:-3,hoch:50})); popp(ko,t,to-.03,{y:zwei?800:778,r:2}); popp(kn,t,tb,{y:926,s:druck?.95:puls,hoch:80}); popp(ad,t,ta+.02,{x:424,y:1062,hoch:60}); popp(rg,t,ta+.1,{x:112,y:1064,dr:-200});
       setz(fi,{x:mix(900,718,raus(q))+ab*220,y:mix(1010,946,raus(q))+(druck?8:0),s:1.05,r:-80,o:q<=0||ab>=1?0:1});   // von rechts, damit Knopf und Adresse lesbar bleiben
       B(t,takt,mix(46,0,io(anteil(t,te-.2,te+.1))),feder(t-t0-.12,1.8,6)); regen(t,te-.05,tz-.5,{n:110,farben:FARBEN,v:900}); knall(t,tz,{y:360,n:70,art:TH==='piraten'||TH==='ritter'?'taler':'stern',farben:FARBEN,kraft:1800,dauer:1.05,ring:220}); }; });
 
   // ───────── Zusammenspiel: Übergänge, Teilchen, Leiste oben (sechs Teile wie die sechs Tafeln)
+  const PH_ERSTE=a=>Z.phrasen.find(p=>p.tafel===a).start;
   S.sort((a,b)=>a.von-b.von); S.forEach((o,i)=>{ o.bis=i+1<S.length ? S[i+1].von : 1e9; });
-  const TEIL=['ruf','schatz','tablet','adresse','papier','start'].map(n=>S.find(o=>o.name===n).von), LEISTE=TEIL.map(()=>el(el(document.getElementById('leiste'),'i'),'b')), TE=document.getElementById('teilchen');
+  const TEIL=D.tafeln.map(x=>PH_ERSTE(x.art)), LEISTE=TEIL.map(()=>el(el(document.getElementById('leiste'),'i'),'b')), TE=document.getElementById('teilchen');
   await document.fonts.load('800 100px "Baloo 2"'); await document.fonts.ready; await Promise.all([...document.images].map(i=>i.complete ? i.decode().catch(()=>{}) : new Promise(r=>{ i.onload=i.onerror=r; })));
   const fehlt=[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src); if(fehlt.length) throw new Error('Bild fehlt: '+fehlt.join(', ')); Q.anpassen();
   window.MARKEN=MARKEN.sort((a,b)=>a.t-b.t); window.SZENEN=S.map(o=>({name:o.name,von:+o.von.toFixed(3)})); window.GESAMT=Z.gesamt;
