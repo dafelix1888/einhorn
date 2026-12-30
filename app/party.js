@@ -189,7 +189,7 @@
           vg ? {id:'vorausgeher', minuten:vs-20, titel:'Vorausgeher startet', text:'Mit der Tasche vorgehen und '+bau.text+' aufbauen.'} : null,
           // Ohne Vorausgeher baut ihr selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
           selbstAufbau ? {id:'aufbau', minuten:vs-vorAufbau, titel:'Stationen aufbauen', text:'Einmal die Strecke ablaufen und mit der Tasche '+bau.text+' aufbauen, etwa '+abl+' Minuten.'+(bau.schatz && bau.kisteBleibt?' Die Schatzkiste bleibt bei euch.':''), link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
-          {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:bau.schatz?'Schatz und Urkunden':'Urkunde', text:bau.schatz?'Den Schatz finden die Kinder an der letzten Station. Zu Hause bekommt jedes Kind seine Urkunde.':'Zu Hause: '+urkundeWo(tour)+' ansehen. Wer mag, verteilt einen kleinen Schatz.', extra:true, info:true},
+          {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:urkundenGedruckt(p, tour)?'Schatz und Urkunden':'Urkunde', text:urkundenGedruckt(p, tour)?'Den Schatz finden die Kinder an der letzten Station. Zu Hause bekommt jedes Kind seine Urkunde.':'Zu Hause: '+urkundeWo(tour)+' ansehen. Wer mag, verteilt einen kleinen Schatz.', extra:true, info:true},
           {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:(stationWeg(p, tour, 0)==='selbst' ? function(t){ return selbstText(tour, t); } : String)(tagText(tour, 'start', !bau.gekauft(1)))}
         ].filter(Boolean).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); })}
     ];
@@ -288,11 +288,11 @@
         a.knopf='Tour starten'; a.link='vorlesen.html?thema='+t;
         // Auslegen (UNICORN-419): fertig, bevor die Gäste kommen; startet die Tour deutlich später, erst kurz vor dem Tourstart (UNICORN-491)
         if(o.auslegen) a.teile.push({id:'auslegen', minuten:(o.draussen && o.vs>o.auslegen ? o.vs : 0)-o.auslegen, titel:o.draussen ? 'Blätter auslegen' : 'Blätter verstecken',
-          text:(o.draussen ? 'Einmal die Strecke ablaufen und die Blätter an die Plätze der Stationen legen. Zu zweit macht das der Vorausgeher kurz vorher.' : 'Die Blätter in den Räumen verstecken, wie das Blatt für Erwachsene sagt.')+' Etwa '+o.auslegen+' Minuten.'});
+          text:(o.draussen ? 'Einmal die Strecke ablaufen und die Blätter an die Plätze der Stationen legen. Geht ein Erwachsener voraus, macht er das kurz vorher.' : 'Die Blätter in den Räumen verstecken, wie das Blatt für Erwachsene sagt.')+' Etwa '+o.auslegen+' Minuten.'});
         a.teile=a.teile.filter(function(x){ return x.id!=='kreide' && x.id!=='vorausgeher' && x.id!=='aufbau'; }).map(function(x){
           var c=kopie(x);
           if(c.id==='start') c.text='Einer liest die erste Stationskarte vor. '+(o.draussen ? 'Die Kinder bekommen Wegkarte 1.' : 'Ein Kind trägt die Schatzkarte.');
-          if(c.id==='urkunden'){ c.titel='Schatz und Urkunden'; c.text='Den Schatz gibt es am Schluss der Tour, so wie es auf den Karten steht. Jedes Kind bekommt seine Urkunde.'; }
+          if(c.id==='urkunden'){ c.titel='Schatz und Urkunden'; c.text='Den Schatz gibt es am Schluss der Tour, so wie es auf den Karten steht. Jedes Kind bekommt seine Urkunde, sie ist bei euren Blättern.'; }
           return c;
         }).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); });
       }
@@ -509,6 +509,9 @@
       schatz:!weg || !!ks[ks.length-1], gekauft:function(s){ return !weg || !!ks[s-1]; }};
   }
   function urkundeWo(tour){ var g=((((tour||{}).material||{}).digital||{}).gaben||[]).filter(function(x){ return x.i==='ende'; })[0]; return (g && g.was) || 'Urkunde'; }   // „Urkunde im Spiegel“
+  // Gedruckte Urkunden zu Hause (UNICORN-544): Der Plan verspricht sie, wenn die letzte Station mit echten Dingen läuft. Sonst kommt die Urkunde auf dem Tablet,
+  // und „Auf Papier“ liegt sie bei den Blättern. Plan (aufgaben) und Packliste (vorbereitungsListe) fragen beide hier, damit sie nie auseinanderlaufen.
+  function urkundenGedruckt(p, tour){ return material(p, tour)!=='papier' && aufbau(p, tour).schatz; }
   // Nur ein Erwachsener bei der Gruppe, solange der Vorausgeher unterwegs ist (UNICORN-89)
   function einerBeiGruppe(p, tour){ return !!(p && p.ort!=='drinnen' && aufbau(p, tour).vorausgeher && (p.helfer||2)<=2); }
   function vorOrt(p, st, basis, tour){ return st && st.vorOrtEiner && einerBeiGruppe(p, tour) && (!basis || st.vorOrt===basis.vorOrt) ? st.vorOrtEiner : (st && st.vorOrt); }
@@ -578,6 +581,14 @@
   // Was sowieso jeder dabeihat oder im Haus findet, ist keine Aufgabe zum Abhaken (UNICORN-478, Felix): keine Schere, keine Stifte, keine Becher.
   // Die Daten in tour.json bleiben, gezeigt wird es in keiner Liste.
   var NEBENBEI=/^(Wasser, Becher(, Decke)?|Decke|Picknickdecke, feuchte Tücher|Schere( und \S+)?|Buntstifte|Nichts aufbauen\b.*)$/;
+  // Urkunden in der Packliste (UNICORN-544): in jedem Thema von hier, nicht aus den Daten. „Extra“, weil die Tour auch ohne Drucker geht: Sie zählen nicht bei
+  // „n von m nötigen gepackt“, die Zahl bleibt überall gleich und eine schon gepackte Party bleibt gepackt. Ohne Anzahl im Text, sonst ginge der Haken mit der Kinderzahl verloren.
+  var URKUNDEN={x:'Urkunden, für jedes Kind eine', extra:true, notfalls:'Nach der Party kommen sie mit dem Danke-Link.', druck:'urkunden'};
+  // Merkt an der Tour, ob der Plan dieser Party sie verspricht (nicht aufzählbar, wandert in keinen Speicher). Ohne angelegte Party gibt es keinen Plan.
+  function urkundenMerken(p, tour){
+    if(!tour || !p || p.stellvertreter) return;
+    Object.defineProperty(tour, '__urkunden', {value:!!p.datum && urkundenGedruckt(p, tour), enumerable:false, configurable:true, writable:true});
+  }
   function vorbereitungsListe(tour, v, kinder){
     var vb=(tour&&tour.vorbereitung)||{}, l=(vb.liste||{})[v]||(vb.liste||{}).a; if(!l) return {gruppen:[], noetig:0, extras:0, schluessel:[]};
     var hv=v==='b'?'a':v, n={}, e={};
@@ -585,13 +596,14 @@
     (vb.noetig||[]).forEach(function(x){ n[f(x.x)]=x; n[x.x]=x; }); (vb.extras||[]).forEach(function(x){ e[f(x.x)]=x; e[x.x]=x; });
     var r={gruppen:[], noetig:0, extras:0, schluessel:[]};
     function dinge(d){ return (d||[]).filter(function(i){ return !NEBENBEI.test(i.x); }).map(function(i){
-      var ding=i.ding, extra=!n[ding] && !!e[ding], q=n[ding]||e[ding]||{}, x=f(i.x);
+      var ding=i.ding, extra=!!i.extra || !n[ding] && !!e[ding], q=n[ding]||e[ding]||{}, x=f(i.x);
       if(extra) r.extras++; else { r.noetig++; r.schluessel.push(hv+'|'+x); }
-      return {x:x, notfalls:i.notfalls||(extra?'':q.notfalls||''), extra:extra, key:hv+'|'+x};
+      return {x:x, notfalls:i.notfalls||(extra?'':q.notfalls||''), extra:extra, key:hv+'|'+x, druck:i.druck||''};
     }); }
     if(l.vorher&&l.vorher.length) r.gruppen.push({art:'vorher', titel:'Vorher', items:dinge(l.vorher)});
     (l.stationen||[]).forEach(function(g){ r.gruppen.push({art:'station', s:g.s, ort:g.ort, wer:g.wer, items:dinge(g.d)}); });
     if(l.mit&&l.mit.length) r.gruppen.push({art:'mit', titel:'Mitnehmen', items:dinge(l.mit)});
+    if(tour.__urkunden) r.gruppen.push({art:'zuhause', titel:'Zu Hause bereitlegen', items:dinge([URKUNDEN])});
     return r;
   }
   // Besorgen (UNICORN-69): dasselbe Material wie in der Party (Artikel, Packungen, Preise, „erledigt“),
@@ -828,7 +840,7 @@
     return (l||[]).map(function(g){ return {t:g.t, items:(g.items||[]).map(function(x){ return packZeile(x, ks); }).filter(function(x){ return x!=null; })}; }).filter(function(g){ return g.items.length; });
   }
   // Legt Material, „Basteln und drucken“, Packliste und Gaben der gewählten Variante über die Tour. Ohne Wahl (oder Schalter aus) steht wieder die Grundfassung da.
-  function materialListen(p, tour){ var r=materialListenWahl(p, tour); stufeListen(p, tour); return r; }   // danach die Stufe (UNICORN-420)
+  function materialListen(p, tour){ var r=materialListenWahl(p, tour); stufeListen(p, tour); urkundenMerken(p, tour); return r; }   // danach die Stufe (UNICORN-420) und die Urkunden (UNICORN-544)
   function materialListenWahl(p, tour){
     if(!tour || !tour.material || !tour.utensilien) return tour;
     var g=grund(tour), m=material(p, tour);
@@ -903,6 +915,8 @@
   }
   function minText(m){ return m[0]===m[1] ? String(m[0]) : m[0]+' bis '+m[1]; }   // nie „70 bis 70“ (UNICORN-375)
   function zeitText(m){ if(!m) return ''; return 'ca. '+minText(m)+' Min. vorbereiten'; }
+  // Der Preis ist die Obergrenze: alle Artikel dieses Wegs in ganzen Packungen für eure Kinderzahl, ohne Versand. Was schon da ist oder weggelassen wird, macht es billiger.
+  // Deshalb „bis rund 163 €“ wie auf der Landingpage (UNICORN-544). Fehlt bei einem Artikel der Preis, kommt noch etwas dazu: dann „ab“.
   function materialWege(p, tour){
     if(!materialAn(tour)) return [];
     var jetzt=material(p, tour), ids=['digital'].concat(selbstDa(tour) ? ['selbst'] : [], ['gemischt','kauf'], papierDa(tour) || jetzt==='papier' ? ['papier'] : []);
@@ -912,7 +926,7 @@
       var kurz=(tour.material[id]||{}).kurz||(id==='papier' ? PAPIER_KURZ : '');
       if(id==='gemischt' && selbstDa(tour)) kurz=kurz.replace('Kaufen oder Digital', 'Kaufen, Selbst machen oder Digital');   // dritte Möglichkeit je Station (UNICORN-359)
       return {id:id, name:WEG_NAMEN[id], kurz:kurz, gruppe:id==='papier' ? 'ohne' : 'mit', an:jetzt===id, summe:s, artikel:ek.length, ohnePreis:offen,
-        preis:!ek.length ? '0 €' : s>0 ? 'ab '+Math.round(s)+' €' : 'Preis folgt', min:mi, zeit:zeitText(mi)};
+        preis:!ek.length ? '0 €' : s>0 ? (offen ? 'ab ' : 'bis rund ')+Math.round(s)+' €' : 'Preis folgt', min:mi, zeit:zeitText(mi)};
     });
     // „Gemischt“ kostet so viel wie „Alles kaufen“, solange jede Station auf „Kaufen“ steht. Dann zeigt die Karte die Spanne (UNICORN-293):
     // kleinster Preis = alles digital, größter = alles kaufen. Sobald eine Station anders gewählt ist, steht dort wieder der genaue Preis.

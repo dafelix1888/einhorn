@@ -143,8 +143,8 @@ ok(['anker','fisch','krone','krabbe'].every(n=>dv.includes('href="bilder/'+n+'.w
   const wege=ort=>Party.materialWege({thema:'piraten', kinder:10, ort:ort, vorausgeher:true, einkauf:{}}, frisch());
   const kaufen=ort=>Party.einkauf({thema:'piraten', kinder:10, ort:ort, vorausgeher:true, einkauf:{}, material:'kauf'}, frisch()).filter(x=>!x.zuHause).map(x=>x.id).join(',');
   const a=wege('draussen'), c=wege('drinnen'), zeile=w=>w.filter(x=>x.id!=='selbst').map(x=>x.preis).join(' · ');   // „Alles selbst machen“ (0 €) prüft fuenf-wege.test.cjs (UNICORN-359)
-  ok(zeile(a)==='0 € · 0 bis 76 € · ab 76 €', 'Material-Weg draußen: „Ganz digital“ 0 €, „Gemischt“ 0 bis 76 €, „Alles kaufen“ ab 76 € ('+zeile(a)+')');
-  ok(zeile(c)==='0 € · 0 bis 70 € · ab 70 €', 'Material-Weg drinnen: „Alles kaufen“ ab 70 € ('+zeile(c)+')');
+  ok(zeile(a)==='0 € · 0 bis 76 € · bis rund 76 €', 'Material-Weg draußen: „Ganz digital“ 0 €, „Gemischt“ 0 bis 76 €, „Alles kaufen“ bis rund 76 € ('+zeile(a)+')');
+  ok(zeile(c)==='0 € · 0 bis 70 € · bis rund 70 €', 'Material-Weg drinnen: „Alles kaufen“ bis rund 70 € ('+zeile(c)+')');
   ok(!a.concat(c).some(x=>x.ohnePreis || /Preis folgt/.test(x.preis)), 'Material-Weg: keine Karte zeigt „Preis folgt“');
   ok(kaufen('draussen')==='u0,u1,u3,k0,k1,k2,k3' && kaufen('drinnen')==='u0,u2,u3,k0,k1,k3', '„Alles kaufen“: draußen Kreide und Eimer, drinnen Malerband, kein Eimer ('+kaufen('draussen')+' | '+kaufen('drinnen')+')');
   const st=Party.materialStationen({thema:'piraten', kinder:10, ort:'draussen', vorausgeher:true, einkauf:{}}, frisch());

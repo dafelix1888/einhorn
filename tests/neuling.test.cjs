@@ -33,6 +33,19 @@ const K=require('../app/planer-kern.js');
   ok(alle.length>14 && !falsch.length, '„Route für eure Straße planen“ führt auf allen '+alle.length+' Seiten in den Schnellstart'+(falsch.length?': '+falsch.join(', '):''));
   const ohne=['index.html','start/index.html','app/index.html'].concat(THEMEN.map(t=>t+'/index.html')).filter(n=>/nur einen Drucker und eine Schere/.test(fs.readFileSync(path.join(R,n),'utf8')));
   ok(!ohne.length, 'Überall „einen Drucker, eine Schere und einen Stift“'+(ohne.length?': '+ohne.join(', '):'')); }
+// ---------- Ohne Browser: Verspricht der Plan Urkunden, stehen sie in der Packliste (UNICORN-544) ----------
+{ global.location={href:'http://localhost/app/party.html', search:''}; const P=require('../app/party.js').Party, KAUF=['kauf','selbst','gemischt',''];
+  for(const x of THEMEN){ const t=lies(x+'/tour.json'), falsch=[]; let ja=0, nein=0;
+    for(const m of KAUF.concat('digital','papier','letzte')) for(const ort of ['draussen','drinnen']){
+      const p={thema:x, kind:{name:'Mia',alter:6}, datum:'2027-06-12', start:'15:00', kinder:6, helfer:3, vorausgeher:true, ort, ausdrucke:true, erledigt:{}, einkauf:{}, material:m==='letzte' ? 'gemischt' : m, materialJe:m==='letzte' ? {6:'digital'} : undefined};
+      const plan=P.aufgaben(p,t,null).filter(a=>a.id==='partytag')[0].teile.filter(a=>a.id==='urkunden')[0], s=P.packStand(p,t), u=[].concat(...s.liste.gruppen.map(g=>g.items)).filter(i=>/Urkunde/.test(i.x)), verspricht=/Zu Hause bekommt jedes Kind seine Urkunde/.test(plan.text), wo=(m||'ohne Wahl')+' '+ort;
+      if(verspricht!==KAUF.includes(m) || u.length!==(verspricht ? 1 : 0) || u.some(i=>i.druck!=='urkunden' || !i.extra)) falsch.push(wo);
+      if(m==='papier' && !/bei euren Blättern/.test(plan.text)) falsch.push(wo+' (wo liegt sie?)');
+      if(verspricht) ja++; else nein++;
+      // Eine Party, die vorher fertig gepackt war, bleibt es: Die neue Zeile zählt nicht bei „n von m nötigen“
+      const alt={}; s.liste.schluessel.forEach(k=>{ alt[k]=true; }); if(u.length && (alt[u[0].key] || s.noetig!==s.liste.gruppen.reduce((n,g)=>n+g.items.filter(i=>!i.extra).length,0))) falsch.push(wo+' (Zählung)');
+      if(P.vorbereitungsListe(t, P.variante(p), 6).schluessel.length!==s.noetig) falsch.push(wo+' (andere Zahl als im Spiel)'); }
+    ok(!falsch.length && ja===8 && nein===6, x+': Plan und Packliste sind sich bei den Urkunden einig, auch digital, auf Papier und mit digitaler letzter Station'+(falsch.length?': falsch '+falsch.join(', '):'')); } }
 
 // ---------- Browser ----------
 const L0=53.55, G0=9.95;
@@ -66,7 +79,7 @@ const orte=async()=>{
     await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r=>{ const u=new URL(r.request().url());
       if(/\/adresse$/.test(u.pathname)){ fragen.push(u.searchParams.get('q')); return j(r, (o.adressen||{})[u.searchParams.get('q')]||[]); }
       if(/overpass|interpreter/.test(u.pathname)) return j(r, nachbarschaft()); if(/hoehe$/.test(u.pathname)) return j(r, {elevation:u.searchParams.get('latitude').split(',').map(()=>10)}); return r.abort(); });
-    await c.addInitScript(d=>{ window.KONTO_TEST={url:'',key:''}; if(!/^http/.test(location.protocol)) return; if(!localStorage.getItem('__da')){ localStorage.setItem('__da','1'); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); } }, daten||{});
+    if(o.konto) await c.addInitScript(()=>{ window.KONTO_TEST={url:'https://test.supabase.co', key:'anon'}; Object.defineProperty(window, 'KONTO_TEST', {writable:false}); }); await c.addInitScript(d=>{ window.KONTO_TEST={url:'',key:''}; if(!/^http/.test(location.protocol)) return; if(!localStorage.getItem('__da')){ localStorage.setItem('__da','1'); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); } }, daten||{});
     const p=await c.newPage(); p.fragen=fragen; p.on('pageerror', e=>err.push(e.message)); return p; };
   const plan0=(p,t)=>p.evaluate(t=>JSON.parse(localStorage.getItem('sj.plan.'+t)||'null'), t);
   const zeile=(p,n)=>p.evaluate(n=>{ const s=[...document.querySelectorAll('.voreins summary')].filter(x=>x.innerText.trim().startsWith(n))[0]; return s ? s.innerText.replace(/\s+/g,' ') : ''; }, n);
@@ -227,13 +240,47 @@ const orte=async()=>{
       ok(await p.locator('.womit [data-womit="papier"]').count()===1 && !(await p.locator('.voreins [data-material="papier"]').count()) && await p.locator('.voreins [data-material]').count()===4, 'Anlegen: „Auf Papier“ nur unter „Wer erzählt?“, unter „Material“ vier Wege mit Tablet');
       ok(/jede Station auf „Kaufen“, zusammen rund \d+ €/.test(await p.innerText('[data-gemischt-stand]')) && /startet 20 Min\. vor euch und baut unterwegs auf/.test(await p.innerText('.aufwand')), '„Gemischt“ sagt, dass alles auf „Kaufen“ steht; der Aufbau passt zum Vorsprung');
       await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum',tag(20)); await p.click('#weiter'); await p.waitForSelector('.sprech');
-      ok(/^1 von 6 Schritten geschafft\. Noch 5, dann ist das Nest fertig\.$/.test((await p.innerText('.sprech')).trim()) && /Zusammen sind es 9 Schritte/.test(await p.innerText('#schritte-alle')) && /Danke an die Gäste/.test(await p.innerText('#schritte-alle')), 'Überblick zählt Schritte, nicht Farnblätter, und erklärt die neun');
+      ok(/Nach dem Partytag ist das Nest fertig\.$/.test((await p.innerText('.sprech')).trim()) && (await p.innerText('#schritte-zahl'))==='3 von 9 Schritten erledigt' && !/\d von \d Farnbl/.test(await p.innerText('.held')), 'Überblick zählt Schritte, nicht Farnblätter, und nennt die neun wie jeder Schritt (UNICORN-544)');
       await p.goto(B+'party.html?thema=dino#so-spielt-ihr'); await p.waitForSelector('.mweg-st'); ok(await p.locator('[data-material="papier"]').count()===1 && /„schon dabei“: /.test(await p.innerText('body')) && await p.locator('[data-gemischt-stand]').count()===1, 'So spielt ihr: ganze Liste, „schon dabei“ erklärt');
       await p.locator('.mweg-um [data-wahl="digital"]').first().click(); ok(!(await p.locator('[data-gemischt-stand]').count()), 'Eine Station digital: Der Satz „jede Station auf Kaufen“ ist weg');
       await p.goto(B+'party.html?thema=dino#s-route'); await p.waitForSelector('.probe-tablet'); const g=await p.innerText('#seite'); ok(g.match(/wie am Partytag/g).length===1 && g.match(/Abstand zur Station/g).length===1, 'Generalprobe: jeder Satz einmal');
       const u=await p.evaluate(()=>fetch('themen/dino/tour.json').then(r=>r.json()).then(t=>{ const a=Party.aufgaben(Party.lesen('dino'), t, Party.plan('dino')).filter(x=>x.id==='partytag')[0]; return [a.text, a.teile.filter(x=>x.id==='urkunden')[0].text]; }));
       ok(/an der letzten Station/.test(u[1]) && !/Zu Hause: Schatz/.test(u[1]) && /baut unterwegs auf/.test(u[0]), 'Partytag: Schatz an der letzten Station, Urkunden zu Hause, Vorausgeher baut unterwegs auf');
       ok(!/Einsprechen ist frei/.test(fs.readFileSync(path.join(R,'app/namen.js'),'utf8')), 'Einsprechen: kein Satz, der nach späteren Kosten klingt'); await p.context().close(); },
+    async()=>{   // UNICORN-544: neue Party mit drei Erwachsenen, Entwurf von vorher, Obergrenze, Urkunden packen und drucken
+      const p=await auf({'sj.plan.einhorn':plan('einhorn',{kartenDa:1})}, {hoch:664}); await p.goto(B+'party.html?thema=einhorn'); await p.waitForSelector('#name');
+      const hinweis=()=>p.locator('.erw-hinweis:not([hidden])').count(), erw=()=>p.innerText('#z-erwachsene .vw');
+      ok(await erw()==='3, einer geht voraus' && !(await hinweis()), 'Neue Party mit Tablet: drei Erwachsene, einer geht voraus, kein Warnhinweis');
+      await p.click('[data-womit="papier"]'); ok(await erw()==='3' && !(await hinweis()) && !/Vorausgeher/.test(await p.innerText('#anlegen')), 'Auf Papier: drei Erwachsene, niemand geht voraus, der Satz passt'); await p.click('[data-womit="tablet"]');
+      await p.click('#z-erwachsene summary'); await p.click('[data-z="helfer"][data-d="-1"]'); ok(await erw()==='2, einer geht voraus' && await hinweis()===1, 'Zwei Erwachsene gewählt: Der Hinweis kommt weiter');
+      await p.reload(); await p.waitForSelector('#name'); ok(await erw()==='2, einer geht voraus', 'Ein angefangener Entwurf behält seine Zahl');
+      await p.click('#z-material summary'); const preis=await p.innerText('[data-material="kauf"] .betrag'); ok(/^bis rund \d+ €$/.test(preis) && !/(^|\s)ab \d+ €/.test(await p.innerText('#z-material')), '„Alles kaufen“ kostet „'+preis+'“, eine Obergrenze wie auf der Landingpage');
+      await p.click('[data-material="kauf"]'); ok((await p.innerText('#z-material .vw')).endsWith(preis), 'Zeile „Material“ nennt denselben Preis');
+      await p.fill('#name','Mia'); await p.fill('#alter','6'); await p.fill('#datum',tag(20)); await p.click('#weiter'); await p.waitForSelector('.held');
+      await p.click('[data-oeffne="partytag"]'); await p.waitForSelector('#packliste'); const teil=await p.innerText('.teile'); ok(/Zu Hause bekommt jedes Kind seine Urkunde/.test(teil), 'Der Plan verspricht Urkunden');
+      const z=p.locator('.pack-gruppe', {hasText:'Zu Hause bereitlegen'}), link=z.locator('a'), vorher=await p.innerText('#pack-zahl'), lage=await link.evaluate(e=>{ const r=e.getBoundingClientRect(); return [r.height, document.documentElement.scrollWidth-innerWidth]; });
+      ok(await z.count()===1 && /Urkunden, für jedes Kind eine/.test(await z.innerText()) && lage[0]>=44 && lage[1]<=0, 'Packliste: Urkunden unter „Zu Hause bereitlegen“, der Link ist groß genug, nichts ragt heraus');
+      await z.locator('input').check(); await p.waitForFunction(()=>[...document.querySelectorAll('.pack-mit input')].some(x=>x.checked)); ok(await p.innerText('#pack-zahl')===vorher, 'Abgehakt, die Zahl der nötigen Dinge bleibt („'+vorher+'“)');
+      await p.locator('.pack-mit a').click(); await p.waitForURL(/druck\.html\?thema=einhorn#urkunden/); await p.waitForSelector('.urkunde'); ok(await p.locator('.urkunde').count()>=8, '„Drucken“ öffnet die Urkunden, für jedes Kind eine');
+      await p.goto(B+'spiel.html?thema=einhorn#einrichten'); await p.waitForSelector('#liste [data-vb="packen"]', {state:'attached'}); await p.evaluate(()=>{ document.getElementById('k-vorbereitung').open=true; document.querySelector('[data-vb="packen"]').click(); });
+      ok(await p.innerText('#liste-note')===vorher && await p.locator('#liste .haken.extra', {hasText:'Urkunden'}).locator('input:checked').count()===1, 'Im Spiel unter „Einrichten“: dieselbe Zahl, derselbe Haken');
+      await p.goto(B+'party.html?thema=einhorn#so-spielt-ihr'); await p.waitForSelector('.mweg'); await p.click('[data-material="digital"]'); await p.goto(B+'party.html?thema=einhorn#s-partytag'); await p.reload(); await p.waitForSelector('#packliste');
+      ok(!/Urkunden/.test(await p.textContent('#packliste')) && !(await p.locator('#packliste a').count()), '„Ganz digital“: nichts zum Drucken in der Packliste'); await p.context().close(); },
+    async()=>{   // UNICORN-544: Einladung ansehen ohne Anmeldung
+      const p=await auf({'sj.plan.dino':plan('dino',{kartenDa:1}), 'sj.party.dino':party('dino')}, {konto:true, hoch:664}); await p.goto(B+'party.html?thema=dino#einladung'); await p.waitForSelector('#ansehen');
+      await p.evaluate(()=>{ document.getElementById('gh').value='Gummistiefel mitbringen'; }); const netz=[]; p.on('request', r=>netz.push(r.url()+' '+(r.postData()||'')));   // Text steht im Feld, ist aber noch nicht gespeichert
+      await p.click('#ansehen'); await p.waitForURL(/einladung\.html/); await p.waitForSelector('#antwort button'); const t=await p.innerText('#seite');
+      ok(/So sehen es die Gast-Eltern/.test(t) && /Mia wird 6!/.test(t) && /Musterweg 1, Musterstadt/.test(t) && /Gummistiefel/.test(t), 'Einladung ansehen: gleich da, ohne E-Mail, mit allen Angaben');
+      ok(!/Mia|Muster|[?&][ek]=/.test(p.url()), 'In der Adresse stehen weder Name noch Ort');
+      await p.fill('#kind','Tom'); for(const x of ['1','0']){ await p.click('[data-sag="'+x+'"]'); await p.waitForSelector('#toast:not([hidden])'); }
+      const nach=await p.evaluate(()=>({toast:document.getElementById('toast').innerText, danke:!!document.querySelector('.danke'), gemerkt:Object.keys(localStorage).filter(k=>/antwort|gesehen|sj\.einladung/.test(k)).length, raus:document.documentElement.scrollWidth-innerWidth, h:document.getElementById('vorschau-zurueck').getBoundingClientRect().height}));
+      ok(/nichts verschickt/.test(nach.toast) && !nach.danke && !nach.gemerkt, 'Zusage-Knöpfe in der Vorschau senden und merken nichts'); ok(nach.raus<=0 && nach.h>=44, 'Vorschau am Handy: nichts ragt heraus, „Zurück“ ist groß genug');
+      const fremd=netz.filter(u=>/test\.supabase\.co/.test(u) || /Mia|Musterweg|Tom\b/.test(decodeURIComponent(u))); ok(netz.length>3 && !fremd.length, 'Nichts geht auf den Server'+(fremd.length?': '+fremd[0].slice(0,120):''));
+      await p.click('#vorschau-zurueck'); await p.waitForSelector('#gast-link'); ok(/party\.html\?thema=dino#einladung$/.test(p.url()) && await p.inputValue('#gh')==='Gummistiefel mitbringen', '„Zurück“ führt in den Schritt „Gäste einladen“');
+      await p.click('#gast-link'); await p.waitForSelector('#kd-mail'); ok(true, 'Teilen verlangt weiter die Anmeldung');
+      await p.goto('about:blank'); await p.goto(B+'einladung.html?vorschau=dino'); await p.click('#vorschau-zurueck'); await p.waitForSelector('#gast-link'); ok(true, 'Direkt geöffnet: „Zurück“ führt trotzdem zur Party');
+      for(const [was,x] of [['keine Party auf dem Gerät',null],['fremde Party',party('dino',{fremd:true})],['Party ohne Datum',party('dino',{datum:''})]]){ await p.evaluate(x=>{ if(x) localStorage.setItem('sj.party.dino', x); else localStorage.removeItem('sj.party.dino'); }, x && JSON.stringify(x)); await p.goto('about:blank'); await p.goto(B+'einladung.html?vorschau=dino'); await p.waitForSelector('h1'); ok(/nicht gefunden/.test(await p.innerText('h1')) && !/Mia/.test(await p.innerText('body')), 'Vorschau, '+was+': klarer Satz'); }
+      await p.context().close(); },
     async()=>{   // UNICORN-533 und 534: Station 1 testen, Druckseite, Vorlesen
       const p=await auf({'sj.plan.einhorn':plan('einhorn',{weg:'schnell'})}); await p.goto(B+'papier.html?thema=einhorn&schnell=1&ort=draussen'); await p.waitForSelector('#pp-liste a, #pp-liste button');
       ok(await p.isVisible('#pp-kinder-wahl') && !(await p.evaluate(()=>document.getElementById('pp-einst').open)) && /Wie viele Kinder\?\s*Je Kind eine Urkunde/.test(await p.innerText('#pp-kinder-wahl')), 'Druckseite: „Wie viele Kinder?“ steht offen da');

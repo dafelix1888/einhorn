@@ -71,6 +71,10 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   const teile=await f.$$eval('[data-teile]', l=>l.map(x=>x.getAttribute('data-teile')));
   pruefe(teile.join(',')==='gast,tablet,vg', 'Gespeichert: Teilen-Knöpfe auf der Party-Seite ('+teile.join(',')+')');
 
+  // UNICORN-544: gesichert und angemeldet öffnet „Einladung ansehen“ wie bisher den echten Link der Gäste, keine Vorschau
+  await f.goto('about:blank'); await f.goto(B+'party.html?thema=einhorn#einladung'); await f.waitForSelector('#ansehen'); await f.click('#ansehen'); await f.waitForURL(/einladung\.html/); await f.waitForSelector('#antwort');
+  pruefe(f.url().endsWith('einladung.html?k='+fServer.k.gast) && await f.locator('#vorschau').count()===0 && /Emma wird 5/.test(await f.innerText('#seite')), 'Gesicherte Party: „Einladung ansehen“ öffnet den Link der Gäste');
+
   // Felix öffnet den Vorausgeher-Link des Kollegen
   await f.goto(B+'vorausgeher.html?thema=einhorn&k='+vgLink); await f.waitForTimeout(1500);
   const lokal=await f.evaluate(()=>({p:Party.lesen('einhorn'), e:JSON.parse(localStorage.getItem('sj.eigen.einhorn')||'null')}));

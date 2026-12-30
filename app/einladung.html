@@ -48,6 +48,8 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
 .danke p{margin:4px 0 12px}
 .danke .kal{font:inherit;font-weight:800;border:0;background:var(--gut);color:var(--auf-gut);border-radius:999px;padding:0 20px;min-height:44px}
 .danke .zurueck{font:inherit;background:none;border:0;color:var(--leise);text-decoration:underline;min-height:44px;padding:0 10px;display:block;margin:6px auto 0}
+.vorschau{display:flex;flex-direction:column;align-items:flex-start;gap:4px}   /* Vorschau für die Gastgeber (UNICORN-544) */
+.vorschau p{margin:0;align-self:stretch;padding:10px 14px;border-radius:14px;background:var(--karte);text-align:center;font-size:.95rem}
 .fuss{margin-top:12px;border-top:1px solid var(--linie);padding-top:18px;text-align:center;font-size:.92rem}
 .fuss a{display:inline-flex;align-items:center;min-height:44px}
 </style></head><body>
@@ -65,7 +67,13 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.hidden=true; }, 3000); }
   function nichtDa(t){ $('seite').innerHTML='<h1>Einladung nicht gefunden</h1><p class="leise">'+t+'</p><div class="fuss"><a href="/?utm_source=einladung">Was ist Schatzweg?</a></div>'; }
-  var q=new URLSearchParams(location.search), k=q.get('k');
+  var q=new URLSearchParams(location.search), k=q.get('k'), vorschau=q.has('vorschau') && !k ? String(q.get('vorschau')).replace(/[^a-z0-9-]/gi,'') : '';
+  // Vorschau für die Gastgeber (UNICORN-544): ohne Anmeldung, die Daten kommen aus der Party auf diesem Gerät. In der Adresse steht nur das Thema, die Knöpfe senden nichts.
+  if(vorschau){
+    var vp=Party.lesen(vorschau), vd=vp && Party.datum(vp);
+    if(!vp || vp.fremd || !vd || isNaN(vd)){ nichtDa('Die Vorschau gibt es nur auf dem Gerät, auf dem ihr die Party angelegt habt.'); return; }
+    zeigen(Party.einladungsDaten(vp, Party.plan(vorschau))); return;
+  }
   if(k){                                              // geschützter Link: Daten vom Server, zuletzt gesehene als Ersatz ohne Netz
     var gemerkt=null; try{ gemerkt=JSON.parse(localStorage.getItem('sj.einladung.'+k)||'null'); }catch(x){}
     if(!window.Konto || !Konto.aktiv()){ if(gemerkt) zeigen(gemerkt); else nichtDa('Dieser Link geht hier nicht.'); return; }
@@ -126,8 +134,9 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
   var ja=antwortLink(true), nein=antwortLink(false);
   // Mit geschütztem Link geht die Antwort an den Server, die Gastgeber sehen sie in ihrer Gästeliste (UNICORN-29).
   // Gespeichert werden nur der Vorname des Kindes und ja/nein. WhatsApp bleibt als Zusatz. Ohne Server wie bisher.
-  var mitServer=!!(k && window.Konto && Konto.aktiv() && Konto.antwortGeben), AKEY='sj.antwort.'+k, meine=null;
-  if(mitServer){ try{ meine=JSON.parse(localStorage.getItem(AKEY)||'null'); }catch(x){} if(meine && !(meine.id && meine.name)) meine=null; }
+  // In der Vorschau steht dasselbe Formular, das die Gäste später sehen. Gelesen und gemerkt wird dort nichts.
+  var mitServer=!!((k || vorschau) && window.Konto && Konto.aktiv() && Konto.antwortGeben), AKEY='sj.antwort.'+k, meine=null;
+  if(mitServer && k){ try{ meine=JSON.parse(localStorage.getItem(AKEY)||'null'); }catch(x){} if(meine && !(meine.id && meine.name)) meine=null; }
   // Randfälle (UNICORN-508): neuer Termin seit der Antwort → noch einmal fragen, der Vorname bleibt stehen. Tag schon vorbei → keine Knöpfe mehr.
   var neuerTermin=!!(meine && meine.tag && meine.tag!==e.d), heute0=new Date(); heute0.setHours(0,0,0,0);
   var vorbei=!isNaN(start) && start<heute0;
@@ -175,7 +184,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
     return /\d/.test(ort) ? '<a class="wo" id="wo" href="'+esc(l)+'"'+(/^geo:/.test(l) ? '' : ' target="_blank" rel="noopener"')+'><span>Wo</span><b>'+esc(ort)+'</b><small>Auf der Karte ansehen</small></a>' : '<div class="wo" id="wo"><span>Wo</span><b>'+esc(ort)+'</b></div>';
   }
 
-  $('seite').innerHTML=
+  $('seite').innerHTML=(vorschau ? '<div class="vorschau" id="vorschau"><a class="textknopf" id="vorschau-zurueck" href="party.html?thema='+vorschau+'#einladung">← Zurück</a><p><b>So sehen es die Gast-Eltern.</b> Hier wird nichts verschickt.</p></div>' : '')+
     '<div class="spiegel"><div class="ring"><div'+(eigen?' class="figur"':'')+'><img id="bild" src="'+esc(bild)+'" alt="'+esc(figur+(zusatz?', '+zusatz:''))+'"></div></div>'+(probeTon?'<button type="button" id="probe" aria-label="'+esc(gruss)+'">'+PLAY+'</button>':'')+'</div>'+
     '<div class="titel"><div class="von">'+esc(figur)+' lädt ein</div><h1>'+esc(name)+' wird '+esc(alter)+'!</h1><p>'+esc(Party.themaText(tour,'einladung'))+'</p></div>'+
     '<div class="kacheln"><div><span>Wann</span><b>'+esc(datumKurz)+'</b><small>'+esc(e.s)+' Uhr</small></div><div><span>Abholen</span><b>'+esc(e.b)+'</b><small>Uhr</small></div>'+woHtml()+'</div>'+
@@ -186,6 +195,8 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
   antwortZeichnen(mitServer && meine && !neuerTermin ? (meine.kommt?'ja':'nein') : '');
 
   document.addEventListener('click', function(ev){
+    var vz=ev.target.closest('#vorschau-zurueck'); if(vz){ ev.preventDefault(); Weg.zurueck(vz.getAttribute('href')); return; }
+    if(vorschau && ev.target.closest('#antwort button,#antwort a')){ ev.preventDefault(); toast('Nur die Vorschau. Hier wird nichts verschickt.'); return; }
     var sg=ev.target.closest('[data-sag]');
     if(sg){                                            // Antwort an den Server; klappt das nicht, bleibt der alte Weg über WhatsApp oder Text
       var feld=$('kind'), nm=feld.value.trim().replace(/\s+/g,' ').slice(0,40), kommt=sg.getAttribute('data-sag')==='1';

@@ -109,7 +109,7 @@ ok(/nie gespannt/.test(tour.vorbereitung.noetig.find(x=>/Wollfaden/.test(x.x)).w
   }
   ok(m.gemischt.stationen.every(g=>g.kauf.includes('u1') && g.kauf.every(id=>K.utensilien.includes(id))), 'gemischt: Die Spiel-Kekse gehören zu jeder Station');
   const preise=ort=>Party.materialWege({thema:'detektiv', kinder:10, ort, vorausgeher:true, einkauf:{}}, JSON.parse(lies('app/themen/detektiv/tour.json'))).map(x=>x.id+' '+x.preis).join(' · ');
-  ok(/kauf ab 33 €/.test(preise('draussen')) && /digital 0 €/.test(preise('draussen')) && /gemischt 0 bis 33 €/.test(preise('draussen')) && /kauf ab 29 €/.test(preise('drinnen')), 'Material-Weg: Preise der drei Karten, drinnen ohne Kreide ('+preise('draussen')+')');
+  ok(/kauf bis rund 33 €/.test(preise('draussen')) && /digital 0 €/.test(preise('draussen')) && /gemischt 0 bis 33 €/.test(preise('draussen')) && /kauf bis rund 29 €/.test(preise('drinnen')), 'Material-Weg: Preise der drei Karten, drinnen ohne Kreide ('+preise('draussen')+')');
 }
 
 (async()=>{

@@ -1,0 +1,12 @@
+# UNICORN-544: Party-Seite: Urkunden in der Packliste, Einladung ansehen ohne E-Mail, eine Zählung
+
+Stand 30.12.2026, gebaut im Chat mit Felix (Funde aus dem Neuling-Durchgang).
+
+- **Urkunden:** Der Plan am Partytag und die Packliste fragen dieselbe Stelle (`urkundenGedruckt` in `app/party.js`). Verspricht der Plan sie, steht in der Packliste „Zu Hause bereitlegen: Urkunden, für jedes Kind eine“ mit „Drucken“, bei allen vier Schatzsuchen, nichts davon in `tour.json`. Bei „Ganz digital“ (auch nur an der letzten Station) steht nichts da. „Auf Papier“ sagt der Plan, dass sie bei den Blättern sind.
+  - Die Zeile ist „Extra“: Die Tour geht auch ohne Drucker, dann kommt die Urkunde mit dem Danke-Link. Sie zählt nicht bei „n von m nötigen gepackt“, also bleibt die Zahl auf Party-Seite, im Spiel und in der Übersicht gleich, und schon gepackte Partys bleiben gepackt.
+- **Einladung ansehen:** Ohne Konto öffnet sich `einladung.html?vorschau=<Thema>`. Die Seite liest die Party vom Gerät, in der Adresse steht nur das Thema. Oben steht „So sehen es die Gast-Eltern“, die Zusage-Knöpfe senden nichts, „Zurück“ führt in den Schritt „Gäste einladen“. Gesichert und angemeldet öffnet sich wie bisher der Link der Gäste. Teilen verlangt weiter die Anmeldung.
+- **Eine Zählung:** Der Überblick nennt „3 von 9 Schritten erledigt“ aus `Party.stand`, wie die Startkarte und „Schritt 4 von 9“ in jedem Schritt. Route und Party stehen klein mit Häkchen daneben, unter den Schritten der Abschluss: Die Häkchen ergeben die Zahl. Der erklärende Absatz ist weg. Der Satz unter dem Bild zählt nicht mehr, er nennt das Ziel („Nach dem Partytag ist das Nest fertig.“).
+- **Erwachsene:** Neue Partys starten mit drei Erwachsenen, einer geht voraus. Angelegte Partys und angefangene Entwürfe behalten ihre Zahl.
+- **Preis:** Der Betrag ist die Summe aller Artikel des Wegs in ganzen Packungen für die Kinderzahl, ohne Versand, also eine Obergrenze: „bis rund 163 €“ wie auf der Landingpage. „ab“ bleibt nur, wenn bei einem Artikel der Preis fehlt.
+
+**Randfälle:** 30 Kinder mit zwei und drei Erwachsenen, Party ohne Route, „Auf Papier“ drinnen, nur die letzte Station digital, vorher fertig gepackte Party, Entwurf von vorher, Artikel ohne Preis, Vorschau ohne Party, mit fremder Party und ohne Datum, Text im Feld noch nicht gespeichert (tests/neuling.test.cjs, tests/party-fortschritt.test.cjs, tests/material-weg.test.cjs, tests/fremde-party.test.cjs, tests/kinder-30.test.cjs)
