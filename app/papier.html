@@ -59,6 +59,7 @@
 .pr-reihe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 26px}
 .pr-schnell{margin:0 0 22px;padding:16px 18px 18px;border-radius:20px;background:var(--karte);border:1.5px solid var(--linie)}.pr-schnell h2{margin:0 0 4px}.pr-schnell p{margin:0 0 12px}.pr-schnell .pr-marke{margin:0 0 2px;font-size:.8rem;font-weight:800;color:var(--akzent)}
 .pr-schnell li b{color:var(--text)}
+.pr-wahl{display:grid;gap:18px;margin:18px 0 30px}.pr-wahl[hidden],.pr-karte[hidden],.pr-wege[hidden],.pr-reihe[hidden]{display:none}.pr-tuer{display:grid;gap:8px}.pr-tuer .weg-marke{font-size:1.15rem}.pr-tuer p{margin:0}.pr-tuer p:last-child{color:var(--leise)}@media(min-width:640px){.pr-wahl{grid-template-columns:1fr 1fr;gap:28px}}
 .pp-auch{max-width:44rem;margin:0 auto;padding:0 18px 24px}.pp-auch a{color:var(--akzent);font-weight:700;white-space:nowrap}
 
 .pp-vorschau{display:flex;flex-direction:column;align-items:center;gap:22px;padding:8px 0 56px;overflow:hidden}
@@ -255,6 +256,11 @@
   <section id="pr" hidden>
     <a class="pr-karte" id="pr-karte"></a>
     <p class="leise pp-umg" id="pr-umg" role="status" hidden></p>
+    <!-- Von der Startseite (?ziel=wahl im Planer, UNICORN-540): Die Route steht, jetzt erst Papier oder Tablet. Zwei gleich gebaute Türen (HPM-2 A13). -->
+    <section class="pr-wahl" id="pr-wahl" aria-label="Papier oder Tablet" hidden>
+      <div class="pr-tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="knopf breit" id="pr-ohne">Alles ausdrucken</a><p>Gut, wenn ihr einfach loslegen wollt: ohne Einkauf, ohne Anmeldung.</p></div>
+      <div class="pr-tuer"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="knopf breit leer" id="pr-mit">Ganze Party planen</a><p>Gut, wenn ihr Gäste einladet: mit Einladungen, Checkliste und GPS.</p></div>
+    </section>
     <h2 id="pr-h-wege">Von Station zu Station</h2>
     <p class="leise pp-satz">An jeder Station bekommen die Kinder eine neue Karte. Sie zeigt den Weg zur nächsten.</p>
     <ol class="pr-wege" id="pr-wege" aria-label="Eure Wegkarten" tabindex="0"></ol>
@@ -385,7 +391,8 @@
     if(g==='a' || g==='c') return g;
     return party ? (party.ort==='drinnen' ? 'c' : 'a') : (plan && plan.variante==='c' ? 'c' : 'a');
   })();
-  if(routeAnsicht) ort='a';
+  var wahlOffen=routeAnsicht && !party && !!(plan && plan.offen);   // Papier oder Tablet noch offen (UNICORN-540), auch drinnen
+  if(routeAnsicht) ort=wahlOffen && plan.variante==='c' ? 'c' : 'a';
   // Schnellstart (UNICORN-478): alle Blätter, ohne Party. Schritt 2 von 3, danach „Tour starten“ (vorlesen.html).
   var schnell=!selbst && !nurKarte && !routeAnsicht && !partner && (q.get('schnell')==='1' || !party), imSchnellstart=schnell && q.get('schnell')==='1';
   // In Farbe oder Schwarz-Weiß: In Schwarz-Weiß kommen Bögen und Bildkarten blass aufs Papier, zum Anmalen
@@ -460,24 +467,42 @@
   function zoomen(){ var v=$('vorschau'), b=Math.min(v.clientWidth-24, 600); v.style.setProperty('--pp-zoom', String(Math.max(0.2, Math.round(b/793.7*1000)/1000))); }
 
   function zahl(teil){ return blaetter.filter(function(b){ return b.teil===teil; }).length; }
+  // Zwei Türen unter der Karte (UNICORN-540). Drinnen gibt es keine Route auf der Karte, dann stehen nur die Türen da.
+  function wahlZeigen(){
+    var t=encodeURIComponent(thema), innen=ort==='c';
+    $('pr-ohne').href='papier.html?thema='+t+'&schnell=1&ort='+(innen ? 'drinnen' : 'draussen'); $('pr-mit').href='party.html?thema='+t;
+    $('pr-ohne').addEventListener('click', function(){ wegMerken('schnell'); }); $('pr-mit').addEventListener('click', function(){ wegMerken(''); });
+    $('pr-wahl').hidden=false; $('pr-schnell').hidden=true; $('pr-leiste').hidden=true;
+    if(!innen) return;
+    document.title='Papier oder Tablet: '+(tour.titel||'')+' · Schatzweg'; $('pp-titel').textContent='Wie wollt ihr spielen?'; $('pp-kurz').textContent='Jeder Raum ist eine Station.';
+    ['pr-karte','pr-h-wege','pr-wege'].forEach(function(id){ $(id).hidden=true; }); [].forEach.call(document.querySelectorAll('#pr .pp-satz,#pr .pr-reihe'), function(e){ e.hidden=true; });
+    $('pr').hidden=false;
+  }
+  function wegMerken(weg){   // ohne Tablet: Der Schnellstart macht später hier weiter. Mit Tablet ist nichts mehr offen
+    var pl=Party.plan(thema)||plan; if(!pl) return;
+    if(weg) pl.weg=weg; else { delete pl.weg; delete pl.offen; }
+    try{ localStorage.setItem('sj.plan.'+thema, JSON.stringify(pl)); }catch(e){} if(window.Konto && Konto.merken) Konto.merken(thema);
+    melde('weg_gewaehlt', {weg:weg ? 'papier' : 'tablet'});
+  }
   // „Eure Route“: dieselben Zeichnungen wie auf den Druckseiten, nur zum Ansehen
   function routeZeigen(){
+    if(wahlOffen) wahlZeigen(); if(ort==='c') return;
     var t=encodeURIComponent(thema), kn=papier.karte.name||'Schatzkarte', o={ort:'a', sw:false, plan:plan, bilder:window.THEMA_BILDER||null, thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:'a4', wegeFormat:'a4'};
     var karte=PapierKern.blaetter(tour, papier, Object.assign({teil:'karte'}, o)), wege=PapierKern.blaetter(tour, papier, Object.assign({teil:'wege'}, o));
     if(!wege.length){ location.replace('planer.html?thema='+t); return; }   // ohne Route gibt es nichts zu zeigen
     function bild(b){ var d=document.createElement('div'); d.innerHTML=b.html; var s=d.querySelector('svg.sk-karte'); s.removeAttribute('class'); s.setAttribute('aria-label', b.name||''); return s; }
     document.title='Eure Route: '+(tour.titel||'')+' · Schatzweg';
     $('pp-titel').textContent='So sieht eure Route aus'; $('pp-kurz').textContent=(kn==='Stadtplan' ? 'Der ' : 'Die ')+kn+' ist für euch: eure Straßen mit allen '+(tour.stationen||[]).length+' Stationen.';
-    if(!party && window.Weg) $('pp-wegweiser').innerHTML=Weg.pfad('karten');
+    if(!party && !wahlOffen && window.Weg) $('pp-wegweiser').innerHTML=Weg.pfad('karten');
     var k=$('pr-karte'); k.href='papier.html?thema='+t+'&teil=karte&ort=draussen'; k.setAttribute('aria-label', kn+' ansehen und drucken'); k.replaceChildren(bild(karte[0]));
     $('pr-wege').replaceChildren.apply($('pr-wege'), wege.map(function(b, i){ var l=document.createElement('li'), a=document.createElement('a'); a.href='papier.html?thema='+t+'&teil=karte&art=wege&ort=draussen'; a.setAttribute('aria-label', 'Wegkarte '+(i+1)+' von '+wege.length); a.appendChild(bild(b)); l.appendChild(a); return l; }));
     $('pr-druck').href='papier.html?thema='+t+'&teil=karte&art=wege&ort=draussen'; $('pr-aendern').href='planer.html?thema='+t;
-    $('pr-schnell').hidden=!papier.erwachsene || !!(party && party.material==='papier'); $('pr-los').href='papier.html?thema='+t+'&schnell=1&ort=draussen';
+    $('pr-schnell').hidden=wahlOffen || !papier.erwachsene || !!(party && party.material==='papier'); $('pr-los').href='papier.html?thema='+t+'&schnell=1&ort=draussen';
     if(window.Party && Party.kartenGesehen) Party.kartenGesehen(thema);
     var w={text:'Weiter: Party anlegen', ziel:'party.html?thema='+t};
     if(party){ party=Party.lesen(thema)||party; try{ var st=Party.stand(party, tour, Party.plan(thema)); w=st.weiter || {text:'Zur Party', ziel:w.ziel}; }catch(e){ w={text:'Zur Party', ziel:w.ziel}; } }
     $('pr-weiter').textContent=w.text; $('pr-weiter').href=w.ziel;
-    $('pr').hidden=false; umgZeigen(); document.body.style.paddingBottom=($('pr-leiste').offsetHeight+12)+'px';
+    $('pr').hidden=false; umgZeigen(); document.body.style.paddingBottom=wahlOffen ? '' : ($('pr-leiste').offsetHeight+12)+'px';
   }
   function blattWahl(teil){ return {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:teil, wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl()}; }
   function zeichnen(){

@@ -26,12 +26,16 @@
   //   ohne ?ziel      zuerst eure Route als Karte (papier.html?teil=route), von dort weiter zur Party
   //   ?ziel=karten    Schnellstart: Route planen, alles ausdrucken, Tour starten. Ohne Tablet, ohne Party
   //   ?ziel=papier    zurück zu „Schatzsuche auf Papier“, ?ziel=wege zurück zu den Wegkarten
+  //   ?ziel=wahl      von der Startseite (UNICORN-540): erst die Route, danach fragt papier.html?teil=route „Ohne Tablet“ oder „Mit Tablet“.
+  //                   Liegt schon eine Party auf dem Gerät, ist nichts mehr offen, dann wie ohne ?ziel
   var ZIEL=/^(karten|wege|papier)$/.test(q.get('ziel')||'') ? q.get('ziel') : '', SCHNELL=ZIEL==='karten';
+  function wahlOffen(){ return q.get('ziel')==='wahl' && !(window.Party && Party.lesen(thema)); }
   function weiterAdresse(){
     var t=encodeURIComponent(thema), innen=!draussen(), papier='papier.html?thema='+t;
     if(SCHNELL) return papier+'&schnell=1&ort='+(innen ? 'drinnen' : 'draussen');
     if(ZIEL==='wege') return papier+'&teil=karte&art=wege&ort=draussen';
     if(ZIEL==='papier') return papier+'&ort='+(innen ? 'drinnen' : 'draussen');
+    if(wahlOffen()) return papier+'&teil=route&ort='+(innen ? 'drinnen' : 'draussen');
     return !innen && tour && tour.druckkarte ? papier+'&teil=route' : 'party.html?thema='+t;
   }
   // route_planned (Schnittstelle zu Marketer): „Route übernehmen“ meldet wie bisher jedes Mal. Der Schnellstart meldet nur,
@@ -65,7 +69,7 @@
   function km(m){ m=Math.round(m||0); return m>=1000 ? (m/1000).toFixed(1).replace('.',',')+' km' : m+' m'; }
   // Ohne Herkunft: im Schnellstart zur Auswahl der Geschichte (nie zur Party, UNICORN-496), sonst mit Party zur Party,
   // ohne zur Übersicht, nie auf eine Landingpage, von der man nicht kam (UNICORN-346, HPM-2 A9 Punkt 4).
-  function zurueckZiel(){ return SCHNELL ? Weg.start : window.Party && Party.lesen(thema) ? 'party.html?thema='+encodeURIComponent(thema) : './'; }
+  function zurueckZiel(){ return SCHNELL || wahlOffen() ? Weg.start : window.Party && Party.lesen(thema) ? 'party.html?thema='+encodeURIComponent(thema) : './'; }
 
   // ---------- Netz ----------
   function mitZeitlimit(p, ms, text){ return Promise.race([p, new Promise(function(_,nein){ setTimeout(function(){ nein(new Error(text)); }, ms); })]); }
@@ -200,6 +204,7 @@
   // Drinnen ohne Tablet (Schnellstart, Blätter, Party „Auf Papier“) gibt es weder Gerät noch GPS noch eine Adresse (UNICORN-529)
   function drinnenText(innen){
     var papier=!!ZIEL || !!(party && window.Party && Party.material && Party.material(party, tour)==='papier'), z=$('ziel-satz');
+    if($('wahl-satz')) $('wahl-satz').textContent=(innen ? 'Zu Hause ist jeder Raum eine Station. Gleich wählt ihr: ' : 'Zuerst eure Route. Danach wählt ihr: ')+'Ihr lest selbst vor, oder '+Party.figur(tour)+' spricht auf dem Tablet.';
     $('drinnen-tablet').hidden=papier; $('drinnen-papier').hidden=!papier;
     if(z) z.textContent=innen ? 'Alles ausdrucken, Räume aussuchen, losgehen. Ihr lest vor, die Kinder ziehen von Raum zu Raum.' : 'Adresse eintippen, alles ausdrucken, losgehen. Ihr lest vor, die Kinder folgen den Karten.';
   }
@@ -216,8 +221,8 @@
     $('kinder').textContent=wahl.kinder;
     var innen=!draussen() || (party && party.ort==='drinnen'), offen=!wahl.variante && !party;   // ohne Wahl geht es nicht weiter
     drinnenText(innen);
-    $('draussen').hidden=innen || offen; $('drinnen').hidden=!innen || offen; $('sek-kinder').hidden=true; $('planen').hidden=offen;
-    $('planen').textContent=innen ? (SCHNELL ? 'Weiter: ausdrucken' : 'Weiter zur Party') : 'Route planen';
+    $('draussen').hidden=innen || offen; $('drinnen').hidden=!innen || offen || wahlOffen(); $('sek-kinder').hidden=true; $('planen').hidden=offen;
+    $('planen').textContent=innen ? (SCHNELL ? 'Weiter: ausdrucken' : wahlOffen() ? 'Weiter' : 'Weiter zur Party') : 'Route planen';
   }
   // Rat zur Länge (UNICORN-531): passt zur Voreinstellung der Schatzsuche. Bei 800 m steht dabei, dass Dreijährige weniger schaffen (UNICORN-538: alle sind für 3 bis 6 Jahre).
   function laengenRat(){
@@ -269,6 +274,7 @@
     plan.stand=new Date().toISOString(); plan.variante=wahl.variante; plan.kinder=wahl.kinder;
     if(tour.druckkarte && draussen()) plan.mitKarte=1; else delete plan.mitKarte;       // danach zuerst die Karten zeigen (UNICORN-478, Party.nachRoute)
     if(SCHNELL && !partyDa) plan.weg='schnell'; else if(!ZIEL) delete plan.weg;           // Schnellstart: später dort weitermachen, nicht bei der Party (UNICORN-492)
+    if(wahlOffen()) plan.offen=1; else delete plan.offen;                                     // Papier oder Tablet ist noch nicht gewählt (UNICORN-540)
     if(!wieder){ delete plan.gedruckt; delete plan.geschafft; }                                   // neue Route: Der Schnellstart beginnt wieder bei „Ausdrucken“ (UNICORN-495)
     if(wahl.material && !partyDa) plan.material=wahl.material;                       // die Party übernimmt die Wahl (UNICORN-276)
     try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){}
@@ -772,6 +778,7 @@
       $('wegweiser').innerHTML=Weg.pfad('route');
       if(SCHNELL) document.body.classList.add('nur-weg');   // Schnellstart: erst die Karte mit eurem Weg, die Stationskarte kommt beim Antippen (UNICORN-492)
       if(SCHNELL) $('wegweiser').innerHTML=Weg.schnell(1)+'<p class="feld-hinweis" id="ziel-satz">Adresse eintippen, alles ausdrucken, losgehen. Ihr lest vor, die Kinder folgen den Karten.</p>';
+      else if(wahlOffen()) $('wegweiser').innerHTML='<p class="feld-hinweis" id="wahl-satz"></p>';
       else if(!ZIEL) $('wegweiser').innerHTML+='<p class="feld-hinweis" id="party-satz">Zuerst eure Route. Danach ladet ihr Gäste ein'+(Party.materialVorwahl(tour, true)==='papier' ? ' und wählt, wer erzählt: '+Party.figur(tour)+' auf dem Tablet oder ihr selbst' : '')+'.</p>';   // roter Faden der ganzen Party (UNICORN-506)
     }
     segZeichnen(); verbinden();

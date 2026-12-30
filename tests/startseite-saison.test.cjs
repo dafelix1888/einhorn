@@ -11,11 +11,11 @@ let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) feh
 
 const html=fs.readFileSync(path.join(R,'index.html'),'utf8');
 ok(html.includes('<link rel="canonical" href="https://schatzweg.de/">'), 'Canonical ist schatzweg.de/');
-// Startseite von Marketer unverändert: index.html = start/index.html plus genau ein kleiner Block „Weiche“ nach <meta charset>.
+// index.html = start/index.html plus genau ein kleiner Block „Weiche“ nach <meta charset>, beide baut tools/startseite.cjs (UNICORN-540).
 const seite=fs.readFileSync(path.join(R,'start','index.html'),'utf8');
 const weiche=(html.match(/<!-- Weiche \(UNICORN-365[\s\S]*?<!-- \/Weiche -->\n/)||[''])[0];
 const ohne=html.replace(weiche, '');
-ok(weiche && ohne===seite, 'index.html ist start/index.html von Marketer plus nur die Weiche');
+ok(weiche && ohne===seite, 'index.html ist start/index.html plus nur die Weiche');
 ok(weiche && !/saison|wichtel|Weitermachen|Date/i.test(weiche.replace(/<!--[\s\S]*?-->/g,'')), 'Weiche ohne Saison und ohne Sprung ins letzte Abenteuer (A11)');
 ok(/p:domain_verify/.test(weiche), 'Pinterest-Bestätigung bleibt auf schatzweg.de/');
 
@@ -42,7 +42,7 @@ const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8]};
     await p.waitForTimeout(400);
     const u=new URL(p.url());
     const r=await p.evaluate(()=>({
-      haeuser:document.querySelectorAll('.haus').length,
+      karten:document.querySelectorAll('.karte-wahl').length,
       advent:document.documentElement.classList.contains('advent'),
       weiter:!!document.querySelector('[data-weiter]:not([hidden])'),
       ziel:(document.querySelector('[data-weiter] a')||{}).getAttribute?.('href')||''
@@ -51,7 +51,7 @@ const WICHTEL={schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8]};
     return Object.assign({pfad:u.pathname+u.search+u.hash}, r);
   }
   const MITTE='2026-12-10T12:00:00+01:00', LETZT='2026-12-26T23:59:00+01:00', NACH='2026-12-27T00:00:00+01:00';
-  const start=(x)=>x.pfad.replace(/#.*$/,'').replace(/index\.html/,'').replace(/\?.*$/,'')==='/' && x.haeuser>=4;
+  const start=(x)=>x.pfad.replace(/#.*$/,'').replace(/index\.html/,'').replace(/\?.*$/,'')==='/' && x.karten===4;
 
   let x=await besuch(MITTE); ok(start(x) && !x.advent, 'Saison, neuer Besucher → Startseite ohne Advent-Zustand ('+x.pfad+', MAR-182)');
   x=await besuch(NACH); ok(start(x) && !x.advent, 'Nach der Saison → Startseite, gleich');

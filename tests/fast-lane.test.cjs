@@ -144,20 +144,15 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
 
   // 6. Zwei Wege (UNICORN-492): Startseite, Landingpages und App führen zuerst in den Schnellstart, darunter steht die ganze Party
   const zweiWege=async()=>{
-    const p=await geraet(), oben=sel=>p.evaluate(s=>{ const e=document.querySelector(s).getBoundingClientRect(); return e.top; }, sel);
+    const p=await geraet();
     await p.goto(W); let n=0;
-    const h=await p.evaluate(()=>{ const a=document.querySelector('[data-hauptknopf]'), z=document.querySelector('[data-ziel="party_wahl"]'), s=getComputedStyle(a), r=a.getBoundingClientRect(), q=z.getBoundingClientRect();
-      const x=document.createElement('i'); x.style.color='var(--sonne)'; document.body.appendChild(x); const gelb=getComputedStyle(x).color; x.remove();
-      return {t:a.textContent, gelb:s.backgroundColor===gelb, zt:z.textContent, unter:q.top>=r.bottom && q.bottom<innerHeight, satz:z.parentNode.innerText, wahl:document.querySelectorAll('.kopf-teil a').length}; });
-    ok(h.t==='Ausdrucken und losgehen' && h.gelb && h.zt==='Ganze Party planen' && h.unter && /GPS/.test(h.satz) && h.wahl===2, 'Startseite: gelb „Ausdrucken und losgehen“, darunter „Ganze Party planen“ mit GPS, beides ohne Scrollen');
-    await p.click('[data-hauptknopf]'); n++; await p.waitForTimeout(400);
-    ok(await p.evaluate(()=>[...document.querySelectorAll('#schnellstart .welche a')].length===4 && [...document.querySelectorAll('#schnellstart .welche a')].every(a=>{ const r=a.getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight; })), 'Startseite: Nach dem Tipp stehen alle vier Geschichten ohne Scrollen da');
-    await p.click('#schnellstart [data-geschichte="dino"]'); n++; await p.waitForURL('**/planer.html?thema=dino&ziel=karten'); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
-    await p.waitForSelector('#ziel-satz', {state:'attached', timeout:15000}); ok(n===2 && /Schritt 1 von 3/.test(await p.innerText('#wegweiser')), 'Startseite → Geschichte → Adresse: 2 Tipps bis zum Schnellstart');
-    await p.goto(W); await p.click('[data-ziel="party_wahl"]'); await p.waitForTimeout(400); ok(Math.abs(await oben('#party'))<60, 'Startseite: „Ganze Party planen“ springt zur Party');
-    await p.click('#party [data-geschichte="dino"]'); await p.waitForURL('**/planer.html?thema=dino'); await p.waitForSelector('#adresse', {state:'visible', timeout:15000});
-    await p.waitForSelector('#wegweiser .wegweiser', {timeout:15000}); ok(/Schritt 1 von 9/.test(await p.innerText('#wegweiser')), 'Ganze Party: ebenfalls 2 Tipps, Schritt 1 von 9');
-    const kl=(await ev(p)).filter(x=>x[0]==='cta_clicked').map(x=>x[1].ziel+':'+x[1].thema).join(); ok(kl==='schnellstart_wahl:,schnellstart:dino,party_wahl:,party:dino', 'Messung trennt beide Wege ('+kl+')');
+    // Startseite (UNICORN-540): erst die Geschichte, dann die Adresse. Papier oder Tablet fragt erst die Seite nach der Route
+    ok(await p.evaluate(()=>[...document.querySelectorAll('.karte-wahl')].length===4 && [...document.querySelectorAll('.karte-wahl')].every(a=>{ const r=a.getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight; }) && !document.querySelector('.weg-marke')), 'Startseite: alle vier Geschichten ohne Scrollen, noch keine Frage nach Papier oder Tablet');
+    await p.click('.karte-wahl[data-geschichte="dino"]'); n++; await p.waitForFunction(()=>location.hash==='#dino' && document.getElementById('l-knopf').dataset.geschichte==='dino' && document.getElementById('leiste').classList.contains('da'));
+    const gelb=await p.evaluate(()=>{ const x=document.createElement('i'); x.style.color='var(--sonne)'; document.body.appendChild(x); const g=getComputedStyle(x).color; x.remove(); return getComputedStyle(document.getElementById('l-knopf')).backgroundColor===g; });
+    await p.click('#l-knopf'); n++; await p.waitForURL('**/planer.html?thema=dino&ziel=wahl'); await p.waitForSelector('#adresse', {state:'visible', timeout:15000}); await p.waitForSelector('#wahl-satz', {state:'attached', timeout:15000});
+    ok(n===2 && gelb && /Ihr lest selbst vor, oder Professorin Knochenfeld spricht auf dem Tablet/.test(await p.innerText('#wegweiser')) && !/von 9|von 3/.test(await p.innerText('#wegweiser')), 'Startseite → Geschichte → gelber Knopf → Adresse: 2 Tipps, der Planer sagt, was danach kommt');
+    const kl=(await ev(p)).filter(x=>x[0]==='cta_clicked').map(x=>x[1].ziel+':'+x[1].thema+':'+x[1].ort).join(); ok(kl==='geschichte:dino:oben,route:dino:leiste', 'Messung: erst die Geschichte, dann die Route ('+kl+')');
     for(const th of themen){
       await p.goto(W+th+'/'); const l=await p.evaluate(()=>({cta:[...document.querySelectorAll('main a.cta')].map(a=>a.getAttribute('href')), ganz:[...document.querySelectorAll('main .ganze a')].map(a=>a.getAttribute('href')+a.textContent), danach:document.querySelector('.held .danach').innerText, oben:document.querySelector('.held .ganze a').getBoundingClientRect().top>=document.querySelector('[data-hauptknopf]').getBoundingClientRect().bottom}));
       ok(l.cta.length===3 && l.cta.every(x=>x==='/app/planer.html?thema='+th+'&ziel=karten') && l.ganz.length===2 && l.ganz.every(x=>x==='/app/planer.html?thema='+th+'Ganze Party planen') && /ausdrucken/.test(l.danach) && l.oben, th+': Landingpage: jeder Hauptknopf ist der Schnellstart, darunter „Ganze Party planen“');

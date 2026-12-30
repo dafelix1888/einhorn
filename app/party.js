@@ -252,6 +252,8 @@
     pl=pl || plan(thema);
     if(pl && pl.weg==='schnell'){ var o='&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen');
       return pl.gedruckt ? {titel:'Tour starten', text:'Tour starten', ziel:'vorlesen.html?thema='+thema+o} : {titel:'Ausdrucken', text:'Ausdrucken', ziel:'papier.html?thema='+thema+'&schnell=1'+o}; }
+    // Von der Startseite (UNICORN-540): Die Route steht, Papier oder Tablet ist noch offen. Die Frage steht unter der Karte.
+    if(pl && pl.offen) return {titel:'Papier oder Tablet', text:'Papier oder Tablet', ziel:'papier.html?thema='+thema+'&teil=route&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen')};
     var karten=!!(pl && pl.mitKarte && !pl.kartenDa && pl.variante!=='c');
     return karten ? {titel:'Karten', text:'Karten ansehen', ziel:'papier.html?thema='+thema+'&teil=route'} : {titel:'Party', text:'Party anlegen', ziel:'party.html?thema='+thema};
   }

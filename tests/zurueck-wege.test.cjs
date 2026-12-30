@@ -1,6 +1,6 @@
 // „Zurück“ führt genau dorthin, woher man kam (UNICORN-496, Felix 28.12.; HPM-2 A5, A9 Punkt 4, A13, E4).
 // Spielt die Wege im Browser nach, immer von der Startseite aus, je einmal ohne alles, mit Route und mit Party auf dem Gerät:
-//   Startseite → „Ausdrucken und losgehen“ → Geschichte → Planer → Zurück = Auswahl auf der Startseite, nie der Party-Bereich
+//   Startseite → Geschichte → Planer → Zurück = dieselbe Geschichte auf der Startseite, nie der Party-Bereich (UNICORN-540)
 //   durch bis zur Tour und mit „Zurück“ Schritt für Schritt wieder heraus; „Ganze Party planen“ genauso
 // Dazu: Adressen ohne Vorgeschichte (Link aus einer Nachricht), die Zurück-Taste in der Tour und schnelles Zurücktippen vor dem Laden.
 const { chromium } = require('playwright');
@@ -21,22 +21,26 @@ const kurz=u=>{ const x=new URL(u); return x.pathname.replace(/index\.html$/,'')
   const geladen=p=>p.waitForFunction(()=>!!(history.state && history.state.planer), null, {timeout:12000}).catch(()=>{});
   const pfeil=async p=>{ await geladen(p); await p.locator('#zurueck-karte:visible, #zurueck-eingabe:visible').first().click(); };
   const ansicht=p=>p.evaluate(()=>document.getElementById('ergebnis').hidden ? 'Adresse' : 'Karte');
-  async function auswahl(p, was, thema){ await p.goto(W); await p.click('a[data-ziel="'+(was==='schnellstart' ? 'schnellstart_wahl' : 'party_wahl')+'"]'); await da(p, new RegExp('^/#'+was+'$')); await p.click('#'+was+' a[data-geschichte="'+thema+'"]'); await da(p, /planer\.html/); }
+  // Startseite → Karte → Szene (#dino) → „Route planen“ → Planer (UNICORN-540)
+  async function auswahl(p, thema){ await p.goto(W); await p.click('.karte-wahl[data-geschichte="'+thema+'"]'); await da(p, new RegExp('^/#'+thema+'$')); await p.click('#l-knopf[data-geschichte="'+thema+'"]'); await da(p, /planer\.html.*ziel=wahl/); }
+  // Schnellstart, wie ihn Landingpages und die App öffnen, hier von der Startseite aus
+  async function schnellstart(p, thema){ await p.goto(W); await p.evaluate(t=>{ location.href='/app/planer.html?thema='+t+'&ziel=karten'; }, thema); await da(p, /planer\.html.*ziel=karten/); }
   const LAGE={'ohne alles':()=>({}), 'mit Route':t=>({['sj.plan.'+t]:PLAN(t)}), 'mit Party':t=>({['sj.plan.'+t]:PLAN(t), ['sj.party.'+t]:PARTY(t)})};
 
   const faelle=[];
   // 1. Ein Schritt hinein, ein Schritt zurück
-  for(const [lage, d] of Object.entries(LAGE)) for(const was of ['schnellstart','party']) faelle.push(async()=>{
-    const p=await neu(d('piraten')); await auswahl(p, was, 'piraten'); await pfeil(p);
-    ok(await da(p, new RegExp('^/#'+was+'$')), lage+': Startseite → '+was+' → Planer → Zurück = wieder die Auswahl ('+kurz(p.url())+')');
-    await p.waitForTimeout(300);
-    ok(await p.evaluate(id=>{ const r=document.querySelector('#'+id+' .welche').getBoundingClientRect(); return r.top<innerHeight && r.bottom>0; }, was), lage+', '+was+': die vier Geschichten sind im Bild');
-    ok(!p.fehler.length, lage+', '+was+': keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close(); });
+  for(const [lage, d] of Object.entries(LAGE)) faelle.push(async()=>{
+    const p=await neu(d('piraten')); await auswahl(p, 'piraten'); await pfeil(p);
+    ok(await da(p, /^\/#piraten$/), lage+': Startseite → Geschichte → Planer → Zurück = wieder in der Geschichte ('+kurz(p.url())+')');
+    await p.waitForTimeout(400);
+    ok(await p.evaluate(()=>Math.abs(document.getElementById('piraten').getBoundingClientRect().top)<innerHeight && document.getElementById('l-knopf').dataset.geschichte==='piraten'), lage+': dieselbe Szene ist im Bild, die Leiste nennt sie');
+    await p.goBack(); await p.waitForTimeout(300); ok(kurz(p.url())==='/' && await p.evaluate(()=>scrollY)===0, lage+': noch einmal Zurück = oben bei der Wahl');
+    ok(!p.fehler.length, lage+': keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close(); });
 
   // 2. Schnellstart ganz durch und wieder heraus. Eine Party auf dem Gerät spielt keine Rolle.
   for(const lage of ['mit Route','mit Party']) faelle.push(async()=>{
     const p=await neu(LAGE[lage]('dino')), weg=[], hier=()=>{ weg.push(kurz(p.url())); return kurz(p.url()); };
-    await auswahl(p, 'schnellstart', 'dino'); await geladen(p);
+    await schnellstart(p, 'dino'); await geladen(p);
     ok(/Schritt 1 von 3/.test(await p.evaluate(()=>document.getElementById('wegweiser').textContent)) && !/Mia/.test(await p.textContent('#titel')), lage+': Planer zeigt Schritt 1 von 3, keinen Namen aus der Party');
     await p.click('#speichern'); await da(p, /papier\.html/); await p.waitForSelector('#vorschau .pp-blatt'); hier();
     ok(/Schritt 2 von 3/.test(await p.textContent('#pp-wegweiser')) && !/party\.html|druck\.html/.test(await p.evaluate(()=>[...document.querySelectorAll('#pp-liste a, #zurueck, [data-heim]')].map(a=>a.getAttribute('href')).join(' '))), lage+': Ausdrucken ohne Weg in den Party-Bereich');
@@ -48,26 +52,26 @@ const kurz=u=>{ const x=new URL(u); return x.pathname.replace(/index\.html$/,'')
     await p.click('#zurueck'); await p.waitForSelector('.vl-start'); ok(true, lage+': „← Zurück“ → Anfang der Tour');
     await p.click('#zurueck'); ok(await da(p, /papier\.html.*schnell=1/), lage+': dann → Ausdrucken');
     await p.waitForSelector('#vorschau .pp-blatt'); await p.click('#zurueck'); ok(await da(p, /planer\.html.*ziel=karten/), lage+': dann → Route planen');
-    await pfeil(p); ok(await da(p, /^\/#schnellstart$/), lage+': dann → Auswahl auf der Startseite ('+kurz(p.url())+')');
+    await pfeil(p); ok(await da(p, /^\/$/), lage+': dann → Startseite ('+kurz(p.url())+')');
     ok(!p.fehler.length, lage+': Schnellstart ohne JS-Fehler '+p.fehler.join(' | ')); await p.context().close(); });
 
   // 3. Schrittzeile: „1. Route planen“ ist ein Schritt zurück, danach geht es weiter hinaus und nicht im Kreis
-  faelle.push(async()=>{ const p=await neu(LAGE['mit Route']('ritter')); await auswahl(p, 'schnellstart', 'ritter'); await geladen(p); await p.click('#speichern'); await da(p, /papier\.html/); await p.waitForSelector('.schnell a');
-    await p.click('.schnell a >> nth=0'); await da(p, /planer\.html/); await pfeil(p); ok(await da(p, /^\/#schnellstart$/), 'Schrittzeile „1. Route planen“, dann Zurück = Auswahl, kein Kreis ('+kurz(p.url())+')'); await p.context().close(); });
+  faelle.push(async()=>{ const p=await neu(LAGE['mit Route']('ritter')); await schnellstart(p, 'ritter'); await geladen(p); await p.click('#speichern'); await da(p, /papier\.html/); await p.waitForSelector('.schnell a');
+    await p.click('.schnell a >> nth=0'); await da(p, /planer\.html/); await pfeil(p); ok(await da(p, /^\/$/), 'Schrittzeile „1. Route planen“, dann Zurück = Auswahl, kein Kreis ('+kurz(p.url())+')'); await p.context().close(); });
 
   // 4. Planer: Karte → „Start ändern“ → Zurück = Karte → Zurück = hinaus
-  faelle.push(async()=>{ const p=await neu(LAGE['mit Party']('einhorn')); await auswahl(p, 'schnellstart', 'einhorn'); await geladen(p); await p.waitForSelector('#start-pille', {state:'visible'}); await p.click('#start-pille');
+  faelle.push(async()=>{ const p=await neu(LAGE['mit Party']('einhorn')); await schnellstart(p, 'einhorn'); await geladen(p); await p.waitForSelector('#start-pille', {state:'visible'}); await p.click('#start-pille');
     ok(await ansicht(p)==='Adresse', 'Planer: Start-Pille öffnet die Adresse'); await pfeil(p); await p.waitForTimeout(250); ok(await ansicht(p)==='Karte', 'Planer: Zurück von der Adresse → Karte');
-    await pfeil(p); ok(await da(p, /^\/#schnellstart$/), 'Planer: Zurück von der Karte → Auswahl ('+kurz(p.url())+')'); await p.context().close(); });
+    await pfeil(p); ok(await da(p, /^\/$/), 'Planer: Zurück von der Karte → Startseite ('+kurz(p.url())+')'); await p.context().close(); });
 
   // 5. Ohne Vorgeschichte: Schnellstart bleibt Schnellstart, auch mit Party
-  for(const [von, sel, nach] of [['app/planer.html?thema=piraten&ziel=karten','pfeil',/^\/#schnellstart$/], ['app/papier.html?thema=piraten&schnell=1','#zurueck',/planer\.html\?thema=piraten&ziel=karten/], ['app/vorlesen.html?thema=piraten&schnell=1','#zurueck',/papier\.html\?thema=piraten&schnell=1/], ['app/planer.html?thema=piraten','pfeil',/party\.html\?thema=piraten/]]) faelle.push(async()=>{
+  for(const [von, sel, nach] of [['app/planer.html?thema=piraten&ziel=karten','pfeil',/^\/#geschichten$/], ['app/planer.html?thema=piraten&ziel=wahl','pfeil',/party\.html\?thema=piraten/], ['app/papier.html?thema=piraten&schnell=1','#zurueck',/planer\.html\?thema=piraten&ziel=karten/], ['app/vorlesen.html?thema=piraten&schnell=1','#zurueck',/papier\.html\?thema=piraten&schnell=1/], ['app/planer.html?thema=piraten','pfeil',/party\.html\?thema=piraten/]]) faelle.push(async()=>{
     const p=await neu(LAGE['mit Party']('piraten')); await p.goto(W+von); if(sel==='pfeil') await pfeil(p); else { await p.waitForSelector('#vorschau .pp-blatt, .vl-start'); await p.click(sel); }
     ok(await da(p, nach), 'Ohne Vorgeschichte, mit Party: '+von.replace('app/','')+' → Zurück = '+kurz(p.url())); await p.context().close(); });
 
   // 6. Wer zurücktippt, bevor die Tour geladen ist, landet am selben Ort
-  faelle.push(async()=>{ const p=await neu(); await p.route('**/tour.json', async r=>{ await new Promise(x=>setTimeout(x,3000)); r.continue().catch(()=>{}); }); await auswahl(p, 'party', 'piraten'); await p.locator('#zurueck-eingabe').click();
-    ok(await da(p, /^\/#party$/), 'Zurück vor dem Laden der Tour → Auswahl ('+kurz(p.url())+')'); await p.context().close(); });
+  faelle.push(async()=>{ const p=await neu(); await p.route('**/tour.json', async r=>{ await new Promise(x=>setTimeout(x,3000)); r.continue().catch(()=>{}); }); await auswahl(p, 'piraten'); await p.locator('#zurueck-eingabe').click();
+    ok(await da(p, /^\/#piraten$/), 'Zurück vor dem Laden der Tour → Geschichte ('+kurz(p.url())+')'); await p.context().close(); });
 
   for(let i=0;i<faelle.length;i+=4) await Promise.all(faelle.slice(i,i+4).map(f=>f().catch(e=>ok(false, 'Weg bricht ab: '+String(e.message).split('\n')[0]))));
   await b.close(); console.log(fehler ? '\n'+fehler+' FEHLER' : '\nZurück-Wege: alles grün'); process.exit(fehler?1:0);

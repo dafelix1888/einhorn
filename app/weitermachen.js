@@ -201,6 +201,7 @@
         var da=pl.variante==='c' ? 'Drinnen' : 'Route geplant';
         // Schnellstart (UNICORN-492): die nächste Stelle, geschafft steht er nicht mehr hier (UNICORN-495)
         var sn=S() && S().schnell(Object.assign({}, pl, {thema:id})); if(sn){ if(!sn.ende) mitRoute.push({ id:id, text:da+' · '+sn.text, adresse:sn.weiter.ziel }); return; }
+        if(pl.offen){ mitRoute.push({ id:id, text:da+' · als Nächstes: Papier oder Tablet', adresse:'papier.html?thema='+id+'&teil=route&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen') }); return; }   // wie Party.nachRoute (UNICORN-540)
         mitRoute.push(pl.mitKarte && !pl.kartenDa && pl.variante!=='c' ? { id:id, text:'Route geplant · als Nächstes: Karten', adresse:'papier.html?thema='+id+'&teil=route' }   // wie Party.nachRoute (UNICORN-478)
         : { id:id, text:da+' · als Nächstes: Party', adresse:'party.html?thema='+id });
       }
