@@ -5,21 +5,10 @@
   'karte-1':
     '/* Fahrplan (UNICORN-287): Karte eines spielbaren Abenteuers mit seinen Schritten darunter. Jeder Schritt ist ein Direktlink. */\n'+
     '.fp-karte{background:var(--karte);border:1px solid var(--linie);border-radius:14px;margin:0 0 14px;min-width:0;overflow:hidden}\n'+
-    '.fp-karte>.saison,.fp-karte>.produkt{border:0;border-radius:0;background:none;margin:0}\n'+
-    '.fp-karte>.saison:hover,.fp-karte>.produkt:hover{background:var(--hover)}\n'+
-    '.produkt{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text);padding:12px;min-width:0}\n'+
-    '.produkt img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:0 0 84px;display:block}\n'+
-    '.produkt .s-text{min-width:0;flex:1}\n'+
-    '.produkt b{display:block;font-size:1.15rem}\n'+
-    '.produkt .s-zeile{display:block;color:var(--leise);font-size:.95rem;margin:2px 0 8px}\n'+
-    '.produkt .s-stand{display:block;color:var(--text);font-weight:600;font-size:.95rem;margin:-4px 0 10px}\n'+
-    '.produkt .on-stand{margin:-6px 0 10px}\n'+
+    '.fp-karte>.saison{border:0;border-radius:0;background:none;margin:0}\n'+
+    '.fp-karte>.saison:hover{background:var(--hover)}\n'+
     '.wm-kopf .on-stand{margin-top:2px}\n'+
-    '.produkt .s-unten{display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n'+
-    '.produkt .s-knopf{background:var(--akzent);color:var(--auf-akzent);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.92rem}\n'+
-    '.produkt small{color:var(--leise);font-size:.8rem}\n'+
     '.fahrplan{border-top:1px solid var(--linie);padding:6px 8px}\n'+
-    '.fp-karte.solo .fahrplan{border-top:0}\n'+
     '.fahrplan.kurz .fp{padding:0 7px 0 4px;gap:6px;font-size:.86rem}.fahrplan.kurz ol{gap:0}\n'+
     '.fahrplan .weg-marke{padding:0 10px;font-size:.92rem}.fahrplan p.weg-marke{padding-top:6px}\n'+
     '.fp-party{display:flex;align-items:center;min-height:44px;padding:0 10px;color:var(--akzent);font-size:.9rem;font-weight:700;text-decoration:none}\n'+
@@ -149,15 +138,6 @@
   }
   // Karte mit Fahrplan darunter. Die Saison-Kachel bleibt, wie sie ist (a.saison), und bekommt nur den Rahmen und die Leiste.
   function mitFahrplan(karte, t){ var f=fahrplan(t); return karte && f ? '<div class="fp-karte">'+karte+f+'</div>' : karte; }
-  // Schatzsuchen am Rechner: gleiche Karte wie die Saison (Bild, Titel, Stand, ein Hauptknopf zum nächsten Schritt)
-  function produktHtml(t){
-    var pa=party(t.id), pl=plan(t.id), st=stand(t), ps=standVon(t), weg=ps && ps.stufe==='geschafft';
-    if(weg){ pa=null; pl=null; ps=null; }   // geschafft: die Karte sieht aus wie bei allen anderen (UNICORN-347, A7); die Party steht unter „Geschafft“
-    var knopf=ps ? ps.weiter.text : pl ? 'Weiter: '+Party.nachRoute(t.id, pl).text : 'Route planen', wohin=ps ? ps.weiter.ziel : weg ? 'planer.html?thema='+t.id : ziel(t.id);
-    return mitFahrplan('<a class="produkt" data-welt="'+t.id+'" href="'+esc(wohin)+'"><img src="'+t.cover+'" alt=""><span class="s-text"><b>'+esc(pa?partyName(pa):t.titel)+'</b>'+
-      '<span class="s-zeile">'+esc(pa ? Party.datumText(Party.datum(pa))+' · '+countdown(pa) : t.untertitel)+'</span>'+(st?'<span class="s-stand">'+esc(st)+'</span>':'')+onStand(t)+
-      '<span class="s-unten"><span class="s-knopf">'+knopf+'</span><small>'+esc((t.preis?t.preis+' · ':'')+'für '+t.alter)+'</small></span></span></a>', t);
-  }
   // Auf dem Handy rollt die Leiste seitlich: den Schritt, der dran ist, ins Bild holen (ohne die Seite zu bewegen)
   function fahrplanStellen(){ [].forEach.call(document.querySelectorAll('.fahrplan ol, .folge'), function(ol){ var d=ol.querySelector('.dran'); if(d && ol.scrollWidth>ol.clientWidth) ol.scrollLeft=Math.max(0, d.offsetLeft-ol.offsetLeft-12); }); }
   // ---------- Weitermachen (UNICORN-347, HPM-2 A9) ----------
@@ -202,11 +182,6 @@
       '<a class="wm-kopf" href="'+esc(ziel0)+'">'+kopf+'</a>'+
       (knopf.weg || eigeneParty(t) ? '<div class="wm-reihe">'+haupt+papierkorb(t)+'</div>' : haupt)+neben+fahrplan(t)+(unten||'')+'</section>';
   }
-  function weitermachenHtml(l, handy){
-    return l.length ? '<section class="weitermachen" aria-label="Weitermachen"><h2>Weitermachen</h2>'+l.map(function(t){ return t.id==='wichtel' ? wmWichtel(t) : wmSchatzsuche(t, handy); }).join('')+'</section>' : '';
-  }
-  // Handy-Start (UNICORN-28). Mit Party: „Eure Party“ als Hauptblock (Status, Regenbogen, Gäste, weiter planen),
-  // das Abenteuer kompakt darunter, dann „Bald auf Schatzweg“. Ohne Party ist das spielbare Abenteuer groß der Einstieg.
   var BOGENFARBEN=[1,2,3,4,5,6,7].map(function(n){ return 'var(--schritt-'+n+')'; });   // wie auf der Party-Seite
   // Andere Schatzsuchen zeigen ihr eigenes Zeichen (UNICORN-355): dieselbe Zeichnung wie auf der Party-Seite.
   function miniBogen(l, id){
@@ -243,8 +218,7 @@
       if(ev.target===d || (b && b.getAttribute('data-mb')==='behalten')){ d.close(); return; }
       if(b && b.getAttribute('data-mb')==='weg') Konto.loeschAusFrage(d, id, U.TOUR[id]).then(function(ok){ if(!ok) return;
         if(!plan(id)) zuletztSetzen(id, null);   // auch die Route ist weg: schatzweg.de führt nicht mehr dorthin
-        d.close(); neuZeigen(); var m=meldung(); clearTimeout(entwurfLoeschen.t); m.innerHTML='<span>'+esc(name)+' gelöscht.</span>'; m.hidden=false;
-        entwurfLoeschen.t=setTimeout(function(){ m.hidden=true; m.innerHTML=''; }, 5000); }); };
+        d.close(); neuZeigen(); melden('<span>'+esc(name)+' gelöscht.</span>', 5000); }); };
     if(d.showModal) d.showModal(); else d.setAttribute('open','');
     try{ d.querySelector('[data-mb="behalten"]').focus(); }catch(e){}
   }
@@ -253,24 +227,25 @@
   function zuletztSetzen(id, wert){
     try{ var z=JSON.parse(localStorage.getItem('sj.zuletzt')||'{}')||{}; if(wert==null) delete z[id]; else z[id]=wert; localStorage.setItem('sj.zuletzt', JSON.stringify(z)); }catch(e){}
   }
-  function meldung(){
+  // Kurze Meldung unten (eine Stelle für alle): html ist fertig maskiert. Gibt das Element zurück, meldungWeg() nimmt sie weg.
+  var meldungT=0;
+  function meldungWeg(){ clearTimeout(meldungT); var e=document.getElementById('entwurf-toast'); if(e){ e.hidden=true; e.innerHTML=''; } }
+  function melden(html, ms){
     var e=document.getElementById('entwurf-toast');
-    if(!e){ e=document.createElement('div'); e.id='entwurf-toast'; e.className='toast entwurf-weg'; e.setAttribute('role','status'); e.setAttribute('aria-live','polite'); e.hidden=true; document.body.appendChild(e); }
-    return e;
+    if(!e){ e=document.createElement('div'); e.id='entwurf-toast'; e.className='toast entwurf-weg'; e.setAttribute('role','status'); e.setAttribute('aria-live','polite'); document.body.appendChild(e); }
+    clearTimeout(meldungT); e.innerHTML=html; e.hidden=false; meldungT=setTimeout(meldungWeg, ms); return e;
   }
   function entwurfLoeschen(id){
     var t=thema(id); if(!entwurf(t) || !window.Party || !Party.planLoeschen) return false;
     var tour=U.TOUR[id], wort=(plan(id)||{}).weg==='schnell' ? 'Schnellstart' : 'Entwurf', z=null; try{ z=(JSON.parse(localStorage.getItem('sj.zuletzt')||'{}')||{})[id]; }catch(e){}
     var was=Party.planLoeschen(id, tour); zuletztSetzen(id, null);   // schatzweg.de führt dann nicht mehr dorthin
     neuZeigen();
-    var m=meldung(); clearTimeout(entwurfLoeschen.t);
-    m.innerHTML='<span>'+wort+' gelöscht.</span><button type="button" data-entwurf-zurueck>Rückgängig</button>'; m.hidden=false;
+    var m=melden('<span>'+wort+' gelöscht.</span><button type="button" data-entwurf-zurueck>Rückgängig</button>', 8000);
     m.querySelector('button').onclick=function(){
-      clearTimeout(entwurfLoeschen.t); Party.planZurueck(id, was); if(z!=null) zuletztSetzen(id, z); m.hidden=true; m.innerHTML=''; neuZeigen();
+      meldungWeg(); Party.planZurueck(id, was); if(z!=null) zuletztSetzen(id, z); neuZeigen();
       var b=document.querySelector('[data-entwurf-weg="'+id+'"]'); if(b) try{ b.focus(); }catch(e){}
     };
     try{ m.querySelector('button').focus(); }catch(e){}   // Tastatur: gleich auf „Rückgängig“
-    entwurfLoeschen.t=setTimeout(function(){ m.hidden=true; m.innerHTML=''; }, 8000);
     return true;
   }
   if(!window.__entwurfWeg){ window.__entwurfWeg=true;
@@ -291,5 +266,5 @@
       druck+'<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+papierkorb(t)+(unten||'')+'</div>';
   }
   if(window.Karte==null) window.Karte={}; window.Karte.klein=klein; window.Karte.entwurf=entwurf; window.Karte.entwurfLoeschen=entwurfLoeschen; window.Karte.papierkorb=papierkorb;
-  return {klein:klein, papierkorb:papierkorb, entwurf:entwurf, entwurfLoeschen:entwurfLoeschen, schritte:schritte, fahrplan:fahrplan, mitFahrplan:mitFahrplan, produktHtml:produktHtml, fahrplanStellen:fahrplanStellen, begonnen:begonnen, wichtelBild:wichtelBild, wmWichtel:wmWichtel, wmSchatzsuche:wmSchatzsuche, weitermachenHtml:weitermachenHtml, miniBogen:miniBogen, schrittAnker:schrittAnker, gaesteStand:gaesteStand, HAKEN:HAKEN, BOGENFARBEN:BOGENFARBEN};
+  return {klein:klein, melden:melden, papierkorb:papierkorb, entwurf:entwurf, entwurfLoeschen:entwurfLoeschen, schritte:schritte, fahrplan:fahrplan, mitFahrplan:mitFahrplan, fahrplanStellen:fahrplanStellen, begonnen:begonnen, wichtelBild:wichtelBild, wmWichtel:wmWichtel, wmSchatzsuche:wmSchatzsuche, miniBogen:miniBogen, schrittAnker:schrittAnker, gaesteStand:gaesteStand, HAKEN:HAKEN, BOGENFARBEN:BOGENFARBEN};
 });

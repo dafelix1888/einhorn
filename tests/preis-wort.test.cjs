@@ -26,7 +26,7 @@ for(const t of themen.filter(t=>t.status==='bald')) ok(!t.preis, t.id+' (bald): 
 const code=['app/index.html','app/steckbrief.js','app/party.js','app/planer.html','app/party.html'].filter(p=>fs.existsSync(W(p)));
 const ohneKommentar=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"\\])\/\/.*$/gm,'$1');
 ok(code.every(p=>!/vorerst kostenlos/i.test(ohneKommentar(R(p)))), 'kein „Vorerst kostenlos“ fest im Code der App ('+code.join(', ')+')');
-ok((R('app/index.html').match(/'Kostenlos'/g)||[]).length===1, 'Übersicht: „Kostenlos“ steht nur einmal im Code (preisKlasse), sonst kommt das Wort aus index.json');
+ok(!/'Kostenlos'/.test(R('app/index.html')), 'Übersicht: „Kostenlos“ steht nicht fest im Code, das Wort kommt aus index.json');
 const S=require(W('app/steckbrief.js')), WK=require(W('app/wichtel-kern.js')), vm=require('vm');
 const box={TextEncoder, TextDecoder, btoa, atob, localStorage:{getItem:()=>null,setItem(){},removeItem(){}}, location:{href:'http://x/app/'}, console};
 vm.runInNewContext(R('app/party.js'), box);
@@ -80,7 +80,7 @@ for(const a of AUSNAHMEN) ok(/^(UNICORN|MAR|HPM)-\d+$/.test(a.ticket) && Object.
         ok(k.r<=m.w, breite+' px, '+t.id+': Marke ragt nicht heraus');
       }
     }
-    const gesehen=frei.filter(t=>m.je[t.id] && m.je[t.id].text.includes(t.preis)).map(t=>t.id);
+    const gesehen=frei.filter(t=>m.je[t.id] && m.je[t.id].text.toLowerCase().includes(t.preis.toLowerCase())).map(t=>t.id);
     ok(gesehen.length>0, breite+' px: Preis-Wort steht in der Übersicht ('+gesehen.join(', ')+')');
     // Seite des Abenteuers
     for(const t of frei.filter(t=>!t.ziel)){

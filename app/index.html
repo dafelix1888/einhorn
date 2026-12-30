@@ -123,7 +123,6 @@ a{color:inherit}
 <style data-teil="spalte-2"></style>
 <style data-teil="start-3"></style>
 <style data-teil="karte-2"></style>
-<style data-teil="start-4"></style>
 <style data-teil="karte-3"></style>
 <style data-teil="start-5"></style>
 <style>
@@ -170,7 +169,6 @@ a{color:inherit}
   var PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   function $(id){ return document.getElementById(id); }
   // Preis-Wort aus index.json (UNICORN-358, HPM-2 B1): „Kostenlos“ grün gefüllt, sonst („Vorerst kostenlos“) nur der Rand
-  function preisKlasse(t){ return !t.preis ? '' : t.preis==='Kostenlos' ? ' frei' : ' vorerst'; }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function j(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u+': HTTP '+r.status); return r.json(); }); }
   function lies(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
@@ -373,17 +371,19 @@ a{color:inherit}
   }
 
   // ---------- Steuerung ----------
+  // „Start“ zeigt nie Suchergebnisse: Ein Wort von „Alle Abenteuer“ bleibt nicht im Feld stehen (UNICORN-541)
+  function sucheLeeren(){ suche=''; [].forEach.call(document.querySelectorAll('[data-suche]'), function(x){ x.value=''; }); }
   function zeigen(){
     THEMEN=KATALOG.filter(sichtbar);   // jedes Mal neu: nach dem Anmelden kann ein begonnener Wichtel dazukommen
     var m=location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/), fm=location.hash.match(/^#\/figur\/([a-z0-9-]+)/);
     var s=menueSeite();   // Adressen (UNICORN-429): #/ Start, #/alle, #/meine; rechts der Steckbrief (UNICORN-431)
-    if(m) detailZeigen(m[1]); else if(fm){ figurZeigen(fm[1]); } else if(s==='alle') alleZeigen(); else if(s==='meine') meineZeigen(); else startZeigen();
+    if(m) detailZeigen(m[1]); else if(fm){ figurZeigen(fm[1]); } else if(s==='alle') alleZeigen(); else if(s==='meine') meineZeigen(); else { sucheLeeren(); startZeigen(); }
     bibZeichnen(); if(window.UebSpalte) UebSpalte.zeichnen();   // rechte Spalte = Steckbrief, zu bis zum Klick auf eine Kachel (UNICORN-431, app/ueb-spalte.js)
   }
   // Marketer (UNICORN-350): Tipp auf den Knopf zum nächsten Schritt in der Übersicht („Weiter“, „Los geht’s“, „Weiter planen“). schritt = Seite, auf die es geht (party, planer, wichtel …).
   function weiterGetippt(a){
     var k=a.querySelector('.s-knopf'), txt=String((k||a).textContent||'').trim();
-    if(!(a.matches('.m-weiter,.produkt') || /^Weiter/.test(txt)) || !window.Konto || !Konto.mkMelden) return;   // Hauptknopf zum nächsten Schritt
+    if(!(a.matches('.m-weiter') || /^Weiter/.test(txt)) || !window.Konto || !Konto.mkMelden) return;   // Hauptknopf zum nächsten Schritt
     var h=a.getAttribute('href')||'', s=(h.match(/([a-z-]+)\.html/)||h.match(/\/([a-z-]+)\/?(?:[?#]|$)/)||[])[1]||'';
     var th=a.getAttribute('data-welt')||(h.match(/[?&]thema=([a-z0-9-]+)/)||[])[1]||(s==='wichtel'?'wichtel':'');
     try{ Konto.mkMelden('weiter_getippt', th ? {schritt:s, thema:th} : {schritt:s}); }catch(x){}
@@ -392,7 +392,7 @@ a{color:inherit}
     var wa=e.target.closest && e.target.closest('a[href]'); if(wa) weiterGetippt(wa);
     var b=e.target.closest('[data-f]'); if(b){ filter=b.getAttribute('data-f'); if(menueSeite()==='alle') alleZeigen(); else startZeigen(); return; }
     b=e.target.closest('[data-leer] [data-zustand="los"]'); if(b){ var w=b.closest('[data-leer]').getAttribute('data-leer');
-      if(w==='suche-weg'){ suche=''; filter='alle'; [].forEach.call(document.querySelectorAll('[data-suche]'), function(x){ x.value=''; }); if(menueSeite()==='alle'){ alleZeigen(); return; } startZeigen(); }
+      if(w==='suche-weg'){ filter='alle'; sucheLeeren(); if(menueSeite()==='alle'){ alleZeigen(); return; } startZeigen(); }
       if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/';
       var k=document.querySelector('#haupt .kachel, #haupt .saison a, #haupt a'); try{ (k||$('haupt')).focus({preventScroll:false}); }catch(x){}
       return; }
@@ -401,7 +401,7 @@ a{color:inherit}
     b=e.target.closest('[data-los]'); if(b){ e.preventDefault(); location.href=zielLink(thema(b.getAttribute('data-los'))); return; }
     b=e.target.closest('[data-merken]'); if(b){ var id=b.getAttribute('data-merken'), l=merkliste(), i=l.indexOf(id); if(i>=0) l.splice(i,1); else l.push(id); try{ localStorage.setItem(MERK, JSON.stringify(l)); }catch(x){} zeigen(); return; }
     if(e.target.closest('#mehr')){ var inf=$('info'), zu=inf.classList.toggle('zu'); e.target.closest('#mehr').textContent=zu?'… Mehr anzeigen':'Weniger anzeigen'; return; }
-    b=e.target.closest('#probe,[data-probe]'); if(b){ var a=$('ton'), t=thema(b.getAttribute('data-probe')||(location.hash.match(/abenteuer\/([a-z0-9-]+)/)||[])[1]);
+    b=e.target.closest('#probe'); if(b){ var a=$('ton'), t=thema((location.hash.match(/abenteuer\/([a-z0-9-]+)/)||[])[1]);
       if(t.trailer){ a.pause(); Trailer.zeigen(t, b); return; }
       hoeren(t); return; }
   });
@@ -457,7 +457,7 @@ a{color:inherit}
     return {zeigen:zeigen, zu:zu};
   })();
   window.Trailer=Trailer;
-  function probeKnoepfe(svg, label){ [].forEach.call(document.querySelectorAll('#probe,[data-probe]'), function(b){ var t=thema(b.getAttribute('data-probe')||(location.hash.match(/abenteuer\/([a-z0-9-]+)/)||[])[1]); if(t && t.trailer) return; var ic=b.querySelector('svg'); if(b.classList.contains('abspielen') && ic) ic.outerHTML=svg; else b.innerHTML=svg; b.setAttribute('aria-label', label); }); }
+  function probeKnoepfe(svg, label){ [].forEach.call(document.querySelectorAll('#probe'), function(b){ var t=thema((location.hash.match(/abenteuer\/([a-z0-9-]+)/)||[])[1]); if(t && t.trailer) return; var ic=b.querySelector('svg'); if(b.classList.contains('abspielen') && ic) ic.outerHTML=svg; else b.innerHTML=svg; b.setAttribute('aria-label', label); }); }
   $('ton').addEventListener('play', function(){ probeKnoepfe(PAUSE, 'Hörprobe anhalten'); if(window.marketer) window.marketer.track('hoerprobe_played', {thema:$('ton').getAttribute('data-id')}); });   // Marketer, Name nicht ändern
   $('ton').addEventListener('pause', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
   $('ton').addEventListener('ended', function(){ probeKnoepfe(PLAY, 'Hörprobe abspielen'); });
@@ -517,14 +517,16 @@ a{color:inherit}
     }catch(e){}
   }
   // Bausteine der Übersicht (UNICORN-428): app/ueb-*.js. Sie bekommen die Helfer und den Zustand über U.
-  var passt, kachel, schritte, fahrplan, mitFahrplan, produktHtml, fahrplanStellen, begonnen, wichtelBild, wmWichtel, wmSchatzsuche, weitermachenHtml, miniBogen, schrittAnker, gaesteStand, HAKEN, BOGENFARBEN, vorbereitung, jetztHtml, bibZeichnen, neuZeile, nochMehrHtml, inSaison, saisonHtml, saisonKarte, startZeigen, geraetHinweis, handyHtml, baldUndFiguren, geschafftHtml, meinungKarte, STERN, menueSeite, alleZeigen, alleKacheln, meineZeigen;
+  var melden, passt, kachel, schritte, fahrplan, mitFahrplan, fahrplanStellen, begonnen, wichtelBild, wmWichtel, wmSchatzsuche, miniBogen, schrittAnker, gaesteStand, HAKEN, BOGENFARBEN, vorbereitung, jetztHtml, bibZeichnen, saisonHtml, saisonKarte, startZeigen, geraetHinweis, geschafftHtml, meinungKarte, STERN, menueSeite, alleZeigen, alleKacheln, meineZeigen;
   (function(){
-    var U={}, h={'$':$, schnellDa:schnellDa, schnellZiel:schnellZiel, partyWeg:partyWeg, planOffen:planOffen, FIG_FARBEN:FIG_FARBEN, MERK:MERK, PAUSE:PAUSE, PLAY:PLAY, boxHtml:boxHtml, countdown:countdown, dauerMin:dauerMin, detailZeigen:detailZeigen, esc:esc, figBild:figBild, figur:figur, figurReihe:figurReihe, figurZeigen:figurZeigen, figuren:figuren, gaesteHolen:gaesteHolen, genitiv:genitiv, geschafft:geschafft, hatTour:hatTour, heuteIso:heuteIso, hoeren:hoeren, j:j, katalogLaden:katalogLaden, km:km, leerHtml:leerHtml, lies:lies, materialAbschnitt:materialAbschnitt, meinThema:meinThema, merkliste:merkliste, onStand:onStand, ortText:ortText, party:party, partyName:partyName, plan:plan, preisKlasse:preisKlasse, probeKnoepfe:probeKnoepfe, probeName:probeName, sichtbar:sichtbar, slug:slug, stand:stand, standVon:standVon, stelleZurueck:stelleZurueck, tabletWird:tabletWird, thema:thema, verfuegbar:verfuegbar, weiterGetippt:weiterGetippt, zeigen:zeigen, ziel:ziel, zielLink:zielLink};
+    var U={}, h={'$':$, schnellDa:schnellDa, schnellZiel:schnellZiel, partyWeg:partyWeg, planOffen:planOffen, FIG_FARBEN:FIG_FARBEN, MERK:MERK, PAUSE:PAUSE, PLAY:PLAY, boxHtml:boxHtml, countdown:countdown, dauerMin:dauerMin, detailZeigen:detailZeigen, esc:esc, figBild:figBild, figur:figur, figurReihe:figurReihe, figurZeigen:figurZeigen, figuren:figuren, gaesteHolen:gaesteHolen, genitiv:genitiv, geschafft:geschafft, hatTour:hatTour, heuteIso:heuteIso, hoeren:hoeren, j:j, katalogLaden:katalogLaden, km:km, leerHtml:leerHtml, lies:lies, materialAbschnitt:materialAbschnitt, meinThema:meinThema, merkliste:merkliste, onStand:onStand, ortText:ortText, party:party, partyName:partyName, plan:plan, probeKnoepfe:probeKnoepfe, probeName:probeName, sichtbar:sichtbar, slug:slug, stand:stand, standVon:standVon, stelleZurueck:stelleZurueck, tabletWird:tabletWird, thema:thema, verfuegbar:verfuegbar, weiterGetippt:weiterGetippt, zeigen:zeigen, ziel:ziel, zielLink:zielLink};
     for(var k in h) U[k]=h[k];
     Object.defineProperty(U,'THEMEN',{get:function(){ return THEMEN; }}); Object.defineProperty(U,'TOUR',{get:function(){ return TOUR; }}); Object.defineProperty(U,'SAISON',{get:function(){ return SAISON; }}); Object.defineProperty(U,'suche',{get:function(){ return suche; }}); Object.defineProperty(U,'filter',{get:function(){ return filter; }});
     (window.UebTeile||[]).forEach(function(f){ var r=f(U); for(var n in r) U[n]=r[n]; });
-    passt=U.passt; kachel=U.kachel; schritte=U.schritte; fahrplan=U.fahrplan; mitFahrplan=U.mitFahrplan; produktHtml=U.produktHtml; fahrplanStellen=U.fahrplanStellen; begonnen=U.begonnen; wichtelBild=U.wichtelBild; wmWichtel=U.wmWichtel; wmSchatzsuche=U.wmSchatzsuche; weitermachenHtml=U.weitermachenHtml; miniBogen=U.miniBogen; schrittAnker=U.schrittAnker; gaesteStand=U.gaesteStand; HAKEN=U.HAKEN; BOGENFARBEN=U.BOGENFARBEN; vorbereitung=U.vorbereitung; jetztHtml=U.jetztHtml; bibZeichnen=U.bibZeichnen; neuZeile=U.neuZeile; nochMehrHtml=U.nochMehrHtml; inSaison=U.inSaison; saisonHtml=U.saisonHtml; saisonKarte=U.saisonKarte; startZeigen=U.startZeigen; geraetHinweis=U.geraetHinweis; handyHtml=U.handyHtml; baldUndFiguren=U.baldUndFiguren; geschafftHtml=U.geschafftHtml; meinungKarte=U.meinungKarte; STERN=U.STERN; menueSeite=U.menueSeite; alleZeigen=U.alleZeigen; alleKacheln=U.alleKacheln; meineZeigen=U.meineZeigen;
+    melden=U.melden; passt=U.passt; kachel=U.kachel; schritte=U.schritte; fahrplan=U.fahrplan; mitFahrplan=U.mitFahrplan; fahrplanStellen=U.fahrplanStellen; begonnen=U.begonnen; wichtelBild=U.wichtelBild; wmWichtel=U.wmWichtel; wmSchatzsuche=U.wmSchatzsuche; miniBogen=U.miniBogen; schrittAnker=U.schrittAnker; gaesteStand=U.gaesteStand; HAKEN=U.HAKEN; BOGENFARBEN=U.BOGENFARBEN; vorbereitung=U.vorbereitung; jetztHtml=U.jetztHtml; bibZeichnen=U.bibZeichnen; saisonHtml=U.saisonHtml; saisonKarte=U.saisonKarte; startZeigen=U.startZeigen; geraetHinweis=U.geraetHinweis; geschafftHtml=U.geschafftHtml; meinungKarte=U.meinungKarte; STERN=U.STERN; menueSeite=U.menueSeite; alleZeigen=U.alleZeigen; alleKacheln=U.alleKacheln; meineZeigen=U.meineZeigen;
   })();
+  // Nach „Alles von diesem Gerät löschen“ (Einstellungen): hier einmal sagen, dass es geklappt hat, nie später oder nach dem Neuladen (UNICORN-541)
+  try{ var weg=+sessionStorage.getItem('sj.alles-weg'); sessionStorage.removeItem('sj.alles-weg'); if(weg && Math.abs(Date.now()-weg)<60000) setTimeout(function(){ melden('<span>Alles von diesem Gerät gelöscht.</span>', 8000); }, 300); }catch(e){}
   katalogLaden();
 })();
 </script>

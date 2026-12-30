@@ -108,7 +108,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   pruefe(await a.locator('.handy .m-bogen path').count()===7 && await a.locator('.handy .m-weiter').isVisible(), 'Regenbogen und Hauptknopf in der Party-Karte');
   await a.waitForFunction(()=>/1 Zusage/.test((document.getElementById('m-gaeste')||{}).textContent||''), null, {timeout:8000}).catch(()=>{});
   pruefe(/1 Zusage/.test(await a.locator('#m-gaeste').innerText()), 'Party-Karte zeigt den Gäste-Stand');
-  pruefe(await a.locator('.buehne').count()===0 && await a.locator('.neu[data-welt="einhorn"]').count()===0 && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer nicht noch einmal groß oder unter „Noch mehr Abenteuer“');
+  pruefe(await a.locator('.kachel[data-welt="einhorn"]').count()===0 && await a.locator('.zahlen').count()===0, 'Mit Party: Abenteuer nicht noch einmal groß oder unter „Noch mehr Abenteuer“');
   pruefe(await a.locator('.handy .wm[data-welt="einhorn"]').evaluate(e=>e.getBoundingClientRect().top<window.innerHeight*0.25), 'Party-Karte steht ganz oben');   // seit UNICORN-430 groß, mit Weg: es zählt, wo sie anfängt
   pruefe((await a.locator('.kopfzeile .kopf-konto').innerText()).trim()==='E', 'Kreis zeigt den Anfangsbuchstaben der E-Mail');   // Konto-Knopf in der Kopfzeile (UNICORN-176)
   // Kreis → Fenster „Euer Konto“ (UNICORN-495). Menü → „Einstellungen“ mit den Mails, „Meine Abenteuer“ mit Karte je Party, „Ausdrucken“ und „Links teilen“ zugeklappt (UNICORN-520),
@@ -163,9 +163,9 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await a.click('.handy .wm[data-welt="einhorn"] .m-weiter'); await a.waitForSelector('#s-karten');
   pruefe(/party\.html\?thema=einhorn#s-karten$/.test(a.url()), '„Weiter“ springt direkt in den Schritt');
 
-  // Ohne Party und ohne Anmeldung: Abenteuer groß, Kreis lädt zum Anmelden ein
-  const n=await geraet(); await n.goto(B+'index.html'); await n.waitForSelector('.buehne');
-  pruefe(await n.locator('.handy .wm[data-welt="einhorn"]').count()===0 && (await n.locator('.kopfzeile .kopf-konto').innerText()).trim()==='Anmelden', 'Ohne Party: Abenteuer groß, Knopf „Anmelden“ (UNICORN-176)');
+  // Ohne Party und ohne Anmeldung: Abenteuer als Kacheln, Kreis lädt zum Anmelden ein
+  const n=await geraet(); await n.goto(B+'index.html'); await n.waitForSelector('.handy .kachel[data-welt="einhorn"]');
+  pruefe(await n.locator('.handy .wm[data-welt="einhorn"]').count()===0 && (await n.locator('.kopfzeile .kopf-konto').innerText()).trim()==='Anmelden', 'Ohne Party: Abenteuer als Kachel, Knopf „Anmelden“ (UNICORN-176)');
   await n.click('.kopfzeile .kopf-konto'); await n.waitForSelector('dialog.konto-dlg[open] #kd-mail');
   pruefe(true, '„Anmelden“ öffnet gleich das Anmelde-Fenster');
   await n.goto(B+'einstellungen.html'); await n.waitForSelector('#mails [data-konto="anmelden"]'); pruefe(/braucht ihr ein Konto/.test(await n.locator('#mails').innerText()) && await n.locator('#mails input').count()===0, 'Einstellungen ohne Anmeldung: Mails erklären das Konto und bieten „Anmelden“ an');

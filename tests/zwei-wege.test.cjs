@@ -44,10 +44,9 @@ const PLAN=(th,mehr)=>Object.assign({format:1, thema:th, variante:'a', kinder:7,
     const q=await geraet(w,h,{'sj.plan.piraten':PLAN('piraten',{weg:'schnell'})}); await q.goto(W+'piraten/'); await q.waitForTimeout(150);
     ok(!(await marken(q,'.held')).length && !(await marken(q,'.schluss')).length && /^Weiter/.test(await q.innerText('[data-hauptknopf]')), w+' px Landingpage, schon angefangen: „Weiter“, keine Wahl mehr'); await q.context().close();
   };
-  // 3. App: Übersicht, Steckbrief, Seite des Abenteuers
+  // 3. App: Steckbrief, Seite des Abenteuers (auf dem Start stehen nur Kacheln, UNICORN-541)
   const app=async()=>{
-    const p=await geraet(390,844); await p.goto(B); await p.waitForSelector('.handy .fahrplan .weg-marke'); const l=await marken(p,'.handy .fahrplan[data-welt="einhorn"]');
-    ok(l.length===2 && l[0].t===OHNE && l[1].art==='mit' && /^Mit Tablet: ganze Party planen$/.test(l[1].t) && l.every(x=>x.zeichen), 'Übersicht: „'+l.map(x=>x.t).join('“ und „')+'“');
+    const p=await geraet(390,844); await p.goto(B); await p.waitForSelector('.handy .kachel');
     await p.evaluate(()=>UebSpalte.oeffnen('dino')); await p.waitForSelector('.sb-schnell'); const s=await marken(p,'.sb-inhalt'); ok(paar(s), 'Steckbrief: beide Marken ('+s.map(x=>x.t).join(' | ')+')');
     for(const th of themen){ await p.goto(B+'#/abenteuer/'+th); await p.reload(); await p.waitForSelector('.aktion .wege-zwei'); const a=await marken(p,'.aktion');
       ok(paar(a) && /Gut, wenn ihr einfach loslegen wollt/.test(await p.innerText('.wege-zwei')) && await p.locator('.aktion a.voll').innerText()==='Route planen' && (await marken(p,'.schnell-box'))[0].t===OHNE && await frei(p), th+' Seite des Abenteuers: beide Wege mit Marke und Satz'); }

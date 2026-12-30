@@ -164,8 +164,8 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
       await p.goto(B+'#/abenteuer/'+th); await p.waitForSelector('.aktion [data-ganze-party]');
       ok(await p.getAttribute('.aktion a.voll','href')==='planer.html?thema='+th+'&ziel=karten' && await p.getAttribute('.aktion [data-ganze-party]','href')==='planer.html?thema='+th, th+': Seite des Abenteuers: Hauptknopf Schnellstart, daneben die ganze Party');
     }
-    await p.goto(B); await p.waitForSelector('.handy .fahrplan');
-    ok(/^Ohne Tablet, ihr lest vor\s+Schritt 1 von 3/.test(await p.innerText('.handy .fahrplan')) && await p.getAttribute('.handy .buehne a.voll','href')==='planer.html?thema=einhorn&ziel=karten' && await p.getAttribute('.handy [data-ganze-party]','href')==='planer.html?thema=einhorn' && await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Übersicht: drei Schritte statt sieben, darunter „Ganze Party planen“');
+    await p.goto(B); await p.click('.handy .kachel[data-welt="einhorn"] h3'); await p.waitForSelector('a:visible:has-text("Route planen")');
+    ok(await p.locator('a:visible',{hasText:/^Route planen$/}).first().getAttribute('href')==='planer.html?thema=einhorn&ziel=karten' && await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Übersicht: ein Tipp auf die Kachel, dann steht der Schnellstart da (UNICORN-541)');
     ok(p.fehler.length===0, 'Zwei Wege: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
 

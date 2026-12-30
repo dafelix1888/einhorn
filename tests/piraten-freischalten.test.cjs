@@ -19,10 +19,10 @@ Object.assign(eintrag, FREIGABE);
   await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
   await c.route('**/themen/index.json*', r=>r.fulfill({json:liste}));
   const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
-  const seite=async h=>{ await p.goto('about:blank'); await p.goto(B+'index.html'+h); await p.waitForSelector(h ? '#info' : '.buehne'); await p.waitForTimeout(400); return p.evaluate(()=>(document.querySelector('main')||document.body).innerText); };
+  const seite=async h=>{ await p.goto('about:blank'); await p.goto(B+'index.html'+h); await p.waitForSelector(h ? '#info' : '.handy .kachel'); await p.waitForTimeout(400); return p.evaluate(()=>(document.querySelector('main')||document.body).innerText); };
 
   const start=await seite('');
-  ok(/Auch spielbar[\s\S]*Käpt’n Kringels Schatz[\s\S]*Bald auf Schatzweg/.test(start), 'Übersicht: Piraten stehen unter „Auch spielbar“');
+  ok(/Diese Abenteuer passen[\s\S]*Käpt’n Kringels Schatz[\s\S]*Mission Mondkäse/.test(start), 'Übersicht: Piraten stehen bei den spielbaren, vor denen, die bald kommen');
 
   let t=await seite('#/abenteuer/piraten');
   ok(/Das Tablet wird zum sprechenden Fernrohr: Es erzählt/.test(t), 'Detailseite: „zum sprechenden Fernrohr: Es erzählt“');

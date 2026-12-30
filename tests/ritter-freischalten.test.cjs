@@ -18,10 +18,10 @@ Object.assign(eintrag, FREIGABE);
   await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
   await c.route('**/themen/index.json*', r=>r.fulfill({json:liste}));
   const p=await c.newPage(); p.on('pageerror', e=>pf.push(e.message));
-  const seite=async h=>{ await p.goto('about:blank'); await p.goto(B+'index.html'+h); await p.waitForSelector(h ? '#info' : '.buehne'); await p.waitForTimeout(400); return p.evaluate(()=>(document.querySelector('main')||document.body).innerText); };
+  const seite=async h=>{ await p.goto('about:blank'); await p.goto(B+'index.html'+h); await p.waitForSelector(h ? '#info' : '.handy .kachel'); await p.waitForTimeout(400); return p.evaluate(()=>(document.querySelector('main')||document.body).innerText); };
 
   const start=await seite('');
-  ok(/Auch spielbar[\s\S]*Der Drache ohne Feuer[\s\S]*Bald auf Schatzweg/.test(start), 'Übersicht: Drache steht unter „Auch spielbar“');
+  ok(/Diese Abenteuer passen[\s\S]*Der Drache ohne Feuer[\s\S]*Mission Mondkäse/.test(start), 'Übersicht: Drache steht bei den spielbaren, vor denen, die bald kommen');
 
   let t=await seite('#/abenteuer/ritter');
   ok(/Das Tablet wird zum sprechenden Zauberbuch: Es erzählt/.test(t), 'Detailseite: „zum sprechenden Zauberbuch: Es erzählt“');

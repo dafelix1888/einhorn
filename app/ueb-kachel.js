@@ -19,7 +19,6 @@
     '.kachel p{margin:0;color:var(--leise);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n'+
     '/* Stand je Abenteuer (UNICORN-183): kommt sofort aus dem Gerät, deshalb springt nichts */\n'+
     '.kachel p.stand{color:var(--text);font-weight:600;margin-top:4px}\n'+
-    '.kompakt .stand{color:var(--text)!important;font-weight:600}\n'+
     '/* In Ruhe (UNICORN-431): unten links „▶ 0:44“ oder „Bald“ */\n'+
     '.k-dauer{position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:700 .78rem/1.2 var(--schrift);transition:opacity var(--dauer-mittel)}\n'+
     'button.k-dauer{cursor:pointer}\n'+
