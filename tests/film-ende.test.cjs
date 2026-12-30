@@ -26,7 +26,7 @@ const LAND='.trailer-fenster:not([hidden])', APP='#trailer-fenster:not([hidden])
       window.addEventListener('error', e=>{ if(e.target && e.target.tagName==='VIDEO') e.stopImmediatePropagation(); }, true); }, [stand]);
     const p=await c.newPage(); p.on('pageerror', e=>err.push(adresse+': '+e.message)); await p.goto(W+'app/impressum.html'); await p.goto(W+adresse, {waitUntil:'load'}); return p; };
   const zeit=(p,film,t)=>p.evaluate(([s,t])=>{ window.uhr=t; const v=document.querySelector(s+' video'); v.dispatchEvent(new Event('timeupdate')); if(t>=30) v.dispatchEvent(new Event('ended')); }, [film,t]);
-  const oeffnen=async(p,knopf,film)=>{ const k=p.locator(knopf).first(); await k.waitFor(); await k.scrollIntoViewIfNeeded(); await k.click(); await p.waitForSelector(film); };
+  const oeffnen=async(p,knopf,film)=>{ if(knopf==='#l-film') await p.waitForFunction(()=>location.hash && document.getElementById('l-film').dataset.geschichte===location.hash.slice(1)); const k=p.locator(knopf).first(); await k.waitFor(); await k.scrollIntoViewIfNeeded(); await k.click(); await p.waitForSelector(film); };
   const gemessen=(p,n)=>p.evaluate(n=>window.gemessen.filter(x=>x[0]===n).map(x=>[x[1].ziel||'',x[1].thema||'',x[1].ort||''].join(':')), n);
   const lage=(p,film)=>p.evaluate(s=>{ const k=document.querySelector(s), q=e=>e.getBoundingClientRect(), drin=r=>r.left>=0 && r.top>=0 && r.right<=innerWidth+.5 && r.bottom<=innerHeight+.5;
     const a=[...k.querySelectorAll('.film-ende a')], n=k.querySelector('.film-noch'), z=k.querySelector('.zu,.zu-hinweis'), rn=n&&q(n), rz=z&&q(z), bl=k.querySelector('.film-ende'), v=k.querySelector('video'), rv=q(v), fh=Math.min(rv.height, rv.width*16/9), mitte=rv.top+rv.height/2;
@@ -44,25 +44,27 @@ const LAND='.trailer-fenster:not([hidden])', APP='#trailer-fenster:not([hidden])
     ok(r.format==='720 × 1280' && r.aus.every(n=>n>=3), t.id+': der gemalte Knopf liegt in den letzten Sekunden da, wo der echte ist ('+r.aus.join(', ')+' von 4 Stellen gelb)'); await c.close(); };
 
   // 2. Alle Seiten: die zwei Wege am Ende
-  const S=th=>'Route für eure Straße planen > planer.html?thema='+th+'&ziel=karten|Ganze Party planen > planer.html?thema='+th;
+  // Startseite (UNICORN-540): ein Weg, Papier oder Tablet kommt erst nach der Route. Sonst beide Wege.
+  const S=(th,start)=>start ? 'Route für eure Straße planen > planer.html?thema='+th+'&ziel=wahl' : 'Route für eure Straße planen > planer.html?thema='+th+'&ziel=karten|Ganze Party planen > planer.html?thema='+th;
   const ende=async(adresse,knopf,film,th,name,groesse)=>{
     const p=await auf(adresse, groesse); await oeffnen(p,knopf,film); await zeit(p,film,30); const r=await lage(p,film);
-    ok(r.wege.join('|')===S(th) && r.marken==='Ohne Tablet, ihr lest vor|Mit Tablet, die Figur spricht', name+': am Ende beide Wege dieser Geschichte, mit derselben Marke wie überall ('+r.wege.length+')');
+    const st=knopf==='#l-film'; ok(r.wege.join('|')===S(th,st) && r.marken===(st ? '' : 'Ohne Tablet, ihr lest vor|Mit Tablet, die Figur spricht'), name+': am Ende '+(st ? 'die Route dieser Geschichte' : 'beide Wege dieser Geschichte, mit derselben Marke wie überall')+' ('+r.wege.length+')');
     ok(r.drin && r.hoch && r.frei && r.breit && r.fokus, name+' '+(groesse?groesse.w+' × '+groesse.h:'390 × 664')+': alles im Bild, mindestens 44 px, nichts überdeckt sich, Fokus auf dem Hauptknopf '+(r.drin&&r.hoch&&r.frei&&r.fokus?'':JSON.stringify(r)));
     ok(r.deckt, name+': das Blatt deckt den gemalten Knopf zu'); await p.context().close(); };
 
   // 3. Verhalten
   const verhalten=async(adresse,knopf,film,th,name,zurueckZu)=>{
-    const p=await auf(adresse); await oeffnen(p,knopf,film); await zeit(p,film,20); ok(!(await p.locator('.film-tipp').count()), name+': mitten im Film liegt nichts über dem Bild');
+    const p=await auf(adresse); await oeffnen(p,knopf,film); const stelle=await p.evaluate(()=>scrollY); await zeit(p,film,20); ok(!(await p.locator('.film-tipp').count()), name+': mitten im Film liegt nichts über dem Bild');
     await zeit(p,film,28); const t=await p.evaluate(()=>{ const r=document.querySelector('.film-tipp').getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; });
-    await p.mouse.click(t.x,t.y); await p.waitForURL('**/planer.html?thema='+th+'&ziel=karten'); ok(true, name+': Tipp auf den gemalten Knopf öffnet den Planer dieser Geschichte');
-    ok((await gemessen(p,'cta_clicked')).filter(x=>/^schnellstart:\w*:trailer$/.test(x)).length===1, name+': gemessen als cta_clicked mit ort trailer');
+    const st=knopf==='#l-film', plan='**/planer.html?thema='+th+'&ziel='+(st ? 'wahl' : 'karten'); await p.mouse.click(t.x,t.y); await p.waitForURL(plan); ok(true, name+': Tipp auf den gemalten Knopf öffnet den Planer dieser Geschichte');
+    ok((await gemessen(p,'cta_clicked')).filter(x=>/^(schnellstart|route):\w*:trailer$/.test(x)).length===1, name+': gemessen als cta_clicked mit ort trailer');
     await p.goBack({waitUntil:'load'}); await p.waitForTimeout(250); ok(zurueckZu.test(p.url()) && !(await p.locator(film).count()) && await p.evaluate(()=>document.documentElement.style.overflow)==='', name+': Zurück führt auf die Seite, nicht noch einmal in den Film');
+    await p.waitForFunction(y=>Math.abs(scrollY-y)<=2 && history.scrollRestoration==='auto', stelle, {timeout:6000}).catch(()=>{}); const da=await p.evaluate(()=>[Math.round(scrollY),history.scrollRestoration]); ok(Math.abs(da[0]-stelle)<=2 && da[1]==='auto', name+': und zwar an die Stelle, an der ihr wart ('+stelle+' → '+da.join(' px, ')+', UNICORN-540)');
     // Noch einmal ansehen, dann mit der Tastatur weiter
     await oeffnen(p,knopf,film); await zeit(p,film,30); const vor=await p.evaluate(()=>window.spielt), fertig=(await gemessen(p,'trailer_completed')).length; await p.click('.film-noch');
     ok(!(await p.locator('.film-ende').count()) && await p.evaluate(()=>window.uhr)===0 && await p.evaluate(()=>window.spielt)===vor+1, name+': „Noch einmal ansehen“ spielt von vorn');
     await zeit(p,film,30); ok((await gemessen(p,'trailer_completed')).length===fertig && await p.locator('.film-ende').count()===1, name+': beim zweiten Mal stehen die Knöpfe wieder da, gezählt wird nur einmal');
-    await p.keyboard.press('Enter'); await p.waitForURL('**/planer.html?thema='+th+'&ziel=karten'); ok(true, name+': Enter nimmt den Hauptknopf'); await p.context().close(); };
+    await p.keyboard.press('Enter'); await p.waitForURL(plan); ok(true, name+': Enter nimmt den Hauptknopf'); await p.context().close(); };
 
   const mitStand=async()=>{
     let p=await auf('piraten/', {stand:{'sj.plan.piraten':PLAN('piraten',{weg:'schnell'})}}); await oeffnen(p,'.held .trailer',LAND); await zeit(p,LAND,30); let r=await lage(p,LAND);
@@ -70,23 +72,23 @@ const LAND='.trailer-fenster:not([hidden])', APP='#trailer-fenster:not([hidden])
     p=await auf('app/#/abenteuer/dino', {stand:{'sj.party.dino':{format:1,thema:'dino',kind:{name:'Mia',alter:6},kinder:6,datum:'2999-01-01',start:'15:00',ort:'draussen',material:'kauf',erledigt:{},einkauf:{}}}}); await oeffnen(p,'#probe',APP); await zeit(p,APP,30); r=await lage(p,APP);
     ok(r.wege.length===1 && r.wege[0]==='Zur Party > party.html?thema=dino', 'App mit Party: ein Knopf „'+r.wege[0]+'“'); await p.context().close(); };
   const ohneBaustein=async()=>{
-    for(const [a,k,film] of [['','.haus[data-thema="dino"] .trailer','.film'],['ritter/','.held .trailer',LAND]]){ const p=await auf(a,{ohne:true}); await oeffnen(p,k,film); await zeit(p,film,30); await p.waitForTimeout(250); ok(!(await p.locator(film).count()), (a||'Startseite')+': fehlt der Baustein, geht der Film am Ende zu wie früher'); await p.context().close(); }
+    for(const [a,k,film] of [['#dino','#l-film','.film'],['ritter/','.held .trailer',LAND]]){ const p=await auf(a,{ohne:true}); await oeffnen(p,k,film); await zeit(p,film,30); await p.waitForTimeout(250); ok(!(await p.locator(film).count()), (a[0]==='#' ? 'Startseite' : a)+': fehlt der Baustein, geht der Film am Ende zu wie früher'); await p.context().close(); }
 };
   // Start-Trailer der ganzen Plattform (UNICORN-522): Er nennt keine Geschichte. Seine Knöpfe führen auf derselben Seite zur Wahl, der Film ist dann zu und aus dem Verlauf.
   const startTrailer=async()=>{ if(!fs.existsSync(path.join(R,'start/trailer.mp4'))) return;
     for(const [w,h] of [[390,664],[1440,800],[320,568]]){ const p=await auf('',{w,h}); await oeffnen(p,'.start-film','.film'); await zeit(p,'.film',30); const r=await lage(p,'.film');
-      ok(r.wege.map(x=>x.split(' > ')[0]).join('|')==='Ausdrucken und losgehen|Ganze Party planen' && r.marken==='Ohne Tablet, ihr lest vor|Mit Tablet, die Figur spricht' && r.drin && r.frei && r.fokus && r.deckt, 'Start-Trailer, '+w+' × '+h+': am Ende dieselben zwei Wege wie im Kopf, alles im Bild'); await p.context().close(); }
-    for(const [ziel,mess,tipp] of [['schnellstart','schnellstart_wahl',1],['party','party_wahl',0]]){ const p=await auf(''); await oeffnen(p,'.start-film','.film'); await zeit(p,'.film',28); const zuFrueh=await p.locator('.film-tipp').count(); await zeit(p,'.film',29.2);
-      if(tipp){ const q=await p.evaluate(()=>{ const r=document.querySelector('.film-tipp').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }); await p.mouse.click(...q); } else { await zeit(p,'.film',30); await p.click('.film-ende .film-knopf:not(.haupt)'); }
-      await p.waitForSelector('#'+ziel+' .welche.da'); const r=await p.evaluate(z=>({url:location.hash, film:document.querySelectorAll('.film').length, roll:document.documentElement.style.overflow, los:[...document.querySelectorAll('#'+z+' .los')].every(e=>{ const q=e.getBoundingClientRect(); return q.top>=0 && q.bottom<=innerHeight; })}), ziel);
-      ok(!zuFrueh && r.url==='#'+ziel && !r.film && !r.roll && r.los && (await gemessen(p,'cta_clicked')).join()===mess+'::trailer', 'Start-Trailer: '+(tipp?'Tipp auf „Sucht euch eine Geschichte aus“':'„Ganze Party planen“')+' schließt den Film und zeigt die vier Geschichten, die Figuren melden sich');
-      await p.goBack(); await p.waitForTimeout(200); ok(!(await p.locator('.film').count()) && new URL(p.url()).hash==='' && /8765\/$|\/$/.test(p.url()), 'Start-Trailer, '+ziel+': Zurück führt an den Anfang der Seite, nicht in den Film'); await p.context().close(); } };
+      ok(r.wege.map(x=>x.split(' > ')[0]).join('|')==='Geschichte aussuchen' && !r.marken && r.drin && r.frei && r.fokus && r.deckt, 'Start-Trailer, '+w+' × '+h+': am Ende „Geschichte aussuchen“, alles im Bild'); await p.context().close(); }
+    for(const tipp of [1,0]){ const p=await auf(''); await oeffnen(p,'.start-film','.film'); await zeit(p,'.film',28); const zuFrueh=await p.locator('.film-tipp').count(); await zeit(p,'.film',29.2);
+      if(tipp){ const q=await p.evaluate(()=>{ const r=document.querySelector('.film-tipp').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }); await p.mouse.click(...q); } else { await zeit(p,'.film',30); await p.click('.film-ende .film-knopf'); }
+      await p.waitForFunction(()=>location.hash==='#geschichten' && !document.querySelector('.film')); await p.waitForTimeout(150); const r=await p.evaluate(()=>({roll:document.documentElement.style.overflow, da:[...document.querySelectorAll('.karte-wahl')].every(e=>{ const q=e.getBoundingClientRect(); return q.top>=0 && q.bottom<=innerHeight; })}));
+      ok(!zuFrueh && !r.roll && r.da && (await gemessen(p,'cta_clicked')).join()==='geschichten::trailer', 'Start-Trailer: '+(tipp?'Tipp auf „Sucht euch eine Geschichte aus“':'„Geschichte aussuchen“')+' schließt den Film und zeigt die vier Geschichten');
+      await p.goBack(); await p.waitForTimeout(200); ok(!(await p.locator('.film').count()) && new URL(p.url()).hash==='' && /8765\/$|\/$/.test(p.url()), 'Start-Trailer: Zurück führt an den Anfang der Seite, nicht in den Film'); await p.context().close(); } };
 
-  const [E,P,D,T]=['einhorn','piraten','dino','ritter'], haus=t=>'.haus[data-thema="'+t+'"] .trailer';
+  const [E,P,D,T]=['einhorn','piraten','dino','ritter'];
   const alles=[...themen.map(t=>()=>gemalt(t)), ...(fs.existsSync(path.join(R,'start/trailer.mp4')) ? [()=>gemalt({id:'Start-Trailer', trailer:'../start/trailer.mp4'}, [[.16,.785],[.16,.83],[.5,.78],[.5,.835]], [1,.6,.2])] : []),
-    ...themen.map(t=>()=>ende('',haus(t.id),'.film',t.id,'Startseite, '+t.id)), ...themen.map(t=>()=>ende(t.id+'/','.held .trailer',LAND,t.id,t.id+' Landingpage')), ()=>ende('app/#/abenteuer/dino','#probe',APP,D,'App'),
-    ...[[320,568],[390,844],[844,390],[1440,800]].flatMap(([w,h])=>[()=>ende('',haus(P),'.film',P,'Startseite',{w,h}), ()=>ende('dino/','.held .trailer',LAND,D,'Landingpage',{w,h})]),
-    ()=>verhalten('',haus(P),'.film',P,'Startseite',/8765\/$|\/$/), ()=>verhalten('ritter/','.held .trailer',LAND,T,'Landingpage',/\/ritter\/$/), ()=>verhalten('app/#/abenteuer/einhorn','#probe',APP,E,'App',/#\/abenteuer\/einhorn$/), mitStand, ohneBaustein, startTrailer];
+    ...themen.map(t=>()=>ende('#'+t.id,'#l-film','.film',t.id,'Startseite, '+t.id)), ...themen.map(t=>()=>ende(t.id+'/','.held .trailer',LAND,t.id,t.id+' Landingpage')), ()=>ende('app/#/abenteuer/dino','#probe',APP,D,'App'),
+    ...[[320,568],[390,844],[844,390],[1440,800]].flatMap(([w,h])=>[()=>ende('#'+P,'#l-film','.film',P,'Startseite',{w,h}), ()=>ende('dino/','.held .trailer',LAND,D,'Landingpage',{w,h})]),
+    ()=>verhalten('#'+P,'#l-film','.film',P,'Startseite',/\/#piraten$/), ()=>verhalten('ritter/','.held .trailer',LAND,T,'Landingpage',/\/ritter\/$/), ()=>verhalten('app/#/abenteuer/einhorn','#probe',APP,E,'App',/#\/abenteuer\/einhorn$/), mitStand, ohneBaustein, startTrailer];
   const arbeiter=async()=>{ for(let x; (x=alles.shift());) await x(); }; const r=await Promise.allSettled([1,2,3,4].map(arbeiter)); r.filter(x=>x.status==='rejected').forEach(x=>ok(false, String(x.reason&&x.reason.message).slice(0,300)));
   ok(!err.length, 'keine JS-Fehler '+err.slice(0,3).join(' | '));
   console.log(f?f+' FEHLER':'ALLES OK'); await b.close(); process.exit(f?1:0);

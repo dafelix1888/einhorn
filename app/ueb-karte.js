@@ -123,7 +123,7 @@
     }
     var nr=pl ? Party.nachRoute(t.id, pl) : null, mk=!!U.TOUR[t.id].druckkarte;
     return [{titel:'Route', link:'planer.html?thema='+t.id, fertig:!!pl, dran:!pl}]
-      .concat(mk ? [{titel:'Karten', link:pl && pl.variante!=='c' ? 'papier.html?thema='+t.id+'&teil=route' : '', fertig:!!(pl && pl.kartenDa), dran:!!nr && nr.titel==='Karten'}] : [])
+      .concat(mk ? [{titel:'Karten', link:pl && pl.variante!=='c' ? 'papier.html?thema='+t.id+'&teil=route' : '', fertig:!!(pl && pl.kartenDa), dran:!!nr && (nr.titel==='Karten' || !!pl.offen)}] : [])
       .concat([{titel:'Party', link:pl?'party.html?thema='+t.id:'', dran:!!nr && nr.titel==='Party'}])
       .concat(Party.FAHRPLAN.slice(3).map(function(x){ return {titel:x}; }));
   }

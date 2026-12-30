@@ -122,7 +122,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     ok(w.id==='wichtel' && w.knopf==='wichtel.html' && /^App kostenlos\. Material ab (0|\d+0) €/.test(w.kosten||''), 'Wichtel: Hauptknopf in den Wichtel-Bereich, Kosten grob ('+w.kosten+')');
     await p.locator('.desk .kachel[data-kachel="weltraum"]').first().click({position:{x:30, y:30}}); await p.waitForTimeout(300);
     const bald=await p.evaluate(()=>({id:UebSpalte.offen(), fuer:document.querySelector('#jetzt [data-zeile="fuer"]').textContent, planen:/Route planen/.test(document.getElementById('jetzt').textContent)}));
-    ok(bald.id==='weltraum' && /3 bis 6 Jahre/.test(bald.fuer) && !bald.planen, '„Bald“: Steckbrief ohne „Party planen“');
+    ok(bald.id==='weltraum' && /5 bis 9 Jahre/.test(bald.fuer) && !bald.planen, '„Bald“: Steckbrief ohne „Party planen“');
     await c.close();
   }
   // 5. Handy

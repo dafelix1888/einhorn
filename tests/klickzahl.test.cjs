@@ -51,15 +51,15 @@ const OSM=nachbarschaft(), PHOTON={features:[{properties:{name:'Musterweg', hous
     const p=await geraet(), T=jl('app/themen/'+th+'/tour.json'); let n=0; const weg=[];
     const tipp=async(sel,was)=>{ const l=p.locator(sel).first(); await l.waitFor({state:'visible', timeout:15000}); await l.click(); n++; weg.push(was); await p.waitForTimeout(250); };
     try{
-      await p.goto(W); await tipp('.haus[data-thema="'+th+'"] a.ganz','Haus'); await p.waitForURL('**/'+th+'/**');
-      await tipp('.held .ganze a[href*="planer"]','Ganze Party planen'); await p.waitForURL('**/planer.html**');   // seit UNICORN-492 der zweite Weg, der Hauptknopf ist der Schnellstart (fast-lane.test.cjs)
+      await p.goto(W); await tipp('.karte-wahl[data-geschichte="'+th+'"]','Geschichte'); await p.waitForFunction(t=>location.hash==='#'+t, th);
+      await tipp('#l-knopf[data-geschichte="'+th+'"]','Route planen'); await p.waitForURL('**/planer.html?thema='+th+'&ziel=wahl');   // UNICORN-540: Papier oder Tablet kommt erst nach der Route
       ok(await p.evaluate(()=>{ const r=document.getElementById('adresse').getBoundingClientRect(); return r.height>0 && r.bottom<innerHeight; }), th+': Das Adressfeld steht gleich da, „Draußen“ ist vorgewählt (UNICORN-478)');
       await p.fill('#adresse','Musterweg 1'); await tipp('#vorschlaege li[data-i="0"]','Adresse');
       await p.locator('#speichern').waitFor({state:'visible', timeout:20000});
       ok(await p.evaluate(()=>{ const k=document.getElementById('karte').getBoundingClientRect(), t=document.getElementById('zieh-tipp').getBoundingClientRect(); return !(t.width && t.top<document.getElementById('sheet').getBoundingClientRect().top && t.bottom>k.top); }), th+': Ein Tipp auf die Adresse plant die Route, kein Hinweis liegt über der Karte');
       await tipp('#speichern','Route übernehmen'); await p.waitForURL('**/papier.html**');
       ok(await p.locator('#pr-karte > svg').waitFor({timeout:15000}).then(()=>true, ()=>false), th+': Nach dem Planer seht ihr zuerst eure Route als Karte');
-      await tipp('#pr-weiter','Weiter: Party anlegen'); await p.waitForURL('**/party.html**'); await p.waitForSelector('#name');
+      await tipp('#pr-mit','Ganze Party planen'); await p.waitForURL('**/party.html**'); await p.waitForSelector('#name');
       await p.fill('#name','Emma'); await p.fill('#alter','6'); await p.fill('#datum', iso(0)); await p.evaluate(()=>{ const s=document.getElementById('start'); s.value='23:30'; s.dispatchEvent(new Event('input',{bubbles:true})); });
       ok(await p.getAttribute('[data-womit="tablet"]','aria-pressed')==='true', th+': „Mit Tablet“ ist vorausgewählt (UNICORN-506)');
       if(!tablet) await tipp('[data-womit="papier"]','Auf Papier');

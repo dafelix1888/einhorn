@@ -1,4 +1,5 @@
 {
+ "startseite": ["einhorn", "piraten", "dino", "ritter"],
  "saison": {
   "titel": "Wichtel Bommi",
   "zeile": "8 Wichtelgeschichten statt 24 Tage Stress",
@@ -15,6 +16,7 @@
  "themen": [
   {
    "id": "einhorn",
+   "suchworte": "pferd pony regenbogen märchen zauber glitzer prinzessin",
    "druckkarte": "Schatzkarte",
    "status": "verfuegbar",
    "titel": "Funkels Regenbogen",
@@ -49,6 +51,7 @@
   },
   {
    "id": "wichtel",
+   "suchworte": "weihnachten advent nikolaus winter",
    "status": "verfuegbar",
    "art": "geschichten",
    "ab": "2026-11-25",
@@ -75,6 +78,7 @@
   },
   {
    "id": "piraten",
+   "suchworte": "pirat schiff meer schatz seeräuber kapitän insel krabbe",
    "druckkarte": "Seekarte",
    "status": "verfuegbar",
    "papier": true,
@@ -108,6 +112,7 @@
   },
   {
    "id": "dino",
+   "suchworte": "dinosaurier saurier urzeit t-rex forscher museum",
    "druckkarte": "Schatzkarte",
    "status": "verfuegbar",
    "titel": "Das verlorene Dino-Ei",
@@ -141,15 +146,16 @@
   },
   {
    "id": "weltraum",
+   "suchworte": "rakete mond astronaut planet sterne roboter all mathe rechnen lernen",
    "status": "bald",
    "titel": "Mission Mondkäse",
    "untertitel": "Ein Weltraum-Abenteuer",
    "held": "Robo Rakete",
    "kurz": "Der Mond ist aus Käse, und jemand knabbert daran! Die Raumfahrer-Crew löst Rätsel auf fünf Planeten.",
    "satz": "Der Mond ist aus Käse, und jemand knabbert daran!",
-   "alter": "3 bis 6 Jahre",
+   "alter": "5 bis 9 Jahre",
    "altersgruppen": [
-    "3-6"
+    "6-10"
    ],
    "orte": [
     "drinnen",
@@ -163,6 +169,7 @@
   },
   {
    "id": "detektiv",
+   "suchworte": "polizei krimi spuren hund dieb geheimnis",
    "druckkarte": "Stadtplan",
    "status": "bald",
    "titel": "Die Spur der Keksdiebe",
@@ -186,6 +193,7 @@
   },
   {
    "id": "feen",
+   "suchworte": "fee elfe wald zauber glitzer prinzessin",
    "status": "bald",
    "titel": "Im Feenwald",
    "untertitel": "Eine leise Glitzer-Suche",
@@ -207,6 +215,7 @@
   },
   {
    "id": "ritter",
+   "suchworte": "burg drache prinzessin könig schloss schwert mittelalter",
    "druckkarte": "Schatzkarte",
    "status": "verfuegbar",
    "papier": true,

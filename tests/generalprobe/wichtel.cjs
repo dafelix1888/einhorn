@@ -548,10 +548,10 @@ async function codeHolen() {
       const G = await geraet(daten);
       await G.c.route('https://' + MESSUNG + '/functions/v1/track**', r => r.abort());   // schatzweg.de muss ohne Parameter starten, also hier gar nicht messen (UNICORN-239)
       try {
-        await G.p.goto(BASIS + '/'); await G.p.waitForSelector('.haus', { timeout: 15000 }).catch(() => {});
+        await G.p.goto(BASIS + '/'); await G.p.waitForSelector('.karte-wahl', { timeout: 15000 }).catch(() => {});
         pruefe(/^https?:\/\/[^/]+\/(\?[^#]*)?(#.*)?$/.test(G.p.url()), name + ': schatzweg.de führt auf ' + G.p.url().replace(BASIS, ''));
         pruefe(await G.p.locator('h1').first().isVisible(), name + ': Startseite ohne Überschrift');
-        pruefe(await G.p.locator('.haus').count() >= 4, name + ': Startseite zeigt keine vier Häuser');
+        pruefe(await G.p.locator('.karte-wahl').count() === 4, name + ': Startseite zeigt keine vier Geschichten');   // UNICORN-540
         await G.p.waitForTimeout(500);
         const wz = await G.p.locator('[data-weiter]:not([hidden]) a').first().getAttribute('href', { timeout: start ? 10000 : 1500 }).catch(() => null);   // ohne Stand gibt es die Zeile nicht: nicht 30 Sekunden darauf warten
         pruefe(start ? wz && start.test(wz) : !wz, name + ': Zeile „Weiter“ ' + (wz || 'fehlt'));

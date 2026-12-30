@@ -11,7 +11,7 @@ ok(/'\.\/film-zurueck\.js'/.test(fs.readFileSync(path.join(R,'app/sw.js'),'utf8'
 
 // Seite, Knopf, offener Film, wie man ihn ohne Zurück-Taste schließt
 const LAND='.trailer-fenster:not([hidden])', APP='#trailer-fenster:not([hidden])';
-const FAELLE=[['', '.haus[data-thema="piraten"] .trailer', '.film', '.film .zu', 'Startseite'],
+const FAELLE=[['', '.start-film', '.film', '.film .zu', 'Startseite'],
   ...themen.map(t=>[t+'/', '.held .trailer', LAND, LAND, t+' Landingpage']),
   ['app/#/abenteuer/dino', '#probe', APP, APP, 'Seite des Abenteuers']];
 (async()=>{
@@ -26,18 +26,18 @@ const FAELLE=[['', '.haus[data-thema="piraten"] .trailer', '.film', '.film .zu',
   await Promise.all(FAELLE.map(async([adresse, knopf, film, schluss, name])=>{
     const p=await auf(adresse), k=p.locator(knopf).first(); await k.waitFor(); await k.scrollIntoViewIfNeeded(); await p.waitForTimeout(150); const vor=await lage(p);
     await k.click(); await p.waitForSelector(film); await zurueck(p); const n=await lage(p);
-    ok(n.url===vor.url && !(await p.locator(film).count()) && Math.abs(n.y-vor.y)<=2 && /trailer|abspielen/.test(n.fokus), name+': Zurück schließt nur den Film, die Stelle bleibt, der Trailer-Knopf hat den Fokus');
+    ok(n.url===vor.url && !(await p.locator(film).count()) && Math.abs(n.y-vor.y)<=2 && /trailer|abspielen|start-film/.test(n.fokus), name+': Zurück schließt nur den Film, die Stelle bleibt, der Trailer-Knopf hat den Fokus');
     await k.click(); await p.waitForSelector(film); await p.locator(schluss).click({position:{x:12, y:12}}); await p.waitForTimeout(250); const z=await lage(p);
     // Landingpages und App: der Hauptknopf hat den Fokus und ist im Bild. Startseite: der Trailer-Knopf, die Seite rollt nicht.
     const haupt=await p.evaluate(()=>{ const a=document.activeElement, r=a.getBoundingClientRect(); return a.matches('[data-hauptknopf], a.voll') && r.top>=0 && r.bottom<=innerHeight; });
-    ok(z.url===vor.url && !(await p.locator(film).count()) && (adresse ? haupt : /trailer/.test(z.fokus)), name+': Schließen per Tipp geht wie bisher, der Fokus steht auf '+(adresse ? 'dem Hauptknopf, der im Bild ist' : 'dem Trailer-Knopf'));
+    ok(z.url===vor.url && !(await p.locator(film).count()) && (adresse ? haupt : /start-film/.test(z.fokus)), name+': Schließen per Tipp geht wie bisher, der Fokus steht auf '+(adresse ? 'dem Hauptknopf, der im Bild ist' : 'dem Trailer-Knopf'));
     await k.click(); await p.waitForSelector(film); await p.keyboard.press('Escape'); await p.waitForTimeout(250); ok(!(await p.locator(film).count()), name+': Escape schließt auch');
-    await k.click(); await p.waitForSelector(film); await p.evaluate(s=>document.querySelector(s+' video').dispatchEvent(new Event('ended')), film); await p.waitForTimeout(250); ok(await p.locator(film+' .film-ende a').count()===2, name+': am Ende bleibt das Bild stehen, mit den zwei Wegen (UNICORN-525)'); await zurueck(p); ok(!(await p.locator(film).count()), name+': Zurück schließt ihn auch dann');
+    await k.click(); await p.waitForSelector(film); await p.evaluate(s=>document.querySelector(s+' video').dispatchEvent(new Event('ended')), film); await p.waitForTimeout(250); ok(await p.locator(film+' .film-ende a').count()===(adresse ? 2 : 1), name+': am Ende bleibt das Bild stehen, mit '+(adresse ? 'den zwei Wegen (UNICORN-525)' : 'dem nächsten Schritt (UNICORN-540)')); await zurueck(p); ok(!(await p.locator(film).count()), name+': Zurück schließt ihn auch dann');
     ok(await p.evaluate(()=>history.scrollRestoration)==='auto', name+': danach merkt sich der Browser die Stelle wieder selbst');
     await p.goBack({waitUntil:'load'}).catch(()=>{}); ok(/impressum\.html$/.test(p.url()), name+': Nach viermal Trailer führt einmal Zurück zur Seite davor, nichts bleibt im Verlauf hängen'); await p.context().close();
   }));
   { // Startseite: gleich den nächsten Trailer, ohne den ersten zu schließen. Seit UNICORN-519 füllt der Film den Bildschirm, mit der Maus geht das nicht mehr, der Baustein muss es trotzdem können
-    const p=await auf('', 1280, 900); await p.locator('.haus[data-thema="piraten"] .trailer').click(); await p.waitForSelector('.film'); await p.evaluate(()=>document.querySelector('.haus[data-thema="dino"] .trailer').click()); await p.waitForTimeout(200);
+    const p=await auf('', 1280, 900); await p.locator('.start-film').click(); await p.waitForSelector('.film'); await p.evaluate(()=>{ const k=document.getElementById('l-film'), d=document.getElementById('dino').dataset; k.dataset.trailer=d.film; k.dataset.geschichte='dino'; k.click(); }); await p.waitForTimeout(200);
     ok(await p.locator('.film').count()===1 && /\/dino\//.test(await p.getAttribute('.film video','src')), 'Startseite: Es läuft immer nur ein Film'); await zurueck(p);
     ok(!(await p.locator('.film').count()) && p.url()===W, 'Startseite: Zurück schließt den zweiten Film, die Seite bleibt'); await p.goBack({waitUntil:'load'}).catch(()=>{}); ok(/impressum/.test(p.url()), 'Startseite: danach einmal Zurück zur Seite davor'); await p.context().close(); }
   { // Ohne den Baustein (alte Fassung im Zwischenspeicher): Der Film schließt trotzdem

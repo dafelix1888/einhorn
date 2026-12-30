@@ -1,5 +1,5 @@
 // Bildschirmfotos der App für Startseite, Landingpages und Ideen-Seiten (UNICORN-491), aus der echten App mit erfundener Stadt.
-//   start/party.webp                                Party-Seite („Emmas Einhorn-Party“) mit Tablet: Das Bild steht unter „Mit Tablet, die Figur spricht“ (UNICORN-506)
+//   start/party.webp                                Party-Seite („Emmas Einhorn-Party“) mit Tablet (bis UNICORN-540 auf der Startseite, heute in der Kopie bei Marketer)
 //   app/landing/2-party.webp                        dieselbe Seite „Auf Papier“
 //   app/landing/1-planer.webp                       Planer mit fertiger Route
 // app/landing/3-spiegel.webp ist die Ansicht der Kinder, sie sieht immer gleich aus und kommt nicht von hier.

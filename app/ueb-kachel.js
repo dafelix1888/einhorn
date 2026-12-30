@@ -54,7 +54,7 @@
   function passt(t){
     if(U.filter==='draussen' || U.filter==='drinnen'){ if(t.orte.indexOf(U.filter)<0) return false; }
     else if(U.filter!=='alle'){ if(t.altersgruppen.indexOf(U.filter)<0) return false; }
-    if(U.suche){ var s=(t.titel+' '+t.untertitel+' '+t.kurz+' '+t.held+' '+(U.TOUR[t.id]?U.TOUR[t.id].figuren.map(function(f){ return f.name; }).join(' '):'')).toLowerCase(); if(s.indexOf(U.suche)<0) return false; }
+    if(U.suche){ var s=(t.titel+' '+t.untertitel+' '+t.kurz+' '+t.held+' '+(t.suchworte||'')+' '+(U.TOUR[t.id]?U.TOUR[t.id].figuren.map(function(f){ return f.name; }).join(' '):'')).toLowerCase(); if(!U.suche.split(/\s+/).every(function(w){ return s.indexOf(w)>=0; })) return false; }   // jedes Wort zählt, auch verwandte aus „suchworte“ in index.json (UNICORN-540)
     return true;
   }
   function kachel(t){
@@ -67,9 +67,10 @@
     return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" data-kachel="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'" aria-haspopup="dialog"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+ruhe+mehr+(st && U.papierkorb ? U.papierkorb(t) : '')+
       '</div><h3>'+esc(t.titel)+'</h3><p>'+zeile+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+(frei?onStand(t):'')+'</a>';
   }
-  // Wahl nach Alter nur, wenn die Schatzsuchen sich darin unterscheiden (UNICORN-538: alle für 3 bis 6 Jahre, also keine). Wichtel zählt nicht mit.
+  // Wahl nach Alter nur, wenn die spielbaren Schatzsuchen sich darin unterscheiden (UNICORN-538, UNICORN-540: heute alle für 3 bis 6 Jahre, also keine).
+  // Wichtel zählt nicht mit, Angekündigtes auch nicht: Ein Filter, der nur „Bald“ zeigt, hilft niemandem.
   function altersWahl(){
-    var da=U.THEMEN.filter(function(t){ return t.art!=='geschichten'; }), l=['3-6','6-10'].filter(function(g){ return da.some(function(t){ return t.altersgruppen.indexOf(g)>=0; }); });
+    var da=U.THEMEN.filter(function(t){ return t.art!=='geschichten' && verfuegbar(t); }), l=['3-6','6-10'].filter(function(g){ return da.some(function(t){ return t.altersgruppen.indexOf(g)>=0; }); });
     return l.length>1 ? l : [];
   }
   // Filter über den Kacheln: [Wert, Wort]

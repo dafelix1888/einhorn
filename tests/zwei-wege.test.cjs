@@ -13,7 +13,7 @@ const PLAN=(th,mehr)=>Object.assign({format:1, thema:th, variante:'a', kinder:7,
   const b=await chromium.launch();
   async function geraet(w,h,daten){
     const c=await b.newContext({viewport:{width:w,height:h}, reducedMotion:'reduce'}); await c.route(/^https?:\/\/(?!localhost)/, r=>r.abort());
-    await c.addInitScript(d=>{ window.KONTO_TEST={url:'',key:''}; for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); }, daten||{});
+    await c.addInitScript(d=>{ window.KONTO_TEST={url:'',key:''}; if(sessionStorage.getItem('__i')) return; sessionStorage.setItem('__i','1'); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); }, daten||{});   // nur einmal, sonst ist jede Wahl beim nächsten Seitenwechsel wieder weg
     const p=await c.newPage(); p.fehler=[]; p.on('pageerror', e=>p.fehler.push(e.message)); return p;
   }
   // Alle sichtbaren Marken in einem Bereich, mit Text, Zeichen und Lage
@@ -22,17 +22,24 @@ const PLAN=(th,mehr)=>Object.assign({format:1, thema:th, variante:'a', kinder:7,
   const paar=l=>l.length===2 && l[0].art==='ohne' && l[0].t===OHNE && l[1].art==='mit' && l[1].t===MIT && l.every(x=>x.zeichen);
   const frei=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
 
-  // 1. Startseite: im Kopf und an den beiden Zielen
+  // 1. Startseite (UNICORN-540): Sie fragt nicht nach Papier oder Tablet, sie zeigt beides. Gefragt wird, wenn die Route steht, unter der eigenen Karte
+  //    (papier.html?teil=route), mit denselben zwei Marken, Knöpfen und Sätzen wie auf den Landingpages. Drinnen gibt es keine Karte, dort stehen nur die Türen.
   const start=async(w,h)=>{
-    const p=await geraet(w,h); await p.goto(W); await p.waitForTimeout(200);
-    const l=await marken(p,'.kopf-teil'), k=await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), a=q('[data-hauptknopf]'), n=q('.neben');
-      return {a:a.top, au:a.bottom, n:n.top, nu:n.bottom, strasse:q('.haus').top, saetze:[...document.querySelectorAll('.tuer .bei')].filter(e=>e.offsetParent && e.getBoundingClientRect().bottom<=innerHeight).map(e=>e.innerText)}; });
-    ok(paar(l) && l.every(x=>x.px>=19) && l[0].unten<=k.a && l[1].unten<=k.n && k.nu<=h, w+' px Startseite: „'+OHNE+'“ groß über „Ausdrucken und losgehen“, „'+MIT+'“ über „Ganze Party planen“, ohne Scrollen');
-    ok(k.saetze.length===2 && k.saetze.every(x=>/^Gut, wenn ihr /.test(x)) && /ohne Einkauf, ohne Anmeldung/.test(k.saetze[0]) && /Einladungen, Checkliste und GPS/.test(k.saetze[1]), w+' px Startseite: je ein Satz, für wen der Weg passt ('+k.saetze.join(' | ')+')');
-    ok(w>640 ? Math.abs(k.a-k.n)<4 : k.n>k.au && k.strasse<h-80, w+' px Startseite: '+(w>640 ? 'beide Knöpfe auf einer Höhe' : 'untereinander, die Straße fängt darunter noch an'));
-    for(const [ziel,text,hin] of [['schnellstart',OHNE,'#party'],['party',MIT,'#schnellstart']]){
-      const m=await marken(p,'#'+ziel); ok(m.length===1 && m[0].t===text && m[0].zeichen && await p.getAttribute('#'+ziel+' .hinueber a','href')===hin, w+' px Startseite, #'+ziel+': dieselbe Marke, am Ende der Weg zum anderen'); }
+    let p=await geraet(w,h); await p.goto(W); await p.waitForTimeout(200);
+    ok(!(await marken(p,'body')).length && /Ihr lest vor\. Oder die Figur spricht\./.test(await p.innerText('.art h2')) && /wenn die Route steht/.test(await p.innerText('.art')), w+' px Startseite: zeigt beide Wege, gewählt wird nach der Route');
     ok(await frei(p) && !p.fehler.length, w+' px Startseite: nichts ragt heraus, keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
+    for(const innen of [false,true]){ const plan={format:1, thema:'piraten', variante:innen?'c':'a', kinder:8, adresse:'Teststraße 1', strecke:900, stand:'x', offen:1, mitKarte:innen?undefined:1, stationen:innen?[]:[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*.0007,lng:9.9+(i%3)*.0009,name:'Ecke '+(i+1)}))};
+      p=await geraet(w,h,{'sj.plan.piraten':plan}); await p.goto(B+'papier.html?thema=piraten&teil=route&ort='+(innen?'drinnen':'draussen')); await p.waitForSelector('#pr-wahl:not([hidden])',{timeout:15000}); await p.waitForTimeout(200);
+      const l=await marken(p,'#pr-wahl'), k=await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(), a=q('#pr-ohne'), n=q('#pr-mit'), da=s=>{ const e=document.querySelector(s); return !!e && !!e.offsetParent; }; return {a:a.top, n:n.top, h:Math.min(a.height,n.height), ha:document.querySelector('#pr-ohne').getAttribute('href'), hn:document.querySelector('#pr-mit').getAttribute('href'), saetze:[...document.querySelectorAll('.pr-tuer p:last-child')].map(e=>e.innerText), karte:da('#pr-karte'), wege:da('#pr-wege'), leiste:da('#pr-leiste'), schnell:da('#pr-schnell'), titel:document.getElementById('pp-titel').innerText}; });
+      const wo=w+' px nach der Route, '+(innen?'drinnen':'draußen'); ok(paar(l) && l[0].unten<=k.a && l[1].unten<=k.n && k.h>=48 && (w>640 ? Math.abs(k.a-k.n)<4 : k.n>k.a), wo+': „'+OHNE+'“ und „'+MIT+'“, je mit Knopf');
+      ok(k.saetze.length===2 && k.saetze.every(x=>/^Gut, wenn ihr /.test(x)) && k.ha==='papier.html?thema=piraten&schnell=1&ort='+(innen?'drinnen':'draussen') && k.hn==='party.html?thema=piraten', wo+': je ein Satz und das richtige Ziel');
+      ok(k.karte===!innen && k.wege===!innen && !k.leiste && !k.schnell && (innen ? k.titel==='Wie wollt ihr spielen?' : /Route/.test(k.titel)), wo+': '+(innen?'keine Karte, nur die Frage':'zuerst die eigene Karte, kein dritter Weg daneben'));
+      const pl=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.piraten'))); await p.click('#pr-ohne'); await p.waitForURL('**schnell=1**'); ok((await pl()).weg==='schnell', wo+': „Alles ausdrucken“ macht später im Schnellstart weiter');
+      await p.goBack(); await p.waitForSelector('#pr-wahl:not([hidden])'); await p.click('#pr-mit'); await p.waitForURL('**/party.html**'); const x=await pl(); ok(!x.weg && !x.offen, wo+': Zurück und umentschieden, die Frage ist beantwortet');
+      ok(await frei(p) && !p.fehler.length, wo+': keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close(); }
+    // Weggegangen, bevor gewählt ist: Übersicht und Startseite führen zurück zur Frage. Mit Party auf dem Gerät ist nichts offen.
+    if(w>640){ p=await geraet(390,664,{'sj.plan.dino':{format:1,thema:'dino',variante:'a',kinder:8,strecke:900,offen:1,mitKarte:1,kartenDa:1,stationen:[{lat:53.5,lng:9.9},{lat:53.501,lng:9.901}]}}); await p.goto(W); await p.click('#kopf-konto'); const z='papier.html?thema=dino&teil=route&ort=draussen';
+      ok(/Papier oder Tablet/.test(await p.innerText('[data-weiter]')) && await p.getAttribute('[data-weiter] a','href')==='/app/'+z, 'Noch nicht gewählt: Das Menü der Startseite führt zur Frage'); await p.goto(B+'#/abenteuer/dino'); await p.waitForSelector('a[href="'+z+'"]',{timeout:15000}).catch(()=>{}); ok(await p.locator('a[href="'+z+'"]').count()>0, 'Noch nicht gewählt: Die Übersicht führt zur Frage'); await p.context().close(); }
   };
   // 2. Landingpages: oben und am Schluss beide Wege; wer schon angefangen hat, sieht nur „Weiter“
   const landing=async(w,h)=>{
@@ -65,7 +72,7 @@ const PLAN=(th,mehr)=>Object.assign({format:1, thema:th, variante:'a', kinder:7,
     ok(/Schritt 1 von 9/.test(await p.innerText('.wegweiser')), 'Ganze Party: neun Schritte, mit Material und Tablet');
     ok(await p.evaluate(()=>document.getElementById('adresse').getBoundingClientRect().bottom<innerHeight), 'Ganze Party, Schritt 1: Das Adressfeld steht ohne Scrollen da');
     await p.goto(B+'party.html?thema=ritter'); await p.waitForSelector('[data-womit]'); ok(await p.innerText('#womit-frage')==='Wer erzählt?' && (await marken(p,'.womit')).map(x=>x.art+':'+x.t).join()==='ohne:Auf Papier,mit:Mit Tablet', 'Party anlegen: „Wer erzählt?“ mit denselben Zeichen');
-    ok(await p.getAttribute('[data-womit="tablet"]','aria-pressed')==='true', 'Party anlegen: „Mit Tablet“ ist vorgewählt, wie es der Knopf auf der Startseite verspricht');
+    ok(await p.getAttribute('[data-womit="tablet"]','aria-pressed')==='true', 'Party anlegen: „Mit Tablet“ ist vorgewählt, wie es der Knopf „Ganze Party planen“ verspricht');
     ok(!p.fehler.length, 'Danach: keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
   const teile=await Promise.allSettled([start(390,664), start(1440,900), landing(390,664), landing(1440,900), app(), danach()]);

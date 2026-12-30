@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de" data-thema="plattform" data-seite="start" class="ruhig">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#BDE5F8">
+<title>Schatzsuche &amp; Schnitzeljagd zum Kindergeburtstag · Schatzweg</title>
+<meta name="description" content="Fertige Schatzsuchen und Schnitzeljagden zum Kindergeburtstag, {{ALTER}} Jahre: Eure Straße wird zur Schatzkarte. Einhorn, Piraten, Dino oder Ritter, zum Ausdrucken und Vorlesen oder mit Tablet.">
+<link rel="canonical" href="https://schatzweg.de/">
+<link rel="icon" href="/app/themen/einhorn/figuren/funkel.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Schatzweg">
+<meta property="og:title" content="Fertige Schatzsuchen zum Kindergeburtstag, in eurer Straße · Schatzweg">
+<meta property="og:description" content="Eure Straße wird zur Schatzkarte: Einhorn, Piraten, Dino und Ritter zum Ausdrucken und Vorlesen, oder mit Tablet.">
+<meta property="og:url" content="https://schatzweg.de/">
+<meta property="og:image" content="https://schatzweg.de/start/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Funkel, Käpt’n Kringel, Professorin Knochenfeld und Dodo nebeneinander">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/app/basis.css">
+<link rel="stylesheet" href="/start/start.css">
+<script src="https://efdjomgubucdnvgtuqmp.supabase.co/functions/v1/track/m.js" data-key="45d4d32f10391d24b7e915bd19d6790a4152644ef418aa07" data-auto="off" data-lesen="an" defer></script>
+<script src="/app/weitermachen.js" defer></script>
+<script src="/start/start.js" defer></script>
+</head>
+<body>
+<!-- Gebaut von tools/startseite.cjs (UNICORN-540). Nicht von Hand ändern: Texte in tools/startseite/, die vier Plätze in app/themen/index.json („startseite“). -->
+<span id="geschichten"></span><span id="schnellstart"></span><span id="party"></span>
+<div class="himmel" id="oben" data-abschnitt="oben">
+<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><span class="nav-lang"><a class="kopf-link" href="#kosten">Kosten</a></span><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/#anmelden">Anmelden</a></nav></header>
+<script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App. Liest nur sj.konto aus dem Gerät, lädt kein Konto. */
+!function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
+  if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Abenteuer'); }
+}catch(e){} }();</script>
+
+<nav class="konto-menue" id="konto-menue" aria-label="Meine Abenteuer" hidden><ul>
+<li data-weiter hidden><a href="/app/" data-ziel="weiter"><p><b></b><span></span></p></a></li>
+<li><a href="/app/#/meine" data-ziel="meine">Meine Abenteuer</a></li>
+<li data-nur="an" hidden><a href="/app/einstellungen.html" data-ziel="einstellungen">Einstellungen</a></li>
+<li data-nur="an" hidden><a href="/app/#konto" data-ziel="konto">Euer Konto</a></li>
+<li data-nur="ab" hidden><a href="/app/#anmelden" data-ziel="anmelden">Anmelden</a></li>
+</ul></nav>
+
+<div class="erst">
+<h1>Fertige Schatzsuchen zum Kindergeburtstag, in eurer Straße</h1>
+<div class="fakten"><p>Für {{ALTER}} Jahre.<br>{{APP}}</p>
+<button type="button" class="start-film" data-trailer="/start/trailer.mp4" data-bild="/start/trailer.jpg" aria-label="Trailer ansehen: Schatzweg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><span>Trailer {{TRAILER}}</span></button></div>
+<h2>Welche Geschichte feiert ihr?</h2>
+<div class="wahl">
+{{KARTEN}}
+</div>
+<a class="mehr" href="/app/#/alle" data-ziel="alle" data-ort="oben">Alle Abenteuer ansehen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+</div>
+
+<div id="welten">
+{{WELTEN}}
+</div>
+
+<div class="rest" id="rest">
+<section class="karten" data-abschnitt="karten">
+<h2>Eure Straße wird zur Schatzkarte</h2>
+<p>Ihr tippt eure Adresse ein. Der Planer legt sieben Stationen in eure Nachbarschaft, und jede Geschichte zeichnet ihre eigene Karte.</p>
+<div class="faecher" id="faecher">{{FAECHER}}</div>
+<p class="klein">Muster mit erfundenen Straßen. Auf euren Karten sind es eure.</p>
+</section>
+
+<section class="zeit" data-abschnitt="zeit">
+<h2>So viel Zeit braucht ihr</h2>
+<ol id="zeit">
+{{ZEIT}}
+</ol>
+</section>
+
+<section class="art" data-abschnitt="art">
+<h2>Ihr lest vor. Oder die Figur spricht.</h2>
+<p>Das wählt ihr, wenn die Route steht.</p>
+<div class="schalter" role="group" aria-label="Papier oder Tablet"><button type="button" id="k-papier" aria-pressed="true">Auf Papier</button><button type="button" id="k-tablet" aria-pressed="false">Mit Tablet</button></div>
+<div class="zwei" id="zwei" data-an="papier">
+<figure class="papier"><div class="bild"><img src="/einhorn/muster-wegkarten.webp" alt="Zwei Wegkarten zum Ausschneiden" width="1124" height="794" loading="lazy" decoding="async"></div><figcaption>Ihr druckt alles aus, und die Kinder folgen den Wegkarten. Drucker, Schere und ein Stift reichen.</figcaption></figure>
+<figure class="tablet"><div class="bild"><div class="geraet"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Funkel auf dem Bildschirm" width="780" height="1688" loading="lazy" decoding="async"></div></div><figcaption>Funkel spricht mit den Kindern, und GPS führt von Station zu Station. Ein Handy geht auch.<button type="button" class="hoeren" id="hoeren" data-ton="/app/themen/einhorn/hoerprobe.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><span>Funkel anhören</span></button></figcaption></figure>
+</div>
+</section>
+
+<section class="kosten" id="kosten" data-abschnitt="kosten">
+<h2>Ihr müsst nichts kaufen</h2>
+<p>Drucken, basteln oder nehmen, was zu Hause liegt: Dann kostet das Material <b>0&nbsp;€</b>. Wer lieber alles kauft, zahlt für 8 Kinder {{KOSTEN}}. Viel davon ist optional.</p>
+<p>{{APPSATZ}}</p>
+</section>
+
+<section class="fragen" data-abschnitt="fragen">
+<h2>Häufige Fragen</h2>
+<details><summary>Brauchen wir ein Konto?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Nein. Ausprobieren, planen und spielen geht ohne. Nur wenn ihr Einladung oder Links teilt, meldet ihr euch einmal mit einem Code per E-Mail an, ohne Passwort.</p></details>
+<details><summary>Für welches Alter?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>{{ALTERSATZ}}</p></details>
+<details><summary>Was brauchen wir am Partytag?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Auf Papier nur die gedruckten Blätter. Mit Tablet reicht ein Gerät mit Mobilfunk, ein Handy geht auch. „Startklar“ prüft vorher Ton, GPS, Akku und ob alles ohne Internet läuft.</p></details>
+<details><summary>Und wenn es regnet?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Jede Schatzsuche geht auch drinnen, zu Hause.</p></details>
+<details><summary>Geht es ohne Tablet?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><p>Ja. Ihr druckt alles aus, lest vor, und die Kinder folgen den Karten.</p></details>
+</section>
+</div>
+
+<section class="ende" id="ende" data-abschnitt="ende">
+<h2>Welche Geschichte feiert ihr?</h2>
+<div class="liste">
+{{LISTE}}
+</div>
+<a class="mehr" href="/app/#/alle" data-ziel="alle" data-ort="ende">Alle Abenteuer ansehen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<div class="sagen" data-abschnitt="weitersagen"><p><b>Feiert bald ein anderes Kind?</b> Schickt den Eltern Schatzweg, zum Beispiel per WhatsApp.</p><button type="button" class="rahmen" data-weitersagen="start" hidden>Weitersagen</button></div>
+</section>
+
+<footer class="rand fuss"><div class="innen">
+<a class="marke" href="/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
+<nav aria-label="Kindergeburtstag"><b>Kindergeburtstag</b><ul><li><a href="/einhorn/">Einhorn-Schatzsuche</a></li><li><a href="/piraten/">Piraten-Schatzsuche</a></li><li><a href="/dino/">Dino-Schatzsuche</a></li><li><a href="/ritter/">Ritter-Schatzsuche</a></li></ul></nav>
+<nav aria-label="Adventszeit"><b>Adventszeit</b><ul><li><a href="/wichtel/">Wichtel Bommi</a></li></ul></nav>
+<nav aria-label="Mehr"><b>Mehr</b><ul><li><a href="/app/">Alle Abenteuer</a></li><li><a href="/ideen/">Ideen für den Kindergeburtstag</a></li><li><button type="button" data-weitersagen="start" hidden>Weitersagen</button></li><li><a href="/app/impressum.html">Impressum</a></li><li><a href="/app/datenschutz.html">Datenschutz</a></li><li><button type="button" data-einwilligung hidden>Cookie-Einstellungen</button></li></ul></nav>
+</div></footer>
+
+<!-- Leiste unten: sagt immer den nächsten Schritt (start/start.js) -->
+<div class="leiste" id="leiste" role="region" aria-label="Nächster Schritt" inert><a class="l-mehr" id="l-mehr" href="/app/"><span class="l-bild" id="l-bild"></span><span class="l-text"><b id="l-name"></b><small id="l-klein">Mehr dazu</small></span></a><button type="button" class="l-film" id="l-film" data-trailer="/start/trailer.mp4" data-bild="/start/trailer.jpg" aria-label="Trailer ansehen: Schatzweg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></button><a class="knopf-gelb" id="l-knopf" href="#ende">Route planen</a></div>
+<div id="blende" aria-hidden="true"></div>
+<script src="/app/film-zurueck.js" defer></script>
+<script src="/app/film-ende.js" defer></script>
+<script src="/app/einwilligung.js" defer></script>
+<script src="/app/weitersagen.js" defer></script>
+</body>
+</html>

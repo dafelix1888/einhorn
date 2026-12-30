@@ -158,21 +158,27 @@
 /* ---------- Startseite schatzweg.de (MAR-176, MAR-182): Frühling und Sommer, Himmel und Wiese ----------
    Für app/basis.css, direkt nach dem Block [data-thema="plattform"]{…}; ersetzt den Block „Nacht über der Straße“ aus MAR-176.
    Farbwerte nur hier (HPM-2 C1, MAR-85). Gilt nur mit data-seite="start": Übersicht, Konto und Rechtliches bleiben dunkel.
-   Die Häuser, Wolken, Bäume und die Wiese sind gezeichnete Bilder (SVG in der Seite) und tragen ihre Farben selbst. */
+   Regenbogen und Figuren sind gemalte Bilder und tragen ihre Farben selbst. */
 [data-thema="plattform"][data-seite="start"]{
   --bg:#FFFFFF; --text:#12263A; --leise:#3B5166; --text-weich:#3B5166; --linie:#B9D3E2; --karte:#FFFFFF; --hover:#E8F5FC; --rand:#12263A;
-  --himmel:#BDE5F8; --himmel-hell:#E8F5FC; --wiese-hell:#E3F4D6; --sonne:#FFD23F;  /* Himmel, „Bald“/Kosten/Fragen, Fläche unter den Häusern, Hauptknopf */
-  --weg:#B07F2C; --betrag:#1B6236; --licht-an:#FFF3C4; --rand-tief:#34343A;       /* gestrichelter Weg, Beträge, Fenster beim Zeigen, Rahmen der Handys */
-  --auf-schritt:#141416; --kino:#0C0C0E; --kino-knopf:#141416; --auf-kino:#FFFFFF; /* Zahl im Kreis, Trailer und Handy-Bild */
+  --himmel:#BDE5F8; --himmel-hell:#E8F5FC; --sonne:#FFD23F;                          /* Himmel, Menü beim Zeigen, Hauptknopf */
+  --weg:#B07F2C;                                                                    /* gestrichelter Weg */
+  --kino:#0C0C0E; --kino-knopf:#141416; --auf-kino:#FFFFFF;                         /* Trailer */
   --fuss:#1B4A31; --auf-fuss:#FFFFFF; --fuss-leise:#DCEFD9;                         /* Fußzeile */
 }
-/* Schild unter den Häusern: Die Häuser tragen data-thema des Abenteuers (dunkle Werte), hier gelten die hellen der Startseite */
-[data-seite="start"] .haus{ --text:#12263A; --leise:#3B5166; }
-/* Trailer-Knöpfe in den Häusern: dunkle Töne, damit sie auf der hellen Fläche lesbar sind (Zeile „Weiter“ behält die Werte oben) */
-[data-seite="start"] .haus[data-welt="einhorn"]{ --akzent:#6340C2; --auf-akzent:#FFFFFF; }
-[data-seite="start"] .haus[data-welt="piraten"]{ --akzent:#0B6275; --auf-akzent:#FFFFFF; }
-[data-seite="start"] .haus[data-welt="dino"]{ --akzent:#8A4B06; --auf-akzent:#FFFFFF; }
-[data-seite="start"] .haus[data-welt="ritter"]{ --akzent:#A81236; --auf-akzent:#FFFFFF; }
+/* Die großen Szenen (UNICORN-540): je Geschichte drei Töne, --grund-1 hell (Karten, Liste), --grund-2 Himmel der Szene, --grund-3 tief (oben und unten) */
+[data-seite="start"] [data-welt="einhorn"]{ --grund-1:#4A3F86; --grund-2:#2B2659; --grund-3:#1A1640; }
+[data-seite="start"] [data-welt="piraten"]{ --grund-1:#2A7281; --grund-2:#1C5A66; --grund-3:#0B333D; }
+[data-seite="start"] [data-welt="dino"]{ --grund-1:#2F5B43; --grund-2:#1B3B2B; --grund-3:#0C2118; }
+[data-seite="start"] [data-welt="ritter"]{ --grund-1:#23406D; --grund-2:#142747; --grund-3:#0A1530; }
+[data-seite="start"]{
+  --auf-szene:#FFFFFF; --nebel-1:#26262E; --nebel-2:#4A4A52; --blass:#8D8D96;       /* Schrift in den Szenen, die Welt ohne Farben */
+  --lupe-1:#2C6146; --lupe-2:#6AA27E; --messing:#C99A3B; --messing-tief:#7D5A18;    /* Blick durch die Forscher-Lupe und ihr Rand */
+  --glut-1:#FFB648; --glut-2:#FF7A28; --glut-3:#E24628; --funke:#FFE9A8; --dampf:#DFE6EE; --trank:#FFF3D6;
+  --zutat-gelb:#FFC93C; --zutat-blau:#3FA0F0; --zutat-lila:#A566E0; --zutat-rot:#F0443A; --zutat-gruen:#55BF5A; --zutat-orange:#FF8A2B;
+  --papier-flaeche:#F6E3BC; --tablet-flaeche:#4B3A93; --geraet-rand:#10131C; --schalter:#E4EEF4;
+  --punkt-1:#E4572E; --punkt-2:#F0A92B; --punkt-3:#4FAE5B; --punkt-4:#6B4FC9;       /* Zeitplan */
+}
 [data-thema="plattform"] [data-welt="einhorn"]{ --akzent:#A78BFA; --akzent-tief:#7C5BD6; --auf-akzent:#160C2B; }
 [data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05; }
 [data-thema="plattform"] [data-welt="piraten"]{ --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A; }
