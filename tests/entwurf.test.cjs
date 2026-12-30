@@ -79,7 +79,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
     await p.click('.ma [data-party-weg="einhorn"]');
     pruefe(/Emmas (Einhorn-)?Party wirklich löschen\? Die Links der Gäste gehen dann nicht mehr\./.test(await p.locator('.mb-frage').innerText()), 'Meine Abenteuer: dieselbe Rückfrage');
     await p.locator('.mb-frage [data-mb-entwurf]').check(); await p.click('[data-mb="weg"]'); await p.waitForTimeout(600);
-    pruefe(/Emmas (Einhorn-)?Party gelöscht/.test(await p.locator('#entwurf-toast').innerText()) && await p.locator('.ma .m-laeuft').count()===0 && await p.locator('.ma .klein-karte[data-welt="einhorn"]').count()===1, 'Meine Abenteuer: Party weg, Satz „gelöscht“, die Route steht unter „Entwürfe“');
+    pruefe(/Emmas (Einhorn-)?Party gelöscht/.test(await p.locator('#entwurf-toast').innerText()) && await p.locator('.ma .wm').count()===0 && await p.locator('.ma .m-laeuft .klein-karte[data-welt="einhorn"]').count()===1, 'Meine Abenteuer: Party weg, Satz „gelöscht“, die Route steht als Entwurf unter „Angefangen“');
     await p.goto(B); await p.waitForTimeout(400);
     const s=await stand(p);
     pruefe(!s.party && !!s.plan && Object.keys(db.parties).length===0, 'Mit Häkchen: nur die Party weg, Route bleibt');

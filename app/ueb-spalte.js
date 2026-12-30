@@ -79,7 +79,11 @@
   }
   function jetztHtml(){
     // Geschaffte Party (G3): rechts der Einstieg wie ohne Party. Abschluss offen: „Eure Party“, nie „Eure nächste Party“ (G4).
-    var tp=U.THEMEN.filter(function(x){ return party(x.id) && U.TOUR[x.id] && !geschafft(x); })[0];
+    // Auf der Seite eines Abenteuers geht es um dessen Route (UNICORN-530): vorher stand unter dem Dino „Eure nächste Tour: Funkels Regenbogen“.
+    // Eine Party zu einem anderen Abenteuer steht nur noch bei denen, die erst kommen: Dort gibt es nichts Eigenes zu planen.
+    var seite=thema((location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1]), nur=function(x){ return !seite || x.id===seite.id; };
+    var eigenes=!!seite && (verfuegbar(seite) || !!(party(seite.id) || U.planOffen(seite.id)));
+    var tp=U.THEMEN.filter(function(x){ return (!eigenes || nur(x)) && party(x.id) && U.TOUR[x.id] && !geschafft(x); })[0];
     if(tp){
       var pa=party(tp.id), st=standVon(tp), n=st.naechste, ab=st.stufe==='abschluss', erl=st.erledigt;
       return '<h2>'+(st.ende?'Eure Party':'Eure nächste Party')+'</h2>'+kopfZeile(tp, partyName(pa), esc(Party.datumText(Party.datum(pa)))+', '+esc(pa.start)+' Uhr · '+esc(countdown(pa)), 'party.html?thema='+tp.id)+
@@ -87,7 +91,7 @@
           (ab?'':'<div class="balken"><i style="width:'+Math.round(erl/st.von*100)+'%"></i></div><p class="unter" style="margin:0">'+erl+' von '+st.von+' Schritten erledigt</p>')+'</div>'+
         '<div class="knopfreihe"><a class="voll" href="'+esc(ab||st.heute?st.weiter.ziel:'party.html?thema='+tp.id)+'">'+esc(ab||st.heute?st.weiter.text:'Zur Party')+'</a>'+(st.ende?'':st.heute?'<a class="pille" href="party.html?thema='+tp.id+'">Zur Party</a>':'<a class="pille" href="bereit.html?thema='+tp.id+'">Startklar</a>')+'</div>';
     }
-    var t=U.THEMEN.filter(function(x){ return U.planOffen(x.id) && !party(x.id); })[0];
+    var t=U.THEMEN.filter(function(x){ return nur(x) && U.planOffen(x.id) && !party(x.id); })[0];
     if(!t){
       // Nie die Schatzsuche, die gerade geschafft ist (UNICORN-347): vorn steht, was die Familie noch nicht gespielt hat.
       var alle=U.THEMEN.filter(verfuegbar).filter(hatTour), neu=alle.filter(function(x){ return !geschafft(x); }), offen=neu.length ? neu : alle, hier=(location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1];
@@ -107,7 +111,7 @@
         (schnell?'':'<div><span>Kinder</span><b>'+(p.kinder||tour.kinder&&tour.kinder.standard||'–')+'</b></div>')+
       '</div></div>'+
       (vb?'<div class="box"><h4>Vorbereitung</h4><div class="balken"><i style="width:'+Math.round(vb.fertig/Math.max(1,vb.n)*100)+'%"></i></div><p class="unter" style="margin:0">'+vb.fertig+' von '+vb.n+' nötigen Dingen erledigt</p><div class="knopfreihe"><a class="pille" href="spiel.html?thema='+t.id+'#einrichten">Checkliste</a></div></div>':'')+
-      '<div class="knopfreihe"><a class="voll" href="'+(party(t.id)?'party.html?thema='+t.id:Party.nachRoute(t.id).ziel)+'">'+(party(t.id)?'Weiter zur Party':'Weiter: '+Party.nachRoute(t.id).text)+'</a><a class="pille" href="planer.html?thema='+t.id+'">Route ändern</a></div>';
+      '<div class="knopfreihe">'+(seite ? '' : '<a class="voll" href="'+(party(t.id)?'party.html?thema='+t.id:Party.nachRoute(t.id).ziel)+'">'+(party(t.id)?'Weiter zur Party':'Weiter: '+Party.nachRoute(t.id).text)+'</a>')+'<a class="pille" href="planer.html?thema='+t.id+'">Route ändern</a></div>';
   }
   // ---------- Steckbrief (UNICORN-431) ----------
   // Rechte Spalte: beim Laden zu. Klick auf eine Kachel öffnet sie, „Trailer“ öffnet sie und spielt sofort. ×, Esc und die

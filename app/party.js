@@ -151,7 +151,7 @@
     // Namens-Sätze gibt es nur mit Server (Konto) und Vornamen
     var name=p.kind && p.kind.name ? String(p.kind.name) : '', mitNamen=!!(name && root.Konto && root.Konto.aktiv && root.Konto.aktiv() && namenStimme(tour));
     var ek=tour && tour.utensilien ? einkauf(p, tour) : [], allesGekauft=ek.length>0 && ek.every(function(x){ return x.fertig; });
-    var km=pl && pl.strecke ? (pl.strecke>=1000 ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : Math.round(pl.strecke)+' m') : '';
+    var km=pl && pl.strecke ? (pl.strecke>=1000 ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : Math.round(pl.strecke)+' m')+' bis zum Ziel' : '';   // UNICORN-531
     var wetter=!draussen ? '' : p.planB ? ' Regen gemeldet? Dann schaltet ihr mit einem Tipp auf drinnen um.' : ' Ohne Plan B: bei Regen Termin oder Ort überlegen.';
     var l=[
       // Reihenfolge (UNICORN-27): zuerst, was Lieferzeit braucht; die Einladung geht, wann man mag. Nichts ist gesperrt.
@@ -179,7 +179,7 @@
         // „Funkel kennt …“ (UNICORN-33) steht sichtbar im Ablauf, zählt aber nicht für den Haken des Schritts (Extra, später bezahlt)
         teile:(mitNamen?[{id:'namen', titel:''+figur(tour)+' kennt '+name, text:'Einmal einsprechen und anhören', extra:true}]:[]).concat([{id:'geraet', titel:'Tablet ist startklar'}])},
       {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', spur?'Kreidespur':'', vg?'Vorausgeher':'', geraet(tour, 'kurz')+' starten'].filter(Boolean).join(', '),
-        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch'+(bau.frei?'.':bau.teils?' und legt für '+bau.alle+' alles bereit.':' und legt in jedem Raum alles bereit.'), 'Am Partytag:', spur?(selbstAufbau?'Um '+tourUhr(p, -vorKreide)+' Uhr die Kreidespur malen, danach einmal die Strecke ablaufen und '+(bau.teils?bau.text:'die Stationen')+' aufbauen, etwa '+abl+' Minuten.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):(selbstAufbau?'Ab '+tourUhr(p, -vorAufbau)+' Uhr lauft ihr einmal die Strecke ab und baut '+(bau.teils?bau.text:'die Stationen')+' auf, etwa '+abl+' Minuten.':''), vg?'20 Minuten vor dem Tourstart geht der Vorausgeher los.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und '+geraet(tour, 'den')+' aufwecken.':'alle zusammenholen und '+geraet(tour, 'den')+' aufwecken.')].filter(Boolean).join(' '),
+        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch'+(bau.frei?'.':bau.teils?' und legt für '+bau.alle+' alles bereit.':' und legt in jedem Raum alles bereit.'), 'Am Partytag:', spur?(selbstAufbau?'Um '+tourUhr(p, -vorKreide)+' Uhr die Kreidespur malen, danach einmal die Strecke ablaufen und '+(bau.teils?bau.text:'die Stationen')+' aufbauen, etwa '+abl+' Minuten.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):(selbstAufbau?'Ab '+tourUhr(p, -vorAufbau)+' Uhr lauft ihr einmal die Strecke ab und baut '+(bau.teils?bau.text:'die Stationen')+' auf, etwa '+abl+' Minuten.':''), vg?'20 Minuten vor dem Tourstart geht der Vorausgeher los und baut unterwegs auf. Der Vorsprung reicht, weil ihr an jeder Station spielt.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und '+geraet(tour, 'den')+' aufwecken.':'alle zusammenholen und '+geraet(tour, 'den')+' aufwecken.')].filter(Boolean).join(' '),
         knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         teile:[
           draussen ? null : {id:'generalprobe', titel:'Generalprobe', text:'Einmal durchspielen, Räume prüfen', vortag:true, extra:true},
@@ -189,7 +189,7 @@
           vg ? {id:'vorausgeher', minuten:vs-20, titel:'Vorausgeher startet', text:'Mit der Tasche vorgehen und '+bau.text+' aufbauen.'} : null,
           // Ohne Vorausgeher baut ihr selbst auf (UNICORN-73): eigener Teilschritt mit Uhrzeit, gleiche Aufbau-Liste wie der Vorausgeher
           selbstAufbau ? {id:'aufbau', minuten:vs-vorAufbau, titel:'Stationen aufbauen', text:'Einmal die Strecke ablaufen und mit der Tasche '+bau.text+' aufbauen, etwa '+abl+' Minuten.'+(bau.schatz && bau.kisteBleibt?' Die Schatzkiste bleibt bei euch.':''), link:'vorausgeher.html?thema='+t+'&modus=selbst'} : null,
-          {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:bau.schatz?'Schatz und Urkunden':'Urkunde', text:bau.schatz?'Zu Hause: Schatz verteilen, jedes Kind bekommt seine Urkunde.':'Zu Hause: '+urkundeWo(tour)+' ansehen. Wer mag, verteilt einen kleinen Schatz.', extra:true, info:true},
+          {id:'urkunden', minuten:Math.round((vs+tourDauer.tour+tourDauer.heim)/5)*5, titel:bau.schatz?'Schatz und Urkunden':'Urkunde', text:bau.schatz?'Den Schatz finden die Kinder an der letzten Station. Zu Hause bekommt jedes Kind seine Urkunde.':'Zu Hause: '+urkundeWo(tour)+' ansehen. Wer mag, verteilt einen kleinen Schatz.', extra:true, info:true},
           {id:'start', minuten:vs, titel:'Tour startet: '+(draussen?'alle an der Haustür':'alle zusammen'), text:(stationWeg(p, tour, 0)==='selbst' ? function(t){ return selbstText(tour, t); } : String)(tagText(tour, 'start', !bau.gekauft(1)))}
         ].filter(Boolean).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); })}
     ];
@@ -290,7 +290,7 @@
         a.teile=a.teile.filter(function(x){ return x.id!=='kreide' && x.id!=='vorausgeher' && x.id!=='aufbau'; }).map(function(x){
           var c=kopie(x);
           if(c.id==='start') c.text='Einer liest die erste Stationskarte vor. '+(o.draussen ? 'Die Kinder bekommen Wegkarte 1.' : 'Ein Kind trägt die Schatzkarte.');
-          if(c.id==='urkunden'){ c.titel='Schatz und Urkunden'; c.text='Zu Hause: Jedes Kind bekommt seine Urkunde. Wer mag, verteilt einen kleinen Schatz.'; }
+          if(c.id==='urkunden'){ c.titel='Schatz und Urkunden'; c.text='Den Schatz gibt es am Schluss der Tour, so wie es auf den Karten steht. Jedes Kind bekommt seine Urkunde.'; }
           return c;
         }).sort(function(a, b){ return (a.minuten==null?-1e4:a.minuten)-(b.minuten==null?-1e4:b.minuten); });
       }

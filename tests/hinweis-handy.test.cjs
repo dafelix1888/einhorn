@@ -12,7 +12,8 @@ const MINDEST=20;   // so viele Zeichen vom Hinweis sind ab 390 px ohne Tippen z
 (async()=>{
   ok(THEMEN.length>=5, 'Abenteuer gefunden: '+THEMEN.join(', '));
   const b=await chromium.launch();
-  for(const thema of THEMEN){
+  // Je Abenteuer ein eigener Kontext, drei gleichzeitig: dieselben Prüfungen in weniger Zeit (Grenze der Reihe, UNICORN-534)
+  const einThema=async thema=>{
     const tour=JSON.parse(fs.readFileSync(path.join(R,'app/themen',thema,'tour.json'),'utf8'));
     const c=await b.newContext({viewport:{width:390,height:844}, hasTouch:true});
     await c.addInitScript(()=>{ window.KONTO_TEST={url:'',key:''}; });
@@ -66,7 +67,8 @@ const MINDEST=20;   // so viele Zeichen vom Hinweis sind ab 390 px ohne Tippen z
     const t=await miss(); ok(/ liest vor$/.test(t.text), thema+': Auf dem Tablet steht weiter „'+t.text+'“');
     ok(!pf.length, thema+': keine Skriptfehler'+(pf.length?': '+pf.join(' | '):''));
     await c.close();
-  }
+  };
+  const offen=THEMEN.slice(); await Promise.all([0,1,2].map(async()=>{ for(let t; t=offen.shift();) await einThema(t); }));
   await b.close();
   console.log(fehler ? fehler+' Fehler' : 'Alles grün'); process.exit(fehler?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

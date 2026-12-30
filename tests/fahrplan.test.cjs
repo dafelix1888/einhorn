@@ -46,7 +46,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
   let p=await neu(RECHNER, {'sj.wichtel':wahl, 'sj.wichtel.gespielt':[1,2,3,4,5,6,7,8], 'sj.plan.einhorn':plan});
   let w, e;
   ok(await p.locator('.desk .fahrplan').count()===0, 'Ohne Party: keine Leiste, auch nicht bei Begonnenen (A7 neu)');
-  ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .auch .klein-karte[data-welt="einhorn"]'); return !!k && /Party anlegen/.test(k.textContent) && /Entwurf, Route/.test(k.textContent); }), 'Rechner: kleine Karte „Entwurf, Route …“ mit Knopf „Party anlegen“ (UNICORN-432, UNICORN-430)');
+  ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .auch .klein-karte[data-welt="einhorn"]'); return !!k && /Party anlegen/.test(k.textContent) && /Entwurf, [\d,]+ k?m bis zum Ziel/.test(k.textContent); }), 'Rechner: kleine Karte „Entwurf, … bis zum Ziel“ mit Knopf „Party anlegen“ (UNICORN-432, UNICORN-430)');
   ok(await p.evaluate(()=>{ const k=document.querySelector('.desk .geschafft .g-zeile[data-welt="wichtel"]'); return !!k && k.getAttribute('href')==='wichtel.html' && !document.querySelector('.desk .auch [data-welt="wichtel"], .desk .saison'); }), 'Wichtel alles gespielt: Zeile unter „Geschafft“, nicht mehr angefangen und keine Saison-Kachel');
   ok(await p.locator('.desk .noch-mehr-neu a.sn-alle[href="#/alle"]').count()===1, 'Rechner: „Alle ansehen“ führt zu allen Abenteuern');
   await p.close();

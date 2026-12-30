@@ -126,7 +126,7 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:'2030-06
     await p.reload(); await p.locator('.vl-nav [aria-current]').waitFor({timeout:15000});
     ok(await p.locator('.vl-nav [aria-current]').getAttribute('data-n')==='3', 'Neu geladen: weiter an derselben Station');
     await p.click('.vl-nav [data-n="8"]'); ok(await p.locator('#vl-weiter').innerText()==='Geschafft', 'Alle Stationen sind antippbar, zuletzt „Zum Schluss“');
-    await p.click('#vl-weiter'); ok(await p.locator('h1').innerText()==='Geschafft!' && await p.evaluate(()=>!localStorage.getItem('sj.vorlesen.dino')), '„Geschafft!“, und beim nächsten Mal geht es von vorn los');
+    await p.click('#vl-weiter'); await p.click('#vl-ja'); ok(await p.locator('h1').innerText()==='Geschafft!' && await p.evaluate(()=>!localStorage.getItem('sj.vorlesen.dino')), '„Geschafft!“, und beim nächsten Mal geht es von vorn los');
     ok(!/Tablet|Spiegel|\bApp\b/.test(await p.locator('#vl').innerText()) && p.fehler.length===0, 'Vorlesen: kein Tablet-Wort, keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
   };
 

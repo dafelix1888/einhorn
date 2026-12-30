@@ -40,16 +40,16 @@ const HANDY={width:390,height:844}, RECHNER={width:1440,height:900};
   // 3. Meine Abenteuer: Entwurf mit Papierkorb löschen, mit „Rückgängig“ zurückholen
   for(const [name, vp] of [['Rechner',RECHNER],['Handy',HANDY]]){
     const p=await seite(vp, daten, '/meine');
-    const sek='#haupt section[aria-label="Entwürfe"]';
+    const sek='#haupt section[aria-label="Angefangen"]';
     const zeile=await p.locator(sek+' [data-welt="dino"]').first().innerText().catch(()=>'');
-    ok(/Entwurf, Route 947 m/.test(zeile) && /Party anlegen/.test(zeile), name+': Entwurf zeigt „Entwurf, Route 947 m“ und „Party anlegen“');
+    ok(/Entwurf, 947 m bis zum Ziel/.test(zeile) && /Party anlegen/.test(zeile), name+': Entwurf zeigt „Entwurf, 947 m bis zum Ziel“ und „Party anlegen“');
     const weg=p.locator(sek+' [data-entwurf-weg="dino"]');
     ok(await weg.count()===1 && await weg.isVisible(), name+': Papierkorb steht beim Entwurf');
     const g=await weg.count() ? await weg.boundingBox() : null;
     ok(g && g.width>=44 && g.height>=44 && g.x+g.width<=vp.width, name+': Papierkorb mindestens 44 px, ragt nicht heraus');
     if(!g){ await p.context().close(); continue; }
     await weg.click(); await p.waitForTimeout(300);
-    ok(!(await p.evaluate(()=>localStorage.getItem('sj.plan.dino'))) && await p.locator(sek).count()===0, name+': ein Tipp löscht den Entwurf');
+    ok(!(await p.evaluate(()=>localStorage.getItem('sj.plan.dino'))) && await p.locator(sek+' [data-welt="dino"]').count()===0, name+': ein Tipp löscht den Entwurf');
     const zur=p.locator('#entwurf-toast [data-entwurf-zurueck]');
     ok(await zur.isVisible(), name+': „Rückgängig“ erscheint');
     await zur.click(); await p.waitForTimeout(300);

@@ -1,9 +1,9 @@
 // Übersicht, Baustein „meine“: Seite „Meine Abenteuer“ (#/meine, UNICORN-429).
 // Der eine Ort für alles, was begonnen, entworfen, gemerkt oder geschafft ist (Felix, 29.12., UNICORN-520). Vorher standen Ausdrucken, Links
-// und Löschen unter „Einstellungen“. Vier Abschnitte in dieser Reihenfolge: „Läuft“ (Party, Schnellstart oder Wichtel, mit Fortschritt und
-// einem Hauptknopf), „Entwürfe“ (Route ohne Party), „Gemerkt“, „Geschafft“. Leere Abschnitte fehlen, gibt es gar nichts: ein Satz.
+// und Löschen unter „Einstellungen“. Drei Abschnitte in dieser Reihenfolge: „Angefangen“ (Party, Schnellstart oder Wichtel mit
+// Fortschritt und einem Hauptknopf, danach die Entwürfe: Route ohne Party; bis UNICORN-530 „Läuft“ und „Entwürfe“), „Gemerkt“, „Geschafft“. Leere Abschnitte fehlen, gibt es gar nichts: ein Satz.
 // Jedes Abenteuer steht hier genau einmal. Stand, Zählung und „Weiter“ kommen aus Party.stand und WichtelKern.stand (G1):
-// „Läuft“ nimmt dieselben Karten wie „Weitermachen“ (wmSchatzsuche, wmWichtel aus ueb-karte.js), dazu unten die Werkzeuge (werkzeuge):
+// Laufendes nimmt dieselben Karten wie „Weitermachen“ (wmSchatzsuche, wmWichtel aus ueb-karte.js), dazu unten die Werkzeuge (werkzeuge):
 // „Ausdrucken“ und „Links teilen“ klappen ein Fach auf, je Karte ist höchstens eins offen. Löschen ist der Papierkorb der Karte.
 // Stile und Code dieses Bausteins stehen nur hier. app/index.html lädt die Datei nach ueb-start.js.
 (function(css){ for(var k in css){ var s=document.querySelector('style[data-teil="'+k+'"]'); if(s) s.textContent=css[k]; } })({
@@ -94,7 +94,8 @@
     }
     if(!pl || !(pl.variante==='c' || (pl.stationen||[]).length>1)) return '';
     var sn=window.Stand && Stand.schnell ? Stand.schnell(pl) : null, druck=sn ? sn.drucken : 'papier.html?thema='+id+(pl.variante==='c' ? '&schnell=1&ort=drinnen' : '&teil=route');
-    return kasten(id, sn && !sn.ende && sn.weiter.ziel===sn.drucken ? [] : [['druck','Ausdrucken',DRUCKER,'',druck]], satz(angemeldet() ? 'Liegt nur auf diesem Gerät.' : ''));   // Hauptknopf heißt schon „Ausdrucken“: kein zweiter
+    var haupt=sn ? (sn.ende ? '' : sn.weiter.ziel) : Party.nachRoute(id, pl).ziel;   // Führt der Hauptknopf schon dorthin, gibt es keinen zweiten (UNICORN-530)
+    return kasten(id, haupt===druck ? [] : [['druck','Ausdrucken',DRUCKER,'',druck]], satz(angemeldet() ? 'Liegt nur auf diesem Gerät.' : ''));
   }
   function linkTeilen(id, rolle, box){
     var p=party(id); if(!p || p.fremd) return;
@@ -129,7 +130,7 @@
   });
   // ---------- Seite ----------
   function abschnitt(titel, l, kl){ return l.length ? '<section'+(kl ? ' class="'+kl+'"' : '')+' aria-label="'+titel+'"><h2>'+titel+'</h2><div class="m-liste">'+l.join('')+'</div></section>' : ''; }
-  // Was in welchen Abschnitt gehört. Ein Abenteuer kommt genau einmal vor: Läuft vor Entwurf vor Geschafft vor Gemerkt.
+  // Was in welchen Abschnitt gehört. Ein Abenteuer kommt genau einmal vor: Laufendes vor Entwurf vor Geschafft vor Gemerkt.
   function gruppen(){
     var laeuft=U.begonnen().filter(function(t){ return t.id==='wichtel' || !!party(t.id) || (plan(t.id)||{}).weg==='schnell'; }), schon=laeuft.slice();
     var entwuerfe=U.THEMEN.filter(function(t){ return verfuegbar(t) && hatTour(t) && U.planOffen(t.id) && !party(t.id) && schon.indexOf(t)<0; }); schon=schon.concat(entwuerfe);
@@ -148,9 +149,9 @@
   function meineZeigen(){
     var g=gruppen(), h=U.geraetHinweis ? U.geraetHinweis() : '';   // abgemeldet: einmal oben, dass alles nur hier liegt, mit „Anmelden und sichern“
     if(!g.laeuft.length && !g.entwuerfe.length) h+=g.geschafft.length ? '<div class="m-ruhe"><p class="m-nichts">Gerade läuft nichts.</p><a class="pille voll" href="#/alle">Nächstes Abenteuer aussuchen</a></div>' : '';
-    h+=abschnitt('Läuft', g.laeuft.map(function(t){ var w=werkzeuge(t); return t.id==='wichtel' ? U.wmWichtel(t, w) : U.wmSchatzsuche(t, false, w); }), 'm-laeuft');
-    // Entwürfe als kleine Karte aus ueb-karte.js (UNICORN-441): Stand-Zeile „Entwurf, Route …“, „Party anlegen“ und Papierkorb wie überall
-    h+=abschnitt('Entwürfe', g.entwuerfe.map(function(t){ return U.klein(t, werkzeuge(t)); }));
+    // Ein Wort für alles Begonnene (UNICORN-530). Entwürfe als kleine Karte aus ueb-karte.js (UNICORN-441): Stand-Zeile „Entwurf, 412 m bis zum Ziel“,
+    // ein Knopf und der Papierkorb wie überall
+    h+=abschnitt('Angefangen', g.laeuft.map(function(t){ var w=werkzeuge(t); return t.id==='wichtel' ? U.wmWichtel(t, w) : U.wmSchatzsuche(t, false, w); }).concat(g.entwuerfe.map(function(t){ return U.klein(t, werkzeuge(t)); })), 'm-laeuft');
     h+=abschnitt('Gemerkt', g.gemerkt.map(gemerktZeile));
     h+=abschnitt('Geschafft', g.geschafft.map(fertigKarte));
     if(!h) h='<p class="m-nichts">Noch nichts angefangen. Eure Partys stehen hier, sobald ihr eine plant: zum Ausdrucken, Teilen und Löschen.</p><a class="pille voll" href="#/alle">Abenteuer aussuchen</a>'+

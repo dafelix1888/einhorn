@@ -93,7 +93,7 @@ function schwerpunkt(r){ const pk=r.route.concat(r.heimRoute||[]); let a=0,b=0; 
 
   await p.waitForSelector('#adresse', {state:'visible'});   // „Draußen“ ist vorgewählt (UNICORN-478)
   await p.fill('#adresse','Musterweg 1');
-  ok(await p.locator('#form').isHidden() && /Hin und zurück · 500 m · Richtung egal/.test(await p.innerText('#sek-strecke summary')), 'Form, Richtung und Länge sind voreingestellt und eingeklappt (UNICORN-446)');
+  ok(await p.locator('#form').isHidden() && /Hin und zurück · 500 m bis zum Ziel · Richtung egal/.test(await p.innerText('#sek-strecke summary')), 'Form, Richtung und Länge sind voreingestellt und eingeklappt (UNICORN-446)');
   await p.click('#sek-strecke summary');
   await p.click('#form button[data-f="true"]');                       // Rundkurs
   await p.click('#richtung button[data-r="S"]');

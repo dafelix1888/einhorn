@@ -196,11 +196,13 @@
         else if(st.stufe!=='geschafft' && pa.datum===heute() && S()) mitParty.push({ id:id, text:'Heute ist Partytag', adresse:S().partytag(pa, pl).ziel });   // wie Party.stand (UNICORN-454)
         else if(st.stufe!=='geschafft') mitParty.push({ id:id, text:'Party geplant', adresse:'party.html?thema='+id });
       }
-      else if(pl && pl.stationen && pl.stationen.length>1){
+      // Drinnen hat keine Stationen auf der Karte und ist trotzdem begonnen (UNICORN-530): vorher fehlte der Entwurf im Menü und unter „Weitermachen“
+      else if(pl && ((pl.stationen && pl.stationen.length>1) || pl.variante==='c')){
+        var da=pl.variante==='c' ? 'Drinnen' : 'Route geplant';
         // Schnellstart (UNICORN-492): die nächste Stelle, geschafft steht er nicht mehr hier (UNICORN-495)
-        var sn=S() && S().schnell(Object.assign({}, pl, {thema:id})); if(sn){ if(!sn.ende) mitRoute.push({ id:id, text:'Route geplant · '+sn.text, adresse:sn.weiter.ziel }); return; }
+        var sn=S() && S().schnell(Object.assign({}, pl, {thema:id})); if(sn){ if(!sn.ende) mitRoute.push({ id:id, text:da+' · '+sn.text, adresse:sn.weiter.ziel }); return; }
         mitRoute.push(pl.mitKarte && !pl.kartenDa && pl.variante!=='c' ? { id:id, text:'Route geplant · als Nächstes: Karten', adresse:'papier.html?thema='+id+'&teil=route' }   // wie Party.nachRoute (UNICORN-478)
-        : { id:id, text:'Route geplant · als Nächstes: Party', adresse:'party.html?thema='+id });
+        : { id:id, text:da+' · als Nächstes: Party', adresse:'party.html?thema='+id });
       }
     });
     return mitParty.concat(mitRoute);

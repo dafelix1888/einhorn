@@ -159,7 +159,7 @@ for(const id of themen){
   const r=await c.newPage(); r.on('pageerror', e=>fe.push(String(e)));
   await r.goto(B+'party.html?thema=einhorn&neu=1'); await r.waitForSelector('#z-material'); await r.click('#z-material summary');
   const pk=await r.$$eval('#z-material [data-material]', l=>l.map(b=>b.dataset.material+':'+((b.querySelector('.zeit')||{}).textContent||'')));
-  ok(pk.length===5 && pk[2].startsWith('selbst:') && pk.every(x=>/Min\. vorbereiten/.test(x)), 'Party anlegen: dieselben fünf Karten mit Zeit');
+  ok(pk.length===4 && pk[1].startsWith('selbst:') && pk.every(x=>/Min\. vorbereiten/.test(x)), 'Party anlegen: die vier Wege mit Tablet mit Zeit („Auf Papier“ steht unter „Wer erzählt?“, UNICORN-532)');
   ok(!fe.length, 'Keine Skriptfehler'+(fe.length?' – '+fe.join(' | '):''));
   await br.close();
   console.log(fehler ? fehler+' FEHLER' : 'ALLES OK');

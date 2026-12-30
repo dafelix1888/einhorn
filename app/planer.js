@@ -42,7 +42,7 @@
     if((immer || !schon) && window.marketer) window.marketer.track('route_planned', SCHNELL ? {thema:thema, weg:'schnell'} : {thema:thema});
   }
   var PLAN_KEY='sj.plan.'+thema;
-  var tour=null, plan=null, party=null, partyDa=null, osmCache=null, versuch=0, karte=null, ebenen=null, netzLaedt=false, gewaehlt=0;
+  var tour=null, plan=null, party=null, partyDa=null, osmCache=null, versuch=0, ohneNummer=false, karte=null, ebenen=null, netzLaedt=false, gewaehlt=0;
   var wahl={variante:null, rundkurs:false, richtung:'egal', distanz:500, kinder:10, start:null, adresse:''};
 
   function $(id){ return document.getElementById(id); }
@@ -122,7 +122,19 @@
   function adresseSuchen(text){
     return ueberKarte('/adresse?q='+encodeURIComponent(text), null, function(){
         return fetch(NOMINATIM+'?format=jsonv2&limit=1&accept-language=de&q='+encodeURIComponent(text)).then(function(r){ if(!r.ok) throw new Error('Adresssuche: HTTP '+r.status); return r.json(); }); })
-      .then(function(l){ if(!l.length) throw new Error('Diese Adresse kenne ich nicht. Mit Ort versuchen, z. B. „Musterweg 3, Hamburg“.'); return {lat:+l[0].lat, lng:+l[0].lon, name:l[0].display_name}; });
+      .then(function(l){ return l.length ? {lat:+l[0].lat, lng:+l[0].lon, name:l[0].display_name} : null; });
+  }
+  // Hausnummer in der Eingabe: „Marktplatz 1, Musterstadt“ → „Marktplatz, Musterstadt“. Ohne Hausnummer (oder nur eine Postleitzahl): null (UNICORN-529)
+  var NUMMER=/^([^,]*?[^\d\s,])\s+(\d{1,4}(?:\s?[a-z])?(?:\s?[-\/]\s?\d{1,4}(?:\s?[a-z])?)?)(?=\s*(?:,|$|\d{5}\b))/i;
+  function hausnummer(text){ var m=NUMMER.exec(text); return m ? {nummer:m[2].replace(/\s/g,'').toLowerCase(), ohne:(m[1]+text.slice(m[0].length)).trim()} : null; }
+  // Kennt die Suche die Hausnummer nicht, startet die Route in der Straße, und das steht dabei (ohneNummer). Findet sie nichts, passt der Rat zur Eingabe.
+  function startFinden(text){
+    var h=hausnummer(text);
+    return adresseSuchen(text).then(function(a){ return a || !h ? a : adresseSuchen(h.ohne); }).then(function(a){
+      if(!a) throw new Error(/,|\b\d{5}\b/.test(text) ? 'Diese Adresse finden wir nicht. Ist alles richtig geschrieben? Sonst nehmt eine Straße in der Nähe.' : 'Diese Adresse finden wir nicht. Schreibt den Ort dazu, z. B. „Musterweg 3, Hamburg“.');
+      a.ohneNummer=!!h && !(a.name||'').toLowerCase().split(',').slice(0,3).some(function(x){ return (' '+x.trim().replace(/(\d)\s+(?=[a-z]$)/, '$1')).slice(-h.nummer.length-1)===' '+h.nummer; });
+      return a;
+    });
   }
   // Gleiche Abfrage nur einmal stellen: Vorladen beim Wählen der Adresse und „Route planen“ teilen sich die Antwort (UNICORN-7)
   var overpassLaeuft={};
@@ -185,6 +197,12 @@
     $('variante-titel').hidden=true; $('variante-kurz').hidden=true;
     $('variante').innerHTML='<div class="wahl-zeile"><span>Ihr spielt</span><b>'+esc(Spielart.name(tour, wahl.variante))+'</b><button type="button" class="textknopf" id="spielart-aendern" data-spielart="'+o+'">'+(o==='drinnen' ? 'Lieber drinnen' : 'Lieber draußen')+'</button></div>';
   }
+  // Drinnen ohne Tablet (Schnellstart, Blätter, Party „Auf Papier“) gibt es weder Gerät noch GPS noch eine Adresse (UNICORN-529)
+  function drinnenText(innen){
+    var papier=!!ZIEL || !!(party && window.Party && Party.material && Party.material(party, tour)==='papier'), z=$('ziel-satz');
+    $('drinnen-tablet').hidden=papier; $('drinnen-papier').hidden=!papier;
+    if(z) z.textContent=innen ? 'Alles ausdrucken, Räume aussuchen, losgehen. Ihr lest vor, die Kinder ziehen von Raum zu Raum.' : 'Adresse eintippen, alles ausdrucken, losgehen. Ihr lest vor, die Kinder folgen den Karten.';
+  }
   function segZeichnen(){
     spielartZeichnen();
     $('richtung').innerHTML=RICHTUNGEN.map(function(r){ return '<button type="button" data-r="'+r+'" aria-pressed="'+(wahl.richtung===r)+'" aria-label="'+(r==='egal'?'Richtung egal':'Richtung '+HIMMEL[r])+'">'+richtungKnopf(r)+'</button>'; }).join('');
@@ -193,14 +211,21 @@
     $('form-kurz').textContent=wahl.rundkurs ? 'Zurück möglichst über andere Wege.' : 'Zurück auf dem kürzesten Weg, meist derselbe.';
     var d=$('distanz'), f=wahl.rundkurs?2:1; d.min=tour.strecke.min*f; d.max=tour.strecke.max*f;
     $('distanz-label').textContent=wahl.rundkurs ? 'Ganze Runde' : 'Bis zum Ziel';
-    $('distanz-hinweis').textContent=wahl.rundkurs ? 'Kleine Kinder schaffen gut 1 km.' : 'Kleine Kinder schaffen gut 500 m.';
+    $('distanz-hinweis').textContent=laengenRat();
     d.value=wahl.distanz; $('distanz-wert').textContent=km(wahl.distanz); streckeKurz();
     $('kinder').textContent=wahl.kinder;
     var innen=!draussen() || (party && party.ort==='drinnen'), offen=!wahl.variante && !party;   // ohne Wahl geht es nicht weiter
+    drinnenText(innen);
     $('draussen').hidden=innen || offen; $('drinnen').hidden=!innen || offen; $('sek-kinder').hidden=true; $('planen').hidden=offen;
     $('planen').textContent=innen ? (SCHNELL ? 'Weiter: ausdrucken' : 'Weiter zur Party') : 'Route planen';
   }
-  function streckeKurz(){ $('strecke-kurz').textContent=(wahl.rundkurs ? 'Rundkurs' : 'Hin und zurück')+' · '+km(wahl.distanz)+' · '+(wahl.richtung==='egal' ? 'Richtung egal' : 'nach '+HIMMEL[wahl.richtung]); }
+  // Rat zur Länge (UNICORN-531): passt zur Voreinstellung der Schatzsuche. Ab 4 Jahren sind 800 m voreingestellt, mit 3-Jährigen 500 m.
+  function laengenRat(){
+    var f=wahl.rundkurs ? 2 : 1, ab=+((/^(\d+)/.exec(tour.alter||'')||[])[1]||3), std=tour.strecke.standard;
+    return ab>3 && std>500 ? 'Ab '+ab+' Jahren gehen gut '+km(std*f)+'. Mit Kleineren lieber '+km(500*f)+'.' : 'Kleine Kinder schaffen gut '+km(500*f)+'.';
+  }
+  // Die eingestellte Länge ist der Weg bis zum Ziel, beim Rundkurs die ganze Runde. Ohne diese Worte klang „Hin und zurück · 500 m“ nach allem zusammen (UNICORN-531).
+  function streckeKurz(){ $('strecke-kurz').textContent=(wahl.rundkurs ? 'Rundkurs' : 'Hin und zurück')+' · '+km(wahl.distanz)+(wahl.rundkurs ? ' ganze Runde' : ' bis zum Ziel')+' · '+(wahl.richtung==='egal' ? 'Richtung egal' : 'nach '+HIMMEL[wahl.richtung]); }
   function zeigeEingabe(){
     var warKarte=kartenAnsicht();
     $('ergebnis').hidden=true; $('eingabe').hidden=false; document.body.classList.remove('mit-karte');
@@ -240,11 +265,11 @@
     return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   }
   function spielLink(p){ var u=new URL('spiel.html', location.href); u.searchParams.set('thema', thema); u.searchParams.set('plan', planCode(p)); return u.toString(); }
-  function speichern(){
+  function speichern(wieder){   // wieder: eine frühere Route kommt zurück und bleibt, wie sie war (gedruckt)
     plan.stand=new Date().toISOString(); plan.variante=wahl.variante; plan.kinder=wahl.kinder;
     if(tour.druckkarte && draussen()) plan.mitKarte=1; else delete plan.mitKarte;       // danach zuerst die Karten zeigen (UNICORN-478, Party.nachRoute)
     if(SCHNELL && !partyDa) plan.weg='schnell'; else if(!ZIEL) delete plan.weg;           // Schnellstart: später dort weitermachen, nicht bei der Party (UNICORN-492)
-    delete plan.gedruckt; delete plan.geschafft;                                     // neue Route: Der Schnellstart beginnt wieder bei „Ausdrucken“ (UNICORN-495)
+    if(!wieder){ delete plan.gedruckt; delete plan.geschafft; }                                   // neue Route: Der Schnellstart beginnt wieder bei „Ausdrucken“ (UNICORN-495)
     if(wahl.material && !partyDa) plan.material=wahl.material;                       // die Party übernimmt die Wahl (UNICORN-276)
     try{ localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }catch(e){}
     if(window.Konto) Konto.merken(thema);           // angemeldet: Route geschützt mitspeichern
@@ -254,7 +279,10 @@
   var netz=null, marker=[], linie=null, heimLinie=null, rechenWunsch=null;
   function kennzahlenZeigen(strecke, heim, luft){   // luft: 'ganz' = nur Luftlinie, 'teils' = ein Stück davon Luftlinie
     var d=PlanerKern.dauer(tour, strecke||0), zusatz=luft==='teils' ? 'teils Luftlinie' : luft ? 'Luftlinie' : '';
-    $('k-kurz').textContent=km(strecke)+(zusatz?' '+zusatz:'')+' · etwa '+d.gesamt+' Min.';
+    $('k-kurz').textContent=km(strecke)+(zusatz?' '+zusatz:'')+' bis zum Ziel · etwa '+d.gesamt+' Min.';
+    // Der Heimweg gehört zum ganzen Weg und steht darum ohne Ausklappen da (UNICORN-531)
+    var hm=heim!=null ? Math.round(heim/((tour.dauer||{}).meterProMinute||35)) : 0;
+    $('k-heimweg').textContent=heim!=null ? 'Dazu Heimweg '+km(heim)+' · etwa '+hm+' Min.'+(plan && plan.rundkurs ? ' Ganze Runde '+km((strecke||0)+heim)+'.' : '') : '';
     $('k-strecke').textContent=km(strecke)+(zusatz?' ('+zusatz+')':'');
     $('k-dauer').textContent='ca. '+d.gesamt+' min';
     $('k-dauer-teile').textContent=d.gehen+' gehen + '+d.stationen+' Stationen';
@@ -305,12 +333,24 @@
   // ---------- Rückgängig (UNICORN-512): Eine gezogene oder vor Ort gesetzte Station lässt sich zurücknehmen, auch mehrere nacheinander ----------
   var zuletzt=[];
   function merkeStand(i){ zuletzt.push({i:i, plan:JSON.stringify(plan)}); if(zuletzt.length>10) zuletzt.shift(); rueckZeigen(); }
-  function rueckZeigen(){ var l=zuletzt[zuletzt.length-1]; $('rueck-zeile').hidden=!l; $('zieh-tipp').hidden=!!l; if(l) $('rueck-text').textContent='Station '+(l.i+1)+' verschoben.'; }
+  function rueckZeigen(){ var l=zuletzt[zuletzt.length-1]; $('rueck-zeile').hidden=!l; $('zieh-tipp').hidden=!!l; if(l){ $('rueck-text').textContent=l.route ? 'Neue Route.' : 'Station '+(l.i+1)+' verschoben.'; $('rueckgaengig').textContent=l.route ? 'Vorige Route zurückholen' : 'Rückgängig'; } }
+  // Eine neue Route ersetzt die alte erst einmal nur auf dem Bildschirm: „Vorige Route zurückholen“ bringt sie samt verschobenen Stationen wieder,
+  // auch nach einer neuen Adresse und auch, ob sie schon gedruckt ist (UNICORN-530). Älteres Verschieben gehört zur alten Route und fällt weg.
+  function merkeRoute(alt){ zuletzt=zuletzt.filter(function(x){ return x.route; }); if(alt) zuletzt.push({route:true, i:0, plan:alt}); if(zuletzt.length>10) zuletzt.shift(); rueckZeigen(); }
+  function vorigeRoute(l){
+    var weg=plan.start; vorOrtStopp(); vorOrtStatus(''); plan=JSON.parse(l.plan); gewaehlt=0;
+    wahl.start=plan.start||wahl.start; wahl.adresse=plan.adresse||''; $('adresse').value=wahl.adresse; wahl.rundkurs=!!plan.rundkurs; if(plan.distanz) wahl.distanz=plan.distanz; if(plan.richtung) wahl.richtung=plan.richtung;
+    if(!weg || !plan.start || weg.lat!==plan.start.lat || weg.lng!==plan.start.lng){ osmCache=null; netz=null; }   // andere Gegend: Wegenetz neu holen
+    speichern(true); segZeichnen(); startTextZeigen(); listeZeichnen(); kartenZeichnen(true); kennzahlenZeigen(plan.strecke, plan.heimweg, plan.luft); rueckZeigen();
+    if(!netz) netzNachladen();
+    toast('Die vorige Route ist wieder da · '+km(plan.strecke)+' bis zum Ziel.');
+  }
   function rueckgaengig(){
     var l=zuletzt.pop(); if(!l) return;
+    if(l.route){ vorigeRoute(l); return; }
     vorOrtStopp(); vorOrtStatus(''); plan=JSON.parse(l.plan); gewaehlt=l.i;
     speichern(); listeZeichnen(); kartenZeichnen(false); rueckZeigen();
-    toast('Station '+(l.i+1)+' ist wieder an ihrem Platz · '+km(plan.strecke)); insBild(l.i);
+    toast('Station '+(l.i+1)+' ist wieder an ihrem Platz · '+km(plan.strecke)+' bis zum Ziel'); insBild(l.i);
   }
   function nachZiehen(i){                        // losgelassen: auf den Weg setzen, Namen, Strecke, Höhen übernehmen
     merkeStand(i);
@@ -327,7 +367,7 @@
     s.gefunden=true; s.hinweis='von Hand gesetzt'; s.verschoben=true;
     if(r) plan.stationen.forEach(function(x,j){ x.nachMeter=r.nach[j]; });
     gewaehlt=i; speichern(); listeZeichnen(); kartenZeichnen(false);
-    toast(plan.luft==='teils' ? 'Station '+(i+1)+' liegt außerhalb der Karte. Strecke dort als Luftlinie: '+km(plan.strecke) : 'Station '+(i+1)+' gespeichert · '+km(plan.strecke)+' · ca. '+PlanerKern.dauer(tour, plan.strecke).gesamt+' min');
+    toast(plan.luft==='teils' ? 'Station '+(i+1)+' liegt außerhalb der Karte. Strecke dort als Luftlinie: '+km(plan.strecke)+' bis zum Ziel' : 'Station '+(i+1)+' gespeichert · '+km(plan.strecke)+' bis zum Ziel · ca. '+PlanerKern.dauer(tour, plan.strecke).gesamt+' min');
     if(r && r.route) hoehenNeu();
   }
   // ---------- Vor Ort setzen: Station auf den echten Standort legen (Generalprobe) ----------
@@ -608,8 +648,8 @@
     }
     var text=$('adresse').value.trim();
     if(!wahl.start && !text){ status('Bitte eine Startadresse eingeben oder den Standort-Knopf tippen.', true); return; }
-    $('planen').disabled=true; versuch=0;
-    var startHolen = (wahl.start && (!text || text===wahl.adresse)) ? Promise.resolve(wahl.start) : (status('Adresse wird gesucht …'), adresseSuchen(text).then(function(a){ wahl.start={lat:a.lat,lng:a.lng}; wahl.adresse=text; $('start-info').textContent=a.name; return wahl.start; }));
+    $('planen').disabled=true; versuch=0; ohneNummer=false;
+    var startHolen = (wahl.start && (!text || text===wahl.adresse)) ? Promise.resolve(wahl.start) : (status('Adresse wird gesucht …'), startFinden(text).then(function(a){ wahl.start={lat:a.lat,lng:a.lng}; wahl.adresse=text; ohneNummer=a.ohneNummer; $('start-info').textContent=a.name; return wahl.start; }));
     startHolen.then(function(start){
       if(osmCache && osmCache.start===start && umkreis(wahl.distanz, wahl.rundkurs)<=osmCache.radius) return rechnen();   // gleiche Gegend: Daten wiederverwenden
       status('Wege, Bänke, Zäune und Kreuzungen werden geladen …');
@@ -625,12 +665,14 @@
     return PlanerKern.planen(osmCache.osm, {start:osmCache.start, radius:osmCache.radius, richtung:wahl.richtung, distanz:wahl.distanz, adresse:wahl.adresse, rundkurs:wahl.rundkurs, stationen:tour.stationen, hoehen:hoehen, versuch:versuch})
       .then(function(r){
         netz=r.netz;
+        var alt=plan && plan.stationen && plan.stationen.length>1 ? JSON.stringify(plan) : null;
         plan={format:1, thema:thema, adresse:wahl.adresse, start:osmCache.start, richtung:wahl.richtung, distanz:wahl.distanz, rundkurs:wahl.rundkurs,
               strecke:r.strecke, stationen:r.stationen, route:r.route, hoehenProfil:r.hoehenProfil, varianten:r.varianten,
               heimweg:r.heimweg, heimRoute:r.heimRoute, heimGleich:r.heimGleich};
-        zuletzt=[]; rueckZeigen(); speichern(); status('');
+        merkeRoute(alt); speichern(); status('');
         ergebnisZeigen.schon=false; gewaehlt=vorher; if(kartenAnsicht()) ergebnisZeigen(); else gehe('karte');   // von der Eingabe: neuer Schritt im Verlauf
-        toast((r.varianten>1?'Route '+(r.versuch+1)+' von '+r.varianten+'. ':'')+'Auf diesem Gerät gespeichert.');
+        toast((r.varianten>1?'Route '+(r.versuch+1)+' von '+r.varianten+'. ':'')+(ohneNummer ? 'Eure Hausnummer kennt die Karte nicht, wir starten in der Straße. Passt das nicht, tippt oben auf die Adresse.' : 'Auf diesem Gerät gespeichert.'));
+        ohneNummer=false;
       })['catch'](function(e){ status(fehlerText(e), true); });
   }
 

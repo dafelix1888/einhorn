@@ -352,8 +352,8 @@
     // Am Handy steht „Nur auf diesem Gerät“ unter der Karte der eigenen Party (UNICORN-459): Die Party ist das Zuhause, der Hinweis Nebensache.
     // Ohne eigene Party bleibt er oben, am Rechner auch (dort steht er neben dem Gruß und drängt nichts weg).
     var hw=handy ? geraetHinweis() : '';
-    // Schnellstart angefangen, keine Party (UNICORN-492): Weitermachen steht vor „Wer feiert als Nächstes?“
-    var vorn=t ? [] : rest.filter(function(x){ return x.id!=='wichtel' && !party(x.id) && ((window.Party && Party.plan(x.id))||{}).weg==='schnell'; });
+    // Etwas angefangen, keine Party (UNICORN-492): Weitermachen steht vor „Wer feiert als Nächstes?“. Gilt für Schnellstart und Entwurf gleich, zuletzt Benutztes zuerst (UNICORN-530)
+    var vorn=t ? [] : rest.filter(function(x){ return x.id!=='wichtel' && !party(x.id); });
     return '<div class="start-neu" data-start="'+art+'">'+(t ? heldHtml(t, handy)+hw+auchHtml(rest) : vorn.length ? auchHtml(vorn, 'Weitermachen')+hw+werHtml()+sa+auchHtml(rest.filter(function(x){ return vorn.indexOf(x)<0; })) : hw+werHtml()+sa+auchHtml(rest))+mehrHtml(wm, art)+geschafftHtml()+meinungKarte()+'</div>';
   }
   // Auswahl nach Alter und Ort: die Kacheln darunter filtern sofort mit, ohne die Seite neu zu zeichnen.
