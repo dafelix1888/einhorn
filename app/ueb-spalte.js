@@ -216,6 +216,7 @@
     document.addEventListener('click', function(e){
       var el=e.target; if(!el || !el.closest) return;
       var b=el.closest('[data-k-trailer]'); if(b){ e.preventDefault(); e.stopPropagation(); oeffnen(b.getAttribute('data-k-trailer'), {von:b.closest('.kachel'), spielen:'kachel'}); return; }
+      var w=el.closest('[data-k-weiter]'); if(w){ e.preventDefault(); e.stopPropagation(); location.href=w.getAttribute('data-k-weiter'); return; }   // letzte Stelle (UNICORN-546)
       var k=el.closest('a.kachel[data-kachel]');
       if(k){
         if(el.closest('[data-merken],[data-entwurf-weg],[data-party-weg]')){ e.preventDefault(); return; }   // Herz: merkt index.html (Klick-Weiche), die Kachel bleibt stehen

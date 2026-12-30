@@ -9,7 +9,7 @@ Stand 30.12.2026, aus dem Durchgang als Neuling.
 - **Einladen ohne Tablet:** Unter den zwei Wegen steht „Gäste einladen und selbst vorlesen? Das wählt ihr bei ‚Ganze Party planen‘.“, nach der Route (`#pr-selbst`), auf der Seite des Abenteuers und im Steckbrief (`U.SELBST`). Marken und Knöpfe sind unverändert.
 - **Drinnen ohne GPS:** „mit Einladungen und Checkliste“ (`U.partyGaben`), dazu „So spielt ihr“ und „Partytag“ der Party, Menü und „GPS-Punkte“ im Spiel, erste Karte der Einführung. Sätze wie „Drinnen gibt es kein GPS“ bleiben.
 - **Falle:** Der offene Steckbrief ist ein eigener Eintrag im Verlauf mit derselben Adresse. `frueher()` nimmt den Eintrag davor, sonst täte „Zurück“ danach nichts.
-- **Falle:** Über die Liste sind es drei Tipps zurück an die letzte Stelle (Liste, Kachel, „Weiter“), über das Haus zwei.
-- **Offen:** Startseite und Landingpages im selben PR an anderer Stelle; die Ideen-Seiten (`ideen/`, liefert Marketer) zeigen noch auf `/app/`.
+- **Zurück an die letzte Stelle (HPM-2 A9 Punkt 1):** In der Liste ist die Stand-Zeile begonnener Kacheln ein Knopf („Route geplant · als Nächstes: Ausdrucken“) und führt direkt dorthin (`weiter` in `app/ueb-kachel.js`). So bleiben es zwei Tipps, über das Haus wie über die Liste. Die übrige Kachel öffnet wie immer den Steckbrief.
+- **Überall:** Startseite (UNICORN-548), Landingpages (UNICORN-549), Wichtel-Landingpage, Ideen-Seiten und 404 öffnen mit „Alle Abenteuer“ dieselbe Liste. Marketer liefert `ideen/` und die Landingpages aus eigenen Kopien, nachziehen mit MAR-219.
 
 **Randfälle:** ohne Vorgeschichte, aus dem offenen Steckbrief, über die Seite des Abenteuers, Eintrag im Verlauf weg, langsamer Katalog, Menü-Wechsel und Zurück, Schnellstart mit Party auf dem Gerät, drinnen ohne Route (tests/zurueck-wege.test.cjs, tests/zwei-wege.test.cjs, tests/abenteuer-seite.test.cjs, tests/eintauchen.test.cjs)
