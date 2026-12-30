@@ -27,9 +27,10 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu(); await p.goto(B+'planer.html?thema=einhorn'); await klick(p,'#zurueck-eingabe');
   ok(new URL(p.url()).pathname==='/app/', 'Planer ohne Verlauf → Übersicht ('+pfad(p.url())+')');
   // 2a) Aus der Übersicht in den Planer: „Zurück“ führt in die Übersicht (UNICORN-346)
-  p=await neu(); await p.goto(B); await p.waitForSelector('a[href^="planer.html?thema=einhorn"]', {state:'attached', timeout:10000}).catch(()=>{});
+  p=await neu(); await p.goto(B); await p.locator('.kachel[data-welt="einhorn"] h3 >> visible=true').first().click();   // seit UNICORN-541 stehen neue Besucher vor Kacheln
+  await p.waitForSelector('a[href^="planer.html?thema=einhorn"]', {state:'attached', timeout:10000}).catch(()=>{});
   await p.evaluate(()=>{ const a=[...document.querySelectorAll('a[href^="planer.html?thema=einhorn"]')][0]; if(a) a.click(); }); await p.waitForURL(/planer\.html/, {timeout:8000}).catch(()=>{});
-  ok(pfad(p.url()).startsWith('planer.html'), 'Übersicht → Planer');
+  ok(pfad(p.url()).startsWith('planer.html'), 'Übersicht → Kachel → Planer');
   await p.waitForSelector('#zurueck-eingabe'); await klick(p,'#zurueck-eingabe');
   ok(new URL(p.url()).pathname==='/app/', 'Übersicht → Planer → Zurück = Übersicht ('+pfad(p.url())+')');
 
@@ -171,7 +172,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(!(await p.locator('#abschluss').isVisible()) && await p.locator('#vorb-naechste').isVisible() && await p.locator('#vorb-material').isVisible(), 'Eine Geschichte offen: keine Schluss-Karte, Seite wie bisher');
 
   // 7) Katalog: „Party planen“ ohne Party startet mit dem Planer, mit Route „Weiter zur Party“ statt „Spiel öffnen“
-  p=await neu(); await p.goto(B);
+  p=await neu(); await p.goto(B); await p.locator('.kachel[data-welt="einhorn"] h3 >> visible=true').first().click();
   await p.waitForFunction(()=>[...document.querySelectorAll('a')].some(a=>/Route planen/.test(a.textContent+a.getAttribute('aria-label'))), null, {timeout:8000}).catch(()=>{});   // Katalog baut sich nach dem Laden auf, feste 400 ms reichten auf GitHub nicht immer
   const hrefs=await p.$$eval('a', as=>as.filter(a=>/Route planen/.test(a.textContent+a.getAttribute('aria-label'))).map(a=>a.getAttribute('href')));
   ok(hrefs.length>0 && hrefs.every(h=>/^planer\.html/.test(h)), 'Katalog „Route planen“ → Planer ('+hrefs.length+')');

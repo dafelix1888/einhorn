@@ -43,7 +43,9 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     await p.waitForSelector('#haupt .inhalt', {timeout:8000}).catch(()=>{});
     return p;
   };
-  const kachelText=p=>p.evaluate(()=>{ const a=[...document.querySelectorAll('.desk .kachel')].find(k=>/Wichtel Bommi/.test(k.textContent)); return a ? {href:a.getAttribute('href'), text:a.innerText, sichtbar:a.offsetParent!==null} : null; });
+  // Seit UNICORN-541 fragt der Start alle „Wer feiert als Nächstes?“, Wichtel (keine Party) steht ohne Saison unter „Alle Abenteuer“
+  const alle=async p=>{ await p.evaluate(()=>{ location.hash='#/alle'; }); await p.waitForSelector('#alle-kacheln .kachel'); };
+  const kachelText=p=>p.evaluate(()=>{ const a=[...document.querySelectorAll('.desk .kachel, #alle-kacheln .kachel')].find(k=>/Wichtel Bommi/.test(k.textContent)); return a ? {href:a.getAttribute('href'), text:a.innerText, sichtbar:a.offsetParent!==null} : null; });
 
   // Wichtel-Karte unter „Weitermachen“ (UNICORN-347): Stand-Zeile, Ziel von Kopf und „Weiter“
   // Seit UNICORN-430: begonnener Wichtel klein unter „Auch angefangen“ (Karte.klein), die große Karte gehört der nächsten Party
@@ -55,18 +57,18 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
 
   // Vor dem Start: nicht da, mit ?vorschau=1 da
   let p=await neu({width:1024,height:768}, {heute:'2026-11-24', ohneSaison:true});
-  ok(!(await kachelText(p)), 'Vor dem 25.11.: keine Wichtel-Kachel');
+  await alle(p); ok(!(await kachelText(p)), 'Vor dem 25.11.: keine Wichtel-Kachel');
   await p.close();
   p=await neu({width:1024,height:768}, {heute:'2026-11-24', q:'?vorschau=1', ohneSaison:true});
-  ok(!!(await kachelText(p)), 'Mit ?vorschau=1: Wichtel-Kachel da');
+  await alle(p); ok(!!(await kachelText(p)), 'Mit ?vorschau=1: Wichtel-Kachel da');
   await p.close();
 
   // Tablet quer und hoch: Wichtel unter „Alle Abenteuer“, Schatzsuche bleibt
   for(const vp of [{width:1024,height:768},{width:768,height:1024}]){
     p=await neu(vp, {heute:'2026-12-08', ohneSaison:true});
-    const k=await kachelText(p);
+    await alle(p); const k=await kachelText(p);
     ok(k && k.sichtbar && k.href==='wichtel.html', vp.width+' px: Wichtel-Kachel sichtbar, führt direkt zu wichtel.html');
-    ok(await p.evaluate(()=>[...document.querySelectorAll('.desk .kachel')].some(k=>/Funkels Regenbogen/.test(k.textContent))), vp.width+' px: Schatzsuche sichtbar');
+    ok(await p.evaluate(()=>[...document.querySelectorAll('#alle-kacheln .kachel')].some(k=>/Funkels Regenbogen/.test(k.textContent))), vp.width+' px: Schatzsuche sichtbar');
     ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), vp.width+' px: kein seitliches Scrollen');
     await p.close();
   }
@@ -85,7 +87,7 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
       document.querySelectorAll('.desk .auch .klein-karte').forEach(k=>{ if(titel[k.dataset.welt]) r[titel[k.dataset.welt]]=k.querySelector('.kk-stand').textContent; });
       document.querySelectorAll('.desk .sn-held').forEach(k=>{ if(titel[k.dataset.welt]) r[titel[k.dataset.welt]]=k.querySelector('.wm-stand').textContent; });
       return r; });
-    ok(st['Wichtel Bommi']===wErw, 'Wichtel-Stand: '+st['Wichtel Bommi']);
+    ok((st['Wichtel Bommi']||null)===wErw, 'Wichtel-Stand: '+(st['Wichtel Bommi']||'keiner'));
     const e=st['Funkels Regenbogen'];
     ok(eErw===null ? e===null : (eErw instanceof RegExp ? eErw.test(e||'') : (e||'').indexOf(eErw)===0), 'Schatzsuche-Stand: '+e);
     await p.close();
@@ -126,8 +128,8 @@ const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 
     await p.close();
   }
   p=await neu({width:1024,height:768}, {heute:'2026-12-27'});
-  { const sa=await saison(p), k=await kachelText(p);
-    ok(!sa && k && k.href==='wichtel.html', '27.12. ohne Stand: keine Saison-Kachel, Wichtel in der Liste'); }
+  { const sa=await saison(p); await alle(p); const k=await kachelText(p);
+    ok(!sa && k && k.href==='wichtel.html', '27.12. ohne Stand: keine Saison-Kachel, Wichtel unter „Alle Abenteuer“'); }
   await p.close();
 
   // Handy ohne Saison: Wichtel unter dem spielbaren Abenteuer, ein Tipp führt hinein

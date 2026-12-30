@@ -123,7 +123,7 @@ const BEOBACHTEN=()=>{
   const ctx2=await b.newContext({viewport:{width:390,height:844}, reducedMotion:'reduce'});
   await ctx2.addInitScript(BEOBACHTEN);
   const r=await ctx2.newPage();
-  await r.goto(B+'/app/index.html'); await r.waitForSelector('#haupt a.voll >> visible=true');   // Handy: Startansicht der Übersicht, dort steht keine Kachel
+  await r.goto(B+'/app/index.html'); await r.waitForSelector('#haupt .kachel >> visible=true');
   await r.evaluate(()=>{ location.href='wichtel.html'; }); await r.waitForURL(/wichtel\.html/); await r.waitForTimeout(500);
   const w=await r.evaluate(()=>window.__vt[window.__vt.length-1]||{});
   ok(w.ohne || (w.an||[]).every(a=>a.d<=120), 'Weniger Bewegung: höchstens 120 ms ('+JSON.stringify(w)+')');

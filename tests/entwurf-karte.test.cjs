@@ -39,7 +39,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   let s=await p.evaluate(()=>({plan:localStorage.getItem('sj.plan.einhorn'), liste:localStorage.getItem('sj.einhorn.liste'), z:JSON.parse(localStorage.getItem('sj.zuletzt')||'{}'),
     karte:!!document.querySelector('.klein-karte[data-welt="einhorn"]'), weiter:(window.Weitermachen?Weitermachen.liste():[]).map(x=>x.id),
     toast:(()=>{ const t=document.getElementById('entwurf-toast'); return t && !t.hidden ? {text:t.textContent, role:t.getAttribute('role'), live:t.getAttribute('aria-live'), fokus:document.activeElement===t.querySelector('button')} : null; })(),
-    mehr:!!document.querySelector('.handy .buehne[data-welt="einhorn"], .handy .noch-mehr [data-welt="einhorn"]')}));
+    mehr:!!document.querySelector('.handy .kachel[data-welt="einhorn"]')}));
   ok(!s.plan && !s.liste && !s.karte, 'Ein Tipp (Enter) löscht Route und Checkliste, ohne Rückfrage, die Karte ist weg');
   ok(!('einhorn' in s.z) && !s.weiter.includes('einhorn'), 'Eintrag in sj.zuletzt entfernt, schatzweg.de führt nicht mehr dorthin');
   ok(s.toast && /Entwurf gelöscht\./.test(s.toast.text) && /Rückgängig/.test(s.toast.text) && s.toast.role==='status' && s.toast.live==='polite', 'Meldung „Entwurf gelöscht.“ mit „Rückgängig“, wird vorgelesen');

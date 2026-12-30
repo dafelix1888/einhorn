@@ -47,6 +47,7 @@
     '  .mn-punkt span{max-width:100%;overflow:hidden;text-overflow:ellipsis}\n'+
     '  .mn-punkt[aria-current=page]{background:none;color:var(--text)}\n'+
     '  .menue .mn-luft,.menue .mn-recht,.menue .mn-strich,.menue .mn-weit{display:none}.mn-mehr{display:flex}\n'+
+    '  body .toast{bottom:calc(80px + env(safe-area-inset-bottom))}   /* kurze Meldung über der Leiste, nicht darauf (UNICORN-541) */\n'+
     '}',
   'menue-4':
     '/* Ab hier nur die Übersicht (index.html), nicht die Seite „Einstellungen“ (UNICORN-445) */\n'+

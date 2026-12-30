@@ -1,5 +1,5 @@
 // Übersicht spricht mit „ihr“ wie die Abenteuer (UNICORN-214, HPM-2 Regel D1). Bommi steht nicht bei „Figuren“.
-// Solange Wichtel in der Saison-Kachel steht, zählt „Jetzt spielbar“ ihn nicht mit (Einhorn, Piraten, Dino und Drache = 4, UNICORN-286).
+// Auf dem Start stehen die vier spielbaren Schatzsuchen vor denen, die bald kommen, Wichtel nicht (UNICORN-286, UNICORN-541).
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
 let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehler++; };
@@ -22,12 +22,13 @@ ok(/Wie gefällt euch Schatzweg\?/.test(konto) && !/gefällt dir/.test(konto), '
   await p.goto('http://localhost:8765/app/#/'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('#haupt .inhalt');
   const handy=await p.locator('.handy').innerText();
   ok(!DU.test(handy), 'Handy-Übersicht ohne du/dir/dein'+(DU.test(handy)?': '+(handy.match(new RegExp('.{0,30}'+DU.source+'.{0,30}','i'))||[''])[0]:''));
-  ok(/Tippt drauf und schaut, was kommt\./.test(handy), '„Bald“: „Tippt drauf und schaut, was kommt.“');
+  ok(/Sagt uns, wo ihr feiert\./.test(handy), 'Start: „Sagt uns, wo ihr feiert.“');
   ok(await p.getAttribute('#suche','placeholder')==='Welches Abenteuer sucht ihr?', 'Suche: „Welches Abenteuer sucht ihr?“');
   const saison=await p.locator('.handy .saison').count();
-  const sk=(await p.textContent('.start-k')).trim();
-  ok(saison===0 && /Jetzt spielbar/.test(sk) && /(^|\D)4 Abenteuer/.test(sk), 'Keine Saison-Kachel (Wichtel nur begonnen), „Jetzt spielbar“ zählt nur Einhorn, Piraten, Dino und Drache: „4 Abenteuer“ ('+sk+')');
-  const figuren=await p.locator('.handy .figurreihe .fig-link b').allTextContents();
-  ok(figuren.length>=4 && figuren.indexOf('Bommi')<0, 'Bommi nicht bei „Figuren“ ('+figuren.slice(0,3).join(', ')+')');
+  const da=await p.locator('.handy .kachel:not(.bald)').evaluateAll(l=>l.map(k=>k.dataset.welt));
+  ok(saison===0 && da.join()==='einhorn,piraten,dino,ritter', 'Keine Saison-Kachel (Wichtel nur begonnen), spielbar sind nur Einhorn, Piraten, Dino und Drache ('+da.join()+')');
+  await p.goto('http://localhost:8765/app/#/figur/kringel'); await p.waitForSelector('.figurreihe .fig-link b');
+  const figuren=await p.locator('.figurreihe .fig-link b').allTextContents();
+  ok(figuren.length>=4 && figuren.indexOf('Bommi')<0, 'Bommi nicht bei „Weitere Figuren“ ('+figuren.slice(0,3).join(', ')+')');
   ok(!pf.length, 'Keine Seitenfehler'+(pf.length?': '+pf.join(' | '):''));
   await b.close(); console.log(fehler?fehler+' FEHLER':'ALLES OK'); process.exit(fehler?1:0); })();

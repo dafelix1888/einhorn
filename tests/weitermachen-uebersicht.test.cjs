@@ -57,7 +57,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
 
   // Nichts begonnen: keine Reihe „Weitermachen“
   p=await seite({});
-  ok(await p.locator('.weitermachen').count()===0 && await p.locator('.handy .buehne').count()===1, 'Nichts begonnen: keine Reihe „Weitermachen“, Startseite wie bisher');
+  ok(await p.locator('.weitermachen, .auch').count()===0 && await p.locator('.handy .sn-wer').count()===1, 'Nichts begonnen: keine Reihe „Weitermachen“, „Wer feiert als Nächstes?“ (UNICORN-541)');
   await p.close();
 
   // Party geschafft, Wichtel läuft: Party nur unter „Geschafft“, nie als nächste Tour oder neu unter „Noch mehr“

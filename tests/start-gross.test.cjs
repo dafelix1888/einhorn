@@ -1,6 +1,6 @@
 // Startseite mit einer großen Karte (UNICORN-430, HPM-2 A7, A9, G1): Die nächste Party steht groß oben, mit genau einem gefüllten
 // Hauptknopf und ihrem Weg; alle anderen begonnenen Abenteuer stehen klein unter „Auch angefangen“. Ohne Party: „Wer feiert als Nächstes?“.
-// Fälle: drei begonnene Touren, Partytag, Tag danach, noch keine Party, ganz neu und abgemeldet (Bühne wie bisher).
+// Fälle: drei begonnene Touren, Partytag, Tag danach, noch keine Party, ganz neu und abgemeldet (wie angemeldet, UNICORN-541).
 const { chromium } = require('playwright');
 let f=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHLER ')+t); if(!b) f++; };
 const B='http://localhost:8765/app/';
@@ -86,9 +86,9 @@ const HANDY={width:390,height:664}, RECHNER={width:1440,height:900};
     r=await blick(p, '.desk'); ok(r && r.kacheln.includes('feen'), 'Noch einmal getippt: Auswahl wieder aus, der Feenwald ist zurück');
     await p.close(); }
 
-  // 5. Ganz neu und abgemeldet: Startseite wie bisher (Bühne), keine große Karte
-  { const p=await seite(HANDY, {}); await p.waitForSelector('.buehne');
-    ok(!(await p.$('.start-neu')), 'Ganz neu und abgemeldet: Bühne wie bisher, keine neue Startseite'); await p.close(); }
+  // 5. Ganz neu und abgemeldet: dieselbe Ansicht (UNICORN-541, ausführlich in start-kompakt.test.cjs)
+  { const p=await seite(HANDY, {}), r=await blick(p, '.handy');
+    ok(r && r.art==='wer' && r.gross===0 && r.leisten===0, 'Ganz neu und abgemeldet: „Wer feiert als Nächstes?“, keine große Karte, keine Leiste'); await p.close(); }
 
   ok(!fehler.length, 'Keine Seitenfehler'+(fehler.length?': '+fehler.join(' | '):''));
   await br.close(); console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);

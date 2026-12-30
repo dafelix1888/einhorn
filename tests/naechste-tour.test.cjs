@@ -26,7 +26,6 @@ const party=(th,x)=>Object.assign({format:1, thema:th, kind:{name:'Maximiliane',
       const p=await auf('#/abenteuer/piraten', {}, w, h), l=await lage(p); ok(klein(l) && /Käpt’n Kringels Schatz Noch nicht geplant/.test(l.text) && l.kn.join()==='Route planen', w+' px, noch nichts geplant: Bild '+(l&&l.bw)+' × '+(l&&l.bh)+' px neben dem Titel, ganz zu sehen'); await p.context().close(); }),
     async()=>{ const p=await auf('#/abenteuer/einhorn', {'sj.plan.einhorn':plan('einhorn'), 'sj.party.einhorn':party('einhorn')}), l=await lage(p);
       ok(klein(l) && /^Eure nächste Party Maximilianes Einhorn-Party/.test(l.text), 'Mit Party, langer Name: Bild klein, der Name steht ganz da'); await p.context().close(); },
-    async()=>{ const p=await auf('#/', {}, 1100, 800), l=await lage(p); ok(klein(l), 'Übersicht, schmaler Rechner (1100 px): derselbe kleine Block'); await p.context().close(); },
     async()=>{ // 2. Kommt bald
       ok(bald.length>0, bald.length+' Abenteuer kommen erst ('+bald.join(', ')+')');
       for(const th of bald){ const p=await auf('#/abenteuer/'+th), n=await p.locator('.mobil-jetzt').count(), t=await p.innerText('#haupt'); ok(n===0 && !/Eure nächste Tour|Funkels Regenbogen/.test(t), th+': kein Vorschlag für ein anderes Abenteuer'); await p.context().close(); }

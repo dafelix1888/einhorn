@@ -30,15 +30,15 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   };
   // Handy (iPhone 13)
   const h=await neu({width:390,height:844});
-  const erstes=await h.evaluate(()=>{ const d=document.querySelector('.handy'); let e=d && d.firstElementChild; if(e && e.classList.contains('fp-karte')) e=e.firstElementChild; return e ? e.className : ''; });   // seit UNICORN-287 im Rahmen mit dem Fahrplan
-  ok(erstes==='saison', 'Handy: Kachel steht ganz vorn ('+erstes+')');
+  const lage=w=>{ const s=document.querySelector(w+' .start-neu'), k=s.querySelector('a.saison'), f=s.querySelector('.sn-wer'), e=s.querySelector('.kachel'); const u=x=>x.getBoundingClientRect(); return k && u(k).top>=u(f).bottom && u(k).bottom<=u(e).top && u(k).bottom<=innerHeight-(innerWidth<=820?65:0); };   // unter der Frage, vor den Kacheln, wie angemeldet (UNICORN-541)
+  ok(await h.evaluate(lage, '.handy'), 'Handy: Saison-Kachel direkt unter „Wer feiert als Nächstes?“, ohne Scrollen ganz zu sehen');
   const k=h.locator('.handy a.saison');
   ok(await k.isVisible(), 'Handy: Kachel sichtbar');
   ok(await k.getAttribute('href')==='/wichtel/', 'Kachel führt zu /wichtel/');
   const txt=await k.innerText();
   ok(/Wichtel Bommi/.test(txt) && /8 Wichtelgeschichten statt 24 Tage Stress/.test(txt) && /Ansehen/.test(txt) && /Kostenlos · für 3 bis 8 Jahre/.test(txt), 'Handy: alle Texte da');
   ok(await h.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth), 'Handy: kein seitliches Scrollen');
-  ok(await h.locator('.handy .buehne, .handy .kompakt').first().isVisible(), 'Handy: Einhorn-Tour weiter sichtbar');
+  ok(await h.locator('.handy .kachel[data-welt="einhorn"]').isVisible(), 'Handy: Einhorn-Tour weiter sichtbar');
   await h.screenshot({path:path.join(process.env.BILDER||require('os').tmpdir(),'wichtel-start-handy.png')}).catch(()=>{});
   await k.click();
   await h.waitForURL(/\/wichtel\/$/, {timeout:5000}).catch(()=>{});
@@ -49,7 +49,7 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   // Desktop
   const d=await neu({width:1280,height:900});
   ok(await d.locator('.desk a.saison').isVisible(), 'Desktop: Kachel sichtbar');
-  ok(await d.evaluate(()=>{ const g=document.querySelector('.desk .gruss'); let e=g && g.nextElementSibling; if(e && e.classList.contains('fp-karte')) e=e.firstElementChild; return !!e && e.classList.contains('saison'); }), 'Desktop: Kachel direkt unter dem Gruß');
+  ok(await d.evaluate(lage, '.desk'), 'Desktop: Saison-Kachel direkt unter der Frage, ohne Scrollen ganz zu sehen');
   ok(await d.locator('.desk .kacheln .kachel').first().isVisible(), 'Desktop: Abenteuer-Kacheln weiter da');
   ok(await d.locator('.desk a.saison').getAttribute('data-welt')==='wichtel', 'Desktop: Kachel mit data-welt="wichtel"');
   // Angemeldet (Regel A0, HPM-2): Kachel genauso da, ein Tipp bis /wichtel/
@@ -80,7 +80,7 @@ ok(ix.themen.some(t=>t.id==='einhorn' && t.status==='verfuegbar'), 'Einhorn-Tour
   // Ohne Saison-Eintrag: keine Kachel, Start wie bisher
   const o=await neu({width:390,height:844}, true);
   ok(await o.locator('a.saison').count()===0, 'Ohne „saison“ keine Kachel');
-  ok(await o.locator('.handy .buehne, .handy .kompakt').first().isVisible(), 'Ohne „saison“: Start wie bisher');
+  ok(await o.locator('.handy .kachel[data-welt="einhorn"]').isVisible(), 'Ohne „saison“: Start wie bisher');
   // Echter Katalog: Wichtel nicht in der Übersicht, begonnen schon; /wichtel/ bleibt erreichbar
   ok(ix.themen.find(t=>t.id==='wichtel').nurBegonnen===true, 'Wichtel im Katalog mit „nurBegonnen“');
   for(const vp of [{width:390,height:844},{width:1280,height:900}]){

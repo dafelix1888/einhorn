@@ -163,7 +163,7 @@ for(const s of SEITEN){
 const nebeneinander=async(liste,tun)=>{ const rest=[...liste]; await Promise.all([1,2,3,4].map(async()=>{ while(rest.length) await tun(rest.shift()); })); };
 (async()=>{
   const b=await chromium.launch();
-  const c=await b.newContext({viewport:{width:390,height:844}});
+  const c=await b.newContext({viewport:{width:390,height:844}, hasTouch:true, isMobile:true});   // wie ein echtes Handy: ohne Maus sind die Trailer-Knöpfe der Kacheln 44 px hoch (UNICORN-541)
   await c.route(u=>!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u.toString()), r=>r.abort());
   await nebeneinander(geprueft, async s=>{
     const p=await c.newPage();

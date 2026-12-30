@@ -147,19 +147,19 @@ for(const id of buecher){
   }
   const lage=(p, sel)=>p.evaluate(s=>{ const e=document.querySelector(s); if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; }, sel);
 
-  // Übersicht
+  // Trailer über dem ganzen Bildschirm, von der Seite des Abenteuers (auf dem Start spielt die Kachel ihn im Steckbrief, tests/steckbrief-kachel.test.cjs; UNICORN-541)
   {
     const {c, p, fehler}=await seite();
-    await p.goto(B+'#/'); await p.waitForSelector('[data-probe="einhorn"]');
-    const k=p.locator('[data-probe="einhorn"]').first();
-    ok(await k.getAttribute('aria-label')==='Trailer ansehen', 'Übersicht: Abspiel-Knopf heißt „Trailer ansehen“');
-    const vorher=await lage(p, '[data-probe="einhorn"]');
+    await p.goto(B+'#/abenteuer/einhorn'); await p.waitForSelector('#probe');
+    const k=p.locator('#probe');
+    ok(await k.getAttribute('aria-label')==='Trailer ansehen', 'Abspiel-Knopf heißt „Trailer ansehen“');
+    const vorher=await lage(p, '#probe');
     await k.click(); await p.waitForTimeout(300);
     const fe=await p.evaluate(()=>{ const f=document.getElementById('trailer-fenster'), v=f && f.querySelector('video'), r=f && f.getBoundingClientRect();
       return f && {offen:!f.hidden, voll:r.width>=innerWidth && r.height>=innerHeight, src:v.getAttribute('src'), hoch:v.getBoundingClientRect().height>=v.getBoundingClientRect().width}; });
-    ok(fe && fe.offen && fe.voll && /themen\/einhorn\/trailer(-3a)?\.mp4$/.test(fe.src), 'Übersicht: Tipp öffnet den Trailer über dem ganzen Bildschirm');
+    ok(fe && fe.offen && fe.voll && /themen\/einhorn\/trailer(-3a)?\.mp4$/.test(fe.src), 'Tipp öffnet den Trailer über dem ganzen Bildschirm');
     ok(fe && fe.hoch, 'Trailer läuft hochkant');
-    ok(JSON.stringify(await lage(p, '[data-probe="einhorn"]'))===JSON.stringify(vorher), 'Beim Öffnen verschiebt sich nichts (E3)');
+    ok(JSON.stringify(await lage(p, '#probe'))===JSON.stringify(vorher), 'Beim Öffnen verschiebt sich nichts (E3)');
     // Messen: Ereignisse wie beim Wichtel-Trailer, hier mit nachgestelltem Abspielen
     await p.evaluate(()=>{ const v=document.querySelector('#trailer-fenster video'); v.pause(); window.gemessen=[];
       Object.defineProperty(v, 'duration', {configurable:true, get:()=>40}); let z=0; Object.defineProperty(v, 'currentTime', {configurable:true, get:()=>z, set:x=>{ z=x; }});
@@ -173,7 +173,7 @@ for(const id of buecher){
     await p.evaluate(()=>document.querySelector('#trailer-fenster video').dispatchEvent(new Event('ended')));
     const ende=await p.evaluate(()=>({wege:[...document.querySelectorAll('#trailer-fenster .film-ende a')].map(a=>a.textContent).join('|'), m:window.gemessen.some(x=>x[0]==='trailer_completed' && x[1].thema==='einhorn')}));
     ok(ende.wege==='Route für eure Straße planen|Ganze Party planen' && ende.m, 'Am Ende: die zwei Wege als Knöpfe (UNICORN-525), „trailer_completed“ gemessen');
-    ok(!fehler.length, 'Übersicht ohne Skriptfehler'+(fehler.length?' · '+fehler[0]:''));
+    ok(!fehler.length, 'Großer Trailer ohne Skriptfehler'+(fehler.length?' · '+fehler[0]:''));
     await c.close();
   }
   // Seite des Abenteuers
