@@ -3,7 +3,7 @@
  "thema": "dino",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 4612,
+ "kb": 4600,
  "pruefung": {
   "sekunden": 29.93,
   "laengsterStillstand": 0.23,
@@ -102,7 +102,7 @@
     2
    ],
    "schilder": [
-    "Station 2 · Riesen-Schritte"
+    "Riesen-Schritte"
    ],
    "texte": [
     "Seht ihr die Spur?",
@@ -120,7 +120,7 @@
     5
    ],
    "schilder": [
-    "Station 5 · Über die Lava"
+    "Über die Lava"
    ],
    "texte": [
     "Vorsicht!",
@@ -138,7 +138,7 @@
     4
    ],
    "schilder": [
-    "Station 4 · Wer war das?"
+    "Wer war das?"
    ],
    "texte": [
     "Drei Verdächtige!",

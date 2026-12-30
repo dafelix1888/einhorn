@@ -3,7 +3,7 @@
  "thema": "piraten",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 4731,
+ "kb": 4726,
  "pruefung": {
   "sekunden": 29.93,
   "laengsterStillstand": 0.23,
@@ -102,7 +102,7 @@
     1
    ],
    "schilder": [
-    "Station 1 · Die Flaschenpost"
+    "Die Flaschenpost"
    ],
    "texte": [
     "Die Piraten-",
@@ -122,8 +122,8 @@
     5
    ],
    "schilder": [
-    "Station 2 · Die Planke",
-    "Station 5 · Kanonenkugeln"
+    "Die Planke",
+    "Kanonenkugeln"
    ],
    "texte": [
     "Über die Planke!",
@@ -139,7 +139,7 @@
     4
    ],
    "schilder": [
-    "Station 4 · Wer war das?"
+    "Wer war das?"
    ],
    "texte": [
     "Wer hat",

@@ -34,7 +34,7 @@ function grund(thema){   // gemeinsamer Unterbau: Eintrag im Katalog, tour.json,
 // erzählen anstatt allgemein über schatzweg“): Geschichte, drei Tafeln mit Aufgaben der Kinder, der Schatz, Start. Adresse, Karte und die zwei Wege zeigt der Start-Trailer (datenStart).
 function daten4(thema){
   const {eintrag, tour, sb}=grund(thema), buch=buch4(thema), T=buch.texte;
-  const schild=nr=>{ const s=tour.stationen[nr-1]; if(!s || !s.title) throw new Error(thema+': Station '+nr+' hat keinen Titel in tour.json'); return 'Station '+nr+' · '+s.title; };
+  const schild=nr=>{ const s=tour.stationen[nr-1]; if(!s || !s.title) throw new Error(thema+': Station '+nr+' hat keinen Titel in tour.json'); return s.title; };   // ohne Nummer: Die Tafeln zeigen nicht der Reihe nach, „Station 6“ vor „Station 5“ wirkte wie ein Fehler (UNICORN-550)
   const aufgabe=k=>({stationen:buch.aufgaben[k], schilder:buch.aufgaben[k].map(schild), texte:T[k]});
   const tafel={
     geschichte:{ruf:T.ruf, fehlt:T.fehlt, frage:T.frage, antwort:T.antwort},
