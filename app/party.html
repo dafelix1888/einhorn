@@ -198,6 +198,7 @@
 @keyframes rg-zeichnen{to{stroke-dashoffset:0}}@keyframes rg-plopp{from{transform:scale(0)}}@keyframes rg-rein{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.route-geschafft,.rg-p,.rg-weg{animation:none;stroke-dashoffset:0}}
 /* Partytag (UNICORN-446) */
+.teil-links{display:grid;gap:10px}.teil-links .knopf{margin:0;white-space:normal}
 .heute-karte{margin-bottom:18px}.heute-karte .reihe{display:grid;gap:10px}.heute-karte .reihe .knopf{margin:0}@media (min-width:30rem){.heute-karte .reihe{grid-template-columns:1fr 1fr}}
 .heute-karte .heute-geraet{margin:12px 0 0}.heute-karte .heute-geraet .textknopf{min-height:44px;padding:0 0 0 4px;font:inherit;font-weight:700}
 /* Party anlegen und ändern */
@@ -718,9 +719,20 @@
       '<button type="button" class="textknopf klein" id="kalender">Alle Termine in den Kalender</button>'+(vorbei?'</details>':'');
     var kk=window.Konto?Konto.karte(thema):'';
     if(kk && !sichernGemeldet && /data-konto="anmelden"/.test(kk)){ sichernGemeldet=true; mk('sichern_angeboten'); }   // Marketer: einmal je Seitenaufruf (UNICORN-350)
-    return h+(kk?'<h2>Party sichern</h2>'+kk:'')+
+    return h+teilLinks(p, kk)+(kk?'<h2>Party sichern</h2>'+kk:'')+
       (meinungDa()?'<p class="leise klein" style="margin:22px 2px 0">Wie gefällt euch Schatzweg? <button type="button" class="textknopf klein" data-meinung-auf="party" style="min-height:44px;padding:0 0 0 4px">Feedback geben</button></p>':'')+
       '<div class="reihe" style="margin-top:14px"><button type="button" class="knopf leer mittel" id="loeschen">Party löschen</button></div><div id="loesch-frage" style="margin-top:14px"></div>';
+  }
+  // Links teilen (UNICORN-463): Ist die Party geschützt gespeichert, stehen die Links gleich da, ohne Umweg über die Schritte.
+  // Teilen selbst braucht einen eigenen Tipp (Browser erlauben es nur direkt danach), deshalb Knöpfe statt Teilen von selbst.
+  function teilLinks(p, kk){
+    if(!kk || !p || p.fremd || !p.server || /data-konto="anmelden"|stand schlecht/.test(kk)) return '';   // nicht gespeichert: erst der Satz in der Karte
+    var vg=Party.aufbau(p, tour).vorausgeher;
+    return '<h2 id="teilen-titel">Links teilen</h2><div class="teil-links">'+
+      '<button type="button" class="knopf breit" data-teile="gast">Einladung teilen</button>'+
+      '<button type="button" class="knopf breit leer" data-teile="tablet">Link fürs Tablet teilen</button>'+
+      (vg?'<button type="button" class="knopf breit leer" data-teile="vg">Link für den Vorausgeher teilen</button>':'')+
+      '</div><p class="leise klein" style="margin:8px 2px 0">Gäste und Tablet brauchen kein Konto, ein Tipp auf den Link reicht.</p>';
   }
   // „So spielt ihr“ (UNICORN-54): das Wichtige zur Tour früh und an einer Stelle. Die Zeile steht im Überblick,
   // die Ansicht dahinter bündelt Spielart mit Extra, Erzähler, „Funkel kennt …“ und den Ablauf der Tour.
@@ -1193,6 +1205,11 @@
       if(hoer.paused){ var pr=hoer.play(); if(pr && pr['catch']) pr['catch'](function(){}); b.classList.add('spielt'); } else { hoer.pause(); b.classList.remove('spielt'); }
       return;
     }
+    if((b=t.closest('[data-teile]'))){ var tw=b.getAttribute('data-teile');
+      if(tw==='gast') gastLink();
+      else if(tw==='tablet') bereit(function(){ teilen(linkFuersTablet(), partyTitel(party), 'Link kopiert. Auf dem Tablet öffnen.'); });
+      else bereit(function(){ teilen(Party.vorausgeherLink(party, Party.plan(thema)), 'Vorausgeher: '+partyTitel(party), 'Link kopiert. An den Vorausgeher schicken.'); });
+      return; }
     if((b=t.closest('[data-aktion]'))){ if(b.getAttribute('data-aktion')==='gast-link') gastLink(); return; }
     if(t.closest('#umschalten')){ party.ort=party.ort==='drinnen'?'draussen':'drinnen'; party=Party.speichern(party); uebersicht(); toast(party.ort==='drinnen'?'Das Spiel läuft jetzt drinnen.':'Das Spiel läuft wieder draußen.'); return; }
     if(t.closest('#kalender')){
@@ -1294,8 +1311,18 @@
     party=Party.lesen(thema); if(!party){ waehlen(d.art==='angemeldet'||d.art==='eigene'); return; }
     if(party.fremd){ fremdAnsicht(); return; }
     var y=window.scrollY; uebersicht(); window.scrollTo(0,y);
-    toast(d.art==='eigene'?'Eure eigene Party ist wieder da.':d.art==='angemeldet'?'Gespeichert. Jetzt könnt ihr die Links teilen.':d.art==='neuer-link'?'Neuer Link erstellt. Der alte geht nicht mehr.':'Abgemeldet.');
+    if(d.art==='angemeldet' && linksZeigen()) return;
+    toast(d.art==='eigene'?'Eure eigene Party ist wieder da.':d.art==='angemeldet'?'Angemeldet.':d.art==='neuer-link'?'Neuer Link erstellt. Der alte geht nicht mehr.':'Abgemeldet.');
   });
+  // Gerade gespeichert (UNICORN-463): zu den Links scrollen, der erste bekommt den Fokus. Das Anmelde-Fenster schließt kurz danach
+  // und gibt den Fokus sonst an den alten Knopf zurück, den es nicht mehr gibt; darum noch einmal, sobald es zu ist.
+  function linksZeigen(){
+    var k=$('seite').querySelector('[data-teile]'); if(!k) return false;
+    function hin(){ var e=$('seite').querySelector('[data-teile]'); if(!e) return; try{ e.focus({preventScroll:true}); }catch(x){}
+      var t=$('teilen-titel'); if(t && t.scrollIntoView) t.scrollIntoView({block:'start', behavior:'auto'}); }
+    hin(); var n=0, w=setInterval(function(){ n++; if(!document.querySelector('dialog[open]') || n>40){ clearInterval(w); hin(); } }, 100);
+    return true;
+  }
   // ---------- Klickwege (UNICORN-25): Entwurf überlebt Zurück und Neuladen, „Party ändern“ ist ein Schritt im Verlauf ----------
   var aendernImVerlauf=false, nachRueck=false, EKEY='sj.entwurf.'+thema;
   function merkeEntwurf(){ try{ if(entwurf && !party) sessionStorage.setItem(EKEY, JSON.stringify({e:entwurf, v:(Party.plan(thema)||{}).variante||''})); }catch(e){} }
