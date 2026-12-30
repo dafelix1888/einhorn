@@ -10,8 +10,8 @@
 <script src="modus.js"></script><link rel="stylesheet" href="basis.css"><script src="bewegung.js"></script>
 <style data-teil="menue-2"></style><script src="ueb-menue.js"></script>
 <style>
-  /* Seite „Einstellungen“ (UNICORN-433, UNICORN-520): nur, was für die ganze App oder dieses Gerät gilt. Aussehen, Mails, dieses Gerät.
-     Abenteuer (Ausdrucken, Links, Löschen) stehen unter „Meine Abenteuer“ (ueb-meine.js), das Konto im Fenster am Kreis oben rechts,
+  /* Seite „Einstellungen“ (UNICORN-433, UNICORN-520): nur, was für die ganze App oder dieses Gerät gilt. Aussehen, Mails, dieses Gerät, Konto löschen.
+     Abenteuer (Ausdrucken, Links, Löschen) stehen unter „Meine Abenteuer“ (ueb-meine.js), wer angemeldet ist und „Abmelden“ im Fenster am Kreis oben rechts,
      Feedback und Weitersagen im Menü (ueb-menue.js). Farben, Schrift, Knöpfe: basis.css */
   /* Menü und weiße Fläche wie auf der Übersicht (UNICORN-445), damit beim Wechsel nichts springt; am Handy das Menü als Leiste unten */
   main{background:var(--panel);border-radius:10px;padding:20px 24px 32px;box-sizing:border-box;min-width:0;margin:8px}
@@ -55,7 +55,9 @@
   .es-frage{box-sizing:border-box;width:min(27rem,calc(100vw - 32px));margin:auto;border:0;border-radius:20px;padding:22px 20px 20px;background:var(--karte);color:var(--text)}
   .es-frage::backdrop{background:var(--schleier,rgba(8,5,16,.66))}
   .es-frage h2{margin:0 0 10px;font-size:1.25rem;line-height:1.25}.es-frage p{margin:0 0 10px;line-height:1.45}.es-frage ul{margin:0 0 12px;padding-left:1.2em;line-height:1.5}
-  .es-frage .knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}.es-frage .knoepfe button{flex:1 1 9rem}
+  .es-frage .knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}.es-frage .knoepfe button{flex:1 1 9rem;padding-inline:14px;white-space:nowrap}
+  .es-haken{display:flex;gap:12px;align-items:center;min-height:44px;margin:4px 0 0;font-weight:700;cursor:pointer}.es-haken input{flex:0 0 auto;width:24px;height:24px;margin:0;accent-color:var(--akzent)}
+  .es-frage .fehler{color:var(--fehler);margin:10px 0 0}.es-frage .fehler:empty{display:none}.es-frage li{overflow-wrap:anywhere}
   .es-frage .es-rot{background:var(--fehler);color:var(--auf-fehler,#1a0808)}
   .es-fuss{text-align:center;margin:28px 0 0;font-size:.9rem}.es-fuss a{color:var(--leise);display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 </style>
@@ -87,6 +89,11 @@
     <h2 id="es-geraet-t">Dieses Gerät</h2>
     <button type="button" class="es-zeile" data-einwilligung hidden><span><b>Cookies</b><small id="es-cookies">Für die Statistik auf der Startseite. In der App gibt es keine.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
     <button type="button" class="es-zeile es-weg" id="es-alles-weg"><span><b>Alles von diesem Gerät löschen</b><small>Zum Beispiel, wenn das Tablet nur geliehen ist. Wir fragen vorher nach.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </section>
+  <!-- Konto löschen (UNICORN-539): nur angemeldet. Löscht die Function „konto“, Ablauf unten im letzten Skript -->
+  <section class="es-karte es-geraet" id="es-konto" aria-labelledby="es-konto-t" hidden>
+    <h2 id="es-konto-t">Konto</h2>
+    <button type="button" class="es-zeile es-weg" id="es-konto-weg"><span><b>Konto löschen</b><small>Mit eurer E-Mail-Adresse, allen Partys und Links. Wir fragen vorher nach.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
   </section>
   <p class="es-klein es-wo">Ausdrucken, Links teilen und einzelne Abenteuer löschen: unter <a href="./#/meine">Meine Abenteuer</a>.</p>
   </div>
@@ -171,7 +178,7 @@ var Hier=(function(){
   Hier.da.then(function(){ zeichnen(); if(location.hash==='#mails') box.scrollIntoView(); });
   if(window.Konto && Konto.nachholen) Konto.nachholen();   // zweites Gerät, dort schon angemeldet: Partys aus dem Konto holen (UNICORN-458)
 })();
-// ---------- Dieses Gerät: Cookies und „Alles löschen“ (UNICORN-520) ----------
+// ---------- Dieses Gerät: Cookies und „Alles löschen“ (UNICORN-520). Konto löschen (UNICORN-539) ----------
 (function(){
   'use strict';
   var dlg=null, laeuft=false, esc=Hier.esc;   // laeuft: es wird gesichert oder gelöscht, das Fenster bleibt offen
@@ -184,18 +191,20 @@ var Hier=(function(){
   // Was danach wirklich weg ist, weil es nur hier liegt: Party ohne Konto, Route ohne Party, Wichtel ohne Konto
   function nurHier(){
     var s=Hier.sitzung(), l=[], w=Hier.wichtel();
-    Hier.partys().forEach(function(p){ if(!p.fremd && !(s && p.server && p.server.id)) l.push(Konto.parteiName(p)); });
+    Hier.partys().concat(Hier.themen('eigen').map(function(th){ return (Hier.lies('sj.eigen.'+th)||{}).party; }))   // eigen: beiseitegelegt, solange eine fremde Party offen ist (PBIM-24)
+      .forEach(function(p){ if(p && !p.fremd && !(s && p.server && p.server.id)) l.push(Konto.parteiName(p)); });
     Hier.themen('plan').forEach(function(th){ var pl=Party.plan(th); if(!Party.lesen(th) && pl && (pl.stationen||[]).length>1) l.push((pl.weg==='schnell' ? 'Schnellstart: ' : 'Entwurf: ')+name(th)); });
     if(w && !s) l.push('Wichtel Bommi');
     return l;
   }
   function liste(l){ return '<ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
+  // ja: Wort auf dem roten Knopf. Ohne ja nur ein Knopf zum Schließen
   function zeigen(titel, text, ja){
     if(!dlg){ dlg=document.createElement('dialog'); dlg.className='es-frage'; dlg.setAttribute('aria-labelledby','es-frage-t'); document.body.appendChild(dlg);
       dlg.addEventListener('click', function(ev){ if(!laeuft && (ev.target===dlg || ev.target.closest('[data-es-behalten]'))) dlg.close(); });
       dlg.addEventListener('cancel', function(ev){ if(laeuft) ev.preventDefault(); }); }
     laeuft=false;
-    dlg.innerHTML='<h2 id="es-frage-t">'+titel+'</h2>'+text+'<div class="knoepfe"><button type="button" class="knopf leer" data-es-behalten>Behalten</button><button type="button" class="knopf es-rot" data-es-jetzt>'+ja+'</button></div>';
+    dlg.innerHTML='<h2 id="es-frage-t">'+titel+'</h2>'+text+'<div class="knoepfe"><button type="button" class="knopf leer" data-es-behalten>'+(ja ? 'Behalten' : 'Schließen')+'</button>'+(ja ? '<button type="button" class="knopf es-rot" data-es-jetzt>'+ja+'</button>' : '')+'</div>';
     if(!dlg.open) dlg.showModal(); dlg.querySelector('[data-es-behalten]').focus();
     return dlg.querySelector('[data-es-jetzt]');
   }
@@ -232,6 +241,32 @@ var Hier=(function(){
   }
   // Die Liste nennt die Abenteuer beim Namen: höchstens anderthalb Sekunden auf die Titel warten
   document.getElementById('es-alles-weg').addEventListener('click', function(){ Promise.race([Hier.da, new Promise(function(ok){ setTimeout(ok, 1500); })]).then(function(){ if(!dlg || !dlg.open) fragen(); }); });
+  // ---------- Konto löschen ----------
+  // Die Karte steht nur da, solange ihr angemeldet seid. Der rote Knopf geht erst mit dem Häkchen: Das hier lässt sich nicht zurückholen.
+  function kontoKarte(){ document.getElementById('es-konto').hidden=!Hier.sitzung(); }
+  window.addEventListener('konto', kontoKarte); window.addEventListener('pageshow', kontoKarte);
+  window.addEventListener('storage', function(ev){ if(!ev.key || ev.key==='sj.konto') kontoKarte(); }); kontoKarte();
+  function kontoFragen(){
+    var s=Hier.sitzung(); if(!s){ kontoKarte(); return; }
+    var da=Hier.partys().filter(function(p){ return !p.fremd && p.server && p.server.id; }).map(function(p){ return Konto.parteiName(p); }), hier=nurHier();
+    var b=zeigen('Konto löschen?', '<p>Das löschen wir sofort:</p><ul><li>eure E-Mail-Adresse '+esc(s.email||'')+'</li><li>alle eure Partys mit Route, Links und Antworten der Gäste'+(da.length ? ' ('+esc(da.join(', '))+')' : '')+'</li><li>euren Wichtel-Plan</li></ul>'+
+      '<p>Links, die ihr verschickt habt, gehen dann nicht mehr. Rückgängig machen geht nicht.</p><p id="es-gekauft" hidden><b>Was ihr gekauft habt, könnt ihr danach nicht mehr laden.</b></p>'+
+      (hier.length ? '<p>Auf diesem Gerät bleibt, was nie im Konto lag: '+esc(hier.join(', '))+'.</p>' : '')+
+      '<label class="es-haken"><input type="checkbox" id="es-konto-ja"><span>Ja, unser Konto soll weg.</span></label><p class="fehler" role="alert" id="es-konto-f"></p>', 'Konto löschen');
+    var ja=document.getElementById('es-konto-ja'), f=document.getElementById('es-konto-f'); b.disabled=true;
+    ja.onchange=function(){ b.disabled=!ja.checked; };
+    Konto.hatGekauft().then(function(g){ var p=document.getElementById('es-gekauft'); if(g===true && p) p.hidden=false; });
+    b.onclick=function(){
+      f.textContent=''; ja.disabled=true; sperren(b, 'Wird gelöscht …');
+      Konto.kontoLoeschen().then(function(){
+        zeigen('Euer Konto ist gelöscht', '<p>E-Mail-Adresse, Partys, Links und Wichtel-Plan sind bei uns weg.</p><p>Wart ihr noch auf einem anderen Gerät angemeldet, liegt dort eine Kopie. Die löscht ihr dort unter „Einstellungen“ mit „Alles von diesem Gerät löschen“.</p>');
+      }, function(){
+        if(!Hier.sitzung()){ zeigen('Ihr seid nicht mehr angemeldet', '<p>Habt ihr das Konto schon auf einem anderen Gerät gelöscht, ist alles erledigt. Sonst meldet euch noch einmal an und löscht es dann.</p>'); return; }
+        laeuft=false; [].forEach.call(dlg.querySelectorAll('button'), function(x){ x.disabled=false; }); ja.disabled=false; b.textContent='Konto löschen'; f.textContent='Hat gerade nicht geklappt. Bitte gleich noch einmal.';
+      });
+    };
+  }
+  document.getElementById('es-konto-weg').addEventListener('click', kontoFragen);
 })();
 </script>
 <script src="einwilligung.js" data-nur="einstellungen"></script>

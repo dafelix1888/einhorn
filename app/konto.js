@@ -207,6 +207,24 @@
     }));
     return Promise.all(jobs).then(function(){ abmelden(); return erg; }, function(){ abmelden(); return erg; });
   }
+  // ---------- Konto löschen (UNICORN-539) ----------
+  // Erst der Server, dann das Gerät: Klappt es dort nicht, bleibt alles stehen. Die Function „konto“ löscht nur das Konto dieser Anmeldung;
+  // Partys, Links, Antworten und Wichtel-Plan gehen dort mit. Auf dem Gerät verschwindet danach, was in diesem Konto lag. Was nie
+  // gesichert wurde (Entwürfe, Party ohne Konto) und die Party aus einem fremden Link bleiben.
+  function kontoLoeschen(){
+    var s=sitzung(); if(!s) return Promise.reject(new Error('nicht angemeldet'));
+    return token().then(function(t){ return anfrage('/functions/v1/konto', {method:'POST', token:t, body:{aktion:'loeschen', bestaetigt:true}}); }).then(function(r){
+      if(!r || r.ok!==true) throw new Error('nicht gelöscht');
+      partyThemen().filter(function(th){ return eigeneGesichert(th, s.id); }).forEach(function(th){
+        clearTimeout(uhr[th]); ['sj.party.','sj.plan.','sj.link.','sj.konto.stand.'].forEach(function(k){ schreib(k+th, null); }); });
+      try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i), e=/^sj\.eigen\./.test(k||'') ? lies(k) : null;   // eigene Party, beiseitegelegt für eine fremde (PBIM-24)
+        var v=e && e.party && e.party.server; if(v && v.id && (!v.owner || v.owner===s.id)) localStorage.removeItem(k); } }catch(x){}
+      ['sj.wichtel','sj.wichtel.gespielt','sj.wichtel.zeit','sj.wichtel.erinnern','sj.konto.email','sj.konto.signup',CODE_ZEIT,SITZUNG].forEach(function(k){ schreib(k, null); });
+      gaesteVergessen(); melden({art:'abgemeldet', geloescht:true}); return true;
+    })['catch'](function(e){ if(e && e.status===401 && sitzung()) schreib(SITZUNG, null); if(!sitzung()) melden({art:'abgemeldet'}); throw e; });   // Anmeldung gilt nicht mehr: hier auch abgemeldet, Partys bleiben liegen
+  }
+  // Bezahlte Käufe dieses Kontos? Nur für den Satz in der Rückfrage. Ohne Antwort: nein.
+  function hatGekauft(){ return hoechstens(token().then(function(t){ return anfrage('/rest/v1/kaeufe?select=id&status=eq.bezahlt&limit=1', {token:t}); }).then(function(l){ return !!(l && l.length); }), 2500); }
   // Abgemeldet und trotzdem etwas Eigenes auf dem Gerät? Dann zeigt die Übersicht „Nur auf diesem Gerät“.
   function nurHier(){
     if(!aktiv() || sitzung()) return false;
@@ -941,7 +959,7 @@
   }
 
   root.Konto={eigeneOeffnen:eigeneOeffnen, fremdHinweis:fremdHinweis, notweg:notweg, mkMelden:mkMelden, aktiv:aktiv, angemeldet:angemeldet, sitzung:sitzung, bereit:bereit, sync:sync, merken:merken, holen:holen, nachholen:nachholen, neuerLink:neuerLink,
-    serverLoeschen:serverLoeschen, partyLoeschen:partyLoeschen, loeschFrageHtml:loeschFrageHtml, loeschAusFrage:loeschAusFrage, parteiName:parteiName, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
+    serverLoeschen:serverLoeschen, partyLoeschen:partyLoeschen, loeschFrageHtml:loeschFrageHtml, loeschAusFrage:loeschAusFrage, parteiName:parteiName, linkLesen:linkLesen, einloesen:einloesen, karte:karte, fenster:fenster, abmelden:abmelden, abmeldenAufraeumen:abmeldenAufraeumen, kontoLoeschen:kontoLoeschen, hatGekauft:hatGekauft, nurHier:nurHier, wichtelZurueck:wichtelZurueck,
     feedbackGeben:feedbackGeben, feedbackLesen:feedbackLesen, bereich:bereich, anmelden:anmelden, meinung:meinung, wertGeben:wertGeben,
     antwortGeben:antwortGeben, einladungGesehen:einladungGesehen, gaeste:gaeste, gaesteGemerkt:gaesteGemerkt, gastEntfernen:gastEntfernen, gaesteKurz:gaesteKurz, gaesteZeile:gaesteZeile,
     namenStand:namenStand, namenErzeugen:namenErzeugen, namenHolen:namenHolen,
