@@ -276,7 +276,7 @@
 .ersatz-hinweis{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-bg,rgba(245,158,11,.12));font-size:.92rem}
 </style></head><body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
-<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./#/alle">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main class="seite" id="seite"><div class="zustand-laedt" role="status" aria-label="Lädt …"><i class="z-titel"></i><i class="z-zeile"></i><i class="z-karte"></i><i class="z-karte"></i><i class="z-karte"></i></div></main>
 <div class="toast" id="toast" hidden></div>
 <script src="planer-kern.js"></script>
@@ -804,7 +804,7 @@
     return '<nav class="leiste-oben" aria-label="So spielt ihr"><button type="button" class="textknopf" data-oeffne="" id="zum-ueberblick"><span aria-hidden="true">‹</span><span class="wort">Überblick</span></button></nav>'+
       '<section class="schritt-ansicht spiel-ansicht" id="so-spielt-ihr" style="--f:var(--akzent)">'+
       '<header class="schritt-kopf"><span class="kreis gross">'+symbol('start')+'</span><div><div class="marke">Eure Tour</div><h1 tabindex="-1">So spielt ihr</h1></div></header>'+
-      '<p class="wozu">Das Wichtige zur Tour an einer Stelle. Alles lässt sich bis zum Start ändern.'+(papier ? '' : ' Feinheiten wie einzelne Aufgaben, GPS-Abstand oder die Kamera stellt ihr im Spiel ein: oben rechts „Erwachsene“ → „Einrichten“.')+'</p>'+
+      '<p class="wozu">Das Wichtige zur Tour an einer Stelle. Alles lässt sich bis zum Start ändern.'+(papier ? '' : ' Feinheiten wie einzelne Aufgaben'+(draussen ? ', GPS-Abstand' : '')+' oder die Kamera stellt ihr im Spiel ein: oben rechts „Erwachsene“ → „Einrichten“.')+'</p>'+
       '<h2>Wo spielt ihr?</h2>'+Spielart.karten(tour, v, Party.material(p, tour))+
       (draussen && extraZeigen(p) ? '<div style="margin-top:10px">'+Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise')+'</div>' : '')+
       '<div id="spiel-wechsel">'+spielWechsel+'</div>'+
@@ -986,7 +986,7 @@
       // Generalprobe am Vortag nur noch drinnen (UNICORN-76); draußen ist sie Schritt „Generalprobe“
       var mitTablet=Party.material(p, tour)!=='papier';
       if(!draussen && mitTablet) h+=kachel({href:'spiel.html?thema='+thema+'&probe=1', haupt:!(p.erledigt||{}).generalprobe, symbol:'start', titel:'Generalprobe am Vortag', text:draussen?'Lauft die Tour einmal mit dem Tablet ab, genau wie am Partytag. Unterwegs zeigt '+esc(Party.geraet(tour, 'der'))+' den Abstand zur Station, und mit einem Tipp setzt ihr jeden Punkt dort, wo er hingehört. Am Ende seht ihr, wo es gut lief.':'Spielt die Tour einmal durch, Raum für Raum. Ihr seht, wie die Kinder geführt werden'+(Party.aufbau(p, tour).frei?'.':', und prüft, ob überall alles liegt.')});
-      if(!draussen && mitTablet) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“. Fein einstellen könnt ihr danach alles unter „Erwachsene“ → „Einrichten“: GPS-Abstand, Erzähler, Spielart.</p>';
+      if(!draussen && mitTablet) h+='<p class="leise klein probe-tablet">Am besten auf dem Tablet, mit dem ihr spielt: Öffnet dort euren Tablet-Link und tippt auf „Generalprobe starten“. Fein einstellen könnt ihr danach alles unter „Erwachsene“ → „Einrichten“: Erzähler, Spielart, Vorbereitung.</p>';
       var bau=Party.aufbau(p, tour);   // folgt dem Material-Weg (UNICORN-314)
       if(bau.selbst) h+=kachel({href:'vorausgeher.html?thema='+thema+'&modus=selbst', haupt:true, symbol:'liste', titel:'Aufbau-Liste öffnen', text:'Ohne Vorausgeher baut ihr selbst auf, ab '+Party.tourUhr(p,-75)+' Uhr. Die Liste zeigt Station für Station, was wo hinkommt.'});   // UNICORN-73
       if(bau.vorausgeher) h+=kachel({id:'vg-link', symbol:'teilen', titel:'Link für den Vorausgeher', text:'Für den Erwachsenen, der um '+Party.tourUhr(p,-20)+' Uhr vorgeht und '+(bau.teils?bau.text:'die Stationen')+' aufbaut. Vorher aufs Handy schicken: Der Link zeigt ihm Station für Station, wo was hinkommt.'+(live?' Das Tablet sieht seine Haken live.':'')})+'<p class="leise" id="vg-stand" role="status" hidden style="margin:6px 0 0;font-weight:700"></p>';
@@ -1412,7 +1412,7 @@
     if(window.Konto){ if(!Konto.nachMailLink(thema) && party && !party.fremd) Konto.merken(thema); }
     // Druckmappe (UNICORN-407) und Tour (UNICORN-436): fragt den Schalter; bei „aus“ bleibt alles wie bisher
     if(window.Kauf && party && !party.fremd) Kauf.start({thema:thema, party:function(){ return Party.lesen(thema); }, zeichnen:function(){ if(party && !party.fremd && !$('assistent')){ party=Party.lesen(thema)||party; uebersicht(); } }});   // neu lesen: kauf.js merkt „tourFrei“ in der Party
-  })['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Party lässt sich gerade nicht öffnen.', roh:e, wo:'party.html', weiter:{text:'Alle Abenteuer', href:'./'}}); });
+  })['catch'](function(e){ Zustand.fehler($('seite'), {satz:'Die Party lässt sich gerade nicht öffnen.', roh:e, wo:'party.html', weiter:{text:'Alle Abenteuer', href:'./#/alle'}}); });
 })();
 </script>
 <script src="recht.js"></script>

@@ -869,7 +869,7 @@ body.m-start .funkel3d{transform:translate(4%,6%) scale(1.02)}
         </button>
         <button type="button" id="tab-setup" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          <span><b>Einrichten</b><small>Spielart, Erzähler, GPS, Vorbereitung</small></span>
+          <span><b>Einrichten</b><small>Spielart, Erzähler, <span id="erw-gps">GPS, </span>Vorbereitung</small></span>
         </button>
         <button type="button" id="btn-hilfe">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2"/><path d="M12 17v.2"/></svg>
@@ -3449,6 +3449,7 @@ function renderSetup(){
   $('sum-variante').textContent=VARIANTEN[state.variante].name+': '+VARIANTEN[state.variante].kurz;
   $('sum-tour').textContent=FIG+(state.autoSag?' spricht von selbst':' spricht auf Tipp')+', Tipps '+(!window.Einfuehrung || Einfuehrung.tippsAn()?'an':'aus');
   $('sum-kamera').textContent = state.kamera ? 'An: Kamerabild und Zauberlinse' : 'Aus';
+  $('erw-gps').hidden=indoor(); $('k-punkte').hidden=indoor();   // drinnen gibt es kein GPS (UNICORN-546)
   $('sum-punkte').textContent = gesetzt()+' von '+(N-1)+' Punkten gesetzt, öffnet bei '+state.radius+' m';
   seg('rec-rate', state.recRate); seg('pitch', state.pitch);
   $('voice').value=state.voice||''; if($('voice').value!==(state.voice||'')) $('voice').value='';

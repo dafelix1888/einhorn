@@ -114,7 +114,7 @@ let f=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) f++; };
   await p.goto(B+'spiel.html?thema=einhorn'); await p.waitForSelector('#einf-angebot');
   ok(/drinnen die Stationen öffnet/.test(await p.textContent('#einf-angebot')), 'Drinnen: Angebot spricht vom Öffnen der Stationen');
   await p.click('#einf-ja'); await p.waitForSelector('.einf-blatt');
-  ok(/1 von 4/.test(await p.textContent('#einf-zaehler')), 'Drinnen: 4 Karten');
+  ok(/1 von 4/.test(await p.textContent('#einf-zaehler')), 'Drinnen: 4 Karten'); ok(!/GPS/.test(await p.textContent('#einf-text')), 'Drinnen: Karte zum Menü ohne GPS');
   await p.click('#einf-weiter'); await p.click('#einf-weiter');
   ok(/Station öffnen/.test(await p.textContent('#einf-text')) && !/GPS/.test(await p.textContent('#einf-text')), 'Drinnen: Karte „Station öffnen“ statt GPS');
   await p.keyboard.press('Escape');

@@ -58,7 +58,7 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
       const k=document.querySelectorAll('.kopfzeile'), z=k[0]; if(!z) return {anzahl:0};
       const m=z.querySelector('.kopf-marke'), l=z.querySelector('.kopf-link'), b=z.querySelector('.kopf-konto');
       const g=e=>{ const r=e.getBoundingClientRect(); return {w:r.width, h:r.height}; };
-      const ziel=a=>a ? new URL(a.href).pathname.replace(/index\.html$/,'') : '';
+      const ziel=a=>{ if(!a) return ''; const u=new URL(a.href); return u.pathname.replace(/index\.html$/,'')+u.hash; };
       return { anzahl:k.length, hoehe:z.getBoundingClientRect().height, oben:z.getBoundingClientRect().top,
         marke:m && m.textContent.trim(), markeZiel:ziel(m), link:l && l.textContent.trim(), linkZiel:ziel(l),
         konto:b && b.tagName, kontoText:b && b.textContent.trim(), kontoSichtbar:!!b && !b.hidden && b.getBoundingClientRect().width>0,
@@ -71,7 +71,7 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
     hoehen[s]=r.hoehe;
     ok(r.oben===0 && r.erste, s+': Kopfzeile ganz oben');
     ok(r.marke==='Schatzweg' && r.markeZiel==='/', s+': „Schatzweg“ führt zur Startseite ('+r.markeZiel+')');
-    ok(r.link==='Alle Abenteuer' && r.linkZiel==='/app/', s+': „Alle Abenteuer“ führt zur Übersicht ('+r.linkZiel+')');
+    ok(r.link==='Alle Abenteuer' && r.linkZiel==='/app/#/alle', s+': „Alle Abenteuer“ führt zur Liste aller Abenteuer ('+r.linkZiel+')');
     ok(r.konto==='BUTTON' && r.kontoSichtbar && r.kontoText==='Anmelden', s+': Konto-Knopf „Anmelden“ ('+r.kontoText+')');
     ok(r.flaechen.length===3 && r.flaechen.every(x=>x.h>=44 && x.w>=44), s+': Tippflächen ≥ 44 px ('+r.flaechen.map(x=>Math.round(x.w)+'×'+Math.round(x.h)).join(', ')+')');
     ok(r.seitwaerts<=0, s+': kein Seitwärts-Scrollen bei 390 px ('+r.seitwaerts+')');
@@ -99,9 +99,9 @@ ok(lies('sw.js').includes("'./kopf.js'"), 'Service Worker: kopf.js im Vorrat');
   }
   await p.evaluate(()=>localStorage.removeItem('sj.konto'));
   await p.goto(B+'/app/wichtel.html'); await p.waitForSelector('#los');
-  // War die Übersicht vorher offen, springt „Alle Abenteuer“ dorthin zurück (UNICORN-187), sonst öffnet es ./
-  await Promise.all([p.waitForURL(u=>/^\/app\/(index\.html)?$/.test(new URL(u).pathname)), p.click('.kopfzeile .kopf-link')]);
-  ok(true, 'Bommi: „Alle Abenteuer“ führt zur Übersicht');
+  // War die Übersicht vorher offen, springt „Alle Abenteuer“ dorthin zurück (UNICORN-187), sonst öffnet es ./#/alle (UNICORN-546)
+  await Promise.all([p.waitForURL(u=>/^\/app\/(index\.html)?$/.test(new URL(u).pathname) && new URL(u).hash==='#/alle'), p.click('.kopfzeile .kopf-link')]);
+  ok(true, 'Bommi: „Alle Abenteuer“ führt zur Liste');
 
   // Nicht angemeldet: „Anmelden“ öffnet gleich das Anmelde-Fenster (UNICORN-433); auf Bommis Seite Bommis Anmelde-Fenster
   await p.goto(B+'/app/party.html?thema=einhorn'); await p.waitForSelector('.held');
