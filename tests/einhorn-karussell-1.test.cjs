@@ -24,6 +24,10 @@ for(let n=1;n<=8;n++){
 ok(fs.readdirSync(ORDNER).length===8, 'nur die 8 Bilder im Ordner');
 const html=fs.readFileSync(path.join(__dirname,'..','docs','posts','karussell-1','karussell.html'),'utf8');
 ok(!/iPad|Schnitzeljagd|Gratis/.test(html), 'Bildtexte halten die Wortliste ein');
+// UNICORN-481: nur gemalte Figuren (webp), keine alte Funkel als SVG, kein Fridolin
+ok(!/figuren\/[a-z-]+\.svg/.test(html) && !/fridolin/i.test(html), 'Figuren nur gemalt (webp), kein Fridolin');
+const nimm=fs.readFileSync(path.join(__dirname,'..','docs','posts','karussell-1','nimm.cjs'),'utf8');
+ok(/#mirror-pic\{visibility:hidden/.test(nimm), 'Bild 6 ohne blasses Stationsbild hinter Funkel');
 ok(/@schatzweg/.test(html) && /'\/8'/.test(html), 'jedes Bild trägt @schatzweg und die Zählung');
 const sw=fs.readFileSync(path.join(__dirname,'..','app','sw.js'),'utf8');
 ok(!/einhorn\/posts/.test(sw), 'Post-Bilder werden nicht im Service Worker vorgeladen');
