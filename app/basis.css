@@ -165,6 +165,7 @@
   --weg:#B07F2C;                                                                    /* gestrichelter Weg */
   --kino:#0C0C0E; --kino-knopf:#141416; --auf-kino:#FFFFFF;                         /* Trailer */
   --fuss:#1B4A31; --auf-fuss:#FFFFFF; --fuss-leise:#DCEFD9;                         /* Fußzeile */
+  --schatten:rgba(0,0,0,.18);                                                       /* Konto-Menü (UNICORN-537) */
 }
 /* Die großen Szenen (UNICORN-540): je Geschichte drei Töne, --grund-1 hell (Karten, Liste), --grund-2 Himmel der Szene, --grund-3 tief (oben und unten) */
 [data-seite="start"] [data-welt="einhorn"]{ --grund-1:#4A3F86; --grund-2:#2B2659; --grund-3:#1A1640; }
@@ -178,7 +179,12 @@
   --zutat-gelb:#FFC93C; --zutat-blau:#3FA0F0; --zutat-lila:#A566E0; --zutat-rot:#F0443A; --zutat-gruen:#55BF5A; --zutat-orange:#FF8A2B;
   --papier-flaeche:#F6E3BC; --tablet-flaeche:#4B3A93; --geraet-rand:#10131C; --schalter:#E4EEF4;
   --punkt-1:#E4572E; --punkt-2:#F0A92B; --punkt-3:#4FAE5B; --punkt-4:#6B4FC9;       /* Zeitplan */
+  --maske:#000; --licht-1:#FFFFFF; --licht-2:#FFF6D8; --licht-3:#FFF0B8;           /* Ausblenden der Ränder, Lichtschein am Regenbogen (UNICORN-537) */
+  --weich:color-mix(in srgb,var(--text) 55%,transparent); --glas-hell:color-mix(in srgb,var(--auf-szene) 34%,transparent);
+  --glut-2-weich:color-mix(in srgb,var(--glut-2) 78%,transparent); --glut-3-weich:color-mix(in srgb,var(--glut-3) 34%,transparent);
 }
+/* Tropfen im Kessel: Ton aus der eigenen Farbe --f, darum am Tropfen selbst (UNICORN-537) */
+[data-seite="start"] .tropfen i{ --f-tief:color-mix(in srgb,var(--f) 70%,var(--grund-3)); --f-schein:color-mix(in srgb,var(--f) 75%,transparent); }
 [data-thema="plattform"] [data-welt="einhorn"]{ --akzent:#A78BFA; --akzent-tief:#7C5BD6; --auf-akzent:#160C2B; }
 [data-thema="plattform"] [data-welt="wichtel"]{ --akzent:#f2c66d; --akzent-tief:#d9a441; --auf-akzent:#2a1c05; }
 [data-thema="plattform"] [data-welt="piraten"]{ --akzent:#5CCFDD; --akzent-tief:#0E7490; --auf-akzent:#04222A; }

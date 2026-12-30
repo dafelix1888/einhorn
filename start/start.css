@@ -1,7 +1,7 @@
 /* Startseite schatzweg.de (UNICORN-540, Entwurf von Felix angenommen am 30.12.2026): oben vier Geschichten, dann je eine Szene über den ganzen
    Bildschirm, danach hell und ruhig. Farbwerte nur aus /app/basis.css (HPM-2 C1), die Seite baut tools/startseite.cjs, bewegt wird in start.js.
    Maße in den Szenen: --ch und --cw sind 1 % der Bühne (hoch, breit), in alten Browsern des Fensters. */
-:root{--voll:100vh;--auf:cubic-bezier(.16,1,.3,1);--ch:1vh;--cw:1vw;--weich:color-mix(in srgb,var(--text) 55%,transparent)}
+:root{--voll:100vh;--auf:cubic-bezier(.16,1,.3,1);--ch:1vh;--cw:1vw}
 @supports(height:100lvh){:root{--voll:100lvh}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .himmel .kopf-konto:not(.an){border-color:var(--text)}
 .kopf-konto.da{position:relative}.kopf-konto .zeichen{display:none;width:22px;height:22px}
 .kopf-konto[aria-expanded=true]:not(.an){background:var(--bg)}
-.konto-menue{position:absolute;right:48px;top:68px;z-index:20;width:min(360px,calc(100vw - 24px));padding:8px;border-radius:18px;background:var(--bg);box-shadow:0 14px 34px color-mix(in srgb,var(--text) 18%,transparent)}
+.konto-menue{position:absolute;right:48px;top:68px;z-index:20;width:min(360px,calc(100vw - 24px));padding:8px;border-radius:18px;background:var(--bg);box-shadow:0 14px 34px var(--schatten)}
 .konto-menue a{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 12px;border-radius:12px;font-weight:700;text-decoration:none}
 .konto-menue a:hover{background:var(--himmel-hell)}.konto-menue [data-weiter] a{padding:8px}
 .konto-menue [data-weiter]+li:not([data-weiter]){margin-top:8px;padding-top:8px;border-top:1px solid var(--linie)}
@@ -62,7 +62,7 @@ h1{font-size:clamp(40px,4.6vw,60px);font-weight:900}
 .buehne{position:sticky;top:0;height:calc(var(--voll) + 1px);overflow:hidden;color:var(--auf-szene);background:var(--grund-2);transform-origin:50% 0}
 @supports(height:1cqh){.buehne{container-type:size}.buehne>*{--ch:1cqh;--cw:1cqw}}
 .grund{position:absolute;inset:0;background:linear-gradient(180deg,var(--grund-3),var(--grund-2) 46%)}
-.land{position:absolute;bottom:0;left:0;height:calc(var(--ch)*66);width:auto;max-width:none;min-width:calc(var(--cw)*100);object-fit:cover;-webkit-mask-image:linear-gradient(180deg,transparent,#000 34%);mask-image:linear-gradient(180deg,transparent,#000 34%);will-change:transform}
+.land{position:absolute;bottom:0;left:0;height:calc(var(--ch)*66);width:auto;max-width:none;min-width:calc(var(--cw)*100);object-fit:cover;-webkit-mask-image:linear-gradient(180deg,transparent,var(--maske) 34%);mask-image:linear-gradient(180deg,transparent,var(--maske) 34%);will-change:transform}
 .buehne::after{content:"";position:absolute;inset:auto 0 0;height:24%;background:linear-gradient(180deg,transparent,var(--grund-3) 88%);pointer-events:none}
 .worte{position:absolute;z-index:5;left:24px;right:24px;top:max(26px,calc(var(--ch)*5.6))}
 .worte>*{position:absolute;inset:0 0 auto;will-change:transform,opacity}
@@ -76,7 +76,7 @@ h1{font-size:clamp(40px,4.6vw,60px);font-weight:900}
 @keyframes lid{0%,93%{opacity:0}94%{opacity:1;background-position:0 0}95.2%{opacity:1;background-position:0 100%}97.4%{opacity:1;background-position:0 0}98.4%,100%{opacity:0}}
 
 .grauschleier{position:absolute;inset:0;background:linear-gradient(180deg,var(--nebel-1),var(--nebel-2) 46%,transparent 70%)}
-.bogen{position:absolute;left:50%;bottom:calc(var(--ch)*31);-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent 96%);mask-image:linear-gradient(180deg,#000 66%,transparent 96%);width:min(calc(var(--cw)*116),calc(var(--ch)*72));margin-left:calc(min(calc(var(--cw)*116),calc(var(--ch)*72))/-2);overflow:visible}
+.bogen{position:absolute;left:50%;bottom:calc(var(--ch)*31);-webkit-mask-image:linear-gradient(180deg,var(--maske) 66%,transparent 96%);mask-image:linear-gradient(180deg,var(--maske) 66%,transparent 96%);width:min(calc(var(--cw)*116),calc(var(--ch)*72));margin-left:calc(min(calc(var(--cw)*116),calc(var(--ch)*72))/-2);overflow:visible}
 .bogen path{fill:none;stroke-width:14.5}.bogen .blass{stroke:var(--blass);opacity:.28}.bogen .farbe{stroke:url(#aquarell)}
 .funkel{width:min(calc(var(--cw)*82),calc(var(--ch)*50));aspect-ratio:1;left:50%;bottom:calc(var(--ch)*-1);margin-left:calc(min(calc(var(--cw)*82),calc(var(--ch)*50))*-.49)}
 
@@ -90,18 +90,18 @@ h1{font-size:clamp(40px,4.6vw,60px);font-weight:900}
 .linse,.glasrand{--d:min(calc(var(--cw)*56),calc(var(--ch)*34));position:absolute;left:0;top:0;width:var(--d);height:var(--d);border-radius:50%;will-change:transform}
 .linse{overflow:hidden}
 .innen{position:absolute;left:0;top:0;width:calc(var(--cw)*100);height:calc(var(--ch)*100);background:linear-gradient(180deg,var(--lupe-1),var(--lupe-2) 50%);will-change:transform}
-.glasrand{border:max(8px,calc(var(--ch)*1.2)) solid var(--messing);box-shadow:inset 0 0 0 2px var(--messing-tief),0 0 0 2px var(--messing-tief),0 14px 30px var(--weich);background:linear-gradient(135deg,color-mix(in srgb,var(--auf-szene) 34%,transparent),transparent 36%)}
+.glasrand{border:max(8px,calc(var(--ch)*1.2)) solid var(--messing);box-shadow:inset 0 0 0 2px var(--messing-tief),0 0 0 2px var(--messing-tief),0 14px 30px var(--weich);background:linear-gradient(135deg,var(--glas-hell),transparent 36%)}
 .prof{height:min(calc(var(--ch)*46),calc(var(--cw)*92));aspect-ratio:1;left:50%;bottom:calc(var(--ch)*11);margin-left:calc(min(calc(var(--ch)*46),calc(var(--cw)*92))/-2);transform-origin:100% 100%}
 .ei{position:absolute;z-index:2;height:min(calc(var(--ch)*27),calc(var(--cw)*54));width:auto;left:50%;bottom:calc(var(--ch)*16);margin-left:calc(min(calc(var(--ch)*27),calc(var(--cw)*54))/-2);transform-origin:50% 92%;will-change:transform}
 .rumms{position:absolute;height:min(calc(var(--ch)*25),calc(var(--cw)*48));width:auto;left:max(calc(var(--cw)*-5),calc(calc(var(--cw)*50) - calc(var(--ch)*58)));bottom:calc(var(--ch)*14);will-change:transform}
 .flatter{position:absolute;height:min(calc(var(--ch)*19),calc(var(--cw)*38));width:auto;right:max(calc(var(--cw)*2),calc(calc(var(--cw)*50) - calc(var(--ch)*52)));top:calc(var(--ch)*33);will-change:transform}
 
-.glut{position:absolute;inset:0;background:radial-gradient(calc(var(--ch)*62) calc(var(--ch)*52) at 58% 78%,var(--glut-1),color-mix(in srgb,var(--glut-2) 78%,transparent) 34%,color-mix(in srgb,var(--glut-3) 34%,transparent) 58%,transparent 80%)}
+.glut{position:absolute;inset:0;background:radial-gradient(calc(var(--ch)*62) calc(var(--ch)*52) at 58% 78%,var(--glut-1),var(--glut-2-weich) 34%,var(--glut-3-weich) 58%,transparent 80%)}
 .dodo{height:min(calc(var(--ch)*48),calc(var(--cw)*96));aspect-ratio:1;left:50%;bottom:calc(var(--ch)*19);margin-left:calc(min(calc(var(--ch)*48),calc(var(--cw)*96))*-.72)}
 .helm{position:absolute;height:min(calc(var(--ch)*15),calc(var(--cw)*30));width:auto;left:max(calc(var(--cw)*3),calc(calc(var(--cw)*50) - calc(var(--ch)*38)));bottom:calc(var(--ch)*13.5);transform:rotate(-9deg)}
 .kessel{position:absolute;width:min(calc(var(--cw)*56),calc(var(--ch)*36));aspect-ratio:696/624;left:50%;bottom:calc(var(--ch)*12.5);margin-left:calc(min(calc(var(--cw)*56),calc(var(--ch)*36))*-.24);will-change:transform}.kessel>img{width:100%;height:100%}
 .trank{position:absolute;left:18.5%;top:11.5%;width:63%;height:43%;border-radius:50%;background:var(--trank);mix-blend-mode:multiply}
-.tropfen i{position:absolute;left:0;top:0;width:min(calc(var(--cw)*13),calc(var(--ch)*8));height:min(calc(var(--cw)*13),calc(var(--ch)*8));border-radius:50% 50% 50% 50%/58% 58% 44% 44%;background:radial-gradient(circle at 34% 28%,var(--auf-szene) 0 9%,transparent 22%),radial-gradient(circle at 50% 60%,var(--f),color-mix(in srgb,var(--f) 70%,var(--grund-3)));box-shadow:0 0 26px color-mix(in srgb,var(--f) 75%,transparent);will-change:transform}
+.tropfen i{position:absolute;left:0;top:0;width:min(calc(var(--cw)*13),calc(var(--ch)*8));height:min(calc(var(--cw)*13),calc(var(--ch)*8));border-radius:50% 50% 50% 50%/58% 58% 44% 44%;background:radial-gradient(circle at 34% 28%,var(--auf-szene) 0 9%,transparent 22%),radial-gradient(circle at 50% 60%,var(--f),var(--f-tief));box-shadow:0 0 26px var(--f-schein);will-change:transform}
 .z-gelb{--f:var(--zutat-gelb)}.z-blau{--f:var(--zutat-blau)}.z-lila{--f:var(--zutat-lila)}.z-rot{--f:var(--zutat-rot)}.z-gruen{--f:var(--zutat-gruen)}.z-orange{--f:var(--zutat-orange)}
 .funken i{position:absolute;left:var(--x);top:30%;width:7px;height:7px;border-radius:50%;background:var(--funke);animation:steigt var(--z) var(--w) infinite ease-out}
 @keyframes steigt{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--s),-160px) scale(.2);opacity:0}}

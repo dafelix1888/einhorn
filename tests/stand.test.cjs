@@ -58,7 +58,8 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   // Rechts steht seit UNICORN-431 der Steckbrief; „Eure nächste Party“ steht nur noch unter der Mitte (.mobil-jetzt, bis 1180 px sichtbar)
   const unten=pp=>pp.evaluate(()=>[...document.querySelectorAll('.mobil-jetzt')].map(x=>x.textContent).join(' '));
   ok(/Schritt 1 von 10 · als Nächstes: Route planen/.test(await text(p)) && await p.locator('.desk .sn-held[data-welt="einhorn"]').count()===1 && !/Eure nächste Party/.test(await p.evaluate(()=>document.querySelector('#jetzt').textContent)), 'In 10 Tagen: Rechner mit derselben Stand-Zeile, große Karte der nächsten Party in der Mitte (UNICORN-430), rechts nicht (UNICORN-431)');
-  ok((await liste(p))[0].text==='Party geplant', 'In 10 Tagen: Weitermachen „Party geplant“');
+  // Seit UNICORN-551 merkt sich die Übersicht den Stand beim Zeichnen, Weitermachen (Menü der Startseite) nennt denselben
+  { const w=(await liste(p))[0]; ok(w.text==='Schritt 1 von 10 · als Nächstes: Route planen' && w.adresse==='planer.html?thema=einhorn', 'In 10 Tagen: Weitermachen mit derselben Stand-Zeile und demselben Ziel ('+w.text+')'); }
   await p.close();
 
   // 2. Party heute, Beginn vor 3 Stunden: Übersicht und Party-Seite sagen beide „Gefeiert“

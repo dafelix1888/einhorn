@@ -178,7 +178,30 @@
     if(routeFehlt) return { routeFehlt:true, papier:!!papier, text:'Weiter: Route planen, dann Tour starten', ziel:'planer.html?thema='+t };
     return { routeFehlt:false, papier:!!papier, text:'Tour starten', ziel:(papier ? 'vorlesen.html' : 'spiel.html')+'?thema='+t };
   }
-  var S={ party:party, schnell:schnell, route:route, wichtel:wichtel, wichtelBegonnen:wichtelBegonnen, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
+  // Gemerkter Party-Stand (UNICORN-551, HPM-2 G1): Party.stand legt Zeile und Ziel beim Zeichnen in sj.stand.<thema> ab, mit einem
+  // Fingerabdruck aller sj.*-Daten dieser Party. Die Startseite lädt weder party.js noch tour.json und liest nur ihn. Hat sich seitdem
+  // etwas geändert (Plan, Haken, Gäste, Probe), passt der Abdruck nicht mehr und das Menü bleibt bei „Party geplant“.
+  var GEMERKT='sj.stand.';
+  function abdruck(thema){
+    var s; try{ s=wurzel.localStorage; }catch(e){ s=null; } if(!s || typeof thema!=='string' || !thema) return null;
+    var teile=[], h=5381, i, k, z;
+    try{
+      for(i=0;i<s.length;i++){ k=s.key(i)||''; if(k.indexOf('sj.')===0 && k.indexOf(GEMERKT)!==0 && k.split('.').indexOf(thema)>0) teile.push(k+'='+s.getItem(k)); }
+    }catch(e){ return null; }
+    z=teile.sort().join('\n'); for(i=0;i<z.length;i++) h=((h<<5)+h+z.charCodeAt(i))|0;
+    return z.length+':'+(h>>>0).toString(36);
+  }
+  function standMerken(thema, st){
+    if(!st || typeof st.text!=='string' || !st.weiter || typeof st.weiter.ziel!=='string') return;
+    var a=abdruck(thema); if(!a) return;
+    try{ wurzel.localStorage.setItem(GEMERKT+thema, JSON.stringify({ text:st.text, ziel:st.weiter.ziel, abdruck:a })); }catch(e){}
+  }
+  function standGemerkt(thema){
+    var m=null; try{ m=JSON.parse(wurzel.localStorage.getItem(GEMERKT+thema)||'null'); }catch(e){ return null; }
+    if(!m || typeof m.text!=='string' || !m.text || typeof m.ziel!=='string' || !/^[a-z-]+\.html(\?|#|$)/.test(m.ziel)) return null;
+    return m.abdruck && m.abdruck===abdruck(thema) ? { text:m.text, ziel:m.ziel } : null;
+  }
+  var S={ standMerken:standMerken, standGemerkt:standGemerkt, abdruck:abdruck, party:party, schnell:schnell, route:route, wichtel:wichtel, wichtelBegonnen:wichtelBegonnen, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
   if(typeof module!=='undefined' && module.exports) module.exports.Stand=S; else wurzel.Stand=S;
 })(this);
 
@@ -226,7 +249,11 @@
         var st=S() ? S().party(pa) : {stufe:'laeuft'};
         if(st.stufe==='abschluss') mitParty.push({ id:id, text:'Party gefeiert · als Nächstes: Danke an die Gäste', adresse:'party.html?thema='+id+'#nach-der-party' });
         else if(st.stufe!=='geschafft' && pa.datum===heute() && S()) mitParty.push({ id:id, text:'Heute ist Partytag', adresse:S().partytag(pa, pl).ziel });   // wie Party.stand (UNICORN-454)
-        else if(st.stufe!=='geschafft') mitParty.push({ id:id, text:'Party geplant', adresse:'party.html?thema='+id });
+        else if(st.stufe!=='geschafft'){
+          // Derselbe Stand wie auf den Karten (UNICORN-551), wenn er seit dem letzten Zeichnen noch gilt; sonst ohne Zahl
+          var g=S() && S().standGemerkt ? S().standGemerkt(id) : null;
+          mitParty.push(g ? { id:id, text:g.text, adresse:g.ziel } : { id:id, text:'Party geplant', adresse:'party.html?thema='+id });
+        }
       }
       // Drinnen hat keine Stationen auf der Karte und ist trotzdem begonnen (UNICORN-530): vorher fehlte der Entwurf im Menü und unter „Weitermachen“
       else if(pl && ((pl.stationen && pl.stationen.length>1) || pl.variante==='c')){
