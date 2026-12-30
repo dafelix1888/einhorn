@@ -49,7 +49,7 @@
       kosten:{app:eintrag.preis||'', material:wege, spanne:[matVon, matBis], grob:grob([matVon, matBis]), kinder:kinder}};
     s.zeilen={
       fuer:(alter ? alter[0]+' bis '+alter[1]+' Jahre' : eintrag.alter)+', '+k.min+' bis '+k.max+' Kinder',
-      dauer:'etwa '+minuten+' Minuten, '+stationen+' Stationen',
+      dauer:minuten+' Min. plus Heimweg, '+stationen+' Stationen',
       // Zwei Zeiten nebeneinander (Felix 28.12., UNICORN-491): am Tisch vorbereiten, einmal ablaufen und verstecken. Genannt wird der farbige Druck,
       // Schwarz-Weiß mit Anmalen und die übrigen Wege stehen an den Karten der Wege (F6).
       aufwand:'etwa '+planen+' Min. planen, '+(papier ? papier.vorbereiten[0]+' Min.' : spanne(vVon, vBis, ' Min.'))+' vorbereiten, '+ablaufen+' Min. ablaufen und verstecken'+

@@ -35,6 +35,16 @@ if(process.argv.includes('--zahlen')){
   process.exit(0);
 }
 
+// 0. Landingpages halten, was die Wege halten (UNICORN-549): Die Dauer nennt den Heimweg, eine Kiste gibt es nur mit gekauftem Material,
+//    niemand verrät, wer es war (HPM-2 A12), „Alle Abenteuer“ öffnet die Liste, „Alles kaufen“ ist eine Obergrenze.
+const klar=h=>h.replace(/<(script|style)[\s\S]*?<\/\1>/g,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
+for(const id of ['einhorn','piraten','dino','ritter']){ const h=R(LANDING[id]), t=klar(h), dauer=(h.match(/data-zeile="dauer">.*?<\/div>/)||[''])[0], frage=(t.match(/Wie lange dauert.{0,260}/)||[''])[0], kiste=(t.match(/[^.!?]*(Kiste|kiste)[^.!?]*/g)||[]);
+  ok(/Heimweg/.test(dauer) && /Heimweg/.test(frage), id+': Steckbrief und Fragen nennen den Heimweg');
+  ok(kiste.every(x=>/gekauft|Alles bestellt|Alles kaufen|Kopft|Haarreifen|Box/.test(x)), id+': „Schatzkiste“ steht nur bei gekauftem Material'+(kiste.length?' ('+kiste.length+' Stellen)':''));
+  ok(!/zerschnippelt, weil|Hat die Schatzkarte zerschnippelt|Hat das Ei geholt|weil es im Museum/.test(h) && !/alt="[^"]*(Kniffel|Fridolin|Langhals)[^"]*Fetzen/.test(h), id+': verrät nicht, wer es war');
+  ok(/class="kopf-link" href="\/app\/#\/alle"[^>]*>Alle Abenteuer/.test(h) && !/href="\/app\/"[^>]*>Alle Abenteuer/.test(h), id+': „Alle Abenteuer“ öffnet die Liste');
+  ok(/bis rund \d+/.test(t) && !/kaufen[^.]{0,40}\bab [1-9]\d* €/.test(t), id+': „Alles kaufen“ ist eine Obergrenze'); }
+
 // 1. Daten
 ok(themen.length>=5 && ['einhorn','piraten','dino','ritter','wichtel'].every(id=>brief[id]), 'Steckbrief für alle spielbaren Abenteuer: '+Object.keys(brief).join(', '));
 for(const t of themen){
