@@ -58,6 +58,30 @@ for(const s of [...SEITEN,'dunkel.css','stil.css']){
   ok(!alt.length, s+': nutzt nur die neuen Farb-Namen'+(alt.length?' ('+alt.join(', ')+')':''));
 }
 
+// ---------- Startseite und vier Landingpages ohne eigene Farbwerte (HPM-2 C1, UNICORN-537, aus MAR-198) ----------
+// Weder im Stil der Seite noch in start/start.css, in style-Angaben oder in stop-color der Zeichnungen. Dieselbe Prüfung macht Marketer an seinen Kopien.
+{ const R=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const FARBE_S=/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|color-mix\(/ig;
+const funde=t=>(t.match(FARBE_S)||[]);
+for(const s of ['einhorn/index.html','piraten/index.html','dino/index.html','ritter/index.html','start/index.html','index.html']){
+  const h=R(s);
+  const stil=[...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+  const attr=[...h.matchAll(/\sstyle="([^"]*)"/g)].map(m=>m[1]).join(' ');
+  const svg=[...h.matchAll(/\s(?:stop-color|fill|stroke)="(#[^"]*)"/g)].map(m=>m[1]);
+  const a=funde(stil), b=funde(attr);
+  ok(!a.length, s+': keine Farbwerte im Stil der Seite'+(a.length?' ('+a.slice(0,3).join(', ')+')':''));
+  ok(!b.length && !svg.length, s+': keine Farbwerte in style-Angaben und Zeichnungen'+(b.length||svg.length?' ('+[...b,...svg].slice(0,3).join(', ')+')':''));
+}
+const c=funde(R('start/start.css'));
+ok(!c.length, 'start/start.css: keine Farbwerte'+(c.length?' ('+c.slice(0,3).join(', ')+')':''));
+// Was bleiben muss: die Werte stehen jetzt in basis.css, die Seite nutzt sie
+const basis=R('app/basis.css'), css=R('start/start.css');
+for(const v of ['--schatten','--maske','--weich','--glas-hell','--glut-2-weich','--glut-3-weich','--f-tief','--f-schein'])
+  ok(new RegExp(v+'\\s*:').test(basis) && css.includes('var('+v+')'), v+': in basis.css gesetzt, in start.css benutzt');
+ok(/--licht-1\s*:/.test(basis) && R('start/index.html').includes('stop-color:var(--licht-1)'), 'Lichtschein am Regenbogen: Farben aus basis.css');
+ok(['einhorn','piraten','dino','ritter'].every(x=>R(x+'/index.html').includes('border-top:1px solid var(--rand)')), 'Leiste .bleib: Rand aus basis.css (--rand)');
+}
+
 // ---------- Je Thema ein Wert ----------
 const basis=lies('basis.css');
 const block=sel=>{ const i=basis.indexOf(sel+'{'); return i<0 ? '' : basis.slice(i+sel.length+1, basis.indexOf('}', i)); };
