@@ -132,8 +132,8 @@
   function saisonHtml(){
     var x=U.SAISON; if(!x) return '';
     var tw=x.welt && thema(x.welt), st=tw && verfuegbar(tw) ? stand(tw) : '';   // Stand aus der Katalog-Kachel wandert hierher
-    // Schon begonnen (Stand mit Schritt > 0)? Dann direkt auf die eigene Seite statt in die Werbung (UNICORN-204)
-    var ziel=x.ziel; if(x.zielMitStand && x.stand && !(tw && geschafft(tw))){ try{ var w=JSON.parse(localStorage.getItem(x.stand)); if(w && +w.schritt>0) ziel=x.zielMitStand; }catch(e){} }
+    // Schon begonnen? Dann direkt auf die eigene Seite statt in die Werbung (UNICORN-204)
+    var ziel=x.ziel; if(x.zielMitStand && x.stand && !(tw && geschafft(tw))){ try{ var w=JSON.parse(localStorage.getItem(x.stand)); if(x.welt==='wichtel' ? Stand.wichtelBegonnen(w) : w && +w.schritt>0) ziel=x.zielMitStand; }catch(e){} }
     var drin=ziel!==x.ziel;   // schon begonnen: Knopf „Weiter“ statt „Ansehen“
     return '<a class="saison"'+(x.welt?' data-welt="'+esc(x.welt)+'"':'')+' href="'+esc(ziel)+'">'+(x.bild?'<img src="'+esc(x.bild)+'" alt="">':'')+
       '<span class="s-text"><b>'+esc(x.titel)+'</b><span class="s-zeile">'+esc(x.zeile||'')+'</span>'+
@@ -145,11 +145,19 @@
     $('haupt').innerHTML='<div class="inhalt"><div class="handy">'+neuHtml(art, true)+'</div><div class="desk"><p class="gruss">'+gruss+'</p>'+geraetHinweis()+neuHtml(art)+'</div></div>';
     fahrplanStellen();
   }
-  // Abgemeldet, aber Eigenes auf dem Gerät (UNICORN-296): sagen, wo es liegt, und das Sichern anbieten.
+  // Abgemeldet, aber Eigenes auf dem Gerät (UNICORN-296): sagen, wo es liegt. Ins Konto kommen nur Partys (mit ihrer Route) und Wichtel (konto.js, sync),
+  // darum verspricht der Knopf „sichern“ nur, wenn davon etwas da ist (UNICORN-545). Liegt nur eine Route ohne Party da, steht dort, wie sie doch mitkommt.
   function geraetHinweis(){
     if(!window.Konto || !Konto.nurHier || !Konto.nurHier()) return '';
-    return '<div class="hinweis nur-hier" role="note"><span><b>Nur auf diesem Gerät</b> Ihr seid nicht angemeldet. Was ihr hier seht, liegt nur in diesem Browser.</span>'+
+    var kopf='<div class="hinweis nur-hier" role="note"><span><b>Nur auf diesem Gerät</b> ', da=U.THEMEN.filter(function(t){ var p=t.id!=='wichtel' && party(t.id); return p && !p.fremd; }).length || Stand.wichtelBegonnen(lies('sj.wichtel'), lies('sj.wichtel.gespielt'));
+    if(da) return kopf+'Ihr seid nicht angemeldet. Mit der Anmeldung kommen Partys und Wichtel ins Konto. Routen ohne Party bleiben auf diesem Gerät.</span>'+
       '<button type="button" class="knopf klein leer" data-nur-hier>Anmelden und sichern</button></div>';
+    var l=U.THEMEN.map(function(t){ return t.id==='wichtel' || party(t.id) ? null : U.plan(t.id); }).filter(Boolean); if(!l.length) return '';   // nur eine fremde Party oder Wichtel bloß geöffnet
+    var innen=l.every(function(p){ return p.variante==='c'; }), viele=l.length>1;
+    // „Link schicken“ gibt es auf der Druckseite des Schnellstarts, draußen und am Handy (papier.html, UNICORN-492)
+    var link=l.some(function(p){ return p.weg==='schnell' && p.variante!=='c' && !p.geschafft; }) && (innerWidth<760 || !!(window.matchMedia && matchMedia('(pointer:coarse)').matches));
+    return kopf+(innen ? 'Eure Planung liegt' : viele ? 'Eure Routen liegen' : 'Eure Route liegt')+' nur in diesem Browser. Ins Konto '+(viele && !innen ? 'kommen sie' : 'kommt sie')+' erst mit einer Party.'+
+      (link ? ' Zum Drucken am Rechner: auf „Ausdrucken“ tippen, dort auf „Link schicken“.' : '')+'</span></div>';
   }
   // „Geschafft“ (UNICORN-353, HPM-2 G3): je geschafftem Abenteuer eine Zeile unter den Abenteuern, Zeichen ganz gefüllt,
   // ein Tipp öffnet die Eltern-Seite. Kein Hauptknopf, kein Fahrplan.
@@ -211,14 +219,14 @@
     return '<section class="weitermachen held-reihe" aria-label="Eure nächste Party"><div class="wm sn-held" data-welt="'+t.id+'" data-lage="'+la.art+'"><div class="h-oben"><div class="h-text">'+
       '<div class="wm-kopf"><h2>'+esc(U.partyName(pa))+'</h2><p class="h-wann">'+esc(wann)+'</p><span class="wm-stand">'+esc(st.text)+'</span>'+onStand(t)+'<span class="h-gaeste"'+(handy?' id="m-gaeste"':'')+(gt?'':' hidden')+'>'+esc(gt)+'</span></div>'+
       '<p class="h-als"><b>Als Nächstes: '+esc(la.titel)+'</b>'+(la.text?'<span>'+esc(la.text)+'</span>':'')+'</p>'+
-      '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a>'+(la.neben ? '<a class="knopf h-party" href="'+esc(la.neben.ziel)+'">'+esc(la.neben.text)+'</a>' : '')+'<span class="h-reihe"><a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a>'+U.papierkorb(t)+'</span></div>'+
+      '<div class="h-knoepfe"><a class="knopf m-weiter h-los" data-welt="'+t.id+'" href="'+esc(la.ziel)+'">'+esc(la.knopf)+'</a>'+(la.neben ? '<a class="knopf h-party" href="'+esc(la.neben.ziel)+'">'+esc(la.neben.text)+'</a>' : '')+'<span class="h-reihe">'+(la.ziel==='party.html?thema='+t.id ? '' : '<a class="knopf h-party" href="party.html?thema='+t.id+'">Party öffnen</a>')+U.papierkorb(t)+'</span></div>'+
       '</div>'+(t.heldBild?'<img class="h-fig" src="'+esc(t.heldBild)+'" alt="'+esc(t.held||'')+'">':'')+'</div>'+weg(t, st, la)+'</div></section>';
   }
   function auchHtml(l, titel){
     titel=titel || 'Auch angefangen';
     var k=window.Karte && Karte.klein; if(!l.length || !k) return '';
-    // „Ohne Internet bereit“ (UNICORN-181) unter der Stand-Zeile, wie früher auf der Karte unter „Weitermachen“
-    return '<section class="auch" aria-label="'+titel+'"><h2 class="sn-titel">'+titel+'</h2><div class="kk-liste">'+l.map(function(t){ var o=onStand(t), h=k(t); return o ? h.replace(/(<span class="kk-stand">[^<]*<\/span>)/, function(x){ return x+o; }) : h; }).join('')+'</div></section>';
+    // „Ohne Internet bereit“ (UNICORN-181) unter Stand, Straße und Länge, wie früher auf der Karte unter „Weitermachen“
+    return '<section class="auch" aria-label="'+titel+'"><h2 class="sn-titel">'+titel+'</h2><div class="kk-liste">'+l.map(function(t){ var o=onStand(t), h=k(t); return o ? h.replace(/<\/span><\/a>/, function(x){ return o+x; }) : h; }).join('')+'</div></section>';
   }
   function passtWahl(t){ return (!WAHL.ort || t.orte.indexOf(WAHL.ort)>=0) && (!WAHL.alter || t.altersgruppen.indexOf(WAHL.alter)>=0); }
   // Kacheln der Abenteuer, die noch nicht begonnen sind: spielbare zuerst, dann „Bald“.

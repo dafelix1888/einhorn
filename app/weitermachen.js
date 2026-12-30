@@ -45,6 +45,27 @@
     else { r.stufe='laeuft'; r.ende=false; r.titel=pl.gedruckt ? 'Tour starten' : 'Ausdrucken'; r.text='als Nächstes: '+r.titel; r.weiter={text:r.titel, ziel:pl.gedruckt ? r.tour : r.drucken}; }
     return r;
   }
+  // ---------- Route ohne Party (UNICORN-545): ein Wort je Stand ----------
+  // Menü der Startseite (Weitermachen.liste), Start, „Meine Abenteuer“ und „Alle Abenteuer“ nennen genau diesen Text. Titel und Ziel wie Party.nachRoute
+  // (tests/neuling.test.cjs vergleicht beide). strasse und laenge stehen auf den Karten, damit man zwei Entwürfe unterscheiden kann.
+  function laenge(m){ m=Math.round(+m||0); return m<1000 ? m+' m' : (Math.round(m/100)/10).toString().replace('.', ',')+' km'; }
+  // Nur die Straße aus „Musterweg 1, 12345 Musterstadt“. Text aus einem Eingabefeld: Wer ihn zeigt, muss ihn maskieren.
+  function strasse(pl){
+    var a=typeof pl.adresse==='string' ? pl.adresse : ''; if(!a.trim() || a.trim()==='Mein Standort') return '';
+    var t=a.split(',').map(function(x){ return x.replace(/\s+/g,' ').trim(); }).filter(function(x){ return x && !/^\d{5}(\s|$)/.test(x); });
+    return t.filter(function(x){ return /\D\d+\s?[a-z]?$/i.test(x); })[0] || t[0] || a.trim();
+  }
+  function route(pl, id){
+    if(!pl) return null;
+    var th=id||pl.thema, innen=pl.variante==='c', sn=schnell(Object.assign({}, pl, {thema:th})), r;
+    if(sn) r={ titel:sn.titel, ziel:sn.weiter.ziel };
+    else if(pl.offen) r={ titel:'Papier oder Tablet', ziel:'papier.html?thema='+th+'&teil=route&ort='+(innen ? 'drinnen' : 'draussen') };   // von der Startseite (UNICORN-540)
+    else if(pl.mitKarte && !pl.kartenDa && !innen) r={ titel:'Karten', ziel:'papier.html?thema='+th+'&teil=route' };   // UNICORN-478
+    else r={ titel:'Party', ziel:'party.html?thema='+th };
+    r.ende=!!(sn && sn.ende); r.text=r.ende ? sn.text : (innen ? 'Drinnen' : 'Route geplant')+' · als Nächstes: '+r.titel;
+    r.strasse=innen ? '' : strasse(pl); r.laenge=!innen && +pl.strecke>0 ? laenge(pl.strecke)+' bis zum Ziel' : '';
+    return r;
+  }
   // Gewählte Geschichten: die Auswahl plus 1 und 8 (wie WichtelKern.auswahl). Ohne Auswahl alle acht.
   function nummern(wahl){
     var m={1:true,8:true}; ((wahl && wahl.nr) || [1,2,3,4,5,6,7,8]).forEach(function(n){ n=+n; if(n>=1 && n<=8) m[n]=true; });
@@ -106,12 +127,24 @@
     var g=(gespielt||[]).map(Number), n=zeilen.filter(function(z){ return g.indexOf(z.nr)>=0; }).length, von=zeilen.length;
     return { gespielt:n, von:von, text:n+' von '+von+(von===1?' Bommel':' Bommeln'), fertig: von>0 && n===von };
   }
+  // Begonnen (UNICORN-545): etwas gespielt, etwas gewählt oder weitergetippt. Nur geöffnet zählt nicht. Früher schrieb die Seite schon beim Öffnen
+  // Schritt 1 mit der Vorauswahl (alle Geschichten, „Gemischt“, 1. bis 22. Dezember): So ein Stand gilt nicht, jede echte Wahl schon. „begonnen“ setzt wichtel.html.
+  function vorauswahl(w){
+    return (!w.paket || w.paket==='ganz') && (!w.nr || w.nr.length===8) && (!w.szenario || w.szenario==='gemischt') && !Object.keys(w.eigene||{}).length &&
+      (!w.erster || /-12-01$/.test(w.erster)) && (!w.letzter || /-12-22$/.test(w.letzter));
+  }
+  function wichtelBegonnen(wahl, gespielt){
+    if(Array.isArray(gespielt) && gespielt.length) return true;
+    if(!wahl || typeof wahl!=='object') return false;
+    var s=+wahl.schritt||0;
+    return s>1 || (s===1 && !!wahl.begonnen) || !vorauswahl(wahl);
+  }
   // Stand für Startadresse, Übersicht, Kachel und Weitermachen (UNICORN-183, UNICORN-353, UNICORN-454 G1 bis G4). Braucht nur
   // sj.wichtel und sj.wichtel.gespielt, keine Dateien. Noch nichts begonnen: null. Kein Tag aus der Vergangenheit (G4).
   function wichtelStand(wahl, gespielt, heute){
     var g=(gespielt||[]).map(Number).filter(function(n){ return n>=1 && n<=8; });
     var hatWahl=!!(wahl && wahl.nr && gueltig(wahl.erster) && gueltig(wahl.letzter));
-    if(!hatWahl && !g.length && !(wahl && +wahl.schritt>0)) return null;
+    if(!wichtelBegonnen(wahl, g)) return null;
     var nrs=null, zeilen=null;
     if(hatWahl){
       nrs=auswahl(wahl.nr); var auto=tage(nrs, { erster:wahl.erster, letzter:wahl.letzter, sonntage: wahl.paket==='advent' });
@@ -145,7 +178,7 @@
     if(routeFehlt) return { routeFehlt:true, papier:!!papier, text:'Weiter: Route planen, dann Tour starten', ziel:'planer.html?thema='+t };
     return { routeFehlt:false, papier:!!papier, text:'Tour starten', ziel:(papier ? 'vorlesen.html' : 'spiel.html')+'?thema='+t };
   }
-  var S={ party:party, schnell:schnell, wichtel:wichtel, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
+  var S={ party:party, schnell:schnell, route:route, wichtel:wichtel, wichtelBegonnen:wichtelBegonnen, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
   if(typeof module!=='undefined' && module.exports) module.exports.Stand=S; else wurzel.Stand=S;
 })(this);
 
@@ -169,10 +202,9 @@
   function heute(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   // Stufe aus stand.js (UNICORN-353, HPM-2 G3): Geschaffte Abenteuer stehen nicht in der Liste, Abschluss offen führt dorthin.
   function S(){ return wurzel.Stand || null; }
-  // Wichtel begonnen: nach „Los geht's“ (Schritt > 0) oder schon etwas gespielt.
   function wichtel(){
     var w=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt')||[];
-    if(!(w && +w.schritt>0) && !(Array.isArray(g) && g.length)) return null;
+    if(S() ? !S().wichtelBegonnen(w, g) : !(w && +w.schritt>0) && !(Array.isArray(g) && g.length)) return null;
     // Text und Ziel aus Stand.wichtelStand wie in der Übersicht (UNICORN-454, G1), auch auf der Startadresse ohne wichtel-kern.js.
     var text='Begonnen', adresse='wichtel.html', st=null;
     if(S()){ try{ st=S().wichtelStand(w, g, heute()); if(st && st.text) text=st.text; if(st && st.weiter && st.weiter.ziel) adresse=st.weiter.ziel; }catch(e){} }
@@ -198,12 +230,9 @@
       }
       // Drinnen hat keine Stationen auf der Karte und ist trotzdem begonnen (UNICORN-530): vorher fehlte der Entwurf im Menü und unter „Weitermachen“
       else if(pl && ((pl.stationen && pl.stationen.length>1) || pl.variante==='c')){
-        var da=pl.variante==='c' ? 'Drinnen' : 'Route geplant';
-        // Schnellstart (UNICORN-492): die nächste Stelle, geschafft steht er nicht mehr hier (UNICORN-495)
-        var sn=S() && S().schnell(Object.assign({}, pl, {thema:id})); if(sn){ if(!sn.ende) mitRoute.push({ id:id, text:da+' · '+sn.text, adresse:sn.weiter.ziel }); return; }
-        if(pl.offen){ mitRoute.push({ id:id, text:da+' · als Nächstes: Papier oder Tablet', adresse:'papier.html?thema='+id+'&teil=route&ort='+(pl.variante==='c' ? 'drinnen' : 'draussen') }); return; }   // wie Party.nachRoute (UNICORN-540)
-        mitRoute.push(pl.mitKarte && !pl.kartenDa && pl.variante!=='c' ? { id:id, text:'Route geplant · als Nächstes: Karten', adresse:'papier.html?thema='+id+'&teil=route' }   // wie Party.nachRoute (UNICORN-478)
-        : { id:id, text:da+' · als Nächstes: Party', adresse:'party.html?thema='+id });
+        // Text und Ziel aus Stand.route (UNICORN-545). Ein gespielter Schnellstart steht nicht mehr hier (UNICORN-495)
+        var r=S() ? S().route(pl, id) : {text:'Route geplant', ziel:'party.html?thema='+id};
+        if(!r.ende) mitRoute.push({ id:id, text:r.text, adresse:r.ziel });
       }
     });
     return mitParty.concat(mitRoute);

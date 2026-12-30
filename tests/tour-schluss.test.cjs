@@ -24,7 +24,7 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   // 1. Schnellstart
   let p=await auf({'sj.plan.piraten':plan('piraten', {weg:'schnell', gedruckt:1})});
   await start(p);
-  ok(/Schnellstart, 1,2 km bis zum Ziel/.test(await p.locator('.handy .klein-karte[data-welt="piraten"]').innerText()) && /papier\.html\?thema=piraten&schnell=1/.test(await p.locator('.handy .klein-karte[data-welt="piraten"] .kk-druck').getAttribute('href')), 'Läuft und ist gedruckt: heißt „Schnellstart“, „Ausdrucken“ neben „Tour starten“');
+  ok(/Route geplant · als Nächstes: Tour starten\s+1,2 km bis zum Ziel/.test(await p.locator('.handy .klein-karte[data-welt="piraten"]').innerText()) && /papier\.html\?thema=piraten&schnell=1/.test(await p.locator('.handy .klein-karte[data-welt="piraten"] .kk-druck').getAttribute('href')), 'Läuft und ist gedruckt: Stand nennt „Tour starten“, „Ausdrucken“ steht daneben');
   await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma .m-laeuft');
   ok(await p.locator('.ma .m-laeuft .wm[data-welt="piraten"]').count()===1 && !/party\.html/.test(await p.locator('.ma .wm-kopf').getAttribute('href')) && /Angefangen/.test(await p.locator('.ma').innerText()), '„Meine Abenteuer“: Schnellstart unter „Angefangen“, führt nie zu „Party anlegen“');
   await durch(p, 'vorlesen.html?thema=piraten&ort=draussen');
@@ -42,7 +42,7 @@ const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:6, stre
   // 3. „Meine Abenteuer“ mit Schnellstart
   await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma .wm[data-welt="piraten"]');
   const k=p.locator('.ma .wm[data-welt="piraten"]');
-  ok(/Schnellstart, 1,2 km bis zum Ziel/.test(await k.innerText()) && await k.locator('[data-ma-druck]').isVisible() && await k.locator('[data-ma-druck]').getAttribute('href')==='papier.html?thema=piraten&schnell=1&ort=draussen', 'Meine Abenteuer: Schnellstart mit eigener Karte, Druckdateien mit einem Tipp');
+  ok(/Route geplant · als Nächstes: Tour starten\s+1,2 km bis zum Ziel/.test(await k.innerText()) && await k.locator('[data-ma-druck]').isVisible() && await k.locator('[data-ma-druck]').getAttribute('href')==='papier.html?thema=piraten&schnell=1&ort=draussen', 'Meine Abenteuer: Schnellstart mit eigener Karte, Druckdateien mit einem Tipp');
   ok((await k.innerText()).split('Ausdrucken').length===3 && !/ausdrucken/.test(await k.innerText()), '„Ausdrucken“ nur im Fahrplan und als Werkzeug, kein drittes Mal');
   await k.locator('[data-ma-druck]').click(); await p.waitForSelector('#pp-liste li', {state:'attached'}); ok(await p.locator('#pp-alles').isVisible(), 'Dort steht „Alles drucken“');
   await p.goto(B+'index.html#/meine'); await p.click('.ma [data-entwurf-weg="piraten"]');

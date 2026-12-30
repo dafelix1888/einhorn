@@ -184,7 +184,7 @@ a{color:inherit}
   function heuteIso(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   // „ab“ im Katalog: vorher unsichtbar, außer mit ?vorschau=1 (Abnahme vor dem Start).
   // „nurBegonnen“ (Wichtel): steht nur bei denen, die ihn schon begonnen haben; alle anderen finden ihn über die Startseite und /wichtel/.
-  function wichtelBegonnen(){ var w=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt'); return !!(w && +w.schritt>0) || !!(g && g.length); }
+  function wichtelBegonnen(){ return Stand.wichtelBegonnen(lies('sj.wichtel'), lies('sj.wichtel.gespielt')); }   // nur geöffnet zählt nicht (UNICORN-545)
   function sichtbar(t){ if(t.nurBegonnen && !wichtelBegonnen()) return false; return !t.ab || heuteIso()>=t.ab || /[?&]vorschau=1(&|$)/.test(location.search); }
   // Stand auf der Kachel (UNICORN-183): Wichtel aus sj.wichtel, Schatzsuche aus Party und Route. Ohne Stand leer.
   // Eine Quelle je Abenteuer (UNICORN-353, HPM-2 G1): Party.stand und WichtelKern.stand. Geschafft steht nur unter „Geschafft“.
@@ -204,7 +204,7 @@ a{color:inherit}
     var s=standVon(t);
     if(s) return s.stufe==='geschafft' ? '' : s.text;   // zählt wie der Fahrplan darunter (UNICORN-290)
     if(!hatTour(t)) return '';
-    return !party(t.id) && planOffen(t.id) ? (plan(t.id).variante==='c' ? 'Drinnen' : 'Route geplant')+' · als Nächstes: '+Party.nachRoute(t.id).titel : '';
+    return !party(t.id) && planOffen(t.id) ? Stand.route(plan(t.id)).text : '';   // Route ohne Party: überall derselbe Text (UNICORN-545)
   }
   // Stand „Ohne Internet“ klein unter dem Stand (UNICORN-181): nur wenn die letzte Prüfung auf diesem Gerät fertig war.
   function onStand(t){ var O=window.OhneNetz; return O && O.bereit && O.bereit(t.id) ? '<span class="on-stand">'+esc(O.KACHEL)+'</span>' : ''; }
@@ -396,7 +396,7 @@ a{color:inherit}
       if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/';
       var k=document.querySelector('#haupt .kachel, #haupt .saison a, #haupt a'); try{ (k||$('haupt')).focus({preventScroll:false}); }catch(x){}
       return; }
-    b=e.target.closest('[data-nur-hier]'); if(b){ Konto.fenster(meinThema(), {titel:'Anmelden und sichern', vorteile:false, text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, kein Passwort.', fertig:'Jetzt liegt es auch im Konto.'}); return; }
+    b=e.target.closest('[data-nur-hier]'); if(b){ allesSichern(); return; }
     b=e.target.closest('[data-meinung]'); if(b){ if(window.Konto && Konto.meinung) Konto.meinung({wo:'start', sterne:+b.getAttribute('data-meinung'), thema:meinThema()}); return; }
     b=e.target.closest('[data-los]'); if(b){ e.preventDefault(); location.href=zielLink(thema(b.getAttribute('data-los'))); return; }
     b=e.target.closest('[data-merken]'); if(b){ var id=b.getAttribute('data-merken'), l=merkliste(), i=l.indexOf(id); if(i>=0) l.splice(i,1); else l.push(id); try{ localStorage.setItem(MERK, JSON.stringify(l)); }catch(x){} zeigen(); return; }
@@ -405,6 +405,13 @@ a{color:inherit}
       if(t.trailer){ a.pause(); Trailer.zeigen(t, b); return; }
       hoeren(t); return; }
   });
+  // „Anmelden und sichern“ (UNICORN-296, UNICORN-545): Ins Konto kommen Partys und Wichtel, eine Route ohne Party nie (konto.js, sync). Das Fenster sichert
+  // die Party seines Themas und den Wichtel, die übrigen eigenen Partys kommen gleich danach dran.
+  function allesSichern(){
+    var l=THEMEN.filter(function(t){ var p=party(t.id); return p && !p.fremd; }).map(function(t){ return t.id; });
+    Konto.fenster(l[0] || meinThema(), {titel:'Anmelden und sichern', vorteile:false, text:'Partys und Wichtel kommen ins Konto. Routen ohne Party bleiben auf diesem Gerät. Wir schicken euch einen Code per E-Mail, kein Passwort.',
+      fertig:'Ab jetzt kommen Partys und Wichtel auch ins Konto.', danach:function(){ l.slice(1).forEach(function(id){ Konto.sync(id, true)['catch'](function(){}); }); }});
+  }
   function hoeren(t){ var a=$('ton'); if(!t.hoerprobe) return;
     if(!a.paused){ a.pause(); return; }
     if(a.getAttribute('data-id')!==t.id){ a.src=t.hoerprobe; a.setAttribute('data-id', t.id); }
