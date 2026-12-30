@@ -92,6 +92,13 @@ module.exports = async function kontoWege(o) {
       pruefe(u.pathname === vorher.pathname && u.searchParams.get('thema') === 'einhorn', 'nach der Anmeldung auf ' + u.pathname + u.search + ' statt der Party');
       pruefe(/Mia/.test(titel), 'Party-Seite zeigt „' + titel + '“');
       pruefe(gesichert, 'Party nach der Anmeldung nicht im Konto');
+      // UNICORN-463: danach stehen die Links zum Teilen gleich da, ohne weiteren Tipp, „Einladung teilen“ hat den Fokus
+      await p.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-teile') === 'gast', null, { timeout: 5000 }).catch(() => {});
+      const teile = await p.$$eval('[data-teile]', l => l.filter(x => x.offsetParent).map(x => x.getAttribute('data-teile')));
+      pruefe(teile[0] === 'gast' && teile.includes('tablet'), 'nach dem Speichern keine Teilen-Knöpfe (' + teile.join(',') + ')');
+      pruefe(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-teile') === 'gast'), 'nach dem Speichern hat „Einladung teilen“ nicht den Fokus');
+      pruefe(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nach dem Speichern ragt etwas heraus');
+      w.ergebnis += ', ' + teile.length + ' Teilen-Knöpfe';
       return { info: w.tipps + ' Tipps, ' + w.ergebnis };
     });
 

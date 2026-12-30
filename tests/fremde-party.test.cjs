@@ -67,6 +67,9 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   await f.waitForTimeout(2600);
   const fServer=await f.evaluate(()=>Party.lesen('einhorn').server);
   pruefe(!!(fServer && db.parties[fServer.id] && db.parties[fServer.id].party.kind.name==='Emma'), 'Felix: Emma gespeichert');
+  // UNICORN-463: gespeichert, also stehen die drei Teilen-Knöpfe gleich auf der Party-Seite (Einladung zuerst)
+  const teile=await f.$$eval('[data-teile]', l=>l.map(x=>x.getAttribute('data-teile')));
+  pruefe(teile.join(',')==='gast,tablet,vg', 'Gespeichert: Teilen-Knöpfe auf der Party-Seite ('+teile.join(',')+')');
 
   // Felix öffnet den Vorausgeher-Link des Kollegen
   await f.goto(B+'vorausgeher.html?thema=einhorn&k='+vgLink); await f.waitForTimeout(1500);
@@ -80,7 +83,7 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
 
   // „Meine Abenteuer“ und Party-Seite zeigen sie als fremd
   await f.goto(B+'party.html?thema=einhorn'); await f.waitForTimeout(600);
-  pruefe(/gehört jemand anderem/.test(await f.locator('#seite').innerText()), 'Party-Seite: fremde Party, nichts bearbeiten');
+  pruefe(/gehört jemand anderem/.test(await f.locator('#seite').innerText()) && await f.locator('[data-teile]').count()===0, 'Party-Seite: fremde Party, nichts bearbeiten, keine Teilen-Knöpfe');
   await f.goto(B+'einstellungen.html'); await f.waitForSelector('#mails p'); pruefe(!/Leos Party/.test(await f.locator('main').innerText()) && await f.locator('[data-es]').count()===0, 'Einstellungen: keine Mails für eine fremde Party');
   await f.goto(B+'index.html#/meine'); await f.waitForSelector('.ma .wm[data-welt="einhorn"]');   // seit UNICORN-520 stehen die Karten hier
   const mb=await f.locator('.ma').innerText();

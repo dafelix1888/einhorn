@@ -7,4 +7,6 @@ Stand 30.12.2026, Lauf Unicorn 13:13-7372da. Punkt 2 („Auf Papier“) und 3 (N
 - **Knöpfe** rufen dieselben Wege wie die Kacheln in den Schritten (`gastLink`, `linkFuersTablet`, `Party.vorausgeherLink`). Nur `app/party.html` (`teilLinks`, `linksZeigen`).
 - **Meldung** nach der Anmeldung ohne gespeicherte Party jetzt „Angemeldet.“ statt „Gespeichert …“.
 
-**Randfälle:** ohne Vorausgeher nur zwei Knöpfe, Speichern schlägt fehl (keine Knöpfe, „Nicht gespeichert“ in der Karte), fremde Party (keine Knöpfe), Neuladen (Knöpfe bleiben), 390 × 664 nichts ragt heraus (tests/teilen-nach-speichern.test.cjs)
+- **Tests:** keine eigene Testdatei, weil jede neue die Zeitgrenze der Testreihe reißt (`tests/auswahl.test.cjs`, 610 Sek. je Teil). Die Prüfungen hängen an Läufen, die die Anmeldung schon durchspielen: Klickweg A9 Weg 2 in `tests/konto-wege.cjs` (Knöpfe, Fokus, nichts ragt heraus) und `tests/fremde-party.test.cjs`.
+
+**Randfälle:** fremde Party (keine Knöpfe), Speichern über den Teilen-Weg und über „Speichern und teilen“, auch live in der Generalprobe (tests/fremde-party.test.cjs, tests/konto-wege.cjs). Ohne Vorausgeher und Speichern schlägt fehl nur einmal von Hand nachgestellt: zwei Knöpfe; „Nicht gespeichert“ in der Karte und keine Knöpfe
