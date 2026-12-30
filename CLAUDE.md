@@ -5,7 +5,7 @@ Nur Regeln zu diesem Repo (UNICORN-412). Abläufe, Labels, Kommentarform, Fragen
 ## Lesen und ablegen
 
 - `STATUS.md` (eine Seite): Aufbau, wo was steht, bekannte Fallen. Was ein Ticket geändert hat, kommt in eine eigene Datei `docs/stand/<Ticket>.md` (UNICORN-378), nicht in `STATUS.md`. Suchen: `grep -rn "UNICORN-123" docs/stand`.
-- Die App liegt in `app/`. Das verschlüsselte Original `/original.html` wird nicht angefasst. `/index.html` und `start/index.html` baut `tools/startseite.cjs`, nie von Hand (UNICORN-540, A11).
+- Die App liegt in `app/`. Das verschlüsselte Original `/original.html` wird nicht angefasst. Startseite: nur über `tools/startseite.cjs` (UNICORN-540).
 - Keine echten Adressen, Straßennamen oder Namen aus Felix' Umfeld ins Repo (es ist öffentlich). Das Zauberwort nie ins Repo schreiben.
 
 ## Bauen
