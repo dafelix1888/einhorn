@@ -479,9 +479,11 @@
     $('pr-weiter').textContent=w.text; $('pr-weiter').href=w.ziel;
     $('pr').hidden=false; umgZeigen(); document.body.style.paddingBottom=($('pr-leiste').offsetHeight+12)+'px';
   }
+  function blattWahl(teil){ return {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:teil, wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl()}; }
   function zeichnen(){
     if(routeAnsicht){ routeZeigen(); return; }
-    blaetter=PapierKern.blaetter(tour, papier, {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : '', wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl()});
+    pdfDatei=null; pdfKnopf();   // andere Wahl: das fertige PDF passt nicht mehr (UNICORN-461)
+    blaetter=PapierKern.blaetter(tour, papier, blattWahl(selbst ? 'selbst' : wegeAn() ? 'wege' : nurKarte ? 'karte' : ''));
     kinderZeigen();
     $('vorschau').innerHTML=blaetter.map(function(b){ return b.html; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pp-wahl [data-ort]'), function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-ort')===ort ? 'true' : 'false'); });
@@ -579,13 +581,32 @@
     var s=$('pp-seite')||document.head.appendChild(Object.assign(document.createElement('style'), {id:'pp-seite'}));
     s.textContent='@page{size:'+(!wege && groesse==='a3' ? 'A3 landscape' : 'A4')+';margin:0}';
   }
+  // Ein PDF für alle Karten (UNICORN-461): zuerst die Karte, dann die Wegkarten, jede in der gewählten Größe. Am Handy geht es
+  // ins Teilen-Menü. Der Bau dauert länger, als ein Tipp das Teilen erlaubt: erster Tipp baut, der zweite („PDF teilen“) teilt.
+  var pdfDatei=null;
+  function pdfKnopf(){ var k=$('pp-pdf'); if(k) k.textContent=pdfDatei ? 'PDF teilen' : 'Als PDF sichern'; }
+  function kannTeilen(f){ try{ return !!(navigator.canShare && navigator.share && navigator.canShare({files:[f]})); }catch(e){ return false; } }
+  function pdfSeiten(){
+    var kw=papier.karte && papier.karte.wege, teile=kw ? ['karte', 'wege'] : [wegeAn() ? 'wege' : 'karte'], t=document.createElement('template');
+    return teile.reduce(function(l, teil){ return l.concat(PapierKern.blaetter(tour, papier, blattWahl(teil)).map(function(b){
+      t.innerHTML=b.html; var s=t.content.querySelector('svg'), a3=b.format==='A3';
+      return s ? {svg:s.outerHTML, b:a3 ? 420 : b.quer ? 297 : 210, h:a3 ? 297 : b.quer ? 210 : 297, teil:b.teil} : null;
+    }).filter(Boolean)); }, []);
+  }
   function pdfSichern(){
-    var k=$('pp-pdf'), t=$('pp-pdf-text'), wege=wegeAn(), kn=wege ? 'Wegkarten' : (papier.karte||{}).name||'Schatzkarte'; if(k.disabled) return;
+    var k=$('pp-pdf'), t=$('pp-pdf-text'), kn=(papier.karte||{}).name||'Schatzkarte'; if(k.disabled) return;
+    if(pdfDatei){ var f=pdfDatei;   // zweiter Tipp: teilen
+      navigator.share({files:[f], title:f.name}).then(function(){ t.textContent='Geteilt. Druckt das PDF am Rechner oder im Copyshop.'; melde('pdf_gesichert', {vorlage:'alle', geteilt:1}); }, function(e){ if(e && e.name!=='AbortError'){ KartePdf.sichern(f, f.name); t.textContent='Fertig. Das PDF ist gespeichert.'; } });
+      return;
+    }
     k.disabled=true; t.textContent='Das PDF wird gebaut. Einen Moment …';
-    var S=Array.prototype.map.call(document.querySelectorAll('#vorschau .pp-blatt'), function(b){ return b.querySelector('svg').outerHTML; });   // so wie in der Vorschau
-    var hoch=wege ? wegmass==='a4' : groesse==='2a4', a3=!wege && groesse==='a3', b=hoch ? 210 : a3 ? 420 : 297, h=hoch ? 297 : a3 ? 297 : 210;
-    KartePdf.machen(S.map(function(s){ return {svg:s, b:b, h:h}; }), {titel:wege ? kn : (papier.karte||{}).titel||kn}).then(function(f){ KartePdf.sichern(f, kn+'-'+(wege ? wegmass.toUpperCase() : {a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf'); t.textContent='Fertig. Das PDF ist gespeichert.'; melde('pdf_gesichert', {groesse:wege ? wegmass : groesse}); },
-      function(e){ if(window.Zustand && Zustand.melden) Zustand.melden(e, 'karte-pdf.js'); t.textContent='Das hat nicht geklappt. Tippt auf „'+kn+' drucken“ und dort auf „Als PDF sichern“.'; }).then(function(){ k.disabled=false; });
+    var S=pdfSeiten(), w=S.some(function(s){ return s.teil==='wege'; }), ka=S.some(function(s){ return s.teil!=='wege'; });
+    var name=(ka && w ? kn+'-und-Wegkarten' : w ? 'Wegkarten-'+wegmass.toUpperCase() : kn+'-'+{a3:'A3', '2a4':'2xA4', a4:'A4'}[groesse])+'.pdf';
+    KartePdf.machen(S, {titel:ka && w ? kn+' und Wegkarten' : w ? 'Wegkarten' : (papier.karte||{}).titel||kn}).then(function(blob){
+      var f=typeof File==='function' ? new File([blob], name, {type:'application/pdf'}) : null;
+      if(f && kannTeilen(f)){ pdfDatei=f; pdfKnopf(); t.textContent='Das PDF ist fertig ('+S.length+' Seiten). Tippt auf „PDF teilen“.'; return; }
+      KartePdf.sichern(blob, name); t.textContent='Fertig. Das PDF ist gespeichert ('+S.length+' Seiten).'; melde('pdf_gesichert', {vorlage:ka && w ? 'alle' : vorlage(), groesse:groesse, wegmass:wegmass});
+    }, function(e){ if(window.Zustand && Zustand.melden) Zustand.melden(e, 'karte-pdf.js'); t.textContent='Das hat nicht geklappt. Tippt auf „'+(wegeAn() ? 'Wegkarten' : kn)+' drucken“ und dort auf „Als PDF sichern“.'; }).then(function(){ k.disabled=false; });
   }
 
   // Drucken: alles oder nur ein Teil. Was nicht gedruckt wird, ist solange ausgeblendet.
