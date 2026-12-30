@@ -181,6 +181,49 @@ details p{padding:0 0 20px;color:var(--leise)}
  .helm{left:calc(calc(var(--cw)*50) - calc(var(--ch)*6))}.rumms{left:calc(calc(var(--cw)*50) - calc(var(--ch)*12))}.flatter{right:calc(var(--cw)*5);top:calc(var(--ch)*20)}
 }
 @media(min-width:900px){.ew-offen .leiste{bottom:12px}}
+
+/* Laptop und größer (UNICORN-542): Die ganze Breite nutzen statt der schmalen Handy-Spalte. --g ist ein Punkt der Vorlage (1440 × 800) und wächst
+   mit dem Fenster, begrenzt von der kleineren Seite: So bleibt der erste Bildschirm voll und passt trotzdem ohne Scrollen, auch bei verkleinertem Browser. */
+:root{--g:1px;--b:1276px}
+@media(min-width:1440px){
+ :root{--g:clamp(1px,min(calc(100vw/1440),calc(100vh/800)),2.2px);--b:clamp(calc(var(--g)*1276),84vw,calc(var(--g)*1700))}
+ .erst{max-width:var(--b);padding:calc(var(--g)*18) calc(var(--g)*48) calc(var(--g)*12)}
+ h1{font-size:calc(var(--g)*60)}.erst h2{font-size:calc(var(--g)*26);margin-top:calc(var(--g)*22)}
+ .fakten{gap:calc(var(--g)*26);margin-top:calc(var(--g)*12);font-size:calc(6px + var(--g)*12)}
+ .start-film{gap:calc(var(--g)*8);min-height:calc(var(--g)*46);padding:0 calc(var(--g)*18) 0 calc(var(--g)*14);font-size:calc(4px + var(--g)*12)}.start-film svg{width:calc(var(--g)*16);height:calc(var(--g)*16)}
+ .wahl{gap:calc(var(--g)*18);padding-top:calc(var(--g)*26);max-height:calc(var(--g)*500)}
+ .karte-wahl,.karte-wahl .boden{border-radius:calc(var(--g)*22)}.karte-wahl .wer{top:calc(var(--g)*-20);border-radius:0 0 calc(var(--g)*22) calc(var(--g)*22)}
+ .karte-wahl strong{left:calc(var(--g)*14);right:calc(var(--g)*50);bottom:calc(var(--g)*11);font-size:calc(var(--g)*20)}
+ .pfeil{right:calc(var(--g)*9);bottom:calc(var(--g)*9);width:calc(var(--g)*34);height:calc(var(--g)*34)}.pfeil svg{width:calc(var(--g)*18);height:calc(var(--g)*18)}
+ /* Erster Besuch: Die Cookie-Frage steht unten rechts. Die Karten enden darüber, solange sie dabei nicht zu flach werden (Randfall 14) */
+ .ew-offen .erst{padding-bottom:max(calc(var(--g)*12),calc(var(--ew-hoehe,0px) - calc(var(--g)*20)))}.ew-offen .wahl{min-height:calc(var(--g)*285)}
+ .erst .mehr{min-height:calc(var(--g)*46);margin-top:calc(var(--g)*10);font-size:calc(5px + var(--g)*12)}
+ .worte{left:calc(calc(var(--cw)*50) - calc(var(--g)*560));width:min(calc(var(--cw)*46),calc(var(--g)*560))}
+ .worte h2{font-size:calc(var(--g)*84)}.worte p{font-size:calc(var(--g)*28)}.worte .gross{font-size:calc(var(--g)*58)}.tun li{font-size:calc(var(--g)*44)}
+ .funkel,.kringel,.seekarte,.bogen,.dodo,.kessel,.ei,.prof{translate:min(calc(var(--cw)*22),calc(var(--g)*300)) 0}
+ .himmel .kopfzeile{font-size:calc(8px + var(--g)*8)}.himmel .kopf-marke{font-size:calc(8px + var(--g)*12)}
+ body{font-size:calc(8px + var(--g)*9)}.fuss .innen{max-width:calc(var(--g)*1344)}
+ summary,.zeile b{font-size:calc(8px + var(--g)*10)}summary{min-height:calc(var(--g)*62)}.rest .klein,.zeile small,.zeile .knopf-gelb{font-size:calc(8px + var(--g)*7.5)}.ende .mehr{font-size:calc(5px + var(--g)*12)}
+}
+/* Danach: links die Überschrift, rechts der Inhalt */
+@media(min-width:1000px){
+ .rest,.ende{--voll-b:min(calc(100vw - 96px),calc(var(--b) - calc(var(--g)*96)));--luecke:calc(var(--g)*64);--rechts:calc(calc(var(--voll-b) - var(--luecke))*.58)}
+ .rest section{max-width:none;width:var(--voll-b);padding:calc(var(--g)*104) 0 0}
+ .rest h2,.ende h2{font-size:clamp(40px,4.2vw,calc(var(--g)*56))}
+ .rest section>p,figcaption{font-size:calc(8px + var(--g)*11)}
+ .rest .karten,.rest .art,.rest .kosten,.rest .fragen{display:grid;grid-template-columns:minmax(0,1fr) var(--rechts);column-gap:var(--luecke);align-content:start}
+ .karten{grid-template-rows:auto auto 1fr}.faecher{grid-column:2;grid-row:1/4;margin-top:0;height:calc(var(--rechts)*1.23)}
+ .art{grid-template-rows:auto auto 1fr}.art .schalter{align-self:start;width:100%}.art .zwei{grid-column:2;grid-row:1/4;margin-top:0}.bild{height:calc(var(--g)*460)}
+ .kosten h2{grid-row:1/3}.kosten p{grid-column:2}.rest .kosten h2+p{margin-top:8px}
+ .fragen h2{grid-row:1/6;margin-bottom:0}.fragen details{grid-column:2}.rest .fragen{padding-bottom:calc(var(--g)*104)}
+ .zeit ol{display:grid;grid-template-columns:repeat(4,1fr);margin-top:calc(var(--g)*48)}
+ .zeit li{--v:0;padding:calc(22px + var(--g)*22) calc(var(--g)*18) 0 0}.zeit li:nth-child(2){--v:1}.zeit li:nth-child(3){--v:2}.zeit li:nth-child(4){--v:3}
+ .zeit li::before{left:0;top:0}
+ .zeit li:not(:last-child)::after{left:30px;right:8px;top:9px;bottom:auto;width:auto;height:4px;background:repeating-linear-gradient(90deg,var(--weg) 0 9px,transparent 9px 17px);clip-path:inset(0 calc(100% - clamp(0%,calc(calc(var(--gang,100%)*3) - calc(var(--v)*100%)),100%)) 0 0)}
+ .zeit b{font-size:calc(var(--voll-b)*.0235);white-space:nowrap}.zeit strong{font-size:calc(6px + var(--g)*14)}.zeit span{display:block;margin-top:4px}
+ .ende{padding-top:calc(var(--g)*88)}.ende>*{max-width:var(--voll-b)}.ende .mehr{margin-left:max(0px,calc(50% - var(--voll-b)/2))}
+ .liste{grid-template-columns:1fr 1fr;gap:calc(var(--g)*30) calc(var(--g)*24)}
+}
 @media(max-width:759px){
  .himmel .kopfzeile{height:56px;padding:0 16px;font-size:14px}.himmel .kopf-marke{font-size:17px}.nav-lang{display:none}
  .konto-menue{right:12px;top:54px}.kopf-konto.da:not(.an){width:44px;padding:0}.kopf-konto.da:not(.an) .wort{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.kopf-konto .zeichen{display:block}
