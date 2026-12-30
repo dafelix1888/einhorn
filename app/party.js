@@ -1035,6 +1035,9 @@
     var p=lesen(thema), s=lies('sj.'+thema+'.v1'), ph=s && s.phase;
     return !p || (ph && ph!=='start' && ph!=='end') || (p.erledigt && p.erledigt.geraet && tageBis(p)===0) ? 'spiel.html' : 'bereit.html';
   }
+  function gespeichert(p, pl){
+    try{ return JSON.stringify(p)===JSON.stringify(lesen(p.thema)) && JSON.stringify(pl||null)===JSON.stringify(plan(p.thema)); }catch(e){ return false; }
+  }
   function stand(p, tour, pl, jetzt){
     var S=root.Stand || (typeof require==='function' ? require('./weitermachen.js').Stand : null);
     var l=aufgaben(p, tour, pl), st=S ? S.party(p, jetzt) : {stufe:'laeuft', ende:false}, von=l.length+VOR+NACH, ziel='party.html?thema='+p.thema;
@@ -1058,6 +1061,9 @@
         r.naechste=l.filter(function(a){ return a.id==='partytag'; })[0] || r.naechste;
         r.zahl={n:von-NACH, von:von}; r.text='Heute ist Partytag'; r.weiter={text:r.heute.text, ziel:r.heute.ziel};
       }
+      // Für das Menü der Startseite merken (UNICORN-551): nur mit echter Zeit und nur, wenn Party und Route genau die gespeicherten sind
+      // (ein Entwurf im Formular oder im Planer zählt nicht)
+      if(S && S.standMerken && !jetzt && gespeichert(p, pl)) S.standMerken(p.thema, r);
       return r;
     }
     l.forEach(function(a){ a.fertig=true; });
