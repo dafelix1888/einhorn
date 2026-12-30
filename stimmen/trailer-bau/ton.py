@@ -193,9 +193,11 @@ def mix(t, ordner):
     elif erkl: d = np.zeros((N, 1)); mu *= db(MU.get('leiser', -2.5)); m = mu.copy()
     else:
      wg = next(w[1] for w in ph['weg']['worte'] if w[0].lower().startswith(B['buehne']['weg']['wort'])); ab = A('weg') if 'pfff' in ph else wg
-     d = kurve((0, 0), (ab - .02, 0), (ab + .04, 1), (A('bande') - .03, 1), (A('bande') + .02, 0), (A('schatz') - .01, 0), (A('schatz') + .05, .85), (A('ist') - .02, .85), (A('ist') + .015, 0), (G, 0))[:, None]; m = mu * (1 - d) + du * d
+     namen = [p['k'] for p in Z['phrasen']]; leise = []      # „Psst!“: Musik dumpf, bis die nächste Phrase kommt (UNICORN-528)
+     if 'leise' in ph: a, b = A('leise'), A(namen[namen.index('leise') + 1]); leise = [(a - .03, 0), (a + .06, 1), (b - .04, 1), (b + .01, 0)]
+     d = kurve((0, 0), (ab - .02, 0), (ab + .04, 1), (A('bande') - .03, 1), (A('bande') + .02, 0), *leise, (A('schatz') - .01, 0), (A('schatz') + .05, .85), (A('ist') - .02, .85), (A('ist') + .015, 0), (G, 0))[:, None]; m = mu * (1 - d) + du * d
      if 'pfff' in ph: a, b = A('pfff'), A('weg'); m *= kurve((0, 1), (a - .01, 1), (a + .03, 0), (b - .02, 0), (b + .03, 1), (G, 1))[:, None]     # Dodos Feuer geht aus: Musik weg
-     z = A('zack'); m *= kurve((0, 1), (z - .44, 1), (z - .3, .42), (z - .02, .3), (z, 1.12), (Z['schluss'], 1.12), (G, 1))[:, None]
+     z = A('laut'); m *= kurve((0, 1), (z - .44, 1), (z - .3, .42), (z - .02, .3), (z, 1.15), (z + 1.2, 1.15), (z + 1.6, 1), (A('ist') - .02, 1), (A('ist') + .02, 1.12), (Z['schluss'], 1.12), (G, 1))[:, None]     # Luft holen, dann rufen alle (UNICORN-528)
     # Musik und Geräusche weichen der Stimme
     e = np.clip(np.sqrt(np.convolve(v ** 2, np.ones(1200) / 1200, 'same')) / db(-20), 0, 1); h = 48; ein, aus = 1 - np.exp(-h / (.02 * SR)), 1 - np.exp(-h / (.17 * SR)); y = 0.; gl = []
     for q in e[:N // h * h].reshape(-1, h).max(1): y += (q - y) * (ein if q > y else aus); gl.append(y)
