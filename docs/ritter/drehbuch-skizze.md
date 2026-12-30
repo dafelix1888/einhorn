@@ -14,7 +14,7 @@ Anders als Einhorn, Piraten und Dino: Hier gibt es keinen Dieb und kein „Wer w
 | --- | --- |
 | Titel | Der Drache ohne Feuer (wie der Teaser in `app/themen/index.json`) |
 | Untertitel | Eine Ritter-Schatzsuche mit Zauberbuch |
-| Für | Kinder von 4 bis 8, spielbar ohne Lesen |
+| Für | Kinder von 3 bis 6 (Felix, 30.12.2026, UNICORN-538; vorher 4 bis 8), spielbar ohne Lesen |
 | Dauer | etwa 55 Minuten, draußen oder drinnen |
 | Das Tablet in der Geschichte | das Zauberbuch, kurz „Buch“ |
 | Die Kinder sind | die Ritter-Runde |
@@ -178,7 +178,7 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 ## Offene Punkte für Strategist
 
 1. **Wort für das Tablet:** Vorschlag „Zauberbuch“ (Wortliste: „Tablet, in der Geschichte: Spiegel, Fernrohr, Zauberbuch“).
-2. **Alter:** Der Teaser sagt „5 bis 9 Jahre“. Vorschlag: 4 bis 8, wie bei den Piraten. Die Mutproben sind bewusst klein.
+2. **Alter:** Der Teaser sagt „5 bis 9 Jahre“. Vorschlag: 4 bis 8, wie bei den Piraten. Die Mutproben sind bewusst klein. Seit 30.12.2026: 3 bis 6 (Felix, UNICORN-538).
 3. **Kein Dieb:** Diese Geschichte hat keinen Streich und keine Verdächtigen. Das unterscheidet sie von den anderen drei. Bitte bestätigen.
 4. **Sechs Dinge, sieben Zutaten:** Die siebte Zutat ist das Lachen und hat auch in „echt“ kein Ding. Das Zutaten-Set braucht also sechs Teile.
 5. **Riese Rumpel:** entschieden (Strategist, 7.12.): An Station 6 schläft die Burg-Katze, kein Riese.

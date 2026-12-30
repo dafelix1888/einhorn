@@ -18,7 +18,7 @@ const Party=box.Party;
 const tour=JSON.parse(lies('app/themen/detektiv/tour.json')), alles=JSON.stringify(tour);
 const eintrag=JSON.parse(lies('app/themen/index.json')).themen.find(t=>t.id==='detektiv');
 ok(eintrag && eintrag.status==='bald' && !eintrag.tour, 'Detektiv ist nicht freigeschaltet: Themenliste „bald“, ohne Tour-Link');
-ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter===eintrag.alter && eintrag.altersgruppen.join(',')==='3-6,6-10', 'Alter 4 bis 8, in beiden Altersgruppen (Strategist, UNICORN-325)');
+ok(eintrag.alter==='3 bis 6 Jahre' && tour.alter===eintrag.alter && eintrag.altersgruppen.join(',')==='3-6', 'Alter 3 bis 6 (Felix, UNICORN-538)');
 ok(eintrag.titel===tour.titel && eintrag.untertitel===tour.untertitel && eintrag.kurz==='Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdruck und Geheimcode lösen die Spürnasen den Fall.', 'Themenliste: neuer Teaser-Text, Wort für Wort wie abgenommen');
 ok(!/im Schlaf|selbst|Schlafanzug/.test(JSON.stringify([eintrag, tour.kurz, tour.texte.einladung, tour.texte.einladungDruck, tour.texte.einladungChat])), 'Themenliste und Einladung verraten die Auflösung nicht');
 ok(tour.id==='detektiv' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.detektiv', 'tour.json: 7 Stationen, eigener Speicher');

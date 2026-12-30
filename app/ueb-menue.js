@@ -123,7 +123,6 @@ window.UebMenue=(function(){
 (window.UebTeile=window.UebTeile||[]).push(function(U){
   'use strict';
   var $=U['$'], esc=U.esc, kachel=U.kachel, passt=U.passt, leerHtml=U.leerHtml, verfuegbar=U.verfuegbar;
-  var CHIPS=[['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen'],['3-6','3–6 Jahre'],['6-10','6–10 Jahre']];
   // Welcher Punkt gerade offen ist: Start (#/), Alle (#/alle), Meine (#/meine). Seite des Abenteuers und Figurenseite: keiner.
   function seite(){ var h=location.hash; return /^#\/alle/.test(h) ? 'alle' : /^#\/meine/.test(h) ? 'meine' : /^#\/(abenteuer|figur)\//.test(h) ? '' : 'start'; }
   // Name bleibt bibZeichnen (index.html ruft ihn bei jedem Seitenwechsel): setzt nur den gerade offenen Punkt.
@@ -144,7 +143,7 @@ window.UebMenue=(function(){
     $('haupt').innerHTML='<div class="seite-m alle">'+
       '<label class="suche alle-suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-suche placeholder="Welches Abenteuer sucht ihr?" aria-label="Abenteuer suchen" value="'+esc(wert)+'"></label>'+
       '<h1>Alle Abenteuer</h1>'+
-      '<div class="chips">'+CHIPS.map(function(c){ return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(U.filter===c[0])+'">'+c[1]+'</button>'; }).join('')+'</div>'+
+      '<div class="chips">'+U.filterWahl().map(function(c){ return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(U.filter===c[0])+'">'+c[1]+'</button>'; }).join('')+'</div>'+
       '<div id="alle-kacheln"></div></div>';
     alleKacheln();
   }

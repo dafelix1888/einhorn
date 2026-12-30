@@ -43,7 +43,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     const ruhe=await k.evaluate(a=>({dauer:(a.querySelector('.k-dauer')||{}).textContent, zeile:a.querySelector('h3+p').textContent}));
     ok(ruhe.dauer==='0:30' && ruhe.zeile==='3 bis 6 Jahre, kostenlos', 'In Ruhe: „▶ 0:30“ (Trailer Fassung 4, UNICORN-507) unten links, darunter „3 bis 6 Jahre, kostenlos“ ('+ruhe.dauer+' · '+ruhe.zeile+')');
     const piraten=await p.locator('.desk .kachel[data-kachel="piraten"] h3+p').first().textContent();
-    ok(piraten==='4 bis 8 Jahre, vorerst kostenlos', 'Piraten: „4 bis 8 Jahre, vorerst kostenlos“');
+    ok(piraten==='3 bis 6 Jahre, vorerst kostenlos', 'Piraten: „3 bis 6 Jahre, vorerst kostenlos“');
     await k.hover(); await p.waitForTimeout(400);
     const maus=await k.evaluate(a=>{ const m=a.querySelector('.k-mehr'); return {op:getComputedStyle(m).opacity, satz:a.querySelector('.k-satz').textContent, trailer:!!a.querySelector('.k-trailer'), herz:!!a.querySelector('.k-herz')}; });
     ok(maus.op==='1' && maus.satz===katalog.find(t=>t.id==='einhorn').satz && maus.trailer && maus.herz, 'Maus darüber: Kurztext, „Trailer“ und Herz sichtbar');
@@ -122,7 +122,7 @@ for(const t of katalog) ok(typeof t.satz==='string' && t.satz.length>10 && t.sat
     ok(w.id==='wichtel' && w.knopf==='wichtel.html' && /^App kostenlos\. Material ab (0|\d+0) €/.test(w.kosten||''), 'Wichtel: Hauptknopf in den Wichtel-Bereich, Kosten grob ('+w.kosten+')');
     await p.locator('.desk .kachel[data-kachel="weltraum"]').first().click({position:{x:30, y:30}}); await p.waitForTimeout(300);
     const bald=await p.evaluate(()=>({id:UebSpalte.offen(), fuer:document.querySelector('#jetzt [data-zeile="fuer"]').textContent, planen:/Route planen/.test(document.getElementById('jetzt').textContent)}));
-    ok(bald.id==='weltraum' && /6 bis 10 Jahre/.test(bald.fuer) && !bald.planen, '„Bald“: Steckbrief ohne „Party planen“');
+    ok(bald.id==='weltraum' && /3 bis 6 Jahre/.test(bald.fuer) && !bald.planen, '„Bald“: Steckbrief ohne „Party planen“');
     await c.close();
   }
   // 5. Handy

@@ -19,7 +19,7 @@ const tour=JSON.parse(lies('app/themen/ritter/tour.json'));
 const katalog=JSON.parse(lies('app/themen/index.json'));
 const eintrag=katalog.themen.find(t=>t.id==='ritter');
 ok(eintrag && eintrag.status==='verfuegbar' && eintrag.tour==='themen/ritter/tour.json', 'Ritter ist freigeschaltet (UNICORN-286)');
-ok(eintrag.alter==='4 bis 8 Jahre' && tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 in Tour und Themenliste (Strategist, UNICORN-271)');
+ok(eintrag.alter==='3 bis 6 Jahre' && tour.alter==='3 bis 6 Jahre', 'Alter 3 bis 6 in Tour und Themenliste (Felix, UNICORN-538)');
 ok(tour.id==='ritter' && tour.stationen.length===7 && tour.stationenAnzahl===7 && tour.speicher==='sj.ritter', 'tour.json: 7 Stationen, eigener Speicher');
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,plain,plain,plain,finale', 'Station 3 ist eine Wahl mit Merken (UNICORN-285), Station 7 finale, sonst plain');
 ok(tour.spiel.geraet==='Zauberbuch' && tour.spiel.geraetDer==='Das Zauberbuch' && /Zauberbuch/.test(tour.appName), 'Das Tablet heißt in der Geschichte „Zauberbuch“');

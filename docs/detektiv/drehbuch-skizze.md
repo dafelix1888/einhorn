@@ -14,7 +14,7 @@ Anders als die anderen Abenteuer: Die Kinder sind klüger als die Hauptfigur. Al
 | --- | --- |
 | Titel | Die Spur der Keksdiebe (wie der Teaser in `app/themen/index.json`) |
 | Untertitel | Ein Detektiv-Fall mit Lupe |
-| Für | Kinder von 4 bis 8, spielbar ohne Lesen |
+| Für | Kinder von 3 bis 6 (Felix, 30.12.2026, UNICORN-538; vorher 4 bis 8), spielbar ohne Lesen |
 | Dauer | etwa 55 Minuten, draußen oder drinnen |
 | Das Tablet in der Geschichte | die Detektiv-Lupe, kurz „Lupe“ |
 | Die Kinder sind | die Spürnasen |
@@ -197,7 +197,7 @@ Das Bellen an Station 2 macht das Gerät selbst, bis es Schnuffels Aufnahme gibt
 
 ## Entschieden (Strategist, 18. Dezember 2026, UNICORN-325)
 
-1. **Alter:** 4 bis 8. Im Katalog wie bei Dino und Drache in beiden Altersgruppen zeigen.
+1. **Alter:** 4 bis 8. Im Katalog wie bei Dino und Drache in beiden Altersgruppen zeigen. Seit 30.12.2026: 3 bis 6 (Felix, UNICORN-538).
 2. **Auflösung:** Die Kommissarin war es selbst, im Schlaf. Niemand bekommt Ärger.
 3. **Wort für das Tablet:** „Lupe“.
 4. **Name:** Kommissarin Krümel bleibt, auch wenn die Hausmaus bei den Wichteln so heißt.
