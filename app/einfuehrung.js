@@ -18,10 +18,11 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   var SCHLOSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  // Karten der Einführung. nur: 'draussen' oder 'drinnen' = nur bei dieser Spielart. frage: Überschrift in der Hilfe.
+  // Karten der Einführung. nur: 'draussen' oder 'drinnen' = nur bei dieser Spielart. frage: Überschrift in der Hilfe. drinnen: anderer Text für drinnen (kein GPS, UNICORN-546).
   var KARTEN=[
     { id:'menue', titel:'Oben rechts ist euer Menü',
       text:'Hinter „Erwachsene“ liegt alles, was nur ihr braucht: „Ablauf“ zum Springen, „Einrichten“ für Spielart, Erzähler und GPS, dazu „Hilfe“. Kinder tippen dort nicht aus Versehen hinein.',
+      drinnen:'Hinter „Erwachsene“ liegt alles, was nur ihr braucht: „Ablauf“ zum Springen, „Einrichten“ für Spielart und Erzähler, dazu „Hilfe“. Kinder tippen dort nicht aus Versehen hinein.',
       bild:'<div class="einf-bild b1" aria-hidden="true"><span class="einf-leiste"><i></i><i></i><i></i></span><span class="einf-erw einf-ring">'+SCHLOSS+'Erwachsene</span><span class="einf-menue"><i>Ablauf</i><i>Einrichten</i><i>Hilfe</i></span></div>' },
     { id:'ablauf', titel:'Mit „Ablauf“ zu jedem Schritt springen', frage:'Falscher Schritt oder zu weit getippt',
       text:'Im Menü auf „Ablauf“ tippen und dann einen Schritt antippen. So lasst ihr eine Station aus, holt eine nach oder geht einen Schritt zurück.',
@@ -60,7 +61,7 @@
   thema(null);
   function wort(t){ return String(t==null?'':t).replace(/\{(\w+)\}/g, function(m, k){ return W[k]!=null ? W[k] : m; }); }
   function passt(k, ort){ return !k.nur || k.nur===(ort==='drinnen'?'drinnen':'draussen'); }
-  function karten(ort){ return KARTEN.filter(function(k){ return passt(k, ort); }); }
+  function karten(ort){ return KARTEN.filter(function(k){ return passt(k, ort); }).map(function(k){ return ort==='drinnen' && k.drinnen ? Object.assign({}, k, {text:k.drinnen}) : k; }); }
   // Reihenfolge der Hilfe: erst das, was unterwegs am häufigsten hakt
   function hilfeListe(ort){
     var l=[], dr=ort==='drinnen';

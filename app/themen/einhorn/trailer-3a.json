@@ -3,10 +3,10 @@
  "thema": "einhorn",
  "fassung": "a",
  "sekunden": 29.93,
- "kb": 4300,
+ "kb": 4293,
  "pruefung": {
   "sekunden": 29.93,
-  "laengsterStillstand": 0.5,
+  "laengsterStillstand": 0.53,
   "blitzeJeSekunde": 0.5,
   "lufs": -14.6,
   "spitzeDb": -2.5
@@ -101,7 +101,7 @@
     2
    ],
    "schilder": [
-    "Station 2 · Die blaue Erdbeere"
+    "Die blaue Erdbeere"
    ],
    "texte": [
     "Alles ist",
@@ -120,8 +120,8 @@
     6
    ],
    "schilder": [
-    "Station 3 · Die Regenbogenbrücke",
-    "Station 6 · Der lila Frosch"
+    "Die Regenbogenbrücke",
+    "Der lila Frosch"
    ],
    "texte": [
     "Hand in Hand!",
@@ -139,7 +139,7 @@
     5
    ],
    "schilder": [
-    "Station 5 · Wer war das?"
+    "Wer war das?"
    ],
    "texte": [
     "Wer war",

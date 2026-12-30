@@ -178,13 +178,13 @@ module.exports = async function kontoWege(o) {
       await p.waitForSelector('section[data-schritt]:not([hidden])', { timeout: 15000 });
       await w.tipp(p, '.kopfzeile a:has-text("Alle Abenteuer")');
       await p.waitForLoadState('domcontentloaded'); await p.waitForTimeout(1000);
-      await w.tipp(p, 'main a[href*="thema=einhorn"]');
+      await w.tipp(p, '.kachel[data-kachel="einhorn"] h3'); await w.tipp(p, '#jetzt .sb-fuss a.voll');   // „Alle Abenteuer“ ist die Liste (UNICORN-546): Kachel, dann „Weiter“
       await p.waitForLoadState('domcontentloaded'); await p.waitForTimeout(1000);
       const beimEinhorn = new URL(p.url()), anE = await p.evaluate(() => !!(window.Konto && Konto.angemeldet()));
       await bild(p, 'a9-5-einhorn');
       await w.tipp(p, '.kopfzeile a:has-text("Alle Abenteuer")');
       await p.waitForLoadState('domcontentloaded'); await p.waitForTimeout(1000);
-      await w.tipp(p, 'main a[href*="wichtel"]');
+      await w.tipp(p, '.kachel[data-kachel="wichtel"] h3'); await w.tipp(p, '#jetzt .sb-fuss a.voll');
       await p.waitForLoadState('domcontentloaded');
       await p.waitForSelector('section[data-schritt]:not([hidden])', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800);
       const st = /wichtel-kind\.html/.test(p.url()) ? { ok: true, text: 'Geschichte ' + new URL(p.url()).searchParams.get('nr') } : await wichtelStelle(p);   // kleine Karte führt direkt in die Geschichte (UNICORN-430)

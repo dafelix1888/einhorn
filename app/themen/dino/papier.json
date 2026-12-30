@@ -592,10 +592,9 @@
    "dazu": "Nest-Blatt"
   },
   {
-   "titel": "@name",
    "wo": {
     "a": "@wo",
-    "c": "@/varianten.c.st.6.wo"
+    "c": "Letzter Raum"
    },
    "bild": {
     "pic": "nest"
@@ -613,7 +612,7 @@
     ],
     [
      "Urkunden",
-     "für jedes Kind eine, auch in der Tasche"
+     "für jedes Kind eine, auch bei euch in der Tasche"
     ]
    ],
    "ablauf": [
@@ -681,7 +680,7 @@
      "zeilen": [
       [
        "Schatz",
-       "Neben dem Nest liegen die Urkunden: Jedes Kind bekommt eine."
+       "Holt die Urkunden aus der Tasche: Jedes Kind bekommt eine. Wer mag, gibt etwas Süßes dazu."
       ]
      ]
     }
@@ -725,7 +724,7 @@
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer das Ei geholt hat.",
   "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf ihren Karten, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
   "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden und ein Stift für die Namen. Mehr braucht ihr nicht."],
-    "wermag": ["Dickes Papier für Farnblätter und Nest-Blatt", "Kissen als Steine in der Lava", "Einen Filzstift für einen Dino-Fuß auf jeder Hand", "Kekse zu den Urkunden"],
+    "wermag": ["Etwas Süßes für jedes Kind, als Schatz zu den Urkunden", "Dickes Papier für Farnblätter und Nest-Blatt", "Kissen als Steine in der Lava", "Einen Filzstift für einen Dino-Fuß auf jeder Hand"],
   "minuten": {
    "farbe": "15",
    "sw": "30"
@@ -740,7 +739,7 @@
    },
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Farnblatt. Das Nest-Blatt kommt zu Station 6.",
    {
-    "a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.",
+    "a": {"wege": "", "ohne": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein."},
     "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."
    }
   ],
@@ -756,6 +755,7 @@
     "c": "An Station 6 liegen unter dem Tisch die Karte „Mama Langhals“ und das Nest-Blatt, mit dem Bild nach unten."
    },
    "Die Karte „Pieps“ und die Urkunden habt ihr bis zum Schluss bei euch.",
+   "Der Schatz am Ende sind die Urkunden. Wer mag, legt für jedes Kind etwas Süßes dazu.",
    "Dauer: {dauer}."
   ],
   "blick": "Die Stationen",

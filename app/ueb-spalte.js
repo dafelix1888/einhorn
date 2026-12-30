@@ -42,7 +42,7 @@
     '.sb-zeilen dd{margin:0;color:var(--text);min-height:1.4em}\n'+
     '.sb-figuren h4{margin:4px 0 8px;font-size:1rem}\n'+
     '.sb-figuren .figurreihe{display:flex;flex-wrap:wrap;gap:10px}\n'+
-    '.sb-schnell{display:block;margin:4px 0 6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linie);background:var(--karte);color:var(--text);text-decoration:none}.sb-schnell span{display:block;margin-top:4px;color:var(--leise);font-size:.92rem;line-height:1.4}.sb-schnell u{color:var(--akzent);font-weight:700;text-underline-offset:3px}.sb-ohne{border-color:transparent;padding:4px 0 0;background:none}\n'+
+    '.sb-schnell{display:block;margin:4px 0 6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linie);background:var(--karte);color:var(--text);text-decoration:none}.sb-schnell span{display:block;margin-top:4px;color:var(--leise);font-size:.92rem;line-height:1.4}.sb-schnell u{color:var(--akzent);font-weight:700;text-underline-offset:3px}.sb-ohne{border-color:transparent;padding:4px 0 0;background:none}.sb-selbst{margin:8px 0 6px;color:var(--leise);font-size:.92rem;line-height:1.4}\n'+
     '.sb-mehr{display:inline-flex;align-items:center;min-height:44px;color:var(--akzent);font-weight:700;text-decoration:none}\n'+
     '.sb-fuss{display:flex;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linie);background:var(--panel)}\n'+
     '.sb-fuss .voll{flex:1;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}\n'+
@@ -98,7 +98,7 @@
       if(hier && thema(hier) && !verfuegbar(thema(hier))) return '';   // Seite eines Abenteuers, das erst kommt: kein Vorschlag für ein anderes (UNICORN-511)
       var e=offen.filter(function(x){ return x.id===hier; })[0] || offen[0];   // auf der Detailseite das Abenteuer, das gerade offen ist (UNICORN-267)
       return '<h2>Eure nächste Tour</h2>'+kopfZeile(e, e.titel, 'Noch nicht geplant')+
-        '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Adresse eintippen, alles ausdrucken, losgehen. Wer mag, macht daraus die ganze Party mit Einladungen, GPS und Tablet.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Route planen</a></div></div>';
+        '<div class="box"><h4>So geht’s</h4><p class="unter" style="margin:0">Adresse eintippen, alles ausdrucken, losgehen. Wer mag, macht daraus die ganze Party mit Einladungen'+((plan(e.id)||{}).variante==='c' ? '' : ', GPS')+' und Tablet.</p><div class="knopfreihe"><a class="voll" href="'+ziel(e.id)+'">Route planen</a></div></div>';
     }
     var p=plan(t.id), tour=U.TOUR[t.id]||{}, schnell=p.weg==='schnell';   // Schnellstart: ohne Tablet, ohne Einkauf, also keine Checkliste und keine Kinderzahl, nach der niemand gefragt hat (UNICORN-511)
     var vb=schnell ? null : vorbereitung(t,p);
@@ -159,7 +159,7 @@
       '<dl class="sb-zeilen" data-steckbrief>'+['fuer','dauer','aufwand','kosten'].map(function(z){ return '<dt>'+namen[z]+'</dt><dd data-zeile="'+z+'"></dd>'; }).join('')+'</dl>'+
       (figs.length ? '<div class="sb-figuren"><h4>Figuren</h4>'+U.figurReihe(figs)+'</div>' : '')+
       (U.schnellDa && U.schnellDa(t) ? (gewaehlt ? '' : '<div class="sb-schnell sb-ohne"><b class="weg-marke ohne">Ohne Tablet, ihr lest vor</b><span>Route planen, ausdrucken, losgehen. Ohne Einkauf, ohne Anmeldung.</span></div>')+
-        '<a class="sb-schnell" data-ganze-party href="'+esc2(U.partyWeg(t.id))+'"><b class="weg-marke mit">Mit Tablet, die Figur spricht</b><span><u>Ganze Party planen</u>, mit Einladungen, Checkliste und GPS.</span></a>' : '')+
+        '<a class="sb-schnell" data-ganze-party href="'+esc2(U.partyWeg(t.id))+'"><b class="weg-marke mit">Mit Tablet, die Figur spricht</b><span><u>Ganze Party planen</u>, '+U.partyGaben(t.id)+'.</span></a><p class="sb-selbst">'+U.SELBST+'</p>' : '')+
       '<a class="sb-mehr" href="#/abenteuer/'+t.id+'">Mehr zur Geschichte</a><div data-sb-bescheid-hier></div></div>'+
       '<div class="sb-fuss">'+hauptknopf(t)+herz(t)+'</div>';
   }
@@ -216,6 +216,7 @@
     document.addEventListener('click', function(e){
       var el=e.target; if(!el || !el.closest) return;
       var b=el.closest('[data-k-trailer]'); if(b){ e.preventDefault(); e.stopPropagation(); oeffnen(b.getAttribute('data-k-trailer'), {von:b.closest('.kachel'), spielen:'kachel'}); return; }
+      var w=el.closest('[data-k-weiter]'); if(w){ e.preventDefault(); e.stopPropagation(); location.href=w.getAttribute('data-k-weiter'); return; }   // letzte Stelle (UNICORN-546)
       var k=el.closest('a.kachel[data-kachel]');
       if(k){
         if(el.closest('[data-merken],[data-entwurf-weg],[data-party-weg]')){ e.preventDefault(); return; }   // Herz: merkt index.html (Klick-Weiche), die Kachel bleibt stehen

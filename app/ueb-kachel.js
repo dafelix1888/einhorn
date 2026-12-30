@@ -19,6 +19,8 @@
     '.kachel p{margin:0;color:var(--leise);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n'+
     '/* Stand je Abenteuer (UNICORN-183): kommt sofort aus dem Gerät, deshalb springt nichts */\n'+
     '.kachel p.stand{color:var(--text);font-weight:600;margin-top:4px}\n'+
+    '.k-weiter{display:block;width:100%;min-height:44px;margin:0;padding:4px 18px 4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}\n'+
+    '.k-weiter::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}\n'+
     '/* In Ruhe (UNICORN-431): unten links „▶ 0:44“ oder „Bald“ */\n'+
     '.k-dauer{position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:700 .78rem/1.2 var(--schrift);transition:opacity var(--dauer-mittel)}\n'+
     'button.k-dauer{cursor:pointer}\n'+
@@ -57,15 +59,21 @@
     if(U.suche){ var s=(t.titel+' '+t.untertitel+' '+t.kurz+' '+t.held+' '+(t.suchworte||'')+' '+(U.TOUR[t.id]?U.TOUR[t.id].figuren.map(function(f){ return f.name; }).join(' '):'')).toLowerCase(); if(!U.suche.split(/\s+/).every(function(w){ return s.indexOf(w)>=0; })) return false; }   // jedes Wort zählt, auch verwandte aus „suchworte“ in index.json (UNICORN-540)
     return true;
   }
+  // Begonnenes geht aus der Liste mit einem Tipp weiter (UNICORN-546, HPM-2 A9 Punkt 1): Die Stand-Zeile ist der Knopf zur letzten Stelle,
+  // die übrige Kachel öffnet wie immer den Steckbrief. Geschafft oder nicht begonnen: keine Stelle, nur Text.
+  function weiter(t){
+    var s=U.standVon ? U.standVon(t) : null; if(s) return s.stufe!=='geschafft' && s.weiter ? s.weiter.ziel : '';
+    var p=U.party && !U.party(t.id) && U.planOffen ? U.planOffen(t.id) : null; return p ? Stand.route(p, t.id).ziel : '';
+  }
   function kachel(t){
-    var frei=verfuegbar(t), st=frei ? stand(t) : '', l=frei && t.trailer ? laenge(t) : '';
+    var frei=verfuegbar(t), st=frei ? stand(t) : '', l=frei && t.trailer ? laenge(t) : '', w=st ? weiter(t) : '';
     var ruhe=!frei ? '<span class="k-dauer bald">Bald</span>' :
       t.trailer ? '<button type="button" class="k-dauer" data-k-trailer="'+t.id+'" tabindex="-1" aria-label="Trailer ansehen: '+esc(t.titel)+(l?', '+l:'')+'">'+PLAY+(l?'<span>'+l+'</span>':'')+'</button>' : '';
     var mehr='<div class="k-mehr">'+(t.satz?'<p class="k-satz">'+esc(t.satz)+'</p>':'')+'<div class="k-knoepfe">'+
       (frei && t.trailer ? '<button type="button" class="k-trailer" data-k-trailer="'+t.id+'">'+PLAY+'<span>Trailer</span></button>' : '')+herz(t)+'</div></div>';
     var zeile=esc(t.alter)+(frei && t.preis ? ', '+esc(imSatz(t.preis)) : '');
     return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" data-kachel="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'" aria-haspopup="dialog"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+ruhe+mehr+(st && U.papierkorb ? U.papierkorb(t) : '')+
-      '</div><h3>'+esc(t.titel)+'</h3><p>'+zeile+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+(frei?onStand(t):'')+'</a>';
+      '</div><h3>'+esc(t.titel)+'</h3><p>'+zeile+'</p>'+(st ? '<p class="stand">'+(w ? '<button type="button" class="k-weiter" data-k-weiter="'+esc(w)+'">'+esc(st)+'</button>' : esc(st))+'</p>' : '')+(frei?onStand(t):'')+'</a>';
   }
   // Wahl nach Alter nur, wenn die spielbaren Schatzsuchen sich darin unterscheiden (UNICORN-538, UNICORN-540: heute alle für 3 bis 6 Jahre, also keine).
   // Wichtel zählt nicht mit, Angekündigtes auch nicht: Ein Filter, der nur „Bald“ zeigt, hilft niemandem.

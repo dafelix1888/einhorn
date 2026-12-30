@@ -85,7 +85,7 @@ body.mit-karte{overflow:hidden;height:100%;overscroll-behavior:none}
 .sheet-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sheet-kopf h1{font-size:1.35rem;margin:0;white-space:nowrap}
 .sheet-kopf span{color:var(--leise);font-size:.9rem;text-align:right;transition:color var(--dauer-kurz)}
-.sheet-kopf .k-zeilen{display:flex;flex-direction:column;gap:2px}.sheet-kopf small{color:var(--leise);font-size:.85rem;line-height:1.3;text-align:right}.sheet-kopf small:empty{display:none}
+.sheet-kopf .k-zeilen{display:flex;flex-direction:column;gap:2px;text-wrap:balance}.sheet-kopf small{color:var(--leise);font-size:.85rem;line-height:1.3;text-align:right}.sheet-kopf small:empty{display:none}
 .sheet-kopf.zieht span{color:var(--akzent);font-weight:700}
 .station{background:var(--karte);border-radius:14px;padding:12px 14px;border:2px solid transparent}
 .station b{display:block}
@@ -156,6 +156,10 @@ body.mit-karte .toast{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 
 /* Planer: Tipp zum Verschieben der Stationen (UNICORN-58), fest im Blatt */
 .zieh-tipp{margin:12px 0 0;font-size:.92rem;line-height:1.35}
 .rueck-zeile{display:flex;align-items:center;gap:4px 14px;margin:0}   /* nach dem Verschieben steht hier „Rückgängig“ (UNICORN-512) */
+.pl-frage{box-sizing:border-box;width:min(26rem,calc(100vw - 32px));margin:auto;border:0;border-radius:20px;padding:22px 20px 20px;background:var(--karte);color:var(--text)}   /* erst fragen, dann ersetzen (UNICORN-543), wie .es-frage in den Einstellungen */
+.pl-frage::backdrop{background:var(--schleier,rgba(8,5,16,.66))}
+.pl-frage h2{margin:0 0 10px;font-size:1.25rem;line-height:1.25}.pl-frage p{margin:0 0 10px;line-height:1.45}
+.pl-frage .knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}.pl-frage .knopf{flex:1 1 8rem;padding-inline:12px;white-space:nowrap}
 /* Impressum und Datenschutz im Planer (UNICORN-228): klein, Tippfläche 44 px hoch */
 .recht-zeile{text-align:center;font-size:.85rem;color:var(--leise)}
 .recht-zeile a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}

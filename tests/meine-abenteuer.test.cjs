@@ -82,6 +82,26 @@ const RECHNER={width:1440, height:700}, HANDY={width:390, height:664};
     await p.context().close();
   });
 
+  faelle.push(async()=>{   // UNICORN-545: Ins Konto kommen Partys und Wichtel, Routen ohne Party nicht. Der Hinweis sagt es und verspricht nichts
+    const hinweis=(p,w)=>p.evaluate(w=>{ const h=document.querySelector(w+' .nur-hier'); return h && {t:h.innerText, knopf:!!h.querySelector('button'), breit:document.documentElement.scrollWidth<=innerWidth}; }, w), neu=(p,d)=>p.evaluate(d=>{ Object.keys(localStorage).filter(k=>/^sj\.(party|plan|wichtel)/.test(k)).forEach(k=>localStorage.removeItem(k)); for(const k in d) localStorage.setItem(k, JSON.stringify(d[k])); window.dispatchEvent(new CustomEvent('konto', {detail:{}})); }, d);
+    const p=await geraet(HANDY, {'sj.plan.piraten':plan('piraten', {weg:'schnell'})}); await p.goto(B+'index.html#/'); await p.waitForSelector('.handy .nur-hier'); let h=await hinweis(p, '.handy');
+    ok(/Nur auf diesem Gerät/.test(h.t) && /Eure Route liegt nur in diesem Browser/.test(h.t) && /erst mit einer Party/.test(h.t) && !h.knopf && !/sichern/.test(h.t) && h.breit, 'Nur eine Route ohne Party: sagt, wo sie liegt, kein Knopf „sichern“');
+    const link=h.t; await p.click('.handy .klein-karte[data-welt="piraten"] .knopf'); await p.waitForSelector('#pp-senden:not([hidden])'); ok(/Link schicken/.test(link) && /Link schicken/.test(await p.innerText('#pp-senden')), '„Link schicken“ gibt es dort, wo der Hinweis es sagt');
+    await p.goto(B+'index.html#/meine'); await p.waitForSelector('.ma .nur-hier'); ok(!(await hinweis(p, '.ma')).knopf, 'Meine Abenteuer: derselbe Hinweis');
+    await neu(p, {'sj.plan.piraten':plan('piraten', {variante:'c', stationen:[], strecke:0, weg:'schnell'}), 'sj.plan.dino':plan('dino', {variante:'c', stationen:[], strecke:0})}); h=await hinweis(p, '.ma'); ok(h && /Eure Planung liegt/.test(h.t) && !/Route|Link schicken/.test(h.t.replace(/Routen ohne/,'')), 'Nur drinnen geplant: keine Rede von einer Route');
+    await neu(p, {'sj.party.ritter':party('ritter', 5, {fremd:true}), 'sj.plan.ritter':plan('ritter')}); ok(!(await hinweis(p, '.ma')), 'Nur eine fremde Party: kein Hinweis, es ist nicht eure');
+    await neu(p, {'sj.wichtel':{schritt:1, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2027-12-01', letzter:'2027-12-22', eigene:{}}}); ok(!(await hinweis(p, '.ma')), 'Wichtel früher nur geöffnet: kein Hinweis');
+    await neu(p, {'sj.wichtel':{schritt:5, paket:'ganz', nr:[1,2,3,4,5,6,7,8], szenario:'gemischt', erster:'2027-12-01', letzter:'2027-12-22', eigene:{}}}); h=await hinweis(p, '.ma'); ok(h && h.knopf, 'Wichtel geplant: „Anmelden und sichern“ ist da');
+    await neu(p, {'sj.party.einhorn':party('einhorn', 12), 'sj.plan.einhorn':plan('einhorn'), 'sj.party.dino':party('dino', 30), 'sj.plan.dino':plan('dino'), 'sj.plan.piraten':plan('piraten')}); h=await hinweis(p, '.ma');
+    ok(h.knopf && /Partys und Wichtel ins Konto/.test(h.t) && /Routen ohne Party bleiben auf diesem Gerät/.test(h.t), 'Party und Route: Hinweis nennt, was ins Konto kommt und was hier bleibt');
+    const da=[], j=(r,x)=>r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(x), headers:{'Access-Control-Allow-Origin':'*'}});
+    await p.route(S+'/auth/v1/verify', r=>r.request().method()==='POST' ? j(r, {access_token:'x', refresh_token:'y', expires_in:3600, user:{id:'u1', email:'eva@example.org'}}) : r.fallback()); await p.route(S+'/rest/v1/parties**', r=>{ if(r.request().method()==='POST') da.push(JSON.parse(r.request().postData()).thema); return r.fallback(); });
+    await p.click('.ma [data-nur-hier]'); await p.waitForSelector('dialog.konto-dlg[open] #kd-mail'); const f1=await p.innerText('dialog.konto-dlg'); ok(/Partys und Wichtel kommen ins Konto/.test(f1) && /Routen ohne Party bleiben auf diesem Gerät/.test(f1), 'Anmelde-Fenster sagt dasselbe');
+    await p.fill('#kd-mail', 'eva@example.org'); await p.click('#kd-los'); await p.fill('#kd-code', '123456'); await p.waitForSelector('.kd-fertig'); ok(/Ab jetzt kommen Partys und Wichtel auch ins Konto/.test(await p.innerText('.kd-fertig')), 'Danach: kein „Jetzt liegt es auch im Konto“ für alles');
+    for(let i=0;i<60 && !(da.includes('einhorn') && da.includes('dino'));i++) await p.waitForTimeout(100); ok(da.includes('einhorn') && da.includes('dino') && !da.includes('piraten'), 'Beide Partys gehen ins Konto, die Route ohne Party nicht ('+da.join(', ')+')');
+    await p.context().close();
+  });
+
   // 3. Einstellungen: Cookies und „Alles löschen“
   faelle.push(async()=>{   // Abgemeldet
     const p=await geraet(HANDY, {'sj.party.einhorn':party('einhorn', 12), 'sj.plan.einhorn':plan('einhorn'), 'sj.plan.dino':plan('dino', {weg:'schnell'}), 'sj.party.ritter':party('ritter', 5, {fremd:true, kind:{name:'Leo', alter:5}}), 'sj.einwilligung':{v:1, ja:false, am:new Date().toISOString()}});

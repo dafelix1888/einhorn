@@ -88,7 +88,7 @@ const BEOBACHTEN=()=>{
   // 3. Heimkehren: „Alle Abenteuer“ springt an dieselbe Stelle zurück, das Bild wandert zurück in die Kachel
   // Katalog kommt langsam (wie auf dem Handy und im CI): die Stelle muss trotzdem stimmen
   await ctx.route('**/themen/index.json', r=>katalog(r, 600));
-  await p.goto(B+'/app/index.html#/'); await p.waitForFunction(()=>document.querySelectorAll('.kachel').length>0);
+  await p.goto(B+'/app/index.html#/alle'); await p.waitForFunction(()=>document.querySelectorAll('.kachel').length>0);
   const scroller=await p.evaluate(()=>{ const s=document.scrollingElement; return s.scrollHeight>s.clientHeight ? 'seite' : 'innen'; });
   await p.evaluate(()=>{ const s=document.scrollingElement; s.scrollTop=Math.min(400, s.scrollHeight-s.clientHeight); document.querySelectorAll('.flaeche').forEach(x=>{ if(x.scrollHeight>x.clientHeight) x.scrollTop=400; }); });
   await p.waitForTimeout(200);
@@ -96,7 +96,7 @@ const BEOBACHTEN=()=>{
   await p.evaluate(()=>{ location.href='wichtel.html'; });
   await p.waitForURL(/wichtel\.html/); await p.waitForSelector('#los');
   await p.click('.kopfzeile .kopf-link');
-  await p.waitForURL(/\/app\/(index\.html)?(#\/?)?$/); await p.waitForTimeout(900);
+  await p.waitForURL(/\/app\/(index\.html)?#\/alle$/); await p.waitForTimeout(900);
   const nachher=await p.evaluate(()=>[document.scrollingElement.scrollTop, ...[...document.querySelectorAll('.flaeche')].map(x=>x.scrollTop)]);
   ok(vorher.every((y,i)=>Math.abs(y-(nachher[i]||0))<=10), 'Übersicht steht wieder an derselben Stelle (vorher '+vorher+', nachher '+nachher+', scrollt '+scroller+')');
   const len=await p.evaluate(()=>history.length);
@@ -106,7 +106,7 @@ const BEOBACHTEN=()=>{
   // Ganz oben (Wichtel-Kachel zu sehen): das Bild landet wieder in seiner Kachel
   await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(150);
   await p.evaluate(()=>{ location.href='wichtel.html'; }); await p.waitForURL(/wichtel\.html/); await p.waitForSelector('#los');
-  await p.click('.kopfzeile .kopf-link'); await p.waitForURL(/\/app\/(index\.html)?(#\/?)?$/); await p.waitForTimeout(900);
+  await p.click('.kopfzeile .kopf-link'); await p.waitForURL(/\/app\/(index\.html)?#\/alle$/); await p.waitForTimeout(900);
   const h2=await p.evaluate(()=>window.__vt[window.__vt.length-1]||{});
   // Kommt die Übersicht aus dem Zurück-Speicher, stehen die Kacheln schon da und das Bild landet in seiner Kachel.
   // Lädt sie neu (headless Chromium hat keinen Zurück-Speicher), kommen die Kacheln erst nach dem ersten Bild: nur Überblenden.
@@ -115,8 +115,8 @@ const BEOBACHTEN=()=>{
 
   // Ohne frühere Übersicht im Tab: normaler Link
   const p2=await ctx.newPage(); await p2.goto(B+'/app/wichtel.html'); await p2.waitForSelector('#los');
-  await p2.click('.kopfzeile .kopf-link'); await p2.waitForURL(/\/app\/(index\.html)?(#\/?)?$/);
-  ok(true, 'Ohne frühere Übersicht: „Alle Abenteuer“ öffnet die Übersicht neu');
+  await p2.click('.kopfzeile .kopf-link'); await p2.waitForURL(/\/app\/(index\.html)?#\/alle$/);
+  ok(true, 'Ohne frühere Übersicht: „Alle Abenteuer“ öffnet die Liste neu');
   await p2.close();
 
   // 4. „Weniger Bewegung“: kein Wechsel länger als 120 ms

@@ -33,10 +33,9 @@
   // start: die Auswahl der Geschichte auf der Startseite, das Ersatzziel für „Zurück“ aus Schritt 1.
   function istSchnell(){ var q=new URLSearchParams(location.search); return q.get('schnell')==='1' || q.get('ziel')==='karten'; }
   var START='../#geschichten';
-  // Links mit data-heim bekommen das Zuhause-Ziel, Links mit data-zurueck="<Ersatz>" gehen einen Schritt zurück.
+  // Links mit data-zurueck="<Ersatz>" gehen einen Schritt zurück. Das Haus-Zeichen (.heim-link) steht fest im HTML: immer zum Start der App (UNICORN-546).
   function verdrahten(thema){
     var t=thema || new URLSearchParams(location.search).get('thema') || null;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-heim]'), function(a){ a.href=istSchnell() ? landing(t) : heim(t); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-zurueck]'), function(a){
       if(a.__weg) return; a.__weg=true;
       a.addEventListener('click', function(ev){ ev.preventDefault(); zurueck(a.getAttribute('data-zurueck')||heim(t)); });

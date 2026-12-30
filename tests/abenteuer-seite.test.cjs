@@ -35,9 +35,9 @@ const party=th=>({format:1, thema:th, kind:{name:'Mia', alter:6}, datum:tag(9), 
         return {ring:!clip || d.top-5>=clip.top-.5, z:Math.round(z.width), innen:z.right<=k.right-2 && z.left>=k.left, linie:linie<=li.left+1.5, raus:document.documentElement.scrollWidth>innerWidth}; });
       ok(r.ring && r.z>=(w<360 ? 28 : 35) && r.innen && r.linie && !r.raus, th+' '+w+' px: Ring ganz zu sehen, Zeichen am Ende '+r.z+' px breit, die Linie endet davor'); await p.context().close(); })),
     async()=>{ // 4. Verlauf
-      const p=await auf('#/'), leise=[]; await p.waitForSelector('#haupt .kachel, #haupt .fahrplan', {state:'attached'}); await p.goto(B+'planer.html?thema=dino'); await p.waitForSelector('.kopfzeile a.kopf-link');
+      const p=await auf('#/alle'); await p.waitForSelector('#haupt .kachel', {state:'attached'}); await p.goto(B+'planer.html?thema=dino'); await p.waitForSelector('.kopfzeile a.kopf-link');
       await p.evaluate(()=>{ window.addEventListener('unhandledrejection', e=>sessionStorage.setItem('leise', String(e.reason))); navigation.traverseTo=()=>{ const x=()=>Promise.reject(new DOMException('Invalid key','InvalidStateError')); return {committed:x(), finished:x()}; }; });
-      await p.click('.kopfzeile a.kopf-link'); await p.waitForURL(/\/app\/$/); ok(!(await p.evaluate(()=>sessionStorage.getItem('leise'))), 'Kopfzeile: Eintrag im Verlauf weg, „Alle Abenteuer“ öffnet trotzdem, ohne Fehler in der Konsole');
+      await p.click('.kopfzeile a.kopf-link'); await p.waitForURL(/\/app\/#\/alle$/); ok(!(await p.evaluate(()=>sessionStorage.getItem('leise'))), 'Kopfzeile: Eintrag im Verlauf weg, „Alle Abenteuer“ öffnet trotzdem, ohne Fehler in der Konsole');
       await p.context().close(); }
   ]; await Promise.all(Array.from({length:4}, async()=>{ while(liste.length) await liste.shift()(); }));   // vier Seiten gleichzeitig, sonst reicht die Zeit unter Last nicht
   ok(!err.length, 'keine JS-Fehler '+err.slice(0,3).join(' | '));

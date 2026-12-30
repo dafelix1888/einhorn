@@ -28,8 +28,8 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   let p=await seite(ENTWURF);
   const karte=await p.evaluate(()=>{ const k=document.querySelector('.handy .klein-karte[data-welt="einhorn"]'); if(!k) return null;
     const m=k.querySelector('[data-entwurf-weg]'), r=m&&m.getBoundingClientRect();
-    return {stand:k.querySelector('.kk-stand').textContent, knopf:k.querySelector('a.knopf').textContent, label:m&&m.getAttribute('aria-label'), w:r&&r.width, h:r&&r.height, rechts:r&&r.right}; });
-  ok(karte && karte.stand==='Entwurf, 947 m bis zum Ziel', 'Karte heißt „Entwurf, 947 m bis zum Ziel“ ('+(karte&&karte.stand)+')');
+    return {stand:k.querySelector('.kk-stand').textContent, wo:(k.querySelector('.kk-wo')||{}).textContent, knopf:k.querySelector('a.knopf').textContent, label:m&&m.getAttribute('aria-label'), w:r&&r.width, h:r&&r.height, rechts:r&&r.right}; });
+  ok(karte && karte.stand==='Route geplant · als Nächstes: Party' && karte.wo==='947 m bis zum Ziel', 'Karte: „Route geplant · als Nächstes: Party“, darunter „947 m bis zum Ziel“ ('+(karte&&karte.stand+' / '+karte.wo)+')');   // ein Wort je Stand (UNICORN-545)
   ok(karte && karte.knopf==='Party anlegen', 'Knopf „Party anlegen“');
   ok(karte && karte.label==='Entwurf löschen: Einhorn-Schatzsuche' || (karte && /^Entwurf löschen: \S/.test(karte.label||'')), 'Papierkorb wird vorgelesen als „Entwurf löschen: <Titel>“ ('+(karte&&karte.label)+')');
   ok(karte && karte.w>=44 && karte.h>=44 && karte.rechts<=390, 'Papierkorb mindestens 44 px, nichts ragt über 390 px');
@@ -57,7 +57,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   s=await p.evaluate(()=>({plan:localStorage.getItem('sj.plan.einhorn'), liste:localStorage.getItem('sj.einhorn.liste'), z:JSON.parse(localStorage.getItem('sj.zuletzt')||'{}'),
     stand:(document.querySelector('.handy .klein-karte[data-welt="einhorn"] .kk-stand')||{}).textContent, toast:document.getElementById('entwurf-toast').hidden}));
   ok(s.plan===vorher[0] && JSON.parse(s.plan).kinder===8 && s.liste===vorher[1], '„Rückgängig“ legt Route, Kinderzahl und Haken genau so zurück');
-  ok(s.z.einhorn===jetzt && s.stand==='Entwurf, 947 m bis zum Ziel' && s.toast, 'Karte ist wieder da, sj.zuletzt wie vorher, Meldung weg');
+  ok(s.z.einhorn===jetzt && s.stand==='Route geplant · als Nächstes: Party' && s.toast, 'Karte ist wieder da, sj.zuletzt wie vorher, Meldung weg');
   // Meldung verschwindet nach 8 Sekunden von selbst
   await p.click(muell); await p.waitForTimeout(8400);
   ok(await p.evaluate(()=>document.getElementById('entwurf-toast').hidden), 'Meldung verschwindet nach 8 Sekunden');
@@ -83,7 +83,7 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
   p=await seite(ENTWURF);
   const kl=await p.evaluate(()=>{ const d=document.createElement('div'); d.innerHTML=Karte.klein('einhorn'); const k=d.firstChild;
     return {bild:!!k.querySelector('img'), titel:!!k.querySelector('b'), stand:k.querySelector('.kk-stand').textContent, knoepfe:k.querySelectorAll('a.knopf').length, weg:!!k.querySelector('[data-entwurf-weg]')}; });
-  ok(kl.bild && kl.titel && kl.stand==='Entwurf, 947 m bis zum Ziel' && kl.knoepfe===1 && kl.weg, 'Karte.klein: Bild, Titel, eine Zeile Stand, ein Knopf, Papierkorb beim Entwurf');
+  ok(kl.bild && kl.titel && kl.stand==='Route geplant · als Nächstes: Party' && kl.knoepfe===1 && kl.weg, 'Karte.klein: Bild, Titel, eine Zeile Stand, ein Knopf, Papierkorb beim Entwurf');
   ok(await p.evaluate(()=>Karte.klein('wichtel').indexOf('data-entwurf-weg')<0), 'Karte.klein: Wichtel ohne Papierkorb');
   await p.close();
 

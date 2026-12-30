@@ -506,7 +506,7 @@
      "zeilen": [
       [
        "Tun",
-       "Die Kinder suchen etwas Rotes und zeigen darauf. Bei etwas Rotem liegt Zutat 4."
+       "Die Kinder suchen etwas Rotes und zeigen darauf. Bei etwas Rotem liegt Zutat 4. Nichts Rotes in der Nähe? Dann ist die Zutat selbst das Rote."
       ]
      ]
     },
@@ -648,7 +648,6 @@
    ]
   },
   {
-   "titel": "@name",
    "wo": {
     "a": "@wo",
     "c": "@/varianten.c.st.6.wo"
@@ -818,7 +817,7 @@
    },
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihre Zutat. Das Kessel-Blatt kommt zu Station 1: Es ist der Kessel.",
    {
-    "a": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein.",
+    "a": {"wege": "", "ohne": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein."},
     "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."
    }
   ],

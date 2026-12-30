@@ -233,7 +233,7 @@
 </head>
 <body>
 <!-- Kopfzeile für alle Eltern-Seiten (UNICORN-176): Stil .kopfzeile im Grundstil, Konto-Knopf über kopf.js -->
-<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="../"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><a class="kopf-link" href="./#/alle">Alle Abenteuer</a><button type="button" class="kopf-konto">Anmelden</button></nav></header>
 <main>
   <!-- Fortschritt in jeder Ansicht außer dem Einstieg; steht beim Schrittwechsel still (UNICORN-177) -->
   <div class="fortschritt-schritte" id="fortschritt" hidden></div>
@@ -430,9 +430,12 @@
     $('zd-brief').innerHTML=ZumDrucken.html([{ id:'vg-drucken', name:'Brief von Oma Mooswinkel', seiten:1, aktion:'drucken' }]);
   }
   // Nur echte Änderungen am Plan (nicht das Blättern zwischen den Schritten) gehen ins Konto (UNICORN-144).
-  function kern(w){ var k={}; for(var x in w) if(x!=='schritt' && x!=='vorbNr') k[x]=w[x]; return JSON.stringify(k); }
+  function kern(w){ var k={}; for(var x in w) if(x!=='schritt' && x!=='vorbNr' && x!=='begonnen') k[x]=w[x]; return JSON.stringify(k); }
   var zuletzt=null;
-  function merken(){ try{ localStorage.setItem(SCHLUESSEL, JSON.stringify(wahl)); }catch(e){}
+  // Begonnen ist Wichtel erst, wenn jemand etwas wählt oder weitertippt (UNICORN-545): merken() und gehe() setzen wahl.begonnen. Vorher bleibt
+  // nichts auf dem Gerät, sonst stünde er nach dem bloßen Öffnen als „Geplant“ in der Übersicht. Gelesen wird es in Stand.wichtelBegonnen.
+  function merken(){ wahl.begonnen=1; schreiben(); }
+  function schreiben(){ if(wahl.begonnen) try{ localStorage.setItem(SCHLUESSEL, JSON.stringify(wahl)); }catch(e){}
     var k=kern(wahl); if(zuletzt!==null && k!==zuletzt && window.WichtelKonto) WichtelKonto.geaendert(); zuletzt=k; }
 
   // Nach dem Advent (UNICORN-513): „euren Dezember“ passt vom 27. Dezember bis Ende Oktober nicht. Derselbe Satz wie auf /wichtel/ (MAR-176).
@@ -440,7 +443,7 @@
 
   function neu(){
     var j=WK.saison(heute());
-    return { schritt:0, paket:'ganz', nr:WK.paket(M,'ganz'), szenario:'gemischt', erster:j+'-'+M.standard.erster, letzter:j+'-'+M.standard.letzter, eigene:{}, vorbNr:null };
+    return { schritt:0, paket:'ganz', nr:WK.paket(M,'ganz'), szenario:'gemischt', erster:j+'-'+M.standard.erster, letzter:j+'-'+M.standard.letzter, eigene:{}, vorbNr:null, begonnen:0 };
   }
   function opt(){ return { nr:wahl.nr, szenario:wahl.szenario, erster:wahl.erster, letzter:wahl.letzter, sonntage: wahl.paket==='advent', eigene:wahl.eigene }; }
   function optWeg(k){ var o=opt(); o.szenario=k; return o; }
@@ -479,6 +482,7 @@
     if(!jetzt || gleich(ziel, jetzt)) return;
     var weg=jetzt.weg, unten=weg[weg.length-1];
     if(gleich(ziel, unten)) return zurueck();
+    wahl.begonnen=1;
     var y=window.scrollY||0, neuerWeg=weg.concat([{s:jetzt.s, nr:jetzt.nr, y:Math.round(y)}]), gepusht=false;
     try{ history.replaceState(eintrag({s:jetzt.s, nr:jetzt.nr, weg:weg, y:y}), '', adresse(jetzt.s, jetzt.nr)); }catch(e){}
     try{ history.pushState(eintrag({s:s, nr:ziel.nr, weg:neuerWeg}), '', adresse(s, ziel.nr)); gepusht=true; }catch(e){}
@@ -522,7 +526,7 @@
     if(n===4) messen('wichtel_shopping_list_opened', {}, 'liste');
     if(n===6 && ziel.nr) wahl.vorbNr=+ziel.nr;
     if(n!==wahl.schritt || !still){ wechsel=null; wegOffen=false; }   // Hinweis zum Material-Weg gilt, solange der Schritt offen ist
-    wahl.schritt=n; merken();
+    wahl.schritt=n; schreiben();
     jetzt={s:n, nr:n===6 ? +wahl.vorbNr : null, weg:ziel.weg||[]};
     var nr=++folge;
     function aendern(){
@@ -740,7 +744,7 @@
     e.hidden=false;
     e.innerHTML='Im Konto gespeichert: <b>'+esc((Konto.sitzung()||{}).email||'')+'</b>'+
       '<label><input type="checkbox" id="konto-erinnern"'+(WKo.erinnertGemerkt()?' checked':'')+'><span>Bommi darf mich per Mail erinnern<br><small class="leise">Eine Mail am Vorabend jeder Geschichte. Dazu zweimal die Frage nach eurer Meinung, mit der Bitte um einen freiwilligen Beitrag. Wir sehen, ob eine Mail geöffnet und ein Link darin angeklickt wurde. Abbestellen geht jederzeit.</small></span></label>';
-    $('konto-erinnern').onchange=function(ev){ WKo.erinnern(ev.target.checked); };
+    $('konto-erinnern').onchange=function(ev){ if(ev.target.checked) merken(); WKo.erinnern(ev.target.checked); };   // wer sich erinnern lässt, hat einen Plan
   }
   // Kopfzeile (UNICORN-176): „Anmelden“ oben öffnet Bommis Anmelde-Fenster; danach neu laden, dann gleicht die Seite den Plan ab wie beim Öffnen.
   if(window.Kopf && window.WichtelKonto) Kopf.anmelden=function(){ WichtelKonto.anmelden(false, function(){ location.reload(); }); };
@@ -945,6 +949,7 @@
       var alt=laden(); wahl=neu();
       if(alt && alt.nr && WK.gueltig(alt.erster) && WK.gueltig(alt.letzter)){ for(var k in wahl) if(alt[k]!==undefined) wahl[k]=alt[k]; wahl.nr=WK.auswahl(wahl.nr); }
       if(!M.szenarien[wahl.szenario]) wahl.szenario='gemischt';
+      if(losWartet || window.Stand.wichtelBegonnen(alt, gespielt())) wahl.begonnen=1;
       // Knöpfe: „Weiter“ gehört zu seinem Schritt (ein Doppeltipp überspringt keinen), „Zurück“ geht eine Ansicht zurück.
       [].forEach.call(document.querySelectorAll('[data-weiter]'), function(b){ var s=+b.closest('section').getAttribute('data-schritt'); b.onclick=function(){ gehe(s+1); }; });
       [].forEach.call(document.querySelectorAll('[data-zurueck]'), function(b){ b.onclick=zurueck; });
@@ -995,7 +1000,7 @@
         var a=laden(); if(neu && a && a.nr && WK.gueltig(a.erster) && WK.gueltig(a.letzter)){
           var s=jetzt.s, vn=wahl.vorbNr;
           for(var k in wahl) if(a[k]!==undefined) wahl[k]=a[k];
-          wahl.nr=WK.auswahl(wahl.nr); wahl.schritt=s; wahl.vorbNr=vn; if(!M.szenarien[wahl.szenario]) wahl.szenario='gemischt';
+          wahl.nr=WK.auswahl(wahl.nr); wahl.schritt=s; wahl.vorbNr=vn; if(window.Stand.wichtelBegonnen(a, gespielt())) wahl.begonnen=1; if(!M.szenarien[wahl.szenario]) wahl.szenario='gemischt';
           zuletzt=kern(wahl);
           if(!s){ var o={s:5, nr:null, weg:[], y:0}; ersetzen(o); zeigen(o, null, true); } else neuZeichnen();
         }

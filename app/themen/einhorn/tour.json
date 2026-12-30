@@ -230,7 +230,7 @@
    "digital": {
     "zeichen": true,
     "say": "Hallo, ihr Einhorn-Helfer! Seht ihr mein Zeichen im Spiegel leuchten? Ich bin Funkel. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg.",
-    "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Wer besteht, ist Einhorn-Helfer. Das Horn kommt später aufs Foto im Spiegel. Danach „Prüfung bestanden, los!“ tippen."
+    "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Das Horn ist die Hand an der Stirn. Wer besteht, ist Einhorn-Helfer. Auf dem Foto im Spiegel haben später alle ein Horn. Danach „Prüfung bestanden, los!“ tippen."
    },
    "wo": "Start, braucht keinen Punkt",
    "kind": "plain",
@@ -239,7 +239,7 @@
    "title": "Funkels Botschaft",
    "say": "Hallo, ihr Einhorn-Helfer! Ihr tragt ja schon mein Zeichen. Ich bin Funkel. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg.",
    "say2": "Und stellt euch vor: In der Nacht hat jemand meinen Regenbogen gemopst! Jetzt sind alle Farben durcheinander. Nur die zwei kleinsten Bögen habe ich noch. Helft ihr mir?",
-   "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Wer besteht, bekommt seinen Haarreif mit Horn. Danach „Prüfung bestanden, los!“ tippen.",
+   "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Das Horn ist die Hand an der Stirn. Wer besteht, bekommt seinen Haarreif mit Horn. Danach „Prüfung bestanden, los!“ tippen.",
    "go": "Prüfung bestanden, los!",
    "ort": {
     "typ": "start"
@@ -299,7 +299,7 @@
      "ort": "Eine ruhige Ecke am Weg."
     },
     "offen": {
-     "was": "Im Spiegel ist die Erdbeere blau. Die Kinder rufen „Rot!“ und holen die roten Bögen zurück.",
+     "was": "Eine Erdbeere ist blau. Die Kinder rufen „Rot!“ und holen die roten Bögen zurück.",
      "ort": "Eine ruhige Ecke am Weg."
     }
    }
@@ -422,7 +422,7 @@
      "ort": "Am Anfang eines Zauns oder einer Hecke."
     },
     "offen": {
-     "was": "Der Spiegel zeigt Dinge in falschen Farben, die Kinder rufen die richtige. Danach holen sie den gelben und den orangen Bogen zurück.",
+     "was": "Vier Quatschbilder zeigen Dinge in falschen Farben, die Kinder rufen die richtige. Danach holen sie den gelben und den orangen Bogen zurück.",
      "ort": "Am Anfang eines Zauns oder einer Hecke."
     }
    }
@@ -516,7 +516,7 @@
      "was": "Der Spiegel zeigt kurz eine Spur, die Kinder merken sie sich und finden heraus: ein Fuchs!"
     },
     "offen": {
-     "was": "Der Spiegel zeigt kurz eine Spur, und die Kinder finden heraus: ein Fuchs!"
+     "was": "Die Kinder sehen kurz eine Spur, dann kommt der Nebel. Sie erkennen die Spur wieder und finden heraus: ein Fuchs!"
     }
    }
   },
@@ -624,6 +624,7 @@
    },
    "wo": "Letzter Ort, Bank oder Baum",
    "kind": "finale",
+   "title": "Eine Farbe fehlt",
    "arc": "blau",
    "vorOrt": "Sticker bereithalten. Die Schatzkiste bleibt noch versteckt.",
    "seek": "Jetzt geht es zum letzten Ort. Dort legen wir den Regenbogen zusammen.",
@@ -1737,7 +1738,7 @@
       ],
       [
        "Tun",
-       "Mit dem Horn wackeln"
+       "Mit dem Horn wackeln, das ist die Hand an der Stirn"
       ],
       [
        "Bekommen",
@@ -3643,7 +3644,7 @@
     ],
     [
      "Tun",
-     "Mit dem Horn wackeln"
+     "Mit dem Horn wackeln, das ist die Hand an der Stirn"
     ],
     [
      "Bekommen",

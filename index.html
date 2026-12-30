@@ -37,7 +37,7 @@
 <!-- Gebaut von tools/startseite.cjs (UNICORN-540). Nicht von Hand ändern: Texte in tools/startseite/, die vier Plätze in app/themen/index.json („startseite“). -->
 <span id="geschichten"></span><span id="schnellstart"></span><span id="party"></span>
 <div class="himmel" id="oben" data-abschnitt="oben">
-<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><span class="nav-lang"><a class="kopf-link" href="#kosten">Kosten</a></span><a class="kopf-link" href="/app/">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/#anmelden">Anmelden</a></nav></header>
+<header class="kopfzeile"><a class="kopf-marke" href="/" aria-current="page"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a><nav class="kopf-rechts" aria-label="Schatzweg"><span class="nav-lang"><a class="kopf-link" href="#kosten">Kosten</a></span><a class="kopf-link" href="/app/#/alle">Alle Abenteuer</a><a class="kopf-konto" id="kopf-konto" href="/app/#anmelden">Anmelden</a></nav></header>
 <script>/* Konto in der Kopfzeile (MAR-152, HPM-2 G5): angemeldet der Kreis mit dem Anfangsbuchstaben wie in der App. Liest nur sj.konto aus dem Gerät, lädt kein Konto. */
 !function(){ try{ var kk=document.getElementById('kopf-konto'), sz=JSON.parse(localStorage.getItem('sj.konto')||'null');
   if(kk && sz && sz.refresh_token && sz.email){ var b=document.createElement('span'); b.textContent=String(sz.email).charAt(0).toUpperCase(); kk.textContent=''; kk.appendChild(b); kk.classList.add('an'); kk.setAttribute('aria-label','Meine Abenteuer'); }
@@ -118,8 +118,8 @@
 
 <section class="art" data-abschnitt="art">
 <h2>Ihr lest vor. Oder die Figur spricht.</h2>
-<p>Das wählt ihr, wenn die Route steht.</p>
-<div class="schalter" role="group" aria-label="Papier oder Tablet"><button type="button" id="k-papier" aria-pressed="true">Auf Papier</button><button type="button" id="k-tablet" aria-pressed="false">Mit Tablet</button></div>
+<p>Wählen könnt ihr später, wenn eure Route steht. Hier seht ihr, wie beides aussieht.</p>
+<div class="schalter" role="group" aria-label="Beispiele ansehen"><button type="button" id="k-papier" aria-pressed="true">Beispiel Papier</button><button type="button" id="k-tablet" aria-pressed="false">Beispiel Tablet</button></div>
 <div class="zwei" id="zwei" data-an="papier">
 <figure class="papier"><div class="bild"><img src="/einhorn/muster-wegkarten.webp" alt="Zwei Wegkarten zum Ausschneiden" width="1124" height="794" loading="lazy" decoding="async"></div><figcaption>Ihr druckt alles aus, und die Kinder folgen den Wegkarten. Drucker, Schere und ein Stift reichen.</figcaption></figure>
 <figure class="tablet"><div class="bild"><div class="geraet"><img src="/app/landing/3-spiegel.webp" alt="Der Zauberspiegel mit Funkel auf dem Bildschirm" width="780" height="1688" loading="lazy" decoding="async"></div></div><figcaption>Funkel spricht mit den Kindern, und GPS führt von Station zu Station. Ein Handy geht auch.<button type="button" class="hoeren" id="hoeren" data-ton="/app/themen/einhorn/hoerprobe.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><span>Funkel anhören</span></button></figcaption></figure>
@@ -158,7 +158,7 @@
 <a class="marke" href="/"><span class="kopf-logo" aria-hidden="true"></span>Schatzweg</a>
 <nav aria-label="Kindergeburtstag"><b>Kindergeburtstag</b><ul><li><a href="/einhorn/">Einhorn-Schatzsuche</a></li><li><a href="/piraten/">Piraten-Schatzsuche</a></li><li><a href="/dino/">Dino-Schatzsuche</a></li><li><a href="/ritter/">Ritter-Schatzsuche</a></li></ul></nav>
 <nav aria-label="Adventszeit"><b>Adventszeit</b><ul><li><a href="/wichtel/">Wichtel Bommi</a></li></ul></nav>
-<nav aria-label="Mehr"><b>Mehr</b><ul><li><a href="/app/">Alle Abenteuer</a></li><li><a href="/ideen/">Ideen für den Kindergeburtstag</a></li><li><button type="button" data-weitersagen="start" hidden>Weitersagen</button></li><li><a href="/app/impressum.html">Impressum</a></li><li><a href="/app/datenschutz.html">Datenschutz</a></li><li><button type="button" data-einwilligung hidden>Cookie-Einstellungen</button></li></ul></nav>
+<nav aria-label="Mehr"><b>Mehr</b><ul><li><a href="/app/#/alle">Alle Abenteuer</a></li><li><a href="/ideen/">Ideen für den Kindergeburtstag</a></li><li><button type="button" data-weitersagen="start" hidden>Weitersagen</button></li><li><a href="/app/impressum.html">Impressum</a></li><li><a href="/app/datenschutz.html">Datenschutz</a></li><li><button type="button" data-einwilligung hidden>Cookie-Einstellungen</button></li></ul></nav>
 </div></footer>
 
 <!-- Leiste unten: sagt immer den nächsten Schritt (start/start.js) -->

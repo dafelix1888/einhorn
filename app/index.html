@@ -46,7 +46,7 @@ a{color:inherit}
 @media (max-width:759px){.schnell-box{margin:4px 16px 24px}.schnell-box .pille{display:flex;justify-content:center}}
 .aktion{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--farbe) var(--anteil-rest,22%),var(--panel)),var(--panel) 160px)}
 /* UNICORN-417: oben genau zwei Haupt-Knöpfe als Pillen; ▶ nur, wo wirklich etwas abspielt */
-.wege-zwei{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:18px 48px;margin-bottom:4px}.tuer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}.tuer .weg-marke{font-size:1.1rem}.tuer .bei{margin:0;color:var(--leise);font-size:.95rem;line-height:1.4}
+.wege-zwei{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:18px 48px;margin-bottom:4px}.tuer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}.tuer .weg-marke{font-size:1.1rem}.wege-zwei>.bei{grid-column:1/-1}.wege-zwei .bei{margin:0;color:var(--leise);font-size:.95rem;line-height:1.4}
 @media (max-width:640px){.wege-zwei{grid-template-columns:minmax(0,1fr)}.tuer .pille{align-self:stretch;justify-content:center;min-height:48px}.wege-zwei~.abspielen{order:-1}}   /* am Handy zuerst der Trailer, dann die Wahl: beides ohne Scrollen (UNICORN-417) */
 .aktion .voll{font-weight:800;padding:8px 22px}
 .aktion .voll:hover{background:var(--akzent-tief);color:var(--auf-akzent)}
@@ -184,7 +184,7 @@ a{color:inherit}
   function heuteIso(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   // „ab“ im Katalog: vorher unsichtbar, außer mit ?vorschau=1 (Abnahme vor dem Start).
   // „nurBegonnen“ (Wichtel): steht nur bei denen, die ihn schon begonnen haben; alle anderen finden ihn über die Startseite und /wichtel/.
-  function wichtelBegonnen(){ var w=lies('sj.wichtel'), g=lies('sj.wichtel.gespielt'); return !!(w && +w.schritt>0) || !!(g && g.length); }
+  function wichtelBegonnen(){ return Stand.wichtelBegonnen(lies('sj.wichtel'), lies('sj.wichtel.gespielt')); }   // nur geöffnet zählt nicht (UNICORN-545)
   function sichtbar(t){ if(t.nurBegonnen && !wichtelBegonnen()) return false; return !t.ab || heuteIso()>=t.ab || /[?&]vorschau=1(&|$)/.test(location.search); }
   // Stand auf der Kachel (UNICORN-183): Wichtel aus sj.wichtel, Schatzsuche aus Party und Route. Ohne Stand leer.
   // Eine Quelle je Abenteuer (UNICORN-353, HPM-2 G1): Party.stand und WichtelKern.stand. Geschafft steht nur unter „Geschafft“.
@@ -204,7 +204,7 @@ a{color:inherit}
     var s=standVon(t);
     if(s) return s.stufe==='geschafft' ? '' : s.text;   // zählt wie der Fahrplan darunter (UNICORN-290)
     if(!hatTour(t)) return '';
-    return !party(t.id) && planOffen(t.id) ? (plan(t.id).variante==='c' ? 'Drinnen' : 'Route geplant')+' · als Nächstes: '+Party.nachRoute(t.id).titel : '';
+    return !party(t.id) && planOffen(t.id) ? Stand.route(plan(t.id)).text : '';   // Route ohne Party: überall derselbe Text (UNICORN-545)
   }
   // Stand „Ohne Internet“ klein unter dem Stand (UNICORN-181): nur wenn die letzte Prüfung auf diesem Gerät fertig war.
   function onStand(t){ var O=window.OhneNetz; return O && O.bereit && O.bereit(t.id) ? '<span class="on-stand">'+esc(O.KACHEL)+'</span>' : ''; }
@@ -223,10 +223,13 @@ a{color:inherit}
       '<ol><li'+(hat ? ' class="fertig"' : '')+'><b>Route planen</b> Adresse eintippen, fertig.</li><li><b>Ausdrucken</b> '+esc(t.druckkarte)+', Wegkarten und alles zum Vorlesen.</li><li><b>Tour starten</b> Ihr lest vor, die Kinder folgen den Karten.</li></ol>'+
       '<p class="sb-ohne">Ihr braucht nur einen Drucker, eine Schere und einen Stift. Ohne Einkauf, ohne Anmeldung.</p><a class="pille" href="'+schnellZiel(t.id)+'">'+(hat ? (!planOffen(t.id) ? 'Noch einmal ausdrucken' : plan(t.id).weg==='schnell' ? 'Weiter: Ausdrucken' : 'Lieber ohne Tablet: alles ausdrucken') : 'Route planen')+'</a></div></section>';
   }
+  // Was „Ganze Party planen“ mitbringt; drinnen gibt es kein GPS. Und der Hinweis für alle, die ohne Tablet einladen wollen (UNICORN-546)
+  function partyGaben(id){ var pl=plan(id); return 'mit Einladungen'+(pl && pl.variante==='c' ? ' und Checkliste' : ', Checkliste und GPS'); }
+  var SELBST='Gäste einladen und selbst vorlesen? Das wählt ihr bei „Ganze Party planen“.';
   // Zwei Wege, gleich gebaut wie im Kopf der Startseite (UNICORN-506): wer erzählt, der Knopf, für wen der Weg passt
   function tuerenHtml(t){
     return '<div class="wege-zwei"><div class="tuer"><p class="weg-marke ohne">Ohne Tablet, ihr lest vor</p><a class="pille voll" href="'+ziel(t.id)+'">'+(planOffen(t.id) ? 'Weiter: '+Party.nachRoute(t.id).text : 'Route planen')+'</a><p class="bei">'+(planOffen(t.id) ? (plan(t.id).gedruckt ? 'Ihr lest vor, die Kinder ziehen von Station zu Station.' : 'Danach geht es los: Ihr lest vor, die Kinder ziehen von Station zu Station.') : 'Danach ausdrucken und losgehen. Gut, wenn ihr einfach loslegen wollt.')+'</p></div>'+
-      '<div class="tuer"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="pille" data-ganze-party href="'+partyWeg(t.id)+'">Ganze Party planen</a><p class="bei">Gut, wenn ihr Gäste einladet: mit Einladungen, Checkliste und GPS.</p></div></div>';
+      '<div class="tuer"><p class="weg-marke mit">Mit Tablet, die Figur spricht</p><a class="pille" data-ganze-party href="'+partyWeg(t.id)+'">Ganze Party planen</a><p class="bei">Gut, wenn ihr Gäste einladet: '+partyGaben(t.id)+'.</p></div><p class="bei" data-selbst>'+SELBST+'</p></div>';
   }
   function genitiv(n){ return Party.genitiv(n); }
   function partyName(pa){ return Party.partyTitel(pa, TOUR[pa.thema]); }   // „Maxis Piraten-Party“, wie auf der Party-Seite (UNICORN-380)
@@ -328,7 +331,7 @@ a{color:inherit}
    // UNICORN-252: wer eine Party plant, braucht kein Merken
 
       '</div>'+(verfuegbar(t)&&tour ? '<p class="tour-preis" data-tourpreis role="note" hidden></p>' : '')+schnellHtml(t);   // Preis vor dem Planen (UNICORN-436)
-    h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+(schnellDa(t) ? 'Ihr druckt alles aus und lest vor, oder ihr nehmt ein Tablet. ' : '')+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt per GPS von Station zu Station. Draußen plant der Planer die Route an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
+    h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+(schnellDa(t) ? 'Ihr druckt alles aus und lest vor, oder ihr nehmt ein Tablet. ' : '')+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt draußen per GPS von Station zu Station. Die Route plant der Planer an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
       '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
       (tour?(wegeDa && !ohneWahl?'':'<span class="fakt">ca. 90 min Vorbereitung</span>')+'<span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
@@ -396,7 +399,7 @@ a{color:inherit}
       if(location.hash.indexOf('#/abenteuer/')===0 || location.hash.indexOf('#/figur/')===0) location.hash='#/';
       var k=document.querySelector('#haupt .kachel, #haupt .saison a, #haupt a'); try{ (k||$('haupt')).focus({preventScroll:false}); }catch(x){}
       return; }
-    b=e.target.closest('[data-nur-hier]'); if(b){ Konto.fenster(meinThema(), {titel:'Anmelden und sichern', vorteile:false, text:'Mit eurer E-Mail-Adresse. Wir schicken euch einen Code, kein Passwort.', fertig:'Jetzt liegt es auch im Konto.'}); return; }
+    b=e.target.closest('[data-nur-hier]'); if(b){ allesSichern(); return; }
     b=e.target.closest('[data-meinung]'); if(b){ if(window.Konto && Konto.meinung) Konto.meinung({wo:'start', sterne:+b.getAttribute('data-meinung'), thema:meinThema()}); return; }
     b=e.target.closest('[data-los]'); if(b){ e.preventDefault(); location.href=zielLink(thema(b.getAttribute('data-los'))); return; }
     b=e.target.closest('[data-merken]'); if(b){ var id=b.getAttribute('data-merken'), l=merkliste(), i=l.indexOf(id); if(i>=0) l.splice(i,1); else l.push(id); try{ localStorage.setItem(MERK, JSON.stringify(l)); }catch(x){} zeigen(); return; }
@@ -405,6 +408,13 @@ a{color:inherit}
       if(t.trailer){ a.pause(); Trailer.zeigen(t, b); return; }
       hoeren(t); return; }
   });
+  // „Anmelden und sichern“ (UNICORN-296, UNICORN-545): Ins Konto kommen Partys und Wichtel, eine Route ohne Party nie (konto.js, sync). Das Fenster sichert
+  // die Party seines Themas und den Wichtel, die übrigen eigenen Partys kommen gleich danach dran.
+  function allesSichern(){
+    var l=THEMEN.filter(function(t){ var p=party(t.id); return p && !p.fremd; }).map(function(t){ return t.id; });
+    Konto.fenster(l[0] || meinThema(), {titel:'Anmelden und sichern', vorteile:false, text:'Partys und Wichtel kommen ins Konto. Routen ohne Party bleiben auf diesem Gerät. Wir schicken euch einen Code per E-Mail, kein Passwort.',
+      fertig:'Ab jetzt kommen Partys und Wichtel auch ins Konto.', danach:function(){ l.slice(1).forEach(function(id){ Konto.sync(id, true)['catch'](function(){}); }); }});
+  }
   function hoeren(t){ var a=$('ton'); if(!t.hoerprobe) return;
     if(!a.paused){ a.pause(); return; }
     if(a.getAttribute('data-id')!==t.id){ a.src=t.hoerprobe; a.setAttribute('data-id', t.id); }
@@ -504,22 +514,26 @@ a{color:inherit}
     });
   }
   // Heimkehren (UNICORN-187): Kommt man im Verlauf zurück und die Seite lädt neu, kommen die Kacheln erst nach dem Laden.
-  // Dann die gemerkte Stelle selbst wieder einnehmen (einmal, nur bei derselben Adresse).
-  var STELLE='sj.uebersicht.stelle', stelleDa=false;
-  addEventListener('pagehide', function(){ try{ sessionStorage.setItem(STELLE, JSON.stringify({h:location.hash, y:Math.round(scrollY)})); }catch(e){} });
+  // Dann die gemerkte Stelle selbst wieder einnehmen (einmal). Je Adresse eine Stelle (UNICORN-546): Wer aus der Liste über die Seite eines
+  // Abenteuers in den Planer ging, soll in der Liste wieder an derselben Stelle stehen, nicht an der von der Seite dazwischen.
+  var STELLE='sj.uebersicht.stelle', stelleDa=false, stellen={};
+  try{ stellen=JSON.parse(sessionStorage.getItem(STELLE)||'null')||{}; }catch(e){}
+  var stelleAlt={h:location.hash, y:+stellen[location.hash]||0};
+  function stelleMerken(){ stellen[location.hash]=Math.round(scrollY); }
+  addEventListener('scroll', stelleMerken, {passive:true});
+  addEventListener('pagehide', function(){ stelleMerken(); try{ sessionStorage.setItem(STELLE, JSON.stringify(stellen)); }catch(e){} });
   function stelleZurueck(){
     if(stelleDa) return; stelleDa=true;
     try{
       var zurueck=(window.navigation && navigation.activation && navigation.activation.navigationType==='traverse') ||
-        ((performance.getEntriesByType('navigation')[0]||{}).type==='back_forward');
-      var x=JSON.parse(sessionStorage.getItem(STELLE)||'null');
-      if(zurueck && x && x.h===location.hash && x.y>0 && Math.abs(scrollY-x.y)>10) scrollTo(0, x.y);
+        ((performance.getEntriesByType('navigation')[0]||{}).type==='back_forward'), x=stelleAlt;
+      if(zurueck && x.h===location.hash && x.y>0 && Math.abs(scrollY-x.y)>10) scrollTo(0, x.y);
     }catch(e){}
   }
   // Bausteine der Übersicht (UNICORN-428): app/ueb-*.js. Sie bekommen die Helfer und den Zustand über U.
   var melden, passt, kachel, schritte, fahrplan, mitFahrplan, fahrplanStellen, begonnen, wichtelBild, wmWichtel, wmSchatzsuche, miniBogen, schrittAnker, gaesteStand, HAKEN, BOGENFARBEN, vorbereitung, jetztHtml, bibZeichnen, saisonHtml, saisonKarte, startZeigen, geraetHinweis, geschafftHtml, meinungKarte, STERN, menueSeite, alleZeigen, alleKacheln, meineZeigen;
   (function(){
-    var U={}, h={'$':$, schnellDa:schnellDa, schnellZiel:schnellZiel, partyWeg:partyWeg, planOffen:planOffen, FIG_FARBEN:FIG_FARBEN, MERK:MERK, PAUSE:PAUSE, PLAY:PLAY, boxHtml:boxHtml, countdown:countdown, dauerMin:dauerMin, detailZeigen:detailZeigen, esc:esc, figBild:figBild, figur:figur, figurReihe:figurReihe, figurZeigen:figurZeigen, figuren:figuren, gaesteHolen:gaesteHolen, genitiv:genitiv, geschafft:geschafft, hatTour:hatTour, heuteIso:heuteIso, hoeren:hoeren, j:j, katalogLaden:katalogLaden, km:km, leerHtml:leerHtml, lies:lies, materialAbschnitt:materialAbschnitt, meinThema:meinThema, merkliste:merkliste, onStand:onStand, ortText:ortText, party:party, partyName:partyName, plan:plan, probeKnoepfe:probeKnoepfe, probeName:probeName, sichtbar:sichtbar, slug:slug, stand:stand, standVon:standVon, stelleZurueck:stelleZurueck, tabletWird:tabletWird, thema:thema, verfuegbar:verfuegbar, weiterGetippt:weiterGetippt, zeigen:zeigen, ziel:ziel, zielLink:zielLink};
+    var U={}, h={'$':$, schnellDa:schnellDa, schnellZiel:schnellZiel, partyWeg:partyWeg, partyGaben:partyGaben, SELBST:SELBST, planOffen:planOffen, FIG_FARBEN:FIG_FARBEN, MERK:MERK, PAUSE:PAUSE, PLAY:PLAY, boxHtml:boxHtml, countdown:countdown, dauerMin:dauerMin, detailZeigen:detailZeigen, esc:esc, figBild:figBild, figur:figur, figurReihe:figurReihe, figurZeigen:figurZeigen, figuren:figuren, gaesteHolen:gaesteHolen, genitiv:genitiv, geschafft:geschafft, hatTour:hatTour, heuteIso:heuteIso, hoeren:hoeren, j:j, katalogLaden:katalogLaden, km:km, leerHtml:leerHtml, lies:lies, materialAbschnitt:materialAbschnitt, meinThema:meinThema, merkliste:merkliste, onStand:onStand, ortText:ortText, party:party, partyName:partyName, plan:plan, probeKnoepfe:probeKnoepfe, probeName:probeName, sichtbar:sichtbar, slug:slug, stand:stand, standVon:standVon, stelleZurueck:stelleZurueck, tabletWird:tabletWird, thema:thema, verfuegbar:verfuegbar, weiterGetippt:weiterGetippt, zeigen:zeigen, ziel:ziel, zielLink:zielLink};
     for(var k in h) U[k]=h[k];
     Object.defineProperty(U,'THEMEN',{get:function(){ return THEMEN; }}); Object.defineProperty(U,'TOUR',{get:function(){ return TOUR; }}); Object.defineProperty(U,'SAISON',{get:function(){ return SAISON; }}); Object.defineProperty(U,'suche',{get:function(){ return suche; }}); Object.defineProperty(U,'filter',{get:function(){ return filter; }});
     (window.UebTeile||[]).forEach(function(f){ var r=f(U); for(var n in r) U[n]=r[n]; });

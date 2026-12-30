@@ -76,8 +76,10 @@
     '.klein-karte{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:var(--ecke-karte);padding:10px;margin:0 0 10px;min-width:0}\n'+
     '.klein-karte>a.kk-kopf{display:flex;gap:12px;align-items:center;flex:1 1 200px;min-width:0;min-height:44px;text-decoration:none;color:inherit}\n'+
     '.klein-karte img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto}\n'+
-    '.klein-karte b{display:block;line-height:1.2}\n'+
-    '.klein-karte .kk-stand{display:block;color:var(--leise);font-size:.88rem}\n'+
+    '.klein-karte .kk-kopf>span{min-width:0}.klein-karte b{display:block;line-height:1.2}\n'+
+    '.klein-karte .kk-stand,.klein-karte .kk-wo{display:block;color:var(--leise);font-size:.88rem}\n'+
+    // Straße und Länge (UNICORN-545): Eine lange Straße endet mit „…“, die Länge bleibt ganz und rutscht zur Not in die nächste Zeile
+    '.wo-str{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.wo-m{white-space:nowrap}\n'+
     '.klein-karte .knopf{min-height:44px;flex:0 0 auto}\n'+
     '.klein-karte .wm-weg{flex-basis:44px;min-width:44px;min-height:44px}\n'+
     '.entwurf-weg{display:flex;align-items:center;gap:14px}\n'+
@@ -95,7 +97,7 @@
   var HAKEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function schritte(t){
     if(t.id==='wichtel'){
-      var w=lies('sj.wichtel')||{}, g=lies('sj.wichtel.gespielt')||[], s=Math.min(6, +w.schritt||0), st=standVon(t), alle=!!(st && st.ende);   // zu Ende: alle gewählten gesehen (G2), dann ist auch „Abschluss“ erledigt (UNICORN-495)
+      var w=lies('sj.wichtel')||{}, g=lies('sj.wichtel.gespielt')||[], s=Stand.wichtelBegonnen(w, g) ? Math.min(6, +w.schritt||0) : 0, st=standVon(t), alle=!!(st && st.ende);   // zu Ende: alle gewählten gesehen (G2), dann ist auch „Abschluss“ erledigt (UNICORN-495)
       var nr=(st && st.naechste) || 1, begonnen=s>0 || g.length>0;   // ohne Auswahl auf dem Gerät ist nur „Auswahl“ tippbar (HPM-8)
       return [['Auswahl','auswahl'],['Material-Weg','material-weg'],['Zeitplan','zeitplan'],['Material','material'],['Vorbereiten','vorbereiten'],['Geschichten','geschichte-'+nr]].map(function(x, i){
         var n=i+1; return {titel:x[0], link:begonnen || n===1 ? 'wichtel.html#'+x[1] : '', fertig:alle || (n<6 && n<s), dran:!alle && n===Math.max(1, s)};
@@ -161,7 +163,7 @@
     return '<section class="wm" data-welt="wichtel" aria-label="'+esc(t.titel)+' weitermachen">'+
       '<a class="wm-kopf" href="wichtel.html"><img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(st.text)+'</span>'+onStand(t)+'</span></a>'+
       '<a class="knopf breit" data-welt="wichtel" href="'+esc(st.weiter.ziel)+'">'+esc(st.weiter.text)+'</a>'+folge+fahrplan(t)+   // Fahrplan bleibt (A7)
-      '<a class="wm-neben" href="wichtel.html">Plan und Material ansehen</a>'+(unten||'')+'</section>';
+      (st.weiter.ziel==='wichtel.html' ? '' : '<a class="wm-neben" href="wichtel.html">Plan und Material ansehen</a>')+(unten||'')+'</section>';   // kein zweiter Knopf mit demselben Ziel (UNICORN-545)
   }
   function wmSchatzsuche(t, handy, unten){
     var pa=party(t.id), st=pa ? standVon(t) : null, kopf, knopf, neben='', gt=gaesteStand(t.id), ziel0='party.html?thema='+t.id;
@@ -171,7 +173,7 @@
       knopf={text:st.weiter.text, ziel:st.weiter.ziel};
     } else {
       var ew=entwurf(t);   // Entwurf (UNICORN-432): eigene Zeile, Knopf „Party anlegen“, daneben der Papierkorb
-      kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(ew ? entwurfText(ew) : stand(t))+'</span>'+onStand(t)+'</span>';
+      kopf='<img src="'+t.cover+'" alt=""><span><b>'+esc(t.titel)+'</b><span class="wm-stand">'+esc(stand(t))+'</span>'+woHtml(ew)+onStand(t)+'</span>';
       var nr=Party.nachRoute(t.id); knopf={text:ew ? nr.text : 'Weiter: '+nr.text, ziel:nr.ziel, weg:!!ew};
       var sn=schnellStand(t); if(sn) ziel0=sn.drucken;   // Schnellstart: der Kopf führt zu den Blättern, nie zu „Party anlegen“ (A13, UNICORN-495)
       if(sn && ew && ew.gedruckt && !unten) neben='<a class="wm-neben" href="'+esc(sn.drucken)+'">Noch einmal ausdrucken</a>';
@@ -200,9 +202,12 @@
     if(!t || t.id==='wichtel' || party(t.id)) return null;   // nie bei einer Party, auch nicht bei einer fremden
     var pl=plan(t.id); return pl && ((pl.stationen && pl.stationen.length>1) || pl.variante==='c') ? pl : null;   // drinnen gibt es keine Stationen auf der Karte (UNICORN-530)
   }
-  function laenge(m){ m=Math.round(+m||0); return m<1000 ? m+' m' : (Math.round(m/100)/10).toString().replace('.', ',')+' km'; }
-  // Ein Schnellstart ist kein Entwurf (UNICORN-495): Er heißt überall „Schnellstart“.
-  function entwurfText(pl){ var w=pl && pl.weg==='schnell' ? 'Schnellstart' : 'Entwurf'; return pl && pl.variante==='c' ? w+', drinnen' : pl && +pl.strecke>0 ? w+', '+laenge(pl.strecke)+' bis zum Ziel' : w+', Route geplant'; }
+  // Der Stand einer Route ohne Party steht in stand(t), überall mit denselben Worten (Stand.route, UNICORN-545). Darunter, woran man sie erkennt:
+  // Straße und Länge. Ohne Adresse (Standort benutzt, alter Plan) nur die Länge, drinnen nichts: Das sagt schon der Stand.
+  function woHtml(pl){
+    var r=pl && Stand.route(pl); if(!r || !(r.strasse || r.laenge)) return '';
+    return '<span class="kk-wo">'+(r.strasse ? '<span class="wo-str">'+esc(r.strasse)+(r.laenge ? ',' : '')+'</span> ' : '')+(r.laenge ? '<span class="wo-m">'+esc(r.laenge)+'</span>' : '')+'</span>';
+  }
   function schnellStand(t){ return !party(t.id) && window.Stand && Stand.schnell ? Stand.schnell(plan(t.id)) : null; }
   // Eigene Party (UNICORN-491, Felix 28.12.: „auf dieser Ansicht direkt löschen“): Papierkorb wie beim Entwurf, aber mit derselben Rückfrage
   // wie auf der Party-Seite (Konto.loeschFrageHtml, Häkchen „Route als Entwurf behalten“). Nie bei einer fremden Party.
@@ -252,17 +257,17 @@
     document.addEventListener('click', function(ev){ var b=ev.target.closest && ev.target.closest('[data-entwurf-weg]'); if(b){ ev.preventDefault(); entwurfLoeschen(b.getAttribute('data-entwurf-weg')); return; }
       b=ev.target.closest && ev.target.closest('[data-party-weg]'); if(b){ ev.preventDefault(); partyFrage(b.getAttribute('data-party-weg')); } });
   }
-  // Kleine Karte für jedes begonnene Abenteuer (UNICORN-432, für „Meine Abenteuer“ und „Auch angefangen“): Bild, Titel, eine Zeile Stand,
+  // Kleine Karte für jedes begonnene Abenteuer (UNICORN-432, für „Meine Abenteuer“ und „Auch angefangen“): Bild, Titel, eine Zeile Stand, bei einer Route ohne Party darunter Straße und Länge,
   // ein Knopf, bei Entwürfen dazu der Papierkorb. thema: id oder Thema-Objekt. unten: Werkzeuge auf „Meine Abenteuer“ (UNICORN-520), über die ganze Breite.
   function klein(th, unten){
     var t=typeof th==='string' ? thema(th) : th; if(!t) return '';
     var pa=party(t.id), pl=entwurf(t), st=standVon(t), sn=schnellStand(t), zeile, knopf, wohin, druck='';
-    if(pl){ var nr=Party.nachRoute(t.id, pl); zeile=entwurfText(pl); knopf=nr.text; wohin=nr.ziel;
+    if(pl){ var nr=Party.nachRoute(t.id, pl); zeile=stand(t); knopf=nr.text; wohin=nr.ziel;
       if(sn && pl.gedruckt && !unten) druck='<a class="kk-druck" href="'+esc(sn.drucken)+'" aria-label="'+esc(t.titel)+': noch einmal ausdrucken">Ausdrucken</a>'; }   // schon gedruckt: Der Knopf startet die Tour, die Blätter bleiben einen Tipp weit weg
     else if(st && st.weiter){ zeile=st.text||stand(t)||''; knopf=st.weiter.text; wohin=st.weiter.ziel; }
     else { zeile=stand(t)||t.untertitel||''; knopf='Ansehen'; wohin=ziel(t.id); }
     var titel=pa && t.id!=='wichtel' ? partyName(pa) : t.titel;
-    return '<div class="klein-karte" data-welt="'+t.id+'"><a class="kk-kopf" href="'+esc(wohin)+'"><img src="'+t.cover+'" alt=""><span><b>'+esc(titel)+'</b><span class="kk-stand">'+esc(zeile)+'</span></span></a>'+
+    return '<div class="klein-karte" data-welt="'+t.id+'"><a class="kk-kopf" href="'+esc(wohin)+'"><img src="'+t.cover+'" alt=""><span><b>'+esc(titel)+'</b><span class="kk-stand">'+esc(zeile)+'</span>'+woHtml(pl)+'</span></a>'+
       druck+'<a class="knopf" data-welt="'+t.id+'" href="'+esc(wohin)+'">'+esc(knopf)+'</a>'+papierkorb(t)+(unten||'')+'</div>';
   }
   if(window.Karte==null) window.Karte={}; window.Karte.klein=klein; window.Karte.entwurf=entwurf; window.Karte.entwurfLoeschen=entwurfLoeschen; window.Karte.papierkorb=papierkorb;

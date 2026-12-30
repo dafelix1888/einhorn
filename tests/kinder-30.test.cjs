@@ -29,7 +29,10 @@ let fehler=0; const ok=(b,t)=>{ console.log((b?'ok   ':'FEHL ')+t); if(!b) fehle
   for(let i=0;i<25;i++) await p.click('[data-z="kinder"][data-d="1"]');
   const zahl=await p.locator('.zaehlzeile').first().innerText();
   ok(/\b30\b/.test(zahl) && !/\b31\b/.test(zahl), 'Assistent zählt bis 30, nicht weiter');
-  ok(/mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene/.test(await p.locator('#seite').innerText()), 'Hinweis: bei mehr als 15 Kindern mehr Erwachsene');
+  const mehr=async()=>/mehr als 15 Kindern nehmt lieber drei oder mehr Erwachsene/.test(await p.locator('#seite').innerText());
+  ok(!(await mehr()), 'Drei Erwachsene sind voreingestellt (UNICORN-544): kein Hinweis nötig');
+  await p.click('#z-erwachsene summary'); await p.click('[data-z="helfer"][data-d="-1"]');
+  ok(await mehr(), 'Hinweis mit zwei Erwachsenen: bei mehr als 15 Kindern mehr Erwachsene');
   // UNICORN-121: Stil im Quelltext
   const sp=fs.readFileSync(path.join(__dirname,'..','app/spiel.html'),'utf8');
   ok(/#bogen-wrap\.schwebt \.arc\{stroke:var\(--c\);opacity:\.16/.test(sp) && /schweb-text/.test(sp), 'Schwebender Regenbogen: Farben wie in der Party-Übersicht, mit Satz');

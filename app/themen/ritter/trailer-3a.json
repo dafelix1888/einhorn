@@ -3,7 +3,7 @@
  "thema": "ritter",
  "fassung": "a",
  "sekunden": 29.03,
- "kb": 4463,
+ "kb": 4454,
  "pruefung": {
   "sekunden": 29.03,
   "laengsterStillstand": 0.13,
@@ -106,7 +106,7 @@
     1
    ],
    "schilder": [
-    "Station 1 · Der Ritterschlag"
+    "Der Ritterschlag"
    ],
    "texte": [
     "Im Rezept steht:",
@@ -124,8 +124,8 @@
     6
    ],
    "schilder": [
-    "Station 2 · Über den Burggraben",
-    "Station 6 · Die schlafende Burg-Katze"
+    "Über den Burggraben",
+    "Die schlafende Burg-Katze"
    ],
    "texte": [
     "Hopp!",
@@ -141,7 +141,7 @@
     3
    ],
    "schilder": [
-    "Station 3 · Ruperts Rezept"
+    "Ruperts Rezept"
    ],
    "texte": [
     "Merkt euch",

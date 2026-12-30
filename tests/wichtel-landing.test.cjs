@@ -15,7 +15,8 @@ const seite=fs.readFileSync(path.join(R,'wichtel','index.html'));
 // UNICORN-486: „Weitersagen“ in der Fußzeile (eine Zeile Skript, HPM-2 A14).
 // UNICORN-495 (Felix, 28.12.): „Schatzweg“ führt zur Startseite, der Kreis angemeldet zu „Euer Konto“ (/app/#konto).
 // UNICORN-502: Frage nach Cookies (eine Zeile Skript, app/einwilligung.js).
-ok(crypto.createHash('sha256').update(seite).digest('hex')==='f016b94dc0713c0b87fba55333e32fb01266b695bf46503e61729ca9f0440c21', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105, weiche Kosten und Abstand UNICORN-439)');
+// UNICORN-546: „Alle Abenteuer“ in der Kopfzeile öffnet die Liste (/app/#/alle).
+ok(crypto.createHash('sha256').update(seite).digest('hex')==='88ca1f41081cf346d53f930c37c6e9bfb23d2ea8cbc0ad4b578ecd0081a27536', 'wichtel/index.html ist die geprüfte Fassung (MAR-75, Grundstil MAR-85, Kacheln und Winternacht MAR-88, Knopf unten MAR-105, weiche Kosten und Abstand UNICORN-439)');
 
 const bild=fs.readFileSync(path.join(R,'wichtel','teilen.jpg'));
 ok(bild[0]===0xFF && bild[1]===0xD8, 'teilen.jpg ist ein JPEG');

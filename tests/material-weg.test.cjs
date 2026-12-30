@@ -169,11 +169,14 @@ for(const id of mitWahl){
   const w0=Party.materialWege(p,t), w=[W(w0,'digital'),W(w0,'gemischt'),W(w0,'kauf')], st=Party.materialStationen(p,t), summe=st.filter(s=>s.wahl==='kauf').reduce((a,s)=>a+s.plus,0);
   ok(Math.abs(summe-w[1].summe)<0.01 && w[1].summe>0 && w[1].an, 'Preis der Karte „Gemischt“ ist die Summe der gekauften Stationen ('+Math.round(w[1].summe)+' €)');
   // UNICORN-293: Steht jede Station auf „Kaufen“, zeigt „Gemischt“ die Spanne statt desselben Preises wie „Alles kaufen“
-  ok(w[1].preis==='0 bis '+Math.round(w[2].summe)+' €' && w[1].preis!==w[2].preis && /^ab \d+ €$/.test(w[2].preis), 'Alle Stationen auf „Kaufen“: „Gemischt“ zeigt die Spanne ('+w[1].preis+'), „Alles kaufen“ den Preis ('+w[2].preis+')');
+  ok(w[1].preis==='0 bis '+Math.round(w[2].summe)+' €' && w[1].preis!==w[2].preis && /^bis rund \d+ €$/.test(w[2].preis), 'Alle Stationen auf „Kaufen“: „Gemischt“ zeigt die Spanne ('+w[1].preis+'), „Alles kaufen“ die Obergrenze wie auf der Landingpage ('+w[2].preis+', UNICORN-544)');
+  { // Fehlt bei einem Artikel der Preis, ist die Summe keine Obergrenze: dann bleibt „ab“
+    const t2=tourVon('einhorn'), weg=JSON.parse(JSON.stringify(t2.utensilien)), kid=t2.material.kauf.utensilien.find(i=>weg.some(u=>u.id===i && u.asin)); weg.forEach(u=>{ if(u.id===kid) u.preis=null; }); t2.utensilien=weg;
+    const q=W(Party.materialWege(party('einhorn','kauf'),t2),'kauf'); ok(q.ohnePreis===1 && /^ab \d+ €$/.test(q.preis), 'Ein Artikel ohne Preis: „'+q.preis+'“ statt einer Obergrenze, die nicht stimmt'); }
   const ek=Party.einkauf(p,t), eigen=ek.filter(x=>!x.zuHause).reduce((a,x)=>a+(x.summe!=null?x.summe:x.schaetz||0),0);
   ok(Math.abs(eigen-w[1].summe)<0.01, 'Preis der Karte kommt aus derselben Rechnung wie die Material-Liste');
   p.materialJe[2]='digital'; const w20=Party.materialWege(p,t), w2=[W(w20,'digital'),W(w20,'gemischt'),W(w20,'kauf')];
-  ok(w2[1].summe<w[1].summe && w2[2].summe===w[2].summe && w2[0].summe===0 && /^ab \d+ €$/.test(w2[1].preis) && w2[1].preis!==w2[2].preis, 'Eine Station auf „Digital“ senkt nur den Preis von „Gemischt“, die Karte zeigt wieder den genauen Preis ('+w2[1].preis+')');
+  ok(w2[1].summe<w[1].summe && w2[2].summe===w[2].summe && w2[0].summe===0 && /^bis rund \d+ €$/.test(w2[1].preis) && w2[1].preis!==w2[2].preis, 'Eine Station auf „Digital“ senkt nur den Preis von „Gemischt“, die Karte zeigt wieder den genauen Preis ('+w2[1].preis+')');
   for(const id of mitWahl){ const tt=tourVon(id), pp=party(id,'gemischt'), ww0=Party.materialWege(pp,tt), ww=[W(ww0,'digital'),W(ww0,'gemischt'),W(ww0,'kauf')];
     ok(ww[1].preis!==ww[2].preis || ww[2].summe===0, id+': „Gemischt“ ('+ww[1].preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+ww[2].preis+')'); }
   ok(Party.einkauf(party('einhorn','digital'),t).length===0 && Party.basteln(party('einhorn','kauf'),t).length===0, 'Einhorn-Entwurf: „Ganz digital“ ohne Material, „Alles kaufen“ ohne Basteln');
@@ -250,7 +253,7 @@ for(const id of mitWahl){
   ok(pk.map(k=>k.name).sort().join('|')===sollNamen.split('|').sort().join('|') && pg.an==='true' && pk.find(k=>k.name==='Ganz digital').preis==='0 €' && pk.every(k=>k.h>=44 && k.preis), 'Party anlegen: dieselben Karten mit Preis, „Gemischt“ vorgewählt, „Ganz digital“ kostet „0 €“');
   ok(/Preise für \d+ Kinder/.test(await r.innerText('#z-material')) && await r.evaluate(()=>document.documentElement.scrollWidth<=390), 'Party anlegen: Satz zur Kinderzahl, nichts ragt seitlich heraus');
   // UNICORN-293: „Gemischt“ zeigt nicht denselben Preis wie „Alles kaufen“, und „Dazu braucht ihr“ folgt dem Material-Weg
-  ok(pg.preis!==pka.preis && /^\d+ bis \d+ €$|^ab \d+ €$/.test(pg.preis), 'Party anlegen: „Gemischt“ ('+pg.preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+pka.preis+')');
+  ok(pg.preis!==pka.preis && /^\d+ bis \d+ €$|^bis rund \d+ €$/.test(pg.preis), 'Party anlegen: „Gemischt“ ('+pg.preis+') zeigt einen anderen Preis als „Alles kaufen“ ('+pka.preis+')');
   const vt=tourVon(thema).varianten, brauchtText=()=>r.$$eval('#z-spielart [data-spielart] small', l=>l.map(x=>x.textContent.replace(/\s+/g,' ').trim()));
   ok((await brauchtText()).join('|')==='Dazu braucht ihr: '+vt.a.braucht+'|Dazu braucht ihr: '+vt.c.braucht, 'Party anlegen, „Gemischt“: „Dazu braucht ihr“ nennt die Dinge der Spielart');
   await r.click('#z-material [data-material="digital"]'); await r.waitForTimeout(200);
@@ -336,7 +339,7 @@ for(const id of mitWahl){
     const ek10=Party.einkauf(Object.assign(party(id,'kauf'),{kinder:10}),tourVon(id)), selbst=ek10.filter(x=>x.schaetz!=null);
     const zus=(await r.$('.selbst-suchen')) ? await r.innerText('.selbst-suchen') : '', korb=(await r.$('.summe-box .betrag')) ? await r.innerText('.summe-box .betrag') : '';
     const gesamt=/Zusammen ca\. (\d+) €/.test(zus) ? +RegExp.$1 : Math.round(parseFloat(korb.replace(',','.'))||0);
-    ok('ab '+gesamt+' €'===k10 && selbst.every(x=>zus.includes(x.name)), id+': „Material besorgen“ für 10 Kinder zusammen '+gesamt+' € wie die Abenteuer-Seite ('+k10+')'+(selbst.length?', selbst suchen: '+selbst.map(x=>x.name).join(', '):''));
+    ok('bis rund '+gesamt+' €'===k10 && selbst.every(x=>zus.includes(x.name)), id+': „Material besorgen“ für 10 Kinder zusammen '+gesamt+' € wie die Abenteuer-Seite ('+k10+')'+(selbst.length?', selbst suchen: '+selbst.map(x=>x.name).join(', '):''));
     if(selbst.length){
       await r.click('[data-zum-ding="'+selbst[0].id+'"]'); await r.waitForTimeout(200);
       ok(await r.evaluate(i=>document.activeElement && document.activeElement.id==='ding-'+i, selbst[0].id), id+': Tipp auf „'+selbst[0].name+'“ springt zum Artikel in der Liste');

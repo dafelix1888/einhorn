@@ -148,7 +148,8 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
   const kopf=p=>p.evaluate(()=>{ const z=document.querySelector('.held .bogen'), s=z && z.querySelector('svg'), f=z && z.querySelector('.figur');
     if(!s) return null; const r=f.getBoundingClientRect();
     return {cls:s.getAttribute('class')||'', teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length, b:z.querySelectorAll('.b').length,
-      fig:[r.width, r.height], breit:document.documentElement.scrollWidth, satz:document.querySelector('.held .sprech').innerText}; });
+      fig:[r.width, r.height], breit:document.documentElement.scrollWidth, satz:document.querySelector('.held .sprech').innerText,
+      zahl:(document.getElementById('schritte-zahl')||{innerText:''}).innerText, haken:document.querySelectorAll('.weg-schon.an, .weg .station.fertig').length}; });
   await Promise.all(Object.keys(FORM).map(async th=>{   // die vier Schatzsuchen gleichzeitig, jede in ihrem eigenen Kontext (UNICORN-512)
     const T=require('../app/themen/'+th+'/tour.json').fortschritt, mk=(datum, e, x)=>({['sj.party.'+th]:party(datum, '15:00', Object.assign({thema:th, erledigt:e}, x||{}))});
     const N=th==='piraten' ? 7 : 6;   // nur bei Piraten gibt es etwas zu basteln, sonst entfällt der Schritt (UNICORN-478)
@@ -157,7 +158,9 @@ const wahl=(tage)=>{ const e={}; tage.forEach((t,i)=>e[i+1]=tagIso(t)); return {
       let p=await seite(HANDY, d, B+'party.html?thema='+th), k=await kopf(p);
       ok(k && k.cls.includes('form-'+FORM[th]) && !k.b && k.teile===n && k.an===an, 'H2 '+th+' '+name+', Party-Seite: '+FORM[th]+' mit '+an+' von '+n+' Teilen, keine Bögen'+(k?' ('+k.an+'/'+k.teile+')':''));
       ok(k && k.breit<=390 && k.fig[0]>=44 && k.fig[1]>=44, th+' '+name+': bei 390 px ragt nichts heraus, Figur mindestens 44 × 44');
-      ok(k && (an && an<n ? k.satz.includes(an+' von '+n+' Schritten geschafft') && k.satz.includes(T.dann) : k.satz.includes(T.teil) || k.satz.includes(T.teile) || k.satz.includes(T.da)), 'H3 '+th+' '+name+': Satz nennt dieselbe Zahl und dasselbe Ziel wie das Bild (UNICORN-532; '+(k?k.satz.slice(0,60):'')+')');
+      ok(k && (an && an<n ? k.satz.includes(T.dann) : k.satz.includes(T.teil) || k.satz.includes(T.teile) || k.satz.includes(T.da)), 'H3 '+th+' '+name+': Satz nennt dasselbe Ziel wie das Bild (UNICORN-532; '+(k?k.satz.slice(0,60):'')+')');
+      // Eine Zählung (UNICORN-544): Die Zahl zählt alle Schritte des Fahrplans. Ohne Route sind es die Teile im Bild und die Party. Nach dem Ende zählt niemand mehr (G2).
+      ok(k && (/nach dem Ende/.test(name) ? !k.zahl : k.zahl===(an+1)+' von '+(n+3)+' Schritten erledigt' && k.haken===an+1), 'G1 '+th+' '+name+': '+(k && k.zahl ? '„'+k.zahl+'“, '+k.haken+' Häkchen' : 'keine Zahl mehr'));
       await p.close();
       if(name==='2 Schritte' && th!=='detektiv'){ p=await uebersicht(HANDY, d);   // Detektiv ist noch nicht freigeschaltet
         const m=await p.evaluate(w=>{ const s=document.querySelector('.handy .wm[data-welt="'+w+'"] svg.m-bogen'); return s ? {cls:s.getAttribute('class'), teile:s.querySelectorAll('.t').length, an:s.querySelectorAll('.t.an').length} : null; }, th);

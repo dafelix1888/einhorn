@@ -86,7 +86,7 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   p=await neu({'sj.plan.einhorn':PLAN, 'sj.party.einhorn':PARTY});
   ok(String(await startWeiter(p)).startsWith('party.html?thema=einhorn'), 'Startadresse mit Party → Startseite, „Weiter“ → Party-Übersicht');
   await p.waitForSelector('#seite .held, #seite .oben', {timeout:10000}).catch(()=>{});   // „Schatzweg“ steht jetzt in der Kopfzeile (UNICORN-176)
-  ok(!/← Alle Abenteuer/.test(await p.locator('#seite').innerText()) && await p.locator('a[href="./"]', {hasText:'Alle Abenteuer'}).count()>0, 'Übersicht: Katalog nur als eigener Link');
+  ok(!/← Alle Abenteuer/.test(await p.locator('#seite').innerText()) && await p.locator('a[href="./#/alle"]', {hasText:'Alle Abenteuer'}).count()>0, 'Übersicht: Katalog nur als eigener Link');
   await p.goto(B+'planer.html?thema=einhorn'); await klick(p,'#zurueck-karte');
   ok(pfad(p.url()).startsWith('party.html'), 'Planer Zurück mit Party → Party');
 
@@ -114,7 +114,8 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
   ok(await p.evaluate(()=>Weg.heim())==='party.html?thema=einhorn', 'Zuhause mit Party bleibt Party');
 
   // 6d) Weitermachen (UNICORN-346, HPM-2 A9 Punkt 1 und 3): Wichtel bei Geschichte 4 und Einhorn-Route begonnen.
-  // Startadresse öffnet das zuletzt Benutzte; von der Eltern-Seite in 2 Tipps zurück an die Wichtel-Stelle.
+  // Startadresse öffnet das zuletzt Benutzte; von der Eltern-Seite zurück an die Wichtel-Stelle: mit dem Haus-Zeichen
+  // in 2 Tipps (Start, „Weiter“), über „Alle Abenteuer“ auch in 2 (seit UNICORN-546 die Liste, die Stand-Zeile der Kachel führt weiter).
   for(const angemeldet of [false, true]){
     const wo=angemeldet ? ' (angemeldet)' : ' (abgemeldet)';
     const stand={'sj.wichtel':WICHTEL, 'sj.wichtel.gespielt':[1,2,3], 'sj.plan.einhorn':PLAN};
@@ -127,17 +128,24 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     ok(/^wichtel(-kind)?\.html/.test(pfad(p.url())), 'Startadresse: zuletzt Wichtel benutzt → Wichtel, nicht mehr fest die Party'+wo+' ('+pfad(p.url())+')');
     const l=await p.evaluate(()=>window.Weitermachen && Weitermachen.liste().map(x=>x.id+'|'+x.adresse+'|'+x.text));
     ok(l && l.length===2 && /^wichtel\|wichtel-kind\.html\?nr=\d\|3 von 8/.test(l[0]) && /^einhorn\|party\.html\?thema=einhorn\|/.test(l[1]), 'Weitermachen.liste: zuletzt Benutztes zuerst, Stelle als Text und Adresse'+wo+' ('+(l||[]).join(' / ')+')');
-    // 2 Tipps: auf der Einhorn-Seite „Alle Abenteuer“, dann „Weiter“ auf der Wichtel-Karte
-    await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('a[href="./"]', {timeout:10000}).catch(()=>{});
-    await p.evaluate(()=>{ const a=[...document.querySelectorAll('a[href="./"]')].find(x=>/Alle Abenteuer/.test(x.textContent+(x.getAttribute('aria-label')||''))); if(a) a.click(); });
-    await p.waitForURL(u=>u.pathname==='/app/', {timeout:8000}).catch(()=>{});
+    // „Alle Abenteuer“ auf der Einhorn-Seite öffnet die Liste, die Kachel zeigt den Stand, ihr Steckbrief „Weiter“
+    await p.goto(B+'planer.html?thema=einhorn'); await p.waitForSelector('.kopfzeile .kopf-link', {timeout:10000}).catch(()=>{});
+    await p.evaluate(()=>document.querySelector('.kopfzeile .kopf-link').click());
+    await p.waitForURL(u=>u.pathname==='/app/' && u.hash==='#/alle', {timeout:8000}).catch(()=>{});
+    const kStand=await p.locator('.kachel[data-kachel="wichtel"] .stand').innerText({timeout:10000}).catch(()=>''); await p.locator('.kachel[data-kachel="wichtel"] h3').click();
+    const sbText=await p.locator('#jetzt .sb-fuss a.voll').innerText({timeout:10000}).catch(()=>''), sbZiel=await p.locator('#jetzt .sb-fuss a.voll').getAttribute('href').catch(()=>''); await p.goBack().catch(()=>{});
+    const zeilen=await p.evaluate(()=>[...document.querySelectorAll('#alle-kacheln .kachel')].map(k=>{ const b=k.querySelector('[data-k-weiter]'), r=b&&b.getBoundingClientRect(); return [k.dataset.kachel, b?b.dataset.kWeiter:'', !b||r.height>=43.5&&b.scrollWidth<=b.clientWidth+1]; }));
+    ok(zeilen.filter(z=>z[1]).map(z=>z[0]).sort().join()==='einhorn,wichtel' && zeilen.every(z=>z[2]), 'Liste: nur Begonnenes hat eine Zeile zum Weitermachen, groß genug für den Finger'+wo);
+    await p.locator('.kachel[data-kachel="wichtel"] [data-k-weiter]').click(); await p.waitForURL(/wichtel-kind/, {timeout:8000}).catch(()=>{});
+    ok(/3 von 8/.test(kStand) && /^Weiter/.test(sbText) && pfad(p.url())===sbZiel && /^wichtel-kind\.html\?nr=\d$/.test(sbZiel), '2 Tipps über die Liste: „Alle Abenteuer“, „'+kStand.replace(/\s+/g,' ')+'“, dieselbe Stelle wie im Steckbrief'+wo+' ('+pfad(p.url())+')');
+    await p.goto(B+'papier.html?thema=einhorn'); await p.waitForSelector('.heim-link'); await p.click('.heim-link'); await p.waitForURL(u=>u.pathname==='/app/' && !u.hash, {timeout:8000}).catch(()=>{});
     // Karte unter „Weitermachen“ (UNICORN-347): „Weiter“ öffnet die Geschichte, die die Stand-Zeile nennt
     const WK='.handy .auch .klein-karte[data-welt="wichtel"]';   // seit UNICORN-430 klein unter „Auch angefangen“ (die große Karte gehört der nächsten Party)
     await p.waitForSelector(WK+' a.knopf', {timeout:10000}).catch(()=>{});
     const karte=await p.locator(WK).first().innerText().catch(()=>''), weiter=await p.locator(WK+' a.knopf').first().innerText().catch(()=>'');
     const nr=(/Geschichte (\d)/.exec(await p.locator(WK+' .kk-stand').innerText().catch(()=>''))||[])[1];
     await klick(p, WK+' a.knopf');
-    ok(nr && pfad(p.url())==='wichtel-kind.html?nr='+nr && weiter==='Weiter: Geschichte '+nr+' ansehen' && /3 von 8/.test(karte), '2 Tipps zurück an die Wichtel-Stelle: „Alle Abenteuer“, „Weiter: Geschichte '+nr+' ansehen“'+wo+' ('+pfad(p.url())+')');
+    ok(nr && pfad(p.url())==='wichtel-kind.html?nr='+nr && weiter==='Weiter: Geschichte '+nr+' ansehen' && /3 von 8/.test(karte), '2 Tipps zurück an die Wichtel-Stelle: Haus-Zeichen, „Weiter: Geschichte '+nr+' ansehen“'+wo+' ('+pfad(p.url())+')');
   }
 
   // 6c) Wichtel abgeschlossen (UNICORN-220): alles gespielt → Schluss-Karte oben in „Vorbereiten“ → 1 Tipp zu „Alle Abenteuer“
@@ -201,9 +209,9 @@ const pfad=u=>{ const x=new URL(u); return x.pathname.replace(/^\/app\//,'')+x.s
     ok(new URL(p.url()).pathname==='/wichtel/', s+' Zurück → /wichtel/ ('+new URL(p.url()).pathname+')');
   }
 
-  // 9) Bereit, Druck: Haus → Party
+  // 9) Haus-Zeichen: immer zum Start der App, auch mit Party (UNICORN-546, vorher zur Party); zur Party führt links „← Zur Party“
   p=await neu({'sj.party.einhorn':PARTY, 'sj.plan.einhorn':PLAN}); await p.goto(B+'bereit.html?thema=einhorn');
-  ok(/party\.html\?thema=einhorn/.test(await p.getAttribute('a.heim-link','href',{timeout:90000})), 'Bereit: Haus-Symbol → Party');
+  await p.waitForSelector('a.heim-link', {timeout:90000}); ok(await p.getAttribute('a.heim-link','href')==='./' && await p.getAttribute('a.heim-link','aria-label')==='Zum Start' && /Zur Party/.test(await p.innerText('#zurueck')), 'Bereit: Haus-Zeichen → Start der App, daneben „← Zur Party“');
 
   // 10) Gäste und Helfer: nie Katalog, auch keine Kopfzeile (UNICORN-25, UNICORN-176).
   for(const s of ['einladung.html','vorausgeher.html','spiel.html?thema=einhorn']){

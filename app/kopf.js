@@ -43,28 +43,35 @@
       k.bereich();
     }catch(e){ try{ if(root.FehlerMelden) root.FehlerMelden('Kopfzeile: '+(e && e.message), 'kopf.js'); }catch(x){} }
   }
-  // Heimkehren (UNICORN-187): „Alle Abenteuer“ springt zurück zur Übersicht, aus der man gekommen ist
-  // (gleiche Stelle, Bild der Kachel wandert zurück), statt sie neu zu laden. Nur mit Navigation API und nur, wenn die
-  // Übersicht (ohne #/abenteuer/…) vorher in diesem Tab offen war; sonst normaler Link.
-  function istUebersicht(u){ try{ var x=new URL(u, location.href); return x.origin===location.origin && /\/app\/(index\.html)?$/.test(x.pathname) && /^(#\/?)?$/.test(x.hash); }catch(e){ return false; } }
+  // Heimkehren (UNICORN-187, UNICORN-546): „Alle Abenteuer“ führt überall zur Liste (./#/alle), auch als Knopf auf der Seite. War sie vorher
+  // in diesem Tab offen, springt der Link im Verlauf dorthin zurück (gleiche Stelle, Bild der Kachel wandert zurück), statt sie neu zu laden.
+  // Nur mit Navigation API; sonst normaler Link.
+  function istListe(u){ try{ var x=new URL(u, location.href); return x.origin===location.origin && /\/app\/(index\.html)?$/.test(x.pathname) && /^#\/alle\/?$/.test(x.hash); }catch(e){ return false; } }
   function frueher(){
     try{
       var n=root.navigation; if(!n || !n.entries || !n.currentEntry || typeof n.traverseTo!=='function') return null;
-      var l=n.entries(), i=n.currentEntry.index;
-      for(var j=i-1;j>=0;j--) if(l[j] && istUebersicht(l[j].url)) return l[j];
+      var l=n.entries(), j=n.currentEntry.index-1, da=function(i){ return i>=0 && l[i] && istListe(l[i].url); };
+      while(j>=0 && !da(j)) j--;
+      while(da(j-1)) j--;   // der offene Steckbrief ist ein eigener Eintrag mit derselben Adresse: vor ihn, sonst täte „Zurück“ danach nichts
+      return l[j]||null;
     }catch(e){}
     return null;
   }
-  function heim(ev){
-    if(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    var a=ev.target && ev.target.closest && ev.target.closest('.kopfzeile a.kopf-link');
-    if(!a || /\/app\/(index\.html)?$/.test(location.pathname) || !istUebersicht(a.href)) return;   // in der Übersicht selbst: normaler Link
-    var e=frueher(); if(!e) return;
-    ev.preventDefault();
+  function springen(e, ziel){
     // Der Eintrag kann inzwischen weg sein („Invalid key“): dann der normale Link. Kommt eine andere Navigation dazwischen, gilt die.
     // „committed“ und „finished“ scheitern beide; ohne beide Fänger stand der Fehler in der Konsole (UNICORN-513).
-    try{ var n=root.navigation.traverseTo(e.key); n.committed['catch'](function(){}); n.finished['catch'](function(x){ if(!x || x.name!=='AbortError') location.href=a.href; }); }catch(x){ location.href=a.href; }
+    try{ var n=root.navigation.traverseTo(e.key); n.committed['catch'](function(){}); n.finished['catch'](function(x){ if(!x || x.name!=='AbortError') location.href=ziel; }); }catch(x){ location.href=ziel; }
   }
+  function heim(ev){
+    if(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a=ev.target && ev.target.closest && ev.target.closest('a[href]');
+    if(!a || a.target || !istListe(a.href)) return;
+    if(/\/app\/(index\.html)?$/.test(location.pathname) && !/^#\/(abenteuer|figur)\//.test(location.hash)) return;   // Wechsel im Menü der Übersicht: normaler Link
+    var e=frueher(); if(!e) return;
+    ev.preventDefault(); springen(e, a.href);
+  }
+  // Für Knöpfe, die kein Link sind („Alle Abenteuer“ nach „Geschafft!“ in vorlesen.html)
+  K.liste=function(){ var e=frueher(), ziel='./#/alle'; if(e) springen(e, ziel); else location.href=ziel; };
   K.heim=heim;
   try{
     document.addEventListener('click', heim);

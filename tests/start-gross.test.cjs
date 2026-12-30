@@ -46,7 +46,7 @@ const HANDY={width:390,height:664}, RECHNER={width:1440,height:900};
     ok(r && r.href===q.ziel && r.knopf===q.weiter && r.als==='Als Nächstes: '+q.titel && r.stand===q.text, name+': Hauptknopf und „Als Nächstes“ meinen dieselbe Stelle wie die Party-Seite ('+(r&&r.knopf)+' → '+(r&&r.href)+')');
     ok(r && r.leisten===1 && r.weg.length===10 && r.weg[1].dran && r.weg[0].fertig && r.weg[9].ziel && r.weg[9].grau, name+': ein Weg (nur bei der großen Karte), 10 Schritte, Schritt 2 („Karten“, UNICORN-478) dran, am Ende das Zeichen grau');
     ok(r && r.weg.slice(0,9).every(x=>!!x.link), name+': jeder Schritt bis zum Partytag ist ein Direktlink');
-    ok(r && r.auch.join(',')==='piraten,dino' && /^Schritt \d+ von \d+/.test(r.auchText[0]) && /Entwurf/.test(r.auchText[1]), name+': „Auch angefangen“ mit Piraten („Schritt n von m“) und Dino (Entwurf) ('+(r&&r.auchText.join(' | '))+')');
+    ok(r && r.auch.join(',')==='piraten,dino' && /^Schritt \d+ von \d+/.test(r.auchText[0]) && /^Route geplant · als Nächstes: Party/.test(r.auchText[1]), name+': „Auch angefangen“ mit Piraten („Schritt n von m“) und Dino („Route geplant · als Nächstes: Party“) ('+(r&&r.auchText.join(' | '))+')');
     ok(r && r.kacheln.length<=4 && r.kacheln.length>0 && !r.kacheln.some(x=>['einhorn','piraten','dino'].includes(x)) && r.alle, name+': „Noch mehr Abenteuer“ mit höchstens vier nicht begonnenen und „Alle ansehen“ ('+(r&&r.kacheln.join(','))+')');
     ok(r && r.breit, name+': nichts ragt heraus');
     if(name==='Handy'){

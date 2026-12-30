@@ -235,6 +235,19 @@
   }
   function baeumeNah(netz, p, r){ var n=0; netz.baeume.forEach(function(b){ if(meter(p,b)<r) n++; }); return n; }
   function flaecheNah(netz, p, r){ var best=null; netz.flaechen.forEach(function(f){ var d=meter(p,f); if(d<r && (!best || d<best.d)) best={d:d, f:f}; }); return best && best.f; }
+  // Manche Stationen brauchen Platz zum Werfen, Hüpfen oder Laufen (UNICORN-543). Das steht schon in der Geschichte: „Freie Wiese oder Platz“ (wo)
+  // und „… ein Platz mit Raum zum Werfen“ (planer.ort). Ergebnis: wofür, z. B. „zum Werfen“, sonst ''.
+  function brauchtPlatz(st){
+    var t=st && (st.ort||{}).typ==='weg' ? ((st.planer||{}).ort||'')+' '+(st.wo||'') : '';
+    if(!/\bfreie[nrs]? (Wiese|Platz)/i.test(t)) return '';
+    return (/\bRaum (zum [A-ZÄÖÜ][a-zäöüß]+)/.exec(t)||[])[1] || 'für alle';
+  }
+  // Ist hier Platz? Von Parks und Wiesen kennt die Karte nur die Mitte, darum zählen sie nur ganz nah. Kleine Rasenstreifen (grass) und Wald zählen nicht.
+  var FREI={park:'Park', meadow:'Wiese', recreation_ground:'Wiese'};
+  function freierPlatz(netz, p){
+    if(netz.spielplaetze.some(function(x){ return meter(p,x)<40; })) return 'Spielplatz';
+    var f=netz.flaechen.filter(function(x){ return FREI[x.art] && meter(p,x)<60; })[0]; return f ? FREI[f.art] : null;
+  }
   function querungAm(netz, id){
     if(netz.querungen[id]) return netz.querungen[id];
     var w=wegeVon(netz,id), fuss=w.some(function(x){ return x.fuss; }), str=w.filter(function(x){ return x.strasse; });
@@ -318,7 +331,7 @@
     var L=strecke[strecke.length-1], out=[], letzte=0;
     var zielH=hoehe(ids.length-1);
     stationen.forEach(function(st, si){
-      var spec=st.ort||{typ:'weg'}, typ=spec.typ;
+      var spec=st.ort||{typ:'weg'}, typ=spec.typ, platz=!!brauchtPlatz(st);
       if(typ==='start'){ out.push({i:0, gefunden:true, hinweis:'Startadresse'}); return; }
       if(spec.ende){ out.push({i:ids.length-1, gefunden:ziel.art!=='Wegpunkt', hinweis:ziel.art+(ziel.name?' „'+ziel.name+'“':''), ziel:true}); return; }
       var rest=stationen.length-1-si;                       // Platz für die folgenden Stationen lassen
@@ -329,18 +342,18 @@
       for(var i=1;i<ids.length-1;i++){
         if(strecke[i]<von || strecke[i]>bis) continue;
         var id=ids[i]; if(wegeVon(netz,id).every(function(w){ return w.hof; })) continue;   // keine Station in einer fremden Einfahrt
-        var p=netz.knoten[id], s=1-Math.abs(strecke[i]-soll)/(0.17*L+1)*0.5, treffer=null;
+        var p=netz.knoten[id], s=1-Math.abs(strecke[i]-soll)/(0.17*L+1)*0.5, treffer=null, frei=null;
         if(typ==='strassenquerung'){ var q=querungAm(netz,id); if(q){ s+=q==='Straßenecke'?1:2; treffer=q; } }
         else if(typ==='zaun'){ var z=zaunNah(netz,p); if(z){ s+=2-z.d/12; treffer={fence:'Zaun',hedge:'Hecke',wall:'Mauer'}[z.art]||'Zaun'; } }
         else if(typ==='kreuzung'){ var g=grad(netz,id); if(g>=3){ var nurFuss=wegeVon(netz,id).every(function(w){ return w.fuss; }); s+=1.5+(g>=4?0.5:0)+(nurFuss?0.5:0); treffer=g>=4?'Kreuzung':'Abzweigung'; } }
         else if(typ==='huegel_unten'){ var anstieg=zielH-hoehe(i); if(anstieg>=3){ s+=Math.min(2.5, anstieg/4); treffer='Hügelfuß, '+Math.round(anstieg)+' m Anstieg bis zum Ziel'; } }
         else if(typ==='spielplatz'){ var sp=null; netz.spielplaetze.forEach(function(x){ if(meter(p,x)<40) sp=x; }); if(sp){ s+=2; treffer='Spielplatz'; } }
-        else { var kw=knick(netz,ids,i); if(kw>35){ s+=0.6; treffer='Ecke'; } else treffer=null; }
-        if(!best || s>best.s) best={i:i, s:s, treffer:treffer};
+        else { var kw=knick(netz,ids,i); if(kw>35){ s+=0.6; treffer='Ecke'; } if(platz && (frei=freierPlatz(netz,p))){ s+=2; treffer=frei; } }
+        if(!best || s>best.s) best={i:i, s:s, treffer:treffer, frei:frei};
       }
       if(!best){ var mitte=0; for(var j=1;j<ids.length-1;j++) if(strecke[j]>letzte+10){ mitte=j; break; } best={i:mitte||Math.max(1,ids.length-2), treffer:null}; }
       letzte=strecke[best.i];
-      out.push({i:best.i, gefunden:!!best.treffer || typ==='weg', hinweis:best.treffer || (typ==='weg'?'Wegpunkt':'nicht gefunden, normaler Wegpunkt')});
+      out.push({i:best.i, gefunden:!!best.treffer || typ==='weg', platz:best.frei||undefined, hinweis:best.treffer || (typ==='weg'?'Wegpunkt':'nicht gefunden, normaler Wegpunkt')});
     });
     return out;
   }
@@ -413,7 +426,7 @@
         var pr=s.gefunden && st.ort && st.ort.typ!=='start' ? praeposition(nm.strasse) : null;   // Ortsansage nur, wenn der Ort wirklich zur Geschichte passt
         var punkt=s.ziel ? r.ziel.punkt : {lat:p.lat, lng:p.lng};
         return {lat:+punkt.lat.toFixed(6), lng:+punkt.lng.toFixed(6), name:nm.name, an:pr&&pr.an, zu:pr&&pr.zu,
-                typ:(st.ort||{}).typ, gefunden:s.gefunden, hinweis:s.hinweis, nachMeter:Math.round(r.strecke[s.i]), hoehe:H?Math.round(r.hoehe(s.i)):null};
+                typ:(st.ort||{}).typ, gefunden:s.gefunden, platz:s.platz, hinweis:s.hinweis, nachMeter:Math.round(r.strecke[s.i]), hoehe:H?Math.round(r.hoehe(s.i)):null};
       });
       stationen[0].lat=+opt.start.lat.toFixed(6); stationen[0].lng=+opt.start.lng.toFixed(6);
       return {
@@ -487,6 +500,6 @@
     var gehen=Math.round(meter/v); return {gesamt:st+gehen, gehen:gehen, stationen:st};
   }
 
-  var api={rueckweg:rueckweg, routeDurch:routeDurch, wegLaenge:wegLaenge, ortAm:ortAm, dauer:dauer, planen:planen, overpassAbfrage:overpassAbfrage, netzBauen:netzBauen, praeposition:praeposition, meter:meter, peilung:peilung, RICHTUNG:RICHTUNG};
+  var api={rueckweg:rueckweg, routeDurch:routeDurch, wegLaenge:wegLaenge, ortAm:ortAm, dauer:dauer, brauchtPlatz:brauchtPlatz, planen:planen, overpassAbfrage:overpassAbfrage, netzBauen:netzBauen, praeposition:praeposition, meter:meter, peilung:peilung, RICHTUNG:RICHTUNG};
   if(typeof module!=='undefined' && module.exports) module.exports=api; else root.PlanerKern=api;
 })(this);

@@ -74,6 +74,7 @@
   }
   // Knopf und Fach dazu. faecher: [[id, Wort, Zeichen, Inhalt, Adresse]]; mit Adresse ist der Knopf ein Link und hat kein Fach.
   function kasten(id, faecher, notiz){
+    if(!faecher.length && !notiz) return '';   // sonst bliebe unten ein leerer Streifen
     return '<div class="ma-wz" data-ma="'+id+'" data-konto-thema="'+id+'">'+(faecher.length ? '<div class="ma-reihe">'+faecher.map(function(f){
       return f[4] ? '<a class="ma-chip" data-ma-'+f[0]+' href="'+esc(f[4])+'">'+f[2]+f[1]+'</a>' :
         '<button type="button" class="ma-chip" data-ma-auf="'+f[0]+'" aria-expanded="'+(auf[id]===f[0])+'" aria-controls="ma-'+id+'-'+f[0]+'">'+f[2]+f[1]+PFEIL+'</button>'; }).join('')+'</div>' : '')+
@@ -95,7 +96,8 @@
     if(!pl || !(pl.variante==='c' || (pl.stationen||[]).length>1)) return '';
     var sn=window.Stand && Stand.schnell ? Stand.schnell(pl) : null, druck=sn ? sn.drucken : 'papier.html?thema='+id+(pl.variante==='c' ? '&schnell=1&ort=drinnen' : '&teil=route');
     var haupt=sn ? (sn.ende ? '' : sn.weiter.ziel) : Party.nachRoute(id, pl).ziel;   // Führt der Hauptknopf schon dorthin, gibt es keinen zweiten (UNICORN-530)
-    return kasten(id, haupt===druck ? [] : [['druck','Ausdrucken',DRUCKER,'',druck]], satz(angemeldet() ? 'Liegt nur auf diesem Gerät.' : ''));
+    var offen=!sn && !!pl.offen;   // „Papier oder Tablet“ ist noch offen (UNICORN-540): Gedruckt wird erst nach dieser Frage, ihre Seite ist auch die zum Drucken (UNICORN-545)
+    return kasten(id, offen || haupt===druck ? [] : [['druck','Ausdrucken',DRUCKER,'',druck]], satz(angemeldet() ? 'Liegt nur auf diesem Gerät.' : ''));
   }
   function linkTeilen(id, rolle, box){
     var p=party(id); if(!p || p.fremd) return;
@@ -147,9 +149,9 @@
     return '<div class="m-zeile" data-welt="'+t.id+'"><a class="zeile" href="#/abenteuer/'+t.id+'"><img src="'+t.cover+'" alt="" loading="lazy"><div class="txt"><b>'+esc(t.titel)+'</b><span>'+esc(t.alter+(verfuegbar(t) ? (t.preis ? ' · '+t.preis : '') : ' · bald verfügbar'))+'</span></div></a></div>';
   }
   function meineZeigen(){
-    var g=gruppen(), h=U.geraetHinweis ? U.geraetHinweis() : '';   // abgemeldet: einmal oben, dass alles nur hier liegt, mit „Anmelden und sichern“
+    var g=gruppen(), h=U.geraetHinweis ? U.geraetHinweis() : '';   // abgemeldet: einmal oben, dass alles nur hier liegt und was davon ins Konto kommt
     if(!g.laeuft.length && !g.entwuerfe.length) h+=g.geschafft.length ? '<div class="m-ruhe"><p class="m-nichts">Gerade läuft nichts.</p><a class="pille voll" href="#/alle">Nächstes Abenteuer aussuchen</a></div>' : '';
-    // Ein Wort für alles Begonnene (UNICORN-530). Entwürfe als kleine Karte aus ueb-karte.js (UNICORN-441): Stand-Zeile „Entwurf, 412 m bis zum Ziel“,
+    // Ein Wort für alles Begonnene (UNICORN-530). Entwürfe als kleine Karte aus ueb-karte.js (UNICORN-441): Stand-Zeile, Straße und Länge (UNICORN-545),
     // ein Knopf und der Papierkorb wie überall
     h+=abschnitt('Angefangen', g.laeuft.map(function(t){ var w=werkzeuge(t); return t.id==='wichtel' ? U.wmWichtel(t, w) : U.wmSchatzsuche(t, false, w); }).concat(g.entwuerfe.map(function(t){ return U.klein(t, werkzeuge(t)); })), 'm-laeuft');
     h+=abschnitt('Gemerkt', g.gemerkt.map(gemerktZeile));

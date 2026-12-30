@@ -42,7 +42,7 @@ const HANDY={width:390,height:844}, RECHNER={width:1440,height:900};
     const p=await seite(vp, daten, '/meine');
     const sek='#haupt section[aria-label="Angefangen"]';
     const zeile=await p.locator(sek+' [data-welt="dino"]').first().innerText().catch(()=>'');
-    ok(/Entwurf, 947 m bis zum Ziel/.test(zeile) && /Party anlegen/.test(zeile), name+': Entwurf zeigt „Entwurf, 947 m bis zum Ziel“ und „Party anlegen“');
+    ok(/Route geplant · als Nächstes: Party\s+Teststraße 1, 947 m bis zum Ziel/.test(zeile) && /Party anlegen/.test(zeile), name+': Entwurf zeigt „Route geplant · als Nächstes: Party“, „Teststraße 1, 947 m bis zum Ziel“ und „Party anlegen“');
     const weg=p.locator(sek+' [data-entwurf-weg="dino"]');
     ok(await weg.count()===1 && await weg.isVisible(), name+': Papierkorb steht beim Entwurf');
     const g=await weg.count() ? await weg.boundingBox() : null;
