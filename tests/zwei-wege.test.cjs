@@ -26,7 +26,7 @@ const PLAN=(th,mehr)=>Object.assign({format:1, thema:th, variante:'a', kinder:7,
   //    (papier.html?teil=route), mit denselben zwei Marken, Knöpfen und Sätzen wie auf den Landingpages. Drinnen gibt es keine Karte, dort stehen nur die Türen.
   const start=async(w,h)=>{
     let p=await geraet(w,h); await p.goto(W); await p.waitForTimeout(200);
-    ok(!(await marken(p,'body')).length && /Ihr lest vor\. Oder die Figur spricht\./.test(await p.innerText('.art h2')) && /wenn die Route steht/.test(await p.innerText('.art')), w+' px Startseite: zeigt beide Wege, gewählt wird nach der Route');
+    ok(!(await marken(p,'body')).length && /Ihr lest vor\. Oder die Figur spricht\./.test(await p.innerText('.art h2')) && /Wählen könnt ihr später, wenn eure Route steht/.test(await p.innerText('.art')), w+' px Startseite: zeigt beide Wege, gewählt wird nach der Route');
     ok(await frei(p) && !p.fehler.length, w+' px Startseite: nichts ragt heraus, keine JS-Fehler '+p.fehler.join(' | ')); await p.context().close();
     for(const innen of [false,true]){ const plan={format:1, thema:'piraten', variante:innen?'c':'a', kinder:8, adresse:'Teststraße 1', strecke:900, stand:'x', offen:1, mitKarte:innen?undefined:1, stationen:innen?[]:[0,1,2,3,4,5,6].map(i=>({lat:53.5+i*.0007,lng:9.9+(i%3)*.0009,name:'Ecke '+(i+1)}))};
       p=await geraet(w,h,{'sj.plan.piraten':plan}); await p.goto(B+'papier.html?thema=piraten&teil=route&ort='+(innen?'drinnen':'draussen')); await p.waitForSelector('#pr-wahl:not([hidden])',{timeout:15000}); await p.waitForTimeout(200);

@@ -972,7 +972,7 @@
       var sd=SD.filter(function(d){ return (d.s||[]).indexOf(i+1)>=0; }), sMin=0;
       var sDort=0; sd.forEach(function(d){ if((d.statt||[]).length && d.statt.every(function(u){ return da[u]; })){ sDort++; return; } if((d.s||[]).some(function(n){ return n-1!==i && je[n-1]==='selbst' && (n-1<i || je[i]!=='selbst'); })){ sDort++; return; } sMin+=d.minuten; });
       var mit=ids.length>0 && sd.length>0;
-      return {i:i, s:i+1, name:st.name||'', wahl:je[i], waehlbar:ids.length>0, dinge:ids.map(function(id){ return String(art[id].name).replace(/\s*\(.*\)$/, ''); }), plus:plus, ohnePreis:offen,
+      return {i:i, s:i+1, name:st.title||st.name||'', wahl:je[i], waehlbar:ids.length>0, dinge:ids.map(function(id){ return String(art[id].name).replace(/\s*\(.*\)$/, ''); }), plus:plus, ohnePreis:offen,
         preis:!ids.length ? '' : plus>0 ? Math.round(plus)+' €' : offen ? 'Preis folgt' : 'schon dabei',
         selbst:mit, selbstMin:sMin, selbstDinge:sd.map(function(d){ return d.x; }),
         wahlen:!ids.length ? [] : [{id:'kauf', name:'Kaufen', wert:!ids.length ? '' : plus>0 ? Math.round(plus)+' €' : offen ? 'Preis folgt' : 'schon dabei'}]
