@@ -77,11 +77,13 @@ const HANDY={width:390,height:664}, RECHNER={width:1440,height:900};
     ok(r && r.auch.join(',')==='piraten,wichtel', 'Keine Party: Entwurf und Wichtel unter „Auch angefangen“ ('+(r&&r.auch.join(','))+')');
     ok(r && r.kacheln.includes('einhorn') && !r.kacheln.includes('wichtel') && !r.kacheln.includes('piraten'), 'Keine Party: Kacheln ohne Begonnene und ohne Wichtel');
     ok(r && r.gefuellt.length===0 && r.leisten===0, 'Keine Party: kein gefüllter Hauptknopf auf den kleinen Karten, keine Leiste');
-    await p.click('.desk .sn-wer [data-wer="alter"][data-wert="6-10"]');
+    // UNICORN-538: Alle Schatzsuchen sind für 3 bis 6 Jahre, deshalb nur die Wahl nach dem Ort
+    ok(await p.locator('.desk .sn-wer [data-wer="alter"]').count()===0 && !/wie alt/.test(await p.innerText('.desk .sn-wer')), 'Keine Wahl nach dem Alter, auch nicht im Satz darüber');
+    await p.click('.desk .sn-wer [data-wer="ort"][data-wert="drinnen"]');
     r=await blick(p, '.desk');
-    ok(r && !r.kacheln.includes('einhorn') && r.kacheln.length>0 && await p.getAttribute('.desk .sn-wer [data-wert="6-10"]', 'aria-pressed')==='true', '„6 bis 10 Jahre“: das Einhorn (3 bis 6) fällt sofort heraus ('+(r&&r.kacheln.join(','))+')');
-    await p.click('.desk .sn-wer [data-wer="alter"][data-wert="6-10"]');
-    r=await blick(p, '.desk'); ok(r && r.kacheln.includes('einhorn'), 'Noch einmal getippt: Auswahl wieder aus, das Einhorn ist zurück');
+    ok(r && !r.kacheln.includes('feen') && r.kacheln.includes('einhorn') && await p.getAttribute('.desk .sn-wer [data-wert="drinnen"]', 'aria-pressed')==='true', '„Drinnen“: der Feenwald (nur draußen) fällt sofort heraus ('+(r&&r.kacheln.join(','))+')');
+    await p.click('.desk .sn-wer [data-wer="ort"][data-wert="drinnen"]');
+    r=await blick(p, '.desk'); ok(r && r.kacheln.includes('feen'), 'Noch einmal getippt: Auswahl wieder aus, der Feenwald ist zurück');
     await p.close(); }
 
   // 5. Ganz neu und abgemeldet: Startseite wie bisher (Bühne), keine große Karte

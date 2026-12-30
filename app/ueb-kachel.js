@@ -3,7 +3,7 @@
 // sobald alle Helfer da sind. Zustand der Übersicht (THEMEN, TOUR, SAISON, suche, filter, bibFilter) liest er über U.
 // UNICORN-431: Maus darüber oder mit Tab ausgewählt zeigt die Kachel den Kurztext (`satz` in themen/index.json), „Trailer“
 // und das Herz, über dem Bild, damit sich nichts verschiebt. In Ruhe steht unten links „▶ 0:44“ (Länge des Trailers) oder „Bald“,
-// darunter „4 bis 8 Jahre, vorerst kostenlos“. Ein Klick öffnet rechts den Steckbrief (app/ueb-spalte.js), „Trailer“ öffnet ihn
+// darunter „3 bis 6 Jahre, vorerst kostenlos“. Ein Klick öffnet rechts den Steckbrief (app/ueb-spalte.js), „Trailer“ öffnet ihn
 // und spielt sofort. Die Kachel bleibt ein Link (href), damit sie ohne Skript und für Suchmaschinen ein Ziel hat.
 (function(css){ for(var k in css){ var s=document.querySelector('style[data-teil="'+k+'"]'); if(s) s.textContent=css[k]; } })({
   'kachel-1':
@@ -47,7 +47,7 @@
   var HERZ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
   // „0:44“ aus trailerSek in index.json
   function laenge(t){ var s=Math.round(+t.trailerSek||0); return s>0 ? Math.floor(s/60)+':'+('0'+(s%60)).slice(-2) : ''; }
-  // Preis-Wort aus index.json mitten im Satz klein (HPM-2 B1): „4 bis 8 Jahre, vorerst kostenlos“
+  // Preis-Wort aus index.json mitten im Satz klein (HPM-2 B1): „3 bis 6 Jahre, vorerst kostenlos“
   function imSatz(p){ p=String(p||''); return p.charAt(0).toLowerCase()+p.slice(1); }
   function gemerkt(id){ return merkliste().indexOf(id)>=0; }
   function herz(t){ var an=gemerkt(t.id); return '<button type="button" class="k-herz" data-merken="'+t.id+'" aria-pressed="'+an+'" aria-label="'+(an?'Gemerkt: ':'Merken: ')+esc(t.titel)+'">'+HERZ+'</button>'; }
@@ -68,5 +68,12 @@
     return '<a class="kachel'+(frei?'':' bald')+'" data-welt="'+t.id+'" data-kachel="'+t.id+'" href="'+(t.ziel && frei ? esc(t.ziel) : '#/abenteuer/'+t.id)+'" aria-haspopup="dialog"><div class="bild"><img src="'+t.cover+'" alt="" loading="lazy">'+ruhe+mehr+(st && U.papierkorb ? U.papierkorb(t) : '')+
       '</div><h3>'+esc(t.titel)+'</h3><p>'+zeile+'</p>'+(st?'<p class="stand">'+esc(st)+'</p>':'')+(frei?onStand(t):'')+'</a>';
   }
-  return {passt:passt, kachel:kachel, trailerLaenge:laenge, HERZ:HERZ};
+  // Wahl nach Alter nur, wenn die Schatzsuchen sich darin unterscheiden (UNICORN-538: alle für 3 bis 6 Jahre, also keine). Wichtel zählt nicht mit.
+  function altersWahl(){
+    var da=U.THEMEN.filter(function(t){ return t.art!=='geschichten'; }), l=['3-6','6-10'].filter(function(g){ return da.some(function(t){ return t.altersgruppen.indexOf(g)>=0; }); });
+    return l.length>1 ? l : [];
+  }
+  // Filter über den Kacheln: [Wert, Wort]
+  function filterWahl(){ return [['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen']].concat(altersWahl().map(function(g){ return [g, g.replace('-','–')+' Jahre']; })); }
+  return {passt:passt, altersWahl:altersWahl, filterWahl:filterWahl, kachel:kachel, trailerLaenge:laenge, HERZ:HERZ};
 });

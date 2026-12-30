@@ -4,6 +4,7 @@
   "abmelden.test.cjs": 5,
   "actions-minuten.test.cjs": 1,
   "actions-sparen.test.cjs": 1,
+  "alter-einheitlich.test.cjs": 1,
   "alter.test.cjs": 2,
   "anmelde-mail.test.cjs": 1,
   "anpassen-kern.test.cjs": 1,

@@ -18,7 +18,7 @@ ok(!!eintrag && eintrag.status==='verfuegbar', 'Piraten ist freigeschaltet (UNIC
 ok(tour.id==='piraten' && tour.stationen.length===7 && tour.stationenAnzahl===7, 'tour.json: 7 Stationen');
 ok(tour.stationen.map(s=>s.kind).join(',')==='plain,plain,wahl,wahl,plain,plain,finale', 'Stationen 3 und 4 Wahl (UNICORN-264), 7 finale, sonst plain');
 ok(tour.appName==='Kringels Fernrohr', 'Das Tablet heißt in der Geschichte „Fernrohr“');
-ok(tour.alter==='4 bis 8 Jahre', 'Alter 4 bis 8 (Strategist, 4.12.)');
+ok(tour.alter==='3 bis 6 Jahre', 'Alter 3 bis 6 (Felix, UNICORN-538)');
 const paket=JSON.parse(lies('stimmen/pakete/piraten-basis.json')), paketIndex=JSON.parse(lies('stimmen/pakete/piraten-index.json'));
 ok(tour.stimmen.pakete.basis==='../stimmen/pakete/piraten-basis.json' && tour.stimmen.pakete.index==='../stimmen/pakete/piraten-index.json' && !tour.stimmen.datei, 'Aufnahmen: Paket und Index stehen in tour.json (UNICORN-266)');
 ok(Object.keys(paket.clips).length>=42 && Object.keys(paket.clips).every(k=>paket.clips[k].b64.length>10000 && paketIndex.basis[k]===paket.clips[k].h), 'Aufnahmen: jede hat Ton und steht mit ihrer Fassung im Index');

@@ -83,10 +83,9 @@
    "held": "Käpt’n Kringel",
    "kurz": "Die Schatzkarte ist in sieben Fetzen zerrissen. Wer alle findet, entdeckt die Kiste des vergesslichsten Piraten der sieben Meere.",
    "satz": "Die Schatzkarte ist in sieben Fetzen. Wer alle findet, hebt Kringels Kiste.",
-   "alter": "4 bis 8 Jahre",
+   "alter": "3 bis 6 Jahre",
    "altersgruppen": [
-    "3-6",
-    "6-10"
+    "3-6"
    ],
    "orte": [
     "draussen",
@@ -116,10 +115,9 @@
    "held": "Professorin Knochenfeld",
    "kurz": "Aus dem Museum ist ein Dino-Ei verschwunden. Die Kinder folgen riesigen Fußspuren, sammeln Farnblätter für ein warmes Nest und sind dabei, wenn das Ei schlüpft.",
    "satz": "Ein Dino-Ei ist verschwunden. Riesige Spuren führen die Kinder bis zum warmen Nest.",
-   "alter": "4 bis 8 Jahre",
+   "alter": "3 bis 6 Jahre",
    "altersgruppen": [
-    "3-6",
-    "6-10"
+    "3-6"
    ],
    "orte": [
     "draussen",
@@ -149,9 +147,9 @@
    "held": "Robo Rakete",
    "kurz": "Der Mond ist aus Käse, und jemand knabbert daran! Die Raumfahrer-Crew löst Rätsel auf fünf Planeten.",
    "satz": "Der Mond ist aus Käse, und jemand knabbert daran!",
-   "alter": "6 bis 10 Jahre",
+   "alter": "3 bis 6 Jahre",
    "altersgruppen": [
-    "6-10"
+    "3-6"
    ],
    "orte": [
     "drinnen",
@@ -172,10 +170,9 @@
    "held": "Kommissarin Krümel",
    "kurz": "Aus der Keksdose fehlt alles. Mit Lupe, Fingerabdruck und Geheimcode lösen die Spürnasen den Fall.",
    "satz": "Aus der Keksdose fehlt alles. Die Spürnasen lösen den Fall mit der Lupe.",
-   "alter": "4 bis 8 Jahre",
+   "alter": "3 bis 6 Jahre",
    "altersgruppen": [
-    "3-6",
-    "6-10"
+    "3-6"
    ],
    "orte": [
     "draussen",
@@ -195,7 +192,7 @@
    "held": "Fee Flimmer",
    "kurz": "Fee Flimmer hat ihren Glitzerstaub verloren. Ohne ihn kann sie nicht fliegen. Die Kinder sammeln ihn Station für Station.",
    "satz": "Fee Flimmer sucht ihren Glitzerstaub. Ohne ihn kann sie nicht fliegen.",
-   "alter": "3 bis 5 Jahre",
+   "alter": "3 bis 6 Jahre",
    "altersgruppen": [
     "3-6"
    ],
@@ -218,10 +215,9 @@
    "held": "Drache Dodo",
    "kurz": "Drache Dodo kann kein Feuer mehr spucken, nur noch „Pfff“. Die Kinder bestehen sieben kleine Mutproben, sammeln sechs Zutaten für den Feuer-Trank und finden heraus, welche siebte Dodo wirklich fehlt.",
    "satz": "Drache Dodo macht nur noch „Pfff“. Die Kinder brauen ihm einen Feuer-Trank.",
-   "alter": "4 bis 8 Jahre",
+   "alter": "3 bis 6 Jahre",
    "altersgruppen": [
-    "3-6",
-    "6-10"
+    "3-6"
    ],
    "orte": [
     "draussen",

@@ -12,7 +12,7 @@ Neu gegenüber Einhorn und Piraten: Die Skizze ist von Anfang an für die drei V
 | --- | --- |
 | Titel | Das verlorene Dino-Ei (wie der Teaser in `app/themen/index.json`) |
 | Untertitel | Eine Urzeit-Schatzsuche mit Forscher-Lupe |
-| Für | Kinder von 4 bis 8, spielbar ohne Lesen |
+| Für | Kinder von 3 bis 6 (Felix, 30.12.2026, UNICORN-538; vorher 4 bis 8), spielbar ohne Lesen |
 | Dauer | etwa 55 Minuten, draußen oder drinnen |
 | Das Tablet in der Geschichte | die Forscher-Lupe, kurz „Lupe“ |
 | Die Kinder sind | das Forscher-Team |
@@ -178,7 +178,7 @@ Preise und Links kommen erst mit dem Bau, über die Preis-Prüfliste (UNICORN-93
 ## Offene Punkte für Strategist
 
 1. **Wort für das Tablet:** Vorschlag „Lupe“ (Wortliste: „Tablet, in der Geschichte: Spiegel, Fernrohr, Lupe“).
-2. **Alter:** Der Teaser sagt „4 bis 7 Jahre“. Vorschlag: 4 bis 8, wie bei den Piraten.
+2. **Alter:** Der Teaser sagt „4 bis 7 Jahre“. Vorschlag: 4 bis 8, wie bei den Piraten. Seit 30.12.2026: 3 bis 6 (Felix, UNICORN-538).
 3. **Keine Bastel-Fassung:** Neue Themen haben je Station nur „echt“ (gekauft oder aus dem Haushalt) und „digital“. Druckvorlagen gibt es höchstens als Extra. Bitte bestätigen.
 4. **Kreide in Komplett-Kauf:** Kreise auf den Weg setzen gilt hier nicht als Basteln (wie die Kreide-Linie bei den Piraten).
 5. **Teaser-Text:** „bevor es schlüpft“ passt nicht mehr ganz, das Schlüpfen ist jetzt das gute Ende. Neuer Kurztext oben; Änderung im Teaser erst beim Bau, mit MAR-Ticket.

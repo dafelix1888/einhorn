@@ -219,10 +219,10 @@
     $('draussen').hidden=innen || offen; $('drinnen').hidden=!innen || offen; $('sek-kinder').hidden=true; $('planen').hidden=offen;
     $('planen').textContent=innen ? (SCHNELL ? 'Weiter: ausdrucken' : 'Weiter zur Party') : 'Route planen';
   }
-  // Rat zur Länge (UNICORN-531): passt zur Voreinstellung der Schatzsuche. Ab 4 Jahren sind 800 m voreingestellt, mit 3-Jährigen 500 m.
+  // Rat zur Länge (UNICORN-531): passt zur Voreinstellung der Schatzsuche. Bei 800 m steht dabei, dass Dreijährige weniger schaffen (UNICORN-538: alle sind für 3 bis 6 Jahre).
   function laengenRat(){
-    var f=wahl.rundkurs ? 2 : 1, ab=+((/^(\d+)/.exec(tour.alter||'')||[])[1]||3), std=tour.strecke.standard;
-    return ab>3 && std>500 ? 'Ab '+ab+' Jahren gehen gut '+km(std*f)+'. Mit Kleineren lieber '+km(500*f)+'.' : 'Kleine Kinder schaffen gut '+km(500*f)+'.';
+    var f=wahl.rundkurs ? 2 : 1, std=tour.strecke.standard;
+    return std>500 ? 'Ab 4 Jahren gehen gut '+km(std*f)+'. Mit Kleineren lieber '+km(500*f)+'.' : 'Kleine Kinder schaffen gut '+km(500*f)+'.';
   }
   // Die eingestellte Länge ist der Weg bis zum Ziel, beim Rundkurs die ganze Runde. Ohne diese Worte klang „Hin und zurück · 500 m“ nach allem zusammen (UNICORN-531).
   function streckeKurz(){ $('strecke-kurz').textContent=(wahl.rundkurs ? 'Rundkurs' : 'Hin und zurück')+' · '+km(wahl.distanz)+(wahl.rundkurs ? ' ganze Runde' : ' bis zum Ziel')+' · '+(wahl.richtung==='egal' ? 'Richtung egal' : 'nach '+HIMMEL[wahl.richtung]); }

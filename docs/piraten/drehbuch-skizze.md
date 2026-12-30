@@ -10,7 +10,7 @@ Aufbau wie die Einhorn-Schatzsuche (`app/themen/einhorn/tour.json`): Tour mit 7 
 | --- | --- |
 | Titel | Käpt’n Kringels Schatz (wie der Teaser in `app/themen/index.json`) |
 | Untertitel | Eine Piraten-Schatzsuche mit Flaschenpost |
-| Für | Kinder von 4 bis 8, spielbar ohne Lesen |
+| Für | Kinder von 3 bis 6 (Felix, 30.12.2026, UNICORN-538; vorher 4 bis 8), spielbar ohne Lesen |
 | Dauer | etwa 60 Minuten, draußen oder drinnen |
 | Das Tablet in der Geschichte | Kringels Fernrohr (Vorschlag, siehe offene Punkte) |
 | Kurz | Käpt’n Kringel hat vergessen, wo sein Schatz liegt. Und seine Schatzkarte ist in sieben Fetzen zerschnippelt! Die Kinder suchen die Fetzen, finden heraus, wer geschnippelt hat, und heben zusammen den Schatz. |
@@ -152,5 +152,5 @@ Gleiche Geschichte. Die Planke ist ein Streifen Malerband auf dem Boden, die Zei
 ## Offene Punkte für Strategist
 
 1. **Wort für das Tablet in der Geschichte:** Einhorn hat den „Spiegel“. Vorschlag hier: „Kringels Fernrohr“. Die Wortliste in `CLAUDE.md` bekäme dann eine Zeile „Tablet (in der Geschichte: Spiegel, bei den Piraten: Fernrohr)“.
-2. **Alter:** Das Ticket sagt 4 bis 8, der Teaser in `app/themen/index.json` sagt „5 bis 8 Jahre“. Vorschlag: auf 4 bis 8 angleichen, wenn das Abenteuer gebaut wird.
+2. **Alter:** Das Ticket sagt 4 bis 8, der Teaser in `app/themen/index.json` sagt „5 bis 8 Jahre“. Vorschlag: auf 4 bis 8 angleichen, wenn das Abenteuer gebaut wird. Seit 30.12.2026: 3 bis 6 (Felix, UNICORN-538).
 3. **„Landratten“:** ist frech, aber nicht gemein gemeint und wird nach der Prüfung zu „Matrosen“. Bitte bestätigen oder ein anderes Wort nennen.

@@ -201,7 +201,7 @@
     var wm=U.suche ? [] : begonnen();   // „Weitermachen“ oben, auch am Rechner (UNICORN-347); diese stehen nicht noch einmal darunter
     var spielbar=U.THEMEN.filter(function(t){ return verfuegbar(t) && hatTour(t) && sichtbar(t) && !inSaison(t) && wm.indexOf(t)<0; });   // je Schatzsuche eine Karte mit Fahrplan (UNICORN-287)
     var l=U.THEMEN.filter(passt).filter(function(t){ return !inSaison(t); }), da=l.filter(verfuegbar), bald=l.filter(function(t){ return !verfuegbar(t); });
-    var chips=[['alle','Alle'],['draussen','Draußen'],['drinnen','Drinnen'],['3-6','3–6 Jahre'],['6-10','6–10 Jahre']];
+    var chips=U.filterWahl();
     $('haupt').innerHTML='<div class="inhalt'+(U.suche?' sucht':'')+'">'+handyHtml()+'<div class="desk">'+
       '<p class="gruss">'+gruss+'</p>'+geraetHinweis()+weitermachenHtml(wm)+(U.SAISON && wm.indexOf(thema(U.SAISON.welt))>=0 ? '' : saisonKarte())+
       (!U.suche ? spielbar.map(produktHtml).join('')+geschafftHtml() : '')+
@@ -340,9 +340,10 @@
   }
   function werHtml(){
     var knopf=function(feld, id, name){ return '<button type="button" class="chip" data-wer="'+feld+'" data-wert="'+id+'" aria-pressed="'+(WAHL[feld]===id)+'">'+name+'</button>'; };
+    var gruppen=U.altersWahl();   // leer, solange alle Schatzsuchen für dasselbe Alter sind (UNICORN-538)
     var fig=U.THEMEN.filter(function(t){ return verfuegbar(t) && t.heldBild && t.id!=='wichtel'; }).slice(0, 4);
-    return '<section class="sn-wer" aria-label="Neue Party"><div class="w-text"><h2>Wer feiert als Nächstes?</h2><p>Sagt uns, wie alt die Kinder sind und wo ihr feiert. Unten bleiben die Abenteuer stehen, die passen.</p>'+
-      '<div class="w-wahl"><div class="w-gruppe"><b>Alter</b><div>'+knopf('alter','3-6','3 bis 6 Jahre')+knopf('alter','6-10','6 bis 10 Jahre')+'</div></div>'+
+    return '<section class="sn-wer" aria-label="Neue Party"><div class="w-text"><h2>Wer feiert als Nächstes?</h2><p>Sagt uns, '+(gruppen.length ? 'wie alt die Kinder sind und ' : '')+'wo ihr feiert. Unten bleiben die Abenteuer stehen, die passen.</p>'+
+      '<div class="w-wahl">'+(gruppen.length ? '<div class="w-gruppe"><b>Alter</b><div>'+gruppen.map(function(g){ return knopf('alter', g, g.replace('-',' bis ')+' Jahre'); }).join('')+'</div></div>' : '')+
       '<div class="w-gruppe"><b>Ort</b><div>'+knopf('ort','draussen','Draußen')+knopf('ort','drinnen','Drinnen')+'</div></div></div></div>'+
       '<div class="w-fig" aria-hidden="true">'+fig.map(function(t){ return '<img src="'+esc(t.heldBild)+'" alt="">'; }).join('')+'</div></section>';
   }
