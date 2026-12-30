@@ -10,6 +10,9 @@ major_version = 17
 [db.seed]
 enabled = false
 
+[functions.konto]
+verify_jwt = false
+
 [functions.namen]
 verify_jwt = false
 

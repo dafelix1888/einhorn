@@ -1,6 +1,6 @@
 // Seite „Einstellungen“ (UNICORN-445, UNICORN-520): dasselbe Menü wie auf der Übersicht (am Rechner links, am Handy als Leiste unten),
 // „Einstellungen“ ist markiert (am Handy „Mehr“), mit einem Tipp geht es zu Start, Alle und Meine Abenteuer. Auf der Seite steht nur, was für
-// die App oder das Gerät gilt: Aussehen, Mails, dieses Gerät. Nichts berührt etwas anderes, nichts springt gegenüber der Übersicht.
+// die App, das Gerät oder das Konto gilt: Aussehen, Mails, dieses Gerät, Konto löschen (UNICORN-539). Nichts berührt etwas anderes, nichts springt gegenüber der Übersicht.
 const { chromium } = require('playwright');
 const B=(process.env.BASIS||'http://localhost:8765')+'/app/';
 let fehler=0; const ok=(c,t)=>{ console.log((c?'ok   ':'FEHLER ')+t); if(!c) fehler++; };
@@ -38,7 +38,7 @@ const RECHNER={width:1440, height:900}, HANDY={width:390, height:664};
     ok(r.punkte.join('|')==='Start|Alle Abenteuer|Meine Abenteuer|'+(wo==='Handy' ? 'Mehr' : 'Feedback geben|Weitersagen|Einstellungen'), wo+': Menü mit denselben Punkten wie auf der Übersicht ('+r.punkte.join(', ')+')');
     ok(r.aktiv===(wo==='Handy' ? 'Mehr' : 'Einstellungen'), wo+': der eigene Punkt ist markiert ('+r.aktiv+')');
     ok(r.hoehe>=44, wo+': jeder Punkt mindestens 44 px hoch ('+r.hoehe+')');
-    ok(r.karten.join('|')==='Aussehen|Mails|Dieses Gerät', wo+': nur Einstellungen, keine Abenteuer ('+r.karten.join(', ')+')');
+    ok(r.karten.join('|')==='Aussehen|Mails|Dieses Gerät|Konto', wo+': nur Einstellungen, keine Abenteuer ('+r.karten.join(', ')+')');
     ok(r.knoepfe.filter(t=>t!=='Meine Abenteuer').length===0, wo+': alles zum Antippen mindestens 44 px hoch, außer dem Link im Satz ('+r.knoepfe.join(', ')+')');
     if(wo==='Rechner') ok(r.links && r.fest!=='fixed', wo+': Menü steht links neben dem Inhalt');
     else ok(r.fest==='fixed' && r.unten===0 && r.breit===390, wo+': Menü als Leiste unten ('+r.fest+', '+r.unten+', '+r.breit+')');

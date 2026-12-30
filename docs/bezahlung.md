@@ -74,7 +74,7 @@ Unicorn schaltet nie selbst auf `an` (Echtes Geld bleibt bei Felix, Spielregel 8
 create table if not exists public.kaeufe (
   id          uuid primary key default gen_random_uuid(),
   party_id    uuid references public.parties(id) on delete set null,
-  owner       uuid not null references auth.users(id) on delete cascade,
+  owner       uuid references auth.users(id) on delete set null,   -- leer, wenn das Konto gelöscht ist (UNICORN-539)
   produkt     text not null references public.produkte(id),
   betrag      integer not null,          -- Cent, vom Server aus produkte übernommen
   waehrung    text not null default 'eur',
@@ -97,7 +97,7 @@ create policy kaeufe_lesen on public.kaeufe for select using (owner = auth.uid()
 - **Keine Kindernamen, keine Adressen, keine Mail** in `kaeufe`. Die Lieferadresse für `paket_post` sammelt der
   Anbieter in seiner Kasse; die Function holt sie nur für die Bestellung an die Druckerei und speichert sie nicht.
 - Löschen: `kaeufe` hängt nicht am 30-Tage-Löschen der Party (`party_id` wird leer), denn Belege müssen 10 Jahre
-  bleiben (§ 147 AO). Prüfen in LEG-16.
+  bleiben (§ 147 AO). Prüfen in LEG-16. Auch ein gelöschtes Konto nimmt sie nicht mit: `owner` wird leer (UNICORN-539).
 
 ## 5. Function `zahlung` (Supabase Edge Function)
 

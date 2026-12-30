@@ -63,6 +63,9 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   const party={format:1,thema:'einhorn',kind:{name:'Emma',alter:5},datum:d,start:'15:00',kinder:8,helfer:2,vorausgeher:true,ort:'draussen',planB:true,ausdrucke:true,erledigt:{},einkauf:{},telefon:'01701234567',gaesteHinweis:'Matschhose'};
   const plan={format:1,thema:'einhorn',variante:'a',kinder:8,adresse:'Teststraße 1',strecke:1200,stand:'x',stationen:[{lat:53.5,lng:9.9,name:'Haustür'},{lat:53.501,lng:9.901,name:'Ecke'}]};
 
+  // Auf das Ergebnis warten, nicht auf eine Zeit (KM-50): bis = auf dem nachgestellten Server, zeigt = Text auf der Seite. Kommt es nicht, meldet die Prüfung danach den Fehler
+  const bis=async f=>{ for(let i=0;i<100 && !f();i++) await new Promise(o=>setTimeout(o,50)); }, zeigt=(p, sel, re)=>p.waitForFunction(([s, r])=>new RegExp(r).test((document.querySelector(s)||{}).innerText||''), [sel, re.source], {timeout:6000}).catch(()=>{});
+  const gastHinweis=()=>((Object.values(db.links).find(l=>l.rolle==='gast')||{}).daten||{}).h;
   // Gerät A: Eltern
   const a=await geraet();
   await a.goto(B); await a.evaluate(([p,pl])=>{ localStorage.clear(); localStorage.setItem('sj.party.einhorn',JSON.stringify(p)); localStorage.setItem('sj.plan.einhorn',JSON.stringify(pl)); }, [party, plan]);
@@ -135,42 +138,42 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   pruefe(/Funkel kennt Emma/.test(await a.locator('.namen-pille').innerText()) && /anhören/.test(await a.locator('.namen-pille').innerText()), 'Überblick danach: „Funkel kennt Emma · Anhören“');
   // Änderung wird nachgespeichert
   await a.click('[data-oeffne="einladen"]');
-  await a.fill('#gh','Regenhose und Mütze'); await a.locator('#gh').blur(); await a.waitForTimeout(2000);
+  await a.fill('#gh','Regenhose und Mütze'); await a.locator('#gh').blur(); await bis(()=>gastHinweis()==='Regenhose und Mütze');
   pruefe(Object.values(db.links).find(l=>l.rolle==='gast').daten.h==='Regenhose und Mütze', 'Änderung landet auf dem Server');
 
   // Gast: fremdes Gerät ohne Konto
-  const g=await geraet(); await g.goto(links.e); await g.waitForTimeout(800);
+  const g=await geraet(); await g.goto(links.e); await zeigt(g, '#seite', /Regenhose/);
   const gt=await g.locator('#seite').innerText();
   pruefe(/Emma wird 5/.test(gt) && /Regenhose und Mütze/.test(gt), 'Gast sieht Einladung mit Hinweis');
   await g.screenshot({path:'konto-gast.png'});
   pruefe(await g.evaluate(()=>!localStorage.getItem('sj.plan.einhorn') && !localStorage.getItem('sj.party.einhorn')), 'Gast-Gerät bekommt keine Route');
-  const kaputt=await geraet(); await kaputt.goto(B+'einladung.html?k=AAAAAAAAAAAAAAAAAAAAAAAA'); await kaputt.waitForTimeout(600);
+  const kaputt=await geraet(); await kaputt.goto(B+'einladung.html?k=AAAAAAAAAAAAAAAAAAAAAAAA'); await zeigt(kaputt, '#seite', /nicht gefunden/);
   pruefe(/nicht gefunden/.test(await kaputt.locator('#seite').innerText()), 'erfundener Schlüssel: nichts');
 
   // Vorausgeher
-  const v=await geraet(); await v.goto(links.v); await v.waitForURL(u=>!/k=/.test(u.toString()), {timeout:8000}); await v.waitForTimeout(800);
+  const v=await geraet(); await v.goto(links.v); await v.waitForURL(u=>!/k=/.test(u.toString()), {timeout:8000}); await zeigt(v, '#live-hinweis', /live/);
   pruefe(await v.evaluate(()=>{ const pl=JSON.parse(localStorage.getItem('sj.plan.einhorn')); return pl.stationen.length===2 && !JSON.parse(localStorage.getItem('sj.party.einhorn')).server; }), 'Vorausgeher hat Route, keine Schlüssel');
   pruefe(await v.evaluate(()=>JSON.parse(localStorage.getItem('sj.link.einhorn')).rolle==='vorausgeher'), 'Vorausgeher-Link gemerkt');
   pruefe(/live/.test(await v.locator('#live-hinweis').innerText()), 'Vorausgeher: Hinweis live');
   // UNICORN-36: Der Schlüssel entscheidet über die Seite. Vorausgeher-Schlüssel an der Spiel-Adresse landet auf der Vorausgeher-Seite, Tablet-Schlüssel an der Vorausgeher-Adresse im Spiel.
   const kV=new URL(links.v).searchParams.get('k'), kS=new URL(links.s).searchParams.get('k');
   pruefe(/vorausgeher\.html/.test(links.v) && /spiel\.html/.test(links.s) && kV!==kS, 'Vorausgeher-Link zeigt auf die Vorausgeher-Seite, Tablet-Link aufs Spiel');
-  const v2=await geraet(); await v2.goto(B+'spiel.html?thema=einhorn&k='+kV); await v2.waitForURL(u=>/vorausgeher\.html/.test(u.toString()) && !/k=/.test(u.toString()), {timeout:8000}); await v2.waitForTimeout(800);
+  const v2=await geraet(); await v2.goto(B+'spiel.html?thema=einhorn&k='+kV); await v2.waitForURL(u=>/vorausgeher\.html/.test(u.toString()) && !/k=/.test(u.toString()), {timeout:8000}); await v2.waitForSelector('[data-weiter]').catch(()=>{});
   pruefe(await v2.locator('#live-hinweis').count()===1 && await v2.locator('[data-weiter]').count()>0, 'Vorausgeher-Schlüssel an der Spiel-Adresse: Aufbau-Liste statt Tour-Start');
   const s2=await geraet(); await s2.goto(B+'vorausgeher.html?thema=einhorn&k='+kS); await s2.waitForURL(u=>/spiel\.html/.test(u.toString()) && !/k=/.test(u.toString()), {timeout:8000});
   pruefe(await s2.evaluate(()=>JSON.parse(localStorage.getItem('sj.link.einhorn')).rolle==='spiel'), 'Tablet-Schlüssel an der Vorausgeher-Adresse: Spiel');
-  await v.locator('[data-weiter]').first().click(); await v.waitForTimeout(800);
+  await v.locator('[data-weiter]').first().click(); await bis(()=>Object.keys((Object.values(db.aufbau)[0]||{}).stationen||{}).length>0);
   pruefe(Object.values(db.aufbau)[0] && Object.keys(Object.values(db.aufbau)[0].stationen).length===1, 'Haken landet auf dem Server');
   // Tablet
   const s=await geraet(); await s.goto(links.s); await s.waitForURL(/bereit\.html/, {timeout:8000});
   pruefe(await s.waitForFunction(()=>!!localStorage.getItem('sj.namen.einhorn'), null, {timeout:8000}).then(()=>true, ()=>false), 'Tablet-Link öffnet „Startklar“, die Namens-Sätze sind dort schon geholt (UNICORN-446)');
-  await s.click('#los'); await s.waitForFunction(()=>!!window.__zs, null, {timeout:8000}); await s.waitForTimeout(1500);
+  await s.click('#los'); await s.waitForFunction(()=>!!window.__zs, null, {timeout:8000});
   pruefe(await s.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.einhorn')).stationen[1].name==='Ecke'), 'Tablet hat die Tour');
-  await s.waitForTimeout(1000);
+  await zeigt(s, '#aufbau-live', /aufgebaut/);
   const live=await s.locator('#aufbau-live').innerText().catch(()=> '');
   console.log('   Tablet zeigt:', live); pruefe(/bis Station 2 aufgebaut|alles aufgebaut/.test(live), 'Tablet sieht den Aufbau live');
   await s.screenshot({path:'konto-tablet.png'});
-  await s.waitForTimeout(800);
+  await s.waitForFunction(()=>['n.gruss','n.schatz','n.alter','n.abschied'].every(x=>__zs.clips().includes(x)), null, {timeout:6000}).catch(()=>{});
   const nk=await s.evaluate(()=>{ const k=__zs.clips(); return ['n.gruss','n.schatz','n.alter','n.abschied'].map(x=>k.includes(x)); });
   pruefe(nk.every(Boolean), 'Tablet hat die drei Namens-Sätze und den Alters-Satz');
   pruefe(await s.evaluate(()=>{ const st=__zs.state(); st.phase='end'; const a=__zs.akt(); return a.zweit && a.zweit.key==='n.schatz' && a.zweit.zweit.key==='n.alter' && a.zweit.zweit.zweit.key==='ende.b'; }), 'Schatz: Namens-Satz, dann Alters-Satz in der Kette');
@@ -198,14 +201,14 @@ let fehler=0; function pruefe(ok, t){ console.log((ok?'ok   ':'FEHLER ')+t); if(
   // Link sperren
   await a.click('#zum-ueberblick');
   await a.locator('#konto-karte summary').click();
-  a.once('dialog', x=>x.accept()); await a.locator('[data-konto-neu="gast"]').click(); await a.waitForTimeout(1200);
+  a.once('dialog', x=>x.accept()); await a.locator('[data-konto-neu="gast"]').click(); await bis(()=>!db.links[links.e.split('k=')[1]] && Object.keys(db.links).length===3);
   const neuE=await a.evaluate(()=>Party.einladungsLink(Party.lesen('einhorn'), Party.plan('einhorn')));
   pruefe(neuE!==links.e && !db.links[links.e.split('k=')[1]] && Object.keys(db.links).length===3, 'neuer Gast-Link, alter gelöscht');
-  const g2=await geraet(); await g2.goto(links.e); await g2.waitForTimeout(800);
+  const g2=await geraet(); await g2.goto(links.e); await zeigt(g2, '#seite', /ersetzt/);
   pruefe(/ersetzt/.test(await g2.locator('#seite').innerText()), 'alter Gast-Link geht nicht mehr');
   // nach dem Sperren weiter ändern: alter Schlüssel darf nicht zurückkommen
   await a.click('[data-oeffne="einladen"]');
-  await a.fill('#gh','Gummistiefel'); await a.locator('#gh').blur(); await a.waitForTimeout(2000);
+  await a.fill('#gh','Gummistiefel'); await a.locator('#gh').blur(); await bis(()=>gastHinweis()==='Gummistiefel');
   pruefe(!db.links[links.e.split('k=')[1]] && Object.values(db.links).find(l=>l.rolle==='gast').daten.h==='Gummistiefel', 'alter Schlüssel bleibt gesperrt');
 
   // Zweites Gerät der Eltern: anmelden holt die Party
