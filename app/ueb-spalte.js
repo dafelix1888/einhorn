@@ -80,9 +80,9 @@
   function jetztHtml(){
     // Geschaffte Party (G3): rechts der Einstieg wie ohne Party. Abschluss offen: „Eure Party“, nie „Eure nächste Party“ (G4).
     // Auf der Seite eines Abenteuers geht es um dessen Route (UNICORN-530): vorher stand unter dem Dino „Eure nächste Tour: Funkels Regenbogen“.
-    // Eine geplante Party eines anderen Abenteuers steht mit ihrem Namen weiter da, außer es gibt hier schon etwas Eigenes.
+    // Eine Party zu einem anderen Abenteuer steht nur noch bei denen, die erst kommen: Dort gibt es nichts Eigenes zu planen.
     var seite=thema((location.hash.match(/^#\/abenteuer\/([a-z0-9-]+)/)||[])[1]), nur=function(x){ return !seite || x.id===seite.id; };
-    var eigenes=!!seite && !!(party(seite.id) || U.planOffen(seite.id));
+    var eigenes=!!seite && (verfuegbar(seite) || !!(party(seite.id) || U.planOffen(seite.id)));
     var tp=U.THEMEN.filter(function(x){ return (!eigenes || nur(x)) && party(x.id) && U.TOUR[x.id] && !geschafft(x); })[0];
     if(tp){
       var pa=party(tp.id), st=standVon(tp), n=st.naechste, ab=st.stufe==='abschluss', erl=st.erledigt;

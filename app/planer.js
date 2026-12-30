@@ -124,7 +124,7 @@
         return fetch(NOMINATIM+'?format=jsonv2&limit=1&accept-language=de&q='+encodeURIComponent(text)).then(function(r){ if(!r.ok) throw new Error('Adresssuche: HTTP '+r.status); return r.json(); }); })
       .then(function(l){ return l.length ? {lat:+l[0].lat, lng:+l[0].lon, name:l[0].display_name} : null; });
   }
-  // Hausnummer in der Eingabe: „Marktplatz 1, Celle“ → „Marktplatz, Celle“. Ohne Hausnummer (oder nur eine Postleitzahl): null (UNICORN-529)
+  // Hausnummer in der Eingabe: „Marktplatz 1, Musterstadt“ → „Marktplatz, Musterstadt“. Ohne Hausnummer (oder nur eine Postleitzahl): null (UNICORN-529)
   var NUMMER=/^([^,]*?[^\d\s,])\s+(\d{1,4}(?:\s?[a-z])?(?:\s?[-\/]\s?\d{1,4}(?:\s?[a-z])?)?)(?=\s*(?:,|$|\d{5}\b))/i;
   function hausnummer(text){ var m=NUMMER.exec(text); return m ? {nummer:m[2].replace(/\s/g,'').toLowerCase(), ohne:(m[1]+text.slice(m[0].length)).trim()} : null; }
   // Kennt die Suche die Hausnummer nicht, startet die Route in der Straße, und das steht dabei (ohneNummer). Findet sie nichts, passt der Rat zur Eingabe.
@@ -350,7 +350,7 @@
     if(l.route){ vorigeRoute(l); return; }
     vorOrtStopp(); vorOrtStatus(''); plan=JSON.parse(l.plan); gewaehlt=l.i;
     speichern(); listeZeichnen(); kartenZeichnen(false); rueckZeigen();
-    toast('Station '+(l.i+1)+' ist wieder an ihrem Platz · '+km(plan.strecke)); insBild(l.i);
+    toast('Station '+(l.i+1)+' ist wieder an ihrem Platz · '+km(plan.strecke)+' bis zum Ziel'); insBild(l.i);
   }
   function nachZiehen(i){                        // losgelassen: auf den Weg setzen, Namen, Strecke, Höhen übernehmen
     merkeStand(i);
@@ -367,7 +367,7 @@
     s.gefunden=true; s.hinweis='von Hand gesetzt'; s.verschoben=true;
     if(r) plan.stationen.forEach(function(x,j){ x.nachMeter=r.nach[j]; });
     gewaehlt=i; speichern(); listeZeichnen(); kartenZeichnen(false);
-    toast(plan.luft==='teils' ? 'Station '+(i+1)+' liegt außerhalb der Karte. Strecke dort als Luftlinie: '+km(plan.strecke) : 'Station '+(i+1)+' gespeichert · '+km(plan.strecke)+' · ca. '+PlanerKern.dauer(tour, plan.strecke).gesamt+' min');
+    toast(plan.luft==='teils' ? 'Station '+(i+1)+' liegt außerhalb der Karte. Strecke dort als Luftlinie: '+km(plan.strecke)+' bis zum Ziel' : 'Station '+(i+1)+' gespeichert · '+km(plan.strecke)+' bis zum Ziel · ca. '+PlanerKern.dauer(tour, plan.strecke).gesamt+' min');
     if(r && r.route) hoehenNeu();
   }
   // ---------- Vor Ort setzen: Station auf den echten Standort legen (Generalprobe) ----------

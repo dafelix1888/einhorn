@@ -6,6 +6,7 @@ Stand 29.12.2026, gebaut im Chat mit Felix, zusammen mit UNICORN-529.
 - **Ein Wort:** „Meine Abenteuer“ hat „Angefangen“ statt „Läuft“ und „Entwürfe“. Auf dem Start steht ohne Party alles Begonnene unter „Weitermachen“, zuletzt Benutztes zuerst; „Auch angefangen“ gibt es nur noch neben einer Party.
 - **Ein Knopf je Ziel:** „Ausdrucken“ entfällt auf einer Karte, wenn der Hauptknopf schon dorthin führt.
 - **Seite eines Abenteuers:** Die rechte Spalte („Eure nächste Tour“) meint dort nur dieses Abenteuer. Mit einem Party-Entwurf heißt der Knopf im Kasten ohne Tablet „Lieber ohne Tablet: alles ausdrucken“, es bleibt genau ein „Weiter“.
+- **Party zu einem anderen Abenteuer:** steht nur noch auf Seiten von Abenteuern, die erst kommen (UNICORN-511), sonst zeigt die Seite nur ihren eigenen Stand.
 - **Vorige Route (`merkeRoute`, `vorigeRoute` in `app/planer.js`):** Dieselbe Liste wie „Rückgängig“ beim Verschieben, bis zu zehn. Bringt Adresse, Länge, verschobene Stationen und „schon gedruckt“ zurück. Gilt, solange die Seite offen ist.
 - **Landingpages:** Der Nebenknopf bei Begonnenem heißt „Route ändern“ (drinnen „Planung ändern“) und bleibt auf demselben Weg. „Weiter“ nennt auch „Karten ansehen“.
 - **Bewusst nicht gebaut:** mehrere Routen je Schatzsuche dauerhaft speichern.

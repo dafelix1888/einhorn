@@ -7,7 +7,7 @@ const lies=n=>JSON.parse(fs.readFileSync(path.join(R,'app/themen',n),'utf8')), T
 
 // ---------- Ohne Browser: Straßennamen im Satz (UNICORN-531) ----------
 const K=require('../app/planer-kern.js');
-[['Bei der Alten Kate','Bei der Alten Kate'],['Hinter den Höfen','Hinter den Höfen'],['Alter Markt','am Alten Markt'],['Lange Reihe','an der Langen Reihe'],['Neues Tor','am Neuen Tor'],['Alter Park','im Alten Park'],
+[['Bei der Alten Mühle','Bei der Alten Mühle'],['Hinter den Höfen','Hinter den Höfen'],['Alter Markt','am Alten Markt'],['Lange Reihe','an der Langen Reihe'],['Neues Tor','am Neuen Tor'],['Alter Park','im Alten Park'],
  ['Hamburger Straße','an der Hamburger Straße'],['Altenaer Straße','an der Altenaer Straße'],['Neustraße','an der Neustraße'],['Kirchweg','am Kirchweg'],['Am Markt','Am Markt']]
   .forEach(([n,an])=>ok(K.praeposition(n).an===an, '„'+n+'“ → „'+K.praeposition(n).an+'“'));
 
@@ -16,6 +16,14 @@ const K=require('../app/planer-kern.js');
   ok(P.stationen[2].bereit[1][1].a.includes('nicht zu sehen') && P.stationen[2].bereit[1][1].c.includes('nicht zu sehen'), 'Piraten, Station 3: Das Schild mit der Krone ist vom Rätsel aus nicht zu sehen, draußen und drinnen');
   ok([P,D].every(x=>/Ecke Richtung Station 5/.test(t(x.stationen[3]))), 'Piraten und Dino, Station 4: „nächste Ecke“ heißt Richtung Station 5');
   ok(D.stationen[6].bereit.some(z=>z[0]==='Urkunden'), 'Dino, Station 7: Die Urkunden stehen unter „Das liegt bereit“');
+  // Alle Blätter der vier Schatzsuchen: Was im Ablauf vorkommt (Wegkarte, Urkunden), steht vorher unter „Das liegt bereit“
+  const Kern=require('../app/papier-kern.js'), punkt=i=>({lat:53.55+i*0.0007, lng:9.95, name:'Ort '+i, nachMeter:i*70, gefunden:true}), sieben=[0,1,2,3,4,5,6];
+  for(const x of THEMEN) for(const ort of ['a','c']){
+    const pl=ort==='a' ? {thema:x, variante:'a', stationen:sieben.map(punkt), route:sieben.map(i=>[punkt(i).lat,9.95])} : null, l=Kern.blaetter(lies(x+'/tour.json'), lies(x+'/papier.json'), {ort, plan:pl, thema:x, kinder:6}).filter(z=>z.teil==='stationen');
+    const wo=l.map(z=>{ const m=(z.html.match(/<div class="pp-bereit">[\s\S]*?<\/dl><\/div>/)||[''])[0]; return {da:Kern.klartext(m), rest:Kern.klartext(z.html.replace(m,''))}; }), fehlt=[];
+    wo.forEach((z,i)=>{ const nr=(z.rest.match(/bekommen die Kinder Wegkarte (\d)/)||[])[1]; if(nr && !new RegExp('Wegkarte '+nr).test(z.da)) fehlt.push('Station '+(i+1)+' Wegkarte'); });
+    if(!wo.slice(-2).some(z=>/Urkunden/.test(z.da))) fehlt.push('Schluss Urkunden');
+    ok(l.length===8 && !fehlt.length && (ort==='c' || wo.filter(z=>/Wegkarte \d/.test(z.da)).length===6), x+(ort==='a'?', draußen':', drinnen')+': alles Nötige unter „Das liegt bereit“'+(fehlt.length?': fehlt '+fehlt.join(', '):'')); }
   ok(!/Schlüsselbund/.test(t(P)), 'Piraten: Zum Klappern reicht, was da ist');
   ok(THEMEN.every(x=>{ const e=lies(x+'/papier.json').erwachsene; return /Stift/.test(t(e.braucht)) && /ohne Einladen/.test(e.vorherTitel); }), 'Blatt für Erwachsene: Schere und Stift, die Minuten zählen das Einladen nicht mit'); }
 // ---------- Ohne Browser: gleicher Knopf, gleicher Weg (UNICORN-533) ----------
@@ -27,7 +35,7 @@ const K=require('../app/planer-kern.js');
 
 // ---------- Browser ----------
 const L0=53.55, G0=9.95;
-const st=i=>({lat:+(L0+i*0.0007).toFixed(6), lng:G0, name:['Haustür','Ecke am Kirchweg','Übergang am Kirchweg','Zaun an der Hagener Allee','Kreuzung an der Hagener Allee','Wegpunkt am Alten Markt','Bank am Alten Markt'][i], nachMeter:i*70, gefunden:true});
+const st=i=>({lat:+(L0+i*0.0007).toFixed(6), lng:G0, name:['Haustür','Ecke am Kirchweg','Übergang am Kirchweg','Zaun an der Lindenallee','Kreuzung an der Lindenallee','Wegpunkt am Alten Markt','Bank am Alten Markt'][i], nachMeter:i*70, gefunden:true});
 const plan=(t,x)=>Object.assign({format:1, thema:t, variante:'a', kinder:8, adresse:'Musterweg 1, Musterstadt', start:{lat:L0,lng:G0}, richtung:'egal', distanz:500, rundkurs:false, strecke:412, heimweg:412, stand:'2026-12-29T10:00:00Z', stationen:[0,1,2,3,4,5,6].map(st), route:[0,1,2,3,4,5,6].map(i=>[st(i).lat,G0])}, x);
 const innen=t=>({format:1, thema:t, variante:'c', kinder:6, stationen:[], strecke:0, weg:'schnell', stand:'2026-12-29T10:00:00Z'});
 const tag=n=>{ const d=new Date(Date.now()+n*864e5); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
@@ -121,12 +129,16 @@ function nachbarschaft(){
       // Seite eines Abenteuers
       await p.goto('about:blank'); await p.goto(B+'#/abenteuer/dino'); await p.waitForSelector('.aktion'); const s=await p.innerText('body'); ok(!/Funkels Regenbogen/.test(s), 'Dino-Seite: nichts vom Einhorn unter „Eure nächste Tour“');
       const w=await p.evaluate(()=>[...document.querySelectorAll('#haupt a')].filter(x=>x.offsetParent && /^Weiter/.test(x.innerText.trim())).map(x=>x.innerText.trim())); ok(w.length===1, 'Dino-Seite mit Party-Entwurf: genau ein „Weiter“ ('+w.join(' | ')+')');
+      // Auch neben einer fertigen Party: Die Seite eines anderen Abenteuers zeigt nur ihren eigenen Stand
+      await p.evaluate(x=>localStorage.setItem('sj.party.einhorn', x), JSON.stringify(party('einhorn'))); await p.goto('about:blank'); await p.goto(B+'#/abenteuer/ritter'); await p.waitForSelector('.aktion'); const r=await p.innerText('#haupt'); ok(!/Eure nächste Party|Mias/.test(r) && /Der Drache ohne Feuer/.test(r), 'Ritter-Seite neben einer Einhorn-Party: keine fremde Party'); await p.evaluate(()=>localStorage.removeItem('sj.party.einhorn'));
       await p.goto('about:blank'); await p.goto(B+'#/abenteuer/einhorn'); await p.waitForSelector('.aktion'); ok(!/Danach ausdrucken und losgehen/.test(await p.innerText('.wege-zwei')) && /Danach geht es los/.test(await p.innerText('.wege-zwei')), 'Unter „Weiter: Ausdrucken“ steht, was danach kommt');
       // Landingpages: der Nebenknopf bleibt auf demselben Weg
       for(const [t,ziel,name] of [['dino','/app/planer.html?thema=dino','Route ändern'],['einhorn','/app/planer.html?thema=einhorn&ziel=karten','Route ändern'],['piraten','/app/planer.html?thema=piraten&ziel=karten','Planung ändern']]){ await p.goto(W+'/'+t+'/'); await p.waitForSelector('.held .vorn', {state:'attached'}); const v=p.locator('.held .vorn'), h=(await p.textContent('[data-hauptknopf]')).trim();
         ok(await v.getAttribute('href')===ziel && (await v.textContent()).trim()===name && /^Weiter: \S/.test(h), 'Landingpage '+t+': „'+h+'“ und „'+name+'“ → '+ziel); } await p.context().close(); },
     async()=>{   // UNICORN-532: Party
       const p=await auf({'sj.plan.dino':plan('dino',{mitKarte:1,kartenDa:1})}); await p.goto(B+'party.html?thema=dino'); await p.waitForSelector('#name');
+      const schritt=await p.evaluate(async x=>{ const t=await (await fetch('themen/dino/tour.json')).json(), pl=JSON.parse(localStorage.getItem('sj.plan.dino')); return ['gemischt','papier'].map(m=>{ const s=Party.aufgaben(Object.assign({}, x, {material:m}), t, pl); return ((Array.isArray(s) ? s : s.liste||s.aufgaben||[]).filter(a=>a.id==='route')[0]||{}).kurz; }); }, party('dino')).catch(e=>[String(e)]);
+      ok(schritt.length===2 && schritt.every(x=>/412 m bis zum Ziel$/.test(x)), 'Schritt Generalprobe, mit Tablet und auf Papier: „412 m bis zum Ziel“ ('+schritt.join(' | ')+')');
       await p.evaluate(()=>{ [...document.querySelectorAll('.voreins summary')].filter(x=>/^(Material|Aufwand)/.test(x.innerText.trim())).forEach(x=>x.click()); });
       ok(await p.locator('.womit [data-womit="papier"]').count()===1 && !(await p.locator('.voreins [data-material="papier"]').count()) && await p.locator('.voreins [data-material]').count()===4, 'Anlegen: „Auf Papier“ nur unter „Wer erzählt?“, unter „Material“ vier Wege mit Tablet');
       ok(/jede Station auf „Kaufen“, zusammen rund \d+ €/.test(await p.innerText('[data-gemischt-stand]')) && /startet 20 Min\. vor euch und baut unterwegs auf/.test(await p.innerText('.aufwand')), '„Gemischt“ sagt, dass alles auf „Kaufen“ steht; der Aufbau passt zum Vorsprung');
@@ -142,9 +154,9 @@ function nachbarschaft(){
       const p=await auf({'sj.plan.einhorn':plan('einhorn',{weg:'schnell'})}); await p.goto(B+'papier.html?thema=einhorn&schnell=1&ort=draussen'); await p.waitForSelector('#pp-liste a, #pp-liste button');
       ok(await p.isVisible('#pp-kinder-wahl') && !(await p.evaluate(()=>document.getElementById('pp-einst').open)) && /Wie viele Kinder\?\s*Je Kind eine Urkunde/.test(await p.innerText('#pp-kinder-wahl')), 'Druckseite: „Wie viele Kinder?“ steht offen da');
       const l=await p.innerText('#pp-liste'); ok(['zuerst lesen','für euch: alle Stationen','für die Kinder: der Weg','zum Vorlesen','zum Zeigen','je Kind eine'].every(x=>l.includes(x)), 'Zum Ausdrucken: Jede Karte sagt, wofür sie ist');
-      const karten=await p.evaluate(()=>[...document.querySelectorAll('#vorschau [data-teil="stationen"] .pp-wo')].map(x=>x.textContent)); ok(karten[3]==='Zaun an der Hagener Allee' && karten[0]==='An der Haustür', 'Stationskarte 4 nennt die Stelle aus der Route: „'+karten[3]+'“');
+      const karten=await p.evaluate(()=>[...document.querySelectorAll('#vorschau [data-teil="stationen"] .pp-wo')].map(x=>x.textContent)); ok(karten[3]==='Zaun an der Lindenallee' && karten[0]==='An der Haustür', 'Stationskarte 4 nennt die Stelle aus der Route: „'+karten[3]+'“');
       await p.goto(B+'vorlesen.html?thema=einhorn&schnell=1&ort=draussen'); await p.waitForSelector('#vl-weiter:visible'); await p.click('#vl-weiter'); await p.click('.vl-nav [data-n="4"]');
-      ok(/Zaun an der Hagener Allee/.test(await p.innerText('#vl-station .pp-wo')) && await p.evaluate(()=>[...document.querySelectorAll('a,button')].filter(x=>x.offsetParent && /Zurück/.test(x.innerText)).length)===1, 'Vorlesen: Stelle aus der Route, nur ein „Zurück“');
+      ok(/Zaun an der Lindenallee/.test(await p.innerText('#vl-station .pp-wo')) && await p.evaluate(()=>[...document.querySelectorAll('a,button')].filter(x=>x.offsetParent && /Zurück/.test(x.innerText)).length)===1, 'Vorlesen: Stelle aus der Route, nur ein „Zurück“');
       await p.click('#vl-karte'); await p.waitForURL(/papier\.html.*teil=karte/); await p.goBack(); await p.waitForSelector('.vl-nav [aria-current]'); ok(await p.getAttribute('.vl-nav [aria-current]','data-n')==='4', 'Karte ansehen und zurück: wieder Station 4');
       await p.goto(B+'vorlesen.html?thema=piraten&schnell=1&ort=drinnen'); await p.waitForSelector('.vl-vorher'); ok(!/behaltet ihr in der Hand\./.test(await p.innerText('.vl-vorher')), 'Drinnen: kein Satz, der der Stationskarte 1 widerspricht'); await p.click('#vl-weiter'); ok(!(await p.locator('#vl-karte').count()), 'Drinnen gibt es keinen Knopf zur Karte'); await p.context().close(); },
   ];

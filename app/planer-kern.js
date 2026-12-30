@@ -251,7 +251,7 @@
   // ---------- Namen und Sprechbausteine ----------
   var WEIBLICH=/(straße|strasse|allee|chaussee|gasse|promenade|brücke|zeile|wiese|koppel|bahn|aue|heide|treppe|twiete|reihe|höhe|stiege|kehre|trift)$/i;
   var SAECHLICH=/(ufer|feld|tal|moor|holz|gehege)$/i;
-  // Namen, die selbst schon einen Ort nennen („Bei der Alten Kate“), bleiben ganz (UNICORN-531, vorher „Am Bei der Alten Kate“)
+  // Namen, die selbst schon einen Ort nennen („Bei der Alten Mühle“), bleiben ganz (UNICORN-531, vorher „Am Bei der Alten Mühle“)
   var EIGENER_ORT=/^(an|am|auf|im|in|zum|zur|beim|bei|hinter|vor|unter|über|neben|zwischen|vorm|hinterm|unterm)\s/i;
   // „Alter Markt“ → „am Alten Markt“, „Lange Reihe“ → „an der Langen Reihe“. Nur echte Eigenschaftswörter: „Hamburger Straße“ bleibt, wie sie ist.
   var EIGENSCHAFT=/^((?:alt|neu|groß|klein|lang|kurz|hoh|breit|schmal|ober|unter|mittler|vorder|hinter|inner|äußer|grün|rot|weiß|schwarz|blau|gelb|golden|krumm|steil|tief|still|schön|hohl|kalt|warm|trocken|nass|spitz|rund|heilig|nördlich|südlich|östlich|westlich|erst|zweit|dritt)(?:er|es|e))\s+(?=\S)/i;

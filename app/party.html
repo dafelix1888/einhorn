@@ -339,7 +339,7 @@
     var weg=px.map(function(q,i){ return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1); }).join(' ')+(pl.rundkurs===true?' Z':'');
     var punkte=px.map(function(q,i){ return i===0 ? '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7" fill="#fff"/><path d="M'+(q[0]-3.5).toFixed(1)+' '+(q[1]+3).toFixed(1)+'v-3.6l3.5-3 3.5 3v3.6z" style="fill:var(--akzent-tief)"/>' :
       '<circle class="rg-p" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" style="animation-delay:'+(0.25+i*0.12).toFixed(2)+'s;fill:'+(thema==='einhorn' ? REGENBOGEN[(i-1)%7] : FARBEN[(i-1)%6])+';stroke:var(--route-rand,#17121F)" stroke-width="2"/>'; }).join('');
-    var km=pl.strecke ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : '';
+    var km=pl.strecke ? (pl.strecke>=1000 ? (pl.strecke/1000).toFixed(1).replace('.',',')+' km' : Math.round(pl.strecke)+' m')+' bis zum Ziel' : '';   // UNICORN-531
     return '<div class="route-geschafft"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><path class="rg-weg" d="'+weg+'" pathLength="1"/>'+punkte+'</svg>'+
       '<div><span class="rg-marke">✓ Route gespeichert</span><span class="leise">'+st.length+' Stationen'+(km?' · '+km:'')+'</span></div></div>';
   }
