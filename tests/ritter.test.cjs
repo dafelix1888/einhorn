@@ -112,7 +112,7 @@ ok(vb.basteln.length===0 && !tour.druckvorlagen, 'Keine Bastel-Fassung: nichts z
   ok(/f=\['#F2B90F','#2563EB','#9333EA','#DC2626','#16A34A','#F97316'\]/.test(bilder), 'Bild „Kessel“: Farben in der Reihenfolge der Zutaten');
   ok(tour.utensilien.find(u=>u.id==='u2').menge===1 && vb.noetig.find(x=>x.x==='6 bunte Zutaten').wofuer.includes(farben.join(', ')), 'Zutaten-Set: ein Set, „nötig“ nennt die sechs Farben in Reihenfolge');
   const infoText=k=>JSON.stringify(tour.info[k]);
-  ok(['0.0','1.0','2.0','3.0','4.0','5.0'].every((k,i)=>Object.values(tour.info[k]).every(z=>JSON.stringify(z).includes('Zutat '+(i+1)+' ('+farben[i]+')'))), 'Texte für Erwachsene: Das Zauberbuch nennt an jeder Station die Farbe der Zutat');
+  ok(['0.0','1.0','2.1','3.0','4.0','5.0'].every((k,i)=>Object.values(tour.info[k]).every(z=>JSON.stringify(z).includes('Zutat '+(i+1)+' ('+farben[i]+')'))), 'Texte für Erwachsene: Das Zauberbuch nennt an jeder Station die Farbe der Zutat');
   // Packliste der Grundfassung („echt“)
   for(const o of ['a','c']){
     const l=vb.liste[o], st=l.stationen, alle=l.vorher.concat(l.mit, ...st.map(x=>x.d));

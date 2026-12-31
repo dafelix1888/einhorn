@@ -128,9 +128,14 @@
   function themaText(tour, schluessel){
     var t=(tour && tour.texte) || {}, titel=(tour && tour.titel) || 'Schatzsuche';
     if(t[schluessel]!=null) return t[schluessel];
+    // Party auf Papier (UNICORN-568): Die Einladung verspricht dann kein Gerät („…Papier“). Nennt die Einladung des Abenteuers ohnehin keins
+    // (Piraten: Flaschenpost), braucht es keinen eigenen Satz, dann gilt der normale.
+    var ohne=/Papier$/.test(schluessel) ? schluessel.replace(/Papier$/, '') : '';
+    if(ohne && t[ohne]!=null) return t[ohne];
     return {einladung:'Eine Schatzsuche mit sprechendem Zauberspiegel.',
       einladungDruck:'Komm mit auf die Schatzsuche „'+titel+'“ mit sprechendem Zauberspiegel.',
       einladungChat:'Wir laden zur Schatzsuche „'+titel+'“ mit sprechendem Zauberspiegel ein.',
+      einladungPapier:'Eine Schatzsuche mit sieben Stationen.', einladungDruckPapier:'Komm mit auf die Schatzsuche „'+titel+'“.', einladungChatPapier:'Wir laden zur Schatzsuche „'+titel+'“ ein.',
       urkunde:'hat bei der Schatzsuche toll mitgemacht.', figurZusatz:'', emoji:''}[schluessel] || '';
   }
   // Farben für Gedrucktes und die Urkunde als Bild (UNICORN-246): `druck: {titel, rand: [..]}` im Thema, nur Hex-Farben.
@@ -524,8 +529,12 @@
   function einladungsDaten(p, pl){
     var bis=datum(p); bis.setDate(bis.getDate()-7);
     var treff=treffpunkt(p, pl);
-    return {t:p.thema, n:p.kind&&p.kind.name, a:p.kind&&p.kind.alter, d:p.datum, s:p.start, w:treff, b:abholen(p, pl), o:p.ort, r:bis.toISOString().slice(0,10), tel:p.telefon||'', h:gaesteHinweis(p)};
+    var e={t:p.thema, n:p.kind&&p.kind.name, a:p.kind&&p.kind.alter, d:p.datum, s:p.start, w:treff, b:abholen(p, pl), o:p.ort, r:bis.toISOString().slice(0,10), tel:p.telefon||'', h:gaesteHinweis(p)};
+    if(p.material==='papier') e.m='papier';   // nur dann: Die Seite der Gäste verspricht kein Gerät (UNICORN-568). Ältere Links ohne das Feld bleiben gültig.
+    return e;
   }
+  // Welcher Satz der Einladung gilt: auf Papier der ohne Gerät
+  function einladungSatz(tour, art, papier){ return themaText(tour, art+(papier ? 'Papier' : '')); }
   function einladungsLink(p, pl){ var k=schluessel(p,'gast'); if(k!==undefined) return k ? basisUrl()+'einladung.html?k='+k : null; return basisUrl()+'einladung.html?e='+code(einladungsDaten(p, pl)); }
   // Nach der Party: Danke-Seite für die Gast-Eltern (Urkunde, Rückmeldung), gleicher Schlüssel wie die Einladung
   function dankeLink(p, pl){ var l=einladungsLink(p, pl); return l ? l.replace('/einladung.html?', '/danke.html?') : null; }
@@ -613,9 +622,10 @@
     }
     var r={gruppen:[], noetig:0, extras:0, schluessel:[]};
     function dinge(d){ return (d||[]).filter(function(i){ return !NEBENBEI.test(i.x); }).map(function(i){
-      var ding=i.ding, extra=!!i.extra || !n[ding] && !!e[ding] || frei(i), q=n[ding]||e[ding]||{}, x=f(i.x);
-      if(extra) r.extras++; else { r.noetig++; r.schluessel.push(hv+'|'+x); }
-      return {x:x, notfalls:i.notfalls||(extra?'':q.notfalls||''), extra:extra, key:hv+'|'+x, druck:i.druck||''};
+      // haken: früherer Text der Zeile. Der Text ist der Schlüssel des Hakens; wechselt ein Wort, bleibt der Schlüssel so der alte (UNICORN-561).
+      var ding=i.ding, extra=!!i.extra || !n[ding] && !!e[ding] || frei(i), q=n[ding]||e[ding]||{}, x=f(i.x), hk=hv+'|'+(i.haken ? f(i.haken) : x);
+      if(extra) r.extras++; else { r.noetig++; r.schluessel.push(hk); }
+      return {x:x, notfalls:i.notfalls||(extra?'':q.notfalls||''), extra:extra, key:hk, druck:i.druck||'', wo:f(i.wo||'')};   // wo: wohin das Ding kommt (UNICORN-561). Eigenes Feld, weil „x“ der Schlüssel des Hakens ist.
     }); }
     if(l.vorher&&l.vorher.length) r.gruppen.push({art:'vorher', titel:'Vorher', items:dinge(l.vorher)});
     (l.stationen||[]).forEach(function(g){ r.gruppen.push({art:'station', s:g.s, ort:g.ort, wer:g.wer, items:dinge(g.d)}); });
@@ -660,7 +670,7 @@
     ek.forEach(function(x){ x.wofuer=wofuerVon(tour, v, x.id); });
     function f(t){ return String(t||'').split('{kinder}').join(p.kinder); }
     var ohne=(vb.noetig||[]).filter(function(x){ return (!x.nur || x.nur.indexOf(v)>=0) && !(x.u||[]).length; })
-      .filter(function(x){ return !NEBENBEI.test(x.x); }).map(function(x){ return {x:f(x.x), wofuer:f(x.wofuer), notfalls:f(x.notfalls), key:(v==='b'?'a':v)+'|b|'+f(x.x)}; });
+      .filter(function(x){ return !NEBENBEI.test(x.x); }).map(function(x){ return {x:f(x.x), wofuer:f(x.wofuer), notfalls:f(x.notfalls), key:(v==='b'?'a':v)+'|b|'+f(x.haken||x.x)}; });
     return {noetig:ek.filter(function(x){ return x.noetig; }), extras:ek.filter(function(x){ return !x.noetig; }), ohne:ohne, summen:wegeSummen(ek)};
   }
   // Von zu Hause (UNICORN-92): was niemand kauft, aber da sein muss. Haken wie „Besorgen“ im Spiel (gleiche Liste, gleiche Schlüssel).
@@ -669,8 +679,8 @@
     var v=variante(p), hv=v==='b'?'a':v, vb=tour.vorbereitung||{}, h=packHaken(tour);
     function f(t){ return String(t||'').split('{kinder}').join(p.kinder); }
     function passt(x){ return x.haus && !NEBENBEI.test(x.x) && (!x.nur || x.nur.indexOf(v)>=0); }
-    return (vb.noetig||[]).filter(passt).map(function(x){ return {x:f(x.x), wofuer:f(x.wofuer), extra:false, key:hv+'|b|'+f(x.x)}; })
-      .concat((vb.extras||[]).filter(passt).map(function(x){ return {x:f(x.x), wofuer:f(x.wofuer), extra:true, key:hv+'|b|'+f(x.x)}; }))
+    return (vb.noetig||[]).filter(passt).map(function(x){ return {x:f(x.x), wofuer:f(x.wofuer), extra:false, key:hv+'|b|'+f(x.haken||x.x)}; })
+      .concat((vb.extras||[]).filter(passt).map(function(x){ return {x:f(x.x), wofuer:f(x.wofuer), extra:true, key:hv+'|b|'+f(x.haken||x.x)}; }))
       .map(function(x){ x.da=!!h[x.key]; return x; });
   }
   // „Jonas’“, „Max’“, „Emmas“ (UNICORN-117): überall dieselbe Regel
@@ -771,16 +781,31 @@
   // Was der Planer zu einer Station sagt (UNICORN-316): „planer“ in tour.json ist die Grundfassung, darin „digital“, „kauf“ und „offen“ je Material-Weg.
   // „offen“: „Gemischt“, solange die Station nicht gewählt ist, also nur, was immer stimmt. „Versteckt“ gibt es nur bei „kauf“ und ohne Wahl.
   function planerText(p, tour, i){
-    var g=(((tour||{}).stationen||[])[i]||{}).planer||{}, m=material(p, tour), w=m==='gemischt' ? (materialStation(p, tour, i)||'offen') : m, x=(w && g[w])||{};
-    return {was:x.was||g.was||'', ort:x.ort||g.ort||'', versteck:!w || w==='kauf' ? (x.versteck||g.versteck||'') : ''};
+    // „Alles selbst machen“ spielt wie „Alles kaufen“ (spielWeg), also gilt auch dessen Text. Vorher zeigte der Planer dort die Grundfassung
+    // (Piraten: Socken-Kugeln und Kronen-Schild) und kein Versteck (UNICORN-562). Was ihr selbst macht, heißt wie in den Listen (selbstText).
+    var g=(((tour||{}).stationen||[])[i]||{}).planer||{}, m=material(p, tour), w=m==='gemischt' ? (materialStation(p, tour, i)||'offen') : spielWeg(tour, m), x=(w && g[w])||{};
+    var selbst=m==='selbst' || (m==='gemischt' && stationWeg(p, tour, i)==='selbst'), s=function(t){ return selbst ? selbstText(tour, t) : t; };
+    return {was:s(x.was||g.was||''), ort:x.ort||g.ort||'', versteck:!w || w==='kauf' ? s(x.versteck||g.versteck||'') : ''};
   }
   // Feste Texte der Variante (material.<variante>.spiel und .texte) über die Tour legen. Gibt zurück, welche „texte“ sich geändert haben.
   // Bei „gemischt“ nur die Texte zum Schluss, nach der Wahl an der letzten Station.
   var SCHLUSS={spiel:['ende','bunt','urkunde','endeTitel','endeTun','foto'], texte:['ende','ende2']};   // was zum Schluss der Tour gehört
+  // Welcher Weg am Schluss gilt. Bei „Gemischt“ die Wahl der letzten Station (UNICORN-270); ist sie noch nicht gewählt, gilt wie bisher die Grundfassung.
+  // Ausnahme (UNICORN-563): Die letzte Station ist „Digital“, der Schatz ist aber an einer früheren Station gekauft dabei, beim Dino Ei und kleine Dinos
+  // ab Station 6. Dann endet die Tour wie „Alles kaufen“, sonst trägt die Gruppe ein Ei mit, das am Schluss niemand öffnet.
+  // Welche Dinge der Schatz sind, sagt „wann: Schatz“ in den Utensilien. Es zählt nur eine gewählte Station, keine Vorwahl.
+  function schlussWeg(p, tour){
+    var m=material(p, tour); if(m!=='gemischt') return spielWeg(tour, m);
+    var n=(tour.stationen||[]).length, letzte=materialStation(p, tour, n-1); if(letzte!=='digital') return letzte;
+    var schatz={}, G=gemischtStationen(tour), i;
+    (grund(tour).utensilien||[]).concat(((tour.material||{}).kauf||{}).neu||[]).forEach(function(x, k){ if(x.wann==='Schatz') schatz[x.id||('u'+k)]=1; });
+    for(i=0;i<n-1;i++) if(materialStation(p, tour, i)==='kauf' && ((G[i]||{}).kauf||[]).some(function(id){ return schatz[id]; })) return 'kauf';
+    return letzte;
+  }
   function materialFest(p, tour){
     materialListen(p, tour);   // Listen folgen der Wahl (UNICORN-276)
     // „Gemischt“ (UNICORN-270): Der Schluss folgt der Wahl an der letzten Station, sonst kleben die Kinder am Ende auf etwas, das es nicht gibt.
-    var m=material(p, tour), gem=m==='gemischt', mf=gem ? materialStation(p, tour, (tour.stationen||[]).length-1) : spielWeg(tour, m), f=mf && tour.material[mf], anders={};
+    var m=material(p, tour), gem=m==='gemischt', mf=schlussWeg(p, tour), f=mf && tour.material[mf], anders={};
     if(!f) return anders;
     ['spiel','texte'].forEach(function(g){ var q=f[g]||{}; tour[g]=tour[g]||{}; Object.keys(q).forEach(function(x){ if(gem && SCHLUSS[g].indexOf(x)<0) return; if(g==='texte' && tour.texte[x]!==q[x]) anders[x]=true; tour[g][x]=q[x]; }); });
     return anders;
@@ -883,7 +908,7 @@
       vb.basteln=vb.basteln.concat(sl.filter(function(d){ return d.art!=='haus'; }).map(function(d){ return {x:d.x, min:d.minuten, noetig:true, wie:d.satz, braucht:d.art==='druck' || d.vorlage ? 'Zum Drucken' : '', nur:d.nur, selbst:d.id}; }));
     }
     function selbstHier(st){ if(m==='selbst') return true; if(!mitSelbst || !st || !st.length) return false; var da=st.filter(function(n){ return ks[n-1]; }); return da.length>0 && da.every(function(n){ return wj[n-1]==='selbst'; }); }
-    function sZeile(x, st){ if(!mitSelbst || !selbstHier(st)) return x; if(x==null || typeof x!=='object') return selbstText(tour, x); var c=kopie(x); ['x','eins'].forEach(function(k){ if(c[k]!=null) c[k]=selbstText(tour, c[k]); }); return c; }
+    function sZeile(x, st){ if(!mitSelbst || !selbstHier(st)) return x; if(x==null || typeof x!=='object') return selbstText(tour, x); var c=kopie(x); ['x','eins','wo'].forEach(function(k){ if(c[k]!=null) c[k]=selbstText(tour, c[k]); }); return c; }
     function sGruppen(l){ return mitSelbst ? (l||[]).map(function(g){ var c=kopie(g); c.items=(g.items||[]).map(function(x){ return sZeile(x, packStationen(x)); }); return c; }) : l; }
     function listenZeilen(l, st){ return (l||[]).filter(function(x){ return (!x.s && !x.ohne) || packZeile(x, ks)!=null; }).map(function(x){ return sZeile(x, st || x.s); }); }
     if(Q.liste && m!=='digital'){ vb.liste={}; Object.keys(Q.liste).forEach(function(k){ var e=Q.liste[k]; vb.liste[k]={vorher:listenZeilen(e.vorher), mit:e.mit,
@@ -895,8 +920,9 @@
     tour.vorbereitung=vb;
     if(Q.gaben) tour.gaben=Q.gaben;
     // „Gemischt“ (UNICORN-311): Was es an einer Station ohne Kauf nicht gibt, steht auch nicht unter „Was die Kinder bekommen“. Zum Schluss gilt die Wahl der letzten Station.
-    if(m==='gemischt') tour.gaben=(tour.gaben||[]).filter(function(x){ return ks[x.i==='start' ? 0 : x.i==='ende' ? ks.length-1 : x.i]; })
-      .concat(ks[ks.length-1] ? [] : (D.gaben||[]).filter(function(x){ return x.i==='ende'; }));
+    var endeKauf=m==='gemischt' && (ks[ks.length-1] || schlussWeg(p, tour)==='kauf');   // der Schatz zählt auch, wenn er an einer früheren Station gekauft dabei ist (UNICORN-563)
+    if(m==='gemischt') tour.gaben=(tour.gaben||[]).filter(function(x){ return x.i==='ende' ? endeKauf : ks[x.i==='start' ? 0 : x.i]; })
+      .concat(endeKauf ? [] : (D.gaben||[]).filter(function(x){ return x.i==='ende'; }));
     if(mitSelbst) tour.gaben=(tour.gaben||[]).map(function(x){ var i=x.i==='start' ? 0 : x.i==='ende' ? ks.length-1 : x.i; if(!selbstHier([i+1])) return x; var c=kopie(x); c.was=selbstText(tour, c.was); c.wie=selbstText(tour, c.wie); return c; });
     return tour;
   }
@@ -1174,5 +1200,5 @@
     var id='z'+form.charAt(0)+(++zeichenNr);
     return '<svg class="zeichen form-'+form+(klasse?' '+klasse:'')+'" viewBox="0 0 236 132" aria-hidden="true" data-teile="'+teile.length+'" data-an="'+teile.filter(function(t){ return t.an; }).length+'">'+ZEICHEN[form](teile, id)+'</svg>';
   }
-  root.Party={FAHRPLAN_PAPIER:FAHRPLAN_PAPIER, ablaufen:ablaufen, materialVorwahl:materialVorwahl, nachRoute:nachRoute, hatKarten:hatKarten, kartenGesehen:kartenGesehen, schrittNr:schrittNr, stufe:stufe, stufeDa:stufeDa, stufeName:stufeName, stufeVorschlag:stufeVorschlag, stufeListen:stufeListen, STUFE_SATZ:STUFE_SATZ, tabletZiel:tabletZiel, schmuck:schmuck, partyTitel:partyTitel, zeichen:zeichen, zeichenForm:zeichenForm, zeichenStand:zeichenStand, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, planLoeschen:planLoeschen, planZurueck:planZurueck, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand, zusatzZeiten:zusatzZeiten};
+  root.Party={einladungSatz:einladungSatz, schlussWeg:schlussWeg, FAHRPLAN_PAPIER:FAHRPLAN_PAPIER, ablaufen:ablaufen, materialVorwahl:materialVorwahl, nachRoute:nachRoute, hatKarten:hatKarten, kartenGesehen:kartenGesehen, schrittNr:schrittNr, stufe:stufe, stufeDa:stufeDa, stufeName:stufeName, stufeVorschlag:stufeVorschlag, stufeListen:stufeListen, STUFE_SATZ:STUFE_SATZ, tabletZiel:tabletZiel, schmuck:schmuck, partyTitel:partyTitel, zeichen:zeichen, zeichenForm:zeichenForm, zeichenStand:zeichenStand, selbstDruck:selbstDruck, selbstDa:selbstDa, spielMaterial:spielMaterial, stationWeg:stationWeg, selbstText:selbstText, papierMerken:papierMerken, papierDa:papierDa, wegGruppen:wegGruppen, stand:stand, anker:anker, selbstSuchen:selbstSuchen, zumGeraet:zumGeraet, planerText:planerText, FAHRPLAN:FAHRPLAN, VOR:VOR, NACH:NACH, fahrplanName:fahrplanName, schrittZahl:schrittZahl, materialListen:materialListen, materialWege:materialWege, selbstDinge:selbstDinge, wegZahlen:wegZahlen, materialVorschau:materialVorschau, materialStationen:materialStationen, materialJeVoll:materialJeVoll, materialWechsel:materialWechsel, materialName:materialName, materialAn:materialAn, aufbau:aufbau, material:material, materialStation:materialStation, abweichung:abweichung, fassung:fassung, materialFest:materialFest, figur:figur, geraet:geraet, partyWort:partyWort, themaText:themaText, druckFarben:druckFarben, einkaufOrt:einkaufOrt, einkaufGruppen:einkaufGruppen, vonZuHause:vonZuHause, kreide:kreide, kreideText:kreideText, packHaken:packHaken, packSetzen:packSetzen, packStand:packStand, einerBeiGruppe:einerBeiGruppe, vorOrt:vorOrt, treffpunkt:treffpunkt, tourVersatz:tourVersatz, tourUhr:tourUhr, dauer:dauer, abholVorschlag:abholVorschlag, abholen:abholen, genitiv:genitiv, antwortBis:antwortBis, besorgen:besorgen, preisText:preisText, wofuerVon:wofuerVon, vorbereitungsListe:vorbereitungsListe, wegeSummen:wegeSummen, basteln:basteln, artikelWahl:artikelWahl, imKorb:imKorb, einkaufSumme:einkaufSumme, euro:euro, warenkorbLink:warenkorbLink, lesen:lesen, plan:plan, fremd:fremd, eigeneGesichert:eigeneGesichert, eigeneZurueck:eigeneZurueck, eigenerSchluessel:eigenerSchluessel, speichern:speichern, loeschen:loeschen, planLoeschen:planLoeschen, planZurueck:planZurueck, variante:variante, datum:datum, tageBis:tageBis, uhr:uhr, datumText:datumText, aufgaben:aufgaben, naechste:naechste, abhaken:abhaken, einkauf:einkauf, ics:ics, code:code, decode:decode, spielLink:spielLink, vorausgeherLink:vorausgeherLink, einladungsLink:einladungsLink, einladungsDaten:einladungsDaten, dankeLink:dankeLink, planKern:planKern, ausLinkUebernehmen:ausLinkUebernehmen, gaesteHinweis:gaesteHinweis, routeSchluessel:routeSchluessel, probeStand:probeStand, aufwand:aufwand, zusatzZeiten:zusatzZeiten};
 })(this);

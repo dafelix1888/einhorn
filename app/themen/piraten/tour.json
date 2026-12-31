@@ -243,7 +243,7 @@
    "title": "Das Zeichen im Nebel",
    "say": "Mein Fernrohr zeigt euch ein Zeichen, aber nur ganz kurz. Dann kommt der Nebel! Schaut genau hin und merkt es euch gut.",
    "frage": "Alle Kinder vor das Fernrohr holen. Schauen alle hin, „Zeichen zeigen“ tippen. Das Zeichen ist 3 Sekunden zu sehen, dann kommt der Nebel.",
-   "frageWahl": "Ein Kind tippt auf das Zeichen, das sie gesehen haben. Vergessen? „Noch mal zeigen“ tippen.",
+   "frageWahl": "Ein Kind tippt auf das Zeichen, das alle gesehen haben. Vergessen? „Noch mal zeigen“ tippen.",
    "merken": {
     "sekunden": 3,
     "decke": "nebel",
@@ -466,7 +466,7 @@
    "kauf": {
     "say": "Da schläft jemand. Mit Scheren! Schleicht ganz leise heran und streichelt sie einmal. Dann gibt sie mir den Fetzen.",
     "task": "Auf Zehenspitzen zur Krabbe schleichen, jedes Kind streichelt sie einmal. Dann „Fetzen geholt!“ tippen.",
-    "danachTask": "Die Krabbe ist aufgewacht und läuft weg. Jetzt dürfen alle laut sein. Dann „Hinterher!“ tippen, Fetzen 6 kommt ins Fernrohr."
+    "danachTask": "Die Krabbe ist aufgewacht und läuft weg. Jetzt dürfen alle laut sein. Dann „Hinterher!“ tippen, Fetzen 6 kommt ins Fernrohr. Schauen alle ins Fernrohr, steckt ihr die Krabbe heimlich ein: Sie kommt mit zum letzten Ort."
    }
   },
   {
@@ -496,7 +496,7 @@
      "pic": "sandx",
      "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
      "go": "Schatz gefunden!",
-     "dann": "Die Kiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
+     "dann": "Die Kiste suchen und ausgraben: Sie liegt unter einer Decke, draußen auch im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
     }
    ],
    "ort": {
@@ -549,6 +549,7 @@
     ]
    },
    "kauf": {
+    "vorOrt": "Habt ihr die Krabbe von Station 6 eingesteckt? Dann halten sich die Kinder am Ziel die Augen zu und zählen bis sieben. So lange setzt ihr sie auf das Versteck.",
     "steps": [
      {
       "title": "Kniffel",
@@ -569,7 +570,7 @@
       "pic": "sandx",
       "say": "Sucht und grabt! Irgendwo hier liegt mein Schatz.",
       "go": "Schatz gefunden!",
-      "dann": "Die Schatzkiste suchen und ausgraben: unter einer Decke, im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
+      "dann": "Die Schatzkiste suchen und ausgraben: Sie liegt unter einer Decke, draußen auch im Laub oder im Sandkasten. Dann „Schatz gefunden!“ tippen."
      }
     ]
    }
@@ -1101,7 +1102,7 @@
   {
    "i": "ende",
    "was": "Schatzkiste mit Goldtalern",
-   "wie": "Am letzten Ort ausgraben. Für jedes Kind ein paar, einer für Kniffel.",
+   "wie": "Am letzten Ort ausgraben. Für jedes Kind mindestens einer, einer für Kniffel.",
    "art": "Schatz"
   }
  ],
@@ -1150,7 +1151,7 @@
    "asin": "B0FFBKR139",
    "preis": 7.9,
    "link": "https://www.amazon.de/dp/B0FFBKR139",
-   "hinweis": "Für jedes Kind ein paar, einer für Kniffel. Vor dem Bestellen schauen, ob eine Packung reicht."
+   "hinweis": "Für jedes Kind mindestens einer, einer für Kniffel. Vor dem Bestellen schauen, ob eine Packung reicht."
   },
   {
    "id": "u4",
@@ -1312,6 +1313,26 @@
   "2.0": {
    "a": [
     [
+     "Tun",
+     "„Zeichen zeigen“ tippen, alle merken sich das Zeichen"
+    ],
+    [
+     "Dann",
+     "Nach 3 Sekunden kommt der Nebel"
+    ],
+    [
+     "Weiter",
+     "Ein Kind tippt das Zeichen an, das alle gesehen haben"
+    ],
+    [
+     "Lösung",
+     "Die Krone"
+    ]
+   ]
+  },
+  "2.1": {
+   "a": [
+    [
      "Finden",
      "Das Schild mit der Krone"
     ],
@@ -1334,6 +1355,22 @@
    ]
   },
   "3.0": {
+   "a": [
+    [
+     "Tun",
+     "Ein Kind tippt nacheinander auf die drei Verdächtigen"
+    ],
+    [
+     "Dann",
+     "Kringel sagt, warum es keiner war"
+    ],
+    [
+     "Weiter",
+     "„Keiner von denen“ antippen"
+    ]
+   ]
+  },
+  "3.1": {
    "a": [
     [
      "Rufen",
@@ -1674,6 +1711,26 @@
      "a": [
       [
        "Tun",
+       "„Zeichen zeigen“ tippen, alle merken sich das Zeichen"
+      ],
+      [
+       "Dann",
+       "Nach 3 Sekunden kommt der Nebel"
+      ],
+      [
+       "Weiter",
+       "Ein Kind tippt das Zeichen an, das alle gesehen haben"
+      ],
+      [
+       "Lösung",
+       "Die Krone"
+      ]
+     ]
+    },
+    "2.1": {
+     "a": [
+      [
+       "Tun",
        "Alle legen die Hände als Krone auf den Kopf"
       ],
       [
@@ -1695,6 +1752,22 @@
      ]
     },
     "3.0": {
+     "a": [
+      [
+       "Tun",
+       "Ein Kind tippt nacheinander auf die drei Verdächtigen"
+      ],
+      [
+       "Dann",
+       "Kringel sagt, warum es keiner war"
+      ],
+      [
+       "Weiter",
+       "„Keiner von denen“ antippen"
+      ]
+     ]
+    },
+    "3.1": {
      "a": [
       [
        "Rufen",
@@ -2088,7 +2161,7 @@
       ]
      ]
     },
-    "2.0": {
+    "2.1": {
      "a": [
       [
        "Tun",
@@ -2104,7 +2177,7 @@
       ]
      ]
     },
-    "3.0": {
+    "3.1": {
      "a": [
       [
        "Rufen",
@@ -2179,6 +2252,10 @@
       [
        "Dann",
        "Fetzen 6 kommt ins Fernrohr"
+      ],
+      [
+       "Tun",
+       "Die Krabbe heimlich einstecken, sie kommt mit zum letzten Ort"
       ]
      ]
     },
@@ -2431,7 +2508,15 @@
         },
         {
          "x": "Später die Krabbe von Station 6 obendrauf",
-         "ding": "Eine Krabbe"
+         "wo": "Nicht jetzt: Die Gruppe bringt sie von Station 6 mit.",
+         "ding": "Eine Krabbe",
+         "s": [6, 7],
+         "alle": true
+        },
+        {
+         "x": "Krabbe obendrauf setzen",
+         "ding": "Eine Krabbe",
+         "ohne": [6]
         }
        ]
       }
@@ -2522,7 +2607,15 @@
         },
         {
          "x": "Später die Krabbe von Station 6 obendrauf",
-         "ding": "Eine Krabbe"
+         "wo": "Nicht jetzt: Die Gruppe bringt sie von Station 6 mit.",
+         "ding": "Eine Krabbe",
+         "s": [6, 7],
+         "alle": true
+        },
+        {
+         "x": "Krabbe obendrauf setzen",
+         "ding": "Eine Krabbe",
+         "ohne": [6]
         }
        ]
       }
@@ -2544,7 +2637,7 @@
     {
      "i": "ende",
      "was": "Schatzkiste mit Goldtalern",
-     "wie": "Am letzten Ort ausgraben. Für jedes Kind ein paar, einer für Kniffel.",
+     "wie": "Am letzten Ort ausgraben. Für jedes Kind mindestens einer, einer für Kniffel.",
      "art": "Schatz"
     }
    ],
@@ -2737,7 +2830,7 @@
      "wofuer": "Station 7: der Schatz in der Kiste"
     }
    ],
-   "ersetzen": {"{kinder} Kopftücher oder Augenklappen": "{kinder} Augenklappen aus Papier", "Kopftücher oder Augenklappen": "Augenklappen aus Papier"},
+   "ersetzen": {"{kinder} Kopftücher oder Augenklappen": "{kinder} Augenklappen aus Papier", "Kopftücher oder Augenklappen": "Augenklappen aus Papier", "weiche Bälle": "Bälle aus Zeitung", "Krabbe (Kuscheltier)": "Krabbe aus Papier"},
    "woerter": {
     "kaufArtikel": [
      "Piraten-Kopft",

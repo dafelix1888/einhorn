@@ -32,7 +32,7 @@ ok(!/Schatzkiste[^"]*(Parkbank|Kratzbild|Zeichenschablon)/.test(roh) && !/(Kratz
 ok(!/Schatzkiste/.test(tour.stationen[6].planer.versteck), 'Planer: Schatzkiste ist kein Versteck an Station 7');
 ok(/versteckt/.test(tour.stationen[6].vorOrt), 'Hinweis vor Ort: Schatzkiste bleibt noch versteckt');
 ok(Object.values(tour.vorbereitung.variante).every(l=>l.every(b=>b.items.filter(x=>/^Schatzkiste/.test(x)).every(x=>/nicht hinlegen/.test(x)))), 'Packlisten: Schatzkiste „nicht hinlegen“');
-ok(/hinstellen/.test(text(info.ende.a)) && /zu Hause/.test(text(info.ende.a)), 'Stichpunkte am Schatz: hinstellen, öffnen, zu Hause verteilen');
+ok(/hinstellen/.test(text(info.ende.a)) && /nach dem Essen/.test(text(info.ende.a)), 'Stichpunkte am Schatz: hinstellen, öffnen, nach dem Essen verteilen');   // überall derselbe Zeitpunkt (UNICORN-561), vorher hier „zu Hause“
 
 // Jeder Schritt hat Stichpunkte, in jeder Spielart ohne Ortsreste außer im Extra b (UNICORN-112)
 const soll=['start','ende','heim','heim.ende'];

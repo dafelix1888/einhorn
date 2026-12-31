@@ -251,7 +251,7 @@
     var knopf=function(feld, id, name){ return '<button type="button" class="chip" data-wer="'+feld+'" data-wert="'+id+'" aria-pressed="'+(WAHL[feld]===id)+'">'+name+'</button>'; };
     var gruppen=U.altersWahl();   // leer, solange alle Schatzsuchen für dasselbe Alter sind (UNICORN-538)
     var fig=U.THEMEN.filter(function(t){ return verfuegbar(t) && t.heldBild && t.id!=='wichtel'; }).slice(0, 4);
-    return '<section class="sn-wer" aria-label="Neue Party"><div class="w-text"><h2>Wer feiert als Nächstes?</h2><p>Sagt uns, '+(gruppen.length ? 'wie alt die Kinder sind und ' : '')+'wo ihr feiert. Unten bleiben die Abenteuer stehen, die passen.</p>'+
+    return '<section class="sn-wer" aria-label="Neue Party"><div class="w-text"><h2>Wer feiert als Nächstes?</h2><p>Sucht unten ein Abenteuer für das Geburtstagskind aus. Mit '+(gruppen.length ? 'Alter und Ort' : '„Draußen“ oder „Drinnen“')+' bleiben nur die stehen, die passen.</p>'+   // sagt, was zu tun ist (UNICORN-570)
       '<div class="w-wahl">'+(gruppen.length ? '<div class="w-gruppe"><b>Alter</b><div>'+gruppen.map(function(g){ return knopf('alter', g, g.replace('-',' bis ')+' Jahre'); }).join('')+'</div></div>' : '')+
       '<div class="w-gruppe"><b>Ort</b><div>'+knopf('ort','draussen','Draußen')+knopf('ort','drinnen','Drinnen')+'</div></div></div></div>'+
       '<div class="w-fig" aria-hidden="true">'+fig.map(function(t){ return '<img src="'+esc(t.heldBild)+'" alt="">'; }).join('')+'</div></section>';

@@ -135,7 +135,10 @@
   // Was in welchen Abschnitt gehört. Ein Abenteuer kommt genau einmal vor: Laufendes vor Entwurf vor Geschafft vor Gemerkt.
   function gruppen(){
     var laeuft=U.begonnen().filter(function(t){ return t.id==='wichtel' || !!party(t.id) || (plan(t.id)||{}).weg==='schnell'; }), schon=laeuft.slice();
-    var entwuerfe=U.THEMEN.filter(function(t){ return verfuegbar(t) && hatTour(t) && U.planOffen(t.id) && !party(t.id) && schon.indexOf(t)<0; }); schon=schon.concat(entwuerfe);
+    var entwuerfe=U.THEMEN.filter(function(t){ return verfuegbar(t) && hatTour(t) && U.planOffen(t.id) && !party(t.id) && schon.indexOf(t)<0; });
+    // Entwürfe wie auf dem Start: zuletzt benutzt zuerst (UNICORN-570). Vorher standen sie hier in der Reihenfolge des Katalogs, auf dem Start nach der Zeit.
+    var folge=U.begonnen().map(function(t){ return t.id; }), rang=function(t){ var i=folge.indexOf(t.id); return i<0 ? folge.length : i; };
+    entwuerfe.sort(function(a, b){ return rang(a)-rang(b); }); schon=schon.concat(entwuerfe);
     var fertig=U.THEMEN.filter(function(t){ return verfuegbar(t) && geschafft(t) && schon.indexOf(t)<0; }); schon=schon.concat(fertig);
     var ml=merkliste(), gemerkt=U.THEMEN.filter(function(t){ return ml.indexOf(t.id)>=0 && schon.indexOf(t)<0; });
     return {laeuft:laeuft, entwuerfe:entwuerfe, gemerkt:gemerkt, geschafft:fertig};

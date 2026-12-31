@@ -186,7 +186,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--schein,#3B2A64) 0%,var(-
 
   $('seite').innerHTML=(vorschau ? '<div class="vorschau" id="vorschau"><a class="textknopf" id="vorschau-zurueck" href="party.html?thema='+vorschau+'#einladung">← Zurück</a><p><b>So sehen es die Gast-Eltern.</b> Hier wird nichts verschickt.</p></div>' : '')+
     '<div class="spiegel"><div class="ring"><div'+(eigen?' class="figur"':'')+'><img id="bild" src="'+esc(bild)+'" alt="'+esc(figur+(zusatz?', '+zusatz:''))+'"></div></div>'+(probeTon?'<button type="button" id="probe" aria-label="'+esc(gruss)+'">'+PLAY+'</button>':'')+'</div>'+
-    '<div class="titel"><div class="von">'+esc(figur)+' lädt ein</div><h1>'+esc(name)+' wird '+esc(alter)+'!</h1><p>'+esc(Party.themaText(tour,'einladung'))+'</p></div>'+
+    '<div class="titel"><div class="von">'+esc(figur)+' lädt ein</div><h1>'+esc(name)+' wird '+esc(alter)+'!</h1><p>'+esc(Party.einladungSatz(tour, 'einladung', e.m==='papier'))+'</p></div>'+
     '<div class="kacheln"><div><span>Wann</span><b>'+esc(datumKurz)+'</b><small>'+esc(e.s)+' Uhr</small></div><div><span>Abholen</span><b>'+esc(e.b)+'</b><small>Uhr</small></div>'+woHtml()+'</div>'+
     (hinweis?'<div class="mit"><b>Bitte mitbringen und beachten</b><br>'+esc(hinweis)+'</div>':'')+
     '<div id="antwort"></div>'+

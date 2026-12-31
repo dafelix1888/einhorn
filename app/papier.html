@@ -265,7 +265,7 @@
     <h2 id="pr-h-wege">Von Station zu Station</h2>
     <p class="leise pp-satz">An jeder Station bekommen die Kinder eine neue Karte. Sie zeigt den Weg zur nächsten.</p>
     <ol class="pr-wege" id="pr-wege" aria-label="Eure Wegkarten" tabindex="0"></ol>
-    <div class="pr-reihe"><a class="knopf leer mittel" id="pr-druck">Karten ausdrucken</a><a class="textknopf" id="pr-aendern">Route ändern</a></div>
+    <div class="pr-reihe"><a class="knopf leer mittel" id="pr-druck">Nur die Wegkarten drucken</a><a class="textknopf" id="pr-aendern">Route ändern</a></div>
     <section class="pr-schnell" id="pr-schnell">
       <p class="pr-marke">Schnellstart</p>
       <h2>Nur ausdrucken und losgehen</h2>
@@ -509,7 +509,7 @@
     $('pr-weiter').textContent=w.text; $('pr-weiter').href=w.ziel;
     $('pr').hidden=false; umgZeigen(); document.body.style.paddingBottom=wahlOffen ? '' : ($('pr-leiste').offsetHeight+12)+'px';
   }
-  function blattWahl(teil){ return {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:teil, wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl()}; }
+  function blattWahl(teil){ return {ort:ort, sw:sw, plan:plan, bilder:window.THEMA_BILDER||null, partner:partner && !selbst && !nurKarte, teil:teil, wegeFormat:nurKarte ? wegmass : 'a5', thema:thema, umgebung:umgebung, strassen:namen, fuer:fuerWen(), karteFormat:nurKarte ? groesse : '', kinder:kinderZahl(), ohneParty:!party}; }
   function zeichnen(){
     if(routeAnsicht){ routeZeigen(); return; }
     pdfDatei=null; pdfKnopf();   // andere Wahl: das fertige PDF passt nicht mehr (UNICORN-461)

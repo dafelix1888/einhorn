@@ -131,7 +131,7 @@
   var schmuck=null, rahmen=function(b, h){ return schmuck.rahmen(b, h); }, szene=function(i){ return schmuck.szene(i); }, band=function(t, b, h, cy, gr, max){ return schmuck.band(t, b, h, cy, gr, max); }, figurTag=function(){ return schmuck.figurTag(); }, siegel=function(){ return schmuck.siegel(); };
   function einladung(){
     var draussen=party.ort!=='drinnen';
-    function zettel(i){ return '<div class="einladung">'+rahmen(210, 148.5)+szene(i)+figurTag()+'<h2>'+esc(name)+' wird '+esc(alter)+'!</h2>'+band(name+' wird '+alter+'!', 210, 42, 22, 17, 132)+'<p class="unter">'+esc(Party.themaText(tour,'einladungDruck'))+'</p><div class="dw-zettel">'+
+    function zettel(i){ return '<div class="einladung">'+rahmen(210, 148.5)+szene(i)+figurTag()+'<h2>'+esc(name)+' wird '+esc(alter)+'!</h2>'+band(name+' wird '+alter+'!', 210, 42, 22, 17, 132)+'<p class="unter">'+esc(Party.einladungSatz(tour, 'einladungDruck', Party.material(party, tour)==='papier'))+'</p><div class="dw-zettel">'+
       '<dl><dt>Wann</dt><dd>'+esc(datumLang)+', '+esc(party.start)+' Uhr</dd><dt>Wo</dt><dd>'+esc($('treff').value)+'</dd><dt>Abholen</dt><dd>'+esc($('abholen').value)+' Uhr</dd>'+
       (Party.gaesteHinweis(party)?'<dt>Bitte</dt><dd>'+esc(Party.gaesteHinweis(party))+'</dd>':'')+'</dl>'+
       '<p class="klein">'+(antwortBis?'Bitte sagt bis '+antwortBis.toLocaleDateString('de-DE',{day:'numeric', month:'long'})+' Bescheid, ob ihr kommt.':'Bitte sagt kurz Bescheid, ob ihr kommt.')+'</p>'+qrBlock()+'</div></div>'; }
@@ -168,7 +168,7 @@
   }
   function textFuerChat(){
     var emo=Party.themaText(tour,'emoji');
-    return name+' wird '+alter+'!'+(emo?' '+emo:'')+'\n\n'+Party.themaText(tour,'einladungChat')+'\n\n'+
+    return name+' wird '+alter+'!'+(emo?' '+emo:'')+'\n\n'+Party.einladungSatz(tour, 'einladungChat', Party.material(party, tour)==='papier')+'\n\n'+
       'Wann: '+datumLang+', '+party.start+' Uhr\nWo: '+$('treff').value+'\nAbholen: '+$('abholen').value+' Uhr\n'+(Party.gaesteHinweis(party)?'Bitte mitbringen und beachten: '+Party.gaesteHinweis(party)+'\n':'')+
       '\nGebt bitte '+(antwortBis?'bis '+antwortBis.toLocaleDateString('de-DE',{day:'numeric', month:'long'})+' ':'kurz ')+'Bescheid, ob ihr kommt.';
   }
