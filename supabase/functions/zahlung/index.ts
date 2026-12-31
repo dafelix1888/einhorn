@@ -41,6 +41,19 @@ const umgebung = {
   async kaufBezahlt(party: string, produkt: string) {
     return await eins(admin.from('kaeufe').select('id').eq('party_id', party).eq('produkt', produkt).eq('status', 'bezahlt').limit(1).maybeSingle());
   },
+  // Offene Kasse derselben Party (UNICORN-488): jüngster Kauf mit Status offen und Sitzung, angelegt nach `seit`
+  async kaufOffen(party: string, produkt: string, owner: string, seit: string) {
+    return await eins(admin.from('kaeufe').select('id, sitzung, betrag').eq('party_id', party).eq('produkt', produkt).eq('owner', owner)
+      .eq('status', 'offen').not('sitzung', 'is', null).gte('erstellt', seit).order('erstellt', { ascending: false }).limit(1).maybeSingle());
+  },
+  // Adresse der Kasse beim Anbieter, nur solange sie offen ist; sonst null (dann öffnet kasse eine neue)
+  async kasseOffen(sitzung: string) {
+    if (!STRIPE || !/^cs_[A-Za-z0-9_]+$/.test(sitzung)) return null;
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions/' + sitzung, { signal: AbortSignal.timeout(8000), headers: { Authorization: 'Bearer ' + STRIPE } });
+    if (!r.ok) return null;
+    const s = await r.json();
+    return s.status === 'open' && typeof s.url === 'string' ? s.url : null;
+  },
   async kaufAnlegen(z: any) { return await eins(admin.from('kaeufe').insert(z).select('*').single()); },
   async kaufAendern(id: string, f: any) { await eins(admin.from('kaeufe').update(f).eq('id', id)); },
   async kasse(k: any) {

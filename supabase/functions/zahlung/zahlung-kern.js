@@ -18,6 +18,7 @@
   // Tour je Party (UNICORN-435): gilt nur für die Schatzsuchen in produkte.themen und nur für Partys, die ab dem
   // Stichtag produkte.ab angelegt wurden. Beides steht nur in der Datenbank, nie im Code.
   var SCHALTER=['aus','test','an'];
+  var OFFEN_MIN=30;            // Minuten: so lange wird eine offene Kasse derselben Party wieder ausgegeben (UNICORN-488)
 
   function antwort(status, daten){ return {status:status, daten:daten}; }
   function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
@@ -105,6 +106,14 @@
       var t=await u.produkt('tour'), tk=t && liste(t.enthaelt).indexOf(p.id)>=0 ? await u.kaufBezahlt(party.id, 'tour') : null;
       if(tk) return antwort(409, {fehler:'Schon in der Tour enthalten', kauf_id:tk.id});
     }
+    // Zweiter Tipp auf „Kaufen“ (UNICORN-488): offene Kasse derselben Party und desselben Produkts wieder ausgeben, statt eine zweite zu öffnen.
+    // Nur jünger als 30 Minuten und nur, wenn der Anbieter sie noch als offen kennt; sonst wie bisher eine neue.
+    if(u.kaufOffen && u.kasseOffen){
+      var offen=null, url=null;
+      try{ offen=await u.kaufOffen(party.id, p.id, nutzer, new Date(Date.now()-OFFEN_MIN*60000).toISOString()); }catch(err){ offen=null; }
+      if(offen && offen.sitzung && offen.betrag===p.betrag){ try{ url=await u.kasseOffen(offen.sitzung); }catch(err){ url=null; } }
+      if(url) return antwort(200, {url:url, wieder:true});
+    }
     var kauf=await u.kaufAnlegen({
       party_id:party.id, owner:nutzer, produkt:p.id, thema:party.thema||null,
       betrag:p.betrag, waehrung:p.waehrung||'eur', anbieter:'stripe', checkout_id:b.checkout_id,
@@ -162,7 +171,14 @@
       if(!test && !(await melden(u, 'purchase', {produkt:markName(kauf), betrag:betrag, waehrung:String(kauf.waehrung||'eur').toUpperCase(),
         anbieter:kauf.anbieter||'stripe', checkout_id:kauf.checkout_id, beleg:beleg})))
         return antwort(500, {fehler:'Marketer nicht erreichbar'});
+      // Schon bezahlt für dieselbe Party und dasselbe Produkt (UNICORN-488): Geld ist da, also auch dieser Kauf bezahlt,
+      // aber Felix bekommt eine Meldung mit beiden Kennungen zum Erstatten. Nie von selbst erstatten.
+      var frueher=kauf.party_id ? await u.kaufBezahlt(kauf.party_id, kauf.produkt) : null;
       await u.kaufAendern(kauf.id, {status:'bezahlt', beleg:beleg, sitzung:o.id||kauf.sitzung||null, bezahlt:new Date(jetzt).toISOString(), testmodus:test});
+      if(frueher && frueher.id!==kauf.id){
+        await u.fehler('Doppelt bezahlt, bitte erstatten: '+kauf.produkt+' für Party '+kauf.party_id+', Kauf '+frueher.id+' und Kauf '+kauf.id+(test?' (Testmodus)':''));
+        return antwort(200, {ok:true, doppelkauf:true});
+      }
       return antwort(200, {ok:true});
     }
     if(typ==='checkout.session.expired'){

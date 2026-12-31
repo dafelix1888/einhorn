@@ -37,13 +37,18 @@ function welt(o={}){
     async kauf(id){ return db.kaeufe[id]||null; },
     async kaufNachBeleg(b){ return Object.values(db.kaeufe).find(k=>k.beleg===b)||null; },
     async kaufBezahlt(p,pr){ return Object.values(db.kaeufe).find(k=>k.party_id===p&&k.produkt===pr&&k.status==='bezahlt')||null; },
-    async kaufAnlegen(z){ const k={id:uuid(), ...z}; db.kaeufe[k.id]=k; return k; },
+    async kaufAnlegen(z){ const k={id:uuid(), erstellt:new Date().toISOString(), ...z}; db.kaeufe[k.id]=k; return k; },
     async kaufAendern(id,f){ Object.assign(db.kaeufe[id],f); },
     async kasse(k){ if(o.kasseKaputt) throw new Error('weg'); log.kasse.push(k); return {id:'cs_test_'+log.kasse.length, url:'https://checkout.example/'+log.kasse.length}; },
     async track(name,p){ log.track.push({name,p}); return o.track||200; },
     async download(pfad){ return 'https://speicher.example/'+pfad+'?gilt=600'; },
     async fehler(m){ log.fehler.push(m); },
   };
+  // Offene Kasse wieder ausgeben (UNICORN-488): nur, wenn die Welt es kann (o.offen), wie index.ts mit Anbieter
+  if(o.offen){
+    u.kaufOffen=async(p,pr,ow,seit)=>Object.values(db.kaeufe).filter(k=>k.party_id===p&&k.produkt===pr&&k.owner===ow&&k.status==='offen'&&k.sitzung&&k.erstellt>=seit).sort((a,b)=>b.erstellt<a.erstellt?-1:1)[0]||null;
+    u.kasseOffen=async id=>(o.anbieterOffen||[]).includes(id) ? 'https://checkout.example/'+id.replace('cs_test_','') : null;
+  }
   return {db, log, u};
 }
 const anfrage=(body, jwt)=>({roh:JSON.stringify(body), kopf:n=>n==='authorization'&&jwt?'Bearer '+jwt:null});
@@ -229,6 +234,38 @@ const kaufe=(u, body={}, jwt='eltern')=>K.bearbeiten(anfrage({aktion:'kasse', pr
   ok(w.log.track[0] && w.log.track[0].name==='purchase' && w.log.track[0].p.produkt==='abenteuer:piraten' && w.log.track[0].p.betrag===1990, 'Tour echt: purchase mit produkt abenteuer:piraten');
   await meldung(w.u, erstattet('pi_l', {live:true}));
   ok(w.log.track[1] && w.log.track[1].name==='refund' && w.log.track[1].p.produkt==='abenteuer:piraten', 'Tour echt erstattet: refund mit abenteuer:piraten');
+
+  // Doppelt bezahlt (UNICORN-488): zwei Kassen derselben Party, beide bezahlt → beide frei, Felix bekommt eine Meldung mit beiden Kennungen
+  w=welt({schalter:'an'});
+  await kaufe(w.u); await kaufe(w.u);
+  { const [d1,d2]=Object.values(w.db.kaeufe);
+    ok(w.log.kasse.length===2 && d1.id!==d2.id, 'Ohne Wiederausgabe: zweiter Tipp öffnet eine zweite Kasse');
+    a=await meldung(w.u, bezahlt(d1, {pi:'pi_d1', n:1}));
+    ok(a.status===200 && !a.daten.doppelkauf && w.log.fehler.length===0, 'Erste Kasse bezahlt: keine Meldung');
+    a=await meldung(w.u, bezahlt(d2, {pi:'pi_d2', n:2}));
+    ok(a.status===200 && a.daten.doppelkauf===true && d2.status==='bezahlt' && d1.status==='bezahlt', 'Zweite Kasse auch bezahlt: als bezahlt gemerkt, nicht verschluckt');
+    ok(w.log.fehler.length===1 && w.log.fehler[0].includes(d1.id) && w.log.fehler[0].includes(d2.id) && /erstatten/.test(w.log.fehler[0]), 'Doppelkauf: eine Meldung an Felix mit beiden Kauf-Kennungen');
+    a=await meldung(w.u, bezahlt(d2, {pi:'pi_d2', n:2}));
+    ok(a.daten.doppelt===true && w.log.fehler.length===1, 'Dieselbe Meldung noch einmal: keine zweite Meldung an Felix'); }
+  // Zweiter Tipp auf „Kaufen“: dieselbe offene Kasse statt einer zweiten
+  w=welt({schalter:'an', offen:true, anbieterOffen:['cs_test_1']});
+  a=await kaufe(w.u); const a2=await kaufe(w.u);
+  ok(a.daten.url && a2.status===200 && a2.daten.url===a.daten.url && a2.daten.wieder===true && w.log.kasse.length===1 && Object.keys(w.db.kaeufe).length===1, 'Zweiter Tipp: dieselbe Kasse, kein zweiter Kauf');
+  w=welt({schalter:'an', offen:true, anbieterOffen:[]});
+  await kaufe(w.u); await kaufe(w.u);
+  ok(w.log.kasse.length===2, 'Kasse beim Anbieter schon zu: neue Kasse');
+  w=welt({schalter:'an', offen:true, anbieterOffen:['cs_test_1']});
+  await kaufe(w.u); Object.values(w.db.kaeufe)[0].erstellt=new Date(Date.now()-31*60000).toISOString(); await kaufe(w.u);
+  ok(w.log.kasse.length===2, 'Offene Kasse älter als 30 Minuten: neue Kasse');
+  w=welt({schalter:'an', offen:true, anbieterOffen:['cs_test_1']});
+  await kaufe(w.u, {}, 'eltern'); await kaufe(w.u, {party_id:EINHORN});
+  ok(w.log.kasse.length===2, 'Andere Party: eigene Kasse');
+  w=welt({schalter:'an', offen:true, anbieterOffen:['cs_test_1']});
+  await kaufe(w.u); w.db.produkte.druck_pdf.betrag=1290; await kaufe(w.u);
+  ok(w.log.kasse.length===2 && w.log.kasse[1].betrag===1290, 'Betrag seitdem geändert: neue Kasse mit neuem Betrag');
+  // Betrag unter dem kleinsten Preis: nie verkaufen, auch wenn die Datenbank-Regel fehlt
+  for(const b of [0, -1, 298, 2.5]){ w=welt({schalter:'an', betrag:b}); ok((await kaufe(w.u)).status===403 && w.log.kasse.length===0, 'Betrag '+b+' Cent: 403, keine Kasse'); }
+  w=welt({schalter:'an', betrag:299}); ok((await kaufe(w.u)).status===200, 'Betrag 299 Cent: Kasse geht');
 
   console.log(fehler ? '\n'+fehler+' Fehler' : '\nAlles grün');
   process.exit(fehler?1:0);
