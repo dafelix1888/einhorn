@@ -18,13 +18,19 @@ Familien sehen nichts.
 | `tour` | die Tour einer Schatzsuche (UNICORN-435) | die Party in der App (Sperre in der App, UNICORN-436) | eine Party, nur Schatzsuchen in `produkte.themen` (Piraten, Dino, Ritter), nur Partys ab dem Stichtag `produkte.ab` (1.3.2027) | sofort, digital |
 
 - **Kostenlos bleibt:** die ganze Tour beim Einhorn (und Wichtel), bei allen Schatzsuchen die Partys, die vor dem
-  Stichtag angelegt wurden (früheres Datum aus `parties.erstellt` und `party.erstellt`), „Funkel kennt …“ (Name des Kindes), „Schatzsuche auf Papier“ und
+  Stichtag auf dem Server gesichert wurden (nur die Spalte `parties.erstellt`, UNICORN-490), „Funkel kennt …“ (Name des Kindes), „Schatzsuche auf Papier“ und
   „Basteln und drucken“ zum Selbstdrucken (`app/papier.html`, `app/druck.html`). Das Druckpaket ist nur der bequeme Weg
   daneben, nichts wird hinter die Schranke gezogen.
 - **Einhorn und Wichtel** bleiben „Kostenlos“ (Felix, 23.12.). Piraten, Dino und Ritter kosten ab dem Stichtag für die
   Tour etwas (Felix, 24. und 25.12., STRAT-8). Betrag, Schatzsuchen und Stichtag stehen nur in `produkte` (`betrag`,
   `themen`, `ab`), nie im Code. Für eine Party, die nicht dazugehört, antwortet `kasse` mit `{kostenlos:true}` und
   eröffnet keine Zahlung. `stand` nennt bei `test` und `an` Betrag, `themen` und `ab` der Tour.
+- **Was Eltern nicht ändern können (UNICORN-490):** `parties.erstellt` setzt der Server beim ersten Sichern, `thema` bleibt
+  danach fest (Regel `parties_fest`). Das Feld `erstellt` im Party-JSON kommt vom Gerät und zählt für den Stichtag nicht.
+  Eine Party, die nur im Gerät vor dem Stichtag angelegt und erst danach gesichert wurde, zählt ab dem Tag des Sicherns.
+- **Bekannte Grenze, bewusst in Kauf genommen:** Die Sperre ab Station 2 prüft nur, was im Gerät liegt
+  (`party.tourFrei`, `app/kauf.js`, `tourGesperrt()`), damit die Tour ohne Internet läuft. Wer die Daten im Gerät
+  selbst ändert, kommt daran vorbei. Geld fließt dabei nicht falsch: Kauf, Erstattung und Druckmappe prüft der Server.
 - **Druckmappe in der Tour?** Entscheidet Felix bis 15.2. in STRAT-8. Beides geht ohne Code: `produkte.enthaelt` der
   Tour leer = Druckmappe einzeln; `{druck_pdf}` = mit der Tour freigeschaltet (Download geht, einzeln kaufen nicht).
 - **An Marketer** geht die Tour als `produkt = abenteuer:<thema>` (z. B. `abenteuer:piraten`), die Druckmappe als
