@@ -65,6 +65,8 @@
   "ende": "Alle bekleben Fridolins grauen Bau mit Stickern.",
   "endeBild": "baubunt",
   "probe": "Hallo, ich bin Funkel, das Einhorn! Folgt den Hufspuren.",
+  "endeTun": "Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird nach dem Essen.",
+  "zuHause": "Jedes Kind bekommt seine Urkunde. Den Schatz verteilt ihr nach dem Essen.",
   "stimmeHoch": "Einhorn-hoch"
  },
  "speicher": "sj.einhorn",
@@ -196,8 +198,8 @@
      "task": "Alle Hände ans Seil, über den Handtuch-Fluss. Drüben „Alle sind drüben“ tippen."
     },
     "3": {
-     "wo": "Treppe oder Flur, vier Bänder am Geländer",
-     "frage": "Vier Bänder am Geländer (blau, pink, grün, rot-weiß). Bei jedem zeigt der Spiegel ein Bild, die Kinder rufen, was falsch ist. Zum Schluss tippt ein Kind auf das Ding, das in echt gelb ist.",
+     "wo": "Treppe oder Flur, vier Bänder",
+     "frage": "Vier Bänder am Geländer, ohne Treppe an Türklinken oder Stühlen (blau, pink, grün, rot-weiß). Bei jedem zeigt der Spiegel ein Bild, die Kinder rufen, was falsch ist. Zum Schluss tippt ein Kind auf das Ding, das in echt gelb ist.",
      "dann": "Beim grünen Band steht die Schüssel: gelber und oranger Bogen, Glückssteine. Dann „Bögen gefunden, weiter“ tippen."
     },
     "4": {
@@ -241,7 +243,7 @@
    "title": "Funkels Botschaft",
    "say": "Hallo, ihr Einhorn-Helfer! Ihr tragt ja schon mein Zeichen. Ich bin Funkel. Jeden Morgen male ich mit meinem Regenbogen die Farben in die Welt. Mein Zauberspiegel zeigt euch den Weg.",
    "say2": "Und stellt euch vor: In der Nacht hat jemand meinen Regenbogen gemopst! Jetzt sind alle Farben durcheinander. Nur die zwei kleinsten Bögen habe ich noch. Helft ihr mir?",
-   "task": "Einhorn-Prüfung machen: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Das Horn ist die Hand an der Stirn. Wer besteht, bekommt seinen Haarreif mit Horn. Danach „Prüfung bestanden, los!“ tippen.",
+   "task": "Zeigt die zwei kleinsten Bögen. Ein Kind trägt ab jetzt alle Bögen. Dann die Einhorn-Prüfung: wiehern, mit dem Huf scharren, mit dem Horn wackeln. Das Horn ist die Hand an der Stirn. Wer besteht, bekommt seinen Haarreif mit Horn. Danach „Prüfung bestanden, los!“ tippen.",
    "go": "Prüfung bestanden, los!",
    "ort": {
     "typ": "start"
@@ -803,7 +805,8 @@
     ]
    },
    {
-    "x": "Ein Helfer als Vorausgeher",
+    "x": "Ein Erwachsener als Vorausgeher",
+    "haken": "Ein Helfer als Vorausgeher",
     "wofuer": "Baut Station 2 bis 7 auf, bevor die Kinder kommen",
     "notfalls": "Morgens selbst auslegen."
    }
@@ -950,8 +953,9 @@
       "ding": "Route einmal abgelaufen"
      },
      {
-      "x": "Ein Helfer als Vorausgeher, geht 20 Min. früher los",
-      "ding": "Ein Helfer als Vorausgeher"
+      "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los",
+      "haken": "Ein Helfer als Vorausgeher, geht 20 Min. früher los",
+      "ding": "Ein Erwachsener als Vorausgeher"
      },
      {
       "x": "Kreidespur bis Station 2",
@@ -1072,6 +1076,7 @@
        },
        {
         "x": "Sticker, je Kind einer",
+        "wo": "Bleiben in der Tasche. Am grauen Bau bekommt jedes Kind einen.",
         "ding": "Sticker, je Kind einer"
        },
        {
@@ -1107,8 +1112,9 @@
       "ding": "Route einmal abgelaufen"
      },
      {
-      "x": "Ein Helfer als Vorausgeher, geht 20 Min. früher los",
-      "ding": "Ein Helfer als Vorausgeher"
+      "x": "Ein Erwachsener als Vorausgeher, geht 20 Min. früher los",
+      "haken": "Ein Helfer als Vorausgeher, geht 20 Min. früher los",
+      "ding": "Ein Erwachsener als Vorausgeher"
      },
      {
       "x": "Kreidespur bis Station 2",
@@ -1239,6 +1245,7 @@
        },
        {
         "x": "Sticker, je Kind einer",
+        "wo": "Bleiben in der Tasche. Am grauen Bau bekommt jedes Kind einen.",
         "ding": "Sticker, je Kind einer"
        },
        {
@@ -1270,8 +1277,9 @@
    "c": {
     "vorher": [
      {
-      "x": "Ein Helfer als Vorausgeher",
-      "ding": "Ein Helfer als Vorausgeher"
+      "x": "Ein Erwachsener als Vorausgeher",
+      "haken": "Ein Helfer als Vorausgeher",
+      "ding": "Ein Erwachsener als Vorausgeher"
      },
      {
       "x": "Tablet startklar",
@@ -1407,6 +1415,7 @@
        },
        {
         "x": "Sticker, je Kind einer",
+        "wo": "Bleiben in der Tasche. Am grauen Bau bekommt jedes Kind einen.",
         "ding": "Sticker, je Kind einer"
        },
        {
@@ -1560,7 +1569,7 @@
      "preis": 8.69
     }
    ],
-   "hinweis": "Passt jeder Holz-Regenbogen mit Rot, Gelb, Grün und Blau, egal wie viele Bögen. Die zwei kleinsten gibt es an der Haustür, die anderen kommen nach Farbe an die Stationen."
+   "hinweis": "Nehmt einen Holz-Regenbogen mit mindestens 10 Bögen. Die Geschichte braucht zwei rote, einen gelben, einen orangen, zwei grüne, zwei blaue und die zwei kleinsten. Die zwei kleinsten gibt es an der Haustür, die anderen kommen nach Farbe an die Stationen. Übrige Bögen bleiben zu Hause."
   },
   {
    "id": "u3",
@@ -2763,6 +2772,7 @@
         },
         {
          "x": "{kinder} Tattoos",
+         "wo": "Dazu ein feuchter Lappen zum Aufdrücken.",
          "ding": "{kinder} Tattoos"
         },
         {
@@ -2778,6 +2788,7 @@
        "d": [
         {
          "x": "Rote Bögen",
+         "wo": "Neben etwas Rotes legen, zum Beispiel Briefkasten oder Blume. Gibt es nichts Rotes, ein rotes Tuch dazulegen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         }
        ]
@@ -2800,10 +2811,12 @@
        "d": [
         {
          "x": "Gelbe + orange Bögen",
+         "wo": "An einer Stelle verstecken, die auffällt.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
          "x": "{kinder} Glückssteine",
+         "wo": "In einer Tüte zu den Bögen legen.",
          "ding": "{kinder} Glückssteine"
         }
        ]
@@ -2815,6 +2828,7 @@
        "d": [
         {
          "x": "1 Zaubertafel",
+         "wo": "In der Nähe verstecken.",
          "ding": "1 Zaubertafel für Station 5"
         }
        ]
@@ -2826,6 +2840,7 @@
        "d": [
         {
          "x": "Grüne Bögen",
+         "wo": "Leicht versteckt ablegen. Wer mag, legt etwas Weißes dazu (Laken, Kissen, Watte).",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         }
        ]
@@ -2837,14 +2852,17 @@
        "d": [
         {
          "x": "Graue Box mit Fridolin",
+         "wo": "Unter das bunte Band stellen.",
          "ding": "Graue Box"
         },
         {
          "x": "Blaue Bögen",
+         "wo": "Zu Fridolin legen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
          "x": "Buntes Band",
+         "wo": "Gut sichtbar aufhängen, die Kinder suchen danach.",
          "ding": "Buntes Band am Versteck"
         },
         {
@@ -2853,6 +2871,7 @@
         },
         {
          "x": "Sticker, je Kind einer",
+         "wo": "Bleiben in der Tasche. Am grauen Bau bekommt jedes Kind einen.",
          "ding": "Sticker, je Kind einer"
         },
         {
@@ -2870,7 +2889,8 @@
      ],
      "mit": [
       {
-       "x": "Regenbogen-Snack"
+       "x": "Regenbogen-Snack",
+       "wo": "Obst und Gemüse in Regenbogen-Farben in einer großen Dose: Tomaten, Mandarinen, gelbe Paprika, Gurke, Blaubeeren."
       },
       {
        "x": "Wasser, Becher, Decke"
@@ -2916,6 +2936,7 @@
         },
         {
          "x": "{kinder} Tattoos",
+         "wo": "Dazu ein feuchter Lappen zum Aufdrücken.",
          "ding": "{kinder} Tattoos"
         },
         {
@@ -2931,6 +2952,7 @@
        "d": [
         {
          "x": "Rote Bögen",
+         "wo": "Neben etwas Rotes legen, zum Beispiel Briefkasten oder Blume. Gibt es nichts Rotes, ein rotes Tuch dazulegen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
@@ -2957,14 +2979,17 @@
        "d": [
         {
          "x": "4 bunte Bänder am Zaun",
+         "wo": "In dieser Reihenfolge: Blau, Pink, Grün, Rot-Weiß.",
          "ding": "4 bunte Bänder am Zaun"
         },
         {
          "x": "Gelbe + orange Bögen",
+         "wo": "Beim grünen Band verstecken.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
          "x": "{kinder} Glückssteine",
+         "wo": "In einer Tüte zu den Bögen legen.",
          "ding": "{kinder} Glückssteine"
         }
        ]
@@ -2976,6 +3001,7 @@
        "d": [
         {
          "x": "1 Zaubertafel",
+         "wo": "In der Nähe verstecken.",
          "ding": "1 Zaubertafel für Station 5"
         }
        ]
@@ -2987,6 +3013,7 @@
        "d": [
         {
          "x": "Grüne Bögen",
+         "wo": "Leicht versteckt ablegen. Wer mag, legt etwas Weißes dazu (Laken, Kissen, Watte).",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         }
        ]
@@ -2998,14 +3025,17 @@
        "d": [
         {
          "x": "Graue Box mit Fridolin",
+         "wo": "Unter das bunte Band stellen.",
          "ding": "Graue Box"
         },
         {
          "x": "Blaue Bögen",
+         "wo": "Zu Fridolin legen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
          "x": "Buntes Band",
+         "wo": "Gut sichtbar aufhängen, die Kinder suchen danach.",
          "ding": "Buntes Band am Versteck"
         },
         {
@@ -3014,6 +3044,7 @@
         },
         {
          "x": "Sticker, je Kind einer",
+         "wo": "Bleiben in der Tasche. Am grauen Bau bekommt jedes Kind einen.",
          "ding": "Sticker, je Kind einer"
         },
         {
@@ -3031,7 +3062,8 @@
      ],
      "mit": [
       {
-       "x": "Regenbogen-Snack"
+       "x": "Regenbogen-Snack",
+       "wo": "Obst und Gemüse in Regenbogen-Farben in einer großen Dose: Tomaten, Mandarinen, gelbe Paprika, Gurke, Blaubeeren."
       },
       {
        "x": "Wasser, Becher, Decke"
@@ -3074,6 +3106,7 @@
         },
         {
          "x": "{kinder} Tattoos",
+         "wo": "Dazu ein feuchter Lappen zum Aufdrücken.",
          "ding": "{kinder} Tattoos"
         },
         {
@@ -3089,6 +3122,7 @@
        "d": [
         {
          "x": "Rote Bögen",
+         "wo": "Hinter die Küchentür legen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         }
        ]
@@ -3115,18 +3149,22 @@
        "d": [
         {
          "x": "4 Bänder am Geländer",
+         "wo": "In dieser Reihenfolge: Blau, Pink, Grün, Rot-Weiß. Ohne Treppe an Türklinken oder Stühle binden.",
          "ding": "4 bunte Bänder"
         },
         {
          "x": "Schüssel für Bögen und Glückssteine",
+         "wo": "Beim grünen Band hinstellen.",
          "ding": "Blaues Handtuch, Kissen, Schüssel"
         },
         {
          "x": "Gelbe + orange Bögen",
+         "wo": "In die Schüssel legen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
          "x": "{kinder} Glückssteine",
+         "wo": "In die Schüssel legen.",
          "ding": "{kinder} Glückssteine"
         }
        ]
@@ -3138,6 +3176,7 @@
        "d": [
         {
          "x": "1 Zaubertafel",
+         "wo": "Im Flur verstecken.",
          "ding": "1 Zaubertafel für Station 5"
         }
        ]
@@ -3149,6 +3188,7 @@
        "d": [
         {
          "x": "Grüne Bögen",
+         "wo": "In den Kissenberg legen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
@@ -3164,14 +3204,17 @@
        "d": [
         {
          "x": "Graue Box mit Fridolin",
+         "wo": "Hinter das Sofa stellen.",
          "ding": "Graue Box"
         },
         {
          "x": "Blaue Bögen",
+         "wo": "Zu Fridolin legen.",
          "ding": "Bögen in Rot, Gelb, Grün, Blau"
         },
         {
          "x": "Buntes Band",
+         "wo": "An Fridolins Bau binden.",
          "ding": "Buntes Band am Versteck"
         },
         {
@@ -3180,6 +3223,7 @@
         },
         {
          "x": "Sticker, je Kind einer",
+         "wo": "Bleiben in der Tasche. Am grauen Bau bekommt jedes Kind einen.",
          "ding": "Sticker, je Kind einer"
         },
         {
@@ -3197,7 +3241,8 @@
      ],
      "mit": [
       {
-       "x": "Regenbogen-Snack"
+       "x": "Regenbogen-Snack",
+       "wo": "Obst und Gemüse in Regenbogen-Farben in einer großen Dose: Tomaten, Mandarinen, gelbe Paprika, Gurke, Blaubeeren."
       },
       {
        "x": "Wasser und Becher"
@@ -3270,9 +3315,10 @@
     {"id": "s11", "statt": ["k0"], "s": [7], "art": "haus", "x": "Schuhkarton als Schatzkiste", "satz": "Ein zweiter Schuhkarton reicht, wichtig ist, was drin ist.", "min": 0, "wofuer": "Station 7: der Schatz für alle"},
     {"id": "s12", "statt": ["u5", "u12"], "s": [7], "art": "haus", "x": "Geschenke für den Schatz: Kleinigkeiten und Papiertüten", "satz": "Je Kind eine Kleinigkeit von zu Hause, zum Beispiel Süßes oder Seifenblasen, in einer Papiertüte mit seinem Namen.", "min": 5, "minJeKind": 1, "wofuer": "Für die Schatzkiste, je Kind ein Geschenk"},
     {"id": "s13", "statt": ["u10"], "s": [2], "nur": ["a", "b"], "art": "haus", "x": "Kreide von zu Hause", "satz": "Mit Kreide malt ihr die Spur von der Haustür bis Station 2, ohne Kreide legt ihr Pfeile aus Papier und beschwert sie mit Steinen.", "min": 0, "wofuer": "Kreidespur von der Haustür bis Station 2, mit Extra der rote Kreidekreis"},
-    {"id": "s14", "statt": ["u10"], "s": [2], "nur": ["c"], "art": "druck", "vorlage": "hufe", "x": "Hufspuren und kleine Pfoten aus Papier", "satz": "Das Blatt „Hufe und Pfoten“ zweimal ausdrucken, auseinanderschneiden und als Spur von der Haustür bis in die Küche legen.", "min": 4, "wofuer": "Station 2 drinnen: Funkels Hufspuren bis in die Küche"}
+    {"id": "s14", "statt": ["u10"], "s": [2], "nur": ["c"], "art": "druck", "vorlage": "hufe", "x": "Hufspuren und kleine Pfoten aus Papier", "satz": "Das Blatt „Hufe und Pfoten“ zweimal ausdrucken, auseinanderschneiden und als Spur von der Haustür bis in die Küche legen.", "min": 4, "wofuer": "Station 2 drinnen: Funkels Hufspuren bis in die Küche"},
+    {"id": "s15", "statt": ["u4"], "s": [5], "art": "haus", "x": "Abwischbarer Stift für die Zaubertafel", "satz": "Ein Stift, der sich von der Klarsichthülle wieder abwischen lässt, zum Beispiel ein Whiteboard-Stift.", "min": 0, "wofuer": "Station 5: Damit malen die Kinder auf die Zaubertafel"}
    ],
-   "ersetzen": {"etwas Weißes dazu (Laken, Kissen, Watte)": "die Wolke vom Blatt „Schlafende Wolke“ dazu", "{kinder} Tattoos und ein feuchter Lappen": "Abwaschbarer Filzstift für Funkels Zeichen", "{kinder} Tattoos": "Filzstift für Funkels Zeichen", "Tattoos verteilen": "Funkels Zeichen auf die Hand malen", "{kinder} Haarreifen": "{kinder} Haarreifen aus Papier", "Haarreif mit Horn": "Haarreif aus Papier mit Horn", "Kindertattoo": "Funkels Zeichen", "Funkels Zeichen zum Ankommen.": "Mit Filzstift auf die Hand gemalt, zum Ankommen.", "Graue Box mit Fridolin": "Grauer Bau mit Fridolin", "Graue Box": "Grauer Bau aus Schuhkarton", "Sticker, je Kind einer": "Sticker aus Papier, je Kind einer"},
+   "ersetzen": {"etwas Weißes dazu (Laken, Kissen, Watte)": "die Wolke vom Blatt „Schlafende Wolke“ dazu", "{kinder} Tattoos und ein feuchter Lappen": "Abwaschbarer Filzstift für Funkels Zeichen", "Dazu ein feuchter Lappen zum Aufdrücken.": "", ", die eigenen gibt es im Schatz": "", "{kinder} Tattoos": "Filzstift für Funkels Zeichen", "Tattoos verteilen": "Funkels Zeichen auf die Hand malen", "{kinder} Haarreifen": "{kinder} Haarreifen aus Papier", "Haarreif mit Horn": "Haarreif aus Papier mit Horn", "Kindertattoo": "Funkels Zeichen", "Funkels Zeichen zum Ankommen.": "Mit Filzstift auf die Hand gemalt, zum Ankommen.", "Graue Box mit Fridolin": "Grauer Bau mit Fridolin", "Graue Box": "Grauer Bau aus Schuhkarton", "Sticker, je Kind einer": "Sticker aus Papier, je Kind einer"},
    "woerter": {"kaufArtikel": ["Einhorn-Horn", "Kindertattoo", "Tattoos", "Holz", "Stapelspielzeug", "Magnet", "Maltafel", "Kratzbild", "Zeichenschablone", "Kuscheltier", "Satinband", "Straßenkreide", "Geschenktüte", "Einhorn-Sticker", "Graue Box", "bestell", "kaufen", "Amazon", "€"]}
   },
   "papier": { "hinweis": "Auf Papier: Minuten zum Drucken und Ausschneiden, [Farbe, Schwarz-Weiß], gleich papier.json erwachsene.minuten (UNICORN-375).", "min": [20, 45] },
@@ -3346,6 +3392,9 @@
   "einladung": "Eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
   "einladungDruck": "Komm mit auf Funkels Regenbogen-Abenteuer, eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
   "einladungChat": "Wir laden zu Funkels Regenbogen-Abenteuer ein, einer Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
+  "einladungPapier": "Eine Einhorn-Schatzsuche mit sieben Stationen.",
+  "einladungDruckPapier": "Komm mit auf Funkels Regenbogen-Abenteuer, eine Einhorn-Schatzsuche mit sieben Stationen.",
+  "einladungChatPapier": "Wir laden zu Funkels Regenbogen-Abenteuer ein, einer Einhorn-Schatzsuche mit sieben Stationen.",
   "urkunde": "gehört ab heute zu Funkels Einhorn-Helfern und hat den Regenbogen gerettet.",
   "figurZusatz": "das Einhorn",
   "emoji": "🦄"
@@ -3637,6 +3686,10 @@
   "0.0": {
    "a": [
     [
+     "Zeigen",
+     "Die zwei kleinsten Bögen. Ein Kind trägt ab jetzt alle Bögen"
+    ],
+    [
      "Tun",
      "Wiehern wie ein Einhorn"
     ],
@@ -3832,7 +3885,7 @@
     ],
     [
      "Dort",
-     "Vier Bänder am Geländer"
+     "Vier Bänder, am Geländer oder an Türklinken"
     ]
    ]
   },
@@ -3888,7 +3941,7 @@
    "c": [
     [
      "Tun",
-     "Von Band zu Band am Geländer (blau, pink, grün, rot-weiß)"
+     "Von Band zu Band (blau, pink, grün, rot-weiß)"
     ],
     [
      "Tun",
@@ -3970,7 +4023,7 @@
     ],
     [
      "Ziel",
-     "Flur mit drei Türen"
+     "Flur"
     ]
    ]
   },
@@ -4234,7 +4287,7 @@
     ],
     [
      "Tun",
-     "Kiste zusammen öffnen und anschauen, verteilt wird zu Hause"
+     "Kiste zusammen öffnen und anschauen, verteilt wird nach dem Essen"
     ],
     [
      "Weiter",

@@ -288,20 +288,23 @@ for(const id of mitWahl){
   for(const id of mitWahl.filter(oeffentlich)) for(const ort of ['draussen','drinnen']) for(const [weg,m,je] of [['Alles kaufen','kauf'],['Gemischt','gemischt',jeAlle],['Gemischt, Station 2 und 7 digital','gemischt',Object.assign({},jeAlle,{1:'digital',6:'digital'})],['Ganz digital','digital']]) for(const selbst of [true,false]){
     const pa=Object.assign(party(id,m,je),{ort,vorausgeher:!selbst}), tt=tourVon(id), wo=id+' '+ort+', „'+weg+'“'+(selbst?', selbst aufbauen':', Vorausgeher')+': ';
     Party.materialListen(pa,tt);
-    const soll={}; Party.vorbereitungsListe(tt,Party.variante(pa),pa.kinder).gruppen.filter(g=>g.art==='station' && g.wer==='Vorausgeher').forEach(g=>{ soll[g.s]=g.items.map(x=>x.x); });
+    // Unter dem Ding steht, wohin es kommt (Feld „wo“, UNICORN-561). Was in der Tasche bleibt (im Text der Zeile oder im Feld „wo“), steht unter „Nicht hinlegen“.
+    const soll={}, zeilen={}; Party.vorbereitungsListe(tt,Party.variante(pa),pa.kinder).gruppen.filter(g=>g.art==='station' && g.wer==='Vorausgeher').forEach(g=>{ const bleibt=[]; soll[g.s]=[]; zeilen[g.s]=g.items.map(x=>x.x);
+      g.items.forEach(x=>{ const mt=/^(.*?),? bleibt (?:in der Tasche|bei dir)/.exec(x.x); if(mt) bleibt.push(mt[1]); else if(/^Bleib(?:t|en) in der Tasche/.test(x.wo||'')) bleibt.push(x.x); else soll[g.s].push(x.x+(x.wo||'')); });
+      if(bleibt.length) soll[g.s].push('Nicht hinlegen: '+bleibt.join(' und ')); });
     await r.goto(B+'index.html'); await setze('sj.party.'+id,pa,'localStorage');
     await oeffne('vorausgeher.html?thema='+id+(selbst?'&modus=selbst':''),'.hinlegen');
     const ist={}, leer=[];
     for(let nr=2;nr<=tt.stationen.length;nr++){
       const x=await r.evaluate(()=>({da:[...document.querySelectorAll('.hinlegen label span')].map(s=>s.textContent), t:document.querySelector('.hinlegen').innerText}));
-      const nicht=/Nicht hinlegen: (.*?)\. Bleibt/.exec(x.t); ist[nr]=x.da.concat(nicht?[nicht[1]+', bleibt in der Tasche']:[]);
+      const nicht=/Nicht hinlegen: (.*?)\. Bleibt/.exec(x.t); ist[nr]=x.da.concat(nicht?['Nicht hinlegen: '+nicht[1]]:[]);
       if(!x.da.length) leer.push(/Nichts aufbauen, nur vorbeigehen\./.test(x.t));
       await r.click('[data-weiter]');
     }
     const s=JSON.stringify, falsch=Object.keys(ist).filter(nr=>s(ist[nr].slice().sort())!==s((soll[nr]||[]).slice().sort()));
     ok(!falsch.length && leer.every(Boolean), wo+'Aufbau-Liste wie Packliste'+(falsch.length?' (Station '+falsch[0]+': '+s(ist[falsch[0]])+' statt '+s(soll[falsch[0]]||[])+')':''));
     const ende=await r.innerText('.danach');
-    ok(/Fridolin/.test(ende)===/Fridolin/.test(s(soll)) && /Schatzkiste stellst/.test(ende)===/bleibt in der Tasche/.test(s(soll[7]||[])), wo+'Der Schluss nennt nur, was es gibt');
+    ok(/Fridolin/.test(ende)===/Fridolin/.test(s(zeilen)) && /Schatzkiste stellst/.test(ende)===/bleibt in der Tasche/.test(s(zeilen[7]||[])), wo+'Der Schluss nennt nur, was es gibt');
   }
   // „Basteln und drucken“: mit Material-Weg keine Vorlage zum Schneiden, Urkunden und Einladung bleiben (UNICORN-321)
   for(const m of [undefined,'digital','gemischt','kauf']){

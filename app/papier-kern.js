@@ -294,7 +294,7 @@
     }).join('');
     var innen=rahmen(k, 210, 297)+'<div class="pp-rand"><header class="pp-kopf"><div class="pp-bild pp-figur">'+hauptfigur(k)+'</div><div class="pp-kopf-t"><h2>'+esc(e.titel)+'</h2><p class="pp-wo">'+esc(e.unter||'')+'</p></div></header>'+
       '<div class="pp-inhalt pp-erw"><p class="pp-gesch">'+esc(e.geschichte||'')+'</p>'+
-      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul>'+(e.wermag ? '<p class="pp-wermag"><b>Wer mag, nimmt dazu:</b> '+esc(e.wermag.map(function(x){ return T(x, k, {}); }).filter(Boolean).join(' · '))+'</p>' : '')+'<h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})))+'</h3><ol>'+li((e.vorher||[]).concat(k.mitWegen ? ['Die Wegkarten auseinanderschneiden. Karte 1 kommt zu Station 1, Karte 2 zu Station 2 und so weiter.'] : []))+'</ol></div>'+
+      '<div class="pp-spalten"><div><h3>Ihr braucht</h3><ul>'+li(e.braucht)+'</ul>'+(e.wermag ? '<p class="pp-wermag"><b>Wer mag, nimmt dazu:</b> '+esc(e.wermag.map(function(x){ return T(x, k, {}); }).filter(Boolean).join(' · '))+'</p>' : '')+'<h3>'+esc(T(e.vorherTitel||'Vorbereiten', k, {}).replace('{minuten}', T(e.minuten, k, {})).replace(k.ohneParty ? / ohne Einladen$/ : /^$/, ''))+'</h3><ol>'+li((e.vorher||[]).concat(k.mitWegen ? ['Die Wegkarten auseinanderschneiden. Karte 1 kommt zu Station 1, Karte 2 zu Station 2 und so weiter.'] : []))+'</ol></div>'+
       '<div><h3>'+esc(e.amTagTitel||'So läuft es')+'</h3><ul>'+li((k.mitWegen ? [kartenName(k, true)+' ist für euch. Darauf und unten in der Tabelle steht, wo jede Station liegt. Passt ein Platz nicht, nehmt eine Stelle gleich daneben. Die Kinder bekommen nur die Wegkarten.'] : []).concat(e.amTag||[]))+'</ul></div></div>'+
       '<h3>'+esc(e.blick||'Die Stationen')+'</h3><table class="pp-tab"><thead><tr><th scope="col">Station</th><th scope="col">Wo</th><th scope="col">Karten und Blätter</th><th scope="col">'+esc(e.spalteTeile||'Bögen')+'</th><th scope="col">Lösung</th></tr></thead><tbody>'+reihen+'</tbody></table></div>'+
       fuss(k, e.titel)+'</div>';
@@ -536,7 +536,7 @@
   }
   function blaetter(tour, papier, opt){
     opt=opt||{};
-    var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}, thema:opt.thema||tour.id||'', umgebung:opt.umgebung||null, strassen:!!opt.strassen, fuer:opt.fuer||'', karteFormat:opt.karteFormat||'', wegeFormat:opt.wegeFormat||'a5', kinder:+opt.kinder||0};
+    var k={tour:tour, papier:papier, ort:opt.ort==='c' ? 'c' : 'a', sw:!!opt.sw, plan:opt.plan||null, bilder:opt.bilder||null, partner:!!opt.partner, figur:papier.figur||'', st:{}, thema:opt.thema||tour.id||'', umgebung:opt.umgebung||null, strassen:!!opt.strassen, fuer:opt.fuer||'', karteFormat:opt.karteFormat||'', wegeFormat:opt.wegeFormat||'a5', kinder:+opt.kinder||0, ohneParty:!!opt.ohneParty};   // ohneParty: Schnellstart, dort lädt niemand ein (UNICORN-570)
     k.mitWegen=mitWegen(k);
     if(opt.teil==='karte') return schatzkarte(k);
     if(opt.teil==='wege') return wegkarten(k);

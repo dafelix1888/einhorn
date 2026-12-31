@@ -49,7 +49,7 @@ ok(Array.isArray(rb.artikel) && rb.artikel.length>=2 && rb.artikel.every(a=>/^[A
   const html=await p.content();
   ok(html.includes('dp/'+rb.artikel[1].asin) && !html.includes('dp/'+rb.artikel[0].asin), 'Einkaufsliste zeigt den Link von Rang 2');
   const text=await p.locator('body').innerText();
-  ok(!/Ersatz|Alternative|Rang|Priorität|nicht verfügbar/i.test(text), 'kein Hinweis auf Rang oder Ersatz');
+  ok(!/Ersatz|Alternative|\bRang|Priorität|nicht verfügbar/i.test(text), 'kein Hinweis auf Rang oder Ersatz');   // \\b: „einen orangen“ (Bogen) ist kein Rang (UNICORN-561)
   ok(errs.length===0, 'keine Seitenfehler '+errs.join(' | '));
   console.log(fehler?fehler+' FEHLER':'ALLES OK'); await b.close(); process.exit(fehler?1:0);
 })();

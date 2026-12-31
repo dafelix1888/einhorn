@@ -22,7 +22,7 @@ ok(/Wie gefällt euch Schatzweg\?/.test(konto) && !/gefällt dir/.test(konto), '
   await p.goto('http://localhost:8765/app/#/'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector('#haupt .inhalt');
   const handy=await p.locator('.handy').innerText();
   ok(!DU.test(handy), 'Handy-Übersicht ohne du/dir/dein'+(DU.test(handy)?': '+(handy.match(new RegExp('.{0,30}'+DU.source+'.{0,30}','i'))||[''])[0]:''));
-  ok(/Sagt uns, wo ihr feiert\./.test(handy), 'Start: „Sagt uns, wo ihr feiert.“');
+  ok(/Sucht unten ein Abenteuer für das Geburtstagskind aus\./.test(handy) && !/Sagt uns/.test(handy), 'Start: „Sucht unten ein Abenteuer für das Geburtstagskind aus.“');   // Satz seit UNICORN-570, vorher „Sagt uns, wo ihr feiert.“
   ok(await p.getAttribute('#suche','placeholder')==='Welches Abenteuer sucht ihr?', 'Suche: „Welches Abenteuer sucht ihr?“');
   const saison=await p.locator('.handy .saison').count();
   const da=await p.locator('.handy .kachel:not(.bald)').evaluateAll(l=>l.map(k=>k.dataset.welt));

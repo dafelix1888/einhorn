@@ -172,7 +172,7 @@
     ],
     [
      "Farnblatt",
-     "1, an der Haustür"
+     {"a": "1, an der Haustür", "c": "1, wo sich alle treffen"}
     ]
    ],
    "ablauf": [
@@ -202,7 +202,7 @@
       ],
       [
        "Wer mag",
-       "Malt jedem Kind mit Filzstift einen Dino-Fuß auf die Hand."
+       "Malt jedem Kind mit abwaschbarem Filzstift einen Dino-Fuß auf die Hand."
       ]
      ]
     },
@@ -245,7 +245,7 @@
     [
      "Farnblatt",
      {
-      "a": "2, am Ende des Wegs",
+      "a": "2, sieben Riesen-Schritte weiter (etwa fünf Meter)",
       "c": "2, am Ende des Flurs"
      }
     ]
@@ -272,7 +272,7 @@
      "nr": [
       2
      ],
-     "text": "Am Ende liegt Farnblatt 2.",
+     "text": {"a": "Nach den sieben Schritten liegt Farnblatt 2.", "c": "Am Ende des Flurs liegt Farnblatt 2."},
      "zeilen": [
       [
        "Weiter",
@@ -348,6 +348,7 @@
       }
      ]
     },
+    {"art": "euch", "zeilen": [["Falsch", "Zeigt die Karte „Rund und riesig“ noch einmal kurz. Dann wieder mischen."]]},
     {
      "art": "vorlesen",
      "text": "@after"
@@ -478,13 +479,13 @@
     [
      "Steine",
      {
-      "a": "Was es am Boden schon gibt: Pflastersteine, Fugen oder Schatten",
+      "a": "Was es am Boden schon gibt: auf einem Platz Pflastersteine oder Fugen, auf der Wiese Schatten, Blätter oder Stöcke",
       "c": "Was es am Boden schon gibt: Fliesen, Dielen oder das Muster im Teppich"
      }
     ],
     [
      "Farnblatt",
-     "5, auf dem letzten Stein"
+     "5, am Ende der Lava"
     ]
    ],
    "ablauf": [
@@ -506,7 +507,7 @@
      "nr": [
       5
      ],
-     "text": "Auf dem letzten Stein liegt Farnblatt 5.",
+     "text": "Am Ende der Lava liegt Farnblatt 5.",
      "zeilen": [
       [
        "Weiter",
@@ -722,7 +723,7 @@
   "unter": "Bitte vorher lesen. Nichts für Kinderaugen: Hier steht, wer das Ei geholt hat.",
   "geschichte": "Professorin Knochenfelds Dino-Ei ist aus dem Museum verschwunden, davor ist eine riesige Spur. Die Kinder folgen den Riesen-Spuren auf ihren Karten, lösen an sieben Stationen Rätsel und sammeln sieben Farnblätter. Am Ende finden sie Mama Langhals. Sie hat das Ei nur geholt, weil es im Museum so kalt war. Die Kinder bauen aus den Farnblättern ein Nest, wärmen das Ei, und Pieps schlüpft.",
   "braucht": ["Alle Blätter, gedruckt auf A4. Bitte einseitig drucken.", "Eine Schere zum Ausschneiden und ein Stift für die Namen. Mehr braucht ihr nicht."],
-    "wermag": ["Etwas Süßes für jedes Kind, als Schatz zu den Urkunden", "Dickes Papier für Farnblätter und Nest-Blatt", "Kissen als Steine in der Lava", "Einen Filzstift für einen Dino-Fuß auf jeder Hand"],
+    "wermag": ["Etwas Süßes für jedes Kind, als Schatz zu den Urkunden", "Dickes Papier für Farnblätter und Nest-Blatt", "Kissen als Steine in der Lava", "Einen abwaschbaren Filzstift für einen Dino-Fuß auf jeder Hand"],
   "minuten": {
    "farbe": "15",
    "sw": "30"
@@ -735,6 +736,7 @@
     "farbe": "",
     "sw": "Wer mag, malt die Farnblätter grün an."
    },
+   "Schreibt die Namen der Kinder schon jetzt auf die Urkunden.",
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Farnblatt. Das Nest-Blatt kommt zu Station 6.",
    {
     "a": {"wege": "", "ohne": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein."},

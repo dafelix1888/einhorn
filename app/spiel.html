@@ -1367,7 +1367,7 @@ function kHier(i){ return STUFE==='knifflig' && !!(STATIONS[i]||{}).knifflig; }
 function fassHier(i){ return !!(matHier(i) || kHier(i)); }
 // Knopf nach dem Farbrätsel: bei „Gemischt“ der Text der Fassung dieser Station (UNICORN-276)
 // Bild am Schluss aus dem Thema (spiel.endeBild, UNICORN-286), z. B. der Schatz. Nur ohne Material-Weg oder wenn die letzte Station gekauft ist: Sonst liegt dort kein Schatz.
-function schatzDa(){ return !MAT_GANZ || matHier(TOUR.stationen.length-1)==='kauf'; }
+function schatzDa(){ return !MAT_GANZ || (Party.schlussWeg ? Party.schlussWeg(MAT_P, TOUR) : matHier(TOUR.stationen.length-1))==='kauf'; }   // bei „Gemischt“ auch, wenn der Schatz früher gekauft dabei ist (UNICORN-563)
 function endeBild(){ return !!(SPIEL.endeBild && PIC[SPIEL.endeBild] && schatzDa()); }
 // Überschrift am Schluss (UNICORN-327): verspricht den Schatz nur unter derselben Bedingung wie das Bild. Sonst steht da das Ende der Geschichte.
 function endeTitel(){ var d=((TOUR.material||{}).digital||{}).spiel||{}; return SPIEL.endeTitel || (schatzDa() ? 'Der Schatz erscheint!' : d.endeTitel || 'Geschafft!'); }
@@ -1457,7 +1457,7 @@ function renderListe(){
     h+=P.gruppen.map(function(gr){
       var kopf = gr.art==='station' ? '<div class="vb-kopf"><span class="pk-nr" style="background:'+pkFarbe(gr.s)+'">'+gr.s+'</span><b>'+esc(gr.ort)+'</b><small>'+esc(gr.wer)+'</small></div>'
                                     : '<div class="vb-kopf"><b>'+esc(gr.titel)+'</b></div>';
-      return '<section class="vb-gruppe">'+kopf+gr.items.map(function(i){ return hakenZeile(i.x, i.notfalls, i.extra, i.key); }).join('')+'</section>';
+      return '<section class="vb-gruppe">'+kopf+gr.items.map(function(i){ return hakenZeile(i.x, i.notfalls, i.extra, i.key, i.wo ? {wofuer:i.wo} : null); }).join('')+'</section>';
     }).join('');
   }
   if(!indoor()) h+='<details class="mehr" id="vb-extras"'+(auf['vb-extras']?' open':'')+'><summary>Mehr Erlebnis</summary>'+Spielart.extraKarte(TOUR, state.variante==='b', 'extra-vb')+'</details>';
@@ -3012,13 +3012,18 @@ function infoZeilen(){                    // Stichpunkte zum aktuellen Schritt, 
   var ik=infoKey(), p0=state.phase, fest=(p0==='start' || p0==='end' || p0==='heim');
   // Eigene Stichpunkte der Variante: digital ersetzt ganz (material.digital.info, ohne Utensilien, UNICORN-273),
   // kauf ersetzt nur die Spielarten, die dort stehen (material.kauf.info, UNICORN-275)
-  var mv=MAT_GANZ && (fest ? MAT_GANZ : matHier(state.idx)), vi=mv && ((TOUR.material[mv]||{}).info||{})[ik];
+  // „Gemischt“ am Schluss (UNICORN-563): Es gilt derselbe Weg wie bei den Schluss-Texten (Party.schlussWeg). Vorher suchte das Spiel
+  // „material.gemischt.info“, das es nicht gibt, und zeigte immer die Grundfassung: „Das Ei aufklappen“, auch wenn Station 7 ohne Ei lief.
+  var mv=MAT_GANZ && (fest ? (MAT_GANZ==='gemischt' ? (p0==='end' ? (Party.schlussWeg ? Party.schlussWeg(MAT_P, TOUR) : matHier(N-1)) : '') : MAT_GANZ) : matHier(state.idx)), vi=mv && ((TOUR.material[mv]||{}).info||{})[ik];
   var e=vi || INFO[ik];
   var ki=STUFE==='knifflig' && ((TOUR.knifflig||{}).info||{})[ik];   // Stichpunkte der Stufe „Knifflig“ (UNICORN-420): ersetzen die Spielarten, die dort stehen
   if(ki){ var e1=e||{}, k1; e={}; for(k1 in e1) e[k1]=e1[k1]; for(k1 in ki) e[k1]=ki[k1]; }
   if(!e) return [];
   if(vi && mv!=='digital'){ var e0=INFO[ik]||{}, k0; e={}; for(k0 in e0) e[k0]=e0[k0]; for(k0 in vi) e[k0]=vi[k0]; if(!e.a) return []; }
   var z=((state.variante!=='a' && e[state.variante]) || e.a).slice();
+  // „Selbst machen“ (UNICORN-561): Die Station spielt wie „Kaufen“. Was ihr selbst gemacht habt, heißt aber anders, und was es nur gekauft gibt, fällt weg
+  // (material.selbst.ersetzen, wie in den Listen). Vorher stand beim Einhorn auch mit der Zaubertafel aus der Klarsichthülle „die eigenen gibt es im Schatz“.
+  if(MAT_GANZ && Party.stationWeg && Party.selbstText && Party.stationWeg(MAT_P, TOUR, state.idx)==='selbst') z=z.map(function(x){ var y=x.slice(); y[1]=Party.selbstText(TOUR, x[1]); return y; });
   var ph=state.phase, st=stv(state.idx);
   if(ph==='seek'){
     if(st.vorOrt) z.push(['Vor Ort', vorOrtFuer(st)]);

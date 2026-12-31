@@ -1,0 +1,17 @@
+# UNICORN-561: Einhorn: Verstecke in der Aufbau-Liste, Schwarz-Weiß, Zeitpunkt für den Schatz
+
+Stand 31.12.2026, gebaut im Chat mit Felix. Die acht Punkte des Tickets sind nachgestellt, sieben gerichtet, bei einem bleibt eine Zeile mit Grund.
+
+- **Wohin ein Ding kommt (Punkt 1):** Die Zeilen der Pack- und Aufbau-Liste haben ein eigenes Feld `wo` (`app/themen/einhorn/tour.json`, 39 Zeilen). Beispiel „Rote Bögen“: „Neben etwas Rotes legen, zum Beispiel Briefkasten oder Blume. Gibt es nichts Rotes, ein rotes Tuch dazulegen.“ Bänder drinnen: „In dieser Reihenfolge: Blau, Pink, Grün, Rot-Weiß.“ Das Feld zeigen die Party-Seite (Packliste), „Packen“ im Spiel und die Seite für den Vorausgeher (`app/party.js`, `app/party.html`, `app/spiel.html`, `app/vorausgeher.html`). Der Text der Zeile bleibt, er ist der Schlüssel ihres Hakens.
+- **Holz-Regenbogen (Punkt 2):** Der Hinweis nennt die Bögen, die die Geschichte braucht: mindestens 10, davon zwei rote, ein gelber, ein oranger, zwei grüne, zwei blaue und die zwei kleinsten. Vorher „egal wie viele Bögen“.
+- **Papier in Schwarz-Weiß (Punkt 3):** Das Blatt für Erwachsene sagt: „Wer mag, malt das Blatt „Fridolins bunter Bau“ bunt an. Sonst ist es am Schluss so grau wie das graue Blatt.“ Es bleibt freiwillig: Auf Papier steht nichts, das man besorgen müsste (UNICORN-478). Buntstifte stehen weiter unter „Wer mag, nimmt dazu“.
+- **Station 1 mit Tablet (Punkt 4):** Aufgabe und Hilfe sagen, dass die zwei kleinsten Bögen gezeigt werden und ein Kind ab jetzt alle Bögen trägt.
+- **„Alles selbst machen“ (Punkt 5):** „Abwischbarer Stift für die Zaubertafel“ steht unter „Von zu Hause“. Die Hilfe im Spiel nennt an Stationen zum Selbermachen die selbst gemachten Dinge (`material.selbst.ersetzen`, wie in den Listen): „Tafel in die Tasche“ ohne „die eigenen gibt es im Schatz“, „Haarreif aus Papier mit Horn“.
+- **Schatz (Punkt 6):** überall „verteilt wird nach dem Essen“ (Schluss, zu Hause, Hilfe).
+- **Packliste (Punkt 7):** Snack erklärt („Obst und Gemüse in Regenbogen-Farben …“), Tattoos mit feuchtem Lappen, Sticker: „Bleiben in der Tasche. Am grauen Bau bekommt jedes Kind einen.“ Auf der Seite für den Vorausgeher stehen sie deshalb unter „Nicht hinlegen“, neben der Schatzkiste (das Spiel sagt dort „Sticker bereithalten“).
+- **Drinnen (Punkt 8):** „Treppe oder Flur, vier Bänder“, ohne Treppe an Türklinken oder Stühlen. Der Flur braucht keine drei Türen mehr.
+- **„Ein Erwachsener als Vorausgeher“** (offen aus UNICORN-560): Die Zeile hieß „Ein Helfer als Vorausgeher“ (Wortliste: Erwachsener). Das neue Feld `haken` trägt den früheren Text, daraus entsteht der Schlüssel des Hakens. Partys von früher behalten ihren Haken.
+- **Urkunden auf Papier:** „Schreibt die Namen der Kinder schon jetzt auf die Urkunden.“ steht beim Vorbereiten (alle vier Schatzsuchen, siehe UNICORN-562).
+- **Nicht geändert:** gesprochene Sätze (`node stimmen/erzeugen.mjs --thema einhorn --neu`: 0 Sätze neu), Preise, Links und Artikelnummern (Fingerabdruck mit `--neu` neu geschrieben, geändert ist nur der Hinweis am Holz-Regenbogen).
+
+**Randfälle:** draußen, mit Extra und drinnen; „Alles kaufen“, „Alles selbst machen“ und „Gemischt“ mit einer Station zum Selbermachen; Party von früher ohne Material-Weg (Haken bleibt); alle Schlüssel der Haken gegen den Stand vorher verglichen; Blätter passen weiter auf A4 (tests/neuling-drei.test.cjs, tests/neuling.test.cjs, tests/papier.test.cjs, tests/preis-pruefung.test.cjs)

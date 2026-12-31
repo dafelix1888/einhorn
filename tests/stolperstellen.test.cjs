@@ -26,9 +26,9 @@ const PARTY=th=>({format:1, thema:th, kind:{name:'Emma',alter:6}, datum:iso(14),
     const p=await geraet({['sj.plan.'+th]:PLAN(th)});
     await p.goto(B+'party.html?thema='+th); await p.waitForSelector('#weiter', {timeout:15000}); await p.click('#weiter'); await p.waitForTimeout(300);
     let s=await lage(p);
-    ok(s.marken.join()==='name,alter,datum' && s.satz==='Es fehlen noch: Vorname, Alter und Datum.' && s.fokus==='name', th+': ein Tipp, drei Felder markiert, ein Satz („'+s.satz+'“), Fokus im ersten Feld');
+    ok(s.marken.join()==='name,alter,datum' && s.satz==='Es fehlen noch: Vorname, Alter (bei „Wird“) und Datum.' && s.fokus==='name', th+': ein Tipp, drei Felder markiert, ein Satz („'+s.satz+'“), Fokus im ersten Feld');
     await p.fill('#name','Emma'); await p.waitForTimeout(150); s=await lage(p);
-    ok(s.marken.join()==='alter,datum' && s.satz==='Es fehlen noch: Alter und Datum.', th+': Nach dem Vornamen verliert er die Marke, der Satz nennt den Rest');
+    ok(s.marken.join()==='alter,datum' && s.satz==='Es fehlen noch: Alter (bei „Wird“) und Datum.', th+': Nach dem Vornamen verliert er die Marke, der Satz nennt den Rest');
     await p.fill('#alter','6'); await p.waitForTimeout(150); s=await lage(p);
     ok(s.marken.join()==='datum' && s.satz==='Bitte ein Datum wählen.', th+': Fehlt nur noch eins, steht der bekannte Satz („'+s.satz+'“)');
     await p.fill('#datum', iso(14)); await p.waitForTimeout(150); s=await lage(p);
