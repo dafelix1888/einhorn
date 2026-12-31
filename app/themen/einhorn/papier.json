@@ -1,5 +1,6 @@
 {
  "format": 1,
+ "wofuer": {"boegen": "zum Verstecken und Zusammenlegen", "malblatt": "für den Schluss: grau und bunt"},
  "hinweis": "Schatzsuche auf Papier, ohne Tablet (UNICORN-349). Geschichte und Rätsel sind dieselben wie im Spiegel. Was gleich bleibt, steht nicht doppelt hier: „@say“ holt das Feld der Station aus tour.json, „@/texte.ende“ ein Feld der ganzen Tour. {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß zum Anmalen. app/papier-kern.js baut daraus die Blätter, tests/papier.test.cjs prüft sie.",
  "name": "Schatzsuche auf Papier",
  "titel": "Funkels Regenbogen auf Papier",

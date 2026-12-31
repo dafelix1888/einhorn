@@ -20,6 +20,7 @@
   function lies(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
   function titelVon(x){
     var titel=x.titel||TITEL[x.id]||'Euer Abenteuer', p=lies('sj.party.'+x.id), name=p&&p.kind&&p.kind.name?String(p.kind.name).trim():'';
+    if(x.partyName && x.id!=='wichtel') return String(x.partyName);   // wie auf den Karten der App: „Lenas Einhorn-Party“ (UNICORN-556, HPM-2 A9 Punkt 7)
     return name && x.id!=='wichtel' ? name+(/[sxzß]$/i.test(name)?'’':'s')+' Party: '+titel : titel;
   }
   window.addEventListener('DOMContentLoaded',function(){

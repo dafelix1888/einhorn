@@ -3109,7 +3109,7 @@ function jetzt(){                       // was der Erzähler in diesem Moment tu
   if(ph==='start') return indoor() ? 'Drinnen: Stationen öffnet ihr von Hand. Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : gesetzt() ? 'Wenn alle Kinder da sind, „'+GER+' aufwecken“ tippen.' : 'Zum Ausprobieren „'+GER+' aufwecken“ tippen. Für die echte Tour vorher unter „Einrichten“ die Punkte setzen.';
   // Schluss: Was jetzt dran ist, steht je Schatzsuche und Weg in „spiel.endeTun“ (Einhorn: Kiste hinstellen, Piraten: Taler verteilen, Dino: Ei aufklappen), der Weg danach hängt an der Spielart (UNICORN-455)
   if(ph==='end') return (SPIEL.ende ? SPIEL.ende+' ' : '')+(SPIEL.endeTun||'Jetzt die Schatzkiste hinstellen. Kiste zusammen öffnen und staunen, verteilt wird zu Hause.')+(indoor() ? ' Nach dem Snack „Tschüss sagen“ tippen.' : ' Nach dem Snack „Heimweg starten“. Sind alle schon müde: „Ohne Heimweg beenden“.');
-  if(ph==='heim') return state.step>=1 ? (urkunde() ? 'Geschafft! Ihr seid zu Hause. Seht euch jetzt gemeinsam die Urkunde an.' : 'Geschafft! Ihr seid zu Hause. Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.') : (state.heim ? HEIM_TUN+', '+GER_DER_KLEIN+' zählt die '+HEIM_EINHEIT+' bis zur Haustür. Dort öffnet '+GER_ER+' sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : HEIM_TUN+'. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
+  if(ph==='heim') return state.step>=1 ? (urkunde() ? 'Geschafft! Ihr seid zu Hause. Seht euch jetzt gemeinsam die Urkunde an.' : 'Geschafft! Ihr seid zu Hause. '+(SPIEL.zuHause||'Jetzt den Schatz verteilen und jedem Kind seine Urkunde geben.')) : (state.heim ? HEIM_TUN+', '+GER_DER_KLEIN+' zählt die '+HEIM_EINHEIT+' bis zur Haustür. Dort öffnet '+GER_ER+' sich von selbst. Sonst „Zu Hause angekommen“ tippen.' : HEIM_TUN+'. '+GER_DER+' kennt die Haustür nicht (kein GPS beim Start), darum an der Tür „Zu Hause angekommen“ tippen.');
   if(ph==='seek'){
     if(ankunft) return 'Angekommen!';
     if(wartet) return 'Alle Kinder einsammeln. Wenn alle schauen, „Alle da, los!“ tippen, dann liest '+FIG+' die Aufgabe vor.';
@@ -3127,7 +3127,7 @@ function jetzt(){                       // was der Erzähler in diesem Moment tu
   if(st.kind==='wahl'){
     if(galerieAktiv()){ var go=st.optionen[galN], m=st.optionen.length;
       return 'Bild '+(galN+1)+' von '+m+': '+go.name+'. Die Kinder rufen, was falsch ist und welche Farbe es in echt hat. '+(galN<m-1 ? 'Dann ein paar Schritte weitergehen und „Nächstes Bild“ tippen.' : 'Dann „Alle vier gesehen“ tippen.'); }
-    if(spurMerken()) return !state.spur ? st.frage : state.spur==='zeigen' ? 'Alle schauen genau hin. Gleich kommt der Nebel.' : state.spur==='nebel' ? st.frageNebel : st.frageWahl;
+    if(spurMerken()) return !state.spur ? st.frage : state.spur==='zeigen' ? ((st.merken||{}).hinweis||'Alle schauen genau hin. Gleich kommt der Nebel.') : state.spur==='nebel' ? st.frageNebel : st.frageWahl;
     return state.step===0 ? st.frage : lin+st.dann;
   }
   return st.steps[state.step].dann;
@@ -3213,7 +3213,7 @@ function render(keepPic){
   if(ph==='start'){ title=GER_DER+' schläft'; pic=PIC.start(); }
   else if(ph==='end'){ var bu=bunt(), ur=urkundeDa(); title=(bu && buntOffen() && bu.titel) || (ur && urkunde().titel) || endeTitel(); pic=ur ? urkundeBild() : bu ? PIC[bu.pic](buntZahl(), buntTeile()) : endeBild() ? PIC[SPIEL.endeBild]() : ARCS.length ? bogenSVG(found, null, 'bogen-gross') : PIC.figur(); tap=buntOffen(); }   // ohne Schatzbild: was die Kinder zusammengetragen haben, die Figur steht schon am Rand (UNICORN-455)
   else if(ph==='heim'){ title = state.step>=1 ? 'Zu Hause!' : HEIM_TITEL; pic = state.step>=1 ? PIC.figur() : ''; }
-  else if(ph==='seek'){ title='Folgt der Spur!'; }
+  else if(ph==='seek'){ title=SPIEL.wegTitel||'Folgt der Spur!'; }   // Ritter hat keine Spur (UNICORN-559)
   else if(st.kind==='plain'){ var fp=findSchritt(), mp0=mech().pic, mz=mech(), zp=PIC[erster(mz) ? mz.vorherPic : zweiter(mz) ? mz.danachPic : '']; title=st.title; pic=zp && !(fp && !findOffen()) ? zp() : fp && !findOffen() ? PIC[fp.pic]() : PIC[fp && PIC[mp0] ? mp0 : st.pic](); var ap=antippen(); if(ap){ pic=PIC[ap.pic](antZahl(), ap.teile||1); tap=true; } }   // Bild der Variante nur beim Finden (UNICORN-282)
   else if(st.kind==='recolor'){ title=st.title; tap=state.step===0; pic = fang() && !fangOffen() ? bogenSVG(found,null,'bogen-gross') : PIC[st.pic](css(state.step===0 ? st.falsch : st.richtig)); }
   else if(st.kind==='wahl'){ title=st.title; var gb=galerieAktiv() ? st.optionen[galN] : null; pic = gb ? PIC[gb.id](gb.farbe) : flugHier() ? bogenSVG(found,null,'bogen-gross') : st.pic && PIC[st.pic] ? PIC[st.pic]() : state.step===0 ? bogenSVG(found,st.arc,'bogen-gross') : PIC.sonne ? PIC.sonne(css('--gelb')) : PIC.figur(); }   // Bild der Station aus dem Thema (UNICORN-256)
@@ -3793,7 +3793,7 @@ function abschlussZeigen(an){
     '<blockquote class="ab-satz"><p>'+esc(T_HEIM2)+'</p><footer>'+esc(FIG)+'</footer></blockquote>'+
     '<div class="ab-mitmachen"><small>Jetzt mitmachen</small><ol>'+
       '<li><button type="button" class="link" data-abschluss-foto>Gruppenfoto machen</button>, am besten mit dem Handy</li>'+
-      (urk ? '<li>Urkunde gemeinsam ansehen</li>' : '<li>Urkunden verteilen</li><li>Schatz nach dem Essen verteilen</li>')+'<li>Morgen: Danke an die Gäste schicken</li></ol></div>'+
+      (urk ? '<li>Urkunde gemeinsam ansehen</li>' : SPIEL.zuHauseListe ? SPIEL.zuHauseListe.map(function(z){ return '<li>'+esc(z)+'</li>'; }).join('') : '<li>Urkunden verteilen</li><li>Schatz nach dem Essen verteilen</li>')+'<li>Morgen: Danke an die Gäste schicken</li></ol></div>'+
     '<div class="ab-leiste">'+
       '<button type="button" id="abschluss-nochmal" aria-label="Noch einmal: '+esc(FIG)+' sagt Tschüss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Noch einmal</button>'+
       (eigen ? '<button type="button" id="abschluss-party" data-href="'+esc(window.Weg ? Weg.heim(t) : 'party.html?thema='+t)+'" aria-label="Fertig: 2 Sekunden halten, dann geht es zur Party"><span class="fill"></span><span>Fertig</span></button>'+

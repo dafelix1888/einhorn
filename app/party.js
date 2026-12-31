@@ -23,7 +23,9 @@
     // Marketer: nur beim ersten Anlegen, Name nicht ändern. Über Konto.mkMelden, damit nach der Anmeldung `familie` dabei ist (UNICORN-350).
     if(!alt && root.Konto && root.Konto.mkMelden){ try{ root.Konto.mkMelden('party_created', {thema:p.thema}); }catch(e){} }
     else if(!alt && root.marketer){ try{ root.marketer.track('party_created', {thema:p.thema}); }catch(e){} }
-    if(!alt){ var kd=lies('sj.plan.'+p.thema); if(kd && kd.kartenDa){ p.erledigt=p.erledigt||{}; p.erledigt.karten=true; } }   // Karten vor der Party angesehen (UNICORN-478)
+    // Karten vor der Party angesehen (UNICORN-478) oder im Schnellstart schon gedruckt (UNICORN-556): Dann liegt die Karte auf dem Tisch,
+    // und die neue Party fragt nicht noch einmal danach. Eine neue Route nimmt „gedruckt“ wieder weg (planer.js, speichern).
+    if(!alt){ var kd=lies('sj.plan.'+p.thema); if(kd && (kd.kartenDa || kd.gedruckt)){ p.erledigt=p.erledigt||{}; p.erledigt.karten=true; } }
     p.geaendert=new Date().toISOString(); schreib('sj.party.'+p.thema, p);
     if(root.Konto) root.Konto.merken(p.thema);                                // angemeldet: kurz danach geschützt speichern
     var pl=plan(p.thema) || {format:1, thema:p.thema, stationen:[], strecke:0};
@@ -167,7 +169,8 @@
           text:route?(probe.geaendert?'Die Route hat sich seit der Generalprobe geändert. Lauft sie bitte noch einmal ab. ':'')+'Lauft die Tour einmal so ab wie am Partytag, mit dem Gerät, das '+geraet(tour, 'der')+' sein wird. Ein Tablet ohne Mobilfunk hat oft kein GPS, dann besser ein Handy. '+geraet(tour, 'Der')+' zeigt den Abstand zur Station. Öffnet eine zu früh oder gar nicht, setzt ihr den Punkt mit einem Tipp neu.':'Adresse eingeben, Richtung wählen: Der Planer sucht passende Orte für die Stationen. Danach macht ihr einmal die Generalprobe.',
           knopf:route?'Generalprobe starten':'Route planen', link:route?'spiel.html?thema='+t+'&probe=1':'planer.html?thema='+t,
           teile:[{id:'route', titel:'Route geplant', nurAuto:true, erkannt:route}, {id:'probelauf', titel:'Einmal abgelaufen', ungueltig:probe.geaendert, text:probe.geaendert?'Route geändert, bitte noch einmal ablaufen':''}]} :
-        {id:'route', tag:-7, titel:'Räume festlegen', kurz:'Küche, Flur, Treppe, Toberaum und Sofa',
+        // Welche Räume, sagt das Abenteuer (varianten.c.raeume). Vorher standen bei jeder Schatzsuche die Räume vom Einhorn da (UNICORN-559).
+        {id:'route', tag:-7, titel:'Räume festlegen', kurz:(((tour.varianten||{}).c||{}).raeume)||'Jede Station bekommt einen Raum',
           text:'Legt fest, welche Station in welchem Raum steht. Die Liste im Spiel hilft dabei.', knopf:'Liste öffnen', link:'spiel.html?thema='+t+'#einrichten',
           teile:[{id:'probelauf', titel:'Räume festgelegt'}]},
       {id:'basteln', tag:-7, titel:'Basteln und drucken', kurz:bastelKurz(p, tour),
@@ -179,11 +182,13 @@
         // „Funkel kennt …“ (UNICORN-33) steht sichtbar im Ablauf, zählt aber nicht für den Haken des Schritts (Extra, später bezahlt)
         teile:(mitNamen?[{id:'namen', titel:''+figur(tour)+' kennt '+name, text:'Einmal einsprechen und anhören', extra:true}]:[]).concat([{id:'geraet', titel:'Tablet ist startklar'}])},
       {id:'partytag', tag:0, titel:'Partytag', kurz:[draussen?'':'Generalprobe am Vortag', spur?'Kreidespur':'', vg?'Vorausgeher':'', geraet(tour, 'kurz')+' starten'].filter(Boolean).join(', '),
-        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch'+(bau.frei?'.':bau.teils?' und legt für '+bau.alle+' alles bereit.':' und legt in jedem Raum alles bereit.'), 'Am Partytag:', spur?(selbstAufbau?'Um '+tourUhr(p, -vorKreide)+' Uhr die Kreidespur malen, danach einmal die Strecke ablaufen und '+(bau.teils?bau.text:'die Stationen')+' aufbauen, etwa '+abl+' Minuten.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):(selbstAufbau?'Ab '+tourUhr(p, -vorAufbau)+' Uhr lauft ihr einmal die Strecke ab und baut '+(bau.teils?bau.text:'die Stationen')+' auf, etwa '+abl+' Minuten.':''), vg?'20 Minuten vor dem Tourstart geht der Vorausgeher los und baut unterwegs auf. Der Vorsprung reicht, weil ihr an jeder Station spielt.':'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und '+geraet(tour, 'den')+' aufwecken.':'alle zusammenholen und '+geraet(tour, 'den')+' aufwecken.')].filter(Boolean).join(' '),
+        text:[draussen?'':'Am Tag oder Abend davor: Generalprobe. Ihr spielt die Tour einmal durch'+(bau.frei?'.':bau.teils?' und legt für '+bau.alle+' alles bereit.':' und legt in jedem Raum alles bereit.'), 'Am Partytag:', spur?(selbstAufbau?'Um '+tourUhr(p, -vorKreide)+' Uhr die Kreidespur malen, danach einmal die Strecke ablaufen und '+(bau.teils?bau.text:'die Stationen')+' aufbauen, etwa '+abl+' Minuten.':'Eine Stunde vor dem Tourstart die Kreidespur malen.'):(selbstAufbau?'Ab '+tourUhr(p, -vorAufbau)+' Uhr lauft ihr einmal die Strecke ab und baut '+(bau.teils?bau.text:'die Stationen')+' auf, etwa '+abl+' Minuten.':''), vg?(draussen?'20 Minuten vor dem Tourstart geht der Vorausgeher los und baut unterwegs auf. Der Vorsprung reicht, weil ihr an jeder Station spielt.'
+          // Drinnen geht niemand „los“ und hat keinen „Vorsprung“ (UNICORN-567): Der Vorausgeher baut in den Räumen auf, bevor die Tour startet (wie auf seiner Seite, vorausgeher.html)
+          :'20 Minuten vor dem Tourstart, um '+tourUhr(p,-20)+' Uhr, geht der Vorausgeher mit der Tasche durch die Räume und baut '+bau.text+' auf. Türen zu, damit kein Kind vorher hineinschaut.'):'', 'Um '+tourUhr(p,0)+' Uhr startet die Tour: '+(draussen?'alle an die Haustür und '+geraet(tour, 'den')+' aufwecken.':'alle zusammenholen und '+geraet(tour, 'den')+' aufwecken.')].filter(Boolean).join(' '),
         knopf:'Startklar öffnen', link:'bereit.html?thema='+t,
         teile:[
           draussen ? null : {id:'generalprobe', titel:'Generalprobe', text:'Einmal durchspielen, Räume prüfen', vortag:true, extra:true},
-          pack && pack.noetig ? {id:'packen', titel:bau.frei?'Tasche packen':'Taschen packen', text:'Nach der Packliste unten'+(bau.frei?'. ':', Station für Station. ')+pack.gepackt+' von '+pack.noetig+' nötigen gepackt.'+(packMin ? ' Etwa '+packMin+' Minuten'+(packJeKind ? ', mit je einer Geschenktüte für jedes Kind' : '')+'.' : ''), vortag:true, erkannt:pack.gepackt>=pack.noetig, min:packMin ? [packMin, packMin] : null} : null,
+          pack && pack.noetig ? {id:'packen', titel:bau.frei?'Tasche packen':'Taschen packen', text:'Nach der Packliste unten'+(bau.frei?'. ':', Station für Station. ')+pack.gepackt+' von '+pack.noetig+' nötigen gepackt.'+(packMin ? ' Etwa '+packMin+' Minuten'+(packJeKind ? ((tour.zeiten||{}).jeKind ? ', '+tour.zeiten.jeKind+'.' : '. Zählt dabei ab, was jedes Kind bekommt.') : '.') : ''), vortag:true, erkannt:pack.gepackt>=pack.noetig, min:packMin ? [packMin, packMin] : null} : null,
           {id:'gaeste', minuten:0, titel:'Gäste kommen', text:'Ankommen, Geschenke, kurz spielen.', extra:true, info:true},
           spur ? {id:'kreide', minuten:vs-vorKreide, titel:'Kreidespur malen', text:kreideText(pl, tour)} : null,
           vg ? {id:'vorausgeher', minuten:vs-20, titel:'Vorausgeher startet', text:'Mit der Tasche vorgehen und '+bau.text+' aufbauen.'} : null,
@@ -265,7 +270,7 @@
       text:(o.draussen ? 'Alles, was ihr braucht, kommt aus dem Drucker: '+name+', Wegkarten, Stationskarten zum Vorlesen und die Fundstücke.' : 'Alles, was ihr braucht, kommt aus dem Drucker: Stationskarten zum Vorlesen, Rätselbilder und die Fundstücke.')+' Auf A4, in Farbe oder Schwarz-Weiß.',
       knopf:'Alles ansehen und drucken', link:'papier.html?thema='+t, teile:[{id:'drucken', titel:'Alles gedruckt'}, {id:'basteln', titel:'Ausgeschnitten und nach Stationen sortiert'}]};
     return {id:'karten', tag:-14, titel:'Eure Karten', kurz:name+' und Wegkarten eurer Route', text:'So sieht eure Route aus: '+die+' mit allen Stationen und sechs Wegkarten, die von Station zu Station führen. Das Tablet zeigt den Weg auch ohne sie. Ausgedruckt haben die Kinder etwas in der Hand.',
-      knopf:'Karten ansehen und drucken', link:'papier.html?thema='+t+'&teil=route', teile:[{id:'karten', titel:'Karten angesehen', erkannt:!!(o.pl && o.pl.kartenDa) || (p.erledigt||{}).karten!==false && (!!(p.erledigt||{}).drucken || !!(p.erledigt||{})['schritt.basteln'])}]};   // false: Der Planer hat eine neue Route gelegt (UNICORN-543)
+      knopf:'Karten ansehen und drucken', link:'papier.html?thema='+t+'&teil=route', teile:[{id:'karten', titel:'Karten angesehen', erkannt:!!(o.pl && (o.pl.kartenDa || o.pl.gedruckt)) || (p.erledigt||{}).karten!==false && (!!(p.erledigt||{}).drucken || !!(p.erledigt||{})['schritt.basteln'])}]};   // false: Der Planer hat eine neue Route gelegt (UNICORN-543)
   }
   // Schritte auf Papier (UNICORN-349): ein Erwachsener liest von den gedruckten Karten vor. Die Blätter stehen auf papier.html.
   function papierSchritte(l, p, tour, o){
@@ -580,7 +585,9 @@
   function packStand(p, tour){ materialListen(p, tour); var l=vorbereitungsListe(tour, variante(p), p.kinder), h=packHaken(tour); var n=l.schluessel.filter(function(k){ return h[k]; }).length; return {liste:l, haken:h, gepackt:n, noetig:l.schluessel.length}; }
   // Was sowieso jeder dabeihat oder im Haus findet, ist keine Aufgabe zum Abhaken (UNICORN-478, Felix): keine Schere, keine Stifte, keine Becher.
   // Die Daten in tour.json bleiben, gezeigt wird es in keiner Liste.
-  var NEBENBEI=/^(Wasser, Becher(, Decke)?|Decke|Picknickdecke, feuchte Tücher|Schere( und \S+)?|Buntstifte|Nichts aufbauen\b.*)$/;
+  var NEBENBEI=/^(Wasser(, | und )Becher(, Decke)?|Decke|Picknickdecke, feuchte Tücher|Schere( und \S+)?|Buntstifte|Nichts aufbauen\b.*)$/;
+  // „Wer mag: ein Schatz von zu Hause“ sagt selbst, dass es freiwillig ist (UNICORN-552)
+  var WER_MAG=/^Wer mag\b/;
   // Urkunden in der Packliste (UNICORN-544): in jedem Thema von hier, nicht aus den Daten. „Extra“, weil die Tour auch ohne Drucker geht: Sie zählen nicht bei
   // „n von m nötigen gepackt“, die Zahl bleibt überall gleich und eine schon gepackte Party bleibt gepackt. Ohne Anzahl im Text, sonst ginge der Haken mit der Kinderzahl verloren.
   var URKUNDEN={x:'Urkunden, für jedes Kind eine', extra:true, notfalls:'Nach der Party kommen sie mit dem Danke-Link.', druck:'urkunden'};
@@ -594,9 +601,19 @@
     var hv=v==='b'?'a':v, n={}, e={};
     function f(t){ return String(t||'').replace(/\{kinder\}/g, kinder!=null ? kinder : '{kinder}'); }
     (vb.noetig||[]).forEach(function(x){ n[f(x.x)]=x; n[x.x]=x; }); (vb.extras||[]).forEach(function(x){ e[f(x.x)]=x; e[x.x]=x; });
+    // Extras der Grundfassung (UNICORN-552): Ein Material-Weg leert vb.extras, und seine Listen nennen bei „Mitnehmen“ kein „ding“.
+    // Vorher zählten darum Powerbank und Snack in jeder Party mit Material-Weg als nötig. Gefragt wird hier nur, ob etwas freiwillig ist.
+    var eg={}; ((tour.__grund && tour.__grund.vorbereitung && tour.__grund.vorbereitung.extras)||[]).forEach(function(x){ eg[f(x.x)]=x; eg[x.x]=x; });
+    // „ding“ kann fehlen (Listen der Material-Wege bei „Mitnehmen“), dann zählt der Name der Zeile. Steht „ding“ da und ist nötig, bleibt die Zeile nötig.
+    function frei(i){
+      if(WER_MAG.test(i.x)) return true;
+      var d=i.ding && i.ding!=='undefined' ? i.ding : '';
+      if(d && (n[d] || n[f(d)])) return false;
+      return [d, i.x].some(function(w){ return !!w && !n[w] && !n[f(w)] && !!(eg[w] || eg[f(w)]); });
+    }
     var r={gruppen:[], noetig:0, extras:0, schluessel:[]};
     function dinge(d){ return (d||[]).filter(function(i){ return !NEBENBEI.test(i.x); }).map(function(i){
-      var ding=i.ding, extra=!!i.extra || !n[ding] && !!e[ding], q=n[ding]||e[ding]||{}, x=f(i.x);
+      var ding=i.ding, extra=!!i.extra || !n[ding] && !!e[ding] || frei(i), q=n[ding]||e[ding]||{}, x=f(i.x);
       if(extra) r.extras++; else { r.noetig++; r.schluessel.push(hv+'|'+x); }
       return {x:x, notfalls:i.notfalls||(extra?'':q.notfalls||''), extra:extra, key:hv+'|'+x, druck:i.druck||''};
     }); }
@@ -1063,7 +1080,7 @@
       }
       // Für das Menü der Startseite merken (UNICORN-551): nur mit echter Zeit und nur, wenn Party und Route genau die gespeicherten sind
       // (ein Entwurf im Formular oder im Planer zählt nicht)
-      if(S && S.standMerken && !jetzt && gespeichert(p, pl)) S.standMerken(p.thema, r);
+      if(S && S.standMerken && !jetzt && gespeichert(p, pl)) S.standMerken(p.thema, r, partyTitel(p, tour));   // mit dem Namen der Party, wie er auf den Karten steht (UNICORN-556)
       return r;
     }
     l.forEach(function(a){ a.fertig=true; });

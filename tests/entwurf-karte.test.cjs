@@ -58,9 +58,10 @@ const WICHTEL={schritt:6, paket:'eigen', nr:[1,4,6,8], erster:tag(-10), letzter:
     stand:(document.querySelector('.handy .klein-karte[data-welt="einhorn"] .kk-stand')||{}).textContent, toast:document.getElementById('entwurf-toast').hidden}));
   ok(s.plan===vorher[0] && JSON.parse(s.plan).kinder===8 && s.liste===vorher[1], '„Rückgängig“ legt Route, Kinderzahl und Haken genau so zurück');
   ok(s.z.einhorn===jetzt && s.stand==='Route geplant · als Nächstes: Party' && s.toast, 'Karte ist wieder da, sj.zuletzt wie vorher, Meldung weg');
-  // Meldung verschwindet nach 8 Sekunden von selbst
-  await p.click(muell); await p.waitForTimeout(8400);
-  ok(await p.evaluate(()=>document.getElementById('entwurf-toast').hidden), 'Meldung verschwindet nach 8 Sekunden');
+  // Meldung verschwindet nach 8 Sekunden von selbst. Die Uhr der Seite wird vorgestellt, statt 8 Sekunden zu warten (KM-50, UNICORN-554).
+  await p.clock.install(); await p.click(muell); await p.waitForSelector('#entwurf-toast:not([hidden])'); await p.clock.fastForward(7000);
+  const noch=await p.evaluate(()=>!document.getElementById('entwurf-toast').hidden); await p.clock.fastForward(1500);
+  ok(noch && await p.evaluate(()=>document.getElementById('entwurf-toast').hidden), 'Meldung steht nach 7 Sekunden noch da und verschwindet nach 8 Sekunden');
   await p.close();
 
   // 2b. Wichtel läuft weiter: Einhorn steht nach dem Löschen unter „Noch mehr Abenteuer“

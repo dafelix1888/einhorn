@@ -44,7 +44,7 @@
   "standard": 800,
   "min": 300,
   "max": 1500,
-  "text": "300 bis 1.500 m"
+  "text": "300 m bis 1,5 km"
  },
  "stationenAnzahl": 7,
  "appName": "Kringels Fernrohr",
@@ -57,6 +57,8 @@
  "speicher": "sj.piraten",
  "landschaft": {"bild": "themen/piraten/landschaft.webp", "x": "16%"},
  "spiel": {
+  "zuHause": "Habt ihr Urkunden gedruckt? Dann bekommt jetzt jedes Kind seine.",
+  "zuHauseListe": ["Urkunden verteilen, wenn ihr welche gedruckt habt"],
   "klang": { "hinweis": "Eigene Signale (UNICORN-356): gerechnet mit stimmen/toene.py. farbe = Klangfarbe der kleinen Töne beim Antippen.", "farbe": "schifferklavier", "da": "themen/piraten/klang/da.mp3", "zauber": "themen/piraten/klang/zauber.mp3", "ende": "themen/piraten/klang/ende.mp3" },
   "hinweis": "Feste Texte im Spiel-Bildschirm. Der Name der Hauptfigur kommt aus „figuren“.",
   "skala": "Piratenskala",
@@ -416,9 +418,9 @@
     "task": "Alle werfen zusammen sieben Kugeln aus Luft und rufen bei jeder „Bumm!“. Nach dem siebten Bumm „Sieben Treffer!“ tippen, dann kommt Fetzen 5 ins Fernrohr."
    },
    "kauf": {
-    "task": "Die Bälle in den Eimer werfen, bis sieben drin sind. Dann „Sieben Treffer!“ tippen, Fetzen 5 kommt ins Fernrohr.",
+    "task": "Die Bälle in den Eimer werfen, bis sieben drin sind. Zählt laut mit: Bumm, eins! Bumm, zwei! Dann „Sieben Treffer!“ tippen, Fetzen 5 kommt ins Fernrohr.",
     "c": {
-     "task": "Die Bälle in den Wäschekorb werfen, bis sieben drin sind. Dann „Sieben Treffer!“ tippen, Fetzen 5 kommt ins Fernrohr."
+     "task": "Die Bälle in den Wäschekorb werfen, bis sieben drin sind. Zählt laut mit: Bumm, eins! Bumm, zwei! Dann „Sieben Treffer!“ tippen, Fetzen 5 kommt ins Fernrohr."
     }
    }
   },
@@ -504,20 +506,20 @@
    },
    "ansage": "Der letzte Ort ist {an}.",
    "planer": {
-    "papier": {"was": "Kniffel sagt sorry und gibt Fetzen 7 her. Die Kinder legen die Karte zusammen und suchen die Goldtaler.", "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Goldtaler."},
-    "was": "Kniffel sagt sorry und darf in die Mannschaft. Die Kinder legen die Karte zusammen und graben die Schatzkiste aus.",
+    "papier": {"was": "Kniffel entschuldigt sich und gibt Fetzen 7 her. Die Kinder legen die Karte zusammen und suchen die Goldtaler.", "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Goldtaler."},
+    "was": "Kniffel entschuldigt sich und darf in die Mannschaft. Die Kinder legen die Karte zusammen und graben die Schatzkiste aus.",
     "ort": "Ein Platz zum Sitzen am Ende des Wegs, mit einem Versteck für die Kiste.",
     "versteck": "Schatzkiste unter Decke oder Laub",
     "digital": {
-     "was": "Kniffel sagt sorry und darf in die Mannschaft. Im Fernrohr ist die Karte ganz. Alle graben mit den Händen in der Luft, dann geht der Schatz auf.",
+     "was": "Kniffel entschuldigt sich und darf in die Mannschaft. Im Fernrohr ist die Karte ganz. Alle graben mit den Händen in der Luft, dann geht der Schatz auf.",
      "ort": "Ein Platz zum Sitzen am Ende des Wegs."
     },
     "kauf": {
-     "was": "Kniffel sagt sorry und darf in die Mannschaft. Im Fernrohr ist die Karte ganz, und die Kinder graben die Schatzkiste aus.",
+     "was": "Kniffel entschuldigt sich und darf in die Mannschaft. Im Fernrohr ist die Karte ganz, und die Kinder graben die Schatzkiste aus.",
      "versteck": "Schatzkiste unter Decke oder Laub, obendrauf die Krabbe"
     },
     "offen": {
-     "was": "Kniffel sagt sorry und darf in die Mannschaft. Die Karte ist wieder ganz, und alle graben nach dem Schatz.",
+     "was": "Kniffel entschuldigt sich und darf in die Mannschaft. Die Karte ist wieder ganz, und alle graben nach dem Schatz.",
      "ort": "Ein Platz zum Sitzen am Ende des Wegs."
     }
    },

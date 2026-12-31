@@ -152,14 +152,14 @@
     return '<dl>'+(l||[]).map(function(z){ var t=T(z[1], k); return t ? '<dt>'+esc(z[0])+'</dt><dd>'+esc(t)+'</dd>' : ''; }).join('')+'</dl>';
   }
   function bilderBlock(b, k){
-    var falsch=[];
+    var falsch=[], eineRichtig=(b.zeilen||[]).some(function(z){ return z.richtig; });   // „Wer war das?“ bei Piraten und Dino: Keiner war es, also zeigt niemand „auf das Falsche“ (UNICORN-559)
     var kacheln=(b.zeilen||[]).map(function(z){
       var ka=karte(k.papier, z.karte)||{}, name=z.name||ka.name||'', nein=z.nein ? T(z.nein, k) : '';
       if(nein) falsch.push('<li><b>'+esc(name)+':</b> „'+esc(nein)+'“</li>');
       return '<div class="pp-kachel'+(z.richtig?' pp-richtig':'')+'">'+bild(ka.bild, k)+'<b>'+esc(name)+'</b>'+(z.info?'<small>'+esc(z.info)+'</small>':'')+(z.richtig?'<em>Richtig</em>':'')+'</div>';
     }).join('');
     return '<div class="pp-euch">'+marke('Für euch · Lösung')+'<div class="pp-kacheln">'+kacheln+'</div>'+
-      (falsch.length ? '<p class="pp-falsch-t">Zeigt ein Kind auf das Falsche, sagt '+esc(k.figur)+':</p><ul class="pp-falsch">'+falsch.join('')+'</ul>' : '')+'</div>';
+      (falsch.length ? '<p class="pp-falsch-t">Zeigt ein Kind auf '+(eineRichtig ? 'das Falsche' : 'eine Karte')+', sagt '+esc(k.figur)+':</p><ul class="pp-falsch">'+falsch.join('')+'</ul>' : '')+'</div>';
   }
   function block(b, k){
     if(b.nur && b.nur!==k.ort) return '';
@@ -532,7 +532,7 @@
       boegen:'Bögen und Regenbogen-Blatt', malblatt:m && (m.name||m.titel), fetzen:(p.fetzen||{}).name, taler:(p.taler||{}).name, sammeln:(p.sammeln||{}).name, zutaten:(p.zutaten||{}).name, urkunden:(p.urkunde||{}).name};
     return (p.teile||STANDARD).reduce(function(l, id){ return l.concat(id==='schatzkarte' && (p.karte||{}).wege ? [id, 'wege'] : [id]); }, []).filter(   // Wegkarten gehören zur Schatzkarte
       function(id){ return BAU[id] && (id!=='malblatt' || m) && (id!=='boegen' || p.boegen) && (id!=='fetzen' || p.fetzen) && (id!=='taler' || p.taler) && (id!=='sammeln' || p.sammeln) && (id!=='zutaten' || p.zutaten) && (id!=='urkunden' || p.urkunde); })
-      .map(function(id){ return {id:id, name:name[id]||id}; });
+      .map(function(id){ return {id:id, name:name[id]||id, wofuer:(p.wofuer||{})[id]||''}; });   // wofür das Blatt ist, aus papier.json (UNICORN-557): steht in der Druckliste
   }
   function blaetter(tour, papier, opt){
     opt=opt||{};

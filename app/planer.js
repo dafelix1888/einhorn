@@ -303,12 +303,12 @@
     var ganz=(strecke||0)+(heim||0);
     $('k-heimweg').textContent=heim!=null ? (plan && plan.rundkurs ? 'Ganze Runde ' : 'Mit Heimweg ')+km(ganz)+' · etwa '+zeit(PlanerKern.dauer(tour, ganz).gesamt) : '';
     $('k-strecke').textContent=km(strecke)+(zusatz?' ('+zusatz+')':'');
-    $('k-dauer').textContent='ca. '+d.gesamt+' min';
+    $('k-dauer').textContent='etwa '+d.gesamt+' Min.';
     $('k-dauer-teile').textContent=d.gehen+' gehen + '+d.stationen+' Stationen';
     $('k-heim-titel').textContent=plan && plan.rundkurs ? 'Heimweg (Runde)' : 'Heimweg';
     $('k-heim').textContent=heim!=null ? km(heim) : '–';
     var g=plan && plan.rundkurs && plan.heimGleich!=null && !luft ? (plan.heimGleich<=10 ? ' · eigener Weg' : ' · '+plan.heimGleich+' % wie hin') : '';
-    $('k-heim-min').textContent=heim!=null ? 'ca. '+Math.round(heim/((tour.dauer||{}).meterProMinute||35))+' min'+g : '';
+    $('k-heim-min').textContent=heim!=null ? 'etwa '+Math.round(heim/((tour.dauer||{}).meterProMinute||35))+' Min.'+g : '';
   }
   // Stück für Stück: zwischen zwei Stationen den Fußweg, wenn beide im geladenen Wegenetz liegen, sonst Luftlinie.
   // Greift, wenn das Netz noch fehlt oder eine Station weit außerhalb liegt (UNICORN-46: sonst blieb die alte Länge stehen).
@@ -352,7 +352,9 @@
   // ---------- Rückgängig (UNICORN-512): Eine gezogene oder vor Ort gesetzte Station lässt sich zurücknehmen, auch mehrere nacheinander ----------
   var zuletzt=[];
   function merkeStand(i){ zuletzt.push({i:i, plan:JSON.stringify(plan)}); if(zuletzt.length>10) zuletzt.shift(); rueckZeigen(); }
-  function rueckZeigen(){ var l=zuletzt[zuletzt.length-1]; $('rueck-zeile').hidden=!l; $('zieh-tipp').hidden=!!l; if(l){ $('rueck-text').textContent=l.route ? 'Neue Route.' : 'Station '+(l.i+1)+' verschoben.'; $('rueckgaengig').textContent=l.route ? 'Vorige Route zurückholen' : 'Rückgängig'; } }
+  // Im Blatt steht an dieser Stelle immer genau eine Zeile: „Rückgängig“, sonst der Satz zur Länge (UNICORN-554), sonst der Tipp zum Ziehen.
+  // Eine Zeile mehr schöbe das Blatt bei 390 × 664 über die Mitte, die Karte wäre dann kleiner als die halbe Seite (tests/fast-lane.test.cjs).
+  function rueckZeigen(){ var l=zuletzt[zuletzt.length-1], lh=l ? '' : laengeHinweis(), le=$('laenge-hinweis'); $('rueck-zeile').hidden=!l; if(le){ le.textContent=lh; le.hidden=!lh; } $('zieh-tipp').hidden=!!l || !!lh; if(l){ $('rueck-text').textContent=l.route ? 'Neue Route.' : 'Station '+(l.i+1)+' verschoben.'; $('rueckgaengig').textContent=l.route ? 'Vorige Route zurückholen' : 'Rückgängig'; } }
   // Eine neue Route ersetzt die alte erst einmal nur auf dem Bildschirm: „Vorige Route zurückholen“ bringt sie samt verschobenen Stationen wieder,
   // auch nach einer neuen Adresse und auch, ob sie schon gedruckt ist (UNICORN-530). Älteres Verschieben gehört zur alten Route und fällt weg.
   function merkeRoute(alt, haken){ zuletzt=zuletzt.filter(function(x){ return x.route; }); if(alt) zuletzt.push({route:true, i:0, plan:alt, haken:haken}); if(zuletzt.length>10) zuletzt.shift(); rueckZeigen(); }
@@ -387,7 +389,7 @@
     s.gefunden=true; s.hinweis='von Hand gesetzt'; s.verschoben=true;
     if(r) plan.stationen.forEach(function(x,j){ x.nachMeter=r.nach[j]; });
     gewaehlt=i; speichern(); listeZeichnen(); kartenZeichnen(false);
-    toast(plan.luft==='teils' ? 'Station '+(i+1)+' liegt außerhalb der Karte. Strecke dort als Luftlinie: '+km(plan.strecke)+' bis zum Ziel' : 'Station '+(i+1)+' verschoben · '+km(plan.strecke)+' bis zum Ziel · ca. '+PlanerKern.dauer(tour, plan.strecke).gesamt+' min');
+    toast(plan.luft==='teils' ? 'Station '+(i+1)+' liegt außerhalb der Karte. Strecke dort als Luftlinie: '+km(plan.strecke)+' bis zum Ziel' : 'Station '+(i+1)+' verschoben · '+km(plan.strecke)+' bis zum Ziel · etwa '+PlanerKern.dauer(tour, plan.strecke).gesamt+' Min.');
     if(r && r.route) hoehenNeu();
   }
   // ---------- Vor Ort setzen: Station auf den echten Standort legen (Generalprobe) ----------
@@ -473,20 +475,25 @@
   // Von Hand gesetzt: Die Ortsansage („Der Zaun beginnt an der …“) nur, wo sie nicht von einem bestimmten Ding abhängt (UNICORN-48)
   function ansageFrei(i){ var t=((tour.stationen[i]||{}).ort||{}).typ; return t==='weg' || t==='strassenquerung'; }
   function farbe(i){ return FARBEN[i%FARBEN.length]; }
+  // Flache Strecke (UNICORN-554): höchstens 2 m Unterschied. Dann sagen „Höhe 10 bis 10 m“ und „10 m hoch“ an jeder Station nichts.
+  function flach(){
+    var h=(plan && plan.hoehenProfil && plan.hoehenProfil.length>1 ? plan.hoehenProfil.map(function(x){ return x.h; }) : ((plan && plan.stationen)||[]).map(function(x){ return x.hoehe; })).filter(function(x){ return typeof x==='number'; });
+    return h.length<2 || Math.max.apply(null,h)-Math.min.apply(null,h)<=2;
+  }
   function stationTitel(i){ var t=tour.stationen[i]||{}; return t.title||(t.steps&&t.steps[0]&&t.steps[0].title)||t.name||'Station'; }
   function stationZeigen(){
     var st=plan.stationen; if(!st.length) return;
     if(gewaehlt>=st.length) gewaehlt=0;
     var s=st[gewaehlt], t=tour.stationen[gewaehlt]||{}, i=gewaehlt, eng=zuEng(i,s), text;
     if(i===0) text='Start an der Haustür.';
-    else if(ersatz(i,s)) text='<span class="leise">Einfacher Wegpunkt.</span> Passt so. Gesucht war: '+esc(t.wo||'')+'. Wer mag, zieht die Station dorthin.';
+    else if(ersatz(i,s)) text='<span class="leise">Einfacher Wegpunkt.</span> Passt so.'+(planerText(i).ort ? ' Wer mag, zieht die Station an eine Stelle, die besser passt.' : ' Gesucht war: '+esc(t.wo||'')+'. Wer mag, zieht die Station dorthin.');   // „Passt gut“ nennt den Ort schon (UNICORN-554)
     else if(eng) text='<span class="leise">Braucht Platz '+esc(eng)+'.</span> Liegt '+(s.hinweis==='Ecke' ? 'an einer Ecke' : 'direkt am Weg')+': Zieht sie auf eine Wiese oder einen Platz.';
-    else text='<span class="ok">'+esc(s.hinweis||'passt')+'</span> · '+esc(s.name)+' · nach '+km(s.nachMeter)+(s.hoehe!=null?' · '+s.hoehe+' m hoch':'');
+    else text='<span class="ok">'+esc(s.hinweis||'passt')+'</span> · '+esc(s.name)+' · nach '+km(s.nachMeter)+(s.hoehe!=null && !flach()?' · Höhe '+s.hoehe+' m':'');
     $('st-titel').textContent='Station '+(i+1)+': '+stationTitel(i);
     var pl=planerText(i);                 // kurz, was dort passiert und welcher Ort passt (UNICORN-64)
     $('st-text').innerHTML=text+(pl.was?'<span class="st-was">'+esc(pl.was)+'</span>':'')+(pl.ort && !eng?'<span class="st-ort"><b>Passt gut:</b> '+esc(pl.ort)+'</span>':'')+
       // Versteck in der Karte der gewählten Station (UNICORN-86): ob ein Ort als Versteck taugt, ist der Grund zu verschieben
-      (pl.versteck?'<span class="st-versteck"><b>Versteckt:</b> '+esc(pl.versteck)+'. Liegt hier bis zu einer Stunde allein, such eine Stelle abseits vom Weg.</span>':'');
+      (pl.versteck?'<span class="st-versteck"><b>Versteckt:</b> '+esc(pl.versteck)+'. Liegt hier bis zu einer Stunde allein, sucht eine Stelle abseits vom Weg.</span>':'');
     $('station').className='station'+(ersatz(i,s)?' ersatz':'');
     marker.forEach(function(m,j){ var e=m.getElement(); if(e) e.classList.toggle('gewaehlt', j===i); m.setZIndexOffset(j===i?1000:0); });
     Array.prototype.forEach.call($('liste').querySelectorAll('button[data-i]'), function(b){ b.setAttribute('aria-current', String(+b.getAttribute('data-i')===i)); });
@@ -503,7 +510,20 @@
   }
 
   // ---------- Liste, Karte, Profil ----------
+  // Der Planer nimmt ein Ziel zwischen 60 und 145 Prozent der eingestellten Länge: Eine Bank schlägt die genaue Länge (planer-kern.js, zielKandidaten).
+  // Weicht die Route um ein Fünftel und mindestens 100 m ab, steht das mit beiden Zahlen da (UNICORN-554; vorher 800 m eingestellt, 494 m bekommen, ohne ein Wort).
+  // Wer selbst eine Station verschoben hat, kennt den Grund: dann steht nichts da.
+  function laengeHinweis(){
+    if(!plan) return '';
+    var soll=+plan.distanz||0, ist=plan.rundkurs ? (plan.heimweg!=null ? plan.strecke+plan.heimweg : 0) : plan.strecke, st=plan.stationen||[];
+    if(!soll || !ist || plan.luft || st.some(function(s){ return s.verschoben; }) || Math.abs(ist-soll)<Math.max(100, soll*0.2)) return '';
+    var letzte=st[st.length-1]||{}, rat=(ist<soll ? 'Länger' : 'Kürzer')+'? „Andere Route“';
+    // Höchstens zwei Zeilen bei 390 und 360 px (gemessen), so hoch wie der Tipp zum Ziehen, an dessen Stelle der Satz steht.
+    return letzte.gefunden && !plan.rundkurs ? km(ist)+' statt '+km(soll)+': Dort liegt ein guter Platz für den Schluss. '+rat+'.'
+      : km(ist)+' statt der eingestellten '+km(soll)+'. '+rat+' zeigt die nächste.';
+  }
   function listeZeichnen(){
+    rueckZeigen();   // Satz zur Länge oder Tipp zum Ziehen, passend zur Route, die jetzt da steht
     var st=plan.stationen, fehlt=st.filter(function(s,i){ return ersatz(i,s); }).length, eng=[]; st.forEach(function(s,i){ if(zuEng(i,s)) eng.push(i+1); });
     var platz=eng.length ? eng.length+(fehlt ? '' : ' davon')+(eng.length>1 ? ' brauchen' : ' braucht')+' mehr Platz (Station '+eng.join(' und ')+').' : '';
     $('zusammenfassung').textContent=(plan.rundkurs && plan.heimweg!=null ? 'Rundkurs, '+km(plan.strecke+plan.heimweg)+' insgesamt. ' : '')+st.length+' Stationen'+(fehlt?', '+fehlt+' davon an einem einfachen Wegpunkt (gestrichelt). Das passt auch so.'+(platz ? ' '+platz : ''):platz ? ', '+platz : ', alle Orte passen zur Geschichte.');
@@ -611,7 +631,7 @@
   function farbwert(name, ersatz){ try{ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || ersatz; }catch(e){ return ersatz; } }
   function profilZeichnen(){
     var svg=$('profil'), p=plan.hoehenProfil;
-    if(!p || p.length<2){ svg.innerHTML=''; svg.style.display='none'; return; }
+    if(!p || p.length<2 || flach()){ svg.innerHTML=''; svg.style.display='none'; return; }
     svg.style.display='';
     var maxM=p[p.length-1].m||1, hs=p.map(function(x){ return x.h; }), lo=Math.min.apply(null,hs), hi=Math.max.apply(null,hs), sp=Math.max(6, hi-lo);
     function x(m){ return m/maxM*600; } function y(h){ return 110-(h-lo)/sp*80; }
@@ -726,13 +746,16 @@
   }
 
   // ---------- Planen ----------
+  // Steht die Adresse da, stimmt die Meldung nicht mehr (UNICORN-554): Sie verschwindet beim Tippen. Andere Meldungen bleiben stehen.
+  var ADRESSE_FEHLT='Bitte eine Startadresse eingeben oder den Standort-Knopf tippen.';
+  function adresseDa(){ if($('status').textContent===ADRESSE_FEHLT && $('adresse').value.trim()) status(''); }
   function planenKlick(){
     if(!draussen() || (party && party.ort==='drinnen')){   // drinnen: nur Variante und Kinder merken
       if(!(plan && plan.stationen && plan.stationen.length)) plan={format:1, thema:thema, stationen:[], strecke:0};   // eine geplante Route bleibt für draußen liegen
       speichern(); location.href=weiterAdresse(); return;
     }
     var text=$('adresse').value.trim();
-    if(!wahl.start && !text){ status('Bitte eine Startadresse eingeben oder den Standort-Knopf tippen.', true); return; }
+    if(!wahl.start && !text){ status(ADRESSE_FEHLT, true); return; }
     fragen(!!plan && text!==(plan.adresse||''), function(){ streckePlanen(text); });
   }
   function streckePlanen(text){
@@ -777,7 +800,7 @@
     $('distanz').addEventListener('input', function(){ wahl.distanz=+this.value; $('distanz-wert').textContent=km(wahl.distanz); streckeKurz(); });
     $('k-minus').addEventListener('click', function(){ wahl.kinder=Math.max(tour.kinder.min, wahl.kinder-1); segZeichnen(); });
     $('k-plus').addEventListener('click', function(){ wahl.kinder=Math.min(tour.kinder.max, wahl.kinder+1); segZeichnen(); });
-    $('adresse').addEventListener('input', function(){ if(this.value.trim()!==wahl.adresse){ wahl.start=null; $('start-info').textContent=''; } vorschlagen(this.value); });
+    $('adresse').addEventListener('input', function(){ if(this.value.trim()!==wahl.adresse){ wahl.start=null; $('start-info').textContent=''; } adresseDa(); vorschlagen(this.value); });
     // Bei langsamem Netz steht schon etwas im Feld, bevor die Seite zuhört: dann gleich vorschlagen (UNICORN-478)
     if(document.activeElement===$('adresse') && $('adresse').value.trim()) vorschlagen($('adresse').value);
     $('adresse').addEventListener('keydown', function(e){
@@ -860,6 +883,8 @@
     if(!party && ZIEL!=='wege' && /^(drinnen|draussen)$/.test(q.get('ort')||'')) wahl.variante=Spielart.aus(q.get('ort'), wahl.variante==='b');
     if(ZIEL==='wege') $('sek-variante').hidden=true;
     if(SCHNELL) $('tipp-geraet').hidden=true;    // kein Tablet, kein GPS: der Rat zum Gerät passt hier nicht (UNICORN-512)
+    // Papier oder Tablet ist noch offen (UNICORN-554): Der Rat gilt nur, falls es das Tablet wird. Vorher stand dort „das bei der Tour der Spiegel ist“.
+    else if(wahlOffen()) $('tipp-geraet').textContent='Spielt ihr später mit Tablet, nehmt zum Setzen der Punkte dasselbe Gerät wie bei der Tour. Jedes Gerät misst etwas anders, so öffnen die Stationen genauer.';
     if(!party && window.Weg && Weg.pfad){        // Wegweiser nur auf dem ersten Weg (UNICORN-54)
       $('wegweiser').innerHTML=Weg.pfad('route');
       if(SCHNELL) document.body.classList.add('nur-weg');   // Schnellstart: erst die Karte mit eurem Weg, die Stationskarte kommt beim Antippen (UNICORN-492)

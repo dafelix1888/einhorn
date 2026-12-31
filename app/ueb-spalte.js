@@ -48,6 +48,7 @@
     '.sb-fuss .voll{flex:1;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}\n'+
     '.sb-herz{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:999px;border:1.5px solid var(--linie);background:transparent;color:var(--text);cursor:pointer}\n'+
     '.sb-herz svg{width:22px;height:22px}\n'+
+    '.sb-bald{margin:10px 0 0;color:var(--leise);font-size:.95rem;line-height:1.4}\n'+
     '.sb-herz[aria-pressed="true"] svg{fill:currentColor}\n'+
     '.sb-schleier{display:none}\n'+
     '@media (max-width:1180px){\n'+
@@ -106,7 +107,7 @@
     return '<h2>Eure nächste Tour</h2>'+kopfZeile(t, t.titel, esc(variante)+(p.adresse?' · ab '+esc(p.adresse):''), '#/abenteuer/'+t.id)+
       '<div class="box"><h4>Tour</h4><div class="werte">'+
         (p.strecke?'<div><span>Bis zum Ziel</span><b>'+km(p.strecke)+'</b></div>':'<div><span>Ort</span><b>Drinnen</b></div>')+
-        '<div><span>Dauer</span><b>ca. '+dauerMin(t,p)+' min</b></div>'+
+        '<div><span>Dauer</span><b>etwa '+dauerMin(t,p)+' Min.</b></div>'+
         (p.heimweg!=null?'<div><span>'+(p.rundkurs?'Heimweg (Runde)':'Heimweg')+'</span><b>'+km(p.heimweg)+'</b></div>':'')+
         (schnell?'':'<div><span>Kinder</span><b>'+(p.kinder||tour.kinder&&tour.kinder.standard||'–')+'</b></div>')+
       '</div></div>'+
@@ -129,7 +130,7 @@
   function imSatz(p){ p=String(p||''); return p.charAt(0).toLowerCase()+p.slice(1); }
   function zeilenHolen(t){
     if(ZEILEN[t.id]) return Promise.resolve(ZEILEN[t.id]);
-    if(!U.verfuegbar(t)) return Promise.resolve(ZEILEN[t.id]={fuer:esc2(t.alter), dauer:'etwa '+t.minuten+' Minuten'+(t.stationen?', '+t.stationen+' Stationen':''), aufwand:'', kosten:'Kommt bald'});
+    if(!U.verfuegbar(t)) return Promise.resolve(ZEILEN[t.id]={fuer:esc2(t.alter), dauer:'etwa '+t.minuten+' Minuten'+(t.stationen?', '+t.stationen+' Stationen':''), aufwand:'', kosten:''});   // „Kosten: Kommt bald“ war keine Antwort (UNICORN-557): Dass sie erst kommt, steht in einem eigenen Satz (.sb-bald)
     return skript('steckbrief.js').then(function(){
       if(t.art==='geschichten'){
         var basis='themen/'+t.id+'/';
@@ -157,6 +158,7 @@
         (frei && t.trailer ? '<button type="button" class="sb-spielen" data-sb-trailer>'+U.PLAY+'<span>Trailer ansehen</span></button>' : '')+'</div>'+
       '<h2 class="sb-titel" tabindex="-1">'+esc2(t.titel)+'</h2><p class="sb-geschichte">'+esc2(t.kurz)+'</p>'+
       '<dl class="sb-zeilen" data-steckbrief>'+['fuer','dauer','aufwand','kosten'].map(function(z){ return '<dt>'+namen[z]+'</dt><dd data-zeile="'+z+'"></dd>'; }).join('')+'</dl>'+
+      (frei ? '' : '<p class="sb-bald"><b>Kommt bald.</b> Mit dem Herz merkt ihr sie euch, dann steht sie unter „Meine Abenteuer“.</p>')+
       (figs.length ? '<div class="sb-figuren"><h4>Figuren</h4>'+U.figurReihe(figs)+'</div>' : '')+
       (U.schnellDa && U.schnellDa(t) ? (gewaehlt ? '' : '<div class="sb-schnell sb-ohne"><b class="weg-marke ohne">Ohne Tablet, ihr lest vor</b><span>Route planen, ausdrucken, losgehen. Ohne Einkauf, ohne Anmeldung.</span></div>')+
         '<a class="sb-schnell" data-ganze-party href="'+esc2(U.partyWeg(t.id))+'"><b class="weg-marke mit">Mit Tablet, die Figur spricht</b><span><u>Ganze Party planen</u>, '+U.partyGaben(t.id)+'.</span></a><p class="sb-selbst">'+U.SELBST+'</p>' : '')+
