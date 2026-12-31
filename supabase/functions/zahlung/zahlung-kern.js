@@ -187,17 +187,27 @@
       return antwort(200, {ok:true});
     }
     if(typ==='charge.refunded'){
+      // Teil-Erstattung (UNICORN-489): Die Meldung kommt bei jeder Erstattung, auch für einen Teil, mit der Summe aller
+      // Erstattungen bis jetzt (amount_refunded). Gesperrt wird nur, wenn alles zurück ist. An Marketer geht je
+      // Erstattung genau einmal der Betrag dieser Erstattung: Summe neu minus Summe, die schon gemeldet ist.
       var k3=o.payment_intent ? await u.kaufNachBeleg(String(o.payment_intent)) : null;
       if(!k3) return antwort(200, {ok:true, nichts:'kein Kauf'});
-      if(k3.status==='erstattet') return antwort(200, {ok:true, doppelt:true});
+      if(k3.status!=='bezahlt' && k3.status!=='erstattet') return antwort(200, {ok:true, nichts:'nicht bezahlt'});
+      var bisher=Number.isInteger(k3.erstattet_betrag) && k3.erstattet_betrag>0 ? k3.erstattet_betrag : (k3.status==='erstattet' ? k3.betrag : 0);
+      var summe=Number.isInteger(o.amount_refunded) ? o.amount_refunded : (o.refunded===true ? k3.betrag : null);
+      if(summe===null){ await u.fehler('Erstattung ohne Betrag: '+String(o.id||'').slice(0,80)); return antwort(200, {ok:true, nichts:'ohne Betrag'}); }
+      var rbetrag=summe-bisher;
+      if(rbetrag<=0) return antwort(200, {ok:true, doppelt:true});
+      var voll=o.refunded===true || summe>=(Number.isInteger(o.amount) ? o.amount : k3.betrag);
       var r=o.refunds && o.refunds.data && o.refunds.data[0];
-      var rbeleg=String((r && r.id) || o.id || '');
-      var rbetrag=Number.isInteger(o.amount_refunded) ? o.amount_refunded : k3.betrag;
+      var rbeleg=String((r && r.id) || ((o.id||'')+':'+summe));
       if(!k3.testmodus && ev.livemode===true && !(await melden(u, 'refund', {produkt:markName(k3), betrag:rbetrag, waehrung:String(k3.waehrung||'eur').toUpperCase(),
         anbieter:k3.anbieter||'stripe', checkout_id:k3.checkout_id, beleg:rbeleg})))
         return antwort(500, {fehler:'Marketer nicht erreichbar'});
-      await u.kaufAendern(k3.id, {status:'erstattet', erstattet:new Date(jetzt).toISOString()});
-      return antwort(200, {ok:true});
+      var f={erstattet_betrag:summe};
+      if(voll){ f.status='erstattet'; f.erstattet=new Date(jetzt).toISOString(); }
+      await u.kaufAendern(k3.id, f);
+      return antwort(200, {ok:true, teil:!voll});
     }
     return antwort(200, {ok:true, nichts:'nicht gebraucht'});
   }
