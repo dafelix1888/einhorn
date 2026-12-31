@@ -228,6 +228,8 @@
    "Die zehn Bögen ausschneiden.",
    "Die Bildkarten an den gestrichelten Linien auseinanderschneiden.",
    {"farbe": "", "sw": "Wer mag, malt Bögen und Bildkarten an. Die Farbe steht immer dabei. Ohne Anmalen sagt ihr sie dazu: „Diese Erdbeere ist blau.“"},
+   {"farbe": "", "sw": "Wer mag, malt das Blatt „Fridolins bunter Bau“ bunt an. Sonst ist es am Schluss so grau wie das graue Blatt."},
+   "Schreibt die Namen der Kinder schon jetzt auf die Urkunden.",
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und Bögen.",
    {"a": {"wege": "", "ohne": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein."}, "c": "Legt fest, welcher Raum welche Station ist, und tragt es in die Schatzkarte ein."}
   ],

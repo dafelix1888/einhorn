@@ -113,6 +113,7 @@ a{color:inherit}
 .paket{margin-top:12px;max-width:60rem;border-radius:12px;padding:18px;background:linear-gradient(120deg,var(--schein,#3B2A64),var(--schein-tief,#1F1929));display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .paket b{font-size:1.1rem}
 .paket span{color:var(--leise);display:block;font-size:.92rem}
+.paket>.paket-bald{font-weight:800;white-space:nowrap}
 .hinweis-klein{color:var(--leise);font-size:.8rem;margin-top:8px;max-width:60rem}
 </style>
 <style data-teil="spalte-1"></style>
@@ -261,6 +262,8 @@ a{color:inherit}
   }
   function figur(id){ return figuren().filter(function(f){ return f.id===id; })[0]; }
   function figBild(f){ return '<span class="fig-bild" style="background:'+f.farbe+'">'+(f.bild?'<img src="'+f.bild+'" alt=""'+(f.cover?' class="cover"':'')+'>':'<span aria-hidden="true">'+esc(f.name.replace(/^(Professor|Der|Die)\s+/,'').charAt(0))+'</span>')+'</span>'; }
+  // Zusatz in Klammern ist ein Vermerk in den Daten („Aufgaben-Vorleser (wählbar)“), kein Text für Eltern (UNICORN-570)
+  function rolleKurz(r){ return String(r||'').replace(/\s*\(.*\)$/, ''); }
   function figurReihe(l){ return '<div class="figurreihe">'+l.map(function(f){ return '<a class="fig-link" href="#/figur/'+f.id+'">'+figBild(f)+'<b>'+esc(f.name.replace(/,.*$/,''))+'</b><span>'+esc(f.haupt?'Hauptfigur':f.rolle.replace(/\s*\(.*\)$/,''))+'</span></a>'; }).join('')+'</div>'; }
 
 
@@ -277,14 +280,14 @@ a{color:inherit}
   function figurZeigen(id){
     var f=figur(id); if(!f){ location.hash='#/'; return; }
     var andere=figuren().filter(function(x){ return x.id!==f.id; });
-    $('haupt').innerHTML='<div style="--farbe:'+f.farbe+'"><div class="figur-kopf">'+figBild(f)+'<div><div class="art">Figur · '+esc(f.haupt?'Hauptfigur':f.rolle)+'</div><h1>'+esc(f.name)+'</h1>'+(f.text?'<p>'+esc(f.text)+'</p>':'')+'</div></div>'+
+    $('haupt').innerHTML='<div style="--farbe:'+f.farbe+'"><div class="figur-kopf">'+figBild(f)+'<div><div class="art">Figur · '+esc(f.haupt?'Hauptfigur':rolleKurz(f.rolle))+'</div><h1>'+esc(f.name)+'</h1>'+(f.text?'<p>'+esc(f.text)+'</p>':'')+'</div></div>'+
       '<section class="abschnitt-d"><h2>'+(f.themen.length>1?'Kommt vor in '+f.themen.length+' Abenteuern':'Kommt vor in')+'</h2><div class="kacheln">'+f.themen.map(kachel).join('')+'</div></section>'+
       '<section class="abschnitt-d" style="padding-bottom:30px"><h2>Weitere Figuren</h2>'+figurReihe(andere)+'</section></div>';
     $('haupt').scrollTop=0;
   }
 
   // ---------- Detailseite ----------
-  function boxHtml(t, tour){ return '<div class="paket"><div><b>Alles in einer Box</b><span>'+esc(t.box)+' für '+tour.kinder.standard+' Kinder.</span></div><button class="pille" disabled>Bald im Shop</button></div>'; }
+  function boxHtml(t, tour){ return '<div class="paket"><div><b>Alles in einer Box</b><span>'+esc(t.box)+' für '+tour.kinder.standard+' Kinder.</span></div><span class="paket-bald">Bald im Shop</span></div>'; }   // kein Knopf: Er tat nichts (UNICORN-570). Die Kinderzahl bleibt, sie gehört zum Angebot.
   // „Material“ mit den drei Wegen (UNICORN-315): ohne Party alle drei mit Preis, mit Party nur der gewählte. Keine Artikel, kein Warenkorb: Die Liste steht in der Party.
   // Vor der Party nur die grobe Spanne wie auf der Landingpage: 8 Kinder, draußen und drinnen der teurere, oben auf volle 10 € (HPM-2 F6, UNICORN-529).
   function grobeWege(id, tour){
@@ -347,7 +350,7 @@ a{color:inherit}
       }).join('')+'</ol></section>';
       h+='<section class="abschnitt-d"><h2>Figuren</h2><div class="figuren">'+tour.figuren.map(function(f,i){
         var bild=f.bild?'<img src="'+esc(f.bild)+'" alt="">':esc(f.name.replace(/^(Professor|Der|Die)\s+/,'').charAt(0));
-        return '<a class="figur" style="text-decoration:none" href="#/figur/'+(f.id||slug(f.name))+'"><div class="kreis">'+bild+'</div><b>'+esc(f.name)+'</b><span>'+esc(f.rolle)+'</span></a>';
+        return '<a class="figur" style="text-decoration:none" href="#/figur/'+(f.id||slug(f.name))+'"><div class="kreis">'+bild+'</div><b>'+esc(f.name)+'</b><span>'+esc(rolleKurz(f.rolle))+'</span></a>';
       }).join('')+'</div></section>';
       var gaben=Party.materialListen(pa || (wege.length ? {thema:id, kinder:kinderN, material:'kauf'} : {thema:id}), tour).gaben;
       h+='<section class="abschnitt-d"><h2>Was die Kinder bekommen</h2>'+(wege.length && !pa ? '<p class="hinweis-klein" style="margin:-4px 0 10px">Bei „Alles kaufen“. Bei „Ganz digital“ gibt es die Urkunde auf dem Tablet.</p>' : '')+'<div class="ausruestung">'+gaben.map(function(g){
@@ -365,7 +368,7 @@ a{color:inherit}
       (t.box?boxHtml(t, tour):'')+
       (Partner.an()?'<p class="hinweis-klein" data-partner-hinweis>'+esc(Partner.satz())+'</p>':'')+'</section>';
       }
-      h+='<section class="abschnitt-d"><h2>So könnt ihr spielen</h2><div class="ausruestung">'+['a','c'].filter(function(k){ return tour.varianten[k]; }).map(function(k){ var v=tour.varianten[k]; return '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(v.bild||k)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>'+esc(v.name)+'</b><span>'+esc(v.kurz)+'</span></div></div>'; }).join('')+
+      h+='<section class="abschnitt-d"><h2>So könnt ihr spielen</h2><div class="ausruestung">'+['a','c'].filter(function(k){ return tour.varianten[k]; }).map(function(k){ var v=tour.varianten[k]; return '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(v.bild||k)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>'+esc(v.name)+'</b><span>'+esc(schnellDa(t) && /Tablet|GPS/.test(v.kurz||'') ? 'Ihr lauft durch eure Straße. Mit Tablet führt euch das GPS, auf Papier die '+(t.druckkarte||'Schatzkarte')+'.' : v.kurz)+'</span></div></div>'; }).join('')+   // Papier oder Tablet ist hier noch offen (UNICORN-568)
         (tour.extra ? '<div class="ding"><img src="themen/'+tour.id+'/spielart/'+esc(tour.extra.bild)+'.svg" alt="" width="64" height="40" style="border-radius:8px;flex:0 0 64px"><div style="flex:1"><b>Extra: '+esc(tour.extra.titel)+'</b><span>'+esc(tour.extra.text)+'</span></div></div>' : '')+'</div></section>';
     } else {
       h+='<section class="abschnitt-d"><h2>Was euch erwartet</h2><p class="info">Eine Geschichte mit eigenen Figuren und Stimmen, Rätsel auf dem Tablet und eine Route, die sich an jeden Ort anpasst. Merkt euch das Abenteuer, dann seht ihr es in eurer Liste, sobald es da ist.</p></section>';

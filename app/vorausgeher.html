@@ -30,6 +30,7 @@
 .hinlegen label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 0;border-top:1px solid var(--linie);font-weight:400;margin:0;cursor:pointer}
 .hinlegen input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--gut)}
 .hinlegen label:has(input:checked) span{color:var(--leise);text-decoration:line-through}
+.wo-hin{display:block;color:var(--leise);font-size:.88rem;font-weight:400;line-height:1.35;margin-top:2px}
 .gruppe{color:var(--leise);font-size:.9rem;margin:8px 0 0}
 .weiter{display:block;width:100%;height:60px;border:0;border-radius:999px;background:var(--gut);color:var(--auf-gut);font-weight:800;font-size:1.15rem;margin:4px 0 18px}
 .fertig-karte{background:var(--gut-bg,#123321);border-radius:20px;padding:20px;margin-bottom:14px}
@@ -90,13 +91,17 @@ details.alle[open] summary svg{transform:rotate(180deg)}
   var GELEGT='sj.gelegt.'+thema, gelegt={};
   try{ gelegt=JSON.parse(localStorage.getItem(GELEGT)||'{}')||{}; }catch(e){}
 
+  // Wohin ein Ding kommt („wo“ der Listenzeile, UNICORN-561): steht unter dem Ding. Die Haken hier zählen nach der Stelle, nicht nach dem Text.
+  var woHin={};
+  function mitWo(i, x){ var w=woHin[i+'|'+x]; return esc(x)+(w ? '<small class="wo-hin">'+esc(w)+'</small>' : ''); }
   function ausPackliste(){
-    var je={}; behalten={};
+    var je={}; behalten={}; woHin={};
     Party.vorbereitungsListe(tour, v, party.kinder).gruppen.forEach(function(g){
       if(g.art!=='station' || g.wer!=='Vorausgeher') return;
       g.items.forEach(function(x){
-        var i=g.s-1, m=/^(.*?),? bleibt (?:in der Tasche|bei dir)/.exec(x.x);
-        if(m) (behalten[i]=behalten[i]||[]).push(m[1]); else (je[i]=je[i]||[]).push(x.x);
+        // Bleibt in der Tasche: steht im Text der Zeile oder in ihrem Feld „wo“ (Einhorn: Sticker, UNICORN-561). Das Spiel sagt dort „Sticker bereithalten“.
+        var i=g.s-1, m=/^(.*?),? bleibt (?:in der Tasche|bei dir)/.exec(x.x), tasche=!m && /^Bleib(?:t|en) in der Tasche/.test(x.wo||'');
+        if(m || tasche) (behalten[i]=behalten[i]||[]).push(m ? m[1] : x.x); else { (je[i]=je[i]||[]).push(x.x); if(x.wo) woHin[i+'|'+x.x]=x.wo; }
       });
     });
     return je;
@@ -147,7 +152,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
     $('seite').innerHTML=(selbst ? '<div class="oben"><a class="textknopf" href="party.html?thema='+thema+'" data-zurueck="party.html?thema='+thema+'">← Zurück</a></div>' : '')+   // Rückweg oben (UNICORN-178); fremde Vorausgeher haben keine Party hier
       '<div class="kopf"><b>'+(selbst?'Stationen aufbauen':'Vorausgeher')+'</b><span class="pille" id="start"></span></div>'+
       '<div class="balken" id="balken" role="img"></div>'+
-      '<p class="unter">'+esc(party.kind&&party.kind.name?Party.genitiv(party.kind.name)+' Party · ':'')+(selbst?'Aufbauen ab '+Party.tourUhr(party,-75)+' Uhr. Mit der Tasche Station für Station aufbauen.':'Losgehen um '+Party.tourUhr(party,-20)+' Uhr. '+(drinnen?'Station 6 und 7 bei geschlossener Tür aufbauen.':'Mit der Tasche vorgehen und Station für Station aufbauen.'))+'</p>'+
+      '<p class="unter">'+esc(party.kind&&party.kind.name?Party.genitiv(party.kind.name)+' Party · ':'')+(selbst?'Aufbauen ab '+Party.tourUhr(party,-75)+' Uhr. Mit der Tasche Station für Station aufbauen.':(drinnen?'Aufbauen ab '+Party.tourUhr(party,-20)+' Uhr, Raum für Raum. Türen zu, damit kein Kind vorher hineinschaut.':'Losgehen um '+Party.tourUhr(party,-20)+' Uhr. Mit der Tasche vorgehen und Station für Station aufbauen.'))+'</p>'+
       (drinnen?'':'<p class="hinweis">Die Sachen liegen eine Weile allein. Such Stellen abseits vom Weg.</p>')+
       '<div id="fokus"></div>'+
       '<details class="alle" id="alle"><summary><span id="alleTitel">Alle Stationen</span>'+PFEIL+'</summary><div class="alle-innen">'+(drinnen?'':'<div id="karte"></div>')+'<div id="liste"></div></div></details>'+
@@ -171,8 +176,8 @@ details.alle[open] summary svg{transform:rotate(180deg)}
         '<div class="weg">'+(dist!=null ? '<b>'+km(dist)+'</b><span>'+ortText(n)+'</span>' : '<span class="ort">'+ortText(n)+'</span>')+'</div>'+
         (n.lat!=null && !drinnen ? '<a class="knopf leer" target="_blank" rel="noopener" href="'+hinlaufLink(n)+'">'+PIN+'Hinlaufen mit Karte</a>' : '')+'</section>';
       h+='<div class="hinlegen"><b>Hier hinlegen</b>'+
-        (n.sachen.length ? n.sachen.map(function(x,k){ var id=n.i+':'+k; return '<label><input type="checkbox" data-gelegt="'+id+'"'+(gelegt[id]?' checked':'')+'><span>'+esc(x)+'</span></label>'; }).join('') : '<p class="leise" style="margin:6px 0 0">Nichts aufbauen, nur vorbeigehen.</p>')+
-        (n.behalten.length ? '<p class="gruppe"><b>Nicht hinlegen:</b> '+esc(n.behalten.join(', '))+'. Bleibt in der Tasche, bis die Kinder kleben.</p>' : '')+
+        (n.sachen.length ? n.sachen.map(function(x,k){ var id=n.i+':'+k; return '<label><input type="checkbox" data-gelegt="'+id+'"'+(gelegt[id]?' checked':'')+'><span>'+mitWo(n.i, x)+'</span></label>'; }).join('') : '<p class="leise" style="margin:6px 0 0">Nichts aufbauen, nur vorbeigehen.</p>')+
+        (n.behalten.length ? '<p class="gruppe"><b>Nicht hinlegen:</b> '+esc(n.behalten.join(' und '))+'. Bleibt in der Tasche, bis die Kinder kleben.</p>' : '')+
         (n.vorOrt ? '<p class="gruppe">Für die Gruppe: '+esc(n.vorOrt)+'</p>' : '')+'</div>';
       h+='<button type="button" class="weiter" data-weiter="'+n.i+'">Station steht, weiter</button>';
     } else {
@@ -193,7 +198,7 @@ details.alle[open] summary svg{transform:rotate(180deg)}
     $('liste').innerHTML=l.map(function(s){
       var an=!!party.aufgebaut[s.i];
       return '<div class="station'+(an?' fertig':'')+'"><span class="nr">'+(an?HAKEN:s.i+1)+'</span><div><b>'+esc(s.titel)+'</b><div class="wo">'+ortText(s)+'</div>'+
-        (s.sachen.length?'<ul>'+s.sachen.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')+
+        (s.sachen.length?'<ul>'+s.sachen.map(function(x){ return '<li>'+mitWo(s.i, x)+'</li>'; }).join('')+'</ul>':'')+
         '<div class="reihe" style="margin-top:6px">'+(s.lat!=null&&!drinnen?'<a class="knopf klein leer" target="_blank" rel="noopener" href="'+hinlaufLink(s)+'">Hinlaufen</a>':'')+
         '<button type="button" class="knopf klein'+(an?' leer':'')+'" data-auf="'+s.i+'">'+(an?'Doch noch nicht':'Aufgebaut')+'</button></div></div></div>';
     }).join('');

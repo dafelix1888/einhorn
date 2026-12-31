@@ -795,7 +795,7 @@
     "art": "vorlesen",
     "text": "@/texte.heim2"
    },
-    {"art": "euch", "zeilen": [["Urkunden", "Jedes Kind bekommt eine Urkunde. Den Namen tragt ihr ein."]]}
+    {"art": "euch", "zeilen": [["Urkunden", "Jedes Kind bekommt seine Urkunde. Fehlt ein Name, tragt ihr ihn jetzt ein."]]}
    ]
  },
  "urkunde": {"hinweis": "Eine Urkunde je Kind, jede ein ganzes Blatt A4 (UNICORN-478, UNICORN-496). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
@@ -816,6 +816,7 @@
     "farbe": "",
     "sw": "Wer mag, malt jede Zutat in ihrer Farbe an, die Farbe steht darauf. Die Taler werden gelb."
    },
+   "Schreibt die Namen der Kinder schon jetzt auf die Urkunden.",
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihre Zutat. Das Kessel-Blatt kommt zu Station 1: Es ist der Kessel.",
    {
     "a": {"wege": "", "ohne": "Sucht für jede Station einen Platz. Sind auf der Schatzkarte Zeilen frei, tragt ihn dort ein."},

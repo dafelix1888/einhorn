@@ -386,6 +386,7 @@
       }
      ]
     },
+    {"art": "euch", "zeilen": [["Falsch", "Zeigt die Karte „Krone“ noch einmal kurz. Dann wieder mischen."]]},
     {
      "art": "vorlesen",
      "text": "@after"
@@ -686,7 +687,7 @@
     "art": "vorlesen",
     "text": "@/texte.heim2"
    },
-    {"art": "euch", "zeilen": [["Urkunden", "Jedes Kind bekommt eine Urkunde. Den Namen tragt ihr ein."]]}
+    {"art": "euch", "zeilen": [["Urkunden", "Jedes Kind bekommt seine Urkunde. Fehlt ein Name, tragt ihr ihn jetzt ein."]]}
    ]
  },
  "urkunde": {"hinweis": "Eine Urkunde je Kind, jede ein ganzes Blatt A4 (UNICORN-478, UNICORN-496). Der Satz kommt aus tour.json texte.urkunde.", "name": "Urkunden"},
@@ -709,6 +710,7 @@
     "sw": "Wer mag, malt die Taler gelb an und die Fetzen bunt."
    },
    "Fetzen 1 zusammenrollen: Er ist die Flaschenpost.",
+   "Schreibt die Namen der Kinder schon jetzt auf die Urkunden.",
    "Alles nach Stationen sortieren: Stationskarte, dahinter ihre Bildkarten und ihr Fetzen.",
    {
     "a": {"wege": "", "ohne": "Sucht für jede Station einen Platz. Sind auf der Seekarte Zeilen frei, tragt ihn dort ein."},

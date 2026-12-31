@@ -465,8 +465,9 @@
   function datumGut(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||'') && !isNaN(new Date(s+'T12:00:00')); }
   function neuerTag(e){ return !party || !wirdGeaendert || datumNeu || e.datum!==party.datum; }
   function schonVorbei(e){ return !!(window.Stand && Stand.party({datum:e.datum, start:e.start, tourStart:e.tourStart}).ende); }
+  // Die Meldung zum Alter nennt das Feld, wie es im Formular heißt: „Wird“ (UNICORN-570).
   function felderFehler(){
-    var e=entwurf, l=[]; if(!e.kind.name) l.push(['name','Bitte den Vornamen eingeben.','Vorname']); if(!e.kind.alter) l.push(['alter','Bitte das Alter eingeben.','Alter']); if(!e.datum) l.push(['datum','Bitte ein Datum wählen.','Datum']);
+    var e=entwurf, l=[]; if(!e.kind.name) l.push(['name','Bitte den Vornamen eingeben.','Vorname']); if(!e.kind.alter) l.push(['alter','Bitte bei „Wird“ das Alter eingeben.','Alter (bei „Wird“)']); if(!e.datum) l.push(['datum','Bitte ein Datum wählen.','Datum']);
     if(!l.length) return neuerTag(e) && schonVorbei(e) ? ['datum', e.datum===heute() ? 'Heute um '+e.start+' Uhr ist schon vorbei. Bitte einen anderen Tag oder eine spätere Uhrzeit wählen.' : 'Dieser Tag ist schon vorbei. Bitte ein Datum ab heute wählen.'] : null;
     var w=l.map(function(x){ return x[2]; });
     return [l[0][0], l.length===1 ? l[0][1] : 'Es fehlen noch: '+w.slice(0,-1).join(', ')+' und '+w[w.length-1]+'.', l.map(function(x){ return x[0]; })];
@@ -1033,7 +1034,7 @@
     var g=s.liste.gruppen.map(function(gr){
       var kopf=gr.art==='station' ? 'Station '+gr.s+(gr.ort?' · '+gr.ort:'')+(gr.wer?' · '+gr.wer:'') : gr.titel;
       return '<div class="pack-gruppe"><b>'+esc(kopf)+'</b>'+gr.items.map(function(x){
-        var zeile='<label class="pack-ding'+(x.extra?' extra':'')+'"><input type="checkbox" data-pack="'+esc(x.key)+'"'+(s.haken[x.key]?' checked':'')+'><span>'+esc(x.x)+(x.extra?' <em>Extra</em>':'')+(x.notfalls?'<small>Sonst: '+esc(x.notfalls)+'</small>':'')+'</span></label>';
+        var zeile='<label class="pack-ding'+(x.extra?' extra':'')+'"><input type="checkbox" data-pack="'+esc(x.key)+'"'+(s.haken[x.key]?' checked':'')+'><span>'+esc(x.x)+(x.extra?' <em>Extra</em>':'')+(x.wo?'<small class="pack-wo">'+esc(x.wo)+'</small>':'')+(x.notfalls?'<small>Sonst: '+esc(x.notfalls)+'</small>':'')+'</span></label>';
         return x.druck ? '<div class="pack-mit">'+zeile+'<a class="textknopf" data-pack-druck="'+esc(x.druck)+'" href="druck.html?thema='+thema+'#'+esc(x.druck)+'" aria-label="'+esc(x.druck.charAt(0).toUpperCase()+x.druck.slice(1))+' drucken">Drucken</a></div>' : zeile;
       }).join('')+'</div>';
     }).join('');
