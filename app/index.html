@@ -240,6 +240,8 @@ a{color:inherit}
     return 'Das Tablet wird '+Party.zumGeraet(tour,'sprechenden')+': '+({die:'Sie',das:'Es'}[art]||'Er');
   }
   function ortText(t){ return t.orte.map(function(o){ return o==='draussen'?'draußen':'drinnen'; }).join(' & '); }
+  // Dauer wie im Steckbrief (UNICORN-557, HPM-2 A8): „50 Min. plus Heimweg“. Vorher „ca. 50 min“, ohne Heimweg. Was erst kommt oder nur drinnen spielt, hat keinen.
+  function dauerKurz(t){ return t.minuten+' Min.'+(verfuegbar(t) && (t.orte||[]).indexOf('draussen')>=0 ? ' plus Heimweg' : ''); }
 
   // ---------- Figuren ----------
   function slug(n){ return String(n).toLowerCase().replace(/[äöüß]/g,function(c){ return {'ä':'ae','ö':'oe','ü':'ue','ß':'ss'}[c]; }).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
@@ -319,7 +321,7 @@ a{color:inherit}
     var zweiTueren=schnellDa(t) && (!p || p.weg==='schnell');   // Wer schon die ganze Party plant (Route ohne „weg“), hat gewählt
     var h='<div data-welt="'+t.id+'" style="--farbe:'+t.farbe+'">'+
       '<div class="held"><img src="'+t.cover+'" alt=""><div><div class="art">Schatzsuche'+(verfuegbar(t)?'':' · bald verfügbar')+'</div><h1>'+esc(t.titel)+'</h1>'+
-      '<div class="wer">'+esc(t.held)+' <span>· '+esc(t.alter)+' · '+t.stationen+' Stationen · ca. '+t.minuten+' min</span></div></div></div>'+
+      '<div class="wer">'+esc(t.held)+' <span>· '+esc(t.alter)+' · '+t.stationen+' Stationen · '+dauerKurz(t)+'</span></div></div></div>'+
       '<div class="aktion">'+(zweiTueren ? tuerenHtml(t) :
         // UNICORN-417: Hauptknopf gefüllt, daneben „▶ Trailer ansehen“ (ohne Trailer „▶ Hörprobe“); „Merken“ leiser
         (verfuegbar(t)?'<a class="pille voll" href="'+ziel(id)+'">'+(party(id)?'Zur Party':planOffen(id)?'Weiter: '+Party.nachRoute(id).text:'Route planen')+'</a>'+(party(id)?'<a class="pille" href="spiel.html?thema='+id+'">Spiel öffnen</a>':''):'<button class="pille" disabled>Kommt bald</button>')+
@@ -333,8 +335,8 @@ a{color:inherit}
       '</div>'+(verfuegbar(t)&&tour ? '<p class="tour-preis" data-tourpreis role="note" hidden></p>' : '')+schnellHtml(t);   // Preis vor dem Planen (UNICORN-436)
     h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+(schnellDa(t) ? 'Ihr druckt alles aus und lest vor, oder ihr nehmt ein Tablet. ' : '')+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt draußen per GPS von Station zu Station. Die Route plant der Planer an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
-      '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">ca. '+t.minuten+' min</span><span class="fakt">'+esc(ortText(t))+'</span>'+
-      (tour?(wegeDa && !ohneWahl?'':'<span class="fakt">ca. 90 min Vorbereitung</span>')+'<span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
+      '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">'+dauerKurz(t)+'</span><span class="fakt">'+esc(ortText(t))+'</span>'+
+      (tour?(wegeDa && !ohneWahl?'':'<span class="fakt">ca. 90 Min. Vorbereitung</span>')+'<span class="fakt">'+tour.kinder.min+'–'+tour.kinder.max+' Kinder</span><span class="fakt">'+esc(tour.strecke.text)+'</span>':'')+'</div>'+
       '</section>';
     if(tour){
       var plan0=tour.zeitplan.stationen;
@@ -475,7 +477,10 @@ a{color:inherit}
   document.addEventListener('input', function(e){ var el=e.target; if(!el.matches || !el.matches('[data-suche]')) return;
     suche=el.value.trim().toLowerCase(); [].forEach.call(document.querySelectorAll('[data-suche]'), function(x){ if(x!==el) x.value=el.value; });
     if(menueSeite()!=='alle') location.hash='#/alle'; else alleKacheln(); });
-  window.addEventListener('hashchange', function(){ $('ton').pause(); Trailer.zu(true); zeigen(); });
+  // Wechselt die Seite dahinter (Zurück im Browser, Wischgeste am iPhone), bleibt kein Blatt und kein Fenster darüber liegen (UNICORN-558):
+  // erst schließen, dann zeichnen. Android schließt solche Fenster mit der Zurück-Taste von selbst.
+  function fensterZu(){ [].forEach.call(document.querySelectorAll('dialog.mn-blatt[open], dialog.konto-dlg[open]'), function(d){ try{ d.close(); }catch(e){} }); }
+  window.addEventListener('hashchange', function(){ $('ton').pause(); Trailer.zu(true); fensterZu(); zeigen(); });
   // Konto-Knopf oben: Kopfzeile (kopf.js, UNICORN-176). Anmelden öffnet hier mit dem Thema der eigenen Party, angemeldet das Fenster „Euer Konto“ (UNICORN-495).
   function meinThema(){ var tp=THEMEN.filter(function(x){ return party(x.id); })[0]; return tp ? tp.id : 'einhorn'; }
   if(window.Kopf) Kopf.thema=meinThema;

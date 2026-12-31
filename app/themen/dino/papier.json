@@ -1,5 +1,6 @@
 {
  "format": 1,
+ "wofuer": {"sammeln": "zum Verstecken und fürs Nest"},
  "hinweis": "Schatzsuche auf Papier für Das verlorene Dino-Ei (UNICORN-361). Aufbau wie themen/piraten/papier.json: „@say“ holt das Feld der Station aus tour.json, „@/…“ ein Feld der ganzen Tour, {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß. Eigene Sätze stehen nur dort, wo das Spiel die Lupe braucht (antippen, in die Lupe schauen) oder etwas Gekauftes (Kreide, Dino-Ei). Die Lösung bleibt dieselbe. Fortschritt auf Papier: sieben Farnblätter und das Nest-Blatt mit dem Ei („sammeln“). „selbst“: Druckvorlagen für „Alles selbst machen“ (UNICORN-370), papier.html?thema=dino&teil=selbst.",
  "name": "Schatzsuche auf Papier",
  "titel": "Das verlorene Dino-Ei auf Papier",
@@ -252,10 +253,7 @@
    "ablauf": [
     {
      "art": "vorlesen",
-     "text": {
-      "a": "@digital.say",
-      "c": "@say"
-     }
+     "text": "@digital.say"
     },
     {
      "art": "euch",

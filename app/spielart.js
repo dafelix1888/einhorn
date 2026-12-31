@@ -57,7 +57,13 @@
     if(dazu.length) l.push('Kommt dazu: '+dazu.join(', '));
     if(weg.length) l.push('Fällt weg: '+weg.join(', '));
     if(ort(von)!==ort(nach)) l.push(ort(nach)==='drinnen' ? 'Drinnen braucht keine Route. Die geplante Route bleibt gespeichert und kommt beim Zurückwechseln wieder.' : 'Draußen braucht eine Route. Der Planer hilft dabei.');
-    else l.push('Die Route bleibt, wie sie ist. Das Spiel nimmt an Station 2, 4 und 6 andere Texte.');
+    else {
+      // Welche Stationen andere Texte bekommen, sagen die Daten (varianten.<v>.st). Vorher stand hier fest „Station 2, 4 und 6“,
+      // das Extra beim Einhorn ändert aber 2, 4 und 7 (UNICORN-560).
+      var st={}; [von, nach].forEach(function(v){ Object.keys((((tour.varianten||{})[v]||{}).st)||{}).forEach(function(k){ if(/^\d+$/.test(k)) st[+k+1]=1; }); });
+      var nr=Object.keys(st).map(Number).sort(function(a, b){ return a-b; });
+      l.push('Die Route bleibt, wie sie ist.'+(nr.length ? ' Das Spiel nimmt an Station '+(nr.length>1 ? nr.slice(0,-1).join(', ')+' und '+nr[nr.length-1] : nr[0])+' andere Texte.' : ''));
+    }
     l.push('Ist das Tablet schon eingerichtet, dort den Spiel-Link einmal neu öffnen.');
     return '<div class="sa-wechsel" role="status"><b>Wechsel zu „'+esc(name(tour, nach))+'“</b><ul>'+l.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>';
   }

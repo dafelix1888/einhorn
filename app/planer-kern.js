@@ -262,25 +262,40 @@
   }
 
   // ---------- Namen und Sprechbausteine ----------
-  var WEIBLICH=/(straße|strasse|allee|chaussee|gasse|promenade|brücke|zeile|wiese|koppel|bahn|aue|heide|treppe|twiete|reihe|höhe|stiege|kehre|trift)$/i;
+  var WEIBLICH=/(straße|strasse|str\.|allee|chaussee|avenue|gasse|promenade|brücke|zeile|wiese|koppel|bahn|aue|heide|treppe|twiete|reihe|höhe|stiege|kehre|trift|mühle|kuhle|siedlung|kolonie|stadt|schanze|weide|halde|landwehr|lohe|marsch|rampe|schleife|flur|terrasse|passage|pforte|kante|seite|leite|trasse|eiche|linde|buche|tanne|birke|kastanie)$/i;
   var SAECHLICH=/(ufer|feld|tal|moor|holz|gehege)$/i;
+  // Mehrzahl (UNICORN-553): „an den Wallanlagen“, „zu den Drei Linden“. Nur Endungen auf -n, dann stimmt der Name auch im Dativ.
+  var MEHRZAHL=/(anlagen|kolonnaden|arkaden|terrassen|gärten|wiesen|auen|höhen|linden|eichen|buchen|tannen|birken|erlen|pappeln|ulmen|kastanien|weiden|gruben|mühlen|brücken|quellen|treppen|gassen)$/i;
+  var GARTEN=/(park|wald|garten|hain|forst|gehölz)$/i;
+  // Grundwörter, die „am“ bekommen. Die Liste sagt nur, ob das letzte Wort schon ein Grundwort ist (siehe grundwort).
+  var MAENNLICH=/(weg|platz|ring|damm|pfad|steig|stieg|markt|hof|berg|kamp|wall|graben|grund|anger|bogen|winkel|plan|see|teich|bach|deich|busch|brink|redder|gang|steg|stein|turm|born|brunnen|hang|hügel|acker|kanal|hafen|kreisel|tunnel|rain|sand|strand|kai|stich|horst|blick|weiher|dorf|tor|haus|eck)$/i;
   // Namen, die selbst schon einen Ort nennen („Bei der Alten Mühle“), bleiben ganz (UNICORN-531, vorher „Am Bei der Alten Mühle“)
-  var EIGENER_ORT=/^(an|am|auf|im|in|zum|zur|beim|bei|hinter|vor|unter|über|neben|zwischen|vorm|hinterm|unterm)\s/i;
+  var EIGENER_ORT=/^(an|am|auf|im|in|zu|zum|zur|beim|bei|hinter|vor|unter|über|neben|zwischen|vorm|hinterm|unterm|ob|oberhalb|unterhalb)\s/i;
   // „Alter Markt“ → „am Alten Markt“, „Lange Reihe“ → „an der Langen Reihe“. Nur echte Eigenschaftswörter: „Hamburger Straße“ bleibt, wie sie ist.
-  var EIGENSCHAFT=/^((?:alt|neu|groß|klein|lang|kurz|hoh|breit|schmal|ober|unter|mittler|vorder|hinter|inner|äußer|grün|rot|weiß|schwarz|blau|gelb|golden|krumm|steil|tief|still|schön|hohl|kalt|warm|trocken|nass|spitz|rund|heilig|nördlich|südlich|östlich|westlich|erst|zweit|dritt)(?:er|es|e))\s+(?=\S)/i;
+  var EIGENSCHAFT=/^((?:alt|neu|groß|klein|lang|kurz|hoh|breit|schmal|ober|unter|mittler|vorder|hinter|inner|äußer|grün|rot|weiß|schwarz|blau|gelb|grau|braun|bunt|golden|krumm|steil|tief|still|schön|hohl|kalt|warm|trocken|nass|spitz|rund|heilig|dick|dünn|frei|licht|wild|eng|weit|hell|flach|schief|link|recht|letzt|nördlich|südlich|östlich|westlich|erst|zweit|dritt|viert|fünft)(?:er|es|e))\s+(?=\S)/i;
+  // Das Grundwort steht vorn, der Rest ist Zusatz (UNICORN-553): „Straße des Friedens“, „Planstraße A“, „Ringstraße Nord“, „Hauptstraße 12“.
+  // Vorher zählte nur das Ende des Namens, so hieß es „am Straße des Friedens“.
+  var ZUSATZ=/^(\S+)\s+(?:(?:der|des|dem|den|am|an|im|in|zum|zur|vom|von|bei|beim|auf|unter|über|hinter|vor|nach)\s+\S.*|\d+\.?(?:\s+\S+)*|[A-Za-zÄÖÜ]\.?|Nord|Süd|Ost|West|Mitte|Nordost|Nordwest|Südost|Südwest|I{1,3}|IV|V)$/;
+  function bekannt(w){ return WEIBLICH.test(w) || SAECHLICH.test(w) || MEHRZAHL.test(w) || GARTEN.test(w) || MAENNLICH.test(w); }
+  function grundwort(name){
+    var m=ZUSATZ.exec(name); if(m) return m[1];
+    var w=name.split(/\s+/);   // „Kolonie Abendruh“: Das letzte Wort ist kein Grundwort, das erste schon
+    return w.length>1 && !bekannt(w[w.length-1]) && (WEIBLICH.test(w[0]) || MEHRZAHL.test(w[0])) ? w[0] : name;
+  }
   function praeposition(name){
     if(!name) return null;
     if(EIGENER_ORT.test(name)) return {an:name, zu:name};
-    var e=EIGENSCHAFT.exec(name);
+    var e=EIGENSCHAFT.exec(name), g=grundwort(name);
     if(e){
       var gebeugt=e[1].replace(/(er|es|e)$/i, 'en')+name.slice(e[1].length), weiblich=/e$/i.test(e[1]);
+      if(weiblich && MEHRZAHL.test(g)) return {an:'an den '+gebeugt, zu:'zu den '+gebeugt};   // „Hohe Tannen“
       if(!weiblich && /(park|wald|garten|hain|forst)$/i.test(name)) return {an:'im '+gebeugt, zu:'in den '+gebeugt};
       return weiblich ? {an:'an der '+gebeugt, zu:'zur '+gebeugt} : {an:'am '+gebeugt, zu:'zum '+gebeugt};
     }
-    if(/(park|wald|garten|hain|forst|gehölz)$/i.test(name)) return {an:'im '+name, zu:'in den '+name};
-    if(WEIBLICH.test(name)) return {an:'an der '+name, zu:'zur '+name};
-    if(SAECHLICH.test(name)) return {an:'am '+name, zu:'zum '+name};
-    return {an:'am '+name, zu:'zum '+name};   // Weg, Pfad, Damm, Ring, Platz, Park, Stieg, Kamp, Redder …
+    if(GARTEN.test(g)) return {an:'im '+name, zu:'in den '+name};
+    if(MEHRZAHL.test(g)) return {an:'an den '+name, zu:'zu den '+name};
+    if(WEIBLICH.test(g)) return {an:'an der '+name, zu:'zur '+name};
+    return {an:'am '+name, zu:'zum '+name};   // Weg, Pfad, Damm, Ring, Platz, Stieg, Kamp, Redder, Ufer, Feld …
   }
   function wegName(netz, id, lieberStrasse){
     var w=wegeVon(netz,id), l=w.filter(function(x){ return x.name && (lieberStrasse ? x.strasse : true); });

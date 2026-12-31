@@ -191,17 +191,25 @@
     z=teile.sort().join('\n'); for(i=0;i<z.length;i++) h=((h<<5)+h+z.charCodeAt(i))|0;
     return z.length+':'+(h>>>0).toString(36);
   }
-  function standMerken(thema, st){
+  // name: wie die Party auf den Karten heißt („Lenas Einhorn-Party“, aus tour.json). Die Startseite kennt tour.json nicht und nannte sie
+  // „Lenas Party: Funkels Regenbogen“ (UNICORN-556). Der Name gilt, solange das Kind so heißt, auch wenn der Stand schon älter ist.
+  function kindVon(thema){ try{ var p=JSON.parse(wurzel.localStorage.getItem('sj.party.'+thema)||'null'); return p && p.kind && typeof p.kind.name==='string' ? p.kind.name : ''; }catch(e){ return ''; } }
+  function standMerken(thema, st, name){
     if(!st || typeof st.text!=='string' || !st.weiter || typeof st.weiter.ziel!=='string') return;
     var a=abdruck(thema); if(!a) return;
-    try{ wurzel.localStorage.setItem(GEMERKT+thema, JSON.stringify({ text:st.text, ziel:st.weiter.ziel, abdruck:a })); }catch(e){}
+    var m={ text:st.text, ziel:st.weiter.ziel, abdruck:a }; if(typeof name==='string' && name && kindVon(thema)){ m.name=name; m.kind=kindVon(thema); }
+    try{ wurzel.localStorage.setItem(GEMERKT+thema, JSON.stringify(m)); }catch(e){}
+  }
+  function nameGemerkt(thema){
+    var m=null; try{ m=JSON.parse(wurzel.localStorage.getItem(GEMERKT+thema)||'null'); }catch(e){ return ''; }
+    return m && typeof m.name==='string' && m.name && m.name.length<=80 && typeof m.kind==='string' && m.kind && m.kind===kindVon(thema) ? m.name : '';
   }
   function standGemerkt(thema){
     var m=null; try{ m=JSON.parse(wurzel.localStorage.getItem(GEMERKT+thema)||'null'); }catch(e){ return null; }
     if(!m || typeof m.text!=='string' || !m.text || typeof m.ziel!=='string' || !/^[a-z-]+\.html(\?|#|$)/.test(m.ziel)) return null;
     return m.abdruck && m.abdruck===abdruck(thema) ? { text:m.text, ziel:m.ziel } : null;
   }
-  var S={ standMerken:standMerken, standGemerkt:standGemerkt, abdruck:abdruck, party:party, schnell:schnell, route:route, wichtel:wichtel, wichtelBegonnen:wichtelBegonnen, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
+  var S={ standMerken:standMerken, standGemerkt:standGemerkt, nameGemerkt:nameGemerkt, abdruck:abdruck, party:party, schnell:schnell, route:route, wichtel:wichtel, wichtelBegonnen:wichtelBegonnen, partytag:partytag, wichtelStand:wichtelStand, advent:advent, auswahl:auswahl, tage:tage, dran:dran, naechste:naechste, fortschritt:fortschritt, kurz:kurz, STUNDEN:STUNDEN, TAGE:TAGE };
   if(typeof module!=='undefined' && module.exports) module.exports.Stand=S; else wurzel.Stand=S;
 })(this);
 
@@ -262,6 +270,8 @@
         if(!r.ende) mitRoute.push({ id:id, text:r.text, adresse:r.ziel });
       }
     });
+    // Name der Party wie auf den Karten, wenn die Party-Seite ihn gemerkt hat (UNICORN-556). Ein eigenes Feld: „text“ lesen auch Landingpages und Marketer.
+    mitParty.forEach(function(x){ var n=S() && S().nameGemerkt ? S().nameGemerkt(x.id) : ''; if(n) x.partyName=n; });
     return mitParty.concat(mitRoute);
   }
   // Alle begonnenen Abenteuer mit letzter Stelle, zuletzt Benutztes zuerst. Ohne gemerkte Zeit: Party, Route, Wichtel.

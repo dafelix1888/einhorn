@@ -1,5 +1,6 @@
 {
  "format": 1,
+ "wofuer": {"fetzen": "zum Verstecken und Zusammenlegen", "taler": "der Schatz, zum Ausschneiden"},
  "hinweis": "Schatzsuche auf Papier für Käpt’n Kringels Schatz (UNICORN-366). Aufbau wie themen/einhorn/papier.json: „@say“ holt das Feld der Station aus tour.json, „@/…“ ein Feld der ganzen Tour, {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß. Eigene Sätze stehen nur dort, wo das Spiel das Fernrohr braucht (antippen, ins Fernrohr schauen). Die Lösung bleibt dieselbe. Fortschritt auf Papier: die Schatzkarte in sieben Fetzen.",
  "name": "Schatzsuche auf Papier",
  "titel": "Käpt’n Kringels Schatz auf Papier",

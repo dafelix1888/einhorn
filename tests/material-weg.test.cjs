@@ -146,7 +146,7 @@ for(const id of mitWahl){
     // „Alles kaufen“: derselbe Ablauf, aber nur die Stationen, die laut Packliste der Vorausgeher aufbaut (UNICORN-321)
     const tk=tourVon(id), pk=Object.assign(party(id,'kauf'),mehr); Party.materialListen(pk,tk);
     const vor=Party.vorbereitungsListe(tk,Party.variante(pk),8).gruppen.filter(g=>g.art==='station' && g.wer==='Vorausgeher' && g.s>1).map(g=>g.s);
-    const soll=vor.join()==='2,3,4,5,6,7' ? '2 bis 7' : vor.slice(0,-1).join(', ')+' und '+vor[vor.length-1], glatt=s=>s.replace(/\d+ von \d+/,'').replace(/die Stationen [\d, undbis]+ aufbauen/g,'X aufbauen').replace(' Die Schatzkiste bleibt bei euch.','');
+    const soll=vor.join()==='2,3,4,5,6,7' ? '2 bis 7' : vor.slice(0,-1).join(', ')+' und '+vor[vor.length-1], glatt=s=>s.replace(/\d+ von \d+/,'').replace(/die Stationen [\d, undbis]+ aufbauen/g,'X aufbauen').replace(/baut die Stationen [\d, undbis]+ auf\./g,'baut X auf.').replace(' Die Schatzkiste bleibt bei euch.','');   // drinnen nennt auch der Satz zum Vorausgeher die Stationen (UNICORN-567)
     ok(glatt(k.text)===glatt(o.text) && k.ids.join()===o.ids.join() && k.bau.text==='die Stationen '+soll, wo+': „Alles kaufen“ nennt nur '+k.bau.text+', sonst wie eine Party ohne Wahl');
     ok(vorausgeher ? /Vorausgeher startet: Mit der Tasche vorgehen und die Stationen 2 bis 7 aufbauen/.test(o.text) : ort==='drinnen' || /Stationen aufbauen: Einmal die Strecke ablaufen und mit der Tasche die Stationen 2 bis 7 aufbauen, etwa \d+ Minuten\. Die Schatzkiste/.test(o.text), wo+': Party ohne Wahl wie bisher');
     const fuenf=tagVon(id,'gemischt',alle(id,[5]),mehr);
@@ -325,7 +325,7 @@ for(const id of mitWahl){
     let t=await oeffne('index.html#/abenteuer/'+id,'#material .ding');
     const wege8=ort=>Party.materialWege({thema:id,kinder:8,ort,einkauf:{},erledigt:{}},Party.papierMerken(tourVon(id),katalog.find(t=>t.id===id))), drin=wege8('drinnen'),
       soll=wege8('draussen').map(w=>{ const x=Math.max(w.summe, (drin.find(y=>y.id===w.id)||{}).summe||0), g='bis rund '+Math.ceil(x/10)*10+' €'; return {name:w.name, preis:!x ? '0 €' : w.id==='gemischt' ? '0 '+g : g}; }), lies3=()=>r.$$eval('#material [data-weg]',l=>l.map(x=>x.querySelector('b').textContent+'='+x.querySelector('.weg-preis').textContent).join('|'));
-    ok((await lies3()).split('|').sort().join('|')===soll.map(w=>w.name+'='+w.preis).sort().join('|') && /Den Weg wählt ihr beim Planen/.test(t) && !/Warenkorb|90 min Vorbereitung/.test(t) && !(await r.$('a[rel~="sponsored"]')), id+': Abenteuer-Seite ohne Party nennt die Wege mit der groben Spanne für 8 Kinder (HPM-2 F6, UNICORN-529), kein Warenkorb');
+    ok((await lies3()).split('|').sort().join('|')===soll.map(w=>w.name+'='+w.preis).sort().join('|') && /Den Weg wählt ihr beim Planen/.test(t) && !/Warenkorb|90 Min\. Vorbereitung/.test(t) && !(await r.$('a[rel~="sponsored"]')), id+': Abenteuer-Seite ohne Party nennt die Wege mit der groben Spanne für 8 Kinder (HPM-2 F6, UNICORN-529), kein Warenkorb');
     ok(await r.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), id+': Abenteuer-Seite: nichts ragt seitlich heraus');
     if(process.env.BILD){ await (await r.$('#material')).scrollIntoViewIfNeeded(); await r.screenshot({path:process.env.BILD.replace('.png','-abenteuer.png')}); }
     const mit=async(m,je)=>{ await setze('sj.party.'+id,Object.assign(party(id,m,je),{kinder:10}),'localStorage'); return oeffne('index.html#/abenteuer/'+id,'#info'); };
@@ -348,7 +348,7 @@ for(const id of mitWahl){
       ok(!nach.includes(selbst[0].name), id+': nach „Hab ich schon“ verschwindet „'+selbst[0].name+'“ oben');
     }
     t=await mit();
-    ok(!(await r.$('#material')) && /Ausrüstung/.test(t) && (id!=='einhorn' || /Alles für 10 Kinder/.test(t)) && /90 min Vorbereitung/.test(t), id+': Abenteuer-Seite mit einer Party ohne Wahl: wie bisher');
+    ok(!(await r.$('#material')) && /Ausrüstung/.test(t) && (id!=='einhorn' || /Alles für 10 Kinder/.test(t)) && /90 Min\. Vorbereitung/.test(t), id+': Abenteuer-Seite mit einer Party ohne Wahl: wie bisher');
   }
   ok(!fehlerPlaner.length, 'Planer: kein Fehler auf der Seite'+(fehlerPlaner.length?': '+fehlerPlaner[0]:''));
   await c3.close(); await br.close();

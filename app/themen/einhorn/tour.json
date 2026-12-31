@@ -13,6 +13,7 @@
   "standard": 10
  },
  "zeiten": {
+  "jeKind": "mit je einer Geschenktüte für jedes Kind",
   "hinweis": "Minuten außerhalb der Schritte (UNICORN-419), geschätzt, noch nicht gestoppt: packen = am Vortag auspacken und nach Stationen sortieren (min je Material-Weg), dazu je Kind eine Geschenktüte füllen (minJeKind, nur wenn der Weg etwas je Kind kauft). auslegen = auf Papier einmal die Strecke ablaufen und die Blätter an die Stationen legen (draußen, seit UNICORN-491 mit dem Weg; mit Route rechnet Party.ablaufen) oder vor der Party in den Räumen verstecken (drinnen).",
   "packen": {
    "kauf": {
@@ -176,6 +177,7 @@
   },
   "c": {
    "name": "Drinnen",
+   "raeume": "Küche, Flur, Treppe, Toberaum und Sofa",
    "kurz": "In Wohnung oder Haus, jeder Raum ist eine Station.",
    "braucht": "4 Bänder, ein blaues Handtuch, Kissen für einen Kissenberg",
    "bild": "drinnen",
@@ -307,8 +309,8 @@
   {
    "name": "Straßenübergang",
    "digital": {
-    "vorOrt": "Ein Erwachsener geht vorn, einer hinten.",
-    "vorOrtEiner": "Wartet, bis alle Kinder da sind und die Straße frei ist. Dann gehst du vorn.",
+    "vorOrt": "Ein Erwachsener geht vorn. Seid ihr mehrere, geht einer hinten.",
+    "vorOrtEiner": "Wartet, bis alle Kinder da sind und die Straße frei ist. Dann geht ihr vorn.",
     "say": "Über die Regenbogenbrücke gehen Einhörner nur zusammen. Auf der anderen Seite beginnt mein Wald. Fasst euch alle an den Händen! Beim Gehen rufen wir: klipp, klopp!",
     "task": "Tablet einstecken, alle fassen sich an den Händen. Drüben angekommen „Alle sind drüben“ tippen.",
     "c": {
@@ -322,7 +324,7 @@
    "kind": "plain",
    "arc": null,
    "pic": "hufe",
-   "vorOrt": "Seil auspacken. Ein Erwachsener geht vorn, einer hinten.",
+   "vorOrt": "Seil auspacken. Ein Erwachsener geht vorn. Seid ihr mehrere, geht einer hinten.",
    "probe": [
     "Hier kommen wir sicher rüber",
     "Platz für alle"
@@ -530,7 +532,7 @@
      "vorOrt": "Nichts aufzubauen. Die Wolke schläft nur im Spiegel."
     }
    },
-   "wo": "Ruhige Ecke, Hecke",
+   "wo": "Ruhige Ecke, am liebsten unten an einem Hügel",
    "kind": "recolor",
    "arc": "gruen",
    "pic": "frosch",
@@ -554,7 +556,7 @@
    "planer": {
     "papier": {"was": "Der Frosch auf der Bildkarte ist lila statt grün. Die Wolke schläft, also schleichen alle leise hin. Darunter liegen die grünen Bögen."},
     "was": "Der Frosch ist lila statt grün. Die Wolke schläft, also schleichen alle leise los und suchen die grünen Bögen.",
-    "ort": "Unten an einem kleinen Hügel oder einer Böschung.",
+    "ort": "Eine ruhige Ecke, am liebsten unten an einem kleinen Hügel oder einer Böschung.",
     "versteck": "Grüne Bögen",
     "digital": {
      "was": "Der Frosch ist lila statt grün. Die Wolke schläft, also schleichen alle leise los, suchen etwas Grünes und halten den Spiegel davor."
@@ -659,20 +661,20 @@
    },
    "ansage": "Der letzte Ort ist {an}.",
    "planer": {
-    "papier": {"was": "Blau fehlt! Die Kinder finden Fridolins Bau und darunter die blauen Bögen. Alle legen den Regenbogen zusammen, dann gibt es Urkunden.", "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen für alle."},
+    "papier": {"was": "Blau fehlt! Die Kinder finden Fridolins Bau und darunter die blauen Bögen. Alle legen den Regenbogen zusammen, dann gibt es Urkunden.", "ort": "Eine Bank oder ein Baum am Ende des Wegs, am liebsten oben auf einem Hügel: Platz zum Sitzen für alle."},
     "was": "Blau fehlt! Die Pfoten führen zu Fridolins grauem Bau. Der Fuchs gibt die Bögen zurück, dann kommt der Schatz.",
-    "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen, für den Snack und den Schatz.",
+    "ort": "Eine Bank oder ein Baum am Ende des Wegs, am liebsten oben auf einem Hügel: Platz zum Sitzen, für den Snack und den Schatz.",
     "versteck": "Grauer Karton (Fridolins Bau), blaue Bögen",
     "digital": {
      "was": "Blau fehlt! Im Spiegel taucht Fridolins grauer Bau auf. Der Fuchs gibt die Bögen zurück, und der Regenbogen ist wieder ganz.",
-     "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen für alle."
+     "ort": "Eine Bank oder ein Baum am Ende des Wegs, am liebsten oben auf einem Hügel: Platz zum Sitzen für alle."
     },
     "kauf": {
      "versteck": "Graue Box (Fridolins Bau) am bunten Band, blaue Bögen"
     },
     "offen": {
      "was": "Blau fehlt! Die Pfoten führen zu Fridolins grauem Bau. Der Fuchs gibt die Bögen zurück, und der Regenbogen ist wieder ganz.",
-     "ort": "Oben auf einem Hügel bei einer Bank: Platz zum Sitzen für alle."
+     "ort": "Eine Bank oder ein Baum am Ende des Wegs, am liebsten oben auf einem Hügel: Platz zum Sitzen für alle."
     }
    }
   }
@@ -3342,7 +3344,7 @@
   "heim2": "Ihr seid zu Hause! Danke, ihr Einhorn-Helfer. Bis zum nächsten Abenteuer!",
   "foto": "Funkels Einhorn-Helfer",
   "einladung": "Eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
-  "einladungDruck": "Komm mit auf Funkels Regenbogen-Abenteuer, einer Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
+  "einladungDruck": "Komm mit auf Funkels Regenbogen-Abenteuer, eine Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
   "einladungChat": "Wir laden zu Funkels Regenbogen-Abenteuer ein, einer Einhorn-Schatzsuche mit sprechendem Zauberspiegel.",
   "urkunde": "gehört ab heute zu Funkels Einhorn-Helfern und hat den Regenbogen gerettet.",
   "figurZusatz": "das Einhorn",
@@ -3868,7 +3870,7 @@
     ],
     [
      "Tun",
-     "Bei jeder in den Spiegel schauen und rufen, was falsch ist"
+     "Bei jedem in den Spiegel schauen und rufen, was falsch ist"
     ],
     [
      "Finden",

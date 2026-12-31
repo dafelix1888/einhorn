@@ -11,6 +11,20 @@ const K=require('../app/planer-kern.js');
 [['Bei der Alten Mühle','Bei der Alten Mühle'],['Hinter den Höfen','Hinter den Höfen'],['Alter Markt','am Alten Markt'],['Lange Reihe','an der Langen Reihe'],['Neues Tor','am Neuen Tor'],['Alter Park','im Alten Park'],
  ['Hamburger Straße','an der Hamburger Straße'],['Altenaer Straße','an der Altenaer Straße'],['Neustraße','an der Neustraße'],['Kirchweg','am Kirchweg'],['Am Markt','Am Markt']]
   .forEach(([n,an])=>ok(K.praeposition(n).an===an, '„'+n+'“ → „'+K.praeposition(n).an+'“'));
+// UNICORN-553 (31. Dezember): Grundwort vorn („Straße des Friedens“), weibliche Namen, die die Liste nicht kannte, Mehrzahl, „Zu den …“.
+// Jeder Name mit „an“ und „zu“, weil beide auf den Blättern stehen („Ecke an der …“, „weiter zur …“).
+[['Straße des Friedens','an der Straße des Friedens','zur Straße des Friedens'],['Straße der Jugend','an der Straße der Jugend','zur Straße der Jugend'],['Straße des 17. Juni','an der Straße des 17. Juni','zur Straße des 17. Juni'],
+ ['Allee der Kosmonauten','an der Allee der Kosmonauten','zur Allee der Kosmonauten'],['Brücke der Einheit','an der Brücke der Einheit','zur Brücke der Einheit'],['Straße am See','an der Straße am See','zur Straße am See'],
+ ['Planstraße A','an der Planstraße A','zur Planstraße A'],['Ringstraße Nord','an der Ringstraße Nord','zur Ringstraße Nord'],['Hauptstraße 12','an der Hauptstraße 12','zur Hauptstraße 12'],['Gasse 4','an der Gasse 4','zur Gasse 4'],
+ ['Kolonie Abendruh','an der Kolonie Abendruh','zur Kolonie Abendruh'],['Platz der Einheit','am Platz der Einheit','zum Platz der Einheit'],['Weg zum See','am Weg zum See','zum Weg zum See'],['Weg B','am Weg B','zum Weg B'],
+ ['Park der Jugend','im Park der Jugend','in den Park der Jugend'],['Heide Park','im Heide Park','in den Heide Park'],
+ ['Obermühle','an der Obermühle','zur Obermühle'],['Sternschanze','an der Sternschanze','zur Sternschanze'],['Lehmkuhle','an der Lehmkuhle','zur Lehmkuhle'],['Siedlung','an der Siedlung','zur Siedlung'],
+ ['Gartenstadt','an der Gartenstadt','zur Gartenstadt'],['Kuhweide','an der Kuhweide','zur Kuhweide'],['Landwehr','an der Landwehr','zur Landwehr'],['Dorfstr.','an der Dorfstr.','zur Dorfstr.'],['Dicke Eiche','an der Dicken Eiche','zur Dicken Eiche'],
+ ['Wallanlagen','an den Wallanlagen','zu den Wallanlagen'],['Kolonnaden','an den Kolonnaden','zu den Kolonnaden'],['Rheinwiesen','an den Rheinwiesen','zu den Rheinwiesen'],['Drei Linden','an den Drei Linden','zu den Drei Linden'],['Hohe Tannen','an den Hohen Tannen','zu den Hohen Tannen'],
+ ['Zu den Eichen','Zu den Eichen','Zu den Eichen'],['Oberhalb der Kirche','Oberhalb der Kirche','Oberhalb der Kirche'],
+ // bleibt, wie es war
+ ['1. Querstraße','an der 1. Querstraße','zur 1. Querstraße'],['Karl-Marx-Allee','an der Karl-Marx-Allee','zur Karl-Marx-Allee'],['Nordring','am Nordring','zum Nordring'],['Wall','am Wall','zum Wall'],['Stadtpark','im Stadtpark','in den Stadtpark'],['Elbufer','am Elbufer','zum Elbufer'],['Schöne Aussicht','an der Schönen Aussicht','zur Schönen Aussicht']]
+  .forEach(([n,an,zu])=>{ const p=K.praeposition(n); ok(p.an===an && p.zu===zu, '„'+n+'“ → „'+p.an+'“, „'+p.zu+'“'); });
 
 // ---------- Ohne Browser: Blätter (UNICORN-534) ----------
 { const P=lies('piraten/papier.json'), D=lies('dino/papier.json'), t=x=>JSON.stringify(x);
@@ -46,6 +60,28 @@ const K=require('../app/planer-kern.js');
       const alt={}; s.liste.schluessel.forEach(k=>{ alt[k]=true; }); if(u.length && (alt[u[0].key] || s.noetig!==s.liste.gruppen.reduce((n,g)=>n+g.items.filter(i=>!i.extra).length,0))) falsch.push(wo+' (Zählung)');
       if(P.vorbereitungsListe(t, P.variante(p), 6).schluessel.length!==s.noetig) falsch.push(wo+' (andere Zahl als im Spiel)'); }
     ok(!falsch.length && ja===8 && nein===6, x+': Plan und Packliste sind sich bei den Urkunden einig, auch digital, auf Papier und mit digitaler letzter Station'+(falsch.length?': falsch '+falsch.join(', '):'')); } }
+
+// ---------- Ohne Browser: Freiwilliges zählt in der Packliste nicht als nötig (UNICORN-552) ----------
+// Vorher: Sobald ein Material-Weg gewählt war (jede neue Party: „Gemischt“), zählten Powerbank, Snack und „Wer mag …“ bei „n von m nötigen gepackt“ mit.
+{ const P=require('../app/party.js').Party, FREI=/^(Powerbank|Regenbogen-Snack|Wer mag\b)/;
+  for(const x of THEMEN){ const falsch=[]; let frei=0;
+    for(const m of ['', 'kauf','selbst','gemischt','digital','papier']) for(const ort of ['draussen','drinnen']){
+      const t=lies(x+'/tour.json'), p={thema:x, kind:{name:'Mia',alter:6}, kinder:8, helfer:3, vorausgeher:true, ort, ausdrucke:true, erledigt:{}, einkauf:{}, material:m}, s=P.packStand(p,t), alle=[].concat(...s.liste.gruppen.map(g=>g.items)), wo=(m||'ohne Wahl')+' '+ort;
+      alle.filter(i=>FREI.test(i.x)).forEach(i=>{ frei++; if(!i.extra || s.liste.schluessel.includes(i.key)) falsch.push(wo+': '+i.x); });
+      if(alle.some(i=>/^Wasser/.test(i.x))) falsch.push(wo+': Wasser steht in der Liste');
+      if(s.noetig!==alle.filter(i=>!i.extra).length || s.liste.extras!==alle.filter(i=>i.extra).length) falsch.push(wo+': Zählung');
+      // Was die Tour braucht, bleibt nötig
+      if(m && m!=='papier' && !alle.some(i=>/^Tablet startklar/.test(i.x) && !i.extra)) falsch.push(wo+': Tablet fehlt');
+      // Eine Party, die vorher fertig gepackt war (alle alten Haken gesetzt), bleibt es
+      if(P.vorbereitungsListe(t, P.variante(p), 8).schluessel.length!==s.noetig) falsch.push(wo+': andere Zahl als im Spiel');
+      // Das Spiel füllt die Listen vorher (tour-laden.js). Zeilen ohne „ding“ bekamen dort den Text „undefined“, dann zählte das Spiel
+      // Powerbank und Snack als nötig, die Party-Seite nicht: 19 gegen 17. Die Zahl bleibt auch dann gleich.
+      Object.values(t.vorbereitung.liste||{}).forEach(l=>[].concat(l.vorher||[], l.mit||[], ...(l.stationen||[]).map(r=>r.d||[])).forEach(i=>{ i.ding=String(i.ding); }));
+      if(P.vorbereitungsListe(t, P.variante(p)).schluessel.length!==s.noetig) falsch.push(wo+': andere Zahl im Spiel, wenn „ding“ fehlt'); }
+    ok(!falsch.length && frei>=8, x+': Powerbank, Snack und „Wer mag …“ sind in jedem Weg „Extra“ und zählen nicht mit ('+frei+' Zeilen)'+(falsch.length?': falsch '+falsch.slice(0,6).join(', '):'')); }
+  const t=lies('einhorn/tour.json'), s=P.packStand({thema:'einhorn', kind:{name:'Mia',alter:6}, kinder:8, helfer:3, vorausgeher:true, ort:'draussen', erledigt:{}, einkauf:{}, material:'digital'}, t);
+  ok(s.noetig===1 && s.liste.schluessel[0]==='a|Tablet startklar', 'Einhorn, „Ganz digital“: nötig ist nur das Tablet (vorher 3)');
+  ok(!/i\.ding=fuellen\(i\.ding/.test(fs.readFileSync(path.join(R,'app/tour-laden.js'),'utf8').replace(/if\(i\.ding!=null\) i\.ding=fuellen\(i\.ding/g, '')), 'tour-laden.js schreibt in Zeilen ohne „ding“ kein „undefined“'); }
 
 // ---------- Browser ----------
 const L0=53.55, G0=9.95;

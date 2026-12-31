@@ -696,7 +696,8 @@
     // Partytag (UNICORN-446): ganz oben die Tour starten, daneben prüfen. Was noch offen ist, steht dabei und in der Liste darunter.
     if(heuteK){
       h+='<section class="jetzt-karte heute-karte" id="heute" aria-label="Heute"><div class="marke">Heute</div><h2>Heute ist Partytag</h2>'+
-        '<p>Die Tour startet um '+esc(heuteK.uhr)+' Uhr.'+(heuteK.offen.length ? ' Noch offen: '+esc(heuteK.offen.join(', '))+'. Starten könnt ihr trotzdem.' : '')+'</p>'+
+        // Ist die Startzeit schon vorbei, stimmt „startet um“ nicht mehr (UNICORN-556): Die Uhrzeit war der Plan, starten geht weiter.
+        '<p>'+(uhrVorbei(heuteK.uhr) ? 'Die Tour war für '+esc(heuteK.uhr)+' Uhr geplant.' : 'Die Tour startet um '+esc(heuteK.uhr)+' Uhr.')+(heuteK.offen.length ? ' Noch offen: '+esc(heuteK.offen.join(', '))+'. Starten könnt ihr trotzdem.' : uhrVorbei(heuteK.uhr) ? ' Starten könnt ihr jederzeit.' : '')+'</p>'+
         '<div class="reihe"><a class="knopf" id="heute-start" href="'+esc(heuteK.ziel)+'">'+esc(heuteK.text)+'</a><a class="knopf leer" id="heute-pruefen" href="'+esc(heuteK.neben.ziel)+'">'+esc(heuteK.neben.text)+'</a></div>'+
         (heuteK.papier ? '' : '<p class="leise klein heute-geraet">Spielen die Kinder auf einem anderen Gerät? <button type="button" class="textknopf klein" data-oeffne="geraet">Link fürs Tablet</button></p>')+'</section>';
       n=null;   // oben steht, was dran ist
@@ -914,6 +915,13 @@
     return '<a class="karten-kachel" id="karten-kachel" href="papier.html?thema='+thema+(papier ? '' : '&teil=route')+'"><img src="../'+thema+'/muster-wegkarten.webp" alt="Muster: Wegkarten, jede zeigt den Weg zur nächsten Station" onerror="this.remove()">'+
       '<span class="kk-t"><b>Von Station zu Station</b><span>'+(papier ? 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu alle Blätter zum Vorlesen und Finden.' : 'Eure Straßen auf sechs Wegkarten: An jeder Station bekommen die Kinder die nächste. Dazu '+(tour.druckkarte==='Stadtplan' ? 'euer großer Stadtplan' : 'eure große '+esc(tour.druckkarte||'Schatzkarte'))+'.')+'</span><span class="pfeil" aria-hidden="true"></span></span></a>';
   }
+  // Party auf Papier mit Plan B (UNICORN-555): Drinnen gelten andere Blätter, die gedruckten nennen Zaun, Kreuzung und Wegkarten.
+  // Welche Blätter es sind, hält tests/neuling-drei.test.cjs an den Daten fest. Die Druckseite zeigt sie mit ?ort=drinnen.
+  function planbBlaetter(jetzt){
+    return '<p class="leise klein" id="planb-blaetter" style="margin:12px 0 0"><b>'+(jetzt ? 'Wichtig' : 'Plan B bei Regen')+':</b> Drinnen gelten andere Blätter: Blatt für Erwachsene, '+esc(tour.druckkarte||'Schatzkarte')+' und Stationskarten. '+
+      (jetzt ? 'Die Wegkarten braucht ihr nicht. ' : 'Druckt sie gleich mit, dann seid ihr bei Regen fertig. ')+'<a class="textknopf" style="min-height:44px;display:inline-flex;align-items:center" href="papier.html?thema='+encodeURIComponent(thema)+'&amp;ort=drinnen">Blätter für drinnen</a></p>';
+  }
+  function uhrVorbei(uhr){ var m=/^(\d\d?):(\d\d)$/.exec(String(uhr||'')), d=new Date(); return !!m && d.getHours()*60+d.getMinutes() > (+m[1])*60+(+m[2]); }
   function zumDrucken(titel){
     var pl=Party.plan(thema), mitRoute=!tour.druckkarte && party && party.ort!=='drinnen' && pl && pl.stationen && pl.stationen.length>1;   // die Karten stehen im eigenen Schritt (UNICORN-478)
     var l=(info && info.druckkarte && mitRoute ? [{ id:'zd-karte', name:info.druckkarte+' in A3', seitenText:'eure Route mit der echten Gegend', href:'papier.html?thema='+thema+'&teil=karte', aktion:'oeffnen', neu:false },
@@ -983,6 +991,7 @@
     if(a.id==='karten'){
       var steht=pl && pl.stationen && pl.stationen.length>1, papier=Party.material(p, tour)==='papier', auch=!Party.basteln(p, tour).length;
       return (draussen && steht && tour.druckkarte ? kartenKachel(papier) : papier && steht || papier && !draussen ? kachel({href:'papier.html?thema='+thema, haupt:true, symbol:'druck', titel:'Alles ansehen und drucken', text:'Alle Blätter für die Tour, fertig zum Ausdrucken.'}) : '')+
+        (papier && draussen && p.planB ? planbBlaetter(false) : '')+
         (auch && (steht || !draussen) ? zumDrucken('Auch zum Ausdrucken')+(window.Kauf ? Kauf.html() : '') : '');
     }
     if(a.id==='basteln') return bastelListe(p)+(draussen && extraZeigen(p) ? Spielart.extraKarte(tour, p.ausdrucke===false, 'extra-hinweise') : '')+zumDrucken()+(window.Kauf ? Kauf.html() : '')+   // Druckmappe, nur bei Schalter test/an (UNICORN-407)
@@ -1004,7 +1013,8 @@
       else h+=kachel({href:'bereit.html?thema='+thema, haupt:true, symbol:'start', titel:'Startklar öffnen', text:'Auf dem Tablet: letzter Check, dann weckt ihr '+Party.geraet(tour, 'den')+'.'});
       if(p.planB || p.ort==='drinnen' && p.warDraussen){
         var drin=p.ort==='drinnen';
-        h+='<div class="karte planb"><div><b>'+(drin?'Plan B aktiv: drinnen':'Plan B bereit')+'</b><br><span class="leise">'+(drin?'Zurück nach draußen mit der geplanten Route.':'Regen? Ein Tipp, und das Spiel läuft drinnen.')+'</span></div><button type="button" class="knopf mittel '+(drin?'':'leer')+'" id="umschalten">'+(drin?'Nach draußen':'Drinnen spielen')+'</button></div>';
+        var aufPapierB=Party.material(p, tour)==='papier';   // auf Papier gibt es kein Spiel, und ein Tipp reicht nicht: Es gelten andere Blätter (UNICORN-555)
+        h+='<div class="karte planb"><div><b>'+(drin?'Plan B aktiv: drinnen':'Plan B bereit')+'</b><br><span class="leise">'+(drin?'Zurück nach draußen mit der geplanten Route.':aufPapierB?'Regen? Dann spielt ihr drinnen, mit den Blättern für drinnen.':'Regen? Ein Tipp, und das Spiel läuft drinnen.')+'</span>'+(drin && aufPapierB ? planbBlaetter(true) : '')+'</div><button type="button" class="knopf mittel '+(drin?'':'leer')+'" id="umschalten">'+(drin?'Nach draußen':'Drinnen spielen')+'</button></div>';
       }
     }
     return h;
@@ -1231,7 +1241,7 @@
       else bereit(function(){ teilen(Party.vorausgeherLink(party, Party.plan(thema)), 'Vorausgeher: '+partyTitel(party), 'Link kopiert. An den Vorausgeher schicken.'); });
       return; }
     if((b=t.closest('[data-aktion]'))){ if(b.getAttribute('data-aktion')==='gast-link') gastLink(); return; }
-    if(t.closest('#umschalten')){ party.ort=party.ort==='drinnen'?'draussen':'drinnen'; party=Party.speichern(party); uebersicht(); toast(party.ort==='drinnen'?'Das Spiel läuft jetzt drinnen.':'Das Spiel läuft wieder draußen.'); return; }
+    if(t.closest('#umschalten')){ party.ort=party.ort==='drinnen'?'draussen':'drinnen'; party=Party.speichern(party); uebersicht(); toast(Party.material(party, tour)==='papier' ? (party.ort==='drinnen'?'Ihr spielt jetzt drinnen. Dafür gelten die Blätter für drinnen.':'Ihr spielt wieder draußen.') : party.ort==='drinnen'?'Das Spiel läuft jetzt drinnen.':'Das Spiel läuft wieder draußen.'); return; }
     if(t.closest('#kalender')){
       var blob=new Blob([Party.ics(party, tour, Party.plan(thema))],{type:'text/calendar'}), el=document.createElement('a');
       el.href=URL.createObjectURL(blob); el.download=thema+'-party.ics'; document.body.appendChild(el); el.click(); el.remove(); toast('Kalenderdatei erstellt. Öffnen, dann landen alle Termine im Kalender.'); return;

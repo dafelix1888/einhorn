@@ -152,7 +152,8 @@
     var kopf='<div class="hinweis nur-hier" role="note"><span><b>Nur auf diesem Gerät</b> ', da=U.THEMEN.filter(function(t){ var p=t.id!=='wichtel' && party(t.id); return p && !p.fremd; }).length || Stand.wichtelBegonnen(lies('sj.wichtel'), lies('sj.wichtel.gespielt'));
     if(da) return kopf+'Ihr seid nicht angemeldet. Mit der Anmeldung kommen Partys und Wichtel ins Konto. Routen ohne Party bleiben auf diesem Gerät.</span>'+
       '<button type="button" class="knopf klein leer" data-nur-hier>Anmelden und sichern</button></div>';
-    var l=U.THEMEN.map(function(t){ return t.id==='wichtel' || party(t.id) ? null : U.plan(t.id); }).filter(Boolean); if(!l.length) return '';   // nur eine fremde Party oder Wichtel bloß geöffnet
+    // nur eine fremde Party, Wichtel bloß geöffnet oder nur geschaffte Routen (UNICORN-556): Dann gibt es nichts mehr zu sichern
+    var l=U.THEMEN.map(function(t){ return t.id==='wichtel' || party(t.id) ? null : U.plan(t.id); }).filter(function(p){ return p && !p.geschafft; }); if(!l.length) return '';
     var innen=l.every(function(p){ return p.variante==='c'; }), viele=l.length>1;
     // „Link schicken“ gibt es auf der Druckseite des Schnellstarts, draußen und am Handy (papier.html, UNICORN-492)
     var link=l.some(function(p){ return p.weg==='schnell' && p.variante!=='c' && !p.geschafft; }) && (innerWidth<760 || !!(window.matchMedia && matchMedia('(pointer:coarse)').matches));
@@ -239,8 +240,11 @@
     var l=offene(wm, art);
     return l.length ? '<div class="kacheln">'+l.map(kachel).join('')+'</div>' : '<p class="sn-nichts">Dazu passt noch kein Abenteuer. Wählt etwas anderes oder schaut euch alle an.</p>';
   }
+  // Sind alle spielbaren Abenteuer schon begonnen, bleiben nur Kacheln mit „Bald“. Darüber stand „Diese Abenteuer passen“ (UNICORN-556).
+  function mehrTitel(wm, art){ var l=offene(wm, art); return l.length && !l.some(verfuegbar) ? 'Kommt bald' : art==='wer' ? 'Diese Abenteuer passen' : 'Noch mehr Abenteuer'; }
   function mehrHtml(wm, art){
-    return '<section class="noch-mehr-neu" aria-label="'+(art==='wer'?'Diese Abenteuer passen':'Noch mehr Abenteuer')+'"><div class="sn-kopf"><h2 class="sn-titel">'+(art==='wer'?'Diese Abenteuer passen':'Noch mehr Abenteuer')+'</h2>'+
+    var titel=mehrTitel(wm, art);
+    return '<section class="noch-mehr-neu" aria-label="'+titel+'"><div class="sn-kopf"><h2 class="sn-titel" data-mehr-titel>'+titel+'</h2>'+
       '<a class="sn-alle" href="#/alle">Alle ansehen</a></div><div class="sn-kacheln">'+kachelnHtml(wm, art)+'</div></section>';
   }
   function werHtml(){
@@ -269,6 +273,7 @@
       var f=b.getAttribute('data-wer'), w=b.getAttribute('data-wert'); WAHL[f]=WAHL[f]===w ? '' : w;
       [].forEach.call(document.querySelectorAll('[data-wer]'), function(x){ x.setAttribute('aria-pressed', String(WAHL[x.getAttribute('data-wer')]===x.getAttribute('data-wert'))); });
       var wm=begonnen(); [].forEach.call(document.querySelectorAll('.start-neu[data-start="wer"] .sn-kacheln'), function(k){ k.innerHTML=kachelnHtml(wm, 'wer'); });
+      [].forEach.call(document.querySelectorAll('.start-neu[data-start="wer"] [data-mehr-titel]'), function(h){ var t=mehrTitel(wm, 'wer'); h.textContent=t; var se=h.closest('section'); if(se) se.setAttribute('aria-label', t); });
     });
   }
   return {saisonHtml:saisonHtml, saisonKarte:saisonKarte, startZeigen:startZeigen, geraetHinweis:geraetHinweis, geschafftHtml:geschafftHtml, meinungKarte:meinungKarte, STERN:STERN};

@@ -1,5 +1,6 @@
 {
  "format": 1,
+ "wofuer": {"zutaten": "zum Verstecken und für den Kessel", "taler": "der Schatz, zum Ausschneiden"},
  "hinweis": "Schatzsuche auf Papier für Drache Dodo (UNICORN-367). Aufbau wie themen/piraten/papier.json: „@say“ holt das Feld der Station aus tour.json, „@/…“ ein Feld der ganzen Tour, {a, c} unterscheidet draußen und drinnen, {farbe, sw} Farbdruck und Schwarz-Weiß. Eigene Sätze stehen nur dort, wo das Spiel das Zauberbuch braucht (Rezept zeigen, Katze schläft im Buch, Feuer im Buch). Die Lösung bleibt dieselbe. Fortschritt auf Papier: sechs Zutaten im Kessel (Kochtopf von zu Hause), an Station 7 kommt jede auf ihre Zahl im Kessel-Blatt.",
  "name": "Schatzsuche auf Papier",
  "titel": "Der Drache ohne Feuer auf Papier",
@@ -825,10 +826,10 @@
   "amTag": [
    "Einer liest vor: alles, was bei „Dodo sagt“, „Rabe Rupert sagt“ und „Aufgabe“ steht. „Für euch“ ist nur für Erwachsene.",
    {
-    "a": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt.",
+    "a": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Zu zweit legt der Vorausgeher sie kurz vorher hin. Allein legt ihr sie heimlich ab, bevor ihr die Kinder zusammenholt. Ein Stein hilft gegen Wind.",
     "c": "Die Zutaten 2 bis 6 liegen schon an der Station, wenn die Kinder kommen. Versteckt alles vor der Party in den Räumen."
    },
-   "Zutat 1 und das Kessel-Blatt habt ihr an der Haustür dabei. Die Karte „Burg-Katze“ liegt an Station 6 in der ruhigen Ecke.",
+   "Zutat 1 und das Kessel-Blatt habt ihr am Start dabei. Die Karte „Burggraben“ liegt an Station 2 neben dem Graben, die Karte „Burg-Katze“ an Station 6 in der ruhigen Ecke.",
    "An der letzten Station sind die Taler versteckt.",
    "Dauer: {dauer}."
   ],

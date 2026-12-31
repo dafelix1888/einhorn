@@ -9,7 +9,7 @@
  "alter": "3 bis 6 Jahre",
  "kinder": { "min": 3, "max": 30, "standard": 6 },
  "dauer": { "minuten": 55, "text": "etwa 55 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
- "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 bis 1.500 m" },
+ "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 m bis 1,5 km" },
  "stationenAnzahl": 7,
  "appName": "Krümels Lupe",
  "partyName": "Detektiv-Party",
