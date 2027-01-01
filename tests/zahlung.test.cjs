@@ -60,7 +60,7 @@ async function meldung(u, ev, o={}){
 }
 const bezahlt=(kauf, o={})=>({type:'checkout.session.completed', livemode:!!o.live,
   data:{object:{id:'cs_'+(o.n||1), payment_status:'paid', payment_intent:o.pi||'pi_1', amount_total:kauf.betrag, metadata:{kauf_id:kauf.id}}}});
-const erstattet=(pi, o={})=>({type:'charge.refunded', livemode:!!o.live, data:{object:{id:'ch_1', payment_intent:pi, amount_refunded:990, refunds:{data:[{id:'re_1'}]}}}});
+const erstattet=(pi, o={})=>({type:'charge.refunded', livemode:!!o.live, data:{object:{id:'ch_1', payment_intent:pi, amount_refunded:990, refunded:true, refunds:{data:[{id:'re_1'}]}}}});
 const kaufe=(u, body={}, jwt='eltern')=>K.bearbeiten(anfrage({aktion:'kasse', produkt:'druck_pdf', party_id:PARTY, checkout_id:uuid(), widerruf_ok:true, ...body}, jwt), u);
 
 (async()=>{
@@ -270,6 +270,50 @@ const kaufe=(u, body={}, jwt='eltern')=>K.bearbeiten(anfrage({aktion:'kasse', pr
   w=welt({schalter:'an', offen:true, anbieterOffen:['cs_test_1']});
   await kaufe(w.u); w.db.produkte.druck_pdf.betrag=1290; await kaufe(w.u);
   ok(w.log.kasse.length===2 && w.log.kasse[1].betrag===1290, 'Betrag seitdem geändert: neue Kasse mit neuem Betrag');
+
+  // Teil-Erstattung (UNICORN-489): Meldung bringt die Summe aller Erstattungen; gesperrt nur, wenn alles zurück ist
+  const teil=(pi, summe, re, o={})=>({type:'charge.refunded', livemode:true, data:{object:{id:'ch_t', payment_intent:pi, amount:990,
+    amount_refunded:summe, refunded:o.voll===true, refunds:o.ohneListe?undefined:{data:[{id:re}]}}}});
+  ok(/add column if not exists erstattet_betrag integer not null default 0/.test(sql), 'SQL: Spalte erstattet_betrag');
+  w=welt({schalter:'an', anbieterTest:false});
+  await kaufe(w.u); const kt1=Object.values(w.db.kaeufe)[0];
+  await meldung(w.u, bezahlt(kt1, {live:true, pi:'pi_teil'}));
+  a=await meldung(w.u, teil('pi_teil', 300, 're_a'));
+  ok(a.status===200 && kt1.status==='bezahlt' && kt1.erstattet_betrag===300 && !kt1.erstattet, 'Teil-Erstattung: Kauf bleibt bezahlt');
+  ok((await K.bearbeiten(anfrage({aktion:'download', kauf_id:kt1.id}, 'eltern'), w.u)).status===200, 'Teil-Erstattung: Download bleibt frei');
+  ok(w.log.track[1] && w.log.track[1].name==='refund' && w.log.track[1].p.betrag===300 && w.log.track[1].p.beleg==='re_a', 'Teil-Erstattung: refund mit 300 und Beleg re_a');
+  await meldung(w.u, teil('pi_teil', 300, 're_a'));
+  ok(w.log.track.length===2, 'Dieselbe Teil-Erstattung noch einmal: kein zweites refund');
+  a=await meldung(w.u, teil('pi_teil', 500, 're_b'));
+  ok(a.status===200 && kt1.status==='bezahlt' && kt1.erstattet_betrag===500 && w.log.track[2] && w.log.track[2].p.betrag===200 && w.log.track[2].p.beleg==='re_b', 'Zweite Teil-Erstattung: refund mit 200 und Beleg re_b, Kauf bleibt bezahlt');
+  a=await meldung(w.u, teil('pi_teil', 990, 're_c', {voll:true}));
+  ok(a.status===200 && kt1.status==='erstattet' && kt1.erstattet && w.log.track[3] && w.log.track[3].p.betrag===490, 'Rest erstattet: Kauf erstattet, refund mit 490');
+  ok((await K.bearbeiten(anfrage({aktion:'download', kauf_id:kt1.id}, 'eltern'), w.u)).status===403, 'Alles erstattet: Download gesperrt');
+  await meldung(w.u, teil('pi_teil', 990, 're_c', {voll:true}));
+  ok(w.log.track.length===4, 'Volle Erstattung noch einmal: kein weiteres refund');
+  // Alter Stand: schon erstattet, Spalte noch 0 – keine neue Meldung
+  w=welt({schalter:'an', anbieterTest:false});
+  await kaufe(w.u); const kt2=Object.values(w.db.kaeufe)[0];
+  await meldung(w.u, bezahlt(kt2, {live:true, pi:'pi_alt'})); kt2.status='erstattet'; kt2.erstattet_betrag=0;
+  await meldung(w.u, teil('pi_alt', 990, 're_x', {voll:true}));
+  ok(w.log.track.length===1, 'Vor UNICORN-489 erstattet: kein zweites refund');
+  // Ohne Liste der Erstattungen: Beleg aus Zahlung und Summe, trotzdem eindeutig
+  w=welt({schalter:'an', anbieterTest:false});
+  await kaufe(w.u); const kt3=Object.values(w.db.kaeufe)[0];
+  await meldung(w.u, bezahlt(kt3, {live:true, pi:'pi_ol'}));
+  await meldung(w.u, teil('pi_ol', 100, null, {ohneListe:true}));
+  ok(w.log.track[1] && w.log.track[1].p.beleg==='ch_t:100' && kt3.status==='bezahlt', 'Ohne Liste: Beleg ch_t:100, Kauf bleibt bezahlt');
+  // Erstattung für einen Kauf, der nie bezahlt war: nichts tun
+  w=welt({schalter:'an', anbieterTest:false});
+  await kaufe(w.u); const kt4=Object.values(w.db.kaeufe)[0]; kt4.beleg='pi_nie';
+  a=await meldung(w.u, teil('pi_nie', 990, 're_n', {voll:true}));
+  ok(a.status===200 && kt4.status==='offen' && w.log.track.length===0, 'Nie bezahlt: Erstattung ändert nichts');
+  // Marketer weg bei Teil-Erstattung: 500, Summe bleibt alt, Anbieter wiederholt
+  w=welt({schalter:'an', anbieterTest:false});
+  await kaufe(w.u); const kt5=Object.values(w.db.kaeufe)[0];
+  await meldung(w.u, bezahlt(kt5, {live:true, pi:'pi_w'})); w.u.track=async()=>503;
+  a=await meldung(w.u, teil('pi_w', 300, 're_w'));
+  ok(a.status===500 && !kt5.erstattet_betrag && kt5.status==='bezahlt', 'Marketer weg: 500, Teil-Erstattung wird wiederholt');
   // Betrag unter dem kleinsten Preis: nie verkaufen, auch wenn die Datenbank-Regel fehlt
   for(const b of [0, -1, 298, 2.5]){ w=welt({schalter:'an', betrag:b}); ok((await kaufe(w.u)).status===403 && w.log.kasse.length===0, 'Betrag '+b+' Cent: 403, keine Kasse'); }
   w=welt({schalter:'an', betrag:299}); ok((await kaufe(w.u)).status===200, 'Betrag 299 Cent: Kasse geht');

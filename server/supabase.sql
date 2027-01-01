@@ -1162,6 +1162,8 @@ grant select on public.kaeufe to authenticated;
 alter table public.kaeufe alter column owner drop not null;
 alter table public.kaeufe drop constraint if exists kaeufe_owner_fkey;
 alter table public.kaeufe add constraint kaeufe_owner_fkey foreign key (owner) references auth.users(id) on delete set null;
+-- Teil-Erstattung (UNICORN-489): Summe aller Erstattungen in Cent; gesperrt wird nur, wenn alles zurück ist
+alter table public.kaeufe add column if not exists erstattet_betrag integer not null default 0 check (erstattet_betrag >= 0);
 
 -- Druckpaket als PDF: privater Speicher, Links nur über die Function (10 Minuten gültig)
 insert into storage.buckets (id, name, public) values ('druck', 'druck', false) on conflict (id) do nothing;
