@@ -72,7 +72,8 @@ async function mock(route){
   const breit=async()=>p.evaluate(()=>document.documentElement.scrollWidth<=390);
   async function planer(th){ await oeffne(B+'planer.html?thema='+th); const el=p.locator('#tour-preis'); return {da:await el.isVisible(), text:await el.innerText().catch(()=>'')}; }
   async function detail(th){ await oeffne(B+'#/abenteuer/'+th); await p.waitForSelector('#haupt .aktion'); const el=p.locator('[data-tourpreis]');
-    return {da:await el.count() ? await el.isVisible() : false, text:await el.count() ? await el.innerText() : '', wort:await p.locator('[data-preis]').count() ? await p.locator('[data-preis]').isVisible() : false}; }
+    return {da:await el.count() ? await el.isVisible() : false, text:await el.count() ? await el.innerText() : '', wort:await p.locator('[data-preis]').count() ? await p.locator('[data-preis]').isVisible() : false,
+    satz:await p.locator('[data-preissatz]').count() ? await p.locator('[data-preissatz]').isVisible() : false}; }
   async function uebersicht(th, hash){ await p.goto('about:blank'); await oeffne(B+'party.html?thema='+th+(hash||'')); await p.waitForSelector('.held'); await p.waitForTimeout(200); }
   async function spiel(th){ await p.goto('about:blank'); await oeffne(B+'spiel.html?thema='+th); await p.waitForFunction(()=>window.__zs && __zs.state); }
   async function station2(){ return p.evaluate(()=>{ const s=__zs.state(); s.idx=0; s.phase='scene'; s.step=0; __zs.weiter(); const o=!!document.querySelector('#tour-sperre[open]'); const r={idx:s.idx, sperre:o}; if(o) document.querySelector('#tour-sperre').close(); return r; }); }
@@ -86,6 +87,7 @@ async function mock(route){
   ok(await breit(), 'Planer 390 px: kein seitliches Scrollen (C7)'); await bild(p, '1-planer');
   v=await detail('piraten');
   ok(v.da && /19,90 € je Party/.test(v.text) && !v.wort, 'Seite des Abenteuers Piraten: Preis vor „Party planen“, „Vorerst kostenlos“ ausgeblendet');
+  ok(!v.satz, 'Seite des Abenteuers Piraten: mit echtem Preis kein „später mit Preis“ (UNICORN-500)');
   ok(await breit(), 'Seite des Abenteuers 390 px: kein seitliches Scrollen (C7)'); await bild(p, '2-abenteuer');
 
   // 2. Einhorn: nie ein Preis
