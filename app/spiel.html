@@ -2411,8 +2411,9 @@ function pruefeAnkunft(){
 
 
 /* ---------- Live-Ortsansagen (ElevenLabs über den eigenen Worker) ---------- */
+// Abgeschaltet (UNICORN-572, Felix 1.1.2027): Die Ansagen wurden erzeugt, aber nie gesprochen. Wieder an: "liveUrl" in app/config.json.
 function liveVorbereiten(){               // erzeugt fehlende Ortsansagen einmal und legt sie wie Aufnahmen ab, danach offline nutzbar
-  var url=TPLAN.liveUrl || (TOUR.stimmen.live && TOUR.stimmen.live.url); if(TEST || !url || !window.fetch || !navigator.onLine) return;
+  var url=TPLAN.liveUrl; if(TEST || !url || !window.fetch || !navigator.onLine) return;
   var rolle=(TOUR.stimmen.live && TOUR.stimmen.live.rolle) || 'spiegel';
   TEXTE.forEach(function(t){
     if(!t.live || !t.liveText) return;

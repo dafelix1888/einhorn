@@ -31,4 +31,13 @@ ok(tour.stimmen.live.rolle==='funkel' && /funkel:\s*\{\s*voice_id/.test(fs.readF
 // 5) Weg und Station sagen nicht dasselbe
 const st=tour.stationen; const doppelt=st.filter(s=>s.seek && s.say && saetze(s.seek).some(x=>s.say.indexOf(x)>=0));
 ok(!doppelt.length && !/zeigt euch mein Spiegel Bilder mit falschen Farben/.test(st[3].seek), 'Wegsatz kündigt an, wiederholt aber nicht die Aufgabe der Station');
+// 6) Ortsansagen aus (UNICORN-572, Felix 1.1.2027, Antwort A): wurden je Route erzeugt, aber nie gesprochen. Das Spiel fragt sie nicht mehr an,
+//    auch nicht über einen alten oder geteilten Plan mit "liveUrl". Vorher im Browser nachgestellt: 6 (Piraten) bzw. 7 (Einhorn) Anfragen, danach 0.
+const lies=d=>fs.readFileSync(path.join(W,d),'utf8');
+ok(!('liveUrl' in JSON.parse(lies('app/config.json'))), 'Ortsansagen aus: app/config.json ohne "liveUrl"');
+ok(!/plan\.liveUrl/.test(lies('app/tour-laden.js')), 'Ortsansagen aus: Ein Plan oder Link kann "liveUrl" nicht setzen (tour-laden.js)');
+const lv=(lies('app/spiel.html').match(/function liveVorbereiten\(\)\{[\s\S]*?\n\}/)||[''])[0];
+ok(/var url=TPLAN\.liveUrl;/.test(lv) && !/stimmen\.live\.url/.test(lv), 'Ortsansagen aus: Das Spiel nimmt die Adresse nur aus config.json, nicht aus tour.json');
+const ids=JSON.parse(lies('app/themen/index.json')).themen.map(t=>t.id).filter(id=>fs.existsSync(path.join(W,'app/themen',id,'tour.json')));
+ok(ids.length>=4 && ids.every(id=>!((JSON.parse(lies('app/themen/'+id+'/tour.json')).stimmen||{}).live||{}).url), 'Ortsansagen aus: kein Abenteuer hat eine eigene Adresse ('+ids.length+' geprüft)');
 process.exit(fehler?1:0);
