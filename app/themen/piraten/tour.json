@@ -41,7 +41,7 @@
   "meterProMinute": 35
  },
  "strecke": {
-  "standard": 800,
+  "standard": 700,
   "min": 300,
   "max": 1500,
   "text": "300 m bis 1,5 km"
@@ -1190,14 +1190,14 @@
  "zeitplan": {
   "stationen": [
    0,
-   8,
-   14,
-   20,
-   28,
-   36,
-   42
+   9,
+   15,
+   22,
+   31,
+   39,
+   46
   ],
-  "ende": 55
+  "ende": 60
  },
  "fortschritt": {"form": "schatzkarte", "finaleAb": 1, "wegFett": "Die Schatzkarte ist zerrissen!", "wegSatz": "Mit jedem Schritt findet ihr einen Kartenfetzen.", "erstes": "Der erste Kartenfetzen!", "neu": "Wieder ein Kartenfetzen!", "teil": "Kartenfetzen", "teile": "Kartenfetzen", "stand": "{f} von {l} Kartenfetzen sind da.", "dann": "ist die Schatzkarte wieder ganz", "da": "Die Schatzkarte ist wieder ganz", "alle": "Alle Kartenfetzen sind da!"},
  "texte": {

@@ -31,7 +31,7 @@ for(const s of SEITEN){ const da=lies(s).match(/\d+(?:-)? bis \d+(?: Jahren?\b|-
       await p.context().close(); })(),
     ...['einhorn','piraten','dino','ritter'].map(async t=>{ const p=await auf({width:390,height:664}, 'planer.html?thema='+t+'&ort=draussen'); await p.waitForSelector('#strecke-kurz:not(:empty)');
       const std=JSON.parse(lies('app/themen/'+t+'/tour.json')).strecke.standard, rat=await p.textContent('#distanz-hinweis');
-      ok(rat===(std>500 ? 'Ab 4 Jahren gehen gut 800 m. Mit Kleineren lieber 500 m.' : 'Kleine Kinder schaffen gut 500 m.'), t+': Rat zur Länge passt zu voreingestellten '+std+' m („'+rat+'“)'); await p.context().close(); })
+      ok(rat===(std>500 ? 'Ab 4 Jahren gehen gut 700 m. Mit Kleineren lieber 500 m.' : 'Kleine Kinder schaffen gut 500 m.'), t+': Rat zur Länge passt zu voreingestellten '+std+' m („'+rat+'“)'); await p.context().close(); })
   ]);
   ok(!fehler.length, 'Keine Seitenfehler'+(fehler.length?': '+fehler.join(' | '):''));
   await br.close(); console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
