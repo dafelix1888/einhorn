@@ -335,7 +335,8 @@ a{color:inherit}
         (verfuegbar(t)?'<button type="button" class="pille leise" data-weitersagen="abenteuer" data-ws-thema="'+id+'">Weitersagen</button>':'')+   // UNICORN-486
    // UNICORN-252: wer eine Party plant, braucht kein Merken
 
-      '</div>'+(verfuegbar(t)&&tour ? '<p class="tour-preis" data-tourpreis role="note" hidden></p>' : '')+schnellHtml(t);   // Preis vor dem Planen (UNICORN-436)
+      '</div>'+(verfuegbar(t)&&tour ? '<p class="tour-preis" data-tourpreis role="note" hidden></p>' : '')+   // Preis vor dem Planen (UNICORN-436)
+      (verfuegbar(t)&&t.preisSatz ? '<p class="tour-preis" data-preissatz role="note">'+esc(t.preisSatz)+'</p>' : '')+schnellHtml(t);   // Satz zum späteren Preis (UNICORN-500, HPM-2 B1), weicht dem echten Preis
     h+='<section class="abschnitt-d"><h2>Informationen</h2><p class="info zu" id="info">'+esc(t.kurz)+(tour?' '+esc(tour.untertitel)+'. '+(schnellDa(t) ? 'Ihr druckt alles aus und lest vor, oder ihr nehmt ein Tablet. ' : '')+esc(tabletWird(tour))+' erzählt die Geschichte, stellt Rätsel und führt draußen per GPS von Station zu Station. Die Route plant der Planer an jedem Ort, drinnen öffnet ihr die Stationen per Knopf.':'')+'</p>'+
       '<button class="mehr" id="mehr">… Mehr anzeigen</button>'+
       '<div class="fakten"><span class="fakt"><b>'+esc(t.alter)+'</b></span>'+(verfuegbar(t)&&t.preis?'<span class="fakt" data-preis>'+esc(t.preis)+'</span>':'')+'<span class="fakt">'+t.stationen+' Stationen</span><span class="fakt">'+dauerKurz(t)+'</span><span class="fakt">'+esc(ortText(t))+'</span>'+
@@ -375,7 +376,8 @@ a{color:inherit}
     }
     var jetzt=jetztHtml(); h+=(jetzt ? '<div class="mobil-jetzt abschnitt-d" style="padding-bottom:30px">'+jetzt+'</div>' : '')+'</div>';
     $('haupt').innerHTML=h; $('haupt').scrollTop=0; mehrPruefen();
-    if(window.Kauf) Kauf.preisZeigen(document.querySelector('[data-tourpreis]'), id, document.querySelector('[data-preis]'));
+    if(window.Kauf) Kauf.preisZeigen(document.querySelector('[data-tourpreis]'), id, document.querySelector('[data-preis]')).then(function(da){
+      var satz=document.querySelector('[data-preissatz]'); if(da && satz) satz.hidden=true; }, function(){});   // kostet die Tour schon, gilt der Satz nicht mehr
   }
 
   // ---------- Steuerung ----------

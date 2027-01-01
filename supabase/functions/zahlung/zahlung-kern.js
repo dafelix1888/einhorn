@@ -65,10 +65,11 @@
     if(liste(p.enthaelt).length) o.enthaelt=liste(p.enthaelt);
     return o;
   }
-  // Frühestes Anlegedatum einer Party: Spalte parties.erstellt oder Feld party.erstellt (vom Gerät), das frühere zählt.
+  // Anlegedatum einer Party: nur die Spalte parties.erstellt (UNICORN-490). Eltern können sie nicht schreiben (Regel
+  // parties_fest in server/supabase.sql). Das Feld party.erstellt kommt vom Gerät und zählt nicht.
   function angelegt(party){
-    var z=[party.erstellt, party.party_erstellt].map(function(x){ return x ? Date.parse(x) : NaN; }).filter(isFinite);
-    return z.length ? Math.min.apply(null, z) : NaN;
+    var z=party.erstellt ? Date.parse(party.erstellt) : NaN;
+    return isFinite(z) ? z : NaN;
   }
   // true = diese Party bekommt das Produkt ohne Kauf (andere Schatzsuche oder vor dem Stichtag angelegt)
   function kostenlos(p, party){

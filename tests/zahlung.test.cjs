@@ -194,11 +194,18 @@ const kaufe=(u, body={}, jwt='eltern')=>K.bearbeiten(anfrage({aktion:'kasse', pr
   a=await K.bearbeiten(anfrage({aktion:'stand'}, 'eltern'), w.u);
   const st=a.daten.produkte.find(p=>p.id==='tour');
   ok(st && st.betrag===1990 && st.themen.join()==='piraten,dino,ritter' && st.ab==='2027-03-01' && !st.enthaelt, 'stand bei test: Tour mit Betrag, Schatzsuchen und Stichtag');
-  for(const [id,name] of [[EINHORN,'Einhorn'],[WICHTEL,'Wichtel'],[ALT,'Dino, vor dem Stichtag angelegt (party.erstellt früher)']]){
+  for(const [id,name] of [[EINHORN,'Einhorn'],[WICHTEL,'Wichtel']]){
     a=await tour(w.u, {party_id:id});
     ok(a.status===200 && a.daten.kostenlos===true && !a.daten.url, 'Tour '+name+': kostenlos, keine Kasse');
   }
   ok(w.log.kasse.length===0 && Object.keys(w.db.kaeufe).length===0, 'Tour kostenlos: nie eine Zahlung eröffnet, kein Kauf angelegt');
+  // UNICORN-490: Nur die Spalte parties.erstellt zählt. Ein altes Datum im Party-JSON (vom Gerät) macht die Tour nicht frei.
+  { const w4=welt({schalter:'test', test_konten:[ELTERN], tourBetrag:1990, tourAktiv:true});
+    a=await tour(w4.u, {party_id:ALT, widerruf_ok:true});
+    ok(a.status===200 && !a.daten.kostenlos && a.daten.url && w4.log.kasse.length===1, 'Tour Dino, altes Datum nur im Party-JSON: muss kaufen'); }
+  ok(/create trigger parties_fest before insert or update on public\.parties/.test(sql) && /new\.erstellt := now\(\)/.test(sql)
+    && /new\.erstellt := old\.erstellt; new\.thema := old\.thema/.test(sql), 'SQL: Eltern können erstellt und thema der Party nicht schreiben');
+  ok(!/party_erstellt/.test(kern), 'Function: Feld erstellt aus dem Party-JSON zählt nicht');
   { const w2=welt({schalter:'an', tourBetrag:1990, tourAktiv:true, ab:'2027-03-10'});
     ok((await tour(w2.u)).daten.kostenlos===true && w2.log.kasse.length===0, 'Tour: Party vor anderem Stichtag aus der Datenbank kostenlos');
     const w3=welt({schalter:'an', tourBetrag:1990, tourAktiv:true, themen:[]});

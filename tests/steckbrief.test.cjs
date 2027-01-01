@@ -51,7 +51,7 @@ for(const t of themen){
   const s=brief[t.id], daten=t.art==='geschichten' ? J('app/themen/'+t.id+'/geschichten.json') : J('app/themen/'+t.id+'/tour.json');
   ok(daten.steckbrief && daten.steckbrief.planenMin>0, t.id+': Block „steckbrief“ mit Planen-Minuten in den Daten');
   ok(S.ZEILEN.every(z=>S.zahlen(s.zeilen[z]).length>0), t.id+': jede Zeile nennt Zahlen');
-  ok(s.zeilen.kosten.indexOf('App '+t.preis.charAt(0).toLowerCase()+t.preis.slice(1)+'.')===0 && /ab \d+ €.*bis rund \d+ €/.test(s.zeilen.kosten), t.id+': Kosten nennen App-Preis und Material-Spanne');
+  ok(s.zeilen.kosten.indexOf(t.preisSatz ? t.preisSatz+' ' : 'App '+t.preis.charAt(0).toLowerCase()+t.preis.slice(1)+'.')===0 && /ab \d+ €.*bis rund \d+ €/.test(s.zeilen.kosten), t.id+': Kosten nennen App-Preis und Material-Spanne');
   ok(/alles kaufen/.test(s.zeilen.kosten) && /optional/.test(s.zeilen.kosten) && /selbst (machen|basteln)/.test(s.zeilen.kosten), t.id+': Kosten weich: alles kaufen ist optional, vieles lässt sich selbst machen');
   // Grobe Spanne (HPM-2 A8, UNICORN-439): volle 10 €, unten ab, oben auf, deckt die Daten ab; die Zeile nennt nur sie
   const g=s.kosten.grob, sp=s.kosten.spanne, zz=S.zahlen(s.zeilen.kosten);
