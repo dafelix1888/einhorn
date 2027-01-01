@@ -2,7 +2,7 @@
 # Einrichten:  npx wrangler login
 #              npx wrangler secret put ELEVENLABS_API_KEY
 #              npx wrangler deploy
-# Danach die Worker-Adresse in app/config.json bei "liveUrl" eintragen.
+# Danach die Worker-Adresse in app/config.json bei "liveUrl" eintragen (seit UNICORN-572 ausgetragen: Ortsansagen aus).
 name = "schnitzeljagd-stimmen"
 main = "stimmen.js"
 compatibility_date = "2026-10-01"

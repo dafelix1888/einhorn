@@ -43,7 +43,7 @@
     Object.keys(tour.vorbereitung.variante).forEach(function(k){ tour.vorbereitung.variante[k]=liste(tour.vorbereitung.variante[k]); });
     tour.gaben.forEach(function(g){ g.wie=fuellen(g.wie,{kinder:kinder}); });
     if(plan){
-      tp.stand=plan.stand||''; tp.variante=plan.variante||null; if(plan.liveUrl) tp.liveUrl=plan.liveUrl;
+      tp.stand=plan.stand||''; tp.variante=plan.variante||null;   // liveUrl nur aus config.json, nie aus einem Plan oder Link (UNICORN-572)
       tp.erz=plan.erz||null; tp.erzSelbst=!!plan.erzSelbst; tp.erzStand=plan.erzStand||'';        // Erzähler aus der Party (UNICORN-54)
       var st=plan.stationen||[], code=[];
       tour.stationen.forEach(function(s,i){
