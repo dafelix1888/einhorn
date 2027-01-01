@@ -54,7 +54,7 @@
       // Schwarz-Weiß mit Anmalen und die übrigen Wege stehen an den Karten der Wege (F6).
       aufwand:'etwa '+planen+' Min. planen, '+(papier ? papier.vorbereiten[0]+' Min.' : spanne(vVon, vBis, ' Min.'))+' vorbereiten, '+ablaufen+' Min. ablaufen und verstecken'+
         (papier ? '. Auf Papier in Farbe. Mit Tablet ab '+min(mitTablet)+' Min.' : ''),
-      kosten:kostenZeile(eintrag.preis, [matVon, matBis], kinder, 'machen')};
+      kosten:kostenZeile(eintrag.preis, [matVon, matBis], kinder, 'machen', eintrag.preisSatz)};
     return s;
   }
 
@@ -64,9 +64,10 @@
   // Material nur als grobe, weiche Spanne (HPM-2 A8, F6, Fassung 12; UNICORN-439): unten auf volle 10 € ab, oben auf volle
   // 10 € auf, damit die Spanne die Zahlen aus den Daten abdeckt. Genaue Beträge je Weg nur beim Planen (Karte der Wege).
   function grob(sp){ return [Math.floor(sp[0]/10)*10, Math.ceil(sp[1]/10)*10]; }
-  function kostenZeile(preis, sp, kinder, wie){
+  // satz: bei „Vorerst kostenlos“ der Satz zum späteren Preis aus index.json (`preisSatz`, UNICORN-500, HPM-2 B1) statt des Preis-Worts
+  function kostenZeile(preis, sp, kinder, wie, satz){
     var g=grob(sp);
-    return 'App '+imSatz(preis)+'. Material ab '+g[0]+' €, wer wirklich alles kaufen will, bis rund '+g[1]+' €'+(kinder ? ' für '+kinder+' Kinder' : '')+'. Vieles ist optional und lässt sich leicht selbst '+wie+'.';
+    return (satz ? String(satz) : 'App '+imSatz(preis)+'.')+' Material ab '+g[0]+' €, wer wirklich alles kaufen will, bis rund '+g[1]+' €'+(kinder ? ' für '+kinder+' Kinder' : '')+'. Vieles ist optional und lässt sich leicht selbst '+wie+'.';
   }
 
   function wichtel(WK, material, geschichten, eintrag){
