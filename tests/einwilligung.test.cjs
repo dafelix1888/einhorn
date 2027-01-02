@@ -30,6 +30,7 @@ for(const d of ['app/planer.js','worker/karte.js']){
 
 (async()=>{
   const b=await chromium.launch(), fehler=[];
+  const kennung=require('./einwilligung-kennung.cjs')(b, ok);   // 9. Einwilligung an die eigene Statistik (UNICORN-527), nebenher: die Testreihe ist voll (UNICORN-574)
   async function seite(pfad, {breit=390, hoch=664, an=true, wahl}={}){
     const c=await b.newContext({viewport:{width:breit,height:hoch}}), google=[];
     await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r=>{ const u=r.request().url();
@@ -120,7 +121,7 @@ for(const d of ['app/planer.js','worker/karte.js']){
   await s.zu();
 
   // 6. Datenschutz-Seite: Knopf ja, Banner und Tag Manager nie von selbst, Widerruf löscht auch dort
-  s=await seite('/app/datenschutz.html', {wahl:{v:1, ja:true, am:new Date().toISOString()}});
+  s=await seite('/app/datenschutz.html', {wahl:{v:2, ja:true, am:new Date().toISOString()}});
   await s.c.addCookies([{name:'_ga', value:'x', url:B}]);
   ok(await da(s.p)===0 && s.google.length===0, 'Datenschutz: kein Banner, kein Tag Manager, auch mit Ja');
   await s.p.locator('main [data-einwilligung]').click(); await s.p.locator('[data-ew="nein"]').click();
@@ -128,15 +129,17 @@ for(const d of ['app/planer.js','worker/karte.js']){
   await s.zu();
 
   // 7. Alte oder abgelaufene Antwort: neu fragen
-  await Promise.all([['älter als 12 Monate',{v:1, ja:true, am:new Date(Date.now()-400*864e5).toISOString()}], ['alte Fassung',{v:0, ja:true, am:new Date().toISOString()}], ['kaputt',{v:1, ja:true, am:'x'}]].map(async([t, wahl])=>{
+  await Promise.all([['älter als 12 Monate',{v:2, ja:true, am:new Date(Date.now()-400*864e5).toISOString()}], ['alte Fassung',{v:1, ja:true, am:new Date().toISOString()}], ['kaputt',{v:2, ja:true, am:'x'}]].map(async([t, wahl])=>{
     const s=await seite('/einhorn/', {wahl}); ok(await da(s.p)===1 && s.google.length===0, 'Antwort '+t+': fragt neu, vorher nichts an Google'); await s.zu();
   }));
   // 8. App und Kinder-Ansicht mit Ja: nichts an Google. Außerhalb von schatzweg.de (hier ohne Test-Schalter): gar nichts
   const inDerApp=['/app/','/app/planer.html?thema=einhorn','/app/party.html?thema=einhorn','/app/spiel.html?thema=einhorn','/app/einladung.html','/app/wichtel.html','/app/wichtel-kind.html'];
   while(inDerApp.length) await Promise.all(inDerApp.splice(0,4).map(async pfad=>{
-    const s=await seite(pfad, {wahl:{v:1, ja:true, am:new Date().toISOString()}}); ok(s.google.length===0 && await da(s.p)===0, pfad+': nie Google, kein Banner'); await s.zu();
+    const s=await seite(pfad, {wahl:{v:2, ja:true, am:new Date().toISOString()}}); ok(s.google.length===0 && await da(s.p)===0, pfad+': nie Google, kein Banner'); await s.zu();
   }));
   s=await seite('/', {an:false}); ok(await s.p.locator('.ew,[data-einwilligung]:not([hidden])').count()===0, 'Andere Adresse als schatzweg.de: kein Banner, kein Knopf'); await s.zu();
+
+  await kennung;   // 9. läuft seit dem Start nebenher
 
   ok(fehler.length===0, 'keine Seitenfehler '+fehler.slice(0,3).join(' | '));
   console.log(f?f+' FEHLER':'ALLES OK'); await b.close(); process.exit(f?1:0);

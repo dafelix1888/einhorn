@@ -106,7 +106,7 @@ const RECHNER={width:1440, height:700}, HANDY={width:390, height:664};
   faelle.push(async()=>{   // Abgemeldet
     const p=await geraet(HANDY, {'sj.party.einhorn':party('einhorn', 12), 'sj.plan.einhorn':plan('einhorn'), 'sj.plan.dino':plan('dino', {weg:'schnell'}), 'sj.party.ritter':party('ritter', 5, {fremd:true, kind:{name:'Leo', alter:5}}), 'sj.einwilligung':{v:1, ja:false, am:new Date().toISOString()}});
     await p.goto(B+'einstellungen.html'); await p.waitForSelector('#mails img, #mails p');
-    ok(/abgelehnt\. In der App gibt es keine\./.test(await p.locator('#es-cookies').innerText()) && !(await p.evaluate(()=>!!document.querySelector('script[src*="googletagmanager"]'))), 'Cookies: zeigt die Wahl, in der App lädt nichts von Google');
+    ok(/abgelehnt\. Beim Spiel der Kinder nie\./.test(await p.locator('#es-cookies').innerText()) && !(await p.evaluate(()=>!!document.querySelector('script[src*="googletagmanager"]'))), 'Cookies: zeigt die Wahl, in der App lädt nichts von Google');
     await p.click('[data-einwilligung]'); await p.click('[data-ew="ja"]'); await p.waitForFunction(()=>/erlaubt/.test(document.getElementById('es-cookies').textContent));
     ok(!(await p.evaluate(()=>!!document.querySelector('script[src*="googletagmanager"]'))) && await p.evaluate(()=>getComputedStyle(document.body).paddingBottom)!=='0px', 'Cookies: Wahl geändert, trotzdem kein Google in der App, die Leiste unten behält ihren Platz');
     await p.evaluate(()=>Promise.all([caches.open('wichtel-dateien').then(c=>c.put('/x', new Response('x'))), new Promise(o=>{ const q=indexedDB.open('sj.einhorn',1); q.onupgradeneeded=()=>q.result.createObjectStore('clips'); q.onsuccess=()=>{ q.result.close(); o(); }; })]));

@@ -87,7 +87,7 @@
   </section>
   <section class="es-karte es-geraet" id="geraet" aria-labelledby="es-geraet-t">
     <h2 id="es-geraet-t">Dieses Gerät</h2>
-    <button type="button" class="es-zeile" data-einwilligung hidden><span><b>Cookies</b><small id="es-cookies">Für die Statistik auf der Startseite. In der App gibt es keine.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button type="button" class="es-zeile" data-einwilligung hidden><span><b>Cookies</b><small id="es-cookies">Für die Statistik auf unseren Seiten. Beim Spiel der Kinder nie.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
     <button type="button" class="es-zeile es-weg" id="es-alles-weg"><span><b>Alles von diesem Gerät löschen</b><small>Zum Beispiel, wenn das Tablet nur geliehen ist. Wir fragen vorher nach.</small></span><svg class="pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
   </section>
   <!-- Konto löschen (UNICORN-539): nur angemeldet. Löscht die Function „konto“, Ablauf unten im letzten Skript -->
@@ -184,7 +184,7 @@ var Hier=(function(){
   var dlg=null, laeuft=false, esc=Hier.esc;   // laeuft: es wird gesichert oder gelöscht, das Fenster bleibt offen
   function cookies(){
     var x=Hier.lies('sj.einwilligung'), e=document.getElementById('es-cookies');
-    e.textContent='Für die Statistik auf der Startseite'+(x && typeof x.ja==='boolean' ? (x.ja ? ': erlaubt.' : ': abgelehnt.') : '.')+' In der App gibt es keine.';
+    e.textContent='Für die Statistik auf unseren Seiten'+(x && typeof x.ja==='boolean' ? (x.ja ? ': erlaubt.' : ': abgelehnt.') : '.')+' Beim Spiel der Kinder nie.';
   }
   document.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('[data-ew]')) setTimeout(cookies, 0); }); cookies();
   function name(th){ return (Hier.titel[th]||{}).titel || 'Route'; }
