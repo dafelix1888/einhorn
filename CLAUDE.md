@@ -15,6 +15,7 @@ Nur Regeln zu diesem Repo (UNICORN-412). Abläufe, Labels, Kommentarform, Fragen
 - Die Service-Worker-Version in `app/sw.js` nie von Hand ändern: Sie entsteht beim Veröffentlichen (UNICORN-378).
 - Event-Namen (`hoerprobe_played`, `route_planned`, `party_created`) und `app/landing.html` nicht ändern oder umbenennen (Schnittstelle zu Marketer, `docs/integration.md` im Repo Marketer). Wünsche dazu als Ticket in MAR; ebenso, wenn sich Preis, Bezahlung, Domain oder Themen ändern.
 - Testen: `python3 -m http.server 8765` im Repo, dann `node tests/alle.cjs`.
+- Vor jedem Push: `node tests/schnell.cjs` (UNICORN-574), höchstens 2 Minuten, startet den Server selbst. Erst pushen, wenn am Ende „Schnell-Test: GRÜN“ steht. Was dort „nicht dabei“ ist, läuft am Pull Request.
 - Randfälle (UNICORN-510): Vor jedem Bau `docs/randfaelle.md` durchgehen, auch testen, was schiefgehen kann. Ohne Zeile „**Randfälle:**“ in `docs/stand/<Ticket>.md` wird der PR rot.
 
 ## Pull Requests

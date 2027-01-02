@@ -81,4 +81,42 @@ ok(Math.max(...tagSek)<=610, 'Ohne Touren je Thema kein Teil über 10 Minuten 10
 ok(Math.max(...sek)<=900, 'Mit allen Touren kein Teil über 15 Minuten Tests ('+sek.join(', ')+' Sek.)');
 ok(teileZahl(alle,d)===4 && teileZahl(GRUNDCHECK,d)===1, 'Volle Reihe 4 Teile, Grundcheck 1 Teil');
 
-console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
+
+// UNICORN-574: Schnell-Test vor dem Push (schnell.cjs): Auswahl, Zeitgrenze und Urteil. Steht hier, weil die Testreihe
+// je Teil bei 610 Sekunden voll ist und eine eigene Datei sie sprengt.
+const { planen, geaendert, laufen }=require('./schnell.cjs');
+let p=planen(['lang','kurz','mittel'],{lang:100,kurz:1,mittel:30},{sekunden:40,bahnen:1});
+ok(p.dabei.join()==='kurz,mittel' && p.rest.join()==='lang', 'Kürzeste zuerst, was nicht passt, bleibt übrig');
+p=planen(['lang','kurz'],{lang:100,kurz:1},{sekunden:100,bahnen:1,zuerst:['lang']});
+ok(p.dabei.join()==='lang' && p.rest.join()==='kurz', 'Der selbst geänderte Test kommt vor allen anderen');
+p=planen(['a','b','c'],{a:60,b:60,c:60},{sekunden:120,bahnen:2});
+ok(p.dabei.length===3 && p.geschaetzt===120, 'Zwei Bahnen, drei Tests');
+p=planen(['neu'],{},{sekunden:10,bahnen:1});
+ok(p.rest.join()==='neu', 'Ohne gemessene Dauer zählt ein Test 15 Sekunden');
+ok(planen([],{}).dabei.length===0, 'Nichts zu tun');
+
+const git=(...a)=>({'diff --name-only':'app/a.js\ntests/x.test.cjs\n','ls-files --others':'app/neu.js\n','diff --merge-base':'-var CACHE=1;\n+var CACHE=2;'}[a.slice(0,2).join(' ')]||'');
+ok(geaendert(git).map(d=>d.filename).join()==='app/a.js,tests/x.test.cjs,app/neu.js', 'Auch neue, noch nicht gesicherte Dateien zählen');
+const ohneOrigin=[]; geaendert((...a)=>{ if(a[0]==='rev-parse') throw new Error('fehlt'); ohneOrigin.push(a.join(' ')); return ''; });
+ok(ohneOrigin.some(a=>/--merge-base main$/.test(a)), 'Ohne origin/main gilt main');
+
+(async()=>{
+  const probe=(n,t)=>{ fs.writeFileSync(path.join(__dirname,n),t); return n; }, namen=[];
+  const log=console.log;
+  try{
+    namen.push(probe('.probe-gruen.cjs','process.exit(0)'), probe('.probe-rot.cjs','console.log("Grund steht hier");process.exit(1)'),
+      probe('.probe-haengt.cjs','setInterval(()=>{},1000)'),
+      probe('.probe-last.cjs','const f=__filename+".da",fs=require("fs");if(fs.existsSync(f)){fs.unlinkSync(f);process.exit(0)}fs.writeFileSync(f,"");process.exit(1)'));
+    console.log=()=>{};
+    let r=await laufen(['.probe-gruen.cjs','.probe-rot.cjs','.probe-last.cjs'],{sekunden:20,bahnen:2});
+    console.log=log;
+    ok(r.rot.map(e=>e.t).join()==='.probe-rot.cjs' && r.rot[0].aus.includes('Grund steht hier'), 'Rot bleibt rot, mit Ausgabe');
+    ok(r.gruen===2, 'Nur unter Last rot: allein grün zählt als grün');
+    console.log=()=>{};
+    r=await laufen(['.probe-haengt.cjs','.probe-gruen.cjs'],{sekunden:-14,bahnen:1});   // Zeit ist schon um
+    console.log=log;
+    ok(r.offen.length===2 && !r.rot.length, 'Zeit um: nicht gelaufen ist nicht rot');
+  } finally{ console.log=log; namen.forEach(n=>{ for(const d of [n,n+'.da']) try{ fs.unlinkSync(path.join(__dirname,d)); }catch(e){} }); }
+
+  console.log(f?f+' FEHLER':'ALLES OK'); process.exit(f?1:0);
+})();
