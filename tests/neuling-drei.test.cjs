@@ -217,6 +217,13 @@ const lies=n=>JSON.parse(fs.readFileSync(path.join(R,'app/themen',n),'utf8')), r
   const ei=lies('einhorn/tour.json'), zeilen=JSON.stringify(ei.info['4.1'])+JSON.stringify(ei.material.kauf.info['4.1']);
   ok(/Party\.stationWeg\(MAT_P, TOUR, state\.idx\)==='selbst'\) z=z\.map\(function\(x\)\{ var y=x\.slice\(\); y\[1\]=Party\.selbstText\(TOUR, x\[1\]\)/.test(roh('app/spiel.html')) && (zeilen.match(/die eigenen gibt es im Schatz/g)||[]).length===3 && P.selbstText(ei, 'Tafel in die Tasche, die eigenen gibt es im Schatz')==='Tafel in die Tasche' && P.selbstText(ei, 'Jedes Kind seinen Haarreif mit Horn')==='Jedes Kind seinen Haarreif aus Papier mit Horn' && P.stationWeg(pa('einhorn','selbst'), ei, 4)==='selbst' && P.stationWeg(pa('einhorn','kauf'), ei, 4)==='kauf', 'Einhorn, „Alles selbst machen“: Die Hilfe verspricht keine eigenen Zaubertafeln im Schatz und nennt den Haarreif aus Papier'); }
 
+{ // UNICORN-566: eine Zahl für die Dauer. Vorher versprach der Dino 55 Minuten, der Planer rechnete mit der vorgewählten Strecke 63; bei den Piraten endete der Zeitplan 5 Minuten vor dem Versprechen.
+  const Kern=require('../app/planer-kern.js'), kat=JSON.parse(roh('app/themen/index.json')).themen;
+  for(const x of THEMEN){ const t=lies(x+'/tour.json'), k=kat.find(z=>z.id===x), m=t.dauer.minuten, rechnet=Kern.dauer(t, t.strecke.standard).gesamt, st=t.zeitplan.stationen, seite=roh(x+'/index.html'), idee=fs.readdirSync(path.join(R,'ideen')).filter(n=>n===x+'-schatzsuche.html').map(n=>roh('ideen/'+n)).join('');
+    const zahlen=(seite.match(/\b\d+ Min\. plus Heimweg|Etwa \d+ Minuten bis zum Schatz/g)||[]).concat(idee.match(/twa \d+ Minuten plus Heimweg/g)||[]).map(z=>+z.match(/\d+/)[0]);
+    ok(m===(x==='einhorn' ? 50 : 60) && Math.abs(rechnet-m)<=3 && t.zeitplan.ende===m && k.minuten===m && k.dauer==='etwa '+m+' Minuten plus Heimweg' && t.dauer.text.startsWith('etwa '+m+' Minuten') && zahlen.length>=2 && zahlen.every(z=>z===m), x+': überall '+m+' Minuten (Planer '+rechnet+' bei '+t.strecke.standard+' m, Zeitplan '+t.zeitplan.ende+', Katalog '+k.minuten+', Seiten '+zahlen.join()+')');
+    ok(st.length===7 && st[0]===0 && st.every((z,i)=>!i || z>st[i-1]) && st[6]<t.zeitplan.ende, x+': Zeitplan steigt von Station zu Station ('+st.join()+')'); } }
+
 // ---------- Browser ----------
 const L0=53.55, G0=9.95;
 const st=i=>({lat:+(L0+i*0.0007).toFixed(6), lng:G0, name:['Haustür','Ecke am Kirchweg','Übergang am Kirchweg','Zaun an der Lindenallee','Kreuzung an der Lindenallee','Wegpunkt am Alten Markt','Bank am Alten Markt'][i], nachMeter:i*70, gefunden:true});
@@ -256,7 +263,7 @@ function nachbarschaft(){   // dieselbe erfundene Gegend wie in tests/neuling.te
       await p.fill('#adresse','Unbekannt 7, Musterstad'); ok(/finden wir nicht/.test(await p.innerText('#status')), 'Andere Meldungen bleiben beim Tippen stehen');
       await planen(p);
       const lang=await p.innerText('#laenge-hinweis'), ist=await p.evaluate(()=>JSON.parse(localStorage.getItem('sj.plan.piraten')).strecke);
-      ok(ist<700 && lang===ist+' m statt 800 m: Dort liegt ein guter Platz für den Schluss. Länger? „Andere Route“.' && await p.isVisible('#laenge-hinweis'), '800 m eingestellt, '+ist+' m bekommen: „'+lang+'“');
+      ok(ist<700 && lang===ist+' m statt 700 m: Dort liegt ein guter Platz für den Schluss. Länger? „Andere Route“.' && await p.isVisible('#laenge-hinweis'), '700 m eingestellt, '+ist+' m bekommen: „'+lang+'“');
       // Der Satz steht an der Stelle des Tipps zum Ziehen und ist nicht höher: Das Blatt wächst nicht, die Karte bleibt so groß wie vorher
       const hoch=await p.evaluate(()=>{ const h=document.getElementById('laenge-hinweis'), t=document.getElementById('zieh-tipp'), hh=h.getBoundingClientRect().height; h.hidden=true; t.hidden=false; const th=t.getBoundingClientRect().height; h.hidden=false; t.hidden=true; return [hh, th]; });
       ok(await p.isHidden('#zieh-tipp') && await p.isHidden('#rueck-zeile') && hoch[0]>0 && hoch[0]<=hoch[1], 'Der Satz ersetzt den Tipp zum Ziehen und ist nicht höher ('+hoch.join(' und ')+' px)');
@@ -358,7 +365,7 @@ function nachbarschaft(){   // dieselbe erfundene Gegend wie in tests/neuling.te
       await p.context().close(); },
     async()=>{   // UNICORN-557: Seite des Abenteuers, Steckbrief einer Schatzsuche, die erst kommt
       const p=await auf();
-      for(const [x,min] of [['einhorn',50],['piraten',60],['dino',55],['ritter',55]]){ await p.goto(B+'#/abenteuer/'+x); await p.waitForSelector('#haupt .held .wer'); await p.waitForFunction(()=>document.querySelectorAll('#haupt .fakten .fakt').length>=6);
+      for(const [x,min] of [['einhorn',50],['piraten',60],['dino',60],['ritter',60]]){ await p.goto(B+'#/abenteuer/'+x); await p.waitForSelector('#haupt .held .wer'); await p.waitForFunction(()=>document.querySelectorAll('#haupt .fakten .fakt').length>=6);
         const wer=await p.innerText('#haupt .held .wer'), fakten=await p.innerText('#haupt .fakten');
         ok(wer.includes('7 Stationen · '+min+' Min. plus Heimweg') && fakten.includes(min+' Min. plus Heimweg') && !/\d min\b/.test(wer+fakten) && /\d+ m bis 1,5 km/.test(fakten), x+': Seite des Abenteuers nennt „'+min+' Min. plus Heimweg“ wie der Steckbrief, Strecke „'+(fakten.match(/\d+ m bis 1,5 km/)||[''])[0]+'“'); }
       // UNICORN-568 und UNICORN-570 auf denselben Seiten: Papier oder Tablet bleibt offen, „Bald im Shop“ ist kein Knopf, die Rolle einer Figur ohne Vermerk aus den Daten
