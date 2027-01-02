@@ -5,9 +5,12 @@
 // dann gibt es dort nur den Knopf „Cookie-Einstellungen“, nie den Tag Manager. tests/einwilligung.test.cjs prüft beides.
 // Die Wahl liegt nur auf dem Gerät: localStorage „sj.einwilligung“ = {v, ja, am}. Kommt in den Container ein neuer Zweck oder Anbieter dazu:
 // Text hier und in app/datenschutz.html (Abschnitt 6) ändern und FASSUNG um 1 erhöhen, dann fragt der Banner alle neu.
+// Fassung 2 (UNICORN-527, LEG-25): Das Ja gilt auch für die eigene Statistik. Dann darf m.js von Marketer die Zufallszahl „mk_aid“ halten
+// (marketer.einwilligung(true), docs/integration.md im Repo Marketer). Ohne Ja, nach Nein und beim Widerruf wird sie gelöscht.
+// tests/einwilligung-kennung.test.cjs prüft das.
 (function(root){
   'use strict';
-  var CONTAINER='GTM-KZDKHNZJ', FASSUNG=1, FELD='sj.einwilligung', MONATE=12;
+  var CONTAINER='GTM-KZDKHNZJ', FASSUNG=2, FELD='sj.einwilligung', MONATE=12;
   var d=root.document, ich=d.currentScript, nurKnopf=!!(ich && ich.getAttribute('data-nur')==='einstellungen');
   if(!/^(www\.)?schatzweg\.de$/.test(root.location.hostname) && !root.EINWILLIGUNG_TEST) return;   // nicht lokal, nicht in Tests, nicht auf der GitHub-Kopie
 
@@ -17,6 +20,14 @@
     if(!x || x.v!==FASSUNG || typeof x.ja!=='boolean') return null;
     var bis=new Date(x.am); bis.setMonth(bis.getMonth()+MONATE);
     return bis>new Date() ? x : null;                                        // nach einem Jahr neu fragen (auch bei unlesbarem Datum)
+  }
+  // ---------- Eigene Statistik (m.js von Marketer): Einwilligung weitergeben ----------
+  // m.js steht vor dieser Datei im Dokument (beide defer), also ist window.marketer meist schon da. Sonst gleich beim Laden der Seite.
+  function messung(ja){
+    var m=root.marketer;
+    if(m && typeof m.einwilligung==='function'){ try{ m.einwilligung(ja); }catch(e){} }
+    else if(ja && d.querySelector('script[src*="/track/m.js"]')) root.addEventListener('load', function(){ if(root.marketer && root.marketer.einwilligung && (lesen()||{}).ja) root.marketer.einwilligung(true); }, {once:true});
+    if(!ja){ try{ root.localStorage.removeItem('mk_aid'); }catch(e){} }    // auch auf Seiten ohne m.js (Datenschutz, Einstellungen)
   }
   function merken(ja){ merk={v:FASSUNG, ja:ja, am:new Date().toISOString()}; try{ root.localStorage.setItem(FELD, JSON.stringify(merk)); }catch(e){} }
 
@@ -39,15 +50,17 @@
       orte.forEach(function(o){ d.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+o; });
     });
     try{ for(var k=root.localStorage.length-1;k>=0;k--){ var f=root.localStorage.key(k); if(/^_g/.test(f)) root.localStorage.removeItem(f); } }catch(e){}
+    messung(false);
   }
 
   // ---------- Banner: beide Knöpfe gleich groß und gleich auffällig, nichts vorausgewählt ----------
   // Kurz (UNICORN-512): Vorher verdeckte er am Handy 41 % des Bildschirms und auf den Landingpages den Hauptknopf. Was Google bekommt, wozu,
   // dass es freiwillig und jederzeit zu ändern ist (das muss man vor dem Ja wissen, Art. 7 Abs. 3 DSGVO), und die Links stehen gleich da; der Rest des alten Textes steht hinter „Mehr dazu“. Am Rechner eine Karte unten rechts.
   // Verdeckt er den Hauptknopf einer Landingpage, zeigt ihre Leiste (.bleib, MAR-188) ihn direkt über dem Banner (Klasse ew-knopf am <html>).
-  var STIL='.ew{position:fixed;left:0;right:0;bottom:0;z-index:55;box-sizing:border-box;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--karte);color:var(--text);border-top:1px solid var(--linie);box-shadow:0 -8px 28px rgba(0,0,0,.18);font-size:.9rem;line-height:1.4;text-align:left;max-height:100vh;overflow:auto}'+
-    '.ew[hidden]{display:none}.ew>div{max-width:46rem;margin:0 auto}.ew h2{display:inline;margin:0;font:inherit;font-weight:800;color:inherit}.ew-t{margin:0 0 10px}.ew a,.ew-mehr{color:inherit;text-decoration:underline;padding:10px 0}'+
+  var STIL='.ew{position:fixed;left:0;right:0;bottom:0;z-index:55;box-sizing:border-box;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--karte);color:var(--text);border-top:1px solid var(--linie);box-shadow:0 -8px 28px rgba(0,0,0,.18);font-size:.84rem;line-height:1.35;text-align:left;max-height:100vh;overflow:auto}'+
+    '.ew[hidden]{display:none}.ew>div{max-width:46rem;margin:0 auto}.ew h2{display:inline;margin:0;font:inherit;font-weight:800;color:inherit}.ew-t{margin:0 0 8px}.ew a,.ew-mehr{color:inherit;text-decoration:underline;padding:10px 0}'+
     '.ew-mehr{font:inherit;background:none;border:0;margin:-10px 0;cursor:pointer}'+
+    '@media(max-width:359px){.ew{padding-left:10px;padding-right:10px;line-height:1.3}}'+
     '@media(min-width:900px){.ew{left:auto;right:24px;bottom:24px;width:370px;padding:16px 18px 18px;border:1px solid var(--linie);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.24)}}'+
     '.ew-offen .bleib{bottom:var(--ew-hoehe,0px);padding-bottom:10px}@media screen{.ew-offen.ew-knopf .bleib[hidden]{display:flex!important}}'+
     '@media(min-width:900px){.ew-offen .bleib{bottom:0}}'+
@@ -57,7 +70,7 @@
     '@media print{.ew,.ew-fuss{display:none}}';
   function bauen(){
     box=d.createElement('section'); box.className='ew'; box.hidden=true; box.setAttribute('aria-labelledby','ew-titel');
-    box.innerHTML='<div><div class="ew-t"><h2 id="ew-titel" tabindex="-1">Cookies für die Statistik?</h2> Mit eurem Ja zählen wir mit Google Analytics, welche Seiten Eltern helfen. Google setzt dafür Cookies, Daten gehen auch in die USA. Ohne Ja geht alles genauso. Jederzeit änderbar. '+
+    box.innerHTML='<div><div class="ew-t"><h2 id="ew-titel" tabindex="-1">Cookies für die Statistik?</h2> Mit eurem Ja zählen wir mit Google Analytics und unserer eigenen Statistik, welche Seiten Eltern helfen und woher ihr zu uns kommt. Dafür speichern Google (Cookies) und wir (eine Zufallszahl) etwas auf eurem Gerät. Daten von Google gehen auch in die USA. Ohne Ja geht alles genauso. Jederzeit änderbar. '+
       '<span id="ew-rest" hidden>Wir laden dafür den Google Tag Manager. Ändern könnt ihr eure Wahl unten auf der Seite unter „Cookie-Einstellungen“. </span>'+
       '<button type="button" class="ew-mehr" aria-expanded="false" aria-controls="ew-rest">Mehr dazu</button> · <a href="/app/datenschutz.html#google">Datenschutz</a> · <a href="/app/impressum.html">Impressum</a></div>'+
       '<div class="ew-k"><button type="button" data-ew="nein">Ablehnen</button><button type="button" data-ew="ja">Zustimmen</button></div></div>';
@@ -85,7 +98,7 @@
   function entscheiden(ja){
     merken(ja); box.hidden=true; platz();
     if(vorher && vorher.focus) vorher.focus();
-    if(ja){ laden(); return; }
+    if(ja){ messung(true); laden(); return; }
     aufraeumen();
     if(geladen) root.location.reload();                                       // der Tag Manager läuft schon: neu laden, dann ist er weg
   }
@@ -104,7 +117,7 @@
     // In einem anderen Tab widerrufen: hier auch neu laden, sonst zählt dieser Tab weiter
     root.addEventListener('storage', function(ev){ if(ev.key!==FELD || !geladen) return; var y=lesen(); if(!y || !y.ja) root.location.reload(); });
     var x=lesen();
-    if(x && x.ja){ laden(); return; }
+    if(x && x.ja){ messung(true); laden(); return; }
     aufraeumen();                                                             // Google schreibt seine Cookies beim Verlassen der Seite noch einmal, darum auch nach dem Neuladen
     if(!x && !nurKnopf) zeigen(false);
   }
