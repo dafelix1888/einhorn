@@ -76,7 +76,7 @@ Erst die zwei Vorlage-Bilder. Nach der Abnahme die Bilder für das Spiel, jedes 
 | 5 | `sternkruemel` | Sternen-Krümel auf Nachtblau | 3 | |
 | 6 | `mondkruemel` | Mond-Krümel auf Nachtblau, silberweiße Sichel | 3 | |
 | 7 | `sonnenkruemel` | Sonnen-Krümel auf Nachtblau, orange, rund mit kurzen Strahlen | 3 | |
-| 8 | `glut` | Eine rote Blume, eine rote Mütze und ein rotes Spielzeug-Auto, alle glühen sanft | 4 | |
+| 8 | `glut` | Eine rote Blume, eine rote Mütze und eine kleine rote Tür, alle glühen sanft (kein Auto, UNICORN-569) | 4 | |
 | 9 | `flug` | Dodo fliegt knapp über der Wiese, Arme weit auseinander, Wind um ihn herum | 5 | A |
 | 10 | `katze` | Burg-Katze schläft auf dem Kissen (auch freigestellt als Figur) | 6 | B |
 | 11 | `topf` | Kessel schräg von oben, darin heller, leerer Trank | 7 | |
