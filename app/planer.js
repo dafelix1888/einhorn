@@ -226,7 +226,7 @@
     $('draussen').hidden=innen || offen; $('drinnen').hidden=!innen || offen || wahlOffen(); $('sek-kinder').hidden=true; $('planen').hidden=offen;
     $('planen').textContent=innen ? (SCHNELL ? 'Weiter: ausdrucken' : wahlOffen() ? 'Weiter' : 'Weiter zur Party') : 'Route planen';
   }
-  // Rat zur Länge (UNICORN-531): passt zur Voreinstellung der Schatzsuche. Bei 800 m steht dabei, dass Dreijährige weniger schaffen (UNICORN-538: alle sind für 3 bis 6 Jahre).
+  // Rat zur Länge (UNICORN-531): passt zur Voreinstellung der Schatzsuche. Über 500 m steht dabei, dass Dreijährige weniger schaffen (UNICORN-538: alle sind für 3 bis 6 Jahre).
   function laengenRat(){
     var f=wahl.rundkurs ? 2 : 1, std=tour.strecke.standard;
     return std>500 ? 'Ab 4 Jahren gehen gut '+km(std*f)+'. Mit Kleineren lieber '+km(500*f)+'.' : 'Kleine Kinder schaffen gut '+km(500*f)+'.';

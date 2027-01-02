@@ -30,8 +30,8 @@
    "draussen": 30
   }
  },
- "dauer": { "minuten": 55, "text": "etwa 55 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
- "strecke": { "standard": 800, "min": 300, "max": 1500, "text": "300 m bis 1,5 km" },
+ "dauer": { "minuten": 60, "text": "etwa 60 Minuten", "stationenMinuten": 40, "meterProMinute": 35 },
+ "strecke": { "standard": 700, "min": 300, "max": 1500, "text": "300 m bis 1,5 km" },
  "stationenAnzahl": 7,
  "appName": "Dodos Zauberbuch",
  "partyName": "Ritter-Party",
@@ -345,7 +345,7 @@
   { "n": 5, "farbe": "grün", "was": "Wind vom Drachen-Flug" },
   { "n": 6, "farbe": "orange", "was": "Flüstern" }
  ],
- "zeitplan": { "stationen": [0, 8, 14, 20, 27, 34, 41], "ende": 55 },
+ "zeitplan": { "stationen": [0, 9, 15, 22, 29, 37, 45], "ende": 60 },
  "fortschritt": {"form": "kessel", "finaleAb": 4, "farben": ["#F2B90F", "#2563EB", "#9333EA", "#DC2626", "#16A34A", "#F97316", "#FFF2C2"], "wegFett": "Der Kessel ist noch leer!", "wegSatz": "Mit jedem Schritt kommt eine Zutat für den Feuer-Trank hinein.", "erstes": "Die erste Zutat!", "neu": "Wieder eine Zutat!", "teil": "Zutat", "teile": "Zutaten", "stand": "{f} von {l} Zutaten sind im Kessel.", "dann": "ist der Feuer-Trank fertig", "da": "Der Feuer-Trank ist fertig", "alle": "Alle Zutaten sind im Kessel!"},
  "namenSaetze": {
   "version": 1,

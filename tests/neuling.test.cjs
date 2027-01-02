@@ -136,12 +136,12 @@ const orte=async()=>{
       // UNICORN-531: Länge
       const kurz=async u=>{ await p.goto(B+u); await p.waitForSelector('#strecke-kurz:not(:empty)'); return [await p.innerText('#strecke-kurz'), await p.textContent('#distanz-hinweis')]; };
       const e=await kurz('planer.html?thema=einhorn&ort=draussen'), d=await kurz('planer.html?thema=dino&ort=draussen');
-      ok(/500 m bis zum Ziel/.test(e[0]) && /800 m bis zum Ziel/.test(d[0]), 'Strecke: „500 m bis zum Ziel“ und „800 m bis zum Ziel“');
-      ok(/gut 500 m/.test(e[1]) && /Ab 4 Jahren gehen gut 800 m\. Mit Kleineren lieber 500 m\./.test(d[1]), 'Der Rat passt zur Voreinstellung: „'+d[1]+'“');
-      await p.evaluate(()=>{ document.getElementById('sek-strecke').open=true; document.querySelector('#form [data-f="true"]').click(); }); ok(/1,6 km ganze Runde/.test(await p.innerText('#strecke-kurz')) && /1,6 km/.test(await p.innerText('#distanz-hinweis')), 'Rundkurs: „1,6 km ganze Runde“');
-      // UNICORN-543: der ganze Weg mit Heimweg und die Dauer für beides, 40 Minuten Spielen und 1,6 km mit 35 m je Minute
+      ok(/500 m bis zum Ziel/.test(e[0]) && /700 m bis zum Ziel/.test(d[0]), 'Strecke: „500 m bis zum Ziel“ und „700 m bis zum Ziel“');
+      ok(/gut 500 m/.test(e[1]) && /Ab 4 Jahren gehen gut 700 m\. Mit Kleineren lieber 500 m\./.test(d[1]), 'Der Rat passt zur Voreinstellung: „'+d[1]+'“');
+      await p.evaluate(()=>{ document.getElementById('sek-strecke').open=true; document.querySelector('#form [data-f="true"]').click(); }); ok(/1,4 km ganze Runde/.test(await p.innerText('#strecke-kurz')) && /1,4 km/.test(await p.innerText('#distanz-hinweis')), 'Rundkurs: „1,4 km ganze Runde“');
+      // UNICORN-543: der ganze Weg mit Heimweg und die Dauer für beides, 40 Minuten Spielen und 1,4 km mit 35 m je Minute
       const rund=await p.innerText('#strecke-ganz'); await p.click('#form [data-f="false"]'); const hin=await p.innerText('#strecke-ganz'); await p.evaluate(()=>{ const d=document.getElementById('distanz'); d.value=300; d.dispatchEvent(new Event('input')); }); const kleiner=await p.innerText('#strecke-ganz');
-      ok(hin==='Mit Heimweg 1,6 km · etwa 1 Std. 30' && rund==='Mit Heimweg etwa 1 Std. 30' && kleiner==='Mit Heimweg 600 m · etwa 55 Min.', 'Eingabe: „'+hin+'“, Rundkurs „'+rund+'“, 300 m „'+kleiner+'“'); await p.context().close(); },
+      ok(hin==='Mit Heimweg 1,4 km · etwa 1 Std. 20' && rund==='Mit Heimweg etwa 1 Std. 20' && kleiner==='Mit Heimweg 600 m · etwa 55 Min.', 'Eingabe: „'+hin+'“, Rundkurs „'+rund+'“, 300 m „'+kleiner+'“'); await p.context().close(); },
     async()=>{   // UNICORN-529: Adresse
       const treffer=[{lat:String(L0), lon:String(G0), display_name:'Marktplatz, Musterstadt, Deutschland'}];
       const p=await auf({}, {adressen:{'Marktplatz, Musterstadt':treffer, 'Rathausplatz 1, Musterstadt':[{lat:String(L0), lon:String(G0), display_name:'Rathausplatz, Musterstadt, Deutschland'}], 'Hof 3, Musterstadt':[{lat:String(L0), lon:String(G0), display_name:'3, Hof, Musterstadt, Deutschland'}]}});
